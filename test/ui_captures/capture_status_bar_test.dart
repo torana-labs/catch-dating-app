@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -54,6 +55,87 @@ void main() {
       },
     );
     expect(colors, const [Color(0xFF000000), Color(0xFFFFFFFF)]);
+  });
+
+  /// The status bar colour each theme's capture of [screen] ends up with.
+  Future<List<Color>> statusBarColors(
+    WidgetTester tester,
+    Widget screen,
+  ) async {
+    final colors = <Color>[];
+    await captureCatchWidget(
+      tester,
+      id: 'status-bar-header',
+      device: CaptureDevice.genericPhone,
+      outputDirectory: output,
+      builder: (context) => screen,
+      drive: (tester) async => colors.add(
+        tester.widget<CaptureStatusBar>(find.byType(CaptureStatusBar)).color,
+      ),
+    );
+    return colors;
+  }
+
+  Widget header(Color color) => Column(
+    children: [
+      SizedBox(
+        height: 120,
+        width: double.infinity,
+        child: ColoredBox(color: color),
+      ),
+      const Expanded(child: SizedBox.expand()),
+    ],
+  );
+
+  const white = Color(0xFFFFFFFF);
+  const black = Color(0xFF000000);
+
+  testWidgets('a dark header gets white status bar text in either theme', (
+    tester,
+  ) async {
+    expect(await statusBarColors(tester, header(const Color(0xFF14161A))), [
+      white,
+      white,
+    ]);
+  });
+
+  testWidgets('a light header gets black status bar text in either theme', (
+    tester,
+  ) async {
+    expect(await statusBarColors(tester, header(const Color(0xFFF7F4EE))), [
+      black,
+      black,
+    ]);
+  });
+
+  testWidgets('the screen\'s own overlay style wins over its pixels', (
+    tester,
+  ) async {
+    final annotated = AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.dark,
+      child: header(const Color(0xFF14161A)),
+    );
+    expect(await statusBarColors(tester, annotated), [black, black]);
+  });
+
+  test('overlay styles and luminance map to white or black text', () {
+    expect(captureStatusBarLightTextFromStyle(null), isNull);
+    expect(
+      captureStatusBarLightTextFromStyle(SystemUiOverlayStyle.light),
+      isTrue,
+    );
+    expect(
+      captureStatusBarLightTextFromStyle(SystemUiOverlayStyle.dark),
+      isFalse,
+    );
+    expect(
+      captureStatusBarLightTextFromStyle(
+        const SystemUiOverlayStyle(statusBarIconBrightness: Brightness.light),
+      ),
+      isTrue,
+    );
+    expect(captureStatusBarLightTextOn(0.02), isTrue);
+    expect(captureStatusBarLightTextOn(0.9), isFalse);
   });
 
   testWidgets('other devices keep their screens unchanged', (tester) async {
