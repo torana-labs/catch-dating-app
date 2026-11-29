@@ -2221,7 +2221,7 @@ for (const job of ${JSON.stringify(jobs)}) console.log(JSON.stringify(job));
   assert.equal(decideWith({failApi: true}), "deferred=false", "the jobs API failed");
 });
 
-test("Flutter CI checks committed generated outputs on Linux, report-only until it is made blocking", () => {
+test("Flutter CI checks committed generated outputs on Linux, and a stale output fails the lane", () => {
   const flutter = workflow("flutter-ci.yml");
   const visual = workflow("visual-integration-ci.yml");
   const job = jobBlock(flutter, "generated-outputs");
@@ -2229,9 +2229,9 @@ test("Flutter CI checks committed generated outputs on Linux, report-only until 
   assert.match(job, /\n    runs-on: ubuntu-latest\n/u);
   // Every event that runs the Flutter lane runs it: pull requests and queue groups included.
   assert.doesNotMatch(job, /\n    if:/u);
-  // Report-only (owner decision, 26 Nov 2026): a failure leaves the lane's
-  // workflow_call result, and so Required CI, green; the aggregate never waits on it.
-  assert.match(job, /\n    continue-on-error: true\n/u);
+  // Blocking since 29 Nov 2026, after three report-only days (owner decision,
+  // 26 Nov 2026): a failure fails the lane's workflow_call result, and so Required CI.
+  assert.doesNotMatch(job, /continue-on-error/u);
   assert.doesNotMatch(jobBlock(flutter, "analyze-and-test"), /generated-outputs/u);
   // The same generation and verification the macOS goldens job runs on main.
   // The step's run script, without the comments that lead into the next step.

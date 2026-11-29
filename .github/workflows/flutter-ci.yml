@@ -713,10 +713,9 @@ jobs:
   # releases for a day).
   generated-outputs:
     name: Committed Flutter generated outputs are current
-    # Report-only for three days (owner decision, 26 Nov 2026): a failure
-    # shows on the job and uploads the drift patch, but leaves the Flutter
-    # lane, and so Required CI, green. Removing this line makes it blocking.
-    continue-on-error: true
+    # Blocking since 29 Nov 2026, after three report-only days (owner
+    # decision, 26 Nov 2026): a failure fails the Flutter lane, and so
+    # Required CI, and uploads the drift patch to apply.
     runs-on: ubuntu-latest
     timeout-minutes: 25
 
