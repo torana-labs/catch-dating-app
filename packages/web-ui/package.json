@@ -37,7 +37,7 @@
   },
   "devDependencies": {
     "@catch/web-ui-react18": "^0.1.0",
-    "@storybook/react-vite": "^10.6.8",
+    "@storybook/react-vite": "^10.6.10",
     "@testing-library/react": "^16.3.3",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
