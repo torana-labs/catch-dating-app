@@ -366,6 +366,66 @@
       "componentId": "catch.chip.field"
     },
     {
+      "id": "shared_toggle_group_control",
+      "kind": "shared-primitive",
+      "owner": "shared/ui",
+      "source": "packages/web-ui/src/primitives.tsx",
+      "exportName": "ToggleGroupControl",
+      "css": [
+        "admin/src/styles.css"
+      ],
+      "preview": {
+        "status": "ready",
+        "story": "admin/src/stories/AdminPrimitives.stories.tsx",
+        "exportName": "SegmentedControlStory",
+        "states": [
+          "selected",
+          "disabled-option"
+        ]
+      },
+      "notes": "Headless labelled-group semantics that the admin SegmentedControl adapter renders on wide screens."
+    },
+    {
+      "id": "shared_toggle_button_control",
+      "kind": "shared-primitive",
+      "owner": "shared/ui",
+      "source": "packages/web-ui/src/primitives.tsx",
+      "exportName": "ToggleButtonControl",
+      "css": [
+        "admin/src/styles.css"
+      ],
+      "preview": {
+        "status": "ready",
+        "story": "admin/src/stories/AdminPrimitives.stories.tsx",
+        "exportName": "SegmentedControlStory",
+        "states": [
+          "selected",
+          "disabled-option"
+        ]
+      },
+      "notes": "Headless pressed-button option inside the admin SegmentedControl adapter."
+    },
+    {
+      "id": "shared_select_control",
+      "kind": "shared-primitive",
+      "owner": "shared/ui",
+      "source": "packages/web-ui/src/primitives.tsx",
+      "exportName": "SelectControl",
+      "css": [
+        "admin/src/styles.css"
+      ],
+      "preview": {
+        "status": "ready",
+        "story": "admin/src/stories/AdminPrimitives.stories.tsx",
+        "exportName": "SegmentedControlStory",
+        "states": [
+          "selected",
+          "disabled-option"
+        ]
+      },
+      "notes": "Native select the admin SegmentedControl adapter falls back to on narrow screens."
+    },
+    {
       "id": "shared_state_row",
       "kind": "shared-primitive",
       "owner": "shared/ui",

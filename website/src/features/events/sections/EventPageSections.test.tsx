@@ -1,5 +1,5 @@
 import {cleanup, fireEvent, render, screen, within} from "@testing-library/react";
-import {afterEach, beforeAll, describe, expect, it, vi} from "vitest";
+import {afterEach, beforeAll, beforeEach, describe, expect, it, vi} from "vitest";
 import {
   bareEventPage,
   eventPageFixtureNow,
@@ -141,6 +141,14 @@ describe("Event booking card", () => {
 });
 
 describe("EventDetailPage", () => {
+  // The page reads the clock; pin it to the fixtures' "now" so their events
+  // stay upcoming whatever day the suite runs. Only Date is faked.
+  beforeEach(() => {
+    vi.useFakeTimers({toFake: ["Date"]});
+    vi.setSystemTime(eventPageFixtureNow);
+  });
+  afterEach(() => vi.useRealTimers());
+
   it("observes the organiser's analytics for the event and cleans up", () => {
     const {unmount} = render(<EventDetailPage listing={listing} page={importedEventPage} />);
     expect(observeOrganizerPageView).toHaveBeenCalledWith(listing, "eventView", "event_detail", importedEventPage.eventId);
