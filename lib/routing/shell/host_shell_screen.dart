@@ -246,14 +246,9 @@ class _HostShellScreenState extends ConsumerState<HostShellScreen> {
     return CatchWorkspaceHeaderLayout(
       child: CatchAppShell(
         navigation: navigation,
-        // A branch navigator's modal barrier drops the semantics painted
-        // before it; confined to the screen it cannot hide a rail or sidebar.
-        child: Semantics(
-          container: true,
-          child: CatchWorkspacePaneScope(
-            isSinglePane: true,
-            child: widget.navigationShell,
-          ),
+        child: CatchWorkspacePaneScope(
+          isSinglePane: true,
+          child: widget.navigationShell,
         ),
       ),
     );
