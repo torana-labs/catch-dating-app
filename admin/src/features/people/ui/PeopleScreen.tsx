@@ -1,16 +1,28 @@
 import {
+  CatchBarIndicator,
   CatchButton,
+  CatchField,
   CatchGap,
   CatchIndexRow,
+  CatchMetricSection,
+  CatchPageTabBar,
   CatchPaneLayout,
+  CatchSection,
   CatchTable,
   CatchLegacyText,
   CatchWorkspaceHeader,
+  type CatchMetricData,
   type CatchTableColumn,
 } from "@catch/web-ui";
+import {useState} from "react";
 import type {PeopleSearchController} from
   "../controllers/usePeopleSearchController";
-import type {PersonRow} from "../api/peopleRepository";
+import type {
+  PersonActivityController,
+  PersonActivityGrouping,
+  PersonActivityRange,
+} from "../controllers/usePersonActivityController";
+import type {PersonActivityReport, PersonRow} from "../api/peopleRepository";
 
 interface PersonTableRow {
   key: string;
@@ -47,12 +59,16 @@ function Fact({label, value}: {label: string; value: string}) {
 /**
  * People (board AdminPeople): search by name, phone or user id. Every
  * search is logged with the searcher's name, so it runs only when asked.
- * The person beside the results opens their account actions in Safety.
+ * The person beside the results opens their account actions in Safety; an
+ * owner also sees their activity there.
  */
 export function PeopleScreen({
+  activity = null,
   onOpenSafety,
   search,
 }: {
+  /** Owners only: the selected person's activity. Null hides it. */
+  activity?: PersonActivityController | null;
   onOpenSafety: (uid: string) => void;
   search: PeopleSearchController;
 }) {
@@ -67,6 +83,7 @@ export function PeopleScreen({
           <CatchGap size="section">
             <CatchGap size="related">
               <Fact label="User id" value={person.uid} />
+              <Fact label="Record" value={`users/${person.uid}`} />
               <Fact label="Phone" value={person.phone ?? "Not given"} />
               <Fact label="City" value={person.city ?? "Not given"} />
               <Fact label="Account"
@@ -81,6 +98,9 @@ export function PeopleScreen({
             <CatchLegacyText as="p" color="ink2" variant="bodyS">
               Searches and views are logged.
             </CatchLegacyText>
+            {activity && activity.uid === person.uid ? (
+              <PersonActivity activity={activity} key={person.uid} />
+            ) : null}
           </CatchGap>
         </>
       ) : undefined}
@@ -120,4 +140,205 @@ export function PeopleScreen({
       pattern="queue"
     />
   );
+}
+
+// ---------- Activity (owners only) ----------
+
+const ranges: Array<{value: PersonActivityRange; label: string}> = [
+  {value: "7d", label: "7d"},
+  {value: "30d", label: "30d"},
+  {value: "90d", label: "90d"},
+  {value: "month", label: "Month"},
+  {value: "custom", label: "Custom"},
+];
+
+const groupings: Array<{value: PersonActivityGrouping; label: string}> = [
+  {value: "day", label: "Day"},
+  {value: "week", label: "Week"},
+  {value: "month", label: "Month"},
+];
+
+/** The headline numbers and the four trend series, in this order. */
+const activitySeries = [
+  {id: "profileViews", label: "Profile views"},
+  {id: "mutualCatches", label: "Mutual catches"},
+  {id: "chatsStarted", label: "Chats started"},
+  {id: "eventsAttended", label: "Events attended"},
+] as const;
+
+type ActivitySeriesId = (typeof activitySeries)[number]["id"];
+
+const failureTitles = {
+  forbidden: "Only an owner can read activity.",
+  missing: "No activity has been recorded for this person.",
+  error: "Activity could not load.",
+} as const;
+
+function PersonActivity({activity}: {activity: PersonActivityController}) {
+  const {report, view} = activity;
+  return (
+    <CatchSection note="owners only · each load is logged" title="Activity">
+      <CatchGap size="related">
+        <CatchPageTabBar label="Range"
+          onChanged={(value) => activity.setRange(value as PersonActivityRange)}
+          options={ranges} selected={activity.range} size="sm" />
+        <CatchPageTabBar label="Group by"
+          onChanged={(value) =>
+            activity.setGrouping(value as PersonActivityGrouping)}
+          options={groupings} selected={activity.grouping} size="sm" />
+        {activity.range === "custom" ? (
+          <CatchGap direction="horizontal" size="related" wrap>
+            <CatchField keyboardType="date" onChanged={activity.setStartDate}
+              recipe="input" title="Start date" value={activity.startDate} />
+            <CatchField errorText={activity.rangeIssue}
+              keyboardType="date" onChanged={activity.setEndDate}
+              recipe="input" title="End date" value={activity.endDate} />
+          </CatchGap>
+        ) : null}
+        <CatchButton
+          label={view === "idle" ? "Load activity" : "Reload activity"}
+          status={view === "loading" ? "loading" : "idle"}
+          onPressed={activity.rangeIssue ? null : activity.load}
+          size="sm"
+          variant="secondary"
+        />
+        {view === "forbidden" || view === "missing" || view === "error" ? (
+          <CatchLegacyText as="p" color="danger" variant="bodyS">
+            {failureTitles[view]} {activity.error}
+          </CatchLegacyText>
+        ) : view === "empty" ? (
+          <CatchLegacyText as="p" color="ink2" variant="bodyS">
+            No activity in this range.
+          </CatchLegacyText>
+        ) : null}
+        {report ? <ActivityReport report={report} /> : null}
+      </CatchGap>
+    </CatchSection>
+  );
+}
+
+function ActivityReport({report}: {report: PersonActivityReport}) {
+  const [shown, setShown] = useState<ActivitySeriesId>("profileViews");
+  const headline: CatchMetricData[] = activitySeries.map(({id, label}) => {
+    const card = report.summaryCards.find((item) => item.id === id);
+    return {
+      label: card?.label ?? label,
+      value: card ? metricValue(card) : "—",
+      note: card?.caption ?? undefined,
+      noteTone: card && card.status !== "ready" ? "warning" : undefined,
+    };
+  });
+  const periods = report.trend.map((point) => ({
+    label: periodLabel(point.periodStart, report.range.granularity),
+    partial: Date.parse(point.periodEnd) > Date.parse(report.generatedAt),
+    values: point.metrics,
+  }));
+  const shownLabel = activitySeries.find(({id}) => id === shown)?.label ?? "";
+  const {connectionSummary: connection, profileSummary: profile} = report;
+  return (
+    <CatchGap size="section">
+      <CatchMetricSection label="Activity at a glance" metrics={headline}
+        recipe="inline" />
+      <CatchSection note={`${periods.length} periods`} title="By period">
+        {periods.length === 0 ? (
+          <CatchLegacyText as="p" color="ink2" variant="bodyS">
+            No periods in this range.
+          </CatchLegacyText>
+        ) : (
+          <CatchGap size="related">
+            <CatchPageTabBar label="Series"
+              onChanged={(value) => setShown(value as ActivitySeriesId)}
+              options={activitySeries.map(({id, label}) =>
+                ({value: id, label}))}
+              selected={shown} size="sm" />
+            <CatchBarIndicator
+              bars={periods.map((period) => ({label: period.label,
+                value: count(period.values[shown]), partial: period.partial}))}
+              label={`${shownLabel}, by ${report.range.granularity}`}
+              recipe="chart"
+            />
+          </CatchGap>
+        )}
+      </CatchSection>
+      {periods.length > 0 ? (
+        <CatchSection dividers="none" title="Chart data as a table">
+          <CatchTable<Record<string, string>>
+            columns={[{key: "period", label: "Period"},
+              ...activitySeries.map(({id, label}) =>
+                ({key: id, label, kind: "number" as const}))]}
+            density="compact" label="Activity by period" rowKey="period"
+            rows={periods.map((period) => ({period: period.label,
+              ...Object.fromEntries(activitySeries.map(({id}) =>
+                [id, count(period.values[id]).toLocaleString("en-IN")]))}))}
+          />
+        </CatchSection>
+      ) : null}
+      <CatchSection title="Totals">
+        <Fact label="Outgoing likes" value={whole(connection.outgoingLikes)} />
+        <Fact label="Incoming likes" value={whole(connection.incomingLikes)} />
+        <Fact label="Private interest received"
+          value={whole(connection.privateInterestReceived)} />
+        <Fact label="Mutual catches" value={whole(connection.mutualCatches)} />
+        <Fact label="Chats started" value={whole(connection.chatsStarted)} />
+        <Fact label="Messages sent" value={whole(connection.chatMessagesSent)} />
+        <Fact label="Profile dwell" value={`${whole(profile.profileDwellSeconds)}s`} />
+        <Fact label="Top photo" value={profile.topPhotoId ?? "None"} />
+        <Fact label="Active minutes" value={whole(profile.activeMinutes)} />
+      </CatchSection>
+      <CatchSection title="Report scope">
+        <Fact label="Generated" value={dateTime(report.generatedAt)} />
+        <Fact label="From" value={dateTime(report.range.startDate)} />
+        <Fact label="To" value={dateTime(report.range.endDate)} />
+        <Fact label="Grouped by" value={report.range.granularity} />
+        <Fact label="Timezone" value={report.timezone} />
+      </CatchSection>
+      <CatchSection count={report.coachingTipRefs.length}
+        empty={<CatchLegacyText as="p" color="ink2" variant="bodyS">None
+        </CatchLegacyText>} title="Coaching references">
+        {report.coachingTipRefs.map((tip) => (
+          <CatchIndexRow key={tip.id}
+            subtitle={`priority ${tip.priority} · ${tip.metricIds.join(", ")}`}
+            title={tip.copyKey} titleVariant="supporting" />
+        ))}
+      </CatchSection>
+      <CatchSection note={`${report.dataQuality.filter((row) =>
+        row.state !== "ok").length} warnings`} title="Data quality">
+        {report.dataQuality.map((row) => (
+          <CatchIndexRow key={row.id} status={row.state}
+            statusTone={row.state === "ok" ? "success" : "warning"}
+            subtitle={row.detail} title={row.id} titleVariant="supporting" />
+        ))}
+      </CatchSection>
+    </CatchGap>
+  );
+}
+
+function metricValue(card: PersonActivityReport["summaryCards"][number]): string {
+  if (card.unit === "percent") return `${card.value}%`;
+  if (card.unit === "duration_seconds") return `${whole(card.value)}s`;
+  return whole(card.value);
+}
+
+function count(value: number | undefined): number {
+  return typeof value === "number" && Number.isFinite(value) ? value : 0;
+}
+
+function whole(value: number | undefined): string {
+  return new Intl.NumberFormat("en-IN", {maximumFractionDigits: 0})
+    .format(value ?? 0);
+}
+
+function periodLabel(value: string, grouping: PersonActivityGrouping): string {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return value;
+  return new Intl.DateTimeFormat("en-IN", grouping === "month" ?
+    {month: "short", year: "numeric", timeZone: "UTC"} :
+    {day: "numeric", month: "short", timeZone: "UTC"}).format(date);
+}
+
+function dateTime(value: string): string {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return value;
+  return new Intl.DateTimeFormat("en-IN", {dateStyle: "medium",
+    timeStyle: "short"}).format(date);
 }
