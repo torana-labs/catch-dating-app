@@ -29,7 +29,6 @@ import {
 import {
   AdminButton,
   AdminCard,
-  AdminFieldGrid,
   AdminEventSupplyDetail,
   AdminEventSupplyEmptyState,
   AdminEventSupplyLinks,
@@ -49,7 +48,6 @@ import {
   DecisionFooter,
   EmptyState,
   Panel,
-  QualityList,
   QualityRow,
   StateRow,
 } from "../shared/ui/AdminPrimitives";
@@ -109,11 +107,11 @@ export const AdminEventSupplyDetailStory: Story = {
   render: () => (
     <AdminWorkspace>
       <AdminEventSupplyDetail>
-        <QualityList>
+        <CatchGap size="related">
           <QualityRow icon={<CalendarDays size={16} />} tone="success">
             Event timing is inside the publication window.
           </QualityRow>
-        </QualityList>
+        </CatchGap>
       </AdminEventSupplyDetail>
     </AdminWorkspace>
   ),
@@ -413,9 +411,9 @@ export const PanelStory: Story = {
         icon={<ShieldCheck size={18} />}
         title="Publication guardrails"
       >
-        <QualityList>
+        <CatchGap size="related">
           <QualityRow icon={<Lock size={16} />}>Claim handoff remains staff reviewed.</QualityRow>
-        </QualityList>
+        </CatchGap>
       </Panel>
     </AdminWorkspace>
   ),

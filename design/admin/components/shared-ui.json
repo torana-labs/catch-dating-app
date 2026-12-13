@@ -45,26 +45,6 @@
       "componentId": "catch.typography"
     },
     {
-      "id": "shared_admin_field_grid",
-      "kind": "feature-component",
-      "owner": "features/organizers",
-      "source": "admin/src/shared/ui/AdminPrimitives/data.tsx",
-      "exportName": "AdminFieldGrid",
-      "css": [
-        "admin/src/styles.css"
-      ],
-      "preview": {
-        "status": "ready",
-        "story": "admin/src/stories/AdminPrimitives.stories.tsx",
-        "exportName": "AdminFieldGridStory",
-        "states": [
-          "two-column",
-          "three-column"
-        ]
-      },
-      "notes": "Admin UI part, rendered only by features/organizers since the old Users page retired (#1553); awaits its D18 move into @catch/web-ui. It has deterministic preview coverage in admin/src/stories/AdminPrimitives.stories.tsx."
-    },
-    {
       "id": "shared_admin_form",
       "kind": "shared-primitive",
       "owner": "shared/ui",
@@ -292,25 +272,6 @@
       },
       "notes": "Shared admin UI primitive covered by the operations primitives Storybook workbench. Phase 7d: Titled container with icon and action: the contained recipe of catch.section (aliases SectionPanel, TitledSection). D13 makes its box a CatchSurface recipe.",
       "componentId": "catch.section"
-    },
-    {
-      "id": "shared_quality_list",
-      "kind": "feature-component",
-      "owner": "features/events",
-      "source": "admin/src/shared/ui/AdminPrimitives/data.tsx",
-      "exportName": "QualityList",
-      "css": [
-        "admin/src/styles.css"
-      ],
-      "preview": {
-        "status": "ready",
-        "story": "admin/src/stories/AdminPrimitives.stories.tsx",
-        "exportName": "QualityListStory",
-        "states": [
-          "rows"
-        ]
-      },
-      "notes": "Admin UI part, rendered only by features/events since the old Users page retired (#1553); awaits its D18 move into @catch/web-ui. It has deterministic preview coverage in admin/src/stories/AdminPrimitives.stories.tsx."
     },
     {
       "id": "shared_quality_row",

@@ -927,7 +927,7 @@ const componentFamilies = [
       },
     ],
     createElementPattern: null,
-    guidance: "Use the surface FieldGrid/AdminFieldGrid primitive instead of rendering a field layout grid directly.",
+    guidance: "Use the surface FieldGrid primitive, or in Admin a CatchStack row (direction=\"row\" equal collapseBelow), instead of rendering a field layout grid directly.",
   },
   {
     family: "website-operational-step-rail",
@@ -1281,7 +1281,7 @@ const componentFamilies = [
       },
     ],
     createElementPattern: null,
-    guidance: "Use QualityList instead of rendering admin quality-list containers directly.",
+    guidance: "Use CatchGap or CatchSection from @catch/web-ui instead of rendering admin quality-list containers directly.",
   },
   {
     family: "admin-filter-bar",
