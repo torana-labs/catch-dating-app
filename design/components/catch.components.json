@@ -21399,8 +21399,7 @@
         "AdaptiveLayout",
         "SizeClassBuilder",
         "BreakpointBuilder",
-        "AdaptiveTabScaffold",
-        "HostAppShell"
+        "AdaptiveTabScaffold"
       ],
       "absorbs": [
         "CatchNavigationViewport"
