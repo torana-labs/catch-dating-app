@@ -10114,21 +10114,27 @@
         ]
       },
       "react": {
-        "symbol": "ToggleGroupControl",
-        "file": "packages/web-ui/src/primitives.tsx",
-        "api": "headless-control",
+        "symbol": "CatchChoiceInput",
+        "file": "packages/web-ui/src/components/CatchChoiceInput.tsx",
+        "api": "styled",
         "storybook": {
           "status": "ready",
-          "story": "packages/web-ui/src/primitives.stories.tsx",
-          "exportName": "Toggle",
+          "story": "packages/web-ui/src/components/CatchChoiceInput.stories.tsx",
+          "exportName": "Contract",
           "states": [
-            "labelled-group"
+            "single",
+            "multiple",
+            "disabled",
+            "described",
+            "segmented",
+            "long-copy"
           ]
         },
-        "notes": "Shared labelled-group semantics for one-of-many choice groups; the admin segmented-control adapter and the website choice grids render it. SelectControl is the native select the admin segmented control falls back to on narrow screens.",
+        "notes": "The styled choice group, as in Flutter: the choice, described, form and segmented recipes share cardinality and callbacks. ToggleGroupControl, ToggleButtonControl and SelectControl are its headless parts, which the admin segmented-control adapter renders, with the native select on narrow screens.",
         "additionalSymbols": [
           "SelectControl",
-          "ToggleButtonControl"
+          "ToggleButtonControl",
+          "ToggleGroupControl"
         ]
       },
       "design": {
