@@ -32,10 +32,6 @@
   /* The token set has no informational status role yet; this deepens the
    * padel teal toward ink so a filled signal bar keeps its contrast. */
   --info: color-mix(in srgb, var(--catch-activity-padel-accent) 70%, var(--catch-color-light-ink));
-  --chart-1: var(--catch-color-light-positive-text);
-  --chart-2: var(--catch-color-light-affinity-text);
-  --chart-3: var(--catch-color-light-attention-text);
-  --chart-4: var(--catch-color-light-ink2);
   --marketing-event-accent: var(--catch-activity-singles-mixer-accent);
   --marketing-feature-accent: var(--catch-activity-padel-accent);
   --sidebar-bg: var(--catch-color-dark-surface);
@@ -400,77 +396,6 @@ select {
   grid-column: 1;
 }
 
-.admin-trend-series {
-  display: grid;
-  gap: var(--catch-space-micro10);
-  margin: 0;
-}
-
-.admin-trend-series svg {
-  width: 100%;
-  height: 220px;
-  overflow: visible;
-}
-
-.admin-trend-axis {
-  stroke: var(--line-strong);
-  stroke-width: 1;
-  vector-effect: non-scaling-stroke;
-}
-
-.admin-trend-line {
-  fill: none;
-  stroke-width: 2.25;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  vector-effect: non-scaling-stroke;
-}
-
-.admin-trend-line-1,
-.admin-trend-swatch-1 {
-  stroke: var(--chart-1);
-  background: var(--chart-1);
-}
-
-.admin-trend-line-2,
-.admin-trend-swatch-2 {
-  stroke: var(--chart-2);
-  background: var(--chart-2);
-}
-
-.admin-trend-line-3,
-.admin-trend-swatch-3 {
-  stroke: var(--chart-3);
-  background: var(--chart-3);
-}
-
-.admin-trend-line-4,
-.admin-trend-swatch-4 {
-  stroke: var(--chart-4);
-  background: var(--chart-4);
-}
-
-.admin-trend-series figcaption {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--catch-space-s2) var(--catch-space-s4);
-  color: var(--muted);
-  font-size: var(--catch-typography-web-status-size);
-  font-weight: var(--catch-typography-brand-kicker-weight);
-}
-
-.admin-trend-series figcaption span {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--catch-space-micro6);
-}
-
-.admin-trend-swatch {
-  width: 9px;
-  height: 9px;
-  border-radius: var(--catch-radius-pill);
-}
-
 .workbench-empty {
   display: flex;
   align-items: center;
@@ -562,19 +487,6 @@ select {
 .publishing-form {
   display: grid;
   gap: var(--catch-space-s3);
-}
-
-.form-grid {
-  display: grid;
-  gap: var(--catch-space-micro10);
-}
-
-.form-grid.two {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-
-.form-grid.three {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
 .empty-editor {
@@ -699,8 +611,7 @@ th {
   text-transform: uppercase;
 }
 
-.signals,
-.quality-list {
+.signals {
   display: grid;
   gap: var(--catch-space-s3);
 }
@@ -1808,10 +1719,6 @@ th {
   .event-supply-review-grid {
     grid-template-columns: minmax(0, 1fr);
   }
-
-  .form-grid.three {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
 }
 
 @media (max-width: 820px) {
@@ -1828,9 +1735,7 @@ th {
   .marketing-image-controls,
   .marketing-post-board,
   .marketing-step-strip,
-  .marketing-studio-summary,
-  .form-grid.two,
-  .form-grid.three {
+  .marketing-studio-summary {
     grid-template-columns: 1fr;
   }
 }

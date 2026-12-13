@@ -2,6 +2,8 @@ import {
   CatchBadge,
   CatchField,
   CatchLegacyText,
+  CatchStack,
+  CatchGap,
 } from "@catch/web-ui";
 import {useState} from "react";
 import type {Meta, StoryObj} from "@storybook/react-vite";
@@ -25,7 +27,6 @@ import {
   AdminCard,
   AdminCardList,
   AdminEyebrow,
-  AdminFieldGrid,
   AdminForm,
   AdminIconButton,
   AdminLinkButton,
@@ -45,7 +46,6 @@ import {
   CheckboxField,
   EmptyState,
   PageHeader,
-  QualityList,
   QualityRow,
   SegmentedControl,
   SelectableCardButton,
@@ -442,7 +442,7 @@ export const AdminFormStory: Story = {
   render: () => (
     <AdminWorkspace>
       <AdminForm onSubmit={(event) => event.preventDefault()}>
-        <AdminFieldGrid>
+        <CatchStack collapseBelow="medium" direction="row" equal gap={12}>
           <CatchField
             recipe="input"
             title="Organizer"
@@ -456,44 +456,11 @@ export const AdminFormStory: Story = {
             maxLines={3}
             value="Evidence verified."
           />
-        </AdminFieldGrid>
+        </CatchStack>
       </AdminForm>
       <AdminForm variant="publishing" onSubmit={(event) => event.preventDefault()}>
         <AdminButton variant="primary">Save publishing draft</AdminButton>
       </AdminForm>
-    </AdminWorkspace>
-  ),
-};
-
-export const AdminFieldGridStory: Story = {
-  name: "Field grid",
-  parameters: {
-    catchComponent: {
-      id: "shared_admin_field_grid",
-      states: ["two-column", "three-column"],
-    },
-  },
-  render: () => (
-    <AdminWorkspace>
-      <AdminFieldGrid>
-        <CatchField
-          recipe="input"
-          title="Name"
-          onChanged={() => undefined}
-          value="Moonmoth Social"
-        />
-        <CatchField
-          recipe="input"
-          title="Market"
-          onChanged={() => undefined}
-          value="San Francisco"
-        />
-      </AdminFieldGrid>
-      <AdminFieldGrid columns={3}>
-        <CatchField recipe="input" title="Status" onChanged={() => undefined} value="Ready" />
-        <CatchField recipe="input" title="Owner" onChanged={() => undefined} value="Ops" />
-        <CatchField recipe="input" title="Source" onChanged={() => undefined} value="Bridge" />
-      </AdminFieldGrid>
     </AdminWorkspace>
   ),
 };
@@ -615,12 +582,12 @@ export const AdminPanelStory: Story = {
   render: () => (
     <AdminWorkspace>
       <AdminPanel action={<AdminButton>Open</AdminButton>} icon={<ShieldCheck size={18} />} title="Publication guard">
-        <QualityList>
+        <CatchGap size="related">
           <QualityRow icon={<CheckCircle2 size={16} />} tone="success">
             <strong>Route contract</strong>
             <span>Canonical path is reserved.</span>
           </QualityRow>
-        </QualityList>
+        </CatchGap>
       </AdminPanel>
       <AdminPanel icon={<Sparkles size={18} />} span={2} title="Wide panel">
         <CatchLegacyText as="p" color="ink2" variant="bodyM">Spans the workbench grid.</CatchLegacyText>
@@ -725,30 +692,6 @@ export const AlertRowStory: Story = {
       <AlertRow icon={<FileWarning size={16} />} title="Warning" tone="warning">Missing source URL.</AlertRow>
       <AlertRow icon={<CheckCircle2 size={16} />} title="Success" tone="success">Ready to publish.</AlertRow>
       <AlertRow icon={<Lock size={16} />} title="Blocked" tone="blocked">Policy hold required.</AlertRow>
-    </AdminWorkspace>
-  ),
-};
-
-export const QualityListStory: Story = {
-  name: "Quality list",
-  parameters: {
-    catchComponent: {
-      id: "shared_quality_list",
-      states: ["rows"],
-    },
-  },
-  render: () => (
-    <AdminWorkspace>
-      <QualityList>
-        <QualityRow icon={<CheckCircle2 size={16} />} tone="success">
-          <strong>Route contract</strong>
-          <span>Canonical path verified.</span>
-        </QualityRow>
-        <QualityRow icon={<FileWarning size={16} />} tone="warning">
-          <strong>Claim CTA</strong>
-          <span>Owner proof required.</span>
-        </QualityRow>
-      </QualityList>
     </AdminWorkspace>
   ),
 };

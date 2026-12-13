@@ -7,6 +7,7 @@ import {
   CatchIndexRow,
   CatchMetaRow,
   CatchSection,
+  CatchStack,
   CatchLegacyText,
   type CatchMetaEntry,
 } from "@catch/web-ui";
@@ -18,7 +19,7 @@ import type {
   OrganizerType,
   OrganizerVerificationStatus,
 } from "../../../shared/types/adminTypes";
-import {AdminFieldGrid, selectOptions} from "../../../shared/ui/AdminPrimitives";
+import {selectOptions} from "../../../shared/ui/AdminPrimitives";
 import {
   emptyOrganizerOwnerLinkDraft,
   maxOrganizerOwnerLinks,
@@ -186,7 +187,7 @@ function OrganizerPageEditorForm({editor}: {editor: OrganizerPageEditorControlle
     <CatchGap size="majorSection">
       <CatchSection dividers="none" title="Who they are">
         <CatchGap size="section">
-          <AdminFieldGrid columns={2}>
+          <CatchStack collapseBelow="medium" direction="row" equal gap={12}>
             <CatchField errorText={errorOf("organizer-name")} onChanged={(value) => update("name", value)} recipe="input" title="Name" value={form.name} />
             <CatchField
               onChanged={(value) => update("organizerType", (value ?? "") as OrganizerType)}
@@ -195,14 +196,14 @@ function OrganizerPageEditorForm({editor}: {editor: OrganizerPageEditorControlle
               {...selectOptions([...organizerTypeOptions])}
               value={form.organizerType}
             />
-          </AdminFieldGrid>
+          </CatchStack>
           <CatchField
             onChanged={(value) => update("publicCategoryLabel", value)}
             recipe="input"
             title="Label shown instead (optional)"
             value={form.publicCategoryLabel}
           />
-          <AdminFieldGrid columns={2}>
+          <CatchStack collapseBelow="medium" direction="row" equal gap={12}>
             <CatchField
               errorText={errorOf("organizer-area")}
               helperText="Only an area we have checked."
@@ -218,7 +219,7 @@ function OrganizerPageEditorForm({editor}: {editor: OrganizerPageEditorControlle
               {...selectOptions(organizerLaunchMarketOptions)}
               value={form.location}
             />
-          </AdminFieldGrid>
+          </CatchStack>
           <CatchField onChanged={(value) => update("headline", value)} recipe="input" title="Headline" value={form.headline} />
           <CatchField errorText={errorOf("organizer-description")} maxLines={4} onChanged={(value) => update("description", value)} recipe="input" title="About" value={form.description} />
           <CatchField maxLines={3} onChanged={(value) => update("summary", value)} recipe="input" title="Short summary" value={form.summary} />
