@@ -203,7 +203,7 @@ function sampleEventEditor(overrides: Partial<EventPageEditorController> = {}): 
     form: {...formFromEventProfile(event), description: "Teams of up to six and five rounds."},
     update: noop,
     diffRows: [{field: "Description", before: event.description, after: "Teams of up to six and five rounds."}],
-    issues: [{id: "review-note", label: "Review note", detail: "Add a review note so the audited event save has context.", severity: "blocker"}],
+    issues: [{id: "review-note", label: "Note for the team", detail: "Save needs a note: say what you checked or changed. It's kept in History.", severity: "blocker"}],
     isSaving: false,
     canSave: false,
     save: async () => true,

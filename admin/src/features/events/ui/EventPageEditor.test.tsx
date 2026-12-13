@@ -47,9 +47,9 @@ describe("EventPageEditor", () => {
   it("lists what stops a save and what changed", () => {
     render(<eventPageEditorPanels.EventPageEditorSide editor={editor({
       diffRows: [{field: "Description", before: "Old", after: "New"}],
-      issues: [{id: "review-note", label: "Review note", detail: "Add a review note.", severity: "blocker"}],
+      issues: [{id: "review-note", label: "Note for the team", detail: "Add a note for the team.", severity: "blocker"}],
     })} />);
-    expect(screen.getByText("Add a review note.")).toBeTruthy();
+    expect(screen.getByText("Add a note for the team.")).toBeTruthy();
     expect(screen.getByText("Old → New")).toBeTruthy();
     expect(screen.queryByText("Ready to save")).toBeNull();
   });

@@ -53,7 +53,7 @@ describe("useEventPageEditorController", () => {
       expect(await result.current.save()).toBe(false);
     });
     expect(repository.saveEventProfile).not.toHaveBeenCalled();
-    expect(onError).toHaveBeenCalledWith(expect.stringContaining("review note"));
+    expect(onError).toHaveBeenCalledWith(expect.stringContaining("Save needs a note"));
 
     act(() => result.current.update("reviewNote", "Tidied the copy"));
     await waitFor(() => expect(result.current.canSave).toBe(true));
