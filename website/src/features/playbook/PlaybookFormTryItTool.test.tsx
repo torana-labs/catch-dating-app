@@ -1,5 +1,5 @@
 import {QueryClient, QueryClientProvider} from "@tanstack/react-query";
-import {act, cleanup, fireEvent, render as renderInto, within} from "@testing-library/react";
+import {act, cleanup, fireEvent, render as renderInto, waitFor, within} from "@testing-library/react";
 import {StrictMode, type ReactNode} from "react";
 import {afterEach, beforeEach, describe, expect, it, vi} from "vitest";
 import {applyBrand} from "@content/brand";
@@ -42,6 +42,12 @@ const band = () => within(document.getElementById("try")!);
 const settle = () => act(async () => {
   for (let i = 0; i < 5; i += 1) await new Promise((resolve) => setTimeout(resolve, 0));
 });
+/** Waits until the try band has drawn its form: under a loaded full run the
+ * reveal's content can take longer than settle's fixed ticks. */
+const bandReady = async () => {
+  await settle();
+  await waitFor(() => band().getByRole("textbox", {name: /Link to a Google Form/u}));
+};
 
 beforeEach(() => {
   readiness.extra = [];
@@ -54,7 +60,7 @@ afterEach(() => {
 
 async function bringForm(client: ReturnType<typeof scriptedTryItClient>, page: PlaybookPageDocument) {
   render(provideTryItDeps({client, wait: async () => undefined}, <PlaybookPage captures={{}} page={page} />));
-  await settle();
+  await bandReady();
   fireEvent.change(band().getByRole("textbox", {name: /Link to a Google Form/u}), {target: {value: fixtureFormTyped}});
   fireEvent.click(band().getByRole("button", {name: "Bring my form"}));
 }
@@ -127,7 +133,7 @@ describe("the Forms page's form tool (form.import-from-link)", () => {
       window.history.replaceState(null, "", `${formsPath}?tryit=forms`);
       const client = scriptedTryItClient({"form.import-from-link": {preview: [formFixtures.previewed]}});
       render(provideTryItDeps({client, wait: async () => undefined}, <PlaybookPage captures={{}} page={forms} />));
-      await settle();
+      await bandReady();
       expect(band().getByRole("form", {name: tryItCopy.tools.form.title})).toBeTruthy();
       fireEvent.change(band().getByRole("textbox", {name: /Link to a Google Form/u}), {target: {value: fixtureFormTyped}});
       fireEvent.click(band().getByRole("button", {name: "Bring my form"}));

@@ -1,9 +1,7 @@
 import type {Meta, StoryObj} from "@storybook/react-vite";
-import {
-  ToggleButtonControl,
-  ToggleGroupControl,
-  UiLabel,
-} from "./primitives";
+import {UiLabel} from "./primitives";
+import {ToggleButtonControl} from "./components/ToggleButtonControl";
+import {ToggleGroupControl} from "./components/ToggleGroupControl";
 import {ButtonControl} from "./components/ButtonControl";
 import {DataTableControl} from "./components/DataTableControl";
 import {EmptyStateControl} from "./components/EmptyStateControl";
