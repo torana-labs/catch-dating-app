@@ -567,8 +567,8 @@ export function validateOrganizerPublishingForm(
   if (options.requireReviewNote && !form.reviewNote.trim()) {
     issues.push({
       id: "review-note",
-      label: "Review note",
-      detail: "Explain what you verified or changed; this becomes the audited operator context.",
+      label: "Note for the team",
+      detail: "Save needs a note: say what you checked or changed. It's kept in History.",
       severity: "blocker",
       targetId: organizerPublishingFieldIds.reviewNote,
     });

@@ -175,7 +175,7 @@ function PictureRow({title, value, onChange}: {title: string; value: string; onC
 
 /** The form: who they are, how to reach them, where the page shows, and why it changed. */
 function OrganizerPageEditorForm({editor}: {editor: OrganizerPageEditorController}): ReactNode {
-  const {form, setForm, organizer, issues} = editor;
+  const {diffRows, form, setForm, organizer, issues} = editor;
   if (!form || !organizer) {
     return <CatchLegacyText as="p" color="ink2" variant="bodyM">Loading the organizer</CatchLegacyText>;
   }
@@ -302,7 +302,9 @@ function OrganizerPageEditorForm({editor}: {editor: OrganizerPageEditorControlle
           <CatchField onChanged={(value) => update("sourceSummary", value)} recipe="input" title="Where this came from" value={form.sourceSummary} />
           <CatchField
             errorText={errorOf("organizer-review-note")}
-            helperText="Kept in History. The organizer never sees it."
+            helperText={diffRows.length > 0 ? "Save needs this note. Kept in History; the organizer never sees it." :
+              "Kept in History. The organizer never sees it."}
+            required={diffRows.length > 0}
             maxLines={2}
             onChanged={(value) => update("reviewNote", value)}
             recipe="input"
