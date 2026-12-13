@@ -57,7 +57,9 @@ class CatchShellScope extends InheritedWidget {
 /// grounds. While the keyboard is up the bottom bar steps aside, and where the
 /// platform floats the bottom bar over the screen the shell reports how much
 /// it covers through [CatchShellScope], as it does to legacy screens through
-/// [CatchTabViewportScope].
+/// [CatchTabViewportScope]. The screen gets a semantics container of its
+/// own, so a route's modal barrier hides only the screen behind it and the
+/// navigation stays reachable to screen readers.
 ///
 /// The system's AppShell also slots the top bar, the dock and the body,
 /// because a web page has one of each. In Flutter the router's navigator is
@@ -112,7 +114,10 @@ class CatchAppShell extends StatelessWidget {
                 : anchored
                 ? CatchTabViewportScopePlacement.anchored
                 : CatchTabViewportScopePlacement.none,
-            child: child,
+            // Every route of a navigator child brings a modal barrier, which
+            // drops the semantics painted before it in its container. Its own
+            // container keeps the barrier from hiding the navigation.
+            child: Semantics(container: true, child: child),
           ),
         ),
       ),

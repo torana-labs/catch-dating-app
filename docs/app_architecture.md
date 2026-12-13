@@ -1417,7 +1417,7 @@ captures. Reference images alone cannot reopen or bypass this boundary.
 
 **Architecture boundaries**
 
-1. `HostAppShell` owns window class, global navigation chrome, and branch
+1. `HostShellScreen` owns window class, global navigation chrome, and branch
    selection. It does not own feature data, selected domain records, or
    workspace policy.
 2. Route screens own providers, URL/path state, selected record ids, async
@@ -3688,8 +3688,9 @@ Reference implementation:
 - `lib/pages/frame/app.dart` — shared locale delegates, supported locales, and role-aware
   app title;
 - `lib/routing/shell/app_shell.dart` and
-  `lib/routing/shell/host_app_shell.dart` — semantic navigation destinations
-  localized at render time;
+  `lib/routing/shell/host_shell_navigation.dart` (rendered by
+  `host_shell_screen.dart`) — semantic navigation destinations localized at
+  render time;
 - `packages/platform/lib/riverpod_ui/catch_notice_overlay.dart` — resolves notice dismiss copy
   at the app boundary;
 - presentation-state factories such as
