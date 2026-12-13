@@ -1,5 +1,6 @@
 import {
   CatchButton,
+  CatchField,
   CatchGap,
   CatchIndexRow,
   CatchMetaRow,
@@ -40,6 +41,10 @@ export interface OrganizerPageLinks {
   onOpenTerms: (() => void) | null;
   onCheckForEvents: () => void;
   isCheckingForEvents: boolean;
+  /** Pages to read instead of the organizer's own calendar links; empty reads those. */
+  eventLinks: string;
+  onEventLinksChanged: (value: string) => void;
+  eventLinksError: string | null;
   onBack: () => void;
   onTabChanged: (tab: OrganizerPageTab) => void;
   onOpenEvent: (source: "catch" | "imported", eventId: string) => void;
@@ -128,8 +133,21 @@ function tabBody(tab: OrganizerPageTab, overview: OrganizerOverview, links: Orga
     return {main: (
       <CatchGap size="related">
         {overview.organizer.publishStatus === "published" && overview.organizer.claimState === "unclaimed" ? (
-          <CatchButton label={links.isCheckingForEvents ? "Checking" : "Check for new events"}
-            onPressed={links.isCheckingForEvents ? null : links.onCheckForEvents} size="sm" variant="secondary" />
+          <CatchGap size="related">
+            <CatchField
+              errorText={links.eventLinksError}
+              helperText="Optional. Leave it empty to read the calendar links on the organizer's page."
+              inputHint="One link per line"
+              maxLines={3}
+              onChanged={links.onEventLinksChanged}
+              recipe="input"
+              title="Pages to read"
+              value={links.eventLinks}
+            />
+            <CatchButton label={links.isCheckingForEvents ? "Checking" : "Check for new events"}
+              onPressed={links.isCheckingForEvents || links.eventLinksError ? null : links.onCheckForEvents}
+              size="sm" variant="secondary" />
+          </CatchGap>
         ) : null}
         {links.eventsTab}
       </CatchGap>
