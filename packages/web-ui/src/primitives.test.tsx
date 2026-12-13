@@ -1,10 +1,8 @@
 import {fireEvent, render, screen} from "@testing-library/react";
 import {describe, expect, it, vi} from "vitest";
-import {
-  SelectControl,
-  ToggleButtonControl,
-  ToggleGroupControl,
-} from "./primitives";
+import {SelectControl} from "./components/SelectControl";
+import {ToggleButtonControl} from "./components/ToggleButtonControl";
+import {ToggleGroupControl} from "./components/ToggleGroupControl";
 import {ButtonControl} from "./components/ButtonControl";
 import {DataTableControl} from "./components/DataTableControl";
 import {EmptyStateControl} from "./components/EmptyStateControl";
