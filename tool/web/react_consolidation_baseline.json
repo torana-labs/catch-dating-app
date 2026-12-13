@@ -4,25 +4,15 @@
   "targetPhase": "docs/plans/ui_system_blueprint_and_conformance_audit.md#phase-7--cross-framework-conformance-react",
   "gates": {
     "library.t1_web": [
-      "catch.chip",
-      "catch.chip.field",
       "catch.control_shell",
-      "catch.icon_button",
-      "catch.search_field",
-      "catch.surface",
       "catch.typography"
     ],
     "library.priority_t2_web": [
       "catch.club_cover",
-      "catch.event_card",
       "catch.organizer_poster",
-      "catch.person_polaroid",
-      "catch.ticket"
+      "catch.person_polaroid"
     ],
     "library.headless_controls": [
-      "catch.chip",
-      "catch.chip.field",
-      "catch.toggle",
       "catch.typography"
     ],
     "library.cross_framework_parity": [
@@ -39,7 +29,6 @@
       "catch.screen_body",
       "catch.search_field",
       "catch.section",
-      "catch.surface",
       "catch.tab_rail",
       "catch.table",
       "catch.typography"
@@ -59,16 +48,10 @@
       "admin/src/shared/ui/AdminPrimitives/shell.tsx::AdminEyebrow",
       "admin/src/shared/ui/AdminPrimitives/shell.tsx::AdminSignInPanel",
       "admin/src/shared/ui/AdminPrimitives/workbench.tsx::EmptyState",
-      "packages/web-ui/src/components/CatchChoiceInput.tsx::CatchChoiceInput",
-      "website/src/shared/ui/primitives/actionControls.tsx::PlainButton",
       "website/src/shared/ui/primitives/actions.tsx::Button",
-      "website/src/shared/ui/primitives/actions.tsx::TextActionButton",
-      "website/src/shared/ui/primitives/actions2.tsx::DataTable",
       "website/src/shared/ui/primitives/eventRuntime.tsx::EventRuntimeLoading",
-      "website/src/shared/ui/primitives/eventRuntime.tsx::EventRuntimePracticeBanner",
       "website/src/shared/ui/primitives/feedback.tsx::EmptyState",
       "website/src/shared/ui/primitives/feedback.tsx::ProcessStatusPanel",
-      "website/src/shared/ui/primitives/forms.tsx::CheckboxField",
       "website/src/shared/ui/primitives/forms2.tsx::StepRail",
       "website/src/shared/ui/primitives/layout.tsx::UiLabel",
       "website/src/shared/ui/primitives/layout2.tsx::ChoiceCard",
@@ -170,37 +153,13 @@
       "admin/src/shared/ui/AdminPrimitives/shell.tsx::AdminSignInMeta",
       "admin/src/shared/ui/AdminPrimitives/shell.tsx::AdminWorkspace",
       "admin/src/shared/ui/AdminPrimitives/workbench.tsx::AdminEventSupplyEmptyState",
-      "packages/web-ui/src/motion.tsx::LottieAnimationControl",
       "website/src/shared/pendingRequest.tsx::PendingRequestProvider",
       "website/src/shared/query/queryClient.tsx::WebsiteQueryProvider",
       "website/src/shared/site/PageShell.tsx::PageShell",
-      "website/src/shared/ui/primitives/eventRuntime.tsx::EventRuntimeArrivalRing",
-      "website/src/shared/ui/primitives/eventRuntime.tsx::EventRuntimeFieldset",
-      "website/src/shared/ui/primitives/eventRuntime.tsx::EventRuntimeMission",
-      "website/src/shared/ui/primitives/eventRuntime.tsx::EventRuntimePrivacy",
       "website/src/shared/ui/primitives/eventRuntime.tsx::EventRuntimeRoomMap",
-      "website/src/shared/ui/primitives/eventRuntime.tsx::EventRuntimeStageMarquee",
       "website/src/shared/ui/primitives/feedback.tsx::MarketingConsentBannerShell",
       "website/src/shared/ui/primitives/feedback.tsx::RouteLoadingState",
       "website/src/shared/ui/primitives/forms.tsx::ClaimRequestForm",
-      "website/src/shared/ui/primitives/foundation.tsx::OperationalNote",
-      "website/src/shared/ui/primitives/host2.tsx::HostPreviewSection",
-      "website/src/shared/ui/primitives/host2.tsx::HostPreviewSectionHead",
-      "website/src/shared/ui/primitives/host3.tsx::HostApplicationCompletenessSummary",
-      "website/src/shared/ui/primitives/host3.tsx::HostApplicationPanel",
-      "website/src/shared/ui/primitives/host3.tsx::HostApplicationReviewCard",
-      "website/src/shared/ui/primitives/host3.tsx::HostApplicationReviewGrid",
-      "website/src/shared/ui/primitives/host3.tsx::HostApplicationShell",
-      "website/src/shared/ui/primitives/host3.tsx::HostApplicationStage",
-      "website/src/shared/ui/primitives/host3.tsx::HostApplicationSubmitted",
-      "website/src/shared/ui/primitives/host3.tsx::HostPreviewFaqList",
-      "website/src/shared/ui/primitives/legal.tsx::LegalDocument",
-      "website/src/shared/ui/primitives/legal.tsx::LegalDocumentContact",
-      "website/src/shared/ui/primitives/legal.tsx::LegalDocumentEffective",
-      "website/src/shared/ui/primitives/legal.tsx::LegalDocumentEyebrow",
-      "website/src/shared/ui/primitives/legal.tsx::LegalDocumentHeader",
-      "website/src/shared/ui/primitives/legal.tsx::LegalDocumentSections",
-      "website/src/shared/ui/primitives/legal.tsx::LegalDocumentSummary",
       "website/src/shared/ui/primitives/media.tsx::ActivityMark",
       "website/src/shared/ui/primitives/organizer3.tsx::ClaimFlowMain",
       "website/src/shared/ui/primitives/publicForms.tsx::PublicFormFileInput",
@@ -210,11 +169,6 @@
   "strandedByRetirement": {
     "screens.web_single_use_shared": {
       "website/src/shared/ui/primitives/forms.tsx::ClaimRequestForm": "CAT-256"
-    }
-  },
-  "acceptedDebt": {
-    "screens.web_adapters": {
-      "packages/web-ui/src/components/CatchChoiceInput.tsx::CatchChoiceInput": "#1670 due 2026-12-10"
     }
   }
 }
