@@ -42,7 +42,10 @@ How the fallback skips:
   dispatch the run title "<workflow name> (scheduled)". Their scheduled run
   starts with a read-only gate job (`tool/ci/scheduled_dispatch_gate.mjs`)
   that skips everything when a run with that title was dispatched since the
-  cron occurrence it stands for (from 10 minutes before it).
+  cron occurrence it stands for (from 10 minutes before it). If it cannot
+  read the runs (a rate limit, a GitHub error), it warns and lets the run
+  work: a second run is the lesser risk, since the deploy and the beta skip
+  unchanged work.
 - The CI nightly trigger, Test read map and Proof reuse daily already ran
   once a day through their gates; the Worker's dispatch is one more wake.
 - The watchdog is idempotent: its markers and concurrency group make a second

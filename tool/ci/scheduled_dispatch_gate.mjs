@@ -14,7 +14,10 @@
 // Needs GH_TOKEN, GITHUB_REPOSITORY, GITHUB_EVENT_NAME and, for a schedule
 // event, GITHUB_EVENT_PATH (its payload names the cron that fired); writes
 // run=true|false and reason=<text> to GITHUB_OUTPUT. Reads the Actions API,
-// writes nothing.
+// writes nothing. It fails open: when the read fails (a rate limit, a 5xx, a
+// network error), it warns and writes run=true, because skipping the day's
+// deploy, beta or validation is worse than running it twice, and the deploy
+// and the beta already skip work that is unchanged.
 import assert from "node:assert/strict";
 import {spawnSync} from "node:child_process";
 import fs from "node:fs";
@@ -83,26 +86,47 @@ function parseArgs(argv) {
   return args;
 }
 
+/**
+ * The decision for a scheduled run, reading its cron and the workflow's recent
+ * dispatches. Any failure to read them fails open: the run works.
+ *
+ * @param {object} input
+ * @param {() => {schedule?: string}} input.readPayload Reads the schedule event's payload.
+ * @param {(endpoint: string) => {workflow_runs?: object[]}} input.listRuns Reads one runs API endpoint.
+ */
+export function decideFromApi({repository, workflow, title, now, readPayload, listRuns}) {
+  let cron;
+  let runs;
+  try {
+    cron = readPayload().schedule;
+    // The occurrence can be the previous UTC day, and the dispatch a little before it.
+    const from = new Date(latestOccurrence(cron, now) - EARLY_MINUTES * MINUTE).toISOString().slice(0, 10);
+    runs = listRuns(`repos/${repository}/actions/workflows/${workflow}/runs?branch=main&event=workflow_dispatch&created=%3E%3D${from}&per_page=100`)
+      .workflow_runs ?? [];
+  } catch (error) {
+    const message = String(error?.message ?? error).split("\n").find((line) => line.trim()) ?? "unknown error";
+    return {run: true, failedOpen: true,
+      reason: `could not read the on-time dispatches (${message.trim()}), so this scheduled run does the work`};
+  }
+  return decideScheduledRun({event: "schedule", cron, title, runs, now});
+}
+
 function main() {
   const args = parseArgs(process.argv.slice(2));
   const repository = process.env.GITHUB_REPOSITORY;
   assert.match(repository ?? "", /^[\w.-]+\/[\w.-]+$/u, "GITHUB_REPOSITORY is required");
   const event = process.env.GITHUB_EVENT_NAME;
   const now = Date.now();
-  let decision;
-  if (event === "schedule") {
-    const payload = JSON.parse(fs.readFileSync(process.env.GITHUB_EVENT_PATH, "utf8"));
-    // The occurrence can be the previous UTC day, and the dispatch a little before it.
-    const from = new Date(latestOccurrence(payload.schedule, now) - EARLY_MINUTES * MINUTE).toISOString().slice(0, 10);
-    const listed = spawnSync("gh", ["api",
-      `repos/${repository}/actions/workflows/${args.workflow}/runs?branch=main&event=workflow_dispatch&created=%3E%3D${from}&per_page=100`],
-    {encoding: "utf8", maxBuffer: 16 * 1024 * 1024});
-    assert.equal(listed.status, 0, listed.stderr);
-    const runs = JSON.parse(listed.stdout).workflow_runs ?? [];
-    decision = decideScheduledRun({event, cron: payload.schedule, title: args.title, runs, now});
-  } else {
-    decision = decideScheduledRun({event, title: args.title, runs: [], now});
-  }
+  const decision = event !== "schedule" ? decideScheduledRun({event, title: args.title, runs: [], now}) :
+    decideFromApi({repository, workflow: args.workflow, title: args.title, now,
+      readPayload: () => JSON.parse(fs.readFileSync(process.env.GITHUB_EVENT_PATH, "utf8")),
+      listRuns: (endpoint) => {
+        const listed = spawnSync("gh", ["api", endpoint], {encoding: "utf8", maxBuffer: 16 * 1024 * 1024});
+        if (listed.error) throw listed.error;
+        if (listed.status !== 0) throw new Error(listed.stderr || `gh api exited ${listed.status}`);
+        return JSON.parse(listed.stdout);
+      }});
+  if (decision.failedOpen) console.log(`::warning title=On-time dispatch check failed::${decision.reason}`);
   console.log(`${decision.run ? "Run" : "Skip"}: ${decision.reason}`);
   if (process.env.GITHUB_OUTPUT) {
     fs.appendFileSync(process.env.GITHUB_OUTPUT, `run=${decision.run}\nreason=${decision.reason}\n`);

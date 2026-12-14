@@ -5,7 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import test from "node:test";
 import {fileURLToPath} from "node:url";
-import {EARLY_MINUTES, decideScheduledRun, latestOccurrence, scheduledTitle} from "./scheduled_dispatch_gate.mjs";
+import {EARLY_MINUTES, decideFromApi, decideScheduledRun, latestOccurrence, scheduledTitle} from "./scheduled_dispatch_gate.mjs";
 
 const script = fileURLToPath(new URL("./scheduled_dispatch_gate.mjs", import.meta.url));
 const workflow = (name) => fs.readFileSync(new URL(`../../.github/workflows/${name}`, import.meta.url), "utf8");
@@ -60,6 +60,34 @@ test("a simulated week: the Worker dispatches on time, and every late fallback s
     if (decide(fallback, runs).run) worked.push(fallback);
   }
   assert.deepEqual(worked, ["2026-12-18T09:43:00.000Z"]);
+});
+
+test("a failed read fails open: the scheduled run works and the reason names the error", () => {
+  const input = {repository: "example-org/example-repo", workflow: "backend-deploy.yml", title, now: at("2026-12-15T09:40:00Z"),
+    readPayload: () => ({schedule: cron})};
+  // A good read still decides as usual, from the right window.
+  const asked = [];
+  const skipped = decideFromApi({...input, listRuns: (endpoint) => {
+    asked.push(endpoint);
+    return {workflow_runs: [dispatched("2026-12-14T21:13:02Z")]};
+  }});
+  assert.equal(skipped.run, false);
+  assert.deepEqual(asked, ["repos/example-org/example-repo/actions/workflows/backend-deploy.yml/runs?branch=main&event=workflow_dispatch&created=%3E%3D2026-12-14&per_page=100"]);
+  for (const [label, override, pattern] of [
+    ["a rate limit", {listRuns: () => { throw new Error("gh: API rate limit exceeded (HTTP 403)\nmore detail"); }},
+      /\(gh: API rate limit exceeded \(HTTP 403\)\)/u],
+    ["a server error", {listRuns: () => { throw new Error("HTTP 502: Bad Gateway"); }}, /HTTP 502: Bad Gateway/u],
+    ["a garbled response", {listRuns: () => JSON.parse("<html>")}, /JSON/u],
+    ["an unreadable payload", {readPayload: () => { throw new Error("ENOENT: no such file"); }}, /ENOENT/u],
+    ["a payload with no cron", {readPayload: () => ({}), listRuns: () => ({workflow_runs: []})}, /daily/u],
+  ]) {
+    const decision = decideFromApi({...input, listRuns: () => ({workflow_runs: []}), ...override});
+    assert.equal(decision.run, true, label);
+    assert.equal(decision.failedOpen, true, label);
+    assert.match(decision.reason, /^could not read the on-time dispatches \(.+\), so this scheduled run does the work$/u, label);
+    assert.match(decision.reason, pattern, label);
+    assert.doesNotMatch(decision.reason, /\n/u, label);
+  }
 });
 
 test("latestOccurrence reads daily crons only", () => {
@@ -147,6 +175,16 @@ console.log(JSON.stringify({workflow_runs: JSON.parse(process.env.FAKE_RUNS)}));
     // A dispatch lists nothing.
     assert.deepEqual(fs.readFileSync(path.join(dir, "calls"), "utf8").trim().split("\n"), Array(2).fill(
       `repos/example-org/example-repo/actions/workflows/backend-deploy.yml/runs?branch=main&event=workflow_dispatch&created=%3E%3D${from}&per_page=100`));
+    // gh failing (a rate limit, a 5xx, no network) fails open: run=true, a warning, exit 0.
+    fs.writeFileSync(path.join(bin, "gh"), "#!/bin/sh\necho 'HTTP 503: Service Unavailable' >&2\nexit 1\n", {mode: 0o755});
+    const output = path.join(dir, "out-failed");
+    const failed = spawnSync(process.execPath, [script, "--workflow", "backend-deploy.yml", "--title", title], {encoding: "utf8",
+      env: {...process.env, PATH: `${bin}${path.delimiter}${process.env.PATH}`, GITHUB_REPOSITORY: "example-org/example-repo",
+        GITHUB_EVENT_NAME: "schedule", GITHUB_EVENT_PATH: event, GITHUB_OUTPUT: output}});
+    assert.equal(failed.status, 0, failed.stderr);
+    assert.match(failed.stdout, /^::warning title=On-time dispatch check failed::could not read the on-time dispatches \(HTTP 503: Service Unavailable\)/mu);
+    assert.equal(fs.readFileSync(output, "utf8"),
+      "run=true\nreason=could not read the on-time dispatches (HTTP 503: Service Unavailable), so this scheduled run does the work\n");
     const bad = spawnSync(process.execPath, [script, "--workflow", "a b", "--title", title], {encoding: "utf8"});
     assert.notEqual(bad.status, 0);
   } finally {
