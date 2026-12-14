@@ -67,7 +67,7 @@ function setup({nominator = true, limited = false} = {}) {
 
 test("a nominator's links become credited nominations and an acknowledgement", async () => {
   const t = setup();
-  const message = receipt("https://www.instagram.com/moonmoth.example?igsh=abc\nlu.ma/calendar/bandra-runs Pune crowd");
+  const message = receipt("https://www.instagram.com/moonmoth.example?igsh=abc\nlu.ma/calendar/moonmoth-runs Pune crowd");
   assert.equal(await t.route(message), "nomination");
   const stored = t.requests();
   assert.equal(stored.length, 2);
@@ -79,7 +79,7 @@ test("a nominator's links become credited nominations and an acknowledgement", a
   assert.equal(t.replies[0].kind, "nomination_queued");
   assert.equal(t.replies[0].sourceEventId, message.eventId);
   assert.ok(t.replies[0].body.includes(`Queued 2 organizers for an ${BRAND.name} listing: @moonmoth.example, ` +
-    "luma.com/calendar/bandra-runs"));
+    "luma.com/calendar/moonmoth-runs"));
   // A redelivery queues nothing new.
   await t.route({...message});
   assert.equal(t.requests().length, 2);

@@ -20,7 +20,7 @@
         {
           "heading": "Who operates {{brand.name}}",
           "paragraphs": [
-            "{{brand.name}} is operated by {{brand.operator.legalName}} (\"{{brand.name}}\", \"we\", \"us\", or \"our\"). This policy applies when you use {{brand.web.domain}}, a {{brand.name}} application, an organizer or event page, a host tool, or our support channels."
+            "{{brand.name}} is operated by {{brand.operator.legalName}} (\"{{brand.name}}\", \"we\", \"us\", or \"our\"). This policy applies when you use {{brand.web.domain}}, an {{brand.name}} application, an organizer or event page, a host tool, or our support channels."
           ]
         },
         {
@@ -253,7 +253,7 @@
         {
           "heading": "Event and registration problems",
           "paragraphs": [
-            "Check whether the page labels the event as a {{brand.name}} event or an external event. For an external event, contact its organizer or ticket provider about entry, schedule, cancellation, payment, or refunds. Send {{brand.name}} the page URL if a date, venue, registration link, price, or organizer fact appears wrong. For a paid ticket bought through {{brand.name}} checkout, the Refund and cancellation policy explains when you can cancel and how refunds are paid."
+            "Check whether the page labels the event as an {{brand.name}} event or an external event. For an external event, contact its organizer or ticket provider about entry, schedule, cancellation, payment, or refunds. Send {{brand.name}} the page URL if a date, venue, registration link, price, or organizer fact appears wrong. For a paid ticket bought through {{brand.name}} checkout, the Refund and cancellation policy explains when you can cancel and how refunds are paid."
           ],
           "links": [
             {
