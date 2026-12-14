@@ -45,8 +45,13 @@ class _StyleBindings extends RecursiveAstVisitor<void> {
 
 bool _styleMember(SimpleIdentifier name, String owner, String source) {
   final element = name.element?.baseElement;
-  return element?.enclosingElement?.name == owner &&
-      isMaterialLibraryFile(element?.library?.uri.toString(), source);
+  final uri = element?.library?.uri.toString();
+  // A bare file name is a Material library file, found in the SDK copy or in
+  // material_ui; anything else is matched as the full library URI.
+  final matches = source.contains(':')
+      ? uri == source
+      : isMaterialLibraryFile(uri, source);
+  return element?.enclosingElement?.name == owner && matches;
 }
 
 ({Expression target, SimpleIdentifier name})? _styleProperty(Expression? node) {
