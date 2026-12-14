@@ -1,6 +1,7 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_button.dart';
 import 'package:catch_ui/src/foundations/catch_root.dart';
+import 'package:catch_ui/src/patterns/catch_screen.dart';
 import 'package:catch_ui/src/primitives/catch_surface.dart';
 import 'package:catch_ui/src/primitives/catch_text_input.dart';
 import 'package:flutter/material.dart';
@@ -24,6 +25,8 @@ class CatchDockAction {
     this.icon,
     this.loading = false,
     this.emphasis = CatchDockActionEmphasis.primary,
+    this.accentColor,
+    this.key,
   });
 
   final String label;
@@ -37,6 +40,13 @@ class CatchDockAction {
 
   /// The primary action only.
   final CatchDockActionEmphasis emphasis;
+
+  /// The primary action only: a fill the caller resolved, such as an event's
+  /// activity colour, in place of [emphasis].
+  final Color? accentColor;
+
+  /// The action's button, for tests and analytics.
+  final Key? key;
 }
 
 /// The one-line note above a pane dock's actions ("Why? Only your team sees
@@ -67,11 +77,18 @@ class CatchDockNote {
 /// and the actions: the refusing action as a quiet danger button, the
 /// secondary, then the primary. Inside a CatchScreen the dock sits below the
 /// body, so the body never runs under it. A [header] sits above the actions
-/// in every placement: an offline notice, upload progress.
+/// in every placement: an offline notice, upload progress; a [footer] sits
+/// below them: a footnote. Past a fifth of the screen height, at large text,
+/// the header and the footer scroll rather than take the screen.
+///
+/// The bar and the pane are one surface with the page: they paint the ground
+/// of the page above them (from [CatchScreenScope]) through the home
+/// indicator to the bottom edge, and draw their top hairline only while the
+/// body's content runs on beneath them, as iOS bottom bars do.
 class CatchDock extends StatelessWidget {
   const CatchDock({
     super.key,
-    required this.primary,
+    required CatchDockAction this.primary,
     this.secondary,
     this.summary,
     this.placement = CatchDockPlacement.auto,
@@ -79,9 +96,27 @@ class CatchDock extends StatelessWidget {
     this.note,
     this.next,
     this.header,
-  });
+    this.footer,
+  }) : child = null;
 
-  final CatchDockAction primary;
+  /// The dock's surface around controls the caller lays out: a demo console,
+  /// a member count beside two actions. Use the default constructor whenever
+  /// the dock is one primary action.
+  const CatchDock.custom({
+    super.key,
+    required Widget this.child,
+    this.placement = CatchDockPlacement.auto,
+    this.header,
+    this.footer,
+  }) : primary = null,
+       secondary = null,
+       summary = null,
+       danger = null,
+       note = null,
+       next = null;
+
+  /// Null only in [CatchDock.custom].
+  final CatchDockAction? primary;
   final CatchDockAction? secondary;
 
   /// Before the primary: a price, a date, a count. It replaces the secondary
@@ -103,6 +138,12 @@ class CatchDock extends StatelessWidget {
   /// send".
   final Widget? header;
 
+  /// Below the actions: a footnote such as "Free to join, leave anytime".
+  final Widget? footer;
+
+  /// [CatchDock.custom]: the controls in place of the actions.
+  final Widget? child;
+
   /// [placement] resolved against the CatchRoot size class.
   CatchDockPlacement placementOf(BuildContext context) =>
       placement != CatchDockPlacement.auto
@@ -121,20 +162,65 @@ class CatchDock extends StatelessWidget {
       CatchWindowSize.medium => GeneratedCatchLayoutTokens.gutterMedium,
       CatchWindowSize.expanded => GeneratedCatchLayoutTokens.gutterExpanded,
     };
-    final hairline = Border(top: BorderSide(color: tokens.line));
+    final screen = CatchScreenScope.maybeOf(context);
+    // The page's own ground, or nothing until the page reports it: the
+    // scaffold behind the dock then shows through, which is the same colour.
+    final surface = BoxDecoration(
+      color: screen?.ground,
+      border: screen?.contentBelow ?? false
+          ? Border(top: BorderSide(color: tokens.line))
+          : null,
+    );
+    final primary = this.primary;
     final secondary = this.secondary;
     final danger = this.danger;
     final note = this.note;
     final lead = place == CatchDockPlacement.pane ? next ?? summary : summary;
-    final header = this.header;
-    final accent = primary.emphasis == CatchDockActionEmphasis.accent
+    // The dock's own text must not take the screen at large text sizes: past
+    // a fifth of the screen height it scrolls, and its scrolling is its own.
+    final textBound = BoxConstraints(
+      maxHeight: MediaQuery.sizeOf(context).height / 5,
+    );
+    final [header, footer] = [
+      for (final slot in [this.header, this.footer])
+        slot == null
+            ? null
+            : NotificationListener<ScrollNotification>(
+                onNotification: (_) => true,
+                child: ConstrainedBox(
+                  constraints: textBound,
+                  child: SingleChildScrollView(primary: false, child: slot),
+                ),
+              ),
+    ];
+    final accent =
+        primary?.accentColor == null &&
+            primary?.emphasis == CatchDockActionEmphasis.accent
         ? CatchRootScope.maybeOf(context)?.format ?? CatchFormat.games
         : null;
+    final primaryButton = primary == null
+        ? null
+        : CatchButton(
+            key: primary.key,
+            label: primary.label,
+            onPressed: primary.onPressed,
+            size: place == CatchDockPlacement.pane
+                ? CatchButtonSize.md
+                : CatchButtonSize.lg,
+            fullWidth: place != CatchDockPlacement.pane,
+            accentColor: primary.accentColor,
+            backgroundColor: accent?.accent,
+            foregroundColor: accent?.ink,
+            status: primary.loading
+                ? CatchButtonStatus.loading
+                : CatchButtonStatus.idle,
+            leading: primary.icon == null ? null : Icon(primary.icon),
+          );
 
     if (place == CatchDockPlacement.pane) {
       return DecoratedBox(
         key: const ValueKey<String>('catch_dock.pane'),
-        decoration: BoxDecoration(color: tokens.ground, border: hairline),
+        decoration: surface,
         child: Padding(
           padding: EdgeInsets.fromLTRB(
             CatchSpacing.s6,
@@ -157,56 +243,49 @@ class CatchDock extends StatelessWidget {
                     hintText: note.placeholder,
                   ),
                 ),
-              Wrap(
-                alignment: WrapAlignment.spaceBetween,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                spacing: CatchSpacing.s3,
-                runSpacing: CatchSpacing.s3,
-                children: [
-                  ?lead,
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    spacing: CatchSpacing.s2,
-                    children: [
-                      if (danger != null)
-                        CatchButton(
-                          label: danger.label,
-                          onPressed: danger.onPressed,
-                          variant: CatchButtonVariant.quiet,
-                          size: CatchButtonSize.md,
-                          foregroundColor: tokens.deepCoral,
-                        ),
-                      if (secondary != null)
-                        CatchButton(
-                          label: secondary.label,
-                          onPressed: secondary.onPressed,
-                          variant: CatchButtonVariant.secondary,
-                          size: CatchButtonSize.md,
-                        ),
-                      CatchButton(
-                        label: primary.label,
-                        onPressed: primary.onPressed,
-                        size: CatchButtonSize.md,
-                        backgroundColor: accent?.accent,
-                        foregroundColor: accent?.ink,
-                        status: primary.loading
-                            ? CatchButtonStatus.loading
-                            : CatchButtonStatus.idle,
-                        leading: primary.icon == null
-                            ? null
-                            : Icon(primary.icon),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
+              if (primaryButton == null)
+                ?child
+              else
+                Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: CatchSpacing.s3,
+                  runSpacing: CatchSpacing.s3,
+                  children: [
+                    ?lead,
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      spacing: CatchSpacing.s2,
+                      children: [
+                        if (danger != null)
+                          CatchButton(
+                            key: danger.key,
+                            label: danger.label,
+                            onPressed: danger.onPressed,
+                            variant: CatchButtonVariant.quiet,
+                            size: CatchButtonSize.md,
+                            foregroundColor: tokens.deepCoral,
+                          ),
+                        if (secondary != null)
+                          CatchButton(
+                            key: secondary.key,
+                            label: secondary.label,
+                            onPressed: secondary.onPressed,
+                            variant: CatchButtonVariant.secondary,
+                            size: CatchButtonSize.md,
+                          ),
+                        primaryButton,
+                      ],
+                    ),
+                  ],
+                ),
+              ?footer,
             ],
           ),
         ),
       );
     }
 
-    final card = place == CatchDockPlacement.card;
     final first = lead != null
         ? Padding(
             padding: const EdgeInsetsDirectional.only(end: CatchSpacing.s2),
@@ -215,24 +294,32 @@ class CatchDock extends StatelessWidget {
         : secondary == null
         ? null
         : CatchButton(
+            key: secondary.key,
             label: secondary.label,
             onPressed: secondary.onPressed,
             variant: CatchButtonVariant.quiet,
             size: CatchButtonSize.lg,
           );
-    final primaryButton = CatchButton(
-      label: primary.label,
-      onPressed: primary.onPressed,
-      size: CatchButtonSize.lg,
-      fullWidth: true,
-      backgroundColor: accent?.accent,
-      foregroundColor: accent?.ink,
-      status: primary.loading
-          ? CatchButtonStatus.loading
-          : CatchButtonStatus.idle,
-      leading: primary.icon == null ? null : Icon(primary.icon),
-    );
-    if (card) {
+    // The summary or secondary takes its own width, up to half the bar; the
+    // primary fills the rest.
+    final actions = primaryButton == null
+        ? child!
+        : LayoutBuilder(
+            builder: (context, constraints) => Row(
+              spacing: CatchSpacing.micro10,
+              children: [
+                if (first != null)
+                  ConstrainedBox(
+                    constraints: BoxConstraints(
+                      maxWidth: constraints.maxWidth / 2,
+                    ),
+                    child: first,
+                  ),
+                Expanded(child: primaryButton),
+              ],
+            ),
+          );
+    if (place == CatchDockPlacement.card) {
       return Padding(
         key: const ValueKey<String>('catch_dock.card'),
         padding: EdgeInsets.fromLTRB(
@@ -247,14 +334,23 @@ class CatchDock extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             mainAxisSize: MainAxisSize.min,
             spacing: CatchSpacing.micro10,
-            children: [?header, ?first, primaryButton],
+            children: [
+              ?header,
+              if (primaryButton == null)
+                actions
+              else ...[
+                ?first,
+                primaryButton,
+              ],
+              ?footer,
+            ],
           ),
         ),
       );
     }
     return DecoratedBox(
       key: const ValueKey<String>('catch_dock.bar'),
-      decoration: BoxDecoration(color: tokens.ground, border: hairline),
+      decoration: surface,
       child: Padding(
         padding: EdgeInsets.fromLTRB(
           gutter,
@@ -262,30 +358,11 @@ class CatchDock extends StatelessWidget {
           gutter,
           safeBottom + CatchSpacing.s2,
         ),
-        // The summary or secondary takes its own width, up to half the bar;
-        // the primary fills the rest.
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
           spacing: CatchSpacing.s2,
-          children: [
-            ?header,
-            LayoutBuilder(
-              builder: (context, constraints) => Row(
-                spacing: CatchSpacing.micro10,
-                children: [
-                  if (first != null)
-                    ConstrainedBox(
-                      constraints: BoxConstraints(
-                        maxWidth: constraints.maxWidth / 2,
-                      ),
-                      child: first,
-                    ),
-                  Expanded(child: primaryButton),
-                ],
-              ),
-            ),
-          ],
+          children: [?header, actions, ?footer],
         ),
       ),
     );

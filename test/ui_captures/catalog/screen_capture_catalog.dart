@@ -112,6 +112,8 @@ import 'package:catch_dating_app/explore/presentation/explore_feed_providers.dar
 import 'package:catch_dating_app/explore/presentation/explore_feed_view_model.dart';
 import 'package:catch_dating_app/explore/presentation/explore_map_screen.dart';
 import 'package:catch_dating_app/explore/presentation/explore_screen.dart';
+import 'package:catch_dating_app/routing/shell/adaptive_tab_scaffold.dart';
+import 'package:catch_dating_app/routing/shell/app_shell.dart';
 import 'package:catch_dating_app/explore/presentation/explore_view_model.dart';
 import 'package:catch_dating_app/explore/presentation/widgets/featured_event_poster.dart';
 import 'package:catch_dating_app/hosts/create/create_basics_screen.dart';
@@ -9834,6 +9836,19 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     ),
   ),
   memberEventDiscoveryCapture,
+  // Explore for a signed-out guest inside the tab shell, with the shell
+  // anchored Continue with phone dock below it.
+  ScreenCaptureEntry(
+    id: 'explore_signed_out_shell',
+    routeIds: const <String>['exploreScreen'],
+    device: CaptureDevice.iphone17Pro,
+    providerOverrides: memberEventDiscoveryCapture.providerOverrides,
+    builder: (context) => const AdaptiveTabScaffold(
+      activeIndex: 1,
+      anchoredFallback: GuestAuthCtaBar(),
+      body: ExploreScreen(),
+    ),
+  ),
   ScreenCaptureEntry(
     id: 'explore_cover_contrast_floor',
     routeIds: const <String>['exploreScreen'],
