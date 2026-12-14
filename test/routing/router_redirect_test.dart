@@ -733,18 +733,6 @@ void main() {
       }
     });
 
-    test('booking-ready users are sent to profile completion for filters', () {
-      expect(
-        _redirect(
-          uidAsync: const AsyncData(_testUid),
-          userProfileAsync: AsyncData(_bookingReadyUser()),
-          location: Routes.filtersScreen.path,
-          matchedLocation: Routes.filtersScreen.path,
-        ),
-        startsWith('/onboarding?intent=complete-profile'),
-      );
-    });
-
     test('booking-ready users may hit the retired catches hub redirect', () {
       expect(
         _redirect(

@@ -83,12 +83,9 @@ history (history may keep uncapped list; the cap applies to inline
 previews). `ReviewHistoryRowSkeleton` follows. Stars stay ink (already
 aligned).
 
-### N2. Filters screen adopts the flat form grammar `[codex]`
+### N2. Filters screen adopts the flat form grammar — retired
 
-`FiltersSection` (swipes/filters_screen.dart) boxes its filter groups.
-Migrate to the settings/profile-edit grammar: `CatchSection.fieldRows` +
-flush rows + hairline dividers. Coordinate with the screen's outstanding
-gutter-scanner HIGH findings (same file) — fix both in one pass.
+The Filters screen was removed (#1129), so there is nothing to migrate.
 
 ### N3. Calendar stats header flattens to a metric strip `[codex]`
 

@@ -20,8 +20,6 @@
     "profilePrompts",
     "profilePhotos",
     "interestedInGenders",
-    "minAgePreference",
-    "maxAgePreference",
     "languages",
     "activityPreferences",
     "prefsNewCatches",
@@ -185,12 +183,14 @@
       "type": "integer",
       "minimum": 18,
       "maximum": 99,
+      "description": "Retired with the Filters screen (#1129). Current app builds neither write nor read it; released builds may still write it, so it stays accepted. Only Cross Paths eligibility still reads it, as 18 to 99 when absent.",
       "x-catch-ownership": "client-writable"
     },
     "maxAgePreference": {
       "type": "integer",
       "minimum": 18,
       "maximum": 99,
+      "description": "Retired with the Filters screen (#1129). Current app builds neither write nor read it; released builds may still write it, so it stays accepted. Only Cross Paths eligibility still reads it, as 18 to 99 when absent.",
       "x-catch-ownership": "client-writable"
     },
     "height": {

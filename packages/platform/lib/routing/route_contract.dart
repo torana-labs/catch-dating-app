@@ -18,7 +18,6 @@ enum Routes {
     '/saved-events/organizers/:organizerId/events/:eventId',
     AppRouteAudience.consumer,
   ),
-  filtersScreen('/filters', AppRouteAudience.consumer),
   dashboardEventDetailScreen(
     '/dashboard/organizers/:organizerId/events/:eventId',
     AppRouteAudience.consumer,

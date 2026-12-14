@@ -1,11 +1,7 @@
-import 'dart:math' as math;
-
 import 'package:catch_l10n/generated/structured_domain_copy.g.dart';
 import 'package:catch_platform/schema_contracts/generated/profile_schema_contracts.g.dart';
 
 const minimumProfileAge = schemaMinimumProfileAge;
-const preferredMatchAgeOpenEndedDisplayAge = 60;
-const maximumPreferredMatchAge = schemaMaximumPreferredMatchAge;
 const minimumHeightCm = schemaMinimumHeightCm;
 const maximumHeightCm = schemaMaximumHeightCm;
 const defaultHeightCm = 170;
@@ -204,40 +200,3 @@ String? validateOptionalHeightCm(int? heightCm) {
 
 int normalizeHeightCm(int? heightCm) =>
     (heightCm ?? defaultHeightCm).clamp(minimumHeightCm, maximumHeightCm);
-
-({int minAge, int maxAge}) normalizeAgePreferenceRange({
-  required int minAgePreference,
-  required int maxAgePreference,
-  int minimumAge = minimumProfileAge,
-  int maximumAge = maximumPreferredMatchAge,
-}) {
-  final normalizedMin = math
-      .min(minAgePreference, maxAgePreference)
-      .clamp(minimumAge, maximumAge);
-  final normalizedMax = math
-      .max(minAgePreference, maxAgePreference)
-      .clamp(normalizedMin, maximumAge);
-
-  return (minAge: normalizedMin, maxAge: normalizedMax);
-}
-
-String formatPreferredMatchAge(int age) =>
-    age >= preferredMatchAgeOpenEndedDisplayAge
-    ? '$preferredMatchAgeOpenEndedDisplayAge+'
-    : '$age';
-
-int preferredMatchAgeStorageValue(int displayAge) =>
-    displayAge >= preferredMatchAgeOpenEndedDisplayAge
-    ? maximumPreferredMatchAge
-    : displayAge;
-
-String formatPreferredMatchAgeRange({
-  required int minAgePreference,
-  required int maxAgePreference,
-}) {
-  final range = normalizeAgePreferenceRange(
-    minAgePreference: minAgePreference,
-    maxAgePreference: maxAgePreference,
-  );
-  return '${range.minAge} – ${formatPreferredMatchAge(range.maxAge)}';
-}

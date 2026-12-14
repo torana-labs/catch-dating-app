@@ -2,8 +2,10 @@ import type {UserProfileDocument} from "./generated/firestoreAdminTypes";
 
 /**
  * Returns whether two complete profiles satisfy each other's gender and age
- * preferences. This is the canonical server predicate for both post-event
- * Catch and pre-event Cross Paths; callers still own their lifecycle rules.
+ * preferences. Pre-event Cross Paths uses it; callers still own their
+ * lifecycle rules. The after-event list stopped filtering on preferences with
+ * the Filters screen (#1129), and current app builds no longer store the age
+ * range, so an absent range means 18 to 99.
  */
 export function isReciprocallyEligible(params: {
   viewer: UserProfileDocument;
@@ -50,8 +52,10 @@ function normalizedAgeRange(profile: UserProfileDocument): {
   min: number;
   max: number;
 } {
-  const lower = Math.min(profile.minAgePreference, profile.maxAgePreference);
-  const upper = Math.max(profile.minAgePreference, profile.maxAgePreference);
+  const minPreference = profile.minAgePreference ?? 18;
+  const maxPreference = profile.maxAgePreference ?? 99;
+  const lower = Math.min(minPreference, maxPreference);
+  const upper = Math.max(minPreference, maxPreference);
   const min = Math.max(18, Math.min(99, lower));
   const max = Math.max(min, Math.min(99, upper));
   return {min, max};

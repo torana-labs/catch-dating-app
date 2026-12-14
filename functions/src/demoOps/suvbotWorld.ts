@@ -969,8 +969,6 @@ function castUserDoc(params: {
     })),
     city: market.marketId,
     interestedInGenders: ALL_GENDERS,
-    minAgePreference: 18,
-    maxAgePreference: 99,
     ...(persona.heightCm !== null ? {height: persona.heightCm} : {}),
     ...(persona.occupation ? {occupation: persona.occupation} : {}),
     ...(persona.company ? {company: persona.company} : {}),

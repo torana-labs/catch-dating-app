@@ -195,7 +195,6 @@ class _EventRecapScreenState extends ConsumerState<EventRecapScreen> {
               Routes.eventChatScreen.name,
               pathParameters: {'eventId': eventId},
             ),
-            onFilters: () => context.pushNamed(Routes.filtersScreen.name),
             onPick: _pick,
             onRetryPeople: () => _retryRosterProfiles(ready.people.attendeeIds),
             onFinishProfile: () => context.push(
@@ -345,7 +344,6 @@ class EventRecapReadyBody extends StatelessWidget {
     required this.state,
     required this.onRate,
     required this.onOpenChat,
-    required this.onFilters,
     required this.onPick,
     required this.onRetryPeople,
     required this.onFinishProfile,
@@ -362,7 +360,6 @@ class EventRecapReadyBody extends StatelessWidget {
   final Set<String> pendingPicks;
   final ValueChanged<int>? onRate;
   final VoidCallback onOpenChat;
-  final VoidCallback onFilters;
   final ValueChanged<String> onPick;
   final VoidCallback onRetryPeople;
   final VoidCallback onFinishProfile;
@@ -509,12 +506,6 @@ class EventRecapReadyBody extends StatelessWidget {
         CatchSection.divided(
           title: l10n.afterEventStayInTouchTitle,
           first: true,
-          trailing: CatchButton(
-            label: l10n.afterEventFilters,
-            variant: CatchButtonVariant.secondary,
-            size: CatchButtonSize.sm,
-            onPressed: onFilters,
-          ),
           children: [
             CatchStack(
               gap: CatchStackGap.g4,

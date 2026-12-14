@@ -18,32 +18,6 @@ void main() {
       expect(isAtLeastAge(DateTime(2008, 4, 23), today: today), isFalse);
     });
 
-    test('normalizes reversed and out-of-range age preferences', () {
-      expect(
-        normalizeAgePreferenceRange(minAgePreference: 40, maxAgePreference: 20),
-        (minAge: 20, maxAge: 40),
-      );
-      expect(
-        normalizeAgePreferenceRange(
-          minAgePreference: 12,
-          maxAgePreference: 120,
-        ),
-        (minAge: 18, maxAge: 99),
-      );
-    });
-
-    test('formats open ended preferred match age as 60 plus', () {
-      expect(
-        formatPreferredMatchAgeRange(
-          minAgePreference: 18,
-          maxAgePreference: 99,
-        ),
-        '18 – 60+',
-      );
-      expect(preferredMatchAgeStorageValue(59), 59);
-      expect(preferredMatchAgeStorageValue(60), 99);
-    });
-
     test('validates shared profile input fields', () {
       expect(
         validateRequiredProfileName('', label: 'Name'),

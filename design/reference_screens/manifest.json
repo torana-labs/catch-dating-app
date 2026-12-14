@@ -1499,45 +1499,6 @@
       "notes": "Canonical Auth OTP Claude template reference for advisory comparison against auth_otp_entry light captures rendered on the claude-phone-390x812 device. 2026-07-03 reference addition: exported from the current 03 OTP handoff panel with tool/design/export_reference_screen.mjs using onboarding_v2.step=3 and the established 390x812 clip. The reference is registered to expose drift; production currently renders a vertically centered auth frame and empty OTP cells while the handoff models top chrome/back button and prefilled digits."
     },
     {
-      "id": "screen.filters.preferences.default_preferences",
-      "screenId": "screen.filters.preferences",
-      "stateId": "default_preferences",
-      "captureId": "filters_preferences",
-      "theme": "light",
-      "textScale": 1,
-      "device": {
-        "id": "claude-phone-390x812",
-        "width": 390,
-        "height": 812,
-        "pixelRatio": 1
-      },
-      "referencePath": "design/reference_screens/screen.filters.preferences/default_preferences.png",
-      "maskPath": "design/reference_screens/screen.filters.preferences/masks.json",
-      "source": {
-        "kind": "claude",
-        "id": "claude.filters-preferences",
-        "path": "/Users/suvratgarg/Downloads/Catch Design System (2)/templates/catch-settings/Settings.dc.html",
-        "exportedAt": "2026-06-22",
-        "exportTool": "Google Chrome headless screenshot + CDP clip",
-        "viewport": {
-          "width": 900,
-          "height": 920
-        },
-        "crop": {
-          "x": 44,
-          "y": 40,
-          "width": 390,
-          "height": 812
-        }
-      },
-      "thresholds": {
-        "perChannelDelta": 16,
-        "maxMismatchRatio": 0.18,
-        "maxMeanDelta": 18
-      },
-      "notes": "Canonical Filters default-preferences Claude template reference for advisory comparison against filters_preferences light captures rendered on the design-phone device. 2026-06-25 non-host reference batch: within advisory threshold; mismatch 5.55%, meanDelta 8.24, maxDelta 244, masked 68820."
-    },
-    {
       "id": "screen.host.club.detail.host_public_view",
       "screenId": "screen.host.club.detail",
       "stateId": "host_public_view",

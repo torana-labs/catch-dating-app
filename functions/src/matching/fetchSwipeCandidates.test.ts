@@ -179,7 +179,9 @@ function harness(overrides: Record<string, FakeData | undefined> = {}) {
   };
 }
 
-test("returns only eligible candidates in attendance order", async () => {
+// Gender and age preferences no longer filter the list (#1129): everyone
+// who came with a complete profile appears, minus picks and blocks.
+test("returns every complete attendee in attendance order", async () => {
   const {deps, rateLimitCalls} = harness({
     "eventBookings/event-1_runner-7": participation(
       "runner-7",
@@ -218,7 +220,7 @@ test("returns only eligible candidates in attendance order", async () => {
       gender: "woman",
       interestedInGenders: ["woman"],
     }),
-    "publicProfiles/runner-5": publicProfile("Not reciprocal", 29),
+    "publicProfiles/runner-5": publicProfile("Also interested in women", 29),
     "eventBookings/event-1_runner-6": participation(
       "runner-6",
       "2026-05-02T03:00:00.000Z"
@@ -227,7 +229,13 @@ test("returns only eligible candidates in attendance order", async () => {
       gender: "woman",
       dateOfBirth: ts("1980-01-01T00:00:00.000Z"),
     }),
-    "publicProfiles/runner-6": publicProfile("Outside age range", 46),
+    "publicProfiles/runner-6": publicProfile("Older guest", 46),
+    "eventBookings/event-1_runner-8": participation(
+      "runner-8",
+      "2026-05-02T03:05:00.000Z"
+    ),
+    "users/runner-8": profile({profileComplete: false}),
+    "publicProfiles/runner-8": publicProfile("Incomplete", 30),
   });
 
   const result = await fetchSwipeCandidatesHandler(
@@ -238,7 +246,7 @@ test("returns only eligible candidates in attendance order", async () => {
   assert.deepEqual(rateLimitCalls, ["runner-1:fetchSwipeCandidates"]);
   assert.deepEqual(
     result.profiles.map((candidate) => candidate.uid),
-    ["runner-7", "runner-2"]
+    ["runner-7", "runner-2", "runner-5", "runner-6"]
   );
 });
 
@@ -370,8 +378,6 @@ function profile(overrides: FakeData = {}): FakeData {
     gender: "woman",
     interestedInGenders: ["man"],
     dateOfBirth: ts("1997-01-01T00:00:00.000Z"),
-    minAgePreference: 24,
-    maxAgePreference: 35,
     ...overrides,
   };
 }

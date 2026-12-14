@@ -61,13 +61,6 @@
       "reason": "Covered by screen.event.detail as the alias route for Event Detail."
     },
     {
-      "routeId": "filtersScreen",
-      "status": "contracted",
-      "priority": "P2",
-      "reason": "Covered by screen.filters.preferences as the Catches filters preference route.",
-      "screenId": "screen.filters.preferences"
-    },
-    {
       "routeId": "dashboardEventDetailScreen",
       "status": "contracted",
       "priority": "P1",

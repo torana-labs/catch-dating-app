@@ -247,11 +247,10 @@ abstract class UserProfile with _$UserProfile {
     double? latitude,
     double? longitude,
 
-    // Matching preferences are required only for social capabilities. Minimal
-    // accounts can follow organizers and book unrestricted events without them.
+    // Who the guest is interested in, asked at sign-up. Social features and
+    // cohort-balanced events read it; minimal accounts can follow organizers
+    // and book unrestricted events without it.
     @Default([]) List<Gender> interestedInGenders,
-    @Default(18) int minAgePreference,
-    @Default(maximumPreferredMatchAge) int maxAgePreference,
 
     // Background (optional)
     int? height,

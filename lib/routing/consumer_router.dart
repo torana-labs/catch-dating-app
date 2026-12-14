@@ -31,7 +31,6 @@ import 'package:catch_dating_app/routing/shell/app_shell.dart';
 import 'package:catch_dating_app/safety/presentation/messaging_permissions_screen.dart';
 import 'package:catch_dating_app/safety/presentation/settings_screen.dart';
 import 'package:catch_dating_app/swipes/presentation/event_recap_screen.dart';
-import 'package:catch_dating_app/swipes/presentation/filters_screen.dart';
 import 'package:catch_dating_app/user_profile/presentation/form_profile_review_screen.dart';
 import 'package:catch_dating_app/user_profile/presentation/form_profiles_screen.dart';
 import 'package:catch_dating_app/user_profile/presentation/profile_screen.dart';
@@ -123,11 +122,6 @@ GoRouter consumerGoRouter(Ref ref) {
         path: Routes.savedEventDetailScreen.path,
         name: Routes.savedEventDetailScreen.name,
         builder: (context, state) => _eventDetailScreen(state),
-      ),
-      GoRoute(
-        path: Routes.filtersScreen.path,
-        name: Routes.filtersScreen.name,
-        builder: (context, state) => const FiltersScreen(),
       ),
       GoRoute(
         path: Routes.swipeHubScreen.path,

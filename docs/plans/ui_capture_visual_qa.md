@@ -50,7 +50,6 @@ Notes:
 | Capture | Status | Consumer | Remaining action |
 |---|---|---|---|
 | `auth_phone_entry` | review-only | Review | Add an OTP-state variant only if auth-flow review needs it. |
-| `filters_preferences` | review-only | Review | Keep sparse unless filters get a broader preference surface. |
 | `create_club_basics` | fixture-needs-data | Review | Seed draft/initial form data once form fixture hooks exist. |
 | `edit_club_basics` | fixture-needs-data | Review | Add deterministic club image/photo state. |
 | `host_post_event_report` | marketing-candidate | Review + marketing | Light mode is useful; tune/check dark-mode contrast before using dark output externally. |

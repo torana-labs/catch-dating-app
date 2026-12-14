@@ -216,7 +216,7 @@ export function reviewedUserProfile(input: {
     dateOfBirth: Timestamp.fromDate(birthday), gender: reviewed.gender,
     phoneNumber: phone, email: "", profileComplete: false,
     profilePhotos: [], profilePrompts: [], interestedInGenders: [],
-    minAgePreference: 18, maxAgePreference: 99, languages: [],
+    languages: [],
     activityPreferences: {running: {paceMinSecsPerKm: 300,
       paceMaxSecsPerKm: 420, preferredDistances: [], runningReasons: [],
       preferredRunTimes: [], version: 0}}, prefsNewCatches: false,

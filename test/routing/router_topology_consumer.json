@@ -9,7 +9,6 @@
     {"name":"calendarEventDetailScreen","path":"/calendar/organizers/:organizerId/events/:eventId","parent":null,"shell":null},
     {"name":"savedEventsScreen","path":"/saved-events","parent":null,"shell":null},
     {"name":"savedEventDetailScreen","path":"/saved-events/organizers/:organizerId/events/:eventId","parent":null,"shell":null},
-    {"name":"filtersScreen","path":"/filters","parent":null,"shell":null},
     {"name":"swipeHubScreen","path":"/catches","parent":null,"shell":null},
     {"name":"dashboardEventDetailScreen","path":"/dashboard/organizers/:organizerId/events/:eventId","parent":null,"shell":null},
     {"name":"paymentHistoryScreen","path":"/payment-history","parent":null,"shell":null},

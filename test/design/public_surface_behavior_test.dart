@@ -97,7 +97,6 @@ void main() {
         case 'app.privateConsumerRoots':
         case 'app.ownAccountRoutes':
         case 'app.eventSuccessCompanion':
-        case 'app.socialConsumerRoutes':
         case 'app.onboarding':
           _verifyRouteGuard(
             surface: appSurfaces.singleWhere(

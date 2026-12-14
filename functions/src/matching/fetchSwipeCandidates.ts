@@ -23,8 +23,6 @@ import {
   fetchUidsBlockedWithViewer,
 } from "../shared/candidateVisibility";
 import {checkRateLimit as defaultCheckRateLimit} from "../shared/rateLimit";
-import {isReciprocallyEligible} from
-  "../shared/relationshipEligibility";
 import {requireDoc, validateCallableWithAjv} from "../shared/validation";
 import {normalizeEventIdPayload} from "../events/eventPayloadNormalization";
 import {isDeckEraDecision} from "./deckEraDecision";
@@ -130,22 +128,20 @@ export async function fetchSwipeCandidatesHandler(
   const candidateUserSnaps = await Promise.all(
     visibleIds.map((uid) => db.collection("users").doc(uid).get())
   );
-  const reciprocalIds = visibleIds.filter((uid, index) => {
+  // Everyone who came and has a complete profile is listed. The age-range
+  // and gender filters went with the Filters screen (#1129).
+  const completeIds = visibleIds.filter((uid, index) => {
     const snap = candidateUserSnaps[index];
     if (!snap.exists) return false;
     const candidate = requireDoc<UserProfileDocument>(
       snap,
       "UserProfileDocument"
     );
-    return candidate.profileComplete === true && isReciprocallyEligible({
-      viewer,
-      candidate,
-      nowMillis,
-    });
+    return candidate.profileComplete === true;
   });
-  if (reciprocalIds.length === 0) return emptyResponse();
+  if (completeIds.length === 0) return emptyResponse();
 
-  const profiles = await fetchCandidatePublicProfiles(db, reciprocalIds);
+  const profiles = await fetchCandidatePublicProfiles(db, completeIds);
   return validatedResponse({profiles});
 }
 

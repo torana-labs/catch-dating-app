@@ -199,8 +199,6 @@ export function newAccountProfile(name: string, phone: string): Profile {
     profilePhotos: [],
     profilePrompts: [],
     interestedInGenders: [],
-    minAgePreference: 18,
-    maxAgePreference: 99,
     languages: [],
     activityPreferences: {
       running: {

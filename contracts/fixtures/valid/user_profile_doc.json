@@ -47,8 +47,6 @@
   "latitude": 22.7196,
   "longitude": 75.8577,
   "interestedInGenders": ["woman"],
-  "minAgePreference": 24,
-  "maxAgePreference": 34,
   "height": 180,
   "occupation": "Founder",
   "company": "Catch",

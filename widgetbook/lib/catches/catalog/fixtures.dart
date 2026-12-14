@@ -44,7 +44,6 @@ class WidgetbookCatchesRecapReadyBodyPreview extends StatelessWidget {
         state: ready,
         onRate: _ignoreInt,
         onOpenChat: _ignore,
-        onFilters: _ignore,
         onPick: widgetbookIgnoreString,
         onRetryPeople: _ignore,
         onFinishProfile: _ignore,

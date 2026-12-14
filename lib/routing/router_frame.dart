@@ -447,13 +447,6 @@ String? appRedirect({
     return _resumeDestination(uri);
   }
 
-  if (_requiresSocialProfile(matchedLocation) &&
-      !userProfile.hasSocialReadyProfileOn(today)) {
-    return profileCompletionLocation(
-      from: _pendingDestination(uri: uri, matchedLocation: matchedLocation),
-    );
-  }
-
   if (onLoading || onStart || onAuth || onOnboarding) {
     return _resumeDestination(uri);
   }
@@ -471,10 +464,3 @@ bool _isOwnAccountRoute(String path) =>
     RegExp(
       r'^/events/[^/]+/chat(?:/profile|/people(?:/[^/]+)?)?$',
     ).hasMatch(path);
-
-// The after-event screen (rating, group chat, follow, next event) and the
-// retired deck address that redirects to it are for everyone who came; only
-// its Stay in touch picks need a social profile, and that section asks for
-// one itself.
-bool _requiresSocialProfile(String matchedLocation) =>
-    matchedLocation == Routes.filtersScreen.path;

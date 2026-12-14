@@ -22,7 +22,6 @@
         "app.savedEvents",
         "app.privateConsumerRoots",
         "app.eventSuccessCompanion",
-        "app.socialConsumerRoutes",
         "app.onboarding",
         "app.ownAccountRoutes"
       ],
@@ -4722,131 +4721,6 @@
       }
     },
     {
-      "id": "app.socialConsumerRoutes",
-      "platform": "app",
-      "coverageKind": "routeGuard",
-      "invariantDimensions": [
-        "organizer.claimState",
-        "organizer.verificationStatus"
-      ],
-      "compositionIds": [
-        "designParity.appAsyncStates"
-      ],
-      "elements": [
-        {
-          "id": "route.access",
-          "kind": "routeGuard",
-          "description": "Authentication and profile-readiness route guard."
-        }
-      ],
-      "coverageRationale": "People filters require a social-ready profile in addition to authentication.",
-      "routeIds": [
-        "filtersScreen"
-      ],
-      "screenIds": [
-        "screen.filters.preferences"
-      ],
-      "decisionDimensions": [
-        "viewer.session",
-        "viewer.profileReadiness"
-      ],
-      "excludedDecisionValues": {
-        "viewer.session": {},
-        "viewer.profileReadiness": {}
-      },
-      "configurations": [
-        {
-          "id": "app.socialConsumerRoutes.resolving",
-          "values": {
-            "viewer.session": "resolving",
-            "viewer.profileReadiness": "notApplicable"
-          },
-          "expectations": {
-            "route.access": {
-              "disposition": "routeLoadingRedirect"
-            }
-          },
-          "implementationStatus": "verified",
-          "proofHarnessIds": [
-            "app.publicSurfaceBehavior"
-          ]
-        },
-        {
-          "id": "app.socialConsumerRoutes.guest",
-          "values": {
-            "viewer.session": "guest",
-            "viewer.profileReadiness": "notApplicable"
-          },
-          "expectations": {
-            "route.access": {
-              "disposition": "routeSignInRedirect"
-            }
-          },
-          "implementationStatus": "verified",
-          "proofHarnessIds": [
-            "app.publicSurfaceBehavior"
-          ]
-        },
-        {
-          "id": "app.socialConsumerRoutes.incomplete",
-          "values": {
-            "viewer.session": "signedIn",
-            "viewer.profileReadiness": "incomplete"
-          },
-          "expectations": {
-            "route.access": {
-              "disposition": "routeProfileRedirect"
-            }
-          },
-          "implementationStatus": "verified",
-          "proofHarnessIds": [
-            "app.publicSurfaceBehavior"
-          ]
-        },
-        {
-          "id": "app.socialConsumerRoutes.bookingReady",
-          "values": {
-            "viewer.session": "signedIn",
-            "viewer.profileReadiness": "bookingReady"
-          },
-          "expectations": {
-            "route.access": {
-              "disposition": "routeProfileRedirect"
-            }
-          },
-          "implementationStatus": "verified",
-          "proofHarnessIds": [
-            "app.publicSurfaceBehavior"
-          ]
-        },
-        {
-          "id": "app.socialConsumerRoutes.socialReady",
-          "values": {
-            "viewer.session": "signedIn",
-            "viewer.profileReadiness": "socialReady"
-          },
-          "expectations": {
-            "route.access": {
-              "disposition": "routeAllowed"
-            }
-          },
-          "implementationStatus": "verified",
-          "proofHarnessIds": [
-            "app.publicSurfaceBehavior"
-          ]
-        }
-      ],
-      "evidence": [
-        {
-          "path": "lib/routing/router_frame.dart",
-          "contains": [
-            "bool _requiresSocialProfile",
-            "Routes.filtersScreen.path"
-          ]
-        }
-      ]
-    },
-    {
       "id": "app.onboarding",
       "platform": "app",
       "coverageKind": "routeGuard",
@@ -6750,7 +6624,6 @@
         "app.savedEvents",
         "app.privateConsumerRoots",
         "app.eventSuccessCompanion",
-        "app.socialConsumerRoutes",
         "app.onboarding",
         "app.ownAccountRoutes"
       ],
@@ -6832,11 +6705,6 @@
         "app.eventSuccessCompanion.incomplete",
         "app.eventSuccessCompanion.bookingReady",
         "app.eventSuccessCompanion.socialReady",
-        "app.socialConsumerRoutes.resolving",
-        "app.socialConsumerRoutes.guest",
-        "app.socialConsumerRoutes.incomplete",
-        "app.socialConsumerRoutes.bookingReady",
-        "app.socialConsumerRoutes.socialReady",
         "app.onboarding.resolving",
         "app.onboarding.guest",
         "app.onboarding.incomplete",

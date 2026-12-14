@@ -116,9 +116,6 @@ _UserProfile _$UserProfileFromJson(Map<String, dynamic> json) => _UserProfile(
           ?.map((e) => $enumDecode(_$GenderEnumMap, e))
           .toList() ??
       const [],
-  minAgePreference: (json['minAgePreference'] as num?)?.toInt() ?? 18,
-  maxAgePreference:
-      (json['maxAgePreference'] as num?)?.toInt() ?? maximumPreferredMatchAge,
   height: (json['height'] as num?)?.toInt(),
   occupation: json['occupation'] as String?,
   company: json['company'] as String?,
@@ -185,8 +182,6 @@ Map<String, dynamic> _$UserProfileToJson(
   'interestedInGenders': instance.interestedInGenders
       .map((e) => _$GenderEnumMap[e]!)
       .toList(),
-  'minAgePreference': instance.minAgePreference,
-  'maxAgePreference': instance.maxAgePreference,
   'height': instance.height,
   'occupation': instance.occupation,
   'company': instance.company,
