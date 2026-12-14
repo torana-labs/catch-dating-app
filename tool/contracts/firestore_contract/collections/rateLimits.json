@@ -2,6 +2,7 @@
   "id": "rateLimits",
   "path": "rateLimits/{docId}",
   "rulesMatch": "/rateLimits/{docId}",
+  "rulesTestFile": "functions/test/rules/server_only_collections.rules.test.cjs",
   "owner": "shared callable rate-limit middleware",
   "writerContext": "platform",
   "read": "server/admin only",

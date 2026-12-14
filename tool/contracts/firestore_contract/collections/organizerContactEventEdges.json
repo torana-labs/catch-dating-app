@@ -4,6 +4,7 @@
   "rulesMatch": "/organizerContactEventEdges/{edgeId}",
   "typescriptInterface": "OrganizerContactEventEdgeDocument",
   "dartModel": null,
+  "rulesTestFile": "functions/test/rules/server_only_collections.rules.test.cjs",
   "owner": "organizer audience projection",
   "writerContext": "organizers",
   "read": "server only; manager access is through CRM detail callables",
