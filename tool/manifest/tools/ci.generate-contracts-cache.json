@@ -28,7 +28,6 @@
     ".github/workflows/marketing-captures.yml",
     ".github/workflows/mobile-beta.yml",
     ".github/workflows/operations-ci.yml",
-    ".github/workflows/ops-seed-environment.yml",
     ".github/workflows/react-surface-validation.yml",
     ".github/workflows/release-readiness.yml",
     ".github/workflows/tools-ci.yml",

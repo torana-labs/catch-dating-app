@@ -2,6 +2,7 @@ import 'package:catch_dating_app/contexts/insights/parts/host_analytics_metric_t
 import 'package:catch_dating_app/contexts/insights/parts/host_analytics_night_row.dart';
 import 'package:catch_dating_app/contexts/insights/parts/host_analytics_source_meter.dart';
 import 'package:catch_dating_app/contexts/insights/parts/host_event_review_row.dart';
+import 'package:catch_kernel/brand.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/material.dart';
@@ -152,7 +153,7 @@ void main() {
 
     expect(find.text('Rhea K.'), findsOneWidget);
     expect(find.text('★★★★☆'), findsOneWidget);
-    expect(find.text('Booked on Catch'), findsOneWidget);
+    expect(find.text('Booked on ${Brand.name}'), findsOneWidget);
     expect(find.text('Hidden Name'), findsNothing);
     expect(find.text('A guest'), findsOneWidget);
   });

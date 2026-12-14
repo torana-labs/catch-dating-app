@@ -27,8 +27,6 @@ import type {
 } from "../shared/generated/recordEventInviteLinkOpenCallablePayload";
 import type {GetEventInviteLinkTokenCallablePayload} from
   "../shared/generated/getEventInviteLinkTokenCallablePayload";
-import type {RecordEventShareIntentCallablePayload} from
-  "../shared/generated/recordEventShareIntentCallablePayload";
 import type {ResolveEventInviteLandingCallablePayload} from
   "../shared/generated/resolveEventInviteLandingCallablePayload";
 import type {ResolveEventInviteLandingCallableResponse} from
@@ -46,9 +44,6 @@ import {
   validateRecordEventInviteLinkOpenCallablePayload,
 } from
   "../shared/generated/validators/recordEventInviteLinkOpenInput";
-import {
-  validateRecordEventShareIntentCallablePayload,
-} from "../shared/generated/validators/recordEventShareIntentInput";
 import {
   validateResolveEventInviteLandingCallablePayload,
 } from
@@ -98,7 +93,6 @@ const defaultDeps: EventInviteLinkDeps = {
 };
 
 const inviteTouchRetentionMillis = 30 * 24 * 60 * 60 * 1000;
-const shareIntentRetentionMillis = 90 * 24 * 60 * 60 * 1000;
 
 export async function createEventInviteLinkHandler(
   request: CallableRequest<unknown>,
@@ -272,7 +266,6 @@ export function hostInviteLinkDocuments(params: {
       attributionWindowEndsAt: params.attributionWindowEndsAt,
       openCount: 0,
       likelyHumanOpenCount: 0,
-      shareIntentCount: 0,
       verifiedRegistrationCount: 0,
       referredRegistrationCount: 0,
       referredCheckedInCount: 0,
@@ -466,7 +459,6 @@ export async function createAttendeeInviteLinkHandler(
       ),
       openCount: 0,
       likelyHumanOpenCount: 0,
-      shareIntentCount: 0,
       verifiedRegistrationCount: 0,
       referredRegistrationCount: 0,
       referredCheckedInCount: 0,
@@ -829,68 +821,6 @@ export async function resolveEventInviteLandingHandler(
   });
 }
 
-/** Records only a Catch-owned share action, never a claimed send. */
-export async function recordEventShareIntentHandler(
-  request: CallableRequest<unknown>,
-  deps: EventInviteLinkDeps = defaultDeps
-): Promise<{recorded: boolean}> {
-  const actorUid = requireAuth(request);
-  const payload = validateCallableWithAjv<
-    RecordEventShareIntentCallablePayload
-  >(
-    request,
-    validateRecordEventShareIntentCallablePayload,
-    normalizeInviteLinkPayload
-  );
-  const db = deps.firestore();
-  await deps.checkRateLimit(db, actorUid, "recordEventShareIntent", {
-    maxRequests: 60, windowMs: 60 * 1000,
-  });
-  const linkRef = db.collection("eventInviteLinks").doc(payload.inviteLinkId);
-  const now = deps.timestamp();
-  await db.runTransaction(async (tx) => {
-    const linkSnap = await tx.get(linkRef);
-    if (!linkSnap.exists) {
-      throw new HttpsError("not-found", "Invite link not found.");
-    }
-    const link = linkSnap.data() as EventInviteLinkDocument;
-    if (link.eventId !== payload.eventId || link.disabledAt != null) {
-      throw new HttpsError(
-        "failed-precondition",
-        "Invite link is unavailable."
-      );
-    }
-    const hostAuthorized = link.hostUid === actorUid;
-    const ownerAuthorized = link.ownerUid === actorUid;
-    if (!hostAuthorized && !ownerAuthorized) {
-      throw new HttpsError(
-        "permission-denied",
-        "Only this link's Host or attendee owner can record a share intent."
-      );
-    }
-    tx.create(db.collection("eventShareIntents").doc(), {
-      eventId: payload.eventId,
-      organizerId: link.organizerId,
-      inviteLinkId: payload.inviteLinkId,
-      actorUid,
-      actorKind: hostAuthorized && link.linkKind !== "attendeeReferrer" ?
-        "host" : "attendee",
-      surface: payload.surface,
-      creativeId: stringOrNull(payload.creativeId),
-      channelHint: payload.channelHint ?? null,
-      createdAt: now,
-      expiresAt: admin.firestore.Timestamp.fromMillis(
-        now.toMillis() + shareIntentRetentionMillis
-      ),
-    });
-    tx.update(linkRef, {
-      shareIntentCount: deps.increment(1),
-      updatedAt: deps.serverTimestamp(),
-    });
-  });
-  return {recorded: true};
-}
-
 export async function resolveInviteAttribution(params: {
   db: FirebaseFirestore.Firestore;
   eventId: string;
@@ -1113,7 +1043,7 @@ function inviteSourceLabel(
   event: EventDocument,
   destinationKind: NonNullable<EventInviteLinkDocument["destinationKind"]>
 ): string {
-  if (destinationKind !== "externalBooking") return "Catch";
+  if (destinationKind !== "externalBooking") return BRAND.name;
   const labels: Record<string, string> = {
     luma: "Luma",
     eventbrite: "Eventbrite",
@@ -1227,7 +1157,3 @@ export const recordEventInviteLinkOpen = onCall(appCheckCallableOptions, (
 export const resolveEventInviteLanding = onCall(appCheckCallableOptions, (
   request
 ) => resolveEventInviteLandingHandler(request));
-
-export const recordEventShareIntent = onCall(appCheckCallableOptions, (
-  request
-) => recordEventShareIntentHandler(request));

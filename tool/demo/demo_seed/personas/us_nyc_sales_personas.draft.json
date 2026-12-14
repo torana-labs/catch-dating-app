@@ -61,7 +61,7 @@
           "storagePath": "demo/sales-personas/us-nyc-v1/maya-shah/01-hero-portrait.jpg",
           "thumbnailStoragePath": "demo/sales-personas/us-nyc-v1/maya-shah/thumbs/01-hero-portrait.jpg",
           "scene": "Clear solo street portrait on the West Side Highway with soft daylight, tailored casual jacket, relaxed smile.",
-          "generationPrompt": "Photorealistic synthetic South Asian American woman, late twenties, 160 cm petite athletic build, dark shoulder-length hair, warm brown skin, natural makeup, dating app ready solo street portrait, West Side Highway morning light, no brand logos, no text.",
+          "generationPrompt": "Photorealistic synthetic South Asian American woman, late twenties, 160 cm petite athletic build, dark shoulder-length hair, warm brown skin, natural makeup, social app ready solo street portrait, West Side Highway morning light, no brand logos, no text.",
           "continuityNotes": "Keep the same petite height, face shape, hair length, and warm brown skin tone across the set."
         },
         {
@@ -76,7 +76,7 @@
           "storagePath": "demo/sales-personas/us-nyc-v1/maya-shah/02-sidewalk-coffee.jpg",
           "thumbnailStoragePath": "demo/sales-personas/us-nyc-v1/maya-shah/thumbs/02-sidewalk-coffee.jpg",
           "scene": "Casual coffee outside a bright Brooklyn cafe, ponytail, light jacket, natural candid energy.",
-          "generationPrompt": "Same synthetic woman as hero portrait, petite South Asian American woman, late twenties, holding iced coffee outside a Brooklyn cafe, natural candid dating app image, realistic street background, no logos, no text.",
+          "generationPrompt": "Same synthetic woman as hero portrait, petite South Asian American woman, late twenties, holding iced coffee outside a Brooklyn cafe, natural candid social app image, realistic street background, no logos, no text.",
           "continuityNotes": "Same face, hair color, body proportions, and understated style; different outfit but visibly same person."
         },
         {
@@ -106,7 +106,7 @@
           "storagePath": "demo/sales-personas/us-nyc-v1/maya-shah/04-riverside-run.jpg",
           "thumbnailStoragePath": "demo/sales-personas/us-nyc-v1/maya-shah/thumbs/04-riverside-run.jpg",
           "scene": "Casual riverside run candid, ponytail, light running layer, relaxed smile rather than race intensity.",
-          "generationPrompt": "Same synthetic woman as previous images, South Asian American, late twenties, petite athletic build, casual riverside run candid in New York, ponytail, light running layer, relaxed smile, dating app quality, no logos, no text.",
+          "generationPrompt": "Same synthetic woman as previous images, South Asian American, late twenties, petite athletic build, casual riverside run candid in New York, ponytail, light running layer, relaxed smile, social app quality, no logos, no text.",
           "continuityNotes": "Same person, same skin tone, same petite proportions; running should read as one hobby, not the entire identity."
         }
       ]
@@ -156,7 +156,7 @@
           "storagePath": "demo/sales-personas/us-nyc-v1/jordan-ellis/01-hero-track.jpg",
           "thumbnailStoragePath": "demo/sales-personas/us-nyc-v1/jordan-ellis/thumbs/01-hero-track.jpg",
           "scene": "Rooftop solo portrait in clean casual layers, city background, confident but approachable.",
-          "generationPrompt": "Photorealistic synthetic Black American man, early thirties, 183 cm tall lean athletic build, close-cropped hair, trimmed beard, warm smile, rooftop solo portrait with New York city background, natural light, dating app ready, no logos, no text.",
+          "generationPrompt": "Photorealistic synthetic Black American man, early thirties, 183 cm tall lean athletic build, close-cropped hair, trimmed beard, warm smile, rooftop solo portrait with New York city background, natural light, social app ready, no logos, no text.",
           "continuityNotes": "Keep tall proportions, beard shape, hair length, and face consistent across all images."
         },
         {
@@ -186,7 +186,7 @@
           "storagePath": "demo/sales-personas/us-nyc-v1/jordan-ellis/03-dinner-window.jpg",
           "thumbnailStoragePath": "demo/sales-personas/us-nyc-v1/jordan-ellis/thumbs/03-dinner-window.jpg",
           "scene": "Low-key dinner by a restaurant window, neat overshirt, direct eye contact, warm interior light.",
-          "generationPrompt": "Same synthetic man, Black American, early thirties, tall, close-cropped hair, trimmed beard, restaurant window dinner portrait, smart casual overshirt, warm light, dating profile quality, no logos, no text.",
+          "generationPrompt": "Same synthetic man, Black American, early thirties, tall, close-cropped hair, trimmed beard, restaurant window dinner portrait, smart casual overshirt, warm light, social profile quality, no logos, no text.",
           "continuityNotes": "Keep face and proportions identical; style should feel polished but realistic."
         },
         {
@@ -251,7 +251,7 @@
           "storagePath": "demo/sales-personas/us-nyc-v1/sofia-martinez/01-hero-pier.jpg",
           "thumbnailStoragePath": "demo/sales-personas/us-nyc-v1/sofia-martinez/thumbs/01-hero-pier.jpg",
           "scene": "Pier-side solo portrait, sunrise, simple fitted tank and light overshirt, relaxed confident smile.",
-          "generationPrompt": "Photorealistic synthetic Latina woman, late twenties, 165 cm athletic build, olive skin, long dark wavy hair, strong brows, bright smile, NYC pier solo portrait at sunrise, dating app ready, no logos, no text.",
+          "generationPrompt": "Photorealistic synthetic Latina woman, late twenties, 165 cm athletic build, olive skin, long dark wavy hair, strong brows, bright smile, NYC pier solo portrait at sunrise, social app ready, no logos, no text.",
           "continuityNotes": "Same long wavy hair, olive skin, smile, and 165 cm proportions across photos."
         },
         {
@@ -281,7 +281,7 @@
           "storagePath": "demo/sales-personas/us-nyc-v1/sofia-martinez/03-rooftop-dinner.jpg",
           "thumbnailStoragePath": "demo/sales-personas/us-nyc-v1/sofia-martinez/thumbs/03-rooftop-dinner.jpg",
           "scene": "Rooftop dinner candid, simple gold earrings, black top, city lights behind.",
-          "generationPrompt": "Same synthetic Latina woman, long dark wavy hair, rooftop dinner in New York, black top, simple gold earrings, warm city night background, photorealistic dating app image, no logos, no text.",
+          "generationPrompt": "Same synthetic Latina woman, long dark wavy hair, rooftop dinner in New York, black top, simple gold earrings, warm city night background, photorealistic social app image, no logos, no text.",
           "continuityNotes": "Same face, brows, smile, and hair texture."
         },
         {
@@ -346,7 +346,7 @@
           "storagePath": "demo/sales-personas/us-nyc-v1/ethan-brooks/01-hero-bridge.jpg",
           "thumbnailStoragePath": "demo/sales-personas/us-nyc-v1/ethan-brooks/thumbs/01-hero-bridge.jpg",
           "scene": "Tall solo portrait leaning on a bridge railing, breathable casual long sleeve, clean natural light.",
-          "generationPrompt": "Photorealistic synthetic white American man, early thirties, 188 cm tall build, sandy brown hair, light stubble, blue eyes, relaxed smile, NYC bridge solo portrait, dating app quality, no logos, no text.",
+          "generationPrompt": "Photorealistic synthetic white American man, early thirties, 188 cm tall build, sandy brown hair, light stubble, blue eyes, relaxed smile, NYC bridge solo portrait, social app quality, no logos, no text.",
           "continuityNotes": "Height should read tall; keep sandy hair, stubble, eye color, and facial structure consistent."
         },
         {
@@ -361,7 +361,7 @@
           "storagePath": "demo/sales-personas/us-nyc-v1/ethan-brooks/02-morning-run.jpg",
           "thumbnailStoragePath": "demo/sales-personas/us-nyc-v1/ethan-brooks/thumbs/02-morning-run.jpg",
           "scene": "Easy morning run candid near a bridge path, sandy hair, relaxed expression, not a race photo.",
-          "generationPrompt": "Same synthetic white American man, tall, sandy hair, light stubble, easy morning run candid near a New York bridge path, relaxed expression, realistic outdoor background, dating app quality, no brand logos, no readable text.",
+          "generationPrompt": "Same synthetic white American man, tall, sandy hair, light stubble, easy morning run candid near a New York bridge path, relaxed expression, realistic outdoor background, social app quality, no brand logos, no readable text.",
           "continuityNotes": "Same face and tall build; running should feel casual and lifestyle-oriented, not performance-first."
         },
         {
@@ -441,7 +441,7 @@
           "storagePath": "demo/sales-personas/us-nyc-v1/aisha-williams/01-hero-park.jpg",
           "thumbnailStoragePath": "demo/sales-personas/us-nyc-v1/aisha-williams/thumbs/01-hero-park.jpg",
           "scene": "Central Park solo portrait near a path curve, confident posture, clean black top and light jacket.",
-          "generationPrompt": "Photorealistic synthetic Black American woman, around thirty, 170 cm athletic build, deep brown skin, shoulder-length natural curls, strong cheekbones, calm smile, Central Park solo portrait, dating app ready, no logos, no text.",
+          "generationPrompt": "Photorealistic synthetic Black American woman, around thirty, 170 cm athletic build, deep brown skin, shoulder-length natural curls, strong cheekbones, calm smile, Central Park solo portrait, social app ready, no logos, no text.",
           "continuityNotes": "Keep curls, cheekbones, height, and athletic build consistent across the set."
         },
         {
@@ -471,7 +471,7 @@
           "storagePath": "demo/sales-personas/us-nyc-v1/aisha-williams/03-night-shift-coffee.jpg",
           "thumbnailStoragePath": "demo/sales-personas/us-nyc-v1/aisha-williams/thumbs/03-night-shift-coffee.jpg",
           "scene": "Coffee shop after shift, sweater, relaxed tired smile, soft window light.",
-          "generationPrompt": "Same synthetic woman, Black American emergency nurse off duty, shoulder-length natural curls, coffee shop portrait after work, sweater, soft window light, attractive realistic dating app image, no logos, no text.",
+          "generationPrompt": "Same synthetic woman, Black American emergency nurse off duty, shoulder-length natural curls, coffee shop portrait after work, sweater, soft window light, attractive realistic social app image, no logos, no text.",
           "continuityNotes": "Keep age around thirty; do not add medical uniform or hospital identifiers."
         },
         {
@@ -536,7 +536,7 @@
           "storagePath": "demo/sales-personas/us-nyc-v1/daniel-kim/01-hero-esplanade.jpg",
           "thumbnailStoragePath": "demo/sales-personas/us-nyc-v1/daniel-kim/thumbs/01-hero-esplanade.jpg",
           "scene": "East River esplanade solo portrait, clean navy overshirt, thoughtful smile.",
-          "generationPrompt": "Photorealistic synthetic Korean American man, early thirties, 176 cm lean build, light-medium skin, black hair neat side part, clean-shaven, East River esplanade solo portrait, dating app ready, no logos, no text.",
+          "generationPrompt": "Photorealistic synthetic Korean American man, early thirties, 176 cm lean build, light-medium skin, black hair neat side part, clean-shaven, East River esplanade solo portrait, social app ready, no logos, no text.",
           "continuityNotes": "Keep hair part, clean-shaven face, medium height, and lean build consistent."
         },
         {
@@ -566,7 +566,7 @@
           "storagePath": "demo/sales-personas/us-nyc-v1/daniel-kim/03-studio-model.jpg",
           "thumbnailStoragePath": "demo/sales-personas/us-nyc-v1/daniel-kim/thumbs/03-studio-model.jpg",
           "scene": "Architecture studio table with a small model, rolled sleeves, natural overhead light.",
-          "generationPrompt": "Same synthetic Korean American man, architect in studio, table with small physical model, rolled sleeves, thoughtful expression, natural overhead light, photorealistic dating app image, no logos, no text.",
+          "generationPrompt": "Same synthetic Korean American man, architect in studio, table with small physical model, rolled sleeves, thoughtful expression, natural overhead light, photorealistic social app image, no logos, no text.",
           "continuityNotes": "Same clean-shaven face, black hair, and lean proportions."
         },
         {
@@ -646,7 +646,7 @@
           "storagePath": "demo/sales-personas/us-nyc-v1/priya-desai/02-coffee-sidewalk.jpg",
           "thumbnailStoragePath": "demo/sales-personas/us-nyc-v1/priya-desai/thumbs/02-coffee-sidewalk.jpg",
           "scene": "Standing outside a sidewalk coffee window, laughing mid-conversation.",
-          "generationPrompt": "Same synthetic South Asian American woman, shorter 157 cm build, long dark hair tied back, standing at NYC sidewalk coffee window, laughing mid conversation, candid realistic dating profile image, no logos, no text.",
+          "generationPrompt": "Same synthetic South Asian American woman, shorter 157 cm build, long dark hair tied back, standing at NYC sidewalk coffee window, laughing mid conversation, candid realistic social profile image, no logos, no text.",
           "continuityNotes": "Same petite scale and facial features; coffee window should not show readable brand text."
         },
         {
@@ -726,7 +726,7 @@
           "storagePath": "demo/sales-personas/us-nyc-v1/marcus-chen/01-hero-waterfront.jpg",
           "thumbnailStoragePath": "demo/sales-personas/us-nyc-v1/marcus-chen/thumbs/01-hero-waterfront.jpg",
           "scene": "Waterfront solo portrait with skyline behind, black tee and overshirt, relaxed smile.",
-          "generationPrompt": "Photorealistic synthetic Chinese and Black American man, late twenties, 180 cm athletic build, medium brown skin, short curly black hair, clean jawline, expressive dark eyes, waterfront NYC solo portrait with skyline, dating app ready, no logos, no text.",
+          "generationPrompt": "Photorealistic synthetic Chinese and Black American man, late twenties, 180 cm athletic build, medium brown skin, short curly black hair, clean jawline, expressive dark eyes, waterfront NYC solo portrait with skyline, social app ready, no logos, no text.",
           "continuityNotes": "Keep mixed-race features, short curls, skin tone, and 180 cm athletic build consistent."
         },
         {
@@ -771,7 +771,7 @@
           "storagePath": "demo/sales-personas/us-nyc-v1/marcus-chen/04-rooftop-sunset.jpg",
           "thumbnailStoragePath": "demo/sales-personas/us-nyc-v1/marcus-chen/thumbs/04-rooftop-sunset.jpg",
           "scene": "Rooftop sunset with simple tee and overshirt, city view, relaxed half-smile.",
-          "generationPrompt": "Same synthetic Chinese and Black American man, late twenties, rooftop sunset in New York, simple tee and overshirt, relaxed half-smile, city view, photorealistic dating app image, no logos, no text.",
+          "generationPrompt": "Same synthetic Chinese and Black American man, late twenties, rooftop sunset in New York, simple tee and overshirt, relaxed half-smile, city view, photorealistic social app image, no logos, no text.",
           "continuityNotes": "Same face and proportions; keep image polished but not artificial."
         }
       ]
@@ -821,7 +821,7 @@
           "storagePath": "demo/sales-personas/us-nyc-v1/chloe-bennett/01-hero-brownstone.jpg",
           "thumbnailStoragePath": "demo/sales-personas/us-nyc-v1/chloe-bennett/thumbs/01-hero-brownstone.jpg",
           "scene": "Brownstone street solo portrait, cream knit and dark jeans, soft morning light, relaxed direct smile.",
-          "generationPrompt": "Photorealistic synthetic white American woman, late twenties, 168 cm slim build, fair skin, collarbone-length blonde hair, green eyes, attractive natural dating app solo portrait on a Brooklyn brownstone street, soft morning light, no logos, no text.",
+          "generationPrompt": "Photorealistic synthetic white American woman, late twenties, 168 cm slim build, fair skin, collarbone-length blonde hair, green eyes, attractive natural social app solo portrait on a Brooklyn brownstone street, soft morning light, no logos, no text.",
           "continuityNotes": "Keep blonde collarbone-length hair, green eyes, slim 168 cm proportions, and soft smile consistent."
         },
         {
@@ -836,7 +836,7 @@
           "storagePath": "demo/sales-personas/us-nyc-v1/chloe-bennett/02-sidewalk-cappuccino.jpg",
           "thumbnailStoragePath": "demo/sales-personas/us-nyc-v1/chloe-bennett/thumbs/02-sidewalk-cappuccino.jpg",
           "scene": "Sidewalk cappuccino at a small cafe, white tee under blazer, candid laugh.",
-          "generationPrompt": "Same synthetic white American woman, blonde collarbone-length hair, sidewalk cafe cappuccino candid in New York, white tee and blazer, attractive natural smile, realistic dating profile image, no readable brand text, no logos.",
+          "generationPrompt": "Same synthetic white American woman, blonde collarbone-length hair, sidewalk cafe cappuccino candid in New York, white tee and blazer, attractive natural smile, realistic social profile image, no readable brand text, no logos.",
           "continuityNotes": "Same face, hair, and height; cafe should feel real and local, not stock."
         },
         {
@@ -851,7 +851,7 @@
           "storagePath": "demo/sales-personas/us-nyc-v1/chloe-bennett/03-rooftop-table.jpg",
           "thumbnailStoragePath": "demo/sales-personas/us-nyc-v1/chloe-bennett/thumbs/03-rooftop-table.jpg",
           "scene": "Rooftop dinner table at blue hour, linen shirt, city lights behind, composed smile.",
-          "generationPrompt": "Same synthetic white American woman, late twenties, rooftop dinner in New York at blue hour, linen shirt, city lights behind, polished but candid dating app photo, no logos, no text.",
+          "generationPrompt": "Same synthetic white American woman, late twenties, rooftop dinner in New York at blue hour, linen shirt, city lights behind, polished but candid social app photo, no logos, no text.",
           "continuityNotes": "Same green eyes, face shape, and blonde hair; keep lighting flattering but realistic."
         },
         {
@@ -916,7 +916,7 @@
           "storagePath": "demo/sales-personas/us-nyc-v1/noah-patel/01-hero-soho.jpg",
           "thumbnailStoragePath": "demo/sales-personas/us-nyc-v1/noah-patel/thumbs/01-hero-soho.jpg",
           "scene": "SoHo solo portrait in clean casual overshirt, direct smile, soft overcast light.",
-          "generationPrompt": "Photorealistic synthetic Indian American man, around thirty, 181 cm lean build, medium brown skin, thick black hair, trimmed stubble, dark eyes, attractive dating app solo portrait on a SoHo street, no logos, no text.",
+          "generationPrompt": "Photorealistic synthetic Indian American man, around thirty, 181 cm lean build, medium brown skin, thick black hair, trimmed stubble, dark eyes, attractive social app solo portrait on a SoHo street, no logos, no text.",
           "continuityNotes": "Keep stubble, thick hair, dark eyes, and lean 181 cm build consistent."
         },
         {
@@ -946,7 +946,7 @@
           "storagePath": "demo/sales-personas/us-nyc-v1/noah-patel/03-restaurant-counter.jpg",
           "thumbnailStoragePath": "demo/sales-personas/us-nyc-v1/noah-patel/thumbs/03-restaurant-counter.jpg",
           "scene": "Restaurant counter dinner, navy sweater, half-smile, warm light and shallow depth of field.",
-          "generationPrompt": "Same synthetic Indian American man, restaurant counter dinner portrait, navy sweater, warm light, attractive candid dating app image, no readable menus, no logos, no text.",
+          "generationPrompt": "Same synthetic Indian American man, restaurant counter dinner portrait, navy sweater, warm light, attractive candid social app image, no readable menus, no logos, no text.",
           "continuityNotes": "Same person and proportions; keep the setting intimate and realistic."
         },
         {
@@ -1011,7 +1011,7 @@
           "storagePath": "demo/sales-personas/us-nyc-v1/olivia-nguyen/01-hero-chinatown.jpg",
           "thumbnailStoragePath": "demo/sales-personas/us-nyc-v1/olivia-nguyen/thumbs/01-hero-chinatown.jpg",
           "scene": "Chinatown side street solo portrait, cropped cardigan, dimpled smile, natural daylight.",
-          "generationPrompt": "Photorealistic synthetic Vietnamese American woman, around thirty, 162 cm petite build, light-medium skin, long straight black hair, dark eyes, dimpled smile, attractive dating app solo portrait on a New York side street, no readable signs, no logos, no text.",
+          "generationPrompt": "Photorealistic synthetic Vietnamese American woman, around thirty, 162 cm petite build, light-medium skin, long straight black hair, dark eyes, dimpled smile, attractive social app solo portrait on a New York side street, no readable signs, no logos, no text.",
           "continuityNotes": "Keep petite scale, long straight black hair, dimples, and soft facial features consistent."
         },
         {
@@ -1041,7 +1041,7 @@
           "storagePath": "demo/sales-personas/us-nyc-v1/olivia-nguyen/03-gallery-wall.jpg",
           "thumbnailStoragePath": "demo/sales-personas/us-nyc-v1/olivia-nguyen/thumbs/03-gallery-wall.jpg",
           "scene": "Gallery wall candid, black midi dress, thoughtful smile, soft indoor lighting.",
-          "generationPrompt": "Same synthetic Vietnamese American woman, gallery opening candid, black midi dress, thoughtful smile, soft indoor lighting, attractive realistic dating app photo, no readable wall text, no logos.",
+          "generationPrompt": "Same synthetic Vietnamese American woman, gallery opening candid, black midi dress, thoughtful smile, soft indoor lighting, attractive realistic social app photo, no readable wall text, no logos.",
           "continuityNotes": "Same dimples, hair, and petite build; avoid making her look younger than late twenties."
         },
         {
@@ -1056,7 +1056,7 @@
           "storagePath": "demo/sales-personas/us-nyc-v1/olivia-nguyen/04-easy-riverside-run.jpg",
           "thumbnailStoragePath": "demo/sales-personas/us-nyc-v1/olivia-nguyen/thumbs/04-easy-riverside-run.jpg",
           "scene": "Easy riverside run candid, ponytail, light windbreaker, relaxed pace and smile.",
-          "generationPrompt": "Same synthetic Vietnamese American woman, petite build, easy riverside run candid in New York, ponytail, light windbreaker, relaxed pace and smile, dating app quality, no logos, no text.",
+          "generationPrompt": "Same synthetic Vietnamese American woman, petite build, easy riverside run candid in New York, ponytail, light windbreaker, relaxed pace and smile, social app quality, no logos, no text.",
           "continuityNotes": "Running is one lifestyle photo only; same person, petite height, and facial features."
         }
       ]
@@ -1106,7 +1106,7 @@
           "storagePath": "demo/sales-personas/us-nyc-v1/caleb-johnson/01-hero-courthouse-steps.jpg",
           "thumbnailStoragePath": "demo/sales-personas/us-nyc-v1/caleb-johnson/thumbs/01-hero-courthouse-steps.jpg",
           "scene": "Stone steps solo portrait, navy overcoat, calm direct smile, natural afternoon light.",
-          "generationPrompt": "Photorealistic synthetic Black American man, early thirties, 186 cm broad-shouldered build, deep brown skin, shaved head, short beard, calm eyes, attractive dating app solo portrait on stone steps in New York, no logos, no text.",
+          "generationPrompt": "Photorealistic synthetic Black American man, early thirties, 186 cm broad-shouldered build, deep brown skin, shaved head, short beard, calm eyes, attractive social app solo portrait on stone steps in New York, no logos, no text.",
           "continuityNotes": "Keep shaved head, short beard, tall broad build, and calm expression consistent."
         },
         {
@@ -1121,7 +1121,7 @@
           "storagePath": "demo/sales-personas/us-nyc-v1/caleb-johnson/02-coffee-booth.jpg",
           "thumbnailStoragePath": "demo/sales-personas/us-nyc-v1/caleb-johnson/thumbs/02-coffee-booth.jpg",
           "scene": "Coffee booth candid, sweater, one hand around mug, warm amused smile.",
-          "generationPrompt": "Same synthetic Black American man, tall broad build, coffee booth candid in New York, sweater, one hand around mug, warm amused smile, photorealistic dating profile image, no logos, no text.",
+          "generationPrompt": "Same synthetic Black American man, tall broad build, coffee booth candid in New York, sweater, one hand around mug, warm amused smile, photorealistic social profile image, no logos, no text.",
           "continuityNotes": "Same face, beard, and broad shoulders; keep the image intimate but not staged."
         },
         {
@@ -1216,7 +1216,7 @@
           "storagePath": "demo/sales-personas/us-nyc-v1/emma-rodriguez/02-restaurant-bar.jpg",
           "thumbnailStoragePath": "demo/sales-personas/us-nyc-v1/emma-rodriguez/thumbs/02-restaurant-bar.jpg",
           "scene": "Restaurant bar candid after service, sleeves rolled, relaxed confident smile.",
-          "generationPrompt": "Same synthetic Latina woman, restaurant bar candid after service, sleeves rolled, relaxed confident smile, warm practical light, photorealistic dating app image, no logos, no readable menus, no text.",
+          "generationPrompt": "Same synthetic Latina woman, restaurant bar candid after service, sleeves rolled, relaxed confident smile, warm practical light, photorealistic social app image, no logos, no readable menus, no text.",
           "continuityNotes": "Same face and hair; avoid visible restaurant branding or chef whites."
         },
         {
@@ -1231,7 +1231,7 @@
           "storagePath": "demo/sales-personas/us-nyc-v1/emma-rodriguez/03-home-cooking.jpg",
           "thumbnailStoragePath": "demo/sales-personas/us-nyc-v1/emma-rodriguez/thumbs/03-home-cooking.jpg",
           "scene": "Cooking at home in a realistic apartment kitchen, laughing while plating food.",
-          "generationPrompt": "Same synthetic Latina woman, cooking at home in a realistic New York apartment kitchen, laughing while plating food, warm candid light, attractive realistic dating profile photo, no logos, no text.",
+          "generationPrompt": "Same synthetic Latina woman, cooking at home in a realistic New York apartment kitchen, laughing while plating food, warm candid light, attractive realistic social profile photo, no logos, no text.",
           "continuityNotes": "Same auburn waves and curvy athletic build; kitchen should feel lived-in and believable."
         },
         {
@@ -1311,7 +1311,7 @@
           "storagePath": "demo/sales-personas/us-nyc-v1/liam-oconnor/02-morning-run.jpg",
           "thumbnailStoragePath": "demo/sales-personas/us-nyc-v1/liam-oconnor/thumbs/02-morning-run.jpg",
           "scene": "Morning park run candid, easy stride, lightweight layer, relaxed expression.",
-          "generationPrompt": "Same synthetic Irish American man, athletic build, morning park run candid in New York, easy stride, lightweight running layer, relaxed expression, dating app quality, no brand logos, no text.",
+          "generationPrompt": "Same synthetic Irish American man, athletic build, morning park run candid in New York, easy stride, lightweight running layer, relaxed expression, social app quality, no brand logos, no text.",
           "continuityNotes": "Same person and tall build; running should feel social and low-pressure."
         },
         {
@@ -1341,7 +1341,7 @@
           "storagePath": "demo/sales-personas/us-nyc-v1/liam-oconnor/04-brunch-corner.jpg",
           "thumbnailStoragePath": "demo/sales-personas/us-nyc-v1/liam-oconnor/thumbs/04-brunch-corner.jpg",
           "scene": "Brunch corner table, flannel over tee, looking up from menu with easy grin.",
-          "generationPrompt": "Same synthetic Irish American man, brunch corner table in New York, flannel over tee, looking up from menu with easy grin, attractive realistic dating app image, no readable menu text, no logos.",
+          "generationPrompt": "Same synthetic Irish American man, brunch corner table in New York, flannel over tee, looking up from menu with easy grin, attractive realistic social app image, no readable menu text, no logos.",
           "continuityNotes": "Same face and body proportions; keep it casual and unforced."
         }
       ]
@@ -1406,7 +1406,7 @@
           "storagePath": "demo/sales-personas/us-nyc-v1/nia-okafor/02-policy-event.jpg",
           "thumbnailStoragePath": "demo/sales-personas/us-nyc-v1/nia-okafor/thumbs/02-policy-event.jpg",
           "scene": "Small policy event candid, emerald blouse, listening with a half-smile, warm room light.",
-          "generationPrompt": "Same synthetic Nigerian American woman, small policy event candid in New York, emerald blouse, listening with half-smile, warm room light, photorealistic dating app quality, no name tags readable, no logos.",
+          "generationPrompt": "Same synthetic Nigerian American woman, small policy event candid in New York, emerald blouse, listening with half-smile, warm room light, photorealistic social app quality, no name tags readable, no logos.",
           "continuityNotes": "Same braids, face, and tall posture; avoid conference-stock styling."
         },
         {
@@ -1436,7 +1436,7 @@
           "storagePath": "demo/sales-personas/us-nyc-v1/nia-okafor/04-museum-afternoon.jpg",
           "thumbnailStoragePath": "demo/sales-personas/us-nyc-v1/nia-okafor/thumbs/04-museum-afternoon.jpg",
           "scene": "Museum afternoon candid, standing near sculpture, thoughtful smile and simple dress.",
-          "generationPrompt": "Same synthetic Nigerian American woman, museum afternoon candid near sculpture, simple dress, thoughtful smile, soft indoor light, attractive realistic dating profile photo, no readable labels, no logos.",
+          "generationPrompt": "Same synthetic Nigerian American woman, museum afternoon candid near sculpture, simple dress, thoughtful smile, soft indoor light, attractive realistic social profile photo, no readable labels, no logos.",
           "continuityNotes": "Same tall build, braids, and facial features; keep the museum setting subtle."
         }
       ]
@@ -1486,7 +1486,7 @@
           "storagePath": "demo/sales-personas/us-nyc-v1/arjun-mehta/01-hero-east-village.jpg",
           "thumbnailStoragePath": "demo/sales-personas/us-nyc-v1/arjun-mehta/thumbs/01-hero-east-village.jpg",
           "scene": "East Village solo portrait, olive overshirt, reserved smile, soft afternoon light.",
-          "generationPrompt": "Photorealistic synthetic South Asian American man, late twenties, 178 cm lean build, warm brown skin, wavy black hair, clean-shaven face, dark eyes, attractive East Village solo portrait, dating app quality, no logos, no text.",
+          "generationPrompt": "Photorealistic synthetic South Asian American man, late twenties, 178 cm lean build, warm brown skin, wavy black hair, clean-shaven face, dark eyes, attractive East Village solo portrait, social app quality, no logos, no text.",
           "continuityNotes": "Keep clean-shaven face, wavy black hair, dark eyes, and lean 178 cm build consistent."
         },
         {
@@ -1516,7 +1516,7 @@
           "storagePath": "demo/sales-personas/us-nyc-v1/arjun-mehta/03-coffee-laptop-closed.jpg",
           "thumbnailStoragePath": "demo/sales-personas/us-nyc-v1/arjun-mehta/thumbs/03-coffee-laptop-closed.jpg",
           "scene": "Coffee shop table with laptop closed, looking up with an amused half-smile.",
-          "generationPrompt": "Same synthetic South Asian American man, coffee shop table with laptop closed, looking up with amused half-smile, warm natural light, realistic dating profile image, no brand logos, no readable text.",
+          "generationPrompt": "Same synthetic South Asian American man, coffee shop table with laptop closed, looking up with amused half-smile, warm natural light, realistic social profile image, no brand logos, no readable text.",
           "continuityNotes": "Same person and hair; laptop should be incidental, not a work headshot."
         },
         {
@@ -1596,7 +1596,7 @@
           "storagePath": "demo/sales-personas/us-nyc-v1/grace-liu/02-gallery-opening.jpg",
           "thumbnailStoragePath": "demo/sales-personas/us-nyc-v1/grace-liu/thumbs/02-gallery-opening.jpg",
           "scene": "Gallery opening candid, silk blouse, looking toward an artwork with a small smile.",
-          "generationPrompt": "Same synthetic Chinese American woman, gallery opening candid, silk blouse, looking toward artwork with a small smile, warm indoor light, photorealistic dating app quality, no readable wall text, no logos.",
+          "generationPrompt": "Same synthetic Chinese American woman, gallery opening candid, silk blouse, looking toward artwork with a small smile, warm indoor light, photorealistic social app quality, no readable wall text, no logos.",
           "continuityNotes": "Same bob and facial structure; keep the art secondary and non-branded."
         },
         {
@@ -1611,7 +1611,7 @@
           "storagePath": "demo/sales-personas/us-nyc-v1/grace-liu/03-dumpling-counter.jpg",
           "thumbnailStoragePath": "demo/sales-personas/us-nyc-v1/grace-liu/thumbs/03-dumpling-counter.jpg",
           "scene": "Casual dumpling counter lunch, cardigan, looking up from chopsticks with an amused smile.",
-          "generationPrompt": "Same synthetic Chinese American woman, casual dumpling counter lunch in New York, cardigan, looking up with amused smile, realistic candid dating photo, no readable menu text, no logos.",
+          "generationPrompt": "Same synthetic Chinese American woman, casual dumpling counter lunch in New York, cardigan, looking up with amused smile, realistic candid profile photo, no readable menu text, no logos.",
           "continuityNotes": "Same person, bob, and slim build; keep restaurant setting grounded."
         },
         {
@@ -1626,7 +1626,7 @@
           "storagePath": "demo/sales-personas/us-nyc-v1/grace-liu/04-city-steps.jpg",
           "thumbnailStoragePath": "demo/sales-personas/us-nyc-v1/grace-liu/thumbs/04-city-steps.jpg",
           "scene": "City steps after a weekend walk, trench coat, full-body framing, relaxed smile.",
-          "generationPrompt": "Same synthetic Chinese American woman, city steps weekend walk, trench coat, full-body framing, relaxed smile, photorealistic New York dating profile image, no logos, no text.",
+          "generationPrompt": "Same synthetic Chinese American woman, city steps weekend walk, trench coat, full-body framing, relaxed smile, photorealistic New York social profile image, no logos, no text.",
           "continuityNotes": "Same height and slim proportions should read clearly in the full-body frame."
         }
       ]
@@ -1691,7 +1691,7 @@
           "storagePath": "demo/sales-personas/us-nyc-v1/miles-anderson/02-studio-edit.jpg",
           "thumbnailStoragePath": "demo/sales-personas/us-nyc-v1/miles-anderson/thumbs/02-studio-edit.jpg",
           "scene": "Small audio-editing studio with headphones and monitor glow, focused expression.",
-          "generationPrompt": "Same synthetic mixed-race American man, small audio editing studio, headphones and subtle monitor glow, focused approachable expression, photorealistic creative dating profile image, no logos, no readable screen text.",
+          "generationPrompt": "Same synthetic mixed-race American man, small audio editing studio, headphones and subtle monitor glow, focused approachable expression, photorealistic creative social profile image, no logos, no readable screen text.",
           "continuityNotes": "Same face, curls, and beard; studio should feel independent, not celebrity."
         },
         {
@@ -1786,7 +1786,7 @@
           "storagePath": "demo/sales-personas/us-nyc-v1/hannah-cohen/02-easy-run.jpg",
           "thumbnailStoragePath": "demo/sales-personas/us-nyc-v1/hannah-cohen/thumbs/02-easy-run.jpg",
           "scene": "Easy morning run along a tree-lined path, ponytail, light vest, relaxed smile.",
-          "generationPrompt": "Same synthetic Jewish American woman, easy morning run along a tree-lined New York path, ponytail, light running vest, relaxed smile, realistic dating app lifestyle photo, no logos, no text.",
+          "generationPrompt": "Same synthetic Jewish American woman, easy morning run along a tree-lined New York path, ponytail, light running vest, relaxed smile, realistic social app lifestyle photo, no logos, no text.",
           "continuityNotes": "Running should be casual and social; same face, curls, and build."
         },
         {
@@ -1801,7 +1801,7 @@
           "storagePath": "demo/sales-personas/us-nyc-v1/hannah-cohen/03-coffee-window.jpg",
           "thumbnailStoragePath": "demo/sales-personas/us-nyc-v1/hannah-cohen/thumbs/03-coffee-window.jpg",
           "scene": "Coffee window after shift, sweater, curls loose, tired but bright smile.",
-          "generationPrompt": "Same synthetic Jewish American woman, coffee window candid after work, sweater, dark curls loose, tired but bright smile, attractive realistic dating app photo, no hospital identifiers, no logos, no text.",
+          "generationPrompt": "Same synthetic Jewish American woman, coffee window candid after work, sweater, dark curls loose, tired but bright smile, attractive realistic social app photo, no hospital identifiers, no logos, no text.",
           "continuityNotes": "Do not add scrubs or medical branding; same person and age."
         },
         {
@@ -1881,7 +1881,7 @@
           "storagePath": "demo/sales-personas/us-nyc-v1/andre-baptiste/02-rooftop-dinner.jpg",
           "thumbnailStoragePath": "demo/sales-personas/us-nyc-v1/andre-baptiste/thumbs/02-rooftop-dinner.jpg",
           "scene": "Rooftop dinner, linen overshirt, city lights, relaxed confident smile.",
-          "generationPrompt": "Same synthetic Haitian American man, rooftop dinner in New York, linen overshirt, city lights, relaxed confident smile, photorealistic dating app image, no logos, no text.",
+          "generationPrompt": "Same synthetic Haitian American man, rooftop dinner in New York, linen overshirt, city lights, relaxed confident smile, photorealistic social app image, no logos, no text.",
           "continuityNotes": "Same face, skin tone, and athletic build; keep nightlife polished but natural."
         },
         {
@@ -1896,7 +1896,7 @@
           "storagePath": "demo/sales-personas/us-nyc-v1/andre-baptiste/03-neighborhood-candid.jpg",
           "thumbnailStoragePath": "demo/sales-personas/us-nyc-v1/andre-baptiste/thumbs/03-neighborhood-candid.jpg",
           "scene": "Neighborhood stoop candid, hoodie under coat, laughing at someone off-camera.",
-          "generationPrompt": "Same synthetic Haitian American man, neighborhood stoop candid in New York, hoodie under coat, laughing at someone off camera, realistic casual dating profile image, no logos, no text.",
+          "generationPrompt": "Same synthetic Haitian American man, neighborhood stoop candid in New York, hoodie under coat, laughing at someone off camera, realistic casual social profile image, no logos, no text.",
           "continuityNotes": "Same close fade, clean-shaven face, and tall proportions."
         },
         {
@@ -2071,7 +2071,7 @@
           "storagePath": "demo/sales-personas/us-nyc-v1/samir-khan/02-bridge-run.jpg",
           "thumbnailStoragePath": "demo/sales-personas/us-nyc-v1/samir-khan/thumbs/02-bridge-run.jpg",
           "scene": "Easy bridge run candid, light running jacket, relaxed expression, city morning light.",
-          "generationPrompt": "Same synthetic Pakistani American man, easy bridge run candid in New York, light running jacket, relaxed expression, city morning light, photorealistic dating app quality, no logos, no text.",
+          "generationPrompt": "Same synthetic Pakistani American man, easy bridge run candid in New York, light running jacket, relaxed expression, city morning light, photorealistic social app quality, no logos, no text.",
           "continuityNotes": "Same face, beard, and build; keep running low-key and lifestyle-oriented."
         },
         {
@@ -2086,7 +2086,7 @@
           "storagePath": "demo/sales-personas/us-nyc-v1/samir-khan/03-coffee-map.jpg",
           "thumbnailStoragePath": "demo/sales-personas/us-nyc-v1/samir-khan/thumbs/03-coffee-map.jpg",
           "scene": "Coffee shop table with a small notebook map sketch, looking up with a smile.",
-          "generationPrompt": "Same synthetic Pakistani American man, coffee shop table with small notebook map sketch, looking up with a smile, warm natural light, realistic dating profile image, no readable text, no logos.",
+          "generationPrompt": "Same synthetic Pakistani American man, coffee shop table with small notebook map sketch, looking up with a smile, warm natural light, realistic social profile image, no readable text, no logos.",
           "continuityNotes": "Same person and beard; map sketch should be abstract and not readable."
         },
         {
@@ -2101,7 +2101,7 @@
           "storagePath": "demo/sales-personas/us-nyc-v1/samir-khan/04-hudson-day-trip.jpg",
           "thumbnailStoragePath": "demo/sales-personas/us-nyc-v1/samir-khan/thumbs/04-hudson-day-trip.jpg",
           "scene": "Hudson Valley day-trip overlook, casual jacket, relaxed smile, natural landscape behind.",
-          "generationPrompt": "Same synthetic Pakistani American man, Hudson Valley day-trip overlook, casual jacket, relaxed smile, natural landscape behind, photorealistic dating app image, no logos, no text.",
+          "generationPrompt": "Same synthetic Pakistani American man, Hudson Valley day-trip overlook, casual jacket, relaxed smile, natural landscape behind, photorealistic social app image, no logos, no text.",
           "continuityNotes": "Same face and average-lean proportions; keep the image plausible as a weekend photo."
         }
       ]
@@ -2181,7 +2181,7 @@
           "storagePath": "demo/sales-personas/us-nyc-v1/taylor-reed/03-studio-session.jpg",
           "thumbnailStoragePath": "demo/sales-personas/us-nyc-v1/taylor-reed/thumbs/03-studio-session.jpg",
           "scene": "Small music studio session, headphones on table, Taylor reviewing notes with a half-smile.",
-          "generationPrompt": "Same synthetic Black American woman, small music studio session, headphones on table, reviewing notes with a half-smile, creative director energy, photorealistic dating profile image, no readable text, no logos.",
+          "generationPrompt": "Same synthetic Black American woman, small music studio session, headphones on table, reviewing notes with a half-smile, creative director energy, photorealistic social profile image, no readable text, no logos.",
           "continuityNotes": "Same close-cropped hair, face, and tall posture; avoid celebrity or album-cover styling."
         },
         {
@@ -2196,7 +2196,7 @@
           "storagePath": "demo/sales-personas/us-nyc-v1/taylor-reed/04-museum-evening.jpg",
           "thumbnailStoragePath": "demo/sales-personas/us-nyc-v1/taylor-reed/thumbs/04-museum-evening.jpg",
           "scene": "Museum evening event, structured black dress, warm light, confident relaxed smile.",
-          "generationPrompt": "Same synthetic Black American woman, museum evening event, structured black dress, warm light, confident relaxed smile, attractive realistic dating app photo, no readable labels, no logos.",
+          "generationPrompt": "Same synthetic Black American woman, museum evening event, structured black dress, warm light, confident relaxed smile, attractive realistic social app photo, no readable labels, no logos.",
           "continuityNotes": "Same person and proportions; keep event polished but candid."
         }
       ]
@@ -2276,7 +2276,7 @@
           "storagePath": "demo/sales-personas/us-nyc-v1/victor-alvarez/03-jazz-bar.jpg",
           "thumbnailStoragePath": "demo/sales-personas/us-nyc-v1/victor-alvarez/thumbs/03-jazz-bar.jpg",
           "scene": "Jazz bar table, dark green shirt, relaxed half-smile, low warm light.",
-          "generationPrompt": "Same synthetic Dominican American man, small New York jazz bar table, dark green shirt, relaxed half-smile, low warm light, photorealistic dating app image, no logos, no text.",
+          "generationPrompt": "Same synthetic Dominican American man, small New York jazz bar table, dark green shirt, relaxed half-smile, low warm light, photorealistic social app image, no logos, no text.",
           "continuityNotes": "Same short curls, beard, and broad smile; avoid nightclub-staged look."
         },
         {
@@ -2291,7 +2291,7 @@
           "storagePath": "demo/sales-personas/us-nyc-v1/victor-alvarez/04-city-steps-weekend.jpg",
           "thumbnailStoragePath": "demo/sales-personas/us-nyc-v1/victor-alvarez/thumbs/04-city-steps-weekend.jpg",
           "scene": "Weekend city steps walk, casual jacket, full-body framing, broad natural smile.",
-          "generationPrompt": "Same synthetic Dominican American man, weekend city steps walk in New York, casual jacket, full-body framing, broad natural smile, attractive realistic dating profile photo, no logos, no text.",
+          "generationPrompt": "Same synthetic Dominican American man, weekend city steps walk in New York, casual jacket, full-body framing, broad natural smile, attractive realistic social profile photo, no logos, no text.",
           "continuityNotes": "Same build and face; keep the outdoor setting relaxed and believable."
         }
       ]

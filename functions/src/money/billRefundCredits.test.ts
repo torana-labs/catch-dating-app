@@ -22,6 +22,7 @@ import {
   generateCycleBills,
   regenerateToSendCycleBills,
 } from "./organizerCycleBills";
+import {BRAND} from "../shared/generated/brand";
 
 const ist = (5 * 60 + 30) * 60 * 1000;
 // First event 10 Oct 2026, 12:00 IST; the 30-day trial ends 9 Nov, 12:00 IST.
@@ -258,7 +259,7 @@ test("the bill email and invoice line say when a credit came off", () => {
     "A further refund credit of ₹25 goes to your next bill"]);
   assert.deepEqual(refundCreditLines(sentBill({})), []);
   assert.equal(invoiceLineName(withCredit),
-    "Catch ticketing commission, billing cycle 1, less refund credit");
+    `${BRAND.name} ticketing commission, billing cycle 1, less refund credit`);
   assert.equal(invoiceLineName(sentBill({})),
-    "Catch ticketing commission, billing cycle 1");
+    `${BRAND.name} ticketing commission, billing cycle 1`);
 });

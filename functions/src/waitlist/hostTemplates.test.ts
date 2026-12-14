@@ -29,6 +29,7 @@ import {CATCH_ENDPOINT_STOPS} from
   "../catchMessaging/whatsappEndpointStops";
 import {catchEndpointHash, catchStopId} from
   "../catchMessaging/whatsappReply";
+import {BRAND} from "../shared/generated/brand";
 
 const T0 = Date.UTC(2026, 10, 23, 9);
 const HOUR = 3600_000;
@@ -166,7 +167,8 @@ test("an app link lead gets the Host app link once, recorded on the lead " +
   const projection = projectInboxSource("salesInboundIntent", LEAD,
     h.intent(), {});
   assert.ok(projection?.journey.some((step) =>
-    step.title === "Sent the Catch Host app link on WhatsApp"));
+    step.title ===
+      `Sent the ${BRAND.stores.hostAppName} app link on WhatsApp`));
 });
 
 test("the app link is not sent while switched off, to internal tests, to " +

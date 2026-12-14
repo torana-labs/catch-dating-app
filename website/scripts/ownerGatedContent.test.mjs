@@ -60,7 +60,7 @@ test("account deletion resource meets the store web-deletion requirement", () =>
     .join("\n");
   // Both in-app paths, matching the shipped consumer Settings row and Host account menu.
   assert.match(copy, /Settings[^.]*Delete account/u);
-  assert.match(copy, /Catch Host[^.]*Account menu[^.]*Delete account/u);
+  assert.match(copy, new RegExp(`${brand.stores.hostAppName}[^.]*Account menu[^.]*Delete account`, "u"));
   // A request path that needs neither the app nor a reinstall.
   assert.match(copy, /without (?:installing|reinstalling)[^.]*app/u);
   assert.match(copy, /Account deletion/u, "the email subject must be named");
@@ -135,11 +135,11 @@ test("payment disclosures match the organiser-account OAuth rail", () => {
 
   const refunds = pageCopy(pages.refunds);
   assert.match(refunds, /goes directly to the organiser's Razorpay account/u);
-  assert.match(refunds, /paid from the organiser's Razorpay account, issued through Catch/u);
+  assert.match(refunds, new RegExp(`paid from the organiser's Razorpay account, issued through ${brand.name}`, "u"));
 
   const privacy = pageCopy(pages.privacy);
   assert.match(privacy, /Razorpay processes payments/u);
-  assert.match(privacy, /Catch does not see or store them/u);
+  assert.match(privacy, new RegExp(`${brand.name} does not see or store them`, "u"));
   // razorpayCredentialVault.ts: tokens live in Secret Manager, not the main database.
   assert.match(privacy, /Razorpay account ID and keep their access credentials encrypted in a separate secrets store/u);
   assert.match(privacy, /Payment records are kept as long as needed for refunds, disputes/u);
@@ -167,7 +167,7 @@ test("published legal copy uses the apps' words and no dating language", () => {
   assert.match(privacy, /who have booked or can still book that event/u);
   assert.match(privacy, /send you a limited invitation to that event only if they have turned on Cross Paths too/u);
   assert.doesNotMatch(privacy, /who have also opted in/u);
-  assert.match(privacy, /do not knowingly offer \{\{brand\.name\}\} to children|do not knowingly offer Catch to children/u);
+  assert.match(privacy, new RegExp(`do not knowingly offer (?:\\{\\{brand\\.name\\}\\}|${brand.name}) to children`, "u"));
   const deletion = pageCopy(pages.account_deletion);
   // queueSwipeCleanup deletes decisions in both directions; queueMatchCleanup closes every one-to-one chat.
   assert.match(deletion, /Picks you made and picks others made of you, blocks, and your Cross Paths settings/u);

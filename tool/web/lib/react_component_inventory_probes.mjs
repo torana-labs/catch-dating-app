@@ -128,6 +128,8 @@ const W = "website/src/shared/ui/primitives";
 const A = "admin/src/shared/ui/AdminPrimitives";
 const component = (surface, file, name) => ({id: `${file}::${name}`, surface, file, name, line: 1});
 const use = (from, to) => ({from, to, file: from.split("::")[0]});
+// React T4s: surface entries drawn in @catch/web-ui, with their search aliases.
+const T4 = "packages/web-ui/src/components";
 
 export const probeRegistry = {
   roleNounRedirects: {},
@@ -155,6 +157,11 @@ export function probeGraph() {
     component("admin", `${A}/forms.tsx`, "DupField"),
     component("web-ui", "packages/web-ui/src/components/CatchSoloPanel.tsx", "CatchSoloPanel"),
     component("web-ui", "packages/web-ui/src/components/CatchLeakyPanel.tsx", "CatchLeakyPanel"),
+    component("web-ui", `${T4}/CatchAppCaptureImage.tsx`, "CatchAppCaptureImage"),
+    component("web-ui", `${T4}/CatchDeviceFrame.tsx`, "CatchDeviceFrame"),
+    component("website", `${W}/media.tsx`, "PhoneFrame"),
+    component("website", `${W}/media.tsx`, "SharedAppScreenshot"),
+    component("website", `${W}/media.tsx`, "MissingT4Compare"),
   ];
   const websiteA = "website/src/features/a/Page.tsx::PageA";
   const websiteB = "website/src/features/b/Page.tsx::PageB";
@@ -180,6 +187,13 @@ export function probeGraph() {
     use(adminX, "packages/web-ui/src/components/CatchSoloPanel.tsx::CatchSoloPanel"),
     use(adminX, "packages/web-ui/src/components/CatchLeakyPanel.tsx::CatchLeakyPanel"),
     use(websiteA, "packages/web-ui/src/components/CatchLeakyPanel.tsx::CatchLeakyPanel"),
+    ...[websiteA, websiteB].flatMap((page) => [
+      use(page, `${T4}/CatchAppCaptureImage.tsx::CatchAppCaptureImage`),
+      use(page, `${T4}/CatchDeviceFrame.tsx::CatchDeviceFrame`),
+      use(page, `${W}/media.tsx::PhoneFrame`),
+      use(page, `${W}/media.tsx::SharedAppScreenshot`),
+      use(page, `${W}/media.tsx::MissingT4Compare`),
+    ]),
   ];
   return {components, references};
 }
@@ -190,6 +204,14 @@ export const probeSurfaceRegistries = {
       comparedWith: ["catch.banner"], comparisonReason: "Page band with a call to action, not inline feedback."},
     {id: "stale_compare", source: `${W}/feedback.tsx`, exportName: "StaleCompare",
       comparedWith: ["catch.sheet"], comparisonReason: "Compared with a contract the inventory never matched."},
+    {id: "app_capture", source: `${T4}/CatchAppCaptureImage.tsx`, exportName: "CatchAppCaptureImage",
+      aliases: ["AppScreenshot", "PhoneFrame", "DeviceFrame"]},
+    {id: "device_frame", source: `${T4}/CatchDeviceFrame.tsx`, exportName: "CatchDeviceFrame", aliases: ["PhoneFrame"]},
+    {id: "shared_app_screenshot", source: `${W}/media.tsx`, exportName: "SharedAppScreenshot",
+      comparedWith: ["website:app_capture"], comparisonReason: "Crops a marketing photo, not a captured app screen."},
+    {id: "missing_t4_compare", source: `${W}/media.tsx`, exportName: "MissingT4Compare",
+      comparedWith: ["website:retired_t4"], comparisonReason: "Names a T4 entry the registry no longer has."},
+    {id: "single_thing", source: `${W}/media.tsx`, exportName: "SingleThing", aliases: ["LoneThing"]},
   ]},
   admin: {components: [
     {id: "admin_action_button", kind: "shared-primitive", owner: "shared/ui", source: `${A}/actions.tsx`,
@@ -213,6 +235,12 @@ export const expectedProbeProblems = [
   ["both export DupField", "point both at one contract"],
   ["stale_compare", "is not a measured candidate"],
   ["leaky_panel", "T4 component registered for admin is also rendered by website:features/a"],
+  // A new export named for a T4's alias is steered to that T4 (and every T4 sharing the alias).
+  ["media.tsx::PhoneFrame", "matches website:app_capture (CatchAppCaptureImage)"],
+  ["media.tsx::PhoneFrame", "matches website:device_frame (CatchDeviceFrame)"],
+  ["missing_t4_compare", "unknown contract or surface T4 entry website:retired_t4"],
+  ["single_thing", "aliases belong only to React T4 entries"],
+  ["app_capture", "alias DeviceFrame is the name of T4 website:device_frame"],
 ];
 
 /** Problems with the gate itself: an expected finding missing or a quiet case reported. */
@@ -228,8 +256,11 @@ export function inventoryProbeProblems() {
       failures.push(`expected a finding for ${subject}: ${message}`);
     }
   }
-  if (inventory.problems.some((problem) => problem.includes("DecidedBanner"))) {
+  if (inventory.problems.some((problem) => problem.includes("DecidedBanner") || problem.includes("SharedAppScreenshot"))) {
     failures.push("a recorded comparison was reported as undecided");
+  }
+  if (inventory.problems.some((problem) => problem.includes("CatchAppCaptureImage.tsx::"))) {
+    failures.push("a T4 was steered to itself by its own name or alias");
   }
   const mapping = (name) => inventory.rows.find((row) => row.id.endsWith(`::${name}`))?.mapping;
   if (mapping("DeadThing")?.kind !== "delete") failures.push("a story-only export was not mapped to deletion");

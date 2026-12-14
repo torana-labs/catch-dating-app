@@ -1390,6 +1390,8 @@ apps/host/lib/today/today_screen.dart|catch_no_raw_surface_shell|1|const box = B
 apps/host/lib/today/today_screen.dart|catch_no_raw_surface_shell|1|final box = Container();
 apps/host/lib/today/today_screen.dart|catch_no_raw_surface_shell|2|const box = DecoratedBox(decoration: BoxDecoration());
 apps/host/lib/today/today_screen.dart|catch_no_raw_surface_shell|1|const glyph = Icon(IconData(0));
+apps/host/lib/today/today_screen.dart|catch_no_raw_surface_shell|1|const hint = Tooltip(message: 'x');
+lib/pages/welcome/welcome_screen.dart|catch_no_raw_surface_shell|1|const hint = Tooltip(message: 'x');
 apps/host/lib/today/today_screen.dart|catch_text_requires_style|1|const label = Text('x');
 apps/host/lib/today/today_screen.dart|catch_text_requires_style|1|const label = Text.rich(TextSpan(text: 'x'));
 apps/host/lib/today/today_screen.dart|catch_text_requires_style|1|const label = RichText(text: TextSpan(text: 'x'));
@@ -1434,6 +1436,10 @@ class TodayBody extends StatelessWidget {
               child: CatchText('x'),
             ),
             CatchIcon(CatchIcons.close),
+            CatchTooltip(
+              message: 'x',
+              child: CatchIcon(CatchIcons.close),
+            ),
           ],
         ),
       ),
@@ -1475,6 +1481,7 @@ Widget control(BuildContext context) {
       // ignore: catch_ui_lints/catch_no_raw_surface_shell -- seeded reason
       ColoredBox(color: theme.cardColor),
       const Icon(IconData(0)),
+      const Tooltip(message: 'x'),
     ],
   );
 }

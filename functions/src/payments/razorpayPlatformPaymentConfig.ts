@@ -1,6 +1,7 @@
 import {SecretManagerServiceClient} from "@google-cloud/secret-manager";
 import {defineString} from "firebase-functions/params";
 import {HttpsError} from "firebase-functions/v2/https";
+import {BRAND} from "../shared/generated/brand";
 
 export const razorpayPlatformPaymentConfigVersion = defineString(
   "RAZORPAY_PLATFORM_PAYMENT_CONFIG_VERSION", {default: ""});
@@ -97,5 +98,5 @@ function secret(value: unknown): value is string {
 }
 function unavailable(): never {
   throw new HttpsError("failed-precondition",
-    "Catch payment collection is not configured for this environment.");
+    `${BRAND.name} payment collection is not configured for this environment.`);
 }

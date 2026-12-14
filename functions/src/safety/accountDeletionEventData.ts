@@ -9,7 +9,7 @@ const DELETED_GUEST_LABEL = "Deleted user";
 
 /**
  * Erases the account's live-event guidance and game records (#2468, group
- * 1). Its own records are deleted: meeting histories, game histories,
+ * 1). Its own records are deleted: meeting histories,
  * assignments and drafts, First Hello missions and wingman requests on
  * either side, preferences, presence, deferred cues, late-arrival
  * resolutions, venue-session receipts and runtime claim and data requests.
@@ -17,8 +17,7 @@ const DELETED_GUEST_LABEL = "Deleted user";
  * it, peers' assignments and drafts drop every slot that pairs them with
  * it, and Host plans drop the constraints and overrides that name it.
  * Pair labels in rank standings are renamed after the main writes commit
- * (afterCommit), because a standings write re-projects every guest's game
- * history from the assignments and must not see the account in them.
+ * (afterCommit), once the assignments no longer name the account.
  * @param {object} params Inputs.
  * @param {Db} params.db Firestore.
  * @param {string} params.uid The account being deleted.
@@ -35,12 +34,11 @@ export async function queueEventDataCleanup(params: {
   const byField = (collection: string, field: string, op:
     "==" | "array-contains" = "==") =>
     db.collection(collection).where(field, op, uid).get();
-  const [meetings, guestHistory, assignments, peerAssignments, drafts,
+  const [meetings, assignments, peerAssignments, drafts,
     peerDrafts, observedMissions, targetMissions, requestedWingman,
     targetWingman, preferences, presence, deferredCues, lateArrivals,
     redemptions, claimRequests, dataRequests, bookings] = await Promise.all([
     byField("organizerMeetingHistory", "uid"),
-    byField("eventSuccessGuestHistory", "uid"),
     byField("eventSuccessAssignments", "uid"),
     byField("eventSuccessAssignments", "peerUids", "array-contains"),
     byField("eventSuccessAssignmentDrafts", "uid"),
@@ -61,7 +59,7 @@ export async function queueEventDataCleanup(params: {
   ]);
 
   const deleted = new Set<string>();
-  for (const records of [meetings, guestHistory, assignments, drafts,
+  for (const records of [meetings, assignments, drafts,
     observedMissions, targetMissions, requestedWingman, targetWingman,
     preferences, presence, deferredCues, lateArrivals, redemptions,
     claimRequests, dataRequests]) {
@@ -290,9 +288,8 @@ export function accountPairUnits(uid: string, assignments: Data[]):
 }
 
 /**
- * The scoreboard's unit id rule, equal to safeOutcomeUnitId in
- * eventSuccess/guestHistory.ts (a test holds them equal). It is repeated so
- * account deletion does not import an event-success trigger module.
+ * The Host scoreboard's unit id rule: anything outside letters, digits, "_"
+ * and "-" becomes "_", empty becomes "unit", and ids stop at 120 characters.
  * @param {string} value Raw unit key.
  * @return {string} Unit id.
  */

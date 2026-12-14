@@ -31,7 +31,7 @@ export function uploadIdentityTarget(environment, projectId, purpose = "upload")
     environment, projectId, purpose, accountId: account, bucket: config.storageBucket,
     storageRole: purpose === "upload" ? "roles/storage.objectCreator" : "roles/storage.objectViewer",
     origins: environment === "prod"
-      ? ["https://catchdates.com", "https://www.catchdates.com"]
+      ? ["https://joinoutmore.com", "https://www.joinoutmore.com"]
       : [`https://${projectId}.web.app`, `https://${projectId}.firebaseapp.com`],
     email: `${account}@${projectId}.iam.gserviceaccount.com`,
     deployer: `github-actions-deploy@${projectId}.iam.gserviceaccount.com`,

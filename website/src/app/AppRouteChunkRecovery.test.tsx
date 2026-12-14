@@ -133,7 +133,7 @@ describe("App route chunk recovery", () => {
     fireEvent.click(await screen.findByRole("button", {name: "Try again"}));
     await screen.findByText("This page is still unavailable. Please try again later.");
     expect(screen.queryByRole("button", {name: "Try again"})).toBeNull();
-    fireEvent.click(screen.getByRole("button", {name: "Return to Catch"}));
+    fireEvent.click(screen.getByRole("button", {name: "Return to Outmore"}));
     await screen.findByRole("heading", {name: "Catch home"});
     await history("back");
     await screen.findByRole("alert");
@@ -148,7 +148,7 @@ describe("App route chunk recovery", () => {
     await open("/f/another-form");
     const retry = await screen.findByRole("button", {name: "Try again"});
     expect(window.location.pathname).toBe("/f/public-a");
-    expect(screen.queryByRole("button", {name: "Return to Catch"})).toBeNull();
+    expect(screen.queryByRole("button", {name: "Return to Outmore"})).toBeNull();
     fireEvent.click(retry);
     await screen.findByRole("heading", {name: "Form public-a"});
     await act(async () => {
@@ -165,7 +165,7 @@ describe("App route chunk recovery", () => {
     await open("/f/another-form");
     await screen.findByRole("heading", {name: "This form is unavailable"});
     expect(screen.queryByRole("alert")).toBeNull();
-    expect(screen.queryByRole("button", {name: "Return to Catch"})).toBeNull();
+    expect(screen.queryByRole("button", {name: "Return to Outmore"})).toBeNull();
     expect(faults.formRecovery).not.toHaveBeenCalled();
     expect(faults.submit).not.toHaveBeenCalled();
   });

@@ -96,6 +96,7 @@ import {requireOrganizerManager} from
 import {checkRateLimit} from "../shared/rateLimit";
 import {checkInstanceRateLimit} from "../shared/instanceRateLimit";
 import {requireDoc, validateCallableWithAjv} from "../shared/validation";
+import {BRAND} from "../shared/generated/brand";
 
 type FormDefinition = OrganizerFormDraftDocument["definition"];
 type WireDefinition = UpdateOrganizerFormDraftCallablePayload["definition"];
@@ -1100,7 +1101,8 @@ export function validateOrganizerFormDefinition(
         (question) => question.kind === "signature"
       ))) {
     add("anonymousSignature", "identityPolicy",
-      "Signature forms need a verified email, phone number, or Catch account.");
+      "Signature forms need a verified email, phone number, or " +
+      `${BRAND.name} account.`);
   }
   return issues;
 }

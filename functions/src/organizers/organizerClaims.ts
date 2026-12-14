@@ -42,6 +42,7 @@ import {
 } from "./organizerClaimApproval";
 import {phoneMatchEvidence} from "./phoneLeads/find";
 import {listingSuppressionHmacKey} from "../listingSuppressions/registry";
+import {BRAND} from "../shared/generated/brand";
 
 // Ops recommend a claim (adminRecommendOrganizerClaim); only the owner
 // approves or rejects it.
@@ -262,8 +263,8 @@ export async function adminDecideOrganizerClaimHandler(
         type: "organizerUpdate",
         title: "Organizer claim update",
         body: organizer?.name ?
-          `Catch could not verify the claim for ${organizer.name}.` :
-          "Catch could not verify this organizer claim.",
+          `${BRAND.name} could not verify the claim for ${organizer.name}.` :
+          `${BRAND.name} could not verify this organizer claim.`,
         createdAt: timestamp,
         organizerId: claimRequest.organizerId,
         actorUid: adminContext.uid,

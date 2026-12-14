@@ -35,6 +35,7 @@ import {
   sameBinding,
   type MembershipPaymentBinding,
 } from "./runtime";
+import {BRAND} from "../shared/generated/brand";
 
 function view(program: HostMembershipProgramDocument | null):
   Response["program"] {
@@ -132,7 +133,7 @@ export async function manageHostMembershipProgramHandler(
           // Existing subscriptions cannot move between Razorpay accounts.
           throw new HttpsError("failed-precondition",
             "Your payment account changed while members are active. " +
-            "Contact Catch support to move them.");
+            `Contact ${BRAND.name} support to move them.`);
         }
         moved = !current || !sameBinding(bindingOf(current.payment), binding);
         next = current ? bump({...current, state: "enabled",

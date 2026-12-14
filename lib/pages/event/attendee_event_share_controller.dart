@@ -10,11 +10,6 @@ abstract interface class AttendeeEventShareActions {
     required bool isExternalEvent,
     required String label,
   });
-
-  Future<void> recordShareIntent({
-    required String eventId,
-    required String inviteLinkId,
-  });
 }
 
 @riverpod
@@ -36,17 +31,5 @@ class RepositoryAttendeeEventShareActions implements AttendeeEventShareActions {
     label: label,
     source: 'consumer_app',
     destinationKind: isExternalEvent ? 'externalBooking' : 'catchEvent',
-  );
-
-  @override
-  Future<void> recordShareIntent({
-    required String eventId,
-    required String inviteLinkId,
-  }) => _repository.recordShareIntent(
-    eventId: eventId,
-    inviteLinkId: inviteLinkId,
-    surface: 'consumerApp',
-    creativeId: 'event-share-card',
-    channelHint: 'systemShare',
   );
 }

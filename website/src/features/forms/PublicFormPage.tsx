@@ -38,6 +38,7 @@ import {usePublicFormController} from "./usePublicFormController";
 import {catchPhoneDisplay} from "@catch/web-ui/phone";
 import {activePhoneCountry} from "@content/markets";
 import {phoneFieldCopy} from "@content/phoneField";
+import {interpolateContent as fill} from "@content/interpolate";
 
 type Controller = ReturnType<typeof usePublicFormController>;
 
@@ -261,9 +262,21 @@ function IdentityStage({controller}: {controller: Controller}) {
     !controller.recoveringPayment && (policy === "emailVerified" ||
     policy === "emailOrPhoneVerified" || policy === "catchAccount");
   if (controller.stage === "emailSent") {
+    const email = controller.email.trim();
     return (
       <>
         <FormHead body={publicFormsCopy.emailSentBody} kicker={publicFormsCopy.identityKicker} title={publicFormsCopy.emailSentTitle} />
+        {email ? <Note>{fill(publicFormsCopy.emailSentTo, {email})}</Note> : null}
+        <RecoveryControls controller={controller} resendLabel={publicFormsCopy.resendEmailLink}
+          onResend={() => void controller.resendEmailLink()}>
+          <CatchButton fill label={publicFormsCopy.changeEmail} onPressed={controller.pending ? null : controller.changeEmail}
+            variant="quiet" />
+          {/* Back returns to the choice of phone or email; with email only it would repeat Change email address. */}
+          {permitsPhone ? (
+            <CatchButton fill label={publicFormsCopy.identityBack} onPressed={controller.pending ? null : controller.changeEmail}
+              variant="quiet" />
+          ) : null}
+        </RecoveryControls>
         <StatusLine status={controller.status} />
       </>
     );
@@ -276,11 +289,19 @@ function IdentityStage({controller}: {controller: Controller}) {
         title={controller.recoveringPayment ? publicFormsCopy.paymentRecoveryTitle : publicFormsCopy.identityTitle}
       />
       {controller.stage === "phoneCode" ? (
-        <FormStep onSubmit={controller.handleCodeSubmit} pending={controller.pending}>
-          <CodeField controller={controller} id="public-form-code" />
-          <CatchButton fill label={controller.pending ? publicFormsCopy.confirmingCode : publicFormsCopy.confirmCode}
-            onPressed={submitsForm} status={controller.pending ? "loading" : "idle"} type="submit" />
-        </FormStep>
+        <>
+          <FormStep onSubmit={controller.handleCodeSubmit} pending={controller.pending}>
+            {controller.phoneNumber ? <Note>{fill(publicFormsCopy.codeSentTo, {phone: catchPhoneDisplay(controller.phoneNumber)})}</Note> : null}
+            <CodeField controller={controller} id="public-form-code" />
+            <CatchButton fill label={controller.pending ? publicFormsCopy.confirmingCode : publicFormsCopy.confirmCode}
+              onPressed={submitsForm} status={controller.pending ? "loading" : "idle"} type="submit" />
+          </FormStep>
+          <RecoveryControls controller={controller} resendLabel={publicFormsCopy.resendCode}
+            onResend={() => void controller.resendCode()}>
+            <CatchButton fill label={publicFormsCopy.changePhone} onPressed={controller.pending ? null : controller.changePhoneNumber}
+              variant="quiet" />
+          </RecoveryControls>
+        </>
       ) : (
         <>
           {permitsPhone ? (
@@ -314,6 +335,31 @@ function IdentityStage({controller}: {controller: Controller}) {
       <div id={controller.recaptchaContainerId} />
       <StatusLine status={controller.status} />
     </>
+  );
+}
+
+/** 0:28: minutes and two-digit seconds, as the sign-in sheet and the apps count down. */
+const countdown = (seconds: number) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+
+/**
+ * A code or link step's way out, as the one sign-in sheet words it: the
+ * resend countdown, then Resend once it runs out, over the step's change and
+ * back controls, each on its own row.
+ */
+function RecoveryControls({controller, resendLabel, onResend, children}: {
+  controller: Controller; resendLabel: string; onResend: () => void; children: ReactNode;
+}) {
+  return (
+    <CatchStack gap={4}>
+      {controller.resendIn > 0 ? (
+        <CatchText align="center" as="p" tone="secondary" variant="body-small">
+          {fill(publicFormsCopy.resendIn, {time: countdown(controller.resendIn)})}
+        </CatchText>
+      ) : (
+        <CatchButton fill label={resendLabel} onPressed={controller.pending ? null : onResend} variant="quiet" />
+      )}
+      {children}
+    </CatchStack>
   );
 }
 

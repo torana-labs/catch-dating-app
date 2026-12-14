@@ -9,6 +9,18 @@ import {isNonProductionSource} from "./react_component_graph.mjs";
 
 const sharedLayerPattern = /^(?:website\/src\/shared\/(?:ui|site)\/|admin\/src\/shared\/ui\/|packages\/web-ui\/src\/)/u;
 const surfacePrefixPattern = /^(?:Admin|Website|Marketing|Public|Shared)(?=[A-Z])/u;
+// React T4 components: surface-registry entries drawn in @catch/web-ui (D18).
+const t4SourcePattern = /^packages\/web-ui\/src\/components\//u;
+const aliasPattern = /^[A-Z][A-Za-z0-9]*$/u;
+
+/** A surface registry entry as comparedWith names it: `<surface>:<entry id>`. */
+export function surfaceEntryRef(surface, id) {
+  return `${surface}:${id}`;
+}
+
+function isReactT4Entry(entry) {
+  return t4SourcePattern.test(entry.source ?? "") && !entry.componentId;
+}
 
 /** The area a source file belongs to; shared areas pass ownership through. */
 export function areaOf(file) {
@@ -77,14 +89,23 @@ export function buildReactComponentInventory({graph, registry, surfaceRegistries
     }
   }
   const entries = new Map();
+  const t4Entries = new Map();
+  const problems = [];
   for (const [surface, document] of Object.entries(surfaceRegistries)) {
     for (const entry of document.components ?? []) {
-      entries.set(`${entry.source}::${entry.exportName}`, {...entry, surface});
-      if (entry.componentId) push(implementationsOf, entry.componentId, declarationId(`${entry.source}::${entry.exportName}`));
+      const key = `${entry.source}::${entry.exportName}`;
+      entries.set(key, {...entry, surface});
+      if (entry.componentId) push(implementationsOf, entry.componentId, declarationId(key));
+      problems.push(...aliasProblems({entry, surface}));
+      if (!isReactT4Entry(entry)) continue;
+      const ref = surfaceEntryRef(surface, entry.id);
+      t4Entries.set(ref, entry);
+      push(implementationsOf, ref, declarationId(key));
     }
   }
-  const candidateIndex = conceptCandidateIndex(registry);
-  const problems = [];
+  problems.push(...crossT4AliasProblems(t4Entries));
+  const candidateIndex = conceptCandidateIndex(registry, t4Entries);
+  const comparable = (id) => contracts.has(id) || t4Entries.has(id);
   const rows = [];
 
   for (const component of graph.components) {
@@ -133,10 +154,11 @@ export function buildReactComponentInventory({graph, registry, surfaceRegistries
       const used = uses.get(declarationId(component.id)) ?? [];
       const rendersImplementationOf = (contractId) =>
         used.some((target) => (implementationsOf.get(contractId) ?? []).includes(target));
+      const isImplementationOf = (contractId) => (implementationsOf.get(contractId) ?? []).includes(declarationId(component.id));
       const open = new Map();
       if (owners.length > 1) {
         for (const [contractId, reason] of nameCandidates(component.name, candidateIndex)) {
-          if (!rendersImplementationOf(contractId)) open.set(contractId, reason);
+          if (!rendersImplementationOf(contractId) && !isImplementationOf(contractId)) open.set(contractId, reason);
         }
       }
       for (const target of used) {
@@ -145,15 +167,21 @@ export function buildReactComponentInventory({graph, registry, surfaceRegistries
       }
       const compared = new Set(entry?.comparedWith ?? []);
       row.candidates = [...open].map(([contractId, reason]) => ({contractId, reason, decided: compared.has(contractId)}));
+      // A library export records its decisions in the registry that owns it.
+      const registryFile = entry ? `design/${entry.surface}/components.json`
+        : component.surface === "web-ui" ? "the surface registry of the one surface that renders it"
+        : `design/${component.surface}/components.json`;
       for (const candidate of row.candidates.filter((item) => !item.decided)) {
-        problems.push(
-          `${component.id}: ${candidate.reason} matches ${candidate.contractId}; record componentId ` +
-          `(it implements the contract) or comparedWith with comparisonReason (it does not) in ` +
-          `design/${component.surface}/components.json`,
+        const t4 = t4Entries.get(candidate.contractId);
+        problems.push(t4
+          ? `${component.id}: ${candidate.reason} matches ${candidate.contractId} (${t4.exportName}); render or extend ` +
+            `that T4, or record comparedWith with comparisonReason (it does not) in ${registryFile}`
+          : `${component.id}: ${candidate.reason} matches ${candidate.contractId}; record componentId ` +
+            `(it implements the contract) or comparedWith with comparisonReason (it does not) in ${registryFile}`,
         );
       }
     }
-    if (entry) problems.push(...entryProblems({entry, row, contracts}));
+    if (entry) problems.push(...entryProblems({entry, row, comparable}));
     rows.push(row);
   }
 
@@ -167,7 +195,7 @@ export function buildReactComponentInventory({graph, registry, surfaceRegistries
   return {rows: rows.sort((left, right) => compare(left.id, right.id)), problems: [...new Set(problems)].sort(), summary: summarize(rows)};
 }
 
-function entryProblems({entry, row, contracts}) {
+function entryProblems({entry, row, comparable}) {
   const problems = [];
   const label = `design/${entry.surface}/components.json:${entry.id}`;
   if (entry.componentId && entry.comparedWith) {
@@ -178,7 +206,9 @@ function entryProblems({entry, row, contracts}) {
       problems.push(`${label}: comparedWith needs a comparisonReason that names the differing responsibility`);
     }
     for (const contractId of entry.comparedWith) {
-      if (!contracts.has(contractId)) problems.push(`${label}: comparedWith names unknown contract ${contractId}`);
+      if (!comparable(contractId)) {
+        problems.push(`${label}: comparedWith names unknown contract or surface T4 entry ${contractId}`);
+      }
       else if (!row.candidates.some((candidate) => candidate.contractId === contractId)) {
         problems.push(`${label}: comparedWith ${contractId} is not a measured candidate; remove the stale comparison`);
       }
@@ -223,16 +253,63 @@ function crossSurfaceOverlapProblems(rows) {
   return problems;
 }
 
-function conceptCandidateIndex(registry) {
+// Aliases are search names a new export might take instead of the owner's name.
+function aliasProblems({entry, surface}) {
+  if (entry.aliases === undefined) return [];
+  const label = `design/${surface}/components.json:${entry.id}`;
+  if (!isReactT4Entry(entry)) {
+    return [`${label}: aliases belong only to React T4 entries drawn in packages/web-ui/src/components`];
+  }
+  const aliases = Array.isArray(entry.aliases) ? entry.aliases : [];
+  const problems = [];
+  if (aliases.length === 0) problems.push(`${label}: aliases must be a non-empty array; omit the field instead`);
+  const seen = new Set();
+  for (const alias of aliases) {
+    if (typeof alias !== "string" || !aliasPattern.test(alias)) {
+      problems.push(`${label}: alias ${JSON.stringify(alias)} must be PascalCase`);
+    } else if (seen.has(alias)) {
+      problems.push(`${label}: duplicate alias ${alias}`);
+    } else if (normalizeSymbol(alias) === normalizeSymbol(entry.exportName)) {
+      problems.push(`${label}: alias ${alias} repeats exportName ${entry.exportName}`);
+    }
+    seen.add(alias);
+  }
+  return problems;
+}
+
+// An alias that is another T4's own name would steer that T4's callers away from it.
+function crossT4AliasProblems(t4Entries) {
+  const owners = new Map([...t4Entries].map(([ref, entry]) => [normalizeSymbol(entry.exportName), ref]));
+  const problems = [];
+  for (const [ref, entry] of t4Entries) {
+    for (const alias of Array.isArray(entry.aliases) ? entry.aliases : []) {
+      const owner = owners.get(normalizeSymbol(alias));
+      if (owner && owner !== ref) {
+        problems.push(`design/${ref.split(":")[0]}/components.json:${entry.id}: alias ${alias} is the name of T4 ${owner}; remove it`);
+      }
+    }
+  }
+  return problems;
+}
+
+function conceptCandidateIndex(registry, t4Entries = new Map()) {
   const eligible = registry.components.filter((component) =>
     ["T1", "T2"].includes(component.tier) && ["L2", "L3", "L4"].includes(component.level));
   const byName = new Map();
   const byRoleNoun = new Map();
+  const addName = (name, id) => {
+    if (!name) return;
+    const key = normalizeSymbol(name);
+    if (!byName.has(key)) byName.set(key, []);
+    if (!byName.get(key).includes(id)) byName.get(key).push(id);
+  };
   for (const contract of eligible) {
-    for (const name of [contract.dart?.symbol, ...(contract.aliases ?? [])]) {
-      if (name) byName.set(normalizeSymbol(name), contract.id);
-    }
+    for (const name of [contract.dart?.symbol, ...(contract.aliases ?? [])]) addName(name, contract.id);
     if (contract.roleNoun) push(byRoleNoun, contract.roleNoun, contract.id);
+  }
+  // React T4s steer by name and alias only; they declare no role noun.
+  for (const [ref, entry] of t4Entries) {
+    for (const name of [entry.exportName, ...(Array.isArray(entry.aliases) ? entry.aliases : [])]) addName(name, ref);
   }
   const redirects = registry.roleNounRedirects ?? {};
   const nouns = [...new Set([...roleNouns, ...Object.keys(redirects)])]
@@ -245,8 +322,9 @@ export function nameCandidates(name, index) {
   const out = new Map();
   const stripped = name.replace(surfacePrefixPattern, "");
   for (const value of [name, stripped]) {
-    const contractId = index.byName.get(normalizeSymbol(value));
-    if (contractId && !out.has(contractId)) out.set(contractId, `name ${name}`);
+    for (const contractId of index.byName.get(normalizeSymbol(value)) ?? []) {
+      if (!out.has(contractId)) out.set(contractId, `name ${name}`);
+    }
   }
   const noun = index.nouns.find((candidate) => stripped === candidate || stripped.endsWith(candidate));
   if (noun) {

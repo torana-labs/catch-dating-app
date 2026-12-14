@@ -1,6 +1,5 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import {safeOutcomeUnitId} from "../eventSuccess/guestHistory";
 import {requestViewEventsForParticipation} from
   "../hostReadModels/requestViewTriggers";
 import {outcomeUnitId, pairLabelWithoutAccount} from
@@ -38,15 +37,11 @@ test("deletion erases the account's meeting history and its entry in the " +
   assert.ok(!deletes(harness, "organizerMeetingHistory/club-1_runner-2"));
 });
 
-test("deletion erases the account's game history and renames its half of " +
-  "rank pair labels after the main writes", async () => {
+test("deletion renames the account's half of rank pair labels after the " +
+  "main writes", async () => {
   const slot = (peerUid: string) => ({roundIndex: 0, peerUid,
     slotId: "round-0-unit-0-a"});
   const harness = await deleteRunnerOne({
-    "eventSuccessGuestHistory/event1_runner-1": {eventId: "event1",
-      uid: "runner-1", rounds: []},
-    "eventSuccessGuestHistory/event1_runner-2": {eventId: "event1",
-      uid: "runner-2", rounds: []},
     "eventSuccessAssignments/event1_guided_rotations_runner-1": {
       eventId: "event1", uid: "runner-1", moduleId: "guided_rotations",
       peerUids: ["runner-2"], rotationSlots: [slot("runner-2")]},
@@ -57,8 +52,6 @@ test("deletion erases the account's game history and renames its half of " +
       ]}], entries: [
         {unitId: "round_0_round-0-unit-0-a", unitLabel: "Asha + Ravi"}]},
   });
-  assert.ok(deletes(harness, "eventSuccessGuestHistory/event1_runner-1"));
-  assert.ok(!deletes(harness, "eventSuccessGuestHistory/event1_runner-2"));
   const [standings] = updatesOf(harness, "eventSuccessStandings/event1");
   // runner-1 sorts before runner-2, so it is the first name.
   assert.deepEqual(standings.entries,
@@ -71,8 +64,9 @@ test("deletion erases the account's game history and renames its half of " +
   assert.deepEqual(batches[batches.length - 1],
     ["eventSuccessStandings/event1"]);
   assert.equal(pairLabelWithoutAccount("Asha", 0), "Deleted user");
-  assert.equal(outcomeUnitId("round_0_a b/c"),
-    safeOutcomeUnitId("round_0_a b/c"));
+  assert.equal(outcomeUnitId("round_0_a b/c"), "round_0_a_b_c");
+  assert.equal(outcomeUnitId(""), "unit");
+  assert.equal(outcomeUnitId("x".repeat(130)).length, 120);
 });
 
 test("deletion erases the account's assignments and every peer slot that " +

@@ -1,4 +1,5 @@
 import 'package:catch_dating_app/contexts/organizers/domain/host_profile.dart';
+import 'package:catch_kernel/brand.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/errors/backend_error_util.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
@@ -35,7 +36,7 @@ class HostProfileRepository {
   }) => withBackendErrorContext(
     () => _hostProfileRef(uid).set({
       'displayName': displayName.trim().isEmpty
-          ? 'Catch Host'
+          ? Brand.storesHostAppName
           : displayName.trim(),
       'status': 'active',
       'createdAt': FieldValue.serverTimestamp(),
@@ -74,7 +75,7 @@ HostProfile _hostProfileFromDocument(
   final data = doc.data() ?? const <String, dynamic>{};
   return HostProfile(
     uid: doc.id,
-    displayName: _string(data['displayName']) ?? 'Catch Host',
+    displayName: _string(data['displayName']) ?? Brand.storesHostAppName,
     avatarUrl: _string(data['avatarUrl']),
     roleTitle: _string(data['roleTitle']),
     bio: _string(data['bio']),

@@ -120,6 +120,7 @@ class HostWhatsappThreadDetail {
     required this.serviceWindowOpen,
     required this.messages,
     required this.messagesTruncated,
+    this.summary,
   });
 
   /// One thread from its view and its newest [messages], oldest first, read
@@ -151,6 +152,7 @@ class HostWhatsappThreadDetail {
       serviceWindowOpen: hostWhatsappServiceWindowOpen(lastInboundAt, now),
       messages: List.unmodifiable(messages),
       messagesTruncated: messagesTruncated,
+      summary: summary,
     );
   }
 
@@ -164,4 +166,9 @@ class HostWhatsappThreadDetail {
   final bool serviceWindowOpen;
   final List<HostWhatsappMessage> messages;
   final bool messagesTruncated;
+
+  /// The view the thread was read from, with its events and last message,
+  /// so a conversation opened by thread id can place the thread before its
+  /// inbox page has loaded. Null when the detail was built without one.
+  final HostWhatsappThreadSummary? summary;
 }

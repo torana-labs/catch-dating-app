@@ -129,10 +129,9 @@ Optional event records, each added when a world first needed it:
 Payment, application and message records join the same way, with the same
 rule: timestamps in, counts derived.
 
-A world that seeds demo environments declares the `demo-seed` use and a
-`seedWorld` generator (cities, users per city, event patterns relative to the
-seed time, operator commands). `tool/demo/seed_demo_data.mjs` runs the
-generator with the world's cast as its personas.
+Demo environments read every world as written: Suvbot gives each tester a
+private copy of a world at one moment, shifting its clock so that moment is
+now. A world needs no extra generator section for that.
 
 ## Invariants the validator enforces
 
@@ -148,8 +147,6 @@ generator with the world's cast as its personas.
 - Catches go between guests who checked in, after the sender checked in; a
   chat needs a mutual match and starts after both catches; a review comes from
   a guest who checked in and is written after the event ends.
-- `seedWorld` is present exactly when `uses` includes `demo-seed`, and its
-  patterns use production activity kinds.
 - Moments are in increasing order, and each one falls on a day the story covers.
 - `activityKind` and `format` values are members of the production enums,
   read from the generated schema contracts, not retyped.
@@ -164,7 +161,7 @@ generator with the world's cast as its personas.
 | Website stories | `website/src/stories/fixtures/demoWorld.ts` reading the same JSON | Storybook guest pages (`/join/`, forms, booking) show the same people and event as the app captures. |
 | Website copy | `demoWorldFacts` | The "facts" field in the media manifest names which values a caption or sentence quotes. |
 | Website demo listing | `website/scripts/generateOrganizerListings.mjs` | The New York world becomes the Storybook demo organiser listing (`hostListings.demo.json`): events, counts, the event-success summary and reviews, at the world's `live` moment. |
-| Demo environments | `tool/demo/seed_demo_data.mjs` | A world's `seedWorld` generator, cast from the world's people. Older generator scenarios use the New York catalog. |
+| Demo environments | `functions/src/demoOps/suvbotWorld.ts` reading the bundled copy (`functions/scripts/generate-suvbot-worlds.mjs`) | Suvbot writes one tester's private copy of a world at a chosen moment, cast from the world's people. |
 
 ## Migration
 

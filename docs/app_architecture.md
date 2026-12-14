@@ -3360,7 +3360,7 @@ same role (`CatchLegacySurface` beside `CatchSurface`). A legacy member skips
   Overlay, Viewport, Layout, Action, Menu, Surface, Input, Text, Image, Scope,
   AsyncBoundary, Table, Card, Body, List, Step, Editor, Rail, Picker, Grid,
   Preview, Dock, Map, Pin, Thumbnail, Bubble, Form, Listener, Transition, Root,
-  Stack, AppShell, Screen, Identity, Marker, Meter, Calendar.
+  Stack, AppShell, Screen, Identity, Marker, Meter, Calendar, Tooltip.
 - **Predicted names (ratified 2026-10-17, blueprint D15).** Among accurate
   names, use the one an agent that has never seen the component would most
   likely write. The role-noun list follows the nouns agents actually use: a
@@ -4008,8 +4008,11 @@ send ownership, replies, scheduling, or observability. Provider names and API
 policy stay in setup and diagnostic surfaces. Route-specific controllers retain
 mutation ownership.
 
-`resolveOrganizerCommunicationPlan` is the server-authoritative planner above
-the route catalog. Its inputs are organizer, contact or audience reference,
+`resolveIndividualCommunicationPlan`
+(`functions/src/communications/organizerCommunicationPlan.ts`) is the
+server-authoritative planner above the route catalog. Manual send tasks, event
+offers and saved audiences call it on the server; the standalone
+`resolveOrganizerCommunicationPlan` callable retired in December 2026 (#2243). Its inputs are organizer, contact or audience reference,
 communication intent, current capability snapshot, and server time. Its output
 partitions recipients into managed delivery, external handoff, and unavailable
 outcomes with stable route ids and explicit reasons. Dispatch rechecks every
@@ -4553,7 +4556,7 @@ markers and rejects known stale snippets from prior reference shapes.
 Reference files:
 
 - `functions/src/communications/organizerCommunicationPlan.ts`
-- `functions/src/organizers/organizerCommunicationPlans.ts`
+- `functions/src/organizers/organizerManualSendTasks.ts`
 - `lib/contexts/audience/domain/crm/host_communication_plan.dart`
 - `lib/contexts/audience/data/crm/host_communication_repository.dart`
 - `lib/hosts/people/person_screen.dart`

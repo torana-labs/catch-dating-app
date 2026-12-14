@@ -4,23 +4,23 @@
   "owner": "product",
   "iosInfoPlist": {
     "consumer": {
-      "NSCalendarsUsageDescription": "Catch uses calendar access to let you review and save booked events to your calendar.",
-      "NSCalendarsWriteOnlyAccessUsageDescription": "Catch uses calendar access to let you review and save booked events to your calendar.",
-      "NSCameraUsageDescription": "Catch uses the camera to scan host QR codes for event check-in.",
-      "NSHealthShareUsageDescription": "Catch uses read-only access to your workouts to show optional activity insights.",
-      "NSHealthUpdateUsageDescription": "Catch does not write to Apple Health; HealthKit is enabled only to read workouts for optional activity insights.",
-      "NSLocationWhenInUseUsageDescription": "Catch uses your location to find nearby events and show distance to event locations.",
-      "NSMotionUsageDescription": "Catch uses motion on Explore to let a quick wrist lift reveal the nearby event map.",
-      "NSPhotoLibraryAddUsageDescription": "Catch needs permission to save and manage photos you add to your profile or events.",
-      "NSPhotoLibraryUsageDescription": "Catch needs access to your photo library so you can upload profile and event photos."
+      "NSCalendarsUsageDescription": "Outmore uses calendar access to let you review and save booked events to your calendar.",
+      "NSCalendarsWriteOnlyAccessUsageDescription": "Outmore uses calendar access to let you review and save booked events to your calendar.",
+      "NSCameraUsageDescription": "Outmore uses the camera to scan host QR codes for event check-in.",
+      "NSHealthShareUsageDescription": "Outmore uses read-only access to your workouts to show optional activity insights.",
+      "NSHealthUpdateUsageDescription": "Outmore does not write to Apple Health; HealthKit is enabled only to read workouts for optional activity insights.",
+      "NSLocationWhenInUseUsageDescription": "Outmore uses your location to find nearby events and show distance to event locations.",
+      "NSMotionUsageDescription": "Outmore uses motion on Explore to let a quick wrist lift reveal the nearby event map.",
+      "NSPhotoLibraryAddUsageDescription": "Outmore needs permission to save and manage photos you add to your profile or events.",
+      "NSPhotoLibraryUsageDescription": "Outmore needs access to your photo library so you can upload profile and event photos."
     },
     "host": {
-      "NSCalendarsUsageDescription": "Catch Host adds the events you host to your calendar when you tap Add to calendar.",
-      "NSCalendarsWriteOnlyAccessUsageDescription": "Catch Host adds the events you host to your calendar when you tap Add to calendar.",
-      "NSCameraUsageDescription": "Catch Host uses the camera only to scan event check-in QR codes.",
-      "NSLocationWhenInUseUsageDescription": "Catch Host uses your location when you turn on live location for an event, so guests can find you, and to start the venue map near you when you set up an event.",
-      "NSPhotoLibraryAddUsageDescription": "Catch Host saves an event's share image to your photo library when you choose Save Image.",
-      "NSPhotoLibraryUsageDescription": "Catch Host lets you choose photos from your library for your organizer page, your events and your chats."
+      "NSCalendarsUsageDescription": "Outmore Host adds the events you host to your calendar when you tap Add to calendar.",
+      "NSCalendarsWriteOnlyAccessUsageDescription": "Outmore Host adds the events you host to your calendar when you tap Add to calendar.",
+      "NSCameraUsageDescription": "Outmore Host uses the camera only to scan event check-in QR codes.",
+      "NSLocationWhenInUseUsageDescription": "Outmore Host uses your location when you turn on live location for an event, so guests can find you, and to start the venue map near you when you set up an event.",
+      "NSPhotoLibraryAddUsageDescription": "Outmore Host saves an event's share image to your photo library when you choose Save Image.",
+      "NSPhotoLibraryUsageDescription": "Outmore Host lets you choose photos from your library for your organizer page, your events and your chats."
     }
   }
 }

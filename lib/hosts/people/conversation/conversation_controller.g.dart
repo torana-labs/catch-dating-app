@@ -196,7 +196,7 @@ final class HostConversationControllerProvider
 }
 
 String _$hostConversationControllerHash() =>
-    r'148ea37a81993c18a02eb0fa224d8d46d263ad2e';
+    r'd4997288771fa1ef659a812c5613f323dc2783bc';
 
 /// One person's conversation with the organizer, composed from the
 /// account, the organizer's events, the Catch conversations listener and
