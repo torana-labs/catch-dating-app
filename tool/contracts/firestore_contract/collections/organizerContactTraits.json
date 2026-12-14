@@ -4,6 +4,7 @@
   "rulesMatch": "/organizerContactTraits/{contactId}",
   "typescriptInterface": "OrganizerContactTraitDocument",
   "dartModel": null,
+  "rulesTestFile": "functions/test/rules/server_only_collections.rules.test.cjs",
   "owner": "organizer audience projection",
   "writerContext": "organizers",
   "read": "server only; purpose-built CRM callables expose safe fields",

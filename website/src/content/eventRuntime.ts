@@ -159,7 +159,7 @@ export const eventRuntimeCopy = {
   privateNote: "Private note (optional)",
   feedbackSave: "Save private feedback",
   feedbackSaved: "Your feedback is saved.",
-  privacyNote: `Joining here does not create a ${brand.name} profile, inbox or chat. The host can see who has arrived.`,
+  privacyNote: `Joining here does not create an ${brand.name} profile, inbox or chat. The host can see who has arrived.`,
   unavailableTitle: "This event mode link is unavailable",
   unavailableBody: "Check the QR code or ask the host for a fresh link.",
   helpAction: "Open help and safety",

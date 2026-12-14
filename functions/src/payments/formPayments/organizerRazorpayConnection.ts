@@ -8,6 +8,7 @@ import {requireOrganizerManager} from "../../shared/organizerManagerAuthority";
 import {requireDoc} from "../../shared/validation";
 import type {RazorpayCredentialVault} from "./razorpayCredentialVault";
 import type {RazorpayFormProvider} from "./razorpayFormProvider";
+import {BRAND} from "../../shared/generated/brand";
 
 export interface OrganizerRazorpayConnectionDeps {
   db: FirebaseFirestore.Firestore;
@@ -146,7 +147,7 @@ export class OrganizerRazorpayConnectionService {
       await this.failCallback(stateHash, oauth).catch(() => undefined);
       throw new HttpsError("failed-precondition",
         "Razorpay connection could not be verified. " +
-        "Return to Catch and reconnect.");
+        `Return to ${BRAND.name} and reconnect.`);
     }
   }
 

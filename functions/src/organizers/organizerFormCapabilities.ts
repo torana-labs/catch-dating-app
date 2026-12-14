@@ -3,6 +3,7 @@ import type {OrganizerFormDraftDocument} from
 import {personFieldCatalog} from
   "../shared/generated/catalogs/personFieldCatalog";
 import {HttpsError} from "firebase-functions/v2/https";
+import {BRAND} from "../shared/generated/brand";
 
 type Definition = Pick<OrganizerFormDraftDocument["definition"],
   "identityPolicy" | "sections" | "payment" | "messagingConsent" |
@@ -32,7 +33,8 @@ export function validateFormCapabilities(definition: Definition,
     formAnswerDestination(question) !== "organizerOnly");
   if (profileQuestions.length > 100) {
     add("tooManyProfileFields", "sections",
-      "Use at most 100 Catch profile and organizer card fields in one form.");
+      `Use at most 100 ${BRAND.name} profile and organizer card fields in ` +
+      "one form.");
   }
   const profileFields = new Set<string>();
   for (const question of profileQuestions) {
@@ -40,7 +42,7 @@ export function validateFormCapabilities(definition: Definition,
         !question.canonicalFieldId) continue;
     if (profileFields.has(question.canonicalFieldId)) {
       add("duplicateProfileField", "sections",
-        "Use each Catch profile building block once in a form.");
+        `Use each ${BRAND.name} profile building block once in a form.`);
     }
     profileFields.add(question.canonicalFieldId);
   }
@@ -57,7 +59,7 @@ export function validateFormCapabilities(definition: Definition,
       (rule.targetQuestionId !== null &&
         catchQuestions.has(rule.targetQuestionId))) {
       add("catchFieldCustomLogic", "logicRules",
-        "Catch fields use built-in behavior and cannot be used " +
+        `${BRAND.name} fields use built-in behavior and cannot be used ` +
         "in custom logic.");
     }
   }
@@ -125,7 +127,7 @@ export function validateFormCapabilities(definition: Definition,
       }
       if (destination === "catchProfile" && !question.canonicalFieldId) {
         add("profileFieldRequired", `${path}.canonicalFieldId`,
-          "Choose a Catch profile building block for this answer.");
+          `Choose an ${BRAND.name} profile building block for this answer.`);
       }
       if (destination === "catchProfile" && question.canonicalFieldId) {
         const field = personFieldCatalog.fields.find((candidate) =>
@@ -137,20 +139,21 @@ export function validateFormCapabilities(definition: Definition,
             !(field.questionKind === "shortText" &&
               question.kind === "singleChoice")) {
           add("profileKindMismatch", `${path}.kind`,
-            "Use the answer type supported by this Catch profile field.");
+            `Use the answer type supported by this ${BRAND.name} profile ` +
+            "field.");
         }
       }
       if (catchQuestions.has(question.questionId)) {
         if (question.validation.patternPreset !== null ||
             question.validation.customError !== null) {
           add("catchFieldCustomValidation", `${path}.validation`,
-            "Catch fields use their built-in validation.");
+            `${BRAND.name} fields use their built-in validation.`);
         }
       }
       if (reusableCatchQuestions.has(question.questionId) &&
           sectionIndex !== 0) {
         add("catchFieldFirstPage", path,
-          "Place reusable Catch fields on the first page.");
+          `Place reusable ${BRAND.name} fields on the first page.`);
       }
       if (destination !== "organizerOnly" &&
           (question.kind === "acknowledgement" ||

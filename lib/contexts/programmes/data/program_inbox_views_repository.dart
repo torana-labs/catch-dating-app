@@ -108,7 +108,7 @@ class ProgramInboxViewsRepository {
           programId,
           uid,
           () => combineLatest(
-            _threadRow(threadId),
+            _threadRow(programId, threadId),
             _messages(programId, threadId),
             (thread, messages) => (
               thread: thread,
@@ -139,17 +139,21 @@ class ProgramInboxViewsRepository {
         .map((built) => built.value);
   }
 
-  Stream<Map<Object?, Object?>> _threadRow(String threadId) =>
+  /// The thread's view row. A thread of another programme is not a
+  /// conversation of this one, even for an account on both staffs (#1053).
+  Stream<Map<Object?, Object?>> _threadRow(String programId, String threadId) =>
       withBackendErrorStream(
         () => _firestore
             .collection('programWhatsappThreadViews')
             .doc(threadId)
             .snapshots()
-            .map(
-              (snapshot) =>
-                  snapshot.data() ??
-                  (throw const DocumentNotFoundException('conversation')),
-            ),
+            .map((snapshot) {
+              final row = snapshot.data();
+              if (row == null || row['programId'] != programId) {
+                throw const DocumentNotFoundException('conversation');
+              }
+              return row;
+            }),
         context: _threadContext,
       );
 

@@ -7,7 +7,7 @@
   "EMIT_OBSERVABILITY_SMOKE_EVENT": "false",
   "FIREBASE_WEB_VAPID_KEY": "BE_emacoDaptS8_lKeh5f57bwElDDoGfojG78guu4KGg0JX5CtqXubXrBaiROr0dFjfNgOxv9-GesDqWMXTN4MQ",
   "FIREBASE_APP_CHECK_WEB_RECAPTCHA_ENTERPRISE_SITE_KEY": "6LcU8dEsAAAAAMV-8MKSu7V88b5CVWZzSDH_xR01",
-  "CATCH_PRIVACY_POLICY_URL": "https://catchdates.com/privacy/",
-  "CATCH_TERMS_URL": "https://catchdates.com/terms/",
-  "CATCH_HELP_URL": "https://catchdates.com/help/"
+  "CATCH_PRIVACY_POLICY_URL": "https://joinoutmore.com/privacy/",
+  "CATCH_TERMS_URL": "https://joinoutmore.com/terms/",
+  "CATCH_HELP_URL": "https://joinoutmore.com/help/"
 }

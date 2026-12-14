@@ -1,7 +1,7 @@
 {
   "src/styles.css": {
     "declaration-property-unit-allowed-list": {
-      "count": 63
+      "count": 60
     },
     "declaration-property-value-allowed-list": {
       "count": 11

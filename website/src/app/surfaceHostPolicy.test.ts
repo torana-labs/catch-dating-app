@@ -1,5 +1,5 @@
 import {expect, it} from "vitest";
-import {canonicalProductionRedirect} from "./surfaceHostPolicy";
+import {canonicalProductionRedirect, websiteRequestHostname} from "./surfaceHostPolicy";
 import {brand} from "@catch/brand";
 
 it(`sends the production Firebase hosts to ${brand.web.domain}, keeping the path and query`, () => {
@@ -17,4 +17,19 @@ it("leaves Firebase Auth handlers, API calls, previews, other hosts and non-prod
   expect(canonicalProductionRedirect("catchdates-dev.web.app", "/", "", true)).toBeNull();
   expect(canonicalProductionRedirect(null, "/", "", true)).toBeNull();
   expect(canonicalProductionRedirect("catch-dating-app-64e51.web.app", "/", "", false)).toBeNull();
+});
+
+it(`sends the retired domain to ${brand.web.domain}, except app link files, Auth handlers and API calls`, () => {
+  expect(canonicalProductionRedirect("catchdates.com", "/host/", "?utm_source=ig", true)) // brand-literal-ok: retired domain
+    .toBe(`${brand.web.origin}/host/?utm_source=ig`);
+  expect(canonicalProductionRedirect("www.catchdates.com", "/", "", true)).toBe(`${brand.web.origin}/`); // brand-literal-ok: retired domain
+  expect(canonicalProductionRedirect("catchdates.com", "/.well-known/apple-app-site-association", "", true)).toBeNull(); // brand-literal-ok: retired domain
+  expect(canonicalProductionRedirect("catchdates.com", "/__/auth/handler", "", true)).toBeNull(); // brand-literal-ok: retired domain
+  expect(canonicalProductionRedirect("catchdates.com", "/api/join-waitlist", "", true)).toBeNull(); // brand-literal-ok: retired domain
+  expect(canonicalProductionRedirect("catchdates.com", "/", "", false)).toBeNull(); // brand-literal-ok: retired domain
+});
+
+it("keeps forwarded retired hosts so the redirect can see them", () => {
+  const headers = new Headers({"host": "catch-website-next-abc123-el.a.run.app", "x-forwarded-host": "catchdates.com"}); // brand-literal-ok: retired domain
+  expect(websiteRequestHostname(headers, "catch-website-next")).toBe("catchdates.com"); // brand-literal-ok: retired domain
 });

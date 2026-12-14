@@ -39,7 +39,7 @@ function State({children, label}: {children: ReactNode; label: string}) {
 
 const actions: CatchMenuItem<string>[] = [
   {icon: share, label: "Share event", value: "share"},
-  {icon: link, label: "Copy link", sublabel: "catchdates.com/e/sunday-run", value: "copy"},
+  {icon: link, label: "Copy link", sublabel: "example.com/e/sunday-run", value: "copy"},
   {enabled: false, label: "Add to calendar", sublabel: "Available after booking", value: "calendar"},
   {danger: true, icon: flag, label: "Report event", startsSection: true, value: "report"},
 ];

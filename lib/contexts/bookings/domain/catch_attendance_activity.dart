@@ -1,6 +1,7 @@
 import 'package:catch_dating_app/contexts/bookings/domain/runner_activity.dart';
 import 'package:catch_dating_app/contexts/bookings/domain/weekly_activity_summary.dart';
 import 'package:catch_dating_app/contexts/events/events.dart';
+import 'package:catch_kernel/brand.dart';
 
 WeeklyActivitySnapshot buildCatchAttendanceWeeklyActivitySnapshot({
   required List<Event> attendedEvents,
@@ -73,7 +74,7 @@ PhysicalActivity _activityFromCatchEvent(Event event) {
     distanceMeters: activityKind.isDistanceBased
         ? event.distanceKm * 1000
         : null,
-    sourceName: 'Catch',
+    sourceName: Brand.name,
     matchedCatchEventId: event.id,
   );
 }

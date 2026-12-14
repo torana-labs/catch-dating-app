@@ -31,7 +31,6 @@ import 'package:catch_platform/schema_contracts/generated/callable_request_dtos.
         GetEventInviteLinkTokenCallableRequest,
         MarkEventAttendanceCallableRequest,
         RecordEventInviteLinkOpenCallableRequest,
-        RecordEventShareIntentCallableRequest,
         SendEventBroadcastCallableRequest,
         SelfCheckInAttendanceCallableRequest,
         UpdateEventCallableRequest;

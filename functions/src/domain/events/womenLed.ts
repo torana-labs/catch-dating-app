@@ -3,6 +3,7 @@ import type {
   EventDocument,
   OrganizerDocument,
 } from "../../shared/generated/firestoreAdminTypes";
+import {BRAND} from "../../shared/generated/brand";
 
 /**
  * Women-led plans (owner decision, 16 Nov 2026).
@@ -186,6 +187,6 @@ export function adminEventWomenLed(
 
 function lockedError(): HttpsError {
   return new HttpsError("failed-precondition",
-    "An admin reviewed the women-led label. Contact Catch support to " +
+    `An admin reviewed the women-led label. Contact ${BRAND.name} support to ` +
     "declare it again.");
 }

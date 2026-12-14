@@ -344,7 +344,7 @@
       "id": "customer_detail_unlinked",
       "kind": "permission",
       "status": "tested",
-      "source": "resolveOrganizerCommunicationPlan catchAccountRequired route blocker",
+      "source": "resolveIndividualCommunicationPlan catchAccountRequired route blocker",
       "tests": [
         "functions/src/communications/organizerCommunicationPlan.test.ts",
         "test/hosts/organizer/organizer_screen_test.dart"
@@ -355,7 +355,7 @@
       "id": "customer_detail_ambiguous",
       "kind": "permission",
       "status": "tested",
-      "source": "resolveOrganizerCommunicationPlan identityAmbiguous route blocker",
+      "source": "resolveIndividualCommunicationPlan identityAmbiguous route blocker",
       "tests": [
         "functions/src/communications/organizerCommunicationPlan.test.ts",
         "test/hosts/organizer/organizer_screen_test.dart"
@@ -454,9 +454,9 @@
       "id": "conversation_available",
       "kind": "populated",
       "status": "tested",
-      "source": "resolveOrganizerCommunicationPlan available Catch chat route",
+      "source": "resolveIndividualCommunicationPlan available Catch chat route",
       "tests": [
-        "functions/src/organizers/organizerCommunicationPlans.test.ts",
+        "functions/src/communications/organizerCommunicationPlan.test.ts",
         "test/hosts/host_crm_repository_test.dart",
         "test/hosts/organizer/organizer_screen_test.dart"
       ],
@@ -466,7 +466,7 @@
       "id": "conversation_unavailable",
       "kind": "permission",
       "status": "tested",
-      "source": "resolveOrganizerCommunicationPlan unavailable Catch chat route with blocker",
+      "source": "resolveIndividualCommunicationPlan unavailable Catch chat route with blocker",
       "tests": [
         "functions/src/communications/organizerCommunicationPlan.test.ts",
         "test/hosts/host_crm_repository_test.dart",
@@ -478,10 +478,9 @@
       "id": "personal_whatsapp_unavailable",
       "kind": "permission",
       "status": "tested",
-      "source": "resolveOrganizerCommunicationPlan + HostCustomerConversationCard",
+      "source": "resolveIndividualCommunicationPlan + HostCustomerConversationCard",
       "tests": [
         "functions/src/communications/organizerCommunicationPlan.test.ts",
-        "functions/src/organizers/organizerCommunicationPlans.test.ts",
         "test/hosts/organizer/organizer_screen_test.dart",
         "test/hosts/host_crm_repository_test.dart"
       ],

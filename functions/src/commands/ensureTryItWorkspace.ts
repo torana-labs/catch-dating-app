@@ -30,6 +30,7 @@ import {
   type StoredTryItWorkspace,
   type WorkspaceLookup,
 } from "./workspace";
+import {BRAND} from "../shared/generated/brand";
 
 // Command workspace.ensure (contracts/commands/catalog.json). The website's
 // phone step calls it with the brand name and city once the visitor's
@@ -161,11 +162,12 @@ function describe(lookup: WorkspaceLookup,
         `${city}.` :
       `Your private organizer profile "${organizerName}" is ready.`;
     lines = ["Only you can see it until you publish it.",
-      "Every tool you try adds to it, and Catch Host shows it when you " +
-        "sign in with this phone number.", keepLine];
+      "Every tool you try adds to it, and " +
+        `${BRAND.stores.hostAppName} shows it when you sign in with this ` +
+        "phone number.", keepLine];
   } else if (lookup.kind === "adopt") {
     headline = `Your tools will add to "${organizerName}".`;
-    lines = ["This is the organizer you already run on Catch."];
+    lines = [`This is the organizer you already run on ${BRAND.name}.`];
   } else {
     headline = `Your organizer profile "${organizerName}" is ready.`;
     lines = publishStatus === "draft" ?

@@ -28,12 +28,6 @@ for (const relativePath of adminSourceFiles(fromRepo(adminSourceRoot))) {
   });
   if (writes) writerFiles.push(relativePath);
 }
-const analyticsController =
-  "admin/src/features/users/controllers/useUserAnalyticsController.ts";
-if (!read(analyticsController).includes("sampleAutoLoadStarted")) {
-  violations.push(`${analyticsController}: does not bound the sample analytics auto-load`);
-}
-
 inspectCentralSources({
   appSource: read("admin/src/app/App.tsx"),
   pendingSource: read("admin/src/shared/pendingOperation.tsx"),

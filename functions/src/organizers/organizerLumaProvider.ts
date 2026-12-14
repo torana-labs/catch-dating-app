@@ -2,6 +2,7 @@ import {SecretManagerServiceClient} from "@google-cloud/secret-manager";
 import {createHash} from "node:crypto";
 import * as admin from "firebase-admin";
 import {SecretVersionReferenceGuard} from "../shared/secretVersionReference";
+import {BRAND} from "../shared/generated/brand";
 
 export interface LumaCalendar {
   id: string;
@@ -161,7 +162,7 @@ export class LumaProvider {
       const event = record(value);
       if (!event || event.platform !== "luma" || event.access !== "manage") {
         throw new LumaProviderError(
-          "Luma returned an event Catch cannot manage.", null, "invalid"
+          `Luma returned an event ${BRAND.name} cannot manage.`, null, "invalid"
         );
       }
       return {

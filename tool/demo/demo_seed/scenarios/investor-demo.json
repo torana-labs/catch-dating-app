@@ -3,8 +3,8 @@
   "label": "Investor Demo",
   "description": "High-polish walkthrough state for one external viewer: active dashboard, upcoming and attended events, paid flow evidence, matches, chat, notifications, and saved events.",
   "recommendedCommands": [
-    "seed-world --scenario beta-full",
-    "warm-user --synthetic-matches 5",
+    "suvbot-enable",
+    "warm-user",
     "demo-checklist"
   ],
   "readiness": {

@@ -285,7 +285,7 @@ void main() {
     expect(
       find.text(
         'Opens WhatsApp with editable text. You review and press Send; '
-        'Catch cannot track delivery or replies.',
+        '${Brand.name} cannot track delivery or replies.',
       ),
       findsOneWidget,
     );

@@ -7,8 +7,10 @@ import {
   CatchIndexRow,
   CatchMetaRow,
   CatchSection,
+  CatchStack,
   CatchLegacyText,
   type CatchMetaEntry,
+  useCatchViewport,
 } from "@catch/web-ui";
 import {useState, type ReactNode} from "react";
 import type {
@@ -18,7 +20,7 @@ import type {
   OrganizerType,
   OrganizerVerificationStatus,
 } from "../../../shared/types/adminTypes";
-import {AdminFieldGrid, selectOptions} from "../../../shared/ui/AdminPrimitives";
+import {selectOptions} from "../../../shared/ui/AdminPrimitives";
 import {
   emptyOrganizerOwnerLinkDraft,
   maxOrganizerOwnerLinks,
@@ -175,18 +177,21 @@ function PictureRow({title, value, onChange}: {title: string; value: string; onC
 
 /** The form: who they are, how to reach them, where the page shows, and why it changed. */
 function OrganizerPageEditorForm({editor}: {editor: OrganizerPageEditorController}): ReactNode {
-  const {form, setForm, organizer, issues} = editor;
+  const {diffRows, form, setForm, organizer, issues} = editor;
   if (!form || !organizer) {
     return <CatchLegacyText as="p" color="ink2" variant="bodyM">Loading the organizer</CatchLegacyText>;
   }
   const update = <K extends keyof OrganizerPublishingFormState>(key: K, value: OrganizerPublishingFormState[K]) =>
     setForm({...form, [key]: value});
   const errorOf = (targetId: string) => issues.find((issue) => issue.targetId === targetId)?.detail;
+  // Admin has no CatchRoot, so collapseBelow would always read compact; the
+  // page's measured viewport says whether two fields fit side by side.
+  const pairDirection = useCatchViewport().sizeClass === "compact" ? "column" : "row";
   return (
     <CatchGap size="majorSection">
       <CatchSection dividers="none" title="Who they are">
         <CatchGap size="section">
-          <AdminFieldGrid columns={2}>
+          <CatchStack direction={pairDirection} equal={pairDirection === "row"} gap={12}>
             <CatchField errorText={errorOf("organizer-name")} onChanged={(value) => update("name", value)} recipe="input" title="Name" value={form.name} />
             <CatchField
               onChanged={(value) => update("organizerType", (value ?? "") as OrganizerType)}
@@ -195,14 +200,14 @@ function OrganizerPageEditorForm({editor}: {editor: OrganizerPageEditorControlle
               {...selectOptions([...organizerTypeOptions])}
               value={form.organizerType}
             />
-          </AdminFieldGrid>
+          </CatchStack>
           <CatchField
             onChanged={(value) => update("publicCategoryLabel", value)}
             recipe="input"
             title="Label shown instead (optional)"
             value={form.publicCategoryLabel}
           />
-          <AdminFieldGrid columns={2}>
+          <CatchStack direction={pairDirection} equal={pairDirection === "row"} gap={12}>
             <CatchField
               errorText={errorOf("organizer-area")}
               helperText="Only an area we have checked."
@@ -218,7 +223,7 @@ function OrganizerPageEditorForm({editor}: {editor: OrganizerPageEditorControlle
               {...selectOptions(organizerLaunchMarketOptions)}
               value={form.location}
             />
-          </AdminFieldGrid>
+          </CatchStack>
           <CatchField onChanged={(value) => update("headline", value)} recipe="input" title="Headline" value={form.headline} />
           <CatchField errorText={errorOf("organizer-description")} maxLines={4} onChanged={(value) => update("description", value)} recipe="input" title="About" value={form.description} />
           <CatchField maxLines={3} onChanged={(value) => update("summary", value)} recipe="input" title="Short summary" value={form.summary} />
@@ -302,7 +307,9 @@ function OrganizerPageEditorForm({editor}: {editor: OrganizerPageEditorControlle
           <CatchField onChanged={(value) => update("sourceSummary", value)} recipe="input" title="Where this came from" value={form.sourceSummary} />
           <CatchField
             errorText={errorOf("organizer-review-note")}
-            helperText="Kept in History. The organizer never sees it."
+            helperText={diffRows.length > 0 ? "Save needs this note. Kept in History; the organizer never sees it." :
+              "Kept in History. The organizer never sees it."}
+            required={diffRows.length > 0}
             maxLines={2}
             onChanged={(value) => update("reviewNote", value)}
             recipe="input"

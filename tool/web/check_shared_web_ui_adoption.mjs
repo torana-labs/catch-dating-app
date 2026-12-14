@@ -120,7 +120,7 @@ function validateRequiredSourceContracts(readSource = readRepoSource) {
       includes: ["--catch-focus-ring-color", ":focus-visible"],
     },
     {
-      path: "packages/web-ui/src/primitives.tsx",
+      path: "packages/web-ui/src/components/SelectControl.tsx",
       includes: ["aria-invalid"],
     },
     {

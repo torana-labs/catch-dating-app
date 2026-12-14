@@ -58,7 +58,7 @@ describe("OrganizerPageEditor", () => {
       publishIssues: validateOrganizerPublishingForm(form, {publishing: true, requireReviewNote: true})})} />);
     expect(screen.queryByText("Ready to publish")).toBeNull();
     expect(screen.queryByText("Ready to save")).toBeNull();
-    expect(screen.getByText("Review note")).toBeTruthy();
+    expect(screen.getByText("Note for the team")).toBeTruthy();
   });
 
   it("shows changed-field and audit-note errors inline from save validation", () => {
@@ -67,7 +67,7 @@ describe("OrganizerPageEditor", () => {
       publishIssues: []});
     render(<organizerPageEditorPanels.OrganizerPageEditorForm editor={state} />);
     expect(screen.getByText("Enter a complete email address or leave the field empty.")).toBeTruthy();
-    expect(screen.getByText("Explain what you verified or changed; this becomes the audited operator context.")).toBeTruthy();
+    expect(screen.getByText("Save needs a note: say what you checked or changed. It's kept in History.")).toBeTruthy();
   });
 
   it("keeps every field the old editor had", () => {

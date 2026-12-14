@@ -36,6 +36,7 @@ import {
 } from "../shared/hostProfiles";
 import {stageOrganizerAccessGrants} from
   "../domain/access/organizerAccessGrants";
+import {BRAND} from "../shared/generated/brand";
 
 interface ManageOrganizerTeamDeps {
   firestore: () => FirebaseFirestore.Firestore;
@@ -354,7 +355,8 @@ async function resolveTargetUid(
   const snap = await db.collection("users")
     .where("phoneNumber", "==", phoneNumber).limit(2).get();
   if (snap.empty) {
-    throw new HttpsError("not-found", "No Catch profile uses that phone.");
+    throw new HttpsError("not-found",
+      `No ${BRAND.name} profile uses that phone.`);
   }
   if (snap.docs.length > 1) {
     throw new HttpsError(

@@ -36,16 +36,16 @@ it("maps credential routes to a public family enum only", () => {
 
 it("writes family metadata and falls back to the bare title for unknown families", () => {
   const form = privateShellHead("f");
-  expect(form.startsWith(`<title>Organizer form | Catch</title><meta name="description" content="Complete a secure organizer form in your browser without downloading an app."><link rel="canonical" href="${brand.web.origin}/f/">`)).toBe(true);
+  expect(form.startsWith(`<title>Organizer form | ${brand.name}</title><meta name="description" content="Complete a secure organizer form in your browser without downloading an app."><link rel="canonical" href="${brand.web.origin}/f/">`)).toBe(true);
   expect(form).toMatch(new RegExp(`<meta property="og:image" content="${origin}/assets/og/form\\.png\\?v=[0-9a-f]{12}">`));
   expect(form).toContain('<meta name="twitter:card" content="summary_large_image">');
   expect(privateShellHead("rsvp")).toMatch(new RegExp(`og:image" content="${origin}/assets/og/default\\.png`));
   // Every programme link shares one family title; no token or guest detail enters it.
   expect(privateShellHead("hotel")).toBe(privateShellHead("trip"));
-  expect(privateShellHead("hotel").startsWith("<title>Your wedding link | Catch</title>")).toBe(true);
-  expect(privateShellHead("host").startsWith(`<title>Billing | Catch</title>`)).toBe(true);
-  expect(privateShellHead(null)).toBe("<title>Catch</title>");
-  expect(privateShellHead("constructor")).toBe("<title>Catch</title>");
+  expect(privateShellHead("hotel").startsWith(`<title>Your wedding link | ${brand.name}</title>`)).toBe(true);
+  expect(privateShellHead("host").startsWith(`<title>Billing | ${brand.name}</title>`)).toBe(true);
+  expect(privateShellHead(null)).toBe(`<title>${brand.name}</title>`);
+  expect(privateShellHead("constructor")).toBe(`<title>${brand.name}</title>`);
 });
 
 it("finds the family whether Next proxies the shell rewrite or performs it internally", () => {

@@ -12,6 +12,7 @@ import {DemoDeps, adminGetBlueprint, adminGetCapability, adminGetInvitation,
   getPreview, getSession,
   issueInvitation, reviewBlueprint, revokeInvitation, saveBlueprint,
   salesDemoSetup, startSession, withdrawBlueprint} from "./service";
+import {BRAND} from "../shared/generated/brand";
 
 interface Ref {path: string; id: string}
 class MemoryDb {
@@ -165,7 +166,7 @@ test("preview is minimal and does not mutate or consume an invitation",
     const second = await getPreview(deps,
       {invitationId: issued.invitationId});
     assert.deepEqual(second, first);
-    assert.equal(first.preview.brandName, "Catch Host");
+    assert.equal(first.preview.brandName, BRAND.stores.hostAppName);
     assert.equal(first.expiresAt, null);
     assert.equal(first.interactiveAvailable, false);
     assert.equal(db.writes, before);

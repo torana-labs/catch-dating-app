@@ -1,7 +1,7 @@
 import {expect, fireEvent, within} from "storybook/test";
 import type {Meta, StoryObj} from "@storybook/react-vite";
 import {CatchRoot} from "@catch/web-ui";
-import {applyBrand} from "@content/brand";
+import {applyBrand, brand} from "@content/brand";
 import page from "@content/playbook/pages/product/reports.json";
 import {validatedPlaybookPage} from "@content/playbook/playbookContract";
 import {LastEventReport} from "../features/marketing/LastEventReport";
@@ -57,7 +57,7 @@ export const PaidEvent: Story = {
     fireEvent.change(canvas.getByRole("textbox", {name: labels.price}), {target: {value: "400"}});
     fireEvent.change(canvas.getByRole("textbox", {name: labels.came}), {target: {value: "46"}});
     fireEvent.change(canvas.getByRole("textbox", {name: labels.feePercent}), {target: {value: "8"}});
-    await expect(canvas.getByRole("status")).toHaveTextContent("46 of 52 came. On ₹20,800 of ticket sales, Catch’s fee would have been ₹1,040.");
+    await expect(canvas.getByRole("status")).toHaveTextContent(`46 of 52 came. On ₹20,800 of ticket sales, ${brand.name}’s fee would have been ₹1,040.`);
     await expect(canvas.getByText("₹1,664")).toBeInTheDocument();
   },
 };

@@ -3,6 +3,7 @@ import 'package:catch_dating_app/contexts/profiles/domain/image_upload_job.dart'
 import 'package:catch_dating_app/hosts/organizer/page_edit_body.dart';
 import 'package:catch_dating_app/hosts/organizer/page_edit_state.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
+import 'package:catch_kernel/brand.dart';
 import 'package:catch_platform/media/uploaded_photo.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:flutter/material.dart';
@@ -147,7 +148,7 @@ void main() {
       expect(find.text('Parties'), findsOneWidget);
       expect(find.text('Links'), findsOneWidget);
       expect(
-        find.text('Show your page in Catch and on the web'),
+        find.text('Show your page in ${Brand.name} and on the web'),
         findsOneWidget,
       );
 

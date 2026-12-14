@@ -3,6 +3,7 @@ import type {ComponentProps, ReactNode} from "react";
 import {expect, userEvent, within} from "storybook/test";
 
 import {CatchButton, CatchRoot, CatchSurface, CatchText} from "@catch/web-ui";
+import {brand} from "@content/brand";
 import {PublicSiteFooter, PublicSiteHeader, WebsitePageMain} from "../shared/site";
 
 const publicRouteIds = ["home", "visitor_discovery", "host", "claim", "claim_lookup", "privacy", "terms", "help", "not_found", "organizer_search", "organizer_listing_canonical", "organizer_listing_legacy", "event_detail_canonical"];
@@ -89,7 +90,7 @@ export const HostHeader1280: Story = {
     await userEvent.keyboard("{ArrowDown}");
     await expect(trigger).toHaveAttribute("aria-expanded", "true");
     for (const column of ["Product", "By format", "By organisation", "Programmes", "Where you are"]) await expect(canvas.getByRole("list", {name: column})).toBeVisible();
-    await expect(canvas.getByRole("link", {name: "Catch for hosts"})).toHaveFocus();
+    await expect(canvas.getByRole("link", {name: `${brand.name} for hosts`})).toHaveFocus();
     await userEvent.keyboard("{Escape}");
     await expect(trigger).toHaveAttribute("aria-expanded", "false");
     await expect(trigger).toHaveFocus();

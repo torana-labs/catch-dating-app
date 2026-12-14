@@ -3,6 +3,7 @@ import {HttpsError} from "firebase-functions/v2/https";
 import {marketForIdOrAlias} from "../locations/marketConfig";
 import {stageOwnedOrganizerCreate} from "../organizers/createOrganizer";
 import type {CommandSurface} from "./envelope";
+import {BRAND} from "../shared/generated/brand";
 
 // The try-it workspace (owner decisions, 18 Nov 2026). A phone-verified
 // visitor gets one private, unpublished organizer they own from the start:
@@ -108,7 +109,8 @@ export async function readTryItWorkspace(
   const generation = (pointer?.generation ?? 0) + 1;
   if (owned.size > 1) {
     throw new HttpsError("failed-precondition",
-      "You run more than one organizer. Choose one in Catch Host.",
+      "You run more than one organizer. Choose one in " +
+      `${BRAND.stores.hostAppName}.`,
       {reason: "multiple_organizers"});
   }
   if (owned.size === 1) {
@@ -126,7 +128,7 @@ export function requireOpenMarket(marketId: string):
   const market = marketForIdOrAlias(marketId);
   if (!market || !market.hostCreatable) {
     throw new HttpsError("failed-precondition",
-      "Catch isn't open for organizers in this city yet.",
+      `${BRAND.name} isn't open for organizers in this city yet.`,
       {reason: "market_not_open"});
   }
   return market;

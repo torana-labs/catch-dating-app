@@ -136,7 +136,7 @@
           "answer": "Tap Sign in with your {{brand.stores.hostAppName}} number, just above the referral form, and enter the code we text you. Use the number you use in {{brand.stores.hostAppName}}. A referral sent signed out still reaches us, but it can’t be credited to you."
         },
         {
-          "question": "Do I need to be a {{brand.name}} host?",
+          "question": "Do I need to be an {{brand.name}} host?",
           "answer": "For the free month, yes: it’s for hosts who own a page on {{brand.name}}. Anyone can still tell us about a host they love."
         },
         {

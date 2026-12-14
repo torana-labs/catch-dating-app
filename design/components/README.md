@@ -91,7 +91,12 @@ export with no production consumer is a deletion. Judgments are
 recorded in the surface registries. A shared-layer export that matches a T1 or
 T2 L2–L4 contract by name, alias or role noun and is used by more than one
 area, or that renders a `@catch/web-ui` implementation, needs `componentId` or
-`comparedWith` with a `comparisonReason`. The gate rejects a stale comparison,
+`comparedWith` with a `comparisonReason`. React T4 entries (a surface entry
+whose `source` is under `packages/web-ui/src/components/`) carry their other
+names in `aliases`, and the same name match against a T4's `exportName` or
+alias needs `comparedWith` naming `<surface>:<entry id>`, so a new export is
+steered to the T4 that already draws it. An alias may not repeat its own
+`exportName` or name another T4. The gate rejects a stale comparison,
 an admin entry whose kind contradicts its measured owners, a package export
 that implements no contract but serves more than one area, and exact-name
 exports on both surfaces that name different contracts. `--write` saves the

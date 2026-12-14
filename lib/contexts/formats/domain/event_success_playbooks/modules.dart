@@ -193,7 +193,7 @@ abstract final class EventSuccessModuleCatalog {
       'Explain compatibility as conversation context, not destiny.',
     ],
     riskControls: [
-      'Avoid implying Catch can predict chemistry.',
+      'Avoid implying Outmore can predict chemistry.',
       'Do not block organic interaction before the reveal.',
     ],
   );

@@ -1,10 +1,13 @@
+import 'package:catch_dating_app/contexts/account/data/auth_repository.dart';
 import 'package:catch_dating_app/contexts/programmes/data/program_access_repository.dart';
 import 'package:catch_dating_app/contexts/programmes/data/program_inbox_views_repository.dart';
 import 'package:catch_dating_app/contexts/programmes/domain/program_inbox_views.dart';
 import 'package:catch_dating_app/contexts/programmes/domain/program_whatsapp_models.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/errors/app_exception.dart';
+import 'package:catch_platform/firebase/firebase_providers.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -13,11 +16,12 @@ void main() {
   final hour = ms(const Duration(hours: 1));
 
   Map<String, Object?> access({
+    String programId = 'p1',
     String role = 'staff',
     Map<String, int>? duties,
     int? expiresAt,
   }) => {
-    'programId': 'p1',
+    'programId': programId,
     'organizerId': 'o1',
     'uid': 'u1',
     'ownerUid': 'owner',
@@ -45,13 +49,14 @@ void main() {
 
   Map<String, Object?> thread(
     String id, {
+    String programId = 'p1',
     String state = 'needsYou',
     required int lastMessageAt,
     int unread = 1,
     String? household = 'h1',
     int? windowEnds,
   }) => {
-    'programId': 'p1',
+    'programId': programId,
     'organizerId': 'o1',
     'threadId': id,
     'householdId': household,
@@ -83,10 +88,12 @@ void main() {
     int at, {
     String author = 'guest',
     String? label,
+    String programId = 'p1',
+    String threadId = 'p1_h1',
   }) => {
-    'programId': 'p1',
+    'programId': programId,
     'organizerId': 'o1',
-    'threadId': 'p1_h1',
+    'threadId': threadId,
     'messageId': id,
     'direction': author == 'guest' ? 'inbound' : 'outbound',
     'kind': 'text',
@@ -163,6 +170,8 @@ void main() {
     return firestore;
   }
 
+  Object? threadIdOf(Map<Object?, Object?> row) => row['threadId'];
+
   ProgramInboxViewsRepository repository(FakeFirebaseFirestore firestore) {
     final clock = AppClock.custom(() => now);
     return ProgramInboxViewsRepository(
@@ -206,6 +215,180 @@ void main() {
       }
     },
   );
+
+  group('one person on the staff of two programmes', () {
+    // The same guest family writes to both weddings, and u1 holds guest
+    // relations in each. Thread ids follow the server's
+    // `<programId>_<householdId>` shape.
+    Future<FakeFirebaseFirestore> twoProgrammes() async {
+      final firestore = FakeFirebaseFirestore();
+      for (final programId in ['p1', 'p2']) {
+        await firestore
+            .collection('programAccessViews')
+            .doc('${programId}__u1')
+            .set(
+              access(programId: programId, duties: {'guestRelations': hour}),
+            );
+        await firestore
+            .collection('programWhatsappThreadViews')
+            .doc('${programId}_h1')
+            .set(
+              thread(
+                '${programId}_h1',
+                programId: programId,
+                lastMessageAt: ms(const Duration(minutes: -30)),
+              ),
+            );
+        await firestore
+            .collection('programWhatsappMessages')
+            .doc('$programId-m1')
+            .set(
+              message(
+                '$programId-m1',
+                ms(const Duration(minutes: -40)),
+                programId: programId,
+                threadId: '${programId}_h1',
+              ),
+            );
+      }
+      // A p2 row that names p1's thread: only the programme filter keeps it
+      // out of p1's conversation.
+      await firestore
+          .collection('programWhatsappMessages')
+          .doc('p2-stray')
+          .set(
+            message(
+              'p2-stray',
+              ms(const Duration(minutes: -20)),
+              programId: 'p2',
+            ),
+          );
+      return firestore;
+    }
+
+    test(
+      'the inbox lists only the selected programme, before and after a switch',
+      () async {
+        final inbox = repository(await twoProgrammes());
+        for (final programId in ['p1', 'p2', 'p1']) {
+          final rows = await inbox.watchThreadRows(programId, 'u1').first;
+          expect(rows.map((row) => row['threadId']), [
+            '${programId}_h1',
+          ], reason: programId);
+          expect(rows.map((row) => row['programId']).toSet(), {programId});
+        }
+      },
+    );
+
+    test('a conversation holds only its programme\'s messages', () async {
+      final inbox = repository(await twoProgrammes());
+      for (final programId in ['p1', 'p2']) {
+        final opened = await inbox
+            .watchThread(programId, '${programId}_h1', 'u1')
+            .first;
+        expect(opened.programId, programId);
+        expect(opened.summary.threadId, '${programId}_h1');
+        expect(opened.messages.map((m) => m.messageId), [
+          '$programId-m1',
+        ], reason: programId);
+      }
+    });
+
+    test(
+      'a thread of the other programme does not open under the selected one',
+      () async {
+        final inbox = repository(await twoProgrammes());
+        for (final (programId, threadId) in [
+          ('p1', 'p2_h1'),
+          ('p2', 'p1_h1'),
+        ]) {
+          await expectLater(
+            inbox.watchThread(programId, threadId, 'u1'),
+            emitsError(isA<DocumentNotFoundException>()),
+            reason: '$threadId under $programId',
+          );
+        }
+      },
+    );
+
+    test(
+      'switching programme swaps the rows, and new messages stay in theirs',
+      () async {
+        final firestore = await twoProgrammes();
+        final container = ProviderContainer(
+          overrides: [
+            firebaseFirestoreProvider.overrideWithValue(firestore),
+            appClockProvider.overrideWithValue(AppClock.custom(() => now)),
+            uidProvider.overrideWith((ref) => Stream.value('u1')),
+          ],
+        );
+        addTearDown(container.dispose);
+        container.listen(uidProvider, (_, _) {});
+        await container.read(uidProvider.future);
+
+        final p1Rows = programWhatsappThreadRowsStreamProvider('p1');
+        final p1Thread = programWhatsappThreadStreamProvider('p1', 'p1_h1');
+        final p2Rows = programWhatsappThreadRowsStreamProvider('p2');
+        container
+          ..listen(p1Rows, (_, _) {})
+          ..listen(p1Thread, (_, _) {});
+        expect((await container.read(p1Rows.future)).map(threadIdOf), [
+          'p1_h1',
+        ]);
+        expect(
+          (await container.read(
+            p1Thread.future,
+          )).messages.map((m) => m.messageId),
+          ['p1-m1'],
+        );
+
+        // The planner switches to p2 while p1 stays subscribed.
+        container.listen(p2Rows, (_, _) {});
+        expect((await container.read(p2Rows.future)).map(threadIdOf), [
+          'p2_h1',
+        ]);
+
+        // The guest writes to p2 again, on the open thread and a new one.
+        await firestore
+            .collection('programWhatsappThreadViews')
+            .doc('p2_h2')
+            .set(
+              thread(
+                'p2_h2',
+                programId: 'p2',
+                lastMessageAt: ms(const Duration(minutes: -5)),
+                household: 'h2',
+              ),
+            );
+        await firestore
+            .collection('programWhatsappMessages')
+            .doc('p2-m2')
+            .set(
+              message(
+                'p2-m2',
+                ms(const Duration(minutes: -5)),
+                programId: 'p2',
+                threadId: 'p2_h1',
+              ),
+            );
+        await Future<void>.delayed(const Duration(milliseconds: 30));
+
+        expect(container.read(p2Rows).requireValue.map(threadIdOf), [
+          'p2_h2',
+          'p2_h1',
+        ]);
+        expect(container.read(p1Rows).requireValue.map(threadIdOf), ['p1_h1']);
+        expect(
+          container
+              .read(p1Thread)
+              .requireValue
+              .messages
+              .map((m) => m.messageId),
+          ['p1-m1'],
+        );
+      },
+    );
+  });
 
   test(
     'a conversation holds its messages oldest first with author names',

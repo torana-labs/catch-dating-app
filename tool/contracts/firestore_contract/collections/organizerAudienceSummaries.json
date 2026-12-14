@@ -4,6 +4,7 @@
   "rulesMatch": "/organizerAudienceSummaries/{organizerId}",
   "typescriptInterface": "OrganizerAudienceSummaryDocument",
   "dartModel": null,
+  "rulesTestFile": "functions/test/rules/server_only_collections.rules.test.cjs",
   "owner": "organizer audience projection",
   "writerContext": "organizers",
   "read": "server only; managers read aggregate counts from hostDirectorySummaries",

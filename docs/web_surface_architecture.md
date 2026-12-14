@@ -835,7 +835,7 @@ local-data context, and sign-out live in the account disclosure.
 Operational directories and record review use URL-owned master-detail routes.
 Canonical list/workspace roots are `/overview`, `/safety`, `/access`, `/growth`,
 `/organizers`, `/inbox`, `/events`,
-`/events/external`, `/users`, `/finance`, `/system`, and `/admin-roles`.
+`/events/external`, `/people`, `/finance`, `/system`, and `/admin-roles`.
 
 The Inbox owns `/inbox`; old `/intake/*` addresses and `/organizers/claims` open it.
 Marketing owns `/marketing` (default Posts), `/marketing/posts`,

@@ -14,6 +14,7 @@ import 'package:catch_dating_app/hosts/people/conversation/conversation_pages_co
 import 'package:catch_dating_app/hosts/people/conversation/conversation_people.dart';
 import 'package:catch_dating_app/hosts/people/conversation/conversation_screen.dart';
 import 'package:catch_dating_app/pages/inbox/chats_list_view_model.dart';
+import 'package:catch_kernel/brand.dart';
 import 'package:catch_platform/firebase/live_pages.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
@@ -175,14 +176,14 @@ void main() {
       );
       expect(find.byKey(const ValueKey('whatsapp:wa-id/same')), findsOneWidget);
       expect(composer(tester).onSend, isNull);
-      await tester.tap(route('Catch'));
+      await tester.tap(route(Brand.name));
       await pumpFeatureUi(tester);
       await tester.enterText(find.byType(EditableText), 'Catch draft');
       await tester.tap(route('WhatsApp'));
       await pumpFeatureUi(tester);
       expect(composer(tester).controller!.text, isEmpty);
       await tester.enterText(find.byType(EditableText), 'WhatsApp draft');
-      await tester.tap(route('Catch'));
+      await tester.tap(route(Brand.name));
       await pumpFeatureUi(tester);
       expect(composer(tester).controller!.text, 'Catch draft');
       await tester.tap(find.byTooltip('Send message'));
@@ -216,7 +217,7 @@ void main() {
       await pumpFeatureUi(tester);
       expect(find.text('Catch history'), findsNothing);
       expect(find.text('WhatsApp history'), findsNothing);
-      expect(route('Catch'), findsNothing);
+      expect(route(Brand.name), findsNothing);
       expect(route('WhatsApp'), findsNothing);
       expect(composer(tester).onSend, isNull);
       await tester.pumpWidget(const SizedBox.shrink());

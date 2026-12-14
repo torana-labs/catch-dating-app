@@ -50,7 +50,7 @@ void main() {
     ) async {
       final calls = await pump(tester);
 
-      expect(find.text('Catch Host'), findsOneWidget);
+      expect(find.text(Brand.storesHostAppName), findsOneWidget);
       expect(find.text('18'), findsOneWidget);
       expect(find.text('of 26 in'), findsOneWidget);
       expect(find.text('41%'), findsOneWidget);
@@ -60,7 +60,7 @@ void main() {
       expect(find.text('Continue with Google'), findsNothing);
 
       await tester.tap(find.text('Text me a code'));
-      await tester.tap(find.text('Get Catch'));
+      await tester.tap(find.text('Get ${Brand.name}'));
       await tester.enterText(find.byType(EditableText), '98201');
       expect(calls, ['send', 'catch', 'phone:98201']);
     });
@@ -106,7 +106,7 @@ void main() {
 
       expect(
         find.text(
-          'By continuing you agree to Catch’s terms and privacy policy.',
+          'By continuing you agree to ${Brand.name}’s terms and privacy policy.',
         ),
         findsOneWidget,
       );
@@ -123,7 +123,7 @@ void main() {
 
       expect(
         find.text(
-          'By continuing you agree to Catch’s terms and privacy policy.',
+          'By continuing you agree to ${Brand.name}’s terms and privacy policy.',
         ),
         findsOneWidget,
       );
@@ -173,7 +173,7 @@ void main() {
       expect(
         find.text(
           'We fill it in for you when the message arrives. It works the same '
-          'in Catch and Catch Host.',
+          'in ${Brand.name} and ${Brand.storesHostAppName}.',
         ),
         findsOneWidget,
       );
@@ -215,7 +215,7 @@ void main() {
     );
 
     expect(
-      find.textContaining('Catch has no page of yours yet'),
+      find.textContaining('${Brand.name} has no page of yours yet'),
       findsOneWidget,
     );
     expect(find.text('Where you run things'), findsOneWidget);
@@ -287,13 +287,13 @@ void main() {
         tester.widget<CatchChip>(find.byKey(ValueKey<String>(key))).selected;
 
     await pump(null);
-    expect(find.text('How did you hear about Catch?'), findsOneWidget);
+    expect(find.text('How did you hear about ${Brand.name}?'), findsOneWidget);
     for (final label in [
       'Instagram or Facebook ad',
       'Google search',
       'Instagram post or reel',
       'A friend or another host',
-      'Someone from Catch reached out',
+      'Someone from ${Brand.name} reached out',
       'Somewhere else',
       'Skip',
     ]) {
@@ -347,7 +347,7 @@ void main() {
     ) async {
       expect(await pump(tester, HostSetupPayoutStatus.notConnected), 1);
       expect(find.text('Connect Razorpay'), findsNWidgets(2));
-      expect(find.text('What Catch costs'), findsOneWidget);
+      expect(find.text('What ${Brand.name} costs'), findsOneWidget);
       expect(find.textContaining('Only running free events'), findsOneWidget);
     });
 

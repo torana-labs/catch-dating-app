@@ -13,6 +13,7 @@ import {requireReadyFormPaymentConnection} from
   "../payments/formPayments/formPaymentConnectionPolicy";
 import type {HostMembershipRuntime, MembershipPaymentBinding} from
   "./runtime";
+import {BRAND} from "../shared/generated/brand";
 
 type Db = FirebaseFirestore.Firestore;
 type Tx = FirebaseFirestore.Transaction;
@@ -28,9 +29,9 @@ export type MembershipUnavailableReason =
   | "providerUnavailable";
 
 const hostMessages: Record<MembershipUnavailableReason, string> = {
-  notOffered: "Catch hasn't turned on memberships for this club yet.",
+  notOffered: `${BRAND.name} hasn't turned on memberships for this club yet.`,
   termsNotConfigured:
-    "Memberships aren't available yet. Catch is finishing your terms.",
+    `Memberships aren't available yet. ${BRAND.name} is finishing your terms.`,
   razorpayNotConnected:
     "Connect your Razorpay account in Payments to sell memberships.",
   razorpayNeedsAttention:

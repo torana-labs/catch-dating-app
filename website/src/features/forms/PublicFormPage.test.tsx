@@ -138,7 +138,7 @@ describe("public form choices", () => {
 
   it("explains profile preparation and the claim-and-share boundary", () => {
     renderForm({...city, answerDestination: "catchProfile"});
-    expect(screen.getByText(/Catch profile field\. Saved privately/u)).not.toBeNull();
+    expect(screen.getByText(`${brand.name} profile field. Saved privately`, {exact: false})).not.toBeNull();
     expect(screen.getByText(/Other users can see only the fields you choose/u)).not.toBeNull();
     expect(screen.queryByText("Answers are sent only to the organizer named above.")).toBeNull();
   });
@@ -146,7 +146,7 @@ describe("public form choices", () => {
   it("distinguishes organizer cards from the core profile", () => {
     renderForm({...city, answerDestination: "organizerCard"});
     expect(screen.getByText(/Organizer card field\. Private to you and this organizer/u)).not.toBeNull();
-    expect(screen.queryByText(/Catch profile field\./u)).toBeNull();
+    expect(screen.queryByText(`${brand.name} profile field.`, {exact: false})).toBeNull();
   });
 });
 
@@ -347,7 +347,7 @@ describe("profile review after submission", () => {
   });
   it("offers owned review alongside the organizer action and withdrawal", () => {
     complete(true);
-    expect(screen.getByRole("link", {name: "Review my profile in Catch"})
+    expect(screen.getByRole("link", {name: `Review my profile in ${brand.name}`})
       .getAttribute("href")).toBe(`${brand.web.appOrigin}/#/you/forms/response-id`);
     expect(screen.getByText(/same verified phone number/u)).not.toBeNull();
     expect(screen.getByRole("link", {name: "Organizer next step"})).not.toBeNull();
@@ -355,7 +355,7 @@ describe("profile review after submission", () => {
   });
   it.each([false, undefined])("does not offer a claim for a missing proposal: %s", (available) => {
     complete(available);
-    expect(screen.queryByRole("link", {name: "Review my profile in Catch"})).toBeNull();
+    expect(screen.queryByRole("link", {name: `Review my profile in ${brand.name}`})).toBeNull();
   });
 });
 
@@ -659,4 +659,62 @@ it("renders honest review fallbacks for missing/deprecated metadata and scalar/e
   expect(reviewAnswer("Flag")).toBe("No");
   expect(reviewAnswer("Empty")).toBe("Not answered");
   expect(within(view.container).queryByText("Relaxed", {selector: "dd"})).toBeNull();
+});
+
+describe("public form code and link recovery", () => {
+  function renderIdentity(patch: Record<string, unknown>, identityPolicy = "emailOrPhoneVerified") {
+    const controls = {resendCode: vi.fn(), changePhoneNumber: vi.fn(), resendEmailLink: vi.fn(), changeEmail: vi.fn()};
+    usePublicFormController.mockReturnValue({
+      form: {organizer: {name: "Neemwood Run Club"}, definition: {sections: [], identityPolicy,
+        appearance: {preset: "minimal"}}},
+      status: {message: "", tone: ""}, pending: false, phoneNumber: "+919999999999", email: "maya@example.test",
+      code: "", setCode: vi.fn(), handleCodeSubmit: vi.fn(), recaptchaContainerId: "test-recaptcha",
+      resendIn: 0, ...controls, ...patch,
+    });
+    render(<MemoryRouter><PublicFormPage /></MemoryRouter>);
+    return controls;
+  }
+
+  it("offers resend and change number on the code step", () => {
+    const controls = renderIdentity({stage: "phoneCode"});
+    expect(screen.getByText("We sent a code to +91 99999 99999.")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", {name: publicFormsCopy.resendCode}));
+    expect(controls.resendCode).toHaveBeenCalledOnce();
+    fireEvent.click(screen.getByRole("button", {name: publicFormsCopy.changePhone}));
+    expect(controls.changePhoneNumber).toHaveBeenCalledOnce();
+  });
+
+  it("counts down instead of offering resend while the code is fresh", () => {
+    renderIdentity({stage: "phoneCode", resendIn: 42});
+    expect(screen.getByText("Didn’t get it? Resend in 0:42")).toBeTruthy();
+    expect(screen.queryByRole("button", {name: publicFormsCopy.resendCode})).toBeNull();
+    expect(screen.getByRole("button", {name: publicFormsCopy.changePhone})).toBeTruthy();
+  });
+
+  it("offers resend, change address and back once an email link is sent", () => {
+    const controls = renderIdentity({stage: "emailSent"});
+    expect(screen.getByRole("heading", {name: publicFormsCopy.emailSentTitle})).toBeTruthy();
+    expect(screen.getByText("We sent a link to maya@example.test.")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", {name: publicFormsCopy.resendEmailLink}));
+    expect(controls.resendEmailLink).toHaveBeenCalledOnce();
+    fireEvent.click(screen.getByRole("button", {name: publicFormsCopy.changeEmail}));
+    fireEvent.click(screen.getByRole("button", {name: publicFormsCopy.identityBack}));
+    expect(controls.changeEmail).toHaveBeenCalledTimes(2);
+  });
+
+  it("counts down the email resend and drops a Back that would repeat Change email address", () => {
+    renderIdentity({stage: "emailSent", resendIn: 75}, "emailVerified");
+    expect(screen.getByText("Didn’t get it? Resend in 1:15")).toBeTruthy();
+    expect(screen.queryByRole("button", {name: publicFormsCopy.resendEmailLink})).toBeNull();
+    expect(screen.getByRole("button", {name: publicFormsCopy.changeEmail})).toBeTruthy();
+    expect(screen.queryByRole("button", {name: publicFormsCopy.identityBack})).toBeNull();
+  });
+
+  it("holds the recovery controls while a request is in flight", () => {
+    const controls = renderIdentity({stage: "emailSent", pending: true});
+    fireEvent.click(screen.getByRole("button", {name: publicFormsCopy.resendEmailLink}));
+    fireEvent.click(screen.getByRole("button", {name: publicFormsCopy.changeEmail}));
+    expect(controls.resendEmailLink).not.toHaveBeenCalled();
+    expect(controls.changeEmail).not.toHaveBeenCalled();
+  });
 });

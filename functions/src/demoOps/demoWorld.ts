@@ -85,26 +85,6 @@ export interface DemoWorld {
   }>;
   people: Array<{id: string; personaId: string}>;
   events: DemoWorldEvent[];
-  seedWorld?: {
-    description: string;
-    cities: string[];
-    usersPerCity: number;
-    organizersPerCity: number;
-    eventsPerOrganizer: number;
-    anchorsPerRun: number;
-    preferPaidEvents: boolean;
-    eventPatterns: Array<{
-      kind: "upcomingFree" | "upcomingPaid" | "upcomingFull" |
-        "upcomingWaitlist" | "pastOpen" | "pastOld";
-      offsetHours: number;
-      price: number;
-      capacity: number;
-      durationMinutes: number;
-      activityKind: string;
-      meetingPointKey: string;
-    }>;
-    recommendedCommands: string[];
-  };
 }
 
 export interface DemoWorldPersona {

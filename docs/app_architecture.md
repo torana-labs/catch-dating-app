@@ -1417,7 +1417,7 @@ captures. Reference images alone cannot reopen or bypass this boundary.
 
 **Architecture boundaries**
 
-1. `HostAppShell` owns window class, global navigation chrome, and branch
+1. `HostShellScreen` owns window class, global navigation chrome, and branch
    selection. It does not own feature data, selected domain records, or
    workspace policy.
 2. Route screens own providers, URL/path state, selected record ids, async
@@ -3360,7 +3360,7 @@ same role (`CatchLegacySurface` beside `CatchSurface`). A legacy member skips
   Overlay, Viewport, Layout, Action, Menu, Surface, Input, Text, Image, Scope,
   AsyncBoundary, Table, Card, Body, List, Step, Editor, Rail, Picker, Grid,
   Preview, Dock, Map, Pin, Thumbnail, Bubble, Form, Listener, Transition, Root,
-  Stack, AppShell, Screen, Identity, Marker, Meter, Calendar.
+  Stack, AppShell, Screen, Identity, Marker, Meter, Calendar, Tooltip.
 - **Predicted names (ratified 2026-10-17, blueprint D15).** Among accurate
   names, use the one an agent that has never seen the component would most
   likely write. The role-noun list follows the nouns agents actually use: a
@@ -3688,8 +3688,9 @@ Reference implementation:
 - `lib/pages/frame/app.dart` — shared locale delegates, supported locales, and role-aware
   app title;
 - `lib/routing/shell/app_shell.dart` and
-  `lib/routing/shell/host_app_shell.dart` — semantic navigation destinations
-  localized at render time;
+  `lib/routing/shell/host_shell_navigation.dart` (rendered by
+  `host_shell_screen.dart`) — semantic navigation destinations localized at
+  render time;
 - `packages/platform/lib/riverpod_ui/catch_notice_overlay.dart` — resolves notice dismiss copy
   at the app boundary;
 - presentation-state factories such as
@@ -4007,8 +4008,11 @@ send ownership, replies, scheduling, or observability. Provider names and API
 policy stay in setup and diagnostic surfaces. Route-specific controllers retain
 mutation ownership.
 
-`resolveOrganizerCommunicationPlan` is the server-authoritative planner above
-the route catalog. Its inputs are organizer, contact or audience reference,
+`resolveIndividualCommunicationPlan`
+(`functions/src/communications/organizerCommunicationPlan.ts`) is the
+server-authoritative planner above the route catalog. Manual send tasks, event
+offers and saved audiences call it on the server; the standalone
+`resolveOrganizerCommunicationPlan` callable retired in December 2026 (#2243). Its inputs are organizer, contact or audience reference,
 communication intent, current capability snapshot, and server time. Its output
 partitions recipients into managed delivery, external handoff, and unavailable
 outcomes with stable route ids and explicit reasons. Dispatch rechecks every
@@ -4552,7 +4556,7 @@ markers and rejects known stale snippets from prior reference shapes.
 Reference files:
 
 - `functions/src/communications/organizerCommunicationPlan.ts`
-- `functions/src/organizers/organizerCommunicationPlans.ts`
+- `functions/src/organizers/organizerManualSendTasks.ts`
 - `lib/contexts/audience/domain/crm/host_communication_plan.dart`
 - `lib/contexts/audience/data/crm/host_communication_repository.dart`
 - `lib/hosts/people/person_screen.dart`

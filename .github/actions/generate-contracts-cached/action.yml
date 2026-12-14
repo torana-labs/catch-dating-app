@@ -42,6 +42,14 @@ runs:
           !functions/src/shared/generated/notificationCopyEn.ts
           !functions/src/shared/generated/marketCatalog.ts
           !functions/src/shared/generated/adminActionCatalog.ts
+    # The cache path names the whole generated folder, so the `!` exclusions
+    # above do not keep the tracked outputs of other generators (brand.ts and
+    # friends) out of an entry saved before they changed. Put every tracked
+    # file back to the checked-out commit after a restore.
+    - name: Restore tracked generator outputs from the checkout
+      if: ${{ steps.restore.outputs.cache-hit == 'true' }}
+      shell: bash
+      run: git ls-files -z -- functions/src/shared/generated | xargs -0 -r git checkout HEAD --
     # Nightly proves the key is complete: it regenerates from scratch and fails
     # if the restored outputs differ, which would mean a missing key input.
     - name: Record the restored outputs for the nightly comparison
