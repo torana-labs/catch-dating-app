@@ -1,4 +1,5 @@
 import {cleanup, fireEvent, render, screen, within} from "@testing-library/react";
+import {brand} from "@catch/brand";
 import {afterEach, beforeAll, beforeEach, describe, expect, it, vi} from "vitest";
 import {
   bareEventPage,
@@ -51,7 +52,7 @@ describe("Event page sections", () => {
     }
     expect(within(plan).getByText("15 km")).toBeTruthy();
     expect(within(screen.getByRole("list", {name: "More from Salt Air Run Club"})).getAllByRole("listitem")).toHaveLength(3);
-    expect(screen.getAllByText("Booked on Catch")).toHaveLength(2);
+    expect(screen.getAllByText(`Booked on ${brand.name}`)).toHaveLength(2);
     expect(screen.getByText("Nov 2026")).toBeTruthy();
     expect(screen.getByText("We've added a 7:00 per km group from this Sunday.", {exact: false})).toBeTruthy();
     expect(screen.getByRole("link", {name: /^Salt Air Run Club/u}).getAttribute("href")).toBe("/organizers/mumbai/salt-air-run-club/");
@@ -89,7 +90,7 @@ describe("Event page sections", () => {
     expect(screen.getByText("The exact meeting point is on the Luma page.")).toBeTruthy();
     expect(screen.getByText("About Salt Air Run Club, from their page")).toBeTruthy();
     expect(screen.getAllByText("Unverified")).toHaveLength(2);
-    expect(screen.queryByText(/Booked on Catch/)).toBeNull();
+    expect(screen.queryByText(`Booked on ${brand.name}`, {exact: false})).toBeNull();
     expect(screen.queryByRole("link", {name: /claim/iu})).toBeNull();
   });
 

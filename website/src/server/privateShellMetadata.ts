@@ -43,7 +43,7 @@ export function isPrivateShellPath(pathname: string): boolean {
 }
 
 export function privateShellHead(family: string | null): string {
-  if (!family || !Object.hasOwn(families, family)) return "<title>Catch</title>";
+  if (!family || !Object.hasOwn(families, family)) return `<title>${brand.name}</title>`;
   const meta = pageMeta[families[family as keyof typeof families]];
   const escape = (value: string) => value.replace(/[&<>"']/g, character => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",

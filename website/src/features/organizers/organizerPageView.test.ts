@@ -1,4 +1,5 @@
 import {describe, expect, it} from "vitest";
+import {brand} from "@catch/brand";
 import {organizerPageCopy as copy, unclaimedListingCopy} from "../../content/organizerPage";
 import {
   claimedOrganizerPage,
@@ -38,14 +39,14 @@ describe("organizerPageView", () => {
 
   it("heads a generated page with its tag, where it came from and who is waiting", () => {
     const {header} = view(generatedOrganizerPage);
-    expect(header).toMatchObject({verified: false, tag: "Unclaimed · Not affiliated with Catch. Built from public pages.", monogramGround: "paper",
+    expect(header).toMatchObject({verified: false, tag: `Unclaimed · Not affiliated with ${brand.name}. Built from public pages.`, monogramGround: "paper",
       coverUrl: null, meta: "Colaba, Mumbai · summarised from Luma and Instagram"});
     // No verified review yet, so there is no rating: unverified reviews never make an average.
     expect(header.stats.map((stat) => [stat.value, stat.label])).toEqual([["38", copy.stats.waiting]]);
   });
 
   it("puts Claim and Report or remove beside a generated page's tag, the report carrying the organiser's id", () => {
-    expect(unclaimedListingCopy.tag).toBe("Unclaimed · Not affiliated with Catch. Built from public pages.");
+    expect(unclaimedListingCopy.tag).toBe(`Unclaimed · Not affiliated with ${brand.name}. Built from public pages.`);
     const actions = view(generatedOrganizerPage).header.tagActions;
     expect(actions?.claim?.label).toBe("Claim this page");
     expect(actions?.claim?.href).toBe("/claim/harbour-line-run-club/");
@@ -109,23 +110,23 @@ describe("organizerPageView", () => {
       ["Sun", "29", "Nov", "Sunday Social Run"],
     ]);
     expect(rows.map((row) => [row.sourceLabel, row.price, row.note, row.action, row.ground])).toEqual([
-      ["On Catch", "Free", "31 left", "Book", "coral"],
-      ["On Catch", "Free", "18 left", "Book", "paper"],
+      [`On ${brand.name}`, "Free", "31 left", "Book", "coral"],
+      [`On ${brand.name}`, "Free", "18 left", "Book", "paper"],
       ["Luma", "₹799", "Tickets on Luma", "Tickets", "indigo"],
-      ["On Catch", "₹299", "18 left", "Book", "paper"],
-      ["On Catch", "Free", "", "Details", "paper"],
+      [`On ${brand.name}`, "₹299", "18 left", "Book", "paper"],
+      [`On ${brand.name}`, "Free", "", "Details", "paper"],
     ]);
     expect(rows[0].detail).toBe("6:30 AM · Lantern Lane jetty, Bandra West");
-    expect(view(claimedOrganizerPage).events.note).toBe("From Catch and Luma, in one list");
+    expect(view(claimedOrganizerPage).events.note).toBe(`From ${brand.name} and Luma, in one list`);
     expect(rows.map((row) => [row.cardLabel, row.posterLabel, row.place, row.availability])).toEqual([
-      ["Sun 1 Nov · 6:30 AM", "Sun 1 Nov", "Lantern Lane jetty, Bandra West", "31 left · On Catch"],
-      ["Wed 4 Nov · 7:00 PM", "Wed 4 Nov", "Lantern Lane promenade", "18 left · On Catch"],
+      ["Sun 1 Nov · 6:30 AM", "Sun 1 Nov", "Lantern Lane jetty, Bandra West", `31 left · On ${brand.name}`],
+      ["Wed 4 Nov · 7:00 PM", "Wed 4 Nov", "Lantern Lane promenade", `18 left · On ${brand.name}`],
       ["Sat 14 Nov · 5:30 PM", "Sat 14 Nov", "Worli Sea Face, then a rooftop", "Tickets on Luma"],
-      ["Sun 22 Nov · 6:00 AM", "Sun 22 Nov", "Bandstand to Worli and back", "18 left · On Catch"],
-      ["Sun 29 Nov · 6:30 AM", "Sun 29 Nov", "Lantern Lane jetty", "On Catch"],
+      ["Sun 22 Nov · 6:00 AM", "Sun 22 Nov", "Bandstand to Worli and back", `18 left · On ${brand.name}`],
+      ["Sun 29 Nov · 6:30 AM", "Sun 29 Nov", "Lantern Lane jetty", `On ${brand.name}`],
     ]);
     const catchOnly = view({...claimedOrganizerPage, upcomingEvents: claimedOrganizerPage.upcomingEvents.filter((item) => item.source === "catch")});
-    expect(catchOnly.events.note).toBe("On Catch");
+    expect(catchOnly.events.note).toBe(`On ${brand.name}`);
     expect(rows.map((row) => row.format)).toEqual(["run", "run", "run", "run", "run"]);
     expect(view(generatedOrganizerPage).events.rows.every((row) => row.ground === "paper")).toBe(true);
   });
@@ -201,20 +202,20 @@ describe("organizerPageView", () => {
     expect(claimed.writable).toBe(false);
     // Anyone can review an unclaimed page once one of its events has passed, marked Unverified.
     expect(generated).toMatchObject({writable: true,
-      policy: "Anyone who went can review this page. Reviews marked Unverified weren’t booked on Catch."});
+      policy: `Anyone who went can review this page. Reviews marked Unverified weren’t booked on ${brand.name}.`});
     expect(view({...generatedOrganizerPage, pastMoments: []}).reviews).toMatchObject({writable: false,
-      policy: "Reviews open once one of these events has passed. Reviews marked Unverified weren’t booked on Catch."});
+      policy: `Reviews open once one of these events has passed. Reviews marked Unverified weren’t booked on ${brand.name}.`});
     expect(view({...generatedOrganizerPage, reviewSummary: {...generatedOrganizerPage.reviewSummary, readState: "disabled"}})
       .reviews.writable).toBe(false);
     expect(view(noReviewsOrganizerPage).reviews).toMatchObject({readable: true, items: [], average: null,
-      unrated: "No rating yet. The rating counts only reviews from people who booked on Catch."});
+      unrated: `No rating yet. The rating counts only reviews from people who booked on ${brand.name}.`});
   });
 
   it("averages verified reviews only, paired with their count, and gives no rating before one is verified", () => {
     expect(view(claimedOrganizerPage).reviews).toMatchObject({average: "4.8", countLabel: "from 120 verified reviews", unrated: null,
-      policy: "Booked on Catch means the reviewer booked through Catch. Unverified reviews are shown, and labelled."});
+      policy: `Booked on ${brand.name} means the reviewer booked through ${brand.name}. Unverified reviews are shown, and labelled.`});
     expect(view(generatedOrganizerPage).reviews).toMatchObject({average: null,
-      unrated: "2 reviews, none from a Catch booking yet, so no rating."});
+      unrated: `2 reviews, none from a ${brand.name} booking yet, so no rating.`});
   });
 
   it("keeps intake review notes out of the about facts", () => {
@@ -238,8 +239,8 @@ describe("organizerPageView", () => {
   });
 
   it("signs a claimed page off as made with Catch and a generated one with where it came from", () => {
-    expect(view(claimedOrganizerPage).footer).toEqual({line: "Made with Catch", link: "Make a page like this", href: "/host/"});
-    expect(view(generatedOrganizerPage).footer).toEqual({line: "Built by Catch from public Luma and Instagram pages.",
+    expect(view(claimedOrganizerPage).footer).toEqual({line: `Made with ${brand.name}`, link: "Make a page like this", href: "/host/"});
+    expect(view(generatedOrganizerPage).footer).toEqual({line: `Built by ${brand.name} from public Luma and Instagram pages.`,
       link: "Something wrong? Tell us", href: "/listings/request/?organizer=harbour-line-run-club"});
     expect(view(claimedOrganizerPage).report.label).toBe("Report or remove this listing");
     expect(view(claimedOrganizerPage).report.href).toBe(`/listings/request/?organizer=${claimedOrganizerPage.organizerId}`);

@@ -1,4 +1,5 @@
 import {act, renderHook} from "@testing-library/react";
+import {brand} from "@catch/brand";
 import type {FormEvent} from "react";
 import {describe, expect, it, vi} from "vitest";
 import {useAppNoticeController} from "./useAppNoticeController";
@@ -16,7 +17,7 @@ describe("useAppNoticeController", () => {
       whatsapp: {phone: "+919876543210", launchNotice: true, notice: "appLaunch", newPlans: false, marketing: false, consentVersion: "app-launch-whatsapp-v3"},
     });
     expect(result.current.joined).toBe(true);
-    expect(result.current.status.message).toBe("Done. We’ll message you on WhatsApp the day the Catch app launches.");
+    expect(result.current.status.message).toBe(`Done. We’ll message you on WhatsApp the day the ${brand.name} app launches.`);
   });
 
   it("sends the new-plans choice as made, and refuses a short number without sending", async () => {
