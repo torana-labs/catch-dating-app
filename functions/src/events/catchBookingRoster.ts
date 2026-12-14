@@ -28,7 +28,7 @@ export interface CatchBookingRosterSlot {
   /** More than one row is linked to the account: left for reconciliation. */
   ambiguous?: boolean;
   /**
-   * The guest's full dating profile (guestProfiles, or publicProfiles until
+   * The guest's full guest profile (guestProfiles, or publicProfiles until
    * the copy exists), for the event copy co-guests read (#2493).
    */
   profile?: FirebaseFirestore.DocumentData;

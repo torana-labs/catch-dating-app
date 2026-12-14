@@ -433,7 +433,7 @@ async function queueParticipantPrivateStateCleanup(
 }
 
 /**
- * Erases the account's derived event and dating data (#2444). Its own signal
+ * Erases the account's derived event and match data (#2444). Its own signal
  * facts, event feedback, compatibility answers, conversation graphs and
  * runtime identities are deleted. Other people's records lose the account:
  * their signal facts naming it as peer are deleted too (the fact id carries

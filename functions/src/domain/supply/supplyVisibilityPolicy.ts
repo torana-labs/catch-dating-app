@@ -67,8 +67,8 @@ const appChecklistFields: Array<keyof SupplyVisibilityChecklist> = [
  * What staff also confirm before approving a listing Catch sourced itself (a
  * nomination or discovery) for the programmatic listings programme: the city
  * comes from the organizer's events or own pages, not from whoever nominated
- * it; the formats chosen match what it runs; nothing frames it as dating or
- * singles; and it carries no personal data such as founder names or personal
+ * it; the formats chosen match what it runs; nothing frames it as a way to
+ * find a partner; and it carries no personal data such as founder names or personal
  * numbers.
  */
 export const programmaticListingChecklistFields: Array<

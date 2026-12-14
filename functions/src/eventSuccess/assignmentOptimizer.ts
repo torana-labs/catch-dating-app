@@ -471,7 +471,7 @@ export function optimizeEventSuccessAssignments<
 }
 
 /**
- * Builds dating-coded pair rotations with safety, fairness, and fallback tiers.
+ * Builds mutual-interest pair rotations with safety, fairness, and fallback tiers.
  * @param {object} params Rotation optimizer inputs.
  * @param {Array<AssignmentParticipant>} params.participants Eligible people.
  * @param {Set<string>} params.blockedPairs Safety-blocked undirected pairs.
@@ -511,7 +511,7 @@ export function buildOptimizedRotationRounds<
 }
 
 /**
- * Builds dating-coded group units by maximizing internal romantic opportunity.
+ * Builds mutual-interest group units by maximizing mutual interest inside each unit.
  * @param {object} params Group optimizer inputs.
  * @param {Array<AssignmentParticipant>} params.participants Eligible people.
  * @param {Set<string>} params.blockedPairs Safety-blocked undirected pairs.
@@ -2515,7 +2515,7 @@ function constrainedParticipantsFirst<T extends AssignmentParticipant>(
 }
 
 /**
- * Counts safety-allowed mutual romantic opportunities for one attendee.
+ * Counts safety-allowed mutual-interest opportunities for one attendee.
  * @param {T} participant Participant being measured.
  * @param {Array<T>} participants All participants.
  * @param {Set<string>} blockedPairs Safety-blocked undirected pairs.
@@ -3040,7 +3040,7 @@ function featureModeToPlannerMode(
 }
 
 /**
- * Returns the opt-in pair objective. Romantic scoring exists only when the
+ * Returns the opt-in pair objective. Mutual-interest scoring exists only when the
  * effective objective is romantic, which already requires the
  * `mutualInterestOnly` signal policy; questionnaire affinity and novelty
  * require `questionnaireClueOnly`.
