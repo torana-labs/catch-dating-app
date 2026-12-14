@@ -279,8 +279,8 @@ so you can dogfood Catch instead of moving the conversation to WhatsApp:
 ```bash
 node tool/demo/demo_ops.mjs match-phones \
   --env prod \
-  --phone-a +919131404263 \
-  --phone-b +919870042103 \
+  --phone-a +919000000011 \
+  --phone-b +919000000012 \
   --apply \
   --allow-prod
 ```
@@ -328,7 +328,7 @@ tester who needs the app to feel alive immediately:
 ```bash
 node tool/demo/demo_ops.mjs warm-user \
   --env prod \
-  --phone +919131404263 \
+  --phone +919000000011 \
   --apply \
   --allow-prod
 ```
@@ -351,7 +351,7 @@ Use this for 3-10 real testers who should all be able to chat with each other:
 ```bash
 node tool/demo/demo_ops.mjs warm-group \
   --env prod \
-  --phones +919131404263,+919870042103,+919717473191 \
+  --phones +919000000011,+919000000012,+919000000013 \
   --apply \
   --allow-prod
 ```
@@ -368,7 +368,7 @@ manual onboarding/profile edits:
 ```bash
 node tool/demo/demo_ops.mjs reset-user-demo-state \
   --env prod \
-  --phone +919818759929 \
+  --phone +919000000014 \
   --apply \
   --allow-prod
 ```
@@ -422,7 +422,7 @@ pre-event check-in window is already open:
 ```bash
 node tool/demo/demo_ops.mjs create-check-in-event \
   --env prod \
-  --phone +919131404263 \
+  --phone +919000000011 \
   --lat 28.6129 \
   --lng 77.2295 \
   --meeting-point "India Gate" \
@@ -441,7 +441,7 @@ Before a demo, run:
 ```bash
 node tool/demo/demo_ops.mjs validate-demo-state \
   --env prod \
-  --phones +919131404263,+919870042103
+  --phones +919000000011,+919000000012
 ```
 
 The validator checks for a public profile and enough active matches, messages,
@@ -457,7 +457,7 @@ Use this before handing someone a phone or TestFlight login:
 ```bash
 node tool/demo/demo_ops.mjs demo-checklist \
   --env prod \
-  --phone +919131404263
+  --phone +919000000011
 ```
 
 The checklist converts raw counts into capabilities such as profile, event detail,
@@ -474,7 +474,7 @@ Firestore project, and real tester accounts.
    ```bash
    node tool/demo/demo_ops.mjs validate-demo-state \
      --env prod \
-     --phone +919131404263
+     --phone +919000000011
    ```
 
 2. If the account is missing a chat partner, create or repair a deterministic
@@ -484,14 +484,14 @@ Firestore project, and real tester accounts.
    ```bash
    node tool/demo/demo_ops.mjs match-phones \
      --env prod \
-     --phone-a +919131404263 \
-     --phone-b +919870042103 \
+     --phone-a +919000000011 \
+     --phone-b +919000000012 \
      --allow-prod
 
    node tool/demo/demo_ops.mjs match-phones \
      --env prod \
-     --phone-a +919131404263 \
-     --phone-b +919870042103 \
+     --phone-a +919000000011 \
+     --phone-b +919000000012 \
      --apply \
      --allow-prod
    ```
@@ -502,13 +502,13 @@ Firestore project, and real tester accounts.
    ```bash
    node tool/demo/demo_ops.mjs reset-user-demo-state \
      --env prod \
-     --phone +919131404263 \
+     --phone +919000000011 \
      --apply \
      --allow-prod
 
    node tool/demo/demo_ops.mjs warm-user \
      --env prod \
-     --phone +919131404263 \
+     --phone +919000000011 \
      --apply \
      --allow-prod
    ```
@@ -519,8 +519,8 @@ Firestore project, and real tester accounts.
    ```bash
    node tool/demo/demo_ops.mjs create-unread-message \
      --env prod \
-     --from-phone +919870042103 \
-     --to-phone +919131404263 \
+     --from-phone +919000000012 \
+     --to-phone +919000000011 \
      --text "Want to try the Saturday route?" \
      --apply \
      --allow-prod
@@ -554,7 +554,7 @@ Firestore project, and real tester accounts.
    ```bash
    node tool/demo/demo_ops.mjs validate-demo-state \
      --env prod \
-     --phone +919131404263
+     --phone +919000000011
 
    node tool/data/validate_firestore_data.mjs --env prod
    ```
@@ -575,7 +575,7 @@ node tool/demo/demo_ops.mjs make-event-full \
 # Mark a real tester as attended so recap/swipe flows unlock.
 node tool/demo/demo_ops.mjs mark-attended \
   --env prod \
-  --phone +919131404263 \
+  --phone +919000000011 \
   --event-id demo_beta_2026_run_mumbai_01_05 \
   --apply \
   --allow-prod
@@ -583,7 +583,7 @@ node tool/demo/demo_ops.mjs mark-attended \
 # Promote a waitlisted tester and create the activity item.
 node tool/demo/demo_ops.mjs promote-waitlist \
   --env prod \
-  --phone +919131404263 \
+  --phone +919000000011 \
   --event-id demo_beta_2026_run_mumbai_01_01 \
   --apply \
   --allow-prod
@@ -591,8 +591,8 @@ node tool/demo/demo_ops.mjs promote-waitlist \
 # Add a new chat message from one tester to another.
 node tool/demo/demo_ops.mjs create-unread-message \
   --env prod \
-  --from-phone +919870042103 \
-  --to-phone +919131404263 \
+  --from-phone +919000000012 \
+  --to-phone +919000000011 \
   --text "Want to try the Saturday route?" \
   --apply \
   --allow-prod
@@ -600,7 +600,7 @@ node tool/demo/demo_ops.mjs create-unread-message \
 # Create a refunded payment row.
 node tool/demo/demo_ops.mjs create-refund \
   --env prod \
-  --phone +919131404263 \
+  --phone +919000000011 \
   --event-id demo_beta_2026_run_mumbai_01_02 \
   --apply \
   --allow-prod
@@ -608,7 +608,7 @@ node tool/demo/demo_ops.mjs create-refund \
 # Create a host-owned club/event for host tools.
 node tool/demo/demo_ops.mjs create-host-account \
   --env prod \
-  --phone +919131404263 \
+  --phone +919000000011 \
   --apply \
   --allow-prod
 ```

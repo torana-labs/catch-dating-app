@@ -1,0 +1,36 @@
+{
+  "id": "cloudflare:cron-dispatcher",
+  "category": "cloudflare",
+  "path": "infra/cron-dispatcher/src/index.mjs",
+  "command": "npx --yes wrangler@4.173.1 deploy --config infra/cron-dispatcher/wrangler.toml",
+  "surface": "remote-deploy",
+  "guard": "none",
+  "guardReason": "Only the owner deploys it, by hand with wrangler and their own Cloudflare login; no repository workflow or secret holds Cloudflare credentials.",
+  "checkSafety": "local-readonly",
+  "status": "active",
+  "description": "Cloudflare Worker (free plan, one Cron Trigger) that dispatches the time-sensitive scheduled workflows on main at their cron time (#2651), because GitHub starts this repository's scheduled runs 12-14 hours late: Data Validation 20:13, Deploy backend 21:13 and Mobile Beta 21:37 with scheduled: true, the CI nightly trigger 02:23, the Test read map 03:41 and Proof reuse daily 05:17 through their once-a-day gates, and the Scheduled run watchdog hourly at :47 (UTC). The test checks each cron against its workflow's own schedule, each input against its workflow_dispatch inputs, the trigger's minutes, and the request it builds, with no network.",
+  "checks": [
+    "node --check infra/cron-dispatcher/src/index.mjs",
+    "node --test infra/cron-dispatcher/dispatcher.test.mjs"
+  ],
+  "impactPaths": [
+    "infra/cron-dispatcher/dispatcher.test.mjs",
+    "infra/cron-dispatcher/wrangler.toml",
+    ".github/workflows/backend-deploy.yml",
+    ".github/workflows/ci-nightly.yml",
+    ".github/workflows/cron-watchdog.yml",
+    ".github/workflows/data-validation.yml",
+    ".github/workflows/mobile-beta.yml",
+    ".github/workflows/proof-reuse-daily.yml",
+    ".github/workflows/test-read-map.yml",
+    "tool/ci/scheduled_dispatch_gate.mjs"
+  ],
+  "ciRequirements": {
+    "repositoryView": "full",
+    "setup": [
+      "node"
+    ]
+  },
+  "role": "operator",
+  "runbook": "infra/cron-dispatcher/README.md"
+}

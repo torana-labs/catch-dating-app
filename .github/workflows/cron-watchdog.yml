@@ -3,7 +3,12 @@ name: Scheduled run watchdog
 # Notices a scheduled workflow that never started (owner decision, 22 Nov
 # 2026: "dev runs automatically, prod asks first"). Each hour it checks the
 # latest daily run of Firestore Data Validation (20:13 UTC), Deploy backend
-# (21:13 UTC) and the nightly CI (02:23 UTC) whose grace period has passed. A
+# (21:13 UTC), Mobile Beta (21:37 UTC), the nightly CI (02:23 UTC) and the
+# once-a-day reports whose grace period has passed. Since 14 Dec 2026 (#2651)
+# a Cloudflare Worker (infra/cron-dispatcher) dispatches those at their cron
+# time, and this workflow hourly at :47; for the first three, that on-time
+# dispatch, titled "<name> (scheduled)", or a scheduled run is the expected
+# run. A
 # missing dev-only run (the nightly CI, Deploy backend for dev) is dispatched
 # once. A run that uses prod (Data Validation, Deploy backend for prod) is
 # never dispatched: the "Scheduled run missed" issue gets the missing run and
@@ -49,7 +54,7 @@ on:
       assume_missing:
         description: Treat this target's runs as absent (dry runs only).
         type: choice
-        options: [none, data-validation, deploy-backend, nightly-ci]
+        options: [none, data-validation, deploy-backend, mobile-beta, nightly-ci, test-read-map, proof-reuse-daily]
         default: none
 
 permissions: {}

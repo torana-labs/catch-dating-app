@@ -1505,7 +1505,6 @@ function createCampaignInviteLink(params: {
     ),
     openCount: 0,
     likelyHumanOpenCount: 0,
-    shareIntentCount: 0,
     verifiedRegistrationCount: 0,
     referredRegistrationCount: 0,
     referredCheckedInCount: 0,

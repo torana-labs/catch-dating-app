@@ -418,6 +418,13 @@ then run the same plan and apply.
   rollouts, TestFlight and App Store review. See
   [`release_operations.md`](release_operations.md#mobile-releases).
 - **Firebase deploys** (Functions, rules, indexes) stay in Deploy backend.
+- **The on-time cron dispatcher** (`infra/cron-dispatcher`) is a Cloudflare
+  Worker, not Terraform: it dispatches the time-sensitive scheduled
+  workflows at their cron time, because GitHub starts them 12-14 hours late
+  (#2651). The owner deploys it with wrangler; what it dispatches and the
+  setup steps are in
+  [`infra/cron-dispatcher/README.md`](../infra/cron-dispatcher/README.md).
+  A change there still wakes Infra Plan, which plans only `infra/firebase`.
 - **No API exists** for some console work: linking the Play Integrity API's
   Cloud project in Play Console, creating a Play app record and its first
   bundle upload, and accepting Apple's agreements in App Store Connect. A local

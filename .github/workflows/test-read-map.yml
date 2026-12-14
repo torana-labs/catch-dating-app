@@ -6,8 +6,10 @@ name: Test read map
 # recorded, with the compiler's reads kept separate. Nothing consumes the map
 # yet: it changes no selection and never blocks anything. Linux, read-only;
 # it uploads one JSONL artifact per day. Scheduled runs start hours late, so it
-# also wakes after main's push CI; the gate job (tool/ci/daily_once_gate.mjs)
-# lets only the first wake of each UTC day work (24 Nov 2026). It also traces
+# also wakes after main's push CI and on the on-time dispatcher's dispatch at
+# 03:41 UTC (infra/cron-dispatcher, #2651); the gate job
+# (tool/ci/daily_once_gate.mjs) lets only the first wake of each UTC day work
+# (24 Nov 2026). It also traces
 # the selector's always-run set, and the combine job compares that set with
 # the map (read-map selection shadow, report-only, 24 Nov 2026). Logic and
 # tests: tool/ci/test_read_map.mjs, tool/ci/read_map_selection_shadow.mjs. Operator guide: docs/release_operations.md,
@@ -22,6 +24,14 @@ on:
     types: [completed]
     branches: [main]
   workflow_dispatch:
+    inputs:
+      scheduled:
+        description: >-
+          The on-time dispatcher's wake (infra/cron-dispatcher, #2651): gated
+          like the schedule, so it works only if today's map does not exist.
+          Off, a dispatch always runs.
+        type: boolean
+        default: false
 
 permissions: {}
 
@@ -67,6 +77,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           DAY: ${{ steps.day.outputs.day }}
+          SCHEDULED_DISPATCH: ${{ inputs.scheduled == true }}
         run: node tool/ci/daily_once_gate.mjs --artifact "test-read-map-day-$DAY"
 
   trace:
