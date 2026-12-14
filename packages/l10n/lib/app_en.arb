@@ -2029,20 +2029,6 @@
     "x-surface": "hosts.today",
     "x-max-chars": 12
   },
-  "hostInboxUnreadCount": "{count, plural, =0{Unread} =1{Unread · 1} other{Unread · {count}}}",
-  "@hostInboxUnreadCount": {
-    "description": "Host inbox filter label showing the number of unread attendee inquiries.",
-    "placeholders": {
-      "count": {
-        "type": "int",
-        "example": "3"
-      }
-    },
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "host.inbox",
-    "x-max-chars": 24
-  },
   "authPhoneTitle": "What''s your number?",
   "@authPhoneTitle": {
     "description": "Heading on the phone-number sign-in step.",
@@ -2293,22 +2279,6 @@
     "x-surface": "consumer.chats",
     "x-max-chars": 20
   },
-  "hostInboxTitle": "Messaging",
-  "@hostInboxTitle": {
-    "description": "Host messaging screen heading above the Inbox and Sends modes.",
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "host.inbox",
-    "x-max-chars": 20
-  },
-  "hostInboxSubtitle": "One-to-one conversations and replies.",
-  "@hostInboxSubtitle": {
-    "description": "Explains that Inbox owns reply-capable conversations rather than reusable or event-scoped audiences.",
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "host.inbox",
-    "x-max-chars": 48
-  },
   "sharedSearchByNameHint": "Search by name",
   "@sharedSearchByNameHint": {
     "description": "Search hint for a list of people or conversations.",
@@ -2324,22 +2294,6 @@
     "x-owner": "product",
     "x-surface": "consumer.chats",
     "x-max-chars": 24
-  },
-  "hostSearchAttendeesAction": "Search attendees",
-  "@hostSearchAttendeesAction": {
-    "description": "Tooltip and accessibility label for host attendee search.",
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "host.inbox",
-    "x-max-chars": 28
-  },
-  "hostInboxAllFilter": "All",
-  "@hostInboxAllFilter": {
-    "description": "Host inbox filter showing all attendee conversations.",
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "host.inbox",
-    "x-max-chars": 12
   },
   "chatsChatScreenLabelShareCard": "Share card",
   "@chatsChatScreenLabelShareCard": {
@@ -16437,22 +16391,12 @@
   "@chatsEmptyStateNoCatchesTitle": {"description": "Consumer inbox empty-state title before a mutual Outmore.", "x-audience": "consumer", "x-owner": "product", "x-surface": "chats.presentation.inbox.widgets.chats_empty_state"},
   "chatsEmptyStateNoCatchesMessage": "When you and someone you met both pick each other after an event, your conversation opens here with that event as context.",
   "@chatsEmptyStateNoCatchesMessage": {"description": "Consumer inbox empty-state guidance before a mutual Outmore.", "x-audience": "consumer", "x-owner": "product", "x-surface": "chats.presentation.inbox.widgets.chats_empty_state"},
-  "chatsEmptyStateHostInboxTitle": "No attendee queries yet",
-  "@chatsEmptyStateHostInboxTitle": {"description": "Host inbox empty-state title.", "x-audience": "host", "x-owner": "product", "x-surface": "chats.presentation.inbox.widgets.chats_empty_state"},
-  "chatsEmptyStateHostInboxMessage": "Guest and attendee questions will appear here once people reach out about an event.",
-  "@chatsEmptyStateHostInboxMessage": {"description": "Host inbox empty-state guidance.", "x-audience": "host", "x-owner": "product", "x-surface": "chats.presentation.inbox.widgets.chats_empty_state"},
   "chatsEmptyStateNoSearchResultsTitle": "No chats match your search",
   "@chatsEmptyStateNoSearchResultsTitle": {"description": "Consumer chat-search empty-state title.", "x-audience": "consumer", "x-owner": "product", "x-surface": "chats.presentation.inbox.widgets.chats_empty_state"},
   "chatsEmptyStateNoSearchResultsMessage": "Try another name or clear the search field.",
   "@chatsEmptyStateNoSearchResultsMessage": {"description": "Consumer chat-search empty-state recovery guidance.", "x-audience": "consumer", "x-owner": "product", "x-surface": "chats.presentation.inbox.widgets.chats_empty_state"},
   "chatsEmptyStateNoHostSearchResultsTitle": "No attendee queries match your search",
   "@chatsEmptyStateNoHostSearchResultsTitle": {"description": "Host inbox search empty-state title.", "x-audience": "host", "x-owner": "product", "x-surface": "chats.presentation.inbox.widgets.chats_empty_state"},
-  "chatsEmptyStateNoHostSearchResultsMessage": "Try another attendee name or clear the search field.",
-  "@chatsEmptyStateNoHostSearchResultsMessage": {"description": "Host inbox search empty-state recovery guidance.", "x-audience": "host", "x-owner": "product", "x-surface": "chats.presentation.inbox.widgets.chats_empty_state"},
-  "chatsEmptyStateNoUnreadQueriesTitle": "No unread queries",
-  "@chatsEmptyStateNoUnreadQueriesTitle": {"description": "Host inbox unread-filter empty-state title.", "x-audience": "host", "x-owner": "product", "x-surface": "chats.presentation.inbox.widgets.chats_empty_state"},
-  "chatsEmptyStateNoUnreadQueriesMessage": "New attendee questions will move here until you open their thread.",
-  "@chatsEmptyStateNoUnreadQueriesMessage": {"description": "Host inbox unread-filter empty-state guidance.", "x-audience": "host", "x-owner": "product", "x-surface": "chats.presentation.inbox.widgets.chats_empty_state"},
   "organizersOrganizerShareCardFootnote": "Shares a visual organizer card with the organizer link.",
   "@organizersOrganizerShareCardFootnote": {"description": "Explanation below the club share-card action.", "x-audience": "consumer", "x-owner": "product", "x-surface": "organizers.presentation.detail.widgets.organizer_share_card"},
   "organizersOrganizerShareCardHostedBy": "Hosted by {hostName}",
