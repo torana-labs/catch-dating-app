@@ -5,7 +5,7 @@ import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Host sign-in on one screen. The wordmark holds the brand band where the
 /// launch screen left it; the promise sits under it, and the form sits low,

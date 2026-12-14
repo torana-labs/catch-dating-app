@@ -11,9 +11,9 @@ import 'package:catch_test_support/events_test_helpers.dart' as event_test;
 import 'package:catch_test_support/organizers_test_helpers.dart'
     as organizer_test;
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() {
   testWidgets('person and event remain distinct accessible actions', (

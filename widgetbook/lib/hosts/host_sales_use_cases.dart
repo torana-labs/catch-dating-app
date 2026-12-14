@@ -5,8 +5,8 @@ import 'package:catch_dating_app/hosts/organizer/sales_body.dart';
 import 'package:catch_dating_app/hosts/organizer/sales_screen.dart';
 import 'package:catch_dating_app/hosts/organizer/sales_state.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 
 import 'operations/preview.dart';

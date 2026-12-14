@@ -9,8 +9,8 @@ import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_platform/theme/activity_palette.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart' show MaterialPageRoute, Navigator;
 import 'package:flutter/widgets.dart';
+import 'package:material_ui/material_ui.dart' show MaterialPageRoute, Navigator;
 
 enum _PacePreset { social, steady, fast }
 

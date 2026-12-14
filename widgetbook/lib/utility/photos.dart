@@ -8,8 +8,8 @@ import 'package:catch_dating_app/image_uploads/shared/profile_photo_editor_scree
 import 'package:catch_platform/media/ordered_photo_picker.dart';
 import 'package:catch_test_support/design_fixtures/profile_surface_fixtures.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 
 import '../preview_layout_contracts.dart';

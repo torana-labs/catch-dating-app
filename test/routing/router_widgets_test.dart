@@ -35,10 +35,10 @@ import 'package:catch_test_support/organizers_test_helpers.dart'
     as organizer_helpers;
 import 'package:catch_test_support/profile_readiness_fixtures.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
 class _ControlledProfileRepository
     extends onboarding_helpers.FakeOnboardingUserProfileRepository {

@@ -18,9 +18,9 @@ import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_auth_mocks/firebase_auth_mocks.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 typedef VerifyPhoneNumberHandler =
     FutureOr<void> Function({

@@ -3,9 +3,9 @@ import 'package:catch_dating_app/contexts/profiles/domain/profile_photo_policy.d
 import 'package:catch_dating_app/image_uploads/shared/photo_grid_keys.dart';
 import 'package:catch_dating_app/image_uploads/shared/photo_slot_tile.dart';
 import 'package:catch_tokens/catch_tokens.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_reorderable_grid_view/entities/reorderable_animation_config.dart';
 import 'package:flutter_reorderable_grid_view/widgets/widgets.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Shared embedded layout contract for ready and loading profile photo grids.
 ///

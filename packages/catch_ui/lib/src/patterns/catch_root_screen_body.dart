@@ -1,7 +1,7 @@
 // ignore_for_file: prefer_initializing_formals
 
 import 'package:catch_ui/src/patterns/catch_root_screen_page_spec.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 enum _CatchRootScreenBodyKind { single, paged }
 

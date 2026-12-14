@@ -362,7 +362,7 @@ describe("a real run in a temp copy of the tree", {skip: toolchainMissing && "fl
   test("root analysis with the plugins finds nothing in the output and catches seeded probes", () => {
     // The plugins load only from the workspace root. Seeded files prove this
     // run reaches each new root, so a clean result means something.
-    const probe = "import 'package:flutter/material.dart';\n\nclass ProbeBody extends StatelessWidget {\n" +
+    const probe = "import 'package:material_ui/material_ui.dart';\n\nclass ProbeBody extends StatelessWidget {\n" +
       "  const ProbeBody({super.key});\n\n  @override\n  Widget build(BuildContext context) =>\n" +
       "      Container(color: const Color(0xFF112233));\n}\n";
     const probes = [

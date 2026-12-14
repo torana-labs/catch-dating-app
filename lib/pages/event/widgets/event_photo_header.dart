@@ -1,7 +1,7 @@
 import 'package:catch_dating_app/contexts/events/domain/event.dart';
 import 'package:catch_dating_app/contexts/events/parts/event_thumbnail.dart';
 import 'package:catch_dating_app/pages/event/event_detail_route_transition.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Hero visual for the event detail screen.
 ///

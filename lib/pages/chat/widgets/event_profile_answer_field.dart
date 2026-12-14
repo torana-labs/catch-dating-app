@@ -1,6 +1,6 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// An entire reviewed answer, never an ellipsized summary of what will be shared.
 /// The optional toggle uses the same interaction and tokens as CatchField.

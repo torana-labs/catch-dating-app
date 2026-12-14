@@ -9,8 +9,8 @@ import 'package:catch_dating_app/pages/memberships/host_membership_plans_section
 import 'package:catch_dating_app/pages/memberships/host_membership_upsell_banner.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_workspace/host_memberships/host_membership_use_cases.dart';
 import 'package:widgetbook_workspace/hosts/host_membership_admin_use_cases.dart';
 

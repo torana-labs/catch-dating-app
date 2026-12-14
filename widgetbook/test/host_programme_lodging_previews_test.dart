@@ -5,8 +5,8 @@ import 'package:catch_dating_app/hosts/programmes/planner/lodging/programme_lodg
 import 'package:catch_dating_app/hosts/programmes/planner/lodging/programme_lodging_setup_body.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/theme/app_theme.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_workspace/hosts/programmes/lodging/host_programme_lodging_use_cases.dart';
 
 void main() {

@@ -1,5 +1,5 @@
 import 'package:catch_dating_app/event_success/presentation/event_success_structure_config_editor.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 
 import 'preview.dart';

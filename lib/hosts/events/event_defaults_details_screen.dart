@@ -5,8 +5,8 @@ import 'package:catch_dating_app/hosts/events/event_defaults_controller.dart';
 import 'package:catch_dating_app/hosts/events/event_defaults_details_body.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Edits the text and number event defaults: usual length, time zone, usual
 /// venue, how long an offer holds, the offer message, the collection method,

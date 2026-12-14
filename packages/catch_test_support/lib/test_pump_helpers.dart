@@ -1,6 +1,6 @@
 import 'package:catch_platform/riverpod_ui/catch_notice_overlay.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 const _featureTestFrame = Duration(milliseconds: 16);
 const _maximumFeatureTestFrames = 120;

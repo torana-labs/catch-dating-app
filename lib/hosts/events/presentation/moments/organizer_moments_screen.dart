@@ -10,8 +10,8 @@ import 'package:catch_platform/schema_contracts/generated/field_constraints.g.da
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 part 'organizer_moment_edit_screen.dart';
 

@@ -5,7 +5,7 @@ import 'package:catch_ui/src/patterns/catch_root_screen_page_owner.dart';
 import 'package:catch_ui/src/patterns/catch_row_viewport.dart';
 import 'package:catch_ui/src/patterns/catch_scroll_terminal_gap.dart';
 import 'package:catch_ui/src/primitives/catch_pager_focus_viewport.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Inner scroll owner for one page of `CatchRootScreenScaffold`.
 ///

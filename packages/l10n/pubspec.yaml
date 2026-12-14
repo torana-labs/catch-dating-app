@@ -13,6 +13,9 @@ dependencies:
   flutter_localizations:
     sdk: flutter
   intl: ^0.20.2
+  # gen-l10n imports GlobalMaterialLocalizations from material_ui when this
+  # package depends on it, instead of the deprecated SDK copy.
+  material_ui: ^1.13.0
 
 dev_dependencies:
   flutter_lints: ^6.0.0

@@ -1,5 +1,5 @@
 import 'package:catch_dating_app/user_analytics/shared/user_analytics_section.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class ProfileInsightsTabSliverBody extends StatelessWidget {
   const ProfileInsightsTabSliverBody({super.key});

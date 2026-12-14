@@ -3,7 +3,7 @@ import 'package:catch_dating_app/pages/event/widgets/event_detail_surface_style.
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class EventDetailLoadingScreen extends StatelessWidget {
   const EventDetailLoadingScreen({

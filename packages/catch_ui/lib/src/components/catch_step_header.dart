@@ -4,7 +4,7 @@ import 'package:catch_ui/src/components/catch_icon_action.dart';
 import 'package:catch_ui/src/components/catch_legacy_top_bar.dart';
 import 'package:catch_ui/src/components/catch_top_bar_navigation.dart';
 import 'package:catch_ui/src/foundations/catch_text_styles.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Handoff `StepHeader`: wizard header built from the shared large AppBar plus
 /// a 2px progress hairline.

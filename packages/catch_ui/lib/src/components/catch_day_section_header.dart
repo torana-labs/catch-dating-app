@@ -1,7 +1,7 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_count_text.dart';
 import 'package:catch_ui/src/foundations/catch_text_styles.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Sticky day-section header for chronologically grouped feeds.
 ///

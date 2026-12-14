@@ -4,8 +4,8 @@ import 'package:catch_dating_app/events/shared/event_tiles/event_agenda_tile.dar
 import 'package:catch_dating_app/pages/event/tiles/event_date_rail_card.dart';
 import 'package:catch_dating_app/pages/organizer/widgets/organizer_schedule_section.dart';
 import 'package:catch_test_support/organizers_test_helpers.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() {
   group('OrganizerScheduleSection', () {

@@ -9,8 +9,8 @@ import 'package:catch_dating_app/contexts/profiles/domain/public_profile.dart';
 import 'package:catch_dating_app/contexts/profiles/domain/user_profile.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart' show Fake;
+import 'package:material_ui/material_ui.dart';
 
 class CaptureMatchRepository extends Fake implements MatchRepository {
   CaptureMatchRepository({required this.matches});

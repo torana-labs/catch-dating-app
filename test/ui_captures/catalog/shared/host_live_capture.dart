@@ -1,7 +1,7 @@
 // Capture fixtures shared by more than one catalog entry. Only the entries
 // that import this file depend on it.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../../hosts/live/live_captures.dart';
 import '../../support/capture_device.dart';
 

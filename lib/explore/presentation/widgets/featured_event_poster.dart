@@ -3,7 +3,7 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/theme/activity_palette.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Design-system `CoverStory` (`components/explore/CoverStory`): the dark "wow"
 /// cover that opens Explore — tonight's headline event as a magazine cover. A

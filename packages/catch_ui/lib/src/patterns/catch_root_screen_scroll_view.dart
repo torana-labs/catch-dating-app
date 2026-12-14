@@ -18,7 +18,7 @@ import 'package:catch_ui/src/patterns/catch_scroll_terminal_gap.dart';
 import 'package:catch_ui/src/patterns/catch_tab_viewport_scope.dart';
 import 'package:catch_ui/src/patterns/catch_workspace_pane_scaffold.dart';
 import 'package:catch_ui/src/primitives/catch_scaled_preferred_size.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 part 'catch_root_screen_header.dart';
 

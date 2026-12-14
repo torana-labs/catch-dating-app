@@ -1,7 +1,7 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/primitives/catch_legacy_text.dart';
 import 'package:catch_ui/src/primitives/catch_legacy_text_variant.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// One acknowledgement or checklist value, with checked semantics.
 /// Settings use CatchToggleInput; multiple choices use CatchChoiceInput.

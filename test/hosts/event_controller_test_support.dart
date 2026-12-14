@@ -15,8 +15,8 @@ import 'package:catch_dating_app/hosts/create/private_event_preferences_controll
 import 'package:catch_dating_app/hosts/forms/event_offer_preferences_controller.dart';
 import 'package:catch_dating_app/hosts/forms/offer_settings_editor.dart';
 import 'package:catch_test_support/hosts/read_model_feeds.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The event as a step reads it; a feed delivers it as a complete setup view.
 typedef ReadPrivateEventForPreferences =

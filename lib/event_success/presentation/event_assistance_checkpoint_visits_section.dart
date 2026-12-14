@@ -5,7 +5,7 @@ import 'package:catch_dating_app/event_success/presentation/event_assistance_vis
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Original departure members without an arrival observation, including resolved
 /// visits. A visit outcome never removes a person from this denominator.

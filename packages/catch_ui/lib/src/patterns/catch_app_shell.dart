@@ -1,7 +1,7 @@
 import 'package:catch_ui/src/components/catch_tab_bar.dart';
 import 'package:catch_ui/src/components/catch_tab_bar_item.dart';
 import 'package:catch_ui/src/patterns/catch_tab_viewport_scope.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Where the shell put the navigation, for the screens inside it.
 @immutable

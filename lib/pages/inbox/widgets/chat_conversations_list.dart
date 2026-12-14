@@ -2,7 +2,7 @@ import 'package:catch_dating_app/pages/inbox/chats_list_view_model.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 typedef ChatThreadSelectedCallback = void Function(ChatThreadPreview preview);
 typedef ChatPreviewTextBuilder = String Function(ChatThreadPreview preview);

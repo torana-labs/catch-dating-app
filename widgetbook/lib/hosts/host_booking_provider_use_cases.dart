@@ -14,8 +14,8 @@ import 'package:catch_dating_app/hosts/events/roster/host_operational_roster_con
 import 'package:catch_dating_app/hosts/events/roster/host_operational_roster_section.dart';
 import 'package:catch_dating_app/hosts/events/roster/host_roster_insight_filter.dart';
 import 'package:catch_platform/device/connectivity_service.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 import 'package:widgetbook_workspace/support/page_preview.dart';
 import 'package:widgetbook_workspace/support/widgetbook_harness.dart';

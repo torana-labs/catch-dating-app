@@ -15,7 +15,7 @@ import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Returns the slivers that make up the Explore feed body — mixed event/club
 /// discovery feed, optional legacy club rails, and browse prompts — as a flat

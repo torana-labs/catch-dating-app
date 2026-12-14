@@ -1,6 +1,6 @@
 import 'package:catch_dating_app/hosts/organizer/event_policy_body.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'organizer_fixtures.dart';
 

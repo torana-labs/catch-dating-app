@@ -1,5 +1,5 @@
 import 'package:catch_tokens/catch_tokens.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The screen patterns shared with `@catch/web-ui`'s CatchPaneLayout and the
 /// system's PaneLayout.

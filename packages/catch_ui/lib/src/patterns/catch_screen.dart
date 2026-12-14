@@ -3,7 +3,7 @@ import 'package:catch_ui/src/components/catch_dock.dart';
 import 'package:catch_ui/src/components/catch_top_bar.dart';
 import 'package:catch_ui/src/patterns/catch_app_shell.dart';
 import 'package:catch_ui/src/patterns/catch_scaffold.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// What a screen tells the parts inside it.
 @immutable

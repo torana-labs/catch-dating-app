@@ -8,7 +8,7 @@ import 'package:catch_ui/src/components/catch_toggle_input.dart';
 import 'package:catch_ui/src/foundations/catch_icons.dart';
 import 'package:catch_ui/src/foundations/catch_text_styles.dart';
 import 'package:catch_ui/src/primitives/catch_control_surface.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class CatchFieldTrailingRow extends StatelessWidget {
   /// Shared clear-action allocation for the native target and its row slot.

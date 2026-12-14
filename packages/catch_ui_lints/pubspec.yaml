@@ -13,4 +13,5 @@ dependencies:
 dev_dependencies:
   flutter:
     sdk: flutter
+  material_ui: ^1.13.0
   lints: ^6.0.0

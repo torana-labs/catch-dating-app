@@ -8,7 +8,7 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/theme/activity_palette.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// PHASE 2 — the flagship profile surface, in the locked editorial language:
 /// a person-polaroid hero on a graded photo, Archivo voice, IBM Plex Mono data,

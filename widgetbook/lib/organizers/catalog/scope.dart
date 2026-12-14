@@ -14,8 +14,8 @@ import 'package:catch_dating_app/pages/organizer/widgets/organizer_detail_body.d
 import 'package:catch_dating_app/pages/organizer/widgets/organizer_detail_dock.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../support/contract_preview.dart';
 import '../../support/widgetbook_harness.dart';

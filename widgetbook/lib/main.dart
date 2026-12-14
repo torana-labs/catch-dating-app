@@ -1,7 +1,6 @@
 import 'package:catch_platform/theme/app_theme.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook/widgetbook.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 
@@ -18,18 +17,23 @@ class CatchWidgetbookApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Widgetbook.material(
+    // Widgetbook 3.25 still builds its own panels from the SDK's deprecated
+    // Material library, so they keep Widgetbook's default look. Catch's
+    // material_ui themes reach the previews through the app builder and the
+    // theme addon below. Restore Widgetbook.material and MaterialThemeAddon
+    // once Widgetbook moves to material_ui.
+    return Widgetbook(
       initialRoute: _initialWidgetbookRoute(),
       directories: directories,
-      lightTheme: AppTheme.light,
-      darkTheme: AppTheme.dark,
+      appBuilder: _catchPreviewAppBuilder,
       home: const _RouteAwareWidgetbookHome(),
       addons: [
-        MaterialThemeAddon(
+        ThemeAddon<ThemeData>(
           themes: [
             WidgetbookTheme(name: 'Catch Light', data: AppTheme.light),
             WidgetbookTheme(name: 'Catch Dark', data: AppTheme.dark),
           ],
+          themeBuilder: _catchPreviewTheme,
         ),
         ViewportAddon([
           Viewports.none,
@@ -47,6 +51,23 @@ class CatchWidgetbookApp extends StatelessWidget {
       integrations: [_InitialWidgetbookRouteIntegration()],
     );
   }
+}
+
+Widget _catchPreviewAppBuilder(BuildContext context, Widget child) {
+  return MaterialApp(
+    debugShowCheckedModeBanner: false,
+    home: Material(child: child),
+  );
+}
+
+Widget _catchPreviewTheme(BuildContext context, ThemeData theme, Widget child) {
+  return Theme(
+    data: theme,
+    child: ColoredBox(
+      color: theme.scaffoldBackgroundColor,
+      child: DefaultTextStyle(style: theme.textTheme.bodyMedium!, child: child),
+    ),
+  );
 }
 
 class _InitialWidgetbookRouteIntegration extends WidgetbookIntegration {

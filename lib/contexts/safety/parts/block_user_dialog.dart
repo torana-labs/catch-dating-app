@@ -1,6 +1,6 @@
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/dialogs/confirm_danger_dialog.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 Future<bool?> showBlockUserDialog({
   required BuildContext context,

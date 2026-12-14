@@ -2,7 +2,7 @@ import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/foundations/catch_text_styles.dart';
 import 'package:catch_ui/src/primitives/catch_code_caret_indicator.dart';
 import 'package:catch_ui/src/primitives/catch_code_input_status.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Token-styled verification-code cell.
 class CatchCodeDigitSurface extends StatelessWidget {

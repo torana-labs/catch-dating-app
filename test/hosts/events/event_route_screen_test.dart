@@ -9,9 +9,9 @@ import 'package:catch_dating_app/hosts/events/event_route_screen.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_test_support/organizers_test_helpers.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The event route's own states, redrawn on the system: loading, an event
 /// that is gone, and an event this host does not run.

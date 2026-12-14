@@ -5,8 +5,8 @@ import 'package:catch_ui/src/components/catch_field_motion.dart';
 import 'package:catch_ui/src/components/catch_field_surface.dart';
 import 'package:catch_ui/src/primitives/catch_control_surface.dart';
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Hold-to-repeat platform-sized target used by `CatchStepper`.
 class CatchStepperRepeatButton extends StatefulWidget {

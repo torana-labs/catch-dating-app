@@ -3,7 +3,7 @@ import 'package:catch_ui/src/components/catch_field_geometry_scope.dart';
 import 'package:catch_ui/src/components/catch_field_geometry_scope_variant.dart';
 import 'package:catch_ui/src/components/catch_field_motion.dart';
 import 'package:catch_ui/src/patterns/catch_row_viewport.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Field state paint: row backgrounds and the focus ring of a small target.
 ///

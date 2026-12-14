@@ -2,7 +2,7 @@
 // Source: design/tokens/catch.tokens.json
 // Do not edit by hand.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 abstract final class GeneratedCatchColorTokens {
   static const Color lightGround = Color(0xFFFFFFFF);

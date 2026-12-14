@@ -4,8 +4,8 @@ import 'package:catch_dating_app/event_success/presentation/event_assistance_del
 import 'package:catch_dating_app/event_success/presentation/event_assistance_delivery_queue_sheet.dart';
 import 'package:catch_dating_app/event_success/presentation/event_assistance_pending_deliveries.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 class EventAssistanceLiveDeliverySection extends ConsumerWidget {
   const EventAssistanceLiveDeliverySection({

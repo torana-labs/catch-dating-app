@@ -3,7 +3,7 @@ import 'package:catch_ui/src/components/catch_button.dart';
 import 'package:catch_ui/src/foundations/catch_root.dart';
 import 'package:catch_ui/src/primitives/catch_surface.dart';
 import 'package:catch_ui/src/primitives/catch_text_input.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Where the dock sits. `auto` is a bar fixed to the bottom on compact and
 /// medium windows and a floating card on expanded ones; `pane` is the

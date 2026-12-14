@@ -1,7 +1,7 @@
 import 'package:catch_dating_app/routing/shell/app_shell_active_tab.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() {
   test('semantic layout tokens map to the intended primitive values', () {

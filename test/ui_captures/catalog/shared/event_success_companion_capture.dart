@@ -17,10 +17,10 @@ import 'package:catch_dating_app/contexts/profiles/domain/public_profile.dart';
 import 'package:catch_dating_app/event_success/presentation/event_success_companion_screen.dart';
 import 'package:catch_dating_app/event_success/presentation/event_success_live_effects_controller.dart';
 import 'package:catch_test_support/design_fixtures/event_success_companion_fixtures.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart'
     show AsyncData, ConsumerState, ConsumerStatefulWidget;
+import 'package:material_ui/material_ui.dart';
 
 class NoopEventSuccessLiveEffectsController
     extends EventSuccessLiveEffectsController {

@@ -6,7 +6,7 @@ import 'package:catch_ui/src/components/catch_person_avatar_item.dart';
 import 'package:catch_ui/src/primitives/catch_surface.dart';
 import 'package:catch_ui/src/primitives/catch_text.dart';
 import 'package:catch_ui/src/primitives/catch_text_variant.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The system EventCard variants Flutter draws. The system also has cover,
 /// compact and external; they arrive with their first screen.

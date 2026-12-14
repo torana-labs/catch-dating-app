@@ -5,7 +5,7 @@ import 'package:catch_ui/src/components/catch_metric_tile.dart';
 import 'package:catch_ui/src/components/catch_metric_value.dart';
 import 'package:catch_ui/src/primitives/catch_divider.dart';
 import 'package:catch_ui/src/primitives/catch_legacy_surface.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 enum CatchMetricSectionVariant { rail, grid, dataQuality }
 

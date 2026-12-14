@@ -1,6 +1,6 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_field_commit_button.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Trailing Cancel/Done group used by explicit-save field drawers.
 class CatchFieldActionRow extends StatelessWidget {

@@ -7,8 +7,8 @@ import 'package:catch_dating_app/contexts/forms/domain/forms/host_form_summary.d
 import 'package:catch_dating_app/contexts/forms/domain/host_application_summary.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The forms fixtures: Lantern Lane's Sunday run application and its
 /// answers, on Sunday 8 November 2026 at 6 PM.

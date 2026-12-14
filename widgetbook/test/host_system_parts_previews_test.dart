@@ -11,8 +11,8 @@ import 'package:catch_dating_app/hosts/programmes/planner/widgets/programme_stat
 import 'package:catch_dating_app/hosts/programmes/planner/widgets/programme_tab_bar.dart';
 import 'package:catch_dating_app/hosts/programmes/staff/widgets/staff_operations_notice_list.dart';
 import 'package:catch_platform/theme/app_theme.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_workspace/hosts/host_system_parts_use_cases.dart';
 
 void main() {

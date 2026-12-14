@@ -6,9 +6,9 @@ import 'package:catch_dating_app/event_success/presentation/event_assistance_hel
 import 'package:catch_dating_app/event_success/presentation/event_assistance_help_queue_sheet.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'event_assistance_help_queue_fixtures.dart';
 

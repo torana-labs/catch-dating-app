@@ -3,8 +3,8 @@ import 'package:catch_dating_app/hosts/people/saved_group_state.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A saved group in board order: the rule tile (Went to, At least N times,
 /// In the last N days), how many people match with the first few, and the

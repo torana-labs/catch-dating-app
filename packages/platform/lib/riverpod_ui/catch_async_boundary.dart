@@ -9,8 +9,8 @@ import 'package:catch_platform/riverpod_ui/catch_async_boundary_policy.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_sliver_error_state.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 export 'catch_async_boundary_builders.dart';
 export 'catch_async_boundary_policy.dart';

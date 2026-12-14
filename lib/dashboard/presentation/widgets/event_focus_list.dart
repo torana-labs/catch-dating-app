@@ -11,7 +11,7 @@ import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/theme/activity_palette.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 typedef EventFocusOrganizerNameBuilder = String? Function(GuestEventCard event);
 typedef EventFocusEventCallback = void Function(GuestEventCard event);

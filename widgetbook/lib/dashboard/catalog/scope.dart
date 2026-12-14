@@ -18,8 +18,8 @@ import 'package:catch_dating_app/dashboard/presentation/dashboard_full_view_mode
 import 'package:catch_dating_app/dashboard/presentation/dashboard_screen.dart';
 import 'package:catch_platform/device/external_links.dart';
 import 'package:catch_test_support/design_fixtures/dashboard_surface_fixtures.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../support/widgetbook_harness.dart';
 import 'fixtures.dart';

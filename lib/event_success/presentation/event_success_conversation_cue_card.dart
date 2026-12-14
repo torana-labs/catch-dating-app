@@ -3,7 +3,7 @@ import 'package:catch_dating_app/pages/live_room/event_success_conversation_cue_
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 part 'event_success_conversation_cue_row.dart';
 

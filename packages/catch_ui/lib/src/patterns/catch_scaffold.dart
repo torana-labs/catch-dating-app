@@ -3,7 +3,7 @@ import 'package:catch_ui/src/components/catch_banner.dart';
 import 'package:catch_ui/src/components/catch_banner_status_scope.dart';
 import 'package:catch_ui/src/patterns/catch_row_viewport.dart';
 import 'package:catch_ui/src/primitives/catch_scaled_preferred_size.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Safe-area placement owned by CatchScaffold; workspace parents supply insets.
 enum CatchScaffoldPlacement { all, top, none }

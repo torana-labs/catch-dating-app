@@ -1,7 +1,7 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_error_state.dart';
 import 'package:catch_ui/src/patterns/catch_scaffold.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class CatchErrorScaffold extends StatelessWidget {
   const CatchErrorScaffold({

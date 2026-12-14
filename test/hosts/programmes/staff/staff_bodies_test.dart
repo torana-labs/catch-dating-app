@@ -18,8 +18,8 @@ import 'package:catch_dating_app/hosts/programmes/staff/staff_lead_state.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'staff_fixtures.dart';
 import 'staff_live_fixtures.dart';

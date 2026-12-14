@@ -2,7 +2,7 @@ import 'package:catch_dating_app/contexts/programmes/domain/phone_import_draft.d
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// One guest's local review fields. Controller commands own all draft changes;
 /// text-controller lifetime and focus remain Flutter mechanics here.

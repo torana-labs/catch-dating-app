@@ -6,8 +6,8 @@ import 'package:catch_dating_app/pages/celebration/celebration_screen.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 class MatchCelebrationDialog extends ConsumerWidget {
   const MatchCelebrationDialog({

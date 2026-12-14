@@ -17,7 +17,7 @@ import 'package:catch_ui/src/patterns/catch_section_list_item.dart';
 import 'package:catch_ui/src/patterns/catch_section_list_mode.dart';
 import 'package:catch_ui/src/patterns/catch_tab_viewport_scope.dart';
 import 'package:catch_ui/src/patterns/catch_workspace_pane_scaffold.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 typedef CatchRouteTopBarBuilder =
     PreferredSizeWidget Function(BuildContext context, bool scrolledUnder);

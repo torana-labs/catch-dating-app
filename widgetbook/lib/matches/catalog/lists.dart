@@ -5,8 +5,8 @@ import 'package:catch_dating_app/pages/inbox/widgets/chats_empty_state.dart';
 import 'package:catch_dating_app/pages/inbox/widgets/chats_list.dart';
 import 'package:catch_dating_app/pages/inbox/widgets/chats_list_body.dart';
 import 'package:catch_platform/app_config.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 
 import '../../preview_layout_contracts.dart';

@@ -4,8 +4,8 @@ import 'package:catch_dating_app/hosts/create/widgets/create_plan_step_sheet.dar
 import 'package:catch_l10n/generated/app_localizations.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() {
   const step = EventItineraryItem(

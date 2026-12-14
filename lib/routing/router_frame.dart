@@ -17,9 +17,9 @@ import 'package:catch_platform/schema_contracts/generated/profile_requirements.g
 import 'package:catch_platform/startup/startup_animation_scope.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'router_frame.g.dart';

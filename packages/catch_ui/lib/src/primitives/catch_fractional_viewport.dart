@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Sizes a child to a fraction of its local lane, capped at an absolute width.
 ///

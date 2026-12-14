@@ -5,7 +5,7 @@ import 'package:catch_tokens/src/primitives/catch_spacing.dart';
 import 'package:catch_tokens/src/primitives/catch_stroke.dart';
 import 'package:catch_tokens/src/semantic/catch_platform_tokens.dart';
 import 'package:catch_tokens/src/semantic/catch_tokens.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Layout constants for constraint-based sizing.
 /// Exact component tokens for the canonical Field + FieldSection system.

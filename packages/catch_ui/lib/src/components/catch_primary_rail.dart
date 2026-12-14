@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Marker contract for the one pinned peer-control rail owned by a root screen.
 ///

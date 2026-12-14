@@ -14,7 +14,7 @@ import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 export 'package:catch_dating_app/explore/presentation/widgets/explore_event_row.dart';
 export 'package:catch_dating_app/explore/presentation/widgets/explore_feed_empty_state.dart';

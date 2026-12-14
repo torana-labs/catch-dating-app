@@ -24,7 +24,7 @@ import 'package:catch_ui/src/primitives/catch_gap.dart';
 import 'package:catch_ui/src/primitives/catch_legacy_text.dart';
 import 'package:catch_ui/src/primitives/catch_legacy_text_variant.dart';
 import 'package:catch_ui/src/primitives/catch_scaled_preferred_size.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 part 'catch_legacy_top_bar_workspace_geometry.dart';
 

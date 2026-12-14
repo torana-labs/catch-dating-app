@@ -7,7 +7,7 @@ import 'package:catch_dating_app/pages/event/event_detail_route_transition.dart'
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 typedef ExploreEventSelected =
     void Function(ExploreEventItem item, String source);

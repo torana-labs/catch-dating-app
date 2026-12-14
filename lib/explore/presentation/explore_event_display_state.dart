@@ -8,7 +8,7 @@ import 'package:catch_dating_app/events/shared/event_tiles/event_tiles.dart';
 import 'package:catch_dating_app/explore/presentation/explore_feed_view_model.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/l10n/distance_formatter.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class ExploreCoverStoryState {
   const ExploreCoverStoryState({

@@ -1,6 +1,6 @@
 import 'package:catch_dating_app/pages/organizer/organizer_host_identity_row.dart';
 import 'package:catch_dating_app/pages/organizer/widgets/organizer_detail_body.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 
 import '../../support/contract_preview.dart';

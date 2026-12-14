@@ -4,7 +4,7 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_tokens/catch_tokens.dart'
     show CatchAspectRatio, CatchInsets, CatchLayout, CatchRadius, CatchStroke;
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class ProfileTabSkeletonSliverBody extends StatelessWidget {
   const ProfileTabSkeletonSliverBody({super.key});

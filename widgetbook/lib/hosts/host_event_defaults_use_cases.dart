@@ -4,8 +4,8 @@ import 'package:catch_dating_app/hosts/events/event_defaults_details_body.dart';
 import 'package:catch_dating_app/hosts/events/event_defaults_details_screen.dart';
 import 'package:catch_dating_app/hosts/events/event_defaults_state.dart';
 import 'package:catch_test_support/design_fixtures/host_operations_fixtures.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 
 // The text and number event defaults editor: usual length, time zone and

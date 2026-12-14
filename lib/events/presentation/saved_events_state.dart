@@ -1,6 +1,6 @@
 import 'package:catch_dating_app/contexts/events/domain/guest_event_card.dart';
 import 'package:catch_dating_app/pages/event/tiles/event_tile_data.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class SavedEventsListState {
   const SavedEventsListState({required this.orderedEvents, required this.now});

@@ -3,8 +3,8 @@ import 'package:catch_dating_app/contexts/events/domain/event.dart';
 import 'package:catch_dating_app/contexts/events/domain/event_venue_session.dart';
 import 'package:catch_dating_app/hosts/events/access/check_in_qr_section.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
 void main() {

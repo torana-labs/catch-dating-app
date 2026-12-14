@@ -5,8 +5,8 @@ import 'package:catch_dating_app/dashboard/presentation/widgets/event_focus_list
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() {
   final now = DateTime(2026, 4, 23, 20);

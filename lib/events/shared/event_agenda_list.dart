@@ -2,7 +2,7 @@ import 'package:catch_dating_app/contexts/events/domain/guest_event_card.dart';
 import 'package:catch_dating_app/events/shared/event_tiles/event_tiles.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 typedef EventBadgeLabelBuilder = String? Function(GuestEventCard event);
 typedef OrganizerNameBuilder = String? Function(GuestEventCard event);

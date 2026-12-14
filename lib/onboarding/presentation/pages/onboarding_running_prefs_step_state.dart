@@ -1,7 +1,7 @@
 import 'package:catch_dating_app/contexts/profiles/domain/user_profile.dart';
 import 'package:catch_kernel/format_utils.dart';
 import 'package:catch_l10n/generated/app_localizations.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class OnboardingRunningPrefsState {
   const OnboardingRunningPrefsState({

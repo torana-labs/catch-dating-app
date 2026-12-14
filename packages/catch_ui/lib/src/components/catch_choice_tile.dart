@@ -8,7 +8,7 @@ import 'package:catch_ui/src/primitives/catch_legacy_surface.dart';
 import 'package:catch_ui/src/primitives/catch_row_press_surface.dart';
 import 'package:catch_ui/src/primitives/catch_text.dart';
 import 'package:catch_ui/src/primitives/catch_text_variant.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The system ChoiceCard layouts. row: full width with a radio at the end.
 /// tile: a card in a grid with a tick when selected. day: a weekday over its

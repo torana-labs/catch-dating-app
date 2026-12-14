@@ -5,8 +5,8 @@ import 'package:catch_dating_app/contexts/live/domain/event_assignment_feature_c
 import 'package:catch_dating_app/pages/event/messages/event_assignment_feature_choices_page_body.dart';
 import 'package:catch_dating_app/pages/event/messages/event_assignment_feature_sheet.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 
 const _path = '[P1 product surfaces]/Event Success/Answer matching consent';

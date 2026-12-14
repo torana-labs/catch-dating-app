@@ -171,7 +171,7 @@ function screenPlan(options) {
   ]);
   const testImports = dartImports([
     "package:catch_ui/catch_ui.dart",
-    "package:flutter/material.dart",
+    "package:material_ui/material_ui.dart",
     "package:flutter_test/flutter_test.dart",
     libUri(`${name}_body.dart`),
   ]);

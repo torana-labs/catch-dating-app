@@ -19,8 +19,8 @@ import 'package:catch_dating_app/hosts/events/event_route_screen.dart';
 import 'package:catch_dating_app/pages/event/widgets/who_is_going_section.dart';
 import 'package:catch_platform/app_config.dart';
 import 'package:catch_test_support/design_fixtures/host_operations_fixtures.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../support/widgetbook_harness.dart';
 import 'fixtures.dart';

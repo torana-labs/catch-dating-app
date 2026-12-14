@@ -6,8 +6,8 @@ import 'package:catch_dating_app/hosts/events/event_defaults_state.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The text and number event defaults editor. These carry the old organiser
 /// workspace's manager preferences section tests onto its redesigned home.

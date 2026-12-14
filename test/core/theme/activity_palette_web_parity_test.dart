@@ -1,8 +1,8 @@
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_platform/theme/activity_palette.dart';
 import 'package:catch_test_support/repo_file.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The website reads activity swatches from generated CSS. `tool/design_tokens/lib/values.mjs`
 /// derives them with a port of [ActivitySwatch]'s HSL math, so this pins the two.

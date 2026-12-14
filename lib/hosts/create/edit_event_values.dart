@@ -16,7 +16,7 @@ import 'package:catch_kernel/country_markets.dart';
 import 'package:catch_kernel/location_coordinate.dart';
 import 'package:collection/collection.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart' show DateUtils;
+import 'package:material_ui/material_ui.dart' show DateUtils;
 
 // Editing a saved event with the create editor: the draft an event fills
 // in, the rules that lock its schedule and policy, and the update the edited

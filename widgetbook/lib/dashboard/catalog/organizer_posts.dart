@@ -1,7 +1,7 @@
 import 'package:catch_dating_app/contexts/messaging/domain/activity_notification.dart';
 import 'package:catch_dating_app/dashboard/presentation/widgets/organizer_posts_home_section.dart';
 import 'package:catch_test_support/design_fixtures/dashboard_surface_fixtures.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 
 import '../../support/contract_preview.dart';

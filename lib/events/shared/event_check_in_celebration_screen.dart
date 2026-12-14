@@ -4,7 +4,7 @@ import 'package:catch_dating_app/pages/celebration/celebration_effects_controlle
 import 'package:catch_dating_app/pages/celebration/celebration_screen.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class EventCheckInCelebrationScreen extends StatelessWidget {
   const EventCheckInCelebrationScreen({

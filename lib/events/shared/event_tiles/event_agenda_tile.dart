@@ -2,7 +2,7 @@ import 'package:catch_dating_app/pages/event/tiles/event_date_rail_card.dart';
 import 'package:catch_dating_app/pages/event/tiles/event_tile_atoms.dart';
 import 'package:catch_dating_app/pages/event/tiles/event_tile_data.dart';
 import 'package:catch_l10n/l10n.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class EventAgendaTile extends StatelessWidget {
   const EventAgendaTile({

@@ -7,7 +7,7 @@ import 'package:catch_ui/src/patterns/catch_root_screen_body.dart';
 import 'package:catch_ui/src/patterns/catch_root_screen_scroll_view.dart';
 import 'package:catch_ui/src/patterns/catch_root_screen_scroll_view_placement.dart';
 import 'package:catch_ui/src/patterns/catch_scaffold.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Full-screen owner for a root destination with scroll-content title chrome.
 ///
