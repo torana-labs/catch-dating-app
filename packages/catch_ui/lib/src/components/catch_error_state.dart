@@ -17,6 +17,7 @@ class CatchErrorState extends StatelessWidget {
     this.onRetry,
     this.retryLabel,
     this.actions = const [],
+    this.footer,
     this.mode = CatchErrorStateMode.fullScreen,
   }) : assert(
          onRetry == null || retryLabel != null,
@@ -33,6 +34,9 @@ class CatchErrorState extends StatelessWidget {
   /// Caller-resolved label, required when [onRetry] is supplied.
   final String? retryLabel;
   final List<Widget> actions;
+
+  /// Content below the actions, such as a debug-only diagnostic disclosure.
+  final Widget? footer;
   final CatchErrorStateMode mode;
 
   @override
@@ -82,6 +86,10 @@ class CatchErrorState extends StatelessWidget {
               ...actions,
             ],
           ),
+        ],
+        if (footer case final footer?) ...[
+          SizedBox(height: isCompact ? CatchSpacing.s3 : CatchSpacing.s4),
+          footer,
         ],
       ],
     );

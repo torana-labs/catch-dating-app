@@ -22,6 +22,15 @@
 // workflow file reached main is not owed (no commit on main touched the file
 // by then), so a newly added workflow is never reported for the day before.
 //
+// Since 14 Dec 2026 (#2651) a Cloudflare Worker (infra/cron-dispatcher)
+// dispatches the time-sensitive workflows at their cron time, because GitHub
+// starts scheduled runs here 12-14 hours late. For Data Validation, Deploy
+// backend and Mobile Beta that on-time dispatch, titled "<name> (scheduled)",
+// is the expected run: it counts from EARLY_MINUTES before the cron, and
+// other dispatches (a dev deploy, a run by hand) do not stand in for it. The
+// nightly and the once-a-day reports count the wakes they already counted,
+// which now include the Worker's.
+//
 // It also follows up each CI nightly (owner decision, 26 Nov 2026): GITHUB_TOKEN
 // dispatched it, so its completion fires no workflow_run and the Main CI alert
 // never wakes for it. Once a nightly completes with no Main CI alert run titled
@@ -41,13 +50,17 @@ import {spawnSync} from "node:child_process";
 import {fileURLToPath} from "node:url";
 import {NIGHTLY_FROM_HOUR, isNightlyRun} from "./ci_nightly.mjs";
 import {alertRunTitle} from "./main_red_alert.mjs";
+import {EARLY_MINUTES, latestOccurrence, scheduledTitle} from "./scheduled_dispatch_gate.mjs";
+
+export {latestOccurrence};
 
 export const MISSED_TITLE = "Scheduled run missed";
 export const MAIN_RED_TITLE = "Main CI is red";
 // Records are read from issues updated within this window, closed ones too.
 export const RECORD_LOOKBACK_DAYS = 3;
 export const DEFAULT_GRACE_HOURS = 3;
-const HOUR = 60 * 60 * 1000;
+const MINUTE = 60 * 1000;
+const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;
 const MARKER = /<!-- cron-watchdog (\{.*?\}) -->/gu;
 const FOOTER = "\n\n---\n_Posted by the Scheduled run watchdog workflow (tool/ci/cron_watchdog.mjs)._";
@@ -57,7 +70,8 @@ const FOOTER = "\n\n---\n_Posted by the Scheduled run watchdog workflow (tool/ci
  * itself; `ask` is the prod run it only reports, with the command for the
  * owner; `issue` is where it reports. Each cron must match the `schedule` of
  * `scheduleIn`, or else of the workflow itself (a test checks it). `counts`
- * says which runs of the workflow stand in for the schedule.
+ * says which runs of the workflow stand in for the schedule; with `onTime`,
+ * only a scheduled run or the on-time dispatch titled `onTime` does.
  */
 export const TARGETS = Object.freeze([
   {
@@ -65,8 +79,10 @@ export const TARGETS = Object.freeze([
     name: "Firestore Data Validation",
     workflow: "data-validation.yml",
     cron: "13 20 * * *",
-    // Read-only, but it uses the prod environment, so the owner runs it.
-    ask: {environment: "prod", max_docs: "5000", fail_on_warning: "false"},
+    onTime: scheduledTitle("Firestore Data Validation"),
+    // Read-only, but it uses the prod environment, so the owner runs it, as
+    // the on-time dispatcher does.
+    ask: {scheduled: "true", environment: "prod", max_docs: "5000", fail_on_warning: "false"},
     issue: MISSED_TITLE,
   },
   {
@@ -74,8 +90,20 @@ export const TARGETS = Object.freeze([
     name: "Deploy backend",
     workflow: "backend-deploy.yml",
     cron: "13 21 * * *",
+    onTime: scheduledTitle("Deploy backend"),
     dispatch: {environment: "dev"},
     ask: {environment: "prod"},
+    issue: MISSED_TITLE,
+  },
+  {
+    id: "mobile-beta",
+    name: "Mobile Beta",
+    workflow: "mobile-beta.yml",
+    cron: "37 21 * * *",
+    onTime: scheduledTitle("Mobile Beta"),
+    // It uploads to TestFlight and Play with the prod-mobile credentials, so
+    // the owner runs it, as the on-time dispatcher does.
+    ask: {scheduled: "true"},
     issue: MISSED_TITLE,
   },
   {
@@ -124,17 +152,6 @@ const utcDay = (ms) => {
   const day = new Date(ms);
   return [day.getUTCFullYear(), day.getUTCMonth(), day.getUTCDate()];
 };
-
-/** The latest occurrence at or before `now` of a daily "M H * * *" cron, in UTC milliseconds. */
-export function latestOccurrence(cron, now) {
-  const match = /^(\d{1,2}) (\d{1,2}) \* \* \*$/u.exec(cron);
-  assert.ok(match, `Only daily "M H * * *" crons are supported, found "${cron}"`);
-  const [minute, hour] = [Number(match[1]), Number(match[2])];
-  assert.ok(minute < 60 && hour < 24, `Invalid cron "${cron}"`);
-  const day = new Date(now);
-  const today = Date.UTC(day.getUTCFullYear(), day.getUTCMonth(), day.getUTCDate(), hour, minute);
-  return today <= now ? today : today - DAY;
-}
 
 /** The latest occurrence whose grace period has passed: the run that must have started by now. */
 export function expectedRun(cron, now, graceHours) {
@@ -202,8 +219,13 @@ export function decide({now, graceHours, repository, runs, records, onMainBy = {
       Math.min(expected, Date.UTC(...utcDay(expected), target.dailyFrom));
     const events = target.dailyFrom === undefined ? ["schedule", "workflow_dispatch"] :
       ["schedule", "workflow_dispatch", "workflow_run"];
-    const counts = target.counts ?? ((run) => events.includes(run.event));
-    const started = (runs[target.id] ?? []).some((run) => counts(run) && Date.parse(run.created_at) >= from);
+    // An on-time target counts its scheduled run or its on-time dispatch, the
+    // dispatch from EARLY_MINUTES before the cron.
+    const counts = target.counts ?? (target.onTime ?
+      (run) => run.event === "schedule" || run.event === "workflow_dispatch" && run.display_title === target.onTime :
+      (run) => events.includes(run.event));
+    const early = target.onTime ? EARLY_MINUTES * MINUTE : 0;
+    const started = (runs[target.id] ?? []).some((run) => counts(run) && Date.parse(run.created_at) >= from - early);
     if (onMainBy[target.id] === false) {
       checks.push({target: target.id, expected: expectedIso, status: "not_scheduled_yet"});
       continue;

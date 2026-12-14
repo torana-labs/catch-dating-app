@@ -36,7 +36,7 @@
     }
   ],
   "migrationNotes": [
-    "Host professional identity is intentionally separate from users/{uid} dating profile data and publicProfiles/{uid}.",
+    "Host professional identity is intentionally separate from users/{uid} guest profile data and publicProfiles/{uid}.",
     "Organizer creation and team-management callables may seed missing hostProfiles/{uid} documents from professional host snapshots.",
     "Account deletion removes the professional profile, owned avatar and personal organizer host projections. Shared organizer, event and guest records remain."
   ]

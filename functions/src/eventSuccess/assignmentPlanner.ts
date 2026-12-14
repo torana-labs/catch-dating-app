@@ -1,7 +1,7 @@
 /**
  * Shape-driven assignment planner: the generic core behind
  * `runAssignmentEngine` for every format that asks for a unit shape rather
- * than a dating-coded pair or pod. One request describes the participants,
+ * than a mutual-interest pair or pod. One request describes the participants,
  * the unit shape (explicit sizes, a count, a target size, or a physical
  * resource such as courts x 4 seats), the number of rounds, the hard
  * constraints, and weighted soft objectives. The response is rounds of units
@@ -103,7 +103,7 @@ export interface PlannerRequest<T extends PlannerParticipant> {
   spreadSoloArrivals: boolean;
   repeatPolicy: PlannerRepeatPolicy;
   /**
-   * Optional opt-in pair objective (romantic, questionnaire affinity or
+   * Optional opt-in pair objective (mutual interest, questionnaire affinity or
    * novelty). Higher is better; the caller decides whether it is permitted.
    */
   pairScore?: (a: T, b: T) => number;

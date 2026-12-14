@@ -683,7 +683,7 @@ function hostCallableFixture(moveEvent = false) {
     >[0];
   return {organizer, deps, request, factReads: () => facts, config: cached};
 }
-test("an event below the group-size floor returns no dating counts", () => {
+test("an event below the group-size floor returns no connection counts", () => {
   const range = resolveAnalyticsRange({
     rangePreset: "custom",
     startDate: "2026-06-01",
@@ -747,7 +747,7 @@ test("an event below the group-size floor returns no dating counts", () => {
   assert.equal(matches, 4);
   assert.equal(chats, 3);
   const floorRow = response.dataQuality.find((row) =>
-    row.id === "dating-count-group-floor");
+    row.id === "connection-count-group-floor");
   assert.equal(floorRow?.state, "partial");
   assert.match(floorRow?.detail ?? "", /1 event where fewer than 10/);
   assert.equal(validateHostAnalyticsCallableResponse(response), true,

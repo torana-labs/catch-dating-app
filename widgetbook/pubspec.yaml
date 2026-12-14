@@ -57,6 +57,10 @@ flutter:
 
   assets:
     - assets/branding/catch_icon.png
+    - assets/branding/catch_launch_mark_cursor_off_dark.png
+    - assets/branding/catch_launch_mark_cursor_off_light.png
+    - assets/branding/catch_launch_mark_dark.png
+    - assets/branding/catch_launch_mark_light.png
     - assets/fixtures/club_hero_portrait.jpg
     - ../test/event_rehearsal/fixtures/settings_reviews.json
     - ../test/event_rehearsal/fixtures/staff_reviews.json

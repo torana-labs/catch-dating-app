@@ -43,6 +43,7 @@ String? _organizerAudienceUriRedirect(BuildContext _, GoRouterState state) {
     Routes.hostOrganizerLiveGuideScreen,
     Routes.hostOrganizerTeamScreen,
     Routes.hostOrganizerPaymentsScreen,
+    Routes.hostOrganizerSalesScreen,
     Routes.hostOrganizerMembershipsScreen,
   }.where((route) => route.name == setting).firstOrNull;
   if (route != null && state.uri.queryParameters['organizerId'] != null) {

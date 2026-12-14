@@ -1,0 +1,290 @@
+// GENERATED CODE - DO NOT MODIFY BY HAND
+
+part of 'host_sales_repository.dart';
+
+// **************************************************************************
+// RiverpodGenerator
+// **************************************************************************
+
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// ignore_for_file: type=lint, type=warning
+
+@ProviderFor(hostSalesRepository)
+final hostSalesRepositoryProvider = HostSalesRepositoryProvider._();
+
+final class HostSalesRepositoryProvider
+    extends
+        $FunctionalProvider<
+          HostSalesRepository,
+          HostSalesRepository,
+          HostSalesRepository
+        >
+    with $Provider<HostSalesRepository> {
+  HostSalesRepositoryProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'hostSalesRepositoryProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$hostSalesRepositoryHash();
+
+  @$internal
+  @override
+  $ProviderElement<HostSalesRepository> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  HostSalesRepository create(Ref ref) {
+    return hostSalesRepository(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(HostSalesRepository value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<HostSalesRepository>(value),
+    );
+  }
+}
+
+String _$hostSalesRepositoryHash() =>
+    r'26240c5f7c600d23a4d7eb8ec2f5266ad415e0f8';
+
+/// A month's sales listener, newest first. It is a Firestore listener: it
+/// declares no cache lifetime, and refunds arrive on their own.
+
+@ProviderFor(hostSalesPage)
+final hostSalesPageProvider = HostSalesPageFamily._();
+
+/// A month's sales listener, newest first. It is a Firestore listener: it
+/// declares no cache lifetime, and refunds arrive on their own.
+
+final class HostSalesPageProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<HostSalesPage>,
+          HostSalesPage,
+          Stream<HostSalesPage>
+        >
+    with $FutureModifier<HostSalesPage>, $StreamProvider<HostSalesPage> {
+  /// A month's sales listener, newest first. It is a Firestore listener: it
+  /// declares no cache lifetime, and refunds arrive on their own.
+  HostSalesPageProvider._({
+    required HostSalesPageFamily super.from,
+    required ({
+      String organizerId,
+      HostSalesMonth month,
+      HostSalesFilter filter,
+      int limit,
+    })
+    super.argument,
+  }) : super(
+         retry: null,
+         name: r'hostSalesPageProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$hostSalesPageHash();
+
+  @override
+  String toString() {
+    return r'hostSalesPageProvider'
+        ''
+        '$argument';
+  }
+
+  @$internal
+  @override
+  $StreamProviderElement<HostSalesPage> $createElement(
+    $ProviderPointer pointer,
+  ) => $StreamProviderElement(pointer);
+
+  @override
+  Stream<HostSalesPage> create(Ref ref) {
+    final argument =
+        this.argument
+            as ({
+              String organizerId,
+              HostSalesMonth month,
+              HostSalesFilter filter,
+              int limit,
+            });
+    return hostSalesPage(
+      ref,
+      organizerId: argument.organizerId,
+      month: argument.month,
+      filter: argument.filter,
+      limit: argument.limit,
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is HostSalesPageProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$hostSalesPageHash() => r'7a8e082878eb086cf7d374dbbbbb1b176ebb9274';
+
+/// A month's sales listener, newest first. It is a Firestore listener: it
+/// declares no cache lifetime, and refunds arrive on their own.
+
+final class HostSalesPageFamily extends $Family
+    with
+        $FunctionalFamilyOverride<
+          Stream<HostSalesPage>,
+          ({
+            String organizerId,
+            HostSalesMonth month,
+            HostSalesFilter filter,
+            int limit,
+          })
+        > {
+  HostSalesPageFamily._()
+    : super(
+        retry: null,
+        name: r'hostSalesPageProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// A month's sales listener, newest first. It is a Firestore listener: it
+  /// declares no cache lifetime, and refunds arrive on their own.
+
+  HostSalesPageProvider call({
+    required String organizerId,
+    required HostSalesMonth month,
+    required HostSalesFilter filter,
+    required int limit,
+  }) => HostSalesPageProvider._(
+    argument: (
+      organizerId: organizerId,
+      month: month,
+      filter: filter,
+      limit: limit,
+    ),
+    from: this,
+  );
+
+  @override
+  String toString() => r'hostSalesPageProvider';
+}
+
+/// One month's totals. The screen refetches it when that month's sales
+/// listener changes.
+
+@ProviderFor(hostSalesSummary)
+final hostSalesSummaryProvider = HostSalesSummaryFamily._();
+
+/// One month's totals. The screen refetches it when that month's sales
+/// listener changes.
+
+final class HostSalesSummaryProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<HostSalesSummary>,
+          HostSalesSummary,
+          FutureOr<HostSalesSummary>
+        >
+    with $FutureModifier<HostSalesSummary>, $FutureProvider<HostSalesSummary> {
+  /// One month's totals. The screen refetches it when that month's sales
+  /// listener changes.
+  HostSalesSummaryProvider._({
+    required HostSalesSummaryFamily super.from,
+    required ({String organizerId, HostSalesMonth month}) super.argument,
+  }) : super(
+         retry: null,
+         name: r'hostSalesSummaryProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$hostSalesSummaryHash();
+
+  @override
+  String toString() {
+    return r'hostSalesSummaryProvider'
+        ''
+        '$argument';
+  }
+
+  @$internal
+  @override
+  $FutureProviderElement<HostSalesSummary> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<HostSalesSummary> create(Ref ref) {
+    final argument =
+        this.argument as ({String organizerId, HostSalesMonth month});
+    return hostSalesSummary(
+      ref,
+      organizerId: argument.organizerId,
+      month: argument.month,
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is HostSalesSummaryProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$hostSalesSummaryHash() => r'fcc3969216d792b071af4db3dda73ce55af90f3d';
+
+/// One month's totals. The screen refetches it when that month's sales
+/// listener changes.
+
+final class HostSalesSummaryFamily extends $Family
+    with
+        $FunctionalFamilyOverride<
+          FutureOr<HostSalesSummary>,
+          ({String organizerId, HostSalesMonth month})
+        > {
+  HostSalesSummaryFamily._()
+    : super(
+        retry: null,
+        name: r'hostSalesSummaryProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// One month's totals. The screen refetches it when that month's sales
+  /// listener changes.
+
+  HostSalesSummaryProvider call({
+    required String organizerId,
+    required HostSalesMonth month,
+  }) => HostSalesSummaryProvider._(
+    argument: (organizerId: organizerId, month: month),
+    from: this,
+  );
+
+  @override
+  String toString() => r'hostSalesSummaryProvider';
+}

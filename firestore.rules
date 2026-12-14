@@ -1806,6 +1806,14 @@ service cloud.firestore {
       allow get, list: if isHostSummaryOwner(resource.data.organizerId);
       allow write: if false;
     }
+    // One captured website ticket, offer or form fee paid into the
+    // organizer's own account, for Host Sales: owner only, as it is money.
+    // Phone, email, answers, provider order and refund ids, routing and the
+    // account stay on the server-only guestPayments document.
+    match /hostSaleViews/{paymentId} {
+      allow get, list: if isHostSummaryOwner(resource.data.organizerId);
+      allow write: if false;
+    }
     // An organizer's billing status (#2306), as getOrganizerBillingStatus
     // returned it: the trial's facts and the plan, never prices. Only its
     // owner reads it, by the organizer's id.
@@ -3215,10 +3223,6 @@ service cloud.firestore {
     }
 
     match /eventInviteTouches/{touchId} {
-      allow read, write: if false;
-    }
-
-    match /eventShareIntents/{intentId} {
       allow read, write: if false;
     }
 

@@ -1,0 +1,6 @@
+{
+  "routeId": "hostOrganizerSalesScreen",
+  "status": "planned",
+  "priority": "P2",
+  "reason": "Sales is covered by widget tests for the month total, the breakdown, the six-month chart, the payment rows, the refunds filter, the owner gate and the payment sheet. Add a route capture once a sales fixture joins the canonical capture manifest."
+}

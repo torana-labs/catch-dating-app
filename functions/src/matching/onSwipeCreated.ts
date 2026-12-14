@@ -159,8 +159,8 @@ export async function onSwipeCreatedHandler(
         MatchDocument | undefined;
       if (existingPair?.conversationType === "organizerHostInquiry") {
         // Some legacy Host inquiries used the same pair-only document id as a
-        // dating match. Never convert that document (and its organizer chat
-        // history) into a dating conversation. Use a separate deterministic
+        // guest match. Never convert that document (and its organizer chat
+        // history) into a guest conversation. Use a separate deterministic
         // opaque id for the reciprocal match instead.
         resolvedMatchId = datingMatchIdForPair(id1, id2);
         resolvedMatchRef = db.collection("matches").doc(resolvedMatchId);
@@ -181,7 +181,7 @@ export async function onSwipeCreatedHandler(
           }
         }
       } else if (sharedEventIds.length > 0) {
-        // ALREADY_EXISTS - keep one dating match doc per pair and append
+        // ALREADY_EXISTS - keep one guest match doc per pair and append
         // shared event history instead of creating another conversation.
         await matchRef.update({
           eventIds: deps.arrayUnion(...sharedEventIds),
@@ -206,10 +206,10 @@ export async function onSwipeCreatedHandler(
 
 /**
  * Returns the deterministic fallback id used only when a legacy Host inquiry
- * already occupies the historical pair-only dating match id.
+ * already occupies the historical pair-only guest match id.
  * @param {string} user1Id First sorted participant id.
  * @param {string} user2Id Second sorted participant id.
- * @return {string} Firestore-safe opaque dating match id.
+ * @return {string} Firestore-safe opaque guest match id.
  */
 export function datingMatchIdForPair(user1Id: string, user2Id: string): string {
   const digest = createHash("sha256")

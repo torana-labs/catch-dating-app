@@ -14,6 +14,13 @@ type Raw = Record<string, unknown>;
 const pageSize = 500;
 
 // Every guest checkout is billable; its purpose decides the bill line.
+/**
+ * Sales Catch takes no fee on. Nepali organisers collect NPR on their own
+ * Khalti or eSewa accounts and use Catch free for now (owner decision,
+ * 14 Dec 2026, #2719), so their payments never reach a bill.
+ */
+const feeWaivedCurrencies: ReadonlySet<string> = new Set(["NPR"]);
+
 const billPurposeOf = {publicEvent: "eventAdmission", offer: "eventAdmission",
   form: "formFee"} as const;
 
@@ -27,7 +34,8 @@ export function checkoutBillable(data: Raw,
   purpose: BillablePayment["purpose"]):
   {organizerId: string; payment: BillablePayment} | null {
   if (typeof data.organizerId !== "string" ||
-      !(data.capturedAt instanceof Timestamp)) return null;
+      !(data.capturedAt instanceof Timestamp) ||
+      feeWaivedCurrencies.has(String(data.currency))) return null;
   const routing = data.routing as Raw | undefined;
   const route = (routing?.selection as Raw | undefined)?.route;
   // A form fee before routing snapshots always went to the organizer's own

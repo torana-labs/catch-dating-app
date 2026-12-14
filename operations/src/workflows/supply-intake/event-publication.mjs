@@ -21,8 +21,8 @@ export const AUTO_PUBLISH_MODE = "auto_publish_approved_organizers";
 // The receipt actor for events published under the policy rather than by a person.
 export const AUTO_PUBLISH_ACTOR = "supply-intake-auto-publish";
 
-// Catch's public pages carry no dating framing, so an organizer's own copy
-// that sells an event as a singles night or a mixer waits for a person.
+// Outmore's public pages never frame an event as a way to find a partner, so
+// an organizer's own copy that sells one that way waits for a person.
 // "Single" alone is ordinary English (a single ticket, single-origin), so
 // only the plural and phrases about single people count.
 const DATING_FRAMING = [
@@ -49,7 +49,7 @@ export async function loadEventPublicationPolicy({readFile = fs.readFile} = {}) 
   return structuredClone(policy);
 }
 
-/** Phrases in the event's own title or description that frame it as dating. */
+/** Phrases in the event's own title or description that frame it as partner-seeking. */
 export function datingFramingFindings(event) {
   const findings = [];
   for (const field of ["title", "description"]) {

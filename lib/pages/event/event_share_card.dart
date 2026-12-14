@@ -20,7 +20,6 @@ Future<void> showEventShareCardSheet(
   String? inviteCode,
   String? inviteLinkId,
   Uri? inviteUri,
-  Future<void> Function()? onShareIntent,
 }) {
   return showCatchBottomSheet<void>(
     context: context,
@@ -38,7 +37,6 @@ Future<void> showEventShareCardSheet(
         inviteLinkId: inviteLinkId,
         inviteUri: inviteUri,
       ),
-      onShareIntent: onShareIntent,
     ),
   );
 }
@@ -78,12 +76,6 @@ Future<void> showTrackedAttendeeEventShareCardSheet(
     inviteUri: personalLink == null
         ? null
         : AppDeepLinks.eventInvite(personalLink.inviteToken),
-    onShareIntent: personalLink == null
-        ? null
-        : () => actions.recordShareIntent(
-            eventId: event.id,
-            inviteLinkId: personalLink!.inviteLinkId,
-          ),
   );
 }
 

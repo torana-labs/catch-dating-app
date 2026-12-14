@@ -44,8 +44,8 @@
         "symbol": "HostCreateOrganizerScreen"
       },
       {
-        "file": "packages/catch_ui/lib/src/components/catch_legacy_dock.dart",
-        "symbol": "CatchLegacyDock"
+        "file": "packages/catch_ui/lib/src/components/catch_dock.dart",
+        "symbol": "CatchDock"
       },
       {
         "file": "lib/hosts/onboarding/create_organizer_controller.dart",

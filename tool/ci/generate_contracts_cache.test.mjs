@@ -66,6 +66,12 @@ test("restore and save never touch tracked files in the generated folder", () =>
   for (const file of TRACKED) {
     assert.ok(paths[0].includes(`!functions/src/shared/generated/${file}`), `${file} is excluded`);
   }
+  // actions/cache resolves paths without implicit descendants and hands each
+  // match to tar, which archives a listed folder whole. An exclusion under a
+  // listed folder is then ignored, and a restore overwrites the tracked file.
+  assert.doesNotMatch(paths[0], /^ {10}functions\/src\/shared\/generated\/?\n/mu,
+    "list the folder's entries (generated/*), not the folder, so the exclusions apply");
+  assert.match(paths[0], /^ {10}functions\/src\/shared\/generated\/\*\n/mu);
 });
 
 test("a cache hit skips only the generator; dependencies install as before", () => {

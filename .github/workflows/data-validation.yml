@@ -1,10 +1,25 @@
 name: Firestore Data Validation
 
+# GitHub starts scheduled runs here 12-14 hours late, so the on-time
+# dispatcher (infra/cron-dispatcher, #2651) dispatches the daily run at 20:13
+# UTC with `scheduled` and the schedule's own values (prod, 5000, no
+# fail-on-warning). The schedule stays as a fallback and skips when that
+# dispatch already started (tool/ci/scheduled_dispatch_gate.mjs).
+
+run-name: ${{ inputs.scheduled && 'Firestore Data Validation (scheduled)' || 'Firestore Data Validation' }}
+
 on:
   schedule:
     - cron: '13 20 * * *' # 01:43 IST; off the :00/:30 minutes GitHub delays most
   workflow_dispatch:
     inputs:
+      scheduled:
+        description: >-
+          Names the run as the daily one (the on-time dispatcher sets this with
+          the schedule's values), so the late scheduled run skips.
+        required: false
+        default: false
+        type: boolean
       environment:
         description: Firebase environment alias to validate.
         required: true
@@ -26,12 +41,46 @@ on:
 
 permissions:
   contents: read
-  id-token: write
 
 jobs:
+  # A scheduled run is the fallback: it skips when the on-time dispatch for
+  # its cron occurrence already started.
+  on-time:
+    name: Skip if dispatched on time
+    if: ${{ github.event_name == 'schedule' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: read
+    outputs:
+      run: ${{ steps.gate.outputs.run }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            tool/ci
+            .github/actions/load-toolchain
+      - id: toolchain
+        uses: ./.github/actions/load-toolchain
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: ${{ steps.toolchain.outputs.node-version }}
+      - id: gate
+        name: Run only if no on-time dispatch started
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node tool/ci/scheduled_dispatch_gate.mjs --workflow data-validation.yml --title "Firestore Data Validation (scheduled)"
+
   validate:
     name: Validate ${{ github.event.inputs.environment || 'prod' }} Firestore data
+    needs: on-time
+    if: ${{ !cancelled() && (github.event_name != 'schedule' || needs.on-time.outputs.run == 'true') }}
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
     environment: ${{ github.event.inputs.environment || 'prod' }}
     timeout-minutes: 20
 

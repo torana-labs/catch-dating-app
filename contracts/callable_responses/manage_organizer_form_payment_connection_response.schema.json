@@ -134,6 +134,7 @@
                 "disabled",
                 "razorpayRoute",
                 "razorpayOAuth",
+                "nepalDirect",
                 "stripeConnectDirect",
                 "stripeConnectDestination"
               ]
