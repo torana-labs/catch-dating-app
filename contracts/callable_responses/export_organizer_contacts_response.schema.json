@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://catch.app/contracts/callable_responses/export_organizer_contacts_response.schema.json",
   "title": "ExportOrganizerContactsCallableResponse",
-  "description": "Bounded UTF-8 CRM CSV that omits private Event Success, dating, feedback, and safety answers.",
+  "description": "Bounded UTF-8 CRM CSV that omits private Event Success, guest profile, feedback, and safety answers.",
   "type": "object",
   "additionalProperties": false,
   "required": ["organizerId", "fileName", "csv", "rowCount", "truncated", "generatedAtMillis", "sourceCoverage"],
