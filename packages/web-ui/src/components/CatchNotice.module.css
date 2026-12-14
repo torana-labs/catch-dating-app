@@ -86,7 +86,7 @@ button.notice:focus-visible {
   margin: calc(-1 * var(--catch-space-s2)) calc(-1 * var(--catch-space-s2)) calc(-1 * var(--catch-space-s2)) var(--catch-space-s1);
   padding: 0;
   border: 0;
-  border-radius: var(--catch-radius-pill);
+  border-radius: var(--catch-radius-button);
   background: none;
   color: var(--catch-theme-ink2);
   cursor: pointer;

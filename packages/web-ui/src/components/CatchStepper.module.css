@@ -1,5 +1,6 @@
 /*
- * Flutter CatchStepper and CatchStepperRepeatButton: a 32px circle in a 44px
+ * Flutter CatchStepper and CatchStepperRepeatButton: a 32px square at the
+ * button radius in a 44px
  * target, 10px from the value (stepperGap 16 less the target's inset), the
  * control border, a 0.92 press scale and 0.32 opacity at a bound.
  */
@@ -18,7 +19,7 @@
   margin: 0;
   padding: 0;
   border: 0;
-  border-radius: var(--catch-radius-pill);
+  border-radius: var(--catch-radius-button);
   background: transparent;
   color: var(--catch-theme-ink);
   cursor: pointer;
@@ -35,7 +36,7 @@
   width: 32px;
   height: 32px;
   border: var(--catch-stroke-hairline) solid var(--stepper-line);
-  border-radius: var(--catch-radius-pill);
+  border-radius: var(--catch-radius-button);
   background: var(--catch-theme-surface);
   transition: transform 180ms cubic-bezier(0.2, 0.7, 0.2, 1);
 }

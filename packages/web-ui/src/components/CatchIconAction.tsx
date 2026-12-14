@@ -6,7 +6,7 @@ import {useCatch} from "./catchRootContext";
 import {CatchIcon} from "./CatchIcon";
 import styles from "./CatchIconAction.module.css";
 
-/** outlined: the default circle. filled: ink, or paper on night. ghost: no outline. overlay: over photos. */
+/** outlined: the default square. filled: ink, or paper on night. ghost: no outline. overlay: over photos. */
 export const catchIconActionVariants = ["outlined", "filled", "ghost", "overlay"] as const;
 export type CatchIconActionVariant = (typeof catchIconActionVariants)[number];
 

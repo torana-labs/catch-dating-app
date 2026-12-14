@@ -73,7 +73,7 @@ abstract final class CatchTheme {
           foregroundColor: tokens.primaryInk,
           minimumSize: const Size(double.infinity, 48),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(CatchRadius.pill),
+            borderRadius: BorderRadius.circular(CatchRadius.button),
           ),
           // No color — the button's state-aware foregroundColor wins.
           textStyle: CatchFonts.sans(
@@ -90,7 +90,7 @@ abstract final class CatchTheme {
           side: controlBorder,
           minimumSize: const Size(double.infinity, 48),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(CatchRadius.pill),
+            borderRadius: BorderRadius.circular(CatchRadius.button),
           ),
           textStyle: CatchFonts.sans(
             fontSize: 15,

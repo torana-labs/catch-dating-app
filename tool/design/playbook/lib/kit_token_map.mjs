@@ -281,11 +281,11 @@ export const declarationMap = [
   P(".pg .wa svg", "width", "website.header.contactIconSize", {description: "The header's WhatsApp mark."}),
   P(".pg .bar .signin", "font-size", "typography.role.labelAction.size", match),
   P(".pg .bar .menu", "width", "size.controlMd", match),
-  P(".pg .bar .menu", "border-radius", "radius.pill", match),
+  P(".pg .bar .menu", "border-radius", "radius.sm", {...match, roles: ["radius.button"]}),
   P(".pg .crumb", "font-size", "typography.role.bodyMeta.size", match),
 
   // Buttons.
-  P(".pg .b", "border-radius", "radius.pill", {...match, roles: ["radius.button"]}),
+  P(".pg .b", "border-radius", "radius.sm", {...match, roles: ["radius.button"]}),
   P(".pg .b", "height", "size.controlLg", match),
   P(".pg .b", "padding", "website.button.lg.padding", {
     pick: {part: 1}, description: "A large button's side padding.",
@@ -446,7 +446,7 @@ export const declarationMap = [
   P(".pg .mbar", "margin", "space.s2", {...match, ...onPhone}),
   P(".pg .mbar", "gap", "space.s2", {...match, ...onPhone}),
   P(".pg .mbar", "padding", "space.s2", {...match, ...onPhone}),
-  P(".pg .mbar", "border-radius", "radius.pill", {...match, ...onPhone}),
+  P(".pg .mbar", "border-radius", "radius.md", {...match, ...onPhone}),
   P(".pg .mbar", "box-shadow", "website.shadow.dock", {
     ...onPhone, description: "The shadow under the phone action bar.",
   }),

@@ -1,10 +1,11 @@
 /*
  * The phone action bar (playbook-panels.css .pg .mbar): hidden on wide pages.
- * On a phone-width page it is a sticky ink pill 8px above the screen's foot
- * and 8px from its sides, 8px inside and between its parts, with the kit's
- * shadow. Its pills are 44px: the main one filled coral (pink on the
- * homepage) in ink, the second outlined on the ink, and the WhatsApp button a
- * green circle.
+ * On a phone-width page it is a sticky ink bar at radius-md (its 44px
+ * buttons' 10px corners plus the 8px inset, rounded to the scale) 8px above
+ * the screen's foot and 8px from its sides, 8px inside and between its parts,
+ * with the kit's shadow. Its buttons are 44px at the button radius: the main
+ * one filled coral (pink on the homepage) in ink, the second outlined on the
+ * ink, and the WhatsApp button a green square.
  */
 .dock {
   display: none;
@@ -26,7 +27,7 @@
   gap: var(--catch-space-s2);
   margin: var(--catch-space-s2);
   padding: var(--catch-space-s2);
-  border-radius: var(--catch-radius-pill);
+  border-radius: var(--catch-radius-md);
   background: var(--catch-palette-ink);
   box-shadow: var(--catch-website-shadow-dock);
 }
@@ -41,7 +42,7 @@
   min-height: var(--catch-size-touch-min);
   padding: 0 var(--catch-space-s4);
   border: var(--catch-stroke-control) solid transparent;
-  border-radius: var(--catch-radius-pill);
+  border-radius: var(--catch-radius-button);
   font-family: var(--catch-font-stack-sans);
   font-size: var(--catch-typography-role-label-button-size);
   font-weight: var(--catch-typography-role-label-button-weight);
@@ -74,7 +75,7 @@
   justify-content: center;
   width: var(--catch-size-touch-min);
   height: var(--catch-size-touch-min);
-  border-radius: var(--catch-radius-pill);
+  border-radius: var(--catch-radius-button);
   background: var(--catch-website-color-whatsapp);
   color: var(--catch-palette-ink);
 }

@@ -22,7 +22,8 @@ abstract final class CatchRadius {
   static const double attendedEventTile = 18.0;
   static const double pill = GeneratedCatchRadiusTokens.pill;
 
-  /// Every button: a pill, as the design canvas draws actions (blueprint D26).
+  /// Every button, icon buttons included: a 10px rectangle ([sm]; owner
+  /// decision 14 Dec 2026, amending blueprint D26).
   static const double button = GeneratedCatchRadiusTokens.button;
 
   /// Website panels and the footer card on wide pages (canvas-owned).

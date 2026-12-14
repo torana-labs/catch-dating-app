@@ -186,7 +186,7 @@
   gap: var(--catch-space-s2);
   height: 40px;
   margin-bottom: var(--catch-space-s3);
-  border-radius: var(--catch-radius-pill);
+  border-radius: var(--catch-radius-button);
   background: var(--catch-theme-ink);
   color: var(--catch-theme-surface);
   font-size: 15px;
