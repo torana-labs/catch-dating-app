@@ -34,6 +34,7 @@ import {checkRateLimit} from "../shared/rateLimit";
 import {requireDoc, validateCallableWithAjv} from "../shared/validation";
 import {normalizeRosterPhone} from "./eventAttendees";
 import {stageEventAccessGrant} from "../domain/access/eventAccessGrants";
+import {BRAND} from "../shared/generated/brand";
 
 interface EventStaffDeps {
   firestore: () => FirebaseFirestore.Firestore;
@@ -248,7 +249,8 @@ export async function resolveStaffAuthUser(
     if (authErrorCode(error) === "auth/user-not-found") {
       throw new HttpsError(
         "not-found",
-        "Ask this operator to sign in to Catch Host with that phone first."
+        `Ask this operator to sign in to ${BRAND.stores.hostAppName} with ` +
+        "that phone first."
       );
     }
     throw new HttpsError(

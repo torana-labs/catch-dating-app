@@ -11,6 +11,7 @@ import {
   alertOnSupportMessage,
   summariseOverflow,
 } from "./delivery";
+import {BRAND} from "../shared/generated/brand";
 
 const clock = Date.UTC(2026, 10, 21, 8, 35);
 const conversationId = `whatsapp-${"b".repeat(64)}`;
@@ -128,7 +129,7 @@ test("past the hourly cap alerts are held, then summarised once", async () => {
   assert.equal(await summariseOverflow(f.deps), 1);
   assert.equal(f.sent.length, 3);
   const summary = f.sent[2];
-  assert.equal(summary.subject, "2 more Catch alerts in one hour");
+  assert.equal(summary.subject, `2 more ${BRAND.name} alerts in one hour`);
   assert.ok(summary.text.includes(`/inbox/enquiry-${leadId(3)}`));
   assert.ok(summary.text.includes(`/inbox/enquiry-${leadId(4)}`));
   assert.equal(summary.text.includes("Sample Person"), false);

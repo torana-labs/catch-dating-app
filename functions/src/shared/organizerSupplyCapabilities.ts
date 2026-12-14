@@ -1,6 +1,7 @@
 import {HttpsError} from "firebase-functions/v2/https";
 import type {OrganizerSupplyCapabilities} from
   "./generated/organizerSupplyCapabilities";
+import {BRAND} from "./generated/brand";
 
 export interface OrganizerCapabilityAuthority {
   ownershipState?: unknown;
@@ -90,7 +91,7 @@ export function assertOrganizerCapability(
   if (!allowed) {
     throw new HttpsError(
       "failed-precondition",
-      "This unclaimed organizer is read-only on Catch."
+      `This unclaimed organizer is read-only on ${BRAND.name}.`
     );
   }
 }

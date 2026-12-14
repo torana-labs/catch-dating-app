@@ -6,6 +6,7 @@ import {explorePageCopy} from "../../src/content/explorePage.ts";
 import {inMarket as activeMarket} from "../../src/content/markets/in.ts";
 import {PUBLIC_PAGE_CACHE_CONTROL} from "../../src/app/next/publicPageCache.ts";
 import {productionProbeContracts} from "../probeProduction.mjs";
+import {brand} from "../../src/content/brand.ts";
 /** Home and the organiser, event and Explore families; never Host, legal, claim or private routes. */
 export function sharedCachePage(path) {
   return path === "/" || /^\/(?:explore|organizers|events)\/(?:[^?#]*)$/u.test(path) ||
@@ -38,9 +39,10 @@ export function sharedCacheSeconds(cache) {
 export const exploreLeads = Object.freeze([explorePageCopy.lead, explorePageCopy.soonLead.split("{liveCity}")[0],
   explorePageCopy.soonLeadAlone, explorePageCopy.quiet.lead, explorePageCopy.liveNoPlansBody]);
 export async function verifyDeployedWebsite(base, sourceSha, {fetchImpl = fetch} = {}) {
-  assert.match(base ?? "", /^https:\/\/(?:catchdates\.com|catch-dating-app-64e51--next-(?:candidate|release)-[a-z0-9-]+\.web\.app)$/u);
+  assert.ok(base === brand.web.origin ||
+    /^https:\/\/catch-dating-app-64e51--next-(?:candidate|release)-[a-z0-9-]+\.web\.app$/u.test(base ?? ""), `Unexpected base ${base}`);
   assert.match(sourceSha ?? "", /^[a-f0-9]{40}$/u);
-  const live = base === "https://catchdates.com";
+  const live = base === brand.web.origin;
   const evidence = [];
   async function get(path, status = 200, source = true) {
     const response = await fetchImpl(`${base}${path}`, {redirect: "manual", signal: AbortSignal.timeout(30_000)});
@@ -102,11 +104,11 @@ export async function verifyDeployedWebsite(base, sourceSha, {fetchImpl = fetch}
   if (/--next-candidate-/u.test(base)) {
     const form = productionProbeContracts.find(contract => contract.path.startsWith("/f/"));
     assert.ok(privatePage.text.includes(`<title>${form.title}</title>`), "Private shell lost its route-family title");
-    assert.ok(privatePage.text.includes(`rel="canonical" href="https://catchdates.com${form.canonicalPath}"`), "Private shell lost its canonical");
+    assert.ok(privatePage.text.includes(`rel="canonical" href="${brand.web.origin}${form.canonicalPath}"`), "Private shell lost its canonical");
   }
   const robots = await get("/robots.txt");
   assert.ok(robots.text.includes(live ? "Allow: /" : "Disallow: /"));
-  assert.ok((await get("/sitemap.xml")).text.includes("https://catchdates.com/"));
+  assert.ok((await get("/sitemap.xml")).text.includes(`${brand.web.origin}/`));
   const association = await get("/.well-known/apple-app-site-association", 200, false);
   assert.ok(JSON.parse(association.text).applinks);
   return {sourceSha, base, checks: evidence};

@@ -1,6 +1,7 @@
 import {createHash} from "node:crypto";
 import {organizerFormTemplateReview} from "../organizers/organizerForms";
 import {fail, id, only, record, text} from "./model";
+import {BRAND} from "../shared/generated/brand";
 
 export type SetupPlan = {mode: "manual"; requirements: string[]} | {
   mode: "template"; requirements: string[]; templateId: string;
@@ -12,7 +13,8 @@ export type SetupPlan = {mode: "manual"; requirements: string[]} | {
 export function reviewedSetupPlan(raw: unknown): SetupPlan {
   if (raw === undefined) {
     return {mode: "manual", requirements: [
-      "Review your requirements with the Catch team before creating a form."]};
+      `Review your requirements with the ${BRAND.name} team before creating ` +
+      "a form."]};
   }
   const input = record(raw);
   only(input, ["mode", "requirements", "templateId", "title"]);

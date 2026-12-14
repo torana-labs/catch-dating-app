@@ -97,8 +97,9 @@ void main() {
           '}',
         ),
       );
-      expect(generator, contains('string: "Host"'));
-      expect(generator, isNot(contains('string: "Hosts"')));
+      expect(generator, contains('private let hostSubBrand = "Host"'));
+      expect(generator, contains('string: hostSubBrand'));
+      expect(generator, isNot(contains('hostSubBrand = "Hosts"')));
       expect(generator, isNot(contains('NSFont.systemFont')));
     },
   );

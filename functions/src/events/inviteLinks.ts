@@ -1113,7 +1113,7 @@ function inviteSourceLabel(
   event: EventDocument,
   destinationKind: NonNullable<EventInviteLinkDocument["destinationKind"]>
 ): string {
-  if (destinationKind !== "externalBooking") return "Catch";
+  if (destinationKind !== "externalBooking") return BRAND.name;
   const labels: Record<string, string> = {
     luma: "Luma",
     eventbrite: "Eventbrite",

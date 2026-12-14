@@ -156,7 +156,7 @@
       "ground": "paper",
       "status": "built",
       "kicker": "Try it with your last event",
-      "title": "See your last event as a {{brand.name}} report.",
+      "title": "See your last event as an {{brand.name}} report.",
       "lead": "Upload the sales or guest export from your ticketing tool, or a spreadsheet. {{brand.name}} reads it into a report of that night: tickets and sales by ticket type, who came when the export records check-ins, and {{brand.name}}’s fee next to what you paid. No export to hand? Enter three numbers just below.",
       "ticks": [
         "Works with a sales export from your ticketing tool, or a spreadsheet",

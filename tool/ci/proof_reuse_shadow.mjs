@@ -19,7 +19,8 @@
 //     never an artifact. Any unknown means not eligible.
 //   --compare --verdicts <file> --out <file>   (NEEDS_JSON set)
 //     After the lanes: each verdict against the lane's real result. A lane
-//     that would have been reused but failed is a miss.
+//     that would have been reused but failed is a miss; one the queue's plan
+//     did not select (its job skipped) was not needed, so it is neither.
 import assert from "node:assert/strict";
 import {createHash} from "node:crypto";
 import {execFileSync, spawnSync} from "node:child_process";
@@ -148,6 +149,11 @@ export const isMiss = (lane) => lane.outcome === "miss" || lane.outcome === "mis
 /**
  * Each verdict against the lane's real queue result. Pure.
  *
+ * A lane job ci.yml skipped did not run because the queue's plan did not
+ * select it (its only `needs` is the plan): the queue did not need the proof,
+ * so there was nothing to reuse and nothing to miss (#2491). Any other result
+ * that is not a success, a missing one included, stays a miss.
+ *
  * @param {Array<object>} verdicts decideVerdicts output.
  * @param {Record<string, {result:string}>} needs The shadow job's `needs` context.
  */
@@ -156,7 +162,8 @@ export function compareShadow(verdicts, needs) {
     const real = verdict.job ? needs?.[verdict.job]?.result ?? "missing" : "missing";
     // An unchecked verdict is compared the same way, in its own buckets.
     const suffix = verdict.verdict === "would_reuse_unchecked" ? "_unchecked" : "";
-    const outcome = !REUSE_VERDICTS.has(verdict.verdict) ? "not_eligible" : `${real === "success" ? "hit" : "miss"}${suffix}`;
+    const outcome = !REUSE_VERDICTS.has(verdict.verdict) ? "not_eligible" :
+      real === "skipped" ? "not_needed" : `${real === "success" ? "hit" : "miss"}${suffix}`;
     return {...verdict, real, outcome};
   });
 }
@@ -166,8 +173,8 @@ export function summaryMarkdown(report) {
   return [
     "### Proof reuse shadow", "",
     `Pull request ${report.pr ? `#${report.pr}` : "unknown"}: ${count("hit")} would reuse, ${count("miss")} miss(es); ` +
-      `unchecked (record from another hasher version): ${count("hit_unchecked")} would reuse, ${count("miss_unchecked")} miss(es). ` +
-      "Shadow only: every lane ran.", "",
+      `unchecked (record from another hasher version): ${count("hit_unchecked")} would reuse, ${count("miss_unchecked")} miss(es); ` +
+      `${count("not_needed")} not needed (the queue's plan skipped the lane). Shadow only: every selected lane ran.`, "",
     "| Lane | Verdict | Reason | Keys match | Real |", "|---|---|---|---|---|",
     ...report.lanes.map((lane) => `| ${lane.lane} | ${isMiss(lane) ? `**${lane.outcome.toUpperCase()}**` : lane.outcome} | ${lane.reason} | ` +
       `${lane.keysMatch ? "yes" : "no"} | ${lane.real} |`),

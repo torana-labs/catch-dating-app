@@ -4,14 +4,14 @@
 /* eslint-disable max-len */
 
 const record = {
-  "name": "Catch",
-  "shortName": "Catch",
+  "name": "Outmore",
+  "shortName": "Outmore",
   "web": {
-    "domain": "catchdates.com",
-    "origin": "https://catchdates.com",
-    "wwwOrigin": "https://www.catchdates.com",
-    "appOrigin": "https://app.catchdates.com",
-    "adminOrigin": "https://admin.catchdates.com"
+    "domain": "joinoutmore.com",
+    "origin": "https://joinoutmore.com",
+    "wwwOrigin": "https://www.joinoutmore.com",
+    "appOrigin": "https://app.joinoutmore.com",
+    "adminOrigin": "https://admin.joinoutmore.com"
   },
   "support": {
     "email": "support@joinoutmore.com",
@@ -29,8 +29,8 @@ const record = {
     "instagramHandle": "catch_dates"
   },
   "stores": {
-    "consumerAppName": "Catch",
-    "hostAppName": "Catch Host",
+    "consumerAppName": "Outmore",
+    "hostAppName": "Outmore Host",
     "consumer": {
       "ios": null,
       "android": null
@@ -40,11 +40,11 @@ const record = {
       "android": "https://play.google.com/store/apps/details?id=com.catchdates.host"
     }
   },
-  "adminName": "Catch Admin",
+  "adminName": "Outmore Admin",
   "senders": {
-    "emailDomain": "notify.catchdates.com",
-    "emailDisplayName": "Catch",
-    "whatsappDisplayName": "Catch"
+    "emailDomain": "notify.joinoutmore.com",
+    "emailDisplayName": "Outmore",
+    "whatsappDisplayName": "Outmore"
   }
 } as const;
 
@@ -62,4 +62,4 @@ export function brandWebUrl(path: `/${string}` = "/"): string {
 }
 
 /** The website origin escaped for use inside a RegExp source. */
-export const BRAND_ORIGIN_PATTERN = "https:\\/\\/catchdates\\.com";
+export const BRAND_ORIGIN_PATTERN = "https:\\/\\/joinoutmore\\.com";

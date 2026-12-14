@@ -9,7 +9,7 @@ import {
   type TransactionalEmail,
 } from "../email/emailProvider";
 import {ResendEmailProvider} from "../email/resendEmailProvider";
-import {brandWebUrl} from "../shared/generated/brand";
+import {BRAND, brandWebUrl} from "../shared/generated/brand";
 import {resolveConversationPushTokens} from
   "../shared/conversationPushTargets";
 import {organizerOwnerUserId} from "../shared/organizerHosts";
@@ -210,8 +210,8 @@ export function billNoticeEmail(input: {bill: Bill; notice: Notice;
   const due = bill.dueAtMillis === null ? null : istDay(bill.dueAtMillis);
   const url = bill.razorpayInvoice?.url ?? bill.paymentLink?.url ?? null;
   const subject = notice.kind === "issued" ?
-    `Your Catch bill ${number} for ${period}` :
-    `Reminder: Catch bill ${number}${due ? ` is due ${due}` : ""}`;
+    `Your ${BRAND.name} bill ${number} for ${period}` :
+    `Reminder: ${BRAND.name} bill ${number}${due ? ` is due ${due}` : ""}`;
   const netSales = bill.sales.grossMinor - bill.sales.refundedMinor;
   const plan = bill.plan?.kind === "toolsOnly" ?
     "Tools-only plan for this billing cycle" :
@@ -221,22 +221,23 @@ export function billNoticeEmail(input: {bill: Bill; notice: Notice;
     `Hello ${bill.organizerName || "there"},`,
     "",
     notice.kind === "issued" ?
-      `Catch has issued your bill ${number} for ${period}.` :
-      `This is a reminder that your Catch bill ${number} for ${period} ` +
-        "is still open.",
+      `${BRAND.name} has issued your bill ${number} for ${period}.` :
+      `This is a reminder that your ${BRAND.name} bill ${number} for ` +
+        `${period} is still open.`,
     "",
     `Amount: ${rupees(bill.totalMinor)}`,
     plan,
     ...refundCreditLines(bill),
     bill.gst.registered ? `Includes GST of ${rupees(bill.gst.amountMinor)}` :
-      "No GST is charged: Catch is not GST registered.",
+      `No GST is charged: ${BRAND.name} is not GST registered.`,
     ...(due ? [`Due: ${due}`] : []),
     "",
     url ? `See the invoice and pay: ${url}` :
-      "Catch will send the invoice link separately.",
-    `All your Catch bills and your plan: ${billingPortalUrl(bill.organizerId)}`,
+      `${BRAND.name} will send the invoice link separately.`,
+    `All your ${BRAND.name} bills and your plan: ` +
+      billingPortalUrl(bill.organizerId),
     "",
-    "This is a service message about your Catch account.",
+    `This is a service message about your ${BRAND.name} account.`,
   ];
   const message: TransactionalEmail = {from: input.from, to: input.to,
     subject: subject.slice(0, 200), text: lines.join("\n"),

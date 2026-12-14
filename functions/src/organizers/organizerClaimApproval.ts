@@ -23,6 +23,7 @@ import {organizerSupplyCapabilitiesFor} from
 import {prepareClaimSalesTransition} from "./claimSalesActivity";
 import {stageOrganizerAccessGrants} from
   "../domain/access/organizerAccessGrants";
+import {BRAND} from "../shared/generated/brand";
 
 /**
  * Everything that turns a claim request into ownership. Staff approval and
@@ -102,7 +103,7 @@ export async function prepareOrganizerClaimApproval(
   if (!isAccountReadyUserProfile(user)) {
     throw new HttpsError(
       "failed-precondition",
-      "The requester must finish their Catch account before claiming."
+      `The requester must finish their ${BRAND.name} account before claiming.`
     );
   }
   const stageSalesTransition = await prepareClaimSalesTransition(tx, db, {
@@ -201,7 +202,7 @@ export async function prepareOrganizerClaimApproval(
       uid: requesterUid,
       type: "organizerUpdate",
       title: "Your organizer profile is ready",
-      body: `Open Catch to finish setup for ${organizer.name}.`,
+      body: `Open ${BRAND.name} to finish setup for ${organizer.name}.`,
       createdAt: timestamp,
       organizerId,
       actorUid: approval.notificationActorUid,

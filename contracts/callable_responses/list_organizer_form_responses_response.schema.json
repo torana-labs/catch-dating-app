@@ -73,13 +73,49 @@
           "application": {
             "anyOf": [
               {
-                "$ref": "list_organizer_applications_response.schema.json#/definitions/application"
+                "$ref": "#/definitions/application"
               },
               {
                 "type": "null"
               }
             ]
           }
+        }
+      }
+    }
+  },
+  "definitions": {
+    "application": {
+      "type": "object", "additionalProperties": false,
+      "required": ["applicationId", "formId", "formVersionId", "targetKind", "targetId", "applicantDisplayName", "reviewStatus", "dataAccessState", "sourceKind", "providerId", "submittedAtMillis", "revision"],
+      "properties": {
+        "applicationId": {"$ref": "../shared/event_common.schema.json#/definitions/documentId"},
+        "formId": {"$ref": "../shared/event_common.schema.json#/definitions/documentId"},
+        "formVersionId": {"$ref": "../shared/event_common.schema.json#/definitions/documentId"},
+        "targetKind": {"type": "string", "enum": ["organizer", "event", "campaign"]},
+        "targetId": {"type": ["string", "null"], "minLength": 1, "maxLength": 180},
+        "applicantDisplayName": {"type": "string", "minLength": 1, "maxLength": 160},
+        "reviewStatus": {"type": "string", "enum": ["submitted", "inReview", "approved", "waitlisted", "declined", "withdrawn"]},
+        "dataAccessState": {"type": "string", "enum": ["organizerImported", "activeParticipantGrant", "revokedParticipantGrant", "submittedFormResponse"]},
+        "sourceKind": {"type": "string", "enum": ["native", "tabularImport", "connector"]},
+        "providerId": {"type": ["string", "null"], "minLength": 1, "maxLength": 80},
+        "submittedAtMillis": {"type": "integer", "minimum": 0},
+        "revision": {"type": "integer", "minimum": 1, "maximum": 9007199254740991},
+        "contactId": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "maxLength": 180
+        },
+        "sourceResponseId": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "maxLength": 180
         }
       }
     }

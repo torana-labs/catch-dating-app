@@ -81,7 +81,6 @@ export {
 export {saveEventPlanStep} from "./planSteps";
 export {setEventCloseOut} from "./closeOut";
 export {changeEventCrawlStop} from "./crawlStop";
-export {onEventSuccessStandingsWritten} from "./guestHistory";
 export {setEventSuccessAccountabilityResolution} from
   "./accountability";
 export {heartbeatEventSuccessPresence} from "./presence";

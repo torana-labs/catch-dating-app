@@ -20,6 +20,7 @@ import {validateOrganizerTrackingSettingsDocument} from
 
 import {validateOrganizerTrackingSettingsCallableResponse} from
   "../shared/generated/validators/organizerTrackingSettingsOutput";
+import {BRAND} from "../shared/generated/brand";
 
 export interface TrackingSettingsDependencies {
   firestore: () => FirebaseFirestore.Firestore;
@@ -110,7 +111,7 @@ export async function setOrganizerTrackingSettingsHandler(
     }
     if (command.enabled && !publicationAllowed) {
       throw new HttpsError("failed-precondition",
-        "Advertising publication requires Catch policy " +
+        `Advertising publication requires ${BRAND.name} policy ` +
         "and live integration review.");
     }
     if (current.revision === Number.MAX_SAFE_INTEGER) {

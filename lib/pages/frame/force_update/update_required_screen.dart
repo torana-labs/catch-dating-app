@@ -1,6 +1,7 @@
 import 'package:catch_dating_app/contexts/account/data/app_version_config_provider.dart';
 import 'package:catch_dating_app/pages/frame/force_update/update_required_controller.dart';
 import 'package:catch_dating_app/pages/frame/force_update/update_required_keys.dart';
+import 'package:catch_kernel/brand.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
@@ -36,7 +37,7 @@ class UpdateRequiredScreen extends ConsumerWidget {
             showCatchNoticeError(
               context,
               const ExternalActionException(
-                'Could not open the app store. Please update Catch '
+                'Could not open the app store. Please update ${Brand.name} '
                 'from your device\'s app store.',
               ),
             );

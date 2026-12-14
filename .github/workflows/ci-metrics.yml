@@ -1,11 +1,14 @@
 name: CI metrics
 
-# Posts one comment a week to the "Weekly CI metrics" issue: main CI's time to
-# a Required CI answer, job minutes per run (Linux and macOS), merge-queue
-# runs per merged pull request, main pushes that reused the queue's result,
-# peak concurrency, failure rates and flaky jobs, each compared with last
-# week (owner decision, 15 Nov 2026). Report-only: it reads Actions and
-# writes issues, nothing else. Logic and tests: tool/ci/ci_metrics.mjs.
+# Writes one report a week to the run's step summary: main CI's time to a
+# Required CI answer, job minutes per run (Linux and macOS), merge-queue runs
+# per merged pull request, main pushes that reused the queue's result, peak
+# concurrency, failure rates and flaky jobs, each compared with the previous
+# report (owner decision, 15 Nov 2026). The report is kept as the `ci-metrics`
+# artifact, which the next run reads for that comparison. Docs hold
+# information and Issues hold to-dos, so nothing is posted to an issue
+# (#1822). Report-only: it reads Actions and pull requests and writes nothing
+# outside its own run. Logic and tests: tool/ci/ci_metrics.mjs.
 # Operator guide: docs/release_operations.md, "Weekly CI metrics".
 
 on:
@@ -21,13 +24,13 @@ concurrency:
 
 jobs:
   report:
-    name: Post the weekly CI metrics
+    name: Report the weekly CI metrics
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:
       actions: read
       contents: read
-      issues: write
+      pull-requests: read
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
@@ -40,7 +43,14 @@ jobs:
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
         with:
           node-version: ${{ steps.toolchain.outputs.node-version }}
-      - name: Measure the last seven days and post the report
+      - name: Measure the last seven days and write the report to the step summary
         env:
           GH_TOKEN: ${{ github.token }}
-        run: node tool/ci/ci_metrics.mjs --days 7
+        run: node tool/ci/ci_metrics.mjs --days 7 --out build/ci/ci-metrics
+      - name: Keep the report for the next run's comparison
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ci-metrics
+          path: build/ci/ci-metrics/
+          if-no-files-found: error
+          retention-days: 90

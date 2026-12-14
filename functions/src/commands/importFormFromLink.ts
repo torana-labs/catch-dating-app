@@ -33,6 +33,7 @@ import {
 import {readTryItWorkspace, stageTryItWorkspace, type WorkspaceLookup} from "./workspace";
 import {linksSuppressed, registryLinkSuppression, spendTryItReadBudget, withPageSource, type LinkSuppressionCheck,
   type TryItReadBudget} from "../domain/supply/pageRead";
+import {BRAND} from "../shared/generated/brand";
 
 // Command form.import-from-link (contracts/commands/catalog.json; #2062 C8).
 // A phone-verified visitor with a try-it workspace sends one public Google
@@ -372,7 +373,7 @@ const REFUSALS: Record<string, string> = {
   link_unreadable: "We couldn't read this page. Check the link is public, or try again later.",
   form_not_public: "This form isn't public, so we can't read its questions.",
   form_empty: "This form has no questions we can bring across.",
-  listing_suppressed: "Catch can't import forms for this organizer. Contact support if you think this is a mistake.",
+  listing_suppressed: `${BRAND.name} can't import forms for this organizer. Contact support if you think this is a mistake.`,
   form_unreadable: "We couldn't find form questions on this page. Check it's the form itself, or rebuild it in the Host app.",
   ai_cap_reached: "We couldn't read this automatically right now. Try again next month, or rebuild it in the Host app.",
   ai_daily_limit: "You've used today's automatic reads. Try again tomorrow, or rebuild it in the Host app.",

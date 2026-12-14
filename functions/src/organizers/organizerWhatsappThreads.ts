@@ -47,6 +47,7 @@ import {
   OrganizerTokenStore,
   metaWhatsappGraphVersion,
 } from "../platform/delivery/organizerWhatsappProvider";
+import {BRAND} from "../shared/generated/brand";
 
 const dayMillis = 24 * 60 * 60 * 1000;
 export const whatsappServiceWindowMillis = dayMillis;
@@ -449,8 +450,8 @@ export async function sendOrganizerWhatsappReplyHandler(
     await markReplyOperationUnknown(db, operationRef, bodyHash, deps.now());
     throw new HttpsError(
       "unavailable",
-      "WhatsApp accepted the reply, but Catch could not confirm its saved " +
-        "state. Refresh before sending another reply."
+      `WhatsApp accepted the reply, but ${BRAND.name} could not confirm its ` +
+        "saved state. Refresh before sending another reply."
     );
   }
   return {

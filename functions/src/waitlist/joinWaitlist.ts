@@ -4,6 +4,7 @@ import type {Request, Response} from "express";
 import * as logger from "firebase-functions/logger";
 import {HttpsError, onRequest} from "firebase-functions/v2/https";
 import {checkIpRateLimit} from "../shared/rateLimit";
+import {BRAND} from "../shared/generated/brand";
 import type {JoinWaitlistHTTPResponse} from
   "../shared/generated/joinWaitlistHttpResponse";
 import {schemaErrorMessages} from "../shared/generated/schemaValidationRuntime";
@@ -72,8 +73,11 @@ export function waitlistAllowedOrigins(projectId: string): Set<string> {
 
   if (projectId === "catch-dating-app-64e51") {
     return new Set([
-      "https://catchdates.com",
-      "https://www.catchdates.com",
+      BRAND.web.origin,
+      BRAND.web.wwwOrigin,
+      // Retired domain: pages cached before the rename still submit from it.
+      "https://catchdates.com", // brand-literal-ok: retired domain
+      "https://www.catchdates.com", // brand-literal-ok: retired domain
       ...firebaseHostingOrigins,
       ...localOrigins,
     ]);
@@ -171,7 +175,13 @@ function normalizeEmail(value: unknown): string {
  * @return {boolean} Whether the email looks valid.
  */
 function isValidEmail(email: string): boolean {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  // Same shape as /^[^\s@]+@[^\s@]+\.[^\s@]+$/, checked without a
+  // backtracking regex so a crafted value cannot stall the request.
+  if (email.length > 254 || /\s/.test(email)) return false;
+  const at = email.indexOf("@");
+  if (at <= 0 || at !== email.lastIndexOf("@")) return false;
+  const domain = email.slice(at + 1);
+  return domain.slice(1, -1).includes(".");
 }
 
 /**

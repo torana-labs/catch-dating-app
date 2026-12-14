@@ -4,6 +4,7 @@
   "rulesMatch": "/eventWaitlistOffers/{offerId}",
   "typescriptInterface": "EventWaitlistOfferDocument",
   "dartModel": null,
+  "rulesTestFile": "functions/test/rules/event_host_reads.rules.test.cjs",
   "owner": "waitlist offer callables and expiry scheduler",
   "writerContext": "bookings",
   "read": "offered attendee or club host",

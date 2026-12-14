@@ -2,6 +2,7 @@
   "id": "seedEvents",
   "path": "seedEvents/{manifestId}",
   "rulesMatch": "/seedEvents/{manifestId}",
+  "rulesTestFile": "functions/test/rules/server_only_collections.rules.test.cjs",
   "owner": "demo data seeding tooling",
   "writerContext": "ops",
   "read": "server/admin only",

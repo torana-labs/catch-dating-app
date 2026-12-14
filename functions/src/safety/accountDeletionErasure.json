@@ -485,13 +485,6 @@
       "handling": "deleted",
       "how": "queueEventSuccessCleanup deletes the account's feedback. The scorecard trigger recomputes the event's aggregate without it; the safety report it raised (eventSafetyReports) is separate."
     },
-    "eventSuccessGuestHistory": {
-      "handling": "deleted",
-      "how": "queueEventDataCleanup deletes the account's game histories; after the main writes it renames the account's half of its pair labels in rank standings, and the standings trigger re-projects the other guests' histories with the new label (#2468).",
-      "handledBy": [
-        "functions/src/safety/accountDeletionEventData.ts"
-      ]
-    },
     "eventSuccessLateArrivals": {
       "handling": "deleted",
       "how": "queueEventDataCleanup deletes the late-arrival resolutions about the account; resolvedByUid on other guests' records names the Host and is left for the staff-access pass (#2468).",

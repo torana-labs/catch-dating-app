@@ -8,6 +8,7 @@ import {
   storedOwnerLinks,
   type OwnerLinkInput,
 } from "./organizerLinks";
+import {BRAND} from "../shared/generated/brand";
 
 const now = Date.parse("2026-11-01T00:00:00.000Z");
 
@@ -114,7 +115,8 @@ test("stored owner links refuse unsafe or repeated links", () => {
     httpsCode("invalid-argument", /show-until/u));
   assert.throws(
     () => save([input({subtitle: "Unclaimed listing, pending owner review"})]),
-    httpsCode("failed-precondition", /Catch's own workflow/u));
+    httpsCode("failed-precondition",
+      new RegExp(`${BRAND.name}'s own workflow`, "u")));
   assert.deepEqual(save([]), []);
 });
 

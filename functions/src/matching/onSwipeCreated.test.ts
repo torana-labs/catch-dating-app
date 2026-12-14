@@ -8,6 +8,7 @@ import {
 import type {
   SwipeDocument,
 } from "../shared/generated/firestoreAdminTypes";
+import type {DemoMetadata} from "../shared/demoMetadata";
 
 test(
   "onSwipeCreatedHandler creates a deterministic reciprocal match",
@@ -255,6 +256,59 @@ test(
     assert.equal(updated["matches/user-a_user-b"], undefined);
     assert.equal(legacyInquiry.conversationType, "organizerHostInquiry");
     assert.equal(legacyInquiry.organizerId, "club-1");
+  }
+);
+
+// A match is demo state only when both likes came from one demo run (#1217).
+test(
+  "onSwipeCreatedHandler marks a match demo only when both likes share a run",
+  async () => {
+    const demo = {demoOps: true, synthetic: true, seedPrefix: "demo_ops_2026",
+      demoOpsId: "run_1", demoOpsCommand: "suvbot-world"};
+    // Swipe types leave out the internal demo marker that demo writes add.
+    const createMatch = async (
+      swiperMarker: DemoMetadata,
+      reverseMarker: DemoMetadata
+    ) => {
+      const created: Record<string, unknown> = {};
+      await onSwipeCreatedHandler(
+        {
+          swiperId: "user-b",
+          targetId: "user-a",
+          swipeData: swipe("user-b", "user-a", "event-1", "like",
+            swiperMarker as Partial<SwipeDocument>),
+        },
+        deps({
+          docs: {
+            "profileDecisions/user-a/outgoing/user-b": swipe(
+              "user-a", "user-b", "event-1", "like",
+              reverseMarker as Partial<SwipeDocument>),
+          },
+          created,
+        })
+      );
+      return created["matches/user-a_user-b"] as Record<string, unknown>;
+    };
+    const markerOf = (match: Record<string, unknown>) =>
+      Object.fromEntries(["demoOps", "synthetic", "seedPrefix", "demoOpsId",
+        "demoOpsCommand", "scenario"]
+        .filter((field) => field in match)
+        .map((field) => [field, match[field]]));
+
+    assert.deepEqual(markerOf(await createMatch(demo, demo)), demo);
+    assert.deepEqual(markerOf(await createMatch(
+      {...demo, demoOpsId: "run_2"}, demo)),
+    {...demo, demoOpsId: "run_2"});
+    // A real like paired with a demo one stays a real match.
+    assert.deepEqual(markerOf(await createMatch({}, demo)), {});
+    assert.deepEqual(markerOf(await createMatch(demo, {})), {});
+    // Two demo likes from different runs and prefixes stay unmarked.
+    assert.deepEqual(markerOf(await createMatch(demo, {
+      ...demo, seedPrefix: "demo_beta_2026", demoOpsId: "run_9"})), {});
+    // A bare synthetic flag on both sides is not a shared run.
+    assert.deepEqual(markerOf(await createMatch({synthetic: true},
+      {synthetic: true})), {});
+    assert.deepEqual(markerOf(await createMatch({}, {})), {});
   }
 );
 

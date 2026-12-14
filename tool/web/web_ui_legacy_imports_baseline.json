@@ -1,0 +1,336 @@
+{
+  "$comment": "Legacy @catch/web-ui exports and the web-root files that still import them (#1522). A new import fails, and importers may only shrink against the merge base. A library PR that deprecates a component adds it to deprecatedExports by hand. Drop fixed entries with node tool/web/check_web_ui_legacy_imports.mjs --update. P7 deletes the legacy exports and empties both records.",
+  "version": 1,
+  "owner": "web_surface_architecture",
+  "targetPhase": "docs/app_architecture.md#phase-library-shims-reach-zero",
+  "deprecatedExports": [
+    "CatchBand",
+    "CatchGap",
+    "CatchGrid",
+    "CatchIconSizeName",
+    "CatchIconTone",
+    "CatchInset",
+    "CatchLegacyIcon",
+    "CatchLegacyIconProps",
+    "CatchLegacySurface",
+    "CatchLegacySurfaceProps",
+    "CatchLegacyText",
+    "CatchLegacyTextProps",
+    "CatchLegacyTextVariant",
+    "CatchSectionList",
+    "CatchSplit",
+    "CatchSurfaceEmphasis",
+    "CatchSurfaceTone",
+    "CatchTextAccent",
+    "CatchTextAlign",
+    "CatchTextColor",
+    "CatchTextElement",
+    "catchIconSizes"
+  ],
+  "importers": {
+    "admin/src/app/AdminShellFrame.tsx": [
+      "CatchGap",
+      "CatchLegacyText"
+    ],
+    "admin/src/app/App.tsx": [
+      "CatchLegacyText"
+    ],
+    "admin/src/app/PartnerRouteApp.tsx": [
+      "CatchLegacyText"
+    ],
+    "admin/src/features/catch-support/ui/CatchWhatsappTrialWorkspace.tsx": [
+      "CatchLegacyText"
+    ],
+    "admin/src/features/cityInterest/ui/CityInterestScreen.tsx": [
+      "CatchGap",
+      "CatchLegacyText"
+    ],
+    "admin/src/features/discovery/ui/DiscoverySettingsWorkspace.tsx": [
+      "CatchGap",
+      "CatchLegacyText"
+    ],
+    "admin/src/features/events/ui/EventDirectoryScreen.tsx": [
+      "CatchGap",
+      "CatchLegacyText"
+    ],
+    "admin/src/features/events/ui/EventPageEditor.tsx": [
+      "CatchGap",
+      "CatchLegacyText"
+    ],
+    "admin/src/features/events/ui/EventPageScreen.tsx": [
+      "CatchGap",
+      "CatchLegacyText"
+    ],
+    "admin/src/features/events/ui/eventPublishingSupplyPanels.tsx": [
+      "CatchGap",
+      "CatchLegacyText"
+    ],
+    "admin/src/features/finance/ui/FinanceScreen.tsx": [
+      "CatchGap",
+      "CatchLegacyText"
+    ],
+    "admin/src/features/growth/ui/GrowthScreen.tsx": [
+      "CatchGap",
+      "CatchLegacyText"
+    ],
+    "admin/src/features/inbox/ui/InboxScreen.tsx": [
+      "CatchGap",
+      "CatchLegacyText"
+    ],
+    "admin/src/features/intake/organizer/ui/IntakeSettingsWorkspace.tsx": [
+      "CatchGap"
+    ],
+    "admin/src/features/marketing/ui/marketingComposerPanels.tsx": [
+      "CatchLegacyText"
+    ],
+    "admin/src/features/marketing/ui/marketingLibraryPanels.tsx": [
+      "CatchLegacyText"
+    ],
+    "admin/src/features/marketing/ui/marketingPreviewPanels.tsx": [
+      "CatchLegacyText"
+    ],
+    "admin/src/features/marketing/ui/marketingWorkflowPanels.tsx": [
+      "CatchLegacyText"
+    ],
+    "admin/src/features/marketplace/ui/MarketplaceScreen.tsx": [
+      "CatchGap",
+      "CatchLegacyText"
+    ],
+    "admin/src/features/money/ui/MoneyScreen.tsx": [
+      "CatchGap",
+      "CatchLegacyText"
+    ],
+    "admin/src/features/money/ui/OrganizerBillsWorkspace.tsx": [
+      "CatchGap",
+      "CatchLegacyText"
+    ],
+    "admin/src/features/now/ui/NowScreen.tsx": [
+      "CatchGap",
+      "CatchLegacyText"
+    ],
+    "admin/src/features/operator-session/ui/OperatorSessionScreen.tsx": [
+      "CatchLegacyText"
+    ],
+    "admin/src/features/organizers/ui/OrganizerDirectoryScreen.tsx": [
+      "CatchGap",
+      "CatchLegacyText"
+    ],
+    "admin/src/features/organizers/ui/OrganizerPageEditor.tsx": [
+      "CatchGap",
+      "CatchLegacyText"
+    ],
+    "admin/src/features/organizers/ui/OrganizerPageScreen.tsx": [
+      "CatchGap",
+      "CatchLegacyText"
+    ],
+    "admin/src/features/partners/ui/PartnerDemoReviewWorkspace.tsx": [
+      "CatchLegacyText"
+    ],
+    "admin/src/features/partners/ui/PartnerOutreachWorkspace.tsx": [
+      "CatchLegacyText"
+    ],
+    "admin/src/features/partners/ui/PartnerWorkspaceScreen.tsx": [
+      "CatchLegacyText"
+    ],
+    "admin/src/features/people/ui/PeopleScreen.tsx": [
+      "CatchGap",
+      "CatchLegacyText"
+    ],
+    "admin/src/features/safety/ui/SafetyActionSheetWorkspace.tsx": [
+      "CatchGap",
+      "CatchLegacyText"
+    ],
+    "admin/src/features/safety/ui/SafetyScreen.tsx": [
+      "CatchGap",
+      "CatchLegacyText"
+    ],
+    "admin/src/features/safety/ui/SafetySettingsWorkspace.tsx": [
+      "CatchGap",
+      "CatchLegacyText"
+    ],
+    "admin/src/features/sales/ui/SalesAddHostWorkspace.tsx": [
+      "CatchGap",
+      "CatchLegacyText"
+    ],
+    "admin/src/features/sales/ui/SalesDemoPanel.tsx": [
+      "CatchGap",
+      "CatchLegacyText"
+    ],
+    "admin/src/features/sales/ui/SalesFitQueueWorkspace.tsx": [
+      "CatchGap",
+      "CatchLegacyText"
+    ],
+    "admin/src/features/sales/ui/SalesFunnelWorkspace.tsx": [
+      "CatchGap",
+      "CatchLegacyText"
+    ],
+    "admin/src/features/sales/ui/SalesHostCommercialWorkspace.tsx": [
+      "CatchGap",
+      "CatchLegacyText"
+    ],
+    "admin/src/features/sales/ui/SalesHostDetailsWorkspace.tsx": [
+      "CatchGap",
+      "CatchLegacyText"
+    ],
+    "admin/src/features/sales/ui/SalesHostHistoryWorkspace.tsx": [
+      "CatchGap",
+      "CatchLegacyText"
+    ],
+    "admin/src/features/sales/ui/SalesHostsScreen.tsx": [
+      "CatchGap",
+      "CatchLegacyText"
+    ],
+    "admin/src/features/sales/ui/SalesImportCorrectionWorkspace.tsx": [
+      "CatchGap",
+      "CatchLegacyText"
+    ],
+    "admin/src/features/sales/ui/SalesImportSheetWorkspace.tsx": [
+      "CatchGap",
+      "CatchLegacyIcon",
+      "CatchLegacyText"
+    ],
+    "admin/src/features/sales/ui/SalesIntelligenceWorkspace.tsx": [
+      "CatchGap",
+      "CatchLegacyText"
+    ],
+    "admin/src/features/sales/ui/SalesOutreachCompositionReview.tsx": [
+      "CatchGap",
+      "CatchLegacyText"
+    ],
+    "admin/src/features/sales/ui/SalesPartnerAccessWorkspace.tsx": [
+      "CatchGap",
+      "CatchLegacyText"
+    ],
+    "admin/src/features/sales/ui/SalesPrivacyWorkspace.tsx": [
+      "CatchGap",
+      "CatchLegacyText"
+    ],
+    "admin/src/features/sales/ui/SalesSettingsRouteScreen.tsx": [
+      "CatchGap",
+      "CatchLegacyText"
+    ],
+    "admin/src/features/settings/ui/TeamSettingsWorkspace.tsx": [
+      "CatchGap",
+      "CatchLegacyText"
+    ],
+    "admin/src/features/settings/ui/grantedPlansPanels.tsx": [
+      "CatchGap",
+      "CatchLegacyText"
+    ],
+    "admin/src/features/settings/ui/paymentsSettingsPanels.tsx": [
+      "CatchGap",
+      "CatchLegacyText"
+    ],
+    "admin/src/features/support/ui/SupportScreen.tsx": [
+      "CatchGap",
+      "CatchLegacyText"
+    ],
+    "admin/src/features/system/ui/SystemScreen.tsx": [
+      "CatchLegacyText"
+    ],
+    "admin/src/shared/ui/AdminPrimitives/data.tsx": [
+      "CatchLegacyText"
+    ],
+    "admin/src/shared/ui/AdminPrimitives/marketing-library.tsx": [
+      "CatchLegacyText"
+    ],
+    "admin/src/shared/ui/AdminPrimitives/marketing-shell.tsx": [
+      "CatchLegacyText"
+    ],
+    "admin/src/stories/AdminMarketingPrimitives.stories.tsx": [
+      "CatchGap"
+    ],
+    "admin/src/stories/AdminOperationsPrimitives.stories.tsx": [
+      "CatchGap"
+    ],
+    "admin/src/stories/AdminPrimitives.stories.tsx": [
+      "CatchGap",
+      "CatchLegacyText"
+    ],
+    "website/src/features/account/accountForm.tsx": [
+      "CatchGap",
+      "CatchLegacyText"
+    ],
+    "website/src/features/discovery/CityFormatPage.tsx": [
+      "CatchBand",
+      "CatchGrid"
+    ],
+    "website/src/features/discovery/DiscoveryOrganisers.tsx": [
+      "CatchBand",
+      "CatchGrid"
+    ],
+    "website/src/features/discovery/NewToCityPage.tsx": [
+      "CatchBand",
+      "CatchGrid"
+    ],
+    "website/src/features/events/EventDetailPage.tsx": [
+      "CatchBand"
+    ],
+    "website/src/features/events/GuestEventEntry.tsx": [
+      "CatchGap",
+      "CatchLegacyText"
+    ],
+    "website/src/features/events/PublicEventRegistration.tsx": [
+      "CatchGap",
+      "CatchLegacyText"
+    ],
+    "website/src/features/events/eventPageModel.ts": [
+      "CatchTextAccent"
+    ],
+    "website/src/features/host/HostPage.tsx": [
+      "CatchBand",
+      "CatchGrid"
+    ],
+    "website/src/features/listingRequests/ListingPolicyPage.tsx": [
+      "CatchBand"
+    ],
+    "website/src/features/marketing/AppLaunchNotice.tsx": [
+      "CatchBand"
+    ],
+    "website/src/features/marketing/LastEventReport.tsx": [
+      "CatchBand",
+      "CatchGrid",
+      "CatchSplit"
+    ],
+    "website/src/features/marketing/NoShowCalculator.tsx": [
+      "CatchBand",
+      "CatchGrid",
+      "CatchSplit"
+    ],
+    "website/src/features/marketing/PricingBands.tsx": [
+      "CatchBand"
+    ],
+    "website/src/features/organizers/owner/OwnerPagePanel.tsx": [
+      "CatchGrid"
+    ],
+    "website/src/features/organizers/sections/HostListingSections.tsx": [
+      "CatchBand"
+    ],
+    "website/src/features/organizers/sections/organizerPage/OrganizerAboutSections.tsx": [
+      "CatchGrid"
+    ],
+    "website/src/features/organizers/sections/organizerPage/OrganizerEventsSections.tsx": [
+      "CatchGrid"
+    ],
+    "website/src/features/pastSalesTryIt/PastSalesTool.tsx": [
+      "CatchGrid"
+    ],
+    "website/src/features/playbook/PlaybookSections.tsx": [
+      "CatchBand",
+      "CatchGrid"
+    ],
+    "website/src/stories/GuestEventEntry.stories.tsx": [
+      "CatchBand",
+      "CatchGrid"
+    ],
+    "website/src/stories/MarketingRoutes.stories.tsx": [
+      "CatchGap"
+    ],
+    "website/src/stories/OrganizerPage.stories.tsx": [
+      "CatchBand"
+    ],
+    "website/src/stories/WebCaptures.stories.tsx": [
+      "CatchGap"
+    ]
+  }
+}

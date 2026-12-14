@@ -7,6 +7,7 @@ import {
 } from "./entitlementReader";
 import {hostMembershipBenefitUseId} from "./ids";
 import {collections} from "./membershipStore";
+import {BRAND} from "../shared/generated/brand";
 
 export interface PublicMemberQuoteTerms {
   priceInPaise: number;
@@ -35,7 +36,8 @@ export async function publicHostMembershipQuoteTerms(params: {
   if (!entitlement.memberPriceApplied) return null;
   if (entitlement.priceInPaise === 0) {
     throw new HttpsError("failed-precondition",
-      "This event is included with your membership. Book it in the Catch app.");
+      "This event is included with your membership. Book it in the " +
+      `${BRAND.name} app.`);
   }
   return {priceInPaise: entitlement.priceInPaise,
     listPriceInPaise: entitlement.listPriceInPaise};

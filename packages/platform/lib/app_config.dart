@@ -2,8 +2,8 @@ import 'package:catch_kernel/brand.dart';
 import 'package:flutter/foundation.dart';
 
 enum AppEnvironment {
-  dev('dev', 'DEV', 'Catch (Dev)'),
-  prod('prod', '', 'Catch');
+  dev('dev', 'DEV', '${Brand.name} (Dev)'),
+  prod('prod', '', Brand.name);
 
   const AppEnvironment(this.value, this.bannerLabel, this.appTitle);
 
@@ -80,8 +80,8 @@ class AppConfig {
 
   static String get appTitle {
     if (!appRole.isHost) return environment.appTitle;
-    if (environment.isProduction) return 'Catch Host';
-    return 'Catch Host (${environment.bannerLabel})';
+    if (environment.isProduction) return Brand.storesHostAppName;
+    return '${Brand.storesHostAppName} (${environment.bannerLabel})';
   }
 
   /// Resolves a localized product title while preserving non-production build

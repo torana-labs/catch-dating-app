@@ -4,6 +4,7 @@
   "rulesMatch": "/eventInviteLinks/{inviteLinkId}",
   "typescriptInterface": "EventInviteLinkDocument",
   "dartModel": "lib/contexts/events/domain/event_invite_link.dart",
+  "rulesTestFile": "functions/test/rules/event_host_reads.rules.test.cjs",
   "owner": "event invite link callables and funnel-attribution triggers",
   "writerContext": "events",
   "read": "club host only",

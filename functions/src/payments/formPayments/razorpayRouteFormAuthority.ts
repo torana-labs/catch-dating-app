@@ -14,6 +14,7 @@ import type {RazorpayPlatformPaymentConfig} from
   "../razorpayPlatformPaymentConfig";
 import type {FormPaymentAuthority, FormPaymentMerchant} from
   "./formPaymentProcessor";
+import {BRAND} from "../../shared/generated/brand";
 
 /** Reads server records; provider readiness is checked before reservation. */
 export async function readReadyRouteAccount(params: {
@@ -103,5 +104,6 @@ export class RazorpayRouteFormAuthority implements FormPaymentAuthority {
 
 function unavailable(): never {
   throw new HttpsError("failed-precondition",
-    "The organizer's Catch collection account is not ready for this payment.");
+    `The organizer's ${BRAND.name} collection account is not ready for this ` +
+    "payment.");
 }

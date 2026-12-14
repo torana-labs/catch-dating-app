@@ -1,0 +1,32 @@
+{
+  "id": "web:web-ui-legacy-imports",
+  "category": "lint",
+  "path": "tool/web/check_web_ui_legacy_imports.mjs",
+  "command": "node tool/web/check_web_ui_legacy_imports.mjs --check",
+  "surface": "local-writes-repo",
+  "status": "active",
+  "description": "Ratchets legacy @catch/web-ui exports (@deprecated or declared in a CatchLegacy* module) and rejects any new import of one under website/src, website/app and admin/src; the web counterpart of design:library-shims.",
+  "checks": [
+    "node --check tool/web/check_web_ui_legacy_imports.mjs",
+    "node --test tool/web/check_web_ui_legacy_imports.test.mjs",
+    "node tool/web/check_web_ui_legacy_imports.mjs --check"
+  ],
+  "impactPaths": [
+    "tool/web/check_web_ui_legacy_imports.test.mjs",
+    "tool/web/web_ui_legacy_imports_baseline.json",
+    "packages/web-ui/src/**",
+    "packages/web-ui/package.json",
+    "website/src/**",
+    "website/app/**",
+    "admin/src/**"
+  ],
+  "ciRequirements": {
+    "repositoryView": "full",
+    "setup": [
+      "node",
+      "root-npm"
+    ]
+  },
+  "role": "ratchet",
+  "baseline": "tool/web/web_ui_legacy_imports_baseline.json"
+}
