@@ -196,7 +196,7 @@ export async function onMessageCreatedHandler(
           db.collection("hostProfiles").doc(message.senderId)
         );
         const host = hostSnap.data() as HostProfileDocument | undefined;
-        // Professional replies must not expose the sender's dating identity.
+        // Professional replies must not expose the sender's guest identity.
         senderName = host?.displayName ?? BRAND.stores.hostAppName;
         actorAvatarUrl = host?.avatarUrl ?? undefined;
       }
@@ -249,7 +249,7 @@ export async function onMessageCreatedHandler(
   const recipientUser = recipientUserDoc.data() as
     | UserProfileDocument
     | undefined;
-  // A Host-only account need not have a Consumer dating-profile document.
+  // A Host-only account need not have a Consumer guest-profile document.
   const pushEnabled = pushContext.role === "host" ?
     recipientUser?.prefsMessages !== false :
     allowsPushPreference(recipientUser, "messages");

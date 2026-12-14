@@ -212,6 +212,9 @@ enum HostFormCollectionRoute {
   disabled,
   razorpayRoute,
   razorpayOAuth,
+
+  /// The organizer's own Khalti or eSewa account, in Nepali rupees.
+  nepalDirect,
   stripeConnectDirect,
   stripeConnectDestination,
 }

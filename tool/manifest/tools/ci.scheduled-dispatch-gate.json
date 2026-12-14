@@ -1,0 +1,28 @@
+{
+  "id": "ci:scheduled-dispatch-gate",
+  "category": "ci",
+  "path": "tool/ci/scheduled_dispatch_gate.mjs",
+  "command": "node tool/ci/scheduled_dispatch_gate.mjs",
+  "surface": "remote-read",
+  "checkSafety": "local-readonly",
+  "status": "active",
+  "description": "Gate for the fallback schedules of Data Validation, Deploy backend and Mobile Beta (#2651): GitHub starts scheduled runs 12-14 hours late, so the on-time dispatcher (infra/cron-dispatcher) dispatches them at their cron time with scheduled: true, titled '<name> (scheduled)'. A scheduled run then works only when no such dispatch started since the cron occurrence it stands for (from 10 minutes before); a dispatch always runs. A failed read (rate limit, 5xx, network) fails open: it warns and writes run=true, since a skipped deploy, beta or validation is worse than a second run. Reads the Actions runs API and writes run and reason to GITHUB_OUTPUT.",
+  "checks": [
+    "node --check tool/ci/scheduled_dispatch_gate.mjs",
+    "node --test tool/ci/scheduled_dispatch_gate.test.mjs"
+  ],
+  "impactPaths": [
+    ".github/workflows/backend-deploy.yml",
+    ".github/workflows/data-validation.yml",
+    ".github/workflows/mobile-beta.yml",
+    "tool/ci/scheduled_dispatch_gate.test.mjs"
+  ],
+  "ciRequirements": {
+    "repositoryView": "full",
+    "setup": [
+      "node"
+    ]
+  },
+  "role": "finder",
+  "runbook": "infra/cron-dispatcher/README.md"
+}

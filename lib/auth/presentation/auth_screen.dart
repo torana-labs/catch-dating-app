@@ -65,15 +65,14 @@ class AuthScreen extends ConsumerWidget {
       );
     }
 
-    return CatchScaffold.standalone(
-      body: switch (step) {
-        AuthStep.phone => const PhoneStep(),
-        AuthStep.otp => OtpStep(
-          initialCode: initialOtpCode,
-          initialSecondsUntilResend: initialResendSeconds,
-        ),
-      },
-    );
+    // Each app step is its own screen: back, title, controls, docked action.
+    return switch (step) {
+      AuthStep.phone => PhoneStep(initialPhoneNumber: initialPhoneNumber),
+      AuthStep.otp => OtpStep(
+        initialCode: initialOtpCode,
+        initialSecondsUntilResend: initialResendSeconds,
+      ),
+    };
   }
 }
 

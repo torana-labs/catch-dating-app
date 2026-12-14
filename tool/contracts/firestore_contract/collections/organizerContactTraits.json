@@ -15,6 +15,6 @@
     "onOrganizerContactEventEdgeInviteAttributed"
   ],
   "migrationNotes": [
-    "Traits are rebuildable and exclude Event Success compatibility, safety, dating and demographic inputs."
+    "Traits are rebuildable and exclude Event Success compatibility, safety, guest profile and demographic inputs."
   ]
 }

@@ -10,7 +10,7 @@ const DELETED_GUEST_LABEL = "Deleted user";
 /**
  * Erases the account's live-event guidance and game records (#2468, group
  * 1). Its own records are deleted: meeting histories,
- * assignments and drafts, First Hello missions and wingman requests on
+ * assignments and drafts, First Hello missions and host help requests on
  * either side, preferences, presence, deferred cues, late-arrival
  * resolutions, venue-session receipts and runtime claim and data requests.
  * Other people's records lose the account: peers' meeting histories drop

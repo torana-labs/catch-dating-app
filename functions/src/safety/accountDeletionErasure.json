@@ -428,13 +428,6 @@
       "handling": "kept",
       "reason": "Names the host team member who authored, changed or ran an organiser's shared business record; kept as its authorship history. A deleted host's personal Host projections are removed by removeOrganizerHostIdentity."
     },
-    "eventShareIntents": {
-      "handling": "deleted",
-      "how": "queueOrganizerRecordCleanup deletes the account's share intents; host link counts were already incremented (#2468).",
-      "handledBy": [
-        "functions/src/safety/accountDeletionOrganizerRecords.ts"
-      ]
-    },
     "eventStaffGrants": {
       "handling": "kept",
       "needsDecision": true,

@@ -9,6 +9,7 @@ import {validatePaymentRoutingPolicyDocument} from
 import {validatePaymentRoutingSnapshot} from
   "../shared/generated/validators/paymentRoutingSnapshot";
 import {commercialTermsSnapshotsEqual} from "../commercialTerms/terms";
+import {PAYMENT_ROUTE_RULES} from "./paymentRoutes";
 
 export type PaymentPurpose = "formFee" | "eventAdmission";
 /** Routing policies also select the membership money flow. Memberships are
@@ -17,11 +18,12 @@ export type PaymentPurpose = "formFee" | "eventAdmission";
 export type PaymentRoutingPurpose = PaymentPurpose | "hostMembership";
 export type {PaymentRoutingSnapshot};
 export type PaymentRouteSelection = PaymentRoutingSnapshot["selection"];
-export type PaymentRoute = PaymentRouteSelection["route"];
+import type {PaymentRoute} from "./paymentRoutes";
+export type {PaymentRoute};
 export type PaymentRouteBinding = Pick<PaymentRoutingSnapshot,
   "bindingId" | "merchantAccountId" | "destinationAccountId" |
   "configurationVersion" | "checkoutKey" | "transferAmountMinor" |
-  "settlementHold">;
+  "settlementHold" | "provider">;
 export interface SelectedPaymentRoute {
   selection: PaymentRouteSelection;
   policySource: PaymentRoutingSnapshot["policySource"];
@@ -151,9 +153,9 @@ export function assertPaymentRouteSnapshot(snapshot: PaymentRoutingSnapshot,
       !snapshot.configurationVersion) {
     throw new HttpsError("failed-precondition", "Payment routing mismatch.");
   }
-  const route = snapshot.selection.route;
-  const platform = route === "razorpayRoute" ||
-    route === "stripeConnectDestination";
+  const {route, mode, currency, merchantCountry} = snapshot.selection;
+  const rule = PAYMENT_ROUTE_RULES[route];
+  const platform = rule.moneyFlow === "platformSplit";
   if (platform !== !!snapshot.destinationAccountId ||
       platform !== (snapshot.transferAmountMinor !== null) ||
       platform !== (snapshot.settlementHold !== null) ||
@@ -164,15 +166,24 @@ export function assertPaymentRouteSnapshot(snapshot: PaymentRoutingSnapshot,
     throw new HttpsError("failed-precondition",
       "Payment collection account does not match the selected route.");
   }
-  // This adapter boundary currently implements domestic Razorpay only. A
-  // future cross-border route needs its own eligibility proof and contract.
-  if ((route === "razorpayRoute" || route === "razorpayOAuth") &&
-      (snapshot.selection.currency !== "INR" ||
-        snapshot.selection.merchantCountry !== "IN" ||
-        !snapshot.checkoutKey ||
-        !snapshot.checkoutKey.startsWith(`rzp_${snapshot.selection.mode}_`))) {
+  // A domestic rail has its own eligibility proof; a cross-border route needs
+  // its own contract rather than loosening these.
+  if (rule.domestic && (currency !== rule.domestic.currency ||
+        merchantCountry !== rule.domestic.merchantCountry)) {
     throw new HttpsError("failed-precondition",
-      "This Razorpay integration supports Indian INR payments only.");
+      `This route supports ${rule.domestic.currency} payments to ` +
+      `${rule.domestic.merchantCountry} merchants only.`);
+  }
+  if (rule.checkoutKeyPrefix !== undefined && !snapshot.checkoutKey
+    ?.startsWith(`${rule.checkoutKeyPrefix}${mode}_`)) {
+    throw new HttpsError("failed-precondition",
+      "Payment checkout key does not match the route and mode.");
+  }
+  if (rule.providerChoice ?
+    !snapshot.provider || !rule.providerChoice.includes(snapshot.provider) :
+    snapshot.provider !== undefined) {
+    throw new HttpsError("failed-precondition",
+      "Payment provider does not match the selected route.");
   }
 }
 

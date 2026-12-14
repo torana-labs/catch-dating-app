@@ -1340,7 +1340,7 @@ export const suvbotWorldBundle: SuvbotWorldBundle = {
         "area": "West Village",
         "tags": [
           "dinner",
-          "singles mixer",
+          "social mixer",
           "hosted"
         ],
         "memberCount": 76,
@@ -1477,7 +1477,7 @@ export const suvbotWorldBundle: SuvbotWorldBundle = {
         },
         {
           "id": "event-host-live-console",
-          "name": "Hosted singles mixer",
+          "name": "Hosted social mixer",
           "description": "A hosted mixer with live rotations, compatibility questions, and host-facing reveal controls.",
           "venueId": "cervos-private-table",
           "civilDate": "2026-05-31",
@@ -1607,7 +1607,7 @@ export const suvbotWorldBundle: SuvbotWorldBundle = {
         },
         {
           "id": "event-host-post-report",
-          "name": "Hosted singles mixer",
+          "name": "Hosted social mixer",
           "description": "A completed hosted mixer with enough feedback and matches for the sales report.",
           "venueId": "cervos-private-table",
           "civilDate": "2026-05-30",

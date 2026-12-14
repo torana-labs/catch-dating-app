@@ -83,7 +83,7 @@
       "id": "board_game_social",
       "label": "Board game and low-pressure socials",
       "entityKinds": ["club", "venue", "eventOrganizer"],
-      "whyItFits": "Structured interaction gives strangers a reason to talk without making the event feel like dating.",
+      "whyItFits": "Structured interaction gives strangers a reason to talk without making the event feel like a set-up.",
       "seedThreshold": "Recurring adult social events or venue programming with public event evidence."
     },
     {

@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://catch.app/contracts/firestore/organizer_payment_connections.schema.json",
   "title": "OrganizerPaymentConnectionDocument",
-  "description": "Merchant-owned Razorpay OAuth connection. Secret values are held in the bound credential vault; this server-only document contains pinned references.",
+  "description": "An organizer's own merchant account: Razorpay through OAuth in India, or Khalti or eSewa keys the organizer entered in Nepal. Secret values are held in the bound credential vault; this server-only document contains pinned references. Token, refresh and webhook fields apply to Razorpay only and stay null for Khalti and eSewa.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -30,7 +30,11 @@
       "$ref": "../shared/event_common.schema.json#/definitions/documentId"
     },
     "provider": {
-      "const": "razorpay"
+      "enum": [
+        "razorpay",
+        "khalti",
+        "esewa"
+      ]
     },
     "mode": {
       "enum": [
@@ -49,11 +53,14 @@
       "type": "string"
     },
     "accountId": {
-      "type": [
-        "string",
-        "null"
-      ],
-      "pattern": "^acc_[A-Za-z0-9]+$"
+      "anyOf": [
+        {
+          "$ref": "../shared/payment_routing.schema.json#/definitions/providerReference"
+        },
+        {
+          "type": "null"
+        }
+      ]
     },
     "publicToken": {
       "type": [
@@ -123,5 +130,53 @@
   "x-firestore-collection": "organizerPaymentConnections",
   "x-firestore-path": "organizerPaymentConnections/{connectionId}",
   "x-document-id-field": "connectionId",
-  "x-owner": "organizer form payment server operations"
+  "x-owner": "organizer form payment server operations",
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "provider": {
+            "const": "razorpay"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "accountId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^acc_[A-Za-z0-9]+$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "publicToken": {
+            "type": "null"
+          },
+          "tokenExpiresAt": {
+            "type": "null"
+          },
+          "webhookId": {
+            "type": "null"
+          },
+          "webhookUrl": {
+            "type": "null"
+          },
+          "webhookVerifiedAt": {
+            "type": "null"
+          },
+          "refreshLeaseUntil": {
+            "type": "null"
+          }
+        }
+      }
+    }
+  ]
 }

@@ -23011,21 +23011,19 @@
       "kind": "primitive",
       "tier": "T4",
       "aliases": [
-        "WelcomeFocusText",
-        "WelcomeLockup",
+        "WelcomeLine",
         "WelcomeReelText"
       ],
-      "summary": "Measured welcome brand/phrase lockup and rich moving-reel text, with caller-supplied copy and colors.",
+      "summary": "One centred line of the welcome reel, set exactly as the native launch mark sets its wordmark, with caller-supplied copy and colours and an optional coloured full stop.",
       "verification": {
         "vehicle": "widgetbook-contract",
-        "reason": "The contract preview covers brand, focus, reel, focused reel and large text; focused unit tests and the existing welcome/bootstrap tests exercise fitting, semantics and handoff behavior."
+        "reason": "The contract preview covers the lead verb, a reel verb, the landed line and large text; focused unit tests and the welcome/bootstrap tests exercise the baseline grid, semantics and handoff."
       },
       "dart": {
         "symbol": "CatchWelcomeText",
         "file": "packages/catch_ui/lib/src/components/catch_welcome_text.dart",
         "constructors": [
-          "CatchWelcomeText.focus",
-          "CatchWelcomeText.reel"
+          "CatchWelcomeText"
         ]
       },
       "design": {
@@ -23047,75 +23045,37 @@
       "contract": {
         "props": [
           {
-            "name": "brandLabel",
+            "name": "text",
             "type": "string",
-            "required": false,
-            "dartType": "String?",
-            "notes": "Required by .focus; localized by the feature."
+            "required": true,
+            "dartType": "String",
+            "notes": "Localized by the feature, without a closing full stop."
           },
           {
-            "name": "phrase",
-            "type": "string",
-            "required": false,
-            "dartType": "String?",
-            "notes": "Required by .reel; optional in .focus."
-          },
-          {
-            "name": "catchColor",
+            "name": "color",
             "type": "color",
-            "required": false,
-            "dartType": "Color?",
-            "notes": "Required by .focus."
-          },
-          {
-            "name": "phraseColor",
-            "type": "color",
-            "required": false,
-            "dartType": "Color?",
-            "notes": "Required by .reel and by .focus when a phrase is supplied."
+            "required": true,
+            "dartType": "Color"
           },
           {
             "name": "periodColor",
             "type": "color",
             "required": false,
             "dartType": "Color?",
-            "notes": "Required by .reel; features supply their derived period color."
-          },
-          {
-            "name": "underlineColor",
-            "type": "color",
-            "required": false,
-            "dartType": "Color?",
-            "notes": "Required by .focus with a phrase; optional in .reel."
-          },
-          {
-            "name": "maxWidth",
-            "type": "number",
-            "required": false,
-            "dartType": "double?",
-            "notes": "Required by .focus; the material fits the measured lockup into this bound."
-          },
-          {
-            "name": "showBrandUnderscore",
-            "type": "bool",
-            "required": false,
-            "dartType": "bool",
-            "notes": "Only .focus uses the underscore paint; it is excluded from the spoken brand label.",
-            "default": false
+            "notes": "Paints a closing full stop in this colour; null sets none. The stop is spoken as part of the line."
           }
         ],
         "states": [
-          "brand",
-          "focus",
+          "lead",
           "reel",
-          "focused-reel",
+          "landed",
           "large-text"
         ],
         "slots": [],
         "tokens": [
           "font.family.voice",
           "theme.light.color.ink",
-          "theme.light.color.primary"
+          "activity.socialRun.accent"
         ],
         "dartRoles": [
           "CatchWelcomeTokens"
@@ -23124,7 +23084,7 @@
         "accessibility": {
           "largeText": {
             "minimumScale": 2,
-            "policy": "Retain the existing capped welcome scale and measured fitting while preserving complete semantic copy."
+            "policy": "Text scale is capped at CatchWelcomeTokens.welcomeReelMaxTextScale so the line keeps the launch mark's baseline grid; the full line stays in semantics."
           },
           "reducedMotion": {
             "policy": "The material owns no animation; features select their stable resting or reduced-motion state."

@@ -123,9 +123,7 @@ abstract final class WidgetbookPreviewLayout {
 
   static const double onboardingWelcomeMediaTop = 44;
   static const double onboardingWelcomeMediaBottom = 34;
-  static const double onboardingWelcomeFocusWidth =
-      CatchWelcomeTokens.welcomeFocusLockupMaxWidth;
-  static const double onboardingReelRowPreviewHeight = 92;
+  static const double onboardingWelcomeLineWidth = 360;
 
   static const double utilityMediaPreviewHeight = 146;
   static const double utilityCompactPreviewHeight = 82;

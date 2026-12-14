@@ -5,9 +5,10 @@ name: Proof reuse daily
 # proof-reuse-daily-<date> artifact, schema proof-reuse-daily/1, and posts each
 # miss once to the "Proof reuse shadow miss" issue (Phase 1, 22 Nov 2026).
 # Report-only: it reads Actions and writes that issue, nothing else. Scheduled
-# runs start hours late, so it also wakes after main's push CI; the gate job
-# (tool/ci/daily_once_gate.mjs) lets only the first wake from 02:00 UTC roll up
-# the previous day (24 Nov 2026). Logic and
+# runs start hours late, so it also wakes after main's push CI and on the
+# on-time dispatcher's dispatch at 05:17 UTC (infra/cron-dispatcher, #2651);
+# the gate job (tool/ci/daily_once_gate.mjs) lets only the first wake from
+# 02:00 UTC roll up the previous day (24 Nov 2026). Logic and
 # tests: tool/ci/proof_reuse_report.mjs. Operator guide:
 # docs/release_operations.md, "Required PR Checks".
 
@@ -25,6 +26,13 @@ on:
         description: UTC day to roll up (YYYY-MM-DD); empty means yesterday
         required: false
         type: string
+      scheduled:
+        description: >-
+          The on-time dispatcher's wake (infra/cron-dispatcher, #2651): gated
+          like the schedule, so it rolls up yesterday only if nothing has yet.
+          Off, a dispatch always runs.
+        type: boolean
+        default: false
 
 permissions: {}
 
@@ -72,6 +80,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           DAY: ${{ steps.day.outputs.day }}
+          SCHEDULED_DISPATCH: ${{ inputs.scheduled == true }}
         run: node tool/ci/daily_once_gate.mjs --artifact "proof-reuse-daily-$DAY" --not-before-hour 2
 
   report:

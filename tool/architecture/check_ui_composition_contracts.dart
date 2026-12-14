@@ -73,7 +73,8 @@ const _screenScaffoldExpressions = <String>{
 };
 
 /// The design system's screen frame. Redrawn host destinations compose it as
-/// both their root and their pushed screens.
+/// both their root and their pushed screens, and redrawn standalone routes
+/// such as the app's sign-in steps compose it outside the tab shell.
 const _systemScreenExpression = 'CatchScreen';
 
 const catchRootScreenPageScrollExpressions = <String>{
@@ -164,7 +165,7 @@ const _familyExpressions = <String, Set<String>>{
     'CatchScaffold.workspace',
     ..._rootScrollExpressions,
   },
-  'standalone': <String>{'CatchScaffold.standalone'},
+  'standalone': <String>{'CatchScaffold.standalone', _systemScreenExpression},
   'step-flow': <String>{'CatchScaffold.stepFlow'},
 };
 
