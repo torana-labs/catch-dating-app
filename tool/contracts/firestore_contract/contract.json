@@ -179,7 +179,6 @@
       "eventSuccessConversationGraphs",
       "eventSuccessDeferredCues",
       "eventSuccessFeedback",
-      "eventSuccessGuestHistory",
       "eventSuccessLateArrivals",
       "eventSuccessPlans",
       "eventSuccessPreferences",

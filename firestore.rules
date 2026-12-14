@@ -3734,13 +3734,6 @@ service cloud.firestore {
       allow list, write: if false;
     }
 
-    // One guest's game history, projected from the standings by trigger.
-    // No screen reads guest game history yet (#2501), so clients have no
-    // access; reopen the guest's own get when that screen ships.
-    match /eventSuccessGuestHistory/{historyId} {
-      allow read, write: if false;
-    }
-
     match /eventSuccessFeedback/{feedbackId} {
       allow read: if isAuthed()
         && resource.data.uid == request.auth.uid;

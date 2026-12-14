@@ -121,6 +121,7 @@
   "onEventGuestEntryFormWritten",
   "onEventGuestEntryOrganizerWritten",
   "onEventParticipationRosterProjected",
+  "onEventSuccessStandingsWritten",
   "onGuestEventStatusApplicationWritten",
   "onGuestEventStatusAttendeeWritten",
   "onGuestEventStatusPaymentWritten",
