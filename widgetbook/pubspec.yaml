@@ -48,10 +48,11 @@ dev_dependencies:
     sdk: flutter
   flutter_lints: ^6.0.0
   build_runner: ^2.16.1
-  catch_ui_lints:
-    path: ../packages/catch_ui_lints
   widgetbook_generator: ^3.24.0
   widgetbook_golden_test_core: 0.5.0
+  # widgetbook_generator 3.x caps analyzer below 14. The Catch UI lint plugin
+  # needs analyzer 14, so it is not a dependency here: analysis_options.yaml
+  # loads it by path, which resolves it on its own.
   analyzer: ^13.0.0
 
 flutter:

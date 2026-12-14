@@ -420,6 +420,7 @@ class PhoneCountryCodePicker extends StatelessWidget {
     );
 
     // The picker's own InkWell asserts an SDK Material ancestor.
+    // ignore: catch_ui_lints/catch_no_raw_surface_shell -- country_code_picker still draws with SDK Material; remove once it moves to material_ui
     final bridgedPicker = legacy.Material(
       type: legacy.MaterialType.transparency,
       child: picker,
