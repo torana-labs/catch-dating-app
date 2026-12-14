@@ -129,7 +129,6 @@ const recordCases = [
   ["a review written before the event ends", (world) => { nycEvent(world, report).reviews[0].createdAt = "2026-05-30T17:00:00"; }, /is written before the event ends/],
   ["a review from a no-show", (world) => { nycEvent(world, report).reviews[0].personId = "p20"; }, /comes from someone who never checked in/],
   ["a phone from another country's range", (world) => { world.host.phoneNumber = "+919000000001"; }, /not in the US demo range/],
-  ["a seed generator the world does not declare", (world) => { world.uses = world.uses.filter((use) => use !== "demo-seed"); }, /has a seedWorld but does not use demo-seed/],
 ];
 
 for (const [name, mutate, expected] of recordCases) {

@@ -42,46 +42,4 @@ function validateScenarioConfig(config, filePath) {
       throw new Error(`${label}.${field} must be a non-empty string.`);
     }
   }
-  if (config.seedWorld != null) validateSeedWorld(config.seedWorld, label);
-}
-
-function validateSeedWorld(seedWorld, label) {
-  const numericFields = [
-    "usersPerCity",
-    "organizersPerCity",
-    "eventsPerOrganizer",
-    "anchorsPerRun",
-  ];
-  if (!Array.isArray(seedWorld.cities) || seedWorld.cities.length === 0) {
-    throw new Error(`${label}.seedWorld.cities must be a non-empty array.`);
-  }
-  for (const field of numericFields) {
-    if (!Number.isInteger(seedWorld[field]) || seedWorld[field] < 0) {
-      throw new Error(`${label}.seedWorld.${field} must be a non-negative integer.`);
-    }
-  }
-  if (seedWorld.eventPatterns != null) {
-    if (
-      !Array.isArray(seedWorld.eventPatterns) ||
-      seedWorld.eventPatterns.length === 0
-    ) {
-      throw new Error(`${label}.seedWorld.eventPatterns must be a non-empty array.`);
-    }
-    for (const [index, pattern] of seedWorld.eventPatterns.entries()) {
-      validateEventPattern(pattern, `${label}.seedWorld.eventPatterns[${index}]`);
-    }
-  }
-}
-
-function validateEventPattern(pattern, label) {
-  for (const field of ["kind", "activityKind", "meetingPointKey"]) {
-    if (typeof pattern?.[field] !== "string" || pattern[field].trim() === "") {
-      throw new Error(`${label}.${field} must be a non-empty string.`);
-    }
-  }
-  for (const field of ["offsetHours", "price", "capacity", "durationMinutes"]) {
-    if (!Number.isFinite(pattern[field])) {
-      throw new Error(`${label}.${field} must be a finite number.`);
-    }
-  }
 }

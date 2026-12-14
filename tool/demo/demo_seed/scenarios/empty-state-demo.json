@@ -3,7 +3,7 @@
   "label": "Empty State Demo",
   "description": "Sparse world for checking first-event, no-results, expired-event, waitlist, and cancelled states.",
   "recommendedCommands": [
-    "seed-world --scenario empty-edge-cases",
+    "suvbot --action clearDemoState",
     "validate-demo-state"
   ],
   "readiness": {

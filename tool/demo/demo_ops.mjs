@@ -115,8 +115,12 @@ export async function main(argv = process.argv.slice(2)) {
     return;
   }
   if (command === "seed-world" || command === "append-user") {
-    runSeedCommand(command, args);
-    return;
+    throw new Error(
+      `${command} is retired with the shared seed world. Give each tester ` +
+      "Suvbot (suvbot-enable --phone <phone>) and start a private demo " +
+      "world: suvbot --phone <phone> --action startDemoWorld --world " +
+      "<worldId> --moment <before|today|live|after>"
+    );
   }
   if (command === "suvbot-actions") {
     await printSuvbotActions(args);
@@ -867,54 +871,11 @@ async function verifySuvbotEnablement({db, targets, accessCollection}) {
   return verification;
 }
 
-function runSeedCommand(command, args) {
-  const seedArgs = [];
-  if (command === "append-user" &&
-    !args.anchorFile &&
-    args.anchorUsers.length === 0 &&
-    args.anchorPhones.length === 0 &&
-    !args.phone &&
-    args.phones.length === 0) {
-    throw new Error("append-user requires --phone, --phones, --anchor-phones, --anchor-users, or --anchor-file.");
-  }
-  if (args.env) seedArgs.push("--env", args.env);
-  if (args.project) seedArgs.push("--project", args.project);
-  if (args.scenario) seedArgs.push("--scenario", args.scenario);
-  if (args.seedPrefix) seedArgs.push("--seed-prefix", args.seedPrefix);
-  if (args.anchorFile) seedArgs.push("--anchor-file", args.anchorFile);
-  if (args.anchorUsers.length > 0) seedArgs.push("--anchor-users", args.anchorUsers.join(","));
-  if (args.personaProfileProjection) {
-    seedArgs.push("--persona-profile-projection", args.personaProfileProjection);
-  }
-  const seedAnchorPhones = [...args.anchorPhones];
-  if (command === "append-user" && args.phone) seedAnchorPhones.push(args.phone);
-  if (command === "append-user") seedAnchorPhones.push(...args.phones);
-  if (seedAnchorPhones.length > 0) seedArgs.push("--anchor-phones", seedAnchorPhones.join(","));
-  if (args.emulatorHost) seedArgs.push("--emulator-host", args.emulatorHost);
-  if (args.apply) seedArgs.push("--apply");
-  if (args.allowProd) seedArgs.push("--allow-prod");
-  if (args.resetSynthetic) seedArgs.push("--reset-synthetic");
-  if (args.json) seedArgs.push("--json");
-  if (command === "append-user") seedArgs.push("--append-anchors");
-
-  const result = spawnSync(
-    process.execPath,
-    [path.join(toolDir, "seed_demo_data.mjs"), ...seedArgs],
-    {stdio: "inherit"}
-  );
-  if (result.error) throw result.error;
-  if (result.status !== 0) process.exit(result.status ?? 1);
-}
-
 function parseArgs(argv) {
   const args = {
     env: null,
     project: null,
-    scenario: "beta-full",
     seedPrefix: DEFAULT_DEMO_OPS_PREFIX,
-    anchorUsers: [],
-    anchorPhones: [],
-    anchorFile: null,
     phone: null,
     phones: [],
     phoneFile: null,
@@ -941,7 +902,6 @@ function parseArgs(argv) {
     cleanupPast: true,
     cleanupCancelled: true,
     goldenFile: null,
-    personaProfileProjection: null,
     personaCatalog: null,
     photoTaxonomy: null,
     photoComposition: null,
@@ -965,7 +925,6 @@ function parseArgs(argv) {
     check: false,
     allowProd: false,
     allowProdCrossPathsFixture: false,
-    resetSynthetic: false,
     viaSwipes: false,
     viaSwipesOnly: false,
     withMessages: false,
@@ -988,7 +947,6 @@ function parseArgs(argv) {
     else if (arg === "--allow-prod-cross-paths-fixture") {
       args.allowProdCrossPathsFixture = true;
     }
-    else if (arg === "--reset-synthetic") args.resetSynthetic = true;
     else if (arg === "--via-swipes") args.viaSwipes = true;
     else if (arg === "--with-messages") args.withMessages = true;
     else if (arg === "--skip-functions-build") args.skipFunctionsBuild = true;
@@ -1007,11 +965,7 @@ function parseArgs(argv) {
     else if (arg === "--emulator-host") args.emulatorHost = requireValue(argv, ++i, arg);
     else if (arg === "--env") args.env = requireValue(argv, ++i, arg);
     else if (arg === "--project") args.project = requireValue(argv, ++i, arg);
-    else if (arg === "--scenario") args.scenario = requireValue(argv, ++i, arg);
     else if (arg === "--seed-prefix") args.seedPrefix = requireValue(argv, ++i, arg);
-    else if (arg === "--anchor-file") args.anchorFile = requireValue(argv, ++i, arg);
-    else if (arg === "--anchor-users") args.anchorUsers = splitCsv(requireValue(argv, ++i, arg));
-    else if (arg === "--anchor-phones") args.anchorPhones = splitCsv(requireValue(argv, ++i, arg));
     else if (arg === "--phone") args.phone = requireValue(argv, ++i, arg);
     else if (arg === "--phones") args.phones = splitCsv(requireValue(argv, ++i, arg));
     else if (arg === "--phone-file") args.phoneFile = requireValue(argv, ++i, arg);
@@ -1035,7 +989,6 @@ function parseArgs(argv) {
     else if (arg === "--seed-prefixes") args.seedPrefixes = splitCsv(requireValue(argv, ++i, arg));
     else if (arg === "--keep-seed-prefixes") args.keepSeedPrefixes = splitCsv(requireValue(argv, ++i, arg));
     else if (arg === "--golden-file") args.goldenFile = requireValue(argv, ++i, arg);
-    else if (arg === "--persona-profile-projection") args.personaProfileProjection = requireValue(argv, ++i, arg);
     else if (arg === "--persona-catalog") args.personaCatalog = requireValue(argv, ++i, arg);
     else if (arg === "--photo-taxonomy") args.photoTaxonomy = requireValue(argv, ++i, arg);
     else if (arg === "--photo-composition") args.photoComposition = requireValue(argv, ++i, arg);
@@ -1063,11 +1016,7 @@ function parseArgs(argv) {
       throw new Error(`Unknown argument: ${arg}`);
     }
   }
-  if (
-    command === "seed-world" ||
-    command === "append-user" ||
-    command === "seed-cross-paths"
-  ) {
+  if (command === "seed-cross-paths") {
     args.seedPrefix = args.seedPrefix === DEFAULT_DEMO_OPS_PREFIX ?
       DEFAULT_SEED_PREFIX :
       args.seedPrefix;
@@ -1488,8 +1437,6 @@ function printPlan({args, projectId, title, plan, manifest, appliedSummary}) {
 
 function printCommands() {
   console.log(`Demo ops commands:
-- seed-world
-- append-user
 - suvbot-actions
 - suvbot-enable
 - suvbot
@@ -1520,8 +1467,6 @@ function printHelp() {
   console.log(`Catch demo operations CLI
 
 Usage:
-  node tool/demo/demo_ops.mjs seed-world --env prod --anchor-file tool/demo/demo_seed/beta_anchors.txt --apply --reset-synthetic --allow-prod
-  node tool/demo/demo_ops.mjs append-user --env prod --anchor-phones +919999999999 --apply --allow-prod
   node tool/demo/demo_ops.mjs suvbot-actions
   node tool/demo/demo_ops.mjs suvbot-enable --env prod --phones +91...,+91... --apply --allow-prod
   node tool/demo/demo_ops.mjs suvbot --env prod --phone +91... --action warmChatState --apply --allow-prod
@@ -1603,12 +1548,6 @@ Command options:
   --image-quality <quality>      Image quality. Default high.
   --image-format <jpeg|png|webp> Saved image format. Default jpeg for OpenAI, png for Gemini.
   --image-output-dir <path>      Local generated image output directory.
-  --anchor-file <path>           seed-world/append-user anchor file.
-  --anchor-phones <phone,...>    seed-world/append-user real users.
-  --anchor-users <uid,...>       seed-world/append-user real users.
-  --persona-profile-projection <path>
-                                seed-world/append-user synthetic identity projection.
-  --scenario <name>              seed-world/append-user scenario. Default beta-full.
   --seed-prefix <prefix>         Demo operation or world seed prefix.
 `);
 }

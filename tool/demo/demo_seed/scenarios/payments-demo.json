@@ -3,9 +3,9 @@
   "label": "Payments Demo",
   "description": "Paid booking history with completed, refunded, and failed payment examples.",
   "recommendedCommands": [
-    "seed-world --scenario paid-flow-demo",
-    "create-refund",
-    "warm-user"
+    "suvbot-enable",
+    "suvbot --action warmPaymentState",
+    "create-refund"
   ],
   "readiness": {
     "payments": 3,

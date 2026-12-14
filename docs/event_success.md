@@ -4618,7 +4618,6 @@ Current code verification is distributed across focused tests:
 - `functions/src/eventSuccess/*.test.ts`
 - `functions/src/marketplace/eventSuccessScorecards.test.ts`
 - `functions/test/rules/event_success.rules.test.cjs`
-- `tool/demo/seed_demo_data_schema.test.mjs`
 - `test/core/schema_contracts_generated_test.dart`
 
 Do not keep long command transcripts in this doc. Git and CI preserve the

@@ -6,75 +6,60 @@ status: active
 
 # Demo Data Seeding
 
-This repo has a repeatable Firebase Admin SDK seeder for filling Catch with
-realistic demo data. It is intended for TestFlight/dev testing where
-the app needs enough users, clubs, events, attendance history, profile decisions, matches,
-messages, payments, reviews, and notifications to exercise real flows.
+Demo data in Catch comes from Suvbot demo worlds. Suvbot gives each enabled
+tester a private copy of one fictional world (`tool/demo/demo_seed/scenarios`,
+schemaVersion 2) at a chosen moment: before, today, live or after the event.
+The world's clock is shifted so that moment is now, and every document it
+writes is marked `synthetic`, `demoOps` and a per-tester `seedPrefix`, so
+discovery hides it and the tester's reset removes it.
 
-The day-to-day internal CLI is:
+Testers drive Suvbot from its chat thread in the app. Staff use the same
+backend code from the internal CLI:
 
 ```bash
 node tool/demo/demo_ops.mjs
 ```
 
-It wraps the original world seeder for large scenario writes and owns smaller
-demo operations such as matching two testers, warming one user, warming a group,
-resetting one user's demo state, and validating whether an account is ready for
-a high-fidelity demo.
+It enables Suvbot for testers, runs Suvbot actions for them, and owns a few
+smaller operations such as state toggles, readiness checks and launch cleanup.
 
-The lower-level world seeder is still available:
+The shared seed-world CLI and its `Seed environment data` workflow were retired
+on 14 Dec 2026 in favour of Suvbot worlds (#1315). Data it wrote earlier still
+carries the `demo_beta_2026` seed prefix and `seedEvents/{manifestId}`
+manifests; `cleanup-demo-data` removes it.
 
-```bash
-node tool/demo/seed_demo_data.mjs
-```
+## What A World Creates
 
-It is deterministic and dry-run-first. Generated documents use stable IDs with a
-seed prefix, and every event writes a manifest to `seedEvents/{seedPrefix}_{scenario}`
-so the same synthetic world can be deleted and recreated.
+For one tester, starting a world writes:
 
-## What It Creates
+- the world's cast as synthetic `users/{uid}` and `publicProfiles/{uid}`
+  documents, cast from the reviewed persona catalogs;
+- the world's organiser, its host's `accessGrants` document and its events,
+  with each event's seat ledger, seat records and cohort counts;
+- `eventBookings/{eventId_uid}` and `eventAttendees` roster rows for the cast
+  and for the tester on the world's main event;
+- a completed `guestPayments` row when the main event is paid;
+- `savedEvents/{uid_eventId}` for the world's other upcoming events;
+- signup and reminder `notifications/{uid}/items/*`;
+- at the after moment, up to three mutual catches: both
+  `profileDecisions/{uid}/outgoing/{targetUid}` likes, the match, its alert and
+  an opener message.
 
-Depending on the scenario, the seeder creates:
-
-- synthetic `users/{uid}` and `publicProfiles/{uid}` documents;
-- `organizers/{organizerId}` across supported Indian cities, each with an owner
-  seat in `organizerTeamMemberships/{organizerId_uid}`;
-- `organizerFollows/{organizerId_uid}` for synthetic users and optional real anchor users;
-- `events/{eventId}` with upcoming, full, waitlisted, cancelled, recently completed,
-  and older completed states;
-- `eventBookings/{eventId_uid}` (named `eventParticipations` until Nov 2026) for signed-up, waitlisted, attended, and
-  cancelled states;
-- `eventSuccessPlans/{eventId}` plus event-success preferences, quick question
-  answers, live-reveal assignments, private feedback, wingman requests, and
-  aggregate scorecards for seeded singles mixers;
-- `savedEvents/{uid_eventId}` for anchor users;
-- `profileDecisions/{uid}/outgoing/{targetUid}` and reciprocal likes for anchor-user match flows;
-- `matches/{matchId}` and `matches/{matchId}/messages/{messageId}`;
-- `payments/{paymentId}` for completed, refunded, and failed/sign-up-failed states;
-- `reviews/{eventId~reviewerUid}` and derived club rating summaries;
-- `notifications/{uid}/items/{notificationId}` for dashboard activity.
-
-Synthetic users do not get Firebase Auth accounts. They exist as public app
-data so real TestFlight users can browse, attend seeded events with them, swipe,
-match, and chat.
-
-Seeded matches use deterministic match IDs and write `eventIds` instead of the
-legacy single `eventId`, so the chats list can collapse one visible conversation
-per matched person while still preserving the shared-event history.
+Suvbot validates every write against its Firestore contract before anything
+reaches Firestore (`functions/src/demoOps/suvbotDocValidation.ts`). Synthetic
+users have no Firebase Auth accounts.
 
 ## Sales-Grade Synthetic Supply
 
-The current world seeder is useful for breadth testing, but it is not yet the
-source of truth for host sales demos. Sales demos require a canonical synthetic
-persona catalog with coherent names, demographics, profile fields, photo sets,
-storage-owned assets, market-specific venues, and event-success state. Track that
-work in `sales_demo_seed_tracker.md`.
+Sales demos require a canonical synthetic persona catalog with coherent names,
+demographics, profile fields, photo sets, storage-owned assets, market-specific
+venues, and event-success state. Track that work in
+`sales_demo_seed_tracker.md`.
 
-Seed scenarios should migrate toward selecting reusable personas from that
-catalog instead of generating one-off users from small name and image pools. Live
-sales-demo writes must require uploaded assets and full profile photo metadata;
-draft catalogs can be validated for internal consistency before image generation
-and upload are complete.
+Demo worlds cast reusable personas from that catalog. Live sales-demo writes
+must require uploaded assets and full profile photo metadata; draft catalogs can
+be validated for internal consistency before image generation and upload are
+complete.
 
 Sales persona cohort scope lives in the
 [sales demo persona cohorts](https://github.com/torana-labs/catch-knowledge/blob/main/strategy/sales-demo-persona-cohorts.md)
@@ -114,32 +99,6 @@ and writes generated assets under ignored `build/demo-persona-images/` output.
 It does not mutate the catalog or upload storage assets; those steps happen only
 after visual review.
 
-Seeded event schedules are validated before any write plan is emitted. The seed
-fails if a event exceeds the shared max duration, if one club hosts overlapping
-active events, or if a user is signed up, waitlisted, or attended in overlapping
-event windows. Adjacent events are allowed when one ends at the exact time the next
-one starts. Real anchor users are only placed into seeded events for their
-normalized profile city, so a tester is not fabricated into simultaneous events
-across multiple cities.
-
-Seeded event coordinates come from a curated venue catalog per supported city.
-The seeder fails if an active event is missing exact coordinates or if the
-coordinates drift away from the catalog entry for that meeting point. This keeps
-map pins, directions, and location-gated check-in testing aligned with real
-venues instead of city-center offsets.
-
-The `beta-full` scenario intentionally creates a longer event horizon: near-term
-events, mid-term events, three-week-ahead events, past attended events, and cancelled
-events. That gives TestFlight accounts enough upcoming inventory for ongoing
-manual QA instead of aging out after a couple of days.
-
-The world seed does not write `scheduleLocks`
-by default. Those collections are denormalized server-owned race guards for
-callable writes; the Functions also query canonical `events` and
-`eventBookings`, so seeded existing state remains conflict-safe without
-exploding demo document counts. Use `--include-schedule-locks` only when
-explicitly testing the lock collections themselves.
-
 ## Internal Demo Ops CLI
 
 List commands:
@@ -152,8 +111,6 @@ The supported commands are:
 
 | Command | Purpose |
 |---|---|
-| `seed-world` | Wrapper around `tool/demo/seed_demo_data.mjs` for full scenario seeds. |
-| `append-user` | Wrapper around append mode for adding new testers without resetting existing testers. |
 | `suvbot-actions` | Print the backend-owned Suvbot action catalog from `functions/src/demoOps/suvbot.ts`. |
 | `suvbot` | Run one Suvbot action for a user from the CLI through the compiled Functions implementation. |
 | `match-phones` | Resolve two real phone numbers and create a deterministic match without starter messages by default. |
@@ -182,10 +139,18 @@ Production writes also require `--allow-prod`.
 
 ### Suvbot Self-Service Chat
 
-Seeded anchor users also get a deterministic `Suvbot` thread in Chats. The
-seeder writes `demoSelfServiceAccess/{uid}`, `publicProfiles/suvbot`, and
+`suvbot-enable` gives a tester a deterministic `Suvbot` thread in Chats. It
+writes `demoSelfServiceAccess/{uid}`, `publicProfiles/suvbot`, and
 `matches/suvbot_{uid}` with a welcome message, so the app can show button-driven
-demo actions inside the normal chat surface.
+demo actions inside the normal chat surface:
+
+```bash
+node tool/demo/demo_ops.mjs suvbot-enable \
+  --env prod \
+  --phones +919000000001 \
+  --apply \
+  --allow-prod
+```
 
 The deployed callables are `listSuvbotDemoActions` and
 `requestSuvbotDemoOperation`. Both are self-scoped to the signed-in user and
@@ -233,7 +198,7 @@ reuse the existing compiled output.
 
 ### Validate Sales Personas
 
-Use this before a persona catalog is used by a seed scenario:
+Use this before a demo world casts from a persona catalog:
 
 ```bash
 node tool/demo/demo_ops.mjs validate-persona-catalog \
@@ -718,13 +683,11 @@ zero demo residue before launch.
 
 For active beta testing, use this rhythm:
 
-- Weekly: dry-run `seed-world --scenario beta-full --reset-synthetic`, review
-  counts, then apply if the synthetic world itself needs a full refresh.
-- When inviting a new tester: use `append-user`, not `--reset-synthetic`, so
-  existing testers do not receive duplicate seeded notifications.
+- When inviting a new tester: use `suvbot-enable`, then let them start a world
+  from the Suvbot thread (or run `warm-user` for them).
 - When one tester gets messy: use `reset-user-demo-state`, then `warm-user`.
-- When events age out: use `cleanup-stale-events`, then `append-user` or `warm-user`
-  for accounts that need fresh future state.
+- When a world's events age out: start the world again; Suvbot shifts its clock
+  to the chosen moment and replaces the old copy in place.
 - Before any investor/advisor walkthrough: event `demo-checklist` for the exact
   phone number and fix the listed gaps.
 
@@ -755,27 +718,11 @@ Treat this tooling as product infrastructure:
   aggregate projections instead of hand-tuning counts.
 - **Relationship invariants:** profile decisions and decision-derived matches
   must be backed by attended `eventBookings` for both users on the same
-  event. Append mode filters out relationship docs that fail this check instead
-  of creating invalid demo state.
+  event. Suvbot writes catches only between guests checked in at the world's
+  event.
 - **Architecture signal:** if a demo command has to duplicate complicated product
   logic, that is evidence the production mutation should probably move behind a
   callable/repository seam.
-
-## Scenarios
-
-List available scenarios:
-
-```bash
-node tool/demo/seed_demo_data.mjs --list-scenarios
-```
-
-Current scenarios:
-
-- `smoke`: small seed for quick dev/emulator checks.
-- `beta-full`: full TestFlight-style world across every supported city.
-- `city-dense`: many clubs and events in one city for list/map/search stress.
-- `empty-edge-cases`: sparse data for empty, expired, cancelled, and waitlist states.
-- `paid-flow-demo`: paid booking/payment-history focused data.
 
 ## Prerequisites
 
@@ -801,18 +748,6 @@ export GOOGLE_APPLICATION_CREDENTIALS=/path/to/service-account.json
 
 Emulator events do not need live credentials.
 
-## Dry Event
-
-Always start with a dry run:
-
-```bash
-node tool/demo/seed_demo_data.mjs --env dev --scenario smoke
-node tool/demo/seed_demo_data.mjs --env dev --scenario beta-full --json
-```
-
-The output shows the target project, scenario, anchor users, document counts, and
-manifest path. No documents are written unless `--apply` is present.
-
 ## Cross Paths Internal Fixture
 
 Cross Paths needs more than profile documents. A candidate must be signed up
@@ -827,8 +762,12 @@ node tool/demo/demo_ops.mjs seed-cross-paths --env dev --json
 node tool/demo/demo_ops.mjs seed-cross-paths --env dev --apply
 ```
 
-The command is dry-run-first. Dev/emulator runs can use any explicitly selected
-synthetic seed. If an old event has moved
+The command is dry-run-first. It reads an existing synthetic world under one
+seed prefix: its users and at least one event. The default prefix,
+`demo_beta_2026`, is the shared world the retired seed CLI wrote, so it works
+only where that world still exists; nothing writes a new world under it. Dev
+and emulator runs can select any other synthetic seed with `--seed-prefix`.
+If an old event has moved
 outside the six-hour-to-fourteen-day Cross Paths window, it creates one fresh,
 free synthetic event with only the selected viewer and candidates signed up.
 The chosen synthetic event is explicitly marked
@@ -877,243 +816,12 @@ There is no longer a compile-time preview lab. Eligibility remains bounded by
 the synthetic seed prefix, selected event, layered consent, showcase review,
 admission policy, and server-owned safety checks in every environment.
 
-## Anchor Real TestFlight Users
-
-Anchor users are the real accounts you and your friends/family log into on
-TestFlight. The seeder reads their existing `users/{uid}` docs and creates demo
-relationships around them.
-
-Use UIDs:
-
-```bash
-node tool/demo/seed_demo_data.mjs \
-  --env prod \
-  --scenario beta-full \
-  --anchor-users uid1,uid2,uid3 \
-  --allow-prod
-```
-
-Or use phone numbers exactly as stored in `users.phoneNumber`:
-
-```bash
-node tool/demo/seed_demo_data.mjs \
-  --env prod \
-  --scenario beta-full \
-  --anchor-phones +919999999999,+918888888888 \
-  --allow-prod
-```
-
-Or use a file:
-
-```bash
-node tool/demo/seed_demo_data.mjs \
-  --env prod \
-  --scenario beta-full \
-  --anchor-file tool/demo/demo_seed/beta_anchors.txt \
-  --allow-prod
-```
-
-Plain text anchor files can contain one UID or phone number per line:
-
-```text
-# beta testers
-abcFirebaseUid123
-+919999999999
-```
-
-JSON anchor files can use either shape:
-
-```json
-{
-  "uids": ["abcFirebaseUid123"],
-  "phones": ["+919999999999"]
-}
-```
-
-If an anchor user is missing, the script fails before writing. If an anchor user
-does not have a `publicProfiles/{uid}` document, the dry run prints a warning.
-Fix onboarding/profile sync first if that happens; the seeder intentionally does
-not overwrite real user profiles.
-
-Synthetic public identities must be deterministic and visibly distinct. The
-chat list, search, and profile flows are too hard to QA when two synthetic
-profiles share the same public name and primary photo. The seeder now generates
-full display names and offsets repeated photos, and the data validator warns on
-duplicate synthetic public name/photo pairs. If an environment was seeded before
-this rule, rerun the seed with `--reset-synthetic` to replace the misleading
-synthetic profiles.
-
-## Apply To Dev Or Staging
-
-For a real write to dev:
-
-```bash
-node tool/demo/seed_demo_data.mjs \
-  --env dev \
-  --scenario beta-full \
-  --anchor-users uid1,uid2 \
-  --apply \
-  --reset-synthetic
-```
-
-Validate the result:
-
-```bash
-node tool/data/validate_firestore_data.mjs --env dev
-```
-
-If validation reports future events with `attended` participation edges,
-reseed the environment; the one-off repair script for those edges is retired.
-
-## Apply To Current TestFlight/Prod
-
-Production writes require `--allow-prod` as an explicit guard:
-
-```bash
-node tool/demo/seed_demo_data.mjs \
-  --env prod \
-  --scenario beta-full \
-  --anchor-file tool/demo/demo_seed/beta_anchors.txt \
-  --apply \
-  --allow-prod \
-  --reset-synthetic
-```
-
-Then validate:
-
-```bash
-node tool/data/validate_firestore_data.mjs --env prod
-```
-
-Use this only while the current production database is still a disposable beta
-dataset. Before public launch, clear the synthetic seed data and validate again.
-
-## Add New Testers Later
-
-Do not use `--reset-synthetic` when you only want to add newly invited testers.
-Resetting deletes and recreates the whole synthetic world, which also recreates
-existing testers' seeded notifications and unread state.
-
-Add the new phone number or UID to `tool/demo/demo_seed/beta_anchors.txt`, then dry
-event append mode:
-
-```bash
-node tool/demo/seed_demo_data.mjs \
-  --env prod \
-  --scenario beta-full \
-  --anchor-file tool/demo/demo_seed/beta_anchors.txt \
-  --append-anchors \
-  --allow-prod
-```
-
-If the dry run shows the expected new anchor count, apply it:
-
-```bash
-node tool/demo/seed_demo_data.mjs \
-  --env prod \
-  --scenario beta-full \
-  --anchor-file tool/demo/demo_seed/beta_anchors.txt \
-  --append-anchors \
-  --apply \
-  --allow-prod
-```
-
-Append mode reads the existing seed manifest, compares the current anchor file
-against `anchorUserIds`, and writes only docs related to newly added anchors plus
-event/club aggregate updates. It does not delete or recreate existing testers'
-notification docs.
-
-Append mode also validates relationship docs after target filtering and capacity
-normalization. Any generated swipe, swipe-created match, match message, or match
-notification is skipped unless the effective appended/existing
-`eventBookings/{eventId_uid}` documents show both users attended that event.
-This keeps the seeded Catches data aligned with the same rule enforced by the
-app and by `tool/data/validate_firestore_data.mjs`.
-
-## Reset Without Re-Seeding
-
-The reset behavior uses the prior manifest when present. To delete the current
-scenario's synthetic docs and then recreate them, use `--reset-synthetic --apply`
-with the same `--seed-prefix` and `--scenario`.
-
-To remove the docs without recreating them:
-
-```bash
-node tool/demo/seed_demo_data.mjs \
-  --env prod \
-  --scenario beta-full \
-  --apply \
-  --allow-prod \
-  --reset-synthetic \
-  --delete-only
-```
-
-Use the same `--scenario` and `--seed-prefix` that created the data. If the
-manifest exists, the script deletes exactly the manifest paths; otherwise it
-falls back to the current deterministic generated paths for that scenario.
-
-## Emulator Use
-
-With the Firestore emulator:
-
-```bash
-firebase emulators:exec --only firestore \
-  "node tool/demo/seed_demo_data.mjs --env dev --scenario smoke --emulator --apply --reset-synthetic"
-
-firebase emulators:exec --only firestore \
-  "node tool/data/validate_firestore_data.mjs --env dev --emulator"
-```
-
-This is useful for checking shape and aggregate integrity before touching live
-Firebase projects.
-
-## Operational Notes
-
-- Default mode is dry run. `--apply` is required for writes.
-- Prod writes require both `--apply` and `--allow-prod`.
-- `--reset-synthetic` deletes only documents recorded in the seed manifest, or
-  the current deterministic generated paths if no manifest exists.
-- `--delete-only` removes the synthetic world and exits without recreating it.
-- The script never deletes real anchor `users/{uid}` documents.
-- Synthetic docs include `synthetic: true`, `seedPrefix`, and `scenario` fields.
-- Event and club aggregate fields are computed from edge documents so the existing
-  Firestore validator can catch drift.
-- Matches are written directly by Admin SDK for seeded demo state; live app
-  behavior still creates real matches from reciprocal profile decisions through Functions.
-
-## Recommended Beta Workflow
-
-1. Collect the TestFlight users' Firebase Auth UIDs or phone numbers.
-2. Put them in `tool/demo/demo_seed/beta_anchors.txt`.
-3. Dry-run prod:
-
-   ```bash
-   node tool/demo/seed_demo_data.mjs --env prod --scenario beta-full --anchor-file tool/demo/demo_seed/beta_anchors.txt --allow-prod
-   ```
-
-4. Apply:
-
-   ```bash
-   node tool/demo/seed_demo_data.mjs --env prod --scenario beta-full --anchor-file tool/demo/demo_seed/beta_anchors.txt --apply --allow-prod --reset-synthetic
-   ```
-
-5. Validate:
-
-   ```bash
-   node tool/data/validate_firestore_data.mjs --env prod
-   ```
-
-6. Have each tester relaunch TestFlight and check:
-   dashboard activity, club discovery, club detail, upcoming event detail, saved
-   events, paid/free booking states, attended event recap, swiping, matches, chat,
-   payment history, reviews, and notification preferences.
-
 ## Demo Ops Backlog
 
 Approved and implemented:
 
-- Full world seeding with `tool/demo/seed_demo_data.mjs`.
-- Append-only tester seeding without resetting existing anchor users.
+- Per-tester demo worlds through Suvbot, which replaced the shared seed-world
+  CLI (retired 14 Dec 2026).
 - One-command direct matching for two real phone numbers.
 - Optional reciprocal swipe writes for match trigger testing.
 - One-user warmup for investor/beta demos.
