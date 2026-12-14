@@ -84,7 +84,7 @@ class HostFormatsCourtsSetupState {
   /// Everyone booked.
   final int players;
 
-  /// People on one court: two for singles, four for doubles.
+  /// People on one court: two for one-on-one, four for doubles.
   final int seatsPerCourt;
 
   /// Rotations have been made, so the preview reads from them.

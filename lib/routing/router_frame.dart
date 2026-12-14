@@ -313,12 +313,19 @@ String? appRedirect({
   }
   // Only a successful null read establishes that an account needs a profile.
   // A failed refresh may retain a real profile, but cached null is not identity.
+  // A reload or retry that still holds this account's profile does not block:
+  // bouncing a signed-in screen through the loading route and back rebuilds
+  // the tab shell while its old page is still animating out, which mounts the
+  // shell's GlobalKey twice.
+  final retainedProfile = userProfileAsync.value;
+  final holdsAccountProfile =
+      retainedProfile != null && retainedProfile.uid == uidAsync.value;
   final isBlockedOnProfile =
       !isHostApp &&
       uidAsync.hasValue &&
       uidAsync.value != null &&
-      (userProfileAsync.isLoading ||
-          (userProfileAsync.hasError && userProfileAsync.value == null));
+      ((userProfileAsync.isLoading && !holdsAccountProfile) ||
+          (userProfileAsync.hasError && retainedProfile == null));
 
   if (isWaitingOnAuth || isBlockedOnProfile) {
     if (!isHostApp &&

@@ -19,7 +19,7 @@ class FormatsCourtRow extends StatelessWidget {
   final int index;
   final List<String> players;
 
-  /// Doubles: the partnership across the net. Empty for singles.
+  /// Doubles: the partnership across the net. Empty for one-on-one games.
   final List<String> opponents;
 
   /// The time left in the game: "9:40 left".

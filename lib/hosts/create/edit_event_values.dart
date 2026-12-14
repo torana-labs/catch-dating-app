@@ -392,7 +392,7 @@ Set<CreateProblem> editPolicyProblems(
 // ---- the admission fields, shared by create and edit ----
 
 /// Who can book. Leaving open capacity turns cohort caps off; leaving
-/// balanced singles turns demand pricing off.
+/// balanced mix turns demand pricing off.
 EventDraft editDraftWithAdmission(
   EventDraft draft,
   EventAdmissionPreset preset,

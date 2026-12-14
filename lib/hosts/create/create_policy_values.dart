@@ -180,7 +180,7 @@ PrivateEventAdmissionTerms createAdmissionTerms(
 }
 
 /// The admission preset the preferences command stores for [draft]: one of
-/// open capacity, invite only, balanced singles and fixed cohort caps. A
+/// open capacity, invite only, balanced mix and fixed cohort caps. A
 /// request-to-join format is open capacity that asks the host first; an
 /// event sold elsewhere is open capacity or invite only.
 String createPreferencePreset(EventDraft draft) {
