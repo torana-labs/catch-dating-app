@@ -49,7 +49,7 @@
         "hostOrganizerSalesScreen"
       ],
       "file": "lib/hosts/organizer/sales_screen.dart",
-      "symbol": "HostSalesScreen",
+      "symbol": "_HostSalesScreenState",
       "family": "pushed-route",
       "expression": "CatchScreen",
       "bodyGeometry": "standard",

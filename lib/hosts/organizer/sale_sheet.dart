@@ -52,11 +52,10 @@ class HostSaleSheet extends StatelessWidget {
       badgeTone: badge?.tone ?? CatchBadgeTone.neutral,
       footer: paymentId == null
           ? null
-          : CatchButton(
+          : CatchButton.sheet(
               key: const ValueKey<String>('host-sale-copy-id'),
+              role: CatchButtonEmphasis.alternative,
               label: l10n.hostSaleCopyPaymentId,
-              variant: CatchButtonVariant.secondary,
-              fullWidth: true,
               onPressed: () => _copy(context, paymentId),
             ),
       child: CatchSection.containedRows(
