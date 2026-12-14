@@ -125,9 +125,9 @@ test("an issued bill is emailed to the owner's verified address and pushed " +
   const push = pushes[0] as admin.messaging.TokenMessage;
   // The push stays store-safe: no web link, no amount.
   assert.doesNotMatch(JSON.stringify(push), /https?:|host\/billing|₹/u);
-  assert.equal(push.notification?.title, "Catch bill issued");
+  assert.equal(push.notification?.title, `${BRAND.name} bill issued`);
   assert.equal(push.notification?.body,
-    "Your Catch bill for 9 Nov – 8 Dec 2026 has been issued.");
+    `Your ${BRAND.name} bill for 9 Nov – 8 Dec 2026 has been issued.`);
   assert.ok(!/₹|https?:/u.test(JSON.stringify(push)));
   assert.equal(push.data?.appRole, "host");
   assert.equal(push.data?.type, "organizerBillIssued");
@@ -216,7 +216,8 @@ test("a tools-only bill says so and the reminder names its due date", () => {
     OrganizerBillNoticeDocument,
   from: `billing@${BRAND.senders.emailDomain}`, to: "owner@example.com",
   nowMillis: end});
-  assert.match(email.subject, /^Reminder: Catch bill 2026-27\/031 is due /u);
+  assert.ok(email.subject.startsWith(
+    `Reminder: ${BRAND.name} bill 2026-27/031 is due `));
   assert.match(email.text, /Tools-only plan for this billing cycle/u);
   assert.match(email.text, /Amount: ₹5,000/u);
 });
@@ -238,13 +239,13 @@ test("the Razorpay invoice carries the bill, no Razorpay notifications and " +
   assert.equal(created.sms_notify, 0);
   assert.equal(created.partial_payment, 0);
   assert.deepEqual(created.line_items, [{name:
-    "Catch ticketing commission, billing cycle 1", amount: 7_000,
+    `${BRAND.name} ticketing commission, billing cycle 1`, amount: 7_000,
   currency: "INR", quantity: 1}]);
   assert.match(String(created.receipt), /^2026-27\/031-[0-9a-f]{6}$/u);
   assert.deepEqual(await client.fetch("inv_abc"), {status: "paid",
     amountPaid: 7_000, billId: "org_c2026-11-09", project: "catch-test"});
   assert.equal(invoiceLineName({...sentBill, periodKind: undefined,
-    month: "2026-10"}), "Catch ticketing commission, 2026-10");
+    month: "2026-10"}), `${BRAND.name} ticketing commission, 2026-10`);
 });
 
 class FakeInvoices implements BillInvoiceClient {

@@ -87,7 +87,6 @@ export const notCalledByCi = {
   ".github/workflows/mobile-production.yml": "release: dispatch only",
   ".github/workflows/nx-shadow.yml": "its own pull_request, merge_group and main push triggers run it",
   ".github/workflows/observability-evidence.yml": "operations: dispatch only",
-  ".github/workflows/ops-seed-environment.yml": "operations: dispatch only",
   ".github/workflows/package-golden-baselines.yml": "maintenance: dispatch only",
   ".github/workflows/play-signing-fingerprints.yml": "operations: dispatch only",
   ".github/workflows/pr-closed-cancel.yml": "its own pull_request (closed) trigger",

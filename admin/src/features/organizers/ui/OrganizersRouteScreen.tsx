@@ -42,6 +42,9 @@ function PageRoute({canChangeTerms, onNavigate, organizerId, renderBills, render
         moneyBills: tab === "money" && renderBills ? renderBills(organizerId) : null,
         onCheckForEvents: () => void controller.checkForEvents(),
         isCheckingForEvents: controller.isCheckingForEvents,
+        eventLinks: controller.eventLinks,
+        onEventLinksChanged: controller.setEventLinks,
+        eventLinksError: controller.eventLinksError,
         onBack: () => onNavigate("/organizers"),
         onTabChanged: (next) => onNavigate(next === "overview" ? base : `${base}/${next}`),
         onOpenEvent: (source, eventId) => onNavigate(source === "catch" ?

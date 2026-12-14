@@ -310,7 +310,7 @@ test("repository parity excludes source-exported dormant scheduled Functions", (
     path.join(repoRoot, "functions/src/index.ts"),
     [
       'export {callable} from "./callable";',
-      'export {expireEventWaitlistOffers} from "./expireEventWaitlistOffers";',
+      'export {expireEventRehearsals} from "./expireEventRehearsals";',
       "",
     ].join("\n"),
   );
@@ -319,8 +319,8 @@ test("repository parity excludes source-exported dormant scheduled Functions", (
     "export const callable = true;\n",
   );
   fs.writeFileSync(
-    path.join(repoRoot, "functions/src/expireEventWaitlistOffers.ts"),
-    "export const expireEventWaitlistOffers = true;\n",
+    path.join(repoRoot, "functions/src/expireEventRehearsals.ts"),
+    "export const expireEventRehearsals = true;\n",
   );
 
   const inventory = loadRepositoryInventory(repoRoot);
@@ -463,14 +463,14 @@ test("runDeployParity checks a newer client checkout against the deployed invent
           ok: false,
           callables: [],
           references: new Map(),
-          dormantReferences: ["expireEventWaitlistOffers"],
+          dormantReferences: ["expireEventRehearsals"],
           undeclaredInvocations: [],
         }),
         format: formatClientCallableReport,
       },
     }),
     (error) => error.exitCode === 64 &&
-      /expireEventWaitlistOffers/u.test(error.message),
+      /expireEventRehearsals/u.test(error.message),
   );
   assert.throws(
     () => runDeployParity({

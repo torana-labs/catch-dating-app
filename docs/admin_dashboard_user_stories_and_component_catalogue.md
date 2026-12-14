@@ -61,9 +61,10 @@ Files inspected:
 - `admin/src/features/events/ui/EventPublishingScreen.tsx`
 - `admin/src/features/safety/api/accessReviewRepository.ts`
 - `admin/src/features/safety/controllers/useAccessReviewController.ts`
-- `admin/src/features/users/api/userAnalyticsRepository.ts`
-- `admin/src/features/users/controllers/useUserAnalyticsController.ts`
-- `admin/src/features/users/ui/UserAnalyticsScreen.tsx`
+- `admin/src/features/people/api/peopleRepository.ts`
+- `admin/src/features/people/controllers/usePeopleSearchController.ts`
+- `admin/src/features/people/controllers/usePersonActivityController.ts`
+- `admin/src/features/people/ui/PeopleScreen.tsx`
 - `admin/src/features/system/api/systemRepository.ts`
 - `admin/src/features/system/controllers/useSystemController.ts`
 - `admin/src/features/system/controllers/systemHealth.ts`
@@ -142,7 +143,7 @@ placeholder screen structure.
 | Inbox | `features/inbox` | `adminListInboxItems` and `adminGetInboxItem` read the inbox read model; decisions use each record type's own callable; stuck nominations start again through `adminNominateOrganizer` | decide listings, imported events, claims, enquiries and launch access; fill in or dismiss stuck nominations | Inbox queue and inspector |
 | Organizers | `features/organizers` | canonical `organizers/{id}` plus `clubs/{id}` compatibility list/detail and bounded claims queue via admin callables | URL-owned Directory/Claims, receive an Intake draft handoff, inspect one record, edit governed enum and launch-market fields, follow field-targeted blockers and evidence-checklist tasks, diff, validate, save, publish/index through dedicated callable, review one claim | Complete approved canonical publishing workflow; Intake can scaffold a hidden draft but cannot publish, index, crawl, or assign ownership |
 | Events | `features/events` | canonical `events/{id}` list/detail and bounded `externalEvents/{id}` supply | URL-owned canonical/external workspaces, URL filters, safe listing edits, backed performance, audited external-event takedown | Complete approved event workflow; external point read, organizer-owned lifecycle mutations, and Intake handoff remain contract-first |
-| Users | `features/users` | one exact-UID `adminGetUserAnalytics` aggregate response | validate exact UID, mask prior UID while loading, inspect four outcomes and accessible activity summary with explicit missing/forbidden/stale/partial states | Complete approved read-only analytics lookup; broad identity search and account, safety, payment, or support actions remain absent |
+| People | `features/people` | `adminSearchPeople` over the people index; for owners, one person's `adminGetUserAnalytics` report | search by name, phone or user id (a pasted `users/{uid}` or `uid:{uid}` matches exactly); an owner loads the person's activity over a range by day, week or month | Account actions live in Safety; activity is owner-only and read-only |
 | Money | `features/money` | `adminManagePaymentIssues` and `adminManageOrganizerBills` | work payment issues, confirm a booking through the payment processor's reconcile, issue bills, record reminders and payments, write off | Refunds happen in the organizer's Razorpay and are recorded here; reminders are recorded, not sent |
 | Marketplace | `features/marketplace` | `adminGetMarketplace` over the analytics warehouse | read events, fill, no-shows, returning guests, bookings each week and quiet organizers over a range and city; open an organizer | Per-organizer and per-event analytics stay out; Data quality keeps the host-analytics source |
 | Finance | `features/finance` | `adminGetFinanceMonth`, `adminManagePlatformCosts`, `adminExportMoneyLedger` | read the month line by line, enter costs by hand, download the ledger for the accountant | What's left over is before salaries; ticket sales are organizers' money and stay out of the ledger |
@@ -602,7 +603,7 @@ Recommended next work:
   `externalEvents/{id}` after preflight validation and keeps external booking
   outbound-only.
 
-### Users
+### People
 
 As support/safety/growth ops, I need a user lookup and risk/value profile so I
 can resolve account issues and understand marketplace quality.
@@ -617,33 +618,24 @@ Acceptance criteria:
 
 Current adherence:
 
-- Good: the tab is feature-owned under `features/users` and calls
-  `adminGetUserAnalytics` for one selected `users/{uid}`. It surfaces
-  user-safe summary cards, trend buckets, connection/profile aggregates,
-  coaching refs, data-quality rows, and the read-only/audit boundary.
-- Good: sample mode includes a deterministic `user-1` response, so the tab can
-  be reviewed without BigQuery or live admin credentials.
-- Good: `adminGetUserAnalytics` now has an explicit rate-limit entry.
-- Good: the Users tab input normalizes exact `users/{uid}`, `uid:{uid}`, or raw
-  uid values into the selected user scope; the duplicate shell lookup is gone.
-- Partial: the Users tab now renders the exact lookup contract, normalized
-  target path, allowed aggregate sources, unavailable domains, and blocked
-  actions so operators do not confuse UID analytics lookup with identity search
-  or account support tooling.
-- Good: the route wrapper now delegates its rendered body to registered
-  `UserAnalyticsWorkspace`, giving Storybook deterministic route/workspace
-  coverage for lookup contract, aggregate report, and read-only mutation
-  boundary without running live query fetches in previews.
-- Weak: there is no user identity lookup by email, phone, or name, account
-  status, moderation history, payment history, attendance roster, support
-  notes, or audited user mutation path in this tab.
+- Good: People (`features/people`) searches by name, phone or user id through
+  `adminSearchPeople`, which logs every search. A pasted `users/{uid}` or
+  `uid:{uid}` is sent as the bare id, so it matches exactly.
+- Good (#1553): the old Users page retired into People. For an owner, the
+  person beside the results shows their activity from `adminGetUserAnalytics`,
+  loaded on request: headline numbers, the four series by period on
+  `CatchBarIndicator` with the data as a table, totals, report scope, coaching
+  references and data quality. Other roles never see it and never call it.
+- Good: sample mode answers both reads, so People can be reviewed without
+  BigQuery or live admin credentials.
+- Weak: account status history, moderation history, payment history,
+  attendance, support notes and audited user mutations are not in People;
+  account actions open Safety.
 
 Recommended next work:
 
-- Add a role-scoped admin user lookup callable before exposing email/phone/name
-  search or profile details.
-- Keep account, safety, and payment mutations out of Users until each action has
-  an audited callable and clear owning workflow.
+- Keep account, safety, and payment mutations out of People until each action
+  has an audited callable and clear owning workflow.
 
 ### Finance
 

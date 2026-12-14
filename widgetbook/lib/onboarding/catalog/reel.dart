@@ -185,7 +185,7 @@ Widget welcomeReelRowStates(BuildContext context) {
             height: WidgetbookPreviewLayout.onboardingReelRowPreviewHeight,
             child: WelcomeReelRow(
               viewportWidth: 320,
-              phrase: WelcomePhrase('the sunset 5K', ActivityKind.socialRun),
+              phrase: WelcomePhrase('out more', ActivityKind.running),
               phraseIndex: welcomeLandingIndex,
               rowIndex: 2,
               trackOffset: 0,

@@ -85,7 +85,7 @@ function whoCanJoin(event: AdminEventDetails): string {
 
 /** The form: what guests read and the format; the organizer's own terms are shown, not edited. */
 function EventPageEditorForm({editor}: {editor: EventPageEditorController}) {
-  const {event, form, update} = editor;
+  const {diffRows, event, form, issues, update} = editor;
   if (!event || !form) {
     return <CatchLegacyText as="p" color="ink2" variant="bodyM">Loading the event</CatchLegacyText>;
   }
@@ -162,9 +162,12 @@ function EventPageEditorForm({editor}: {editor: EventPageEditorController}) {
       </CatchSection>
       <CatchSection dividers="none" title="Why this change">
         <CatchField
-          helperText="Kept in History. Guests never see it."
+          errorText={issues.find((issue) => issue.id === "review-note")?.detail}
+          helperText={diffRows.length > 0 ? "Save needs this note. Kept in History; guests never see it." :
+            "Kept in History. Guests never see it."}
           maxLines={2}
           onChanged={(value) => update("reviewNote", value)}
+          required={diffRows.length > 0}
           recipe="input"
           title="Note for the team"
           value={form.reviewNote}

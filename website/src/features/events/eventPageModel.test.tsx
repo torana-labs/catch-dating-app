@@ -1,4 +1,5 @@
 import {describe, expect, it} from "vitest";
+import {brand} from "@catch/brand";
 import {
   bareEventPage,
   eventPageFixtureNow,
@@ -48,9 +49,9 @@ describe("buildEventPageView", () => {
       ["Ananya K.", "Nov 2026", true], ["Nikhil J.", "Oct 2026", true],
     ]);
     expect(full.more?.cards.map((card) => [card.label, card.meta, card.ground])).toEqual([
-      ["Sun 29 Nov · 6:30 AM", "Free · On Catch", "paper"],
+      ["Sun 29 Nov · 6:30 AM", `Free · On ${brand.name}`, "paper"],
       ["Sat 5 Dec · 5:30 PM", "₹799 · Luma", "indigo"],
-      ["Wed 9 Dec · 7:00 PM", "Free · On Catch", "mint"],
+      ["Wed 9 Dec · 7:00 PM", `Free · On ${brand.name}`, "mint"],
     ]);
     expect(full.booking).toEqual({kind: "catch", eventId: "salt-air-15k-training", open: true});
   });

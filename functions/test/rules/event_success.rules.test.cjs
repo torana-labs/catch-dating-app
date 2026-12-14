@@ -265,18 +265,13 @@ describe("firestore.rules", () => {
       }
     });
 
-    it("keeps close-out and guest history server-written", async () => {
+    it("keeps close-out server-written", async () => {
       await seed(["organizers", "club-1"], organizer());
       await seed(["events", "event-1"], event());
       await seed(["eventCloseOuts", "event-1"], {
         eventId: "event-1", organizerId: "club-1", revision: 1,
         thankYou: null, openStayInTouchPicks: true, noShowNote: false,
         updatedByUid: "host-1", updatedAtMs: 1,
-      });
-      await seed(["eventSuccessGuestHistory", "event-1_runner-1"], {
-        eventId: "event-1", organizerId: "club-1", uid: "runner-1",
-        unitOutcome: "score", standingsRevision: 1, rounds: [],
-        finalStanding: null, updatedAtMs: 1, expiresAt: new Date(1),
       });
 
       const host = authedDb("host-1");
@@ -289,16 +284,6 @@ describe("firestore.rules", () => {
         noShowNote: true,
       }));
       await assertFails(getDocs(collection(host, "eventCloseOuts")));
-
-      // Closed to every client until the game history screen ships (#2501).
-      await assertFails(getDoc(doc(authedDb("runner-1"),
-        "eventSuccessGuestHistory", "event-1_runner-1")));
-      await assertFails(getDoc(doc(authedDb("runner-2"),
-        "eventSuccessGuestHistory", "event-1_runner-1")));
-      await assertFails(getDoc(doc(host, "eventSuccessGuestHistory",
-        "event-1_runner-1")));
-      await assertFails(setDoc(doc(authedDb("runner-1"),
-        "eventSuccessGuestHistory", "event-1_runner-1"), {uid: "runner-1"}));
     });
 
     it("allows hosts and active participants to read event success plans", async () => {

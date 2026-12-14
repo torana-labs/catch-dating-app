@@ -7,6 +7,7 @@ import 'package:catch_dating_app/contexts/live/domain/event_assistance_runtime_r
 import 'package:catch_dating_app/contexts/live/domain/event_assistance_runtime_scope.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_assistance_runtime_sender.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_assistance_runtime_setting.dart';
+import 'package:catch_kernel/brand.dart';
 import 'package:catch_test_support/contract_schemas.dart';
 import 'package:catch_test_support/repo_file.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
@@ -50,7 +51,7 @@ void main() {
       final f = fixture();
       final view = readFixture(f);
       expect(view.senderSetup!.choices.map((c) => c.displayName), [
-        'Catch',
+        Brand.name,
         'Fixture organizer',
         'Catch event updates',
       ]);

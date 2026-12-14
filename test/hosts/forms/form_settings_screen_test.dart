@@ -5,8 +5,9 @@ import 'package:catch_dating_app/contexts/forms/domain/forms/host_form_logic.dar
 import 'package:catch_dating_app/contexts/forms/domain/forms/host_form_payment.dart';
 import 'package:catch_dating_app/contexts/forms/domain/forms/host_form_summary.dart';
 import 'package:catch_dating_app/hosts/forms/form_settings_screen.dart';
-import 'package:catch_dating_app/hosts/presentation/forms/host_form_payment_controller.dart';
-import 'package:catch_dating_app/hosts/presentation/forms/host_forms_controller.dart';
+import 'package:catch_dating_app/hosts/forms/host_form_payment_controller.dart';
+import 'package:catch_dating_app/hosts/forms/host_forms_controller.dart';
+import 'package:catch_kernel/brand.dart';
 import 'package:catch_l10n/generated/app_localizations.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_platform/theme/app_theme.dart';
@@ -28,7 +29,7 @@ void main() {
       (w) => w is CatchField && w.title == 'Offer updates from this organizer',
     );
     final platform = find.byWidgetPredicate(
-      (w) => w is CatchField && w.title == 'Offer updates from Catch',
+      (w) => w is CatchField && w.title == 'Offer updates from ${Brand.name}',
     );
     expect(organizer, findsOneWidget);
     expect(platform, findsOneWidget);

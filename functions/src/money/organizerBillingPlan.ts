@@ -40,6 +40,7 @@ import {
 } from "./billPaymentLinks";
 import {trialAnchorsFromFacts, trialWindow} from "./hostTrial";
 import {readMoneySettings} from "./moneySettings";
+import {BRAND} from "../shared/generated/brand";
 
 /**
  * The tools-only plan (#1126): a host is billed for tools-only OR ticketing in
@@ -171,7 +172,7 @@ async function readTerms(db: Db, organizerId: string):
     organizerId}));
   if (!terms) {
     throw new HttpsError("failed-precondition",
-      "Catch's prices are not set up yet. Try again later.");
+      `${BRAND.name}'s prices are not set up yet. Try again later.`);
   }
   return terms;
 }

@@ -45,26 +45,6 @@
       "componentId": "catch.typography"
     },
     {
-      "id": "shared_admin_field_grid",
-      "kind": "shared-primitive",
-      "owner": "shared/ui",
-      "source": "admin/src/shared/ui/AdminPrimitives/data.tsx",
-      "exportName": "AdminFieldGrid",
-      "css": [
-        "admin/src/styles.css"
-      ],
-      "preview": {
-        "status": "ready",
-        "story": "admin/src/stories/AdminPrimitives.stories.tsx",
-        "exportName": "AdminFieldGridStory",
-        "states": [
-          "two-column",
-          "three-column"
-        ]
-      },
-      "notes": "Shared admin UI primitive with deterministic preview coverage in admin/src/stories/AdminPrimitives.stories.tsx."
-    },
-    {
       "id": "shared_admin_form",
       "kind": "shared-primitive",
       "owner": "shared/ui",
@@ -176,8 +156,8 @@
     },
     {
       "id": "shared_alert_row",
-      "kind": "shared-primitive",
-      "owner": "shared/ui",
+      "kind": "feature-component",
+      "owner": "features/marketing",
       "source": "admin/src/shared/ui/AdminPrimitives/data.tsx",
       "exportName": "AlertRow",
       "css": [
@@ -194,7 +174,7 @@
           "blocked"
         ]
       },
-      "notes": "Shared admin UI primitive with deterministic preview coverage in admin/src/stories/AdminPrimitives.stories.tsx. Phase 7d: Inline alert with icon, title, message and tone: CatchBanner, whose aliases include InlineAlert.",
+      "notes": "Admin UI part, rendered only by features/marketing since the old Users page retired (#1553); awaits its D18 move into @catch/web-ui. It has deterministic preview coverage in admin/src/stories/AdminPrimitives.stories.tsx. Phase 7d: Inline alert with icon, title, message and tone: CatchBanner, whose aliases include InlineAlert.",
       "componentId": "catch.banner"
     },
     {
@@ -294,30 +274,6 @@
       "componentId": "catch.section"
     },
     {
-      "id": "shared_quality_list",
-      "kind": "shared-primitive",
-      "owner": "shared/ui",
-      "source": "admin/src/shared/ui/AdminPrimitives/data.tsx",
-      "exportName": "QualityList",
-      "css": [
-        "admin/src/styles.css"
-      ],
-      "preview": {
-        "status": "ready",
-        "story": "admin/src/stories/AdminPrimitives.stories.tsx",
-        "exportName": "QualityListStory",
-        "states": [
-          "rows"
-        ]
-      },
-      "notes": "Shared admin UI primitive with deterministic preview coverage in admin/src/stories/AdminPrimitives.stories.tsx.",
-      "comparedWith": [
-        "catch.journey_steps",
-        "catch.form_step_list"
-      ],
-      "comparisonReason": "Unordered container of quality and alert rows; not a numbered journey, and it neither navigates form sections nor reports their completion like CatchFormStepList."
-    },
-    {
       "id": "shared_quality_row",
       "kind": "shared-primitive",
       "owner": "shared/ui",
@@ -346,8 +302,8 @@
     },
     {
       "id": "shared_segmented_control",
-      "kind": "shared-primitive",
-      "owner": "shared/ui",
+      "kind": "feature-component",
+      "owner": "features/marketing",
       "source": "admin/src/shared/ui/AdminPrimitives/actions.tsx",
       "css": [
         "admin/src/styles.css"
@@ -361,7 +317,7 @@
           "disabled-option"
         ]
       },
-      "notes": "Shared admin UI primitive with deterministic preview coverage in admin/src/stories/AdminPrimitives.stories.tsx.",
+      "notes": "Admin UI part, rendered only by features/marketing since the old Users page retired (#1553); awaits its D18 move into @catch/web-ui. It has deterministic preview coverage in admin/src/stories/AdminPrimitives.stories.tsx.",
       "exportName": "SegmentedControl",
       "componentId": "catch.chip.field"
     },

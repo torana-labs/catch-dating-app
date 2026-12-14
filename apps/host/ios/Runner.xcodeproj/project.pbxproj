@@ -693,7 +693,7 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = C0DE04280000000000000001 /* Profile.xcconfig */;
 			buildSettings = {
-				APP_DISPLAY_NAME = Catch;
+				APP_DISPLAY_NAME = Outmore;
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_ENTITLEMENTS = Runner/Runner.entitlements;
@@ -912,7 +912,7 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 8BFBCF56F2835F3D8DABA28E /* Release-host-dev.xcconfig */;
 			buildSettings = {
-				APP_DISPLAY_NAME = "Catch Host Dev";
+				APP_DISPLAY_NAME = "Outmore Host Dev";
 				ASSETCATALOG_COMPILER_APPICON_NAME = "AppIcon-host-dev";
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CATCH_APP_TARGET_ID = "host-dev";
@@ -936,7 +936,7 @@
 					"@executable_path/Frameworks",
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = com.catchdates.host.dev;
-				PRODUCT_NAME = "Catch Host Dev";
+				PRODUCT_NAME = "Outmore Host Dev";
 				SDKROOT = iphoneos;
 				SWIFT_OBJC_BRIDGING_HEADER = "Runner/Runner-Bridging-Header.h";
 				SWIFT_VERSION = 5.0;
@@ -970,7 +970,7 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 02F1ACA8AC16354E36199854 /* Debug-host-dev.xcconfig */;
 			buildSettings = {
-				APP_DISPLAY_NAME = "Catch Host Dev";
+				APP_DISPLAY_NAME = "Outmore Host Dev";
 				ASSETCATALOG_COMPILER_APPICON_NAME = "AppIcon-host-dev";
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CATCH_APP_TARGET_ID = "host-dev";
@@ -994,7 +994,7 @@
 					"@executable_path/Frameworks",
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = com.catchdates.host.dev;
-				PRODUCT_NAME = "Catch Host Dev";
+				PRODUCT_NAME = "Outmore Host Dev";
 				SDKROOT = iphoneos;
 				SWIFT_OBJC_BRIDGING_HEADER = "Runner/Runner-Bridging-Header.h";
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
@@ -1083,7 +1083,7 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = EBCC7C75187FFFA4146BAB3A /* Profile-host-prod.xcconfig */;
 			buildSettings = {
-				APP_DISPLAY_NAME = "Catch Host";
+				APP_DISPLAY_NAME = "Outmore Host";
 				ASSETCATALOG_COMPILER_APPICON_NAME = "AppIcon-host-prod";
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CATCH_APP_TARGET_ID = "host-prod";
@@ -1107,7 +1107,7 @@
 					"@executable_path/Frameworks",
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = com.catchdates.host;
-				PRODUCT_NAME = "Catch Host";
+				PRODUCT_NAME = "Outmore Host";
 				SDKROOT = iphoneos;
 				SWIFT_OBJC_BRIDGING_HEADER = "Runner/Runner-Bridging-Header.h";
 				SWIFT_VERSION = 5.0;
@@ -1121,7 +1121,7 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = DAF9DBD51232814A5EBDCE9E /* Profile-host-dev.xcconfig */;
 			buildSettings = {
-				APP_DISPLAY_NAME = "Catch Host Dev";
+				APP_DISPLAY_NAME = "Outmore Host Dev";
 				ASSETCATALOG_COMPILER_APPICON_NAME = "AppIcon-host-dev";
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CATCH_APP_TARGET_ID = "host-dev";
@@ -1145,7 +1145,7 @@
 					"@executable_path/Frameworks",
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = com.catchdates.host.dev;
-				PRODUCT_NAME = "Catch Host Dev";
+				PRODUCT_NAME = "Outmore Host Dev";
 				SDKROOT = iphoneos;
 				SWIFT_OBJC_BRIDGING_HEADER = "Runner/Runner-Bridging-Header.h";
 				SWIFT_VERSION = 5.0;
@@ -1270,7 +1270,7 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 9740EEB21CF90195004384FC /* Debug.xcconfig */;
 			buildSettings = {
-				APP_DISPLAY_NAME = Catch;
+				APP_DISPLAY_NAME = Outmore;
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_ENTITLEMENTS = Runner/Runner.entitlements;
@@ -1296,7 +1296,7 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 7AFA3C8E1D35360C0083082E /* Release.xcconfig */;
 			buildSettings = {
-				APP_DISPLAY_NAME = Catch;
+				APP_DISPLAY_NAME = Outmore;
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_ENTITLEMENTS = Runner/Runner.entitlements;
@@ -1362,7 +1362,7 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 1BDA008A507212160ACBF050 /* Debug-host-prod.xcconfig */;
 			buildSettings = {
-				APP_DISPLAY_NAME = "Catch Host";
+				APP_DISPLAY_NAME = "Outmore Host";
 				ASSETCATALOG_COMPILER_APPICON_NAME = "AppIcon-host-prod";
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CATCH_APP_TARGET_ID = "host-prod";
@@ -1386,7 +1386,7 @@
 					"@executable_path/Frameworks",
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = com.catchdates.host;
-				PRODUCT_NAME = "Catch Host";
+				PRODUCT_NAME = "Outmore Host";
 				SDKROOT = iphoneos;
 				SWIFT_OBJC_BRIDGING_HEADER = "Runner/Runner-Bridging-Header.h";
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
@@ -1400,7 +1400,7 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = D05F5D4243D788B87DD011A1 /* Release-host-prod.xcconfig */;
 			buildSettings = {
-				APP_DISPLAY_NAME = "Catch Host";
+				APP_DISPLAY_NAME = "Outmore Host";
 				ASSETCATALOG_COMPILER_APPICON_NAME = "AppIcon-host-prod";
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CATCH_APP_TARGET_ID = "host-prod";
@@ -1424,7 +1424,7 @@
 					"@executable_path/Frameworks",
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = com.catchdates.host;
-				PRODUCT_NAME = "Catch Host";
+				PRODUCT_NAME = "Outmore Host";
 				SDKROOT = iphoneos;
 				SWIFT_OBJC_BRIDGING_HEADER = "Runner/Runner-Bridging-Header.h";
 				SWIFT_VERSION = 5.0;

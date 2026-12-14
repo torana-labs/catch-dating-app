@@ -43,6 +43,7 @@ import {
   reportDeadlines,
   safetyReasonFor,
 } from "./safetyPolicy";
+import {BRAND} from "../shared/generated/brand";
 
 export interface ReportingDeps {
   firestore: () => FirebaseFirestore.Firestore;
@@ -222,7 +223,8 @@ export async function reportGuestHandler(
   const settings = await readSafetySettings(db);
   if (!settings.organizerReports) {
     throw new HttpsError("failed-precondition",
-      "Reporting guests is switched off. Write to Catch support instead.");
+      `Reporting guests is switched off. Write to ${BRAND.name} support ` +
+      "instead.");
   }
   if (data.eventId) {
     const eventSnap = await db.collection("events").doc(data.eventId).get();

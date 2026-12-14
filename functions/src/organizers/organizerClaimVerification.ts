@@ -51,6 +51,7 @@ import {
   type VerificationPurposeId,
   type VerifiedProof,
 } from "./identityVerification/purposes";
+import {BRAND} from "../shared/generated/brand";
 
 type ClaimMethod = StartOrganizerClaimVerificationCallablePayload["method"];
 // The receipt also records nomination replies (instagramInboundRouter.ts);
@@ -640,7 +641,7 @@ export function claimReplyText(
 ): string | null {
   switch (outcome) {
   case "verified":
-    return "Thanks, that's you. Your page on Catch is now yours. " +
+    return `Thanks, that's you. Your page on ${BRAND.name} is now yours. ` +
       "Go back to the claim page to set it up.";
   case "wrongSender":
     return `This code is for @${proofTarget}. Send it from that account ` +

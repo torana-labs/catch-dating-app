@@ -2,8 +2,9 @@ import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:catch_dating_app/contexts/forms/domain/forms/host_form_payment.dart';
-import 'package:catch_dating_app/hosts/presentation/forms/host_form_payment_controller.dart';
+import 'package:catch_dating_app/hosts/forms/host_form_payment_controller.dart';
 import 'package:catch_dating_app/hosts/presentation/payments/host_razorpay_connection_section.dart';
+import 'package:catch_kernel/brand.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/catch_test_fonts.dart';
@@ -46,7 +47,7 @@ void main() {
         );
         expect(find.text('Guests pay you directly'), findsOneWidget);
         expect(
-          find.textContaining('Catch never holds your money'),
+          find.textContaining('${Brand.name} never holds your money'),
           findsOneWidget,
         );
         expect(

@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:catch_kernel/activity_taxonomy.dart';
+import 'package:catch_kernel/brand.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/analytics/app_analytics.dart';
 import 'package:catch_platform/routing/route_contract.dart' as app_router;
@@ -427,7 +428,10 @@ class WelcomeFocusText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => CatchWelcomeText.focus(
-    brandLabel: context.l10n.onboardingWelcomePageTextCatch,
+    // The static mark is the wordmark; the reel leads with its verb.
+    brandLabel: showBrandUnderscore
+        ? Brand.name
+        : context.l10n.onboardingWelcomePageTextCatch,
     catchColor: catchColor,
     maxWidth: maxWidth,
     phrase: phrase,

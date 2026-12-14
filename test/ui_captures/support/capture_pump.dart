@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:catch_l10n/l10n.dart';
@@ -9,6 +10,7 @@ import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -177,6 +179,7 @@ Future<void> _pumpCaptureFrame(WidgetTester tester) async {
   // second-order animation one bounded beat so dark captures record the settled
   // token colors instead of a light/dark midpoint.
   await pumpFeatureUiFor(tester, CatchMotion.base);
+  await _matchStatusBarToScreen(tester);
 }
 
 /// The fragment's box on the captured screen, in points, with its padding.
@@ -349,25 +352,153 @@ Widget _frame({
 
 /// Lays a clean status bar over the top safe area for devices that show one,
 /// so marketing captures read as a phone screen rather than a blank inset.
+/// The bar starts in the theme's colour; once the screen settles,
+/// [_matchStatusBarToScreen] picks white or black from what sits under it.
 Widget _withStatusBar(CaptureDevice device, Brightness brightness, Widget app) {
   if (!device.showsStatusBar || device.safeArea.top <= 0) return app;
-  return Stack(
-    textDirection: TextDirection.ltr,
-    children: [
-      Positioned.fill(child: app),
-      Positioned(
-        top: 0,
-        left: 0,
-        right: 0,
-        height: device.safeArea.top,
-        child: CaptureStatusBar(
-          color: brightness == Brightness.dark
-              ? const Color(0xFFFFFFFF)
-              : const Color(0xFF000000),
-        ),
-      ),
-    ],
+  return CaptureStatusBarFrame(
+    height: device.safeArea.top,
+    themeBrightness: brightness,
+    child: app,
   );
+}
+
+/// The screen with the status bar drawn over its top [height] points.
+class CaptureStatusBarFrame extends StatefulWidget {
+  const CaptureStatusBarFrame({
+    super.key,
+    required this.height,
+    required this.themeBrightness,
+    required this.child,
+  });
+
+  final double height;
+  final Brightness themeBrightness;
+  final Widget child;
+
+  @override
+  State<CaptureStatusBarFrame> createState() => _CaptureStatusBarFrameState();
+}
+
+class _CaptureStatusBarFrameState extends State<CaptureStatusBarFrame> {
+  final _screenKey = GlobalKey();
+  bool? _lightText;
+
+  RenderRepaintBoundary get _screen =>
+      _screenKey.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+
+  void _setLightText(bool lightText) {
+    if (_lightText != lightText) setState(() => _lightText = lightText);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final lightText = _lightText ?? widget.themeBrightness == Brightness.dark;
+    return Stack(
+      textDirection: TextDirection.ltr,
+      children: [
+        Positioned.fill(
+          child: RepaintBoundary(key: _screenKey, child: widget.child),
+        ),
+        Positioned(
+          top: 0,
+          left: 0,
+          right: 0,
+          height: widget.height,
+          child: CaptureStatusBar(
+            color: lightText
+                ? const Color(0xFFFFFFFF)
+                : const Color(0xFF000000),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Picks the status bar colour the way a phone does. First the
+/// [SystemUiOverlayStyle] an app bar or screen annotates at the top of the
+/// screen, which is what Flutter itself reads to style the real status bar.
+/// Without one, the mean luminance of the pixels under the bar decides.
+Future<void> _matchStatusBarToScreen(WidgetTester tester) async {
+  final frames = find.byType(CaptureStatusBarFrame);
+  if (frames.evaluate().isEmpty) return;
+  final state = tester.state<_CaptureStatusBarFrameState>(frames);
+  final screen = state._screen;
+  var lightText = captureStatusBarLightTextFromStyle(_topOverlayStyle(screen));
+  if (lightText == null) {
+    final luminance = await tester.runAsync(
+      () => _meanLuminance(screen, state.widget.height),
+    );
+    if (luminance == null) {
+      throw StateError('Could not read the pixels under the status bar.');
+    }
+    lightText = captureStatusBarLightTextOn(luminance);
+  }
+  state._setLightText(lightText);
+  await tester.pump();
+}
+
+/// The overlay style annotated where the status bar meets the screen, as
+/// RenderView reads it: the top centre, one point down.
+SystemUiOverlayStyle? _topOverlayStyle(RenderRepaintBoundary screen) {
+  final layer = screen.debugLayer;
+  if (layer is! OffsetLayer) return null;
+  return layer.find<SystemUiOverlayStyle>(
+    layer.offset + Offset(screen.size.width / 2, 1),
+  );
+}
+
+/// Whether [style] asks for white status bar text: iOS reads the bar's
+/// background brightness, Android the icons' own brightness. Null when the
+/// style says neither.
+bool? captureStatusBarLightTextFromStyle(SystemUiOverlayStyle? style) {
+  if (style == null) return null;
+  if (style.statusBarBrightness != null) {
+    return style.statusBarBrightness == Brightness.dark;
+  }
+  if (style.statusBarIconBrightness != null) {
+    return style.statusBarIconBrightness == Brightness.light;
+  }
+  return null;
+}
+
+/// White text reads better than black below this relative luminance: the
+/// point where both have the same WCAG contrast against the background.
+const captureStatusBarLuminanceCrossover = 0.179;
+
+/// Whether white text reads better than black on a background of [luminance].
+bool captureStatusBarLightTextOn(double luminance) =>
+    luminance < captureStatusBarLuminanceCrossover;
+
+/// The mean relative luminance of [screen]'s top [height] points.
+Future<double> _meanLuminance(
+  RenderRepaintBoundary screen,
+  double height,
+) async {
+  final image = await screen.toImage();
+  try {
+    final rows = height.ceil().clamp(1, image.height);
+    final bytes = await image.toByteData();
+    if (bytes == null) throw StateError('Failed to read the screen pixels.');
+    var total = 0.0;
+    for (var offset = 0; offset < rows * image.width * 4; offset += 4) {
+      total +=
+          0.2126 * _linear(bytes.getUint8(offset)) +
+          0.7152 * _linear(bytes.getUint8(offset + 1)) +
+          0.0722 * _linear(bytes.getUint8(offset + 2));
+    }
+    return total / (rows * image.width);
+  } finally {
+    image.dispose();
+  }
+}
+
+double _linear(int channel) {
+  final value = channel / 255;
+  return value <= 0.04045
+      ? value / 12.92
+      : math.pow((value + 0.055) / 1.055, 2.4).toDouble();
 }
 
 /// 9:41 with full signal, Wi-Fi and battery, in the layout the web captures'

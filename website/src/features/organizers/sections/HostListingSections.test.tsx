@@ -1,4 +1,5 @@
 import {QueryClient, QueryClientProvider} from "@tanstack/react-query";
+import {brand} from "@catch/brand";
 import {cleanup, render, screen, within} from "@testing-library/react";
 import {afterEach, describe, expect, it, vi} from "vitest";
 import {
@@ -79,17 +80,17 @@ describe("HostListingSections", () => {
       "/events/lantern-15k-22/", "/events/lantern-sun-29/",
     ]);
     expect(events.getByRole("heading", {name: "Coming up"})).toBeTruthy();
-    expect(events.getByText("From Catch and Luma, in one list")).toBeTruthy();
-    expect(events.getAllByText("On Catch")).toHaveLength(4);
+    expect(events.getByText(`From ${brand.name} and Luma, in one list`)).toBeTruthy();
+    expect(events.getAllByText(`On ${brand.name}`)).toHaveLength(4);
     expect(events.getByText("Luma")).toBeTruthy();
   });
 
   it("labels each review Booked on Catch or Unverified and explains the labels", () => {
     const {container} = renderPage(claimedOrganizerPage);
     const reviews = within(container.querySelector("#reviews") as HTMLElement);
-    expect(reviews.getAllByText("Booked on Catch")).toHaveLength(2);
+    expect(reviews.getAllByText(`Booked on ${brand.name}`)).toHaveLength(2);
     expect(reviews.getAllByText("Unverified")).toHaveLength(1);
-    expect(reviews.getByText("Booked on Catch means the reviewer booked through Catch. Unverified reviews are shown, and labelled.")).toBeTruthy();
+    expect(reviews.getByText(`Booked on ${brand.name} means the reviewer booked through ${brand.name}. Unverified reviews are shown, and labelled.`)).toBeTruthy();
     expect(reviews.getByText("from 120 verified reviews")).toBeTruthy();
     expect(reviews.getByText("Kabir")).toBeTruthy();
   });
@@ -111,13 +112,13 @@ describe("HostListingSections", () => {
     expect(screen.getByRole("link", {name: "Something wrong? Tell us"}).getAttribute("href")).toBe("/listings/request/?organizer=harbour-line-run-club");
     // No verified review yet, so no rating anywhere on the page.
     expect(screen.queryByText(/★ ·/u)).toBeNull();
-    expect(screen.getByText("2 reviews, none from a Catch booking yet, so no rating.")).toBeTruthy();
+    expect(screen.getByText(`2 reviews, none from an ${brand.name} booking yet, so no rating.`)).toBeTruthy();
   });
 
   it("labels an unclaimed page in words beside the name, with Claim and Report or remove, and a claimed page with neither", () => {
     renderPage(generatedOrganizerPage);
     const name = screen.getByRole("heading", {level: 1, name: "Harbour Line Run Club"});
-    const tag = screen.getByText("Unclaimed · Not affiliated with Catch. Built from public pages.");
+    const tag = screen.getByText(`Unclaimed · Not affiliated with ${brand.name}. Built from public pages.`);
     const claim = screen.getAllByRole("link", {name: "Claim this page"})[0];
     const report = screen.getByRole("link", {name: "Report or remove this listing"});
     expect(report.textContent).toBe("Report or remove");
@@ -141,7 +142,7 @@ describe("HostListingSections", () => {
 
   it("drops Claim from beside the tag while a claim is reviewed, and keeps the report link", () => {
     renderPage({...generatedOrganizerPage, claim: {...generatedOrganizerPage.claim, state: "claimPending"}});
-    expect(screen.getByText("Unclaimed · Not affiliated with Catch. Built from public pages.")).toBeTruthy();
+    expect(screen.getByText(`Unclaimed · Not affiliated with ${brand.name}. Built from public pages.`)).toBeTruthy();
     expect(screen.queryByRole("link", {name: "Claim this page"})).toBeNull();
     expect(screen.getByText("A claim for this page is being reviewed.")).toBeTruthy();
     expect(screen.getByRole("link", {name: "Report or remove this listing"}).getAttribute("href")).toBe("/listings/request/?organizer=harbour-line-run-club");
@@ -181,7 +182,7 @@ describe("HostListingSections", () => {
     renderPage(noReviewsOrganizerPage);
     expect(screen.getByText("No reviews yet")).toBeTruthy();
     // The rating counts verified reviews only, and the page says so while there is none.
-    expect(screen.getByText("No rating yet. The rating counts only reviews from people who booked on Catch.")).toBeTruthy();
+    expect(screen.getByText(`No rating yet. The rating counts only reviews from people who booked on ${brand.name}.`)).toBeTruthy();
     expect(screen.queryByText(/★ ·/u)).toBeNull();
   });
 

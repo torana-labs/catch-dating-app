@@ -73,10 +73,10 @@
       "count": 1
     },
     "react/forbid-dom-props": {
-      "count": 11
+      "count": 9
     },
     "react/forbid-elements": {
-      "count": 18
+      "count": 16
     }
   },
   "src/shared/ui/AdminPrimitives/forms.tsx": {

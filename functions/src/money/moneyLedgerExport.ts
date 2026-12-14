@@ -27,6 +27,7 @@ import {
 } from "../platform/callables/callable";
 import {adminRoles} from "../platform/callables/policies";
 import type {AdminContext} from "../platform/adminAuth";
+import {BRAND} from "../shared/generated/brand";
 
 /**
  * Catch's ledger for one month, for the accountant's Zoho Books import:
@@ -122,7 +123,7 @@ export async function monthLedgerRows(db: FirebaseFirestore.Firestore,
     rows.push({date: istDate(bill.paidAtMillis), type: "Payment received",
       reference: bill.invoiceNumber ?? bill.billId, party: bill.organizerName,
       description: bill.paidVia === "paymentLink" ?
-        "Paid by Razorpay payment link" : "Marked paid by Catch",
+        "Paid by Razorpay payment link" : `Marked paid by ${BRAND.name}`,
       amountMinor: bill.paidMinor ?? bill.totalMinor, gstMinor: 0,
       status: "paid"});
   }

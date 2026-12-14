@@ -34,15 +34,11 @@ node tool/contracts/check_schema_path_literals.mjs
 echo "==> Checking Firestore rules semantics against schemas"
 node tool/contracts/check_firestore_rules_semantics.mjs
 
-echo "==> Checking demo seed contract validation"
-node --check tool/demo/seed_demo_data.mjs
+echo "==> Checking profile data tool contract validation"
 node --check tool/data/recompute_public_profiles.mjs
 node --check functions/scripts/backfill-profile-thumbnails.cjs
-node --test tool/demo/seed_demo_data_append.test.mjs \
-  tool/demo/seed_demo_data_schema.test.mjs \
-  tool/lib/firebase_project.test.mjs \
+node --test tool/lib/firebase_project.test.mjs \
   tool/data/recompute_public_profiles.test.mjs
-node tool/demo/seed_demo_data.mjs --scenario smoke --json >/dev/null
 
 echo "==> Checking Firestore contract metadata"
 node tool/contracts/check_firestore_contract.mjs
@@ -72,9 +68,6 @@ npm --prefix functions run lint
 echo "==> Running Functions tests"
 npm --prefix functions test
 
-echo "==> Checking seed and Functions profile projection parity"
-node --test tool/data/profile_projection_parity.test.mjs
-
 echo "==> Running Firestore rules emulator tests"
 firebase emulators:exec --project demo-catch-rules --only firestore,storage \
   "npm --prefix functions run test:rules"
@@ -90,7 +83,7 @@ flutter analyze --fatal-infos \
   lib/contexts/organizers/data/organizer_callable_responses.dart \
   lib/contexts/organizers/data/organizer_posts_repository.dart \
   lib/contexts/profiles/data/image_upload_repository.dart \
-  lib/hosts/presentation/organizer_management/create/create_organizer_controller.dart \
+  lib/hosts/onboarding/create_organizer_controller.dart \
   lib/contexts/reviews/data/reviews_repository.dart \
   lib/contexts/reviews/data/review_callable_adapters.dart \
   lib/pages/reviews/reviews_section.dart \

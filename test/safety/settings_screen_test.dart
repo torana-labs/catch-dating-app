@@ -13,6 +13,7 @@ import 'package:catch_dating_app/contexts/safety/data/safety_repository.dart';
 import 'package:catch_dating_app/pages/account/settings_controller.dart';
 import 'package:catch_dating_app/safety/presentation/settings_keys.dart';
 import 'package:catch_dating_app/safety/presentation/settings_screen.dart';
+import 'package:catch_kernel/brand.dart';
 import 'package:catch_platform/analytics/app_analytics.dart';
 import 'package:catch_platform/analytics/host_analytics_choice.dart';
 import 'package:catch_platform/app_config.dart';
@@ -141,7 +142,7 @@ void main() {
     expect(find.text('Privacy policy'), findsNothing);
     expect(find.text('Terms'), findsNothing);
     expect(find.text('1.0.1'), findsOneWidget);
-    expect(find.text('Catch 1.0.1 · made in Bombay'), findsOneWidget);
+    expect(find.text('${Brand.name} 1.0.1 · made in Bombay'), findsOneWidget);
     expect(_topBarMaterial(tester).color, CatchTokens.editorialLight.bg);
   });
 

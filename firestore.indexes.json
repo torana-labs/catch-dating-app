@@ -3431,6 +3431,20 @@
       ]
     },
     {
+      "collectionGroup": "organizerCampaigns",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "status",
+          "mode": "ASCENDING"
+        },
+        {
+          "fieldPath": "updatedAt",
+          "mode": "ASCENDING"
+        }
+      ]
+    },
+    {
       "collectionGroup": "organizerSavedAudiences",
       "queryScope": "COLLECTION",
       "fields": [
@@ -8962,45 +8976,7 @@
       ]
     },
     {
-      "collectionGroup": "eventShareIntents",
-      "fieldPath": "expiresAt",
-      "ttl": true,
-      "indexes": [
-        {
-          "order": "ASCENDING",
-          "queryScope": "COLLECTION"
-        },
-        {
-          "order": "DESCENDING",
-          "queryScope": "COLLECTION"
-        },
-        {
-          "arrayConfig": "CONTAINS",
-          "queryScope": "COLLECTION"
-        }
-      ]
-    },
-    {
       "collectionGroup": "aiFallbackAudit",
-      "fieldPath": "expiresAt",
-      "ttl": true,
-      "indexes": [
-        {
-          "order": "ASCENDING",
-          "queryScope": "COLLECTION"
-        },
-        {
-          "order": "DESCENDING",
-          "queryScope": "COLLECTION"
-        },
-        {
-          "arrayConfig": "CONTAINS",
-          "queryScope": "COLLECTION"
-        }
-      ]
-    },
-    {
-      "collectionGroup": "eventSuccessGuestHistory",
       "fieldPath": "expiresAt",
       "ttl": true,
       "indexes": [

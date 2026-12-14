@@ -86,7 +86,7 @@ void _registerEventSuccessCompanionProfilesTests() {
         scrollable: scroll,
       );
       final safetyConcernToggle = _toggle(
-        'I want Catch to review a safety or comfort concern',
+        'I want ${Brand.name} to review a safety or comfort concern',
       );
       await tester.ensureVisible(safetyConcernToggle);
       await tester.pump();

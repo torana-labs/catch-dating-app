@@ -23,6 +23,8 @@ import {
   SUVBOT_UID,
 } from "./suvbot";
 import {assertValidSuvbotDocument} from "./suvbotDocValidation";
+import {isDemoGuestRecord} from "./suvbotState";
+import {catchUidSeatKey} from "../events/seatIdentityAuthority";
 import {
   SUVBOT_DEMO_MOMENTS,
   SuvbotDemoMoment,
@@ -687,6 +689,79 @@ test("clearDemoState covers the retired CLI reset fixture", async () => {
   ]);
   assert.ok(store.getDoc(`demoSelfServiceAccess/${uid}`));
   assert.ok(store.getDoc(`matches/${suvbotMatchId(uid)}`));
+});
+
+// A real guest can book a world's event; only the demo guests' roster rows
+// and seat records go with the world (#1193).
+test("clearDemoState keeps a real guest's roster row on a world event",
+  async () => {
+    const uid = "tester_real_guest";
+    const store = storeWithTester(uid, "in-mh-mumbai");
+    const world = suvbotWorldBundle.worlds[0];
+    await run(store, uid, "startDemoWorld", `${world.id} today`);
+    const eventId = `${suvbotSeedPrefix(uid)}_${world.events[0].id}`;
+    const demoRows = [...store.docs.keys()].filter((docPath) =>
+      docPath.startsWith("eventAttendees/") &&
+      store.getDoc(docPath)?.eventId === eventId);
+    assert.ok(demoRows.length > 1);
+    const guest = "real_guest";
+    const seatKey = catchUidSeatKey(eventId, guest);
+    const real: Record<string, FakeData> = {
+      [`eventBookings/${eventId}_${guest}`]: {eventId, uid: guest,
+        status: "signedUp"},
+      "eventAttendees/att_real_guest": {eventId, linkedUid: guest,
+        status: "registered"},
+      "eventAttendees/att_imported_guest": {eventId, linkedUid: null,
+        status: "registered"},
+      "eventSeatReservations/real_guest_seat": {eventId,
+        canonicalKey: seatKey, active: true},
+      "eventSeatIdentityAliases/real_guest_alias": {eventId,
+        canonicalKey: seatKey, kind: "uid"},
+      "eventSeatVerifiedPhones/real_guest_phone": {eventId, uid: guest},
+    };
+    for (const [docPath, data] of Object.entries(real)) {
+      store.setDoc(docPath, data);
+    }
+    await run(store, uid, "clearDemoState");
+    assert.deepEqual(Object.keys(real)
+      .filter((docPath) => !store.docs.has(docPath)), []);
+    assert.deepEqual(demoRows.filter((docPath) => store.docs.has(docPath)),
+      []);
+    assert.equal(store.docs.has(`events/${eventId}`), false);
+  });
+
+test("clearDemoState keeps a real event that reused a world event's id",
+  async () => {
+    const uid = "tester_reused_id";
+    const store = storeWithTester(uid, "in-mh-mumbai");
+    const world = suvbotWorldBundle.worlds[0];
+    await run(store, uid, "startDemoWorld", `${world.id} today`);
+    const eventId = `${suvbotSeedPrefix(uid)}_${world.events[0].id}`;
+    const derived = [`eventSeatLedgers/${eventId}`,
+      `eventCohortCounts/${eventId}`];
+    for (const docPath of derived) assert.ok(store.docs.has(docPath));
+    // A real write replaces the event and its roster under the same ids.
+    store.setDoc(`events/${eventId}`, {name: "Real event", status: "active"});
+    store.setDoc("eventAttendees/att_reused", {eventId,
+      linkedUid: "real_guest", status: "registered"});
+    await run(store, uid, "clearDemoState");
+    for (const docPath of [`events/${eventId}`, "eventAttendees/att_reused",
+      ...derived]) {
+      assert.ok(store.docs.has(docPath), docPath);
+    }
+  });
+
+test("isDemoGuestRecord reads ownership from the guest", () => {
+  const guests = new Set(["cast_1"]);
+  const keys = new Set([catchUidSeatKey("event_1", "cast_1")]);
+  assert.equal(isDemoGuestRecord({linkedUid: "cast_1"}, guests, keys), true);
+  assert.equal(isDemoGuestRecord({uid: "cast_1"}, guests, keys), true);
+  assert.equal(isDemoGuestRecord({canonicalKey: [...keys][0]}, guests, keys),
+    true);
+  assert.equal(isDemoGuestRecord({linkedUid: "real"}, guests, keys), false);
+  assert.equal(isDemoGuestRecord({canonicalKey: catchUidSeatKey("event_1",
+    "real")}, guests, keys), false);
+  assert.equal(isDemoGuestRecord({linkedUid: null}, guests, keys), false);
 });
 
 test("contracts reject the fields the old Suvbot wrote", () => {

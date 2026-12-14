@@ -53,7 +53,7 @@
     },
     "reviewStatus": {
       "description": "Optional query copy of row.application.reviewStatus for the per-status filters and counts. Absent (read as none) on older views and on responses without an application.",
-      "$ref": "../callable_responses/list_organizer_applications_response.schema.json#/definitions/application/properties/reviewStatus",
+      "$ref": "../callable_responses/list_organizer_form_responses_response.schema.json#/definitions/application/properties/reviewStatus",
       "x-catch-ownership": "server-only"
     },
     "offer": {

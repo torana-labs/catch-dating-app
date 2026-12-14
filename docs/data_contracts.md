@@ -1828,14 +1828,6 @@ thank-you is not stored here as a schedule: it is the event-scope moment
 `organizerMoments/{eventId}_close_out_thank_you`, armed or paused by the same
 call. Stay-in-touch picks and the no-show note are recorded flags only.
 
-`contracts/firestore/event_success_guest_history.schema.json` declares
-`eventSuccessGuestHistory/{eventId}_{uid}`, written only by the
-`onEventSuccessStandingsWritten` trigger from `eventSuccessStandings` and the
-guest's assignments or arrival group (the Host scoreboard's unit ids). No
-screen reads it yet, so clients have no access until the game history screen
-ships (#2501), and `expiresAt` (a year after the last projection) carries a
-TTL policy (FIX-14, #2450).
-
 ### Event Success Presence And Late-Arrival Boundary
 
 `contracts/firestore/event_success_presence.schema.json` owns the server-written
@@ -3214,7 +3206,7 @@ Root-level edge/action documents are the source of truth for many-to-many state:
 | Contact merge decision and reversible receipt | server-only `organizerContactMergeReviewDecisions/{decisionId}` and `organizerContactMergeReceipts/{receiptId}` |
 | Rebuildable contact traits and organizer summary | server-only `organizerContactTraits/{contactId}` and `organizerAudienceSummaries/{organizerId}` |
 | Invitation aggregate and isolated bearer token | host-readable `eventInviteLinks/{inviteLinkId}` and server-only `eventInviteLinkSecrets/{inviteLinkId}` |
-| Short-lived invite open/share evidence | server-only `eventInviteTouches/{touchId}` and `eventShareIntents/{intentId}` |
+| Short-lived invite open evidence | server-only `eventInviteTouches/{touchId}` |
 | Verified registration/check-in attribution | server-only immutable `eventInviteAttributions/{attributionId}` credit/reversal fact |
 | Organizer campaign and recipient snapshot | server-only `organizerCampaigns/{campaignId}` and `organizerCampaignRecipients/{recipientId}` |
 | Organizer Announcement history projection | server-only `organizerBroadcastSummaries/{broadcastId}`; manager clients use contact-detail callables and the `hostSendSummaries/{sendId}` Sends rows |
@@ -4000,8 +3992,8 @@ canonical event ownership. Exact evaluation stops at 1,000 events and 5,000
 payments. Different currencies are never added or converted.
 A static list instead uses one `staticMembers` predicate with up to 2,500
 explicit contact ids and `join: all`. It cannot mix automatic conditions.
-`resolveOrganizerAudienceMembers` resolves selected labels in bounded batches
-for the manager-only editor. Merges follow the surviving contact; hidden or
+The manager-only editor reads selected labels from `hostContactSummaries` in
+bounded pages. Merges follow the surviving contact; hidden or
 deleted records are excluded during evaluation and must be removed on save.
 Selecting a person never grants communication permission.
 Form-answer predicates carry form, version, question and a validated value;
@@ -5963,7 +5955,7 @@ messaging permission: WhatsApp/SMS opt-in remains
 exclusively in the guest's `contactPermissions`, and an application grant
 cannot create or broaden it.
 
-Customer Details can pass `contactId` to `listOrganizerApplications`. The
+Customer Details can pass `contactId` to `listOrganizerFormResponses`. The
 callable validates the contact's organizer and availability, then selects
 explicit application/contact links plus account links only when the customer
 identity is verified. It never matches names or raw phone/email values. The

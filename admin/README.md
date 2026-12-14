@@ -191,16 +191,13 @@ node tool/data/backfill_event_admin_search.mjs --env dev --summary-only
 node tool/data/backfill_event_admin_search.mjs --env dev --apply
 ```
 
-The Users tab calls `adminGetUserAnalytics` for a selected `users/{uid}` and
-renders the user-safe aggregate analytics response: summary cards, trend
-buckets, connection/profile aggregates, coaching refs, and data-quality rows.
-It is intentionally read-only. The Users tab input normalizes exact
-`users/{uid}`, `uid:{uid}`, or raw uid values into one callable scope.
-The tab also shows the lookup contract, normalized target path, allowed
-aggregate sources, unavailable domains, and blocked actions so this exact UID
-analytics lookup is not mistaken for identity search or support tooling. User
-identity search by email, phone, or name, account state, safety history, payment
-history, and support actions live in People search and Safety, not here.
+People searches by name, phone or user id; a pasted `users/{uid}` or
+`uid:{uid}` is sent as the bare id, so it matches exactly. For an owner, the
+person beside the results also shows their activity from
+`adminGetUserAnalytics`, loaded only on request because every read is logged:
+headline numbers, the four series by period with the data as a table, totals,
+report scope, coaching references and data-quality rows. Other roles never see
+it and never call it. This replaced the old Users page (#1553).
 
 The Cross Paths showcase page is retired (Admin redesign PR 15). Its callables
 remain deployed with no Admin caller until the backend follow-up retires them.
@@ -261,7 +258,7 @@ owner's.
 Access application Approve/Deny and organizer listing approval require
 `admin`, `adminOwner`, or `support`. Ops (`support`) recommend organizer
 claims; only `admin` or `adminOwner` approve or reject them.
-User analytics lookup requires `adminOwner`.
+A person's activity in People requires `adminOwner`.
 Organizer canonical edits and publishing currently require `admin`,
 `adminOwner`, or `support`.
 Event canonical safe edits currently require `admin`, `adminOwner`, or

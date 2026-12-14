@@ -20,6 +20,18 @@ export interface PeopleSearchController {
 }
 
 /**
+ * What People sends for a typed search. A pasted record path, users/{uid},
+ * or uid:{uid} becomes the bare user id, so the server matches it exactly;
+ * anything else is sent as typed.
+ */
+export function peopleSearchQuery(input: string): string {
+  const trimmed = input.trim();
+  const prefixed = trimmed.replace(/^\/+/u, "")
+    .match(/^(?:users\/|uid:\s*)([A-Za-z0-9_-]{1,128})\/?$/iu);
+  return (prefixed?.[1] ?? trimmed).slice(0, 120);
+}
+
+/**
  * People (board AdminPeople): search by name, phone or user id. A search
  * runs only when submitted, because the server logs each one with the
  * searcher's name.
@@ -35,7 +47,7 @@ export function usePeopleSearchController(): PeopleSearchController {
   });
   const rows = query.data?.rows ?? [];
   const search = useCallback(() => {
-    const next = draft.trim().slice(0, 120);
+    const next = peopleSearchQuery(draft);
     setSubmitted(next);
     setSelectedUid(null);
   }, [draft]);

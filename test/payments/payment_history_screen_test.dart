@@ -9,6 +9,7 @@ import 'package:catch_dating_app/contexts/payments/data/payment_history_reposito
 import 'package:catch_dating_app/contexts/payments/domain/payment.dart';
 import 'package:catch_dating_app/payments/presentation/payment_history_keys.dart';
 import 'package:catch_dating_app/payments/presentation/payment_history_screen.dart';
+import 'package:catch_kernel/brand.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
@@ -201,7 +202,7 @@ void main() {
       expect(find.byType(PaymentReceiptSheet), findsNothing);
       expect(
         find.text(
-          'Contact Catch support and include the payment and order IDs shown on this receipt.',
+          'Contact ${Brand.name} support and include the payment and order IDs shown on this receipt.',
         ),
         findsOneWidget,
       );

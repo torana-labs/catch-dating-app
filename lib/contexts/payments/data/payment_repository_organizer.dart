@@ -174,7 +174,7 @@ extension OrganizerPaymentCheckout on PaymentRepository {
         'order_id': order.orderId,
         'amount': order.amountPaise,
         'currency': order.currency,
-        'name': 'Catch',
+        'name': Brand.name,
         'description': description,
         'prefill': {
           'name': displayName,

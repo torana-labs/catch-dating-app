@@ -1,10 +1,11 @@
 import 'package:catch_dating_app/contexts/forms/data/host_application_repository.dart';
 import 'package:catch_dating_app/contexts/forms/domain/forms/host_form_response.dart';
+import 'package:catch_dating_app/hosts/forms/host_form_operations_controller.dart';
 import 'package:catch_dating_app/hosts/forms/response_screen.dart';
 import 'package:catch_dating_app/hosts/forms/responses_body.dart';
 import 'package:catch_dating_app/hosts/forms/responses_filter_sheet.dart';
 import 'package:catch_dating_app/hosts/forms/responses_state.dart';
-import 'package:catch_dating_app/hosts/presentation/forms/host_form_operations_controller.dart';
+import 'package:catch_kernel/brand.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_platform/theme/app_theme.dart';
@@ -60,7 +61,7 @@ void main() {
       expect(find.text('Filters · 1'), findsOneWidget);
       expect(find.text('Published version 3'), findsOneWidget);
       expect(find.text('Your easy pace: Easy'), findsOneWidget);
-      expect(find.textContaining('Catch form'), findsWidgets);
+      expect(find.textContaining('${Brand.name} form'), findsWidgets);
 
       await tester.tap(find.byKey(const ValueKey('host-responses-sort')));
       await tester.tap(find.byKey(const ValueKey('host-responses-filters')));

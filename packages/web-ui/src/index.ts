@@ -558,19 +558,14 @@ export type {
   CatchTextVariant,
   CatchThemeMode,
 } from "./components/catchCoreVocabulary";
-export {
-  SelectControl,
-  ToggleButtonControl,
-  ToggleGroupControl,
-  UiLabel,
-  classNames,
-} from "./primitives";
-export type {
-  SelectControlProps,
-  ToggleButtonControlProps,
-  ToggleGroupControlProps,
-  UiLabelProps,
-} from "./primitives";
+export {UiLabel, classNames} from "./primitives";
+export type {UiLabelProps} from "./primitives";
+export {SelectControl} from "./components/SelectControl";
+export type {SelectControlProps} from "./components/SelectControl";
+export {ToggleButtonControl} from "./components/ToggleButtonControl";
+export type {ToggleButtonControlProps} from "./components/ToggleButtonControl";
+export {ToggleGroupControl} from "./components/ToggleGroupControl";
+export type {ToggleGroupControlProps} from "./components/ToggleGroupControl";
 export {LottieAnimationControl} from "./motion";
 export type {LottieAnimationControlProps} from "./motion";
 // The components the website boards pull (redesign P4): the system's Marker,

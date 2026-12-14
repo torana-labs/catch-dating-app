@@ -1,4 +1,5 @@
 import {cleanup, fireEvent, render, screen, within} from "@testing-library/react";
+import {brand} from "@catch/brand";
 import {afterEach, describe, expect, it, vi} from "vitest";
 import {appLinkCopy} from "@content/appDownload";
 import {websiteLeadCopy} from "@content/websiteLead";
@@ -43,7 +44,7 @@ describe("AppLinkCapture", () => {
     render(<AppLinkCapture />);
     const form = within(screen.getByRole("form", {name: appLinkCopy.submit}));
     expect(form.getByText(appLinkCopy.consent)).toBeTruthy();
-    expect(appLinkCopy.consent).toBe("On WhatsApp, from Catch.");
+    expect(appLinkCopy.consent).toBe(`On WhatsApp, from ${brand.name}.`);
     expect(form.getByRole("link", {name: appLinkCopy.privacy}).getAttribute("href")).toBe("/privacy/");
 
     fireEvent.click(form.getByRole("button", {name: appLinkCopy.submit}));

@@ -116,6 +116,7 @@ import 'package:catch_dating_app/explore/presentation/explore_view_model.dart';
 import 'package:catch_dating_app/explore/presentation/widgets/featured_event_poster.dart';
 import 'package:catch_dating_app/hosts/create/create_basics_screen.dart';
 import 'package:catch_dating_app/hosts/create/create_editor_screen.dart';
+import 'package:catch_dating_app/hosts/create/create_event_draft_controller.dart';
 import 'package:catch_dating_app/hosts/create/create_flow_state.dart';
 import 'package:catch_dating_app/hosts/create/create_handlers.dart';
 import 'package:catch_dating_app/hosts/create/create_plan_body.dart';
@@ -134,11 +135,18 @@ import 'package:catch_dating_app/hosts/events/events_controller.dart'
     show HostEventsRequest, hostEventsControllerProvider;
 import 'package:catch_dating_app/hosts/events/events_screen.dart'
     show HostEventsTabScreen;
+import 'package:catch_dating_app/hosts/events/host_event_booking_controller.dart';
+import 'package:catch_dating_app/hosts/events/host_event_manage_controller.dart';
 import 'package:catch_dating_app/hosts/events/rehearsal_practice_screen.dart';
 import 'package:catch_dating_app/hosts/events/rehearsal_practice_tools_screen.dart';
 import 'package:catch_dating_app/hosts/forms/form_automations_screen.dart';
 import 'package:catch_dating_app/hosts/forms/form_preview_screen.dart';
+import 'package:catch_dating_app/hosts/forms/form_questions_screen.dart';
+import 'package:catch_dating_app/hosts/forms/form_screen.dart';
 import 'package:catch_dating_app/hosts/forms/form_settings_screen.dart';
+import 'package:catch_dating_app/hosts/forms/host_form_operations_controller.dart';
+import 'package:catch_dating_app/hosts/forms/host_form_payment_controller.dart';
+import 'package:catch_dating_app/hosts/forms/host_forms_controller.dart';
 import 'package:catch_dating_app/hosts/insights/host_event_photos_controller.dart';
 import 'package:catch_dating_app/hosts/insights/host_event_photos_state.dart';
 import 'package:catch_dating_app/hosts/insights/host_event_report_screen.dart';
@@ -146,25 +154,18 @@ import 'package:catch_dating_app/hosts/insights/host_insights_controller.dart';
 import 'package:catch_dating_app/hosts/insights/host_insights_screen.dart';
 import 'package:catch_dating_app/hosts/insights/host_insights_state.dart';
 import 'package:catch_dating_app/hosts/live/live_screen.dart';
+import 'package:catch_dating_app/hosts/onboarding/create_organizer_controller.dart';
+import 'package:catch_dating_app/hosts/onboarding/create_organizer_draft_controller.dart';
 import 'package:catch_dating_app/hosts/onboarding/setup_state.dart';
+import 'package:catch_dating_app/hosts/organizer/edit/host_organizer_edit_controller.dart';
+import 'package:catch_dating_app/hosts/organizer/host_profile_controller.dart';
 import 'package:catch_dating_app/hosts/organizer/organizer_screen.dart';
+import 'package:catch_dating_app/hosts/organizer/team/host_team_management_controller.dart';
+import 'package:catch_dating_app/hosts/people/add_person_screen.dart';
 import 'package:catch_dating_app/hosts/people/conversation/conversation_people.dart';
 import 'package:catch_dating_app/hosts/people/messages_state.dart';
 import 'package:catch_dating_app/hosts/people/people_state.dart';
-import 'package:catch_dating_app/hosts/presentation/customers/host_customer_editor.dart';
 import 'package:catch_dating_app/hosts/presentation/event_management/create/create_event_controller.dart';
-import 'package:catch_dating_app/hosts/presentation/event_management/create/create_event_draft_controller.dart';
-import 'package:catch_dating_app/hosts/presentation/forms/host_form_builder_screen.dart';
-import 'package:catch_dating_app/hosts/presentation/forms/host_form_operations_controller.dart';
-import 'package:catch_dating_app/hosts/presentation/forms/host_form_payment_controller.dart';
-import 'package:catch_dating_app/hosts/presentation/forms/host_forms_controller.dart';
-import 'package:catch_dating_app/hosts/presentation/host_event_booking_controller.dart';
-import 'package:catch_dating_app/hosts/presentation/host_event_manage_controller.dart';
-import 'package:catch_dating_app/hosts/presentation/host_profile_controller.dart';
-import 'package:catch_dating_app/hosts/presentation/organizer_management/create/create_organizer_controller.dart';
-import 'package:catch_dating_app/hosts/presentation/organizer_management/create/create_organizer_draft_controller.dart';
-import 'package:catch_dating_app/hosts/presentation/organizer_management/host_organizer_edit_controller.dart';
-import 'package:catch_dating_app/hosts/presentation/organizer_management/host_team_management_controller.dart';
 import 'package:catch_dating_app/hosts/today/host_today_screen.dart';
 import 'package:catch_dating_app/image_uploads/shared/photo_upload_controller.dart';
 import 'package:catch_dating_app/launch_access/presentation/launch_access_application_screen.dart';
@@ -1436,16 +1437,39 @@ Future<void> _cleanupProfileInlineSavePending(WidgetTester tester) async {
   await tester.pump();
 }
 
+/// A prompt answer saves when it loses focus, so the driver edits the
+/// answer under the perfect-event prompt, then moves focus away. The failing
+/// repository turns that save into the inline error.
 Future<void> _driveProfileInlineSaveError(WidgetTester tester) async {
-  await _openProfileCaptureField(tester, _profilePerfectRunPromptTitle);
-  await tester.enterText(
-    find.descendant(
-      of: _profileCaptureInfoTile(_profilePerfectRunPromptTitle),
-      matching: find.byType(EditableText),
+  final card = find.ancestor(
+    of: find.text(_profilePerfectRunPromptTitle),
+    matching: find.byWidgetPredicate(
+      (widget) =>
+          widget.key is ValueKey<String> &&
+          (widget.key! as ValueKey<String>).value.startsWith(
+            'profile-prompt-card-',
+          ),
     ),
-    'Updated bio',
   );
-  _tapProfileCaptureDone(tester);
+  await tester.dragUntilVisible(
+    card,
+    find.byKey(const ValueKey('profile-tab-scroll-view')),
+    const Offset(0, -300),
+  );
+  await tester.ensureVisible(card);
+  await tester.pump();
+  final answer = find.descendant(
+    of: card.first,
+    matching: find.byType(EditableText),
+  );
+  expect(answer, findsOneWidget);
+  await tester.tap(answer);
+  await tester.pump();
+  await tester.enterText(answer, 'A sunrise loop that ends with idli.');
+  await tester.pump();
+  FocusManager.instance.primaryFocus?.unfocus();
+  await tester.pump();
+  await tester.pump();
 }
 
 Future<void> _openProfileCaptureField(WidgetTester tester, String label) async {
@@ -7777,6 +7801,8 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     providerOverrides: _dashboardProviderOverrides(
       memberships: const [],
       signedUpEvents: const [],
+      // A first-run account has attended nothing, so nothing awaits review.
+      attendedEvents: const AsyncData<List<Event>>([]),
       recommendations:
           const AsyncData<List<ExploreEventRecommendationCandidate>>([]),
     ),
@@ -11950,7 +11976,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     id: 'host_form_overview',
     routeIds: const <String>['hostFormBuilderScreen'],
     device: CaptureDevice.iphone17Pro,
-    builder: (_) => HostFormBuilderScreen(
+    builder: (_) => HostFormScreen(
       organizerId: HostOperationsFixtures.primaryOrganizer.id,
       formId: 'saturday-social-application',
     ),
@@ -11961,7 +11987,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     id: 'host_form_questions_phone',
     routeIds: const <String>['hostFormBuilderScreen'],
     device: CaptureDevice.iphone17Pro,
-    builder: (_) => HostFormBuilderScreen(
+    builder: (_) => HostFormQuestionsScreen(
       organizerId: HostOperationsFixtures.primaryOrganizer.id,
       formId: 'saturday-social-application',
     ),
@@ -12028,7 +12054,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     providerOverrides: hostShellCaptureOverrides(
       HostOperationsFixtures.hostUid,
     ),
-    builder: (context) => HostAddCustomerScreen(
+    builder: (context) => HostAddPersonScreen(
       organizerId: HostOperationsFixtures.primaryOrganizer.id,
     ),
   ),
@@ -12036,7 +12062,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     id: 'host_add_person',
     routeIds: const <String>['hostAddCustomerScreen'],
     device: CaptureDevice.iphone17Pro,
-    builder: (_) => const HostAddCustomerScreen(organizerId: 'org_1'),
+    builder: (_) => const HostAddPersonScreen(organizerId: 'org_1'),
     includeOverlays: true,
   ),
   ScreenCaptureEntry(
@@ -12049,7 +12075,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
         'saturday-social-application',
       ).overrideWith(() => _CaptureHostFormEditorController()),
     ],
-    builder: (context) => HostFormBuilderScreen(
+    builder: (context) => HostFormQuestionsScreen(
       organizerId: HostOperationsFixtures.primaryOrganizer.id,
       formId: 'saturday-social-application',
     ),

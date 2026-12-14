@@ -14,6 +14,7 @@ import {eventSetupDefaultsDependencies} from
 import {isOrganizerManager} from "../shared/organizerHosts";
 import {defaultProfilePromptIds} from
   "../shared/generated/catalogs/defaultProfilePromptIds";
+import {BRAND} from "../shared/generated/brand";
 
 
 type FakeData = Record<string, unknown>;
@@ -422,7 +423,8 @@ test("syncHostProfileProjectionsHandler never falls back to dating identity",
     );
 
     assert.equal(
-      firestore.get("organizers/organizer-1")?.hostName, "Catch Host"
+      firestore.get("organizers/organizer-1")?.hostName,
+      BRAND.stores.hostAppName
     );
     assert.equal(firestore.get("organizers/organizer-1")?.hostAvatarUrl, null);
   }

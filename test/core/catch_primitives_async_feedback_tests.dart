@@ -570,7 +570,7 @@ void _registerCatchPrimitivesAsyncFeedbackTests() {
       MaterialApp(theme: AppTheme.light, home: const SplashScreen()),
     );
 
-    expect(find.bySemanticsLabel('Catch'), findsOneWidget);
+    expect(find.bySemanticsLabel(Brand.name), findsOneWidget);
     final logo = tester.widget<Image>(_startupLogoFinder);
     expect((logo.image as AssetImage).assetName, SplashScreen.lightIconAsset);
     expect(find.byType(CatchLoadingIndicator), findsNothing);

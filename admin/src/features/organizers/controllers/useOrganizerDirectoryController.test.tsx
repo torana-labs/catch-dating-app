@@ -2,7 +2,13 @@ import {act, renderHook, waitFor} from "@testing-library/react";
 import {describe, expect, it, vi} from "vitest";
 import {createQueryHarness} from "../../../shared/test/queryHarness";
 import {useOrganizerDirectoryController} from "./useOrganizerDirectoryController";
-import {useOrganizerOverviewController} from "./useOrganizerOverviewController";
+import {refreshOrganizerEvents} from "../api/organizerRecordsRepository";
+import {maxEventLinks, parseEventLinks, useOrganizerOverviewController} from "./useOrganizerOverviewController";
+
+vi.mock("../api/organizerRecordsRepository", async (importActual) => {
+  const actual = await importActual<typeof import("../api/organizerRecordsRepository")>();
+  return {...actual, refreshOrganizerEvents: vi.fn(actual.refreshOrganizerEvents)};
+});
 import {
   journeyStepCopy,
   cameFromLabel,
@@ -64,6 +70,47 @@ describe("useOrganizerOverviewController", () => {
     await act(async () => { await result.current.checkForEvents(); });
     expect(onError).toHaveBeenCalledWith(null);
     expect(onNotice).toHaveBeenCalledWith(expect.stringContaining("Reading 1 page for new events."));
+  });
+
+  it("reads the pasted links, and a change of links starts a new request", async () => {
+    const {wrapper} = createQueryHarness();
+    const onError = vi.fn();
+    const onNotice = vi.fn();
+    const refresh = vi.mocked(refreshOrganizerEvents);
+    refresh.mockClear();
+    const {result} = renderHook(
+      () => useOrganizerOverviewController("moonmoth", {onError, onNotice}), {wrapper});
+    act(() => result.current.setEventLinks("https://moonmoth.example/a\nhttps://moonmoth.example/b https://moonmoth.example/a"));
+    expect(result.current.eventLinksError).toBeNull();
+    await act(async () => { await result.current.checkForEvents(); });
+    expect(refresh.mock.calls[0][0].urls).toEqual(["https://moonmoth.example/a", "https://moonmoth.example/b"]);
+    expect(onNotice).toHaveBeenCalledWith(expect.stringContaining("Reading 2 pages for new events."));
+
+    act(() => result.current.setEventLinks("https://moonmoth.example/c"));
+    await act(async () => { await result.current.checkForEvents(); });
+    expect(refresh.mock.calls[1][0].urls).toEqual(["https://moonmoth.example/c"]);
+    expect(refresh.mock.calls[1][0].requestId).not.toBe(refresh.mock.calls[0][0].requestId);
+  });
+
+  it("does not send links it cannot read, and says why", async () => {
+    const {wrapper} = createQueryHarness();
+    const onError = vi.fn();
+    const refresh = vi.mocked(refreshOrganizerEvents);
+    refresh.mockClear();
+    const {result} = renderHook(
+      () => useOrganizerOverviewController("moonmoth", {onError, onNotice: vi.fn()}), {wrapper});
+    act(() => result.current.setEventLinks("moonmoth.example/events"));
+    expect(result.current.eventLinksError).toBe("Each link must start with http:// or https://.");
+    await act(async () => { await result.current.checkForEvents(); });
+    expect(refresh).not.toHaveBeenCalled();
+    expect(onError).toHaveBeenCalledWith("Each link must start with http:// or https://.");
+  });
+
+  it("parses pasted links the way the callable takes them", () => {
+    expect(parseEventLinks("  ")).toEqual({urls: [], error: null});
+    expect(parseEventLinks("http://a.example https://b.example").error).toBeNull();
+    const tooMany = Array.from({length: maxEventLinks + 1}, (_, index) => `https://e${index}.example`).join("\n");
+    expect(parseEventLinks(tooMany).error).toBe(`Paste at most ${maxEventLinks} links.`);
   });
 
   it("reports an organizer that is not there", async () => {

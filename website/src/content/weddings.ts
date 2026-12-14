@@ -275,7 +275,7 @@ export const weddingsCopy = {
     },
     lastTime: {label: "Anything that went wrong last time? (optional)", hint: "Two families waited an hour at the airport because a flight landed early and nobody knew.", max: 600,
       count: "{length} of {max}", error: "Keep it under {max} characters"},
-    heard: {label: "How you heard about us", options: ["Another planner", "A hotel", "Instagram", `A ${brand.name} event`, "Search"], error: "Tell us how you heard about us"},
+    heard: {label: "How you heard about us", options: ["Another planner", "A hotel", "Instagram", `An ${brand.name} event`, "Search"], error: "Tell us how you heard about us"},
     back: "Back",
     send: "Send our application",
     consent: "We reply on WhatsApp if the wedding is a fit.",

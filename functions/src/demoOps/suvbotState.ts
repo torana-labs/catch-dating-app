@@ -20,6 +20,7 @@ import {suvbotSeedPrefix} from "./suvbotWorld";
 import type {SuvbotWorldPlan} from "./suvbotWorld";
 import {eventSeatRecordCollections} from
   "../events/seatAuthority/eventSeatLedgers";
+import {catchUidSeatKey} from "../events/seatIdentityAuthority";
 
 export const SUVBOT_UID = "suvbot";
 export const SUVBOT_ACCESS_COLLECTION = "demoSelfServiceAccess";
@@ -123,20 +124,42 @@ export async function buildResetPlan(
     for (const snap of await getAllPaths(db, [...listed])) {
       if (snap.exists && isDemoOwned(snap.data())) paths.add(snap.ref.path);
     }
-    // Documents triggers derived from a world. Events and cast that are being
+    // Documents derived from a world's events. Events and cast that are being
     // rewritten keep theirs: their triggers are already refreshing them.
     for (const eventId of worldEventIds) {
       if (keep.has(`events/${eventId}`)) continue;
+      // A real event that reused a world event's id keeps everything.
+      const event = await db.collection("events").doc(eventId).get();
+      if (event.exists && !isDemoOwned(event.data())) continue;
       paths.add(`eventSuccessScorecards/${eventId}`);
       paths.add(`eventSeatLedgers/${eventId}`);
       paths.add(`eventCohortCounts/${eventId}`);
+      // The event's demo guests: the tester, the world's cast and anyone
+      // whose booking is demo-owned. A real guest's roster row and seat
+      // records stay, even on a demo event.
+      const guests = new Set<string>([uid, ...[...castUids]
+        .filter((castUid) => castUid.startsWith(prefix))]);
+      await collectQuery(db.collection("eventBookings")
+        .where("eventId", "==", eventId), (doc) => {
+        collect(doc);
+        const data = doc.data();
+        if (isDemoOwned(data) && typeof data.uid === "string") {
+          guests.add(data.uid);
+        }
+      });
+      const seatKeys = new Set([...guests]
+        .map((guest) => catchUidSeatKey(eventId, guest)));
+      const collectGuestRecord =
+        (doc: FirebaseFirestore.QueryDocumentSnapshot) => {
+          if (isDemoGuestRecord(doc.data(), guests, seatKeys)) {
+            paths.add(doc.ref.path);
+          }
+        };
       for (const collection of ["eventAttendees",
         ...eventSeatRecordCollections]) {
         await collectQuery(db.collection(collection)
-          .where("eventId", "==", eventId), (doc) => paths.add(doc.ref.path));
+          .where("eventId", "==", eventId), collectGuestRecord);
       }
-      await collectQuery(db.collection("eventBookings")
-        .where("eventId", "==", eventId), collect);
     }
     for (const castUid of castUids) {
       if (!castUid.startsWith(prefix) || keep.has(`users/${castUid}`)) continue;
@@ -197,6 +220,30 @@ export async function buildResetPlan(
       .sort(),
     eventIds,
   };
+}
+
+/**
+ * Whether a world event's roster row or seat record belongs to one of its
+ * demo guests. Neither collection can carry the demo marker, so ownership is
+ * read from the guest: the row's linked uid, the proof's uid, or the seat key
+ * a reservation, receipt or alias holds.
+ * @param {FirebaseFirestore.DocumentData} data Record data.
+ * @param {Set<string>} guests Demo guest uids for the event.
+ * @param {Set<string>} seatKeys Their Catch seat keys for the event.
+ * @return {boolean} True when the record is a demo guest's.
+ */
+export function isDemoGuestRecord(
+  data: FirebaseFirestore.DocumentData,
+  guests: Set<string>,
+  seatKeys: Set<string>
+): boolean {
+  if (isDemoOwned(data)) return true;
+  for (const field of ["linkedUid", "uid"]) {
+    const value = data[field];
+    if (typeof value === "string" && guests.has(value)) return true;
+  }
+  return typeof data.canonicalKey === "string" &&
+    seatKeys.has(data.canonicalKey);
 }
 
 /**

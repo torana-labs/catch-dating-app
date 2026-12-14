@@ -7,6 +7,7 @@ import 'package:catch_dating_app/hosts/people/messages_state.dart';
 import 'package:catch_dating_app/hosts/people/saved_group_body.dart';
 import 'package:catch_dating_app/hosts/people/saved_group_state.dart';
 import 'package:catch_dating_app/hosts/people/widgets/people_tab_bar.dart';
+import 'package:catch_kernel/brand.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/material.dart';
@@ -94,7 +95,7 @@ void main() {
       ),
     );
 
-    expect(find.text('From Lantern Lane on Catch'), findsOneWidget);
+    expect(find.text('From Lantern Lane on ${Brand.name}'), findsOneWidget);
     expect(find.text('New message'), findsOneWidget);
     expect(find.text('Booked'), findsOneWidget);
     expect(find.text('79 people'), findsOneWidget);

@@ -1,3 +1,4 @@
+import {brand} from "@catch/brand";
 import {expect, it} from "vitest";
 import {ALLOWED_CRAWLERS, PRIVATE_PATHS, robotsPolicy} from "./robotsPolicy";
 
@@ -19,5 +20,5 @@ it("lets search engines and link previews in, and turns every other crawler away
     "meta-externalagent"]) {
     expect(ALLOWED_CRAWLERS).not.toContain(crawler);
   }
-  expect(policy.sitemap).toBe("https://catchdates.com/sitemap.xml");
+  expect(policy.sitemap).toBe(`${brand.web.origin}/sitemap.xml`);
 });

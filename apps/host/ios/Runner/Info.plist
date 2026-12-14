@@ -3,17 +3,17 @@
 <plist version="1.0">
 	<dict>
 		<key>NSLocationWhenInUseUsageDescription</key>
-		<string>Catch Host uses your location when you turn on live location for an event, so guests can find you, and to start the venue map near you when you set up an event.</string>
+		<string>Outmore Host uses your location when you turn on live location for an event, so guests can find you, and to start the venue map near you when you set up an event.</string>
 		<key>NSCameraUsageDescription</key>
-		<string>Catch Host uses the camera only to scan event check-in QR codes.</string>
+		<string>Outmore Host uses the camera only to scan event check-in QR codes.</string>
 		<key>NSCalendarsUsageDescription</key>
-		<string>Catch Host adds the events you host to your calendar when you tap Add to calendar.</string>
+		<string>Outmore Host adds the events you host to your calendar when you tap Add to calendar.</string>
 		<key>NSCalendarsWriteOnlyAccessUsageDescription</key>
-		<string>Catch Host adds the events you host to your calendar when you tap Add to calendar.</string>
+		<string>Outmore Host adds the events you host to your calendar when you tap Add to calendar.</string>
 		<key>NSPhotoLibraryUsageDescription</key>
-		<string>Catch Host lets you choose photos from your library for your organizer page, your events and your chats.</string>
+		<string>Outmore Host lets you choose photos from your library for your organizer page, your events and your chats.</string>
 		<key>NSPhotoLibraryAddUsageDescription</key>
-		<string>Catch Host saves an event's share image to your photo library when you choose Save Image.</string>
+		<string>Outmore Host saves an event's share image to your photo library when you choose Save Image.</string>
 		<key>CADisableMinimumFrameDurationOnPhone</key>
 		<true/>
 		<key>CFBundleDevelopmentRegion</key>
