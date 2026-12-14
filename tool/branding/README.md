@@ -10,11 +10,16 @@ dart run tool/branding/generate_native_brand_assets.dart
 ```
 
 `generate_catch_icon.swift` renders the consumer single-line `Outmore_` launcher
-and splash mark from the bundled Archivo variable face at explicit `wght: 600`
-and `wdth: 78` axes. The orange `_` is a glyph in the same baseline lockup, not
-a separately stacked bar. The generator renders the singular `Outmore Host`
-launcher, logo, and light/dark splash marks from those same explicit Archivo
-axes; it must never fall back to a platform system font:
+mark from the bundled Archivo variable face at explicit `wght: 600` and
+`wdth: 78` axes. The orange `_` is a glyph in the same baseline lockup, not a
+separately stacked bar. It also renders the Consumer launch mark
+(`catch_launch_mark_{light,dark}.png`): a 288pt square at 4x, Android 12's
+splash icon size, set exactly as the Welcome reel sets its line (Archivo
+`wght: 760`, `wdth: 78`, 46pt, -0.03em tracking, baseline 16pt below centre)
+so the native splash, Flutter's first frame and the reel's first row are one
+image. The generator renders the singular `Outmore Host` launcher, logo, and
+light/dark splash marks from those same explicit Archivo axes; it must never
+fall back to a platform system font:
 
 ```bash
 swift tool/branding/generate_catch_icon.swift
@@ -27,6 +32,8 @@ It regenerates:
 - `assets/branding/catch_icon_round.png`
 - `assets/branding/catch_splash_mark_light.png`
 - `assets/branding/catch_splash_mark_dark.png`
+- `assets/branding/catch_launch_mark_light.png`
+- `assets/branding/catch_launch_mark_dark.png`
 - `assets/branding/catch_host_splash_mark_light.png`
 - `assets/branding/catch_host_splash_mark_dark.png`
 - `assets/branding/catch_hosts_logo.png`
@@ -45,8 +52,9 @@ It regenerates:
 - the macOS `AppIcon-dev` asset catalog
 - the independent `apps/consumer` production and dev Android/iOS
   launcher resources
-- the Consumer-only iOS launch-screen constraints that place the generated
-  `Outmore_` alpha bounds at the Welcome reel's responsive brand-name anchor
+- the Consumer native splash colours (the theme's `ground`: white in light,
+  ink in dark, the first-run canvas) and the iOS launch-screen constraints
+  that centre the 288pt launch mark
 - the Host iOS/Android centered launch assets and Host iOS launch-screen
   storyboard
 - `tool/branding/native_branding.generated.json`

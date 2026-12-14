@@ -11,12 +11,25 @@ private let squarePreviewURL = root.appendingPathComponent("assets/branding/catc
 private let roundIconURL = root.appendingPathComponent("assets/branding/catch_icon_round.png")
 private let splashMarkLightURL = root.appendingPathComponent("assets/branding/catch_splash_mark_light.png")
 private let splashMarkDarkURL = root.appendingPathComponent("assets/branding/catch_splash_mark_dark.png")
+private let launchMarkLightURL = root.appendingPathComponent("assets/branding/catch_launch_mark_light.png")
+private let launchMarkDarkURL = root.appendingPathComponent("assets/branding/catch_launch_mark_dark.png")
 private let hostSplashMarkLightURL = root.appendingPathComponent("assets/branding/catch_host_splash_mark_light.png")
 private let hostSplashMarkDarkURL = root.appendingPathComponent("assets/branding/catch_host_splash_mark_dark.png")
 private let hostLogoURL = root.appendingPathComponent("assets/branding/catch_hosts_logo.png")
 private let hostIconURL = root.appendingPathComponent("assets/branding/catch_hosts_icon.png")
 
 private let iconSize = 1024
+/// The Consumer launch mark is a 288pt square at 4x: Android 12's splash icon
+/// size, which Android before 12, iOS and Flutter's first frame all match. The
+/// mark fits Android 12's 192pt icon circle and is set exactly as the Welcome
+/// reel sets its line (`CatchWelcomeTokens`), centred, with its baseline
+/// `splashMarkBaselineBelowCenter` below the square's centre.
+private let splashMarkScale: CGFloat = 4
+private let splashMarkSize = Int(288 * splashMarkScale)
+private let splashMarkFontSize: CGFloat = 46 * splashMarkScale
+private let splashMarkTracking: CGFloat = -0.03
+private let splashMarkWeight: CGFloat = 760
+private let splashMarkBaselineBelowCenter: CGFloat = 16 * splashMarkScale
 /// The brand name every mark draws; packages/brand/brand.json `name`.
 private let brandName = "Outmore"
 /// The host sub-brand drawn beside or under the brand name.
@@ -51,6 +64,9 @@ writePNG(splashMarkLight, to: splashMarkLightURL)
 
 let splashMarkDark = renderSplashMark(ink: squareInk, size: iconSize)
 writePNG(splashMarkDark, to: splashMarkDarkURL)
+
+writePNG(renderLaunchMark(ink: NSColor(hex: 0x141114)), to: launchMarkLightURL)
+writePNG(renderLaunchMark(ink: NSColor(hex: 0xF6EFE6)), to: launchMarkDarkURL)
 
 let hostSplashMarkLight = renderHostSplashMark(
   catchInk: roundInk,
@@ -143,6 +159,49 @@ private func renderSplashMark(ink: NSColor, size: Int) -> NSBitmapImageRep {
   return bitmap
 }
 
+/// The Consumer native splash and the Welcome reel's first row.
+private func renderLaunchMark(ink: NSColor) -> NSBitmapImageRep {
+  let size = splashMarkSize
+  let bitmap = makeBitmap(size: size)
+  let context = NSGraphicsContext(bitmapImageRep: bitmap)!
+  NSGraphicsContext.saveGraphicsState()
+  NSGraphicsContext.current = context
+  defer {
+    NSGraphicsContext.restoreGraphicsState()
+  }
+
+  NSColor.clear.setFill()
+  NSRect(x: 0, y: 0, width: size, height: size).fill()
+
+  let font = consumerWordmarkFont(size: splashMarkFontSize, weight: splashMarkWeight)
+  let text = NSMutableAttributedString(
+    string: brandName + "_",
+    attributes: [
+      .font: font,
+      .foregroundColor: ink,
+      .kern: splashMarkTracking * splashMarkFontSize,
+    ]
+  )
+  text.addAttribute(
+    .foregroundColor,
+    value: blank,
+    range: NSRange(location: text.length - 1, length: 1)
+  )
+  let line = CTLineCreateWithAttributedString(text)
+  let width = CGFloat(CTLineGetTypographicBounds(line, nil, nil, nil))
+  let canvas = CGFloat(size)
+  // AppKit's origin is bottom-left, so the baseline sits below the centre by
+  // subtracting from the vertical midpoint.
+  let cg = context.cgContext
+  cg.textPosition = CGPoint(
+    x: (canvas - width) / 2,
+    y: canvas / 2 - splashMarkBaselineBelowCenter
+  )
+  CTLineDraw(line, cg)
+
+  return bitmap
+}
+
 private func renderHostSplashMark(
   catchInk: NSColor,
   hostInk: NSColor,
@@ -211,13 +270,13 @@ private func drawWordmark(ink: NSColor, size: Int) {
   text.draw(at: NSPoint(x: x, y: y))
 }
 
-private func consumerWordmarkFont(size: CGFloat) -> NSFont {
+private func consumerWordmarkFont(size: CGFloat, weight: CGFloat = archivoWeight) -> NSFont {
   guard let baseFont = NSFont(name: "ArchivoRoman-Regular", size: size) else {
     fatalError("Unable to resolve registered Archivo variable font.")
   }
   let variations: [NSNumber: NSNumber] = [
     archivoWidthAxis: NSNumber(value: Double(archivoWidth)),
-    archivoWeightAxis: NSNumber(value: Double(archivoWeight)),
+    archivoWeightAxis: NSNumber(value: Double(weight)),
   ]
   let descriptor = baseFont.fontDescriptor.addingAttributes(
     [.variation: variations]
@@ -228,9 +287,9 @@ private func consumerWordmarkFont(size: CGFloat) -> NSFont {
   guard
     let applied = font.fontDescriptor.object(forKey: .variation) as? [NSNumber: NSNumber],
     applied[archivoWidthAxis]?.doubleValue == Double(archivoWidth),
-    applied[archivoWeightAxis]?.doubleValue == Double(archivoWeight)
+    applied[archivoWeightAxis]?.doubleValue == Double(weight)
   else {
-    fatalError("Consumer wordmark must resolve at Archivo wght 600 / wdth 78.")
+    fatalError("Consumer wordmark must resolve at Archivo wght \(weight) / wdth 78.")
   }
   return font
 }

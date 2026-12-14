@@ -71,20 +71,20 @@ dev_dependencies:
 # Regenerate from this directory with `dart run flutter_native_splash:create`,
 # then rerun the brand generator (release operations guide, Native Splash Assets).
 flutter_native_splash:
-  color: "#F3F3F1"
-  color_web: "#F3F3F1"
-  color_dark: "#231E23"
-  color_dark_web: "#231E23"
-  image: assets/branding/catch_splash_mark_light.png
-  image_dark: assets/branding/catch_splash_mark_dark.png
+  color: "#FFFFFF"
+  color_web: "#FFFFFF"
+  color_dark: "#141114"
+  color_dark_web: "#141114"
+  image: assets/branding/catch_launch_mark_light.png
+  image_dark: assets/branding/catch_launch_mark_dark.png
   android: true
   ios: true
   web: true
   android_12:
-    color: "#F3F3F1"
-    color_dark: "#231E23"
-    image: assets/branding/catch_splash_mark_light.png
-    image_dark: assets/branding/catch_splash_mark_dark.png
+    color: "#FFFFFF"
+    color_dark: "#141114"
+    image: assets/branding/catch_launch_mark_light.png
+    image_dark: assets/branding/catch_launch_mark_dark.png
 
 flutter:
   generate: false
@@ -95,6 +95,8 @@ flutter:
     - assets/branding/catch_icon.png
     - assets/branding/catch_icon_round.png
     - assets/branding/catch_icon_square.png
+    - assets/branding/catch_launch_mark_dark.png
+    - assets/branding/catch_launch_mark_light.png
     - assets/branding/catch_splash_mark_dark.png
     - assets/branding/catch_splash_mark_light.png
     - assets/branding/catch_hosts_icon.png
