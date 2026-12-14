@@ -13,7 +13,7 @@ void _registerWelcomePageTests() {
       ];
       final runtimePhrases = welcomePhraseBank;
 
-      expect(strings['landingIndex'], welcomeLandingIndex);
+      expect(strings['landing'], welcomeLandingPhrase);
       expect(runtimePhrases, hasLength(phrases.length));
       for (final entry in phrases.indexed) {
         final source = entry.$2;
@@ -28,29 +28,36 @@ void _registerWelcomePageTests() {
         expect(ActivityPalette.pigments[runtime.activityKind], sourcePigment);
       }
 
-      await tester.pumpWidget(
-        const Directionality(
-          textDirection: TextDirection.ltr,
-          child: SizedBox(
-            width: 320,
-            height: 540,
-            child: WelcomeReelList(
-              spinValue: 0,
-              landingValue: 0,
-              landed: false,
+      // Each row, from the launch mark through every verb to the landing,
+      // reads in order as the reel steps one row at a time.
+      final rendered = <String>[];
+      for (var row = 1; row <= welcomeLandingRow; row += 1) {
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AppTheme.light,
+            home: SizedBox(
+              width: 320,
+              height: CatchWelcomeTokens.welcomeReelRowHeight,
+              child: WelcomeReelViewport(
+                frame: WelcomeReelFrame(
+                  position: row.toDouble(),
+                  leadOpacity: 1,
+                  cursorVisible: true,
+                ),
+              ),
             ),
           ),
-        ),
-      );
+        );
+        rendered.add(
+          tester
+              .widget<Text>(find.byKey(CatchWelcomeText.textKey))
+              .textSpan!
+              .toPlainText(),
+        );
+      }
 
-      final rendered = tester
-          .widgetList<RichText>(find.byType(RichText))
-          .map((widget) => widget.text.toPlainText())
-          .toList();
-
-      expect(objects.last, 'moving.');
-      expect(objects[welcomeLandingIndex], 'out more.');
-      expect(rendered, [...objects, ...objects]);
+      expect(rendered, [...objects, '$welcomeLandingPhrase.']);
+      expect(rendered.last, 'out more.');
     });
 
     testWidgets('shows the landed welcome page with CTA', (tester) async {
@@ -74,7 +81,17 @@ void _registerWelcomePageTests() {
         find.widgetWithText(CatchButton, 'Continue with phone'),
         findsOneWidget,
       );
-      expect(find.text('Get out more.'), findsOneWidget);
+      expect(find.text('Get'), findsOneWidget);
+      expect(find.text('out more.'), findsOneWidget);
+      expect(
+        find.byWidgetPredicate(
+          (widget) =>
+              widget is Semantics &&
+              widget.key == WelcomeSceneLayout.lineKey &&
+              widget.properties.label == 'Get out more.',
+        ),
+        findsOneWidget,
+      );
       expect(find.text('RUN CLUB DATING'), findsNothing);
       expect(find.text('Love arrives\nat mile\nthree.'), findsNothing);
       expect(find.byType(TextButton), findsNothing);

@@ -1,12 +1,10 @@
 {
-  "_comment": "Mirror of splash-welcome-handoff/strings.json for CI environments that do not have the external handoff folder.",
-  "landingIndex": 4,
+  "_comment": "Mirror of splash-welcome-handoff/strings.json for CI environments that do not have the external handoff folder. The reel rolls through phrases in order from the launch mark, then lands on landing.",
   "phrases": [
     { "object": "running", "activity": "social-run", "pigment": "#D85A3C" },
     { "object": "cooking", "activity": "dinner", "pigment": "#C44D6A" },
     { "object": "quizzing", "activity": "pub-quiz", "pigment": "#4356A8" },
     { "object": "on court", "activity": "padel", "pigment": "#2E9AA0" },
-    { "object": "out more", "activity": "running", "pigment": "#C9482E" },
     { "object": "climbing", "activity": "strength", "pigment": "#B0573C" },
     { "object": "dancing", "activity": "bar-crawl", "pigment": "#B14488" },
     { "object": "stretching", "activity": "yoga", "pigment": "#8A5FB0" },
@@ -15,5 +13,6 @@
     { "object": "talking", "activity": "singles", "pigment": "#D85A6E" },
     { "object": "moving", "activity": "social-run", "pigment": "#D85A3C" }
   ],
+  "landing": "out more",
   "headline": "Get out more."
 }

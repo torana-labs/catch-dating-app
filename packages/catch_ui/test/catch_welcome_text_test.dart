@@ -4,165 +4,83 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  testWidgets('focus renders supplied localized copy and one spoken label', (
+  testWidgets('renders supplied copy with a painted, spoken full stop', (
     tester,
   ) async {
     final semantics = tester.ensureSemantics();
     await _pump(
       tester,
-      const CatchWelcomeText.focus(
-        brandLabel: 'Muse',
-        catchColor: Colors.white,
-        maxWidth: 320,
-        phrase: 'le soleil',
-        phraseColor: Colors.orange,
-        underlineColor: Colors.orange,
+      const CatchWelcomeText(
+        text: 'le soleil',
+        color: Colors.black,
+        periodColor: Colors.orange,
       ),
     );
     final text = tester.widget<Text>(find.byKey(CatchWelcomeText.textKey));
-    expect(text.textSpan!.toPlainText(), 'Muse le soleil.');
-    expect(find.bySemanticsLabel('Muse le soleil.'), findsOneWidget);
-    expect(find.byKey(CatchWelcomeText.underlineKey), findsOneWidget);
+    final span = text.textSpan! as TextSpan;
+    expect(span.toPlainText(), 'le soleil.');
+    expect((span.children!.last as TextSpan).style!.color, Colors.orange);
+    expect(find.bySemanticsLabel('le soleil.'), findsOneWidget);
     expect(text.maxLines, 1);
+    expect(text.textAlign, TextAlign.center);
     expect(
       text.style!.fontVariations,
       contains(const FontVariation('wdth', CatchFonts.archivoWidth)),
     );
+    expect(text.style!.fontSize, CatchWelcomeTokens.welcomeLineFontSize);
     expect(tester.takeException(), isNull);
     semantics.dispose();
   });
 
-  testWidgets('brand underscore remains paint rather than spoken copy', (
+  testWidgets('without a period colour the line sets no full stop', (
     tester,
   ) async {
-    final semantics = tester.ensureSemantics();
     await _pump(
       tester,
-      const CatchWelcomeText.focus(
-        brandLabel: 'Catch',
-        catchColor: Colors.white,
-        maxWidth: 240,
-        showBrandUnderscore: true,
-      ),
+      const CatchWelcomeText(text: 'Get', color: Colors.black),
     );
     final text = tester.widget<Text>(find.byKey(CatchWelcomeText.textKey));
-    expect(text.textSpan!.toPlainText(), 'Catch_');
-    expect(find.bySemanticsLabel('Catch'), findsOneWidget);
-    expect(find.byKey(CatchWelcomeText.underlineKey), findsNothing);
-    semantics.dispose();
+    expect(text.textSpan!.toPlainText(), 'Get');
   });
 
-  testWidgets('focus fits a narrow slot at large text without clipping', (
+  testWidgets('occupies one reel row and pins the baseline in it', (
     tester,
   ) async {
     await _pump(
       tester,
-      const CatchWelcomeText.focus(
-        brandLabel: 'Catch',
-        catchColor: Colors.white,
-        maxWidth: 140,
-        phrase: 'a very long localized phrase',
-        phraseColor: Colors.orange,
-        underlineColor: Colors.orange,
-      ),
-      scale: 2,
+      const CatchWelcomeText(text: 'Get', color: Colors.black),
     );
     expect(
-      tester.getSize(find.byType(CatchWelcomeText)).width,
-      lessThanOrEqualTo(140),
+      tester.getSize(find.byType(CatchWelcomeText)).height,
+      CatchWelcomeTokens.welcomeReelRowHeight,
+    );
+    final baseline = tester.widget<Baseline>(find.byType(Baseline));
+    expect(baseline.baseline, CatchWelcomeTokens.welcomeLineBaselineInRow);
+  });
+
+  testWidgets('caps large text scale', (tester) async {
+    await _pump(
+      tester,
+      const MediaQuery(
+        data: MediaQueryData(textScaler: TextScaler.linear(2)),
+        child: CatchWelcomeText(
+          text: 'stretching',
+          color: Colors.black,
+          periodColor: Colors.black,
+        ),
+      ),
     );
     final text = tester.widget<Text>(find.byKey(CatchWelcomeText.textKey));
-    expect(text.textSpan!.toPlainText(), 'Catch a very long localized phrase.');
     expect(
       text.textScaler!.scale(1),
       CatchWelcomeTokens.welcomeReelMaxTextScale,
     );
-    expect(text.overflow, TextOverflow.visible);
     expect(tester.takeException(), isNull);
-  });
-
-  testWidgets(
-    'reel keeps its capped scale, two-line clip and caller period color',
-    (tester) async {
-      await _pump(
-        tester,
-        SizedBox(
-          width: 180,
-          child: CatchWelcomeText.reel(
-            phrase: 'a long phrase in the moving reel',
-            phraseColor: Colors.blue,
-            periodColor: Colors.blue.withValues(alpha: 0),
-          ),
-        ),
-        scale: 2,
-      );
-      final text = tester.widget<Text>(find.byType(Text));
-      final span = text.textSpan! as TextSpan;
-      expect(span.toPlainText(), 'a long phrase in the moving reel.');
-      expect((span.children!.last as TextSpan).style!.color!.a, 0);
-      expect(text.maxLines, 2);
-      expect(text.overflow, TextOverflow.clip);
-      expect(text.softWrap, isTrue);
-      expect(
-        text.textScaler!.scale(1),
-        CatchWelcomeTokens.welcomeReelMaxTextScale,
-      );
-      expect(find.byKey(CatchWelcomeText.reelUnderlineKey), findsNothing);
-      expect(tester.takeException(), isNull);
-    },
-  );
-
-  testWidgets('reel owns the underline when the feature supplies its pigment', (
-    tester,
-  ) async {
-    await _pump(
-      tester,
-      const SizedBox(
-        width: 240,
-        child: CatchWelcomeText.reel(
-          phrase: 'the sunset 5K',
-          phraseColor: Colors.orange,
-          periodColor: Colors.orange,
-          underlineColor: Colors.pink,
-        ),
-      ),
-    );
-    final underline = find.byKey(CatchWelcomeText.reelUnderlineKey);
-    expect(underline, findsOneWidget);
-    final paint = find.descendant(
-      of: underline,
-      matching: find.byType(ColoredBox),
-    );
-    expect(tester.widget<ColoredBox>(paint).color, Colors.pink);
-    expect(
-      tester.getSize(underline).height,
-      CatchWelcomeTokens.welcomeReelUnderlineThickness,
-    );
-    expect(tester.takeException(), isNull);
-  });
-
-  test('focus phrase requires both phrase and underline colors', () {
-    expect(
-      () => CatchWelcomeText.focus(
-        brandLabel: 'Catch',
-        catchColor: Colors.white,
-        maxWidth: 240,
-        phrase: 'the sunset 5K',
-        phraseColor: Colors.orange,
-      ),
-      throwsAssertionError,
-    );
   });
 }
 
-Future<void> _pump(WidgetTester tester, Widget child, {double scale = 1}) =>
-    tester.pumpWidget(
-      MaterialApp(
-        debugShowCheckedModeBanner: false,
-        theme: ThemeData.dark(),
-        home: MediaQuery(
-          data: MediaQueryData(textScaler: TextScaler.linear(scale)),
-          child: Scaffold(body: Center(child: child)),
-        ),
-      ),
-    );
+Future<void> _pump(WidgetTester tester, Widget child) => tester.pumpWidget(
+  MaterialApp(
+    home: Center(child: SizedBox(width: 360, child: child)),
+  ),
+);

@@ -1,5 +1,4 @@
 import 'package:catch_dating_app/contexts/organizers/domain/organizer_signup_source.dart';
-import 'package:catch_dating_app/hosts/onboarding/code_body.dart';
 import 'package:catch_dating_app/hosts/onboarding/setup_details_body.dart';
 import 'package:catch_dating_app/hosts/onboarding/setup_done_body.dart';
 import 'package:catch_dating_app/hosts/onboarding/setup_find_body.dart';
@@ -8,8 +7,9 @@ import 'package:catch_dating_app/hosts/onboarding/setup_state.dart';
 import 'package:catch_dating_app/hosts/onboarding/sign_in_body.dart';
 import 'package:catch_kernel/brand.dart';
 import 'package:catch_kernel/city_catalog.dart';
+import 'package:catch_l10n/l10n.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'onboarding_fixtures.dart';
@@ -26,42 +26,77 @@ void main() {
       bool sending = false,
       String? sendError,
       String? phoneError,
+      bool codeSent = false,
+      int seconds = 24,
+      bool verifying = false,
+      String? verifyError,
+      Uri? termsUri,
+      Uri? privacyUri,
     }) async {
       final calls = <String>[];
-      await pumpOnboardingBody(
-        tester,
-        HostSignInBody(
-          countryCode: '+91',
-          initialPhoneNumber: '9820144718',
-          canSend: canSend,
-          sending: sending,
-          sendError: sendError,
-          phoneError: phoneError,
-          onPhoneChanged: (value) => calls.add('phone:$value'),
-          onSend: () => calls.add('send'),
-          onGetCatch: () => calls.add('catch'),
+      final phone = TextEditingController(text: '9820144718');
+      final code = TextEditingController(text: '4819');
+      addTearDown(phone.dispose);
+      addTearDown(code.dispose);
+      tester.view.physicalSize = const Size(390, 1400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: CatchRoot(
+            child: CatchScaffold.standalone(
+              body: HostSignInBody(
+                countryCode: '+91',
+                phoneController: phone,
+                canSend: canSend,
+                sending: sending,
+                sendError: sendError,
+                phoneError: phoneError,
+                onCountryChanged: (value) => calls.add('country:$value'),
+                onPhoneChanged: (value) => calls.add('phone:$value'),
+                onSend: () => calls.add('send'),
+                onGetCatch: () => calls.add('catch'),
+                termsUri: termsUri,
+                privacyUri: privacyUri,
+                onOpenLink: (uri) => calls.add('open:$uri'),
+                codeSent: codeSent,
+                displayPhoneNumber: '+91 98201 44718',
+                codeController: code,
+                secondsUntilResend: seconds,
+                canResend: seconds == 0,
+                resending: false,
+                verifying: verifying,
+                verifyError: verifyError,
+                onCodeChanged: (value) => calls.add('code:$value'),
+                onCodeSubmitted: (value) => calls.add('submitted:$value'),
+                onResend: () => calls.add('resend'),
+                onChangeNumber: () => calls.add('change'),
+              ),
+            ),
+          ),
         ),
       );
+      await tester.pump();
       return calls;
     }
 
-    testWidgets('shows the kicker, stats, promise, phone and both actions', (
+    testWidgets('shows the wordmark, the promise, the phone and both actions', (
       tester,
     ) async {
       final calls = await pump(tester);
 
-      expect(find.text(Brand.storesHostAppName), findsOneWidget);
-      expect(find.text('18'), findsOneWidget);
-      expect(find.text('of 26 in'), findsOneWidget);
-      expect(find.text('41%'), findsOneWidget);
+      expect(find.bySemanticsLabel(Brand.storesHostAppName), findsOneWidget);
+      expect(find.text('18'), findsNothing);
       expect(find.text('Run nights people come back to.'), findsOneWidget);
-      expect(find.text('Your phone number'), findsWidgets);
-      expect(find.text('+91 '), findsOneWidget);
+      expect(find.text('Your phone number'), findsOneWidget);
+      expect(find.text('+91'), findsOneWidget);
       expect(find.text('Continue with Google'), findsNothing);
 
       await tester.tap(find.text('Text me a code'));
       await tester.tap(find.text('Get ${Brand.name}'));
-      await tester.enterText(find.byType(EditableText), '98201');
+      await tester.enterText(find.byKey(HostSignInBody.phoneKey), '98201');
       expect(calls, ['send', 'catch', 'phone:98201']);
     });
 
@@ -85,116 +120,56 @@ void main() {
       expect(find.text('Too many attempts. Try again later.'), findsOneWidget);
     });
 
-    testWidgets('carries the terms line and no separate ad notice', (
-      tester,
-    ) async {
-      final opened = <String>[];
-      await pumpOnboardingBody(
+    testWidgets('carries one terms line with its links inline', (tester) async {
+      await pump(
         tester,
-        HostSignInBody(
-          countryCode: '+91',
-          initialPhoneNumber: '',
-          canSend: false,
-          sending: false,
-          onPhoneChanged: (_) {},
-          onSend: () {},
-          onGetCatch: () {},
-          onOpenTerms: () => opened.add('terms'),
-          onOpenPrivacy: () => opened.add('privacy'),
-        ),
+        termsUri: Uri.parse('https://example.com/terms'),
+        privacyUri: Uri.parse('https://example.com/privacy'),
       );
 
+      expect(find.byKey(HostSignInBody.legalKey), findsOneWidget);
       expect(
-        find.text(
-          'By continuing you agree to ${Brand.name}’s terms and privacy policy.',
-        ),
+        find.textContaining('By continuing you agree to', findRichText: true),
         findsOneWidget,
       );
       expect(find.textContaining('Google and Meta'), findsNothing);
-      await tester.tap(find.text('Terms'));
-      await tester.tap(find.text('Privacy policy'));
-      expect(opened, ['terms', 'privacy']);
     });
 
-    testWidgets('leaves out a legal link this build has no address for', (
+    testWidgets('a sent code settles the number and counts down', (
       tester,
     ) async {
-      await pump(tester);
+      final calls = await pump(tester, codeSent: true);
 
-      expect(
-        find.text(
-          'By continuing you agree to ${Brand.name}’s terms and privacy policy.',
-        ),
-        findsOneWidget,
-      );
-      expect(find.text('Terms'), findsNothing);
-      expect(find.text('How it works and how to opt out'), findsNothing);
-    });
-  });
-
-  group('code', () {
-    Future<List<String>> pump(
-      WidgetTester tester, {
-      int seconds = 24,
-      bool canVerify = false,
-      String? verifyError,
-      String code = '4819',
-    }) async {
-      final calls = <String>[];
-      final controller = TextEditingController(text: code);
-      addTearDown(controller.dispose);
-      await pumpOnboardingBody(
-        tester,
-        HostCodeBody(
-          controller: controller,
-          secondsUntilResend: seconds,
-          canResend: seconds == 0,
-          resending: false,
-          canVerify: canVerify,
-          verifying: false,
-          verifyError: verifyError,
-          onChanged: (value) => calls.add('changed:$value'),
-          onSubmitted: (value) => calls.add('submitted:$value'),
-          onResend: () => calls.add('resend'),
-          onVerify: () => calls.add('verify'),
-        ),
-      );
-      return calls;
-    }
-
-    testWidgets('counts down to a new code and explains autofill', (
-      tester,
-    ) async {
-      final calls = await pump(tester);
-
-      expect(find.text('Six digits, by SMS'), findsOneWidget);
-      expect(find.text('Didn’t get it? Send again in 0:24.'), findsOneWidget);
+      expect(find.text('Code sent to'), findsOneWidget);
+      expect(find.text('+91 98201 44718'), findsOneWidget);
+      expect(find.text('6-digit code'), findsOneWidget);
+      expect(find.text('Send again in 0:24'), findsOneWidget);
       expect(find.text('Send again'), findsNothing);
-      expect(
-        find.text(
-          'We fill it in for you when the message arrives. It works the same '
-          'in ${Brand.name} and ${Brand.storesHostAppName}.',
-        ),
-        findsOneWidget,
-      );
-      expect(find.textContaining('WhatsApp'), findsNothing);
-      await tester.tap(find.text('Continue'));
-      expect(calls, isEmpty);
+      expect(find.text('Text me a code'), findsNothing);
+      expect(find.text('Going to events, not hosting?'), findsNothing);
+
+      await tester.tap(find.byKey(HostSignInBody.changeKey));
+      expect(calls, ['change']);
     });
 
-    testWidgets('offers Send again at zero and Continue with six digits', (
+    testWidgets('offers Send again at zero', (tester) async {
+      final calls = await pump(tester, codeSent: true, seconds: 0);
+
+      await tester.tap(find.byKey(HostSignInBody.resendKey));
+      expect(calls, ['resend']);
+    });
+
+    testWidgets('says the code is being checked, or why it was refused', (
       tester,
     ) async {
-      final calls = await pump(tester, seconds: 0, canVerify: true);
+      await pump(tester, codeSent: true, verifying: true);
+      expect(find.text('Checking the code'), findsOneWidget);
 
-      await tester.tap(find.text('Send again'));
-      await tester.tap(find.text('Continue'));
-      expect(calls, ['resend', 'verify']);
-    });
-
-    testWidgets('a rejected code says why', (tester) async {
-      await pump(tester, verifyError: 'That code is not right.');
-
+      await pump(
+        tester,
+        codeSent: true,
+        verifyError: 'That code is not right.',
+      );
       expect(find.text('That code is not right.'), findsOneWidget);
     });
   });
