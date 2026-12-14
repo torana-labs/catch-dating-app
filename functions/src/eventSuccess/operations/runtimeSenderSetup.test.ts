@@ -62,7 +62,7 @@ test("sender review is named, manager-only and read-only", async () => {
   assert.equal(choices.length, 3);
   assert.ok(choices.every((c) => c.availability === "eligible"));
   assert.deepEqual(choices.map((c) => c.displayName),
-    [BRAND.name, "Fixture organizer", "Catch event updates"]);
+    [BRAND.name, "Fixture organizer", `${BRAND.name} event updates`]);
   assert.deepEqual(choices.map((c) => Object.keys(c).sort()),
     choices.map(() => ["availability", "displayAddress", "displayName",
       "reviewHash", "routeId", "senderId"]));

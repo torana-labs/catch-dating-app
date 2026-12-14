@@ -1,3 +1,4 @@
+import {brand} from "@catch/brand";
 import {CatchLegacyText, CatchField} from "@catch/web-ui";
 import {AlertCircle, CheckCircle2, Handshake} from "lucide-react";
 import {useCallback, useState} from "react";
@@ -36,7 +37,7 @@ export function PartnerWorkspaceScreen({actorUid, isCurrentSession, onSignOut}: 
   const membershipRequired = !data && c.workspace.error &&
     "code" in c.workspace.error && c.workspace.error.code === "functions/permission-denied";
   return <AdminWorkbenchStack>
-    <PageHeader title="Catch referral partners">Introduce an organizer, review the preparation, and keep the next action clear.</PageHeader>
+    <PageHeader title={`${brand.name} referral partners`}>Introduce an organizer, review the preparation, and keep the next action clear.</PageHeader>
     <AdminButton disabled={operationPending} onClick={onSignOut}>Sign out</AdminButton>
     <AdminButton disabled={operationPending || c.workspace.isFetching} onClick={() => void c.workspace.refetch()}>Refresh partner access</AdminButton>
     {unresolvedOutreach && <CatchLegacyText as="p" variant="supporting">A preparation action is unconfirmed. Refresh access to reconcile it, or sign out to leave this session. Signing out discards local retry details.</CatchLegacyText>}
@@ -46,7 +47,7 @@ export function PartnerWorkspaceScreen({actorUid, isCurrentSession, onSignOut}: 
     {c.workspace.isLoading && <StateRow label="Partner access" value="Checking your workspace…" />}
     {membershipRequired ? <Panel icon={<Handshake />} title="Accept a bounded referral role">
       <CatchLegacyText as="p" variant="supporting">You can nominate organizers and review leads assigned to you. You are a prospective collaborator.
-        This role does not make you a Catch employee or grant organizer control. Marketing access is granted separately.</CatchLegacyText>
+        This role does not make you a {brand.name} employee or grant organizer control. Marketing access is granted separately.</CatchLegacyText>
       <AdminForm onSubmit={(e) => {e.preventDefault(); void c.save("register", {
         displayName: displayName.trim(), termsVersion: "referral-preview-v1"});}}>
         <CatchField
@@ -105,7 +106,7 @@ export function PartnerWorkspaceScreen({actorUid, isCurrentSession, onSignOut}: 
     </>}
     {retained && <Panel icon={<Handshake />} title="Assigned leads">
         {retained.leads.length ? retained.leads.map((lead) => renderLead(lead, pending, c.save, actorUid, isCurrentSession, retained.membership.expiresAt, !!data, reportRecovery)) :
-          <EmptyState>No current assignments. A Catch lead owner will review identity and offer eligible leads here.</EmptyState>}
+          <EmptyState>No current assignments. A {brand.name} lead owner will review identity and offer eligible leads here.</EmptyState>}
         {data?.nextCursor && <AdminButton disabled={pending} onClick={() => c.setCursor(data.nextCursor)}>More leads</AdminButton>}
         {c.cursor && <AdminButton disabled={pending} onClick={() => c.setCursor(null)}>First page</AdminButton>}
       </Panel>}

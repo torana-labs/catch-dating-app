@@ -7,11 +7,11 @@ import {
 /**
  * The formats staff may give a listing Catch sourced itself (an Admin or
  * message nomination, or discovery): every city-by-format page format except
- * nightlife. Owner decision 10 (19 Nov 2026): nightlife and anything singles
- * stay out of programmatic listings. Singles has no format of its own (a
- * singles mixer counts toward none), so leaving out nightlife is the whole
- * exclusion. An organizer's own sign-up is unaffected: it never goes through
- * this list.
+ * nightlife. Owner decision 10 (19 Nov 2026): nightlife and anything aimed at
+ * finding a partner stay out of programmatic listings. That has no format of
+ * its own (a social mixer counts toward none), so leaving out nightlife is
+ * the whole exclusion. An organizer's own sign-up is unaffected: it never
+ * goes through this list.
  *
  * Each format has the label written to the organizer page and the Supply
  * Intake category a nomination carries it in. The label must name its format

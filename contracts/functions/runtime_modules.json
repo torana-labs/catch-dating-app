@@ -606,7 +606,6 @@
     "RecordEventAssistanceCheckpointCallablePayload",
     "RecordEventInviteLinkOpenCallablePayload",
     "RecordEventNoShowCallablePayload",
-    "RecordEventShareIntentCallablePayload",
     "RecordEventSuccessUnitOutcomesCallablePayload",
     "RecordOrganizerAnalyticsEventCallablePayload",
     "RecordOrganizerContactOutreachCallablePayload",

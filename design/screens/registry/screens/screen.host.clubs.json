@@ -59,6 +59,11 @@
       "role": "host"
     },
     {
+      "id": "hostOrganizerSalesScreen",
+      "path": "/host/organizers/sales",
+      "role": "host"
+    },
+    {
       "id": "hostOrganizerMembershipsScreen",
       "path": "/host/organizers/memberships",
       "role": "host"

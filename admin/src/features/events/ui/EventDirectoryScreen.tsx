@@ -1,3 +1,4 @@
+import {brand} from "@catch/brand";
 import {
   CatchButton,
   CatchGap,
@@ -133,7 +134,7 @@ export function EventDirectoryScreen({
 }) {
   const {facets, filters, views} = controller;
   const chips = facets ? [
-    {label: "Catch", count: facets.catch, selected: filters.source === "catch",
+    {label: brand.name, count: facets.catch, selected: filters.source === "catch",
       onPressed: () => controller.toggleSource("catch")},
     {label: "Imported", count: facets.imported, selected: filters.source === "imported",
       onPressed: () => controller.toggleSource("imported")},

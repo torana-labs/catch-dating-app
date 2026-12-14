@@ -1,3 +1,4 @@
+import {brand} from "@catch/brand";
 import type {
   SalesContact,
   SalesEvidence,
@@ -168,7 +169,7 @@ export const billingCadenceLabels: Record<CommercialTerms["billingCadence"], str
   one_time: "One time", monthly: "Monthly", annual: "Yearly", usage_based: "By usage",
 };
 export const settlementMethodLabels: Record<CommercialSettlementInput["settlementMethod"], string> = {
-  bank_transfer: "Bank transfer", cash: "Cash", other_external: "Another way, outside Catch",
+  bank_transfer: "Bank transfer", cash: "Cash", other_external: `Another way, outside ${brand.name}`,
 };
 export const moneyLabel = (amountMinor: number, currency: string) =>
   new Intl.NumberFormat("en-IN", {style: "currency", currency}).format(amountMinor / 100);

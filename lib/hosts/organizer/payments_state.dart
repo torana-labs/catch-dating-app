@@ -1,6 +1,7 @@
 import 'package:catch_dating_app/contexts/forms/domain/forms/host_form_payment.dart';
 import 'package:catch_dating_app/contexts/payments/domain/host_organizer_bill.dart';
 import 'package:catch_dating_app/contexts/payments/domain/host_organizer_billing_status.dart';
+import 'package:catch_dating_app/contexts/payments/domain/host_sales.dart';
 import 'package:flutter/foundation.dart';
 
 /// What a control on Payments and billing asks for.
@@ -10,6 +11,7 @@ enum OrganizerPaymentsAction {
   refresh,
   disconnect,
   refunds,
+  sales,
   retryBills,
   retryConnection,
 }
@@ -29,6 +31,7 @@ class OrganizerPaymentsState {
     this.billsError,
     this.trial,
     this.plan = HostPlanStatus.ticketing,
+    this.sales,
   });
 
   /// Only the owner sees money; everyone else sees why not.
@@ -56,6 +59,9 @@ class OrganizerPaymentsState {
 
   /// Ticketing or tools-only, as status; ticketing until read.
   final HostPlanStatus plan;
+
+  /// This month's own sales so far; null while read or unreadable.
+  final HostSalesSummary? sales;
 
   HostRazorpayConnectionState? get connection => setup?.razorpayConnectionState;
 

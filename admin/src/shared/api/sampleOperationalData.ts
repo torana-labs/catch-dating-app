@@ -1,3 +1,4 @@
+import {brand} from "@catch/brand";
 import type {
   EventIntakeBridge,
   MarketingEventCandidate,
@@ -222,7 +223,7 @@ export const sampleMarketingOpsBridge: MarketingOpsBridge = {
       autoPosting: false,
     },
     brandContract: {
-      logo: "Catch _",
+      logo: `${brand.name} _`,
       headlineFont: "Archivo",
       labelFont: "IBM Plex Mono",
       bodyFont: "San Francisco",

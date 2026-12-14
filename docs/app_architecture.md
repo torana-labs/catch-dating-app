@@ -2136,8 +2136,11 @@ delivery channels:
   transitions. Riverpod cancels the subscriptions when that branch or widget
   leaves; rebuilds never replay an existing failure.
 - `showCatchNoticeError` is the canonical transient action failure surface.
-- `CatchFrameworkErrorState` is separate and only for `ErrorWidget.builder` /
-  framework build/render crashes.
+- `CatchFrameworkErrorState` is only for `ErrorWidget.builder` / framework
+  build/render crashes. It is a placement adapter, not a second anatomy: it
+  renders `CatchErrorState` on a Material page (no Scaffold, providers or
+  router), offers `CatchErrorBackButton` when a navigator can pop, and puts the
+  debug-only details in the `footer` slot.
 
 Do not reintroduce `CatchErrorText`, raw `Center(Text(error.toString()))`,
 raw vendor messages, or bespoke error cards that discard retry/error context.
@@ -2158,7 +2161,7 @@ A first-class Catch error system covers these channels:
 | Domain/business rejections | Sign-in required, permission denied, already joined, not eligible, payment cancelled/failed, booking rejected | Use typed `AppException` subclasses only when code, retry policy, analytics, or tests need stable branching. |
 | Controller/mutation failures | Riverpod mutations, multi-step flow mutations, callback-completer APIs | Let typed errors propagate to mutation state; add action context where the repository boundary cannot explain the failure. |
 | Provider/load failures | `FutureProvider`, `StreamProvider`, cached/stale refresh, empty vs error states | Render through the `CatchErrorState` family, preserve retry actions, and log provider errors centrally. |
-| Flutter framework failures | Build/layout/render exceptions, `ErrorWidget.builder` fallback | Keep minimal `CatchFrameworkErrorState`; report through global hooks; do not try to run normal app UI in an unstable build tree. |
+| Flutter framework failures | Build/layout/render exceptions, `ErrorWidget.builder` fallback | Mount `CatchFrameworkErrorState`, which places the canonical `CatchErrorState` without a Scaffold, providers or router and offers Back when a navigator can pop; report through global hooks; do not try to run normal app UI in an unstable build tree. |
 | Uncaught asynchronous failures | Timers, plugin callbacks, unawaited futures, platform dispatcher errors | Wire `PlatformDispatcher.instance.onError`, pass to `ErrorLogger`, report fatal/nonfatal according to severity. |
 | Unexpected programmer bugs | Bad state, invalid arguments, invariant violations, null/schema mismatch | Do not show raw details to users. Log/report with stack trace, show generic app copy, and turn recurring user-correctable instances into typed exceptions. |
 | Operational/release signals | Crashlytics, Analytics, console fallback, emulator tests, dashboards, alerts | Attach useful non-PII keys/logs; smoke-test reporting in release-like builds. |
@@ -2256,7 +2259,7 @@ Surface rules:
 | `CatchLocalizedErrorBanner` / `.mutation` | Persistent form/mutation failure | Preserve explicit recovery; no retry unless action exists; avoid duplicating field validation. |
 | `showCatchNoticeError` | Transient action failure | Descriptor message and retry action if the failed action can safely rerun. |
 | Field validation error | Per-field invalid input | Specific field copy, not a transient notice or generic exception. |
-| `CatchFrameworkErrorState` | Flutter build/render failure | Minimal fallback; diagnostic details only in debug/reporting. |
+| `CatchFrameworkErrorState` | Flutter build/render failure | Canonical error content with a Back action when a navigator can pop; diagnostic details only in debug/reporting. |
 | Empty state | Successful load with zero items | Never use an error primitive for empty data. |
 
 Rules:
@@ -2279,8 +2282,9 @@ Rules:
   `CatchLocalizedErrorBanner.mutation`.
 - Transient action failures use `listenToCatchMutationErrors` or
   `showCatchNoticeError`.
-- Flutter framework/build/layout crashes use `CatchFrameworkErrorState`, not the
-  normal app-facing error family.
+- Flutter framework/build/layout crashes use `CatchFrameworkErrorState`, the
+  family's `ErrorWidget.builder` placement adapter, not an app-facing adapter
+  with retry or mapped copy.
 - Empty state means successful data load with zero items. It is not an error
   fallback.
 
@@ -3360,7 +3364,7 @@ same role (`CatchLegacySurface` beside `CatchSurface`). A legacy member skips
   Overlay, Viewport, Layout, Action, Menu, Surface, Input, Text, Image, Scope,
   AsyncBoundary, Table, Card, Body, List, Step, Editor, Rail, Picker, Grid,
   Preview, Dock, Map, Pin, Thumbnail, Bubble, Form, Listener, Transition, Root,
-  Stack, AppShell, Screen, Identity, Marker, Meter, Calendar.
+  Stack, AppShell, Screen, Identity, Marker, Meter, Calendar, Tooltip.
 - **Predicted names (ratified 2026-10-17, blueprint D15).** Among accurate
   names, use the one an agent that has never seen the component would most
   likely write. The role-noun list follows the nouns agents actually use: a

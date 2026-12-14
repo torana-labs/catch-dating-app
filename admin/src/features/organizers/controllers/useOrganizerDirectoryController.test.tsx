@@ -1,3 +1,4 @@
+import {brand} from "@catch/brand";
 import {act, renderHook, waitFor} from "@testing-library/react";
 import {describe, expect, it, vi} from "vitest";
 import {createQueryHarness} from "../../../shared/test/queryHarness";
@@ -167,7 +168,7 @@ describe("organizer record labels", () => {
     firstPaidBookingAt: null};
     expect(creditToLabel(associate)).toBe("No one");
     expect(cameFromLabel({channel: "imported", nominator: null,
-      firstPaidBookingAt: null})).toBe("Catch found it");
+      firstPaidBookingAt: null})).toBe(`${brand.name} found it`);
     expect(cameFromLabel(null)).toBe("Not recorded");
   });
 });

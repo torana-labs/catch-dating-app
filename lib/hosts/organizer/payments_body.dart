@@ -3,6 +3,7 @@ import 'package:catch_dating_app/contexts/payments/domain/host_organizer_bill.da
 import 'package:catch_dating_app/contexts/payments/domain/host_organizer_billing_status.dart';
 import 'package:catch_dating_app/contexts/payments/parts/host_organizer_bill_row.dart';
 import 'package:catch_dating_app/hosts/organizer/payments_state.dart';
+import 'package:catch_dating_app/hosts/organizer/sales_state.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
@@ -40,11 +41,65 @@ class OrganizerPaymentsBody extends StatelessWidget {
     }
     final bills = state.bills;
     final ready = state.connection == HostRazorpayConnectionState.ready;
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    final sales = state.sales;
+    String money(int minor) =>
+        hostSalesMoney(locale, state.currencyCode, minor);
+    final figures = CatchStack(
+      gap: CatchStackGap.none,
+      children: [
+        CatchText(
+          money(sales?.netMinor ?? 0),
+          key: const ValueKey<String>('payments-sales-net'),
+          variant: CatchTextVariant.displaySm,
+          numeric: true,
+        ),
+        CatchText(
+          l10n.hostSalesEntryNote(
+            tickets: sales?.placeCount ?? 0,
+            refunded: money(sales?.refundedMinor ?? 0),
+          ),
+          variant: CatchTextVariant.bodySmall,
+          tone: CatchTextTone.secondary,
+        ),
+      ],
+    );
+    // This month's own sales so far: the net that reached the organizer's
+    // account, tickets and refunds, and the way into Sales. The organizer's
+    // money, never Catch's charges.
+    final salesTile = CatchSurface(
+      key: const ValueKey<String>('payments-sales'),
+      child: CatchStack(
+        children: [
+          CatchText(
+            l10n.hostSalesEntryKicker(
+              month: DateFormat.MMMM(locale).format(state.now),
+            ),
+            variant: CatchTextVariant.labelKicker,
+          ),
+          if (sales == null) CatchSkeleton.content(child: figures) else figures,
+          CatchStack(
+            direction: CatchStackDirection.row,
+            children: [
+              CatchButton(
+                key: const ValueKey<String>('payments-sales-open'),
+                label: l10n.hostSalesEntryAction,
+                variant: CatchButtonVariant.secondary,
+                size: CatchButtonSize.sm,
+                trailing: CatchIcon(CatchIcons.forward),
+                onPressed: () => onAction(OrganizerPaymentsAction.sales),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
     return CatchPageBody.screen(
       variant: CatchPageBodyVariant.fixed,
       gap: CatchPageBodyGap.tight,
       children: [
         _RazorpayTile(state: state, onAction: onAction),
+        salesTile,
         if (state.billsError != null && bills == null)
           CatchNotice.inline(
             body: l10n.hostOrganizerBillsFailed,

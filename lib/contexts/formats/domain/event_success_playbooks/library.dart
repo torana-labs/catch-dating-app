@@ -332,7 +332,7 @@ abstract final class EventSuccessPlaybookLibrary {
     antiPatterns: [
       'Do not make people move tables without a clear course or transition.',
       'Do not expose compatibility answers to hosts or tablemates.',
-      'Do not make the table plan feel like a verdict on chemistry.',
+      'Do not make the table plan feel like a verdict on anyone.',
       'Do not ask guests to keep checking their phones at the table: check in and see the seat once, then phones away.',
     ],
     iterationQuestions: [
@@ -535,21 +535,21 @@ abstract final class EventSuccessPlaybookLibrary {
 
   static const algorithmicMixer = EventSuccessPlaybook(
     id: 'algorithmic_mixer_reveal',
-    title: 'Singles Mixer',
+    title: 'Clue Mixer',
     activityType: ActivityKind.singlesMixer,
     socialIntensity: EventSocialIntensity.algorithmic,
     durationShape: EventSuccessDurationShape.rounds,
     summary:
         'A mixer format with short questions, clues, reveal moments, host help, and explanations.',
     attendeePromise:
-        'The event has a shared ritual, but chemistry is still yours to judge.',
+        'The event has a shared ritual, but who you click with is still yours to judge.',
     hostPromise:
         'Create a memorable reveal flow while measuring whether the structure actually improved outcomes.',
     capacity: EventCapacityGuidance(
       min: 20,
       max: 80,
       rationale:
-          'Needs enough density for matching but not so many that reveal loses intimacy.',
+          'Needs enough people for good pairings but not so many that the reveal loses its personal feel.',
     ),
     modules: [
       EventSuccessModuleCatalog.crowdBalance,
@@ -605,7 +605,7 @@ abstract final class EventSuccessPlaybookLibrary {
     ],
     metrics: EventSuccessMetricCatalog.core,
     antiPatterns: [
-      'Do not sell compatibility as a guarantee of spark.',
+      'Do not sell compatibility as a promise that people will click.',
       'Do not reveal too early; people should meet before match framing.',
       'Do not make phone use dominate the room.',
     ],

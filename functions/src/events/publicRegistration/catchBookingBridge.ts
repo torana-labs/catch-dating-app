@@ -19,6 +19,7 @@ import {
 import {cohortIdForUser, decrementCount, incrementCount} from "../eventPolicy";
 import {registrationUnavailable} from
   "../../domain/events/publicRegistrationTerms";
+import {BRAND} from "../../shared/generated/brand";
 
 const PUBLIC_PAYMENT_PREFIX = "pp_";
 
@@ -68,7 +69,8 @@ export async function prepareCatchBookingAdmission(input: {
   // The seat snapshot already proved this UID holds no active seat. An active
   // edge without one is drift that must not be silently overwritten.
   if (["signedUp", "attended"].includes(existing?.status ?? "")) {
-    registrationUnavailable("Existing Catch booking needs reconciliation.");
+    registrationUnavailable(`Existing ${BRAND.name} booking needs ` +
+      "reconciliation.");
   }
   const gender = typeof user.gender === "string" && user.gender ?
     user.gender : null;

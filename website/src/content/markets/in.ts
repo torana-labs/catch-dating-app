@@ -1,5 +1,6 @@
 import {generatedWebsiteCities, generatedWebsiteCountries} from "./generated/catalog.ts";
 import type {MarketPack} from "./types";
+import {brand} from "../brand.ts";
 
 const india = generatedWebsiteCountries.find((country) => country.isoCode === "IN")!;
 
@@ -21,7 +22,7 @@ export const inMarket = {
   downloadBodyTemplate:
     "Download the app to see this week's events in {cities}. More cities soon.",
   comparisonColumns: [
-    "Catch",
+    brand.name,
     "Luma",
     "Eventbrite",
     "District",

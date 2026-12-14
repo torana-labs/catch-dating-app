@@ -1,3 +1,4 @@
+import {brand} from "@catch/brand";
 import {CatchButton, CatchEmptyState, CatchGap, CatchIndexRow, CatchSection, CatchLegacyText} from "@catch/web-ui";
 import {dataMode} from "../../../shared/api/dataMode";
 import type {SalesImportedHistoryRecord} from "../api/salesHistoryTypes";
@@ -51,7 +52,7 @@ function ImportedHistory({actorUid, organizerId}: {actorUid: string; organizerId
       </CatchSection>
       {c.rows.isSuccess ? <CatchLegacyText as="p" variant="supporting" role="status">
         This page: {count("promoted")} promoted, {count("skipped")} skipped, {count("review_needed")} need review. These count this
-        page, not the whole source. Rows without a reviewed Catch host stay in the private migration plan.
+        page, not the whole source. Rows without a reviewed {brand.name} host stay in the private migration plan.
       </CatchLegacyText> : null}
       <Paging back={c.rowBack.length > 0} next={Boolean(c.rows.data?.nextCursor)} onBack={c.previousRows} onNext={c.nextRows} what="rows" />
     </CatchGap>

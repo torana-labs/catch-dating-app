@@ -64,6 +64,7 @@ import {
   readCatchReceipt,
   isCatchStopReceipt,
 } from "./whatsappEndpointStops";
+import {BRAND} from "../shared/generated/brand";
 
 /** Canonical shape validation with domain relational invariants. */
 export function readCatchOperation(value: unknown): CatchReplyOperation {
@@ -307,7 +308,7 @@ export class CatchWhatsappReplyStore {
     if (stop.exists || deleted.exists) {
       throw new HttpsError(
         "failed-precondition",
-        "Catch replies suppressed.",
+        `${BRAND.name} replies suppressed.`,
       );
     }
     if (preference.exists) {
@@ -319,7 +320,7 @@ export class CatchWhatsappReplyStore {
       ) {
         throw new HttpsError(
           "failed-precondition",
-          "Catch replies suppressed.",
+          `${BRAND.name} replies suppressed.`,
         );
       }
     }

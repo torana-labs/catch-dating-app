@@ -157,7 +157,7 @@ export async function fetchEventSuccessWingmanCandidatesHandler(
 }
 
 /**
- * Creates or updates a host-visible wingman request for the caller.
+ * Creates or updates a host-visible host help request for the caller.
  * @param {CallableRequest<unknown>} request Callable request.
  * @param {WingmanRequestDeps} deps Injectable dependencies for tests.
  * @return {Promise<{saved: boolean}>} Operation result.
@@ -260,7 +260,7 @@ export async function submitEventSuccessWingmanRequestHandler(
 }
 
 /**
- * Withdraws the caller's wingman request for an event.
+ * Withdraws the caller's host help request for an event.
  * @param {CallableRequest<unknown>} request Callable request.
  * @param {WingmanRequestDeps} deps Injectable dependencies for tests.
  * @return {Promise<{withdrawn: boolean}>} Operation result.
@@ -332,7 +332,7 @@ export const fetchEventSuccessWingmanCandidates = onCall(
 );
 
 /**
- * Normalizes submit-wingman callable payload strings.
+ * Normalizes submit-host-help callable payload strings.
  * @param {unknown} data Raw callable payload.
  * @return {unknown} Normalized payload.
  */
@@ -385,7 +385,7 @@ function requireActiveWingmanEvent(
 }
 
 /**
- * Requires a saved event-success plan with wingman requests enabled.
+ * Requires a saved event-success plan with host help requests enabled.
  * @param {FirebaseFirestore.DocumentSnapshot} snap Plan snapshot.
  * @param {string} eventId Event id.
  * @param {string} organizerId Club id.
@@ -542,7 +542,7 @@ function eventParticipationId(eventId: string, uid: string): string {
 }
 
 /**
- * Builds the deterministic wingman request document id.
+ * Builds the deterministic host help request document id.
  * @param {string} eventId Event id.
  * @param {string} uid Requester user id.
  * @return {string} Document id.

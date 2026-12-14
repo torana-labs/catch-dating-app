@@ -7,6 +7,7 @@ import {
   formatUtcDateTime,
   type IcsFeedFunction,
 } from "./icsFeed";
+import {BRAND} from "../shared/generated/brand";
 
 const GENERATED_AT = Date.UTC(2026, 3, 20, 9, 0, 0);
 
@@ -41,7 +42,7 @@ test("buildIcsFeed emits a complete RFC 5545 calendar", () => {
   const expected = [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
-    "PRODID:-//Catch//Program Schedule//EN",
+    `PRODID:-//${BRAND.name}//Program Schedule//EN`,
     "CALSCALE:GREGORIAN",
     "METHOD:PUBLISH",
     "X-WR-CALNAME:Shah-Mehta Wedding",

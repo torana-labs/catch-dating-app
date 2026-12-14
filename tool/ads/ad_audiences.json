@@ -8,21 +8,21 @@
     "instagramUserId": "17841476918450741",
     "audiences": [
       {
-        "name": "Catch | Host page visitors | 180d",
+        "name": "Outmore | Host page visitors | 180d",
         "description": "Website visitors who opened a /host page.",
         "source": "pixel",
         "retentionDays": 180,
         "urlContains": "/host"
       },
       {
-        "name": "Catch | Website host leads | 180d",
+        "name": "Outmore | Website host leads | 180d",
         "description": "Website visitors who sent a host lead (the Pixel Lead event). Excluded from prospecting.",
         "source": "pixel",
         "retentionDays": 180,
         "event": "Lead"
       },
       {
-        "name": "Catch | Lead form opened, not sent | 90d",
+        "name": "Outmore | Lead form opened, not sent | 90d",
         "description": "People who opened the Meta host lead form and did not send it.",
         "source": "leadForm",
         "retentionDays": 90,
@@ -30,22 +30,22 @@
         "excludeEvent": "lead_generation_submitted"
       },
       {
-        "name": "Catch | Lead form sent | 90d",
+        "name": "Outmore | Lead form sent | 90d",
         "description": "People who sent the Meta host lead form. Excluded from prospecting.",
         "source": "leadForm",
         "retentionDays": 90,
         "event": "lead_generation_submitted"
       },
       {
-        "name": "Catch | Instagram engagers | 365d",
-        "description": "Anyone who engaged with the Catch Instagram account.",
+        "name": "Outmore | Instagram engagers | 365d",
+        "description": "Anyone who engaged with the Outmore Instagram account.",
         "source": "instagram",
         "retentionDays": 365,
         "event": "ig_business_profile_all"
       },
       {
-        "name": "Catch | Facebook Page engagers | 365d",
-        "description": "Anyone who engaged with the Catch Facebook Page.",
+        "name": "Outmore | Facebook Page engagers | 365d",
+        "description": "Anyone who engaged with the Outmore Facebook Page.",
         "source": "page",
         "retentionDays": 365,
         "event": "page_engaged"
@@ -56,21 +56,21 @@
     "customerId": "1016806229",
     "audiences": [
       {
-        "name": "Catch | Host page visitors | 540d",
+        "name": "Outmore | Host page visitors | 540d",
         "description": "Website visitors who opened a /host page.",
         "membershipDays": 540,
         "urlPath": "/host"
       },
       {
-        "name": "Catch | All site visitors | 30d",
+        "name": "Outmore | All site visitors | 30d",
         "description": "Every website visitor in the last 30 days.",
         "membershipDays": 30,
         "urlPath": "/"
       }
     ],
     "observeOn": {
-      "campaign": "Catch Host | Search | Organisers",
-      "audiences": ["Catch | Host page visitors | 540d", "Catch | All site visitors | 30d"],
+      "campaign": "Outmore Host | Search | Organisers",
+      "audiences": ["Outmore | Host page visitors | 540d", "Outmore | All site visitors | 30d"],
       "note": "Lists match URLs on the brand domain (@catch/brand) plus urlPath. Observation only (bid_only): the lists report how known visitors behave without narrowing who sees the ads."
     }
   }

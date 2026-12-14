@@ -20,7 +20,7 @@ import {organizerTrackingEventPolicyReason, organizerTrackingPublicationPolicy,
  *
  * Only `eligible` lets Catch's tags run on the profile. Callers expose a
  * yes/no answer, never which of the other two applies, because public pages
- * deliberately do not reveal dating classification (CAT-247).
+ * deliberately do not reveal this classification (CAT-247).
  */
 export type OrganizerProfileClassification = "eligible" | "sensitive" |
   "unknown";

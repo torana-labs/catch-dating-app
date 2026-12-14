@@ -45,8 +45,8 @@ export interface AdminNominateOrganizerResponse {
  * A Catch sales associate (or admin) nominates an organizer. The intake
  * worker builds the listing; this records who nominated whom and nothing
  * else, so a retried submission returns the same request. A nomination is a
- * programmatic listing: it names at least one format (never nightlife or
- * singles), which travels as Supply Intake categories, and is refused while
+ * programmatic listing: it names at least one format (never nightlife or a
+ * mixer), which travels as Supply Intake categories, and is refused while
  * programmatic listings are paused.
  */
 export async function adminNominateOrganizerHandler(request: CallableRequest<unknown>,

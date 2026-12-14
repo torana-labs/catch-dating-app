@@ -123,9 +123,7 @@
               "maximum": 100000000,
               "description": "Present only with memberPlaceCount: the list price of each guest place."
             },
-            "currency": {
-              "const": "INR"
-            },
+            "currency": {"$ref": "../shared/payment_routing.schema.json#/definitions/paymentCurrency"},
             "cancellationPolicy": {
               "$ref": "../shared/event_checkout_payment_common.schema.json#/definitions/cancellationPolicy"
             },

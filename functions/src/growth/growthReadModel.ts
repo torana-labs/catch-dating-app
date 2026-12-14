@@ -7,6 +7,7 @@ import type {
 import type {AdminGetGrowthCallableResponse as Growth} from
   "../shared/generated/adminGetGrowthCallableResponse";
 import {monthOf, monthWindow, monthsBetween} from "../money/billComputation";
+import {BRAND} from "../shared/generated/brand";
 
 /**
  * Growth, computed from what Catch records: organizer growth facts (channel,
@@ -227,7 +228,7 @@ export function buildGrowth(input: GrowthInput): Growth {
   for (const row of channelRows) {
     row.detail = row.channel === "imported" ? "Discovery and imports" :
       row.channel === "sales_associate" ? (names.length ?
-        names.join(" and ") : "Catch's sales team") :
+        names.join(" and ") : `${BRAND.name}'s sales team`) :
         row.channel === "partner" ? `${partners.size} community partners` :
           row.channel === "guest" ? "Guests who nominated" :
             row.channel === "organizer" ? "Organizers who nominated" :

@@ -24,7 +24,7 @@ enum EventSuccessAmbientBed {
   /// Warm theatrical pad — pre-event, arrival, questionnaire, first hello.
   theatrical,
 
-  /// Beat-driven pad — live prompts, cues, assignments, wingman.
+  /// Beat-driven pad — live prompts, cues, assignments, host help.
   pulse,
 
   /// Soft warm bed — afterglow recap.

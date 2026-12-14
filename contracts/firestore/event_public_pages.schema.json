@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://catch.app/contracts/firestore/event_public_pages.schema.json",
   "title": "EventPublicPageDocument",
-  "description": "Read model holding exactly what one public event page shows, stored at eventPublicPage/{eventId} for a published Catch event or a public imported event. Functions rebuild it with its organizer's page, using the website publication and suppression rules. An event that fails those rules, or whose organizer page is withheld, has no document. It never holds contact details, owner identities, rosters or dating fields. Only the Admin SDK reads it.",
+  "description": "Read model holding exactly what one public event page shows, stored at eventPublicPage/{eventId} for a published Catch event or a public imported event. Functions rebuild it with its organizer's page, using the website publication and suppression rules. An event that fails those rules, or whose organizer page is withheld, has no document. It never holds contact details, owner identities, rosters or guest profile fields. Only the Admin SDK reads it.",
   "type": "object",
   "additionalProperties": false,
   "x-firestore-collection": "eventPublicPage",

@@ -13,7 +13,7 @@ export const accountCopy = {
   "verify": "Verify and continue",
   "continue": "Continue",
   "sendCode": "Send verification code",
-  // The one legal line at sign-up, as the apps say it (authLegalAgreement). The
+  // The one legal line at sign-up, as the apps say it (authLegalAgreementLinked). The
   // privacy policy covers ad measurement; sign-up carries no separate notice.
   "terms": `By continuing you agree to ${brand.name}'s {terms} and {privacy}.`,
   "termsLink": "terms",

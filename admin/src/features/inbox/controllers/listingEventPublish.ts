@@ -1,3 +1,4 @@
+import {brand} from "@catch/brand";
 import type {ListingEventPublishInput, ListingEventReview} from "../api/inboxRepository";
 
 type ImportedEvent = ListingEventReview["event"];
@@ -6,8 +7,8 @@ export type ListingEventPublishRequest = Omit<ListingEventPublishInput, "idempot
 
 export const listingEventChecklistItems: Array<[keyof ListingEventChecklist, string]> = [
   ["outboundLinksReviewed", "The event's link opens the organizer's own page for it"],
-  ["noCatchBookingPaymentsWaitlist", "Guests book on that page; Catch takes no booking, payment or waitlist"],
-  ["ownerSafeCopyReviewed", "The title and description are fit to show on Catch, with no dating framing"],
+  ["noCatchBookingPaymentsWaitlist", `Guests book on that page; ${brand.name} takes no booking, payment or waitlist`],
+  ["ownerSafeCopyReviewed", `The title and description are fit to show on ${brand.name}, with no dating framing`],
 ];
 
 const blockerLabels: Record<string, string> = {

@@ -1,3 +1,4 @@
+import {brand} from "@catch/brand";
 import {httpsCallable as firebaseHttpsCallable} from "firebase/functions";
 import type {AdminListSupportConversationsCallablePayload} from
   "../../generated/contracts/adminListSupportConversationsCallablePayload";
@@ -286,7 +287,7 @@ const sampleAdminUsers = new Map<string, AdminUserRoleRecord>([
   ["admin-owner", {
     targetUid: "admin-owner",
     email: "owner@catch.local",
-    displayName: "Catch Admin Owner",
+    displayName: `${brand.adminName} Owner`,
     disabled: false,
     roles: ["adminOwner"],
     assignmentPath: "adminRoleAssignments/admin-owner",
@@ -1155,7 +1156,7 @@ function buildSampleMarketingDraft(
       autoPosting: false,
     },
     brandContract: {
-      logo: "Catch _",
+      logo: `${brand.name} _`,
       headlineFont: "Archivo",
       labelFont: "IBM Plex Mono",
       bodyFont: "SF Pro Text",
@@ -1191,7 +1192,7 @@ function buildSampleMarketingDraft(
       ...base,
       recommendationSetId: "app-feature-media",
       caption: [
-        "A quick product tour from approved Catch screenshots.",
+        `A quick product tour from approved ${brand.name} screenshots.`,
         "Review copy and screenshot rights before marking export ready.",
       ].join("\n"),
       slides: [
@@ -1199,7 +1200,7 @@ function buildSampleMarketingDraft(
           id: "cover",
           role: "cover",
           headline: payload.title || "Four things you won't find in a swipe app.",
-          body: "A short tour of what makes Catch different.",
+          body: `A short tour of what makes ${brand.name} different.`,
           image: null,
         },
         ...captures.map((capture, index) => ({
@@ -1216,14 +1217,14 @@ function buildSampleMarketingDraft(
             webPath: capture.webPath,
             fileName: `${capture.id}.png`,
             altText: capture.alt,
-            credit: "Catch deterministic app screenshot pipeline",
+            credit: `${brand.name} deterministic app screenshot pipeline`,
             fit: "contain" as const,
           },
         })),
         {
           id: "cta",
           role: "cta",
-          headline: "Update Catch to try it.",
+          headline: `Update ${brand.name} to try it.`,
           body: "Feature explainers use approved product screenshots and reviewed copy before export.",
           image: null,
         },
@@ -1248,7 +1249,7 @@ function buildSampleMarketingDraft(
       `${bridge.city.label} plans this week, checked before public use.`,
       ...picks.map((item, index) => `${index + 1}. ${item.title}`),
       "",
-      "Catch is not the host for third-party events unless explicitly stated.",
+      `${brand.name} is not the host for third-party events unless explicitly stated.`,
     ].join("\n"),
     slides: [
       {
@@ -1282,7 +1283,7 @@ function buildSampleMarketingDraft(
         id: "cta",
         role: "cta",
         headline: "Know a plan we should review?",
-        body: "Send it through organizer intake. Catch only promotes sourced events after human review.",
+        body: `Send it through organizer intake. ${brand.name} only promotes sourced events after human review.`,
         image: null,
       },
     ],

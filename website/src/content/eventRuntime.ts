@@ -222,7 +222,7 @@ export const eventRuntimeQuestionnairePacks = {
       {id: "event_energy", prompt: "Tonight I'm most up for", options: [
         {id: "event_energy_easy_conversation", label: "Easy conversation"},
         {id: "event_energy_playful_competition", label: "Playful competition"},
-        {id: "event_energy_quiet_chemistry", label: "Quiet chemistry"},
+        {id: "event_energy_quiet_chemistry", label: "A quieter, deeper chat"},
         {id: "event_energy_new_people", label: "Meeting a few new people"},
       ]},
       {id: "first_conversation", prompt: "My best first conversation starts with", options: [
@@ -248,9 +248,9 @@ export const eventRuntimeQuestionnairePacks = {
   flirty: {
     title: "Find your energy",
     questions: [
-      {id: "flirty_energy", prompt: "The kind of spark I enjoy is", options: [
+      {id: "flirty_energy", prompt: "The conversations I enjoy most are", options: [
         {id: "flirty_energy_banter", label: "Quick banter"},
-        {id: "flirty_energy_slow_burn", label: "A slow burn"},
+        {id: "flirty_energy_slow_burn", label: "Ones that build slowly"},
         {id: "flirty_energy_playful_challenge", label: "A playful challenge"},
       ]},
       {id: "flirty_first_move", prompt: "I respond best when someone", options: [

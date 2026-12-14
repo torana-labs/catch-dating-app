@@ -20,6 +20,7 @@ import {catchEndpointHash, catchReplyHash, catchReplyId, catchStopId,
 import type {CatchReplyConfig} from "./whatsappReply";
 import {createSyntheticCatchAuthority} from "./whatsappAuthorityTestHarness";
 import {CATCH_INGRESS_EVIDENCE} from "./whatsappIngressStore";
+import {BRAND} from "../shared/generated/brand";
 
 const now = 1800000000000;
 const webhook = {wabaId: "123", phoneNumberId: "456",
@@ -165,7 +166,8 @@ test("signed support ingress admits a real claim before STOP suppresses " +
     CATCH_REPLY_OPERATIONS + "/" + sent.operationId)!.state, "completed");
   const stop = payload([message("wamid.admitted-stop", "STOP")]);
   assert.equal((await receive(db, stop)).status, 200);
-  await assert.rejects(sender.send(), /Catch replies suppressed/);
+  await assert.rejects(sender.send(), new RegExp(`${BRAND.name} replies ` +
+    "suppressed"));
   assert.equal(sender.sends(), 1);
 });
 
@@ -245,7 +247,8 @@ test("real signed ingress races claims and blocks new reviewed inbound replies",
               claimTime.nanoseconds <= stopTime.nanoseconds));
           assert.equal(sender.sends(), 1);
         } else {
-          await assert.rejects(sending, /Catch replies suppressed/);
+          await assert.rejects(sending, new RegExp(`${BRAND.name} replies ` +
+            "suppressed"));
           assert.equal(sender.sends(), 0);
           assert.equal((await db.doc(claimKey).get()).exists, false);
         }
@@ -258,7 +261,8 @@ test("real signed ingress races claims and blocks new reviewed inbound replies",
           .get()).data(), original);
         assert.equal((await receive(db, later)).status, 200);
         const next = service(db, laterEvent);
-        await assert.rejects(next.send(), /Catch replies suppressed/);
+        await assert.rejects(next.send(), new RegExp(`${BRAND.name} replies ` +
+          "suppressed"));
         assert.equal(next.sends(), 0);
         assert.equal((await db.doc(laterClaimKey).get()).exists, false);
       } finally {

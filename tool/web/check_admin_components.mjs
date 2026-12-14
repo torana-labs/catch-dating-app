@@ -330,8 +330,8 @@ function adminPresentationCopyErrors(source, label = "admin source") {
 
 function adminChromeErrors(source) {
   const chromeErrors = [];
-  if (!/header=\{\{title: "Catch Admin"/u.test(source)) {
-    chromeErrors.push("admin shell brand must be the single product label Catch Admin.");
+  if (!/header=\{\{title: brand\.adminName\b/u.test(source)) {
+    chromeErrors.push("admin shell brand must be the single product label brand.adminName.");
   }
 
   const {headers, routeTitled, extras, legacyChrome} = adminHeaderContent(source);
@@ -633,7 +633,7 @@ export const StatusBannerStory = {
   const chrome = (header, extra = "") => `
     import {CatchTabBar, CatchWorkspaceHeader} from "@catch/web-ui";
     const Chrome = () => <>
-      <CatchTabBar header={{title: "Catch Admin", note: "Sample data"}} items={[]} active="now" />
+      <CatchTabBar header={{title: brand.adminName, note: "Sample data"}} items={[]} active="now" />
       ${header}${extra}
     </>;
   `;
@@ -653,14 +653,14 @@ export const StatusBannerStory = {
   ]) assert.ok(adminChromeErrors(chrome(extra.startsWith("<CatchWorkspaceHeader") ? extra : "<CatchWorkspaceHeader title={pageTitle} />", extra.startsWith("<CatchWorkspaceHeader") ? "" : extra))
     .includes("admin shell header must not add a kicker, note, secondary PageHeader, or old top bar."));
   assert.ok(adminChromeErrors('<CatchWorkspaceHeader title={pageTitle} />')
-    .includes("admin shell brand must be the single product label Catch Admin."));
+    .includes("admin shell brand must be the single product label brand.adminName."));
 
   assert.deepEqual(adminChromeErrors(`
     <AdminBrandTitle>Catch Ops</AdminBrandTitle>
     <AdminTopbar><AdminEyebrow>Supply</AdminEyebrow><h1>Organizers</h1><p>Copy</p></AdminTopbar>
     <span>dev · sample</span>
   `), [
-    "admin shell brand must be the single product label Catch Admin.",
+    "admin shell brand must be the single product label brand.adminName.",
     "admin shell must render the route-owned pageTitle as its single workspace header.",
     "admin shell header must not add a kicker, note, secondary PageHeader, or old top bar.",
     "admin shell must not expose prototype label Catch Ops.",

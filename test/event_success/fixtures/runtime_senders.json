@@ -36,10 +36,10 @@
           {
             "routeId": "catchEventRcs",
             "senderId": "fixture-rcs",
-            "displayName": "Catch event updates",
+            "displayName": "Outmore event updates",
             "displayAddress": null,
             "availability": "eligible",
-            "reviewHash": "e0263b537a51bd96567a11f5fa079699314b40c72d8bc91cef2ab931bc7063e3"
+            "reviewHash": "872fed5da63559ea37cd9ac70f4d5cd8211fe19f865d022b15d4f4045c8f420d"
           }
         ],
         "nextCursors": {}
@@ -71,7 +71,7 @@
         {
           "routeId": "catchEventRcs",
           "senderId": "fixture-rcs",
-          "reviewHash": "e0263b537a51bd96567a11f5fa079699314b40c72d8bc91cef2ab931bc7063e3"
+          "reviewHash": "872fed5da63559ea37cd9ac70f4d5cd8211fe19f865d022b15d4f4045c8f420d"
         }
       ],
       "configuration": {
@@ -241,10 +241,10 @@
           {
             "routeId": "catchEventRcs",
             "senderId": "fixture-rcs",
-            "displayName": "Catch event updates",
+            "displayName": "Outmore event updates",
             "displayAddress": null,
             "availability": "eligible",
-            "reviewHash": "e0263b537a51bd96567a11f5fa079699314b40c72d8bc91cef2ab931bc7063e3"
+            "reviewHash": "872fed5da63559ea37cd9ac70f4d5cd8211fe19f865d022b15d4f4045c8f420d"
           }
         ],
         "nextCursors": {}

@@ -3,13 +3,13 @@
   "adAccountId": "3245368689001899",
   "pageId": "1379023548628306",
   "instagramUserId": "17841476918450741",
-  "managedPrefix": "Catch Host | Leads |",
+  "managedPrefix": "Outmore Host | Leads |",
   "leadForms": [
     {
-      "name": "Catch Host | Organisers | v2",
+      "name": "Outmore Host | Organisers | v2",
       "note": "Meta forms cannot be edited or renamed, and archived names stay taken (v1 was an archived test form). Change a question or line by adding the next version and pointing the campaign at it, and mark the old one retired: it stays here as history and is never created again.",
       "retired": true,
-      "introTitle": "Run your events on Catch Host",
+      "introTitle": "Run your events on Outmore Host",
       "introBullets": [
         "Sell tickets and take bookings in one app",
         "Guests pay straight into your own Razorpay",
@@ -32,14 +32,14 @@
       ],
       "privacyPath": "/privacy/",
       "thankYouTitle": "Thanks, we'll be in touch",
-      "thankYouBody": "We'll message you on WhatsApp to help set up your first event. You can get the Catch Host app now.",
-      "thankYouButton": "Get Catch Host",
+      "thankYouBody": "We'll message you on WhatsApp to help set up your first event. You can get the Outmore Host app now.",
+      "thankYouButton": "Get Outmore Host",
       "thankYouPath": "/host/"
     },
     {
-      "name": "Catch Host | Organisers | v3",
+      "name": "Outmore Host | Organisers | v3",
       "note": "v2 plus the WhatsApp consent line before Submit (v2 mentioned WhatsApp only on its thank-you screen, after Submit), so a lead from this form may get the automatic WhatsApp welcome. Its form id is in META_LEAD_FORM_WHATSAPP_CONSENT in functions/src/waitlist/hostLeadTemplates.ts; a later version that keeps the line is added there too.",
-      "introTitle": "Run your events on Catch Host",
+      "introTitle": "Run your events on Outmore Host",
       "introBullets": [
         "Sell tickets and take bookings in one app",
         "Guests pay straight into your own Razorpay",
@@ -64,30 +64,30 @@
       "consentLine": "At the phone number you gave.",
       "privacyPath": "/privacy/",
       "thankYouTitle": "Thanks, we'll be in touch",
-      "thankYouBody": "We'll help you set up your first event. You can get the Catch Host app now.",
-      "thankYouButton": "Get Catch Host",
+      "thankYouBody": "We'll help you set up your first event. You can get the Outmore Host app now.",
+      "thankYouButton": "Get Outmore Host",
       "thankYouPath": "/host/"
     }
   ],
   "campaigns": [
     {
-      "name": "Catch Host | Leads | Organisers",
+      "name": "Outmore Host | Leads | Organisers",
       "status": "PAUSED",
       "dailyBudgetInr": 500,
-      "note": "Optimise for leads until Catch reports qualified hosts back as conversion leads (about 15 a month), then switch the ad set to conversion leads in Ads Manager.",
-      "leadForm": "Catch Host | Organisers | v3",
+      "note": "Optimise for leads until Outmore reports qualified hosts back as conversion leads (about 15 a month), then switch the ad set to conversion leads in Ads Manager.",
+      "leadForm": "Outmore Host | Organisers | v3",
       "landingPath": "/host/",
       "targeting": {
         "adProgramme": "host",
         "ageMin": 21,
         "advantageAudience": true,
-        "excludeAudiences": ["Catch | Active hosts", "Catch | Website host leads | 180d", "Catch | Lead form sent | 90d"]
+        "excludeAudiences": ["Outmore | Active hosts", "Outmore | Website host leads | 180d", "Outmore | Lead form sent | 90d"]
       },
       "ads": [
         {
           "name": "One app",
           "image": "fastlane/metadata/host/ios_screenshots/en-US/01_iphone_today.png",
-          "primaryText": "Bookings, the door, the night and the follow-up, in one app. Catch Host is free for 30 days, and guests pay straight into your own Razorpay.",
+          "primaryText": "Bookings, the door, the night and the follow-up, in one app. Outmore Host is free for 30 days, and guests pay straight into your own Razorpay.",
           "headline": "Run great events from one app",
           "description": "Free for 30 days",
           "callToAction": "SIGN_UP"

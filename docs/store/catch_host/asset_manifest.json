@@ -1,6 +1,6 @@
 {
   "app": {
-    "name": "Catch Host",
+    "name": "Outmore Host",
     "appleAppId": "6778927317",
     "bundleId": "com.catchdates.host",
     "sku": "catch-host-ios",
@@ -34,7 +34,7 @@
       },
       "seller": "Suvrat Garg (individual account)",
       "copyright": "2026 Torana",
-      "name": "Catch Host",
+      "name": "Outmore Host",
       "subtitle": "Events and guest management",
       "keywords": "events,organizer,guests,attendance,check-in,event management",
       "privacyPolicyUrl": "https://joinoutmore.com/privacy/",

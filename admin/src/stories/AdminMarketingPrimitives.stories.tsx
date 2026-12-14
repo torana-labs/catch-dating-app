@@ -1,3 +1,4 @@
+import {brand} from "@catch/brand";
 import {
   CatchBadge,
   CatchField,
@@ -1252,7 +1253,7 @@ export const AdminMarketingPreviewCopyStory: Story = {
     <AdminWorkspace>
       <AdminMarketingPreviewCopy>Run better events with less manual overhead.</AdminMarketingPreviewCopy>
       <AdminMarketingPreviewCopy>
-        Catch helps hosts keep guest lists, payments, and event communication in one place.
+        {brand.name} helps hosts keep guest lists, payments, and event communication in one place.
       </AdminMarketingPreviewCopy>
     </AdminWorkspace>
   ),

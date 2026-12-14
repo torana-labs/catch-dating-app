@@ -13,47 +13,39 @@ import '../../preview_layout_contracts.dart';
 )
 Widget catchWelcomeTextContractStates(BuildContext context) {
   final t = CatchTokens.of(context);
-  const width = WidgetbookPreviewLayout.onboardingWelcomeFocusWidth;
+  const width = WidgetbookPreviewLayout.onboardingWelcomeLineWidth;
   return WidgetbookContractFrame(
     title: 'CatchWelcomeText',
     contractId: 'catch.welcome_text',
-    states: const ['brand', 'focus', 'reel', 'focused-reel', 'large-text'],
+    states: const ['lead', 'reel', 'landed', 'large-text'],
     children: [
       WidgetbookContractStateCard(
-        label: 'brand',
-        child: CatchWelcomeText.focus(
-          brandLabel: 'Catch',
-          catchColor: t.ink,
-          maxWidth: width,
-          showBrandUnderscore: true,
-        ),
-      ),
-      WidgetbookContractStateCard(
-        label: 'focus',
-        child: CatchWelcomeText.focus(
-          brandLabel: 'Catch',
-          catchColor: t.ink,
-          phrase: 'the sunset 5K',
-          phraseColor: t.primary,
-          underlineColor: t.primary,
-          maxWidth: width,
+        label: 'lead',
+        child: SizedBox(
+          width: width,
+          child: CatchWelcomeText(text: 'Get', color: t.ink),
         ),
       ),
       WidgetbookContractStateCard(
         label: 'reel',
-        child: CatchWelcomeText.reel(
-          phrase: 'the long table',
-          phraseColor: t.ink2,
-          periodColor: t.ink2.withValues(alpha: 0),
+        child: SizedBox(
+          width: width,
+          child: CatchWelcomeText(
+            text: 'cooking',
+            color: t.primary,
+            periodColor: t.primary,
+          ),
         ),
       ),
       WidgetbookContractStateCard(
-        label: 'focused-reel',
-        child: CatchWelcomeText.reel(
-          phrase: 'the sunset 5K',
-          phraseColor: t.primary,
-          periodColor: t.primary,
-          underlineColor: t.primary,
+        label: 'landed',
+        child: SizedBox(
+          width: width,
+          child: CatchWelcomeText(
+            text: 'out more',
+            color: t.ink,
+            periodColor: CatchWelcomeColors.wordmarkBlank,
+          ),
         ),
       ),
       WidgetbookContractStateCard(
@@ -62,13 +54,13 @@ Widget catchWelcomeTextContractStates(BuildContext context) {
           data: MediaQuery.of(
             context,
           ).copyWith(textScaler: TextScaler.linear(2)),
-          child: CatchWelcomeText.focus(
-            brandLabel: 'Catch',
-            catchColor: t.ink,
-            phrase: 'a long localized welcome phrase',
-            phraseColor: t.primary,
-            underlineColor: t.primary,
-            maxWidth: width,
+          child: SizedBox(
+            width: width,
+            child: CatchWelcomeText(
+              text: 'stretching',
+              color: t.primary,
+              periodColor: t.primary,
+            ),
           ),
         ),
       ),

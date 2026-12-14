@@ -12,7 +12,14 @@ name: Deploy backend
 # environment's last delivered deploy recorded codebase hashes (a full run
 # writes them). Run it manually for prod or dev, optionally as a full
 # deploy (every codebase, even unchanged) or for named Functions only.
+# GitHub starts scheduled runs here 12-14 hours late, so the on-time
+# dispatcher (infra/cron-dispatcher, #2651) dispatches the daily run at 21:13
+# UTC with `scheduled`, which does exactly what the schedule does. The
+# schedule stays as a fallback and skips when that dispatch already started
+# (tool/ci/scheduled_dispatch_gate.mjs).
 # Operator guide: docs/release_operations.md, "Deploy backend".
+
+run-name: ${{ inputs.scheduled && 'Deploy backend (scheduled)' || 'Deploy backend' }}
 
 on:
   schedule:
@@ -21,6 +28,13 @@ on:
     - cron: '13 21 * * *'
   workflow_dispatch:
     inputs:
+      scheduled:
+        description: >-
+          Run the daily deploy exactly as the schedule does (the newest green
+          main commit to dev, then prod). The on-time dispatcher sets this;
+          the other inputs are then ignored.
+        type: boolean
+        default: false
       environment:
         description: Environment to deploy
         type: choice
@@ -44,10 +58,44 @@ permissions:
   id-token: write
 
 jobs:
+  # A scheduled run is the fallback: it skips when the on-time dispatch for
+  # its cron occurrence already started.
+  on-time:
+    name: Skip if dispatched on time
+    if: ${{ github.event_name == 'schedule' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: read
+    outputs:
+      run: ${{ steps.gate.outputs.run }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            tool/ci
+            .github/actions/load-toolchain
+      - id: toolchain
+        uses: ./.github/actions/load-toolchain
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: ${{ steps.toolchain.outputs.node-version }}
+      - id: gate
+        name: Run only if no on-time dispatch started
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node tool/ci/scheduled_dispatch_gate.mjs --workflow backend-deploy.yml --title "Deploy backend (scheduled)"
+
   # The daily run deploys the newest main commit whose CI run succeeded, not
   # main's head, which may still be under test.
   pick:
-    if: ${{ github.event_name == 'schedule' }}
+    needs: on-time
+    if: >-
+      ${{ !cancelled() && (
+        github.event_name == 'schedule' && needs.on-time.outputs.run == 'true' ||
+        github.event_name == 'workflow_dispatch' && inputs.scheduled) }}
     runs-on: ubuntu-latest
     outputs:
       ref: ${{ steps.pick.outputs.ref }}
@@ -97,24 +145,24 @@ jobs:
     needs: pick
     if: >-
       ${{ !cancelled() && (
-        github.event_name == 'schedule' && needs.pick.outputs.go == 'true' ||
-        github.event_name == 'workflow_dispatch' && inputs.environment == 'dev') }}
+        (github.event_name == 'schedule' || inputs.scheduled) && needs.pick.outputs.go == 'true' ||
+        github.event_name == 'workflow_dispatch' && !inputs.scheduled && inputs.environment == 'dev') }}
     uses: ./.github/workflows/_backend-deploy.yml
     with:
       environment: dev
       ref: ${{ needs.pick.outputs.ref || '' }}
-      full: ${{ inputs.full == true }}
-      functions: ${{ inputs.functions || '' }}
+      full: ${{ inputs.full == true && !inputs.scheduled }}
+      functions: ${{ !inputs.scheduled && inputs.functions || '' }}
 
   prod:
     needs: [pick, dev]
     if: >-
       ${{ !cancelled() && (
-        github.event_name == 'schedule' && needs.dev.result == 'success' ||
-        github.event_name == 'workflow_dispatch' && inputs.environment == 'prod') }}
+        (github.event_name == 'schedule' || inputs.scheduled) && needs.dev.result == 'success' ||
+        github.event_name == 'workflow_dispatch' && !inputs.scheduled && inputs.environment == 'prod') }}
     uses: ./.github/workflows/_backend-deploy.yml
     with:
       environment: prod
       ref: ${{ needs.pick.outputs.ref || '' }}
-      full: ${{ inputs.full == true }}
-      functions: ${{ inputs.functions || '' }}
+      full: ${{ inputs.full == true && !inputs.scheduled }}
+      functions: ${{ !inputs.scheduled && inputs.functions || '' }}

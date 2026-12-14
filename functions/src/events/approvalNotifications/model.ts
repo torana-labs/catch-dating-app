@@ -16,7 +16,7 @@ import {validateEventApprovalNotificationAttempt as validAttempt} from
   "../../shared/generated/validators/eventApprovalNotificationAttempt";
 import {validateEventApprovalNotificationMessageDocument as validMessage} from
   "../../shared/generated/validators/eventApprovalNotificationMessageDocument";
-import {brandWebUrl} from "../../shared/generated/brand";
+import {BRAND, brandWebUrl} from "../../shared/generated/brand";
 import {storeLinkLines} from "../../shared/storeLinks";
 export type {Intent, Attempt, Message};
 export type Binding = Attempt["binding"];
@@ -29,7 +29,8 @@ export const terms = {
   version: "event-approval-v1" as const,
   phone:
     "Send updates about this application on WhatsApp, with SMS " +
-    "fallback, from Catch and this organizer. Optional; turn off any time.",
+    `fallback, from ${BRAND.name} and this organizer. Optional; turn off ` +
+    "any time.",
   email:
     "Email me updates about this application. Optional; turn off " +
     "any time.",

@@ -634,7 +634,7 @@ void main() {
       expect(result.label, 'Instagram bio');
     });
 
-    test('creates an attributable attendee link and share intent', () async {
+    test('creates an attributable attendee link', () async {
       (functions.httpsCallable('createAttendeeInviteLink') as TestHttpsCallable)
           .resultData = {
         'inviteLinkId': 'attendee-link-1',
@@ -650,13 +650,6 @@ void main() {
         source: 'consumer_app',
         destinationKind: 'externalBooking',
       );
-      await repository.recordShareIntent(
-        eventId: 'event-1',
-        inviteLinkId: result.inviteLinkId,
-        surface: 'consumerApp',
-        creativeId: 'event-share-card',
-        channelHint: 'systemShare',
-      );
 
       expect(functions.callables['createAttendeeInviteLink']!.calls, [
         {
@@ -665,15 +658,6 @@ void main() {
           'source': 'consumer_app',
           'linkKind': 'attendeeReferrer',
           'destinationKind': 'externalBooking',
-        },
-      ]);
-      expect(functions.callables['recordEventShareIntent']!.calls, [
-        {
-          'eventId': 'event-1',
-          'inviteLinkId': 'attendee-link-1',
-          'surface': 'consumerApp',
-          'creativeId': 'event-share-card',
-          'channelHint': 'systemShare',
         },
       ]);
       expect(result.inviteToken, 'v2_attendee-link-1_test-token');

@@ -43,7 +43,7 @@ test("policy guards: paused, prefix, budget, copy limits, mapped questions", () 
   assert.throws(withPolicy((p) => { p.campaigns[0].name = "Other"; }), /managed prefix/);
   assert.throws(withPolicy((p) => { p.campaigns[0].dailyBudgetInr = 50000; }), /between 100 and 5000/);
   assert.throws(withPolicy((p) => { p.campaigns[0].ads[0].headline = "x".repeat(41); }), /headline over 40/);
-  assert.throws(withPolicy((p) => { p.campaigns[0].leadForm = "Catch Host | Missing"; }), /undeclared lead form/);
+  assert.throws(withPolicy((p) => { p.campaigns[0].leadForm = `${brand.stores.hostAppName} | Missing`; }), /undeclared lead form/);
   assert.throws(withPolicy((p) => { p.campaigns[0].targeting.cities = ["1035921"]; }), /lists its own cities/);
   assert.throws(withPolicy((p) => { p.campaigns[0].targeting.adProgramme = "all"; }), /adProgramme must be/);
   assert.throws(withPolicy((p) => { p.campaigns[0].ads[0].image = "/tmp/x.png"; }), /store listing board/);
@@ -85,7 +85,7 @@ test("cities come only from the city catalog", () => {
   assert.throws(withPolicy(() => {}, quiet), /no city with host ads on/);
 });
 
-test("payloads: paused, lead objective, on-ad leads, Catch links", () => {
+test("payloads: paused, lead objective, on-ad leads, brand links", () => {
   const created = campaignParams(campaign);
   assert.equal(created.status, "PAUSED");
   assert.equal(created.objective, "OUTCOME_LEADS");
@@ -195,9 +195,9 @@ test("an existing campaign's cities follow the catalog", async () => {
 test("the host list is excluded once it exists, keeping exclusions set by hand", async () => {
   // The retargeting exclusions (tool/ads/ad_audiences.json) follow the same
   // path; this test follows the host list alone.
-  assert.deepEqual(campaign.targeting.excludeAudiences.slice(0, 1), ["Catch | Active hosts"]);
+  assert.deepEqual(campaign.targeting.excludeAudiences.slice(0, 1), [`${brand.name} | Active hosts`]);
   const policy = loadMetaCampaigns();
-  policy.campaigns[0].targeting.excludeAudiences = ["Catch | Active hosts"];
+  policy.campaigns[0].targeting.excludeAudiences = [`${brand.name} | Active hosts`];
   const pages = [{id: policy.pageId, access_token: "page-token"}];
   const forms = [{id: "555", name: liveForm.name, status: "ACTIVE"}];
   const campaigns = [{id: "1", name: campaign.name, status: "PAUSED"}];
@@ -209,11 +209,11 @@ test("the host list is excluded once it exists, keeping exclusions set by hand",
     adSets: adSets(null)})});
   assert.deepEqual(waiting.changes.map((c) => c.kind), ["keep", "keep"]);
   assert.match(waiting.notes[0], /does not exist yet/);
-  const audiences = [{id: "777", name: "Catch | Active hosts"}];
+  const audiences = [{id: "777", name: `${brand.name} | Active hosts`}];
   const api = fakeApi({pages, forms, campaigns, audiences, adSets: adSets([{id: "42", name: "by hand"}])});
   const plan = await planMetaCampaigns({policy, render, api});
   const sync = plan.changes.find((c) => c.kind === "sync");
-  assert.deepEqual(sync.excludeAudiences, ["Catch | Active hosts"]);
+  assert.deepEqual(sync.excludeAudiences, [`${brand.name} | Active hosts`]);
   assert.deepEqual(sync.targeting.excluded_custom_audiences, [{id: "42"}, {id: "777"}]);
   assert.deepEqual(plan.notes, []);
   const done = await planMetaCampaigns({policy, render, api: fakeApi({pages, forms, campaigns, audiences,

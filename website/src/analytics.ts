@@ -561,7 +561,7 @@ export function waitlistAnalyticsPayload(
       eventId,
       formVariant,
       pagePath: acquisitionRoute(window.location.pathname) ?? "/",
-      pageTitle: "Catch",
+      pageTitle: brand.name,
       submittedAt: new Date().toISOString(),
     },
   };

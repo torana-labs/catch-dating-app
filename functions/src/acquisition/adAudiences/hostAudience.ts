@@ -33,6 +33,7 @@ import {
   findMetaAudience,
   replaceMetaAudience,
 } from "./metaAudience";
+import {BRAND} from "../../shared/generated/brand";
 
 /**
  * The host customer list (docs/ads_conversion_spec.md, Customer lists): one
@@ -53,10 +54,10 @@ export function audienceMode(value: string): AudienceMode {
 
 export const AD_AUDIENCE_RUNS = "adAudienceRuns";
 export const HOST_AUDIENCE_KEY = "meta_active_hosts";
-export const HOST_AUDIENCE_NAME = "Catch | Active hosts";
-const HOST_AUDIENCE_DESCRIPTION = "Owners of Catch organizers with a first " +
-  "booked event. Replaced daily by Catch; opted-out, deleted, staff and " +
-  "test accounts are left out.";
+export const HOST_AUDIENCE_NAME = `${BRAND.name} | Active hosts`;
+const HOST_AUDIENCE_DESCRIPTION = `Owners of ${BRAND.name} organizers with a ` +
+  `first booked event. Replaced daily by ${BRAND.name}; opted-out, deleted, ` +
+  "staff and test accounts are left out.";
 
 type Raw = Record<string, unknown> | undefined;
 type Excluded = AdAudienceRunDocument["excluded"];

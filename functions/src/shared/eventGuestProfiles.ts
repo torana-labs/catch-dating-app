@@ -1,5 +1,5 @@
 /**
- * A guest's dating profile as the other guests of one event see it, at
+ * A guest's profile as the other guests of one event see it, at
  * eventGuestProfiles/{eventId}__{uid} (#2493, FIX-8).
  *
  * Owner decision OQ-1: the sensitive answers are for guests who share an

@@ -66,10 +66,7 @@
     "connectionId": {
       "anyOf": [{"$ref": "../shared/event_common.schema.json#/definitions/documentId"}, {"type": "null"}]
     },
-    "accountId": {
-      "type": "string",
-      "pattern": "^acc_[A-Za-z0-9]+$"
-    },
+    "accountId": {"$ref": "../shared/payment_routing.schema.json#/definitions/providerReference"},
     "mode": {
       "enum": [
         "test",
@@ -93,9 +90,7 @@
       "minimum": 100,
       "maximum": 10000000
     },
-    "currency": {
-      "const": "INR"
-    },
+    "currency": {"$ref": "../shared/payment_routing.schema.json#/definitions/paymentCurrency"},
     "description": {
       "type": "string",
       "minLength": 1,
@@ -126,27 +121,9 @@
       ],
       "type": "string"
     },
-    "providerOrderId": {
-      "type": [
-        "string",
-        "null"
-      ],
-      "pattern": "^order_[A-Za-z0-9]+$"
-    },
-    "providerPaymentId": {
-      "type": [
-        "string",
-        "null"
-      ],
-      "pattern": "^pay_[A-Za-z0-9]+$"
-    },
-    "providerRefundId": {
-      "type": [
-        "string",
-        "null"
-      ],
-      "pattern": "^rfnd_[A-Za-z0-9]+$"
-    },
+    "providerOrderId": {"anyOf": [{"$ref": "../shared/payment_routing.schema.json#/definitions/providerReference"}, {"type": "null"}]},
+    "providerPaymentId": {"anyOf": [{"$ref": "../shared/payment_routing.schema.json#/definitions/providerReference"}, {"type": "null"}]},
+    "providerRefundId": {"anyOf": [{"$ref": "../shared/payment_routing.schema.json#/definitions/providerReference"}, {"type": "null"}]},
     "refundedAmountPaise": {
       "type": "integer",
       "minimum": 0,
