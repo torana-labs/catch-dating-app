@@ -35,6 +35,7 @@ import {
 } from "../platform/callables/callable";
 import {adminRoles} from "../platform/callables/policies";
 import type {AdminContext} from "../platform/adminAuth";
+import {BRAND} from "../shared/generated/brand";
 
 /**
  * Money's issues: a guest paid and has no booking, a refund was asked and
@@ -154,7 +155,7 @@ export function billIssue(bill: OrganizerBillDocument, nowMillis: number):
       bill.dueAtMillis >= nowMillis) return null;
   return {issueId: `organizerBills:${bill.billId}`, kind: "bill",
     source: "organizerBills", targetId: bill.billId,
-    title: "Catch bill unpaid",
+    title: `${BRAND.name} bill unpaid`,
     subtitle: `${bill.month} · ₹${(bill.totalMinor / 100)
       .toLocaleString("en-IN")} · ${bill.invoiceNumber ?? ""}`.slice(0, 200),
     organizerId: bill.organizerId, organizerName: bill.organizerName,

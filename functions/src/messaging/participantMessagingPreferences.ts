@@ -25,6 +25,7 @@ import {guestPermissionSummary} from "./guestMessagingPermissionStore";
 import {grantFromReceipt, nextContactPermission,
   readContactPermissionState, writeContactPermissionState} from
   "./contactPermissions";
+import {BRAND} from "../shared/generated/brand";
 
 export type Scope = "catch" | "organizer";
 interface Deps {
@@ -54,7 +55,7 @@ export async function withdrawParticipantMessagingPermissionHandler(
   }
   if (data.scope === "catch" && data.purpose === "eventOperations") {
     throw new HttpsError("invalid-argument",
-      "Catch has no event-operations permission here.");
+      `${BRAND.name} has no event-operations permission here.`);
   }
   const db = deps.db();
   await deps.rateLimit(db, uid, "withdrawParticipantMessagingPermission", {

@@ -32,6 +32,7 @@ import {
   refreshEventSuccessScorecard,
 } from "../marketplace/eventSuccessScorecards";
 import {moderateText} from "../moderation/textFilter";
+import {BRAND} from "../shared/generated/brand";
 
 interface MessageCreatedEvent {
   id?: string;
@@ -196,7 +197,7 @@ export async function onMessageCreatedHandler(
         );
         const host = hostSnap.data() as HostProfileDocument | undefined;
         // Professional replies must not expose the sender's dating identity.
-        senderName = host?.displayName ?? "Catch Host";
+        senderName = host?.displayName ?? BRAND.stores.hostAppName;
         actorAvatarUrl = host?.avatarUrl ?? undefined;
       }
     }

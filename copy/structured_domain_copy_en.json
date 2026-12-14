@@ -213,7 +213,7 @@
     "eventSuccessDefaultHostGoal": {"value": "Help attendees meet at least two new people.", "description": "Default Event Success host goal."},
     "hostRevenueReportSubjectPrefix": {"value": "Revenue report: ", "description": "Prefix for Host revenue report share subjects."},
     "hostOpsReportSubjectPrefix": {"value": "Ops report: ", "description": "Prefix for Host operations report share subjects."},
-    "hostDefaultDisplayName": {"value": "Catch Host", "description": "Fallback Host profile display name."},
+    "hostDefaultDisplayName": {"value": "Outmore Host", "description": "Fallback Host profile display name."},
     "profileValidationPhone": {"value": "Phone", "description": "Phone field label used by profile validation."},
     "profileValidationPrompt": {"value": "Prompt", "description": "Prompt field label used by profile validation."},
     "profileValidationCaption": {"value": "Caption", "description": "Caption field label used by profile validation."},
@@ -1167,7 +1167,7 @@
       "description": "Event Success modules copy for compatibilityQuestionnaire.setupSteps."
     },
     "modules.compatibilityQuestionnaire.riskControls.1": {
-      "value": "Avoid implying Catch can predict chemistry.",
+      "value": "Avoid implying Outmore can predict chemistry.",
       "description": "Event Success modules copy for compatibilityQuestionnaire.riskControls."
     },
     "modules.compatibilityQuestionnaire.riskControls.2": {

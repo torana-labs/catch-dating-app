@@ -108,6 +108,8 @@ export const adminQueryKeys = {
   people: {
     search: (query: string) =>
       [...adminQueryKeys.all, "people", "search", query] as const,
+    activity: (queryKey: string) =>
+      [...adminQueryKeys.all, "people", "activity", queryKey] as const,
   },
   support: {
     conversations: (view: string, audience: string | null) =>
@@ -118,9 +120,5 @@ export const adminQueryKeys = {
         conversationId] as const,
     savedReplies: () =>
       [...adminQueryKeys.all, "support", "saved-replies"] as const,
-  },
-  users: {
-    analytics: (payloadKey: string) =>
-      [...adminQueryKeys.all, "users", "analytics", payloadKey] as const,
   },
 };

@@ -116,7 +116,7 @@
       },
       "owner": "UI blueprint Phase 7f",
       "issues": [
-        1176
+        1460
       ],
       "enforcement": "web:shared-ui-adoption enforces tool/web/react_consolidation_baseline.json as a Git-backed ceiling on identities. This is catalog state coverage: ready styled Storybook states must cover the canonical Widgetbook states. Missing identities are ratcheted; screenshot parity remains a separate check."
     },
@@ -232,7 +232,7 @@
       },
       "owner": "Widget consolidation pipeline (docs/plans/widget_consolidation_pipeline_spec.md)",
       "issues": [
-        1180
+        1460
       ],
       "enforcement": "Partial: catch_ui_lints rejects raw Material controls; decoration and gesture wrappers are unchecked."
     },
@@ -249,7 +249,7 @@
       },
       "owner": "Widget consolidation pipeline (docs/plans/widget_consolidation_pipeline_spec.md)",
       "issues": [
-        1180
+        1460
       ],
       "enforcement": "None: the similarity build reports clusters but nothing ratchets them."
     },
@@ -266,7 +266,7 @@
       },
       "owner": "Widget consolidation pipeline (docs/plans/widget_consolidation_pipeline_spec.md)",
       "issues": [
-        1180
+        1460
       ],
       "enforcement": "None."
     }

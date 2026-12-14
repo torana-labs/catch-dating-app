@@ -15,6 +15,7 @@ import {formRouteWebhookRuntime, formRouteWebhookConfigurationVersion,
   recordFormRoutePaymentWebhook, processRecordedFormPaymentWebhook} from
   "./formRoutePaymentWebhook";
 import {expireFormPaymentReservation} from "./formPaymentSubmission";
+import {BRAND} from "../../shared/generated/brand";
 
 export async function organizerFormPaymentOauthCallbackHandler(
   request: Request, response: Response,
@@ -29,18 +30,20 @@ export async function organizerFormPaymentOauthCallbackHandler(
   if (typeof state !== "string" || typeof code !== "string" ||
       request.query.error !== undefined) {
     response.status(400).send("Connection was not completed. " +
-      "Return to Catch to reconnect Razorpay."); return;
+      `Return to ${BRAND.name} to reconnect Razorpay.`); return;
   }
   try {
     const {connections} = await runtime();
     await connections.complete(state, code);
     response.status(200).type("text/plain").send(
-      "Razorpay connected. You can close this window and return to Catch.");
+      "Razorpay connected. You can close this window and return to " +
+      `${BRAND.name}.`);
   } catch {
     // OAuth codes, state, provider replies and secrets must never be logged or
     // interpolated into this page. There is no user-controlled redirect.
     response.status(400).type("text/plain").send(
-      "Connection could not be verified. Return to Catch to reconnect.");
+      `Connection could not be verified. Return to ${BRAND.name} to ` +
+      "reconnect.");
   }
 }
 

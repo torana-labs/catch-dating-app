@@ -48,7 +48,7 @@ beforeEach(() => {
   delete globals()._fbq;
   delete globals().clarity;
   document.querySelectorAll("script").forEach((script) => script.remove());
-  document.title = "For hosts | Catch";
+  document.title = "For hosts | Outmore";
   sessionStorage.clear();
   window.history.replaceState(null, "", "/host/");
 });
@@ -150,12 +150,12 @@ describe("page titles and locations", () => {
     const controller = tags();
     controller.sync(consent("analytics"));
     controller.pageView();
-    expect(lastSet()).toEqual(["set", {page_location: `${brand.web.origin}/host/`, page_title: "For hosts | Catch"}]);
+    expect(lastSet()).toEqual(["set", {page_location: `${brand.web.origin}/host/`, page_title: "For hosts | Outmore"}]);
   });
 
   it("reports a fixed title on event pages, so no event name leaves the page", () => {
     window.history.replaceState(null, "", "/events/synthetic-run/");
-    document.title = "Synthetic Sunday run | Catch";
+    document.title = "Synthetic Sunday run | Outmore";
     const controller = tags();
     controller.sync(consent("analytics"));
     controller.pageView();
@@ -167,7 +167,7 @@ describe("page titles and locations", () => {
     const controller = tags();
     controller.sync(consent("analytics"));
     expect(controller.pageView()).toBe(true);
-    expect(lastSet()).toEqual(["set", {page_title: "For hosts | Catch",
+    expect(lastSet()).toEqual(["set", {page_title: "For hosts | Outmore",
       page_location: `${brand.web.origin}/explore/?city=mumbai&format=run&when=weekend&show=organisers&utm_source=meta`}]);
     expect(JSON.stringify(google())).not.toContain("private");
   });
@@ -177,7 +177,7 @@ describe("page titles and locations", () => {
     const controller = tags();
     controller.sync(consent("analytics"));
     controller.pageView();
-    expect(lastSet()).toEqual(["set", {page_location: `${brand.web.origin}/mumbai/?format=run`, page_title: "For hosts | Catch"}]);
+    expect(lastSet()).toEqual(["set", {page_location: `${brand.web.origin}/mumbai/?format=run`, page_title: "For hosts | Outmore"}]);
     window.history.replaceState(null, "", "/explore/?email=private%40example.com");
     expect(controller.pageView()).toBe(false);
   });

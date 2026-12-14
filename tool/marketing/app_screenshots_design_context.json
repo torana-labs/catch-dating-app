@@ -14,7 +14,7 @@
         "file": "website/src/stories/WebCaptures.stories.tsx",
         "id": "marketing-website-web-captures--join-phone-check-in"
       },
-      "address": "catchdates.com",
+      "address": "joinoutmore.com",
       "captureId": "marketing-website-web-captures--join-phone-check-in",
       "routeIds": [
         "event_runtime"
@@ -50,7 +50,7 @@
         "placeholderPath": "website/public/assets/app-screenshots/placeholders/guest-join-phone.svg"
       },
       "copy": {
-        "alt": "Saturday Trivia Social check-in page open in Safari at catchdates.com, asking for the mobile number used for the booking",
+        "alt": "Saturday Trivia Social check-in page open in Safari at joinoutmore.com, asking for the mobile number used for the booking",
         "caption": "Guests check in from their phone's browser with the number they booked with. Nothing to download.",
         "walkthroughStep": "Check in"
       }
@@ -2901,7 +2901,7 @@
         "file": "website/src/stories/SalesDemo.stories.tsx",
         "id": "marketing-website-sales-demo--demo-link-ready"
       },
-      "address": "catchdates.com",
+      "address": "joinoutmore.com",
       "captureId": "marketing-website-sales-demo--demo-link-ready",
       "routeIds": [
         "sales_demo"
@@ -3757,7 +3757,7 @@
         "file": "website/src/stories/PublicForm.stories.tsx",
         "id": "marketing-website-forms-public-form--questions"
       },
-      "address": "catchdates.com",
+      "address": "joinoutmore.com",
       "captureId": "marketing-website-forms-public-form--questions",
       "routeIds": [
         "public_form"
@@ -3808,7 +3808,7 @@
         "file": "website/src/stories/WebCapturesWhatsOn.stories.tsx",
         "id": "marketing-website-web-captures-whats-on--mumbai-plans"
       },
-      "address": "catchdates.com",
+      "address": "joinoutmore.com",
       "captureId": "marketing-website-web-captures-whats-on--mumbai-plans",
       "routeIds": [
         "visitor_discovery"
@@ -3844,7 +3844,7 @@
         "placeholderPath": "website/public/assets/app-screenshots/placeholders/guest-web-whats-on.png"
       },
       "copy": {
-        "alt": "Mumbai's What's on page open in Safari at catchdates.com: 11 plans, nearest first, with a Thursday pub quiz and a supper at the top",
+        "alt": "Mumbai's What's on page open in Safari at joinoutmore.com: 11 plans, nearest first, with a Thursday pub quiz and a supper at the top",
         "caption": "The city's plans for the next two weeks, on the website. Nothing to download.",
         "walkthroughStep": "Get found"
       }
@@ -3859,7 +3859,7 @@
         "file": "website/src/stories/HouseholdRsvp.stories.tsx",
         "id": "marketing-website-household-rsvp--ready"
       },
-      "address": "catchdates.com",
+      "address": "joinoutmore.com",
       "captureId": "marketing-website-household-rsvp--ready",
       "routeIds": [
         "household_rsvp"
@@ -3910,7 +3910,7 @@
         "file": "website/src/stories/Programmes.stories.tsx",
         "id": "marketing-website-programme-links--itinerary-ready"
       },
-      "address": "catchdates.com",
+      "address": "joinoutmore.com",
       "captureId": "marketing-website-programme-links--itinerary-ready",
       "routeIds": [
         "programme_itinerary"
@@ -3961,7 +3961,7 @@
         "file": "website/src/stories/WebCapturesProgramme.stories.tsx",
         "id": "marketing-website-web-captures-programme-itinerary--offsite-itinerary"
       },
-      "address": "catchdates.com",
+      "address": "joinoutmore.com",
       "captureId": "marketing-website-web-captures-programme-itinerary--offsite-itinerary",
       "routeIds": [
         "programme_itinerary"
@@ -4059,7 +4059,7 @@
         "file": "website/src/stories/Programmes.stories.tsx",
         "id": "marketing-website-programme-links--guest-ids-ready"
       },
-      "address": "catchdates.com",
+      "address": "joinoutmore.com",
       "captureId": "marketing-website-programme-links--guest-ids-ready",
       "routeIds": [
         "programme_ids"
@@ -4204,7 +4204,7 @@
         "file": "website/src/stories/Programmes.stories.tsx",
         "id": "marketing-website-programme-links--driver-trip-ready"
       },
-      "address": "catchdates.com",
+      "address": "joinoutmore.com",
       "captureId": "marketing-website-programme-links--driver-trip-ready",
       "routeIds": [
         "programme_trip"
@@ -4302,7 +4302,7 @@
         "file": "website/src/stories/Programmes.stories.tsx",
         "id": "marketing-website-programme-links--family-ready"
       },
-      "address": "catchdates.com",
+      "address": "joinoutmore.com",
       "captureId": "marketing-website-programme-links--family-ready",
       "routeIds": [
         "programme_family"
@@ -4541,7 +4541,7 @@
         "file": "website/src/stories/Programmes.stories.tsx",
         "id": "marketing-website-programme-links--hotel-handover-ready"
       },
-      "address": "catchdates.com",
+      "address": "joinoutmore.com",
       "captureId": "marketing-website-programme-links--hotel-handover-ready",
       "routeIds": [
         "programme_hotel"

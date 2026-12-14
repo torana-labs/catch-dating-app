@@ -206,6 +206,37 @@ describe("firestore.rules", () => {
       ), {status: "inactive"}));
     });
 
+    it("lets any signed-in user read organizer posts and keeps writes callable-owned", async () => {
+      await seed(["organizers", "organizer-1"], {
+        ownerUserId: "owner-1",
+        hostUserId: "owner-1",
+        hostUserIds: ["owner-1"],
+      });
+      const post = {
+        authorUid: "owner-1",
+        text: "Saturday loop moves to 7am.",
+        photoPath: null,
+        eventId: null,
+        audience: "followers",
+        createdAt: Timestamp.fromDate(new Date("2026-05-01T10:00:00.000Z")),
+        status: "active",
+      };
+      await seed(["organizers", "organizer-1", "posts", "post-1"], post);
+      const posts = (db) => collection(db, "organizers", "organizer-1", "posts");
+      const signedOut = testEnv.unauthenticatedContext().firestore();
+
+      await assertSucceeds(getDoc(doc(posts(authedDb("runner-1")), "post-1")));
+      await assertSucceeds(getDocs(query(posts(authedDb("runner-1")), limit(10))));
+      await assertFails(getDoc(doc(posts(signedOut), "post-1")));
+      await assertFails(getDocs(query(posts(signedOut), limit(10))));
+      for (const uid of ["owner-1", "runner-1"]) {
+        await assertFails(setDoc(doc(posts(authedDb(uid)), "post-2"), post));
+        await assertFails(updateDoc(doc(posts(authedDb(uid)), "post-1"),
+          {status: "removed"}));
+        await assertFails(deleteDoc(doc(posts(authedDb(uid)), "post-1")));
+      }
+    });
+
     it("limits reusable Event Success layouts to organizer managers", async () => {
       await seed(["organizers", "organizer-1"], {
         ownerUserId: "owner-1",

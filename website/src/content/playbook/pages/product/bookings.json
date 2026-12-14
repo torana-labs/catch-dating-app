@@ -271,7 +271,7 @@
       "ground": "indigo",
       "status": "built",
       "kicker": "Free for 30 days · founding hosts get 90",
-      "title": "Your next event, as a {{brand.name}} draft in a minute.",
+      "title": "Your next event, as an {{brand.name}} draft in a minute.",
       "lead": "Paste a link to an event you’ve already listed. We’ll make it a private draft that you finish and publish in {{brand.stores.hostAppName}}.",
       "leadForm": {
         "id": "final_event",

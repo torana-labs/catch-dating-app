@@ -102,7 +102,7 @@ test("dormant Functions cannot enter logical or exact deploy plans", () => {
   const enabledTargets = listFirebaseFunctionTargets();
   const enabledTargetSet = new Set(enabledTargets);
 
-  assert.equal(dormantFirebaseFunctionTargets.length, 27);
+  assert.equal(dormantFirebaseFunctionTargets.length, 26);
   for (const target of dormantFirebaseFunctionTargets) {
     assert.equal(
       sourceExports.has(target), true, `${target} must remain implemented`,
@@ -127,6 +127,16 @@ test("dormant Functions cannot enter logical or exact deploy plans", () => {
   );
 });
 
+test("waitlist offer expiry is enabled (owner decision, 14 Dec 2026, #1061)", () => {
+  const scheduler = "functions:expireEventWaitlistOffers";
+  assert.ok(listFirebaseFunctionExports().includes(scheduler));
+  assert.equal(dormantFirebaseFunctionTargets.includes(scheduler), false);
+  const [plan] = planFirebaseDeployTargets("functions", {
+    functionTargets: listFirebaseFunctionTargets(),
+  });
+  assert.ok(plan.deployOnly.split(",").includes(scheduler));
+});
+
 test("program anonymizer is enabled with archive and unarchive (owner approval, 23 Nov 2026)", () => {
   const scheduler = "functions:anonymizeDueProgramsSweep";
   const enabledTargets = listFirebaseFunctionTargets();
@@ -147,7 +157,7 @@ test("historical delivery may remove only known dormant exact targets", () => {
   const enabledTargets = ["functions:createEvent", "functions:updateEvent"];
   const [plan] = planFirebaseDeployTargets([
     "functions:createEvent",
-    "functions:expireEventWaitlistOffers",
+    "functions:expireEventRehearsals",
     "functions:updateEvent",
   ].join(","), {
     filterDormantExactTargets: true,

@@ -19,7 +19,7 @@ export function safariViewport(deviceId) {
 
 /**
  * HTML for the composed screen. `pagePng` is the page screenshot as base64 and
- * `address` the host Safari shows (e.g. "catchdates.com"). Safari extends the
+ * `address` the host Safari shows (e.g. "joinoutmore.com"). Safari extends the
  * page's top colour behind the status bar, so the page samples it once the
  * screenshot loads and then sets body[data-ready].
  */

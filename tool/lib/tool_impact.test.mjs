@@ -70,7 +70,7 @@ test("Admin pending inputs select the registered scanner without a full Tools fa
     "admin/src/shared/query/queryKeys.ts",
   ];
   const expectedIds = [...productionManifest.ciImpact.mandatoryCheckIds, scanner.id,
-    "design:icon-family-usage", "web:react-ui-lint"].sort();
+    "design:icon-family-usage", "web:react-ui-lint", "web:web-ui-legacy-imports"].sort();
   const cases = [...inputs.map((file) => [file]), cat50Paths,
     [...cat50Paths, "tool/docs/check_doc_metadata.mjs"]];
   for (const changedPaths of cases) {

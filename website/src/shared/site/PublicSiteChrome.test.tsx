@@ -1,4 +1,5 @@
 import {cleanup, fireEvent, render, screen, within} from "@testing-library/react";
+import {brand} from "@catch/brand";
 import {afterEach, describe, expect, it, vi} from "vitest";
 import {guestAppActionLabel, publicSiteCopy, siteFooterCopy, siteFooterDefaultCities, siteHeaderCopy} from "../../content/site";
 import {PublicSiteFooter, PublicSiteHeader, SiteAccountActionProvider} from "./PublicSiteChrome";
@@ -195,7 +196,7 @@ describe("canonical public chrome", () => {
     expect(nav.getAllByRole("link").map((link) => link.textContent)).toEqual([
       "What’s on", "Safety", guestAppActionLabel,
       ...siteFooterDefaultCities.map((city) => city.label),
-      "Catch for hosts", "Pricing", "Start free trial", "Weddings", "Claim your page",
+      `${brand.name} for hosts`, "Pricing", "Start free trial", "Weddings", "Claim your page",
       "Help", "Privacy", "Terms", "Refunds", "Contact", "Report or remove a listing",
     ]);
     expect(nav.getByRole("link", {name: "Start free trial"}).getAttribute("href")).toBe("/host/#start");
@@ -293,15 +294,15 @@ describe("canonical public chrome", () => {
     render(<PublicSiteFooter footnotes={["1. A sample source."]} helpBand={false} variant="host" />);
     const footer = within(screen.getByRole("contentinfo"));
     const nav = within(footer.getByRole("navigation", {name: "Footer"}));
-    expect(nav.getAllByRole("heading", {level: 2}).map((heading) => heading.textContent)).toEqual(["Product", "Hosts by format", "Get started", "Resources", "Catch"]);
+    expect(nav.getAllByRole("heading", {level: 2}).map((heading) => heading.textContent)).toEqual(["Product", "Hosts by format", "Get started", "Resources", brand.name]);
     expect(nav.getAllByRole("link").map((link) => [link.textContent, link.getAttribute("href")])).toEqual([
-      ["How Catch works", "/how-it-works/"], ["Your page", "/product/your-page/"], ["Bookings and memberships", "/product/bookings-and-memberships/"],
+      [`How ${brand.name} works`, "/how-it-works/"], ["Your page", "/product/your-page/"], ["Bookings and memberships", "/product/bookings-and-memberships/"],
       ["Messages and growth", "/product/messages-and-growth/"], ["The room", "/product/the-room/"], ["Running the event", "/product/running-the-event/"],
       ["Guest records", "/product/guest-records/"], ["Reports and payouts", "/product/reports-and-payouts/"],
       ["Run and walk clubs", "/host/run-clubs/"], ["Racket sports", "/host/racket-sports/"], ["Supper clubs", "/host/supper-clubs/"],
       ["Quiz and game nights", "/host/quiz-nights/"], ["Studios", "/host/studios/"], ["Venues", "/host/venues/"], ["Communities", "/host/communities/"],
       ["Mixers and pub crawls", "/host/nightlife/"], ["Teams", "/host/teams/"], ["Colleges and alumni", "/host/colleges/"],
-      ["Start free trial", "/host/start/"], ["Pricing", "/pricing/"], ["Your first event", "/host/first-event/"], ["Switch to Catch", "/host/switch/"],
+      ["Start free trial", "/host/start/"], ["Pricing", "/pricing/"], ["Your first event", "/host/first-event/"], [`Switch to ${brand.name}`, "/host/switch/"],
       ["Try a demo night", "/host/demo/"], ["Programmes", "/programmes/"],
       ["Forms", "/product/forms/"], ["Host playbooks", "/playbooks/"], ["No-show calculator", "/tools/no-show-calculator/"],
       ["Event page from a link", "/tools/event-page-from-link/"],

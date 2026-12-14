@@ -49,6 +49,7 @@ import {
   type ProgramMessage,
   type ProgramThread,
 } from "./threads";
+import {BRAND} from "../../shared/generated/brand";
 
 // Free-text replies inside the 24-hour window, for the planner (callable)
 // and the assistant (lane W2, through sendProgramServiceReply). The shape
@@ -361,8 +362,8 @@ export async function sendProgramWhatsappText(deps: ProgramReplyDeps,
   } catch {
     await markOperationUnknown(db, operationRef, bodyHash, deps.now());
     throw new HttpsError("unavailable",
-      "WhatsApp accepted the reply, but Catch could not confirm its saved " +
-        "state. Refresh before sending another reply.");
+      `WhatsApp accepted the reply, but ${BRAND.name} could not confirm its ` +
+        "saved state. Refresh before sending another reply.");
   }
   return {programId: input.programId, threadId: input.threadId, messageId,
     providerMessageId, sentAtMillis, replayed: false};

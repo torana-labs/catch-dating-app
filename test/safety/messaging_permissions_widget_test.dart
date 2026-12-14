@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 import 'package:catch_dating_app/contexts/safety/domain/messaging_permission.dart';
 import 'package:catch_dating_app/safety/presentation/messaging_permissions_controller.dart';
 import 'package:catch_dating_app/safety/presentation/messaging_permissions_screen.dart';
+import 'package:catch_kernel/brand.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/catch_test_fonts.dart';
@@ -63,7 +64,7 @@ void main() {
       ) async {
         final actions = <MessagingPermission>[];
         await _pump(tester, _state(), actions.add, dark: dark, scale: scale);
-        expect(find.text('Catch'), findsOneWidget);
+        expect(find.text(Brand.name), findsOneWidget);
         expect(find.text('RSVP Demo'), findsOneWidget);
         expect(
           find.byKey(const ValueKey('withdraw-organizer:coffee')),

@@ -6,6 +6,10 @@
   firestore-index: organizerCampaigns (
   status:ASCENDING,
   leaseExpiresAt:ASCENDING
+)
+  firestore-index: organizerCampaigns (
+  status:ASCENDING,
+  updatedAt:ASCENDING
 ) */
 import * as admin from "firebase-admin";
 import * as crypto from "node:crypto";
@@ -264,7 +268,7 @@ export async function dispatchCampaign(params: {
   await finishDispatch(
     params.db,
     params.campaignId,
-    leaseOwner,
+    (current) => current.leaseOwner === leaseOwner,
     params.deps.now(),
   );
 }
@@ -281,10 +285,15 @@ async function enqueueAndDispatch(
   return worker.dispatch(messageId);
 }
 
+/**
+ * Settle a campaign from its recipient rows: `blocked` while any row is still
+ * pending or sending, otherwise terminal. `owns` re-checks, inside the
+ * transaction, that the caller still controls the campaign.
+ */
 async function finishDispatch(
   db: FirebaseFirestore.Firestore,
   campaignId: string,
-  leaseOwner: string,
+  owns: (campaign: OrganizerCampaignDocument) => boolean,
   now: FirebaseFirestore.Timestamp,
 ): Promise<void> {
   const [pending, failed] = await Promise.all([
@@ -305,7 +314,7 @@ async function finishDispatch(
   await db.runTransaction(async (tx) => {
     const snap = await tx.get(campaignRef);
     const campaign = snap.data() as OrganizerCampaignDocument | undefined;
-    if (!campaign || campaign.leaseOwner !== leaseOwner) return;
+    if (!campaign || !owns(campaign)) return;
     const remaining = pending.data().count;
     tx.update(campaignRef, {
       status:
@@ -333,6 +342,98 @@ function normalizePayload(data: unknown): unknown {
       typeof value === "string" ? value.trim() : value,
     ]),
   );
+}
+
+const scheduledPassSize = 10;
+
+/**
+ * One scheduler pass: due scheduled campaigns, campaigns whose dispatch lease
+ * lapsed mid-pass, and blocked campaigns.
+ *
+ * Blocked campaigns are read oldest `updatedAt` first, and every one examined
+ * leaves the front of that order: a re-dispatch rewrites `updatedAt`, and a
+ * drained one (no pending or sending rows left) settles to its terminal
+ * status. So a page of blocked campaigns can never pin the same slots pass
+ * after pass, and every blocked campaign is eventually examined.
+ */
+export async function dispatchDueOrganizerCampaigns(
+  deps: DispatcherDeps = defaultDeps,
+): Promise<void> {
+  const db = deps.firestore();
+  const now = deps.now();
+  const [scheduled, stalled, blocked] = await Promise.all([
+    db
+      .collection("organizerCampaigns")
+      .where("status", "==", "scheduled")
+      .where("scheduledAt", "<=", now)
+      .orderBy("scheduledAt")
+      .limit(scheduledPassSize)
+      .get(),
+    // Interrupted passes leave resolving/sending campaigns behind an
+    // expired lease; re-running them is how stalled recipients and
+    // pending rows converge.
+    db
+      .collection("organizerCampaigns")
+      .where("status", "in", ["resolving", "sending"])
+      .where("leaseExpiresAt", "<=", now)
+      .orderBy("leaseExpiresAt")
+      .limit(scheduledPassSize)
+      .get(),
+    // "blocked" clears its lease at finishDispatch; rows still pending or
+    // sending (including unknown provider outcomes awaiting evidence)
+    // get re-driven here instead of parking forever.
+    db
+      .collection("organizerCampaigns")
+      .where("status", "==", "blocked")
+      .orderBy("updatedAt")
+      .limit(scheduledPassSize)
+      .get(),
+  ]);
+  const retryableBlocked = [];
+  for (const doc of blocked.docs) {
+    const remaining = await db
+      .collection("organizerCampaignRecipients")
+      .where("campaignId", "==", doc.id)
+      .where("status", "in", ["pending", "sending"])
+      .count()
+      .get();
+    if (remaining.data().count > 0) {
+      retryableBlocked.push(doc);
+      continue;
+    }
+    // Every row reached a terminal status after the last pass (receipts,
+    // recovery). Settle it now, or it would hold a slot forever.
+    await finishDispatch(
+      db,
+      doc.id,
+      (current) => current.status === "blocked" && current.leaseOwner === null,
+      now,
+    ).catch((error) =>
+      logger.error("Drained blocked organizer campaign settle failed", {
+        campaignId: doc.id,
+        error,
+      }));
+  }
+  for (const doc of [
+    ...scheduled.docs,
+    ...stalled.docs,
+    ...retryableBlocked,
+  ]) {
+    const campaign = doc.data() as OrganizerCampaignDocument;
+    await dispatchCampaign({
+      db,
+      organizerId: campaign.organizerId,
+      campaignId: doc.id,
+      expectedRevision: null,
+      deps,
+    }).catch((error) =>
+      logger.error("Scheduled organizer campaign dispatch failed", {
+        campaignId: doc.id,
+        organizerId: campaign.organizerId,
+        error,
+      }),
+    );
+  }
 }
 
 const dispatcherCallableLimits = {
@@ -365,65 +466,5 @@ export const dispatchScheduledOrganizerCampaigns = onSchedule(
     serviceAccount:
       expr`catch-whatsapp-reader@${projectID}.iam.gserviceaccount.com`,
   },
-  async () => {
-    const db = defaultDeps.firestore();
-    const now = defaultDeps.now();
-    const [scheduled, stalled, blocked] = await Promise.all([
-      db
-        .collection("organizerCampaigns")
-        .where("status", "==", "scheduled")
-        .where("scheduledAt", "<=", now)
-        .orderBy("scheduledAt")
-        .limit(10)
-        .get(),
-      // Interrupted passes leave resolving/sending campaigns behind an
-      // expired lease; re-running them is how stalled recipients and
-      // pending rows converge.
-      db
-        .collection("organizerCampaigns")
-        .where("status", "in", ["resolving", "sending"])
-        .where("leaseExpiresAt", "<=", now)
-        .orderBy("leaseExpiresAt")
-        .limit(10)
-        .get(),
-      // "blocked" clears its lease at finishDispatch; rows still pending or
-      // sending (including unknown provider outcomes awaiting evidence)
-      // get re-driven here instead of parking forever.
-      db
-        .collection("organizerCampaigns")
-        .where("status", "==", "blocked")
-        .limit(10)
-        .get(),
-    ]);
-    const retryableBlocked = [];
-    for (const doc of blocked.docs) {
-      const remaining = await db
-        .collection("organizerCampaignRecipients")
-        .where("campaignId", "==", doc.id)
-        .where("status", "in", ["pending", "sending"])
-        .count()
-        .get();
-      if (remaining.data().count > 0) retryableBlocked.push(doc);
-    }
-    for (const doc of [
-      ...scheduled.docs,
-      ...stalled.docs,
-      ...retryableBlocked,
-    ]) {
-      const campaign = doc.data() as OrganizerCampaignDocument;
-      await dispatchCampaign({
-        db,
-        organizerId: campaign.organizerId,
-        campaignId: doc.id,
-        expectedRevision: null,
-        deps: defaultDeps,
-      }).catch((error) =>
-        logger.error("Scheduled organizer campaign dispatch failed", {
-          campaignId: doc.id,
-          organizerId: campaign.organizerId,
-          error,
-        }),
-      );
-    }
-  },
+  () => dispatchDueOrganizerCampaigns(),
 );

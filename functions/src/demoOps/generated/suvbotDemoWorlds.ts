@@ -1313,11 +1313,10 @@ export const suvbotWorldBundle: SuvbotWorldBundle = {
       "schemaVersion": 2,
       "id": "us-nyc-host-demo",
       "label": "New York Host Demo",
-      "description": "Fictional Sunday Table Club in New York, the host sales demo. Host app captures, the website's demo organiser listing and seeded demo environments read it. Never an availability claim.",
+      "description": "Fictional Sunday Table Club in New York, the host sales demo. Host app captures, the website's demo organiser listing and Suvbot demo worlds read it. Never an availability claim.",
       "uses": [
         "marketing-capture",
-        "web-story",
-        "demo-seed"
+        "web-story"
       ],
       "locale": "en-US",
       "timeZone": "America/New_York",
@@ -1341,7 +1340,7 @@ export const suvbotWorldBundle: SuvbotWorldBundle = {
         "area": "West Village",
         "tags": [
           "dinner",
-          "singles mixer",
+          "social mixer",
           "hosted"
         ],
         "memberCount": 76,
@@ -1478,7 +1477,7 @@ export const suvbotWorldBundle: SuvbotWorldBundle = {
         },
         {
           "id": "event-host-live-console",
-          "name": "Hosted singles mixer",
+          "name": "Hosted social mixer",
           "description": "A hosted mixer with live rotations, compatibility questions, and host-facing reveal controls.",
           "venueId": "cervos-private-table",
           "civilDate": "2026-05-31",
@@ -1608,7 +1607,7 @@ export const suvbotWorldBundle: SuvbotWorldBundle = {
         },
         {
           "id": "event-host-post-report",
-          "name": "Hosted singles mixer",
+          "name": "Hosted social mixer",
           "description": "A completed hosted mixer with enough feedback and matches for the sales report.",
           "venueId": "cervos-private-table",
           "civilDate": "2026-05-30",
@@ -2040,70 +2039,7 @@ export const suvbotWorldBundle: SuvbotWorldBundle = {
             }
           ]
         }
-      ],
-      "seedWorld": {
-        "description": "Sales-grade NYC host world with one canonical club, 24 synthetic personas, Event Success setup/live/report states, payments, reviews, and Suvbot access for anchors.",
-        "cities": [
-          "new-york"
-        ],
-        "usersPerCity": 24,
-        "organizersPerCity": 1,
-        "eventsPerOrganizer": 5,
-        "anchorsPerRun": 4,
-        "preferPaidEvents": true,
-        "eventPatterns": [
-          {
-            "kind": "upcomingFree",
-            "offsetHours": 30,
-            "price": 0,
-            "capacity": 24,
-            "durationMinutes": 90,
-            "activityKind": "singlesMixer",
-            "meetingPointKey": "west_village_table"
-          },
-          {
-            "kind": "upcomingPaid",
-            "offsetHours": 84,
-            "price": 120000,
-            "capacity": 20,
-            "durationMinutes": 120,
-            "activityKind": "dinner",
-            "meetingPointKey": "west_village_table"
-          },
-          {
-            "kind": "upcomingFull",
-            "offsetHours": 168,
-            "price": 60000,
-            "capacity": 18,
-            "durationMinutes": 75,
-            "activityKind": "pickleball",
-            "meetingPointKey": "williamsburg_court_2"
-          },
-          {
-            "kind": "upcomingWaitlist",
-            "offsetHours": 336,
-            "price": 0,
-            "capacity": 20,
-            "durationMinutes": 70,
-            "activityKind": "socialRun",
-            "meetingPointKey": "hudson_river_pier_57"
-          },
-          {
-            "kind": "pastOpen",
-            "offsetHours": -8,
-            "price": 120000,
-            "capacity": 24,
-            "durationMinutes": 120,
-            "activityKind": "singlesMixer",
-            "meetingPointKey": "west_village_table"
-          }
-        ],
-        "recommendedCommands": [
-          "seed-world --scenario us-nyc-host-demo --anchor-phones <host-phone>",
-          "demo-checklist --phone <host-phone>",
-          "suvbot-enable --phones <host-phone>"
-        ]
-      }
+      ]
     }
   ],
   "personas": [

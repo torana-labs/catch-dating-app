@@ -1,14 +1,12 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import {CallableRequest} from "firebase-functions/v2/https";
 import {Timestamp} from "firebase-admin/firestore";
 import type {OrganizerSavedAudienceDocument} from
   "../shared/generated/firestoreAdminTypes";
 import {AudienceTestStore} from "./organizerAudienceTestStore";
-import {staticAudienceMembers, savedAudienceSpendMatches} from
-  "./organizerSavedAudienceMembership";
-import {resolveOrganizerAudienceMembersHandler,
-  canonicalSavedAudienceDefinition} from "./organizerSavedAudiences";
+import {resolveStaticAudienceSelection, staticAudienceMembers,
+  savedAudienceSpendMatches} from "./organizerSavedAudienceMembership";
+import {canonicalSavedAudienceDefinition} from "./organizerSavedAudiences";
 
 type Predicate =
   OrganizerSavedAudienceDocument["definition"]["predicates"][number];
@@ -128,22 +126,14 @@ test("static lists reject foreign identities, cycles and mixed rules",
       predicates: [{kind: "staticMembers", contactIds: ["a", "b"]}]});
   });
 
-test("selected resolution authorizes and hides missing data", async () => {
+test("selected resolution marks missing people unavailable", async () => {
   const db = store();
-  db.docs["organizers/org"] = {ownerUserId: "manager",
-    hostUserIds: ["manager"], hostProfiles: []};
-  const request = {auth: {uid: "manager"}, data: {organizerId: "org",
-    contactIds: ["person", "missing"]}} as CallableRequest<unknown>;
-  const deps = {firestore: () => db.asFirestore(),
-    checkRateLimit: async () => undefined, now: () => Timestamp.now()};
-  const result = await resolveOrganizerAudienceMembersHandler(request, deps);
-  assert.deepEqual(result.members, [
+  const members = await resolveStaticAudienceSelection(db.asFirestore(),
+    "org", ["person", "missing"], false);
+  assert.deepEqual(members, [
     {selectedContactId: "person", contactId: "person", displayName: "Ada",
       available: true},
     {selectedContactId: "missing", contactId: null, displayName: null,
       available: false},
   ]);
-  await assert.rejects(resolveOrganizerAudienceMembersHandler({...request,
-    auth: {uid: "stranger"}} as CallableRequest<unknown>, deps),
-  {code: "permission-denied"});
 });

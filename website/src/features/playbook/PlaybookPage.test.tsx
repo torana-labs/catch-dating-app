@@ -1,4 +1,5 @@
 import {cleanup, fireEvent, render, screen, within} from "@testing-library/react";
+import {brand} from "@catch/brand";
 import {afterEach, describe, expect, it, vi} from "vitest";
 import {citiesPageCopy} from "@content/citiesPage";
 import {nightPlanTryItCopy} from "@content/nightPlanTryIt";
@@ -209,7 +210,7 @@ describe("playbook page", () => {
     const band = within(document.getElementById("get-app")!);
     const form = within(band.getByRole("form", {name: "Text me the link"}));
     // The short line the other phone captures use, with the privacy policy linked, and nothing more.
-    expect(form.getByText("On WhatsApp, from Catch.")).toBeTruthy();
+    expect(form.getByText(`On WhatsApp, from ${brand.name}.`)).toBeTruthy();
     expect(form.getByRole("link", {name: playbookCopy.leadForm.privacy}).getAttribute("href")).toBe("/privacy/");
     expect(form.queryByText(playbookCopy.leadForm.consent)).toBeNull();
     // The form is the band's way to get the link: no WhatsApp button beside it, only the wide pages' QR line.

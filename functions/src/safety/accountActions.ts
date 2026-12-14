@@ -66,6 +66,7 @@ import {
   runCallable,
 } from "../platform/callables/callable";
 import {adminRoles} from "../platform/callables/policies";
+import {BRAND} from "../shared/generated/brand";
 
 type ActionDoc = AccountSafetyActionDocument;
 type Kind = ActionDoc["kind"];
@@ -121,7 +122,7 @@ const CASE_COLLECTIONS = new Set([
 
 const NOTICE_COPY: Record<Kind, {kind: "warning" | "restriction" |
   "suspension" | "ban"; title: string}> = {
-    warn: {kind: "warning", title: "A warning from Catch"},
+    warn: {kind: "warning", title: `A warning from ${BRAND.name}`},
     restrict: {kind: "restriction", title: "You can't send messages for now"},
     suspend: {kind: "suspension", title: "Your account is suspended"},
     ban: {kind: "ban", title: "Your account has been closed"},
@@ -423,7 +424,7 @@ export async function endAccountSafetyAction(
         kind: "lifted",
         title: endedTitle(action.kind),
         body: input.status === "expired" ?
-          "This has ended. Thank you for keeping Catch safe." :
+          `This has ended. Thank you for keeping ${BRAND.name} safe.` :
           input.note,
         actionId: action.actionId,
         appealable: false,

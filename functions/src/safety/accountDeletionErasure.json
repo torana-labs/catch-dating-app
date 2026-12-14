@@ -428,13 +428,6 @@
       "handling": "kept",
       "reason": "Names the host team member who authored, changed or ran an organiser's shared business record; kept as its authorship history. A deleted host's personal Host projections are removed by removeOrganizerHostIdentity."
     },
-    "eventShareIntents": {
-      "handling": "deleted",
-      "how": "queueOrganizerRecordCleanup deletes the account's share intents; host link counts were already incremented (#2468).",
-      "handledBy": [
-        "functions/src/safety/accountDeletionOrganizerRecords.ts"
-      ]
-    },
     "eventStaffGrants": {
       "handling": "kept",
       "needsDecision": true,
@@ -484,13 +477,6 @@
     "eventSuccessFeedback": {
       "handling": "deleted",
       "how": "queueEventSuccessCleanup deletes the account's feedback. The scorecard trigger recomputes the event's aggregate without it; the safety report it raised (eventSafetyReports) is separate."
-    },
-    "eventSuccessGuestHistory": {
-      "handling": "deleted",
-      "how": "queueEventDataCleanup deletes the account's game histories; after the main writes it renames the account's half of its pair labels in rank standings, and the standings trigger re-projects the other guests' histories with the new label (#2468).",
-      "handledBy": [
-        "functions/src/safety/accountDeletionEventData.ts"
-      ]
     },
     "eventSuccessLateArrivals": {
       "handling": "deleted",

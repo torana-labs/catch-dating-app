@@ -20,6 +20,8 @@ import {
   refreshEventSuccessScorecard,
 } from "../marketplace/eventSuccessScorecards";
 import {isCurrentPick} from "./deckEraDecision";
+import {demoMetadataFromSources} from "../shared/demoMetadata";
+import type {DemoMetadata} from "../shared/demoMetadata";
 
 interface SwipeCreatedParams {
   swiperId: string;
@@ -139,6 +141,7 @@ export async function onSwipeCreatedHandler(
     blockedBy: null,
     blockedAt: null,
     conversationType: "match",
+    ...pairDemoMetadata(swipeData, reverseSwipe),
   };
 
   let resolvedMatchRef = matchRef;
@@ -237,3 +240,26 @@ export const onSwipeCreated = onDocumentCreated(
     await onSwipeCreatedHandler({swiperId, targetId, swipeData});
   }
 );
+
+/**
+ * The demo marker a new match takes from its two likes. A match is demo
+ * state only when both likes came from the same demo run, so demo cleanup
+ * never takes a real person's match: a real like paired with a demo one, or
+ * two likes from different runs, leaves the match unmarked.
+ * @param {SwipeDocument} swipe The like that completed the pair.
+ * @param {SwipeDocument} reverseSwipe The earlier like from the other side.
+ * @return {DemoMetadata} Marker fields to copy, or none.
+ */
+export function pairDemoMetadata(
+  swipe: SwipeDocument,
+  reverseSwipe: SwipeDocument
+): DemoMetadata {
+  const sameRun = (field: "seedPrefix" | "demoOpsId") => {
+    const value = (swipe as DemoMetadata)[field];
+    return typeof value === "string" && value.length > 0 &&
+      value === (reverseSwipe as DemoMetadata)[field];
+  };
+  return sameRun("seedPrefix") || sameRun("demoOpsId") ?
+    demoMetadataFromSources(swipe, reverseSwipe) :
+    {};
+}

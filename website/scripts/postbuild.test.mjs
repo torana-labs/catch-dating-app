@@ -47,7 +47,7 @@ test("postbuild writes route metadata, robots, and an indexable-only sitemap", (
     path.join(distRoot, "organizers", "moonmoth", "index.html"),
     "utf8"
   );
-  assert.match(listingHtml, /<title>MOON MOTH \| Indore events &amp; reviews \| Catch<\/title>/);
+  assert.match(listingHtml, new RegExp(`<title>MOON MOTH \\| Indore events &amp; reviews \\| ${brand.name}</title>`));
   assert.match(
     listingHtml,
     /<link rel="canonical" href="https:\/\/example\.test\/organizers\/moonmoth\/" \/>/
@@ -88,7 +88,7 @@ test("postbuild writes route metadata, robots, and an indexable-only sitemap", (
     path.join(distRoot, "claim", "index.html"),
     "utf8"
   );
-  assert.match(claimHtml, /<title>Claim your organizer page \| Catch<\/title>/);
+  assert.match(claimHtml, new RegExp(`<title>Claim your organizer page \\| ${brand.name}</title>`));
   assert.match(
     claimHtml,
     /<link rel="canonical" href="https:\/\/example\.test\/claim\/" \/>/
@@ -98,7 +98,7 @@ test("postbuild writes route metadata, robots, and an indexable-only sitemap", (
     path.join(distRoot, "join", "index.html"),
     "utf8"
   );
-  assert.match(runtimeHtml, /<title>Event mode \| Catch<\/title>/);
+  assert.match(runtimeHtml, new RegExp(`<title>Event mode \\| ${brand.name}</title>`));
   assert.match(runtimeHtml, /<meta name="robots" content="noindex, follow" \/>/);
 
   for (const [route, title] of [
@@ -122,7 +122,7 @@ test("postbuild writes route metadata, robots, and an indexable-only sitemap", (
     path.join(distRoot, "404.html"),
     "utf8"
   );
-  assert.match(notFoundHtml, /<title>Page not found \| Catch<\/title>/);
+  assert.match(notFoundHtml, new RegExp(`<title>Page not found \\| ${brand.name}</title>`));
   assert.match(
     notFoundHtml,
     /<link rel="canonical" href="https:\/\/example\.test\/404\/" \/>/
@@ -242,7 +242,7 @@ function baseHtml() {
   return `<!DOCTYPE html>
 <html lang="en">
   <head>
-    <title>Catch | The event before the match</title>
+    <title>Outmore | The event before the match</title>
     <meta name="description" content="Default description." />
     <meta property="og:title" content="Default title" />
     <meta property="og:description" content="Default OG description" />

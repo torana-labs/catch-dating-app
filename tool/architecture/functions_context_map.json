@@ -137,7 +137,6 @@
     "functions/src/organizers/organizerCampaigns.ts imports functions/src/programRsvp/functionInvitation.ts",
     "functions/src/organizers/organizerCampaigns.ts imports functions/src/programRsvp/programSelection.ts",
     "functions/src/organizers/organizerCampaigns.ts imports functions/src/workspaces/workspaceFieldAuthority.ts",
-    "functions/src/organizers/organizerCommunicationPlans.ts imports functions/src/communications/organizerCommunicationPlan.ts",
     "functions/src/organizers/organizerContactMergeSeats.ts imports functions/src/events/seatIdentityAuthority.ts",
     "functions/src/organizers/organizerContacts.ts imports functions/src/payments/bookingPayments.ts",
     "functions/src/organizers/organizerContacts.ts imports functions/src/payments/paymentAmounts.ts",

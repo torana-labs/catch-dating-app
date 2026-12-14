@@ -3218,10 +3218,6 @@ service cloud.firestore {
       allow read, write: if false;
     }
 
-    match /eventShareIntents/{intentId} {
-      allow read, write: if false;
-    }
-
     match /eventInviteAttributions/{attributionId} {
       allow read, write: if false;
     }
@@ -3732,13 +3728,6 @@ service cloud.firestore {
     match /eventCloseOuts/{eventId} {
       allow get: if isAuthed() && isOrganizerHostForEvent(eventId);
       allow list, write: if false;
-    }
-
-    // One guest's game history, projected from the standings by trigger.
-    // No screen reads guest game history yet (#2501), so clients have no
-    // access; reopen the guest's own get when that screen ships.
-    match /eventSuccessGuestHistory/{historyId} {
-      allow read, write: if false;
     }
 
     match /eventSuccessFeedback/{feedbackId} {

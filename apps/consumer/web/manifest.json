@@ -1,11 +1,11 @@
 {
-    "name": "Catch",
-    "short_name": "Catch",
+    "name": "Outmore",
+    "short_name": "Outmore",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#16140F",
     "theme_color": "#16140F",
-    "description": "Catch helps runners discover clubs, book runs, and connect with other people.",
+    "description": "Outmore helps runners discover clubs, book runs, and connect with other people.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

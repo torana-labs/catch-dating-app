@@ -8,8 +8,7 @@ import {genericApplicationSources} from "./genericApplicationFixture";
 import {genericFormApplicationId, organizerApplicationAccess} from
   "./organizerApplicationAccess";
 import {getOrganizerApplicationDetailHandler,
-  listOrganizerApplicationsHandler, reviewOrganizerApplicationHandler}
-  from "./organizerApplications";
+  reviewOrganizerApplicationHandler} from "./organizerApplications";
 import {AudienceTestStore} from "./organizerAudienceTestStore";
 
 const now = Timestamp.fromMillis(1800000000000);
@@ -212,7 +211,7 @@ test("approval rejects a customer linked to a different participant",
     assert.equal(h.store.docs[appPath].reviewStatus, "submitted");
   });
 
-test("application detail and person queue follow a merged source origin",
+test("application detail follows a merged source origin",
   async () => {
     const h = harness();
     const accepted = await h.approve();
@@ -225,50 +224,8 @@ test("application detail and person queue follow a merged source origin",
     const detail = await getOrganizerApplicationDetailHandler(h.request({}),
       h.deps);
     assert.equal(detail.contactId, "survivor");
-    const listed = await listOrganizerApplicationsHandler(
-      {auth: {uid: "host-1"}, data: {organizerId: "org-1",
-        contactId: "survivor"}} as CallableRequest<unknown>, h.deps);
-    assert.equal(listed.applications[0].contactId, "survivor");
     assert.equal(h.store.docs[appPath].contactId, accepted.contactId);
   });
-
-test("application paging refuses changed filters or review state", async () => {
-  const h = harness();
-  h.store.docs["organizerApplications/second"] = {...h.application};
-  const list = (extra = {}) => listOrganizerApplicationsHandler(
-    {auth: {uid: "host-1"}, data: {organizerId: "org-1", limit: 1,
-      ...extra}} as CallableRequest<unknown>, h.deps);
-  const first = await list();
-  assert.ok(first.nextCursor);
-  const second = await list({cursor: first.nextCursor});
-  assert.notEqual(first.applications[0].applicationId,
-    second.applications[0].applicationId);
-  await assert.rejects(list({cursor: first.nextCursor, formId: "other-form"}),
-    {code: "invalid-argument"});
-  h.store.docs[appPath].revision = 2;
-  await assert.rejects(list({cursor: first.nextCursor}),
-    {code: "invalid-argument"});
-});
-
-
-test("customer queue includes verified-account applications before admission",
-  async () => {
-    const h = harness();
-    h.store.docs["organizerContacts/customer-1"] = {
-      organizerId: "org-1", identityState: "verified", linkedUid: "user-1",
-      deletedAt: null, hiddenAt: null,
-    };
-    const list = () => listOrganizerApplicationsHandler(
-      {auth: {uid: "host-1"}, data: {organizerId: "org-1",
-        contactId: "customer-1"}} as CallableRequest<unknown>, h.deps);
-    const result = await list();
-    assert.equal(result.applications.length, 1);
-    assert.equal(result.applications[0].applicationId, applicationId);
-    assert.equal(result.applications[0].contactId, null);
-    h.store.docs["organizerContacts/customer-1"].identityState = "ambiguous";
-    assert.equal((await list()).applications.length, 0);
-  });
-
 
 test("review contact actions use authorized identity endpoints before approval",
   async () => {

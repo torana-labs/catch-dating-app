@@ -29,6 +29,26 @@
       }
     },
     {
+      "actionId": "analytics.user",
+      "callable": "adminGetUserAnalytics",
+      "workflowIds": [
+        "safety"
+      ],
+      "guiPath": "/people",
+      "kind": "read",
+      "risk": "sensitive-read",
+      "roles": [
+        "adminOwner"
+      ],
+      "requestSchema": "contracts/callables/user_analytics_query_payload.schema.json",
+      "summary": "Load one person's activity report over a range, by day, week or month; owners only, and every read is logged.",
+      "example": {
+        "userId": "example-user",
+        "rangePreset": "30d",
+        "granularity": "day"
+      }
+    },
+    {
       "actionId": "safety.actions.lift",
       "callable": "adminLiftAccountSafetyAction",
       "workflowIds": [

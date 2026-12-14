@@ -4,6 +4,7 @@
   "rulesMatch": "/organizerContactIdentityLinks/{identityLinkId}",
   "typescriptInterface": "OrganizerContactIdentityLinkDocument",
   "dartModel": null,
+  "rulesTestFile": "functions/test/rules/server_only_collections.rules.test.cjs",
   "owner": "organizer audience identity resolver",
   "writerContext": "organizers",
   "read": "server only",

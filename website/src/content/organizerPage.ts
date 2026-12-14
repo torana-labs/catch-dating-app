@@ -136,7 +136,7 @@ export const organizerPageCopy = {
   /** The rating's count: the average covers verified reviews only. */
   verifiedCount: (count: number) => `from ${count} verified ${count === 1 ? "review" : "reviews"}`,
   /** Reviews with none from a booking yet, so no rating. */
-  unrated: (count: number) => `${count} ${count === 1 ? "review" : "reviews"}, none from a ${brand.name} booking yet, so no rating.`,
+  unrated: (count: number) => `${count} ${count === 1 ? "review" : "reviews"}, none from an ${brand.name} booking yet, so no rating.`,
   /** No reviews at all: the rating averages verified reviews only, so there is none yet. */
   noRating: `No rating yet. The rating counts only reviews from people who booked on ${brand.name}.`,
   reviewPolicy: {

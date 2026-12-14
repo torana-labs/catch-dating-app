@@ -48,8 +48,8 @@ void _registerWelcomePageTests() {
           .map((widget) => widget.text.toPlainText())
           .toList();
 
-      expect(objects.last, 'someone real.');
-      expect(objects[welcomeLandingIndex], 'the sunset 5K.');
+      expect(objects.last, 'moving.');
+      expect(objects[welcomeLandingIndex], 'out more.');
       expect(rendered, [...objects, ...objects]);
     });
 
@@ -74,7 +74,7 @@ void _registerWelcomePageTests() {
         find.widgetWithText(CatchButton, 'Continue with phone'),
         findsOneWidget,
       );
-      expect(find.text('Catch the sunset 5K.'), findsOneWidget);
+      expect(find.text('Get out more.'), findsOneWidget);
       expect(find.text('RUN CLUB DATING'), findsNothing);
       expect(find.text('Love arrives\nat mile\nthree.'), findsNothing);
       expect(find.byType(TextButton), findsNothing);

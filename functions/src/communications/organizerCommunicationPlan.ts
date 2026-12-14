@@ -1,6 +1,3 @@
-import type {ResolveOrganizerCommunicationPlanCallableResponse} from
-  "../shared/generated/resolveOrganizerCommunicationPlanCallableResponse";
-
 export const organizerCommunicationPlanCapabilityVersion = 2;
 
 export type IndividualCommunicationContactFacts = Readonly<{
@@ -15,9 +12,32 @@ export type IndividualCommunicationContactFacts = Readonly<{
   whatsappAdminSuppressed: boolean;
 }>;
 
-type RecipientPlan =
-  ResolveOrganizerCommunicationPlanCallableResponse["recipients"][number];
-type RouteOption = RecipientPlan["routes"][number];
+/** A route that can reach one contact, or why it cannot. */
+export type CommunicationRouteOption = Readonly<{
+  routeId: "catchChat" | "personalWhatsappHandoff" | "personalEmailHandoff";
+  executionMode: "managedDelivery" | "externalHandoff";
+  availability: "available" | "unavailable";
+  blocker:
+    | "catchAccountRequired"
+    | "identityAmbiguous"
+    | "missingPhone"
+    | "missingEmail"
+    | "organizerSuppressed"
+    | "contactOptedOut"
+    | null;
+}>;
+
+/** The routes for one contact and the one to try first. */
+export type CommunicationRecipientPlan = Readonly<{
+  contactId: string;
+  displayName: string;
+  outcome: "inCatch" | "byHand" | "unavailable";
+  recommendedRouteId: CommunicationRouteOption["routeId"] | null;
+  routes: readonly CommunicationRouteOption[];
+}>;
+
+type RecipientPlan = CommunicationRecipientPlan;
+type RouteOption = CommunicationRouteOption;
 
 /**
  * Derives the available routes for one individual conversation intent.

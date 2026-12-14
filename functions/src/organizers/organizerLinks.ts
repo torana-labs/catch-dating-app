@@ -7,6 +7,7 @@ import type {
   OrganizerPublicPageDocument,
 } from "../shared/generated/organizerPublicPageDocument";
 import {operatorWordingIn} from "./organizerPublicContent";
+import {BRAND} from "../shared/generated/brand";
 
 /**
  * Owner links on the organizer page (CAT-254). Staff save them through
@@ -121,7 +122,7 @@ export function storedOwnerLinks(
     if (wording) {
       // Same code as assertOrganizerPublicContent for the same rule.
       throw new HttpsError("failed-precondition",
-        `${field} describes Catch's own workflow ("${wording}"). ` +
+        `${field} describes ${BRAND.name}'s own workflow ("${wording}"). ` +
         "Write it for visitors.");
     }
     const showUntil = link.showUntil ? new Date(link.showUntil) : null;

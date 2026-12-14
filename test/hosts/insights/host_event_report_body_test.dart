@@ -3,6 +3,7 @@ import 'package:catch_dating_app/contexts/formats/domain/event_success_models.da
 import 'package:catch_dating_app/contexts/reviews/domain/review.dart';
 import 'package:catch_dating_app/hosts/insights/host_event_report_body.dart';
 import 'package:catch_dating_app/hosts/insights/host_event_report_state.dart';
+import 'package:catch_kernel/brand.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -110,7 +111,7 @@ void main() {
     expect(find.text('4.8'), findsOneWidget);
     expect(find.text('from 14 guests'), findsOneWidget);
     expect(find.text('11 pairs want to stay in touch'), findsOneWidget);
-    expect(find.text('Booked on Catch'), findsNWidgets(2));
+    expect(find.text('Booked on ${Brand.name}'), findsNWidgets(2));
     expect(find.text('★★★★☆'), findsOneWidget);
     expect(find.text('Bring tonight’s 26 back'), findsOneWidget);
     expect(find.text('Next Tuesday · 30 places'), findsOneWidget);

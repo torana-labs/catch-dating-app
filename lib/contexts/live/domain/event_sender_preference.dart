@@ -1,4 +1,5 @@
 import 'package:catch_dating_app/contexts/live/domain/event_assistance_parsing.dart';
+import 'package:catch_kernel/brand.dart';
 
 enum EventSenderChannel { sms, whatsapp, rcs }
 
@@ -170,7 +171,7 @@ sealed class EventSenderPreferenceView {
 final class EventSmsSenderPreferenceView extends EventSenderPreferenceView {
   const EventSmsSenderPreferenceView._(super.facts) : super._();
   @override
-  String get senderDisplayName => 'Catch';
+  String get senderDisplayName => Brand.name;
 }
 
 final class EventWhatsappPreferenceSender {
