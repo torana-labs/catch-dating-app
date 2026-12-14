@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
   "id": "sales-demo-photo-activity-taxonomy-v1",
-  "label": "Sales demo dating-profile photo activity taxonomy",
+  "label": "Sales demo profile photo activity taxonomy",
   "guidance": "This file defines the allowed vocabulary. Composition requirements live in photo_composition_index.json.",
   "categories": [
     {
       "id": "clearSoloPortrait",
       "label": "Clear solo portrait",
-      "purpose": "Primary dating-app image with a clearly visible face, natural light, and no ambiguity about which person is the profile owner."
+      "purpose": "Primary profile image with a clearly visible face, natural light, and no ambiguity about which person is the profile owner."
     },
     {
       "id": "socialDining",
