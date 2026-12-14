@@ -6,6 +6,7 @@ import 'package:catch_dating_app/contexts/events/data/event_repository.dart';
 import 'package:catch_dating_app/contexts/events/domain/event.dart';
 import 'package:catch_dating_app/contexts/messaging/data/conversation_repository.dart';
 import 'package:catch_dating_app/contexts/messaging/domain/chat_message.dart';
+import 'package:catch_dating_app/contexts/profiles/data/public_profiles_lookup.dart';
 import 'package:catch_dating_app/hosts/people/conversation/conversation_history_controller.dart';
 import 'package:catch_dating_app/hosts/people/conversation/conversation_pages_controller.dart';
 import 'package:catch_dating_app/hosts/people/conversation/conversation_people.dart';
@@ -113,7 +114,16 @@ HostConversationState hostConversationController(
     ...?inbox.value?.newMatches,
     ...?inbox.value?.conversations,
   ];
-  final whatsappThreads = whatsapp.value?.items ?? const [];
+  final loadedWhatsapp = whatsapp.value?.items ?? const [];
+  final selected = _selectedById(
+    ref,
+    request: request,
+    uid: uid,
+    catchThreads: catchThreads,
+    whatsappThreads: loadedWhatsapp,
+  );
+  if (selected.catchThread case final thread?) catchThreads.add(thread);
+  final whatsappThreads = [...loadedWhatsapp, ?selected.whatsappThread];
   final scope = hostConversationScopeFor(
     request: request,
     events: events.value,
@@ -141,8 +151,13 @@ HostConversationState hostConversationController(
         error: events.error,
       );
     }
+    // No later page can hold an id that its own document does not.
     final waiting =
-        scope == null || inbox.isLoading || whatsapp.isLoading || uid == null;
+        (scope == null && !selected.missing) ||
+        inbox.isLoading ||
+        whatsapp.isLoading ||
+        selected.loading ||
+        uid == null;
     return HostConversationState(
       status: waiting
           ? HostConversationStatus.loading
@@ -157,6 +172,105 @@ HostConversationState hostConversationController(
     uid: uid,
     events: events.value,
     now: now,
+  );
+}
+
+/// A selected Catch conversation or WhatsApp thread that no loaded inbox
+/// page holds yet, read by its id, so a person beyond the first page still
+/// opens (#1314). A `uid:` or `contact:` selection names no single
+/// document, so it waits for the page that holds the person.
+({
+  ChatThreadPreview? catchThread,
+  HostWhatsappThreadSummary? whatsappThread,
+  bool loading,
+  bool missing,
+})
+_selectedById(
+  Ref ref, {
+  required HostConversationRequest request,
+  required String? uid,
+  required List<ChatThreadPreview> catchThreads,
+  required List<HostWhatsappThreadSummary> whatsappThreads,
+}) {
+  final id = request.selection;
+  if (id.startsWith('uid:') ||
+      id.startsWith('contact:') ||
+      catchThreads.any((thread) => thread.matchId == id) ||
+      whatsappThreads.any((thread) => thread.threadId == id)) {
+    return (
+      catchThread: null,
+      whatsappThread: null,
+      loading: false,
+      missing: false,
+    );
+  }
+  if (uid == null) {
+    return (
+      catchThread: null,
+      whatsappThread: null,
+      loading: true,
+      missing: false,
+    );
+  }
+  final organizerId = request.organizerId;
+  final match = catchAsyncStateFromAsyncValue(
+    ref.watch(matchStreamProvider(id)),
+  );
+  final detail = catchAsyncStateFromAsyncValue(
+    ref.watch(hostPersonWhatsappDetailProvider(organizerId, id)),
+  );
+  final inquiry = match.value;
+  if (inquiry != null &&
+      inquiry.organizerId == organizerId &&
+      inquiry.isOrganizerHostInquiry &&
+      !inquiry.isBlocked &&
+      !inquiry.isClosed &&
+      (inquiry.user1Id == uid || inquiry.user2Id == uid)) {
+    final profiles = catchAsyncStateFromAsyncValue(
+      ref.watch(
+        publicProfilesByIdsProvider(
+          PublicProfilesQuery([inquiry.otherId(uid)]),
+        ),
+      ),
+    );
+    if (profiles.isLoading) {
+      return (
+        catchThread: null,
+        whatsappThread: null,
+        loading: true,
+        missing: false,
+      );
+    }
+    return (
+      catchThread: chatThreadPreviewForMatch(
+        inquiry,
+        uid,
+        isHostViewer: true,
+        organizersById: const {},
+        profilesByUid: profiles.value ?? const {},
+      ),
+      whatsappThread: null,
+      loading: false,
+      missing: false,
+    );
+  }
+  final thread = detail.value;
+  if (thread != null && thread.organizerId == organizerId) {
+    if (thread.summary case final summary?) {
+      return (
+        catchThread: null,
+        whatsappThread: summary,
+        loading: false,
+        missing: false,
+      );
+    }
+  }
+  final loading = match.isLoading || detail.isLoading;
+  return (
+    catchThread: null,
+    whatsappThread: null,
+    loading: loading,
+    missing: !loading,
   );
 }
 
@@ -382,6 +496,12 @@ void retryHostConversationReads(
       ..invalidate(watchEventsForOrganizerProvider(organizerId))
       ..invalidate(chatsListViewModelProvider)
       ..invalidate(hostWhatsappThreadPagesProvider(organizerId));
+    final selection = request.selection;
+    if (!selection.startsWith('uid:') && !selection.startsWith('contact:')) {
+      ref
+        ..invalidate(matchStreamProvider(selection))
+        ..invalidate(hostPersonWhatsappDetailProvider(organizerId, selection));
+    }
     return;
   }
   for (final source in person.catchThreads) {
