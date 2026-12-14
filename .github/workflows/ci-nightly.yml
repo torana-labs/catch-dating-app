@@ -7,7 +7,9 @@ name: CI nightly trigger
 # (tool/ci/ci_nightly.mjs). The marker artifact ci-nightly-<day> stops every
 # later wake that day, whichever trigger fired it. This is the only workflow
 # allowed to dispatch the nightly: ci.yml on main, nightly only, at most once a
-# day. The Scheduled run watchdog reports a day with no nightly. Operator
+# day. The Scheduled run watchdog reports a day with no nightly. The on-time
+# dispatcher (infra/cron-dispatcher, #2651) dispatches this workflow at 02:23
+# UTC; that wake goes through the same gate as the others. Operator
 # guide: docs/release_operations.md, "Once-a-day reports".
 
 on:
@@ -18,6 +20,9 @@ on:
     workflows: [CI]
     types: [completed]
     branches: [main]
+  # The on-time dispatcher's wake, gated like the cron. A nightly by hand is
+  # still dispatched on ci.yml itself.
+  workflow_dispatch:
 
 permissions: {}
 
