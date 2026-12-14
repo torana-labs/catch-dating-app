@@ -18,6 +18,13 @@ export const explorePageCopy = {
   /** An open city with nothing in the next two weeks and no filter set. */
   liveNoPlans: "Nothing on in {city} in the next two weeks.",
   liveNoPlansBody: "New plans go up as hosts add them. See who hosts here, or check back soon.",
+  /**
+   * An open city where no host has published yet: nothing to see is news to a
+   * guest, but to a host weighing whether to start here it reads as a closed
+   * shop, so it says the first hosts are on their way and offers them the trial.
+   */
+  firstHostsTitle: "{city}’s first plans are on the way.",
+  firstHostsAction: "Host in {city}? Start free trial",
   /** The empty window's two ways on: the hosts to follow, and the WhatsApp capture. */
   seeHosts: "See who hosts here",
   getNotified: "Get notified",
