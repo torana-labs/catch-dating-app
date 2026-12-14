@@ -98,10 +98,10 @@ export const ShareCard: Story = {
       <CatchBand aria-label="Share card" pb="compact" pt="compact">
         <CatchGroundCard>
           <CatchGap crossAxisAlignment="center" direction="horizontal" size="formField">
-            <CatchQrCode label="QR code for catchdates.com/organizers/lantern-lane-runners" value="https://catchdates.com/organizers/lantern-lane-runners/" />
+            <CatchQrCode label="QR code for joinoutmore.com/organizers/lantern-lane-runners" value="https://joinoutmore.com/organizers/lantern-lane-runners/" />
             <CatchGap size="inline">
               <CatchLegacyText color="ink2" variant="bodyM">Print it on a poster or show it at the start line.</CatchLegacyText>
-              <CatchLegacyText variant="sectionTitle">catchdates.com/organizers/lantern-lane-runners</CatchLegacyText>
+              <CatchLegacyText variant="sectionTitle">joinoutmore.com/organizers/lantern-lane-runners</CatchLegacyText>
               <CatchGap crossAxisAlignment="start" size="inline">
                 <CatchButton label="Copy link" onPressed={() => undefined} size="md" />
               </CatchGap>

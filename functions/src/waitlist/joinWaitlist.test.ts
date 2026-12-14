@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import {BRAND} from "../shared/generated/brand";
 import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
@@ -311,6 +312,8 @@ test("join waitlist response schema distinguishes success and errors", () => {
 test("waitlistAllowedOrigins includes production custom domains", () => {
   const origins = waitlistAllowedOrigins("catch-dating-app-64e51");
 
+  assert.equal(origins.has(BRAND.web.origin), true);
+  assert.equal(origins.has(BRAND.web.wwwOrigin), true);
   assert.equal(origins.has("https://catchdates.com"), true);
   assert.equal(origins.has("https://www.catchdates.com"), true);
   assert.equal(origins.has("http://127.0.0.1:5175"), true);

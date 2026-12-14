@@ -1,6 +1,7 @@
 import type {MetadataRoute} from "next";
+import {brand} from "@catch/brand";
 
-// Who may crawl catchdates.com. Search engines and the link-preview fetchers
+// Who may crawl the brand website. Search engines and the link-preview fetchers
 // that render a shared organizer or event link are the acquisition channel,
 // so they are named and allowed. Everyone else, including AI-training
 // crawlers and generic scrapers, is told to stay out. robots.txt binds only
@@ -29,6 +30,6 @@ export function robotsPolicy(indexing: boolean): MetadataRoute.Robots {
       {userAgent: [...ALLOWED_CRAWLERS], allow: "/", disallow: [...PRIVATE_PATHS]},
       {userAgent: "*", disallow: "/"},
     ],
-    sitemap: "https://catchdates.com/sitemap.xml",
+    sitemap: `${brand.web.origin}/sitemap.xml`,
   };
 }

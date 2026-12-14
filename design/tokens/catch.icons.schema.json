@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://catchdates.com/schemas/design/catch.icons.schema.json",
+  "$id": "https://joinoutmore.com/schemas/design/catch.icons.schema.json",
   "title": "Catch icon role catalog",
   "description": "Semantic icon roles shared by Flutter and React. Features name a role; this file maps each role to one glyph of the active icon family.",
   "type": "object",

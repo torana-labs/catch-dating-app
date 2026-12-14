@@ -2,214 +2,214 @@
   "$schema": "./meta.schema.json",
   "routes": {
     "home": {
-      "title": "Catch | Find something worth showing up for",
-      "description": "Discover runs, dinners, games, nights out, and the people who bring them together. Find events and organisers on Catch.",
+      "title": "Outmore | Find something worth showing up for",
+      "description": "Discover runs, dinners, games, nights out, and the people who bring them together. Find events and organisers on Outmore.",
       "canonicalPath": "/",
-      "twitterDescription": "Find your next plan. Discover events, meet people and explore independent organisers on Catch."
+      "twitterDescription": "Find your next plan. Discover events, meet people and explore independent organisers on Outmore."
     },
     "host": {
-      "title": "Catch Host | Run great events. Build a business around them.",
-      "description": "Bring event bookings, guest relationships, and the experience itself together. Explore Catch for independent hosts, clubs, communities, and event teams. Start your free trial.",
+      "title": "Outmore Host | Run great events. Build a business around them.",
+      "description": "Bring event bookings, guest relationships, and the experience itself together. Explore Outmore for independent hosts, clubs, communities, and event teams. Start your free trial.",
       "canonicalPath": "/host/",
-      "twitterDescription": "Simpler hosting. More opportunities to participate. Explore Catch Host for your next event."
+      "twitterDescription": "Simpler hosting. More opportunities to participate. Explore Outmore Host for your next event."
     },
     "event_runtime": {
-      "title": "Event mode | Catch",
+      "title": "Event mode | Outmore",
       "description": "Verify your guest-list number to open live check-in, introductions, group guidance, and host-help tools for this event.",
       "canonicalPath": "/join/",
       "twitterDescription": "No-download live event tools for a Catch-powered room.",
       "robots": "noindex, follow"
     },
     "event_rehearsal": {
-      "title": "Event dress rehearsal | Catch",
-      "description": "Open a synthetic guest phone for a Catch event dress rehearsal. Practice activity never changes a real event or guest.",
+      "title": "Event dress rehearsal | Outmore",
+      "description": "Open a synthetic guest phone for a Outmore event dress rehearsal. Practice activity never changes a real event or guest.",
       "canonicalPath": "/rehearse/",
-      "twitterDescription": "A safe, no-download guest view for a Catch event dress rehearsal.",
+      "twitterDescription": "A safe, no-download guest view for a Outmore event dress rehearsal.",
       "robots": "noindex, follow"
     },
     "event_invite": {
-      "title": "Event invitation | Catch",
+      "title": "Event invitation | Outmore",
       "description": "Open a private event invitation and continue to its verified registration or event-mode destination.",
       "canonicalPath": "/invite/",
-      "twitterDescription": "A private event invitation powered by Catch.",
+      "twitterDescription": "A private event invitation powered by Outmore.",
       "robots": "noindex, follow"
     },
     "public_form": {
-      "title": "Organizer form | Catch",
+      "title": "Organizer form | Outmore",
       "description": "Complete a secure organizer form in your browser without downloading an app.",
       "canonicalPath": "/f/",
-      "twitterDescription": "A secure organizer form powered by Catch.",
+      "twitterDescription": "A secure organizer form powered by Outmore.",
       "robots": "noindex, follow"
     },
     "organizers": {
-      "title": "Organisers, clubs and communities | Catch",
+      "title": "Organisers, clubs and communities | Outmore",
       "description": "Discover clubs, communities and independent event hosts. Browse activities, upcoming events and public reviews, and find a community to keep coming back to.",
       "canonicalPath": "/organizers/",
-      "twitterDescription": "Meet the clubs, communities and hosts bringing people together on Catch.",
+      "twitterDescription": "Meet the clubs, communities and hosts bringing people together on Outmore.",
       "robots": "noindex, follow"
     },
     "listing_requests": {
-      "title": "Claim, correct or remove a listing | Catch",
-      "description": "Ask Catch to claim, correct or remove an organiser or event page, or report a trademark, copyright, privacy or impersonation problem.",
+      "title": "Claim, correct or remove a listing | Outmore",
+      "description": "Ask Outmore to claim, correct or remove an organiser or event page, or report a trademark, copyright, privacy or impersonation problem.",
       "canonicalPath": "/listings/request/",
-      "twitterDescription": "Claim, correct or remove a listing on Catch.",
+      "twitterDescription": "Claim, correct or remove a listing on Outmore.",
       "robots": "noindex, follow"
     },
     "listing_policy": {
-      "title": "Listing Policy (draft) | Catch",
-      "description": "Draft for legal review: what Catch lists, where the facts come from, and how organisers claim, correct or remove a page.",
+      "title": "Listing Policy (draft) | Outmore",
+      "description": "Draft for legal review: what Outmore lists, where the facts come from, and how organisers claim, correct or remove a page.",
       "canonicalPath": "/listings/policy/",
       "twitterDescription": "Draft Listing Policy.",
       "robots": "noindex, follow"
     },
     "takedown_policy": {
-      "title": "Notice and Takedown Policy (draft) | Catch",
+      "title": "Notice and Takedown Policy (draft) | Outmore",
       "description": "Draft for legal review: the listing request types, what each needs, timelines, appeals and the grievance officer.",
       "canonicalPath": "/listings/notice-and-takedown/",
       "twitterDescription": "Draft Notice and Takedown Policy.",
       "robots": "noindex, follow"
     },
     "claim": {
-      "title": "Claim your organizer page | Catch",
-      "description": "Find an unclaimed organizer profile, verify ownership, and request access to Catch host tools.",
+      "title": "Claim your organizer page | Outmore",
+      "description": "Find an unclaimed organizer profile, verify ownership, and request access to Outmore host tools.",
       "canonicalPath": "/claim/",
-      "twitterDescription": "Claim an organizer profile and unlock Catch host tools.",
+      "twitterDescription": "Claim an organizer profile and unlock Outmore host tools.",
       "robots": "noindex, follow"
     },
     "privacy": {
-      "title": "Privacy policy | Catch",
-      "description": "Learn how Torana, operating Catch, collects, uses, shares, protects, and responds to requests about personal data.",
+      "title": "Privacy policy | Outmore",
+      "description": "Learn how Torana, operating Outmore, collects, uses, shares, protects, and responds to requests about personal data.",
       "canonicalPath": "/privacy/",
-      "twitterDescription": "How Catch handles personal data, privacy choices, and requests."
+      "twitterDescription": "How Outmore handles personal data, privacy choices, and requests."
     },
     "terms": {
-      "title": "Terms of use | Catch",
-      "description": "Read the rules for using Catch, organizer listings, event pages, accounts, host tools, and related services.",
+      "title": "Terms of use | Outmore",
+      "description": "Read the rules for using Outmore, organizer listings, event pages, accounts, host tools, and related services.",
       "canonicalPath": "/terms/",
-      "twitterDescription": "The rules for using Catch and its public organizer and event services."
+      "twitterDescription": "The rules for using Outmore and its public organizer and event services."
     },
     "help": {
-      "title": "Help and safety | Catch",
-      "description": "Get Catch account, privacy, listing, event, safety, and website support, including correction, claim, and takedown help.",
+      "title": "Help and safety | Outmore",
+      "description": "Get Outmore account, privacy, listing, event, safety, and website support, including correction, claim, and takedown help.",
       "canonicalPath": "/help/",
-      "twitterDescription": "Get account, listing, event, privacy, website, and safety help from Catch."
+      "twitterDescription": "Get account, listing, event, privacy, website, and safety help from Outmore."
     },
     "account_deletion": {
-      "title": "Delete your account | Catch",
-      "description": "Delete your Catch or Catch Host account in the app, or request account and data deletion by email without the app. See what is deleted and what is kept.",
+      "title": "Delete your account | Outmore",
+      "description": "Delete your Outmore or Outmore Host account in the app, or request account and data deletion by email without the app. See what is deleted and what is kept.",
       "canonicalPath": "/delete-account/",
-      "twitterDescription": "How to delete a Catch or Catch Host account and associated data, with or without the app."
+      "twitterDescription": "How to delete a Outmore or Outmore Host account and associated data, with or without the app."
     },
     "refunds": {
-      "title": "Refund and cancellation policy | Catch",
-      "description": "When you can cancel a paid Catch event ticket, how much is refunded under the Flexible, Standard and Strict policies, what happens if the organiser cancels, and how long refunds take.",
+      "title": "Refund and cancellation policy | Outmore",
+      "description": "When you can cancel a paid Outmore event ticket, how much is refunded under the Flexible, Standard and Strict policies, what happens if the organiser cancels, and how long refunds take.",
       "canonicalPath": "/refunds/",
-      "twitterDescription": "Cancellation deadlines, organiser cancellations and refund timing for paid Catch event tickets."
+      "twitterDescription": "Cancellation deadlines, organiser cancellations and refund timing for paid Outmore event tickets."
     },
     "contact": {
-      "title": "Contact us | Catch",
-      "description": "Contact Torana, the operator of Catch, by email, phone, WhatsApp or post.",
+      "title": "Contact us | Outmore",
+      "description": "Contact Torana, the operator of Outmore, by email, phone, WhatsApp or post.",
       "canonicalPath": "/contact/",
-      "twitterDescription": "Email, phone, WhatsApp and postal address for Catch."
+      "twitterDescription": "Email, phone, WhatsApp and postal address for Outmore."
     },
     "not_found": {
-      "title": "Page not found | Catch",
-      "description": "This Catch page does not exist. Browse events, search organizer profiles, or explore host tools.",
+      "title": "Page not found | Outmore",
+      "description": "This Outmore page does not exist. Browse events, search organizer profiles, or explore host tools.",
       "canonicalPath": "/404/",
-      "twitterDescription": "Browse events, search organizer profiles, or explore Catch host tools.",
+      "twitterDescription": "Browse events, search organizer profiles, or explore Outmore host tools.",
       "robots": "noindex, follow"
     },
     "event_assistance": {
-      "title": "Your event update | Catch",
+      "title": "Your event update | Outmore",
       "description": "Read the latest event instructions and reply to your host.",
       "canonicalPath": "/event-update/",
       "twitterDescription": "Your event instructions and response options.",
       "robots": "noindex, follow"
     },
     "household_rsvp": {
-      "title": "Your invitation | Catch",
+      "title": "Your invitation | Outmore",
       "description": "View your household's invited functions and send your RSVP.",
       "canonicalPath": "/rsvp/",
       "twitterDescription": "Your invited functions and household RSVP.",
       "robots": "noindex, follow"
     },
     "programme_link": {
-      "title": "Your wedding link | Catch",
+      "title": "Your wedding link | Outmore",
       "description": "A private link from your wedding planner: an itinerary, IDs for the hotel, a rooming list, a trip, a run sheet, the welcome hampers or the family's view.",
       "canonicalPath": "/weddings/",
       "twitterDescription": "A private link from your wedding planner.",
       "robots": "noindex, follow"
     },
     "account": {
-      "title": "Your account | Catch",
+      "title": "Your account | Outmore",
       "description": "Your plans and passes, the organisers you follow, your reviews, your details and message settings.",
       "canonicalPath": "/account/",
-      "twitterDescription": "Your Catch account.",
+      "twitterDescription": "Your Outmore account.",
       "robots": "noindex, follow"
     },
     "host_billing": {
-      "title": "Billing | Catch",
-      "description": "Your organiser's free trial, plan, Catch's prices and bills, for the organiser's owner.",
+      "title": "Billing | Outmore",
+      "description": "Your organiser's free trial, plan, Outmore's prices and bills, for the organiser's owner.",
       "canonicalPath": "/host/billing/",
-      "twitterDescription": "Billing for organisers on Catch.",
+      "twitterDescription": "Billing for organisers on Outmore.",
       "robots": "noindex, follow"
     },
     "walkthrough_manage": {
-      "title": "Your walkthrough | Catch",
-      "description": "See, move or cancel your walkthrough booking with Catch.",
+      "title": "Your walkthrough | Outmore",
+      "description": "See, move or cancel your walkthrough booking with Outmore.",
       "canonicalPath": "/start/walkthrough/manage/",
-      "twitterDescription": "Your walkthrough booking with Catch.",
+      "twitterDescription": "Your walkthrough booking with Outmore.",
       "robots": "noindex, follow"
     },
     "event_offer": {
-      "title": "Your event invitation | Catch",
+      "title": "Your event invitation | Outmore",
       "description": "Verify your phone to open your private event invitation and check your booking.",
       "canonicalPath": "/offer/",
       "twitterDescription": "Your private event invitation.",
       "robots": "noindex, follow"
     },
     "event_booking": {
-      "title": "Your event booking | Catch",
+      "title": "Your event booking | Outmore",
       "description": "Verify your phone to check your booking, payment or refund.",
       "canonicalPath": "/booking/",
-      "twitterDescription": "Manage your event booking with Catch.",
+      "twitterDescription": "Manage your event booking with Outmore.",
       "robots": "noindex, follow"
     },
     "sales_demo": {
-      "title": "Private workflow preview | Catch",
+      "title": "Private workflow preview | Outmore",
       "description": "Explore a synthetic example of a host workflow.",
       "twitterDescription": "Explore a synthetic example of a host workflow.",
       "canonicalPath": "/demo/",
       "robots": "noindex, follow"
     },
     "weddings": {
-      "title": "Catch for weddings | The whole wedding weekend, on one running order",
+      "title": "Outmore for weddings | The whole wedding weekend, on one running order",
       "description": "Guest list, replies for every function, flights, airport pickups, rooms, staff and messages in one place for wedding planners and destination events. Selected pilot weddings, priced by headcount.",
       "canonicalPath": "/weddings/",
-      "twitterDescription": "The whole wedding weekend, on one running order. Apply for the Catch for weddings pilot."
+      "twitterDescription": "The whole wedding weekend, on one running order. Apply for the Outmore for weddings pilot."
     },
     "weddings_apply": {
-      "title": "Apply for the pilot | Catch for weddings",
-      "description": "Apply with a real wedding: dates, destination, guest count and the team you will bring. Catch replies on WhatsApp within two working days.",
+      "title": "Apply for the pilot | Outmore for weddings",
+      "description": "Apply with a real wedding: dates, destination, guest count and the team you will bring. Outmore replies on WhatsApp within two working days.",
       "canonicalPath": "/weddings/apply/",
-      "twitterDescription": "Apply for the Catch for weddings pilot.",
+      "twitterDescription": "Apply for the Outmore for weddings pilot.",
       "robots": "noindex, follow"
     },
     "visitor_discovery": {
-      "title": "Find events, clubs and communities | Catch",
+      "title": "Find events, clubs and communities | Outmore",
       "description": "Find runs, dinners, games and nights out in your city over the next two weeks, and the hosts who run them.",
       "canonicalPath": "/explore/",
-      "twitterDescription": "Find your next plan: runs, dinners, games and social events on Catch."
+      "twitterDescription": "Find your next plan: runs, dinners, games and social events on Outmore."
     },
     "cities": {
-      "title": "Cities | Catch",
-      "description": "Every city on Catch: where it’s open now with plans this week, and where it opens next.",
+      "title": "Cities | Outmore",
+      "description": "Every city on Outmore: where it’s open now with plans this week, and where it opens next.",
       "canonicalPath": "/cities/",
-      "twitterDescription": "See where Catch is open, and get notified when your city opens."
+      "twitterDescription": "See where Outmore is open, and get notified when your city opens."
     }
   },
   "listing": {
-    "titleTemplate": "{name} | {city} events & reviews | Catch",
+    "titleTemplate": "{name} | {city} events & reviews | Outmore",
     "staticLabels": {
       "profileEyebrow": "Organizer profile",
       "formatsHeading": "Formats",
@@ -217,13 +217,13 @@
       "sourcesHeading": "Public sources",
       "lastVerifiedPrefix": "Last verified",
       "notRecorded": "not recorded",
-      "homeBreadcrumb": "Catch",
+      "homeBreadcrumb": "Outmore",
       "organizersBreadcrumb": "Organizers"
     }
   },
   "event": {
-    "titleTemplate": "{title} | {city} | Catch",
-    "catchTwitterTemplate": "{title} by {organizer}. Booking stays in the Catch app.",
+    "titleTemplate": "{title} | {city} | Outmore",
+    "catchTwitterTemplate": "{title} by {organizer}. Booking stays in the Outmore app.",
     "externalTwitterTemplate": "{title} from {source}. Registration stays on the official source.",
     "staticLabels": {
       "eventEyebrow": "Event details",
@@ -234,7 +234,7 @@
       "sourceLabel": "Source",
       "reviewsHeading": "Event reviews",
       "lastReviewedPrefix": "Listing sources last reviewed",
-      "homeBreadcrumb": "Catch",
+      "homeBreadcrumb": "Outmore",
       "organizersBreadcrumb": "Organizers"
     }
   }

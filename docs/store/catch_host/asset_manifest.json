@@ -37,13 +37,13 @@
       "name": "Catch Host",
       "subtitle": "Events and guest management",
       "keywords": "events,organizer,guests,attendance,check-in,event management",
-      "privacyPolicyUrl": "https://catchdates.com/privacy/",
-      "supportUrl": "https://catchdates.com/help/",
+      "privacyPolicyUrl": "https://joinoutmore.com/privacy/",
+      "supportUrl": "https://joinoutmore.com/help/",
       "ageRating": {
         "calculated": "13+",
         "override": "18+",
         "alcohol": "infrequent",
-        "ageSuitabilityUrl": "https://catchdates.com/terms/"
+        "ageSuitabilityUrl": "https://joinoutmore.com/terms/"
       },
       "appPrivacy": {
         "publishedOn": "2026-10-20",

@@ -242,7 +242,7 @@ function baseHtml() {
   return `<!DOCTYPE html>
 <html lang="en">
   <head>
-    <title>Catch | The event before the match</title>
+    <title>Outmore | The event before the match</title>
     <meta name="description" content="Default description." />
     <meta property="og:title" content="Default title" />
     <meta property="og:description" content="Default OG description" />

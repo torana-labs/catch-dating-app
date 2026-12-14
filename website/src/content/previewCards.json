@@ -4,45 +4,45 @@
   "cards": {
     "default": {
       "path": "/assets/og/default.png",
-      "version": "1919689c778f",
+      "version": "0d4ba4f2e1ca",
       "alt": "Catch: Find something worth showing up for",
       "capture": null,
-      "inputHash": "1919689c778f93e72710af346d956873191c0dc624d0885d79777abac9141f9e"
+      "inputHash": "0d4ba4f2e1cace6e802d0fb06f577dd61ecde00f2e5d3dfbe2a1cfc8d9d31291"
     },
     "home": {
       "path": "/assets/og/home.png",
-      "version": "4606798e30bf",
+      "version": "54405ecdbc49",
       "alt": "Catch: Find something worth showing up for",
       "capture": null,
-      "inputHash": "4606798e30bf0ffd72210aa7b4272b8f474043198c92fc6e727310d6bfda299b"
+      "inputHash": "54405ecdbc49bbdf465468c265faf42328a52e23cdd9ecb7ce14aa55b5ef5c7a"
     },
     "host": {
       "path": "/assets/og/host.png",
-      "version": "f6b48c60d3d6",
+      "version": "6c21cb6386a6",
       "alt": "Catch Host: Run great events. Build a business around them.",
       "capture": "host-live-console",
-      "inputHash": "f6b48c60d3d6a6d82e89988690c4bce48001be6bb63d64326e6e250498085f7b"
+      "inputHash": "6c21cb6386a65901ff6bfbbe0784b36631b634678d31a0fc5945a7034a1d9a5b"
     },
     "claim": {
       "path": "/assets/og/claim.png",
-      "version": "75fef8cfd7bc",
+      "version": "4b5bd5bf6937",
       "alt": "Catch: Claim your organizer page",
       "capture": null,
-      "inputHash": "75fef8cfd7bcfe57ab0187c36c5ddb03e667737f5867ed05c25801211f558181"
+      "inputHash": "4b5bd5bf6937cc1b6c9dc5eae37bf8b655abefa3f086a359325a9c6be1e4e5c9"
     },
     "organizers": {
       "path": "/assets/og/organizers.png",
-      "version": "f46d0491ff90",
+      "version": "c6db48e6bf3b",
       "alt": "Catch: Organisers, clubs and communities",
       "capture": null,
-      "inputHash": "f46d0491ff90449c5331c1fb33bfbb5f6639fa3092a5cf3ae027d8c6edc294f6"
+      "inputHash": "c6db48e6bf3bb8f91ed7b3aabaea259fc0b378d8f74274dee9a88a8c6cdc8b26"
     },
     "form": {
       "path": "/assets/og/form.png",
-      "version": "ce5253b7b466",
+      "version": "ace6901e9f99",
       "alt": "Catch: Organizer form",
       "capture": null,
-      "inputHash": "ce5253b7b4668a802a6fe26fda3a9e7e80fa502c4f48d58668086f79f57c8380"
+      "inputHash": "ace6901e9f99900c03e4c9bc1c6d4808e5e5b32d927881606ebe1fc11b08e809"
     }
   },
   "generated": {

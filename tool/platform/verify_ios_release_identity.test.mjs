@@ -98,7 +98,7 @@ const baseConsumerEntitlements = {
   "aps-environment": "$(APS_ENVIRONMENT)",
   "com.apple.developer.devicecheck.appattest-environment":
     "$(APP_ATTEST_ENVIRONMENT)",
-  "com.apple.developer.associated-domains": ["applinks:catchdates.com"],
+  "com.apple.developer.associated-domains": ["applinks:joinoutmore.com"],
   "com.apple.developer.healthkit": true,
 };
 
@@ -107,7 +107,7 @@ const baseSignedConsumerEntitlements = {
   "com.apple.developer.team-identifier": "TEAM123",
   "aps-environment": "production",
   "com.apple.developer.devicecheck.appattest-environment": "production",
-  "com.apple.developer.associated-domains": ["applinks:catchdates.com"],
+  "com.apple.developer.associated-domains": ["applinks:joinoutmore.com"],
   "com.apple.developer.healthkit": true,
   "get-task-allow": false,
 };
