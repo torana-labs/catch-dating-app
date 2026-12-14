@@ -1,4 +1,5 @@
 import 'package:catch_test_support/repo_file.dart';
+import 'package:catch_tokens/catch_tokens.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -48,7 +49,8 @@ void main() {
       hostLaunch,
       contains(
         'firstAttribute="top" secondItem="6Tk-OE-BBY" '
-        'secondAttribute="top" constant="72"',
+        'secondAttribute="top" '
+        'constant="${CatchStartupTokens.hostStartupLogoTopInset.round()}"',
       ),
     );
     expect(hostLaunch, contains('firstAttribute="width" constant="224"'));

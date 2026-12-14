@@ -50,6 +50,10 @@ abstract final class CatchMotion {
   static const Duration startupIndicatorDelay = Duration(milliseconds: 600);
   static const Duration authContentEntrance = Duration(milliseconds: 360);
 
+  /// Each block of Host sign-in starts its entrance this long after the one
+  /// above it.
+  static const Duration authContentStagger = Duration(milliseconds: 70);
+
   /// The launch mark holds while its cursor blinks once, before the reel.
   static const Duration welcomeMarkHold = Duration(milliseconds: 600);
 

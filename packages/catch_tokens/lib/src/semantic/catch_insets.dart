@@ -136,6 +136,22 @@ abstract final class CatchInsets {
     CatchSpacing.s6,
   );
 
+  /// Host sign-in's page under the brand band: the promise at the top, the
+  /// form low, the guest prompt above the home indicator.
+  static const EdgeInsets hostSignInBody = EdgeInsets.fromLTRB(
+    CatchSpacing.screenPx,
+    CatchSpacing.s2,
+    CatchSpacing.screenPx,
+    CatchSpacing.s4,
+  );
+
+  /// The number the code went to, with Change at its end.
+  static const EdgeInsetsDirectional hostSignInSentToRow =
+      EdgeInsetsDirectional.only(
+        start: CatchSpacing.micro14,
+        end: CatchSpacing.s1,
+      );
+
   static const EdgeInsets hostAuthStage = EdgeInsets.fromLTRB(
     CatchSpacing.screenPx,
     CatchSpacing.s4,
@@ -367,6 +383,19 @@ abstract final class CatchInsets {
   static const EdgeInsets iconLabelHorizontal = EdgeInsets.symmetric(
     horizontal: CatchSpacing.micro6,
   );
+
+  /// The dial-code chip inside the phone field, as the website's
+  /// CatchFieldPhone pads it: 8 before the code, 6 after the chevron.
+  static const EdgeInsets authCountryCodeChip = EdgeInsets.fromLTRB(
+    CatchSpacing.s2,
+    0,
+    CatchSpacing.micro6,
+    0,
+  );
+
+  /// The gap between the phone field's edge and its dial-code chip.
+  static const EdgeInsetsDirectional authCountryCodeChipMargin =
+      EdgeInsetsDirectional.only(start: CatchSpacing.s2);
 
   /// Margin between the selected country flag and dial code text.
   static const EdgeInsets countryCodeFlagMargin = EdgeInsets.only(

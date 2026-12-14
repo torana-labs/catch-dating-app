@@ -366,46 +366,55 @@ class PhoneCountryCodePicker extends StatelessWidget {
         borderRadius: BorderRadius.circular(CatchRadius.xs),
       ),
       builder: embedded
-          ? (selected) {
-              final flagUri = selected?.flagUri;
-              return Padding(
-                padding: CatchInsets.inlineHorizontal,
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (flagUri != null)
+          ? (selected) => Padding(
+              padding: CatchInsets.authCountryCodeChipMargin,
+              // The website's phone chip (CatchFieldPhone): the dial code in a
+              // grey block inside the field, at the number's size, with a
+              // chevron that says it opens.
+              child: Center(
+                widthFactor: 1,
+                child: SizedBox(
+                  height: CatchStartupTokens.authCountryCodeChipHeight,
+                  // ignore: catch_ui_lints/catch_no_raw_surface_shell -- D18 drawing debt until this moves onto a library component (CAT-227)
+                  child: DecoratedBox(
+                    // ignore: catch_ui_lints/catch_no_raw_surface_shell -- D18 drawing debt until this moves onto a library component (CAT-227)
+                    decoration: BoxDecoration(
+                      color: t.tile,
                       // ignore: catch_ui_lints/catch_no_raw_surface_shell -- D18 drawing debt until this moves onto a library component (CAT-227)
-                      Image.asset(
-                        flagUri,
-                        package: 'country_code_picker',
-                        width: CatchSpacing.s6,
+                      borderRadius: BorderRadius.circular(CatchRadius.xs),
+                    ),
+                    child: Padding(
+                      padding: CatchInsets.authCountryCodeChip,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            selected?.dialCode ?? countryCode,
+                            style: CatchTextStyles.fieldRowValue(
+                              context,
+                              color: t.ink,
+                            ),
+                          ),
+                          gapW2,
+                          Icon(
+                            CatchIcons.expand,
+                            size: CatchIconSize.sm,
+                            color: t.ink,
+                          ),
+                        ],
                       ),
-                    gapW8,
-                    CatchLegacyText(
-                      selected?.dialCode ?? countryCode,
-                      variant: CatchLegacyTextVariant.bodyLead,
-                      color: t.ink,
                     ),
-                    gapW4,
-                    Icon(
-                      CatchIcons.expand,
-                      size: CatchIconSize.sm,
-                      color: t.ink3,
-                    ),
-                  ],
+                  ),
                 ),
-              );
-            }
+              ),
+            )
           : null,
     );
 
     return ConstrainedBox(
       key: AuthFormKeys.countryCode,
       constraints: embedded
-          ? const BoxConstraints(
-              minWidth: CatchStartupTokens.authCountryCodeEmbeddedWidth,
-              minHeight: CatchField.mdControlHeight,
-            )
+          ? const BoxConstraints(minHeight: CatchField.mdControlHeight)
           : const BoxConstraints(
               minWidth: CatchLayout.countryCodeSelectorWidth,
               minHeight: CatchField.mdControlHeight,

@@ -82,10 +82,10 @@ void leaveAuth(BuildContext context) {
   GoRouter.maybeOf(context)?.go(app_router.Routes.startScreen.path);
 }
 
-/// The phone number as one control: the country's flag and dial code, a
-/// hairline, then the national number. Focus and error draw on the whole
-/// control, so the pair reads as one field; the label is spoken, not shown,
-/// and the number has no counter.
+/// The phone number as one control, the website's phone recipe: a grey chip
+/// with the dial code that opens the country list, then the national number at
+/// the same size. Focus and error draw on the whole control, so the pair reads
+/// as one field; the label is spoken, not shown, and the number has no counter.
 class AuthPhoneNumberField extends StatefulWidget {
   const AuthPhoneNumberField({
     super.key,
@@ -203,7 +203,6 @@ class _AuthPhoneNumberFieldState extends State<AuthPhoneNumberField> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Align(alignment: Alignment.centerLeft, child: country),
-                const CatchDivider.section(),
                 ConstrainedBox(
                   constraints: const BoxConstraints(
                     minHeight: CatchField.mdControlHeight,
@@ -215,15 +214,6 @@ class _AuthPhoneNumberFieldState extends State<AuthPhoneNumberField> {
           : Row(
               children: [
                 country,
-                SizedBox(
-                  height: CatchSpacing.s7,
-                  // ignore: catch_ui_lints/catch_no_raw_surface_shell -- D18 drawing debt until this moves onto a library component (CAT-227)
-                  child: VerticalDivider(
-                    width: CatchSpacing.s1,
-                    thickness: CatchStroke.hairline,
-                    color: t.line2,
-                  ),
-                ),
                 Expanded(child: input),
               ],
             ),

@@ -23,9 +23,11 @@ const _hostLaunchScreenPath =
 // Host launch geometry mirrors CatchStartupTokens.hostStartupLogo* and the shared
 // maxContentWidth. A clamped reading lane preserves the same transparent mark
 // canvas and safe-area anchor across native launch, Flutter startup and auth.
+// The insets are negative: the square's transparent margin runs past the safe
+// area so its glyphs land in the 56pt brand band, on the 20pt page gutter.
 const _hostLaunchImageExtent = 224;
-const _hostLaunchImageTopInset = 72;
-const _hostLaunchImageLeadingInset = 16;
+const _hostLaunchImageTopInset = -84;
+const _hostLaunchImageLeadingInset = -9;
 const _hostLaunchReadingLaneWidth = 600;
 const _hostLaunchImageCenterOffset =
     _hostLaunchImageLeadingInset +
@@ -368,7 +370,7 @@ void _writeHostLaunchBackground(_NativeBrandTokens tokens) {
       '$directory/$filename',
       image.fill(
         image.Image(width: 1, height: 1),
-        color: tokens.color('tile', mode),
+        color: tokens.color('ground', mode),
       ),
     );
   }
@@ -554,7 +556,7 @@ void _writeHostLaunchScreen() {
                             <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleToFill" image="LaunchBackground" translatesAutoresizingMaskIntoConstraints="NO" id="tWc-Dq-wcI"/>
                             <imageView opaque="NO" clipsSubviews="YES" contentMode="scaleAspectFit" image="LaunchImage" translatesAutoresizingMaskIntoConstraints="NO" id="YRO-k0-Ey4"/>
                         </subviews>
-                        <color key="backgroundColor" red="0.952941176" green="0.952941176" blue="0.945098039" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                        <color key="backgroundColor" red="1" green="1" blue="1" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
                         <constraints>
                             <constraint firstItem="tWc-Dq-wcI" firstAttribute="leading" secondItem="Ze5-6b-2t3" secondAttribute="leading" id="1Lw-Bg-Ld"/>
                             <constraint firstAttribute="trailing" secondItem="tWc-Dq-wcI" secondAttribute="trailing" id="2Lw-Bg-Tr"/>

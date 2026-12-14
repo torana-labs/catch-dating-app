@@ -7,6 +7,7 @@ import 'package:catch_dating_app/contexts/profiles/domain/user_profile.dart';
 import 'package:catch_dating_app/pages/event/event_detail_route_transition.dart';
 import 'package:catch_dating_app/pages/sign_in/auth_controller.dart';
 import 'package:catch_dating_app/pages/start/onboarding_welcome_body.dart';
+import 'package:catch_dating_app/pages/startup/splash_screen.dart';
 import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
@@ -114,8 +115,15 @@ class RouteLoadingScreen extends ConsumerWidget {
         uidAsync.isLoading;
     final needsProfile =
         !isHostApp && !uidAsync.isLoading && uidAsync.value != null;
+    // Host holds its launch frame instead: the wordmark in the brand band on
+    // white, where the native launch screen and sign-in draw it.
+    final holdHostBrand = isHostApp && uidAsync.isLoading;
     return CatchScaffold.standalone(
-      backgroundColor: holdReel ? t.surface : t.bg,
+      backgroundColor: holdReel
+          ? t.surface
+          : holdHostBrand
+          ? t.ground
+          : t.bg,
       safeArea: holdReel
           ? CatchScaffoldPlacement.none
           : CatchScaffoldPlacement.all,
@@ -129,6 +137,11 @@ class RouteLoadingScreen extends ConsumerWidget {
                 onContinue: () {},
                 onExplore: () {},
               ),
+            )
+          : holdHostBrand
+          ? const Align(
+              alignment: Alignment.topCenter,
+              child: StartupBrandHeader(appRole: AppRole.host),
             )
           : needsProfile
           ? CatchStateViewport(
