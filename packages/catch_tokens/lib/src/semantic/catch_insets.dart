@@ -128,6 +128,14 @@ abstract final class CatchInsets {
 
   /// Inset Host authentication card below the shared brand stage. The whole
   /// stage scrolls when needed to keep focused controls clear of the keyboard.
+  /// The app's sign-in step body, under its back-only top bar.
+  static const EdgeInsets authStepBody = EdgeInsets.fromLTRB(
+    CatchSpacing.screenPx,
+    CatchSpacing.s2,
+    CatchSpacing.screenPx,
+    CatchSpacing.s6,
+  );
+
   static const EdgeInsets hostAuthStage = EdgeInsets.fromLTRB(
     CatchSpacing.screenPx,
     CatchSpacing.s4,

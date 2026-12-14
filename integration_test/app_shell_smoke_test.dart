@@ -72,7 +72,7 @@ void main() {
 
     expect(authRepository.verifyPhoneNumberCallCount, 1);
     expect(authRepository.verifiedPhoneNumber, '+19876543210');
-    expect(find.text('Enter the code'), findsOneWidget);
+    expect(find.text('Enter the 6-digit code'), findsOneWidget);
 
     await tester.enterText(find.byKey(AuthFormKeys.otpField), '123456');
     await flushAppShellCallbacks(tester);
