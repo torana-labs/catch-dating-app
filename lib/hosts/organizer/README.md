@@ -41,6 +41,7 @@ Owned routes:
 - `hostOrganizerLiveGuideScreen` — `/host/organizers/live-guide`
 - `hostOrganizerTeamScreen` — `/host/organizers/team`
 - `hostOrganizerPaymentsScreen` — `/host/organizers/payments`
+- `hostOrganizerSalesScreen` — `/host/organizers/sales`
 
 Typed handoffs:
 
