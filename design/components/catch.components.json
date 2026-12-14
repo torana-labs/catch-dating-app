@@ -23075,7 +23075,7 @@
         "tokens": [
           "font.family.voice",
           "theme.light.color.ink",
-          "color.activity.socialRun"
+          "activity.socialRun.accent"
         ],
         "dartRoles": [
           "CatchWelcomeTokens"

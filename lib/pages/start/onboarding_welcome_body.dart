@@ -274,7 +274,10 @@ class WelcomeSceneLayout extends StatelessWidget {
     final t = CatchTokens.of(context);
     final buttonsBottom = math.max(
       CatchWelcomeTokens.welcomeButtonsBottom,
-      MediaQuery.paddingOf(context).bottom + CatchSpacing.s4,
+      CatchTabViewportScope.scrollTerminalClearanceOf(
+        context,
+        extra: CatchSpacing.s4,
+      ),
     );
     final landed = showLandingContent && frame.isLanded;
 
