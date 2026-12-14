@@ -1,7 +1,7 @@
 {
   "$schema": "./website.components.schema.json",
-  "version": 115,
-  "updated": "2026-11-17",
+  "version": 116,
+  "updated": "2026-12-14",
   "owner": "marketing_website",
   "sourceOfTruth": {
     "architecture": "docs/marketing_website_architecture.md",
@@ -160,9 +160,10 @@
         "catch.step_header",
         "catch.surface",
         "catch.top_bar",
-        "catch.workspace_header"
+        "catch.workspace_header",
+        "website:shared_catch_site_header"
       ],
-      "comparisonReason": "Site navigation chrome (brand, nav, menu, actions); Flutter's equivalent is the native top bar, which is T3. Not a workspace pane header: it heads the public site, not one pane of a queue or directory. The redesign folds it into TopBar variant site when its first redesigned consumer lands; it does not implement that contract today. It lines up the account control and actions with CatchStack (catch.stack) rather than being a stack: the header owns the brand, navigation and menu around that row. It sets the breadcrumb row on a plain catch.surface band so the row takes the page gutter; it is not a surface."
+      "comparisonReason": "Site navigation chrome (brand, nav, menu, actions); Flutter's equivalent is the native top bar, which is T3. Not a workspace pane header: it heads the public site, not one pane of a queue or directory. The redesign folds it into TopBar variant site when its first redesigned consumer lands; it does not implement that contract today. It lines up the account control and actions with CatchStack (catch.stack) rather than being a stack: the header owns the brand, navigation and menu around that row. It sets the breadcrumb row on a plain catch.surface band so the row takes the page gutter; it is not a surface. It is not CatchSiteHeader (website:shared_catch_site_header) either: that Website v2 header lost its last route in the one-header change and awaits retirement, and this header replaced it."
     },
     {
       "id": "shared_section_top_bar",
@@ -174,6 +175,13 @@
       "owner": "shared/site",
       "source": "packages/web-ui/src/components/CatchSectionTopBar.tsx",
       "exportName": "CatchSectionTopBar",
+      "aliases": [
+        "SectionNav",
+        "StickySubnav",
+        "LocalNav",
+        "JumpNav",
+        "InPageNav"
+      ],
       "comparedWith": [
         "catch.top_bar",
         "catch.button",
@@ -194,7 +202,7 @@
           "night"
         ]
       },
-      "notes": "Website T4 under D18 (Navigation proposal, 15 Nov: the site top bar opens pages only; a long single page's sections slide in once it scrolls away, as on Apple's product pages). The host landing and Catch for weddings place it right after PublicSiteHeader. Search aliases: SectionNav, StickySubnav, LocalNav, JumpNav, InPageNav."
+      "notes": "Website T4 under D18 (Navigation proposal, 15 Nov: the site top bar opens pages only; a long single page's sections slide in once it scrolls away, as on Apple's product pages). The host landing and Catch for weddings place it right after PublicSiteHeader."
     },
     {
       "id": "route_home",
@@ -1541,6 +1549,12 @@
       "owner": "shared/parts",
       "source": "packages/web-ui/src/components/CatchHeroSection.tsx",
       "exportName": "CatchHeroSection",
+      "aliases": [
+        "Hero",
+        "HeroBand",
+        "PageHero",
+        "Masthead"
+      ],
       "comparedWith": [
         "catch.chip",
         "catch.icon",
@@ -1565,7 +1579,7 @@
           "phone"
         ]
       },
-      "notes": "Website T4 under D18: the kit's KitHero and KitPhotoHero. Consumers: the homepage (features/home/sections/homeSections.tsx) and the playbook renderer (features/playbook/PlaybookSections.tsx), the run-clubs page. Search aliases: Hero, HeroBand, PageHero, Masthead."
+      "notes": "Website T4 under D18: the kit's KitHero and KitPhotoHero. Consumers: the homepage (features/home/sections/homeSections.tsx) and the playbook renderer (features/playbook/PlaybookSections.tsx), the run-clubs page."
     },
     {
       "id": "shared_split_section",
@@ -1579,6 +1593,12 @@
       "owner": "shared/parts",
       "source": "packages/web-ui/src/components/CatchSplitSection.tsx",
       "exportName": "CatchSplitSection",
+      "aliases": [
+        "MediaSplit",
+        "Timeline",
+        "Checklist",
+        "FeatureRow"
+      ],
       "comparedWith": [
         "catch.button",
         "catch.icon",
@@ -1603,7 +1623,7 @@
           "groups"
         ]
       },
-      "notes": "Website T4 under D18: KitSplit, KitTimeline and KitChecklist. Consumers: the homepage (features/home/sections/homeSections.tsx) and the playbook renderer, the run-clubs timeline and checklist. Search aliases: Split, MediaSplit, Timeline, Checklist, FeatureRow."
+      "notes": "Website T4 under D18: KitSplit, KitTimeline and KitChecklist. Consumers: the homepage (features/home/sections/homeSections.tsx) and the playbook renderer, the run-clubs timeline and checklist."
     },
     {
       "id": "shared_cta_section",
@@ -1618,6 +1638,12 @@
       "owner": "shared/parts",
       "source": "packages/web-ui/src/components/CatchCtaSection.tsx",
       "exportName": "CatchCtaSection",
+      "aliases": [
+        "FinalCta",
+        "ClosingBand",
+        "CallToAction",
+        "StartBand"
+      ],
       "comparedWith": [
         "catch.metric_strip",
         "catch.section",
@@ -1636,7 +1662,7 @@
           "capture"
         ]
       },
-      "notes": "Website T4 under D18: KitFinal. Consumers: the homepage (features/home/sections/homeSections.tsx) and the playbook renderer, the run-clubs closing band. Search aliases: FinalCta, ClosingBand, CallToAction, StartBand."
+      "notes": "Website T4 under D18: KitFinal. Consumers: the homepage (features/home/sections/homeSections.tsx) and the playbook renderer, the run-clubs closing band."
     },
     {
       "id": "shared_faq_section",
@@ -1650,6 +1676,11 @@
       "owner": "shared/parts",
       "source": "packages/web-ui/src/components/CatchFaqSection.tsx",
       "exportName": "CatchFaqSection",
+      "aliases": [
+        "Faq",
+        "Questions",
+        "QuestionsBand"
+      ],
       "comparedWith": [
         "catch.accordion",
         "catch.metric_strip",
@@ -1667,7 +1698,7 @@
           "footer"
         ]
       },
-      "notes": "Website T4 under D18: KitFaq. Consumers: the homepage (features/home/sections/homeSections.tsx) and the playbook renderer, the run-clubs questions. Search aliases: Faq, Questions, QuestionsBand."
+      "notes": "Website T4 under D18: KitFaq. Consumers: the homepage (features/home/sections/homeSections.tsx) and the playbook renderer, the run-clubs questions."
     },
     {
       "id": "shared_screen_preview",
@@ -1680,6 +1711,12 @@
       "owner": "shared/parts",
       "source": "packages/web-ui/src/components/CatchScreenPreview.tsx",
       "exportName": "CatchScreenPreview",
+      "aliases": [
+        "ScreenCard",
+        "MockScreen",
+        "PhoneCard",
+        "Illustration"
+      ],
       "comparedWith": [
         "catch.root",
         "catch.text"
@@ -1699,7 +1736,7 @@
           "qr"
         ]
       },
-      "notes": "Website T4 under D18: the kit's media cards. First consumer: the playbook renderer's media slots. Search aliases: ScreenCard, MockScreen, PhoneCard, Illustration."
+      "notes": "Website T4 under D18: the kit's media cards. First consumer: the playbook renderer's media slots."
     },
     {
       "id": "shared_pricing_section",
@@ -1710,6 +1747,11 @@
       "owner": "shared/parts",
       "source": "packages/web-ui/src/components/CatchPricingSection.tsx",
       "exportName": "CatchPricingSection",
+      "aliases": [
+        "Pricing",
+        "PriceBand",
+        "FeeBand"
+      ],
       "comparedWith": [
         "catch.metric_strip",
         "catch.stack",
@@ -1727,7 +1769,7 @@
           "examples"
         ]
       },
-      "notes": "Website T4 under D18: KitPricing. First consumer: the playbook renderer, the run-clubs pricing. Search aliases: Pricing, PriceBand, FeeBand."
+      "notes": "Website T4 under D18: KitPricing. First consumer: the playbook renderer, the run-clubs pricing."
     },
     {
       "id": "shared_story_section",
@@ -1739,6 +1781,11 @@
       "owner": "shared/parts",
       "source": "packages/web-ui/src/components/CatchStorySection.tsx",
       "exportName": "CatchStorySection",
+      "aliases": [
+        "Story",
+        "CaseStudy",
+        "Testimonial"
+      ],
       "comparedWith": [
         "catch.button",
         "catch.metric_strip",
@@ -1758,7 +1805,7 @@
           "metrics"
         ]
       },
-      "notes": "Website T4 under D18: KitStory. Bound by the playbook renderer for organiser-type and story pages. Search aliases: Story, CaseStudy, Testimonial."
+      "notes": "Website T4 under D18: KitStory. Bound by the playbook renderer for organiser-type and story pages."
     },
     {
       "id": "shared_tab_section",
@@ -1771,6 +1818,12 @@
       "owner": "shared/parts",
       "source": "packages/web-ui/src/components/CatchTabSection.tsx",
       "exportName": "CatchTabSection",
+      "aliases": [
+        "Switcher",
+        "Tabs",
+        "TabBand",
+        "Formats"
+      ],
       "comparedWith": [
         "catch.index_row",
         "catch.journey_steps",
@@ -1791,7 +1844,7 @@
           "steps"
         ]
       },
-      "notes": "Website T4 under D18: KitSwitcher. Bound by the playbook renderer for the product, first-event and switch pages. Search aliases: Switcher, Tabs, TabBand, Formats."
+      "notes": "Website T4 under D18: KitSwitcher. Bound by the playbook renderer for the product, first-event and switch pages."
     },
     {
       "id": "shared_comparison_table",
@@ -1802,6 +1855,10 @@
       "owner": "shared/parts",
       "source": "packages/web-ui/src/components/CatchComparisonTable.tsx",
       "exportName": "CatchComparisonTable",
+      "aliases": [
+        "Compare",
+        "VsTable"
+      ],
       "comparedWith": [
         "catch.chip",
         "catch.icon",
@@ -1819,7 +1876,7 @@
           "marks"
         ]
       },
-      "notes": "Website T4 under D18: KitTable. Bound by the playbook renderer for the product and comparison pages. Search aliases: ComparisonTable, Compare, VsTable."
+      "notes": "Website T4 under D18: KitTable. Bound by the playbook renderer for the product and comparison pages."
     },
     {
       "id": "shared_article_body",
@@ -1831,6 +1888,12 @@
       "owner": "shared/parts",
       "source": "packages/web-ui/src/components/CatchArticleBody.tsx",
       "exportName": "CatchArticleBody",
+      "aliases": [
+        "Article",
+        "Guide",
+        "LongRead",
+        "Prose"
+      ],
       "comparedWith": [
         "catch.marker",
         "catch.surface",
@@ -1847,7 +1910,7 @@
           "toc"
         ]
       },
-      "notes": "Website T4 under D18: KitArticle. Bound by the playbook renderer for guides and stories. Search aliases: Article, Guide, LongRead, Prose."
+      "notes": "Website T4 under D18: KitArticle. Bound by the playbook renderer for guides and stories."
     },
     {
       "id": "shared_flow_layout",
@@ -1868,6 +1931,11 @@
       "owner": "shared/parts",
       "source": "packages/web-ui/src/components/CatchFlowLayout.tsx",
       "exportName": "CatchFlowLayout",
+      "aliases": [
+        "FlowStep",
+        "StepFrame",
+        "Wizard"
+      ],
       "comparedWith": [
         "catch.surface",
         "catch.pane_layout"
@@ -1883,7 +1951,7 @@
           "wide"
         ]
       },
-      "notes": "Website T4 under D18: KitFlow. Bound by the playbook renderer's flow section. Search aliases: FlowStep, StepFrame, Wizard."
+      "notes": "Website T4 under D18: KitFlow. Bound by the playbook renderer's flow section."
     },
     {
       "id": "shared_form_step_list",
@@ -1895,6 +1963,11 @@
       "owner": "shared/parts",
       "source": "packages/web-ui/src/components/CatchFormStepList.tsx",
       "exportName": "CatchFormStepList",
+      "aliases": [
+        "StepList",
+        "Progress",
+        "Stepper"
+      ],
       "css": [
         "packages/web-ui/src/components/CatchFormStepList.module.css"
       ],
@@ -1905,7 +1978,7 @@
           "row"
         ]
       },
-      "notes": "Flutter catch.form_step_list on the web: ordered steps with a status each, as a column or a row rail. Bound by the playbook renderer's flow section. Search aliases: StepList, Progress, Stepper."
+      "notes": "Flutter catch.form_step_list on the web: ordered steps with a status each, as a column or a row rail. Bound by the playbook renderer's flow section."
     },
     {
       "id": "shared_card_grid",
@@ -1921,6 +1994,10 @@
       "owner": "shared/parts",
       "source": "packages/web-ui/src/components/CatchCardGrid.tsx",
       "exportName": "CatchCardGrid",
+      "aliases": [
+        "Cards",
+        "Directory"
+      ],
       "comparedWith": [
         "catch.empty_state",
         "catch.surface",
@@ -1940,7 +2017,7 @@
           "person"
         ]
       },
-      "notes": "Website T4 under D18: KitCards. First consumer: the homepage's plans and organisers bands. Titled chip rows after the chips (chipGroups) carry the host landing's By organisation; a chip without a dot is its label alone. The playbook renderer's cards section binds it for the cities source (/about/'s where-we-are band, from the market catalog); its other sources (plans, organisers, stories, playbook guides, people) wait on their read-model adapters, and a page naming one 404s. Search aliases: CardGrid, Cards, Directory."
+      "notes": "Website T4 under D18: KitCards. First consumer: the homepage's plans and organisers bands. Titled chip rows after the chips (chipGroups) carry the host landing's By organisation; a chip without a dot is its label alone. The playbook renderer's cards section binds it for the cities source (/about/'s where-we-are band, from the market catalog); its other sources (plans, organisers, stories, playbook guides, people) wait on their read-model adapters, and a page naming one 404s."
     },
     {
       "id": "shared_story_card",
@@ -1951,6 +2028,9 @@
       "owner": "shared/parts",
       "source": "packages/web-ui/src/components/CatchStoryCard.tsx",
       "exportName": "CatchStoryCard",
+      "aliases": [
+        "CaseStudyCard"
+      ],
       "comparedWith": [
         "catch.detail_media",
         "catch.event_card",
@@ -1966,7 +2046,7 @@
           "default"
         ]
       },
-      "notes": "Website T4 under D18: one story in a grid of stories (KitCards story). Drawn by CatchCardGrid. Search aliases: StoryCard, CaseStudyCard."
+      "notes": "Website T4 under D18: one story in a grid of stories (KitCards story). Drawn by CatchCardGrid."
     },
     {
       "id": "claim_hero_section",
@@ -4957,6 +5037,11 @@
       "owner": "features/account",
       "source": "packages/web-ui/src/components/CatchAccountButton.tsx",
       "exportName": "CatchAccountButton",
+      "aliases": [
+        "AvatarButton",
+        "AccountAvatar",
+        "ProfileButton"
+      ],
       "comparedWith": [
         "catch.person_avatar"
       ],
@@ -4972,7 +5057,7 @@
           "open"
         ]
       },
-      "notes": "Website T4 under D18 (Website account proposal, AcctBarAvatar1440): @catch/web-ui draws the avatar button; SiteAccountProvider binds it to the account menu. Search aliases: AvatarButton, AccountAvatar, ProfileButton."
+      "notes": "Website T4 under D18 (Website account proposal, AcctBarAvatar1440): @catch/web-ui draws the avatar button; SiteAccountProvider binds it to the account menu."
     },
     {
       "id": "shared_app_capture_image",
@@ -4984,6 +5069,13 @@
       "owner": "shared/media",
       "source": "packages/web-ui/src/components/CatchAppCaptureImage.tsx",
       "exportName": "CatchAppCaptureImage",
+      "aliases": [
+        "AppScreenshot",
+        "AppCapture",
+        "PhoneFrame",
+        "PhoneMockup",
+        "ScreenshotFrame"
+      ],
       "comparedWith": [
         "catch.network_image",
         "catch.text",
@@ -5003,7 +5095,7 @@
           "image-only"
         ]
       },
-      "notes": "Website T4 under D18: @catch/web-ui draws a device-framed app capture with its caption, optionally sized (sm 280, md 330, lg 380 or fill), turned (tilt) or bleeding off its band (bleed, proposal L3); website/src/shared/media/captureSlot.ts resolves a tool/marketing/capture_manifest.json slot id to its props. Search aliases: AppScreenshot, AppCapture, DeviceFrame, PhoneFrame, PhoneMockup, ScreenshotFrame."
+      "notes": "Website T4 under D18: @catch/web-ui draws a device-framed app capture with its caption, optionally sized (sm 280, md 330, lg 380 or fill), turned (tilt) or bleeding off its band (bleed, proposal L3); website/src/shared/media/captureSlot.ts resolves a tool/marketing/capture_manifest.json slot id to its props."
     },
     {
       "id": "shared_event_backdrop_image",
@@ -5015,6 +5107,13 @@
       "owner": "shared/media",
       "source": "packages/web-ui/src/components/EventBackdropImage.tsx",
       "exportName": "EventBackdropImage",
+      "aliases": [
+        "ActivityCover",
+        "ActivityArtwork",
+        "EventCover",
+        "FallbackImage",
+        "PatternCover"
+      ],
       "css": [
         "packages/web-ui/src/components/EventBackdropImage.module.css"
       ],
@@ -5028,7 +5127,7 @@
           "dense"
         ]
       },
-      "notes": "Website T4 under D18 (G6 activity cover). Twin of the Flutter member catch.event_card.activity_backdrop (Flutter EventBackdropImage): the activity's duotone ground and line pattern, drawn at its rendered size. Pure geometry and the server-side SVG live in activityArtwork.ts (@catch/web-ui/artwork); activityArtworkParity.test.ts pins both to the Flutter painter. Search aliases: ActivityCover, ActivityArtwork, EventCover, FallbackImage, PatternCover.",
+      "notes": "Website T4 under D18 (G6 activity cover). Twin of the Flutter member catch.event_card.activity_backdrop (Flutter EventBackdropImage): the activity's duotone ground and line pattern, drawn at its rendered size. Pure geometry and the server-side SVG live in activityArtwork.ts (@catch/web-ui/artwork); activityArtworkParity.test.ts pins both to the Flutter painter.",
       "comparedWith": [
         "catch.detail_media",
         "catch.graded_image",
@@ -5047,6 +5146,12 @@
       "owner": "shared/media",
       "source": "packages/web-ui/src/components/EventThumbnail.tsx",
       "exportName": "EventThumbnail",
+      "aliases": [
+        "EventImage",
+        "EventMedia",
+        "EventPhoto",
+        "PosterImage"
+      ],
       "css": [
         "packages/web-ui/src/components/EventThumbnail.module.css"
       ],
@@ -5059,7 +5164,7 @@
           "activity-fallback"
         ]
       },
-      "notes": "Website T4 under D18. Twin of the Flutter member catch.event_card.thumbnail (Flutter EventThumbnail): the event's uploaded photo, or EventBackdropImage when there is none or it fails to load. Never a stand-in photo. Search aliases: EventImage, EventMedia, EventPhoto, PosterImage."
+      "notes": "Website T4 under D18. Twin of the Flutter member catch.event_card.thumbnail (Flutter EventThumbnail): the event's uploaded photo, or EventBackdropImage when there is none or it fails to load. Never a stand-in photo."
     },
     {
       "id": "shared_club_placeholder_cover",
@@ -5071,6 +5176,12 @@
       "owner": "shared/media",
       "source": "packages/web-ui/src/components/OrganizerPlaceholderCover.tsx",
       "exportName": "OrganizerPlaceholderCover",
+      "aliases": [
+        "OrganiserCover",
+        "TypographicCover",
+        "OrganizerFallback",
+        "Monogram"
+      ],
       "css": [
         "packages/web-ui/src/components/OrganizerPlaceholderCover.module.css"
       ],
@@ -5085,7 +5196,7 @@
           "compact"
         ]
       },
-      "notes": "Website T4 under D18 (G7 typographic organiser cover). Twin of the Flutter member catch.organizer_poster.artwork (Flutter OrganizerPlaceholderCover): the organiser's name and city over its activity artwork, initials when compact; deterministic per organiser. The Flutter artwork does not set type yet; converging it on this recipe is a follow-up. Search aliases: OrganizerCover, OrganiserCover, TypographicCover, OrganizerFallback, Monogram."
+      "notes": "Website T4 under D18 (G7 typographic organiser cover). Twin of the Flutter member catch.organizer_poster.artwork (Flutter OrganizerPlaceholderCover): the organiser's name and city over its activity artwork, initials when compact; deterministic per organiser. The Flutter artwork does not set type yet; converging it on this recipe is a follow-up."
     },
     {
       "id": "shared_club_cover",
@@ -5097,6 +5208,9 @@
       "owner": "shared/media",
       "source": "packages/web-ui/src/components/OrganizerCover.tsx",
       "exportName": "OrganizerCover",
+      "aliases": [
+        "OrganizerImage"
+      ],
       "css": [
         "packages/web-ui/src/components/EventThumbnail.module.css"
       ],
@@ -5109,7 +5223,7 @@
           "fallback"
         ]
       },
-      "notes": "Website T4 under D18. Same symbol as Flutter OrganizerCover (catch.club_cover); becomes its react record when that registry is free: the organiser's photo, or OrganizerPlaceholderCover when there is none or it fails to load. Never a stand-in photo or a grey box. Flutter binds a Club; the website binds the public listing's name, city and activity. Search aliases: OrganizerCover, OrganizerImage, OrganizerImage."
+      "notes": "Website T4 under D18. Same symbol as Flutter OrganizerCover (catch.club_cover); becomes its react record when that registry is free: the organiser's photo, or OrganizerPlaceholderCover when there is none or it fails to load. Never a stand-in photo or a grey box. Flutter binds a Club; the website binds the public listing's name, city and activity."
     },
     {
       "id": "shared_band",
@@ -5123,6 +5237,16 @@
       "owner": "shared/layout",
       "source": "packages/web-ui/src/components/CatchBand.tsx",
       "exportName": "CatchBand",
+      "aliases": [
+        "PageSection",
+        "Section",
+        "SectionBand",
+        "ColorBand",
+        "ColourBlock",
+        "GroundSection",
+        "FullBleedSection",
+        "Stripe"
+      ],
       "comparedWith": [
         "catch.surface"
       ],
@@ -5143,7 +5267,7 @@
           "board-reference"
         ]
       },
-      "notes": "Website T4 under D18 (CAT-248). A full-width Website v2 section on the white, paper, ink or an accent ground from the CAT-245 palette tokens; it remaps the theme ink roles to the ground's inks, resolves the ink ground through the dark theme, sets the 112/64/32px section rhythm, and declares the catch-page container that CatchSplit, CatchGrid, CatchScroller and CatchScrollStory query for their phone arrangement below 840px. Search aliases: PageSection, Section, SectionBand, ColorBand, ColourBlock, GroundSection, FullBleedSection, Stripe."
+      "notes": "Website T4 under D18 (CAT-248). A full-width Website v2 section on the white, paper, ink or an accent ground from the CAT-245 palette tokens; it remaps the theme ink roles to the ground's inks, resolves the ink ground through the dark theme, sets the 112/64/32px section rhythm, and declares the catch-page container that CatchSplit, CatchGrid, CatchScroller and CatchScrollStory query for their phone arrangement below 840px."
     },
     {
       "id": "shared_split",
@@ -5157,6 +5281,16 @@
       "owner": "shared/layout",
       "source": "packages/web-ui/src/components/CatchSplit.tsx",
       "exportName": "CatchSplit",
+      "aliases": [
+        "TwoColumn",
+        "TwoColumns",
+        "Columns",
+        "SplitLayout",
+        "SideBySide",
+        "Sidebar",
+        "SidebarLayout",
+        "RailLayout"
+      ],
       "css": [
         "packages/web-ui/src/components/CatchSplit.module.css"
       ],
@@ -5174,7 +5308,7 @@
           "board-reference-event"
         ]
       },
-      "notes": "Website T4 under D18 (CAT-248). Two columns at 1:1, 7:5, or a 380px (booking) or 420px (organiser) rail on either side; they stack in source order when the page is narrower than 840px, snapped from the boards' 900px to the expanded window size. Search aliases: TwoColumn, TwoColumns, Columns, SplitLayout, SideBySide, Sidebar, SidebarLayout, RailLayout."
+      "notes": "Website T4 under D18 (CAT-248). Two columns at 1:1, 7:5, or a 380px (booking) or 420px (organiser) rail on either side; they stack in source order when the page is narrower than 840px, snapped from the boards' 900px to the expanded window size."
     },
     {
       "id": "shared_grid",
@@ -5190,6 +5324,13 @@
       "owner": "shared/layout",
       "source": "packages/web-ui/src/components/CatchGrid.tsx",
       "exportName": "CatchGrid",
+      "aliases": [
+        "GridLayout",
+        "ResponsiveGrid",
+        "TileGrid",
+        "Columns",
+        "MasonryGrid"
+      ],
       "css": [
         "packages/web-ui/src/components/CatchGrid.module.css"
       ],
@@ -5205,7 +5346,7 @@
           "board-reference"
         ]
       },
-      "notes": "Website T4 under D18 (CAT-248). Two, three or four equal columns, one or two on a page narrower than 840px, spaced with a CatchGaps role; as ul or ol it wraps each child in a list item. Search aliases: GridLayout, ResponsiveGrid, TileGrid, CardGrid, Columns, MasonryGrid.",
+      "notes": "Website T4 under D18 (CAT-248). Two, three or four equal columns, one or two on a page narrower than 840px, spaced with a CatchGaps role; as ul or ol it wraps each child in a list item.",
       "comparedWith": [
         "catch.stack"
       ],
@@ -5221,6 +5362,16 @@
       "owner": "shared/layout",
       "source": "packages/web-ui/src/components/CatchScroller.tsx",
       "exportName": "CatchScroller",
+      "aliases": [
+        "Carousel",
+        "HorizontalScroll",
+        "Rail",
+        "Slider",
+        "ScrollRow",
+        "Shelf",
+        "HorizontalList",
+        "Swiper"
+      ],
       "css": [
         "packages/web-ui/src/components/CatchScroller.module.css"
       ],
@@ -5237,7 +5388,7 @@
           "board-reference"
         ]
       },
-      "notes": "Website T4 under D18 (CAT-248). A keyboard-focusable sideways rail whose items snap to its start; a page-edge rail pads its first item to the content edge of a full-width CatchBand while items scroll to the viewport edge. Search aliases: Carousel, HorizontalScroll, Rail, Slider, ScrollRow, Shelf, HorizontalList, Swiper. It overlaps catch.rail (a content-width row that fades its hidden edge and wraps into a grid on desktops); folding page-edge bleed into CatchRail and retiring CatchScroller is a follow-up."
+      "notes": "Website T4 under D18 (CAT-248). A keyboard-focusable sideways rail whose items snap to its start; a page-edge rail pads its first item to the content edge of a full-width CatchBand while items scroll to the viewport edge. It overlaps catch.rail (a content-width row that fades its hidden edge and wraps into a grid on desktops); folding page-edge bleed into CatchRail and retiring CatchScroller is a follow-up."
     },
     {
       "id": "shared_scroll_story",
@@ -5249,6 +5400,15 @@
       "owner": "shared/layout",
       "source": "packages/web-ui/src/components/CatchScrollStory.tsx",
       "exportName": "CatchScrollStory",
+      "aliases": [
+        "ScrollytellingSection",
+        "StickyStory",
+        "PinnedMedia",
+        "Walkthrough",
+        "StepThrough",
+        "FeatureTour",
+        "Chapters"
+      ],
       "css": [
         "packages/web-ui/src/components/CatchScrollStory.module.css"
       ],
@@ -5266,7 +5426,7 @@
           "board-reference"
         ]
       },
-      "notes": "Website T4 under D18 (CAT-248). Pinned media beside chapters: the chapter crossing the viewport's middle becomes active, arrows step through chapters with a polite position announcement, inactive chapters recede to the ground's secondary ink (AA), and below 840px the media and controls pin to the top of the band. Search aliases: ScrollytellingSection, StickyStory, PinnedMedia, Walkthrough, StepThrough, FeatureTour, Chapters."
+      "notes": "Website T4 under D18 (CAT-248). Pinned media beside chapters: the chapter crossing the viewport's middle becomes active, arrows step through chapters with a polite position announcement, inactive chapters recede to the ground's secondary ink (AA), and below 840px the media and controls pin to the top of the band."
     },
     {
       "id": "shared_date_tile",
@@ -5279,6 +5439,14 @@
       "owner": "shared/parts",
       "source": "packages/web-ui/src/components/CatchDateTile.tsx",
       "exportName": "CatchDateTile",
+      "aliases": [
+        "DateBadge",
+        "CalendarTile",
+        "DateBlock",
+        "DateChip",
+        "EventDate",
+        "CalendarIcon"
+      ],
       "css": [
         "packages/web-ui/src/components/CatchDateTile.module.css"
       ],
@@ -5292,7 +5460,7 @@
           "board-reference"
         ]
       },
-      "notes": "Website T4 under D18 (CAT-249). A calendar date on a palette ground: weekday, a displayS day and month in one time element, 72 x 78px and 56 x 66px on a phone. Small (D26, the playbook homepage's .date): 48 x 52px with 12px corners, the weekday over the day and the month read but not shown, for the canvas plan card and the hero's plan chip. Search aliases: DateBadge, CalendarTile, DateBlock, DateChip, EventDate, CalendarIcon.",
+      "notes": "Website T4 under D18 (CAT-249). A calendar date on a palette ground: weekday, a displayS day and month in one time element, 72 x 78px and 56 x 66px on a phone. Small (D26, the playbook homepage's .date): 48 x 52px with 12px corners, the weekday over the day and the month read but not shown, for the canvas plan card and the hero's plan chip.",
       "comparedWith": [
         "catch.text",
         "catch.analytics_metric",
@@ -5310,6 +5478,13 @@
       "owner": "shared/layout",
       "source": "packages/web-ui/src/components/CatchStickyAside.tsx",
       "exportName": "CatchStickyAside",
+      "aliases": [
+        "StickySidebar",
+        "BookingAside",
+        "StickyCard",
+        "BookingPanel",
+        "MobileBookingBar"
+      ],
       "comparedWith": [
         "catch.bottom_action",
         "catch.button",
@@ -5331,7 +5506,7 @@
           "board-reference"
         ]
       },
-      "notes": "Website T4 under D18 (CAT-248). The event page's booking card: a sticky aside beside the content on desktop, and on phones a docked bar (CatchDock) whose action opens the same card in a CatchSheet. It switches on the page's container width (catch-page below 840px), not the viewport. Search aliases: StickySidebar, BookingAside, StickyCard, BookingPanel, MobileBookingBar."
+      "notes": "Website T4 under D18 (CAT-248). The event page's booking card: a sticky aside beside the content on desktop, and on phones a docked bar (CatchDock) whose action opens the same card in a CatchSheet. It switches on the page's container width (catch-page below 840px), not the viewport."
     },
     {
       "id": "shared_accordion",
@@ -5343,6 +5518,13 @@
       "owner": "shared/parts",
       "source": "packages/web-ui/src/components/CatchAccordion.tsx",
       "exportName": "CatchAccordion",
+      "aliases": [
+        "FAQ",
+        "Disclosure",
+        "Collapsible",
+        "ExpandableList",
+        "QuestionList"
+      ],
       "css": [
         "packages/web-ui/src/components/CatchAccordion.module.css"
       ],
@@ -5359,7 +5541,7 @@
           "board-reference"
         ]
       },
-      "notes": "Website T4 under D18 (CAT-249): the FAQ list on the home and host pages, on native details and summary. One answer is open at a time by default (the name attribute), with a plus that turns to a minus, a hairline between questions and the question in titleL. Website-only: the app draws no FAQ. Search aliases: FAQ, Disclosure, Collapsible, ExpandableList, QuestionList."
+      "notes": "Website T4 under D18 (CAT-249): the FAQ list on the home and host pages, on native details and summary. One answer is open at a time by default (the name attribute), with a plus that turns to a minus, a hairline between questions and the question in titleL. Website-only: the app draws no FAQ."
     },
     {
       "id": "shared_fact_tile",
@@ -5371,6 +5553,15 @@
       "owner": "shared/parts",
       "source": "packages/web-ui/src/components/CatchFactTile.tsx",
       "exportName": "CatchFactTile",
+      "aliases": [
+        "MetricTile",
+        "StatTile",
+        "StatCard",
+        "FactCard",
+        "KpiTile",
+        "InfoTile",
+        "KeyFact"
+      ],
       "css": [
         "packages/web-ui/src/components/CatchFactTile.module.css"
       ],
@@ -5387,7 +5578,7 @@
           "board-reference"
         ]
       },
-      "notes": "Website T4 under D18 (CAT-249). A label, its value and an optional note on a ground: the event page facts (When, Where, Price) and, as a stat on the displayS step, the owner view numbers with a positive change note. Nearest concept: catch.metric_strip (CatchMetricSection and CatchMetricTile), which sets the value above its label in the mono or metric role; the v2 tile leads with the label, so it is not a CatchMetricTile recipe. Search aliases: MetricTile, StatTile, StatCard, FactCard, KpiTile, InfoTile, KeyFact.",
+      "notes": "Website T4 under D18 (CAT-249). A label, its value and an optional note on a ground: the event page facts (When, Where, Price) and, as a stat on the displayS step, the owner view numbers with a positive change note. Nearest concept: catch.metric_strip (CatchMetricSection and CatchMetricTile), which sets the value above its label in the mono or metric role; the v2 tile leads with the label, so it is not a CatchMetricTile recipe.",
       "comparedWith": [
         "catch.text"
       ],
@@ -5402,6 +5593,14 @@
       "owner": "shared/parts",
       "source": "packages/web-ui/src/components/CatchShareBar.tsx",
       "exportName": "CatchShareBar",
+      "aliases": [
+        "StackedBar",
+        "ProportionBar",
+        "SplitBar",
+        "PercentBar",
+        "SourceBreakdown",
+        "ShareChart"
+      ],
       "css": [
         "packages/web-ui/src/components/CatchShareBar.module.css"
       ],
@@ -5417,7 +5616,7 @@
           "board-reference"
         ]
       },
-      "notes": "Website T4 under D18 (CAT-249). One pill split into ground-coloured segments by share, with a legend that reads each segment and its formatted share; the bar itself is hidden from assistive technology. The owner view uses it for visitor sources. Nearest concept: catch.mini_bar_chart (CatchBarIndicator), one vertical bar against a maximum; a share bar divides one whole, so it is not a CatchBarIndicator recipe. Search aliases: StackedBar, ProportionBar, SplitBar, PercentBar, SourceBreakdown, ShareChart."
+      "notes": "Website T4 under D18 (CAT-249). One pill split into ground-coloured segments by share, with a legend that reads each segment and its formatted share; the bar itself is hidden from assistive technology. The owner view uses it for visitor sources. Nearest concept: catch.mini_bar_chart (CatchBarIndicator), one vertical bar against a maximum; a share bar divides one whole, so it is not a CatchBarIndicator recipe."
     },
     {
       "id": "shared_profile_header",
@@ -5428,6 +5627,13 @@
       "owner": "shared/parts",
       "source": "packages/web-ui/src/components/CatchProfileHeader.tsx",
       "exportName": "CatchProfileHeader",
+      "aliases": [
+        "ProfileHero",
+        "OrganiserHeader",
+        "OrganizerHeader",
+        "IdentityHeader",
+        "BioHeader"
+      ],
       "css": [
         "packages/web-ui/src/components/CatchProfileHeader.module.css"
       ],
@@ -5447,7 +5653,7 @@
           "hero"
         ]
       },
-      "notes": "Website T4 under D18 (CAT-251). The organiser page's identity: a cover photo or ground, an 88px monogram over its foot, the name with an optional verified seal, a tag, the headline, a meta line, a stats line and the caller's actions. The hero layout (organiser page, owner-approved 17 Nov 2026) runs the cover across the content width with a 144px logo (96px on phones) and sets the actions across from the copy (website.profile.* tokens). Search aliases: ProfileHero, OrganiserHeader, OrganizerHeader, IdentityHeader, BioHeader.",
+      "notes": "Website T4 under D18 (CAT-251). The organiser page's identity: a cover photo or ground, an 88px monogram over its foot, the name with an optional verified seal, a tag, the headline, a meta line, a stats line and the caller's actions. The hero layout (organiser page, owner-approved 17 Nov 2026) runs the cover across the content width with a 144px logo (96px on phones) and sets the actions across from the copy (website.profile.* tokens).",
       "comparedWith": [
         "catch.detail_media",
         "catch.person_avatar",
@@ -5479,6 +5685,13 @@
       "owner": "shared/parts",
       "source": "packages/web-ui/src/components/CatchGroundCard.tsx",
       "exportName": "CatchGroundCard",
+      "aliases": [
+        "GroundPanel",
+        "ColorCard",
+        "PitchCard",
+        "TintCard",
+        "Callout"
+      ],
       "comparedWith": [
         "catch.surface",
         "catch.event_card"
@@ -5502,7 +5715,7 @@
           "boxed-fields"
         ]
       },
-      "notes": "Website T4 under D18 (CAT-251). A rounded card on one Website v2 ground that holds what the page arranges in it: the share card, a form step, the claim pitch and its points. Library text inside takes the ground's inks, ink resolves through the dark theme, and an outlined card draws the emphasis stroke in its ground's ink at opacity.groundCardOutline (the boards' white cards). Field contract: a CatchField in the card draws the boards' boxed input at rest (a white fill and the emphasis stroke at field.restLineAlpha; a field.restTintOnDarkAlpha tint on ink) through --catch-field-rest-*; outside a card a field stays the quiet row. Nearest concept: catch.surface (CatchSurface), whose tones are theme surfaces, not palette grounds. Search aliases: GroundPanel, ColorCard, PitchCard, TintCard, Callout."
+      "notes": "Website T4 under D18 (CAT-251). A rounded card on one Website v2 ground that holds what the page arranges in it: the share card, a form step, the claim pitch and its points. Library text inside takes the ground's inks, ink resolves through the dark theme, and an outlined card draws the emphasis stroke in its ground's ink at opacity.groundCardOutline (the boards' white cards). Field contract: a CatchField in the card draws the boards' boxed input at rest (a white fill and the emphasis stroke at field.restLineAlpha; a field.restTintOnDarkAlpha tint on ink) through --catch-field-rest-*; outside a card a field stays the quiet row. Nearest concept: catch.surface (CatchSurface), whose tones are theme surfaces, not palette grounds."
     },
     {
       "id": "shared_link_tile",
@@ -5513,6 +5726,15 @@
       "owner": "shared/parts",
       "source": "packages/web-ui/src/components/CatchLinkTile.tsx",
       "exportName": "CatchLinkTile",
+      "aliases": [
+        "LinkButton",
+        "LinkCard",
+        "LinkRow",
+        "BioLink",
+        "LinkInBio",
+        "LinkItem",
+        "LinktreeLink"
+      ],
       "css": [
         "packages/web-ui/src/components/CatchLinkTile.module.css"
       ],
@@ -5533,7 +5755,7 @@
           "no-icon"
         ]
       },
-      "notes": "Website T4 under D18 (CAT-249). One link in an organiser's link-in-bio list: an optional icon tile, title, subtitle, an optional owner stats line and an outward arrow; a pinned link takes an accent ground. A new-tab link carries rel noopener and a screen-reader note. Search aliases: LinkButton, LinkCard, LinkRow, BioLink, LinkInBio, LinkItem, LinktreeLink.",
+      "notes": "Website T4 under D18 (CAT-249). One link in an organiser's link-in-bio list: an optional icon tile, title, subtitle, an optional owner stats line and an outward arrow; a pinned link takes an accent ground. A new-tab link carries rel noopener and a screen-reader note.",
       "comparedWith": [
         "catch.text"
       ],
@@ -5548,6 +5770,14 @@
       "owner": "shared/parts",
       "source": "packages/web-ui/src/components/CatchRatingSummary.tsx",
       "exportName": "CatchRatingSummary",
+      "aliases": [
+        "RatingBreakdown",
+        "RatingHistogram",
+        "ReviewSummary",
+        "ScoreSummary",
+        "StarDistribution",
+        "RatingBars"
+      ],
       "css": [
         "packages/web-ui/src/components/CatchRatingSummary.module.css"
       ],
@@ -5565,7 +5795,7 @@
           "board-reference"
         ]
       },
-      "notes": "Website T4 under D18 (CAT-249). An average rating in the displayXxl step over its star distribution: one coral bar per star count, scaled to the largest row and read by the caller's row label, with an optional policy note. Search aliases: RatingBreakdown, RatingHistogram, ReviewSummary, ScoreSummary, StarDistribution, RatingBars.",
+      "notes": "Website T4 under D18 (CAT-249). An average rating in the displayXxl step over its star distribution: one coral bar per star count, scaled to the largest row and read by the caller's row label, with an optional policy note.",
       "comparedWith": [
         "catch.text"
       ],
@@ -5582,6 +5812,14 @@
       "owner": "shared/parts",
       "source": "packages/web-ui/src/components/CatchReviewItem.tsx",
       "exportName": "CatchReviewItem",
+      "aliases": [
+        "Review",
+        "ReviewCard",
+        "ReviewRow",
+        "Testimonial",
+        "CustomerReview",
+        "Comment"
+      ],
       "comparedWith": [
         "catch.analytics_metric",
         "catch.event_card",
@@ -5613,7 +5851,7 @@
           "board-reference-cards"
         ]
       },
-      "notes": "Website T4 under D18 (CAT-249). One review as an article named by the reviewer: stars, a verification badge slot (Booked on Catch or Unverified), the text, the organiser's reply and a footer slot for Reply. The row recipe is the organiser page's hairline list; the card recipe is the event page's paper card. Search aliases: Review, ReviewCard, ReviewRow, Testimonial, CustomerReview, Comment."
+      "notes": "Website T4 under D18 (CAT-249). One review as an article named by the reviewer: stars, a verification badge slot (Booked on Catch or Unverified), the text, the organiser's reply and a footer slot for Reply. The row recipe is the organiser page's hairline list; the card recipe is the event page's paper card."
     },
     {
       "id": "shared_star_input",
@@ -5624,6 +5862,13 @@
       "owner": "shared/parts",
       "source": "packages/web-ui/src/components/CatchStarInput.tsx",
       "exportName": "CatchStarInput",
+      "aliases": [
+        "RatingInput",
+        "StarPicker",
+        "RatingPicker",
+        "StarSelector",
+        "RateControl"
+      ],
       "css": [
         "packages/web-ui/src/components/CatchStarInput.module.css"
       ],
@@ -5640,7 +5885,7 @@
           "pointer"
         ]
       },
-      "notes": "Website T4 under D18 (CAT-249). Five native radios drawn as stars in 44px targets, so arrow keys choose; stars fill to the hovered or chosen value. Named by visible text or a label. Search aliases: RatingInput, StarPicker, RatingPicker, StarSelector, RateControl."
+      "notes": "Website T4 under D18 (CAT-249). Five native radios drawn as stars in 44px targets, so arrow keys choose; stars fill to the hovered or chosen value. Named by visible text or a label."
     },
     {
       "id": "shared_star_rating",
@@ -5652,6 +5897,13 @@
       "owner": "shared/parts",
       "source": "packages/web-ui/src/components/CatchStarRating.tsx",
       "exportName": "CatchStarRating",
+      "aliases": [
+        "Stars",
+        "StarDisplay",
+        "RatingStars",
+        "StarScore",
+        "Rating"
+      ],
       "css": [
         "packages/web-ui/src/components/CatchStarRating.module.css"
       ],
@@ -5669,7 +5921,7 @@
           "clamped"
         ]
       },
-      "notes": "Website T4 under D18 (CAT-249). A read-only rating out of five in coral deep, read as one image with the caller's label; values round to whole stars. Search aliases: Stars, StarDisplay, RatingStars, StarScore, Rating."
+      "notes": "Website T4 under D18 (CAT-249). A read-only rating out of five in coral deep, read as one image with the caller's label; values round to whole stars."
     },
     {
       "id": "shared_photo_tile",
@@ -5681,6 +5933,14 @@
       "owner": "shared/parts",
       "source": "packages/web-ui/src/components/CatchPhotoTile.tsx",
       "exportName": "CatchPhotoTile",
+      "aliases": [
+        "MomentTile",
+        "PhotoCard",
+        "StatTile",
+        "MediaTile",
+        "GalleryTile",
+        "HighlightTile"
+      ],
       "css": [
         "packages/web-ui/src/components/CatchPhotoTile.module.css"
       ],
@@ -5697,7 +5957,7 @@
           "placeholder"
         ]
       },
-      "notes": "Website T4 under D18 (CAT-249). A past moment: a graded photo under the detail-hero scrim (CatchHeroImage, the catch.detail_media twin) with white copy, or a ground when there is no photo, with an optional displayXl figure, a title and a caption at its foot. 220px tall, 170px below 840px. Nearest concept: catch.organizer_poster (CatchPoster), whose photo layout carries a kicker and a display title over the media; the v2 tile leads with a figure and a small title, so it is not a CatchPoster recipe. Search aliases: MomentTile, PhotoCard, StatTile, MediaTile, GalleryTile, HighlightTile.",
+      "notes": "Website T4 under D18 (CAT-249). A past moment: a graded photo under the detail-hero scrim (CatchHeroImage, the catch.detail_media twin) with white copy, or a ground when there is no photo, with an optional displayXl figure, a title and a caption at its foot. 220px tall, 170px below 840px. Nearest concept: catch.organizer_poster (CatchPoster), whose photo layout carries a kicker and a display title over the media; the v2 tile leads with a figure and a small title, so it is not a CatchPoster recipe.",
       "comparedWith": [
         "catch.analytics_metric",
         "catch.detail_media",
@@ -5718,6 +5978,14 @@
       "owner": "shared/parts",
       "source": "packages/web-ui/src/components/CatchPreviewCard.tsx",
       "exportName": "CatchPreviewCard",
+      "aliases": [
+        "EventCard",
+        "EventTile",
+        "MoreCard",
+        "TeaserCard",
+        "SummaryCard",
+        "LinkCard"
+      ],
       "css": [
         "packages/web-ui/src/components/CatchPreviewCard.module.css"
       ],
@@ -5735,7 +6003,7 @@
           "action"
         ]
       },
-      "notes": "Website T4 under D18 (CAT-249). One link on a ground: a status-role label, a displayXs title and a meta line held to the foot, at least 150px tall (sized to its copy below 840px). The event page uses it for \"More from\" the organiser; the organiser page's \"Next up\" card is its feature size on ink, with a tag, a detail line and an action label (CAT-251). Nearest concepts: catch.event_card (EventCard, the app ticket with an activity backdrop and clock) and catch.organizer_poster (CatchPoster); the v2 card has no media, so it is neither. Search aliases: EventCard, EventTile, MoreCard, TeaserCard, SummaryCard, LinkCard."
+      "notes": "Website T4 under D18 (CAT-249). One link on a ground: a status-role label, a displayXs title and a meta line held to the foot, at least 150px tall (sized to its copy below 840px). The event page uses it for \"More from\" the organiser; the organiser page's \"Next up\" card is its feature size on ink, with a tag, a detail line and an action label (CAT-251). Nearest concepts: catch.event_card (EventCard, the app ticket with an activity backdrop and clock) and catch.organizer_poster (CatchPoster); the v2 card has no media, so it is neither."
     },
     {
       "id": "shared_event_poster",
@@ -5746,6 +6014,11 @@
       "owner": "shared/parts",
       "source": "packages/web-ui/src/components/CatchEventPoster.tsx",
       "exportName": "CatchEventPoster",
+      "aliases": [
+        "PosterCover",
+        "TypePoster",
+        "NoPhotoCover"
+      ],
       "css": [
         "packages/web-ui/src/components/CatchEventPoster.module.css"
       ],
@@ -5760,7 +6033,7 @@
           "board-reference"
         ]
       },
-      "notes": "Website T4 under D18 (CAT-252). An event without a photo, set in type on a ground: the kicker and date on the top line, a displayXxl title and the place at the foot, in CatchHeroImage's framed geometry (16:10 at radius lg, 4:3 below 840px). It repeats the page's own words, so it is hidden from screen readers. Nearest concepts: catch.detail_media (CatchHeroImage, whose fallback is a branded gradient without words) and catch.organizer_poster (CatchPoster, organiser material with media). Search aliases: EventPoster, PosterCover, TypePoster, NoPhotoCover."
+      "notes": "Website T4 under D18 (CAT-252). An event without a photo, set in type on a ground: the kicker and date on the top line, a displayXxl title and the place at the foot, in CatchHeroImage's framed geometry (16:10 at radius lg, 4:3 below 840px). It repeats the page's own words, so it is hidden from screen readers. Nearest concepts: catch.detail_media (CatchHeroImage, whose fallback is a branded gradient without words) and catch.organizer_poster (CatchPoster, organiser material with media)."
     },
     {
       "id": "shared_qr_code",
@@ -5772,6 +6045,13 @@
       "owner": "shared/parts",
       "source": "packages/web-ui/src/components/CatchQrCode.tsx",
       "exportName": "CatchQrCode",
+      "aliases": [
+        "QRCode",
+        "QR",
+        "Barcode",
+        "ScanCode",
+        "ShareCode"
+      ],
       "css": [
         "packages/web-ui/src/components/CatchQrCode.module.css"
       ],
@@ -5789,7 +6069,7 @@
           "board-reference"
         ]
       },
-      "notes": "Website T4 under D18 (CAT-249). A scannable QR code drawn as one SVG path, ink on white in every theme, with a two-module quiet zone; it encodes the value's UTF-8 bytes with qrcode-generator (MIT) and never draws a module under 3px, growing past its size for long links. Search aliases: QRCode, QR, Barcode, ScanCode, ShareCode."
+      "notes": "Website T4 under D18 (CAT-249). A scannable QR code drawn as one SVG path, ink on white in every theme, with a two-module quiet zone; it encodes the value's UTF-8 bytes with qrcode-generator (MIT) and never draws a module under 3px, growing past its size for long links."
     },
     {
       "id": "shared_store_button",
@@ -5803,6 +6083,14 @@
       "owner": "shared/parts",
       "source": "packages/web-ui/src/components/CatchStoreButton.tsx",
       "exportName": "CatchStoreButton",
+      "aliases": [
+        "AppStoreBadge",
+        "AppStoreButton",
+        "GooglePlayBadge",
+        "DownloadButton",
+        "StoreBadge",
+        "GetTheApp"
+      ],
       "comparedWith": [
         "catch.button"
       ],
@@ -5824,7 +6112,7 @@
           "on-accent"
         ]
       },
-      "notes": "Website T4 under D18 (CAT-249), proposal L8. A link to the Catch app in the App Store or Google Play drawn with the store's official badge artwork (Apple's black SVG, Google's cropped PNG; Apple's and Google's guidelines forbid a drawn button), never recoloured, stretched or overlaid, at the D20 large (48px) or medium (40px) height. The site hosts the files (website/public/assets/store-badges, with provenance); a store with no link yet (stores.* null in packages/brand/brand.json) draws a “Coming soon on …” chip with the badge's footprint, as a button that records the press. Search aliases: AppStoreBadge, AppStoreButton, GooglePlayBadge, DownloadButton, StoreBadge, GetTheApp."
+      "notes": "Website T4 under D18 (CAT-249), proposal L8. A link to the Catch app in the App Store or Google Play drawn with the store's official badge artwork (Apple's black SVG, Google's cropped PNG; Apple's and Google's guidelines forbid a drawn button), never recoloured, stretched or overlaid, at the D20 large (48px) or medium (40px) height. The site hosts the files (website/public/assets/store-badges, with provenance); a store with no link yet (stores.* null in packages/brand/brand.json) draws a “Coming soon on …” chip with the badge's footprint, as a button that records the press."
     },
     {
       "id": "shared_catch_site_header",
@@ -5836,6 +6124,11 @@
       "owner": "shared/parts",
       "source": "packages/web-ui/src/components/CatchSiteHeader.tsx",
       "exportName": "CatchSiteHeader",
+      "aliases": [
+        "TopBar",
+        "NavBar",
+        "Masthead"
+      ],
       "css": [
         "packages/web-ui/src/components/CatchSiteHeader.module.css"
       ],
@@ -5850,7 +6143,7 @@
           "board-reference"
         ]
       },
-      "notes": "Website T4 under D18 (CAT-260). The Website v2 site header: the wordmark, the main links and the page's own controls (a city picker, Get the app) on one 84px row at the content width. Links not marked compact and the wide actions leave the bar below 840px; the footer carries every link. Nearest concept: shared_public_site_header (PublicSiteChrome), the legacy chrome it replaces. Since the one-header change (Explore and the city pages moved to PublicSiteHeader) no route renders it; retire it with its story and test. Search aliases: SiteHeader, TopBar, NavBar, Masthead, PageHeader."
+      "notes": "Website T4 under D18 (CAT-260). The Website v2 site header: the wordmark, the main links and the page's own controls (a city picker, Get the app) on one 84px row at the content width. Links not marked compact and the wide actions leave the bar below 840px; the footer carries every link. Nearest concept: shared_public_site_header (PublicSiteChrome), the legacy chrome it replaces. Since the one-header change (Explore and the city pages moved to PublicSiteHeader) no route renders it; retire it with its story and test."
     },
     {
       "id": "shared_catch_site_footer",
@@ -5862,6 +6155,11 @@
       "owner": "shared/parts",
       "source": "packages/web-ui/src/components/CatchSiteFooter.tsx",
       "exportName": "CatchSiteFooter",
+      "aliases": [
+        "Footer",
+        "FooterLinks",
+        "Colophon"
+      ],
       "css": [
         "packages/web-ui/src/components/CatchSiteFooter.module.css"
       ],
@@ -5876,7 +6174,7 @@
           "board-reference"
         ]
       },
-      "notes": "Website T4 under D18 (CAT-260). The Website v2 site footer on the ink ground: an optional header band over a hairline (such as a help line with its actions), two to five titled link columns (four by default, two below 840px), each link with an optional quiet note such as 'soon', optional numbered footnotes, then the wordmark and tagline over a hairline. Nearest concept: shared_public_site_footer (PublicSiteChrome), the legacy chrome it replaces. Search aliases: SiteFooter, Footer, FooterLinks, Colophon.",
+      "notes": "Website T4 under D18 (CAT-260). The Website v2 site footer on the ink ground: an optional header band over a hairline (such as a help line with its actions), two to five titled link columns (four by default, two below 840px), each link with an optional quiet note such as 'soon', optional numbered footnotes, then the wordmark and tagline over a hairline. Nearest concept: shared_public_site_footer (PublicSiteChrome), the legacy chrome it replaces.",
       "comparedWith": [
         "catch.text"
       ],
@@ -5894,6 +6192,11 @@
       "owner": "shared/parts",
       "source": "packages/web-ui/src/components/CatchSiteDock.tsx",
       "exportName": "CatchSiteDock",
+      "aliases": [
+        "MobileBar",
+        "StickyCta",
+        "PhoneBar"
+      ],
       "css": [
         "packages/web-ui/src/components/CatchSiteDock.module.css"
       ],
@@ -5907,7 +6210,7 @@
           "wide-hidden"
         ]
       },
-      "notes": "Website T4 under D26 (the playbook kit's .mbar). The phone action bar: a sticky ink pill 8px above the screen's foot with the page's main action (coral, or pink on the homepage), an optional outlined second action and an optional WhatsApp button, 44px each. It draws nothing on a wide page and sits last on the page, so it rides the screen's foot and comes to rest under the footer. First consumer: the homepage. Not catch.bottom_action (Flutter's CatchDock bar, card and pane): links only, no summary, note or loading state, and hidden on wide pages. Search aliases: MobileBar, StickyCta, PhoneBar.",
+      "notes": "Website T4 under D26 (the playbook kit's .mbar). The phone action bar: a sticky ink pill 8px above the screen's foot with the page's main action (coral, or pink on the homepage), an optional outlined second action and an optional WhatsApp button, 44px each. It draws nothing on a wide page and sits last on the page, so it rides the screen's foot and comes to rest under the footer. First consumer: the homepage. Not catch.bottom_action (Flutter's CatchDock bar, card and pane): links only, no summary, note or loading state, and hidden on wide pages.",
       "comparedWith": [
         "catch.bottom_action"
       ],
@@ -5924,6 +6227,15 @@
       "owner": "shared/parts",
       "source": "packages/web-ui/src/components/CatchDeviceFrame.tsx",
       "exportName": "CatchDeviceFrame",
+      "aliases": [
+        "BrowserFrame",
+        "BrowserWindow",
+        "PhoneFrame",
+        "DeviceMockup",
+        "Bezel",
+        "TabletFrame",
+        "ScreenFrame"
+      ],
       "comparedWith": [
         "catch.pane_layout"
       ],
@@ -5949,7 +6261,7 @@
           "bleed"
         ]
       },
-      "notes": "Website T4 under D18 (CAT-260). A generic device bezel (phone, Android phone with a punch-hole camera, or tablet held either way; nothing unique to Apple hardware) around an app screen for showing the Catch apps on the website, upright or turned. Geometry is one spec per kind as shares of the frame, so proportions hold at any size. The frame is decoration; the screen image carries the description. A browser kind (proposal W1) puts a quiet window with an optional address around a desktop capture, and bleed (L3) runs a device off its band's bottom edge, which clips it. Nearest concept: CatchAppCaptureImage, which frames a capture as a figure without hardware. Search aliases: BrowserFrame, BrowserWindow, PhoneFrame, DeviceMockup, Bezel, TabletFrame, ScreenFrame."
+      "notes": "Website T4 under D18 (CAT-260). A generic device bezel (phone, Android phone with a punch-hole camera, or tablet held either way; nothing unique to Apple hardware) around an app screen for showing the Catch apps on the website, upright or turned. Geometry is one spec per kind as shares of the frame, so proportions hold at any size. The frame is decoration; the screen image carries the description. A browser kind (proposal W1) puts a quiet window with an optional address around a desktop capture, and bleed (L3) runs a device off its band's bottom edge, which clips it. Nearest concept: CatchAppCaptureImage, which frames a capture as a figure without hardware."
     },
     {
       "id": "shared_hero_showcase",
@@ -5960,6 +6272,12 @@
       "owner": "shared/parts",
       "source": "packages/web-ui/src/components/CatchHeroShowcase.tsx",
       "exportName": "CatchHeroShowcase",
+      "aliases": [
+        "HeroArt",
+        "PhoneShowcase",
+        "HeroPanel",
+        "FloatingChips"
+      ],
       "comparedWith": [
         "catch.text"
       ],
@@ -5978,7 +6296,7 @@
           "board-reference"
         ]
       },
-      "notes": "Website T4 under D18 (CAT-260). The homepage hero art: a rounded panel on one ground with the app in a device frame and up to three decorative plan stickers, which are hidden from assistive technology and leave pages narrower than 840px. Nearest concept: CatchHeroImage, a photo hero without a device. Search aliases: HeroArt, PhoneShowcase, HeroPanel, FloatingChips."
+      "notes": "Website T4 under D18 (CAT-260). The homepage hero art: a rounded panel on one ground with the app in a device frame and up to three decorative plan stickers, which are hidden from assistive technology and leave pages narrower than 840px. Nearest concept: CatchHeroImage, a photo hero without a device."
     },
     {
       "id": "shared_format_tile",
@@ -5990,6 +6308,12 @@
       "owner": "shared/parts",
       "source": "packages/web-ui/src/components/CatchFormatTile.tsx",
       "exportName": "CatchFormatTile",
+      "aliases": [
+        "FormatCard",
+        "CategoryTile",
+        "ActivityTile",
+        "FilterTile"
+      ],
       "css": [
         "packages/web-ui/src/components/CatchFormatTile.module.css"
       ],
@@ -6011,7 +6335,7 @@
           "board-reference"
         ]
       },
-      "notes": "Website T4 under D18 (CAT-260). One activity format on its accent: a count line, the format's name and line, and a plan photo at its foot when there is one. It is a pressed toggle when it filters and a link when it navigates. Nearest concept: catch.chip.field (CatchChip choice), the compact filter it pairs with. Search aliases: FormatCard, CategoryTile, ActivityTile, FilterTile."
+      "notes": "Website T4 under D18 (CAT-260). One activity format on its accent: a count line, the format's name and line, and a plan photo at its foot when there is one. It is a pressed toggle when it filters and a link when it navigates. Nearest concept: catch.chip.field (CatchChip choice), the compact filter it pairs with."
     },
     {
       "id": "shared_band_header",
@@ -6026,6 +6350,13 @@
       "owner": "shared/parts",
       "source": "packages/web-ui/src/components/CatchBandHeader.tsx",
       "exportName": "CatchBandHeader",
+      "aliases": [
+        "SectionHeader",
+        "BandHeading",
+        "SectionIntro",
+        "Kicker",
+        "Eyebrow"
+      ],
       "comparedWith": [
         "catch.stack",
         "catch.text",
@@ -6046,7 +6377,7 @@
           "compact"
         ]
       },
-      "notes": "Website T4 under D18. Headline at one of the canvas sizes when a section asks (D26: hero 80/44px, section 56/36px, feature 42/32px, small 30/26px at -0.03em), else the page-title role (38, 48 and 64px by size class). Kickers take the canvas accent (deep on white and paper, bright on ink, the ground's secondary ink on a colour) at .04em. Renders a plain div, never a banner landmark. First consumer: the not-found page. The library's stories (packages/web-ui/src/components/CatchBandHeader.stories.tsx) do not declare catchComponent yet, so coverage stays planned. Search aliases: SectionHeader, BandHeading, SectionIntro, Kicker, Eyebrow. Also heads the organiser page's sections at the feature size (features/organizers: Coming up, What it's like, Reviews, About, the claim card)."
+      "notes": "Website T4 under D18. Headline at one of the canvas sizes when a section asks (D26: hero 80/44px, section 56/36px, feature 42/32px, small 30/26px at -0.03em), else the page-title role (38, 48 and 64px by size class). Kickers take the canvas accent (deep on white and paper, bright on ink, the ground's secondary ink on a colour) at .04em. Renders a plain div, never a banner landmark. First consumer: the not-found page. The library's stories (packages/web-ui/src/components/CatchBandHeader.stories.tsx) do not declare catchComponent yet, so coverage stays planned. Also heads the organiser page's sections at the feature size (features/organizers: Coming up, What it's like, Reviews, About, the claim card)."
     },
     {
       "id": "shared_breadcrumb_row",
@@ -6058,6 +6389,13 @@
       "owner": "shared/parts",
       "source": "packages/web-ui/src/components/CatchBreadcrumbRow.tsx",
       "exportName": "CatchBreadcrumbRow",
+      "aliases": [
+        "Breadcrumb",
+        "Breadcrumbs",
+        "Crumbs",
+        "Trail",
+        "PathNav"
+      ],
       "comparedWith": [
         "catch.button",
         "catch.index_row",
@@ -6078,7 +6416,7 @@
           "phone-wrap"
         ]
       },
-      "notes": "Website T4 under D18. The playbook kit's breadcrumb row under the header, drawn by PublicSiteHeader's breadcrumbs prop. First consumers: the event page (What's on, the organiser's open city, the event; the same trail is BreadcrumbList structured data) and host billing (For hosts, Billing). The library's stories (packages/web-ui/src/components/CatchBreadcrumbRow.stories.tsx) do not declare catchComponent yet, so coverage stays planned; the website's PublicSiteChrome stories show it in the header at 1280 and 390. Search aliases: Breadcrumb, Breadcrumbs, Crumbs, Trail, PathNav."
+      "notes": "Website T4 under D18. The playbook kit's breadcrumb row under the header, drawn by PublicSiteHeader's breadcrumbs prop. First consumers: the event page (What's on, the organiser's open city, the event; the same trail is BreadcrumbList structured data) and host billing (For hosts, Billing). The library's stories (packages/web-ui/src/components/CatchBreadcrumbRow.stories.tsx) do not declare catchComponent yet, so coverage stays planned; the website's PublicSiteChrome stories show it in the header at 1280 and 390."
     },
     {
       "id": "shared_nav_menu",
@@ -6093,6 +6431,13 @@
       "owner": "shared/parts",
       "source": "packages/web-ui/src/components/CatchNavMenu.tsx",
       "exportName": "CatchNavMenu",
+      "aliases": [
+        "NavDropdown",
+        "MegaMenu",
+        "Disclosure",
+        "DropdownNav",
+        "HeaderMenu"
+      ],
       "comparedWith": [
         "catch.icon",
         "catch.menu",
@@ -6113,7 +6458,7 @@
           "sections"
         ]
       },
-      "notes": "Website T4 under D18. The playbook kit's header dropdowns, drawn by PublicSiteHeader's host variant: For hosts, with sections, titled columns side by side in a wider panel that stays inside the window (Product, By format, By organisation, Programmes, Where you are). A group with one page draws a plain link instead (Resources is Help alone today), and an empty group is left out. It sits with the bar's actions until CatchTopBar's site variant takes a navigation slot. The library's stories (packages/web-ui/src/components/CatchNavMenu.stories.tsx) do not declare catchComponent yet, so coverage stays planned; the website's PublicSiteChrome stories show it at 1280. Search aliases: NavDropdown, MegaMenu, Disclosure, DropdownNav, HeaderMenu."
+      "notes": "Website T4 under D18. The playbook kit's header dropdowns, drawn by PublicSiteHeader's host variant: For hosts, with sections, titled columns side by side in a wider panel that stays inside the window (Product, By format, By organisation, Programmes, Where you are). A group with one page draws a plain link instead (Resources is Help alone today), and an empty group is left out. It sits with the bar's actions until CatchTopBar's site variant takes a navigation slot. The library's stories (packages/web-ui/src/components/CatchNavMenu.stories.tsx) do not declare catchComponent yet, so coverage stays planned; the website's PublicSiteChrome stories show it at 1280."
     },
     {
       "id": "shared_feature_tile",
@@ -6127,6 +6472,13 @@
       "owner": "shared/parts",
       "source": "packages/web-ui/src/components/CatchFeatureTile.tsx",
       "exportName": "CatchFeatureTile",
+      "aliases": [
+        "FeatureCard",
+        "BenefitTile",
+        "ProblemFixTile",
+        "StatTile",
+        "LinkCard"
+      ],
       "comparedWith": [
         "catch.icon",
         "catch.marker",
@@ -6153,7 +6505,7 @@
           "compact"
         ]
       },
-      "notes": "Website T4 under D18. Feet line up across a row the stack stretches to one height. First consumer: the not-found page, as four tiles with links. The library's stories (packages/web-ui/src/components/CatchFeatureTile.stories.tsx) do not declare catchComponent yet, so coverage stays planned. Search aliases: FeatureCard, BenefitTile, ProblemFixTile, StatTile, LinkCard."
+      "notes": "Website T4 under D18. Feet line up across a row the stack stretches to one height. First consumer: the not-found page, as four tiles with links. The library's stories (packages/web-ui/src/components/CatchFeatureTile.stories.tsx) do not declare catchComponent yet, so coverage stays planned."
     },
     {
       "id": "shared_plan_card",
@@ -6167,6 +6519,12 @@
       "owner": "shared/parts",
       "source": "packages/web-ui/src/components/CatchPlanCard.tsx",
       "exportName": "CatchPlanCard",
+      "aliases": [
+        "EventCard",
+        "PlanTile",
+        "ListingCard",
+        "EventPreview"
+      ],
       "css": [
         "packages/web-ui/src/components/CatchPlanCard.module.css"
       ],
@@ -6186,7 +6544,7 @@
           "badge"
         ]
       },
-      "notes": "Website T4 under D18 (CAT-260). One plan as a single link: the photo or a poster on its format accent, a label coloured by its format, the title, host and place, then the price and places left, with an optional badge (such as Women-led) on the media's corner, the board's plan badge. Below 840px it becomes a row with the media at its start. Nearest concept: shared_preview_card (CatchPreviewCard), which has no media. Search aliases: EventCard, PlanTile, ListingCard, EventPreview.",
+      "notes": "Website T4 under D18 (CAT-260). One plan as a single link: the photo or a poster on its format accent, a label coloured by its format, the title, host and place, then the price and places left, with an optional badge (such as Women-led) on the media's corner, the board's plan badge. Below 840px it becomes a row with the media at its start. Nearest concept: shared_preview_card (CatchPreviewCard), which has no media.",
       "comparedWith": [
         "catch.event_card",
         "catch.text"
@@ -6204,6 +6562,11 @@
       "owner": "shared/parts",
       "source": "packages/web-ui/src/components/CatchOrganizerCard.tsx",
       "exportName": "CatchOrganizerCard",
+      "aliases": [
+        "HostCard",
+        "OrganiserCard",
+        "FollowCard"
+      ],
       "css": [
         "packages/web-ui/src/components/CatchOrganizerCard.module.css"
       ],
@@ -6221,7 +6584,7 @@
           "kit-follow"
         ]
       },
-      "notes": "Website T4 under D18 (CAT-260). An organiser on paper: monogram, name (linked when the organiser has a page), what they run, the next plan, and a footnote across from the page's action (Follow, a claim link). Nearest concept: catch.organizer_poster, the photo-led organiser card. Search aliases: HostCard, OrganiserCard, OrganizerCard, FollowCard.",
+      "notes": "Website T4 under D18 (CAT-260). An organiser on paper: monogram, name (linked when the organiser has a page), what they run, the next plan, and a footnote across from the page's action (Follow, a claim link). Nearest concept: catch.organizer_poster, the photo-led organiser card.",
       "comparedWith": [
         "catch.event_card"
       ],
@@ -6236,6 +6599,12 @@
       "owner": "shared/parts",
       "source": "packages/web-ui/src/components/CatchAccordion.tsx",
       "exportName": "CatchAccordion",
+      "aliases": [
+        "FAQ",
+        "Disclosure",
+        "Collapsible",
+        "Expander"
+      ],
       "css": [
         "packages/web-ui/src/components/CatchAccordion.module.css"
       ],
@@ -6245,7 +6614,7 @@
           "default"
         ]
       },
-      "notes": "The library's disclosure list (#948): the homepage FAQ, one question open at a time. Search aliases: FAQ, Disclosure, Collapsible, Expander."
+      "notes": "The library's disclosure list (#948): the homepage FAQ, one question open at a time."
     },
     {
       "id": "web_ui_catch_chip",
@@ -6642,6 +7011,10 @@
       "owner": "shared/parts",
       "source": "packages/web-ui/src/components/CatchFeeSection.tsx",
       "exportName": "CatchFeeSection",
+      "aliases": [
+        "PricingBand",
+        "FeeBand"
+      ],
       "css": [
         "packages/web-ui/src/components/CatchFeeSection.module.css"
       ],
@@ -6654,7 +7027,7 @@
           "page-title"
         ]
       },
-      "notes": "Website T4 under D26 (PlaybookHosts #pricing, PlaybookPricing's opening panel). The ink fee band: a kicker, an optional page headline, the rate as the canvas's giant coral .price, its headline, the lead, translucent label pills and D20 actions beside the page's calculator; worked examples three across (.ex on ink) and a foot line over a hairline (.orgline). Not CatchPricingSection (the kit's KitPricing: examples beside the copy, calculator under the columns). Search aliases: PricingBand, FeeBand.",
+      "notes": "Website T4 under D26 (PlaybookHosts #pricing, PlaybookPricing's opening panel). The ink fee band: a kicker, an optional page headline, the rate as the canvas's giant coral .price, its headline, the lead, translucent label pills and D20 actions beside the page's calculator; worked examples three across (.ex on ink) and a foot line over a hairline (.orgline). Not CatchPricingSection (the kit's KitPricing: examples beside the copy, calculator under the columns).",
       "comparedWith": [
         "catch.button",
         "catch.surface",
@@ -6672,6 +7045,10 @@
       "owner": "shared/parts",
       "source": "packages/web-ui/src/components/CatchFeeCalculator.tsx",
       "exportName": "CatchFeeCalculator",
+      "aliases": [
+        "PriceCalculator",
+        "FeeSlider"
+      ],
       "css": [
         "packages/web-ui/src/components/CatchFeeCalculator.module.css"
       ],
@@ -6684,7 +7061,7 @@
           "capped"
         ]
       },
-      "notes": "Website T4 under D26 (playbook-panels.css .calc2, .rng, .rmm, .tiles2, .capped, .fine). The presentational fee calculator for the ink fee band: the slider's figure in the display face, a coral CatchRangeInput with its ends, result tiles two across on the translucent fill, a mint status line (a live region) and fine print. The page owns the state and works every figure out. Search aliases: PriceCalculator, FeeSlider.",
+      "notes": "Website T4 under D26 (playbook-panels.css .calc2, .rng, .rmm, .tiles2, .capped, .fine). The presentational fee calculator for the ink fee band: the slider's figure in the display face, a coral CatchRangeInput with its ends, result tiles two across on the translucent fill, a mint status line (a live region) and fine print. The page owns the state and works every figure out.",
       "comparedWith": [
         "catch.range_slider",
         "catch.text"
@@ -6726,6 +7103,10 @@
       "owner": "shared/parts",
       "source": "packages/web-ui/src/components/CatchRouteCard.tsx",
       "exportName": "CatchRouteCard",
+      "aliases": [
+        "PathCard",
+        "StageCard"
+      ],
       "css": [
         "packages/web-ui/src/components/CatchRouteCard.module.css"
       ],
@@ -6739,7 +7120,7 @@
           "ink"
         ]
       },
-      "notes": "Website T4 under D26 (PlaybookHosts .stg and .path). A filled way-forward card on any Website v2 ground at 24px corners: link cards (where you are today) end in an underlined link, button cards (however you like to start) carry a label, an optional picture and a D20 button at the foot. Not CatchFeatureTile (its ink ground is glass for ink bands, and it has no label or picture). Search aliases: PathCard, StageCard.",
+      "notes": "Website T4 under D26 (PlaybookHosts .stg and .path). A filled way-forward card on any Website v2 ground at 24px corners: link cards (where you are today) end in an underlined link, button cards (however you like to start) carry a label, an optional picture and a D20 button at the foot. Not CatchFeatureTile (its ink ground is glass for ink bands, and it has no label or picture).",
       "comparedWith": [
         "catch.button",
         "catch.root",
@@ -6756,6 +7137,10 @@
       "owner": "shared/parts",
       "source": "packages/web-ui/src/components/CatchTimelineSection.tsx",
       "exportName": "CatchTimelineSection",
+      "aliases": [
+        "NightTimeline",
+        "MomentTimeline"
+      ],
       "css": [
         "packages/web-ui/src/components/CatchTimelineSection.module.css"
       ],
@@ -6768,7 +7153,7 @@
           "static"
         ]
       },
-      "notes": "Website T4 under D26 (PlaybookHosts #night: .flush, .tl, .fmedia). One night, moment by moment, on the ink panel: the header, optional controls (the host landing's format picker), a timeline down a hairline whose chosen moment is a translucent row with a coral edge and its line, each moment a button when the page can choose one; beside it the chosen moment's screen, flush with the band's foot. Replaces CatchNightScene on the host landing. Search aliases: NightTimeline, MomentTimeline.",
+      "notes": "Website T4 under D26 (PlaybookHosts #night: .flush, .tl, .fmedia). One night, moment by moment, on the ink panel: the header, optional controls (the host landing's format picker), a timeline down a hairline whose chosen moment is a translucent row with a coral edge and its line, each moment a button when the page can choose one; beside it the chosen moment's screen, flush with the band's foot. Replaces CatchNightScene on the host landing.",
       "comparedWith": [
         "catch.surface",
         "catch.text"
@@ -6785,6 +7170,9 @@
       "owner": "shared/parts",
       "source": "packages/web-ui/src/components/CatchStepCards.tsx",
       "exportName": "CatchStepCards",
+      "aliases": [
+        "NumberedSteps"
+      ],
       "css": [
         "packages/web-ui/src/components/CatchStepCards.module.css"
       ],
@@ -6797,7 +7185,7 @@
           "night"
         ]
       },
-      "notes": "Website T4 under D26 (playbook-panels.css .pg .steps). The canvas's numbered step cards: a display number beside each step's title and line on a translucent card, on the day, night or a colour ground; a current step fills only its card (.steps li.on). CatchSplitSection draws its unmarked steps with it; the host landing's start band sets it in its capture. Not catch.step_list (CatchStepList, the marked timeline). Search aliases: StepCards, NumberedSteps."
+      "notes": "Website T4 under D26 (playbook-panels.css .pg .steps). The canvas's numbered step cards: a display number beside each step's title and line on a translucent card, on the day, night or a colour ground; a current step fills only its card (.steps li.on). CatchSplitSection draws its unmarked steps with it; the host landing's start band sets it in its capture. Not catch.step_list (CatchStepList, the marked timeline)."
     },
     {
       "id": "shared_catch_fee_examples",
@@ -7207,6 +7595,13 @@
       "owner": "shared/parts",
       "source": "packages/web-ui/src/components/CatchConsentNote.tsx",
       "exportName": "CatchConsentNote",
+      "aliases": [
+        "ConsentLine",
+        "LegalNote",
+        "PrivacyNote",
+        "FinePrint",
+        "Disclaimer"
+      ],
       "css": [
         "packages/web-ui/src/components/CatchConsentNote.module.css"
       ],
@@ -7220,7 +7615,7 @@
           "long-line"
         ]
       },
-      "notes": "Website T4 under D18 (issue #2144). The consent line under a WhatsApp form: one short secondary sentence with the policy link inline at its end, replacing the quiet Privacy policy button beside the text. Search aliases: ConsentLine, LegalNote, PrivacyNote, FinePrint, Disclaimer.",
+      "notes": "Website T4 under D18 (issue #2144). The consent line under a WhatsApp form: one short secondary sentence with the policy link inline at its end, replacing the quiet Privacy policy button beside the text.",
       "comparedWith": [
         "catch.text"
       ],
@@ -7237,6 +7632,12 @@
       "owner": "shared/parts",
       "source": "packages/web-ui/src/components/CatchLinkedText.tsx",
       "exportName": "CatchLinkedText",
+      "aliases": [
+        "InlineLinks",
+        "LinkSentence",
+        "RichText",
+        "TextWithLinks"
+      ],
       "css": [
         "packages/web-ui/src/components/CatchLinkedText.module.css"
       ],
@@ -7250,7 +7651,7 @@
           "long-line"
         ]
       },
-      "notes": "Website T4 under D18 (website cleanup, 21 Nov 2026). A sentence with links inside it: the start band's \"Prefer a person? WhatsApp us or book a walkthrough\", the legal contact line, the home sign-up's host line, a card grid's link to everything. The links are underlined words in the sentence, never buttons beside it. Search aliases: InlineLinks, LinkSentence, RichText, TextWithLinks.",
+      "notes": "Website T4 under D18 (website cleanup, 21 Nov 2026). A sentence with links inside it: the start band's \"Prefer a person? WhatsApp us or book a walkthrough\", the legal contact line, the home sign-up's host line, a card grid's link to everything. The links are underlined words in the sentence, never buttons beside it.",
       "comparedWith": [
         "catch.icon",
         "catch.text",
