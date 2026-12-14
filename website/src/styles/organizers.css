@@ -274,7 +274,7 @@
 .organizer-filter-rail select,
 .filter-chip-button,
 .see-all-button {
-  border-radius: var(--catch-radius-pill);
+  border-radius: var(--catch-radius-button);
 }
 
 .organizer-search-stats {

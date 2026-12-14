@@ -4654,7 +4654,7 @@
       }
     },
     "sm": {
-      "$description": "Squares under 64px (date tiles, icon tiles), fields. Buttons take radius.button.",
+      "$description": "Squares under 64px (date tiles, icon tiles), fields, and every button through radius.button.",
       "$value": {
         "value": 10,
         "unit": "px"
@@ -4698,8 +4698,8 @@
       }
     },
     "button": {
-      "$description": "Every button in every framework. The design canvas draws actions as pills (it retired D20's corner).",
-      "$value": "{radius.pill}"
+      "$description": "Every button in every framework, icon buttons included: a 10px rectangle (radius.sm, owner decision 14 Dec 2026). Chips, badges, avatars and toggles stay round on radius.pill.",
+      "$value": "{radius.sm}"
     },
     "panel": {
       "$type": "dimension",

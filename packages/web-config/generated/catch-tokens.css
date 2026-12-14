@@ -286,7 +286,7 @@
   --catch-radius-lg: 20px;
   --catch-radius-xl: 24px;
   --catch-radius-pill: 999px;
-  --catch-radius-button: 999px;
+  --catch-radius-button: 10px;
   --catch-radius-panel: 36px;
   --catch-radius-mat: 28px;
   --catch-size-control-lg: 48px;

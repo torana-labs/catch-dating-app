@@ -588,7 +588,11 @@ class OrderedPhotoTile extends StatelessWidget {
                       alpha: CatchOpacity.imageEditControlFill,
                     ),
                     // ignore: catch_ui_lints/catch_no_raw_surface_shell -- D18 drawing debt until this moves onto a library component (CAT-227)
-                    shape: const CircleBorder(),
+                    shape: const RoundedRectangleBorder(
+                      borderRadius: BorderRadius.all(
+                        Radius.circular(CatchRadius.button),
+                      ),
+                    ),
                     clipBehavior: Clip.antiAlias,
                     child: actionMenu!,
                   ),

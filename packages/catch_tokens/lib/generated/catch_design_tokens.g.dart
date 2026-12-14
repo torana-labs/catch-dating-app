@@ -204,7 +204,7 @@ abstract final class GeneratedCatchRadiusTokens {
   @Deprecated('Alias of radius.sm; P7 deletes it.')
   static const double interactiveTile = 10.0;
   static const double pill = 999.0;
-  static const double button = 999.0;
+  static const double button = 10.0;
   static const double panel = 36.0;
   static const double mat = 28.0;
 }

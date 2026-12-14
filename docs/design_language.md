@@ -106,8 +106,10 @@ hero gradients derive from the activity pigment or ink instead.
 
 The website playbook kit on the design canvas ("Catch directions", Website ·
 conversion playbook) is the source of truth for the values it draws. Where a
-library default disagrees, the canvas wins: D19's 72px headline cap and D20's
-button corners are retired, not caps. `tool/design/playbook/import_kit_tokens.mjs`
+library default disagrees, the canvas wins: D19's 72px headline cap is
+retired, not a cap. The one exception is the button: on 14 Dec 2026 the owner
+made every button a 10px rectangle (`radius-button`, `radius-sm`), so the
+canvas's pill buttons follow the token, not the other way round. `tool/design/playbook/import_kit_tokens.mjs`
 writes the kit's values into `design/tokens/catch.tokens.json`, and its mapping
 table in `tool/design/playbook/README.md` names the token for every kit colour,
 type step, radius and spacing value. Brand-wide values reach both frameworks
@@ -482,13 +484,16 @@ bars), `shadow-sheet` (bottom sheets and docks over content) and `shadow-dialog`
 | `radius-mat` | 28px | Colour mats, mock cards and photos; website panels and the footer card on phones |
 | `radius-panel` | 36px | Website panels and the footer card on wide pages |
 | `radius-pill` | 999px | Chips, badges, avatars, switches, segmented items |
-| `radius-button` | `radius-pill` | Every button, in every framework |
+| `radius-button` | `radius-sm` (10px) | Every button, icon buttons included, in every framework |
 
 `interactiveTile` (12px) is deleted; its name stays as a deprecated alias of
 `radius-sm` until P7.
 
-**The button shape.** Every button is a pill (`radius-button`) in every
-framework, as the design canvas draws it (D26 retired D20's corner). Heights are `control-lg`,
+**The button shape.** Every button is a 10px rectangle (`radius-button`, an
+alias of `radius-sm`) in every framework: the labelled button, the icon button,
+the stepper's buttons and the website's dock and header actions (owner
+decision, 14 Dec 2026, amending D26). Chips, badges, avatars, switches and
+segmented items stay round on `radius-pill`. Heights are `control-lg`,
 `control-md` and `control-sm` (48, 40 and 32px). There are six variants: primary,
 secondary, ghost, quiet, accent and danger. Secondary carries a `stroke-control`
 (1.5px) outline in `controlLine`. Hover is `opacity-hover` (4%) and press is

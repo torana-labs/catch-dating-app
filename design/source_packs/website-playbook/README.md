@@ -46,7 +46,7 @@ To bring canvas edits back, replace the changed files, run the check, update the
 - Build each kit component as a `@catch/web-ui` section component, then compose pages from them (blueprint D18). The kit-to-library mapping and the PR sequence are in the implementation plan.
 - The canvas values are the defaults (owner decision, blueprint D26). Do not snap to older library caps:
   - The hero headline is 80px (`typography.role.displayHero`); D19's 72px cap is retired.
-  - Buttons are pills (`radius.button`); D20's corners are retired.
+  - Buttons are 10px rectangles (`radius.button`, an alias of `radius.sm`): the owner's 14 Dec 2026 decision, amending D26, for every button in both apps, the website and Admin. The kit's `.b` and `.bar .menu` draw 10px and its phone dock (`.mbar`) `radius.md`; chips, badges and avatars stay pills.
   - Colours, type steps, radii and spacing come from tokens that hold the kit's own values. Each kit tone (`m-coral`, `m-pink`, `m-yellow`, `m-mint`, `m-indigo`, `m-magenta`, `ink`) maps to a `Ground` value, and the `ink` ground is the kit's `#1B171B`.
   - `tool/design/playbook/import_kit_tokens.mjs` writes the kit's values into `design/tokens/catch.tokens.json`, and its README holds the table that maps every kit selector and value to its token. After a canvas change, run it and then `node tool/design_tokens.mjs`; its `--check` fails CI while the kit and the tokens disagree.
   - The kit stylesheets keep literal values because the canvas serves only its own flat file set; the importer's check is what keeps them and the site on one value.
@@ -169,9 +169,9 @@ The canvas owns these values (blueprint D26). `tool/design/playbook/import_kit_t
 | `.pg .wa svg` width | `20px` | `website.header.contactIconSize` | own |
 | `.pg .bar .signin` font-size | `14px` | `typography.role.labelAction.size` | match |
 | `.pg .bar .menu` width | `40px` | `size.controlMd` | match |
-| `.pg .bar .menu` border-radius | `999px` | `radius.pill` | match |
+| `.pg .bar .menu` border-radius | `10px` | `radius.sm` (also `radius.button`) | match |
 | `.pg .crumb` font-size | `13px` | `typography.role.bodyMeta.size` | match |
-| `.pg .b` border-radius | `999px` | `radius.pill` (also `radius.button`) | match |
+| `.pg .b` border-radius | `10px` | `radius.sm` (also `radius.button`) | match |
 | `.pg .b` height | `48px` | `size.controlLg` | match |
 | `.pg .b` padding | `22px` | `website.button.lg.padding` | own |
 | `.pg .b` font | `15px` | `typography.role.labelButton.size` | match |
@@ -270,7 +270,7 @@ The canvas owns these values (blueprint D26). `tool/design/playbook/import_kit_t
 | `.pg .mbar` margin (phone) | `8px` | `space.s2` | match |
 | `.pg .mbar` gap (phone) | `8px` | `space.s2` | match |
 | `.pg .mbar` padding (phone) | `8px` | `space.s2` | match |
-| `.pg .mbar` border-radius (phone) | `999px` | `radius.pill` | match |
+| `.pg .mbar` border-radius (phone) | `16px` | `radius.md` | match |
 | `.pg .mbar` box-shadow (phone) | `0 0 0 1px rgba(255,255,255,.14),0 1px 2px rgba(20,17,20,.2)` | `website.shadow.dock` | own |
 | `.pg .mbar .b` height (phone) | `44px` | `size.touchMin` | match |
 | `.pg .mbar .b.wab` width (phone) | `44px` | `size.touchMin` | match |
