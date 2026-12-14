@@ -72,9 +72,7 @@
               "maximum": 100000000,
               "description": "Present only with memberPlaceCount: the list price of each guest place."
             },
-            "currency": {
-              "const": "INR"
-            },
+            "currency": {"$ref": "../shared/payment_routing.schema.json#/definitions/paymentCurrency"},
             "cancellationPolicy": {
               "$ref": "../shared/event_checkout_payment_common.schema.json#/definitions/cancellationPolicy"
             },
@@ -161,9 +159,7 @@
               "maximum": 100000000,
               "description": "Present only with memberPlaceCount: the list price paid for each guest place."
             },
-            "currency": {
-              "const": "INR"
-            },
+            "currency": {"$ref": "../shared/payment_routing.schema.json#/definitions/paymentCurrency"},
             "mode": {
               "enum": [
                 "test",
@@ -209,6 +205,7 @@
                       "maximum": 100000000
                     },
                     "currency": {
+                      "description": "Razorpay checkout options, so always INR.",
                       "const": "INR"
                     },
                     "description": {
