@@ -1437,16 +1437,39 @@ Future<void> _cleanupProfileInlineSavePending(WidgetTester tester) async {
   await tester.pump();
 }
 
+/// A prompt answer saves when it loses focus, so the driver edits the
+/// answer under the perfect-event prompt, then moves focus away. The failing
+/// repository turns that save into the inline error.
 Future<void> _driveProfileInlineSaveError(WidgetTester tester) async {
-  await _openProfileCaptureField(tester, _profilePerfectRunPromptTitle);
-  await tester.enterText(
-    find.descendant(
-      of: _profileCaptureInfoTile(_profilePerfectRunPromptTitle),
-      matching: find.byType(EditableText),
+  final card = find.ancestor(
+    of: find.text(_profilePerfectRunPromptTitle),
+    matching: find.byWidgetPredicate(
+      (widget) =>
+          widget.key is ValueKey<String> &&
+          (widget.key! as ValueKey<String>).value.startsWith(
+            'profile-prompt-card-',
+          ),
     ),
-    'Updated bio',
   );
-  _tapProfileCaptureDone(tester);
+  await tester.dragUntilVisible(
+    card,
+    find.byKey(const ValueKey('profile-tab-scroll-view')),
+    const Offset(0, -300),
+  );
+  await tester.ensureVisible(card);
+  await tester.pump();
+  final answer = find.descendant(
+    of: card.first,
+    matching: find.byType(EditableText),
+  );
+  expect(answer, findsOneWidget);
+  await tester.tap(answer);
+  await tester.pump();
+  await tester.enterText(answer, 'A sunrise loop that ends with idli.');
+  await tester.pump();
+  FocusManager.instance.primaryFocus?.unfocus();
+  await tester.pump();
+  await tester.pump();
 }
 
 Future<void> _openProfileCaptureField(WidgetTester tester, String label) async {
@@ -7877,6 +7900,8 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     providerOverrides: _dashboardProviderOverrides(
       memberships: const [],
       signedUpEvents: const [],
+      // A first-run account has attended nothing, so nothing awaits review.
+      attendedEvents: const AsyncData<List<Event>>([]),
       recommendations:
           const AsyncData<List<ExploreEventRecommendationCandidate>>([]),
     ),

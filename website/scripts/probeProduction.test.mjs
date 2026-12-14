@@ -29,7 +29,7 @@ test("production probe accepts the expected route contract", async () => {
     contract,
     timeoutMs: 100,
     fetchImpl: async () => new Response(
-      `<title>Privacy policy | Catch</title><link rel="canonical" href="${brand.web.origin}/privacy/" /><h1>Privacy policy</h1>`,
+      `<title>Privacy policy | ${brand.name}</title><link rel="canonical" href="${brand.web.origin}/privacy/" /><h1>Privacy policy</h1>`,
       {status: 200}
     ),
   });

@@ -34,15 +34,7 @@ export {
   mutateOrganizerContactNote,
   recordOrganizerContactOutreach,
 } from "./organizerContacts";
-export {resolveOrganizerCommunicationPlan} from
-  "./organizerCommunicationPlans";
-export {
-  importOrganizerApplications,
-  listOrganizerApplications,
-  previewOrganizerApplicationImport,
-  publishOrganizerApplicationForm,
-  reviewOrganizerApplication,
-} from "./organizerApplications";
+export {reviewOrganizerApplication} from "./organizerApplications";
 export {
   createOrganizerForm,
   deleteOrganizerFormDraft,
@@ -92,7 +84,6 @@ export {
   reviewOrganizerContactMergeCandidate,
 } from "./organizerContactMergeReview";
 export {
-  resolveOrganizerAudienceMembers,
   archiveOrganizerSavedAudience,
   previewOrganizerSavedAudience,
   upsertOrganizerSavedAudience,

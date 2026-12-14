@@ -2097,7 +2097,7 @@
   },
   "authLegalAgreementLinked": "By continuing you agree to Outmore’s {terms} and {privacy}.",
   "@authLegalAgreementLinked": {
-    "description": "Line under the phone field on the app's sign-in screen. Sending the code accepts both documents; {terms} and {privacy} are the inline links authLegalTermsLink and authLegalPrivacyLink.",
+    "description": "Line under the phone field on the sign-in screen of both apps. Sending the code accepts both documents; {terms} and {privacy} are the inline links authLegalTermsLink and authLegalPrivacyLink.",
     "placeholders": {
       "terms": {
         "type": "String",
@@ -2108,7 +2108,7 @@
         "example": "Privacy policy"
       }
     },
-    "x-audience": "consumer",
+    "x-audience": "shared",
     "x-owner": "legal",
     "x-surface": "auth.phone.legal",
     "x-max-chars": 80

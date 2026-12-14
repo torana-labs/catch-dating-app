@@ -55,8 +55,10 @@ It regenerates:
 - the Consumer native splash colours (the theme's `ground`: white in light,
   ink in dark, the first-run canvas) and the iOS launch-screen constraints
   that centre the 288pt launch mark
-- the Host iOS/Android centered launch assets and Host iOS launch-screen
-  storyboard
+- the Host iOS/Android launch assets (on the theme's `ground`) and the Host
+  iOS launch-screen storyboard, which pins the Host mark into the brand band
+  at the top of the reading lane, where Flutter's `StartupBrandHeader` and
+  sign-in hold it
 - `tool/branding/native_branding.generated.json`
 
 Consumer production uses `assets/branding/catch_icon.png`; the native-brand
@@ -64,7 +66,7 @@ generator projects it into the default Android/iOS catalogs in
 `apps/consumer` and projects its ribboned variant into the dev catalogs.
 Host production uses the two-line `Outmore Host` icon as its base, through the
 generated `AppIcon-host-prod` catalogs and Android `hostProd` launcher
-resources. Host native and Flutter startup frames use the separate centered
+resources. Host native and Flutter startup frames use the separate
 `Outmore Host` light/dark splash marks and never mount the Consumer Welcome reel.
 Dev flavors use a diagonal corner ribbon, so internal builds stay
 visually distinct without covering the consumer or host wordmarks.
@@ -72,8 +74,7 @@ visually distinct without covering the consumer or host wordmarks.
 `flutter_native_splash:create`, run from `apps/consumer`, owns the Consumer
 base launch-screen assets (Android drawables, iOS launch images, web splash)
 and may replace the storyboard. Run `generate_native_brand_assets.dart` after it so the
-Consumer responsive launch geometry and the Host-specific centered
-storyboard/assets are reapplied from source. After a token change, also run the
+Consumer launch geometry and the Host-specific storyboard/assets are reapplied from source. After a token change, also run the
 generator before it: `flutter_native_splash:create` reads its colors from the
 pubspec, and the generator is what writes them there.
 

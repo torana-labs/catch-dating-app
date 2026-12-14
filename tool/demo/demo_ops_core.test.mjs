@@ -11,6 +11,7 @@ import {
   buildHostAccountPlan,
   buildLaunchCleanupPlan,
   buildStaleEventCleanupPlan,
+  buildUnreadMessagePlan,
   buildValidateDemoStateReport,
   isDemoOwned,
   matchIdFor,
@@ -217,6 +218,96 @@ test("buildLaunchCleanupPlan deletes synthetic organizers but preserves one QA s
     "users/demo_beta_2026_user",
   ]);
   assert.deepEqual(plan.keepSeedPrefixes, ["cross_paths_mumbai_qa"]);
+});
+
+// Suvbot grants are keyed by a real tester's uid; only a demo run's grant
+// goes, and a kept seed keeps its own (#1216).
+test("buildLaunchCleanupPlan removes demo Suvbot grants but keeps a kept seed's", async () => {
+  const db = fakeFirestore({
+    demoSelfServiceAccess: {
+      tester_a: {uid: "tester_a", enabled: true, demoOps: true,
+        synthetic: true, seedPrefix: "demo_ops_2026"},
+      tester_b: {uid: "tester_b", enabled: true, demoOps: true,
+        synthetic: true, seedPrefix: "cross_paths_mumbai_qa"},
+      staff_grant: {uid: "staff_grant", enabled: true},
+    },
+  });
+
+  const plan = await buildLaunchCleanupPlan({
+    db,
+    keepSeedPrefixes: ["cross_paths_mumbai_qa"],
+  });
+
+  assert.deepEqual(plan.paths, ["demoSelfServiceAccess/tester_a"]);
+});
+
+// The retired seed CLI deleted a manifest's paths unchecked. Cleanup now
+// re-reads each listed document and takes only those still demo-owned (#1315).
+test("buildLaunchCleanupPlan takes a removed manifest's still-demo paths only", async () => {
+  const db = fakeFirestore({
+    seedEvents: {
+      demo_beta_2026_manifest: {
+        synthetic: true,
+        seedPrefix: "demo_beta_2026",
+        paths: [
+          "eventAttendees/att_demo",
+          "eventAttendees/att_reused",
+          "eventAttendees/att_gone",
+          "eventSeatLedgers/demo_beta_2026_event",
+        ],
+      },
+      cross_paths_mumbai_qa_manifest: {
+        synthetic: true,
+        seedPrefix: "cross_paths_mumbai_qa",
+        paths: ["eventAttendees/att_kept"],
+      },
+    },
+    eventAttendees: {
+      att_demo: {synthetic: true, seedPrefix: "demo_beta_2026"},
+      att_reused: {eventId: "real_event", linkedUid: "real_user"},
+      att_kept: {synthetic: true, seedPrefix: "cross_paths_mumbai_qa"},
+    },
+    eventSeatLedgers: {
+      demo_beta_2026_event: {synthetic: true, seedPrefix: "demo_beta_2026"},
+    },
+  });
+
+  const plan = await buildLaunchCleanupPlan({
+    db,
+    keepSeedPrefixes: ["cross_paths_mumbai_qa"],
+  });
+
+  assert.deepEqual(plan.paths, [
+    "eventAttendees/att_demo",
+    "eventSeatLedgers/demo_beta_2026_event",
+    "seedEvents/demo_beta_2026_manifest",
+  ]);
+});
+
+// create-unread-message once wrote into any existing match (#1315).
+test("buildUnreadMessagePlan refuses a real chat between the testers", async () => {
+  const users = {
+    tester_a: {phoneNumber: "+919000000001"},
+    tester_b: {phoneNumber: "+919000000002"},
+  };
+  const publicProfiles = {tester_a: {}, tester_b: {}};
+  const args = {
+    admin: fakeAdmin,
+    fromPhone: "+919000000001",
+    toPhone: "+919000000002",
+    now: new Date("2026-12-14T10:00:00.000Z"),
+  };
+  const realDb = fakeFirestore({users, publicProfiles,
+    matches: {tester_a_tester_b: {status: "active"}}});
+  await assert.rejects(buildUnreadMessagePlan({db: realDb, ...args}),
+    /real chat, not a demo match/);
+
+  const demoDb = fakeFirestore({users, publicProfiles,
+    matches: {tester_a_tester_b: {status: "active", demoOps: true,
+      seedPrefix: "demo_ops_2026"}}});
+  const plan = await buildUnreadMessagePlan({db: demoDb, ...args});
+  assert.ok(plan.docs.some((doc) =>
+    doc.path.startsWith("matches/tester_a_tester_b/messages/")));
 });
 
 test("buildStaleEventCleanupPlan removes stale seeded events and their edges", async () => {
@@ -456,6 +547,7 @@ function fakeFirestore(initialData) {
   return {
     data,
     collection: (collectionName) => collectionRef(data, collectionName),
+    doc: (documentPath) => documentRef(data, documentPath),
     collectionGroup: (collectionId) => collectionGroupQuery(data, collectionId),
   };
 }

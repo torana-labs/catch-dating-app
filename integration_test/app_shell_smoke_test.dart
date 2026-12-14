@@ -61,7 +61,7 @@ void main() {
       ),
     );
 
-    await openOrganizerDetail(tester, organizer);
+    await tapOrganizerCard(tester, organizer);
     await pumpAppShellFrames(tester);
     await tapCatchButton(tester, 'Sign in to follow');
 

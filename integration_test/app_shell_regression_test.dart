@@ -41,11 +41,11 @@ void main() {
       ),
     );
 
-    await openOrganizerDetail(tester, organizer);
+    await tapOrganizerCard(tester, organizer);
     await flushAppShellCallbacks(tester);
     await pumpAppShellFrames(tester);
 
-    await openEventDetail(tester, organizer: organizer, event: event);
+    await tapScheduleEvent(tester, event);
     await flushAppShellCallbacks(tester);
     await pumpAppShellFrames(tester);
 

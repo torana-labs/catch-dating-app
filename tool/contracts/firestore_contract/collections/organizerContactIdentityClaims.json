@@ -4,6 +4,7 @@
   "rulesMatch": "/organizerContactIdentityClaims/{identityClaimId}",
   "typescriptInterface": "OrganizerContactIdentityClaimDocument",
   "dartModel": null,
+  "rulesTestFile": "functions/test/rules/server_only_collections.rules.test.cjs",
   "owner": "organizer audience identity resolver and merge operations",
   "writerContext": "safety",
   "read": "server only",

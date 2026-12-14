@@ -1,7 +1,8 @@
-More screens update live, and guests' privacy is better protected.
+Host is redrawn on the new design, screen by screen.
 
-• The guest list, programme setup, people directory, duplicate review, billing, forms editor and form analytics all open from live data, even offline.
-• Event staff and programme team access updates the moment you add or remove someone.
-• Insights hides connection and chat numbers for events with fewer than 10 guests.
-• Archived programmes can be reopened for 60 days before guest details are anonymised.
-• Fixes and steadier saves throughout.
+• Create and edit events in one editor, with the full admission settings from the start.
+• Today's Needs you lets you let in, decline or offer a spot across every coming event.
+• Forms get new Questions, Responses and Payments screens; responses filter, sort and export.
+• The door, event staff and offers are redrawn, and staff see only the events they are on.
+• Programmes add guests and groups from the planner, and Rooms is back.
+• Fixes for large text sizes and steadier saves throughout.
