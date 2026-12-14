@@ -436,7 +436,6 @@ abstract final class CatchLayout {
   static const double eventSuccessBouncyGlowBlur = 22.0;
   static const double eventSuccessPaperBarcodeWidth = 92.0;
   static const double eventSuccessPaperBarcodeHeight = 34.0;
-  static const double frameworkErrorMaxWidth = 460.0;
   static const double errorIconExtent = CatchSpacing.s16;
   static const double errorIconSize = 30.0;
   static const double iconButtonSize = CatchSpacing.s11;

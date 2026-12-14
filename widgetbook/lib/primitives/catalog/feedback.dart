@@ -187,20 +187,57 @@ Widget catchBannerCatalogStates(BuildContext context) {
   path: '[Core catalog]/Feedback',
 )
 Widget catchFrameworkErrorStateCatalogStates(BuildContext context) {
+  final copy = catchFrameworkErrorCopy(context.l10n);
+  final details = FlutterErrorDetails(
+    exception: StateError('Widgetbook sample framework failure'),
+  );
+  Widget viewport(Widget child) => SizedBox(
+    height: WidgetbookPreviewLayout.startupViewportHeight,
+    child: child,
+  );
+  // A pushed route that failed to build: its navigator can pop, so the
+  // fallback offers Back.
+  Widget pushedRoute(Widget page) => Navigator(
+    onGenerateInitialRoutes: (_, _) => [
+      MaterialPageRoute<void>(builder: (_) => const SizedBox.shrink()),
+      MaterialPageRoute<void>(builder: (_) => page),
+    ],
+  );
   return WidgetbookCatalogFrame(
     title: 'Framework error',
     catalogId: 'catch.error_state.framework_error_view',
     children: [
       WidgetbookCatalogStateCard(
-        label: 'user-safe / debug details',
-        child: SizedBox(
-          height: WidgetbookPreviewLayout.startupViewportHeight,
-          child: CatchFrameworkErrorState(
-            copy: catchFrameworkErrorCopy(context.l10n),
-            details: FlutterErrorDetails(
-              exception: StateError('Widgetbook sample framework failure'),
+        label: 'user-safe',
+        child: viewport(
+          CatchFrameworkErrorState(
+            copy: copy,
+            details: details,
+            showDebugDetails: false,
+          ),
+        ),
+      ),
+      WidgetbookCatalogStateCard(
+        label: 'with-back',
+        child: viewport(
+          pushedRoute(
+            CatchFrameworkErrorState(
+              copy: copy,
+              details: details,
+              showDebugDetails: false,
             ),
-            showDebugDetails: true,
+          ),
+        ),
+      ),
+      WidgetbookCatalogStateCard(
+        label: 'debug-details',
+        child: viewport(
+          pushedRoute(
+            CatchFrameworkErrorState(
+              copy: copy,
+              details: details,
+              showDebugDetails: true,
+            ),
           ),
         ),
       ),
