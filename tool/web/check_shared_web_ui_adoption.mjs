@@ -96,7 +96,7 @@ function report({inventory, findings, json, wrote, out = process.stdout, err = c
 
 /**
  * The Next App Router routes in website/app render these website/src
- * components on catchdates.com; a deletion verdict for one means the graph
+ * components on the public website; a deletion verdict for one means the graph
  * lost its consumer roots.
  */
 function productionShellProblems({rows}) {
