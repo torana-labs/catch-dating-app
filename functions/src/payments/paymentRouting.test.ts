@@ -119,3 +119,46 @@ test("currency and collection accounts must match the route", async () => {
     /currency/);
   }
 });
+
+test("Nepal payments: NPR only, with the guest's gateway", async () => {
+  const nepal: PaymentRouteSelection = {route: "nepalDirect", mode: "test",
+    currency: "NPR", merchantCountry: "NP"};
+  const hostBinding: PaymentRouteBinding = {bindingId: "connection1",
+    merchantAccountId: "khalti-merchant-1", destinationAccountId: null,
+    configurationVersion: "projects/test-project/secrets/khalti/versions/1",
+    checkoutKey: null, transferAmountMinor: null, settlementHold: null,
+    provider: "khalti"};
+  const prepare = (selection: PaymentRouteSelection,
+    bound: PaymentRouteBinding, currency = selection.currency) =>
+    new PaymentRoutingRegistry({[selection.route]: {
+      prepare: async () => bound, resume: async () => "runtime",
+    }}).prepare({organizerId: "org", purpose: "eventAdmission", currency,
+      amountMinor: 50000, selected: selectPaymentRoute({app: {...app,
+        eventAdmission: selection}, organizer: null, organizerId: "org",
+      purpose: "eventAdmission"})});
+
+  const {snapshot} = await prepare(nepal, hostBinding);
+  assert.equal(snapshot.provider, "khalti");
+  assert.equal((await prepare(nepal, {...hostBinding, provider: "esewa"}))
+    .snapshot.provider, "esewa");
+  const withoutProvider: PaymentRouteBinding = {...hostBinding};
+  delete withoutProvider.provider;
+  await assert.rejects(prepare(nepal, withoutProvider), /routing mismatch/);
+  await assert.rejects(prepare({...nepal, currency: "INR"}, hostBinding),
+    /NPR payments to NP merchants only/);
+  await assert.rejects(prepare({...nepal, merchantCountry: "IN"}, hostBinding),
+    /NPR payments to NP merchants only/);
+  await assert.rejects(prepare(nepal, {...hostBinding,
+    destinationAccountId: "acc_catch", transferAmountMinor: 100,
+    settlementHold: true}), /collection account/);
+  // Razorpay stays INR-only and never carries a Nepali gateway.
+  await assert.rejects(prepare({...oauth, currency: "NPR"}, {...binding,
+    destinationAccountId: null, transferAmountMinor: null,
+    settlementHold: null}), /INR payments to IN merchants only/);
+  await assert.rejects(prepare(oauth, {...binding, destinationAccountId: null,
+    transferAmountMinor: null, settlementHold: null, provider: "khalti"}),
+  /routing mismatch|provider does not match/);
+  await assert.rejects(prepare(oauth, {...binding, destinationAccountId: null,
+    transferAmountMinor: null, settlementHold: null,
+    checkoutKey: "rzp_live_key"}), /checkout key/);
+});
