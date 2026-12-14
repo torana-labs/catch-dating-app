@@ -91,9 +91,13 @@ export const organizerTrackingPublicationPolicy:
       // stay unknown.
       activityKinds: Object.freeze(["pubQuiz", "yoga", "padel", "pickleball",
         "tennis", "cycling", "socialRun", "dinner"]),
-      // dating-language-ok: detection list that keeps dating listings out.
-      blockedWords: Object.freeze(["single", "singles", "dating", "date night", // dating-language-ok: detection
-        "speed date", "speed dating", "mixer", "matchmaking", "matchmaker"]), // dating-language-ok: detection
+      // Detection list that keeps partner-seeking listings out.
+      blockedWords: Object.freeze([
+        "single", "singles", // dating-language-ok: detection
+        "dating", "date night", // dating-language-ok: detection
+        "speed date", "speed dating", // dating-language-ok: detection
+        "mixer", "matchmaking", "matchmaker", // dating-language-ok: detection
+      ]),
     }),
   });
 

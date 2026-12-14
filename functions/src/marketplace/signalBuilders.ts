@@ -281,7 +281,8 @@ export function buildFeedbackSignalFact(
  */
 function isPrivateInterest(swipeData: SwipeDocument): boolean {
   return (
-    swipeData.reactionTargetLabel === "Private crush" || // dating-language-ok: legacy stored label
+    // A legacy stored label; nothing writes it any more.
+    swipeData.reactionTargetLabel === "Private crush" || // dating-language-ok
     swipeData.reactionTargetPreview === "Private post-event interest"
   );
 }

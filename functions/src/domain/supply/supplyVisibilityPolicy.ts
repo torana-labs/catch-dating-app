@@ -68,8 +68,8 @@ const appChecklistFields: Array<keyof SupplyVisibilityChecklist> = [
  * nomination or discovery) for the programmatic listings programme: the city
  * comes from the organizer's events or own pages, not from whoever nominated
  * it; the formats chosen match what it runs; nothing frames it as a way to
- * find a partner; and it carries no personal data such as founder names or personal
- * numbers.
+ * find a partner; and it carries no personal data such as founder names or
+ * personal numbers.
  */
 export const programmaticListingChecklistFields: Array<
   keyof SupplyVisibilityChecklist> = [

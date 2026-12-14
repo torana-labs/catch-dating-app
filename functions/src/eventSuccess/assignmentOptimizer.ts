@@ -471,7 +471,8 @@ export function optimizeEventSuccessAssignments<
 }
 
 /**
- * Builds mutual-interest pair rotations with safety, fairness, and fallback tiers.
+ * Builds mutual-interest pair rotations with safety, fairness, and fallback
+ * tiers.
  * @param {object} params Rotation optimizer inputs.
  * @param {Array<AssignmentParticipant>} params.participants Eligible people.
  * @param {Set<string>} params.blockedPairs Safety-blocked undirected pairs.
@@ -511,7 +512,8 @@ export function buildOptimizedRotationRounds<
 }
 
 /**
- * Builds mutual-interest group units by maximizing mutual interest inside each unit.
+ * Builds mutual-interest group units by maximizing mutual interest inside
+ * each unit.
  * @param {object} params Group optimizer inputs.
  * @param {Array<AssignmentParticipant>} params.participants Eligible people.
  * @param {Set<string>} params.blockedPairs Safety-blocked undirected pairs.
@@ -3040,8 +3042,8 @@ function featureModeToPlannerMode(
 }
 
 /**
- * Returns the opt-in pair objective. Mutual-interest scoring exists only when the
- * effective objective is romantic, which already requires the
+ * Returns the opt-in pair objective. Mutual-interest scoring exists only when
+ * the effective objective is romantic, which already requires the
  * `mutualInterestOnly` signal policy; questionnaire affinity and novelty
  * require `questionnaireClueOnly`.
  * @param {EventSuccessMatchingObjective} objective Effective objective.
