@@ -472,6 +472,26 @@ test("--apply carries moved files from legacy paths, never generated files or co
   assert.ok(errors.some((line) => line.includes("carries apps/host/lib/elsewhere.dart, which this move did not place")), errors.join("\n"));
 });
 
+test("newRootMatcher reads the per-line _newRootPatterns list exactly as the old single RegExp", () => {
+  const listed = newRootMatcher(fs.readFileSync(new URL("../../packages/catch_ui_lints/lib/src/migration_scope.dart", import.meta.url), "utf8"));
+  const single = newRootMatcher(migrationScope);
+  for (const file of [
+    "apps/host/lib/today/today_screen.dart",
+    "apps/consumer/lib/main.dart",
+    "lib/pages/event/event_detail_screen.dart",
+    "lib/hosts/today/host_today_screen.dart",
+    "lib/hosts/events/roster/roster_screen.dart",
+    "lib/hosts/events/presentation/moments_screen.dart",
+    "lib/hosts/eventsx/a.dart",
+    "lib/hosts/presentation/host_event_screen.dart",
+    "lib/dashboard/presentation/dashboard_home_screen.dart",
+    "packages/catch_ui/lib/catch_ui.dart",
+  ]) {
+    assert.equal(listed(file), single(file), file);
+  }
+  assert.throws(() => newRootMatcher("const _newRootPatterns = <String>[\n];\n"), /lists no _newRootPatterns/u);
+});
+
 test("a carried file that moves again keeps its from; stale carries are dropped", () => {
   const isNewRoot = newRootMatcher(migrationScope);
   const {json, added} = carriedAfterMove({
