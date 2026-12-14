@@ -15,7 +15,7 @@
       "type": "integer",
       "minimum": 2,
       "maximum": 500,
-      "description": "Smallest group of guests who came for which organisers see dating counts. Default 10."
+      "description": "Smallest group of guests who came for which organisers see connection counts. Default 10."
     },
     "reason": {
       "type": "string",

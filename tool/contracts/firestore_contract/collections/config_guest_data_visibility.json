@@ -6,7 +6,7 @@
   "rulesTestNames": [
     "denies clients the guest data visibility floor"
   ],
-  "owner": "the platform's group-size floor for dating counts, validated by functions/src/analytics/guestDataVisibility.ts",
+  "owner": "the platform's group-size floor for connection counts, validated by functions/src/analytics/guestDataVisibility.ts",
   "writerContext": "platform",
   "read": "server only, by getHostAnalytics; clients denied",
   "write": "the owner in the Firebase console (Admin credentials); clients denied",
