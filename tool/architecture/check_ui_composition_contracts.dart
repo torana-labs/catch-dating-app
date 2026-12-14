@@ -4379,14 +4379,17 @@ bool _isFlutterMaterialPageRouteInterface(InterfaceElement element) =>
     _isFlutterFrameworkInterface(
       element,
       name: 'MaterialPageRoute',
-      sourceSuffix: 'flutter/src/material/page.dart',
+      sourceSuffixes: const [
+        'flutter/src/material/page.dart',
+        'material_ui/src/page.dart',
+      ],
     );
 
 bool _isFlutterPageRouteInterface(InterfaceElement element) =>
     _isFlutterFrameworkInterface(
       element,
       name: 'PageRoute',
-      sourceSuffix: 'flutter/src/widgets/pages.dart',
+      sourceSuffixes: const ['flutter/src/widgets/pages.dart'],
     );
 
 bool _isFlutterPageRouteSubtype(InterfaceElement element) =>
@@ -4413,18 +4416,26 @@ bool _isFlutterScaffoldInterface(InterfaceElement element) =>
     _isFlutterFrameworkInterface(
       element,
       name: 'Scaffold',
-      sourceSuffix: 'flutter/src/material/scaffold.dart',
+      sourceSuffixes: const [
+        'flutter/src/material/scaffold.dart',
+        'material_ui/src/scaffold.dart',
+      ],
     );
 
+// Material classes come from the SDK copy or, from Flutter 3.50, from the
+// material_ui package; both are the framework's own.
 bool _isFlutterFrameworkInterface(
   InterfaceElement element, {
   required String name,
-  required String sourceSuffix,
+  required List<String> sourceSuffixes,
 }) {
   if (element.displayName != name) return false;
   final source = element.library.firstFragment.source;
-  return source.uri.toString().endsWith(sourceSuffix) ||
-      source.fullName.replaceAll('\\', '/').endsWith(sourceSuffix);
+  final uri = source.uri.toString();
+  final fullName = source.fullName.replaceAll('\\', '/');
+  return sourceSuffixes.any(
+    (suffix) => uri.endsWith(suffix) || fullName.endsWith(suffix),
+  );
 }
 
 bool _isFlutterScaffoldSubtype(InterfaceElement element) =>
