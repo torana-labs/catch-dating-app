@@ -1828,14 +1828,6 @@ thank-you is not stored here as a schedule: it is the event-scope moment
 `organizerMoments/{eventId}_close_out_thank_you`, armed or paused by the same
 call. Stay-in-touch picks and the no-show note are recorded flags only.
 
-`contracts/firestore/event_success_guest_history.schema.json` declares
-`eventSuccessGuestHistory/{eventId}_{uid}`, written only by the
-`onEventSuccessStandingsWritten` trigger from `eventSuccessStandings` and the
-guest's assignments or arrival group (the Host scoreboard's unit ids). No
-screen reads it yet, so clients have no access until the game history screen
-ships (#2501), and `expiresAt` (a year after the last projection) carries a
-TTL policy (FIX-14, #2450).
-
 ### Event Success Presence And Late-Arrival Boundary
 
 `contracts/firestore/event_success_presence.schema.json` owns the server-written

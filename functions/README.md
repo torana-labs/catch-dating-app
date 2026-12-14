@@ -325,7 +325,6 @@ These are generic software capabilities. Strategy policies, prospect records and
 | `saveEventSuccessPlanSetup` | `src/eventSuccess/saveEventSuccessPlanSetup.ts` | Catch Host's plan setup save: the setup fields, fenced on `updatedAt`, through the shared plan-setup write in `src/eventSuccess/planSetup.ts` |
 | `setEventCloseOut` | `src/eventSuccess/closeOut.ts` | Saves the night's close-out on `eventCloseOuts`; arms or pauses the event-scope thank-you moment |
 | `changeEventCrawlStop` | `src/eventSuccess/crawlStop.ts` | Changes one crawl stop on the plan and sends one event broadcast under one requestId |
-| `onEventSuccessStandingsWritten` | `src/eventSuccess/guestHistory.ts` | Projects each guest's game history from the standings into `eventSuccessGuestHistory` |
 | `upsertEventSuccessLayout` / `getEventSuccessSpatialLayout` / `controlEventSuccessSpatial` | `src/eventSuccess/layoutAssets.ts` | Persist reusable room layouts, resolve event spatial state, and control revision-fenced live reveal placement |
 | `recordEventSuccessUnitOutcomes` | `src/eventSuccess/unitOutcomes.ts` | Record revision-safe unit outcomes used by standings-backed event formats |
 | `fetchEventSuccessWingmanCandidates` / `submitEventSuccessWingmanRequest` / `withdrawEventSuccessWingmanRequest` | `src/eventSuccess/` | Wingman candidate and request workflow |
