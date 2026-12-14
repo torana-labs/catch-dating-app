@@ -22,11 +22,11 @@ import {marketForIdOrAlias} from "../../locations/marketConfig";
 // claimable and hidden in the app. Staff withdraw one with a suppress
 // decision. Anything short of a complete listing keeps waiting for review.
 
-// Paused by the owner on 30 Oct 2026: no new organizer page goes live on its
-// own until the site moves off catchdates.com. Nominations still build and
-// wait for staff, and the nominator hears "goes live after a quick check".
-// Set to false to resume.
-export const AUTO_PUBLISH_PAUSED = true;
+// The owner paused this on 30 Oct 2026 until the website left its old domain,
+// and turned it back on on 14 Dec 2026 after the move. While paused,
+// nominations still build and wait for staff, and the nominator hears "goes
+// live after a quick check". Set to true to pause again.
+export const AUTO_PUBLISH_PAUSED = false;
 
 /** The approver recorded on an auto-published listing. */
 export const AUTO_PUBLISH_ACTOR = "supply-auto-publish";
