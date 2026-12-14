@@ -244,10 +244,11 @@ class ForceUpdateCheckErrorScreen extends StatelessWidget {
       retryLabel: l10n.sharedActionTryAgain,
       footer: diagnostic == null
           ? null
-          : Text(
+          : CatchText(
               diagnostic,
-              style: CatchTextStyles.bodyS(context),
-              textAlign: TextAlign.center,
+              variant: CatchTextVariant.bodyMeta,
+              tone: CatchTextTone.secondary,
+              align: TextAlign.center,
             ),
     );
   }
