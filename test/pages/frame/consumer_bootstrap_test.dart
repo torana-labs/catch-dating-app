@@ -101,7 +101,7 @@ void main() {
     await _pumpConsumerBootstrap(tester);
 
     expect(find.text('Initialized app'), findsNothing);
-    expect(find.text('Catch the sunset 5K.'), findsOneWidget);
+    expect(find.text('${Brand.name} the sunset 5K.'), findsOneWidget);
     expect(nativeHandoffs, 1);
 
     initialization.complete();
@@ -206,7 +206,7 @@ void main() {
 
     expect(firstFrames, 1);
     expect(completions, 1);
-    expect(find.text('Catch the sunset 5K.'), findsOneWidget);
+    expect(find.text('${Brand.name} the sunset 5K.'), findsOneWidget);
     expect(
       find.widgetWithText(CatchButton, 'Continue with phone'),
       findsNothing,
@@ -261,7 +261,7 @@ void main() {
       ),
     );
     expect(staticText.textSpan!.toPlainText(), '${Brand.name}_');
-    expect(reelText.textSpan!.toPlainText(), startsWith('Catch '));
+    expect(reelText.textSpan!.toPlainText(), startsWith('${Brand.name} '));
     expect(tester.takeException(), isNull);
   });
 }

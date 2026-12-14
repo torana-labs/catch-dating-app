@@ -22,9 +22,9 @@
     },
     "event_rehearsal": {
       "title": "Event dress rehearsal | Outmore",
-      "description": "Open a synthetic guest phone for a Outmore event dress rehearsal. Practice activity never changes a real event or guest.",
+      "description": "Open a synthetic guest phone for an Outmore event dress rehearsal. Practice activity never changes a real event or guest.",
       "canonicalPath": "/rehearse/",
-      "twitterDescription": "A safe, no-download guest view for a Outmore event dress rehearsal.",
+      "twitterDescription": "A safe, no-download guest view for an Outmore event dress rehearsal.",
       "robots": "noindex, follow"
     },
     "event_invite": {
@@ -98,7 +98,7 @@
       "title": "Delete your account | Outmore",
       "description": "Delete your Outmore or Outmore Host account in the app, or request account and data deletion by email without the app. See what is deleted and what is kept.",
       "canonicalPath": "/delete-account/",
-      "twitterDescription": "How to delete a Outmore or Outmore Host account and associated data, with or without the app."
+      "twitterDescription": "How to delete an Outmore or Outmore Host account and associated data, with or without the app."
     },
     "refunds": {
       "title": "Refund and cancellation policy | Outmore",

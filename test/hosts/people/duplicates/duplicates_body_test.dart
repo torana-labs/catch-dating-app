@@ -69,7 +69,7 @@ void main() {
     expect(find.text('Rhea K'), findsOneWidget);
     expect(find.text('+919800000001'), findsNWidgets(2));
     expect(find.text('rhea@example.com'), findsOneWidget);
-    expect(find.text('From a ${Brand.name} booking'), findsOneWidget);
+    expect(find.text('From an ${Brand.name} booking'), findsOneWidget);
     expect(find.text('From a spreadsheet'), findsOneWidget);
     expect(find.text('${Brand.name} account'), findsOneWidget);
     expect(find.text('Same verified phone'), findsOneWidget);

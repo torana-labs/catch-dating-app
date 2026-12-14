@@ -112,7 +112,7 @@ describe("HostListingSections", () => {
     expect(screen.getByRole("link", {name: "Something wrong? Tell us"}).getAttribute("href")).toBe("/listings/request/?organizer=harbour-line-run-club");
     // No verified review yet, so no rating anywhere on the page.
     expect(screen.queryByText(/★ ·/u)).toBeNull();
-    expect(screen.getByText(`2 reviews, none from a ${brand.name} booking yet, so no rating.`)).toBeTruthy();
+    expect(screen.getByText(`2 reviews, none from an ${brand.name} booking yet, so no rating.`)).toBeTruthy();
   });
 
   it("labels an unclaimed page in words beside the name, with Claim and Report or remove, and a claimed page with neither", () => {

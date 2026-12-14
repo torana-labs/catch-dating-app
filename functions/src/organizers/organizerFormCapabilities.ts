@@ -127,7 +127,7 @@ export function validateFormCapabilities(definition: Definition,
       }
       if (destination === "catchProfile" && !question.canonicalFieldId) {
         add("profileFieldRequired", `${path}.canonicalFieldId`,
-          `Choose a ${BRAND.name} profile building block for this answer.`);
+          `Choose an ${BRAND.name} profile building block for this answer.`);
       }
       if (destination === "catchProfile" && question.canonicalFieldId) {
         const field = personFieldCatalog.fields.find((candidate) =>

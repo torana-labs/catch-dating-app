@@ -215,7 +215,7 @@ describe("organizerPageView", () => {
     expect(view(claimedOrganizerPage).reviews).toMatchObject({average: "4.8", countLabel: "from 120 verified reviews", unrated: null,
       policy: `Booked on ${brand.name} means the reviewer booked through ${brand.name}. Unverified reviews are shown, and labelled.`});
     expect(view(generatedOrganizerPage).reviews).toMatchObject({average: null,
-      unrated: `2 reviews, none from a ${brand.name} booking yet, so no rating.`});
+      unrated: `2 reviews, none from an ${brand.name} booking yet, so no rating.`});
   });
 
   it("keeps intake review notes out of the about facts", () => {

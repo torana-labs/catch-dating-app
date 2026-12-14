@@ -13261,7 +13261,7 @@
     "x-owner": "product",
     "x-surface": "event_success.presentation.companion_parts.event_success_companion_live_cards"
   },
-  "eventSuccessEventSuccessCompanionLiveCardsVisiblecopyThisIsNotA": "This is not a Outmore event QR.",
+  "eventSuccessEventSuccessCompanionLiveCardsVisiblecopyThisIsNotA": "This is not an Outmore event QR.",
   "@eventSuccessEventSuccessCompanionLiveCardsVisiblecopyThisIsNotA": {
     "description": "Product copy used by lib/event_success/presentation/companion_parts/event_success_companion_live_cards.dart (visibleCopy).",
     "x-audience": "consumer",
@@ -18391,7 +18391,7 @@
   "@hostFormConsequenceIdentityPhone": {"description": "Verified-phone form identity consequence.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.forms"},
   "hostFormConsequenceIdentityEmailOrPhone": "Verifies email or phone",
   "@hostFormConsequenceIdentityEmailOrPhone": {"description": "Either-endpoint form identity consequence.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.forms"},
-  "hostFormConsequenceIdentityCatchAccount": "Requires a Outmore account",
+  "hostFormConsequenceIdentityCatchAccount": "Requires an Outmore account",
   "@hostFormConsequenceIdentityCatchAccount": {"description": "Catch-account form identity consequence.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.forms"},
   "hostFormConsequenceIdentityUnknown": "Identity policy needs review",
   "@hostFormConsequenceIdentityUnknown": {"description": "Unknown legacy form identity consequence.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.forms"},
@@ -19999,7 +19999,7 @@
     "x-owner": "product",
     "x-surface": "hosts.presentation.forms"
   },
-  "hostFormPersonFieldHelp": "Classify this answer for your CRM. This label alone does not save or share a Outmore profile field.",
+  "hostFormPersonFieldHelp": "Classify this answer for your CRM. This label alone does not save or share an Outmore profile field.",
   "@hostFormPersonFieldHelp": {
     "description": "Person-field mapping in the Host form builder.",
     "x-audience": "host",
@@ -22092,7 +22092,7 @@
     "x-surface": "hosts.presentation.inbox"
   },
   "hostInboxOlderMessages": "Load older Outmore messages",
-  "@hostInboxOlderMessages": {"description": "History pagination action for a Outmore conversation source.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.inbox.host_person_conversation"},
+  "@hostInboxOlderMessages": {"description": "History pagination action for an Outmore conversation source.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.inbox.host_person_conversation"},
   "hostInboxWhatsappReplyChannel": "WhatsApp",
   "@hostInboxWhatsappReplyChannel": {"description": "Short label for the WhatsApp reply route and transcript source.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.inbox"},
   "hostOrganizerKicker": "{area} · since {year}",
@@ -23232,7 +23232,7 @@
   "@hostFormAnswerCatchProfile": {"description": "Host form answer destination and privacy disclosure.", "x-audience": "host", "x-owner": "product", "x-surface": "forms"},
   "hostFormAnswerOrganizerCard": "Organizer card",
   "@hostFormAnswerOrganizerCard": {"description": "Host form answer destination and privacy disclosure.", "x-audience": "host", "x-owner": "product", "x-surface": "forms"},
-  "hostFormAnswerOrganizerOnlyHelp": "Stays in your form response. A person-field label does not add it to a Outmore profile. Choose a supported person field above to offer a Outmore profile building block.",
+  "hostFormAnswerOrganizerOnlyHelp": "Stays in your form response. A person-field label does not add it to an Outmore profile. Choose a supported person field above to offer an Outmore profile building block.",
   "@hostFormAnswerOrganizerOnlyHelp": {"description": "Host form answer destination and privacy disclosure.", "x-audience": "host", "x-owner": "product", "x-surface": "forms"},
   "hostFormAnswerCatchProfileHelp": "Requires verified phone access. Prepares this answer privately for the applicant. They must claim their profile and choose what to share before other participants can see it.",
   "@hostFormAnswerCatchProfileHelp": {"description": "Host form answer destination and privacy disclosure.", "x-audience": "host", "x-owner": "product", "x-surface": "forms"},
@@ -23488,7 +23488,7 @@
     "x-owner": "product",
     "x-surface": "user_profile.presentation.form_profiles"
   },
-  "formProfileUnsupported": "This answer can stay in your private form submission. It cannot be copied into a Outmore profile field here.",
+  "formProfileUnsupported": "This answer can stay in your private form submission. It cannot be copied into an Outmore profile field here.",
   "@formProfileUnsupported": {
     "description": "Participant form profile review copy.",
     "x-audience": "consumer",
@@ -24112,7 +24112,7 @@
     "x-owner": "product",
     "x-surface": "user_profile.presentation.widgets.profile_tab"
   },
-  "profileCoreDetailsBody": "Manage your photos and core details here. Form answers stay with their organizer unless you explicitly use a Outmore profile field. Choose what to share in each event chat.",
+  "profileCoreDetailsBody": "Manage your photos and core details here. Form answers stay with their organizer unless you explicitly use an Outmore profile field. Choose what to share in each event chat.",
   "@profileCoreDetailsBody": {
     "description": "Participant profile structure and private organizer-card copy.",
     "x-audience": "consumer",
@@ -25656,7 +25656,7 @@
   "@doorScanFinderLabel": {"description": "Scanner finder screen-reader label.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.door", "x-max-chars": 20},
   "doorScanHint": "Point at the ticket on their phone",
   "@doorScanHint": {"description": "Scanner line under the finder.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.door", "x-max-chars": 48},
-  "doorScanNotATicket": "That code is not a Outmore ticket.",
+  "doorScanNotATicket": "That code is not an Outmore ticket.",
   "@doorScanNotATicket": {"description": "Scanner notice for a code that is not Outmore.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.door", "x-max-chars": 48},
   "doorScanOtherEvent": "That ticket is for another event.",
   "@doorScanOtherEvent": {"description": "Scanner notice for another event code.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.door", "x-max-chars": 48},
@@ -26426,7 +26426,7 @@
   "@hostPeopleDuplicatesEntryMore": {"description": "Possible duplicates row when more pairs follow the first page.", "placeholders": {"count": {"type": "String"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.people"},
   "hostPeopleDuplicatesEntryNone": "None to review",
   "@hostPeopleDuplicatesEntryNone": {"description": "Possible duplicates row when only pairs marked different remain.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.people"},
-  "hostPeopleDuplicatesIntro": "Records that share a phone, an email or a Outmore account. A name alone never makes a pair.",
+  "hostPeopleDuplicatesIntro": "Records that share a phone, an email or an Outmore account. A name alone never makes a pair.",
   "@hostPeopleDuplicatesIntro": {"description": "Possible duplicates page: what makes a pair.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.people"},
   "hostPeopleDuplicatesViewOpen": "To review",
   "@hostPeopleDuplicatesViewOpen": {"description": "Possible duplicates view: pairs waiting for a decision.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.people"},
@@ -26455,11 +26455,11 @@
   "hostPeopleDuplicatesSharedNights": "{count, plural, =0{No nights together} =1{Both on 1 night} other{Both on {count} nights}}",
   "@hostPeopleDuplicatesSharedNights": {"description": "Pair evidence: nights both records are on.", "placeholders": {"count": {"type": "int"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.people"},
   "hostPeopleDuplicatesCatchAccount": "Outmore account",
-  "@hostPeopleDuplicatesCatchAccount": {"description": "Pair person: the record is linked to a Outmore account.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.people"},
+  "@hostPeopleDuplicatesCatchAccount": {"description": "Pair person: the record is linked to an Outmore account.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.people"},
   "hostPeopleDuplicatesNoContact": "No phone or email",
   "@hostPeopleDuplicatesNoContact": {"description": "Pair person: the record has neither a phone nor an email.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.people"},
-  "hostPeopleDuplicatesSourceCatchBooking": "From a Outmore booking",
-  "@hostPeopleDuplicatesSourceCatchBooking": {"description": "Pair person: where the record came from, a Outmore booking.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.people"},
+  "hostPeopleDuplicatesSourceCatchBooking": "From an Outmore booking",
+  "@hostPeopleDuplicatesSourceCatchBooking": {"description": "Pair person: where the record came from, an Outmore booking.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.people"},
   "hostPeopleDuplicatesSourceImport": "From a spreadsheet",
   "@hostPeopleDuplicatesSourceImport": {"description": "Pair person: where the record came from, an imported spreadsheet.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.people"},
   "hostPeopleDuplicatesSourceManual": "Added by your team",

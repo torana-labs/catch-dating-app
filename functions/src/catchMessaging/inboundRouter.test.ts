@@ -78,7 +78,7 @@ test("a nominator's links become credited nominations and an acknowledgement", a
   assert.equal(t.replies.length, 1);
   assert.equal(t.replies[0].kind, "nomination_queued");
   assert.equal(t.replies[0].sourceEventId, message.eventId);
-  assert.ok(t.replies[0].body.includes(`Queued 2 organizers for a ${BRAND.name} listing: @moonmoth.example, ` +
+  assert.ok(t.replies[0].body.includes(`Queued 2 organizers for an ${BRAND.name} listing: @moonmoth.example, ` +
     "luma.com/calendar/bandra-runs"));
   // A redelivery queues nothing new.
   await t.route({...message});

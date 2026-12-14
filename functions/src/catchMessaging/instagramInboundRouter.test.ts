@@ -77,7 +77,7 @@ test("a nominator's links become credited nominations, answered once in the thre
   assert.deepEqual(requests.map((request) => [request.request.origin, request.request.submittedBy.uid]),
     [[{kind: "message_nomination", id: inbound.messageKey}, "associate-1"], [{kind: "message_nomination", id: inbound.messageKey}, "associate-1"]]);
   assert.deepEqual(t.provider.replies.map((reply) => reply.recipientId), [NOMINATOR]);
-  assert.ok(t.provider.replies[0].text.startsWith(`Got it. Queued 2 organizers for a ${BRAND.name} listing: @moonmoth.example, ` +
+  assert.ok(t.provider.replies[0].text.startsWith(`Got it. Queued 2 organizers for an ${BRAND.name} listing: @moonmoth.example, ` +
     `luma.com/quietclub. It shows on ${BRAND.web.domain}`));
   const stored = t.receipt(inbound.messageKey)!;
   assert.equal(stored.nominatorId, "instagram-asha.runs");

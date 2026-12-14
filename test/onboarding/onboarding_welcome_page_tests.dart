@@ -74,7 +74,7 @@ void _registerWelcomePageTests() {
         find.widgetWithText(CatchButton, 'Continue with phone'),
         findsOneWidget,
       );
-      expect(find.text('Catch the sunset 5K.'), findsOneWidget);
+      expect(find.text('${Brand.name} the sunset 5K.'), findsOneWidget);
       expect(find.text('RUN CLUB DATING'), findsNothing);
       expect(find.text('Love arrives\nat mile\nthree.'), findsNothing);
       expect(find.byType(TextButton), findsNothing);
