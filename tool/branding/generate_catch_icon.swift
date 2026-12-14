@@ -17,9 +17,9 @@ private let hostLogoURL = root.appendingPathComponent("assets/branding/catch_hos
 private let hostIconURL = root.appendingPathComponent("assets/branding/catch_hosts_icon.png")
 
 private let iconSize = 1024
-/// The brand name every mark draws, read from packages/brand/brand.json `name`
-/// so a rename needs only the brand record and a rerun of this script.
+/// The brand name every mark draws; packages/brand/brand.json `name`.
 private let brandName: String = {
+  // Read from the brand record, so a rename needs only that and a rerun.
   let recordURL = root.appendingPathComponent("packages/brand/brand.json")
   guard
     let data = try? Data(contentsOf: recordURL),
