@@ -22,12 +22,12 @@ describe("Explore headline and the release smoke", () => {
 
   function headlineCases() {
     return exploreStates.flatMap((state) => views.flatMap((view) => cities.flatMap((city) =>
-      [null, ...cities.filter((other) => other.label !== city.label)].map((liveCity) => {
-        const {lead} = exploreHeading({state, city, filters: {view}, liveCity});
+      [null, ...cities.filter((other) => other.label !== city.label)].flatMap((liveCity) => [false, true].map((firstHosts) => {
+        const {lead} = exploreHeading({state, city, filters: {view}, liveCity, firstHosts});
         // The smoke reads the served HTML, so the lead as React escapes it.
         const html = renderToStaticMarkup(createElement("p", null, lead));
         return {state, view, city: city.label, liveCity: liveCity?.label ?? null, lead, html};
-      }))));
+      })))));
   }
 
   it("walks a market with a city to point a launching-soon page to", () => {
