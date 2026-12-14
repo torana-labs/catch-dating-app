@@ -51,14 +51,14 @@ void main() {
     ]);
 
     CatchDock dock() => tester.widget<CatchDock>(find.byType(CatchDock));
-    expect(dock().primary.onPressed, isNotNull);
+    expect(dock().primary!.onPressed, isNotNull);
 
     await tester.tap(find.byKey(const ValueKey('create-route-path-undo')));
     await tester.pump();
-    expect(dock().primary.onPressed, isNull);
+    expect(dock().primary!.onPressed, isNull);
 
     await tester.tap(find.byKey(const ValueKey('create-route-path-clear')));
     await tester.pump();
-    expect(dock().primary.onPressed, isNotNull);
+    expect(dock().primary!.onPressed, isNotNull);
   });
 }

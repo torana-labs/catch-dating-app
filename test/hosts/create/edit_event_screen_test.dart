@@ -203,7 +203,7 @@ void main() {
     );
     expect(name.enabled, isFalse);
     final dock = tester.widget<CatchDock>(find.byType(CatchDock));
-    expect(dock.primary.onPressed, isNull);
+    expect(dock.primary!.onPressed, isNull);
   });
 
   testWidgets('required fields stop the save and say why', (tester) async {

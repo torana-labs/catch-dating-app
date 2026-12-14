@@ -11,97 +11,79 @@ import '../../preview_layout_contracts.dart';
 import '../../support/widgetbook_harness.dart';
 
 @widgetbook.UseCase(
-  name: 'Utility states',
-  type: CatchLegacyDock,
+  name: 'Catalog states',
+  type: CatchDock,
   path: '[Core catalog]/Sheets and footers',
 )
-Widget catchDockUtilityCatalogStates(BuildContext context) {
-  return WidgetbookCatalogFrame(
-    title: 'CatchLegacyDock',
-    catalogId: 'catch.bottom_action',
-    children: [
-      WidgetbookCatalogStateCard(
-        label: 'safe-area utility dock',
-        child: Column(
-          children: [
-            CatchLegacyDock(
-              child: Row(
-                children: [
-                  Expanded(
-                    child: CatchSearchField(
-                      copy: catchSearchFieldCopy(context.l10n),
-                      value: '',
-                    ),
-                  ),
-                  gapW12,
-                  CatchIconAction(
-                    onPressed: widgetbookNoop,
-                    child: Icon(CatchIcons.send),
-                  ),
-                ],
-              ),
-            ),
-            gapH12,
-            CatchLegacyDock(
-              includeSafeArea: false,
-              child: CatchButton(
-                label: 'Apply filters',
-                fullWidth: true,
-                onPressed: widgetbookNoop,
-              ),
-            ),
-          ],
-        ),
-      ),
-    ],
-  );
-}
-
-@widgetbook.UseCase(
-  name: 'Primary action states',
-  type: CatchLegacyDock,
-  path: '[Core catalog]/Sheets and footers',
-)
-Widget catchDockPrimaryCatalogStates(BuildContext context) {
+Widget catchDockCatalogStates(BuildContext context) {
   final t = CatchTokens.of(context);
   return WidgetbookCatalogFrame(
-    title: 'CatchLegacyDock.primary',
+    title: 'CatchDock',
     catalogId: 'catch.bottom_action',
     children: [
       WidgetbookCatalogStateCard(
-        label: 'platform-adaptive CTA variants',
+        label: 'custom controls',
+        child: CatchDock.custom(
+          placement: CatchDockPlacement.bar,
+          child: Row(
+            children: [
+              Expanded(
+                child: CatchSearchField(
+                  copy: catchSearchFieldCopy(context.l10n),
+                  value: '',
+                ),
+              ),
+              gapW12,
+              CatchIconAction(
+                onPressed: widgetbookNoop,
+                child: Icon(CatchIcons.send),
+              ),
+            ],
+          ),
+        ),
+      ),
+      WidgetbookCatalogStateCard(
+        label: 'summary / header / footer',
+        child: CatchDock(
+          placement: CatchDockPlacement.bar,
+          primary: CatchDockAction(
+            label: 'Book spot',
+            onPressed: widgetbookNoop,
+            accentColor: t.primary,
+          ),
+          summary: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text('₹799', style: CatchTextStyles.titleL(context)),
+              Text('incl. coffee', style: CatchTextStyles.supporting(context)),
+            ],
+          ),
+          header: Text(
+            'Matching opens after check-in',
+            textAlign: TextAlign.center,
+            style: CatchTextStyles.supporting(context),
+          ),
+          footer: Text(
+            'Refundable until 24 hours before start.',
+            textAlign: TextAlign.center,
+            style: CatchTextStyles.supporting(context),
+          ),
+        ),
+      ),
+      const WidgetbookCatalogStateCard(
+        label: 'loading / disabled',
         child: Column(
           children: [
-            CatchLegacyDock.primary(
-              label: 'Join event',
-              onPressed: widgetbookNoop,
-              catchLine: 'Matching opens after check-in',
-              catchLineAccent: t.primary,
+            CatchDock(
+              placement: CatchDockPlacement.bar,
+              primary: CatchDockAction(label: 'Joining', loading: true),
             ),
             gapH12,
-            CatchLegacyDock.primary(
-              label: 'Book spot',
-              onPressed: widgetbookNoop,
-              leading: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('₹799', style: CatchTextStyles.titleL(context)),
-                  Text(
-                    'incl. coffee',
-                    style: CatchTextStyles.supporting(context),
-                  ),
-                ],
-              ),
-              footnote: 'Refundable until 24 hours before start.',
+            CatchDock(
+              placement: CatchDockPlacement.bar,
+              primary: CatchDockAction(label: 'Sold out'),
             ),
-            gapH12,
-            CatchLegacyDock.primary(
-              label: 'Joining',
-              onPressed: widgetbookNoop,
-              isLoading: true,
-            ),
-            gapH12,
-            const CatchLegacyDock.primary(label: 'Sold out', onPressed: null),
           ],
         ),
       ),
@@ -126,60 +108,6 @@ Widget catchDockPrimaryCatalogStates(BuildContext context) {
               fullWidth: true,
             ),
           ),
-        ),
-      ),
-    ],
-  );
-}
-
-@widgetbook.UseCase(
-  name: 'Embedded primary action states',
-  type: CatchLegacyDock,
-  path: '[Core catalog]/Sheets and footers',
-)
-Widget catchDockEmbeddedPrimaryCatalogStates(BuildContext context) {
-  final t = CatchTokens.of(context);
-  return WidgetbookCatalogFrame(
-    title: 'CatchLegacyDock.primaryContent',
-    catalogId: 'catch.bottom_action',
-    children: [
-      WidgetbookCatalogStateCard(
-        label: 'default',
-        child: CatchLegacyDock.primaryContent(
-          label: 'Join event',
-          onPressed: widgetbookNoop,
-        ),
-      ),
-      WidgetbookCatalogStateCard(
-        label: 'leading content / catch line / footnote',
-        child: CatchLegacyDock.primaryContent(
-          label: 'Book spot',
-          onPressed: widgetbookNoop,
-          leading: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text('₹799', style: CatchTextStyles.titleL(context)),
-              Text('incl. coffee', style: CatchTextStyles.supporting(context)),
-            ],
-          ),
-          buttonAccentColor: t.primary,
-          catchLine: 'Matching opens after check-in',
-          catchLineAccent: t.primary,
-          footnote: 'Refundable until 24 hours before start.',
-        ),
-      ),
-      const WidgetbookCatalogStateCard(
-        label: 'loading / disabled',
-        child: Column(
-          children: [
-            CatchLegacyDock.primaryContent(
-              label: 'Joining',
-              onPressed: null,
-              isLoading: true,
-            ),
-            SizedBox(height: CatchSpacing.s3),
-            CatchLegacyDock.primaryContent(label: 'Sold out', onPressed: null),
-          ],
         ),
       ),
     ],

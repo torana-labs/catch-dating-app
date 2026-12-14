@@ -318,22 +318,17 @@ class EventCompanionCard extends StatelessWidget {
 }
 
 class GuestBookDock extends StatelessWidget {
-  const GuestBookDock({
-    super.key,
-    required this.onPressed,
-    this.darkSurface = false,
-  });
+  const GuestBookDock({super.key, required this.onPressed});
 
   final VoidCallback onPressed;
-  final bool darkSurface;
 
   @override
   Widget build(BuildContext context) {
-    final t = CatchTokens.of(context);
-    return CatchLegacyDock.primary(
-      label: context.l10n.eventsEventDetailBodyLabelSignInToBook,
-      onPressed: onPressed,
-      backgroundColor: darkSurface ? t.ink : t.surface,
+    return CatchDock(
+      primary: CatchDockAction(
+        label: context.l10n.eventsEventDetailBodyLabelSignInToBook,
+        onPressed: onPressed,
+      ),
     );
   }
 }

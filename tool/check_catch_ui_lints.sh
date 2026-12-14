@@ -550,6 +550,98 @@ final sliverExit = CatchSliverErrorState(title: 'Error', message: 'Try again', a
 DART
 expect_probe exact catch_error_state_requires_action 5
 
+probe_path="$probe_root/lib/pages/event/widgets/bottom_bar_lint_probe.dart"
+stage_probe "a bottom bar that paints itself is not a dock" <<'DART'
+import 'package:catch_ui/catch_ui.dart';
+import 'package:flutter/material.dart';
+
+class ProbeSignInCtaBar extends StatelessWidget {
+  const ProbeSignInCtaBar({super.key});
+
+  @override
+  Widget build(BuildContext context) =>
+      SafeArea(top: false, child: CatchButton(label: 'Go', onPressed: () {}));
+}
+
+class ProbeBookingDock extends StatelessWidget {
+  const ProbeBookingDock({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final t = CatchTokens.of(context);
+    return DecoratedBox(
+      decoration: BoxDecoration(color: t.surface),
+      child: CatchButton(label: 'Book', onPressed: () {}),
+    );
+  }
+}
+
+class ProbeRoute extends StatelessWidget {
+  const ProbeRoute({super.key, required this.saving});
+
+  final bool saving;
+
+  @override
+  Widget build(BuildContext context) => CatchScaffold.workspace(
+    body: const SizedBox.shrink(),
+    footer: saving
+        ? const SafeArea(child: SizedBox.shrink())
+        : CatchDock(primary: CatchDockAction(label: 'Save', onPressed: () {})),
+  );
+}
+
+class ProbeRawRoute extends StatelessWidget {
+  const ProbeRawRoute({super.key});
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    body: const SizedBox.shrink(),
+    bottomNavigationBar: ColoredBox(
+      color: CatchTokens.of(context).surface,
+      child: CatchButton(label: 'Save', onPressed: () {}),
+    ),
+  );
+}
+DART
+expect_probe exact catch_dock_owns_bottom_bar 4
+
+stage_probe "a dock in a bottom-bar slot is legal" <<'DART'
+import 'package:catch_ui/catch_ui.dart';
+import 'package:flutter/material.dart';
+
+class ProbeSignInCtaBar extends StatelessWidget {
+  const ProbeSignInCtaBar({super.key});
+
+  @override
+  Widget build(BuildContext context) =>
+      CatchDock(primary: CatchDockAction(label: 'Go', onPressed: () {}));
+}
+
+class ProbeConsoleDock extends StatelessWidget {
+  const ProbeConsoleDock({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return CatchDock.custom(
+      child: CatchButton(label: 'Reset', onPressed: () {}),
+    );
+  }
+}
+
+class ProbeRoute extends StatelessWidget {
+  const ProbeRoute({super.key, required this.saving});
+
+  final bool saving;
+
+  @override
+  Widget build(BuildContext context) => CatchScaffold.workspace(
+    body: const SafeArea(child: SizedBox.shrink()),
+    footer: saving ? null : const ProbeSignInCtaBar(),
+  );
+}
+DART
+expect_probe exact catch_dock_owns_bottom_bar 0
+
 probe_path="$probe_root/lib/hosts/presentation/host_async_state_lint_probe.dart"
 stage_probe "Host route-edge async-state violation" <<'DART'
 import 'package:catch_ui/catch_ui.dart';

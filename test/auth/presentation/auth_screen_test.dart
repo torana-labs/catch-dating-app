@@ -245,14 +245,7 @@ void main() {
         findsOneWidget,
       );
       expect(find.byType(CatchStepHeader), findsNothing);
-      expect(
-        find.byWidgetPredicate(
-          (widget) =>
-              widget is CatchLegacyDock &&
-              widget.variant == CatchDockVariant.utility,
-        ),
-        findsNothing,
-      );
+      expect(find.byType(CatchDock), findsNothing);
 
       final sendButton = tester.widget<CatchButton>(
         find.byKey(AuthFormKeys.sendCode),
@@ -349,14 +342,7 @@ void main() {
 
       expect(find.byType(CatchScaffold), findsOneWidget);
       expect(find.byType(CatchPageBody), findsOneWidget);
-      expect(
-        find.byWidgetPredicate(
-          (widget) =>
-              widget is CatchLegacyDock &&
-              widget.variant == CatchDockVariant.utility,
-        ),
-        findsOneWidget,
-      );
+      expect(find.byType(CatchDock), findsOneWidget);
       expect(find.byType(CatchStepHeader), findsOneWidget);
       expect(find.text("What's your number?"), findsOneWidget);
       expect(find.text('Send code'), findsOneWidget);

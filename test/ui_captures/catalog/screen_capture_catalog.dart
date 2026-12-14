@@ -41,6 +41,7 @@ import 'package:catch_dating_app/contexts/events/domain/event_policy.dart';
 import 'package:catch_dating_app/contexts/events/domain/event_private_access.dart';
 import 'package:catch_dating_app/contexts/events/domain/guest_event_card.dart';
 import 'package:catch_dating_app/contexts/events/domain/organizer_event_venue.dart';
+import 'package:catch_dating_app/contexts/events/domain/organizer_moment.dart';
 import 'package:catch_dating_app/contexts/formats/domain/event_success_playbooks/modules.dart';
 import 'package:catch_dating_app/contexts/forms/data/host_application_repository.dart';
 import 'package:catch_dating_app/contexts/forms/domain/forms/host_form_automation.dart';
@@ -112,8 +113,6 @@ import 'package:catch_dating_app/explore/presentation/explore_feed_providers.dar
 import 'package:catch_dating_app/explore/presentation/explore_feed_view_model.dart';
 import 'package:catch_dating_app/explore/presentation/explore_map_screen.dart';
 import 'package:catch_dating_app/explore/presentation/explore_screen.dart';
-import 'package:catch_dating_app/routing/shell/adaptive_tab_scaffold.dart';
-import 'package:catch_dating_app/routing/shell/app_shell.dart';
 import 'package:catch_dating_app/explore/presentation/explore_view_model.dart';
 import 'package:catch_dating_app/explore/presentation/widgets/featured_event_poster.dart';
 import 'package:catch_dating_app/hosts/create/create_basics_screen.dart';
@@ -139,6 +138,7 @@ import 'package:catch_dating_app/hosts/events/events_screen.dart'
     show HostEventsTabScreen;
 import 'package:catch_dating_app/hosts/events/host_event_booking_controller.dart';
 import 'package:catch_dating_app/hosts/events/host_event_manage_controller.dart';
+import 'package:catch_dating_app/hosts/events/presentation/moments/organizer_moments_screen.dart';
 import 'package:catch_dating_app/hosts/events/rehearsal_practice_screen.dart';
 import 'package:catch_dating_app/hosts/events/rehearsal_practice_tools_screen.dart';
 import 'package:catch_dating_app/hosts/forms/form_automations_screen.dart';
@@ -202,6 +202,8 @@ import 'package:catch_dating_app/public_profile/presentation/public_profile_cont
 import 'package:catch_dating_app/public_profile/presentation/public_profile_screen.dart';
 import 'package:catch_dating_app/reviews/presentation/reviews_history_screen.dart';
 import 'package:catch_dating_app/reviews/presentation/reviews_history_state.dart';
+import 'package:catch_dating_app/routing/shell/adaptive_tab_scaffold.dart';
+import 'package:catch_dating_app/routing/shell/app_shell.dart';
 import 'package:catch_dating_app/safety/presentation/settings_keys.dart';
 import 'package:catch_dating_app/safety/presentation/settings_screen.dart';
 import 'package:catch_dating_app/swipes/presentation/event_host_photo_viewer_screen.dart';
@@ -9847,6 +9849,16 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
       activeIndex: 1,
       anchoredFallback: GuestAuthCtaBar(),
       body: ExploreScreen(),
+    ),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_event_moment_new',
+    routeIds: const <String>['hostAppEventMomentsScreen'],
+    device: CaptureDevice.iphone17Pro,
+    builder: (context) => OrganizerMomentEditScreen(
+      scope: const OrganizerMomentScope.event('event-capture'),
+      onSaved: () {},
+      onCancel: () {},
     ),
   ),
   ScreenCaptureEntry(
