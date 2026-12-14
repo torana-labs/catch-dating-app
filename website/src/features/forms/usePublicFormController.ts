@@ -39,6 +39,13 @@ import {acceptReviewedReuseAnswers, hasReusableOrganizerQuestions,
 import {catchPhoneE164} from "@catch/web-ui/phone";
 import {activePhoneCountry} from "@content/markets";
 
+/**
+ * Seconds before another code or link may be sent: the one sign-in sheet's
+ * signInResendCooldownSeconds (features/account), the apps'
+ * CatchMotion.authOtpResendCooldown. Forms may not import the account feature.
+ */
+export const publicFormResendCooldownSeconds = 60;
+
 export type PublicFormStage =
   "loading" | "unavailable" | "identity" | "phoneCode" |
   "emailSent" | "form" | "review" | "payment" | "complete" | "withdrawn";
@@ -90,6 +97,7 @@ export function usePublicFormController(publicFormId: string) {
   const [code, setCode] = useState("");
   const [verificationStep, setVerificationStep] = useState<"phone" | "code" | "verified">("phone");
   const [verifiedPhone, setVerifiedPhone] = useState<string | null>(null);
+  const [resendIn, setResendIn] = useState(0);
   const [email, setEmail] = useState(() =>
     readFormStorage("local", emailStorageKey(publicFormId)) ?? "");
   const [recoveringPayment, setRecoveringPayment] = useState(false);
@@ -357,6 +365,14 @@ export function usePublicFormController(publicFormId: string) {
     }
   }, [publicFormId, resumePayment, sourceToken]);
 
+  // The resend cooldown counts down only while a code or link is waiting.
+  const waitingForProof = stage === "phoneCode" || stage === "emailSent" || verificationStep === "code";
+  useEffect(() => {
+    if (!waitingForProof || resendIn <= 0) return;
+    const timer = window.setTimeout(() => setResendIn((value) => Math.max(0, value - 1)), 1000);
+    return () => window.clearTimeout(timer);
+  }, [waitingForProof, resendIn]);
+
   useEffect(() => {
     let cancelled = false;
     authGenerationRef.current++;
@@ -575,8 +591,7 @@ export function usePublicFormController(publicFormId: string) {
     setDirtyRevision((current) => current + 1);
   }
 
-  async function handlePhoneSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  async function sendPhoneCode() {
     const phone = catchPhoneE164(phoneNumber, activePhoneCountry);
     if (!phone) {
       setStatus({message: publicFormsCopy.phoneInvalid, tone: "is-error"});
@@ -589,12 +604,35 @@ export function usePublicFormController(publicFormId: string) {
         phone,
         recaptchaContainerId
       );
+      setCode("");
+      setResendIn(publicFormResendCooldownSeconds);
       if (stage === "form" || stage === "review") {
         setVerificationStep("code");
       } else {
         setStage("phoneCode");
       }
     }).catch(() => undefined);
+  }
+
+  async function handlePhoneSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    await sendPhoneCode();
+  }
+
+  /** Sends a new code to the same number once the cooldown has run out. */
+  async function resendCode() {
+    if (resendIn > 0 || pending) return;
+    await sendPhoneCode();
+  }
+
+  /** Back to the identity step to correct the number; answers and the typed number stay. */
+  function changePhoneNumber() {
+    verificationRef.current?.clear();
+    verificationRef.current = null;
+    setCode("");
+    setResendIn(0);
+    setStatus({message: "", tone: ""});
+    setStage("identity");
   }
 
   async function handleCodeSubmit(event: FormEvent<HTMLFormElement>) {
@@ -632,21 +670,40 @@ export function usePublicFormController(publicFormId: string) {
     setVerificationStep("phone");
   }
 
-  async function handleEmailSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  async function sendEmailLink() {
     setStatus({message: "", tone: ""});
     await actionMutation.mutateAsync(async () => {
-      const key = emailStorageKey(publicFormId);
-      const currentUrl = window.location.href;
-      if (currentUrl.includes("mode=signIn")) {
-        await completePublicFormEmailSignIn(email.trim(), currentUrl);
-        removeFormStorage("local", key);
-        if (formRef.current) await startDraft(formRef.current);
-      } else {
-        writeFormStorage("local", key, email.trim());
-        await sendPublicFormEmailSignInLink(email.trim(), currentUrl);
-        setStage("emailSent");
-      }
+      writeFormStorage("local", emailStorageKey(publicFormId), email.trim());
+      await sendPublicFormEmailSignInLink(email.trim(), window.location.href);
+      setResendIn(publicFormResendCooldownSeconds);
+      setStage("emailSent");
+    }).catch(() => undefined);
+  }
+
+  /** Sends the link again to the same address once the cooldown has run out. */
+  async function resendEmailLink() {
+    if (resendIn > 0 || pending) return;
+    await sendEmailLink();
+  }
+
+  /** Back to the identity step to correct the address or choose another way; answers and the address stay. */
+  function changeEmail() {
+    setResendIn(0);
+    setStatus({message: "", tone: ""});
+    setStage("identity");
+  }
+
+  async function handleEmailSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!window.location.href.includes("mode=signIn")) {
+      await sendEmailLink();
+      return;
+    }
+    setStatus({message: "", tone: ""});
+    await actionMutation.mutateAsync(async () => {
+      await completePublicFormEmailSignIn(email.trim(), window.location.href);
+      removeFormStorage("local", emailStorageKey(publicFormId));
+      if (formRef.current) await startDraft(formRef.current);
     }).catch(() => undefined);
   }
 
@@ -944,6 +1001,11 @@ export function usePublicFormController(publicFormId: string) {
     recoveringPayment,
     recaptchaContainerId,
     resetPhoneVerification,
+    resendIn,
+    resendCode,
+    changePhoneNumber,
+    resendEmailLink,
+    changeEmail,
     saveState,
     sectionIndex,
     setCode,
