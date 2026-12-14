@@ -618,7 +618,7 @@ function buildPersonaImageRequests(persona, {
 
 function providerPromptForPhoto(persona, photo, requestKind) {
   const sharedInstructions = [
-    "Photorealistic synthetic adult dating-app profile photo.",
+    "Photorealistic synthetic adult social-app profile photo.",
     "The person must be attractive in a natural, believable way, not airbrushed.",
     "No brand logos, no readable text, no watermark, no celebrity resemblance.",
     "Avoid stock-photo staging, plastic skin, distorted hands, duplicated faces, or ambiguous subject identity.",

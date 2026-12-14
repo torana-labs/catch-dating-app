@@ -79,7 +79,7 @@
     },
     "formats": {
       "$ref": "../shared/listing_program_common.schema.json#/definitions/formats",
-      "description": "The formats the reviewer chose. Written to the organizer page (publicProfile.formats and publicCategoryLabel) so the city-by-format pages count it. Required for a listing Catch sourced (a nomination or discovery), together with the city evidence, formats, dating framing and personal data checklist items. Nightlife is never offered."
+      "description": "The formats the reviewer chose. Written to the organizer page (publicProfile.formats and publicCategoryLabel) so the city-by-format pages count it. Required for a listing Catch sourced (a nomination or discovery), together with the city evidence, formats, audience framing and personal data checklist items. Nightlife is never offered."
     },
     "cohortId": {
       "$ref": "../shared/listing_program_common.schema.json#/definitions/cohortId",

@@ -28,7 +28,7 @@ export async function fetchUidsBlockedWithViewer(
 }
 
 /**
- * Loads the candidates' full dating profiles in the supplied order, from the
+ * Loads the candidates' full guest profiles in the supplied order, from the
  * server-only guestProfiles the feed callables alone read (#2493, FIX-8). A
  * profile the projector has not copied there yet falls back to
  * publicProfiles until the guest-profiles migration has run.

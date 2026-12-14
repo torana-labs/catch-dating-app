@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://catch.app/contracts/callables/claim_participant_form_profile_payload.schema.json",
   "title": "ClaimParticipantFormProfileCallablePayload",
-  "description": "Claim reviewed form data for the authenticated participant without enabling dating discovery or event admission.",
+  "description": "Claim reviewed form data for the authenticated participant without enabling guest discovery or event admission.",
   "type": "object",
   "additionalProperties": false,
   "required": [

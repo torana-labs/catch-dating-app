@@ -3,7 +3,7 @@ import {logger} from "firebase-functions";
 type Firestore = FirebaseFirestore.Firestore;
 
 /**
- * The platform's group-size floor for dating counts (FIX-21, owner rule of
+ * The platform's group-size floor for connection counts (FIX-21, owner rule of
  * 23 Nov 2026: organisers see consolidated outcomes only, never below 10).
  * An organiser sees an event's catch, match or chat counts only when at least
  * this many guests came; below it the counts read as zero and do not add to
@@ -54,7 +54,7 @@ export function parseGuestDataVisibilityConfig(data: unknown): GroupSizeFloor {
 }
 
 /**
- * Reads the platform's group-size floor for dating counts.
+ * Reads the platform's group-size floor for connection counts.
  * @param {Firestore} db Firestore instance.
  * @return {Promise<number>} The floor to apply.
  */

@@ -1514,7 +1514,7 @@ function rotationSlotId(
  * Doubles fields for one player's slot: partner, opponents and court.
  * @param {RotationPair} pair The player's partnership.
  * @param {string} partnerUid The player's partner.
- * @return {object} Fields to spread into the slot; empty for singles.
+ * @return {object} Fields to spread into the slot; empty for one-on-one games.
  */
 function doublesSlotFields(
   pair: RotationPair,

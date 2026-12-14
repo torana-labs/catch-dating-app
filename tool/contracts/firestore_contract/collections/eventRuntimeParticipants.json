@@ -16,6 +16,6 @@
     "onEventRuntimeParticipantWritten"
   ],
   "migrationNotes": [
-    "Event-scoped runtime identity only; it does not imply a Consumer profile, event participation, dating match, or marketing grant."
+    "Event-scoped runtime identity only; it does not imply a Consumer profile, event participation, guest match, or marketing grant."
   ]
 }
