@@ -37,7 +37,7 @@
     "reviewStatus": {
       "anyOf": [
         {
-          "$ref": "../callable_responses/list_organizer_applications_response.schema.json#/definitions/application/properties/reviewStatus"
+          "$ref": "../callable_responses/list_organizer_form_responses_response.schema.json#/definitions/application/properties/reviewStatus"
         },
         {
           "type": "null"

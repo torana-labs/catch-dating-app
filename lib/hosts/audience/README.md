@@ -109,7 +109,7 @@ These are schema declarations, not independent proof of runtime limits.
 - Source: [lib/hosts/people/host_customers_screen_state.dart](../people/host_customers_screen_state.dart)
 - Source: [lib/hosts/people/people_screen.dart](../people/people_screen.dart)
 - Source: [tool/architecture/check_host_crm_boundaries.mjs](../../../tool/architecture/check_host_crm_boundaries.mjs)
-- Example: [functions/src/organizers/organizerSavedAudienceMembership.test.ts](../../../functions/src/organizers/organizerSavedAudienceMembership.test.ts) — selected resolution authorizes and hides missing data
+- Example: [functions/src/organizers/organizerSavedAudienceMembership.test.ts](../../../functions/src/organizers/organizerSavedAudienceMembership.test.ts) — static lists reject foreign identities, cycles and mixed rules
 - Example: [test/hosts/host_customers_screen_state_test.dart](../../../test/hosts/host_customers_screen_state_test.dart) — campaign bridge stays hidden for all customers and live search
 
 </details>

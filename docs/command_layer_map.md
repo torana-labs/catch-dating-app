@@ -129,7 +129,7 @@ stays until no supported app build calls it.
 | Host fee figures typed twice | `website/src/content/pricing.ts` vs `commercialTerms` used by `sales.import-past` | Generate the website figures from commercial terms, or check they match | Open |
 | Structure defaults computed twice | `lib/contexts/formats/domain/event_success_structure.dart` and `functions/src/eventSuccess/nightPlan.ts` | App asks `night.plan` for a preview | Open |
 | Guest rows without review | `importEventAttendees` still accepts file-format rows | Restrict to manual adds; files go through `guests.import-list` | Open |
-| Client-less application import | `previewOrganizerApplicationImport`, `importOrganizerApplications` (own CSV mapping) | Delete, or route through the guest-import core | Open |
+| Client-less application import | `previewOrganizerApplicationImport`, `importOrganizerApplications` (own CSV mapping) | Delete, or route through the guest-import core | Deleted in #2243; importing past responses is rebuilt on native forms (#2062) |
 
 ## Before adding a capability
 

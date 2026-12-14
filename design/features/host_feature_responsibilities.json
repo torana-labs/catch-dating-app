@@ -396,7 +396,7 @@
             "examples": [
               {
                 "path": "functions/src/organizers/organizerSavedAudienceMembership.test.ts",
-                "testName": "selected resolution authorizes and hides missing data"
+                "testName": "static lists reject foreign identities, cycles and mixed rules"
               },
               {
                 "path": "test/hosts/host_customers_screen_state_test.dart",
