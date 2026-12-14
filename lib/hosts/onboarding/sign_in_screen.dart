@@ -16,7 +16,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// Outmore Host's sign-in route: the phone number and its code on one screen.
+/// The host app's sign-in route: the phone number and its code on one screen.
 ///
 /// It keeps the auth flow's controller and its mutations: Text me a code runs
 /// `AuthController.sendOtp`, the sixth digit runs `verifyOtp`, Send again
