@@ -6,6 +6,7 @@ import os from "node:os";
 import path from "node:path";
 import {spawnSync} from "node:child_process";
 import test from "node:test";
+import {brand} from "@catch/brand";
 import {fileURLToPath} from "node:url";
 import {
   assertStableArtifactBinding,
@@ -58,7 +59,7 @@ const manifest = {
       id: "consumer-prod",
       role: "consumer",
       environment: "prod",
-      displayName: "Catch",
+      displayName: brand.stores.consumerAppName,
       entrypoint: "lib/main_consumer_prod.dart",
       packageEntrypoint: "lib/main_prod.dart",
       firebase: {
@@ -75,7 +76,7 @@ const manifest = {
       id: "host-prod",
       role: "host",
       environment: "prod",
-      displayName: "Catch Host",
+      displayName: brand.stores.hostAppName,
       entrypoint: "lib/main_host_prod.dart",
       packageEntrypoint: "lib/main_prod.dart",
       firebase: {
@@ -565,7 +566,7 @@ test("CLI verifies a synthetic Host archive and writes a receipt", () => {
       archivePath,
       "Products",
       "Applications",
-      "Catch Host.app",
+      `${brand.stores.hostAppName}.app`,
     );
     fs.mkdirSync(appPath, {recursive: true});
     const infoPath = path.join(appPath, "Info.plist");

@@ -33,7 +33,7 @@ test("canonical website metadata satisfies the runtime content contract", () => 
       name: "MOON MOTH",
       city: "Indore",
     }),
-    "MOON MOTH | Indore events & reviews | Catch"
+    `MOON MOTH | Indore events & reviews | ${brand.name}`
   );
 });
 

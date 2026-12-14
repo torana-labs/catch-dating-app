@@ -175,7 +175,13 @@ function normalizeEmail(value: unknown): string {
  * @return {boolean} Whether the email looks valid.
  */
 function isValidEmail(email: string): boolean {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  // Same shape as /^[^\s@]+@[^\s@]+\.[^\s@]+$/, checked without a
+  // backtracking regex so a crafted value cannot stall the request.
+  if (email.length > 254 || /\s/.test(email)) return false;
+  const at = email.indexOf("@");
+  if (at <= 0 || at !== email.lastIndexOf("@")) return false;
+  const domain = email.slice(at + 1);
+  return domain.slice(1, -1).includes(".");
 }
 
 /**
