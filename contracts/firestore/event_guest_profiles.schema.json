@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://catch.app/contracts/firestore/event_guest_profiles.schema.json",
   "title": "EventGuestProfileDocument",
-  "description": "A guest's dating profile as the other guests of one event see it, at eventGuestProfiles/{eventId}__{uid} (#2493, FIX-8). Owner decision OQ-1: the sensitive answers are for guests who share an event, never for organisers. Rules cannot ask whether two people share any event without an event id, so the event id is in the path: a reader gets the copy only while both their booking and the subject's are signedUp or attended. The booking writers write it when a booking becomes signedUp or attended, syncPublicProfile rewrites the copies of the guest's live bookings, and account deletion deletes them.",
+  "description": "A guest's profile as the other guests of one event see it, at eventGuestProfiles/{eventId}__{uid} (#2493, FIX-8). Owner decision OQ-1: the sensitive answers are for guests who share an event, never for organisers. Rules cannot ask whether two people share any event without an event id, so the event id is in the path: a reader gets the copy only while both their booking and the subject's are signedUp or attended. The booking writers write it when a booking becomes signedUp or attended, syncPublicProfile rewrites the copies of the guest's live bookings, and account deletion deletes them.",
   "type": "object",
   "additionalProperties": false,
   "x-firestore-collection": "eventGuestProfiles",
