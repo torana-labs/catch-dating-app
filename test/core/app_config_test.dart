@@ -35,7 +35,7 @@ void main() {
 
       expect(AppConfig.appRole, AppRole.host);
       expect(AppConfig.environment, AppEnvironment.prod);
-      expect(AppConfig.appTitle, 'Catch Host');
+      expect(AppConfig.appTitle, Brand.storesHostAppName);
       expect(
         AppConfig.appTitleFor(
           consumerTitle: 'Consumer title',

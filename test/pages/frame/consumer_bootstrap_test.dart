@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:catch_dating_app/pages/frame/app_bootstrap.dart';
 import 'package:catch_dating_app/pages/frame/consumer_bootstrap.dart';
 import 'package:catch_dating_app/pages/start/onboarding_welcome_body.dart';
+import 'package:catch_kernel/brand.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/theme/app_theme.dart';
@@ -259,7 +260,7 @@ void main() {
         matching: find.byKey(WelcomeFocusText.textKey),
       ),
     );
-    expect(staticText.textSpan!.toPlainText(), 'Catch_');
+    expect(staticText.textSpan!.toPlainText(), '${Brand.name}_');
     expect(reelText.textSpan!.toPlainText(), startsWith('Catch '));
     expect(tester.takeException(), isNull);
   });

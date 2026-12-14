@@ -4,6 +4,7 @@ import 'package:catch_dating_app/hosts/onboarding/onboarding_controller.dart';
 import 'package:catch_dating_app/hosts/onboarding/setup_claim_body.dart';
 import 'package:catch_dating_app/hosts/onboarding/setup_screen.dart';
 import 'package:catch_dating_app/hosts/onboarding/setup_state.dart';
+import 'package:catch_kernel/brand.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
@@ -161,7 +162,10 @@ void main() {
 
       expect(find.text('Lantern Lane Social'), findsOneWidget);
       expect(find.text('Mumbai · Quiz nights'), findsOneWidget);
-      expect(find.text('Catch’s team confirmed your number'), findsOneWidget);
+      expect(
+        find.text('${Brand.name}’s team confirmed your number'),
+        findsOneWidget,
+      );
       await tester.tap(find.text('This is me'));
       await tester.tap(find.text('None of these, start a new page'));
       expect(calls, ['claim:org-lantern', 'not-me']);
@@ -229,7 +233,7 @@ void main() {
       );
       expect(
         find.text(
-          'Lantern Lane Social is waiting for review. Catch’s team checks '
+          'Lantern Lane Social is waiting for review. ${Brand.name}’s team checks '
           'claims and lets you know once the page is yours.',
         ),
         findsOneWidget,

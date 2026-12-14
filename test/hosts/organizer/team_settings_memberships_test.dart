@@ -7,6 +7,7 @@ import 'package:catch_dating_app/hosts/organizer/settings_body.dart';
 import 'package:catch_dating_app/hosts/organizer/settings_state.dart';
 import 'package:catch_dating_app/hosts/organizer/team_body.dart';
 import 'package:catch_dating_app/hosts/organizer/team_state.dart';
+import 'package:catch_kernel/brand.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -122,7 +123,10 @@ void main() {
         find.text('Lantern Lane Social, Harbour Quiz League'),
         findsOneWidget,
       );
-      expect(find.text('Catch Host · version 4.0.1'), findsOneWidget);
+      expect(
+        find.text('${Brand.storesHostAppName} · version 4.0.1'),
+        findsOneWidget,
+      );
       expect(find.text('Privacy'), findsNothing);
 
       await tester.tap(find.byKey(const ValueKey('settings-notify-messages')));
