@@ -63,8 +63,8 @@ void main() {
       final path = '${fixture.path}/probe.dart';
       File(path).writeAsStringSync('''
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter/material.dart' as fw;
+import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' as fw;
 
 Widget probe(BuildContext context, dynamic data, int? nullableLines) => Column(children: [
   Text('plain', style: CatchTextStyles.supporting(context)),
@@ -120,7 +120,7 @@ abstract final class OtherTheme {
       );
       Directory('${fixture.path}/lib').createSync();
       File('${fixture.path}/lib/host.dart').writeAsStringSync(
-        "import 'package:catch_ui/catch_ui.dart';\nimport 'package:flutter/material.dart';\npart 'parts.dart';\n",
+        "import 'package:catch_ui/catch_ui.dart';\nimport 'package:material_ui/material_ui.dart';\npart 'parts.dart';\n",
       );
       final partPath = '${fixture.path}/lib/parts.dart';
       File(partPath).writeAsStringSync(

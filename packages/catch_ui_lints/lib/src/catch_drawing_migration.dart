@@ -2,6 +2,7 @@ import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/dart/element/type.dart';
 
+import 'flutter_libraries.dart';
 import 'migration_scope.dart';
 
 /// SDK drawing constructors and strategy bases (D18 / CAT-227).
@@ -102,7 +103,7 @@ class _DrawingCalls extends RecursiveAstVisitor<void> {
     if (kind != null &&
         drawingMigrationKinds.contains(kind) &&
         (kinds == null || kinds!.contains(kind)) &&
-        type.element.library.uri.toString().startsWith('package:flutter/')) {
+        isFlutterLibraryUri(type.element.library.uri.toString())) {
       sites.add((node: node, kind: kind));
     }
   }
@@ -117,7 +118,7 @@ class _DrawingCalls extends RecursiveAstVisitor<void> {
         !drawingMigrationKinds.contains(kind) ||
         (kinds != null && !kinds!.contains(kind)) ||
         uri == null ||
-        !(uri.startsWith('package:flutter/') || uri == 'dart:ui')) {
+        !(isFlutterLibraryUri(uri) || uri == 'dart:ui')) {
       return;
     }
     sites.add((node: node, kind: kind));

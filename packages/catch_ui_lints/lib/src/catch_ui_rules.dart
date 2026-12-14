@@ -13,6 +13,7 @@ import 'catch_drawing_migration.dart';
 import 'catch_text_migration.dart';
 import 'catch_ui_rules_tables.g.dart';
 import 'catch_ui_surface_geometry.dart';
+import 'flutter_libraries.dart';
 import 'migration_scope.dart';
 
 part 'catch_new_root_rules.dart';

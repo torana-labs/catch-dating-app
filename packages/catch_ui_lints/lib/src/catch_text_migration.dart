@@ -4,6 +4,7 @@ import 'package:analyzer/dart/analysis/utilities.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
 
+import 'flutter_libraries.dart';
 import 'migration_scope.dart';
 
 // The steer moves legacy text onto the legacy roles it already uses; the
@@ -45,7 +46,7 @@ class _StyleBindings extends RecursiveAstVisitor<void> {
 bool _styleMember(SimpleIdentifier name, String owner, String source) {
   final element = name.element?.baseElement;
   return element?.enclosingElement?.name == owner &&
-      element?.library?.uri.toString() == source;
+      isMaterialLibraryFile(element?.library?.uri.toString(), source);
 }
 
 ({Expression target, SimpleIdentifier name})? _styleProperty(Expression? node) {
@@ -119,31 +120,19 @@ class _TextCalls extends RecursiveAstVisitor<void> {
     final slot = _styleProperty(node);
     if (slot == null ||
         !_materialRoles.containsKey(slot.name.name) ||
-        !_styleMember(
-          slot.name,
-          'TextTheme',
-          'package:flutter/src/material/text_theme.dart',
-        )) {
+        !_styleMember(slot.name, 'TextTheme', 'text_theme.dart')) {
       return null;
     }
     final theme = _styleProperty(_binding(slot.target, seen));
     if (theme == null ||
         theme.name.name != 'textTheme' ||
-        !_styleMember(
-          theme.name,
-          'ThemeData',
-          'package:flutter/src/material/theme_data.dart',
-        )) {
+        !_styleMember(theme.name, 'ThemeData', 'theme_data.dart')) {
       return null;
     }
     final lookup = theme.target;
     if (lookup is! MethodInvocation ||
         lookup.methodName.name != 'of' ||
-        !_styleMember(
-          lookup.methodName,
-          'Theme',
-          'package:flutter/src/material/theme.dart',
-        ) ||
+        !_styleMember(lookup.methodName, 'Theme', 'theme.dart') ||
         lookup.argumentList.arguments.length != 1 ||
         lookup.argumentList.arguments.single.toSource() != 'context') {
       return null;
