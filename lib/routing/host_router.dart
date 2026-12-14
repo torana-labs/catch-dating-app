@@ -42,6 +42,7 @@ import 'package:catch_dating_app/hosts/organizer/messaging_screen.dart';
 import 'package:catch_dating_app/hosts/organizer/organizer_screen.dart';
 import 'package:catch_dating_app/hosts/organizer/page_edit_screen.dart';
 import 'package:catch_dating_app/hosts/organizer/payments_screen.dart';
+import 'package:catch_dating_app/hosts/organizer/sales_screen.dart';
 import 'package:catch_dating_app/hosts/organizer/settings_screen.dart';
 import 'package:catch_dating_app/hosts/organizer/team_screen.dart';
 import 'package:catch_dating_app/hosts/people/add_person_screen.dart';
@@ -674,6 +675,14 @@ List<HostWorkspaceDestination> _hostWorkspaceDestinationRoutes() => [
     path: Routes.hostOrganizerPaymentsScreen.path,
     name: Routes.hostOrganizerPaymentsScreen.name,
     builder: (context, state) => OrganizerPaymentsScreen(
+      organizerId: state.uri.queryParameters['organizerId'] ?? '',
+    ),
+  ),
+  HostWorkspaceDestination(
+    root: HostWorkspaceRoot.organizer,
+    path: Routes.hostOrganizerSalesScreen.path,
+    name: Routes.hostOrganizerSalesScreen.name,
+    builder: (context, state) => HostSalesScreen(
       organizerId: state.uri.queryParameters['organizerId'] ?? '',
     ),
   ),

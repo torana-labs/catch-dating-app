@@ -1,0 +1,29 @@
+{
+  "id": "hostSaleViews",
+  "path": "hostSaleViews/{paymentId}",
+  "rulesMatch": "/hostSaleViews/{paymentId}",
+  "typescriptInterface": "HostSaleViewDocument",
+  "dartModel": null,
+  "rulesTestFile": "functions/test/rules/host_organizer_views.rules.test.cjs",
+  "rulesTestNames": [
+    "lets only the organizer's owner list its sale views"
+  ],
+  "owner": "Host read model projector: hostReadModels sale view projection",
+  "writerContext": "host",
+  "read": "the organizer's owner gets and lists (organizerId and month equality, optionally status) while their account is not deleted",
+  "write": "server only; rewritten from each captured guestPayments document whose purpose is publicEvent, offer or form, and deleted when the payment is gone or was never captured",
+  "exportedFunctions": [
+    "dispatchGuestPayments"
+  ],
+  "migrationNotes": [
+    "Holds the amount, refunds, the provider's fee and the net, the India-time month of capture, the event or form fee name and the name the guest gave this organizer; phone, email, answers, provider order and refund ids, routing, the connection, the account and Catch's commission never appear. A host-sale-views copy-forward migration will create views for payments captured before the projection; it is added separately.",
+    "Native in-app bookings (purpose booking) are collected by Catch, not the organizer, and get no view. An offer's event and contact names are read when the payment is written, so a later rename shows on the next payment write."
+  ],
+  "newCollectionRationale": {
+    "whyNotAnExistingCollection": "guestPayments is server-only and holds phone numbers, answers, routing, the connection, the account and Catch's commission, which rules cannot hide field by field, and it has no India-time month to sum on. hostFormPaymentViews is for current managers and covers form fees only, while sales are money the organizer's owner alone reads, across website tickets, offers and form fees, and each needs one flat row the Host app can count and sum per month.",
+    "readers": [
+      "functions/src/hostReadModels/saleViewStore.ts",
+      "lib/contexts/payments/data/host_sales_repository.dart"
+    ]
+  }
+}
