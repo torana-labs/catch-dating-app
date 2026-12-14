@@ -182,7 +182,6 @@ function invariantProblems(world) {
 
   problems.push(...castingProblems(world));
   problems.push(...contactProblems(world));
-  problems.push(...seedProblems(world, enums));
 
   const moments = Object.entries(world.moments);
   for (let index = 1; index < moments.length; index += 1) {
@@ -304,22 +303,6 @@ function contactProblems(world) {
     return [`host phone ${world.host.phoneNumber} is not in the ${country} demo range`];
   }
   return [];
-}
-
-// A seed generator is declared by the demo-seed use, and its patterns use
-// production activity kinds.
-function seedProblems(world, enums) {
-  const problems = [];
-  const seeded = world.uses.includes("demo-seed");
-  if (seeded !== Boolean(world.seedWorld)) {
-    problems.push(seeded ? "uses demo-seed but has no seedWorld" : "has a seedWorld but does not use demo-seed");
-  }
-  for (const [index, pattern] of (world.seedWorld?.eventPatterns ?? []).entries()) {
-    if (!enums.activityKind.has(pattern.activityKind)) {
-      problems.push(`seedWorld.eventPatterns[${index}] activityKind ${pattern.activityKind} is not a production activity kind`);
-    }
-  }
-  return problems;
 }
 
 // People come from reviewed persona catalogs, from the story's own country.

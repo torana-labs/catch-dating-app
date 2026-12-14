@@ -1112,22 +1112,6 @@ function checkCurrentCodeDrift(parsed) {
     `data[field] <= ${heightCm.maximum}`,
     `${relative(rulesPath)} maximum height`
   );
-
-  const seedPath = path.join(repoRoot, "tool/demo/seed_demo_data.mjs");
-  const seedSource = fs.readFileSync(seedPath, "utf8");
-  if (/\bbio\s*:/.test(seedSource)) {
-    fail(`${relative(seedPath)} must not emit legacy bio fields.`);
-  }
-  assertContains(
-    seedSource,
-    "profilePromptsForIndex",
-    `${relative(seedPath)} profile prompts`
-  );
-  assertContains(
-    seedSource,
-    "photoPromptsForIndex",
-    `${relative(seedPath)} photo prompts`
-  );
 }
 
 function walk(dir) {

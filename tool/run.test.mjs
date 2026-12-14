@@ -397,7 +397,7 @@ test("scenario fixture changes select the active demo consumer", () => {
   assert.equal(result.status, 0, result.stderr);
   const plan = JSON.parse(result.stdout);
   assert.equal(plan.mode, "affected");
-  assert.deepEqual(plan.ownersByPath[changedPath], ["demo:ops", "demo:seed"]);
+  assert.deepEqual(plan.ownersByPath[changedPath], ["demo:ops"]);
 });
 
 test("a failing imported proof propagates through the supported owner command", context => {
