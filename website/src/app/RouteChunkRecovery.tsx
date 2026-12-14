@@ -1,12 +1,12 @@
+import {CatchButton, CatchPageBody, CatchStack, CatchText} from "@catch/web-ui";
 import {
-  Component, lazy, useEffect, useId, useRef,
+  Component, lazy, useEffect, useId,
   type ComponentType, type ReactNode,
 } from "react";
 import {useLocation, useNavigate} from "react-router";
 import {routeRecoveryCopy as copy} from "../content/routeRecovery";
 import {usePendingRequestNavigationBlocked} from "../shared/pendingRequest";
 import {WebsitePageMain} from "../shared/site";
-import {Button, EmptyState} from "../shared/ui/primitives";
 import {isCatchWebsiteHost} from "./CustomFormDomainGate";
 
 class RouteChunkLoadError extends Error {
@@ -81,20 +81,22 @@ function RouteFailure({canRecover, onRecover}: {
   const blocked = usePendingRequestNavigationBlocked();
   const navigate = useNavigate();
   const titleId = useId();
-  const heading = useRef<HTMLHeadingElement>(null);
-  useEffect(() => { heading.current?.focus(); }, []);
+  // Keyboard and screen-reader users land on the failure, not the page top.
+  useEffect(() => { document.getElementById(titleId)?.focus(); }, [titleId]);
   return <WebsitePageMain>
-    <section role="alert" aria-labelledby={titleId}>
-    <EmptyState variant="public-event">
-      <h1 id={titleId} ref={heading} tabIndex={-1}>{copy.title}</h1>
-      <p>{canRecover ? copy.body : copy.unavailable}</p>
-      {canRecover ? <Button type="button" disabled={blocked}
-        onClick={() => { if (!blocked) onRecover(); }}>{copy.retry}</Button> : null}
-      {isCatchWebsiteHost(window.location.hostname) ?
-        <Button type="button" variant="ghost" disabled={blocked}
-          onClick={() => { if (!blocked) void navigate("/"); }}>{copy.home}</Button> : null}
-    </EmptyState>
-    </section>
+    <CatchPageBody as="section" aria-labelledby={titleId} constrainToContentWidth gutter role="alert">
+      <CatchStack align="center" gap={16}>
+        <CatchText align="center" as="h1" id={titleId} tabIndex={-1} variant="page-title">{copy.title}</CatchText>
+        <CatchText align="center" as="p" tone="secondary" variant="body-lead">{canRecover ? copy.body : copy.unavailable}</CatchText>
+        <CatchStack direction="row" gap={12} justify="center" wrap>
+          {canRecover ? <CatchButton label={copy.retry}
+            onPressed={blocked ? null : onRecover} type="button" /> : null}
+          {isCatchWebsiteHost(window.location.hostname) ?
+            <CatchButton label={copy.home} onPressed={blocked ? null : () => void navigate("/")}
+              type="button" variant="secondary" /> : null}
+        </CatchStack>
+      </CatchStack>
+    </CatchPageBody>
   </WebsitePageMain>;
 }
 

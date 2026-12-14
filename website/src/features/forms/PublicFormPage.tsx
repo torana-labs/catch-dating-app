@@ -5,6 +5,8 @@ import {
   CatchChip,
   CatchField,
   CatchFilePickerButton,
+  CatchForm,
+  catchFormatOf,
   CatchIndexRow,
   CatchLoadingIndicator,
   CatchMetaRow,
@@ -12,18 +14,16 @@ import {
   CatchPageBody,
   CatchPaneLayout,
   CatchRoot,
+  CatchSignatureInput,
   CatchStack,
   CatchSurface,
   CatchText,
-  catchFormatOf,
   useCatchPane,
 } from "@catch/web-ui";
 import {eventDetailCopy} from "../../content/events";
 import {useEffect, useId, useRef, type FormEvent, type ReactNode} from "react";
 import {useParams} from "react-router";
 import {PublicSiteFooter, PublicSiteHeader, WebsitePageMain} from "../../shared/site";
-import {Form} from "../../shared/ui/primitives";
-import {PublicFormFileInput, PublicFormSignatureInput} from "../../shared/ui/primitives/publicForms";
 import type {FormStatus as FormStatusModel} from "../../shared/forms/types";
 import {publicFormsCopy, publicFormPaymentStatuses, formFeeLabel,
   formFeePayLabel} from "../../content/forms";
@@ -367,7 +367,7 @@ function RecoveryControls({controller, resendLabel, onResend, children}: {
 function FormStep({onSubmit, pending, children}: {
   onSubmit: (event: FormEvent<HTMLFormElement>) => void; pending: boolean; children: ReactNode;
 }) {
-  return <Form onSubmit={onSubmit} pending={pending}><CatchStack gap={12}>{children}</CatchStack></Form>;
+  return <CatchForm onSubmit={onSubmit} pending={pending}><CatchStack gap={12}>{children}</CatchStack></CatchForm>;
 }
 
 function CodeField({controller, id}: {controller: Controller; id: string}) {
@@ -775,19 +775,15 @@ function QuestionField({
     const uploading = upload?.status === "uploading";
     return (
       <QuestionBlock {...common} error={error}>
-        {(question.validation.maxFileCount ?? 1) > 1 ? (
-          // The system file picker takes one file; several go through the form's own picker.
-          <PublicFormFileInput accept={accepted} disabled={uploading} label={label} multiple
-            onFiles={(files) => void onUpload(files.map((file) => ({blob: file, name: file.name})))} status={status} />
-        ) : (
-          <CatchStack gap={6}>
-            <CatchStack align="start">
-              <CatchFilePickerButton accept={accepted} label={label}
-                onChanged={uploading ? null : (file) => { if (file) void onUpload([{blob: file, name: file.name}]); }} />
-            </CatchStack>
-            {status ? <CatchText role="status" tone="secondary" variant="body-small">{status}</CatchText> : null}
+        <CatchStack gap={6}>
+          <CatchStack align="start">
+            <CatchFilePickerButton accept={accepted} label={label} multiple={(question.validation.maxFileCount ?? 1) > 1}
+              onChanged={uploading ? null : (_file, files) => {
+                if (files.length > 0) void onUpload(files.map((file) => ({blob: file, name: file.name})));
+              }} />
           </CatchStack>
-        )}
+          {status ? <CatchText role="status" tone="secondary" variant="body-small">{status}</CatchText> : null}
+        </CatchStack>
         {current.length > 0 ? (
           <CatchStack align="start">
             <CatchButton label={publicFormsCopy.removeUpload} onPressed={() => onChange([])} size="sm" variant="quiet" />
@@ -798,8 +794,7 @@ function QuestionField({
   }
   return (
     <QuestionBlock {...common} error={error}>
-      {/* The system has no signature pad; the form keeps its own. */}
-      <PublicFormSignatureInput
+      <CatchSignatureInput
         clearLabel={publicFormsCopy.clearSignature}
         disabled={upload?.status === "uploading"}
         instruction={publicFormsCopy.signatureInstruction}
