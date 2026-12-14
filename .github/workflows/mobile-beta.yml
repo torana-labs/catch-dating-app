@@ -4,13 +4,27 @@ name: Mobile Beta
 # the Play internal track. It runs nightly when app sources changed since the
 # last successful build, and on demand for any app and platform. Every build is
 # made, verified and uploaded in one job from main by fastlane/Fastfile.
+# GitHub starts scheduled runs here 12-14 hours late, so the on-time
+# dispatcher (infra/cron-dispatcher, #2651) dispatches the nightly at 21:37
+# UTC with `scheduled`, which does exactly what the schedule does. The
+# schedule stays as a fallback and skips when that dispatch already started
+# (tool/ci/scheduled_dispatch_gate.mjs).
 # Operator guide: docs/release_operations.md, "Mobile releases".
+
+run-name: ${{ inputs.scheduled && 'Mobile Beta (scheduled)' || 'Mobile Beta' }}
 
 on:
   schedule:
     - cron: "37 21 * * *" # 03:07 IST
   workflow_dispatch:
     inputs:
+      scheduled:
+        description: >-
+          Run the nightly exactly as the schedule does (both apps and
+          platforms, only when app sources changed since the last build). The
+          on-time dispatcher sets this; the other inputs are then ignored.
+        type: boolean
+        default: false
       app:
         description: App to build
         type: choice
@@ -39,9 +53,42 @@ env:
   PLAY_ROLES: consumer host
 
 jobs:
+  # A scheduled run is the fallback: it skips when the on-time dispatch for
+  # its cron occurrence already started.
+  on-time:
+    name: Skip if dispatched on time
+    if: ${{ github.event_name == 'schedule' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: read
+    outputs:
+      run: ${{ steps.gate.outputs.run }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            tool/ci
+            .github/actions/load-toolchain
+      - id: toolchain
+        uses: ./.github/actions/load-toolchain
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: ${{ steps.toolchain.outputs.node-version }}
+      - id: gate
+        name: Run only if no on-time dispatch started
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node tool/ci/scheduled_dispatch_gate.mjs --workflow mobile-beta.yml --title "Mobile Beta (scheduled)"
+
   plan:
     name: Decide what to build
-    if: ${{ github.ref == 'refs/heads/main' }}
+    needs: on-time
+    if: >-
+      ${{ !cancelled() && github.ref == 'refs/heads/main' &&
+        (github.event_name != 'schedule' || needs.on-time.outputs.run == 'true') }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -60,21 +107,31 @@ jobs:
           persist-credentials: false
       - id: plan
         env:
-          APP: ${{ inputs.app || 'both' }}
-          PLATFORM: ${{ inputs.platform || 'both' }}
-          ANDROID_UPLOAD: ${{ github.event_name != 'workflow_dispatch' || inputs.android_upload }}
-          EVENT_NAME: ${{ github.event_name }}
+          # The on-time dispatch (`scheduled`) runs exactly as the schedule does.
+          APP: ${{ !inputs.scheduled && inputs.app || 'both' }}
+          PLATFORM: ${{ !inputs.scheduled && inputs.platform || 'both' }}
+          ANDROID_UPLOAD: ${{ github.event_name != 'workflow_dispatch' || inputs.scheduled || inputs.android_upload }}
+          NIGHTLY: ${{ github.event_name == 'schedule' || inputs.scheduled }}
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           if [[ "$APP" == both ]]; then roles='["consumer","host"]'; else roles="[\"$APP\"]"; fi
           ios=$([[ "$PLATFORM" != android ]] && echo true || echo false)
           android=$([[ "$PLATFORM" != ios ]] && echo true || echo false)
-          if [[ "$EVENT_NAME" == schedule ]]; then
+          if [[ "$NIGHTLY" == true ]]; then
             # Nightly builds only when something that reaches the apps changed
-            # since the last successful nightly or manual build.
-            last="$(gh run list --repo "$GITHUB_REPOSITORY" --workflow mobile-beta.yml --branch main \
-              --status success --limit 1 --json headSha --jq '.[0].headSha // ""')"
+            # since the last successful nightly or manual build. A scheduled
+            # run its on-time dispatch made redundant built nothing (its plan
+            # job was skipped), so it is not that build.
+            runs="$(gh run list --repo "$GITHUB_REPOSITORY" --workflow mobile-beta.yml --branch main \
+              --status success --limit 10 --json databaseId,headSha --jq '.[] | "\(.databaseId) \(.headSha)"')"
+            last=""
+            while read -r id sha; do
+              [[ -n "$id" ]] || continue
+              planned="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$id/jobs?per_page=100" \
+                --jq '[.jobs[] | select(.name == "Decide what to build") | .conclusion][0] // ""')"
+              if [[ "$planned" != skipped ]]; then last="$sha"; break; fi
+            done <<<"$runs"
             if [[ -n "$last" ]] && git cat-file -e "$last^{commit}" 2>/dev/null &&
                git diff --quiet "$last" HEAD -- apps lib packages assets firebase/prod pubspec.yaml pubspec.lock \
                  tool/env/dart_defines/prod.json tool/app_targets.json tool/flutter_with_env.sh fastlane Gemfile Gemfile.lock; then
