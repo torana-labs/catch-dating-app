@@ -16,7 +16,6 @@ import '../../support/widgetbook_harness.dart';
   path: '[Core catalog]/Sheets and footers',
 )
 Widget catchDockCatalogStates(BuildContext context) {
-  final t = CatchTokens.of(context);
   return WidgetbookCatalogFrame(
     title: 'CatchDock',
     catalogId: 'catch.bottom_action',
@@ -49,7 +48,7 @@ Widget catchDockCatalogStates(BuildContext context) {
           primary: CatchDockAction(
             label: 'Book spot',
             onPressed: widgetbookNoop,
-            accentColor: t.primary,
+            emphasis: CatchDockActionEmphasis.accent,
           ),
           summary: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
