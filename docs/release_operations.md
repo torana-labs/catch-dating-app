@@ -2715,8 +2715,8 @@ default in `tool/ci/cron_watchdog.mjs`. To watch another schedule, add it to
 CI efficiency is measured every week instead of reconstructed by hand (owner
 decision, 15 Nov 2026). `CI metrics` (`.github/workflows/ci-metrics.yml`,
 driven by `tool/ci/ci_metrics.mjs`) runs on Mondays at 03:17 UTC and on
-dispatch. It reads the last seven days of main CI runs and posts one comment
-to the open "Weekly CI metrics" issue:
+dispatch. It reads the last seven days of main CI runs and writes one report
+to the run's step summary:
 
 - minutes from run start to the Required CI result (p50, p90) and job minutes
   per run (Linux and macOS, each job rounded up as GitHub bills), for pull
@@ -2726,10 +2726,15 @@ to the open "Weekly CI metrics" issue:
 - peak concurrent Linux and macOS jobs, and the Required CI failure rate;
 - flaky jobs: a job that failed and then passed on a re-run of the same run.
 
-Each comment embeds its numbers, so the next one shows the change against the
-previous week. It is report-only and needs only `actions: read` and
-`issues: write`. To preview locally:
-`GITHUB_REPOSITORY=torana-labs/catch-dating-app node tool/ci/ci_metrics.mjs --dry-run`.
+Open the latest `CI metrics` run to read it. The run also keeps the report, as
+Markdown and JSON, in its `ci-metrics` artifact for 90 days; the next run reads
+the newest earlier artifact, so each report shows the change against the
+previous one. Docs hold information and Issues hold to-dos, so the report is
+not posted to an issue. It is report-only and needs only `actions: read`,
+`contents: read` and `pull-requests: read` (the merged pull request count reads
+the pull request list). To preview locally, which prints the report and writes
+`build/ci/ci-metrics/`:
+`GITHUB_REPOSITORY=torana-labs/catch-dating-app node tool/ci/ci_metrics.mjs`.
 
 ### Test selection miss report
 
