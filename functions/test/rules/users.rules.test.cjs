@@ -118,7 +118,15 @@ describe("firestore.rules", () => {
       );
     });
 
-    it("enforces profile age preference bounds on create", async () => {
+    // The Filters screen and its stored age range retired in #1129: new
+    // builds omit the range, released builds still send it.
+    it("allows profile create without the retired age range", async () => {
+      await assertSucceeds(
+        setDoc(doc(authedDb("runner-4"), "users", "runner-4"), userProfile()),
+      );
+    });
+
+    it("enforces retired age range bounds when a released build sends them", async () => {
       await assertSucceeds(
         setDoc(
           doc(authedDb("runner-1"), "users", "runner-1"),

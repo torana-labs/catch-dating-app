@@ -488,7 +488,8 @@ service cloud.firestore {
           'city',
           'latitude',
           'longitude',
-          // Matching
+          // Matching. The age range went with the Filters screen (#1129);
+          // released builds still send it, so it stays tolerated.
           'interestedInGenders',
           'minAgePreference', 'maxAgePreference',
           // Background
@@ -519,7 +520,7 @@ service cloud.firestore {
           'profileComplete', 'profilePrompts',
           'firstName', 'lastName',
           'profilePhotos',
-          'interestedInGenders', 'minAgePreference', 'maxAgePreference',
+          'interestedInGenders',
           'languages', 'activityPreferences',
           'prefsNewCatches', 'prefsMessages', 'prefsEventReminders',
           'prefsRunStatusUpdates', 'prefsOrganizerUpdates',
@@ -554,12 +555,14 @@ service cloud.firestore {
         // Matching
         && data.interestedInGenders is list
         && data.interestedInGenders.size() <= 8
-        && data.minAgePreference is number
-        && data.minAgePreference >= 18
-        && data.minAgePreference <= 99
-        && data.maxAgePreference is number
-        && data.maxAgePreference >= 18
-        && data.maxAgePreference <= 99
+        && (!('minAgePreference' in data) || (
+          data.minAgePreference is number
+          && data.minAgePreference >= 18
+          && data.minAgePreference <= 99))
+        && (!('maxAgePreference' in data) || (
+          data.maxAgePreference is number
+          && data.maxAgePreference >= 18
+          && data.maxAgePreference <= 99))
         // Background
         && optionalHeightCm(data, 'height')
         && optionalString(data, 'occupation')

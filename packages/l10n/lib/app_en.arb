@@ -6518,48 +6518,6 @@
     "x-owner": "product",
     "x-surface": "swipes.presentation.event_recap_screen"
   },
-  "swipesFiltersScreenTitleFilters": "Filters",
-  "@swipesFiltersScreenTitleFilters": {
-    "description": "Product copy used by lib/swipes/presentation/filters_screen.dart (title).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "swipes.presentation.filters_screen"
-  },
-  "swipesFiltersScreenTooltipCloseFilters": "Close filters",
-  "@swipesFiltersScreenTooltipCloseFilters": {
-    "description": "Product copy used by lib/swipes/presentation/filters_screen.dart (tooltip).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "swipes.presentation.filters_screen"
-  },
-  "swipesFiltersScreenLabelReset": "Reset",
-  "@swipesFiltersScreenLabelReset": {
-    "description": "Product copy used by lib/swipes/presentation/filters_screen.dart (label).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "swipes.presentation.filters_screen"
-  },
-  "swipesFiltersScreenTitleAge": "Age",
-  "@swipesFiltersScreenTitleAge": {
-    "description": "Product copy used by lib/swipes/presentation/filters_screen.dart (title).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "swipes.presentation.filters_screen"
-  },
-  "swipesFiltersScreenTitleInterestedIn": "Interested in",
-  "@swipesFiltersScreenTitleInterestedIn": {
-    "description": "Product copy used by lib/swipes/presentation/filters_screen.dart (title).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "swipes.presentation.filters_screen"
-  },
-  "swipesFiltersScreenLabelApplyFilters": "Apply filters",
-  "@swipesFiltersScreenLabelApplyFilters": {
-    "description": "Product copy used by lib/swipes/presentation/filters_screen.dart (label).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "swipes.presentation.filters_screen"
-  },
   "swipesCatchProfileViewLabelPace": "PACE",
   "@swipesCatchProfileViewLabelPace": {
     "description": "Product copy used by lib/swipes/shared/profile_surface/catch_profile_view.dart (label).",
@@ -14638,17 +14596,6 @@
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "public_profile.presentation.public_profile_screen"
-  },
-  "swipesFiltersScreenVisiblecopyRoundFormatpreferredmatchage": "{round} – {formatPreferredMatchAge}",
-  "@swipesFiltersScreenVisiblecopyRoundFormatpreferredmatchage": {
-    "description": "Product copy used by lib/swipes/presentation/filters_screen.dart (visibleCopy).",
-    "placeholders": {
-      "round": {},
-      "formatPreferredMatchAge": {}
-    },
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "swipes.presentation.filters_screen"
   },
   "swipesCatchProfileViewVisiblecopyRunningRhythm": "Running rhythm",
   "@swipesCatchProfileViewVisiblecopyRunningRhythm": {
@@ -29088,8 +29035,6 @@
   "@afterEventStayInTouchTitle": {"description": "Section title for picking people to see again.", "x-audience": "consumer", "x-owner": "product", "x-surface": "swipes.presentation.event_recap_screen"},
   "afterEventStayInTouchBody": "Pick anyone you’d like to see again. Only you see your picks. If someone picks you too, you can message each other.",
   "@afterEventStayInTouchBody": {"description": "How picks work, under Stay in touch.", "x-audience": "consumer", "x-owner": "product", "x-surface": "swipes.presentation.event_recap_screen"},
-  "afterEventFilters": "Filters",
-  "@afterEventFilters": {"description": "Section action opening the people filters.", "x-audience": "consumer", "x-owner": "product", "x-surface": "swipes.presentation.event_recap_screen"},
   "afterEventPeopleCount": "{count, plural, =1{1 person from {eventTitle}, by your filters} other{{count} people from {eventTitle}, by your filters}}",
   "@afterEventPeopleCount": {"description": "How many people are listed to pick from.", "placeholders": {"count": {"type": "int"}, "eventTitle": {"type": "String"}}, "x-audience": "consumer", "x-owner": "product", "x-surface": "swipes.presentation.event_recap_screen"},
   "afterEventPicksOpenUntil": "Picks open until {time}",

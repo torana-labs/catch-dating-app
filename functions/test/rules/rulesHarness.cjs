@@ -299,8 +299,6 @@ function userProfile(overrides = {}) {
     latitude: null,
     longitude: null,
     interestedInGenders: ["man"],
-    minAgePreference: 24,
-    maxAgePreference: 34,
     height: null,
     occupation: null,
     company: null,
