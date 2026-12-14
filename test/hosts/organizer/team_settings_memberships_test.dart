@@ -118,7 +118,7 @@ void main() {
       );
 
       expect(find.text('Tell me when'), findsOneWidget);
-      expect(find.text('+91 98201 ·····'), findsOneWidget);
+      expect(find.text('+91 90000 ·····'), findsOneWidget);
       expect(
         find.text('Lantern Lane Social, Harbour Quiz League'),
         findsOneWidget,
