@@ -7936,9 +7936,9 @@
     "x-owner": "product",
     "x-surface": "onboarding.presentation.pages.welcome_page"
   },
-  "onboardingWelcomePageTextCatch": "Outmore",
+  "onboardingWelcomePageTextCatch": "Get",
   "@onboardingWelcomePageTextCatch": {
-    "description": "Product copy used by lib/onboarding/presentation/pages/welcome_page.dart (Text).",
+    "description": "Lead verb of every welcome reel line (\"Get running.\", landing on \"Get out more.\"). The static splash mark uses the brand name instead.",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "onboarding.presentation.pages.welcome_page"

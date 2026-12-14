@@ -1,7 +1,6 @@
 import 'dart:math' as math;
 
 import 'package:catch_dating_app/pages/start/onboarding_welcome_body.dart';
-import 'package:catch_kernel/brand.dart';
 import 'package:catch_platform/analytics/app_analytics.dart';
 import 'package:catch_platform/startup/startup_animation_scope.dart';
 import 'package:catch_platform/theme/app_theme.dart';
@@ -88,9 +87,9 @@ void main() {
       );
       final focusText = tester.widget<Text>(focusTextFinder);
       final rootSpan = focusText.textSpan! as TextSpan;
-      expect(rootSpan.toPlainText(), '${Brand.name} the sunset 5K.');
+      expect(rootSpan.toPlainText(), 'Get out more.');
       expect((rootSpan.children![1] as TextSpan).text, ' ');
-      expect((rootSpan.children!.last as TextSpan).text, 'the sunset 5K.');
+      expect((rootSpan.children!.last as TextSpan).text, 'out more.');
       expect(focusText.maxLines, 1);
       expect(
         focusText.style!.fontVariations,
@@ -159,7 +158,7 @@ void main() {
           matching: find.byKey(WelcomeFocusText.textKey),
         );
         final text = tester.widget<Text>(textFinder);
-        expect(text.textSpan!.toPlainText(), startsWith('${Brand.name} '));
+        expect(text.textSpan!.toPlainText(), startsWith('Get '));
         expect(
           tester.getTopLeft(lockupFinder).dy,
           closeTo(CatchWelcomeTokens.welcomeReelCatchTopFor(padding), 0.1),
@@ -231,7 +230,7 @@ void main() {
               .widget<Text>(find.byKey(WelcomeFocusText.textKey))
               .textSpan!
               .toPlainText(),
-          '${Brand.name} the sunset 5K.',
+          'Get out more.',
         );
         expect(tester.takeException(), isNull);
       }
