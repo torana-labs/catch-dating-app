@@ -494,7 +494,15 @@ export async function buildUnreadMessagePlan({
   const matchId = matchIdFor(fromUser.uid, toUser.uid);
   const matchSnap = await db.collection("matches").doc(matchId).get();
   if (!matchSnap.exists) {
-    throw new Error(`Missing matches/${matchId}. Event match-phones first.`);
+    throw new Error(`Missing matches/${matchId}. Run match-phones first.`);
+  }
+  // A real chat between the two testers is theirs: demo tooling writes only
+  // into a match demo tooling created, as Suvbot's tester match does.
+  if (!isDemoOwned(matchSnap.data())) {
+    throw new Error(
+      `matches/${matchId} is a real chat, not a demo match. ` +
+      "create-unread-message writes only into demo matches."
+    );
   }
   const operationId = demoOperationId({
     command: "unread_message",
@@ -1113,6 +1121,47 @@ export async function buildLaunchCleanupPlan({
         !belongsToKeptSeed(data, doc.id, keepSeedPrefixes) &&
         !hasDemoPrefix(userDoc.id, keepSeedPrefixes)) {
         paths.add(doc.ref.path);
+      }
+    }
+  }
+
+  // Suvbot grants are keyed by a real tester's uid, so only their demo
+  // marker says a run wrote them. A grant a removed run wrote goes with it,
+  // so its demo actions stop with the world; a kept seed's grant, or one no
+  // demo run wrote, stays.
+  const grants = await db.collection(SUVBOT_ACCESS_COLLECTION).get();
+  for (const doc of grants.docs) {
+    const data = doc.data();
+    if (isDemoOwned(data) &&
+      !belongsToKeptSeed(data, doc.id, keepSeedPrefixes)) {
+      paths.add(doc.ref.path);
+    }
+  }
+
+  // A removed manifest's listed documents go too, which reaches collections
+  // the scan above does not. Each one is read again first and goes only while
+  // it is still demo-owned, so a real write that reused an id stays.
+  const listed = new Set();
+  for (const collectionName of ["seedEvents", DEMO_MANIFEST_COLLECTION]) {
+    const manifests = await db.collection(collectionName).get();
+    for (const manifest of manifests.docs) {
+      if (!paths.has(manifest.ref.path)) continue;
+      const manifestPaths = manifest.data().paths;
+      if (!Array.isArray(manifestPaths)) continue;
+      for (const docPath of manifestPaths) {
+        if (typeof docPath === "string" && !paths.has(docPath)) {
+          listed.add(docPath);
+        }
+      }
+    }
+  }
+  for (const chunk of chunks([...listed].sort(), 100)) {
+    const snaps = await Promise.all(chunk.map((docPath) => db.doc(docPath).get()));
+    for (const [index, snap] of snaps.entries()) {
+      const data = snap.data();
+      if (snap.exists && isDemoOwned(data) &&
+        !belongsToKeptSeed(data, snap.id, keepSeedPrefixes)) {
+        paths.add(chunk[index]);
       }
     }
   }
