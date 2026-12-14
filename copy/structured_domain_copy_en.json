@@ -583,7 +583,7 @@
       "description": "Event Success library copy for dinner.antiPatterns."
     },
     "library.dinner.antiPatterns.3": {
-      "value": "Do not make the table plan feel like a verdict on chemistry.",
+      "value": "Do not make the table plan feel like a verdict on anyone.",
       "description": "Event Success library copy for dinner.antiPatterns."
     },
     "library.dinner.antiPatterns.4": {
@@ -811,7 +811,7 @@
       "description": "Event Success library copy for hostLedSocial.wiringNotes."
     },
     "library.algorithmicMixer.title.1": {
-      "value": "Singles Mixer",
+      "value": "Clue Mixer",
       "description": "Event Success library copy for algorithmicMixer.title."
     },
     "library.algorithmicMixer.summary.1": {
@@ -819,7 +819,7 @@
       "description": "Event Success library copy for algorithmicMixer.summary."
     },
     "library.algorithmicMixer.attendeePromise.1": {
-      "value": "The event has a shared ritual, but chemistry is still yours to judge.",
+      "value": "The event has a shared ritual, but who you click with is still yours to judge.",
       "description": "Event Success library copy for algorithmicMixer.attendeePromise."
     },
     "library.algorithmicMixer.hostPromise.1": {
@@ -827,7 +827,7 @@
       "description": "Event Success library copy for algorithmicMixer.hostPromise."
     },
     "library.algorithmicMixer.rationale.1": {
-      "value": "Needs enough density for matching but not so many that reveal loses intimacy.",
+      "value": "Needs enough people for good pairings but not so many that the reveal loses its personal feel.",
       "description": "Event Success library copy for algorithmicMixer.rationale."
     },
     "library.algorithmicMixer.title.2": {
@@ -879,7 +879,7 @@
       "description": "Event Success library copy for algorithmicMixer.attendeeExperience."
     },
     "library.algorithmicMixer.antiPatterns.1": {
-      "value": "Do not sell compatibility as a guarantee of spark.",
+      "value": "Do not sell compatibility as a promise that people will click.",
       "description": "Event Success library copy for algorithmicMixer.antiPatterns."
     },
     "library.algorithmicMixer.antiPatterns.2": {
@@ -1151,7 +1151,7 @@
       "description": "Event Success modules copy for compatibilityQuestionnaire.attendeePromise."
     },
     "modules.compatibilityQuestionnaire.hostPromise.1": {
-      "value": "Creates reveal clues and optional pairing context without promising chemistry.",
+      "value": "Creates reveal clues and optional pairing context without promising that anyone will click.",
       "description": "Event Success modules copy for compatibilityQuestionnaire.hostPromise."
     },
     "modules.compatibilityQuestionnaire.setupSteps.1": {
@@ -1167,7 +1167,7 @@
       "description": "Event Success modules copy for compatibilityQuestionnaire.setupSteps."
     },
     "modules.compatibilityQuestionnaire.riskControls.1": {
-      "value": "Avoid implying Outmore can predict chemistry.",
+      "value": "Avoid implying Outmore can predict who will get along.",
       "description": "Event Success modules copy for compatibilityQuestionnaire.riskControls."
     },
     "modules.compatibilityQuestionnaire.riskControls.2": {
@@ -1243,7 +1243,7 @@
       "description": "Event Success modules copy for decomposedFeedback.attendeePromise."
     },
     "modules.decomposedFeedback.hostPromise.1": {
-      "value": "Separates welcome, balance, structure, safety, and chemistry.",
+      "value": "Separates welcome, balance, structure, safety, and rapport.",
       "description": "Event Success modules copy for decomposedFeedback.hostPromise."
     },
     "modules.decomposedFeedback.setupSteps.1": {
@@ -1263,7 +1263,7 @@
       "description": "Event Success modules copy for hostAnalytics.attendeePromise."
     },
     "modules.hostAnalytics.hostPromise.1": {
-      "value": "Turns check-in, mixing, crushes, reviews, and repeats into advice.",
+      "value": "Turns check-in, mixing, mutual interest, reviews, and repeats into advice.",
       "description": "Event Success modules copy for hostAnalytics.hostPromise."
     },
     "modules.hostAnalytics.setupSteps.1": {

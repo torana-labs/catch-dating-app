@@ -34,7 +34,7 @@ abstract final class EventSuccessQuestionnairePackLibrary {
           ),
           EventSuccessCompatibilityOption(
             id: 'event_energy_quiet_chemistry',
-            label: 'Quiet chemistry',
+            label: 'A quieter, deeper chat',
           ),
           EventSuccessCompatibilityOption(
             id: 'event_energy_new_people',
@@ -113,12 +113,12 @@ abstract final class EventSuccessQuestionnairePackLibrary {
 
   static const flirty = EventSuccessQuestionnairePack(
     id: flirtyId,
-    title: 'Flirty',
-    subtitle: 'More playful prompts for explicitly dating-forward events.',
+    title: 'Playful',
+    subtitle: 'Lighter, high-energy prompts for lively social events.',
     questions: <EventSuccessCompatibilityQuestion>[
       EventSuccessCompatibilityQuestion(
         id: 'flirty_energy',
-        prompt: 'The kind of spark I enjoy is',
+        prompt: 'The conversations I enjoy most are',
         options: <EventSuccessCompatibilityOption>[
           EventSuccessCompatibilityOption(
             id: 'flirty_energy_banter',
@@ -126,7 +126,7 @@ abstract final class EventSuccessQuestionnairePackLibrary {
           ),
           EventSuccessCompatibilityOption(
             id: 'flirty_energy_slow_burn',
-            label: 'A slow burn',
+            label: 'Ones that build slowly',
           ),
           EventSuccessCompatibilityOption(
             id: 'flirty_energy_playful_challenge',
