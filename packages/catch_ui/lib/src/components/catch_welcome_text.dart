@@ -44,13 +44,11 @@ class CatchWelcomeText extends StatelessWidget {
       child: SizedBox(
         height: CatchWelcomeTokens.welcomeReelRowHeight,
         width: double.infinity,
-        child: OverflowBox(
-          alignment: Alignment.topCenter,
-          maxWidth: double.infinity,
-          maxHeight: double.infinity,
-          child: Baseline(
-            baseline: CatchWelcomeTokens.welcomeLineBaselineInRow,
-            baselineType: TextBaseline.alphabetic,
+        child: Baseline(
+          baseline: CatchWelcomeTokens.welcomeLineBaselineInRow,
+          baselineType: TextBaseline.alphabetic,
+          child: SizedBox(
+            width: double.infinity,
             child: Text.rich(
               key: textKey,
               TextSpan(
