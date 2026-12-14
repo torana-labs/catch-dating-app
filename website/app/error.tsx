@@ -12,7 +12,7 @@ import {PageShell, PublicSiteFooter, PublicSiteHeader, WebsitePageMain} from "..
 export default function PublicRouteError({error}: {error: Error}) {
   useEffect(() => reportCaughtError(error), [error]);
   return <PublicProviders pathname="/" catalog={{listings: [], readAt: 0}} live={false}>
-    <PageShell pageClassName="not-found-page">
+    <PageShell>
       <PublicSiteHeader />
       <WebsitePageMain id="top">
         <CatchPageBody as="section" aria-labelledby="public-route-error-title" constrainToContentWidth gutter role="alert">

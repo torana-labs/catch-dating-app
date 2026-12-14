@@ -26,7 +26,7 @@ const bytes = new TextEncoder().encode("Name,Ticket,Amount\nAnanya Rao,General,4
 function ToolAt({width, deps}: {width: 390 | 1280; deps: PastSalesToolDeps}) {
   return (
     <div style={{margin: "0 auto", width}}>
-      <PageShell pageClassName="home-page">
+      <PageShell>
         {providePastSalesDeps({readFile: async () => bytes, today: () => "2026-11-20", ...deps}, <PlaybookPage captures={marketingCaptures} page={page} />)}
       </PageShell>
     </div>

@@ -1,2 +1,0 @@
-/* Server-rendered content remains visible with scripting disabled. */
-[data-reveal] { opacity: 1; transform: none; }

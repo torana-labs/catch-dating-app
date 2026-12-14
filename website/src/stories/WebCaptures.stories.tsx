@@ -17,7 +17,7 @@ type Story = StoryObj<typeof meta>;
 /** /join/: a booked guest checks in with their phone number, no app needed. */
 export const JoinPhoneCheckIn: Story = {
   render: () => (
-    <PageShell pageClassName="event-runtime-page">
+    <PageShell>
       <EventRuntimeView controller={eventRuntimePhoneEntry} />
     </PageShell>
   ),

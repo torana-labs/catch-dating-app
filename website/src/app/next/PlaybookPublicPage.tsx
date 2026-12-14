@@ -7,7 +7,6 @@ import {publicJsonLd} from "../../shared/next/publicJsonLd";
 import {PageShell} from "../../shared/site";
 import {useLocation} from "react-router";
 import {marketingCaptures} from "../marketingCaptures";
-import {pageClassFor} from "../pageMeta";
 import {useHashScroll, useMarketingAnalytics} from "../usePageLifecycle";
 
 /**
@@ -22,7 +21,7 @@ export function PlaybookPublicPage({page, canonicalPath}: {page: PlaybookPageDoc
   useMarketingAnalytics("playbook", location.pathname);
   const structured = playbookStructuredData(page, canonicalPath);
   return (
-    <PageShell pageClassName={pageClassFor("playbook")}>
+    <PageShell>
       {structured ? <script type="application/ld+json" dangerouslySetInnerHTML={{__html: publicJsonLd(structured)}} /> : null}
       <PlaybookPage captures={marketingCaptures} page={page} />
       <MarketingConsentBanner serverRendered />

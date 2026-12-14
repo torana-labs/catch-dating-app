@@ -13,7 +13,6 @@ import {BrowserRouter, Navigate, Route, Routes, useLocation, useNavigate, usePar
 import {
   cityForPath,
   getPageKey,
-  pageClassFor,
   pageMeta,
   pageMetaForEvent,
   pageMetaForListingRequestsPath,
@@ -26,7 +25,6 @@ import {
   useDocumentMeta,
   useHashScroll,
   useMarketingAnalytics,
-  useRevealAnimations,
 } from "./usePageLifecycle";
 import {isOrganizerSearchPath, marketingRoutePaths} from "./routeRegistry";
 import {MarketingConsentBanner} from "../features/marketing/MarketingConsentBanner";
@@ -321,7 +319,7 @@ function CanonicalMarketingRouteShell() {
   useDocumentMeta(meta);
 
   return (
-    <PageShell pageClassName={pageClassFor(page)}>
+    <PageShell>
       <RouteChunkRecovery>
       <Suspense fallback={<RouteLoadingState />}>
         <RouteLifecycleEffects
@@ -592,7 +590,6 @@ function RouteLifecycleEffects({
   routeKey: string;
   hash: string;
 }) {
-  useRevealAnimations(page, routeKey);
   useHashScroll(page, hash);
   return null;
 }

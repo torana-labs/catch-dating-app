@@ -28,7 +28,7 @@ export const PageShellStory: Story = {
     },
   },
   render: () => (
-    <PageShell pageClassName="home-page">
+    <PageShell>
       <WebsitePageMain aria-label="Storybook page shell preview">
         <CatchPageBody constrainToContentWidth gutter>
           <CatchStack gap={8}>

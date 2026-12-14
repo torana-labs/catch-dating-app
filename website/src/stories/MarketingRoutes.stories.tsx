@@ -2,7 +2,6 @@ import type {Meta, StoryObj} from "@storybook/react-vite";
 import {consumerHomeStoryListings} from "./fixtures/consumerHome";
 import {publicEventListingsContext} from "../features/organizers/usePublicEventListingsController";
 import {MemoryRouter} from "react-router";
-import {useRevealAnimations} from "../app/usePageLifecycle";
 import {ClaimPage} from "../features/claims/ClaimPage";
 import {emptyClaimRouteState} from "../features/claims/claimRouting";
 import {marketingCaptures} from "../app/marketingCaptures";
@@ -92,7 +91,7 @@ export const EventRuntime: Story = {
     },
   },
   render: () => (
-    <PageShell pageClassName="event-runtime-page">
+    <PageShell>
       <EventRuntimeView controller={eventRuntimePhoneEntry} />
     </PageShell>
   ),
@@ -174,7 +173,7 @@ export const Claim: Story = {
 function NotFoundAt({width}: {width: 390 | 1280}) {
   return (
     <div style={{margin: "0 auto", width}}>
-      <PageShell pageClassName="not-found-page">
+      <PageShell>
         <NotFoundPage />
       </PageShell>
     </div>
@@ -406,12 +405,10 @@ export const EventDetailBare: Story = {
 const analyticsListing = organizerListingAt("planning");
 
 function EventDetailRouteStory({page}: {page: EventPageData}) {
-  useRevealAnimations("event_detail", page.eventId);
   return <EventDetailPage listing={analyticsListing} page={page} />;
 }
 
 function OrganizerListingRouteStory({listing}: {listing: HostListing}) {
-  useRevealAnimations("listing", listing.id);
   return <HostListingPage listing={listing} />;
 }
 
@@ -425,7 +422,7 @@ function requireListing(id: string): HostListing {
 
 function LegalStoryPage({pageKey}: {pageKey: PublishedLegalPageKey}) {
   return (
-    <PageShell pageClassName="legal-page">
+    <PageShell>
       <LegalPage
         page={publishedLegalContent.pages[pageKey]}
         effectiveDate={publishedLegalContent.effectiveDate}

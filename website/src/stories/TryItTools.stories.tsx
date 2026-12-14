@@ -47,7 +47,7 @@ const never = () => new Promise<void>(() => undefined);
 function ToolAt({width, tool, deps}: {width: 390 | 1280; tool: keyof typeof pages; deps: TryItToolDeps}) {
   return (
     <div style={{margin: "0 auto", width}}>
-      <PageShell pageClassName="home-page">
+      <PageShell>
         {provideTryItDeps(deps, <PlaybookPage captures={marketingCaptures} page={pages[tool]} />)}
       </PageShell>
     </div>
