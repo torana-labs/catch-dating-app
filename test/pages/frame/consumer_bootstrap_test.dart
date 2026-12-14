@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:catch_dating_app/pages/frame/app_bootstrap.dart';
 import 'package:catch_dating_app/pages/frame/consumer_bootstrap.dart';
 import 'package:catch_dating_app/pages/start/onboarding_welcome_body.dart';
+import 'package:catch_kernel/brand.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/theme/app_theme.dart';
@@ -100,7 +101,7 @@ void main() {
     await _pumpConsumerBootstrap(tester);
 
     expect(find.text('Initialized app'), findsNothing);
-    expect(find.text('Catch the sunset 5K.'), findsOneWidget);
+    expect(find.text('Get out more.'), findsOneWidget);
     expect(nativeHandoffs, 1);
 
     initialization.complete();
@@ -205,7 +206,7 @@ void main() {
 
     expect(firstFrames, 1);
     expect(completions, 1);
-    expect(find.text('Catch the sunset 5K.'), findsOneWidget);
+    expect(find.text('Get out more.'), findsOneWidget);
     expect(
       find.widgetWithText(CatchButton, 'Continue with phone'),
       findsNothing,
@@ -259,8 +260,8 @@ void main() {
         matching: find.byKey(WelcomeFocusText.textKey),
       ),
     );
-    expect(staticText.textSpan!.toPlainText(), 'Catch_');
-    expect(reelText.textSpan!.toPlainText(), startsWith('Catch '));
+    expect(staticText.textSpan!.toPlainText(), '${Brand.name}_');
+    expect(reelText.textSpan!.toPlainText(), startsWith('Get '));
     expect(tester.takeException(), isNull);
   });
 }

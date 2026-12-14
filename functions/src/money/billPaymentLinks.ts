@@ -2,6 +2,7 @@ import {createHash} from "node:crypto";
 import type Razorpay from "razorpay";
 import type {OrganizerBillDocument} from
   "../shared/generated/firestoreAdminTypes";
+import {BRAND} from "../shared/generated/brand";
 
 /**
  * Razorpay payment links for organizer bills and tools-only purchases, on
@@ -76,7 +77,8 @@ export function razorpayBillPaymentLinks(razorpay: Razorpay,
       const link = await razorpay.paymentLink.create({
         amount: bill.totalMinor, currency: "INR", accept_partial: false,
         reference_id: billLinkReference(bill.invoiceNumber, projectId),
-        description: `Catch bill ${bill.invoiceNumber} for ${bill.month}`,
+        description:
+          `${BRAND.name} bill ${bill.invoiceNumber} for ${bill.month}`,
         customer: {name: bill.organizerName},
         notes: {catchBillId: bill.billId, catchProject: projectId},
         reminder_enable: false,
@@ -91,7 +93,7 @@ export function razorpayBillPaymentLinks(razorpay: Razorpay,
         amount: input.amountMinor, currency: "INR", accept_partial: false,
         reference_id: planLinkReference(input.organizerId, projectId,
           input.nowMillis),
-        description: "Catch tools-only plan: first billing cycle",
+        description: `${BRAND.name} tools-only plan: first billing cycle`,
         customer: {name: input.organizerName.slice(0, 100)},
         notes: {catchPlanOrganizerId: input.organizerId,
           catchProject: projectId},

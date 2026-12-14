@@ -33,7 +33,7 @@ describe("CatchQrCode", () => {
   });
 
   it("draws the three finder patterns", () => {
-    const {extent, path} = qrModulePath("https://catchdates.com/app");
+    const {extent, path} = qrModulePath("https://joinoutmore.com/app");
     const grid = modulesFromPath(path, extent);
     const count = extent - 4;
     for (const [top, left] of [[2, 2], [2, count - 5], [count - 5, 2]]) {
@@ -45,7 +45,7 @@ describe("CatchQrCode", () => {
   });
 
   it("encodes the UTF-8 bytes, not the encoder's Latin-1 truncation", () => {
-    const value = "https://catchdates.com/मुंबई";
+    const value = "https://joinoutmore.com/मुंबई";
     const bytes = String.fromCharCode(...new TextEncoder().encode(value));
     const expected = qrcode(0, "M");
     expected.addData(bytes, "Byte");
@@ -56,7 +56,7 @@ describe("CatchQrCode", () => {
     expect(grid.slice(2, -2).map((row) => row.slice(2, -2))).toEqual(
       Array.from({length: extent - 4}, (_, row) => Array.from({length: extent - 4}, (_, column) => expected.isDark(row, column))),
     );
-    expect(path).not.toBe(qrModulePath("https://catchdates.com/").path);
+    expect(path).not.toBe(qrModulePath("https://joinoutmore.com/").path);
   });
 
   it("reads as one labelled image at the requested size", () => {

@@ -3511,7 +3511,7 @@ Layout only, deleted with the screen:
 **`test/pages/event/event_share_card_test.dart`** — behaviour · subject `lib/pages/event/event_share_card.dart` · decided by rules
 
 - `parts` exports an event invite as a png with the event link
-- `parts` uses a personal invite URL and records only share intent
+- `parts` uses a personal invite URL
 
 **`test/events/event_viewer_state_provider_test.dart`** — behaviour · subject `lib/pages/event/widgets/event_detail_dock.dart`, `lib/contexts/bookings/actions/event_booking_controller.dart` · decided by rules
 

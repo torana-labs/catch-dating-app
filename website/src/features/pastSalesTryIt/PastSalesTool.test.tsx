@@ -2,7 +2,7 @@ import {QueryClient, QueryClientProvider} from "@tanstack/react-query";
 import {cleanup, fireEvent, render as renderInto, within} from "@testing-library/react";
 import {StrictMode, type ReactNode} from "react";
 import {afterEach, describe, expect, it, vi} from "vitest";
-import {applyBrand} from "@content/brand";
+import {applyBrand, brand} from "@content/brand";
 import {pastSalesTryItCopy as copy} from "@content/pastSalesTryIt";
 import reportsPage from "@content/playbook/pages/product/reports.json";
 import {validatedPlaybookPage, type PlaybookLeadForm} from "@content/playbook/playbookContract";
@@ -42,7 +42,7 @@ describe("Reports' export upload", () => {
     expect(band.getByRole("group", {name: form.label})).toBeTruthy();
     expect(band.getByRole("button", {name: form.submitLabel})).toBeTruthy();
     expect(band.getByText(form.note!)).toBeTruthy();
-    expect(form.note).toMatch(/goes only to Catch/u);
+    expect(form.note).toContain(`goes only to ${brand.name}`);
   });
 
   it("says why a file can't be sent, before anything leaves the page", () => {

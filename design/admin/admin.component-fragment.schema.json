@@ -49,6 +49,16 @@
             "type": "string",
             "pattern": "^[A-Z][A-Za-z0-9_]*$"
           },
+          "aliases": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Z][A-Za-z0-9]*$"
+            },
+            "minItems": 1,
+            "uniqueItems": true,
+            "description": "Other names a new React export might take for this component. Only React T4 entries (source under packages/web-ui/src/components/) carry them; the React component inventory steers a matching new shared-layer or @catch/web-ui export to this entry."
+          },
           "componentId": {
             "type": "string",
             "pattern": "^catch\\.[a-z0-9_.-]+$",
@@ -58,16 +68,16 @@
             "type": "array",
             "items": {
               "type": "string",
-              "pattern": "^catch\\.[a-z0-9_.-]+$"
+              "pattern": "^(?:catch\\.[a-z0-9_.-]+|(?:website|admin):[a-z0-9_]+)$"
             },
             "minItems": 1,
             "uniqueItems": true,
-            "description": "Contracts the React component inventory matched by name or rendering and that this export does not implement."
+            "description": "Contracts (catch.*) or React T4 surface entries (<surface>:<entry id>) the React component inventory matched by name, alias or rendering and that this export does not implement."
           },
           "comparisonReason": {
             "type": "string",
             "minLength": 20,
-            "description": "The responsibility that differs from every comparedWith contract."
+            "description": "The responsibility that differs from every comparedWith contract or T4 entry."
           },
           "interactionContract": {
             "type": "object",

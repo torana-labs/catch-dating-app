@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/material.dart';
@@ -192,5 +194,50 @@ void main() {
       CatchTabViewportScopePlacement.floating,
     );
     expect(viewport.bottomOverlayInset, seen.last.shell.bottomInset);
+  });
+
+  testWidgets("a route's modal barrier leaves the rail in the semantics tree", (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(700, 800);
+    addTearDown(tester.view.reset);
+    final navigator = GlobalKey<NavigatorState>();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: CatchRoot(
+          theme: CatchThemeMode.day,
+          child: CatchAppShell(
+            navigation: CatchTabBar<String>(
+              items: _items,
+              active: 'today',
+              onChanged: (_) {},
+            ),
+            child: Navigator(
+              key: navigator,
+              onGenerateRoute: (_) => MaterialPageRoute<void>(
+                builder: (_) => const Center(child: Text('Today screen')),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    expect(find.semantics.byLabel(RegExp('Events')), findsOne);
+
+    unawaited(
+      showDialog<void>(
+        context: navigator.currentContext!,
+        useRootNavigator: false,
+        builder: (_) => const Center(child: Text('Dialog body')),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.semantics.byLabel('Dialog body'), findsOne);
+    expect(find.semantics.byLabel('Today screen'), findsNothing);
+    expect(find.semantics.byLabel(RegExp('Events')), findsOne);
+    semantics.dispose();
   });
 }

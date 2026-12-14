@@ -3,6 +3,7 @@
   "path": "demoSelfServiceAccess/{uid}",
   "rulesMatch": "/demoSelfServiceAccess/{uid}",
   "typescriptInterface": "DemoSelfServiceAccessDocument",
+  "rulesTestFile": "functions/test/rules/demo_self_service_access.rules.test.cjs",
   "owner": "Demo tooling; read by Suvbot",
   "writerContext": "ops",
   "read": "owner only",

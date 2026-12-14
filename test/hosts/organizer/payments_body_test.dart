@@ -2,6 +2,7 @@ import 'package:catch_dating_app/contexts/payments/domain/host_organizer_bill.da
 import 'package:catch_dating_app/contexts/payments/domain/host_organizer_billing_status.dart';
 import 'package:catch_dating_app/hosts/organizer/payments_body.dart';
 import 'package:catch_dating_app/hosts/organizer/payments_state.dart';
+import 'package:catch_kernel/brand.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -54,9 +55,12 @@ void main() {
 
     expect(find.text('Guests pay you directly'), findsOneWidget);
     expect(find.text('Connected'), findsWidgets);
-    expect(find.text('Your Catch bill · October 2026'), findsOneWidget);
+    expect(find.text('Your ${Brand.name} bill · October 2026'), findsOneWidget);
     expect(find.text('Due November 15'), findsOneWidget);
-    expect(find.textContaining('Catch emailed you this bill.'), findsOneWidget);
+    expect(
+      find.textContaining('${Brand.name} emailed you this bill.'),
+      findsOneWidget,
+    );
     expect(find.text('Your plan'), findsOneWidget);
     expect(find.text('Ticketing plan'), findsOneWidget);
     expect(find.text('Due'), findsOneWidget);
@@ -309,7 +313,7 @@ void main() {
     expect(find.text('Needs reconnecting'), findsWidgets);
     expect(
       find.textContaining(
-        "Catch's access to your Razorpay account was removed",
+        "${Brand.name}'s access to your Razorpay account was removed",
       ),
       findsOneWidget,
     );

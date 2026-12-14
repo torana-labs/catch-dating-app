@@ -6,6 +6,7 @@ import type {
   AccountSafetyStateDocument,
 } from "../shared/generated/firestoreAdminTypes";
 import {millisOf} from "./safetyPolicy";
+import {BRAND} from "../shared/generated/brand";
 
 export const ACCOUNT_SAFETY_STATES = "accountSafetyStates";
 export const ACCOUNT_SAFETY_ACTIONS = "accountSafetyActions";
@@ -248,6 +249,6 @@ export const REPORT_HANDLED_NOTICE = {
 /** The acknowledgement sent the moment a report arrives. */
 export const REPORT_RECEIVED_NOTICE = {
   title: "We got your report",
-  body: "Thank you for telling us. Someone from Catch will look at it " +
-    "within 24 hours. You can block this person any time.",
+  body: `Thank you for telling us. Someone from ${BRAND.name} will look at ` +
+    "it within 24 hours. You can block this person any time.",
 } as const;

@@ -31,10 +31,6 @@ import type {PreviewOrganizerSavedAudienceCallableResponse} from
 import type {UpsertOrganizerSavedAudienceCallablePayload} from
   "../shared/generated/upsertOrganizerSavedAudienceCallablePayload";
 import {
-  validateResolveOrganizerAudienceMembersCallablePayload,
-} from
-  "../shared/generated/validators/resolveOrganizerAudienceMembersInput";
-import {
   validateArchiveOrganizerSavedAudienceCallablePayload,
 } from
   "../shared/generated/validators/archiveOrganizerSavedAudienceInput";
@@ -68,12 +64,6 @@ import {resolveOrganizerAudienceCoverage} from
 
 import {assertSavedAudienceSources, savedAudienceSourceMatches,
   savedAudienceFilterOptions} from "./organizerSavedAudienceSources";
-import type {ResolveOrganizerAudienceMembersCallablePayload} from
-  "../shared/generated/resolveOrganizerAudienceMembersCallablePayload";
-import type {ResolveOrganizerAudienceMembersCallableResponse} from
-  "../shared/generated/resolveOrganizerAudienceMembersCallableResponse";
-import {resolveStaticAudienceSelection} from
-  "./organizerSavedAudienceMembership";
 import {savedAudienceMemberPage} from "./organizerSavedAudienceMembers";
 
 export const organizerSavedAudienceDefinitionVersion = 3;
@@ -104,24 +94,6 @@ const defaultDeps: SavedAudienceDeps = {
   checkRateLimit,
   now: () => admin.firestore.Timestamp.now(),
 };
-
-/** Returns one bounded selected-contact projection without per-row lookups. */
-export async function resolveOrganizerAudienceMembersHandler(
-  request: CallableRequest<unknown>, deps: SavedAudienceDeps = defaultDeps
-): Promise<ResolveOrganizerAudienceMembersCallableResponse> {
-  const actorUid = requireAuth(request);
-  const data = validateCallableWithAjv<
-    ResolveOrganizerAudienceMembersCallablePayload
-  >(
-    request, validateResolveOrganizerAudienceMembersCallablePayload);
-  const db = deps.firestore();
-  await deps.checkRateLimit(db, actorUid, "resolveOrganizerAudienceMembers", {
-    maxRequests: 60, windowMs: 60 * 1000,
-  });
-  await requireOrganizerManager({db, organizerId: data.organizerId, actorUid});
-  return {members: await resolveStaticAudienceSelection(db, data.organizerId,
-    data.contactIds, false)};
-}
 
 export async function upsertOrganizerSavedAudienceHandler(
   request: CallableRequest<unknown>,
@@ -764,9 +736,4 @@ export const previewOrganizerSavedAudience = onCall(
 export const archiveOrganizerSavedAudience = onCall(
   appCheckCallableOptionsWithLimits(savedAudienceCallableLimits),
   (request) => archiveOrganizerSavedAudienceHandler(request),
-);
-
-export const resolveOrganizerAudienceMembers = onCall(
-  appCheckCallableOptionsWithLimits(savedAudienceCallableLimits),
-  (request) => resolveOrganizerAudienceMembersHandler(request),
 );

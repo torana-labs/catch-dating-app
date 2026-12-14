@@ -10,7 +10,6 @@ const submitEventSuccessConversationGraph = vi.hoisted(() => vi.fn());
 const checkInEventRuntime = vi.hoisted(() => vi.fn());
 const heartbeatEventRuntimePresence = vi.hoisted(() => vi.fn());
 const createEventRuntimeAttendeeInviteLink = vi.hoisted(() => vi.fn());
-const recordEventRuntimeShareIntent = vi.hoisted(() => vi.fn());
 const requestEventRuntimeHostHelp = vi.hoisted(() => vi.fn());
 const watchEventRuntimeAuthState = vi.hoisted(() => vi.fn(
   (callback: (user: typeof runtime.user) => void) => {
@@ -31,7 +30,6 @@ vi.mock("../../firebase", () => ({
   getEventSuccessConversationGraph,
   heartbeatEventRuntimePresence,
   recordEventInviteLinkOpen: vi.fn(),
-  recordEventRuntimeShareIntent,
   requestEventRuntimeHostHelp,
   saveEventRuntimeCompatibilityAnswers: vi.fn(),
   saveEventRuntimeFeedback: vi.fn(),
@@ -89,7 +87,6 @@ describe("useEventRuntimeController", () => {
       label: "Attendee share",
       source: "runtime_web",
     });
-    recordEventRuntimeShareIntent.mockResolvedValue({recorded: true});
     heartbeatEventRuntimePresence.mockResolvedValue({
       presenceState: "present",
       serverTimeMillis: 1,
@@ -301,11 +298,6 @@ describe("useEventRuntimeController", () => {
       title: "Courtyard Social",
       url: expect.stringMatching(/\/invite\/v2_invite-1_secret$/u),
     }));
-    expect(recordEventRuntimeShareIntent).toHaveBeenCalledWith({
-      eventId: "event-1",
-      inviteLinkId: "invite-1",
-      channelHint: "systemShare",
-    });
   });
 
   it("keeps assigned suggestions unselected in the default opt-in mode", async () => {

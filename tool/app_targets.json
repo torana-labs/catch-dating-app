@@ -71,14 +71,14 @@
       "androidManifestOverlay": "android/app/src/consumer/AndroidManifest.xml",
       "deepLinks": {
         "policy": "public-event-links",
-        "host": "catchdates.com",
+        "host": "joinoutmore.com",
         "paths": [
           "/clubs/run-clubs/*"
         ]
       },
       "remoteConfigPrefix": "consumer",
       "storeProduct": {
-        "displayName": "Catch",
+        "displayName": "Outmore",
         "appStoreConnectAppId": "6765646860"
       }
     },
@@ -100,7 +100,7 @@
       },
       "remoteConfigPrefix": "host",
       "storeProduct": {
-        "displayName": "Catch Host",
+        "displayName": "Outmore Host",
         "appStoreConnectAppId": "6778927317"
       }
     }
@@ -120,7 +120,7 @@
       "id": "consumer-dev",
       "role": "consumer",
       "environment": "dev",
-      "displayName": "Catch Dev",
+      "displayName": "Outmore Dev",
       "projectRoot": "apps/consumer",
       "entrypoint": "apps/consumer/lib/main_dev.dart",
       "packageEntrypoint": "lib/main_dev.dart",
@@ -172,7 +172,7 @@
       "id": "host-dev",
       "role": "host",
       "environment": "dev",
-      "displayName": "Catch Host Dev",
+      "displayName": "Outmore Host Dev",
       "projectRoot": "apps/host",
       "entrypoint": "apps/host/lib/main_dev.dart",
       "packageEntrypoint": "lib/main_dev.dart",
@@ -224,7 +224,7 @@
       "id": "consumer-prod",
       "role": "consumer",
       "environment": "prod",
-      "displayName": "Catch",
+      "displayName": "Outmore",
       "projectRoot": "apps/consumer",
       "entrypoint": "apps/consumer/lib/main_prod.dart",
       "packageEntrypoint": "lib/main_prod.dart",
@@ -281,7 +281,7 @@
       "id": "host-prod",
       "role": "host",
       "environment": "prod",
-      "displayName": "Catch Host",
+      "displayName": "Outmore Host",
       "projectRoot": "apps/host",
       "entrypoint": "apps/host/lib/main_prod.dart",
       "packageEntrypoint": "lib/main_prod.dart",

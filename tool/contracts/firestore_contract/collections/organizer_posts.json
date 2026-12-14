@@ -3,6 +3,7 @@
   "path": "organizers/{organizerId}/posts/{postId}",
   "rulesMatch": "/organizers/{organizerId}/posts/{postId}",
   "typescriptInterface": "OrganizerPostDocument",
+  "rulesTestFile": "functions/test/rules/organizers.rules.test.cjs",
   "owner": "createOrganizerPost callable",
   "writerContext": "organizers",
   "read": "any signed-in user",

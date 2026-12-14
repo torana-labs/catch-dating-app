@@ -437,8 +437,8 @@ function validateWebRecipe(capture) {
   if (typeof id !== "string" || !/^[a-z0-9]+(?:-[a-z0-9]+)*--[a-z0-9]+(?:-[a-z0-9]+)*$/u.test(id)) {
     errors.push(`${capture.id}: story.id must be a Storybook story id.`);
   }
-  if (typeof capture.address !== "string" || !/^catchdates\.com$/u.test(capture.address)) {
-    errors.push(`${capture.id}: address must be the host Safari shows, catchdates.com.`);
+  if (typeof capture.address !== "string" || !/^joinoutmore\.com$/u.test(capture.address)) {
+    errors.push(`${capture.id}: address must be the host Safari shows, joinoutmore.com.`);
   }
   const routes = JSON.parse(fs.readFileSync(fromRepo("design/website/routes.json"), "utf8")).routes ?? [];
   if (!routes.some(route => route.id === capture.routeId)) {

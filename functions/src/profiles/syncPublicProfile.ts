@@ -15,6 +15,9 @@ import {EVENT_GUEST_PROFILES, bookingSharesEventProfile,
   eventGuestProfileData, eventGuestProfileRef, maxEventGuestProfileCopies}
   from
   "../shared/eventGuestProfiles";
+import {BRAND} from "../shared/generated/brand";
+import {isStaleSourceEvent, sourceVersionOf, type SourceVersion} from
+  "../shared/sourceVersion";
 
 interface SyncPublicProfileDeps {
   firestore: () => FirebaseFirestore.Firestore;
@@ -26,12 +29,6 @@ const defaultDeps: SyncPublicProfileDeps = {
 
 /** Organizer host display fields projected from hostProfiles. */
 interface HostPatch {hostName: string; hostAvatarUrl: string | null}
-
-/**
- * What a trigger event saw of its source: the document's updateTime, or null
- * when the event is a delete.
- */
-export type SourceVersion = FirebaseFirestore.Timestamp | null;
 
 /**
  * Re-projects publicProfiles/{uid} and authored review names from the current
@@ -57,39 +54,6 @@ export const syncHostProfile = onDocumentWritten(
     await syncHostProfileProjectionsHandler(event.params.userId);
   }
 );
-
-/**
- * The source version a trigger event carried.
- * @param {FirebaseFirestore.DocumentSnapshot | undefined} after Event after.
- * @return {SourceVersion | undefined} updateTime, null for a delete, or
- * undefined when the event carried no snapshot.
- */
-function sourceVersionOf(
-  after: FirebaseFirestore.DocumentSnapshot | undefined
-): SourceVersion | undefined {
-  if (!after) return undefined;
-  return after.exists ? after.updateTime ?? undefined : null;
-}
-
-/**
- * Whether a newer write to the source has landed since the event.
- * @param {FirebaseFirestore.DocumentSnapshot} source Re-read source.
- * @param {SourceVersion | undefined} eventVersion What the event saw.
- * @return {boolean} True when a later event owns the projection.
- */
-function isStaleEvent(
-  source: FirebaseFirestore.DocumentSnapshot,
-  eventVersion: SourceVersion | undefined
-): boolean {
-  if (eventVersion === undefined || !source.exists) return false;
-  // The source exists now, so a delete event was followed by a re-create.
-  if (eventVersion === null) return true;
-  const current = source.updateTime;
-  if (!current) return false;
-  return current.seconds > eventVersion.seconds ||
-    (current.seconds === eventVersion.seconds &&
-      current.nanoseconds > eventVersion.nanoseconds);
-}
 
 /**
  * Why a user has no public profile, or null when they have one.
@@ -136,7 +100,7 @@ export async function syncUserProfileProjectionsHandler(
 
   const result = await db.runTransaction(async (tx) => {
     const source = await tx.get(userRef);
-    if (isStaleEvent(source, eventVersion)) return "stale" as const;
+    if (isStaleSourceEvent(source, eventVersion)) return "stale" as const;
     const user = source.data() as UserProfileDocument | undefined;
     const reason = hiddenReason(user);
     if (reason || !user) {
@@ -205,7 +169,7 @@ export async function syncHostProfileProjectionsHandler(
     const hostProfile = (await tx.get(hostProfileRef)).data() as
       HostProfileDocument | undefined;
     return {
-      hostName: nonBlank(hostProfile?.displayName) ?? "Catch Host",
+      hostName: nonBlank(hostProfile?.displayName) ?? BRAND.stores.hostAppName,
       hostAvatarUrl: nonBlank(hostProfile?.avatarUrl),
     };
   }, deps);

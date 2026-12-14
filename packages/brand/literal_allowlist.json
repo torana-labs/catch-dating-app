@@ -1,23 +1,6 @@
 {
-  "domain": {
-    "functions/src/operations/supplyIntake/autoPublish.ts": 1,
-    "functions/src/waitlist/joinWaitlist.test.ts": 7,
-    "functions/src/waitlist/joinWaitlist.ts": 5,
-    "operations/src/workflows/supply-intake/config/event_publication_policy.json": 1,
-    "operations/test/supply-intake-event-publication.test.mjs": 1,
-    "packages/web-ui/src/components/CatchMenu.stories.tsx": 1,
-    "tool/cloudflare/apply_edge_policy.mjs": 1,
-    "tool/cloudflare/apply_edge_policy.test.mjs": 6,
-    "tool/cloudflare/edge_policy.json": 3,
-    "tool/web/check_shared_web_ui_adoption.mjs": 1,
-    "website/scripts/next/deployedSmoke.mjs": 4,
-    "website/scripts/next/deployedSmoke.test.mjs": 7,
-    "website/src/server/robotsPolicy.test.ts": 1,
-    "website/src/server/robotsPolicy.ts": 2
-  },
+  "domain": {},
   "instagram-handle": {},
-  "name-in-copy": {
-    "website/src/content/markets/in.ts": 1
-  },
+  "name-in-copy": {},
   "support-email": {}
 }

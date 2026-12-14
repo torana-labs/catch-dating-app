@@ -34,11 +34,11 @@ export const Sizes: Story = {
             </CatchGap>
           ))}
           <CatchGap size="inline">
-            <CatchQrCode label="QR code for a long event link" value="https://catchdates.com/events/driftwood-bay-runners/half-marathon-training-15k-sunday-23-november?utm_source=poster" />
+            <CatchQrCode label="QR code for a long event link" value="https://joinoutmore.com/events/driftwood-bay-runners/half-marathon-training-15k-sunday-23-november?utm_source=poster" />
             {caption("Long link")}
           </CatchGap>
           <CatchGap size="inline">
-            <CatchQrCode label="QR code for a Hindi link" value="https://catchdates.com/मुंबई/रन-क्लब" />
+            <CatchQrCode label="QR code for a Hindi link" value="https://joinoutmore.com/मुंबई/रन-क्लब" />
             {caption("UTF-8 link")}
           </CatchGap>
         </CatchGap>
@@ -53,7 +53,7 @@ export const OnInk: Story = {
   render: () => (
     <StoryPage>
       <CatchBand aria-label="On ink" ground="ink" pb="compact" pt="compact">
-        <CatchQrCode label="QR code for the Catch app" size="l" value="https://catchdates.com/app" />
+        <CatchQrCode label="QR code for the Catch app" size="l" value="https://joinoutmore.com/app" />
       </CatchBand>
     </StoryPage>
   ),
@@ -68,7 +68,7 @@ export const Reference: Story = {
       label="QR code"
       render={() => (
         <CatchGap crossAxisAlignment="center" size="inline">
-          <CatchQrCode label="QR code for the Catch app" size="l" value="https://catchdates.com/app" />
+          <CatchQrCode label="QR code for the Catch app" size="l" value="https://joinoutmore.com/app" />
           <CatchLegacyText as="span" variant="supportingStrong">Scan to get the app</CatchLegacyText>
         </CatchGap>
       )}

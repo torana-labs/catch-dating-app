@@ -16,7 +16,7 @@
           "person"
         ]
       },
-      "notes": "People (board AdminPeople) in the quiet register: search by name, phone or user id, run only when submitted because each search is logged, results in a CatchTable on the queue pattern and the person beside them."
+      "notes": "People (board AdminPeople) in the quiet register: search by name, phone or user id (a pasted users/{uid} or uid:{uid} becomes the bare id), run only when submitted because each search is logged, results in a CatchTable on the queue pattern and the person beside them. An owner also sees the person's activity there (adminGetUserAnalytics, loaded on request): headline numbers, the four series by period on CatchBarIndicator with the data as a table, totals, report scope, coaching references and data quality. It replaced the old Users page (#1553)."
     },
     {
       "id": "route_people_live_controller",
@@ -32,7 +32,7 @@
           "route-lazy-boundary"
         ]
       },
-      "notes": "Lazy live route wrapper owns the People search controller; deterministic prop-driven visual coverage remains on route_people."
+      "notes": "Lazy live route wrapper owns the People search controller and the owner-only activity controller; the area passes canReadActivity from the owner role. Deterministic prop-driven visual coverage remains on route_people."
     }
   ]
 }

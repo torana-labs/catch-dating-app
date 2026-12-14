@@ -13,7 +13,6 @@ import {
   AdminLinkButton,
   CheckboxField,
   EmptyState,
-  QualityList,
   QualityRow,
   StateRow,
   AdminEyebrow,
@@ -49,7 +48,7 @@ function ExternalEventSupplyDetail({
         </div>
         <CatchBadge recipe="status" tone={externalEventNeedsReview(event) ? "neutral" : "success"} label={externalEventNeedsReview(event) ? "review open" : "reviewed"} />
       </CatchAdminSearchCandidateHeader>
-      <QualityList>
+      <CatchGap size="related">
         <StateRow label="Canonical organizer" value={event.canonicalHostId} />
         <StateRow label="Compatibility club" value={event.canonicalHostId} />
         <StateRow label="City" value={event.citySlug} />
@@ -66,7 +65,7 @@ function ExternalEventSupplyDetail({
           value={event.priceDisplayText ?? formatExternalMoney(event)}
         />
         <StateRow label="Publication" value={event.publicationStatus} />
-      </QualityList>
+      </CatchGap>
       <CatchGap direction="horizontal" size="inline" wrap>
         <CatchBadge label={`import policy ${event.importPolicyAcknowledged ? "ok" : "open"}`} />
         <CatchBadge label={`owner-safe copy ${event.ownerSafeCopyReviewed ? "ok" : "open"}`} />
@@ -165,7 +164,7 @@ function ExternalEventTakedownPanel({
         maxLines={4}
         value={reviewNote}
       />
-      <QualityList>
+      <CatchGap size="related">
         <CheckboxField
           checked={checklist.sourceStatusReviewed}
           label="Official source status reviewed"
@@ -190,7 +189,7 @@ function ExternalEventTakedownPanel({
             downstreamVisibilityReviewed: checked,
           }))}
         />
-      </QualityList>
+      </CatchGap>
       <AdminButton
         disabled={disabled}
         icon={<FileWarning size={15} strokeWidth={1.9} />}

@@ -56,6 +56,16 @@ describe("firestore.rules", () => {
       await assertFails(updateDoc(doc(authedDb("runner-1"), "config", "discoveryIndexing"), {forceNoindex: false}));
     });
 
+    it("denies clients the public contact record the website server reads", async () => {
+      await seed(["config", "publicContact"], {schemaVersion: 1, revision: 1, supportEmail: "help@example.com"});
+
+      await assertFails(getDoc(doc(testEnv.unauthenticatedContext().firestore(), "config", "publicContact")));
+      await assertFails(getDoc(doc(authedDb("runner-1"), "config", "publicContact")));
+      await assertFails(setDoc(doc(authedDb("runner-1"), "config", "publicContact"),
+        {schemaVersion: 1, revision: 2, supportEmail: "spoof@example.com"}));
+      await assertFails(updateDoc(doc(authedDb("runner-1"), "config", "publicContact"), {revision: 2}));
+    });
+
     it("denies clients the guest data visibility floor", async () => {
       await seed(["config", "guestDataVisibility"], {groupSizeFloor: 10, reason: "Launch default"});
 

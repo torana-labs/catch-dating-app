@@ -3,23 +3,23 @@
 <plist version="1.0">
 	<dict>
 		<key>NSLocationWhenInUseUsageDescription</key>
-		<string>Catch uses your location to find nearby events and show distance to event locations.</string>
+		<string>Outmore uses your location to find nearby events and show distance to event locations.</string>
 		<key>NSCameraUsageDescription</key>
-		<string>Catch uses the camera to scan host QR codes for event check-in.</string>
+		<string>Outmore uses the camera to scan host QR codes for event check-in.</string>
 		<key>NSCalendarsUsageDescription</key>
-		<string>Catch uses calendar access to let you review and save booked events to your calendar.</string>
+		<string>Outmore uses calendar access to let you review and save booked events to your calendar.</string>
 		<key>NSCalendarsWriteOnlyAccessUsageDescription</key>
-		<string>Catch uses calendar access to let you review and save booked events to your calendar.</string>
+		<string>Outmore uses calendar access to let you review and save booked events to your calendar.</string>
 		<key>NSHealthShareUsageDescription</key>
-		<string>Catch uses read-only access to your workouts to show optional activity insights.</string>
+		<string>Outmore uses read-only access to your workouts to show optional activity insights.</string>
 		<key>NSHealthUpdateUsageDescription</key>
-		<string>Catch does not write to Apple Health; HealthKit is enabled only to read workouts for optional activity insights.</string>
+		<string>Outmore does not write to Apple Health; HealthKit is enabled only to read workouts for optional activity insights.</string>
 		<key>NSMotionUsageDescription</key>
-		<string>Catch uses motion on Explore to let a quick wrist lift reveal the nearby event map.</string>
+		<string>Outmore uses motion on Explore to let a quick wrist lift reveal the nearby event map.</string>
 		<key>NSPhotoLibraryUsageDescription</key>
-		<string>Catch needs access to your photo library so you can upload profile and event photos.</string>
+		<string>Outmore needs access to your photo library so you can upload profile and event photos.</string>
 		<key>NSPhotoLibraryAddUsageDescription</key>
-		<string>Catch needs permission to save and manage photos you add to your profile or events.</string>
+		<string>Outmore needs permission to save and manage photos you add to your profile or events.</string>
 		<key>CADisableMinimumFrameDurationOnPhone</key>
 		<true/>
 		<key>CFBundleDevelopmentRegion</key>

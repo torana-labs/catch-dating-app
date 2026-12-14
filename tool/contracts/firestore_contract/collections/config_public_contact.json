@@ -2,6 +2,7 @@
   "id": "config_public_contact",
   "path": "config/publicContact",
   "rulesMatch": "/config/{docId}",
+  "rulesTestFile": "functions/test/rules/public_config.rules.test.cjs",
   "owner": "website public contact operator; exact versioned document validated by website/src/content/publicContact.ts",
   "writerContext": "platform",
   "read": "server only through the existing website Firestore viewer identity; clients denied",

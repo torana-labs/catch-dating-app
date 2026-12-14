@@ -3,6 +3,7 @@
   "path": "eventPrivateAccess/{eventId}",
   "rulesMatch": "/eventPrivateAccess/{eventId}",
   "typescriptInterface": "EventPrivateAccessDocument",
+  "rulesTestFile": "functions/test/rules/event_host_reads.rules.test.cjs",
   "owner": "createEvent callable; readable only by the host of the linked event",
   "writerContext": "events",
   "read": "the event's organizer hosts",

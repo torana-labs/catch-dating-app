@@ -60,18 +60,18 @@ double _durationProgress(double value, Duration duration) {
 }
 
 const welcomePhraseBank = <WelcomePhrase>[
-  WelcomePhrase('the 6:30 run', ActivityKind.socialRun),
-  WelcomePhrase('the long table', ActivityKind.dinner),
-  WelcomePhrase('Tuesday trivia', ActivityKind.pubQuiz),
-  WelcomePhrase('Sunday doubles', ActivityKind.padel),
-  WelcomePhrase('the sunset 5K', ActivityKind.running),
-  WelcomePhrase('the climb', ActivityKind.strengthTraining),
-  WelcomePhrase('the record fair', ActivityKind.barCrawl),
-  WelcomePhrase('the gallery', ActivityKind.yoga),
-  WelcomePhrase('morning swim', ActivityKind.cycling),
-  WelcomePhrase('the supper club', ActivityKind.dinner),
-  WelcomePhrase('someone\'s eye', ActivityKind.singlesMixer),
-  WelcomePhrase('someone real', ActivityKind.socialRun),
+  WelcomePhrase('running', ActivityKind.socialRun),
+  WelcomePhrase('cooking', ActivityKind.dinner),
+  WelcomePhrase('quizzing', ActivityKind.pubQuiz),
+  WelcomePhrase('on court', ActivityKind.padel),
+  WelcomePhrase('out more', ActivityKind.running),
+  WelcomePhrase('climbing', ActivityKind.strengthTraining),
+  WelcomePhrase('dancing', ActivityKind.barCrawl),
+  WelcomePhrase('stretching', ActivityKind.yoga),
+  WelcomePhrase('cycling', ActivityKind.cycling),
+  WelcomePhrase('together', ActivityKind.dinner),
+  WelcomePhrase('talking', ActivityKind.singlesMixer),
+  WelcomePhrase('moving', ActivityKind.socialRun),
 ];
 
 const welcomeLandingIndex = 4;

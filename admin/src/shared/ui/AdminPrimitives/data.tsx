@@ -62,21 +62,6 @@ export function QualityRow({
   );
 }
 
-export function QualityList({
-  children,
-  className = "",
-  ...props
-}: {
-  children: ReactNode;
-  className?: string;
-} & HTMLAttributes<HTMLDivElement>) {
-  return (
-    <div className={classNames("quality-list", className)} {...props}>
-      {children}
-    </div>
-  );
-}
-
 export function AdminForm({
   children,
   className = "",
@@ -94,22 +79,6 @@ export function AdminForm({
     >
       {children}
     </form>
-  );
-}
-
-export function AdminFieldGrid({
-  children,
-  className = "",
-  columns = 2,
-}: {
-  children: ReactNode;
-  className?: string;
-  columns?: 1 | 2 | 3;
-}) {
-  return (
-    <div className={classNames("form-grid", columns === 2 && "two", columns === 3 && "three", className)}>
-      {children}
-    </div>
   );
 }
 

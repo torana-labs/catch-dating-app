@@ -4,6 +4,7 @@
   "rulesMatch": "/eventInviteLinks/{inviteLinkId}",
   "typescriptInterface": "EventInviteLinkDocument",
   "dartModel": "lib/contexts/events/domain/event_invite_link.dart",
+  "rulesTestFile": "functions/test/rules/event_host_reads.rules.test.cjs",
   "owner": "event invite link callables and funnel-attribution triggers",
   "writerContext": "events",
   "read": "club host only",
@@ -14,7 +15,6 @@
     "getEventInviteLinkToken",
     "disableEventInviteLink",
     "recordEventInviteLinkOpen",
-    "recordEventShareIntent",
     "onOrganizerContactEventEdgeInviteAttributed",
     "onEventInviteLinkWritten",
     "onEventParticipationWritten",
@@ -23,7 +23,7 @@
   ],
   "migrationNotes": [
     "Named host, direct-recipient, promoter, partner, and attendee-referrer links carry opaque versioned bearer tokens; secret material is never client-readable.",
-    "Share intent is a Catch-owned button action, not proof that WhatsApp or another destination received a message. Verified registration and check-in attribution is projected from canonical attendee facts and remains reversible.",
+    "Catch does not record share taps (share intents retired in #2503). Verified registration and check-in attribution is projected from canonical attendee facts and remains reversible.",
     "Links carry no catch, match or chat counts (FIX-12): a direct-recipient or attendee-referrer link is effectively one person."
   ]
 }

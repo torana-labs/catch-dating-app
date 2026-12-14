@@ -183,8 +183,8 @@ export function validateEventPublishingForm(
   if (options.requireReviewNote && !form.reviewNote.trim()) {
     issues.push({
       id: "review-note",
-      label: "Review note",
-      detail: "Add a review note so the audited event save has context.",
+      label: "Note for the team",
+      detail: "Save needs a note: say what you checked or changed. It's kept in History.",
       severity: "blocker",
     });
   }

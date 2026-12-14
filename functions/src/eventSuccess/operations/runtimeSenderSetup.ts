@@ -15,6 +15,7 @@ import type {EventMessageRouteSelection, MessagePurpose} from
   "./messageContactability";
 import type {RuntimeConfiguration, RuntimeContext} from
   "./runtimeConfigRecords";
+import {BRAND} from "../../shared/generated/brand";
 
 type Setup = NonNullable<Response["view"]["senderSetup"]>;
 export type RuntimeSenderChoice = Setup["choices"][number];
@@ -112,7 +113,7 @@ async function projectSender(db: Firestore, tx: Transaction,
       return null;
     }
     if (sender.senderId !== senderId) return null;
-    return choice("Catch", sender.mask,
+    return choice(BRAND.name, sender.mask,
       status(sender.status === "ready", sender.activation, sender.quote, now,
         sender.templates.some((t) => t.purpose === purpose &&
           t.status === "approved")), sender);

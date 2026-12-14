@@ -163,12 +163,71 @@ Future<void> pumpMutationUi(WidgetTester tester) async {
 
 Future<void> pumpSheet(WidgetTester tester) => pumpAppShellFrames(tester);
 
-Future<void> openOrganizerDetail(
+/// Opens a club the way a person does: taps its visible Explore card, row or
+/// directory entry. Fails when none is on screen, so a journey proves the
+/// club can be found.
+Future<void> tapOrganizerCard(WidgetTester tester, Organizer organizer) async {
+  final candidates = [
+    for (final prefix in ['explore-organizer', 'explore-club-row'])
+      find.byKey(ValueKey<String>('$prefix-${organizer.id}')).hitTestable(),
+    find
+        .byKey(ValueKey<String>('club-directory-${organizer.id}'))
+        .hitTestable(),
+  ];
+  for (var frame = 0; frame < 40; frame += 1) {
+    for (final visible in candidates) {
+      if (visible.evaluate().isEmpty) continue;
+      expect(
+        visible,
+        findsOneWidget,
+        reason: 'Exactly one visible entry of this kind must open the club.',
+      );
+      await tester.tap(visible);
+      await pumpRoute(tester);
+      expect(
+        visible,
+        findsNothing,
+        reason: 'Tapping the club entry must open the club.',
+      );
+      return;
+    }
+    await tester.pump(_appShellTestFrame);
+  }
+  throw TestFailure('No visible card, row or directory entry opens the club.');
+}
+
+/// Opens an event the way a person does: taps its card in the open club's
+/// schedule. Fails when the card is missing or does not navigate.
+Future<void> tapScheduleEvent(WidgetTester tester, Event event) async {
+  final card = find.byKey(ValueKey<String>('club-schedule-event-${event.id}'));
+  // The schedule is a lazy list below the club summary, so scroll to it.
+  final page = find.byWidgetPredicate(
+    (widget) =>
+        widget is Scrollable && widget.axisDirection == AxisDirection.down,
+  );
+  await pumpUntilFound(tester, page);
+  await tester.scrollUntilVisible(card, 300, scrollable: page.first);
+  await pumpAppShellFrames(tester);
+  expect(
+    card.hitTestable(),
+    findsOneWidget,
+    reason: 'The club schedule must show ${event.id}.',
+  );
+  await tester.tap(card.hitTestable());
+  await pumpRoute(tester);
+  expect(
+    card.hitTestable(),
+    findsNothing,
+    reason: 'Tapping the schedule card must open the event.',
+  );
+}
+
+/// Setup only: pushes the club route without the screen that links to it.
+/// A journey that names its navigation uses [tapOrganizerCard].
+Future<void> openOrganizerDetailDirect(
   WidgetTester tester,
   Organizer organizer,
 ) async {
-  if (await _tapVisibleOrganizerCard(tester, organizer)) return;
-
   final router = _routerFor(tester);
   unawaited(
     router.pushNamed(
@@ -180,7 +239,9 @@ Future<void> openOrganizerDetail(
   await pumpRoute(tester);
 }
 
-Future<void> openEventDetail(
+/// Setup only: pushes the event route without the screen that links to it.
+/// A journey that names its navigation uses [tapScheduleEvent].
+Future<void> openEventDetailDirect(
   WidgetTester tester, {
   required Organizer organizer,
   required Event event,
@@ -592,26 +653,6 @@ List<Object> appShellTestOverrides({
         ),
     ],
   ];
-}
-
-Future<bool> _tapVisibleOrganizerCard(
-  WidgetTester tester,
-  Organizer organizer,
-) async {
-  final candidates = [
-    find.byKey(ValueKey<String>('explore-organizer-${organizer.id}')),
-    find.byKey(ValueKey<String>('explore-club-row-${organizer.id}')),
-    find.byKey(ValueKey<String>('club-directory-${organizer.id}')),
-  ];
-  for (final candidate in candidates) {
-    final visibleCandidate = candidate.hitTestable();
-    if (visibleCandidate.evaluate().isEmpty) continue;
-    expect(visibleCandidate, findsOneWidget);
-    await tester.tap(visibleCandidate);
-    return true;
-  }
-
-  return false;
 }
 
 Organizer? _organizerById(List<Organizer> organizers, String id) {

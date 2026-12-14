@@ -169,6 +169,26 @@ test("a lane that would have been reused but failed in the queue is a miss", () 
   assert.match(summaryMarkdown({pr: "12", lanes: report}), /\| contracts \| \*\*MISS\*\* \| keys_match \| yes \| failure \|/u);
 });
 
+test("a lane the queue's plan skipped was not needed, so it is neither a hit nor a miss", () => {
+  // Run 45207815349 (#2491): the queue's plan skipped contracts and operations; they did not fail.
+  const both = decideVerdicts({lanes, record, jobs: passed, version, keys: keys({group: {operations: "o1"}})});
+  assert.deepEqual(both.map((verdict) => verdict.verdict), ["would_reuse", "would_reuse", "not_eligible"]);
+  const skipped = compareShadow(both, {contracts: {result: "skipped"}, operations: {result: "skipped"}, functions: {result: "success"}});
+  assert.deepEqual(skipped.map((lane) => [lane.lane, lane.outcome, lane.real, isMiss(lane)]),
+    [["contracts", "not_needed", "skipped", false], ["operations", "not_needed", "skipped", false],
+      ["functions", "not_eligible", "success", false]]);
+  assert.match(summaryMarkdown({pr: "12", lanes: skipped}), /0 would reuse, 0 miss\(es\);.*2 not needed/u);
+  // Unchecked verdicts too.
+  const stale = {...record, v: "lane-key/1+other"};
+  const unchecked = decideVerdicts({lanes: ["contracts"], record: stale, jobs: passed, version, keys: keys()});
+  assert.equal(compareShadow(unchecked, {contracts: {result: "skipped"}})[0].outcome, "not_needed");
+  // Only a skip is excused: a cancelled, timed-out or missing lane is still a miss.
+  for (const result of ["cancelled", "timed_out"]) {
+    assert.equal(compareShadow(both, {contracts: {result}})[0].outcome, "miss", result);
+  }
+  assert.equal(compareShadow(both, {operations: {result: "skipped"}})[0].outcome, "miss", "a lane with no result is not excused");
+});
+
 test("the compare mode writes the report and warns on a miss", (t) => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "proof-shadow-"));
   t.after(() => fs.rmSync(root, {recursive: true, force: true}));

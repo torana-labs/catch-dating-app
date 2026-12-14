@@ -1,5 +1,19 @@
 import {brand} from "@catch/brand";
 
+/**
+ * Hosts of the retired Catch domain. They stay connected to the website so
+ * old links, emails and store listings keep working, and a production runtime
+ * sends every page on them to the same path on the current brand domain.
+ */
+export const RETIRED_WEBSITE_HOSTS: readonly string[] = [
+  "catchdates.com", // brand-literal-ok: retired domain kept only to redirect
+  "www.catchdates.com", // brand-literal-ok: retired domain kept only to redirect
+];
+
+export function isRetiredWebsiteHost(hostname: string | null): boolean {
+  return hostname !== null && RETIRED_WEBSITE_HOSTS.includes(hostname);
+}
+
 export function isCatchWebsiteHost(hostname: string): boolean {
   const firebaseSite = hostname.match(
     /^([a-z0-9-]+)\.(?:web\.app|firebaseapp\.com)$/u)?.[1];
@@ -8,7 +22,7 @@ export function isCatchWebsiteHost(hostname: string): boolean {
     /^(?:catchdates-dev|catch-dating-app-64e51)--[a-z0-9-]+$/u
       .test(firebaseSite ?? "");
   return hostname === brand.web.domain || hostname === new URL(brand.web.wwwOrigin).hostname ||
-    hostname === "localhost" || hostname === "127.0.0.1" ||
+    isRetiredWebsiteHost(hostname) || hostname === "localhost" || hostname === "127.0.0.1" ||
     hostname === "[::1]" || knownSite;
 }
 
@@ -30,9 +44,13 @@ export function requestHostname(authority: string | null): string | null {
  */
 export function canonicalProductionRedirect(hostname: string | null, pathname: string, search: string,
   production: boolean): string | null {
-  if (!production || !hostname || !["catch-dating-app-64e51.web.app", "catch-dating-app-64e51.firebaseapp.com"]
-    .includes(hostname)) return null;
+  if (!production || !hostname) return null;
+  const firebaseHost = ["catch-dating-app-64e51.web.app", "catch-dating-app-64e51.firebaseapp.com"].includes(hostname);
+  if (!firebaseHost && !isRetiredWebsiteHost(hostname)) return null;
   if (pathname.startsWith("/__/") || pathname.startsWith("/api/")) return null;
+  // App link files must keep answering 200 on the retired domain, or links
+  // already sent out stop opening the installed apps.
+  if (pathname.startsWith("/.well-known/")) return null;
   return `${brand.web.origin}${pathname}${search}`;
 }
 
@@ -57,6 +75,7 @@ export function websiteRequestHostname(headers: Pick<Headers, "get">, service?: 
   // Only deployed public site hosts qualify; never forward localhost or a
   // customer domain into the public server surface.
   return forwarded && isCatchWebsiteHost(forwarded) &&
-    (forwarded.endsWith(".web.app") || forwarded.endsWith(".firebaseapp.com") || isCatchIndexingHost(forwarded))
+    (forwarded.endsWith(".web.app") || forwarded.endsWith(".firebaseapp.com") || isCatchIndexingHost(forwarded) ||
+      isRetiredWebsiteHost(forwarded))
     ? forwarded : host;
 }

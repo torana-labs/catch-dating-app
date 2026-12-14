@@ -46,9 +46,9 @@ void main() {
     );
 
     await openAppTab(tester, 'Explore');
-    await openOrganizerDetail(tester, organizer);
+    await tapOrganizerCard(tester, organizer);
     await pumpRoute(tester);
-    await openEventDetail(tester, organizer: organizer, event: run);
+    await tapScheduleEvent(tester, run);
 
     await pumpUntilFound(tester, find.byKey(EventActionKeys.bookButton));
     await tester.tap(find.byKey(EventActionKeys.bookButton));
@@ -112,9 +112,9 @@ void main() {
       );
 
       await openAppTab(tester, 'Explore');
-      await openOrganizerDetail(tester, organizer);
+      await tapOrganizerCard(tester, organizer);
       await pumpRoute(tester);
-      await openEventDetail(tester, organizer: organizer, event: run);
+      await tapScheduleEvent(tester, run);
 
       await pumpUntilFound(tester, find.byKey(EventActionKeys.bookButton));
       await tester.tap(find.byKey(EventActionKeys.bookButton));
@@ -162,7 +162,7 @@ void main() {
       ),
     );
 
-    await openEventDetail(
+    await openEventDetailDirect(
       tester,
       organizer: organizer,
       event: run,
@@ -210,9 +210,9 @@ void main() {
     );
 
     await openAppTab(tester, 'Explore');
-    await openOrganizerDetail(tester, organizer);
+    await tapOrganizerCard(tester, organizer);
     await pumpRoute(tester);
-    await openEventDetail(tester, organizer: organizer, event: run);
+    await tapScheduleEvent(tester, run);
 
     await tester.tap(find.byKey(EventActionKeys.joinWaitlistButton));
     await flushAppShellCallbacks(tester);

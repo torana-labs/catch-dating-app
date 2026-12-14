@@ -73,10 +73,10 @@
       ]
     },
     {
-      "routeId": "users",
-      "navId": "users",
-      "paths": ["/users"],
-      "liveReads": ["adminGetUserAnalytics"]
+      "routeId": "people",
+      "navId": "people",
+      "paths": ["/people"],
+      "liveReads": ["adminSearchPeople", "adminGetUserAnalytics"]
     },
     {
       "routeId": "finance",

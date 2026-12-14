@@ -9,10 +9,10 @@ Run it after token or base icon changes:
 dart run tool/branding/generate_native_brand_assets.dart
 ```
 
-`generate_catch_icon.swift` renders the consumer single-line `Catch_` launcher
+`generate_catch_icon.swift` renders the consumer single-line `Outmore_` launcher
 and splash mark from the bundled Archivo variable face at explicit `wght: 600`
 and `wdth: 78` axes. The orange `_` is a glyph in the same baseline lockup, not
-a separately stacked bar. The generator renders the singular `Catch Host`
+a separately stacked bar. The generator renders the singular `Outmore Host`
 launcher, logo, and light/dark splash marks from those same explicit Archivo
 axes; it must never fall back to a platform system font:
 
@@ -46,7 +46,7 @@ It regenerates:
 - the independent `apps/consumer` production and dev Android/iOS
   launcher resources
 - the Consumer-only iOS launch-screen constraints that place the generated
-  `Catch_` alpha bounds at the Welcome reel's responsive `Catch` anchor
+  `Outmore_` alpha bounds at the Welcome reel's responsive brand-name anchor
 - the Host iOS/Android centered launch assets and Host iOS launch-screen
   storyboard
 - `tool/branding/native_branding.generated.json`
@@ -54,10 +54,10 @@ It regenerates:
 Consumer production uses `assets/branding/catch_icon.png`; the native-brand
 generator projects it into the default Android/iOS catalogs in
 `apps/consumer` and projects its ribboned variant into the dev catalogs.
-Host production uses the two-line `Catch Host` icon as its base, through the
+Host production uses the two-line `Outmore Host` icon as its base, through the
 generated `AppIcon-host-prod` catalogs and Android `hostProd` launcher
 resources. Host native and Flutter startup frames use the separate centered
-`Catch Host` light/dark splash marks and never mount the Consumer Welcome reel.
+`Outmore Host` light/dark splash marks and never mount the Consumer Welcome reel.
 Dev flavors use a diagonal corner ribbon, so internal builds stay
 visually distinct without covering the consumer or host wordmarks.
 
@@ -73,4 +73,8 @@ Launcher icons have no third-party generator: this generator owns every native
 launcher catalog. Do not reintroduce `flutter_launcher_icons`; it rewrites the
 Consumer Xcode project's per-flavor `ASSETCATALOG_COMPILER_APPICON_NAME`, so
 dev builds would show the production icon. The Consumer web icons
-under `apps/consumer/web/icons` are static copies of `catch_icon.png`.
+under `apps/consumer/web/icons` are static copies of `catch_icon.png`, as is the
+Consumer macOS `AppIcon` catalog. The Host web icons and the Host iOS and macOS
+`AppIcon` catalogs are static copies of `generated/catch_icon_host_prod.png`,
+and the Host web splash images of the Host splash marks; resize them from
+those sources after the generators run.

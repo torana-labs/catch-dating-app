@@ -1,6 +1,7 @@
 import 'package:catch_dating_app/contexts/payments/data/host_organizer_bills_repository.dart';
 import 'package:catch_dating_app/contexts/payments/domain/host_organizer_bill.dart';
 import 'package:catch_dating_app/hosts/presentation/payments/host_organizer_bills_section.dart';
+import 'package:catch_kernel/brand.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/device/external_links.dart';
 import 'package:catch_platform/theme/app_theme.dart';
@@ -86,7 +87,7 @@ void main() {
         onOpenBill: (bill) => tapped = bill,
       ),
     );
-    expect(find.text('BILLS FROM CATCH'), findsOneWidget);
+    expect(find.text('BILLS FROM ${Brand.name.toUpperCase()}'), findsOneWidget);
     expect(find.text('October 2026'), findsOneWidget);
     expect(find.text('Overdue'), findsOneWidget);
     expect(find.text('August 2026: free'), findsOneWidget);

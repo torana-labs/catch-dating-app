@@ -21,7 +21,6 @@ import {
   AdminPanel,
   AdminWorkspace,
   AlertRow,
-  QualityList,
   QualityRow,
 } from "../shared/ui/AdminPrimitives";
 

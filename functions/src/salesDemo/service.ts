@@ -28,6 +28,7 @@ import {DEMO_ACTIONS, DEMO_CAPABILITY, Blueprint, ContactBinding,
   contact, fail, fieldMappings, formReview, grantToken, id, only,
   optionalId, positive, preview,
   record, requestId, revision} from "./model";
+import {BRAND} from "../shared/generated/brand";
 
 const BLUEPRINTS = "salesDemoBlueprints";
 const INVITATIONS = "salesDemoInvitations";
@@ -519,7 +520,8 @@ export async function getPreview(deps: DemoDeps, raw: unknown,
   if (!identity || !body.grantToken) {
     return {schemaVersion: 1, invitationId, synthetic: true,
       interactiveAvailable: false, expiresAt: null,
-      preview: {brandName: "Catch Host", headline: "Explore a private sample",
+      preview: {brandName: BRAND.stores.hostAppName,
+        headline: "Explore a private sample",
         scenario: "Sign in with the invited contact to review your " +
           "personalized example.",
         steps: ["Review a fictional application", "Prepare an example reply"],
@@ -972,7 +974,7 @@ async function reviewedOrganizerSetup(deps: DemoDeps, identity: Identity,
   if (!organizerId || plan.mode === "manual") {
     if (prepare) {
       return fail("failed-precondition",
-        "This setup needs the Catch team's review.");
+        `This setup needs the ${BRAND.name} team's review.`);
     }
     return {...base, status: "manual_setup"};
   }

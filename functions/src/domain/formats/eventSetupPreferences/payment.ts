@@ -4,6 +4,7 @@ import {
 import {
   canonicalJson, eventPaymentTermsHash, validateEventPaymentTerms,
 } from "./resolve";
+import {BRAND} from "../../../shared/generated/brand";
 
 /** Freezes event-local terms for one explicit offer, never for admission. */
 export function snapshotOfferPaymentTerms(input: {
@@ -62,7 +63,8 @@ export function snapshotOfferPaymentTerms(input: {
         !Number.isSafeInteger(terms.expectedAmountMinor) ||
         terms.expectedAmountMinor === null || terms.expectedAmountMinor < 100) {
       throw new EventPreferenceError("incomplete",
-        "Catch checkout needs a supported amount and verified integration.");
+        `${BRAND.name} checkout needs a supported amount and verified ` +
+        "integration.");
     }
     break;
   }

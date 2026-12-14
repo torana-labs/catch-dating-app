@@ -3,7 +3,7 @@
   "label": "Dogfood Group",
   "description": "Small real tester cohort with pairwise matches and starter chats so friends/family can use Catch chat instead of WhatsApp.",
   "recommendedCommands": [
-    "seed-world --scenario beta-full",
+    "suvbot-enable",
     "warm-group",
     "validate-demo-state"
   ],

@@ -1,17 +1,17 @@
 #!/usr/bin/env node
 
-const defaultBaseUrl = "https://catchdates.com";
+const defaultBaseUrl = "https://joinoutmore.com";
 
 export const productionProbeContracts = [
   {
     path: "/",
-    title: "Catch | Find something worth showing up for",
+    title: "Outmore | Find something worth showing up for",
     canonicalPath: "/",
     markers: ["Discover runs, dinners, games"],
   },
   {
     path: "/explore/",
-    title: "Find events, clubs and communities | Catch",
+    title: "Find events, clubs and communities | Outmore",
     canonicalPath: "/explore/",
     markers: ["Find runs, dinners, games and nights out in your city"],
   },
@@ -29,25 +29,25 @@ export const productionProbeContracts = [
   },
   {
     path: "/f/__catch_public_form_route_probe__/",
-    title: "Organizer form | Catch",
+    title: "Organizer form | Outmore",
     canonicalPath: "/f/",
     markers: [],
   },
   {
     path: "/privacy/",
-    title: "Privacy policy | Catch",
+    title: "Privacy policy | Outmore",
     canonicalPath: "/privacy/",
     markers: ["Privacy policy"],
   },
   {
     path: "/terms/",
-    title: "Terms of use | Catch",
+    title: "Terms of use | Outmore",
     canonicalPath: "/terms/",
     markers: ["Terms of use"],
   },
   {
     path: "/help/",
-    title: "Help and safety | Catch",
+    title: "Help and safety | Outmore",
     canonicalPath: "/help/",
     markers: ["Help and safety"],
   },

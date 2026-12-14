@@ -253,7 +253,7 @@
       "statusNote": "The form tool (features/tryIt, form.import-from-link) is built. Show it, with the hero button and the closing band below, once the command is in websiteReadyTryItCommands.",
       "kicker": "Try it with your form",
       "title": "Bring your Google Form over from its link.",
-      "lead": "Paste the link to a public Google Form. {{brand.name}} reads its sections, questions and choices and makes a private draft form in your profile. A choice that jumps to a later section still opens it, and anything a {{brand.name}} form can’t do yet is listed for you to rebuild by hand.",
+      "lead": "Paste the link to a public Google Form. {{brand.name}} reads its sections, questions and choices and makes a private draft form in your profile. A choice that jumps to a later section still opens it, and anything an {{brand.name}} form can’t do yet is listed for you to rebuild by hand.",
       "ticks": [
         "Sections, questions, choices and required answers, read from the link you already share",
         "A choice that jumps to a later section still opens that section",
@@ -280,7 +280,7 @@
           "answer": "No. Forms open in the phone’s browser, from a link, a QR code or an embed on your site."
         },
         {
-          "question": "Can I use a form without a {{brand.name}} event?",
+          "question": "Can I use a form without an {{brand.name}} event?",
           "answer": "Yes. A survey or an application works on its own. You can offer people a place at an event later."
         },
         {

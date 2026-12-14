@@ -11,7 +11,7 @@ import {
 } from "../src/platform/network/page-fetcher.mjs";
 import {parseRobotsTxt, robotsAllows} from "../src/platform/network/robots.mjs";
 
-const AGENT = {userAgent: "CatchSupplyIntake/1.0 (+https://catchdates.com/bots)", productToken: "CatchSupplyIntake"};
+const AGENT = {userAgent: "CatchSupplyIntake/1.0 (+https://joinoutmore.com/bots)", productToken: "CatchSupplyIntake"};
 const NOW = () => new Date("2026-10-24T08:00:00.000Z");
 
 test("only globally routable unicast addresses count as public", () => {

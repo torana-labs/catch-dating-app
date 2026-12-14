@@ -2,6 +2,7 @@ import 'package:catch_dating_app/contexts/audience/domain/crm/host_audience_cont
 import 'package:catch_dating_app/contexts/audience/domain/crm/host_audience_query.dart';
 import 'package:catch_dating_app/hosts/people/host_customers_controller.dart';
 import 'package:catch_dating_app/hosts/people/people_screen.dart';
+import 'package:catch_kernel/brand.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/device/external_share.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_overlay.dart';
@@ -60,7 +61,7 @@ void main() {
     expect(probe.customers.organizerIds, [peopleOrganizer.id]);
     expect(probe.customers.queries.single.search, isNull);
     final shared = probe.shared.single;
-    expect(shared.subject, 'Catch audience export');
+    expect(shared.subject, '${Brand.name} audience export');
     expect(shared.text, '42 organizer contacts.');
     expect(shared.fileNameOverrides, ['audience.csv']);
   });

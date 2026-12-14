@@ -7,6 +7,7 @@ import 'package:catch_dating_app/contexts/safety/data/safety_repository.dart';
 import 'package:catch_dating_app/public_profile/presentation/public_profile_controller.dart';
 import 'package:catch_dating_app/public_profile/presentation/public_profile_screen.dart';
 import 'package:catch_dating_app/swipes/shared/profile_surface/profile_surface.dart';
+import 'package:catch_kernel/brand.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
@@ -62,7 +63,7 @@ void main() {
       expect(find.byType(CatchEmptyState), findsOneWidget);
       expect(find.text('Profile unavailable'), findsOneWidget);
       expect(
-        find.text('This profile is no longer available on Catch.'),
+        find.text('This profile is no longer available on ${Brand.name}.'),
         findsOneWidget,
       );
     },

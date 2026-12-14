@@ -138,12 +138,19 @@ Function deployment plans:
 - `expireCrossPathsInvitations`
 - `expireCrossPathsPairHolds`
 - `expireEventRehearsals`
-- `expireEventWaitlistOffers`
 
 They were undeployed from dev and production on 2026-09-02 after live
 queries found no pending campaigns, delivery operations, rehearsal sessions,
 payment reconciliation, waitlist offers, invitations, pair holds, or future
-active events. Re-enabling one is a deliberate source-policy change: prove the
+active events.
+
+`expireEventWaitlistOffers` left this list on 14 Dec 2026 (owner decision,
+#1061), because hosts send waitlist offers in production. It runs every five
+minutes (Asia/Kolkata), warns guests an hour before an offer lapses and expires
+lapsed `active` and `accepted` offers, 200 of each per run, through the
+`eventWaitlistOffers (status, expiresAt)` index. Its four empty-or-small
+queries per run cost about 35,000 Firestore reads and one Scheduler job a
+month, well under a dollar. Re-enabling one is a deliberate source-policy change: prove the
 corresponding live workload, define its environment scope and monthly budget,
 run its focused Functions tests, deploy dev then production, and
 verify both the Function and Scheduler job after each environment. Do not use a
@@ -1275,9 +1282,9 @@ account's project roles, its exact impersonation principal, and both GitHub
 environment variables. A repository-wide principal is not an acceptable
 substitute for the environment-scoped attribute.
 
-## Cloudflare edge for catchdates.com
+## Cloudflare edge
 
-catchdates.com's DNS already lives on Cloudflare (`byron`/`carioca.ns.cloudflare.com`), with the apex A record and `www` CNAME set to DNS-only. Proxying them puts the Cloudflare free plan in front of the site:
+The website's domains keep their DNS on Cloudflare, with the apex and `www` records proxied. That puts the Cloudflare free plan in front of the site:
 
 - Bot Fight Mode;
 - Cloudflare's AI-crawler block;
@@ -1286,24 +1293,26 @@ catchdates.com's DNS already lives on Cloudflare (`byron`/`carioca.ns.cloudflare
 
 Verified search engines and link-preview fetchers pass. robots.txt stays ours (`website/app/robots.ts`), not Cloudflare's managed one.
 
-`tool/cloudflare/edge_policy.json` is the desired state, and `tool/cloudflare/apply_edge_policy.mjs` applies it. A run without `--apply` only reads and prints the plan. Rules whose description lacks the `catch-edge: ` prefix are kept exactly as they are.
+`tool/cloudflare/edge_policy.json` is the desired state, and `tool/cloudflare/apply_edge_policy.mjs` applies it to every zone it covers: the brand domain (`web.domain` in `packages/brand/brand.json`) and each domain in `oldZones`, which redirect to the brand domain. Proxied names are written relative to the zone (`@`, `www`), so one list serves every zone. A run without `--apply` only reads and prints the plan, and `--apply` changes nothing while any zone has a blocker. Rules whose description lacks the `catch-edge: ` prefix are kept exactly as they are.
 
-The policy's `declared` block records zone settings the owner sets in the dashboard rather than through this tool: today the "Add visitor location headers" managed transform (Rules → Settings → Managed Transforms), which the website's city guess reads. The tool checks their shape but never plans or writes them, so the token needs no extra permission. If the dashboard changes, update the block to match.
+The policy's `declared` block records zone settings the owner sets in the dashboard rather than through this tool: today the "Add visitor location headers" managed transform (Rules → Settings → Managed Transforms), which the website's city guess reads. It must be on in every zone the policy covers. The tool checks their shape but never plans or writes them, so the token needs no extra permission. If the dashboard changes, update the block to match.
 
-Token, created by the zone owner in the Cloudflare dashboard:
-- **Scope:** zone `catchdates.com` only.
-- **Permissions:** Zone Settings Edit, DNS Edit, Zone WAF Edit, Bot Management Edit, and Zone Read.
+Token, created by the zone owner in the Cloudflare dashboard and stored as the `CLOUDFLARE_API_TOKEN` secret in Secret Manager (project `catch-dating-app-64e51`), which the script reads when the environment variable is unset:
+- **Scope:** the zones the policy covers, and no others.
+- **Permissions:** Zone Settings Edit, DNS Edit, Zone WAF Edit, Firewall Services Edit, Bot Management Edit, and Zone Read. Custom and rate-limit rules need Zone WAF; Firewall Services alone is refused.
 
 ```sh
-CLOUDFLARE_API_TOKEN=... node tool/cloudflare/apply_edge_policy.mjs           # plan
-CLOUDFLARE_API_TOKEN=... node tool/cloudflare/apply_edge_policy.mjs --apply   # make it so
-CLOUDFLARE_API_TOKEN=... node tool/cloudflare/apply_edge_policy.mjs           # expect 0 changes
+node tool/cloudflare/apply_edge_policy.mjs           # plan every zone
+node tool/cloudflare/apply_edge_policy.mjs --apply   # make it so
+node tool/cloudflare/apply_edge_policy.mjs           # expect 0 changes in every zone
 ```
+
+When the brand domain changes, add the old one to `oldZones`, add the new zone to the token's scope, and run the plan.
 
 TLS goes to Full (strict) before any record is proxied. Firebase Hosting already holds a certificate for both names, and it renews through the HTTP challenge, which still reaches Firebase through the proxy.
 
 After applying, verify:
-1. `curl -sI https://catchdates.com` shows a `cf-ray` header and a 200.
+1. `curl -sI https://<zone>` shows a `cf-ray` header for every zone, with a 200 on the brand domain.
 2. A shared organizer link still previews in WhatsApp, Instagram, X and LinkedIn.
 3. Google Search Console's URL inspection fetches an organizer page.
 4. `curl -s -o /dev/null -w '%{http_code}' https://catchdates.com/organizers/` returns a challenge (403), while a browser loads the page.
@@ -2011,26 +2020,6 @@ What to do when it fires: restore billing (reopen the account or link a new one
 to both projects), then re-run the deferred `Deploy backend`, `Admin Website`
 and `Website Release` runs, or wait for the next merge to main.
 
-### Seed an environment through the workflow
-
-`Seed environment data` (`.github/workflows/ops-seed-environment.yml`,
-`workflow_dispatch`) runs `tool/demo/seed_demo_data.mjs` against one
-environment with that environment's deploy identity, so a reseed is a logged
-run with an artifact rather than a command on a laptop. Inputs: the
-environment, the scenario (`--list-scenarios`), `apply` (unchecked is a dry
-run), `reset_synthetic` (delete the previous seed's manifest documents first;
-it never touches organic data) and optional `anchor_users`. Writing to prod
-passes the tool's `--allow-prod` guard; the run refuses to write while the
-platform is not serving, because the read-model triggers must be live to build
-views from the seeded documents. The seeded documents fire the deployed
-triggers, so no separate read-model backfill follows a seed.
-
-Order of operations after a schema change: deploy, dry-run the seed on dev,
-apply with `reset_synthetic` on dev, run `Firestore Data Validation` on dev,
-then the same on prod. Before any run with `reset_synthetic` on prod, take the
-backups the data-retention rules require (a Firestore managed export at the
-least) and keep them until the retention question is settled.
-
 ## CD Policy
 
 Backend promotion follows [Deploy Backend](#deploy-backend). Store, Hosting
@@ -2715,8 +2704,8 @@ default in `tool/ci/cron_watchdog.mjs`. To watch another schedule, add it to
 CI efficiency is measured every week instead of reconstructed by hand (owner
 decision, 15 Nov 2026). `CI metrics` (`.github/workflows/ci-metrics.yml`,
 driven by `tool/ci/ci_metrics.mjs`) runs on Mondays at 03:17 UTC and on
-dispatch. It reads the last seven days of main CI runs and posts one comment
-to the open "Weekly CI metrics" issue:
+dispatch. It reads the last seven days of main CI runs and writes one report
+to the run's step summary:
 
 - minutes from run start to the Required CI result (p50, p90) and job minutes
   per run (Linux and macOS, each job rounded up as GitHub bills), for pull
@@ -2726,10 +2715,15 @@ to the open "Weekly CI metrics" issue:
 - peak concurrent Linux and macOS jobs, and the Required CI failure rate;
 - flaky jobs: a job that failed and then passed on a re-run of the same run.
 
-Each comment embeds its numbers, so the next one shows the change against the
-previous week. It is report-only and needs only `actions: read` and
-`issues: write`. To preview locally:
-`GITHUB_REPOSITORY=torana-labs/catch-dating-app node tool/ci/ci_metrics.mjs --dry-run`.
+Open the latest `CI metrics` run to read it. The run also keeps the report, as
+Markdown and JSON, in its `ci-metrics` artifact for 90 days; the next run reads
+the newest earlier artifact, so each report shows the change against the
+previous one. Docs hold information and Issues hold to-dos, so the report is
+not posted to an issue. It is report-only and needs only `actions: read`,
+`contents: read` and `pull-requests: read` (the merged pull request count reads
+the pull request list). To preview locally, which prints the report and writes
+`build/ci/ci-metrics/`:
+`GITHUB_REPOSITORY=torana-labs/catch-dating-app node tool/ci/ci_metrics.mjs`.
 
 ### Test selection miss report
 

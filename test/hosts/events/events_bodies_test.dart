@@ -15,6 +15,7 @@ import 'package:catch_dating_app/hosts/events/events_body.dart';
 import 'package:catch_dating_app/hosts/events/events_state.dart';
 import 'package:catch_dating_app/hosts/events/rehearsal_body.dart';
 import 'package:catch_dating_app/hosts/events/rehearsal_state.dart';
+import 'package:catch_kernel/brand.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_test_support/catch_test_fonts.dart';
 import 'package:catch_tokens/catch_tokens.dart';
@@ -447,7 +448,7 @@ void main() {
           onRetry: () {},
         ),
       );
-      expect(find.text('Trivia · Catch prepares'), findsOneWidget);
+      expect(find.text('Trivia · ${Brand.name} prepares'), findsOneWidget);
       expect(find.text('Run of show'), findsOneWidget);
       expect(find.text(state.steps.first.step.title), findsOneWidget);
       expect(find.text('On the night'), findsOneWidget);

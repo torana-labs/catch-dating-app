@@ -28,7 +28,7 @@ void main() {
         ),
       );
 
-      await openOrganizerDetail(tester, organizer);
+      await tapOrganizerCard(tester, organizer);
       await pumpAppShellFrames(tester);
 
       expect(find.text('Stride Social'), findsWidgets);
@@ -58,7 +58,7 @@ void main() {
     );
 
     await openAppTab(tester, 'Explore');
-    await openOrganizerDetail(tester, organizer);
+    await tapOrganizerCard(tester, organizer);
     await pumpAppShellFrames(tester);
     await tester.tap(find.byKey(OrganizerActionKeys.joinButton));
     await flushAppShellCallbacks(tester);
@@ -86,7 +86,7 @@ void main() {
     );
 
     await openAppTab(tester, 'Explore');
-    await openOrganizerDetail(tester, organizer);
+    await tapOrganizerCard(tester, organizer);
     await pumpAppShellFrames(tester);
     await tester.tap(find.byKey(OrganizerActionKeys.leaveButton));
     await flushAppShellCallbacks(tester);
@@ -125,9 +125,9 @@ void main() {
     );
 
     await openAppTab(tester, 'Explore');
-    await openOrganizerDetail(tester, organizer);
+    await tapOrganizerCard(tester, organizer);
     await pumpAppShellFrames(tester);
-    await openEventDetail(tester, organizer: organizer, event: run);
+    await tapScheduleEvent(tester, run);
 
     expect(find.text('Carter Road Amphitheatre'), findsWidgets);
     expect(find.text('Join event — 18 spots left'), findsOneWidget);
