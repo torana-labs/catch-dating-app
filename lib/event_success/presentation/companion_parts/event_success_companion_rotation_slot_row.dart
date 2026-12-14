@@ -21,7 +21,7 @@ final class RotationScheduleBench extends RotationScheduleEntry {
 }
 
 /// The schedule in round order. Bench rounds are listed only when the
-/// server says where to go (doubles: the common area), so singles and pair
+/// server says where to go (doubles: the common area), so one-on-one and pair
 /// rotations look as before.
 List<RotationScheduleEntry> rotationScheduleEntries(
   EventSuccessAssignment assignment,

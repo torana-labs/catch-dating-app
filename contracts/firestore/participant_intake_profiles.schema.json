@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://catch.app/contracts/firestore/participant_intake_profiles.schema.json",
   "title": "ParticipantIntakeProfileDocument",
-  "description": "Participant-private reusable application values. This is neither a Catch dating profile nor organizer-visible CRM data.",
+  "description": "Participant-private reusable application values. This is neither a guest profile nor organizer-visible CRM data.",
   "type": "object",
   "additionalProperties": false,
   "x-firestore-collection": "participantIntakeProfiles",

@@ -11,6 +11,7 @@ class CatchErrorScaffold extends StatelessWidget {
     this.onRetry,
     this.retryLabel,
     this.actions = const [],
+    this.footer,
     this.icon,
     this.backgroundColor,
   }) : assert(
@@ -26,14 +27,19 @@ class CatchErrorScaffold extends StatelessWidget {
   final String? retryLabel;
   final List<Widget> actions;
 
+  /// Content below the actions; see [CatchErrorState.footer].
+  final Widget? footer;
+
   /// Defaults to [CatchErrorState]'s error icon.
   final IconData? icon;
+
+  /// Defaults to the page ground.
   final Color? backgroundColor;
 
   @override
   Widget build(BuildContext context) {
     return CatchScaffold.standalone(
-      backgroundColor: backgroundColor ?? CatchTokens.of(context).bg,
+      backgroundColor: backgroundColor ?? CatchTokens.of(context).ground,
       body: CatchErrorState(
         title: title,
         message: message,
@@ -41,6 +47,7 @@ class CatchErrorScaffold extends StatelessWidget {
         onRetry: onRetry,
         retryLabel: retryLabel,
         actions: actions,
+        footer: footer,
       ),
     );
   }

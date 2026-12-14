@@ -6,7 +6,7 @@ import os from "node:os";
 import path from "node:path";
 import {spawnSync} from "node:child_process";
 import test from "node:test";
-import {brand} from "@catch/brand";
+import {brand} from "../../packages/brand/index.mjs";
 import {fileURLToPath} from "node:url";
 import {
   assertStableArtifactBinding,

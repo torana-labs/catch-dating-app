@@ -16,7 +16,7 @@ void main() {
     expect(find.text("Tonight I'm most up for"), findsOneWidget);
     expect(
       find.text(
-        'Easy conversation · Playful competition · Quiet chemistry · Meeting a few new people',
+        'Easy conversation · Playful competition · A quieter, deeper chat · Meeting a few new people',
       ),
       findsOneWidget,
     );
@@ -24,13 +24,13 @@ void main() {
     await _openQuestionSetField(tester);
     expect(_choice('Balanced', selected: true), findsOneWidget);
 
-    _invokeChoice(tester, 'Flirty');
+    _invokeChoice(tester, 'Playful');
     await tester.pump();
 
     expect(value.templateId, EventSuccessQuestionnairePackLibrary.balancedId);
-    expect(find.text('The kind of spark I enjoy is'), findsOneWidget);
+    expect(find.text('The conversations I enjoy most are'), findsOneWidget);
     expect(
-      find.text('Quick banter · A slow burn · A playful challenge'),
+      find.text('Quick banter · Ones that build slowly · A playful challenge'),
       findsOneWidget,
     );
 
@@ -39,12 +39,12 @@ void main() {
     expect(find.text("Tonight I'm most up for"), findsOneWidget);
 
     await _openQuestionSetField(tester);
-    _invokeChoice(tester, 'Flirty');
+    _invokeChoice(tester, 'Playful');
     await tester.pump();
     await _tapCommitAction(tester, 'Done');
 
     expect(value.templateId, EventSuccessQuestionnairePackLibrary.flirtyId);
-    expect(find.text('The kind of spark I enjoy is'), findsOneWidget);
+    expect(find.text('The conversations I enjoy most are'), findsOneWidget);
   });
 
   testWidgets('custom questions use one collapsed field editor at a time', (

@@ -3206,7 +3206,7 @@ Root-level edge/action documents are the source of truth for many-to-many state:
 | Contact merge decision and reversible receipt | server-only `organizerContactMergeReviewDecisions/{decisionId}` and `organizerContactMergeReceipts/{receiptId}` |
 | Rebuildable contact traits and organizer summary | server-only `organizerContactTraits/{contactId}` and `organizerAudienceSummaries/{organizerId}` |
 | Invitation aggregate and isolated bearer token | host-readable `eventInviteLinks/{inviteLinkId}` and server-only `eventInviteLinkSecrets/{inviteLinkId}` |
-| Short-lived invite open/share evidence | server-only `eventInviteTouches/{touchId}` and `eventShareIntents/{intentId}` |
+| Short-lived invite open evidence | server-only `eventInviteTouches/{touchId}` |
 | Verified registration/check-in attribution | server-only immutable `eventInviteAttributions/{attributionId}` credit/reversal fact |
 | Organizer campaign and recipient snapshot | server-only `organizerCampaigns/{campaignId}` and `organizerCampaignRecipients/{recipientId}` |
 | Organizer Announcement history projection | server-only `organizerBroadcastSummaries/{broadcastId}`; manager clients use contact-detail callables and the `hostSendSummaries/{sendId}` Sends rows |
@@ -4569,6 +4569,26 @@ for fees recorded before it. Current managers list one form's rows, optionally
 by status, newest first under rules. Answers, the respondent's identity and
 contact, the connection, the account and hashes stay on the server-only ledger
 document; `listOrganizerFormPayments` stays for older Host builds.
+
+`hostSaleViews/{paymentId}` holds one owner row per captured sale into the
+organizer's own provider account, for Host Sales: a website ticket
+(`purpose: publicEvent`), an offer or a form fee. Native in-app bookings are
+collected by Catch and get no row. Each row has `organizerId`, `paymentId`,
+`purpose`, `month` (the India-time month of capture), `capturedAtMillis`,
+`currency`, `amountMinor`, `refundedMinor`, `providerFeeMinor` (the provider's
+whole fee including its GST), `netMinor` (amount less refunds and the fee),
+`placeCount`, `status` (`paid`, `partRefunded` or `refunded`, from the refunded
+amount alone), `eventId`, `itemName` (the event name, or the form fee's
+description), `guestName` (the name given at checkout, the organizer's own
+contact for an offer, or the form respondent unless anonymous),
+`providerPaymentId` and `version`. The `hostSaleView` projection of
+`dispatchGuestPayments` keeps it current and removes it when the payment is
+gone or was never captured; a host-sale-views copy-forward migration will
+create rows for payments captured before it. The organizer's owner lists one
+month's rows, optionally by status, newest first, and sums them with aggregate
+queries under rules. Phone, email, answers, provider order and refund ids,
+routing, the connection, the account and Catch's commission stay on the
+server-only payment document.
 
 `organizerFormPaymentWebhooks` stores minimal signed-event receipts. Raw bytes
 are verified against the bound merchant or platform secret and account before

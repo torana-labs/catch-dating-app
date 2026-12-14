@@ -20,16 +20,21 @@ import 'onboarding_fixtures.dart';
 const _organizerId = 'lantern-lane';
 
 /// Sign in with the number typed.
-Widget hostOnboardingSignInCapture() =>
-    const HostSignInScreen(initialPhoneNumber: '9000000015');
+Widget hostOnboardingSignInCapture() => const HostSignInScreen(
+  initialPhoneNumber: '9000000015',
+  animateEntrance: false,
+);
 
 List<Override> hostOnboardingSignInOverrides() => [
   authInitialCountryDialCodeProvider.overrideWithValue('+91'),
 ];
 
 /// The code step, 24 seconds before a new code can be sent.
-Widget hostOnboardingCodeCapture() =>
-    const HostSignInScreen(initialOtpCode: '4819', initialResendSeconds: 24);
+Widget hostOnboardingCodeCapture() => const HostSignInScreen(
+  initialOtpCode: '4819',
+  initialResendSeconds: 24,
+  animateEntrance: false,
+);
 
 List<Override> hostOnboardingCodeOverrides() => [
   authInitialCountryDialCodeProvider.overrideWithValue('+91'),

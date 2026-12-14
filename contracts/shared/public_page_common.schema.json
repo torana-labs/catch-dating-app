@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://catch.app/contracts/shared/public_page_common.schema.json",
   "title": "Public page read model common definitions",
-  "description": "Shared parts of the organizer and event public page read models. Every value here is already public: the read-model builder projects it through the website publication rules and never copies contact details, owner identities, rosters or dating fields.",
+  "description": "Shared parts of the organizer and event public page read models. Every value here is already public: the read-model builder projects it through the website publication rules and never copies contact details, owner identities, rosters or guest profile fields.",
   "definitions": {
     "routePath": {
       "$ref": "../public/website_host_listing_projection.schema.json#/definitions/routePath"

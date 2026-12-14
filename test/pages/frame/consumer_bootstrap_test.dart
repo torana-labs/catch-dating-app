@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:catch_dating_app/pages/frame/app_bootstrap.dart';
 import 'package:catch_dating_app/pages/frame/consumer_bootstrap.dart';
 import 'package:catch_dating_app/pages/start/onboarding_welcome_body.dart';
-import 'package:catch_kernel/brand.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/theme/app_theme.dart';
@@ -101,7 +100,7 @@ void main() {
     await _pumpConsumerBootstrap(tester);
 
     expect(find.text('Initialized app'), findsNothing);
-    expect(find.text('Get out more.'), findsOneWidget);
+    expect(_landedLine(), findsOneWidget);
     expect(nativeHandoffs, 1);
 
     initialization.complete();
@@ -206,7 +205,7 @@ void main() {
 
     expect(firstFrames, 1);
     expect(completions, 1);
-    expect(find.text('Get out more.'), findsOneWidget);
+    expect(_landedLine(), findsOneWidget);
     expect(
       find.widgetWithText(CatchButton, 'Continue with phone'),
       findsNothing,
@@ -214,57 +213,129 @@ void main() {
     expect(find.widgetWithText(CatchButton, 'See what\'s on'), findsNothing);
   });
 
-  testWidgets('static Catch_ and reel Catch share the exact device anchor', (
+  testWidgets('first frame redraws the native launch mark at the native rect', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(393, 852);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
-    const padding = EdgeInsets.only(top: 59, bottom: 34);
 
+    var firstFrames = 0;
     await tester.pumpWidget(
       MaterialApp(
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         theme: AppTheme.light,
         darkTheme: AppTheme.dark,
+        home: CatchConsumerBootScreen(
+          onFirstFlutterFrameReady: () => firstFrames += 1,
+          onAnimationComplete: () {},
+          prepareFirstFrame: _prepareFirstFrame,
+        ),
+      ),
+    );
+
+    // The native splash centres a launchMarkExtent square on the ground
+    // colour; the first Flutter frame must draw the same picture.
+    final mark = find.byKey(WelcomeReelViewport.markKey);
+    expect(mark, findsOneWidget);
+    expect(
+      tester.getRect(find.descendant(of: mark, matching: find.byType(Image))),
+      Rect.fromCenter(
+        center: const Offset(393 / 2, 852 / 2),
+        width: CatchWelcomeTokens.launchMarkExtent,
+        height: CatchWelcomeTokens.launchMarkExtent,
+      ),
+    );
+    final image = tester.widget<Image>(
+      find.descendant(of: mark, matching: find.byType(Image)),
+    );
+    expect(
+      (image.image as AssetImage).assetName,
+      WelcomeLaunchImage.lightAsset,
+    );
+    final canvas = tester.widget<ColoredBox>(
+      find
+          .descendant(
+            of: find.byKey(CatchConsumerBootScreen.reelKey),
+            matching: find.byType(ColoredBox),
+          )
+          .first,
+    );
+    expect(canvas.color, CatchTokens.light.surface);
+
+    // The reel then rolls the mark away and lands on the centred line.
+    await tester.pump();
+    expect(firstFrames, 1);
+    await tester.pump();
+    await tester.pump(WelcomeReelTimeline.duration);
+    await tester.pump();
+    expect(_landedLine(), findsOneWidget);
+    expect(
+      tester.getCenter(find.byKey(WelcomeSceneLayout.lineKey)).dy,
+      closeTo(852 / 2, 0.1),
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('reduced motion cross-fades the mark into the landed line', (
+    tester,
+  ) async {
+    var completions = 0;
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        theme: AppTheme.light,
         home: MediaQuery(
-          data: const MediaQueryData(size: Size(393, 852), padding: padding),
+          data: const MediaQueryData(
+            size: Size(393, 852),
+            disableAnimations: true,
+          ),
           child: CatchConsumerBootScreen(
             onFirstFlutterFrameReady: () {},
-            onAnimationComplete: () {},
+            onAnimationComplete: () => completions += 1,
             prepareFirstFrame: _prepareFirstFrame,
           ),
         ),
       ),
     );
+    // Hand over the first frame, then let the controller's ticker start.
+    await tester.pump();
+    await tester.pump();
+    await tester.pump(CatchMotion.welcomeReducedCrossfade ~/ 2);
 
-    final staticFinder = find.byKey(CatchConsumerBootScreen.markKey);
-    final reelFinder = find.byKey(WelcomeSceneLayout.catchWordKey);
-    expect(tester.getTopLeft(staticFinder), tester.getTopLeft(reelFinder));
+    // Mid fade both the mark and the landed line are on screen, in place.
+    expect(find.byKey(WelcomeReelViewport.markKey), findsOneWidget);
     expect(
-      tester.getTopLeft(staticFinder).dy,
-      closeTo(CatchWelcomeTokens.welcomeReelCatchTopFor(padding), 0.1),
+      find.descendant(
+        of: find.byKey(WelcomeSceneLayout.lineKey),
+        matching: find.text('out more.'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: find.byKey(WelcomeSceneLayout.lineKey),
+        matching: find.text('running.'),
+      ),
+      findsNothing,
     );
 
-    final staticText = tester.widget<Text>(
-      find.descendant(
-        of: staticFinder,
-        matching: find.byKey(WelcomeFocusText.textKey),
-      ),
-    );
-    final reelText = tester.widget<Text>(
-      find.descendant(
-        of: reelFinder,
-        matching: find.byKey(WelcomeFocusText.textKey),
-      ),
-    );
-    expect(staticText.textSpan!.toPlainText(), '${Brand.name}_');
-    expect(reelText.textSpan!.toPlainText(), startsWith('Get '));
-    expect(tester.takeException(), isNull);
+    await tester.pump(CatchMotion.welcomeReducedCrossfade);
+    await tester.pump();
+    expect(completions, 1);
+    expect(_landedLine(), findsOneWidget);
   });
 }
+
+Finder _landedLine() => find.byWidgetPredicate(
+  (widget) =>
+      widget is Semantics &&
+      widget.properties.label == 'Get out more.' &&
+      widget.key == WelcomeSceneLayout.lineKey,
+);
 
 Future<void> _prepareFirstFrame(BuildContext context, String asset) async {}
 

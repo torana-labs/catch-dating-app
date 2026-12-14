@@ -1,11 +1,11 @@
 {
   "$schema": "./catch.icons.schema.json",
   "version": 1,
-  "updated": "2026-11-18",
+  "updated": "2026-12-14",
   "family": {
     "id": "lucide",
     "name": "Lucide",
-    "version": "1.71.0",
+    "version": "1.85.0",
     "license": "ISC",
     "homepage": "https://lucide.dev",
     "strokeWidth": 2,
@@ -13,7 +13,7 @@
       "fontFamily": "Lucide",
       "fontPackage": "catch_ui",
       "fontAsset": "assets/fonts/lucide/lucide.ttf",
-      "fontSha256": "88268053dbb27cf36a09bffc10693329dcee67dad66c51013acbf200cc35c133",
+      "fontSha256": "fb60faa035e5b88ba222c7f9eef9daa17e99e1cb46d563cbbe103750e9bac447",
       "codepoints": "packages/catch_ui/assets/fonts/lucide/codepoints.json",
       "fontSource": { "package": "lucide-static", "font": "font/lucide.ttf", "codepoints": "font/codepoints.json" }
     },
@@ -242,8 +242,8 @@
     "activityPadel": { "group": "activity", "activityKind": "padel", "glyph": "volleyball", "description": "Padel.", "note": "Lucide has no paddle or racquet; racquet sports use the seamed ball and differ by activity color." },
     "activityTennis": { "group": "activity", "activityKind": "tennis", "glyph": "volleyball", "description": "Tennis.", "note": "Lucide has no tennis ball or racquet; racquet sports use the seamed ball and differ by activity color." },
     "activityBadminton": { "group": "activity", "activityKind": "badminton", "glyph": "feather", "description": "Badminton.", "note": "Lucide has no shuttlecock; the feather stands in, as it did in Phosphor." },
-    "activityCycling": { "group": "activity", "activityKind": "cycling", "glyph": "bike", "description": "Cycling." },
-    "activitySpinClass": { "group": "activity", "activityKind": "spinClass", "glyph": "bike", "description": "Spin class.", "note": "Lucide has no stationary bike; spin class shares the bike with cycling." },
+    "activityCycling": { "group": "activity", "activityKind": "cycling", "glyph": "person-cycling", "description": "Cycling." },
+    "activitySpinClass": { "group": "activity", "activityKind": "spinClass", "glyph": "person-cycling", "description": "Spin class.", "note": "Lucide has no stationary bike; spin class shares the bike with cycling." },
     "activityYoga": { "group": "activity", "activityKind": "yoga", "glyph": "flower", "description": "Yoga.", "note": "Lucide has no lotus; the open flower stands in." },
     "activityStrengthTraining": { "group": "activity", "activityKind": "strengthTraining", "glyph": "dumbbell", "description": "Strength training." },
     "activityPubQuiz": { "group": "activity", "activityKind": "pubQuiz", "glyph": "brain", "description": "Pub quiz." },

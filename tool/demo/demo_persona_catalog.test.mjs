@@ -291,7 +291,7 @@ function validCatalog() {
             `https://storage.googleapis.com/catch-demo-assets/personas/test_maya/thumbs/${position}.jpg`,
           storagePath: `demo/personas/test_maya/${position}.jpg`,
           thumbnailStoragePath: `demo/personas/test_maya/thumbs/${position}.jpg`,
-          scene: "Dating-app ready lifestyle image.",
+          scene: "social-app ready lifestyle image.",
           generationPrompt: "Synthetic person, consistent face, polished natural light.",
           continuityNotes: "Keep the same face, hair, height, and athletic build.",
         })),

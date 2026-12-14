@@ -1,0 +1,132 @@
+import 'package:catch_dating_app/contexts/account/data/auth_repository.dart';
+import 'package:catch_dating_app/contexts/payments/domain/host_sales.dart';
+import 'package:catch_dating_app/hosts/organizer/sale_sheet.dart';
+import 'package:catch_dating_app/hosts/organizer/sales_body.dart';
+import 'package:catch_dating_app/hosts/organizer/sales_screen.dart';
+import 'package:catch_dating_app/hosts/organizer/sales_state.dart';
+import 'package:catch_ui/catch_ui.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
+
+import 'operations/preview.dart';
+
+const _path = '[P1 product surfaces]/Host operations/Sales';
+
+const _december = HostSalesMonth(2026, 12);
+
+HostSale _sale(
+  String id,
+  String guestName,
+  String itemName, {
+  int amountMinor = 120000,
+  int refundedMinor = 0,
+  int placeCount = 2,
+  HostSaleStatus status = HostSaleStatus.paid,
+  int day = 12,
+}) => HostSale(
+  paymentId: id,
+  purpose: HostSalePurpose.publicEvent,
+  capturedAt: DateTime(2026, 12, day, 18, 30),
+  currency: 'INR',
+  amountMinor: amountMinor,
+  refundedMinor: refundedMinor,
+  providerFeeMinor: (amountMinor * 236 / 10000).round(),
+  netMinor: amountMinor - refundedMinor - (amountMinor * 236 / 10000).round(),
+  placeCount: placeCount,
+  status: status,
+  eventId: 'preview-event',
+  itemName: itemName,
+  guestName: guestName,
+  providerPaymentId: 'pay_preview_$id',
+);
+
+final _sales = [
+  _sale('1', 'Asha Verma', 'Quiz night at the lantern room'),
+  _sale(
+    '2',
+    'Kabir Rao',
+    'Supper club',
+    amountMinor: 250000,
+    refundedMinor: 125000,
+    status: HostSaleStatus.partRefunded,
+    day: 10,
+  ),
+  _sale(
+    '3',
+    'Meera Iyer',
+    'Sunday run and breakfast',
+    amountMinor: 60000,
+    refundedMinor: 60000,
+    placeCount: 1,
+    status: HostSaleStatus.refunded,
+    day: 7,
+  ),
+];
+
+HostSalesState _state({HostSalesSummary? summary, HostSalesPage? page}) =>
+    HostSalesState(
+      isOwner: true,
+      currencyCode: 'INR',
+      month: _december,
+      currentMonth: _december,
+      filter: HostSalesFilter.all,
+      summary: summary,
+      history: [
+        for (final (index, month) in _december.trailing(6).indexed)
+          summary == null
+              ? null
+              : HostSalesSummary(
+                  month: month,
+                  paymentCount: 10 + index * 3,
+                  placeCount: 18 + index * 5,
+                  amountMinor: 1800000 + index * 450000,
+                  refundedMinor: 60000,
+                  providerFeeMinor: 42480 + index * 10620,
+                ),
+      ],
+      page: page,
+    );
+
+Widget _frame(Widget body) => WidgetbookHostDeviceFrame(
+  child: CatchRoot(child: CatchScreen(body: body)),
+);
+
+@widgetbook.UseCase(name: 'A month of sales', type: HostSalesBody, path: _path)
+Widget hostSalesBodyPreview(BuildContext context) => _frame(
+  HostSalesBody(
+    state: _state(
+      summary: const HostSalesSummary(
+        month: _december,
+        paymentCount: 25,
+        placeCount: 43,
+        amountMinor: 4050000,
+        refundedMinor: 185000,
+        providerFeeMinor: 95580,
+      ),
+      page: HostSalesPage(sales: _sales, hasMore: true),
+    ),
+    onAction: (_) {},
+    onOpenSale: (_) {},
+  ),
+);
+
+@widgetbook.UseCase(name: 'Loading', type: HostSalesBody, path: _path)
+Widget hostSalesBodyLoadingPreview(BuildContext context) => _frame(
+  HostSalesBody(state: _state(), onAction: (_) {}, onOpenSale: (_) {}),
+);
+
+@widgetbook.UseCase(name: 'Part refunded', type: HostSaleSheet, path: _path)
+Widget hostSaleSheetPreview(BuildContext context) => _frame(
+  CatchPageBody.screen(
+    child: HostSaleSheet(sale: _sales[1], currencyCode: 'INR'),
+  ),
+);
+
+@widgetbook.UseCase(name: 'Signed out', type: HostSalesScreen, path: _path)
+Widget hostSalesScreenPreview(BuildContext context) => ProviderScope(
+  overrides: [uidProvider.overrideWithValue(const AsyncData(null))],
+  child: const WidgetbookHostDeviceFrame(
+    child: HostSalesScreen(organizerId: 'preview-organizer'),
+  ),
+);

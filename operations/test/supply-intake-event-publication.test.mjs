@@ -17,11 +17,11 @@ const event = (overrides = {}) => ({title: "Android Dev Meetup", description: "T
   organizerName: "ByteBanyan Community", organizerUrl: "https://luma.com/bytebanyan",
   price: {min: 0, max: 0, currency: "INR"}, ...overrides});
 
-test("the shipped policy records the owner's pause: every imported event waits for staff until the rebrand", async () => {
+test("the shipped policy records the owner's 14 Dec decision: approved organisers' events auto-publish again", async () => {
   const policy = await loadEventPublicationPolicy();
-  assert.equal(policy.mode, "staff_review");
+  assert.equal(policy.mode, AUTO_PUBLISH_MODE);
   assert.equal(policy.decision.decidedBy, "owner");
-  assert.match(policy.decision.reference, /catchdates\.com/u);
+  assert.equal(policy.decision.decidedAt, "2026-12-14");
 });
 
 // The behaviour tests cover auto-publish, whatever mode the shipped policy is in.

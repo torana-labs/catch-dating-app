@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:catch_dating_app/pages/start/onboarding_welcome_body.dart';
 import 'package:catch_platform/analytics/app_analytics.dart';
 import 'package:catch_platform/startup/startup_animation_scope.dart';
@@ -44,7 +42,7 @@ void main() {
       );
     });
 
-    testWidgets('landed scene pins reel and CTA anchors', (tester) async {
+    testWidgets('landed line sits on the launch mark baseline', (tester) async {
       tester.view.physicalSize = const Size(320, 630);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.resetPhysicalSize);
@@ -54,68 +52,53 @@ void main() {
         MaterialApp(
           theme: AppTheme.light,
           home: WelcomeSceneLayout(
-            viewportWidth: 320,
-            viewportHeight: 630,
-            mediaPadding: EdgeInsets.zero,
-            spinValue: 1,
+            frame: WelcomeReelFrame.landed,
             landingValue: 1,
-            landed: true,
             onContinue: () {},
             onExplore: () {},
           ),
         ),
       );
 
-      final catchFinder = find.byKey(WelcomeSceneLayout.catchWordKey);
-      final catchTopLeft = tester.getTopLeft(catchFinder);
+      const rowHeight = CatchWelcomeTokens.welcomeReelRowHeight;
+      final lineRect = tester.getRect(find.byKey(WelcomeSceneLayout.lineKey));
+      expect(lineRect.center.dy, closeTo(630 / 2, 0.1));
+      expect(lineRect.height, rowHeight);
+
+      // Lead verb sits exactly one row above the line.
+      final leadRect = tester.getRect(find.byKey(WelcomeSceneLayout.leadKey));
+      expect(leadRect.bottom, closeTo(lineRect.top, 0.1));
+
+      final lineText = find.descendant(
+        of: find.byKey(WelcomeSceneLayout.lineKey),
+        matching: find.byKey(CatchWelcomeText.textKey),
+      );
+      final text = tester.widget<Text>(lineText);
+      final span = text.textSpan! as TextSpan;
+      expect(span.toPlainText(), 'out more.');
       expect(
-        catchTopLeft.dx,
-        closeTo(CatchWelcomeTokens.welcomeReelCatchLeft, 0.1),
+        (span.children!.last as TextSpan).style!.color,
+        CatchWelcomeColors.wordmarkBlank,
+      );
+      expect(text.maxLines, 1);
+      expect(
+        text.style!.fontVariations,
+        contains(const FontVariation('wdth', CatchFonts.archivoWidth)),
+      );
+      expect(text.style!.fontSize, CatchWelcomeTokens.welcomeLineFontSize);
+
+      // The row's baseline matches the launch mark: welcomeLineBaselineBelowCenter
+      // under the screen's centre.
+      final baseline = tester.widget<Baseline>(
+        find.ancestor(of: lineText, matching: find.byType(Baseline)),
       );
       expect(
-        catchTopLeft.dy,
+        tester.getTopLeft(find.byWidget(baseline)).dy + baseline.baseline,
         closeTo(
-          CatchWelcomeTokens.welcomeReelTop +
-              CatchWelcomeTokens.welcomeReelCatchFocusTop,
+          630 / 2 + CatchWelcomeTokens.welcomeLineBaselineBelowCenter,
           0.1,
         ),
       );
-
-      final focusTextFinder = find.descendant(
-        of: catchFinder,
-        matching: find.byKey(WelcomeFocusText.textKey),
-      );
-      final focusText = tester.widget<Text>(focusTextFinder);
-      final rootSpan = focusText.textSpan! as TextSpan;
-      expect(rootSpan.toPlainText(), 'Get out more.');
-      expect((rootSpan.children![1] as TextSpan).text, ' ');
-      expect((rootSpan.children!.last as TextSpan).text, 'out more.');
-      expect(focusText.maxLines, 1);
-      expect(
-        focusText.style!.fontVariations,
-        contains(const FontVariation('wdth', CatchFonts.archivoWidth)),
-      );
-
-      final focusTextTopLeft = tester.getTopLeft(focusTextFinder);
-      expect(focusTextTopLeft.dy, closeTo(catchTopLeft.dy, 0.1));
-
-      final underlineFinder = find.descendant(
-        of: catchFinder,
-        matching: find.byKey(WelcomeFocusText.underlineKey),
-      );
-      final underlineRect = tester.getRect(underlineFinder);
-      expect(
-        underlineRect.top,
-        greaterThan(tester.getBottomLeft(focusTextFinder).dy),
-      );
-      expect(underlineRect.left, greaterThan(catchTopLeft.dx));
-      expect(
-        underlineRect.right,
-        lessThanOrEqualTo(
-          320 - CatchWelcomeTokens.welcomeReelRightForWidth(320) + 0.1,
-        ),
-      );
-      expect(find.byKey(WelcomeReelRow.focusedUnderlineKey), findsNothing);
 
       expect(
         tester
@@ -125,114 +108,127 @@ void main() {
       );
     });
 
-    testWidgets('spinning focus treatment stays pinned to the Catch baseline', (
+    testWidgets('rolling reel keeps the line centred and clipped to one row', (
       tester,
     ) async {
       tester.view.physicalSize = const Size(393, 852);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
-      const padding = EdgeInsets.only(top: 59, bottom: 34);
 
-      for (final spinValue in <double>[0.12, 0.42, 0.73]) {
+      for (final progress in <double>[0, 0.12, 0.42, 0.73, 0.98]) {
         await tester.pumpWidget(
           MaterialApp(
             theme: AppTheme.light,
             home: WelcomeSceneLayout(
-              key: ValueKey<double>(spinValue),
-              viewportWidth: 393,
-              viewportHeight: 852,
-              mediaPadding: padding,
-              spinValue: spinValue,
+              key: ValueKey<double>(progress),
+              frame: WelcomeReelTimeline.frameAtProgress(progress),
               landingValue: 0,
-              landed: false,
               onContinue: () {},
               onExplore: () {},
             ),
           ),
         );
 
-        final lockupFinder = find.byKey(WelcomeSceneLayout.catchWordKey);
-        final textFinder = find.descendant(
-          of: lockupFinder,
-          matching: find.byKey(WelcomeFocusText.textKey),
-        );
-        final text = tester.widget<Text>(textFinder);
-        expect(text.textSpan!.toPlainText(), startsWith('Get '));
         expect(
-          tester.getTopLeft(lockupFinder).dy,
-          closeTo(CatchWelcomeTokens.welcomeReelCatchTopFor(padding), 0.1),
+          tester.getCenter(find.byKey(WelcomeSceneLayout.lineKey)).dy,
+          closeTo(852 / 2, 0.1),
         );
-        expect(find.byKey(WelcomeFocusText.underlineKey), findsOneWidget);
-        expect(find.byKey(WelcomeReelRow.focusedUnderlineKey), findsNothing);
+        expect(
+          find.descendant(
+            of: find.byKey(WelcomeSceneLayout.lineKey),
+            matching: find.byType(ClipRect),
+          ),
+          findsOneWidget,
+        );
+        // Actions arrive only after the reel lands.
+        expect(find.byType(CatchButton), findsNothing);
         expect(tester.takeException(), isNull);
       }
     });
 
-    testWidgets('focus lockup fits supported phone widths and large text', (
+    test('timeline holds on the mark, blinks once, then lands', () {
+      final start = WelcomeReelTimeline.frameAt(Duration.zero);
+      expect(start.position, 0);
+      expect(start.leadOpacity, 0);
+      expect(start.cursorVisible, isTrue);
+
+      final blink = WelcomeReelTimeline.frameAt(
+        CatchMotion.welcomeCursorOff + const Duration(milliseconds: 10),
+      );
+      expect(blink.cursorVisible, isFalse);
+      expect(blink.position, 0);
+
+      final end = WelcomeReelTimeline.frameAt(WelcomeReelTimeline.duration);
+      expect(end.position, welcomeLandingRow);
+      expect(end.isLanded, isTrue);
+      expect(end.leadOpacity, 1);
+
+      var previous = 0.0;
+      for (
+        var ms = 0;
+        ms <= WelcomeReelTimeline.duration.inMilliseconds;
+        ms += 16
+      ) {
+        final frame = WelcomeReelTimeline.frameAt(Duration(milliseconds: ms));
+        expect(frame.position, greaterThanOrEqualTo(previous));
+        previous = frame.position;
+      }
+
+      expect(
+        WelcomeReelTimeline.duration.inMilliseconds,
+        inInclusiveRange(3000, 4200),
+      );
+    });
+
+    testWidgets('every reel line lays out at supported widths and large text', (
       tester,
     ) async {
-      const devices = <({Size size, EdgeInsets padding})>[
-        (size: Size(320, 568), padding: EdgeInsets.only(top: 20)),
-        (size: Size(375, 667), padding: EdgeInsets.only(top: 20)),
-        (size: Size(393, 852), padding: EdgeInsets.only(top: 59, bottom: 34)),
-        (size: Size(430, 932), padding: EdgeInsets.only(top: 59, bottom: 34)),
-      ];
+      const widths = <double>[320, 375, 393, 430];
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
 
-      for (final device in devices) {
-        tester.view.physicalSize = device.size;
+      for (final width in widths) {
+        tester.view.physicalSize = Size(width, 700);
         tester.view.devicePixelRatio = 1;
-        final sceneWidth = math.min(
-          device.size.width,
-          CatchWelcomeTokens.welcomeMaxWidth,
-        );
-        await tester.pumpWidget(
-          MaterialApp(
-            theme: AppTheme.light,
-            home: MediaQuery(
-              data: MediaQueryData(
-                size: device.size,
-                padding: device.padding,
-                textScaler: const TextScaler.linear(1.5),
-              ),
-              child: Align(
-                alignment: Alignment.topCenter,
-                child: SizedBox(
-                  width: sceneWidth,
-                  height: device.size.height,
-                  child: WelcomeSceneLayout(
-                    viewportWidth: sceneWidth,
-                    viewportHeight: device.size.height,
-                    mediaPadding: device.padding,
-                    spinValue: 1,
-                    landingValue: 1,
-                    landed: true,
-                    showLandingContent: false,
-                    onContinue: () {},
-                    onExplore: () {},
+        for (var row = 1; row <= welcomeLandingRow; row += 1) {
+          await tester.pumpWidget(
+            MaterialApp(
+              theme: AppTheme.light,
+              home: MediaQuery(
+                data: MediaQueryData(
+                  size: Size(width, 700),
+                  textScaler: const TextScaler.linear(2),
+                ),
+                child: WelcomeSceneLayout(
+                  frame: WelcomeReelFrame(
+                    position: row.toDouble(),
+                    leadOpacity: 1,
+                    cursorVisible: true,
                   ),
+                  landingValue: 0,
+                  showLandingContent: false,
+                  onContinue: () {},
+                  onExplore: () {},
                 ),
               ),
             ),
-          ),
-        );
-
-        final lockupRect = tester.getRect(
-          find.byKey(WelcomeSceneLayout.catchWordKey),
-        );
-        expect(lockupRect.left, greaterThanOrEqualTo(0));
-        expect(lockupRect.right, lessThanOrEqualTo(device.size.width));
-        expect(lockupRect.top, greaterThanOrEqualTo(device.padding.top));
-        expect(
-          tester
-              .widget<Text>(find.byKey(WelcomeFocusText.textKey))
-              .textSpan!
-              .toPlainText(),
-          'Get out more.',
-        );
-        expect(tester.takeException(), isNull);
+          );
+          // Test fonts draw every glyph one em wide, so real fit is proved by
+          // the captures; here the line must lay out without errors and keep
+          // the capped scale.
+          final text = tester.widget<Text>(
+            find.descendant(
+              of: find.byKey(WelcomeSceneLayout.lineKey),
+              matching: find.byKey(CatchWelcomeText.textKey),
+            ),
+          );
+          expect(
+            text.textScaler!.scale(1),
+            CatchWelcomeTokens.welcomeReelMaxTextScale,
+          );
+          expect(tester.takeException(), isNull);
+        }
       }
     });
   });

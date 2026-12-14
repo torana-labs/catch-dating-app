@@ -25,7 +25,7 @@ void main() {
           false;
       final color = (dark ? AppTheme.dark : AppTheme.light)
           .extension<CatchTokens>()!
-          .bg;
+          .ground;
       final bitmap = image.decodePng(
         repoFile('$directory/${entry['filename']}').readAsBytesSync(),
       )!;

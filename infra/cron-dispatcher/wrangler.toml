@@ -1,0 +1,20 @@
+# On-time dispatcher for scheduled GitHub Actions workflows (#2651).
+# Setup and deploy: README.md in this directory. The GitHub token is a Worker
+# secret (GITHUB_DISPATCH_TOKEN), never a value in this file.
+name = "catch-cron-dispatcher"
+main = "src/index.mjs"
+compatibility_date = "2026-12-01"
+# Cron only: no workers.dev address and no preview URLs, so nothing can call it.
+workers_dev = false
+preview_urls = false
+
+[triggers]
+# One trigger (the free plan allows five per account), at every minute an
+# entry in src/index.mjs DISPATCHES needs, UTC. A test keeps the two in step.
+crons = ["13,17,23,37,41,47 * * * *"]
+
+[vars]
+GITHUB_REPOSITORY = "torana-labs/catch-dating-app"
+
+[observability]
+enabled = true

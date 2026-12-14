@@ -131,35 +131,26 @@ void _registerCatchPrimitivesButtonTests() {
     expect(buttonLabel.style?.color, CatchTokens.editorialWhite);
   });
 
-  testWidgets(
-    'CatchLegacyDock forwards activity accent to the primary button',
-    (tester) async {
-      const accent = Color(0xFF116466);
+  testWidgets('CatchDock forwards activity accent to the primary button', (
+    tester,
+  ) async {
+    const accent = Color(0xFF116466);
 
-      await tester.pumpWidget(
-        _wrap(
-          CatchLegacyDock.primary(
+    await tester.pumpWidget(
+      _wrap(
+        CatchDock(
+          primary: CatchDockAction(
             label: 'Join event',
             onPressed: () {},
-            buttonAccentColor: accent,
-            buttonMode: CatchButtonMode.rounded,
+            accentColor: accent,
           ),
         ),
-      );
+      ),
+    );
 
-      expect(
-        find.byWidgetPredicate(
-          (widget) =>
-              widget is CatchLegacyDock &&
-              widget.variant == CatchDockVariant.primary,
-        ),
-        findsOneWidget,
-      );
-      final button = tester.widget<CatchButton>(
-        find.widgetWithText(CatchButton, 'Join event'),
-      );
-      expect(button.accentColor, accent);
-      expect(button.mode, CatchButtonMode.rounded);
-    },
-  );
+    final button = tester.widget<CatchButton>(
+      find.widgetWithText(CatchButton, 'Join event'),
+    );
+    expect(button.accentColor, accent);
+  });
 }

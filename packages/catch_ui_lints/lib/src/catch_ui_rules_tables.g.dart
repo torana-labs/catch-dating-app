@@ -57,7 +57,6 @@ const catchRawButtonControlConstructors = <String>{
 
 const catchLegacyComponentSymbols = <String>{
   'CatchCountText',
-  'CatchLegacyDock',
   'CatchLegacySurface',
   'CatchLegacyText',
   'CatchLegacyTopBar',

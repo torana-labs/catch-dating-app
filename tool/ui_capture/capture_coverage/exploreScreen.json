@@ -4,6 +4,7 @@
   "priority": "P1",
   "captureIds": [
     "member_event_discovery",
+    "explore_signed_out_shell",
     "explore_cover_contrast_floor",
     "explore_loading",
     "explore_club_source_error",
@@ -21,5 +22,5 @@
     "explore_text_scale_2",
     "explore_reduced_motion"
   ],
-  "reason": "Explore discovery route captures now cover populated, signed-in joined clubs, worst-case bright cover contrast, loading, source error, feed error, offline, empty city, no-search, no-filter, active search, active filters, unclaimed host projection, Cross Paths person and profile-preview states, text-scale, and reduced-motion states."
+  "reason": "Explore discovery route captures now cover populated, signed-out inside the tab shell with its Continue with phone dock, signed-in joined clubs, worst-case bright cover contrast, loading, source error, feed error, offline, empty city, no-search, no-filter, active search, active filters, unclaimed host projection, Cross Paths person and profile-preview states, text-scale, and reduced-motion states."
 }

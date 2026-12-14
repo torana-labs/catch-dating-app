@@ -1,14 +1,12 @@
 import 'dart:async';
 
 import 'package:catch_dating_app/pages/start/onboarding_welcome_body.dart';
-import 'package:catch_dating_app/pages/startup/splash_screen.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_scaffold.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 typedef CatchBootstrapInitializer = Future<void> Function();
 typedef CatchBootstrapErrorReporter =
@@ -165,10 +163,11 @@ class _CatchConsumerBootstrapState extends State<CatchConsumerBootstrap> {
 
 /// The animated Consumer cold-start surface shown above auth and routing.
 ///
-/// Its first Flutter frame places the static `Catch_` lockup at the exact
-/// responsive anchor used by the Welcome reel. After that frame is confirmed
-/// painted, it fades into the moving reel without shifting `Catch` and lands on
-/// the same deterministic phrase without mounting Welcome actions.
+/// Its first Flutter frame draws the native launch mark at the native rect
+/// (centred, [CatchWelcomeTokens.launchMarkExtent] square) on the native
+/// splash colour, so removing the native splash changes no pixel. The mark is
+/// then the reel's first row: it rolls away and the reel lands on the same
+/// line the Welcome route shows, without mounting the Welcome actions.
 class CatchConsumerBootScreen extends StatefulWidget {
   const CatchConsumerBootScreen({
     super.key,
@@ -178,7 +177,6 @@ class CatchConsumerBootScreen extends StatefulWidget {
     this.prepareFirstFrame,
   });
 
-  static const markKey = ValueKey<String>('consumer-boot-native-mark');
   static const reelKey = ValueKey<String>('consumer-boot-reel');
   static const tapTargetKey = ValueKey<String>('consumer-boot-tap-target');
 
@@ -194,36 +192,31 @@ class CatchConsumerBootScreen extends StatefulWidget {
 
 class _CatchConsumerBootScreenState extends State<CatchConsumerBootScreen>
     with TickerProviderStateMixin {
-  late final AnimationController _handoffController;
-  late final AnimationController _spinController;
-  late final AnimationController _landingController;
+  late final AnimationController _reelController;
+  late final AnimationController _crossfadeController;
   late final Listenable _sceneListenable;
 
-  Timer? _completionTimer;
   var _assetPreparationStarted = false;
   var _animationStarted = false;
+  var _reducedMotion = false;
   var _landed = false;
+  var _skipRequested = false;
   var _completionSent = false;
 
   @override
   void initState() {
     super.initState();
-    _handoffController = AnimationController(
+    _reelController = AnimationController(
       vsync: this,
-      duration: CatchMotion.fast,
-    );
-    _spinController = AnimationController(
+      duration: WelcomeReelTimeline.duration,
+    )..addStatusListener(_handleStatus);
+    _crossfadeController = AnimationController(
       vsync: this,
-      duration: CatchMotion.welcomeReel,
-    )..addStatusListener(_handleSpinStatus);
-    _landingController = AnimationController(
-      vsync: this,
-      duration: CatchMotion.welcomeLandingReveal,
-    );
+      duration: CatchMotion.welcomeReducedCrossfade,
+    )..addStatusListener(_handleStatus);
     _sceneListenable = Listenable.merge([
-      _handoffController,
-      _spinController,
-      _landingController,
+      _reelController,
+      _crossfadeController,
     ]);
   }
 
@@ -239,20 +232,25 @@ class _CatchConsumerBootScreenState extends State<CatchConsumerBootScreen>
   void didUpdateWidget(covariant CatchConsumerBootScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.playIntro && !widget.playIntro) {
-      _land(immediate: true);
+      _land();
     }
   }
 
   Future<void> _prepareMatchingFirstFrame() async {
-    final iconAsset = SplashScreen.iconAssetForBrightness(
-      Theme.of(context).brightness,
-    );
+    final brightness = Theme.of(context).brightness;
+    final assets = [
+      WelcomeLaunchImage.assetFor(brightness),
+      WelcomeLaunchImage.assetFor(brightness, cursorVisible: false),
+    ];
     try {
       final prepareFirstFrame = widget.prepareFirstFrame;
-      if (prepareFirstFrame == null) {
-        await precacheImage(AssetImage(iconAsset), context);
-      } else {
-        await prepareFirstFrame(context, iconAsset);
+      for (final asset in assets) {
+        if (prepareFirstFrame == null) {
+          await precacheImage(AssetImage(asset), context);
+        } else {
+          await prepareFirstFrame(context, asset);
+        }
+        if (!mounted) return;
       }
     } catch (error, stackTrace) {
       FlutterError.reportError(
@@ -260,7 +258,7 @@ class _CatchConsumerBootScreenState extends State<CatchConsumerBootScreen>
           exception: error,
           stack: stackTrace,
           library: 'Catch consumer bootstrap',
-          context: ErrorDescription('while decoding the native splash mark'),
+          context: ErrorDescription('while decoding the launch mark'),
         ),
       );
     }
@@ -277,55 +275,40 @@ class _CatchConsumerBootScreenState extends State<CatchConsumerBootScreen>
   void _startAnimation() {
     if (_animationStarted) return;
     _animationStarted = true;
-    final skipMotion =
-        !widget.playIntro || MediaQuery.of(context).disableAnimations;
-    if (skipMotion) {
-      _handoffController.value = 1;
-      _land(immediate: true);
+    if (!widget.playIntro || _skipRequested) {
+      _land();
       return;
     }
-
-    unawaited(
-      _handoffController.forward().then((_) {
-        if (mounted && !_landed) {
-          _spinController.forward();
-        }
-      }),
-    );
+    if (MediaQuery.of(context).disableAnimations) {
+      setState(() => _reducedMotion = true);
+      _crossfadeController.forward();
+      return;
+    }
+    _reelController.forward();
   }
 
-  void _handleSpinStatus(AnimationStatus status) {
-    if (status == AnimationStatus.completed && !_landed) {
-      _land(immediate: false);
-    }
+  void _handleStatus(AnimationStatus status) {
+    if (status == AnimationStatus.completed) _land();
   }
 
   void _skip() {
-    if (!_landed) {
-      _handoffController.value = 1;
-      _land(immediate: false);
+    if (_landed) return;
+    // Until the first frame is handed over, landing could unmount this screen
+    // before the native splash is removed; land as soon as it is.
+    if (!_animationStarted) {
+      _skipRequested = true;
+      return;
     }
+    _land();
   }
 
-  void _land({required bool immediate}) {
-    if (_completionSent) return;
-    final wasLanded = _landed;
+  void _land() {
+    if (_landed) return;
     _landed = true;
-    _spinController
-      ..stop()
-      ..value = 1;
-
-    if (immediate) {
-      _landingController.value = 1;
-      _sendCompletion();
-    } else {
-      _landingController.forward();
-      _completionTimer ??= Timer(CatchMotion.welcomeTextCool, _sendCompletion);
-    }
-
-    if (!wasLanded && mounted) {
-      setState(() {});
-    }
+    _reelController.stop();
+    _crossfadeController.stop();
+    if (mounted) setState(() {});
+    _sendCompletion();
   }
 
   void _sendCompletion() {
@@ -336,133 +319,40 @@ class _CatchConsumerBootScreenState extends State<CatchConsumerBootScreen>
 
   @override
   void dispose() {
-    _completionTimer?.cancel();
-    _spinController
-      ..removeStatusListener(_handleSpinStatus)
+    _reelController
+      ..removeStatusListener(_handleStatus)
       ..dispose();
-    _handoffController.dispose();
-    _landingController.dispose();
+    _crossfadeController
+      ..removeStatusListener(_handleStatus)
+      ..dispose();
     super.dispose();
+  }
+
+  WelcomeReelFrame _frame() {
+    if (_landed) return WelcomeReelFrame.landed;
+    if (_reducedMotion) {
+      return WelcomeReelFrame.crossfade(_crossfadeController.value);
+    }
+    if (!_animationStarted) return WelcomeReelFrame.mark;
+    return WelcomeReelTimeline.frameAtProgress(_reelController.value);
   }
 
   @override
   Widget build(BuildContext context) {
-    final themeTokens = CatchTokens.of(context);
-    const reelTokens = CatchTokens.editorialDark;
-
-    return AnimatedBuilder(
-      animation: _sceneListenable,
-      builder: (context, _) {
-        final handoff = _handoffController.value;
-        final background =
-            Color.lerp(themeTokens.bg, reelTokens.bg, handoff) ?? reelTokens.bg;
-        final overlayStyle = handoff < 0.5
-            ? Theme.of(context).brightness == Brightness.dark
-                  ? SystemUiOverlayStyle.light
-                  : SystemUiOverlayStyle.dark
-            : SystemUiOverlayStyle.light;
-
-        return AnnotatedRegion<SystemUiOverlayStyle>(
-          value: overlayStyle.copyWith(
-            statusBarColor: Colors.transparent,
-            systemNavigationBarColor: background,
-            systemNavigationBarIconBrightness: handoff < 0.5
-                ? Theme.of(context).brightness == Brightness.dark
-                      ? Brightness.light
-                      : Brightness.dark
-                : Brightness.light,
-          ),
-          // ignore: catch_ui_lints/catch_no_raw_surface_shell -- D18 drawing debt until this moves onto a library component (CAT-227)
-          child: ColoredBox(
-            color: background,
-            child: Semantics(
-              button: !_landed,
-              label: _landed
-                  ? null
-                  : context.l10n.onboardingWelcomePageLabelSkipWelcomeAnimation,
-              onTap: _landed ? null : _skip,
-              // ignore: catch_ui_lints/catch_no_raw_surface_shell -- D18 drawing debt until this moves onto a library component (CAT-227)
-              child: GestureDetector(
-                key: CatchConsumerBootScreen.tapTargetKey,
-                behavior: HitTestBehavior.opaque,
-                onTap: _landed ? null : _skip,
-                child: LayoutBuilder(
-                  key: CatchConsumerBootScreen.reelKey,
-                  builder: (context, constraints) {
-                    final media = MediaQuery.of(context);
-                    final size = Size(
-                      constraints.maxWidth,
-                      constraints.maxHeight,
-                    );
-                    final sceneWidth = size.width
-                        .clamp(0, CatchWelcomeTokens.welcomeMaxWidth)
-                        .toDouble();
-                    final catchLeft =
-                        CatchWelcomeTokens.welcomeReelCatchLeftForWidth(
-                          sceneWidth,
-                        );
-                    final rightInset =
-                        CatchWelcomeTokens.welcomeReelRightForWidth(sceneWidth);
-                    final catchTop = CatchWelcomeTokens.welcomeReelCatchTopFor(
-                      media.padding,
-                    );
-
-                    return Align(
-                      alignment: Alignment.topCenter,
-                      child: SizedBox(
-                        width: sceneWidth,
-                        height: size.height,
-                        child: Stack(
-                          fit: StackFit.expand,
-                          children: [
-                            IgnorePointer(
-                              // ignore: catch_ui_lints/catch_no_raw_surface_shell -- D18 drawing debt until this moves onto a library component (CAT-227)
-                              child: Opacity(
-                                opacity: 1 - handoff,
-                                child: Stack(
-                                  children: [
-                                    Positioned(
-                                      key: CatchConsumerBootScreen.markKey,
-                                      left: catchLeft,
-                                      right: rightInset,
-                                      top: catchTop,
-                                      child: WelcomeFocusText(
-                                        catchColor: themeTokens.ink,
-                                        maxWidth:
-                                            sceneWidth - catchLeft - rightInset,
-                                        showBrandUnderscore: true,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                            // ignore: catch_ui_lints/catch_no_raw_surface_shell -- D18 drawing debt until this moves onto a library component (CAT-227)
-                            Opacity(
-                              opacity: handoff,
-                              child: WelcomeSceneLayout(
-                                viewportWidth: sceneWidth,
-                                viewportHeight: size.height,
-                                mediaPadding: media.padding,
-                                spinValue: _spinController.value,
-                                landingValue: _landingController.value,
-                                landed: _landed,
-                                showLandingContent: false,
-                                onContinue: _skip,
-                                onExplore: _skip,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    );
-                  },
-                ),
-              ),
-            ),
-          ),
-        );
-      },
+    return WelcomeSurface(
+      key: CatchConsumerBootScreen.reelKey,
+      tapTargetKey: CatchConsumerBootScreen.tapTargetKey,
+      onSkip: _landed ? null : _skip,
+      child: AnimatedBuilder(
+        animation: _sceneListenable,
+        builder: (context, _) => WelcomeSceneLayout(
+          frame: _frame(),
+          landingValue: 0,
+          showLandingContent: false,
+          onContinue: _skip,
+          onExplore: _skip,
+        ),
+      ),
     );
   }
 }

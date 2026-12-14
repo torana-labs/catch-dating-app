@@ -33,7 +33,7 @@ export interface DoublesRound<T extends {uid: string}> {
 }
 
 /**
- * Whether a saved court capacity is doubles. Courts hold two (singles) or
+ * Whether a saved court capacity is doubles. Courts hold two (one-on-one) or
  * four (doubles); any other seat count is refused.
  * @param {number | null | undefined} seatsPerUnit Saved seats per court.
  * @return {boolean} True for doubles courts.
@@ -45,7 +45,7 @@ export function isDoublesCourt(
   if (seatsPerUnit <= 2) return false;
   if (seatsPerUnit === DOUBLES_SEATS_PER_COURT) return true;
   throw new HttpsError("failed-precondition",
-    "Courts hold two players (singles) or four (doubles).");
+    "Courts hold two players (one-on-one) or four (doubles).");
 }
 
 /**

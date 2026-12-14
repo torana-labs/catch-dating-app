@@ -95,6 +95,7 @@
     {"name":"hostOrganizerLiveGuideScreen","path":"/host/organizers/live-guide","parent":null,"shell":"stateful shell 0, branch 3 > shell 5"},
     {"name":"hostOrganizerTeamScreen","path":"/host/organizers/team","parent":null,"shell":"stateful shell 0, branch 3 > shell 5"},
     {"name":"hostOrganizerPaymentsScreen","path":"/host/organizers/payments","parent":null,"shell":"stateful shell 0, branch 3 > shell 5"},
+    {"name":"hostOrganizerSalesScreen","path":"/host/organizers/sales","parent":null,"shell":"stateful shell 0, branch 3 > shell 5"},
     {"name":"hostOrganizerMembershipsScreen","path":"/host/organizers/memberships","parent":null,"shell":"stateful shell 0, branch 3 > shell 5"},
     {"name":"hostOrganizersScreen","path":"/host/organizers","parent":null,"shell":"stateful shell 0, branch 3 > shell 5"},
     {"name":"hostCreateOrganizerScreen","path":"/host/organizers/create-organizer","parent":null,"shell":"stateful shell 0, branch 3 > shell 5"},
