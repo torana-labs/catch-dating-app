@@ -242,6 +242,7 @@
   "readPublicOrganizerTrackingSettings",
   "reconcilePrivateEventSeats",
   "reconcileRazorpayOrders",
+  "recordEventShareIntent",
   "refreshProgramTravelLeg",
   "requestInstantDraft",
   "resolveOrganizerAudienceMembers",
