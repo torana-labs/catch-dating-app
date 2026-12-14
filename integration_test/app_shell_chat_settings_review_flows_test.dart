@@ -8,7 +8,7 @@ import 'package:catch_test_support/organizers_test_helpers.dart'
     as organizer_helpers;
 import 'package:catch_test_support/profile_readiness_fixtures.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart' show TextField;
+import 'package:flutter/material.dart' show Scrollable, TextField, ValueKey;
 import 'package:flutter_test/flutter_test.dart';
 
 import 'support/app_shell_test_binding.dart';
@@ -187,9 +187,14 @@ void main() {
     // A club schedule lists only upcoming events, so no screen this suite
     // mounts links to a past one; the journey under test starts on its page.
     await openEventDetailDirect(tester, organizer: organizer, event: run);
+    // The page scrolls; the booking dock's bounded text scrolls on its own.
     await tester.scrollUntilVisible(
       find.byKey(ReviewKeys.writeReviewButton),
       300,
+      scrollable: find.descendant(
+        of: find.byKey(const ValueKey('event_detail.scroll_view')),
+        matching: find.byType(Scrollable),
+      ),
     );
     await pumpAppShellFrames(tester);
     await tester.tap(find.byKey(ReviewKeys.writeReviewButton));

@@ -444,10 +444,11 @@ class EventDetailLoadingDock extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return CatchLegacyDock.primary(
-      label: context.l10n.eventsEventDetailScreenStateLabelBookEvent,
-      onPressed: null,
-      isLoading: true,
+    return CatchDock(
+      primary: CatchDockAction(
+        label: context.l10n.eventsEventDetailScreenStateLabelBookEvent,
+        loading: true,
+      ),
     );
   }
 }

@@ -276,23 +276,28 @@ void _registerCatchPrimitivesControlsTests() {
 
   _registerCatchPrimitivesButtonTests();
 
-  testWidgets('CatchLegacyDock renders catch line and footnote', (
+  testWidgets('CatchDock renders its header and footer around the action', (
     tester,
   ) async {
     await tester.pumpWidget(
       _wrap(
-        CatchLegacyDock.primary(
-          label: 'Confirm',
-          onPressed: () {},
-          catchLine: 'free to join',
-          footnote: 'No charge until approval.',
+        CatchDock(
+          primary: CatchDockAction(label: 'Confirm', onPressed: () {}),
+          header: const Text('Free to join'),
+          footer: const Text('No charge until approval.'),
         ),
       ),
     );
 
-    expect(find.text('Confirm'), findsOneWidget);
-    expect(find.text('FREE TO JOIN'), findsOneWidget);
-    expect(find.text('No charge until approval.'), findsOneWidget);
+    final confirm = tester.getRect(find.text('Confirm'));
+    expect(
+      tester.getRect(find.text('Free to join')).bottom,
+      lessThan(confirm.top),
+    );
+    expect(
+      tester.getRect(find.text('No charge until approval.')).top,
+      greaterThan(confirm.bottom),
+    );
   });
 
   testWidgets(

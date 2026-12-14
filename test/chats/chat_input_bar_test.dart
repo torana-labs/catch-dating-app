@@ -22,14 +22,7 @@ void main() {
           ? 44.0
           : 48.0;
 
-      expect(
-        find.byWidgetPredicate(
-          (widget) =>
-              widget is CatchLegacyDock &&
-              widget.variant == CatchDockVariant.utility,
-        ),
-        findsNothing,
-      );
+      expect(find.byType(CatchDock), findsNothing);
       expect(pillRect.left, CatchSpacing.screenPx);
       expect(pillRect.right, 390 - CatchSpacing.screenPx);
       expect(pillRect.height, targetExtent + 2 * CatchSpacing.s2);

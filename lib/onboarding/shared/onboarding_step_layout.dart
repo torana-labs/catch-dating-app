@@ -13,12 +13,6 @@ class OnboardingStepLayout extends StatelessWidget {
       CatchSpacing.s5,
       CatchSpacing.s0,
     ),
-    this.footerPadding = const EdgeInsets.fromLTRB(
-      CatchSpacing.s5,
-      CatchSpacing.s3,
-      CatchSpacing.s5,
-      CatchSpacing.s6,
-    ),
   });
 
   static const scrollBodyKey = ValueKey<String>('onboarding-step-scroll-body');
@@ -26,7 +20,6 @@ class OnboardingStepLayout extends StatelessWidget {
   final List<Widget> children;
   final Widget? footer;
   final EdgeInsetsGeometry padding;
-  final EdgeInsetsGeometry footerPadding;
 
   @override
   Widget build(BuildContext context) {
@@ -49,19 +42,14 @@ class OnboardingStepLayout extends StatelessWidget {
             ),
           ),
         ),
-        if (footer != null)
-          SafeArea(
-            top: false,
-            child: CatchLegacyDock(
-              includeSafeArea: false,
-              padding: footerPadding,
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(
-                    maxWidth: CatchLayout.maxContentWidth,
-                  ),
-                  child: footer,
+        if (footer case final footer?)
+          CatchDock.custom(
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(
+                  maxWidth: CatchLayout.maxContentWidth,
                 ),
+                child: footer,
               ),
             ),
           ),
