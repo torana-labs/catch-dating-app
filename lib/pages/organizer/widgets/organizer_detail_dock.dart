@@ -133,8 +133,7 @@ class OrganizerDetailDock extends StatelessWidget {
       },
     );
 
-    return CatchLegacyDock(
-      padding: CatchInsets.organizerDetailDock,
+    return CatchDock.custom(
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [

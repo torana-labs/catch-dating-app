@@ -18997,9 +18997,9 @@
     },
     {
       "id": "catch.bottom_action",
-      "verification": {
-        "vehicle": "widgetbook-contract",
-        "reason": "Each placement renders in the Widgetbook contract; dock_family goldens and catch_dock_test pin the bar, card and pane."
+      "enforcement": {
+        "code": "catch_dock_owns_bottom_bar",
+        "vehicle": "plugin"
       },
       "name": "CatchDock",
       "status": "active",
@@ -19036,7 +19036,7 @@
             "required": true,
             "dartType": "CatchDockAction",
             "tsType": "CatchDockAction",
-            "notes": "label, onPressed (null disables), icon, loading, emphasis (CatchDockActionEmphasis primary or accent: the event colour of the nearest CatchRoot)."
+            "notes": "label, onPressed (null disables), icon, loading, emphasis (CatchDockActionEmphasis primary or accent: the event colour of the nearest CatchRoot), accentColor (a fill the caller resolved, such as an activity colour), key. Null only in CatchDock.custom."
           },
           {
             "name": "secondary",
@@ -19097,7 +19097,23 @@
             "type": "widget",
             "required": false,
             "dartType": "Widget?",
-            "notes": "Above the actions in every placement: an offline notice, upload progress.",
+            "notes": "Above the actions in every placement: an offline notice, upload progress. Scrolls past a fifth of the screen height.",
+            "tsType": "ReactNode"
+          },
+          {
+            "name": "footer",
+            "type": "widget",
+            "required": false,
+            "dartType": "Widget?",
+            "notes": "Below the actions in every placement: a footnote. Scrolls past a fifth of the screen height.",
+            "tsType": "ReactNode"
+          },
+          {
+            "name": "child",
+            "type": "widget",
+            "required": false,
+            "dartType": "Widget?",
+            "notes": "CatchDock.custom only: controls the caller lays out on the dock surface, in place of the actions.",
             "tsType": "ReactNode"
           }
         ],
@@ -19106,6 +19122,9 @@
           "bar",
           "card",
           "pane",
+          "content-below",
+          "custom",
+          "footer",
           "header",
           "accent-primary"
         ],
@@ -19150,39 +19169,6 @@
           "wave3_board_family"
         ],
         "members": [
-          {
-            "id": "catch.bottom_action.legacy",
-            "symbol": "CatchLegacyDock",
-            "file": "packages/catch_ui/lib/src/components/catch_legacy_dock.dart",
-            "summary": "The pre-redesign dock (utility content, platform-adaptive primary with catch line and footnote, pageAction and primaryContent recipes), kept for legacy screens until their wave redraws them; redrawn screens use the system placements.",
-            "states": [
-              "ios-floating",
-              "android-anchored",
-              "leading-content",
-              "catch-line",
-              "footnote",
-              "scroll-overlay",
-              "loading",
-              "disabled",
-              "rounded-button",
-              "custom",
-              "custom-no-safe-area",
-              "embedded"
-            ],
-            "governance": {
-              "conceptRole": "member",
-              "conceptId": "catch.bottom_action",
-              "parentConceptId": "catch.bottom_action",
-              "qualifier": "legacy",
-              "decisionRef": "contract-family:catch.bottom_action"
-            },
-            "level": "L3",
-            "roleNoun": "Dock",
-            "naming": {
-              "useCase": "Legacy",
-              "reason": "Retired by P3.0, which gave CatchDock to the system's placements; legacy screens call its recipes until their redraw."
-            }
-          },
           {
             "id": "catch.bottom_action.overlay",
             "symbol": "CatchBottomActionOverlay",
@@ -19238,7 +19224,7 @@
         "notes": [
           "Put the dock in CatchScreen's dock slot; the screen keeps it below the body and the dock picks bar or card from the size class. Use pane at the foot of a detail pane.",
           "One primary action fills the bar; a summary or a quiet secondary sits before it. A pane adds the note field, what comes next, and the refusing action as a quiet danger button before the secondary and primary.",
-          "Legacy screens keep CatchLegacyDock and its recipes until their wave redraws them. The BottomActionOverlay member pins multi-action form controls above a scrolling body. Tab navigation keeps its own contract."
+          "Every bottom bar is a CatchDock: it paints the ground of the page above it through the home indicator and draws its top hairline only while the body runs on beneath it (catch_dock_owns_bottom_bar). Controls the caller lays out go in CatchDock.custom. The BottomActionOverlay member pins multi-action form controls above a scrolling body. Tab navigation keeps its own contract."
         ]
       },
       "governance": {
@@ -19258,7 +19244,8 @@
         "symbol": "CatchDock",
         "file": "packages/catch_ui/lib/src/components/catch_dock.dart",
         "constructors": [
-          "CatchDock"
+          "CatchDock",
+          "CatchDock.custom"
         ]
       },
       "react": {
@@ -19283,7 +19270,7 @@
             "pane"
           ]
         },
-        "notes": "Recipes utility (Flutter's default constructor; children is Flutter's child), primary, pageAction and primaryContent. The web has no Cupertino floating chrome, so primary always draws the anchored recipe (ios-floating is Flutter-only), and the caller places the dock: CatchStickyAside fixes it to the bottom edge on phones. BottomActionOverlay (scroll-overlay) has no web member yet. buttonKey is a Flutter mechanism. The footnote is ink2 because Flutter's ink3 is under 4.5:1. The pane recipe is design system v15's Dock placement=\"pane\": the decision bar at the foot of a detail pane with a note field, the next line, and danger, secondary and primary actions. Flutter's pre-redesign recipes are CatchLegacyDock; the system placements land on the web with its port."
+        "notes": "Recipes utility (Flutter's default constructor; children is Flutter's child), primary, pageAction and primaryContent. The web has no Cupertino floating chrome, so primary always draws the anchored recipe (ios-floating is Flutter-only), and the caller places the dock: CatchStickyAside fixes it to the bottom edge on phones. BottomActionOverlay (scroll-overlay) has no web member yet. buttonKey is a Flutter mechanism. The footnote is ink2 because Flutter's ink3 is under 4.5:1. The pane recipe is design system v15's Dock placement=\"pane\": the decision bar at the foot of a detail pane with a note field, the next line, and danger, secondary and primary actions. Flutter retired those recipes for the system placements and CatchDock.custom; the web keeps them until its port."
       },
       "level": "L3",
       "roleNoun": "Dock",

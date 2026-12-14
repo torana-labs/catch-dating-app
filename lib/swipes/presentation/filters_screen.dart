@@ -139,9 +139,7 @@ class _FiltersScreenState extends ConsumerState<FiltersScreen> {
           ],
         ),
         footer: profileState.isLoading
-            ? CatchLegacyDock(
-                includeSafeArea: false,
-                padding: CatchInsets.formActionDock,
+            ? CatchDock.custom(
                 child: CatchSkeleton.content(
                   child: CatchButton(
                     label: context.l10n.swipesFiltersScreenLabelApplyFilters,
@@ -152,19 +150,14 @@ class _FiltersScreenState extends ConsumerState<FiltersScreen> {
               )
             : preferencesState == null
             ? null
-            : CatchLegacyDock(
-                includeSafeArea: false,
-                padding: CatchInsets.formActionDock,
-                child: CatchButton(
+            : CatchDock(
+                primary: CatchDockAction(
                   key: SwipeKeys.applyFiltersButton,
                   label: context.l10n.swipesFiltersScreenLabelApplyFilters,
                   onPressed: preferencesState.applyEnabled
                       ? () => _save(preferencesState)
                       : null,
-                  status: (saving)
-                      ? CatchButtonStatus.loading
-                      : CatchButtonStatus.idle,
-                  fullWidth: true,
+                  loading: saving,
                 ),
               ),
         body: CatchRouteBody.standard(
@@ -340,20 +333,12 @@ class FiltersBody extends StatelessWidget {
         Expanded(
           child: CatchPageBody.screen(pb: CatchSpacing.s5, child: fields),
         ),
-        CatchLegacyDock(
-          includeSafeArea: false,
-          padding: CatchInsets.pageBody.copyWith(
-            top: CatchSpacing.s3,
-            bottom: CatchSpacing.s5,
-          ),
-          child: CatchButton(
+        CatchDock(
+          primary: CatchDockAction(
             key: SwipeKeys.applyFiltersButton,
             label: context.l10n.swipesFiltersScreenLabelApplyFilters,
             onPressed: saving ? null : onApply,
-            status: (saving)
-                ? CatchButtonStatus.loading
-                : CatchButtonStatus.idle,
-            fullWidth: true,
+            loading: saving,
           ),
         ),
       ],

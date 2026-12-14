@@ -165,11 +165,13 @@ class _OrganizerMomentEditScreenState
               ? CatchTopBarEmphasis.divided
               : CatchTopBarEmphasis.plain,
         ),
-        footer: CatchLegacyDock.primary(
-          label: l.hostMomentSave,
-          buttonKey: const ValueKey('moment-save'),
-          isLoading: _busy,
-          onPressed: _busy ? null : _save,
+        footer: CatchDock(
+          primary: CatchDockAction(
+            label: l.hostMomentSave,
+            key: const ValueKey('moment-save'),
+            loading: _busy,
+            onPressed: _busy ? null : _save,
+          ),
         ),
         body: CatchRouteBody.standard(
           child: Form(
