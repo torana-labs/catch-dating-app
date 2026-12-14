@@ -3226,7 +3226,7 @@
     {
       "id": "framework-error-fallback",
       "title": "Framework error fallback and diagnostic disclosure",
-      "intent": "Keep crash fallback independent of app recovery while making its error and disclosure responsibilities explicit.",
+      "intent": "Render the crash fallback with the canonical error anatomy while keeping its placement independent of app providers, routing and theme.",
       "priority": "P1",
       "status": "approved",
       "targetContract": "catch.error_state",
@@ -3234,14 +3234,15 @@
       "decisionSource": "owner-delegated:2026-09-09 source and rendered review",
       "acceptedVisualDelta": [
         "Production resting images are unchanged. Diagnostic expansion and chevron rotation become immediate when reduced motion is enabled.",
-        "Catalog pages use short human-readable titles and their existing registry member IDs."
+        "Catalog pages use short human-readable titles and their existing registry member IDs.",
+        "2026-12-14: the raised card, grey bg and displayXs title give way to CatchErrorState on the white ground, with a Back action when a navigator can pop and diagnostics in the footer slot."
       ],
       "members": [
         {
           "symbol": "CatchFrameworkErrorState",
           "disposition": "canonical",
           "preview": "required",
-          "rationale": "Minimal ErrorWidget.builder fallback with safe caller copy and opt-in diagnostics; no app retry or provider dependency. Existing error content owns working-tree recovery and cannot replace this failure boundary."
+          "rationale": "ErrorWidget.builder placement adapter over CatchErrorState: Material page on the ground, safe area, fallback theme and text direction, Back through CatchErrorBackButton and opt-in diagnostics in the footer; no Scaffold, provider or router dependency."
         },
         {
           "symbol": "CatchErrorDetailsAccordion",
