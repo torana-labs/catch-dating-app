@@ -131,6 +131,18 @@ test("payment records map into billable payments", () => {
   "platformSplit");
 });
 
+test("Nepali organisers' NPR sales are never billed", () => {
+  const captured = Timestamp.fromMillis(october.startMillis + 5);
+  const sale = {organizerId: "org", capturedAt: captured, amountPaise: 150_000,
+    refundedAmountPaise: 0, routing: {selection: {route: "nepalDirect"}}};
+  assert.equal(checkoutBillable({...sale, currency: "NPR"}, "eventAdmission"),
+    null);
+  assert.equal(checkoutBillable({...sale, currency: "NPR"}, "formFee"), null);
+  assert.equal(checkoutBillable({...sale, currency: "INR",
+    routing: {selection: {route: "razorpayOAuth"}}}, "eventAdmission")
+    ?.payment.amountMinor, 150_000);
+});
+
 const paidBill = (overrides: Partial<OrganizerBillDocument> = {}):
   OrganizerBillDocument => ({schemaVersion: 1, billId: "org_2026-10",
   organizerId: "org", organizerName: "Moonmoth", month: "2026-10",
