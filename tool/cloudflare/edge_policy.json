@@ -1,10 +1,12 @@
 {
-  "version": 1,
-  "zone": "catchdates.com",
-  "description": "Free-plan Cloudflare protection in front of catchdates.com. Search engines and link previews stay welcome; scripted bulk reading of organizer and event pages is challenged or slowed. Rules this tool owns start with the managed prefix; anything else in the zone is left alone.",
+  "version": 2,
+  "description": "Free-plan Cloudflare protection in front of the website. Search engines and link previews stay welcome; scripted bulk reading of organizer and event pages is challenged or slowed. Rules this tool owns start with the managed prefix; anything else in the zone is left alone.",
+  "oldZones": ["catchdates.com"],
+  "oldZonesNote": "The policy covers the brand domain (web.domain in packages/brand/brand.json) and every domain listed here. Old domains redirect to the brand domain and keep the same protection while they still get traffic.",
   "managedPrefix": "catch-edge: ",
   "dns": {
-    "proxied": ["catchdates.com", "www.catchdates.com"]
+    "proxied": ["@", "www"],
+    "proxiedNote": "Host names relative to each zone: @ is the zone itself."
   },
   "settings": {
     "ssl": "strict",
