@@ -41,7 +41,6 @@ on:
 
 permissions:
   contents: read
-  id-token: write
 
 jobs:
   # A scheduled run is the fallback: it skips when the on-time dispatch for
@@ -79,6 +78,9 @@ jobs:
     needs: on-time
     if: ${{ !cancelled() && (github.event_name != 'schedule' || needs.on-time.outputs.run == 'true') }}
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
     environment: ${{ github.event.inputs.environment || 'prod' }}
     timeout-minutes: 20
 
