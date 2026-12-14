@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/catch_test_fonts.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
+import 'package:catch_test_support/tooltip_finder.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/rendering.dart';
@@ -176,7 +177,7 @@ void main() {
         tester.getBottomLeft(find.byKey(_offline)).dy + 16,
       );
       await tester.tap(find.text('Virtual 5:00 PM'));
-      await tester.tap(find.byTooltip('Practice tools'));
+      await tester.tap(findByTooltip('Practice tools'));
       expect(clockOpened, 1);
       expect(toolsOpened, 1);
       controller.jumpTo(200);
@@ -209,7 +210,7 @@ void main() {
       if (label != 'Virtual 5:00 PM') expect(text.maxLines, isNull);
       expect(tester.getRect(find.text(label)).right, lessThanOrEqualTo(300));
     }
-    expect(find.byTooltip('Practice tools').hitTestable(), findsOneWidget);
+    expect(findByTooltip('Practice tools').hitTestable(), findsOneWidget);
     expect(find.text('Virtual 5:00 PM').hitTestable(), findsOneWidget);
     expect(tester.takeException(), isNull);
   });

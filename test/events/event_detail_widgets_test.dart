@@ -37,6 +37,7 @@ import 'package:catch_test_support/events_test_helpers.dart';
 import 'package:catch_test_support/organizers_test_helpers.dart'
     show FakeOrganizersRepository, seededOrganizersRepository;
 import 'package:catch_test_support/test_pump_helpers.dart';
+import 'package:catch_test_support/tooltip_finder.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -115,9 +116,9 @@ void main() {
       expect(find.byType(EventDetailSocialSkeleton), findsOneWidget);
       expect(find.byType(CatchSkeleton), findsWidgets);
       expect(find.byType(CircularProgressIndicator), findsNothing);
-      expect(find.byTooltip('Share event'), findsNothing);
-      expect(find.byTooltip('Add to calendar'), findsNothing);
-      expect(find.byTooltip('Save event'), findsOneWidget);
+      expect(findByTooltip('Share event'), findsNothing);
+      expect(findByTooltip('Add to calendar'), findsNothing);
+      expect(findByTooltip('Save event'), findsOneWidget);
       expect(find.text('Sign in to book this event'), findsOneWidget);
     });
 
@@ -529,10 +530,10 @@ void main() {
       );
       await tester.pump();
 
-      final back = tester.getRect(find.byTooltip('Back'));
-      final share = tester.getRect(find.byTooltip('Share event'));
-      final calendar = tester.getRect(find.byTooltip('Add to calendar'));
-      final save = tester.getRect(find.byTooltip('Save event'));
+      final back = tester.getRect(findByTooltip('Back'));
+      final share = tester.getRect(findByTooltip('Share event'));
+      final calendar = tester.getRect(findByTooltip('Add to calendar'));
+      final save = tester.getRect(findByTooltip('Save event'));
 
       expect(back.left, CatchSpacing.screenPx);
       expect(390 - save.right, CatchSpacing.screenPx);
@@ -593,7 +594,7 @@ void main() {
       expect(collapsedTitle, findsOneWidget);
       expect(tester.getTopLeft(collapsedTitle).dy, lessThan(96));
 
-      await tester.tap(find.byTooltip('Save event'));
+      await tester.tap(findByTooltip('Save event'));
       await tester.pump();
       expect(saved, true);
     });
@@ -638,9 +639,9 @@ void main() {
       expect(find.textContaining('7:30'), findsNothing);
       expect(find.text("You're in"), findsNothing);
       expect(find.text('Saved'), findsNothing);
-      expect(find.byTooltip('Share event'), findsOneWidget);
-      expect(find.byTooltip('Add to calendar'), findsOneWidget);
-      expect(find.byTooltip('Unsave event'), findsOneWidget);
+      expect(findByTooltip('Share event'), findsOneWidget);
+      expect(findByTooltip('Add to calendar'), findsOneWidget);
+      expect(findByTooltip('Unsave event'), findsOneWidget);
     });
 
     testWidgets('prefers event photos across detail hero presentations', (
@@ -987,7 +988,7 @@ void main() {
         expect(find.text('Complete booking profile'), findsOneWidget);
         expect(find.byType(EventDetailDock), findsNothing);
 
-        await tester.tap(find.byTooltip('Save event'));
+        await tester.tap(findByTooltip('Save event'));
         await pumpFeatureUi(tester);
         expect(find.text('Profile completion route'), findsOneWidget);
       },
@@ -1153,31 +1154,31 @@ void main() {
         ),
       );
       await tester.pump();
-      expect(find.byTooltip('Back'), findsOneWidget);
-      expect(find.byTooltip('Share event'), findsOneWidget);
+      expect(findByTooltip('Back'), findsOneWidget);
+      expect(findByTooltip('Share event'), findsOneWidget);
       expect(
         find.descendant(
-          of: find.byTooltip('Share event'),
+          of: findByTooltip('Share event'),
           matching: find.byIcon(CatchIcons.platformShare(platform: .iOS)),
         ),
         findsOneWidget,
       );
       expect(
         find.descendant(
-          of: find.byTooltip('Share event'),
+          of: findByTooltip('Share event'),
           matching: find.byIcon(CatchIcons.share),
         ),
         findsNothing,
       );
-      expect(find.byTooltip('Add to calendar'), findsOneWidget);
-      expect(find.byTooltip('Save event'), findsOneWidget);
-      await tester.tap(find.byTooltip('Share event'));
+      expect(findByTooltip('Add to calendar'), findsOneWidget);
+      expect(findByTooltip('Save event'), findsOneWidget);
+      await tester.tap(findByTooltip('Share event'));
       await tester.pump();
-      await tester.tap(find.byTooltip('Add to calendar'));
+      await tester.tap(findByTooltip('Add to calendar'));
       await tester.pump();
-      await tester.tap(find.byTooltip('Save event'));
+      await tester.tap(findByTooltip('Save event'));
       await tester.pump();
-      await tester.tap(find.byTooltip('Back'));
+      await tester.tap(findByTooltip('Back'));
       await _pumpUntilFound(tester, find.text('Home'));
 
       expect(sharedEventId, 'event-1');
@@ -1308,9 +1309,9 @@ void main() {
         ],
       );
 
-      expect(find.byTooltip('Unsave event'), findsOneWidget);
+      expect(findByTooltip('Unsave event'), findsOneWidget);
 
-      await tester.tap(find.byTooltip('Unsave event'));
+      await tester.tap(findByTooltip('Unsave event'));
       await tester.pump();
 
       expect(fakeSavedEventRepository.unsavedUid, 'runner-1');
@@ -1356,7 +1357,7 @@ void main() {
         ],
       );
 
-      await tester.tap(find.byTooltip('Save event'));
+      await tester.tap(findByTooltip('Save event'));
       await pumpFeatureUi(tester);
 
       expect(fakeSavedEventRepository.savedUid, isNull);

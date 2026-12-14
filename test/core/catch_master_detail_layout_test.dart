@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 import 'package:catch_dating_app/routing/shell/shell_chrome.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/catch_test_fonts.dart';
+import 'package:catch_test_support/tooltip_finder.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/rendering.dart';
@@ -126,7 +127,7 @@ void main() {
     await pumpAt(1400);
     expect(baseline('Catch Host'), closeTo(baseline('Events'), 0.01));
     expect(baseline('Program'), closeTo(baseline('Events'), 0.01));
-    expect(find.byTooltip('Back'), findsNothing);
+    expect(findByTooltip('Back'), findsNothing);
     const capturePath = String.fromEnvironment('HOST_WORKSPACE_CAPTURE');
     if (capturePath.isNotEmpty) {
       await tester.runAsync(() async {
@@ -146,8 +147,8 @@ void main() {
     expect(baseline('Program'), closeTo(baseline('Events'), 0.01));
     await pumpAt(390);
     expect(find.text('Events'), findsNothing);
-    expect(find.byTooltip('Back'), findsOneWidget);
-    await tester.tap(find.byTooltip('Back'));
+    expect(findByTooltip('Back'), findsOneWidget);
+    await tester.tap(findByTooltip('Back'));
     expect(backCount, 1);
     expect(tester.takeException(), isNull);
   });

@@ -333,7 +333,7 @@ void _registerExploreOrganizerDetailTests() {
       ),
     );
 
-    await tester.tap(find.byTooltip('Share organizer'));
+    await tester.tap(findByTooltip('Share organizer'));
     await _pumpOrganizerUi(tester);
 
     expect(sharedOrganizerId, 'club-1');

@@ -173,9 +173,9 @@ void _registerProfileShellLayoutTests() {
       expect(find.text('Edit profile'), findsNothing);
       expect(find.text('Preview profile'), findsNothing);
       expect(find.text('You'), findsNothing);
-      expect(find.byTooltip('More profile actions'), findsNothing);
+      expect(findByTooltip('More profile actions'), findsNothing);
       expect(
-        tester.getTopRight(find.byTooltip('Settings')).dx,
+        tester.getTopRight(findByTooltip('Settings')).dx,
         lessThanOrEqualTo(370),
       );
       final profileTitleBottom = tester
@@ -230,7 +230,7 @@ void _registerProfileShellLayoutTests() {
     );
     await tester.pump();
 
-    await tester.tap(find.byTooltip('Settings'));
+    await tester.tap(findByTooltip('Settings'));
     await pumpFeatureUi(tester);
 
     expect(find.text('Settings route reached'), findsOneWidget);

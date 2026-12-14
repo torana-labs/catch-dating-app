@@ -1,6 +1,7 @@
 import 'package:catch_dating_app/pages/chat/widgets/chat_input.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
+import 'package:catch_test_support/tooltip_finder.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -42,8 +43,8 @@ void main() {
       expect(sendRect.top - pillRect.top, CatchSpacing.s2);
       expect(pillRect.bottom - sendRect.bottom, CatchSpacing.s2);
       expect(imageRect.center.dy, sendRect.center.dy);
-      expect(find.byTooltip('Send an image'), findsOneWidget);
-      expect(find.byTooltip('Send message'), findsOneWidget);
+      expect(findByTooltip('Send an image'), findsOneWidget);
+      expect(findByTooltip('Send message'), findsOneWidget);
       expect(find.text('Message...'), findsOneWidget);
     },
     variant: const TargetPlatformVariant({
@@ -202,7 +203,7 @@ void main() {
     expect(image.status, CatchIconActionStatus.enabled);
     expect(send.onPressed, isNull);
     expect(send.status, CatchIconActionStatus.enabled);
-    expect(find.byTooltip('Sending message'), findsOneWidget);
+    expect(findByTooltip('Sending message'), findsOneWidget);
 
     await _pumpComposer(tester, controller: controller, sendingImage: true);
 
@@ -216,7 +217,7 @@ void main() {
     expect(image.status, CatchIconActionStatus.enabled);
     expect(send.onPressed, isNotNull);
     expect(send.status, CatchIconActionStatus.enabled);
-    expect(find.byTooltip('Uploading image'), findsOneWidget);
+    expect(findByTooltip('Uploading image'), findsOneWidget);
     expect(_actionRects(tester), sendingRects);
   });
 

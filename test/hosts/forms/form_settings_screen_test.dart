@@ -12,6 +12,7 @@ import 'package:catch_l10n/generated/app_localizations.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
+import 'package:catch_test_support/tooltip_finder.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -147,7 +148,7 @@ void main() {
   testWidgets('undo and redo step through this visit', (tester) async {
     final controller = await _pump(tester, withHistory: true);
 
-    await tester.tap(find.byTooltip('Undo last edit'));
+    await tester.tap(findByTooltip('Undo last edit'));
     await pumpFeatureUi(tester);
     expect(controller.undos, 1);
     await tester.tap(find.byKey(const ValueKey('host-form-settings-redo')));
@@ -179,7 +180,7 @@ void main() {
     expect(controller.logicRules, hasLength(1));
     expect(controller.logicRules.single.condition.questionId, 'question_1');
 
-    final remove = find.byTooltip('Remove rule');
+    final remove = findByTooltip('Remove rule');
     await ensureCentered(tester, remove);
     await tester.tap(remove);
     await pumpFeatureUi(tester);

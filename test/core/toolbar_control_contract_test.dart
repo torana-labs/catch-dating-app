@@ -4,6 +4,7 @@ import 'package:catch_kernel/city_data.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
+import 'package:catch_test_support/tooltip_finder.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/semantics.dart';
@@ -150,7 +151,7 @@ void main() {
           scale: 2,
         ),
       );
-      await tester.tap(find.byTooltip('Search messages'));
+      await tester.tap(findByTooltip('Search messages'));
       await tester.pump();
       await pumpFeatureUiFor(tester, const Duration(milliseconds: 30));
       expect(tester.takeException(), isNull);
@@ -214,7 +215,7 @@ void main() {
         tester.getSize(barFinder).height,
       );
       expect(tester.takeException(), isNull);
-      await tester.tap(find.byTooltip('Search'));
+      await tester.tap(findByTooltip('Search'));
       await pumpFeatureUi(tester);
       expect(find.text('Explore'), findsOneWidget);
       expect(tester.getSize(find.byType(CatchSearchField)).width, 350);

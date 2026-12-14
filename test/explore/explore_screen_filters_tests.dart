@@ -165,7 +165,7 @@ void _registerExploreScreenFiltersTests() {
     await tester.ensureVisible(find.text('Co Host'));
     await _pumpOrganizerUi(tester);
 
-    expect(find.byTooltip('Message host'), findsNWidgets(2));
+    expect(findByTooltip('Message host'), findsNWidgets(2));
 
     await tester.tap(
       find.byKey(const ValueKey<String>('club-host-message-host-2')),
@@ -222,8 +222,8 @@ void _registerExploreScreenFiltersTests() {
       await _pumpOrganizerUi(tester);
 
       expect(find.text('Host team'), findsNothing);
-      expect(find.byTooltip('Add host'), findsNothing);
-      expect(find.byTooltip('Host actions'), findsNothing);
+      expect(findByTooltip('Add host'), findsNothing);
+      expect(findByTooltip('Host actions'), findsNothing);
       expect(find.text('Transfer ownership'), findsNothing);
       expect(find.text('Remove host'), findsNothing);
 
@@ -405,7 +405,7 @@ void _registerExploreScreenFiltersTests() {
     );
     await _pumpOrganizerUi(tester);
 
-    expect(find.byTooltip('Saved events'), findsNothing);
+    expect(findByTooltip('Saved events'), findsNothing);
     await tester.tap(find.byKey(const ValueKey('explore-filter-button')));
     await _pumpOrganizerUi(tester);
     expect(find.byKey(const ValueKey('explore-filter-joined')), findsNothing);
@@ -458,7 +458,7 @@ void _registerExploreScreenFiltersTests() {
     );
     await _pumpOrganizerUi(tester);
 
-    expect(find.byTooltip('Saved events'), findsNothing);
+    expect(findByTooltip('Saved events'), findsNothing);
     await tester.tap(find.byKey(const ValueKey('explore-filter-button')));
     await _pumpOrganizerUi(tester);
     expect(find.byKey(const ValueKey('explore-filter-joined')), findsNothing);
@@ -492,7 +492,7 @@ void _registerExploreScreenFiltersTests() {
     );
     await _pumpOrganizerUi(tester);
 
-    expect(find.byTooltip('Saved events'), findsOneWidget);
+    expect(findByTooltip('Saved events'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('explore-filter-button')));
     await _pumpOrganizerUi(tester);
     expect(find.byKey(const ValueKey('explore-filter-joined')), findsOneWidget);
@@ -682,7 +682,7 @@ void _registerExploreScreenFiltersTests() {
         'Delhi',
       );
 
-      await tester.tap(find.byTooltip('Search events or organizers'));
+      await tester.tap(findByTooltip('Search events or organizers'));
       await tester.pump();
       final midSearchMorphFrame = Duration(
         milliseconds: CatchMotion.base.inMilliseconds ~/ 2,
@@ -798,7 +798,7 @@ void _registerExploreScreenFiltersTests() {
       expect(find.byType(EventDateRailCard), findsOneWidget);
       expect(find.textContaining('1 PLAN'), findsOneWidget);
 
-      await tester.tap(find.byTooltip('Search events or organizers'));
+      await tester.tap(findByTooltip('Search events or organizers'));
       await tester.pump(CatchMotion.base);
       await tester.pump();
 
@@ -813,7 +813,7 @@ void _registerExploreScreenFiltersTests() {
       );
       expect(find.textContaining('1 PLAN'), findsOneWidget);
 
-      await tester.tap(find.byTooltip('Close search'));
+      await tester.tap(findByTooltip('Close search'));
       await tester.pump(CatchMotion.base);
       await tester.pump();
 

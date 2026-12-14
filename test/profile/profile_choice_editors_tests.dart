@@ -138,11 +138,11 @@ void _registerProfileChoiceEditorsTests() {
     expect(tester.widget<CatchField>(heightTile).isOptional, isTrue);
     expect(find.text('172 cm'), findsNWidgets(2));
     expect(find.text('120-220 cm'), findsNothing);
-    expect(find.byTooltip('Decrease height'), findsOneWidget);
-    expect(find.byTooltip('Increase height'), findsOneWidget);
+    expect(findByTooltip('Decrease height'), findsOneWidget);
+    expect(findByTooltip('Increase height'), findsOneWidget);
     expect(find.byKey(const ValueKey('catch-field-done')), findsOneWidget);
 
-    await tester.tap(find.byTooltip('Increase height'));
+    await tester.tap(findByTooltip('Increase height'));
     await tester.pump();
 
     expect(find.text('172 cm'), findsNothing);
@@ -165,13 +165,13 @@ void _registerProfileChoiceEditorsTests() {
     await tester.tap(heightTile);
     await _pumpProfileSheet(tester);
 
-    await tester.tap(find.byTooltip('Increase height'));
+    await tester.tap(findByTooltip('Increase height'));
     await tester.pump();
     await _tapInlineDone(tester);
     await tester.pump();
 
     expect(repository.updatedFields, {'height': 173});
-    expect(find.byTooltip('Increase height'), findsOneWidget);
+    expect(findByTooltip('Increase height'), findsOneWidget);
     expect(_loadingCatchButtonCount(tester), 1);
     expect(
       find.byWidgetPredicate(
@@ -185,7 +185,7 @@ void _registerProfileChoiceEditorsTests() {
     repository.updateCompleter!.complete();
     await _pumpProfileSheet(tester);
 
-    expect(find.byTooltip('Increase height'), findsNothing);
+    expect(findByTooltip('Increase height'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 

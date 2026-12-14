@@ -4,6 +4,7 @@ import 'package:catch_dating_app/hosts/door/door_scan_screen.dart';
 import 'package:catch_dating_app/hosts/door/door_scan_state.dart';
 import 'package:catch_dating_app/pages/check_in/event_check_in_qr_scanner.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_test_support/tooltip_finder.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -53,7 +54,7 @@ void main() {
     expect(find.text('Point at the ticket on their phone'), findsOneWidget);
     expect(find.byType(CatchSheet), findsNothing);
 
-    await tester.tap(find.byTooltip('Close the scanner'));
+    await tester.tap(findByTooltip('Close the scanner'));
     expect(closed, 1);
   });
 

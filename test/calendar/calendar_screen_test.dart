@@ -26,6 +26,7 @@ import 'package:catch_test_support/events_test_helpers.dart';
 import 'package:catch_test_support/organizers_test_helpers.dart'
     as organizer_test;
 import 'package:catch_test_support/test_pump_helpers.dart';
+import 'package:catch_test_support/tooltip_finder.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -794,9 +795,9 @@ void main() {
         await _pumpRouterFrame(tester);
 
         expect(find.byType(EventDetailScreen), findsOneWidget);
-        expect(find.byTooltip('Back'), findsOneWidget);
+        expect(findByTooltip('Back'), findsOneWidget);
 
-        await tester.tap(find.byTooltip('Back'));
+        await tester.tap(findByTooltip('Back'));
         await _pumpRouterFrame(tester);
 
         expect(_routerPath(router), app_router.Routes.calendarScreen.path);

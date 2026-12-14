@@ -30,6 +30,7 @@ import 'package:catch_platform/device/external_share.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
+import 'package:catch_test_support/tooltip_finder.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -1429,7 +1430,7 @@ void main() {
           tester.widget<TextField>(find.byType(TextField)).enabled,
           isTrue,
         );
-        expect(find.byTooltip('Send an image'), findsOneWidget);
+        expect(findByTooltip('Send an image'), findsOneWidget);
 
         await tester.enterText(find.byType(TextField), 'Next thought');
         await tester.pump();
@@ -1493,7 +1494,7 @@ void main() {
 
       await pumpConsumerMatchChat(tester, safetyRepository: safetyRepository);
 
-      await tester.tap(find.byTooltip('Chat actions'));
+      await tester.tap(findByTooltip('Chat actions'));
       await pumpFeatureUi(tester);
       await tester.tap(find.text('Report'));
       await pumpFeatureUi(tester);
@@ -1511,7 +1512,7 @@ void main() {
 
       await pumpConsumerMatchChat(tester, safetyRepository: safetyRepository);
 
-      await tester.tap(find.byTooltip('Chat actions'));
+      await tester.tap(findByTooltip('Chat actions'));
       await pumpFeatureUi(tester);
       await tester.tap(find.text('Report'));
       await pumpFeatureUi(tester);
@@ -1533,7 +1534,7 @@ void main() {
 
       await pumpConsumerMatchChat(tester, safetyRepository: safetyRepository);
 
-      await tester.tap(find.byTooltip('Chat actions'));
+      await tester.tap(findByTooltip('Chat actions'));
       await pumpFeatureUi(tester);
       await tester.tap(
         find.ancestor(of: find.text('Block'), matching: find.byType(InkWell)),
@@ -1754,7 +1755,7 @@ void main() {
         await pumpFeatureUi(tester);
         expect(tester.takeException(), isNull);
 
-        await tester.tap(find.byTooltip('Chat actions'));
+        await tester.tap(findByTooltip('Chat actions'));
         await pumpFeatureUi(tester);
 
         expect(find.text('Share card'), findsNothing);
@@ -1769,7 +1770,7 @@ void main() {
         ]);
         expect(find.text('Report submitted for Aarav.'), findsOneWidget);
 
-        await tester.tap(find.byTooltip('Chat actions'));
+        await tester.tap(findByTooltip('Chat actions'));
         await pumpFeatureUi(tester);
         await tester.tap(
           find.ancestor(of: find.text('Block'), matching: find.byType(InkWell)),
@@ -1814,7 +1815,7 @@ void main() {
       );
 
       await pumpFeatureUi(tester);
-      await tester.tap(find.byTooltip('Chat actions'));
+      await tester.tap(findByTooltip('Chat actions'));
       await pumpFeatureUi(tester);
       await tester.tap(find.text('Share card'));
       await pumpFeatureUi(tester);
@@ -1941,7 +1942,7 @@ void main() {
       );
 
       await pumpFeatureUi(tester);
-      await tester.tap(find.byTooltip('Chat actions'));
+      await tester.tap(findByTooltip('Chat actions'));
       await pumpFeatureUi(tester);
       await tester.tap(find.text('Report'));
       await pumpFeatureUi(tester);
@@ -2008,7 +2009,7 @@ void main() {
       );
 
       await pumpFeatureUi(tester);
-      await tester.tap(find.byTooltip('Chat actions'));
+      await tester.tap(findByTooltip('Chat actions'));
       await pumpFeatureUi(tester);
       await tester.tap(
         find.ancestor(of: find.text('Block'), matching: find.byType(InkWell)),

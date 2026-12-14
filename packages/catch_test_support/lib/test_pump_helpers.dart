@@ -1,4 +1,5 @@
 import 'package:catch_platform/riverpod_ui/catch_notice_overlay.dart';
+import 'package:catch_test_support/tooltip_finder.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -61,7 +62,7 @@ Finder findTooltipIn<T extends Widget>(String text, String tooltip) =>
         of: find.textContaining(text),
         matching: find.byType(T),
       ),
-      matching: find.byTooltip(tooltip),
+      matching: findByTooltip(tooltip),
     );
 
 Future<void> ensureCentered(WidgetTester tester, Finder finder) =>

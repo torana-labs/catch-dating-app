@@ -3,6 +3,7 @@ import 'package:catch_dating_app/contexts/profiles/data/user_profile_repository.
 import 'package:catch_dating_app/events/presentation/calendar/calendar_screen.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_platform/theme/app_theme.dart';
+import 'package:catch_test_support/tooltip_finder.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -55,9 +56,9 @@ void main() {
     );
 
     expect(find.byType(CalendarScreen), findsOneWidget);
-    expect(find.byTooltip('Back'), findsOneWidget);
+    expect(findByTooltip('Back'), findsOneWidget);
 
-    await tester.tap(find.byTooltip('Back'));
+    await tester.tap(findByTooltip('Back'));
     await _pumpRouterFrame(tester);
 
     expect(find.text('Open destination'), findsOneWidget);

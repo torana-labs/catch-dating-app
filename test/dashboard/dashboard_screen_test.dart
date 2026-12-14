@@ -45,6 +45,7 @@ import 'package:catch_test_support/events_test_helpers.dart';
 import 'package:catch_test_support/organizers_test_helpers.dart'
     as organizer_test;
 import 'package:catch_test_support/test_pump_helpers.dart';
+import 'package:catch_test_support/tooltip_finder.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -149,7 +150,7 @@ void main() {
         expect(button.size, CatchIconAction.navSize);
         expect(find.byIcon(CatchIcons.notifications), findsOneWidget);
         expect(find.text('2'), findsOneWidget);
-        expect(find.byTooltip('Notifications'), findsOneWidget);
+        expect(findByTooltip('Notifications'), findsOneWidget);
       },
     );
 
@@ -498,7 +499,7 @@ void main() {
         findsNothing,
       );
       expect(find.byType(TabBar), findsNothing);
-      expect(find.byTooltip('Notifications'), findsOneWidget);
+      expect(findByTooltip('Notifications'), findsOneWidget);
     });
 
     testWidgets('dashboard body omits the legacy followed clubs rail', (
@@ -647,7 +648,7 @@ void main() {
       expect(find.byType(TabBar), findsNothing);
       expect(find.text('Dashboard'), findsNothing);
       expect(find.text('Activity'), findsNothing);
-      expect(find.byTooltip('Notifications'), findsOneWidget);
+      expect(findByTooltip('Notifications'), findsOneWidget);
       expect(find.text('2'), findsOneWidget);
       expect(
         find.text('The people you meet\nshow up after your first event.'),

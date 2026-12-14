@@ -2,6 +2,7 @@ import 'package:catch_l10n/generated/app_localizations_en.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
+import 'package:catch_test_support/tooltip_finder.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -43,7 +44,7 @@ void main() {
     );
     await pump(true);
     final state = tester.state(find.byKey(key));
-    await tester.tap(find.byTooltip('Search people'));
+    await tester.tap(findByTooltip('Search people'));
     await pumpFeatureUi(tester);
     await tester.enterText(find.byType(TextField), 'Ananya');
     expect(query, 'Ananya');
@@ -92,7 +93,7 @@ void main() {
             ),
           ),
         );
-        await tester.tap(find.byTooltip('Search people'));
+        await tester.tap(findByTooltip('Search people'));
         await pumpFeatureUi(tester);
         await tester.enterText(find.byType(EditableText), 'Ananya');
         await pumpFeatureUi(tester);

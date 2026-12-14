@@ -467,7 +467,7 @@ void _registerCatchPrimitivesSearchMenuTests() {
       CatchIconActionVariant.plain,
     );
 
-    await tester.tap(find.byTooltip('More actions'));
+    await tester.tap(findByTooltip('More actions'));
     await pumpFeatureUi(tester);
 
     expect(

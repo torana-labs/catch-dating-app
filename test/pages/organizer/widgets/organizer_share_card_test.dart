@@ -4,6 +4,7 @@ import 'package:catch_platform/device/external_share.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/organizers_test_helpers.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
+import 'package:catch_test_support/tooltip_finder.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -58,7 +59,7 @@ void main() {
     );
     await tester.pump();
 
-    await tester.tap(find.byTooltip('Share organizer'));
+    await tester.tap(findByTooltip('Share organizer'));
     await pumpFeatureUi(tester);
 
     expect(find.byKey(CatchShareCardSheet.cardPreviewKey), findsOneWidget);

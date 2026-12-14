@@ -2,6 +2,7 @@ import 'package:catch_l10n/generated/app_localizations_en.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
+import 'package:catch_test_support/tooltip_finder.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/foundation.dart';
@@ -498,7 +499,7 @@ void main() {
         tester.getSize(find.byType(CatchIconAction)),
         Size.square(CatchIconAction.targetExtentFor(CatchIconAction.navSize)),
       );
-      expect(find.byTooltip('Create event'), findsOneWidget);
+      expect(findByTooltip('Create event'), findsOneWidget);
       await tester.tap(find.byType(CatchIconAction));
       await tester.pump();
       expect(taps, 1);

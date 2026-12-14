@@ -455,7 +455,7 @@ void _registerCatchPrimitivesControlsTests() {
       plainSurface.borderSpec?.width,
       CatchBorder.resolve(tokens, CatchBorderRole.boundary).width,
     );
-    expect(find.byTooltip('Search events'), findsOneWidget);
+    expect(findByTooltip('Search events'), findsOneWidget);
 
     await tester.tap(find.byIcon(CatchIcons.search));
     await tester.pump();

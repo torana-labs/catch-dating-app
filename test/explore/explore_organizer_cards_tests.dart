@@ -44,7 +44,7 @@ void _registerExploreOrganizerCardsTests() {
     expect(find.text(event.title), findsOneWidget);
     expect(find.byType(TextField), findsNothing);
 
-    await tester.tap(find.byTooltip('Search events or organizers'));
+    await tester.tap(findByTooltip('Search events or organizers'));
     await tester.pump();
     await _pumpOrganizerUi(tester);
 
@@ -125,7 +125,7 @@ void _registerExploreOrganizerCardsTests() {
       ),
     );
 
-    expect(find.byTooltip('Change location'), findsOneWidget);
+    expect(findByTooltip('Change location'), findsOneWidget);
     expect(find.bySemanticsLabel('Change location, Mumbai'), findsOneWidget);
     expect(
       tester

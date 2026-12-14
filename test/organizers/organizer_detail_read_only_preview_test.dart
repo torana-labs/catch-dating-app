@@ -8,6 +8,7 @@ import 'package:catch_dating_app/pages/organizer/widgets/organizer_detail_body.d
 import 'package:catch_dating_app/pages/organizer/widgets/organizer_host_section.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/organizers_test_helpers.dart';
+import 'package:catch_test_support/tooltip_finder.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -96,8 +97,8 @@ void main() {
     );
     expect(find.text('A consumer-facing club description.'), findsOneWidget);
     expect(find.byType(SliverIgnorePointer), findsOneWidget);
-    expect(find.byTooltip('Back'), findsNothing);
-    expect(find.byTooltip('Share club'), findsNothing);
+    expect(findByTooltip('Back'), findsNothing);
+    expect(findByTooltip('Share club'), findsNothing);
     expect(find.text('HOSTED'), findsNothing);
 
     final semantics = tester.ensureSemantics();

@@ -2,6 +2,7 @@ import 'package:catch_dating_app/contexts/live/domain/event_success_assignment.d
 import 'package:catch_dating_app/contexts/live/domain/event_success_layout.dart';
 import 'package:catch_dating_app/pages/live_room/event_success_room_map.dart';
 import 'package:catch_platform/theme/app_theme.dart';
+import 'package:catch_test_support/tooltip_finder.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -80,18 +81,18 @@ void main() {
     await tester.tap(find.text('Guest one'));
     await tester.pump();
 
-    expect(find.byTooltip('This unit is at capacity.'), findsOneWidget);
+    expect(findByTooltip('This unit is at capacity.'), findsOneWidget);
     expect(
-      find.byTooltip('A safety separation keeps this destination unavailable.'),
+      findByTooltip('A safety separation keeps this destination unavailable.'),
       findsOneWidget,
     );
     expect(find.byType(Draggable<String>), findsNothing);
 
-    await tester.tap(find.byTooltip('More'));
+    await tester.tap(findByTooltip('More'));
     await tester.pump();
     await tester.tap(find.text('Confirm position'));
     await tester.pump();
-    await tester.tap(find.byTooltip('More'));
+    await tester.tap(findByTooltip('More'));
     await tester.pump();
     await tester.tap(find.text('Release pinned placement'));
     await tester.pump();

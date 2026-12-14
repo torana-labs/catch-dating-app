@@ -286,7 +286,7 @@ void _dashboardFullHomeShellTests() {
 
       await _pumpDashboardUi(tester);
 
-      expect(find.byTooltip('Open profile'), findsNothing);
+      expect(findByTooltip('Open profile'), findsNothing);
       expect(find.bySemanticsLabel('Open profile'), findsNothing);
     });
 

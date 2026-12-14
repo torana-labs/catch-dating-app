@@ -25,6 +25,7 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/device/external_links.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
+import 'package:catch_test_support/tooltip_finder.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -92,8 +93,8 @@ void main() {
       );
 
       await tester.tap(find.text('Select a date'));
-      await tester.tap(find.byTooltip('Decrease duration'));
-      await tester.tap(find.byTooltip('Increase duration'));
+      await tester.tap(findByTooltip('Decrease duration'));
+      await tester.tap(findByTooltip('Increase duration'));
       await tester.pump();
 
       expect(pickerTapped, isTrue);
@@ -337,7 +338,7 @@ void main() {
         expect(find.byType(EventLocationMapLoadingBody), findsOneWidget);
         expect(find.byType(CatchSkeleton), findsWidgets);
         expect(find.byType(CircularProgressIndicator), findsNothing);
-        expect(find.byTooltip('Back'), findsOneWidget);
+        expect(findByTooltip('Back'), findsOneWidget);
         expect(find.text('Get directions'), findsNothing);
       },
     );

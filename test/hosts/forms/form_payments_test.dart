@@ -11,6 +11,7 @@ import 'package:catch_platform/firebase/live_pages.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
+import 'package:catch_test_support/tooltip_finder.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -165,7 +166,7 @@ void main() {
           of: find.text('order_demo123'),
           matching: find.byType(CatchField),
         ),
-        matching: find.byTooltip('Copy'),
+        matching: findByTooltip('Copy'),
       ),
     );
     await pumpFeatureUi(tester);

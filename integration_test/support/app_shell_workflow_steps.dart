@@ -1,6 +1,7 @@
 import 'package:catch_dating_app/events/presentation/location_picker_screen.dart';
 import 'package:catch_dating_app/hosts/create/create_event_form_keys.dart';
 import 'package:catch_kernel/location_coordinate.dart';
+import 'package:catch_test_support/tooltip_finder.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -86,7 +87,7 @@ Future<void> pickCreateEventMapPoint(WidgetTester tester) async {
 Future<void> pickFutureEventDate(WidgetTester tester) async {
   await tester.tap(find.byKey(CreateEventFormKeys.datePicker));
   await pumpAppShellFrames(tester);
-  await tester.tap(find.byTooltip('Next month'));
+  await tester.tap(findByTooltip('Next month'));
   await pumpAppShellFrames(tester);
   await tester.tap(find.text('1').hitTestable());
   await pumpAppShellFrames(tester);

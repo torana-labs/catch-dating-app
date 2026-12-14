@@ -4,6 +4,7 @@ import 'package:catch_dating_app/explore/presentation/widgets/explore_header.dar
 import 'package:catch_kernel/city_data.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/catch_test_fonts.dart';
+import 'package:catch_test_support/tooltip_finder.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -48,7 +49,7 @@ void main() {
             );
             await tester.pump();
             expect(tester.takeException(), isNull);
-            expect(find.byTooltip('Choose city: $label'), findsOneWidget);
+            expect(findByTooltip('Choose city: $label'), findsOneWidget);
             expect(
               find.bySemanticsLabel(RegExp(RegExp.escape(label))),
               findsWidgets,
@@ -78,7 +79,7 @@ void main() {
             expect(labelRect.bottom, lessThanOrEqualTo(triggerRect.bottom));
             expect(triggerRect.bottom, lessThanOrEqualTo(headerRect.bottom));
             expect(
-              find.byTooltip('Search events or organizers').hitTestable(),
+              findByTooltip('Search events or organizers').hitTestable(),
               findsOneWidget,
             );
           },

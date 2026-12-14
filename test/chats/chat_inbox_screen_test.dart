@@ -23,6 +23,7 @@ import 'package:catch_test_support/events_test_helpers.dart';
 import 'package:catch_test_support/organizers_test_helpers.dart'
     as organizer_test;
 import 'package:catch_test_support/test_pump_helpers.dart';
+import 'package:catch_test_support/tooltip_finder.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -454,7 +455,7 @@ void main() {
       expect(scrolledTitleTop, greaterThanOrEqualTo(0));
       expect(scrolledTitleTop, lessThanOrEqualTo(initialTitleTop));
 
-      await tester.tap(find.byTooltip('Search chats'));
+      await tester.tap(findByTooltip('Search chats'));
       await tester.pump();
       final midSearchMorphFrame = Duration(
         milliseconds: CatchMotion.base.inMilliseconds ~/ 2,

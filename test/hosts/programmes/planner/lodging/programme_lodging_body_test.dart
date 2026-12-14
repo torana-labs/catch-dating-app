@@ -7,6 +7,7 @@ import 'package:catch_dating_app/contexts/programmes/domain/program_lodging_setu
 import 'package:catch_dating_app/hosts/programmes/planner/lodging/programme_lodging_body.dart';
 import 'package:catch_dating_app/hosts/programmes/planner/lodging/programme_lodging_state.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
+import 'package:catch_test_support/tooltip_finder.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -323,7 +324,7 @@ void main() {
     expect(_key('host-programme-lodging-room-unit'), findsNothing);
     await _tap(tester, _key('host-programme-lodging-board'));
     expect(_key('host-programme-lodging-room-unit'), findsOneWidget);
-    await _tap(tester, find.byTooltip('Stay planner'));
+    await _tap(tester, findByTooltip('Stay planner'));
     expect(_key('host-programme-lodging-approve'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });

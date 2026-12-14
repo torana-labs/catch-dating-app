@@ -3,6 +3,7 @@ import 'package:catch_dating_app/contexts/account/data/launch_access_repository.
 import 'package:catch_dating_app/launch_access/presentation/launch_access_application_screen.dart';
 import 'package:catch_dating_app/launch_access/presentation/launch_access_controller.dart';
 import 'package:catch_platform/theme/app_theme.dart';
+import 'package:catch_test_support/tooltip_finder.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -29,7 +30,7 @@ void main() {
     await tester.pump();
 
     expect(find.byType(CatchRouteScaffold), findsOneWidget);
-    expect(find.byTooltip('Back'), findsOneWidget);
+    expect(findByTooltip('Back'), findsOneWidget);
     expect(find.byType(CatchSkeleton), findsWidgets);
     expect(find.text('Join the next city drop'), findsNothing);
   });

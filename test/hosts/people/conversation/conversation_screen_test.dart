@@ -18,6 +18,7 @@ import 'package:catch_kernel/brand.dart';
 import 'package:catch_platform/firebase/live_pages.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
+import 'package:catch_test_support/tooltip_finder.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -186,7 +187,7 @@ void main() {
       await tester.tap(route(Brand.name));
       await pumpFeatureUi(tester);
       expect(composer(tester).controller!.text, 'Catch draft');
-      await tester.tap(find.byTooltip('Send message'));
+      await tester.tap(findByTooltip('Send message'));
       await tester.pump();
       expect(conversations.sent.single.endpoint, 'source-id');
       expect(conversations.sent.single.body, 'Catch draft');

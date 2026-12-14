@@ -19,6 +19,7 @@ import 'package:catch_test_support/events_test_helpers.dart' as event_helpers;
 import 'package:catch_test_support/organizers_test_helpers.dart'
     as organizer_helpers;
 import 'package:catch_test_support/profile_readiness_fixtures.dart';
+import 'package:catch_test_support/tooltip_finder.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -157,7 +158,7 @@ void main() {
     await pumpAppShellFrames(tester, frames: 30);
     await tapCatchButton(tester, 'Skip for now');
     await pumpAppShellFrames(tester, frames: 30);
-    await tester.tap(find.byTooltip('Close'));
+    await tester.tap(findByTooltip('Close'));
     await pumpAppShellFrames(tester, frames: 30);
 
     final create = backend.functions.calls.singleWhere(
@@ -286,11 +287,11 @@ void main() {
 
     // Back walks the steps; Close on the first returns to the Events tab,
     // which reads its drafts again on return: the saved event is a draft.
-    await tester.tap(find.byTooltip('Back'));
+    await tester.tap(findByTooltip('Back'));
     await pumpAppShellFrames(tester);
-    await tester.tap(find.byTooltip('Back'));
+    await tester.tap(findByTooltip('Back'));
     await pumpAppShellFrames(tester);
-    await tester.tap(find.byTooltip('Close'));
+    await tester.tap(findByTooltip('Close'));
     await pumpAppShellFrames(tester, frames: 30);
     expect(find.byType(CreateBasicsScreen), findsNothing);
     await tester.tap(find.text('Drafts'));

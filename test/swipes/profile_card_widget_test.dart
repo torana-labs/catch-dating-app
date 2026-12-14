@@ -7,6 +7,7 @@ import 'package:catch_dating_app/swipes/shared/profile_surface/profile_surface.d
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
+import 'package:catch_test_support/tooltip_finder.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -231,11 +232,11 @@ void main() {
       await tester.pump();
 
       expect(
-        find.byTooltip('Like A perfect event with me looks like...'),
+        findByTooltip('Like A perfect event with me looks like...'),
         findsNothing,
       );
       expect(
-        find.byTooltip('Comment on A perfect event with me looks like...'),
+        findByTooltip('Comment on A perfect event with me looks like...'),
         findsNothing,
       );
     }
@@ -389,10 +390,10 @@ void main() {
     await tester.pump();
 
     await tester.ensureVisible(
-      find.byTooltip('Like A perfect event with me looks like...'),
+      findByTooltip('Like A perfect event with me looks like...'),
     );
     await tester.tap(
-      find.byTooltip('Like A perfect event with me looks like...'),
+      findByTooltip('Like A perfect event with me looks like...'),
     );
     await tester.pump();
 
@@ -452,8 +453,8 @@ void main() {
     );
     await tester.pump();
 
-    await tester.ensureVisible(find.byTooltip('Like Why you might click'));
-    await tester.tap(find.byTooltip('Like Why you might click'));
+    await tester.ensureVisible(findByTooltip('Like Why you might click'));
+    await tester.tap(findByTooltip('Like Why you might click'));
     await tester.pump();
 
     expect(reactedTarget?.id, 'compatibility');
@@ -491,10 +492,10 @@ void main() {
     await tester.pump();
 
     await tester.ensureVisible(
-      find.byTooltip('Comment on A perfect event with me looks like...'),
+      findByTooltip('Comment on A perfect event with me looks like...'),
     );
     await tester.tap(
-      find.byTooltip('Comment on A perfect event with me looks like...'),
+      findByTooltip('Comment on A perfect event with me looks like...'),
     );
     await pumpFeatureUi(tester);
 

@@ -1,6 +1,7 @@
 import 'package:catch_l10n/generated/app_localizations_en.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/theme/app_theme.dart';
+import 'package:catch_test_support/tooltip_finder.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/gestures.dart';
@@ -873,11 +874,11 @@ void main() {
     );
 
     final fieldRect = tester.getRect(find.byType(TextField));
-    final clearRect = tester.getRect(find.byTooltip('Clear Search hosts'));
+    final clearRect = tester.getRect(findByTooltip('Clear Search hosts'));
 
     expect(clearRect.left, greaterThan(fieldRect.right));
 
-    await tester.tap(find.byTooltip('Clear Search hosts'));
+    await tester.tap(findByTooltip('Clear Search hosts'));
     await tester.pump();
 
     expect(controller.text, isEmpty);
