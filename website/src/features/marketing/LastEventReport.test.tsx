@@ -1,6 +1,6 @@
 import {cleanup, fireEvent, render, screen} from "@testing-library/react";
 import {afterEach, describe, expect, it, vi} from "vitest";
-import {applyBrand} from "@content/brand";
+import {applyBrand, brand} from "@content/brand";
 import page from "@content/playbook/pages/product/reports.json";
 import {validatedPlaybookPage} from "@content/playbook/playbookContract";
 import {hostFeeCalculatorCopy, hostFeeQuote, hostPricing} from "@content/pricing";
@@ -41,7 +41,7 @@ describe("LastEventReport", () => {
     render(<LastEventReport ground="paper" id="numbers" labels={labels} title="See it" />);
     enterEvent("52", "400", "46");
     const fee = hostFeeQuote(20_800).fee;
-    expect(screen.getByRole("status").textContent).toBe(`46 of 52 came. On ₹20,800 of ticket sales, Catch’s fee would have been ${money(fee)}.`);
+    expect(screen.getByRole("status").textContent).toBe(`46 of 52 came. On ₹20,800 of ticket sales, ${brand.name}’s fee would have been ${money(fee)}.`);
     expect(screen.getByText("₹20,800")).toBeTruthy();
     expect(screen.getByText("88%")).toBeTruthy();
     expect(screen.getByText(hostFeeCalculatorCopy.feeNote)).toBeTruthy();
@@ -51,10 +51,10 @@ describe("LastEventReport", () => {
     type(labels.feePercent, "8");
     expect(screen.getByText("₹1,664")).toBeTruthy();
     expect(screen.getByText(money(1_664 - fee))).toBeTruthy();
-    expect(screen.getByText("less with Catch")).toBeTruthy();
+    expect(screen.getByText(`less with ${brand.name}`)).toBeTruthy();
     type(labels.feePercent, "1");
     expect(screen.getByText(money(fee - 208))).toBeTruthy();
-    expect(screen.getByText("more with Catch")).toBeTruthy();
+    expect(screen.getByText(`more with ${brand.name}`)).toBeTruthy();
     expect(fetchSpy).not.toHaveBeenCalled();
   });
 

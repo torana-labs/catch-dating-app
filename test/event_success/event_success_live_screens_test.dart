@@ -20,6 +20,7 @@ import 'package:catch_dating_app/event_success/presentation/companion/event_succ
 import 'package:catch_dating_app/event_success/presentation/event_success_companion_screen.dart';
 import 'package:catch_dating_app/event_success/presentation/event_success_live_effects_controller.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
+import 'package:catch_kernel/brand.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/events_test_helpers.dart'
     show buildEvent, buildEventParticipation, buildPublicProfile, buildUser;

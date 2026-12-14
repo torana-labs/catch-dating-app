@@ -24,6 +24,7 @@ import {
   UserAnalyticsBigQuerySource,
   UserAnalyticsMartRow,
 } from "./userAnalyticsBigQuery";
+import {BRAND} from "../shared/generated/brand";
 
 type AnalyticsGranularity = "day" | "week" | "month";
 
@@ -253,7 +254,7 @@ export function buildUserAnalyticsFromRecords(
         totals.profileViews,
         "count",
         exposureStatus(totals, sourceStatus),
-        "Post-event profile views captured by Catch."
+        `Post-event profile views captured by ${BRAND.name}.`
       ),
       metricCard(
         "caughtYou",

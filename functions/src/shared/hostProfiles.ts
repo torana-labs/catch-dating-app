@@ -4,6 +4,7 @@ import type {
 } from "./generated/firestoreAdminTypes";
 import {OrganizerHostProfile, OrganizerHostRole} from "./organizerHosts";
 import {publicAvatarUrl, publicDisplayName} from "./profileProjection";
+import {BRAND} from "./generated/brand";
 
 export type {HostProfileDocument} from "./generated/firestoreAdminTypes";
 
@@ -35,7 +36,7 @@ export function professionalHostSnapshot(params: {
   const displayName =
     nonBlank(hostProfile?.displayName) ??
     (user ? publicDisplayName(user) : null) ??
-    "Catch Host";
+    BRAND.stores.hostAppName;
   const avatarUrl =
     nonBlank(hostProfile?.avatarUrl) ??
     (user ? publicAvatarUrl(user) : null);

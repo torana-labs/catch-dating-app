@@ -11,6 +11,7 @@ import type {CatchAutoReplyRequest} from "./autoReply";
 import {acknowledgeSupportSender} from "./supportAcknowledgement";
 import {supportInboundRoute} from "./whatsappReceiptConsumer";
 import type {CatchReceipt} from "./whatsappEndpointStops";
+import {BRAND} from "../shared/generated/brand";
 
 const T0 = Date.UTC(2026, 10, 21, 9);
 const HOUR = 3600_000;
@@ -73,7 +74,8 @@ test("a first message is acknowledged once, and kept in the thread " +
   await handle(h.receipt("cwhe_1"));
   await handle(h.receipt("cwhe_1"));
   assert.equal(h.replies.length, 1);
-  assert.equal(h.replies[0].body, "Thanks. The Catch team will reply here.");
+  assert.equal(h.replies[0].body,
+    `Thanks. The ${BRAND.name} team will reply here.`);
   assert.equal(h.replies[0].kind, "support_acknowledged");
   const conversation = h.db.getDoc(`supportConversations/${conversationId}`)!;
   assert.equal(conversation.status, "open");

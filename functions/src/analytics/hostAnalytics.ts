@@ -38,6 +38,7 @@ import {
   HostAnalyticsLinkRow,
   HostAnalyticsMartRow,
 } from "./hostAnalyticsBigQuery";
+import {BRAND} from "../shared/generated/brand";
 
 type AnalyticsGranularity = "day" | "week" | "month";
 type QueryScope = "host" | "admin";
@@ -375,14 +376,14 @@ export function buildHostAnalyticsFromRecords(
           rows.some((row) => row.outboundBookingClicks === undefined) ?
             "partial" : sourceStatus,
         "Outbound provider handoffs; " +
-          "Catch does not observe external purchases."),
+          `${BRAND.name} does not observe external purchases.`),
       metricCard(
         "rosterGuests",
         "Guests on roster",
         totals.operationalAttendees,
         "count",
         operationsSourceStatus,
-        "Includes Catch, spreadsheet, manual, and web registrations."
+        `Includes ${BRAND.name}, spreadsheet, manual, and web registrations.`
       ),
       metricCard(
         "rosterAttendanceRate",
@@ -1467,7 +1468,8 @@ function dataQualityRows(
       owner: "Host platform",
       runbook: "docs/data_contracts.md",
       nextAction: operationalAttendees.length === 0 ?
-        "Import guests or enable Catch/web registration for this event." :
+        `Import guests or enable ${BRAND.name}/web registration for this ` +
+        "event." :
         "No action; operational roster facts are available.",
     },
     {

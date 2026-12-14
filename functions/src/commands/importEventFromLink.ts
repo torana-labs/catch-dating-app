@@ -30,6 +30,7 @@ import {assertSameTryItRead, readTryItEvents, readTryItLink, tryItReadRequestId,
 import {readTryItWorkspace, stageTryItWorkspace, type WorkspaceLookup} from "./workspace";
 import {aiEventsRequest, importAiEvents, lazyPageAi, sharedPageAiFallback, storageSnapshotReader, storedPageInput,
   type LazyPageAi, type PageAiDeps} from "./aiPage";
+import {BRAND} from "../shared/generated/brand";
 
 // Command event.import-from-link (contracts/commands/catalog.json; #2062 C2).
 // A phone-verified visitor with a try-it workspace sends one public event page
@@ -341,7 +342,7 @@ const REFUSALS: Record<string, string> = {
   platform_adapter_missing: "We can't read this platform yet. Try the event's Luma or District page.",
   form_link_sent_as_event: "That's a form. Send the event page instead, or import the form with the Forms tool.",
   instagram_post_not_read: "We can't read Instagram posts. Send the event page instead.",
-  listing_suppressed: "Catch can't make events for this organizer. Contact support if you think this is a mistake.",
+  listing_suppressed: `${BRAND.name} can't make events for this organizer. Contact support if you think this is a mistake.`,
   link_unreadable: "We couldn't read this page. Check the link is public, or try another one.",
   no_upcoming_events: "We didn't find an upcoming event on this page.",
   city_unavailable: "Your profile's city isn't open for events yet.",

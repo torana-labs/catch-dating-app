@@ -2,6 +2,7 @@ import type Razorpay from "razorpay";
 import type {OrganizerBillDocument} from
   "../shared/generated/firestoreAdminTypes";
 import {billLinkReference} from "./billPaymentLinks";
+import {BRAND} from "../shared/generated/brand";
 
 /**
  * Razorpay Invoices for organizer bills, on Catch's own Razorpay account.
@@ -26,8 +27,9 @@ export interface BillInvoiceClient {
  * @return {string} Line item name.
  */
 export function invoiceLineName(bill: OrganizerBillDocument): string {
-  const plan = bill.plan?.kind === "toolsOnly" ? "Catch tools-only plan" :
-    "Catch ticketing commission";
+  const plan = bill.plan?.kind === "toolsOnly" ?
+    `${BRAND.name} tools-only plan` :
+    `${BRAND.name} ticketing commission`;
   if ((bill.periodKind ?? "calendarMonth") === "cycle") {
     // The one line carries the total, so it says when a credit came off.
     const credit = bill.refundCredit?.appliedMinor ? ", less refund credit" :
@@ -52,7 +54,7 @@ export function razorpayBillInvoices(razorpay: Razorpay, projectId: string):
       }
       const invoice = await razorpay.invoices.create({
         type: "invoice",
-        description: `Catch bill ${bill.invoiceNumber}`,
+        description: `${BRAND.name} bill ${bill.invoiceNumber}`,
         customer: {name: bill.organizerName.slice(0, 100) || "Organizer"},
         line_items: [{name: invoiceLineName(bill).slice(0, 250),
           amount: bill.totalMinor, currency: "INR", quantity: 1}],

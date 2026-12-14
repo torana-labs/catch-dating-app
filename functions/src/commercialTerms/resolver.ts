@@ -15,6 +15,7 @@ import {
   type CommercialTermsSnapshot,
   type MoneyFlow,
 } from "./terms";
+import {BRAND} from "../shared/generated/brand";
 
 type Db = FirebaseFirestore.Firestore;
 type Tx = FirebaseFirestore.Transaction;
@@ -23,7 +24,8 @@ type Tx = FirebaseFirestore.Transaction;
 export class CommercialTermsUnavailableError extends HttpsError {
   constructor(readonly reason: "platformUnconfigured" | "invalidRecord") {
     super("failed-precondition",
-      "Catch's commercial terms are not configured for this organizer yet.");
+      `${BRAND.name}'s commercial terms are not configured for this ` +
+      "organizer yet.");
     this.name = "CommercialTermsUnavailableError";
   }
 }

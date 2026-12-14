@@ -12,6 +12,7 @@ import {
   prepareOrganizerClaimApproval,
 } from "../organizerClaimApproval";
 import {verificationMethod, type VerificationMethod, type VerificationMethodId} from "./methods";
+import {BRAND} from "../../shared/generated/brand";
 
 // What a verified proof unlocks (issue #2096). The method proves control of
 // a channel; the purpose decides what that proof is for: claiming a listing,
@@ -63,7 +64,7 @@ const claim: VerificationPurpose = {
   id: "claim",
   assertEligible: (organizer) => assertCanBeClaimed(organizer),
   proofTarget: (method, organizer) => method.proofTarget(organizer),
-  accountNotReadyMessage: "Finish your Catch account before you claim a page.",
+  accountNotReadyMessage: `Finish your ${BRAND.name} account before you claim a page.`,
   stageVerified: async (tx, db, attempt, proof, context) => {
     const organizerSnap = await tx.get(
       db.collection("organizers").doc(attempt.organizerId));
@@ -136,7 +137,7 @@ const importVerification: VerificationPurpose = {
   },
   proofTarget: (method, organizer) =>
     method.proofTarget(importedIdentities(organizer)),
-  accountNotReadyMessage: "Finish your Catch account before you verify this page.",
+  accountNotReadyMessage: `Finish your ${BRAND.name} account before you verify this page.`,
   stageVerified: async (tx, db, attempt) => {
     const organizerRef = db.collection("organizers").doc(attempt.organizerId);
     const organizerSnap = await tx.get(organizerRef);

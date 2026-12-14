@@ -28,6 +28,7 @@ import {requireOrganizerManager} from
   "../shared/organizerManagerAuthority";
 import {checkRateLimit} from "../shared/rateLimit";
 import {requireDoc, validateCallableWithAjv} from "../shared/validation";
+import {BRAND} from "../shared/generated/brand";
 
 interface FormExportDeps {
   firestore: () => FirebaseFirestore.Firestore;
@@ -446,7 +447,7 @@ async function xlsxFor(
 ): Promise<Buffer> {
   const ExcelJS = (await import("exceljs")).default;
   const workbook = new ExcelJS.Workbook();
-  workbook.creator = "Catch Host Forms";
+  workbook.creator = `${BRAND.stores.hostAppName} Forms`;
   workbook.created = new Date();
   const worksheet = workbook.addWorksheet("Responses", {
     views: [{state: "frozen", ySplit: 1}],

@@ -29,6 +29,7 @@ import {readTryItWorkspace, stageTryItWorkspace, type WorkspaceLookup} from "./w
 import {assertSameTryItRead, readTryItEvents, readTryItLink, tryItReadRequestId} from "./linkRead";
 import {aiOrganizerRequest, importAiOrganizer, lazyPageAi, sharedPageAiFallback, storageSnapshotReader, storedPageInput,
   type AiOrganizer, type LazyPageAi, type PageAiDeps} from "./aiPage";
+import {BRAND} from "../shared/generated/brand";
 
 // Command organizer.import-from-link (contracts/commands/catalog.json; #2060).
 // A phone-verified visitor with a try-it workspace sends one public link. The
@@ -191,7 +192,7 @@ async function apply(db: FirebaseFirestore.Firestore, deps: ImportOrganizerFromL
     const organizer = lookup.organizer;
     const match = await matchFor(db, stored, organizerId, tx);
     if (match?.verdict === "match") {
-      throw new HttpsError("failed-precondition", "This organizer is already on Catch. Claim it instead.", {reason: "existing_listing"});
+      throw new HttpsError("failed-precondition", `This organizer is already on ${BRAND.name}. Claim it instead.`, {reason: "existing_listing"});
     }
     const proposal = await proposalFor(db, stored, listing, organizer, ctx, tx);
     const hash = previewHashFor(ctx, listing, organizer, match);
@@ -368,7 +369,7 @@ async function matchFor(db: FirebaseFirestore.Firestore, stored: Data, ownOrgani
     const organizer = snaps[index].data();
     const claimState = record(organizer?.claim)?.state;
     return {organizerId: String(candidate.organizerId).slice(0, 128),
-      name: text(organizer?.name, 200) ?? text(candidate.name, 200) ?? "An organizer on Catch",
+      name: text(organizer?.name, 200) ?? text(candidate.name, 200) ?? `An organizer on ${BRAND.name}`,
       claimable: Boolean(organizer) && !organizer?.ownerUserId && (claimState === "unclaimed" || claimState === undefined)};
   })};
 }
@@ -429,7 +430,7 @@ const REFUSALS: Record<string, string> = {
   instagram_not_a_profile: "Send your Instagram profile link, not a post.",
   no_adapter: "We can't read this platform yet. Send your Instagram, Luma or website instead.",
   form_link: "That's a form. Send your Instagram, Luma, Linktree or website instead.",
-  listing_suppressed: "Catch can't make a page for this organizer. Contact support if you think this is a mistake.",
+  listing_suppressed: `${BRAND.name} can't make a page for this organizer. Contact support if you think this is a mistake.`,
   link_unreadable: "We couldn't read this page. Check the link is public, or try another one.",
   ai_unreadable: "We couldn't find your organizer details on this page. Try your Instagram, Luma or website instead.",
   ai_cap_reached: "We couldn't read this automatically right now. Try again next month, or add your details in the Host app.",
@@ -445,7 +446,7 @@ function summaryFor(ctx: Context, status: Response["status"], proposal: Proposal
   }
   if (status === "needs_input" && match) {
     const found = match.candidates[0];
-    return {headline: `"${found.name}" is already on Catch.`, lines: [found.claimable ?
+    return {headline: `"${found.name}" is already on ${BRAND.name}.`, lines: [found.claimable ?
       "Claim it to manage it as your own." : "Someone already manages this organizer. Contact support if it's yours."]};
   }
   const lines: string[] = [];
@@ -456,7 +457,7 @@ function summaryFor(ctx: Context, status: Response["status"], proposal: Proposal
     lines.push(`We found ${proposal.eventCount} upcoming ${plural(proposal.eventCount, "event")}. They go live with your page, after our usual checks.`);
   }
   if (proposal?.verificationNeeded) lines.push("Before you publish, we'll ask you to prove you run this Instagram or Luma page.");
-  if (match) lines.push("This may already be on Catch. If it isn't you, you can still continue.");
+  if (match) lines.push(`This may already be on ${BRAND.name}. If it isn't you, you can still continue.`);
   if (aiRead && status === "previewed") lines.push("We read this page automatically. Check the name and description before you save.");
   const name = proposal?.name ?? ctx.host;
   return status === "previewed" ?

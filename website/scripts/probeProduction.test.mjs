@@ -6,7 +6,7 @@ import {brand} from "@catch/brand";
 
 const contract = {
   path: "/privacy/",
-  title: "Privacy policy | Catch",
+  title: "Privacy policy | Outmore",
   canonicalPath: "/privacy/",
   markers: ["Privacy policy"],
 };
@@ -16,7 +16,7 @@ test("production probes include the dynamic public Forms runtime", () => {
     productionProbeContracts.find((entry) => entry.path.startsWith("/f/")),
     {
       path: "/f/__catch_public_form_route_probe__/",
-      title: "Organizer form | Catch",
+      title: "Organizer form | Outmore",
       canonicalPath: "/f/",
       markers: [],
     }
@@ -29,7 +29,7 @@ test("production probe accepts the expected route contract", async () => {
     contract,
     timeoutMs: 100,
     fetchImpl: async () => new Response(
-      `<title>Privacy policy | Catch</title><link rel="canonical" href="${brand.web.origin}/privacy/" /><h1>Privacy policy</h1>`,
+      `<title>Privacy policy | ${brand.name}</title><link rel="canonical" href="${brand.web.origin}/privacy/" /><h1>Privacy policy</h1>`,
       {status: 200}
     ),
   });
@@ -48,7 +48,7 @@ test("production probe reports status, metadata, and content drift", async () =>
   assert.equal(result.ok, false);
   assert.deepEqual(result.findings, [
     "expected HTTP 200, received 404",
-    "missing title: Privacy policy | Catch",
+    "missing title: Privacy policy | Outmore",
     `missing canonical: ${brand.web.origin}/privacy/`,
     "missing marker: Privacy policy",
   ]);

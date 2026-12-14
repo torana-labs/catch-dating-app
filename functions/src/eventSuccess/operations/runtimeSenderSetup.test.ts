@@ -8,6 +8,7 @@ import {configureRuntime} from "./runtimeConfigTestHarness";
 import {rcsTestConfig} from "./rcsTestFixtures";
 import {start} from "./whatsappTestHarness";
 import type {SmsConfig} from "./smsProtocol";
+import {BRAND} from "../../shared/generated/brand";
 
 type Harness = Awaited<ReturnType<typeof setup>>;
 async function platformSenders(h: Harness) {
@@ -61,7 +62,7 @@ test("sender review is named, manager-only and read-only", async () => {
   assert.equal(choices.length, 3);
   assert.ok(choices.every((c) => c.availability === "eligible"));
   assert.deepEqual(choices.map((c) => c.displayName),
-    ["Catch", "Fixture organizer", "Catch event updates"]);
+    [BRAND.name, "Fixture organizer", "Catch event updates"]);
   assert.deepEqual(choices.map((c) => Object.keys(c).sort()),
     choices.map(() => ["availability", "displayAddress", "displayName",
       "reviewHash", "routeId", "senderId"]));

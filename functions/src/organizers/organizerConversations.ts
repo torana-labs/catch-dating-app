@@ -30,6 +30,7 @@ import {normalizeOrganizerHostPayload} from
 import {requireOrganizerManager} from
   "../shared/organizerManagerAuthority";
 import {requireDoc, validateCallableWithAjv} from "../shared/validation";
+import {BRAND} from "../shared/generated/brand";
 
 interface OrganizerConversationDeps {
   firestore: () => FirebaseFirestore.Firestore;
@@ -97,7 +98,7 @@ export async function startOrganizerContactConversationHandler(
       contact.ambiguousCandidateContactIds.length > 0) {
     throw new HttpsError(
       "failed-precondition",
-      "This customer does not have an available linked Catch account."
+      `This customer does not have an available linked ${BRAND.name} account.`
     );
   }
   return startOrganizerConversationCore(

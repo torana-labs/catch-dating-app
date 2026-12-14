@@ -4,14 +4,14 @@
 final class Brand {
   const Brand._();
 
-  static const name = 'Catch';
-  static const shortName = 'Catch';
-  static const webDomain = 'catchdates.com';
-  static const webOrigin = 'https://catchdates.com';
-  static const webWwwOrigin = 'https://www.catchdates.com';
-  static const webAppOrigin = 'https://app.catchdates.com';
-  static const webAdminOrigin = 'https://admin.catchdates.com';
-  static const supportEmail = 'suvrat.garg@gmail.com';
+  static const name = 'Outmore';
+  static const shortName = 'Outmore';
+  static const webDomain = 'joinoutmore.com';
+  static const webOrigin = 'https://joinoutmore.com';
+  static const webWwwOrigin = 'https://www.joinoutmore.com';
+  static const webAppOrigin = 'https://app.joinoutmore.com';
+  static const webAdminOrigin = 'https://admin.joinoutmore.com';
+  static const supportEmail = 'support@joinoutmore.com';
   static const supportPhone = '+919893191829';
   static const supportPhoneDisplay = '+91 98931 91829';
   static const supportWhatsapp = '+919893191829';
@@ -21,8 +21,8 @@ final class Brand {
   static const operatorGoverningCourts = 'Indore, Madhya Pradesh';
   static const operatorGrievanceOfficer = 'Suvrat Garg, Founder';
   static const socialInstagramHandle = 'catch_dates';
-  static const storesConsumerAppName = 'Catch';
-  static const storesHostAppName = 'Catch Host';
+  static const storesConsumerAppName = 'Outmore';
+  static const storesHostAppName = 'Outmore Host';
   static const String? storesConsumerIos = null;
   static const String? storesConsumerAndroid = null;
   // ignore: unnecessary_nullable_for_final_variable_declarations
@@ -31,10 +31,10 @@ final class Brand {
   // ignore: unnecessary_nullable_for_final_variable_declarations
   static const String? storesHostAndroid =
       'https://play.google.com/store/apps/details?id=com.catchdates.host';
-  static const adminName = 'Catch Admin';
-  static const sendersEmailDomain = 'notify.catchdates.com';
-  static const sendersEmailDisplayName = 'Catch';
-  static const sendersWhatsappDisplayName = 'Catch';
+  static const adminName = 'Outmore Admin';
+  static const sendersEmailDomain = 'notify.joinoutmore.com';
+  static const sendersEmailDisplayName = 'Outmore';
+  static const sendersWhatsappDisplayName = 'Outmore';
 
   /// An absolute URL on the public website. [path] starts with "/".
   static Uri webUri(String path) => Uri.parse('$webOrigin$path');

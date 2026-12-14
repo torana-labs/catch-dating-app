@@ -138,7 +138,7 @@ describe("public form choices", () => {
 
   it("explains profile preparation and the claim-and-share boundary", () => {
     renderForm({...city, answerDestination: "catchProfile"});
-    expect(screen.getByText(/Catch profile field\. Saved privately/u)).not.toBeNull();
+    expect(screen.getByText(`${brand.name} profile field. Saved privately`, {exact: false})).not.toBeNull();
     expect(screen.getByText(/Other users can see only the fields you choose/u)).not.toBeNull();
     expect(screen.queryByText("Answers are sent only to the organizer named above.")).toBeNull();
   });
@@ -146,7 +146,7 @@ describe("public form choices", () => {
   it("distinguishes organizer cards from the core profile", () => {
     renderForm({...city, answerDestination: "organizerCard"});
     expect(screen.getByText(/Organizer card field\. Private to you and this organizer/u)).not.toBeNull();
-    expect(screen.queryByText(/Catch profile field\./u)).toBeNull();
+    expect(screen.queryByText(`${brand.name} profile field.`, {exact: false})).toBeNull();
   });
 });
 
@@ -347,7 +347,7 @@ describe("profile review after submission", () => {
   });
   it("offers owned review alongside the organizer action and withdrawal", () => {
     complete(true);
-    expect(screen.getByRole("link", {name: "Review my profile in Catch"})
+    expect(screen.getByRole("link", {name: `Review my profile in ${brand.name}`})
       .getAttribute("href")).toBe(`${brand.web.appOrigin}/#/you/forms/response-id`);
     expect(screen.getByText(/same verified phone number/u)).not.toBeNull();
     expect(screen.getByRole("link", {name: "Organizer next step"})).not.toBeNull();
@@ -355,7 +355,7 @@ describe("profile review after submission", () => {
   });
   it.each([false, undefined])("does not offer a claim for a missing proposal: %s", (available) => {
     complete(available);
-    expect(screen.queryByRole("link", {name: "Review my profile in Catch"})).toBeNull();
+    expect(screen.queryByRole("link", {name: `Review my profile in ${brand.name}`})).toBeNull();
   });
 });
 

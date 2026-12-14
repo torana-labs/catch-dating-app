@@ -116,7 +116,7 @@ abstract final class StructuredDomainCopy {
   static const eventSuccessDefaultHostGoal = 'Help attendees meet at least two new people.';
   static const hostRevenueReportSubjectPrefix = 'Revenue report: ';
   static const hostOpsReportSubjectPrefix = 'Ops report: ';
-  static const hostDefaultDisplayName = 'Catch Host';
+  static const hostDefaultDisplayName = 'Outmore Host';
   static const profileValidationPhone = 'Phone';
   static const profileValidationPrompt = 'Prompt';
   static const profileValidationCaption = 'Caption';

@@ -337,7 +337,7 @@
         "functions/test/callable-app-check.test.cjs",
         "tool/validate_firebase_environment.sh <env>",
         "Console evidence for provider registration and enforcement before release or after Firebase app registration changes",
-        "For production admin changes, verify admin.catchdates.com and catchdates-admin.web.app as authorized Auth domains, the Phone provider enabled, the Google provider disabled, the deployed reCAPTCHA v3 key paired with a Firebase App Check server secret, and successful live App Check token exchange before sign-in"
+        "For production admin changes, verify admin.joinoutmore.com and catchdates-admin.web.app as authorized Auth domains, the Phone provider enabled, the Google provider disabled, the deployed reCAPTCHA v3 key paired with a Firebase App Check server secret, and successful live App Check token exchange before sign-in"
       ],
       "notes": [
         "No local script should pretend to prove console enforcement by itself.",

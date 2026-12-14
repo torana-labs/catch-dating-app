@@ -148,7 +148,7 @@ describe("homepage", {timeout: 20_000}, () => {
       expect(form.getByRole("textbox", {name: new RegExp(name.replace("?", "\\?"), "u")})).toBeTruthy();
     }
     expect(form.getByRole("button", {name: "Introduce them"}).getAttribute("type")).toBe("submit");
-    expect(form.getByText("Catch will reply on WhatsApp.")).toBeTruthy();
+    expect(form.getByText(`${brand.name} will reply on WhatsApp.`)).toBeTruthy();
     expect((form.getByRole("checkbox", {name: "Also send me new plans in Mumbai on WhatsApp"}) as HTMLInputElement).checked).toBe(false);
     expect(form.getByRole("link", {name: "Privacy"}).getAttribute("href")).toBe("/privacy/");
     // The introduction goes through the form now, and the board's ticket offer waits for its terms.
@@ -202,7 +202,7 @@ describe("homepage", {timeout: 20_000}, () => {
     const main = within(screen.getByRole("main"));
     expect(main.getByText("Launching soon in Pune")).toBeTruthy();
     const hero = within(main.getByRole("region", {name: "Bring people together in Pune? Be one of the first hosts."}));
-    expect(hero.getByText(/Founding hosts get 90 days without Catch fees\./u)).toBeTruthy();
+    expect(hero.getByText(`Founding hosts get 90 days without ${brand.name} fees.`, {exact: false})).toBeTruthy();
     expect(foundingOffer.markets).toContain("in-mh-pune");
     expect(hero.getByRole("link", {name: "Start hosting free"}).getAttribute("href")).toBe("/host/#start");
     expect(hero.getByRole("link", {name: "See what’s on in Mumbai"}).getAttribute("href")).toBe("/?city=mumbai");
@@ -220,7 +220,7 @@ describe("homepage", {timeout: 20_000}, () => {
     expect(hosts.getByText(/^Founding hosts in Pune: 90 days without fees\./u)).toBeTruthy();
     expect(hosts.getByRole("link", {name: "Talk to us on WhatsApp"}).getAttribute("href")).toMatch(/^https:\/\/wa\.me\/\d+\?text=/u);
     // Organisers joining a city before launch have no page to link to.
-    const organisers = within(main.getByRole("region", {name: "Follow them before Catch opens."}));
+    const organisers = within(main.getByRole("region", {name: `Follow them before ${brand.name} opens.`}));
     expect(organisers.getAllByText(/Jacaranda Park Runners/).length).toBeGreaterThan(0);
     expect(organisers.queryByRole("link", {name: /Jacaranda Park Runners/})).toBeNull();
     expect(organisers.getAllByText(/Joining at launch/).length).toBe(2);
@@ -237,7 +237,7 @@ describe("homepage", {timeout: 20_000}, () => {
     expect(plans.queryByText(/No plans in Indore/u)).toBeNull();
     expect(plans.getByRole("button", {name: "Get plans"})).toBeTruthy();
     // Hosts are the page's host band's job, not a line in the sign-up.
-    expect(plans.queryByRole("link", {name: "Host on Catch"})).toBeNull();
+    expect(plans.queryByRole("link", {name: `Host on ${brand.name}`})).toBeNull();
     expect(plans.queryByRole("radiogroup")).toBeNull();
     expect(screen.queryByText(/^0 /u)).toBeNull();
     expect(bandTitles(container)[3]).toBe("Bring people together? Run the whole night from one screen.");
@@ -258,7 +258,7 @@ describe("homepage", {timeout: 20_000}, () => {
     render(<HomePage captures={captures} catalog={mumbaiThinCatalog} loadCatalog={keepCatalog} />);
     const plans = within(screen.getByRole("region", {name: "Coming up in Mumbai"}));
     const bar = within(plans.getByRole("form", {name: "Want to hear first?"}));
-    expect(bar.getByText("On WhatsApp, from Catch.")).toBeTruthy();
+    expect(bar.getByText(`On WhatsApp, from ${brand.name}.`)).toBeTruthy();
     fireEvent.change(bar.getByRole("textbox", {name: /Your WhatsApp number/u}), {target: {value: "98765"}});
     fireEvent.click(bar.getByRole("button", {name: "Get plans"}));
     expect(await bar.findByText("Check your WhatsApp number. Include the country code if it isn’t a local number.")).toBeTruthy();
@@ -335,7 +335,7 @@ describe("homepage", {timeout: 20_000}, () => {
     expect(hosts.getByText(/Free for 30 days, then 5% of ticket sales, capped at ₹10,000 a month\. Free events stay free\./u)).toBeTruthy();
     expect(hosts.getByText("Payment gateway fees are charged separately by the payment provider.")).toBeTruthy();
     expect(hosts.getByRole("link", {name: "Start your free trial"}).getAttribute("href")).toBe("/host/#start");
-    expect(hosts.getByRole("link", {name: "See Catch for hosts"}).getAttribute("href")).toBe("/host/");
+    expect(hosts.getByRole("link", {name: `See ${brand.name} for hosts`}).getAttribute("href")).toBe("/host/");
     // A busy city shows no founding offer and reads no counter, and nothing names a count of places.
     expect(foundingOffer.markets.every((market) => market === undefined)).toBe(true);
     expect(container.textContent).not.toMatch(/Founding hosts|of 50|billing cycle/u);
@@ -349,12 +349,12 @@ describe("homepage", {timeout: 20_000}, () => {
     render(<HomePage captures={captures} catalog={mumbaiLiveCatalog} />);
     const proof = () => within(screen.getByRole("region", {name: "Feel good about going on your own."}));
     expect(proof().getByText("Reviews from people who went")).toBeTruthy();
-    expect(proof().queryByText(/Booked on Catch$/u)).toBeNull();
+    expect(proof().queryByText((text) => text.endsWith(`Booked on ${brand.name}`))).toBeNull();
     expect(proof().queryByRole("img", {name: /out of 5/u})).toBeNull();
     cleanup();
     render(<HomePage captures={captures} catalog={mumbaiLiveCatalog} reviews={[{...review, reviewId: "r0", verified: false, comment: "Unverified"}, review]} />);
     expect(proof().getByText("The quiz host had our table talking in minutes.")).toBeTruthy();
-    expect(proof().getByText("Booked on Catch")).toBeTruthy();
+    expect(proof().getByText(`Booked on ${brand.name}`)).toBeTruthy();
     expect(proof().queryByText("Unverified")).toBeNull();
   });
 
@@ -372,11 +372,11 @@ describe("homepage", {timeout: 20_000}, () => {
     expect(screen.queryByRole("link", {name: /Coming soon/})).toBeNull();
     // The hero's notify card takes the place of the badges: the same notice, its own form.
     const hero = within(screen.getByRole("region", {name: "Find something worth showing up for."}));
-    expect(hero.getByText("The Catch app is on its way")).toBeTruthy();
+    expect(hero.getByText(`The ${brand.stores.consumerAppName} app is on its way`)).toBeTruthy();
     expect(hero.getByRole("textbox", {name: /WhatsApp number/})).toBeTruthy();
     expect((hero.getByRole("checkbox", {name: "Also tell me on WhatsApp when new plans open in Mumbai"}) as HTMLInputElement).checked).toBe(false);
     const app = within(screen.getByRole("region", {name: "Be first in the app, and first to new plans."}));
-    expect(app.getByText("The Catch app · coming soon")).toBeTruthy();
+    expect(app.getByText(`The ${brand.stores.consumerAppName} app · coming soon`)).toBeTruthy();
     expect(app.getByRole("textbox", {name: /WhatsApp number/})).toBeTruthy();
     expect((app.getByRole("checkbox", {name: "Also tell me on WhatsApp when new plans open in Mumbai"}) as HTMLInputElement).checked).toBe(false);
     expect(app.getByRole("button", {name: "Notify me"}).getAttribute("type")).toBe("submit");

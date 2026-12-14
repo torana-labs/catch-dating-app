@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import {brand} from "../../src/content/brand.ts";
 import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
@@ -11,7 +12,7 @@ const sourceSha = "a".repeat(40), preview = "https://catch-dating-app-64e51--nex
 function responder(base, change = () => {}) {
   return async url => {
     assert.ok(url.startsWith(base + "/"));
-    const path = url.slice(base.length), live = base === "https://catchdates.com";
+    const path = url.slice(base.length), live = base === brand.web.origin;
     const headers = {"x-catch-release": sourceSha, "cache-control": "private, no-store", ...(!live || path.startsWith("/f/") ? {"x-robots-tag": "noindex"} : {})};
     let body = "<h1>Content</h1>", status = path.includes("not-a-real") ? 404 : 200;
     const titles = {"/": homePageCopy.hero.title, "/host/": hostLandingCopy.hero.title, "/explore/": explorePageCopy.lead, "/mumbai/": explorePageCopy.lead};
@@ -20,15 +21,15 @@ function responder(base, change = () => {}) {
     if (path === "/host/apply/") {status = 301; headers.location = `${base}/host/#start`;}
     if (path === "/api/public-catalog") body = JSON.stringify({listings: [{path: "/organizers/mumbai/club/", catchEvents: [{id: "event"}]}]});
     if (path === "/robots.txt") body = live ? "User-agent: *\nAllow: /" : "User-agent: *\nDisallow: /";
-    if (path === "/sitemap.xml") body = "<url><loc>https://catchdates.com/</loc></url>";
+    if (path === "/sitemap.xml") body = `<url><loc>${brand.web.origin}/</loc></url>`;
     if (path === "/.well-known/apple-app-site-association") body = JSON.stringify({applinks: {}});
-    if (path.startsWith("/f/")) body = '<title>Organizer form | Catch</title><link rel="canonical" href="https://catchdates.com/f/">';
+    if (path.startsWith("/f/")) body = `<title>Organizer form | ${brand.name}</title><link rel="canonical" href="${brand.web.origin}/f/">`;
     const result = {body, status, headers}; change(path, result);
     return new Response(result.body, {status: result.status, headers: result.headers});
   };
 }
 test("deployed acceptance covers public, dynamic, private, missing and native-link routes", async () => {
-  for (const base of [preview, preview.replace("next-release", "next-candidate"), "https://catchdates.com"]) {
+  for (const base of [preview, preview.replace("next-release", "next-candidate"), brand.web.origin]) {
     const result = await verifyDeployedWebsite(base, sourceSha, {fetchImpl: responder(base)});
     for (const path of ["/organizers/mumbai/club/", "/events/event/", "/f/next-release-private-marker/", "/not-a-real-next-release-route/", "/.well-known/apple-app-site-association"]) {
       assert.ok(result.checks.some(check => check.path === path));
@@ -57,7 +58,7 @@ test("deployed acceptance rejects stale builds, bad status, indexing leaks and b
     (path, result) => {if (path === "/organizers/?q=run") result.headers.location = "https://unrelated.example/explore/?q=run&show=organisers";},
   ]) await assert.rejects(verifyDeployedWebsite(preview, sourceSha, {fetchImpl: responder(preview, change)}));
   await assert.rejects(verifyDeployedWebsite("https://unrelated.example", sourceSha));
-  await assert.rejects(verifyDeployedWebsite("https://catchdates.com", sourceSha, {fetchImpl: responder("https://catchdates.com", (path, result) => {result.headers["x-robots-tag"] = "noindex";})}));
+  await assert.rejects(verifyDeployedWebsite(brand.web.origin, sourceSha, {fetchImpl: responder(brand.web.origin, (path, result) => {result.headers["x-robots-tag"] = "noindex";})}));
 });
 
 test("a page that rendered its unavailable state never passes as healthy", async () => {
@@ -77,19 +78,19 @@ test("only a positive shared lifetime counts as a shared cache", async () => {
     if (result.status === 200 && sharedCachePage(path)) result.headers["cache-control"] = "public, s-maxage=60";
     if (path === "/robots.txt") result.headers["cache-control"] = "public, max-age=0, must-revalidate";
   };
-  await verifyDeployedWebsite("https://catchdates.com", sourceSha, {fetchImpl: responder("https://catchdates.com", robots)});
+  await verifyDeployedWebsite(brand.web.origin, sourceSha, {fetchImpl: responder(brand.web.origin, robots)});
   assert.deepEqual(["public, max-age=0, must-revalidate", "private, no-store", "no-store", "private, no-cache, no-store, max-age=0, must-revalidate",
     "public", "max-age=600", "private, max-age=600, s-maxage=60"].map(sharedCacheSeconds), [0, 0, 0, 0, 0, 0, 0]);
   assert.deepEqual(["public, s-maxage=60", "s-maxage=60", "public, max-age=600", "Public, Max-Age=300, S-MaxAge=3600"].map(sharedCacheSeconds), [60, 60, 600, 3600]);
 });
 test("the preview proves private shell metadata; promotion and live stay release-neutral", async () => {
   const candidate = preview.replace("next-release", "next-candidate");
-  const bare = (path, result) => {if (path.startsWith("/f/")) result.body = "<title>Catch</title>";};
+  const bare = (path, result) => {if (path.startsWith("/f/")) result.body = `<title>${brand.name}</title>`;};
   await assert.rejects(verifyDeployedWebsite(candidate, sourceSha, {fetchImpl: responder(candidate, bare)}), /route-family title/u);
   await assert.rejects(verifyDeployedWebsite(candidate, sourceSha, {fetchImpl: responder(candidate,
-    (path, result) => {if (path.startsWith("/f/")) result.body = "<title>Organizer form | Catch</title>";})}), /canonical/u);
+    (path, result) => {if (path.startsWith("/f/")) result.body = `<title>Organizer form | ${brand.name}</title>`;})}), /canonical/u);
   await verifyDeployedWebsite(preview, sourceSha, {fetchImpl: responder(preview, bare)});
-  await verifyDeployedWebsite("https://catchdates.com", sourceSha, {fetchImpl: responder("https://catchdates.com", bare)});
+  await verifyDeployedWebsite(brand.web.origin, sourceSha, {fetchImpl: responder(brand.web.origin, bare)});
 });
 
 test("promotion checks the preview's release, which main may have moved past", () => {

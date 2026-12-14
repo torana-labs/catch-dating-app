@@ -1,6 +1,7 @@
 import 'package:catch_dating_app/contexts/events/domain/event.dart';
 import 'package:catch_dating_app/contexts/events/domain/event_formatters.dart';
 import 'package:catch_dating_app/contexts/events/domain/guest_event_card.dart';
+import 'package:catch_kernel/brand.dart';
 import 'package:flutter/services.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -99,7 +100,7 @@ String _calendarDetailsText({
   required String? notes,
 }) {
   final details = [
-    'Catch event',
+    '${Brand.name} event',
     description?.trim() ?? '',
     activity,
     if (notes?.trim().isNotEmpty == true) notes!.trim(),

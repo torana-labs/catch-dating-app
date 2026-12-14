@@ -15,6 +15,7 @@ import {EVENT_GUEST_PROFILES, bookingSharesEventProfile,
   eventGuestProfileData, eventGuestProfileRef, maxEventGuestProfileCopies}
   from
   "../shared/eventGuestProfiles";
+import {BRAND} from "../shared/generated/brand";
 
 interface SyncPublicProfileDeps {
   firestore: () => FirebaseFirestore.Firestore;
@@ -205,7 +206,7 @@ export async function syncHostProfileProjectionsHandler(
     const hostProfile = (await tx.get(hostProfileRef)).data() as
       HostProfileDocument | undefined;
     return {
-      hostName: nonBlank(hostProfile?.displayName) ?? "Catch Host",
+      hostName: nonBlank(hostProfile?.displayName) ?? BRAND.stores.hostAppName,
       hostAvatarUrl: nonBlank(hostProfile?.avatarUrl),
     };
   }, deps);

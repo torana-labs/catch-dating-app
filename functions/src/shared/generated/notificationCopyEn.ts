@@ -69,20 +69,20 @@ export const notificationCopyEn = {
     "owner": "product"
   },
   "organizerBillIssued": {
-    "title": "Catch bill issued",
-    "body": "Your Catch bill for {period} has been issued.",
+    "title": "Outmore bill issued",
+    "body": "Your Outmore bill for {period} has been issued.",
     "audience": "host",
     "owner": "product"
   },
   "organizerBillReminder": {
-    "title": "Catch bill reminder",
-    "body": "Your Catch bill for {period} is still open.",
+    "title": "Outmore bill reminder",
+    "body": "Your Outmore bill for {period} is still open.",
     "audience": "host",
     "owner": "product"
   },
   "organizerRazorpayRevoked": {
     "title": "Reconnect Razorpay",
-    "body": "{organizerName} can't take payments until you reconnect Razorpay in Catch.",
+    "body": "{organizerName} can't take payments until you reconnect Razorpay in Outmore.",
     "audience": "host",
     "owner": "product"
   }
