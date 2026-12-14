@@ -789,6 +789,14 @@ function deterministicAttendeeReceiptId(
 // an aborted transaction would otherwise drop that row's contact edge. Each
 // run is idempotent: receipts are keyed by the event id and a stale write is
 // ignored by sourceUpdatedAt.
+//
+// Accepted payload trust (#2472): the contact's name and phone come from the
+// attendee `after` rather than a re-read, but the projecting transaction
+// re-reads the edge and refuses any `after` older than its sourceUpdatedAt,
+// and a removal re-reads the attendee. So an older delivery that lands after
+// a newer one writes nothing, and one that lands first is overwritten by the
+// newer one when it runs; the same fence as the shared sourceVersion guard,
+// keyed on the attendee's own updatedAt.
 export const onEventAttendeeAudienceProjected = onDocumentWritten(
   {
     document: "eventAttendees/{attendeeId}",
