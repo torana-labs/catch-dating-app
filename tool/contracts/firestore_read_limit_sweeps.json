@@ -1,0 +1,933 @@
+{
+  "description": "Reviewed Functions reads with no .limit() (issue #1055). tool/contracts/check_firestore_read_limits.mjs fails on any other unbounded collection or query .get() in functions/src, and on an entry (or part of a count) no read uses any more, so the list only shrinks. Entries prefixed Debt: are not real sweeps: bound or page them, then remove the entry. Add an entry only for a read that must see the whole set, with a one-line reason.",
+  "issue": "https://github.com/torana-labs/catch-dating-app/issues/1055",
+  "sites": [
+    {
+      "path": "functions/src/analytics/hostAnalytics.ts",
+      "function": "loadOperationalAttendees",
+      "collection": "eventAttendees",
+      "reason": "Analytics reads every attendee of the host's selected events, 30 event ids a query."
+    },
+    {
+      "path": "functions/src/commands/workspaceDisposal.ts",
+      "function": "deleteMatching",
+      "collection": "`${doc.ref.path}/${name}`",
+      "reason": "Sweep: disposal deletes every child subcollection row under each parent of an already-limited page."
+    },
+    {
+      "path": "functions/src/crossPaths/invitations.ts",
+      "function": "respondCrossPathsInvitationHandler",
+      "collection": "crossPathsInvitations",
+      "count": 3,
+      "reason": "Transaction reads both users' invitations to enforce the open-invitation rules; the check needs every one."
+    },
+    {
+      "path": "functions/src/crossPaths/invitations.ts",
+      "function": "sendCrossPathsInvitationHandler",
+      "collection": "crossPathsInvitations",
+      "count": 3,
+      "reason": "Transaction reads both users' invitations to enforce the open-invitation rules; the check needs every one."
+    },
+    {
+      "path": "functions/src/customDomains/domainRegistry.ts",
+      "function": "reserveCustomDomain",
+      "collection": "customDomains",
+      "reason": "Transaction reads one organizer's live domains to enforce its domain cap."
+    },
+    {
+      "path": "functions/src/customDomains/legacyFormDomainMigration.ts",
+      "function": "applyLegacyFormDomainMigration",
+      "collection": "LEGACY_FORM_DOMAINS_COLLECTION",
+      "reason": "One-off migration applies over the whole legacy form-domain collection."
+    },
+    {
+      "path": "functions/src/customDomains/legacyFormDomainMigration.ts",
+      "function": "planLegacyFormDomainMigration",
+      "collection": "LEGACY_FORM_DOMAINS_COLLECTION",
+      "reason": "One-off migration plans over the whole legacy form-domain collection."
+    },
+    {
+      "path": "functions/src/demoOps/suvbotState.ts",
+      "function": "buildResetPlan",
+      "collection": "matches",
+      "reason": "Demo tooling reads one synthetic tester's matches rows."
+    },
+    {
+      "path": "functions/src/demoOps/suvbotState.ts",
+      "function": "repairDemoEventAggregates",
+      "collection": "eventBookings",
+      "reason": "Demo tooling reads one synthetic tester's eventBookings rows."
+    },
+    {
+      "path": "functions/src/demoOps/suvbotState.ts",
+      "function": "summarizeDemoState",
+      "collection": "eventBookings",
+      "reason": "Demo tooling reads one synthetic tester's eventBookings rows."
+    },
+    {
+      "path": "functions/src/demoOps/suvbotState.ts",
+      "function": "summarizeDemoState",
+      "collection": "matches",
+      "reason": "Demo tooling reads one synthetic tester's matches rows."
+    },
+    {
+      "path": "functions/src/demoOps/suvbotState.ts",
+      "function": "summarizeDemoState",
+      "collection": "savedEvents",
+      "reason": "Demo tooling reads one synthetic tester's savedEvents rows."
+    },
+    {
+      "path": "functions/src/demoOps/suvbotState.ts",
+      "function": "userManifests",
+      "collection": "DEMO_MANIFEST_COLLECTION",
+      "reason": "Demo tooling reads one synthetic tester's DEMO_MANIFEST_COLLECTION rows."
+    },
+    {
+      "path": "functions/src/doorJournal/doorView.ts",
+      "function": "createProgramWalkInHandler",
+      "collection": "programFunctionGuests",
+      "reason": "Transaction reads one function's checked-in guests for the door headcount; the count must be exact."
+    },
+    {
+      "path": "functions/src/doorJournal/recordProgramDoorJournal.ts",
+      "function": "recordProgramDoorJournalHandler",
+      "collection": "programFunctionGuests",
+      "reason": "Transaction reads one function's checked-in guests for the door headcount; the count must be exact."
+    },
+    {
+      "path": "functions/src/eventRehearsal/handlers.ts",
+      "function": "completeEventRehearsalHandler",
+      "collection": "actors",
+      "reason": "Transaction reads every actors row of one rehearsal session (a fixed synthetic cast)."
+    },
+    {
+      "path": "functions/src/eventRehearsal/handlers.ts",
+      "function": "injectEventRehearsalBehaviorHandler",
+      "collection": "actors",
+      "reason": "Transaction reads every actors row of one rehearsal session (a fixed synthetic cast)."
+    },
+    {
+      "path": "functions/src/eventRehearsal/handlers.ts",
+      "function": "updateEventRehearsalSetupHandler",
+      "collection": "actors",
+      "reason": "Transaction reads every actors row of one rehearsal session (a fixed synthetic cast)."
+    },
+    {
+      "path": "functions/src/eventRehearsal/handlers.ts",
+      "function": "updateEventRehearsalSetupHandler",
+      "collection": "guestViews",
+      "reason": "Transaction reads every guestViews row of one rehearsal session (a fixed synthetic cast)."
+    },
+    {
+      "path": "functions/src/eventSuccess/deferredGuestCues.ts",
+      "function": "releaseDeferredGuestCues",
+      "collection": "EVENT_SUCCESS_DEFERRED_CUES_COLLECTION",
+      "reason": "Releases every deferred guest cue of one event, bounded by its capacity."
+    },
+    {
+      "path": "functions/src/eventSuccess/firstHelloCheckIn.ts",
+      "function": "fetchUidsBlockedWithViewer",
+      "collection": "blocks",
+      "count": 2,
+      "reason": "A block list must be complete, or a blocked pair could meet; reads the blocks of the users involved."
+    },
+    {
+      "path": "functions/src/eventSuccess/generateEventSuccessPods.ts",
+      "function": "fetchBlockedPairs",
+      "collection": "blocks",
+      "reason": "A block list must be complete, or a blocked pair could meet; reads the blocks of the users involved."
+    },
+    {
+      "path": "functions/src/eventSuccess/generateEventSuccessPods.ts",
+      "function": "fetchMicroPodsOptOutUids",
+      "collection": "eventSuccessPreferences",
+      "reason": "Event Success reads every eventSuccessPreferences row of one event (or module), bounded by its capacity; the computation needs the whole set."
+    },
+    {
+      "path": "functions/src/eventSuccess/generateEventSuccessPods.ts",
+      "function": "writeAssignments",
+      "collection": "eventSuccessAssignments",
+      "reason": "Event Success reads every eventSuccessAssignments row of one event (or module), bounded by its capacity; the computation needs the whole set."
+    },
+    {
+      "path": "functions/src/eventSuccess/generateEventSuccessRotations.ts",
+      "function": "fetchBlockedPairs",
+      "collection": "blocks",
+      "reason": "A block list must be complete, or a blocked pair could meet; reads the blocks of the users involved."
+    },
+    {
+      "path": "functions/src/eventSuccess/generateEventSuccessRotations.ts",
+      "function": "fetchCompatibilityAnswerIdsByUid",
+      "collection": "eventSuccessCompatibilityResponses",
+      "reason": "Event Success reads every eventSuccessCompatibilityResponses row of one event (or module), bounded by its capacity; the computation needs the whole set."
+    },
+    {
+      "path": "functions/src/eventSuccess/generateEventSuccessRotations.ts",
+      "function": "fetchGuidedRotationOptOutUids",
+      "collection": "eventSuccessPreferences",
+      "reason": "Event Success reads every eventSuccessPreferences row of one event (or module), bounded by its capacity; the computation needs the whole set."
+    },
+    {
+      "path": "functions/src/eventSuccess/layoutAssets.ts",
+      "function": "applySpatialActionTransaction",
+      "collection": "eventSuccessAssignments",
+      "reason": "Event Success reads every eventSuccessAssignments row of one event (or module), bounded by its capacity; the computation needs the whole set."
+    },
+    {
+      "path": "functions/src/eventSuccess/layoutAssets.ts",
+      "function": "loadModuleAssignments",
+      "collection": "eventSuccessAssignments",
+      "reason": "Event Success reads every eventSuccessAssignments row of one event (or module), bounded by its capacity; the computation needs the whole set."
+    },
+    {
+      "path": "functions/src/eventSuccess/liveControl.ts",
+      "function": "publishEventSuccessRotationRoundHandler",
+      "collection": "eventSuccessAssignmentDrafts",
+      "reason": "Event Success reads every eventSuccessAssignmentDrafts row of one event (or module), bounded by its capacity; the computation needs the whole set."
+    },
+    {
+      "path": "functions/src/eventSuccess/organizerMeetingHistory.ts",
+      "function": "recordCompletedEventMeetings",
+      "collection": "eventSuccessAssignments",
+      "reason": "Event Success reads every eventSuccessAssignments row of one event (or module), bounded by its capacity; the computation needs the whole set."
+    },
+    {
+      "path": "functions/src/events/eventPolicy.ts",
+      "function": "rosterWithReservedWaitlistOffers",
+      "collection": "eventWaitlistOffers",
+      "reason": "Reads one event's open waitlist offers to hold their seats, bounded by its capacity."
+    },
+    {
+      "path": "functions/src/events/mutateEvent.ts",
+      "function": "deleteEventHandler",
+      "collection": "eventInviteLinks",
+      "reason": "Deleting an event disables every invite link it has."
+    },
+    {
+      "path": "functions/src/events/mutateEvent.ts",
+      "function": "notifyEventParticipants",
+      "collection": "eventBookings",
+      "count": 2,
+      "reason": "Fans out to every signed-up or waitlisted guest of one event, bounded by its capacity."
+    },
+    {
+      "path": "functions/src/events/mutateEvent.ts",
+      "function": "notifyOrganizerMembersForNewEvent",
+      "collection": "organizerFollows",
+      "reason": "Debt: fans out to every active follower of one organizer; page it before follower counts grow."
+    },
+    {
+      "path": "functions/src/events/scheduleConflicts.ts",
+      "function": "assertNoOrganizerConflictByEventsQuery",
+      "collection": "events",
+      "reason": "Transaction reads one organizer's live events to reject an overlapping schedule; the check needs every one."
+    },
+    {
+      "path": "functions/src/events/scheduleConflicts.ts",
+      "function": "assertNoUserEventScheduleConflict",
+      "collection": "eventBookings",
+      "reason": "Reads one user's active bookings to reject a clashing booking; the check needs every one."
+    },
+    {
+      "path": "functions/src/events/sendEventBroadcast.ts",
+      "function": "resolveBroadcastContactIds",
+      "collection": "organizerContacts",
+      "reason": "Resolves contacts for one chunk of recipient uids (an in-list of at most 30)."
+    },
+    {
+      "path": "functions/src/hostReadModels/contactMergeCandidateViewStore.ts",
+      "function": "eventsOf",
+      "collection": "organizerContactEventEdges",
+      "reason": "Reads every event edge of one contact to build its merge candidate view."
+    },
+    {
+      "path": "functions/src/hostReadModels/eventSetupViewStore.ts",
+      "function": "reconcileEventSetupView",
+      "collection": "GUEST_PAYMENTS",
+      "count": 2,
+      "reason": "Transaction reads one event's payments to reconcile its setup view; totals need every one."
+    },
+    {
+      "path": "functions/src/hostReadModels/formViewStore.ts",
+      "function": "readFormAnalyticsView",
+      "collection": "organizerFormAggregates",
+      "reason": "Reads the aggregate shards of one form version; the totals need every shard."
+    },
+    {
+      "path": "functions/src/hostReadModels/requestViewStore.ts",
+      "function": "attendedEventCounts",
+      "collection": "organizerContacts",
+      "reason": "Transaction reads one organizer's contacts for the request's guests (an in-list)."
+    },
+    {
+      "path": "functions/src/marketplace/eventSuccessScorecards.ts",
+      "function": "fetchBlockedPairs",
+      "collection": "blocks",
+      "reason": "A block list must be complete, or a blocked pair could meet; reads the blocks of the users involved."
+    },
+    {
+      "path": "functions/src/marketplace/eventSuccessScorecards.ts",
+      "function": "loadCatchAggregates",
+      "collection": "schemaProfileDecisionOutgoingSubcollectionPath",
+      "reason": "Event Success reads every schemaProfileDecisionOutgoingSubcollectionPath row of one event (or module), bounded by its capacity; the computation needs the whole set."
+    },
+    {
+      "path": "functions/src/marketplace/eventSuccessScorecards.ts",
+      "function": "loadRepeatAttendeeCount",
+      "collection": "eventBookings",
+      "reason": "Debt: reads one user's attended bookings to count them; a count() would do."
+    },
+    {
+      "path": "functions/src/marketplace/eventSuccessScorecards.ts",
+      "function": "refreshEventSuccessScorecard",
+      "collection": "eventBookings",
+      "reason": "Event Success reads every eventBookings row of one event (or module), bounded by its capacity; the computation needs the whole set."
+    },
+    {
+      "path": "functions/src/marketplace/eventSuccessScorecards.ts",
+      "function": "refreshEventSuccessScorecard",
+      "collection": "eventInviteLinks",
+      "reason": "Event Success reads every eventInviteLinks row of one event (or module), bounded by its capacity; the computation needs the whole set."
+    },
+    {
+      "path": "functions/src/marketplace/eventSuccessScorecards.ts",
+      "function": "refreshEventSuccessScorecard",
+      "collection": "eventSuccessConversationGraphsCollection",
+      "reason": "Event Success reads every eventSuccessConversationGraphsCollection row of one event (or module), bounded by its capacity; the computation needs the whole set."
+    },
+    {
+      "path": "functions/src/marketplace/eventSuccessScorecards.ts",
+      "function": "refreshEventSuccessScorecard",
+      "collection": "eventSuccessFeedbackCollection",
+      "reason": "Event Success reads every eventSuccessFeedbackCollection row of one event (or module), bounded by its capacity; the computation needs the whole set."
+    },
+    {
+      "path": "functions/src/marketplace/eventSuccessScorecards.ts",
+      "function": "refreshEventSuccessScorecard",
+      "collection": "eventWaitlistOffers",
+      "reason": "Event Success reads every eventWaitlistOffers row of one event (or module), bounded by its capacity; the computation needs the whole set."
+    },
+    {
+      "path": "functions/src/marketplace/eventSuccessScorecards.ts",
+      "function": "refreshEventSuccessScorecard",
+      "collection": "matches",
+      "reason": "Event Success reads every matches row of one event (or module), bounded by its capacity; the computation needs the whole set."
+    },
+    {
+      "path": "functions/src/moments/momentCallables.ts",
+      "function": "listOrganizerMomentsHandler",
+      "collection": "MOMENTS_COLLECTION",
+      "reason": "Debt: lists every moment of one organizer or programme scope on the moments screen; page it."
+    },
+    {
+      "path": "functions/src/moments/momentDocuments.ts",
+      "function": "guestsByIds",
+      "collection": "programGuests",
+      "reason": "Resolves a moment from every programGuests row of one programme, bounded by its guest list."
+    },
+    {
+      "path": "functions/src/moments/momentDocuments.ts",
+      "function": "householdHasPendingMember",
+      "collection": "programGuests",
+      "reason": "Resolves a moment from every programGuests row of one programme, bounded by its guest list."
+    },
+    {
+      "path": "functions/src/moments/momentDocuments.ts",
+      "function": "loadAnchorFacts",
+      "collection": "programFunctions",
+      "reason": "Resolves a moment from every programFunctions row of one programme, bounded by its guest list."
+    },
+    {
+      "path": "functions/src/moments/momentDocuments.ts",
+      "function": "loadAnchorFacts",
+      "collection": "programTravelLegs",
+      "reason": "Resolves a moment from every programTravelLegs row of one programme, bounded by its guest list."
+    },
+    {
+      "path": "functions/src/moments/momentDocuments.ts",
+      "function": "loadTravelFacts",
+      "collection": "programGuestGroups",
+      "reason": "Resolves a moment from every programGuestGroups row of one programme, bounded by its guest list."
+    },
+    {
+      "path": "functions/src/moments/momentDocuments.ts",
+      "function": "loadTravelFacts",
+      "collection": "programHotels",
+      "reason": "Resolves a moment from every programHotels row of one programme, bounded by its guest list."
+    },
+    {
+      "path": "functions/src/moments/momentDocuments.ts",
+      "function": "resolveMomentRecipients",
+      "collection": "eventBookings",
+      "reason": "Resolves a moment's audience from every booking of one event, bounded by its capacity."
+    },
+    {
+      "path": "functions/src/moments/momentDocuments.ts",
+      "function": "resolveMomentRecipients",
+      "collection": "programFunctionGuests",
+      "reason": "Resolves a moment from every programFunctionGuests row of one programme, bounded by its guest list."
+    },
+    {
+      "path": "functions/src/moments/momentDocuments.ts",
+      "function": "resolveMomentRecipients",
+      "collection": "programHouseholds",
+      "reason": "Resolves a moment from every programHouseholds row of one programme, bounded by its guest list."
+    },
+    {
+      "path": "functions/src/moments/momentDocuments.ts",
+      "function": "staffGrantsFor",
+      "collection": "collection",
+      "reason": "Resolves every staff grant of one event or programme for a staff audience."
+    },
+    {
+      "path": "functions/src/moments/momentDocuments.ts",
+      "function": "staffGrantsFor",
+      "collection": "eventStaffGrants",
+      "reason": "Always empty: organizer scope queries eventId == \"\" so it returns no staff grants."
+    },
+    {
+      "path": "functions/src/moments/momentPlans.ts",
+      "function": "tallyMomentRuns",
+      "collection": "MOMENT_RUNS_COLLECTION",
+      "reason": "Tallies every run of the listed moments (an in-list) for the plan summary."
+    },
+    {
+      "path": "functions/src/moments/momentRunner.ts",
+      "function": "countSendsToday",
+      "collection": "MOMENT_SENDS_COLLECTION",
+      "reason": "Debt: reads one recipient's sends today to enforce the daily cap; a count() would do."
+    },
+    {
+      "path": "functions/src/moments/momentRunner.ts",
+      "function": "ingestTravelLegEvent",
+      "collection": "MOMENTS_COLLECTION",
+      "reason": "Reads one scope's active moments to replan them for a travel change."
+    },
+    {
+      "path": "functions/src/moments/momentRunner.ts",
+      "function": "replanMoment",
+      "collection": "MOMENT_RUNS_COLLECTION",
+      "reason": "Replanning one moment reconciles every run it has."
+    },
+    {
+      "path": "functions/src/money/nominatorCredits.ts",
+      "function": "adminManageNominatorCreditsWork",
+      "collection": "nominatorCreditsCollection",
+      "reason": "Reads one nominator's credits in one status for the admin action."
+    },
+    {
+      "path": "functions/src/money/nominatorCredits.ts",
+      "function": "prepareNominatorCredit",
+      "collection": "organizerBills",
+      "reason": "Reads one organizer's bills in one status to compute a nominator credit."
+    },
+    {
+      "path": "functions/src/organizers/organizerAudienceProjection.ts",
+      "function": "applyOrganizerCommunicationStatuses",
+      "collection": "organizerContacts",
+      "reason": "Audience projection reads every organizerContacts row of one attendee or contact; it rebuilds from the whole set."
+    },
+    {
+      "path": "functions/src/organizers/organizerAudienceProjection.ts",
+      "function": "projectEventAttendeeToOrganizerAudience",
+      "collection": "organizerContactIdentityLinks",
+      "count": 2,
+      "reason": "Audience projection reads every organizerContactIdentityLinks row of one attendee or contact; it rebuilds from the whole set."
+    },
+    {
+      "path": "functions/src/organizers/organizerAudienceProjection.ts",
+      "function": "rebuildOrganizerContact",
+      "collection": "organizerContactEventEdges",
+      "reason": "Audience projection reads every organizerContactEventEdges row of one attendee or contact; it rebuilds from the whole set."
+    },
+    {
+      "path": "functions/src/organizers/organizerAudienceProjection.ts",
+      "function": "rebuildOrganizerContact",
+      "collection": "organizerContactOrigins",
+      "reason": "Audience projection reads every organizerContactOrigins row of one attendee or contact; it rebuilds from the whole set."
+    },
+    {
+      "path": "functions/src/organizers/organizerAutomationHandoff.ts",
+      "function": "syncAutomationCompanionMoments",
+      "collection": "MOMENTS_COLLECTION",
+      "reason": "Syncs every companion moment, and its runs, of one automation scope."
+    },
+    {
+      "path": "functions/src/organizers/organizerAutomationHandoff.ts",
+      "function": "syncAutomationCompanionMoments",
+      "collection": "MOMENT_RUNS_COLLECTION",
+      "reason": "Syncs every companion moment, and its runs, of one automation scope."
+    },
+    {
+      "path": "functions/src/organizers/organizerContactMergeReview.ts",
+      "function": "loadEdges",
+      "collection": "organizerContactEventEdges",
+      "reason": "Merge review reads every event edge of the contacts it merges (an in-list)."
+    },
+    {
+      "path": "functions/src/organizers/organizerContactMergeReview.ts",
+      "function": "loadSupportingLinks",
+      "collection": "organizerContactIdentityLinks",
+      "reason": "Merge review reads every identity link with the matched hashes (an in-list)."
+    },
+    {
+      "path": "functions/src/organizers/organizerContacts.ts",
+      "function": "getOrganizerContactDetailHandler",
+      "collection": "organizerBroadcastSummaries",
+      "reason": "Debt: reads one contact's whole broadcast history for the detail screen; page it."
+    },
+    {
+      "path": "functions/src/organizers/organizerFormOperations.ts",
+      "function": "getOrganizerFormAnalyticsHandler",
+      "collection": "organizerFormAggregates",
+      "reason": "Reads the aggregate shards of one form version; the totals need every shard."
+    },
+    {
+      "path": "functions/src/organizers/organizerPosts.ts",
+      "function": "createOrganizerPostHandler",
+      "collection": "posts",
+      "reason": "Transaction reads one organizer's posts inside the quota window, bounded by the post quota."
+    },
+    {
+      "path": "functions/src/organizers/syncOrganizerFollowerStats.ts",
+      "function": "refreshOrganizerFollowerStats",
+      "collection": "organizerFollows",
+      "reason": "Debt: reads every active follower of one organizer to recount stats; a count() or paging would do."
+    },
+    {
+      "path": "functions/src/payments/createStripeCheckoutSession.ts",
+      "function": "createStripeCheckoutSessionHandler",
+      "collection": "eventBookings",
+      "reason": "Reads one event's held bookings to check capacity before checkout, bounded by its capacity."
+    },
+    {
+      "path": "functions/src/profiles/syncPublicProfile.ts",
+      "function": "syncOrganizerHostProfile",
+      "collection": "organizers",
+      "count": 3,
+      "reason": "A profile change refreshes every organizer the user hosts or owns."
+    },
+    {
+      "path": "functions/src/profiles/syncPublicProfile.ts",
+      "function": "syncUserProfileProjectionsHandler",
+      "collection": "EVENT_GUEST_PROFILES",
+      "count": 2,
+      "reason": "A profile change rewrites every projection of one user; it must reach each."
+    },
+    {
+      "path": "functions/src/profiles/syncPublicProfile.ts",
+      "function": "syncUserProfileProjectionsHandler",
+      "collection": "reviews",
+      "reason": "A profile change rewrites every projection of one user; it must reach each."
+    },
+    {
+      "path": "functions/src/programRsvp/householdRsvp.ts",
+      "function": "loadHouseholdBundle",
+      "collection": "programFunctionGuests",
+      "count": 2,
+      "reason": "RSVP reads every programFunctionGuests row of one programme, bounded by its guest list."
+    },
+    {
+      "path": "functions/src/programRsvp/householdRsvp.ts",
+      "function": "loadHouseholdBundle",
+      "collection": "programFunctions",
+      "count": 2,
+      "reason": "RSVP reads every programFunctions row of one programme, bounded by its guest list."
+    },
+    {
+      "path": "functions/src/programRsvp/programRsvpCallables.ts",
+      "function": "applyProgramFunctionInvitationsHandler",
+      "collection": "programGuests",
+      "reason": "RSVP reads every programGuests row of one programme, bounded by its guest list."
+    },
+    {
+      "path": "functions/src/programRsvp/programRsvpCallables.ts",
+      "function": "readProgramFunctions",
+      "collection": "programFunctions",
+      "reason": "RSVP reads every programFunctions row of one programme, bounded by its guest list."
+    },
+    {
+      "path": "functions/src/programs/programGuestGroups.ts",
+      "function": "upsertProgramGuestGroupHandler",
+      "collection": "programGuestGroups",
+      "reason": "Reads one programme's guest groups to keep group names unique."
+    },
+    {
+      "path": "functions/src/programs/programGuests.ts",
+      "function": "listFunctionGuestRows",
+      "collection": "programFunctionGuests",
+      "reason": "Reads one programme's function rows for the listed guests (an in-list)."
+    },
+    {
+      "path": "functions/src/programs/programManifestImport.ts",
+      "function": "listByProgram",
+      "collection": "collectionPath",
+      "count": 2,
+      "reason": "A manifest import diffs against every row of one programme."
+    },
+    {
+      "path": "functions/src/publicPages/rebuild.ts",
+      "function": "commitOrganizerScope",
+      "collection": "collections.eventPages",
+      "reason": "Rebuild sweeps every event page of one organizer."
+    },
+    {
+      "path": "functions/src/publicPages/rebuild.ts",
+      "function": "planOrganizerScope",
+      "collection": "collections.eventPages",
+      "reason": "Rebuild sweeps every event page of one organizer."
+    },
+    {
+      "path": "functions/src/safety/accountActionBookings.ts",
+      "function": "cancelFutureBookingsForSafety",
+      "collection": "eventAttendees",
+      "reason": "Safety action cancels every booking of the restricted account; it must find every one."
+    },
+    {
+      "path": "functions/src/safety/accountActionBookings.ts",
+      "function": "cancelFutureBookingsForSafety",
+      "collection": "eventBookings",
+      "reason": "Safety action cancels every booking of the restricted account; it must find every one."
+    },
+    {
+      "path": "functions/src/safety/accountActions.ts",
+      "function": "adminListAccountSafetyActionsWork",
+      "collection": "BLOCKED_SIGNUP_ATTEMPTS",
+      "reason": "Debt: reads every blocked signup attempt of each listed ban action; page or count them."
+    },
+    {
+      "path": "functions/src/safety/accountDeletion.ts",
+      "function": "queueAccessCleanup",
+      "collection": "accessGrants",
+      "reason": "Account deletion and safety retention must find every accessGrants row tied to the account."
+    },
+    {
+      "path": "functions/src/safety/accountDeletion.ts",
+      "function": "queueAccessCleanup",
+      "collection": "organizerTeamMemberships",
+      "reason": "Account deletion and safety retention must find every organizerTeamMemberships row tied to the account."
+    },
+    {
+      "path": "functions/src/safety/accountDeletion.ts",
+      "function": "queueBlockCleanup",
+      "collection": "blocks",
+      "count": 2,
+      "reason": "Account deletion and safety retention must find every blocks row tied to the account."
+    },
+    {
+      "path": "functions/src/safety/accountDeletion.ts",
+      "function": "queueContactPermissionCleanup",
+      "collection": "contactPermissionReceipts",
+      "reason": "Account deletion and safety retention must find every contactPermissionReceipts row tied to the account."
+    },
+    {
+      "path": "functions/src/safety/accountDeletion.ts",
+      "function": "queueContactPermissionCleanup",
+      "collection": "contactPermissions",
+      "reason": "Account deletion and safety retention must find every contactPermissions row tied to the account."
+    },
+    {
+      "path": "functions/src/safety/accountDeletion.ts",
+      "function": "queueContactPermissionCleanup",
+      "collection": "guestMessagingPermissions",
+      "reason": "Account deletion and safety retention must find every guestMessagingPermissions row tied to the account."
+    },
+    {
+      "path": "functions/src/safety/accountDeletion.ts",
+      "function": "queueContactPermissionCleanup",
+      "collection": "organizerContactOrigins",
+      "reason": "Account deletion and safety retention must find every organizerContactOrigins row tied to the account."
+    },
+    {
+      "path": "functions/src/safety/accountDeletion.ts",
+      "function": "queueCrossPathsConsentCleanup",
+      "collection": "eventCrossPathsConsents",
+      "reason": "Account deletion and safety retention must find every eventCrossPathsConsents row tied to the account."
+    },
+    {
+      "path": "functions/src/safety/accountDeletion.ts",
+      "function": "queueCrossPathsInvitationCleanup",
+      "collection": "crossPathsInvitations",
+      "reason": "Account deletion and safety retention must find every crossPathsInvitations row tied to the account."
+    },
+    {
+      "path": "functions/src/safety/accountDeletion.ts",
+      "function": "queueCrossPathsPairHoldCleanup",
+      "collection": "crossPathsPairHolds",
+      "reason": "Account deletion and safety retention must find every crossPathsPairHolds row tied to the account."
+    },
+    {
+      "path": "functions/src/safety/accountDeletion.ts",
+      "function": "queueCrossPathsSuggestionExposureCleanup",
+      "collection": "crossPathsSuggestionExposures",
+      "count": 2,
+      "reason": "Account deletion and safety retention must find every crossPathsSuggestionExposures row tied to the account."
+    },
+    {
+      "path": "functions/src/safety/accountDeletion.ts",
+      "function": "queueEventBroadcastCleanup",
+      "collection": "eventBroadcasts",
+      "count": 2,
+      "reason": "Account deletion and safety retention must find every eventBroadcasts row tied to the account."
+    },
+    {
+      "path": "functions/src/safety/accountDeletion.ts",
+      "function": "queueEventSuccessCleanup",
+      "collection": "eventRuntimeParticipants",
+      "reason": "Account deletion and safety retention must find every eventRuntimeParticipants row tied to the account."
+    },
+    {
+      "path": "functions/src/safety/accountDeletion.ts",
+      "function": "queueEventSuccessCleanup",
+      "collection": "eventSuccessCompatibilityResponses",
+      "reason": "Account deletion and safety retention must find every eventSuccessCompatibilityResponses row tied to the account."
+    },
+    {
+      "path": "functions/src/safety/accountDeletion.ts",
+      "function": "queueEventSuccessCleanup",
+      "collection": "eventSuccessConversationGraphs",
+      "count": 2,
+      "reason": "Account deletion and safety retention must find every eventSuccessConversationGraphs row tied to the account."
+    },
+    {
+      "path": "functions/src/safety/accountDeletion.ts",
+      "function": "queueEventSuccessCleanup",
+      "collection": "eventSuccessFeedback",
+      "reason": "Account deletion and safety retention must find every eventSuccessFeedback row tied to the account."
+    },
+    {
+      "path": "functions/src/safety/accountDeletion.ts",
+      "function": "queueEventSuccessCleanup",
+      "collection": "participantSignalFacts",
+      "count": 2,
+      "reason": "Account deletion and safety retention must find every participantSignalFacts row tied to the account."
+    },
+    {
+      "path": "functions/src/safety/accountDeletion.ts",
+      "function": "queueHostAnalyticsSnapshotCleanup",
+      "collection": "hostAnalyticsSnapshots",
+      "reason": "Account deletion and safety retention must find every hostAnalyticsSnapshots row tied to the account."
+    },
+    {
+      "path": "functions/src/safety/accountDeletion.ts",
+      "function": "queueMatchCleanup",
+      "collection": "matches",
+      "count": 3,
+      "reason": "Account deletion and safety retention must find every matches row tied to the account."
+    },
+    {
+      "path": "functions/src/safety/accountDeletion.ts",
+      "function": "queueNotificationCleanup",
+      "collection": "items",
+      "reason": "Account deletion and safety retention must find every items row tied to the account."
+    },
+    {
+      "path": "functions/src/safety/accountDeletion.ts",
+      "function": "queueOrganizerAudienceIdentityCleanup",
+      "collection": "hostWhatsappThreadViews",
+      "reason": "Account deletion and safety retention must find every hostWhatsappThreadViews row tied to the account."
+    },
+    {
+      "path": "functions/src/safety/accountDeletion.ts",
+      "function": "queueOrganizerAudienceIdentityCleanup",
+      "collection": "organizerContactEventEdges",
+      "reason": "Account deletion and safety retention must find every organizerContactEventEdges row tied to the account."
+    },
+    {
+      "path": "functions/src/safety/accountDeletion.ts",
+      "function": "queueOrganizerAudienceIdentityCleanup",
+      "collection": "organizerContactIdentityLinks",
+      "reason": "Account deletion and safety retention must find every organizerContactIdentityLinks row tied to the account."
+    },
+    {
+      "path": "functions/src/safety/accountDeletion.ts",
+      "function": "queueOrganizerAudienceIdentityCleanup",
+      "collection": "organizerContacts",
+      "reason": "Account deletion and safety retention must find every organizerContacts row tied to the account."
+    },
+    {
+      "path": "functions/src/safety/accountDeletion.ts",
+      "function": "queueOrganizerFollowCleanup",
+      "collection": "organizerFollows",
+      "reason": "Account deletion and safety retention must find every organizerFollows row tied to the account."
+    },
+    {
+      "path": "functions/src/safety/accountDeletion.ts",
+      "function": "queueParticipantPrivateStateCleanup",
+      "collection": "collection",
+      "reason": "Account deletion and safety retention must find every collection row tied to the account."
+    },
+    {
+      "path": "functions/src/safety/accountDeletion.ts",
+      "function": "queueParticipantPrivateStateCleanup",
+      "collection": "eventChatMessages",
+      "reason": "Account deletion and safety retention must find every eventChatMessages row tied to the account."
+    },
+    {
+      "path": "functions/src/safety/accountDeletion.ts",
+      "function": "queuePushInstallationCleanup",
+      "collection": "pushInstallations",
+      "reason": "Account deletion and safety retention must find every pushInstallations row tied to the account."
+    },
+    {
+      "path": "functions/src/safety/accountDeletion.ts",
+      "function": "queueReportCleanup",
+      "collection": "reports",
+      "count": 2,
+      "reason": "Account deletion and safety retention must find every reports row tied to the account."
+    },
+    {
+      "path": "functions/src/safety/accountDeletion.ts",
+      "function": "queueReviewCleanup",
+      "collection": "reviews",
+      "reason": "Account deletion and safety retention must find every reviews row tied to the account."
+    },
+    {
+      "path": "functions/src/safety/accountDeletion.ts",
+      "function": "queueSavedEventCleanup",
+      "collection": "savedEvents",
+      "reason": "Account deletion and safety retention must find every savedEvents row tied to the account."
+    },
+    {
+      "path": "functions/src/safety/accountDeletion.ts",
+      "function": "queueSwipeCleanup",
+      "collection": "outgoing",
+      "count": 2,
+      "reason": "Account deletion and safety retention must find every outgoing row tied to the account."
+    },
+    {
+      "path": "functions/src/safety/accountDeletion.ts",
+      "function": "removeOrganizerHostIdentity",
+      "collection": "organizers",
+      "count": 3,
+      "reason": "Account deletion and safety retention must find every organizers row tied to the account."
+    },
+    {
+      "path": "functions/src/safety/accountDeletionEventData.ts",
+      "function": "byField",
+      "collection": "collection",
+      "reason": "Account deletion and safety retention must find every collection row tied to the account."
+    },
+    {
+      "path": "functions/src/safety/accountDeletionOrganizerRecords.ts",
+      "function": "byField",
+      "collection": "collection",
+      "reason": "Account deletion and safety retention must find every collection row tied to the account."
+    },
+    {
+      "path": "functions/src/safety/accountDeletionSeats.ts",
+      "function": "deleteAccountEventParticipations",
+      "collection": "eventAttendees",
+      "reason": "Account deletion and safety retention must find every eventAttendees row tied to the account."
+    },
+    {
+      "path": "functions/src/safety/accountDeletionSeats.ts",
+      "function": "deleteAccountEventParticipations",
+      "collection": "eventBookings",
+      "reason": "Account deletion and safety retention must find every eventBookings row tied to the account."
+    },
+    {
+      "path": "functions/src/safety/accountDeletionSeats.ts",
+      "function": "deleteAccountEventParticipations",
+      "collection": "eventSeatIdentityAliases",
+      "reason": "Account deletion and safety retention must find every eventSeatIdentityAliases row tied to the account."
+    },
+    {
+      "path": "functions/src/safety/accountDeletionSupportRecords.ts",
+      "function": "byField",
+      "collection": "collection",
+      "reason": "Account deletion and safety retention must find every collection row tied to the account."
+    },
+    {
+      "path": "functions/src/safety/accountDeletionSupportRecords.ts",
+      "function": "queueSupportRecordCleanup",
+      "collection": "messages",
+      "reason": "Account deletion and safety retention must find every messages row tied to the account."
+    },
+    {
+      "path": "functions/src/safety/bannedIdentities.ts",
+      "function": "accountIdentities",
+      "collection": "`users/${uid}/pushInstallations`",
+      "reason": "A ban collects every device of the account so each identity is blocked."
+    },
+    {
+      "path": "functions/src/safety/bannedIdentities.ts",
+      "function": "reconcileBannedIdentityScreensNow",
+      "collection": "`users/${user.uid}/pushInstallations`",
+      "reason": "A ban collects every device of the account so each identity is blocked."
+    },
+    {
+      "path": "functions/src/safety/bannedIdentities.ts",
+      "function": "releaseBannedIdentities",
+      "collection": "BANNED_IDENTITIES",
+      "reason": "Lifting a ban releases every identity that ban action recorded."
+    },
+    {
+      "path": "functions/src/safety/blocking.ts",
+      "function": "closeMatchesForBlockedPair",
+      "collection": "MATCHES_COLLECTION",
+      "reason": "A block closes the pair's match, found among the blocker's matches; it must find it."
+    },
+    {
+      "path": "functions/src/safety/safetyRetention.ts",
+      "function": "retainSafetyRecordsForDeletedAccount",
+      "collection": "ACCOUNT_SAFETY_ACTIONS",
+      "reason": "Account deletion and safety retention must find every ACCOUNT_SAFETY_ACTIONS row tied to the account."
+    },
+    {
+      "path": "functions/src/safety/safetyRetention.ts",
+      "function": "retainSafetyRecordsForDeletedAccount",
+      "collection": "BLOCKED_SIGNUP_ATTEMPTS",
+      "reason": "Account deletion and safety retention must find every BLOCKED_SIGNUP_ATTEMPTS row tied to the account."
+    },
+    {
+      "path": "functions/src/safety/safetyRetention.ts",
+      "function": "retainSafetyRecordsForDeletedAccount",
+      "collection": "EVENT_SAFETY_REPORTS",
+      "reason": "Account deletion and safety retention must find every EVENT_SAFETY_REPORTS row tied to the account."
+    },
+    {
+      "path": "functions/src/safety/safetyRetention.ts",
+      "function": "retainSafetyRecordsForDeletedAccount",
+      "collection": "MODERATION_FLAGS",
+      "reason": "Account deletion and safety retention must find every MODERATION_FLAGS row tied to the account."
+    },
+    {
+      "path": "functions/src/safety/safetyRetention.ts",
+      "function": "retainSafetyRecordsForDeletedAccount",
+      "collection": "ORGANIZER_GUEST_BLOCKS",
+      "reason": "Account deletion and safety retention must find every ORGANIZER_GUEST_BLOCKS row tied to the account."
+    },
+    {
+      "path": "functions/src/safety/safetyRetention.ts",
+      "function": "retainSafetyRecordsForDeletedAccount",
+      "collection": "`${ACCOUNT_SAFETY_NOTICES}/${uid}/items`",
+      "reason": "Account deletion and safety retention must find every `${ACCOUNT_SAFETY_NOTICES}/${uid}/items` row tied to the account."
+    },
+    {
+      "path": "functions/src/search/algoliaExploreIndex.ts",
+      "function": "syncEventsForOrganizer",
+      "collection": "events",
+      "reason": "Re-indexes every event of one organizer in search."
+    },
+    {
+      "path": "functions/src/shared/candidateVisibility.ts",
+      "function": "fetchUidsBlockedWithViewer",
+      "collection": "blocks",
+      "count": 2,
+      "reason": "A block list must be complete, or a blocked pair could meet; reads the blocks of the users involved."
+    },
+    {
+      "path": "functions/src/shared/conversationPushTargets.ts",
+      "function": "resolveConversationPushTokens",
+      "collection": "pushInstallations",
+      "reason": "A push goes to every device of one user."
+    },
+    {
+      "path": "functions/src/shared/relationshipDocuments.ts",
+      "function": "waitlistedEventParticipationsInTransaction",
+      "collection": "eventBookings",
+      "reason": "Transaction reads one event's waitlist to promote in order, bounded by its capacity."
+    }
+  ]
+}
