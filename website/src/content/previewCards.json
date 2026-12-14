@@ -4,49 +4,49 @@
   "cards": {
     "default": {
       "path": "/assets/og/default.png",
-      "version": "0d4ba4f2e1ca",
+      "version": "4cc0fb9abb19",
       "alt": "Catch: Find something worth showing up for",
       "capture": null,
-      "inputHash": "0d4ba4f2e1cace6e802d0fb06f577dd61ecde00f2e5d3dfbe2a1cfc8d9d31291"
+      "inputHash": "4cc0fb9abb198b7cdde124623ee21c47ac81cb583acec3c598f3e7059df09d8f"
     },
     "home": {
       "path": "/assets/og/home.png",
-      "version": "54405ecdbc49",
+      "version": "85172fe80876",
       "alt": "Catch: Find something worth showing up for",
       "capture": null,
-      "inputHash": "54405ecdbc49bbdf465468c265faf42328a52e23cdd9ecb7ce14aa55b5ef5c7a"
+      "inputHash": "85172fe80876d1279184e26a9e3e48bf57e41f15760c09e629f6b3f92d1a385c"
     },
     "host": {
       "path": "/assets/og/host.png",
-      "version": "6c21cb6386a6",
+      "version": "e4ce5d8dbadc",
       "alt": "Catch Host: Run great events. Build a business around them.",
       "capture": "host-live-console",
-      "inputHash": "6c21cb6386a65901ff6bfbbe0784b36631b634678d31a0fc5945a7034a1d9a5b"
+      "inputHash": "e4ce5d8dbadc96764d86c1dfbb0f877f1573a55e084f00891610067091baf3b3"
     },
     "claim": {
       "path": "/assets/og/claim.png",
-      "version": "4b5bd5bf6937",
+      "version": "9b518199531e",
       "alt": "Catch: Claim your organizer page",
       "capture": null,
-      "inputHash": "4b5bd5bf6937cc1b6c9dc5eae37bf8b655abefa3f086a359325a9c6be1e4e5c9"
+      "inputHash": "9b518199531e4fd5e50c5fb47440ebb07dbfe2694bc90561fb4b28f05fd8bc63"
     },
     "organizers": {
       "path": "/assets/og/organizers.png",
-      "version": "c6db48e6bf3b",
+      "version": "88dedcfa520c",
       "alt": "Catch: Organisers, clubs and communities",
       "capture": null,
-      "inputHash": "c6db48e6bf3bb8f91ed7b3aabaea259fc0b378d8f74274dee9a88a8c6cdc8b26"
+      "inputHash": "88dedcfa520cb6dd01f426ca68b16ea836aef4f827389c50cf83627de4824e2f"
     },
     "form": {
       "path": "/assets/og/form.png",
-      "version": "ace6901e9f99",
+      "version": "8d9be7ad3ffd",
       "alt": "Catch: Organizer form",
       "capture": null,
-      "inputHash": "ace6901e9f99900c03e4c9bc1c6d4808e5e5b32d927881606ebe1fc11b08e809"
+      "inputHash": "8d9be7ad3ffd6acc56cdf0ff593f4331b7debe28de7376c8062ca1f1d870d5cc"
     }
   },
   "generated": {
-    "version": "f482281cd8e3",
+    "version": "0cf0781b862f",
     "fontSource": "664bbeb10522dac35c174a3860aaecad7b1ad3a0fc8b0d26888e26c824ec556d",
     "colors": {
       "surface": "#FFFFFF",
@@ -120,8 +120,8 @@
     },
     "mark": {
       "path": "/assets/og/generated/mark.png",
-      "width": 695,
-      "height": 231
+      "width": 751,
+      "height": 173
     }
   }
 }

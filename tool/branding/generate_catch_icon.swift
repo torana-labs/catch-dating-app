@@ -17,6 +17,12 @@ private let hostLogoURL = root.appendingPathComponent("assets/branding/catch_hos
 private let hostIconURL = root.appendingPathComponent("assets/branding/catch_hosts_icon.png")
 
 private let iconSize = 1024
+/// The brand name every mark draws; packages/brand/brand.json `name`.
+private let brandName = "Outmore"
+/// The host sub-brand drawn beside or under the brand name.
+private let hostSubBrand = "Host"
+/// The widest a mark may run across its canvas, so longer names step down in size.
+private let maxMarkWidthRatio: CGFloat = 0.74
 private let hostLogoSize = NSSize(width: 1400, height: 360)
 private let squareBackground = NSColor(hex: 0x16140F)
 private let squareInk = NSColor(hex: 0xF4F0E8)
@@ -66,7 +72,7 @@ writePNG(hostLogo, to: hostLogoURL)
 let hostIcon = renderHostIcon(size: iconSize)
 writePNG(hostIcon, to: hostIconURL)
 
-print("Generated Catch launcher icons, transparent splash marks, and host marks.")
+print("Generated \(brandName) launcher icons, transparent splash marks, and host marks.")
 
 private enum IconMask {
   case square
@@ -154,18 +160,23 @@ private func renderHostSplashMark(
   NSRect(x: 0, y: 0, width: size, height: size).fill()
 
   let canvas = CGFloat(size)
-  let font = hostFont(size: canvas * 0.175)
+  let gapRatio: CGFloat = 0.035
+  let font = fittedFont(
+    base: canvas * 0.175,
+    maxWidth: canvas * maxMarkWidthRatio,
+    width: { lineWidth(font: $0) + canvas * gapRatio }
+  )
   let catchText = NSAttributedString(
-    string: "Catch",
+    string: brandName,
     attributes: hostTextAttributes(font: font, color: catchInk)
   )
   let hostText = NSAttributedString(
-    string: "Host",
+    string: hostSubBrand,
     attributes: hostTextAttributes(font: font, color: hostInk)
   )
   let catchSize = catchText.size()
   let hostSize = hostText.size()
-  let gap = canvas * 0.035
+  let gap = canvas * gapRatio
   let totalWidth = catchSize.width + gap + hostSize.width
   let x = (canvas - totalWidth) / 2
   let y = (canvas - max(catchSize.height, hostSize.height)) / 2
@@ -178,14 +189,17 @@ private func renderHostSplashMark(
 
 private func drawWordmark(ink: NSColor, size: Int) {
   let canvas = CGFloat(size)
-  let fontSize = canvas * 0.258
-  let font = consumerWordmarkFont(size: fontSize)
+  let font = fittedFont(
+    base: canvas * 0.258,
+    maxWidth: canvas * maxMarkWidthRatio,
+    width: { NSAttributedString(string: brandName + "_", attributes: [.font: $0, .kern: 0]).size().width }
+  )
   let attributes: [NSAttributedString.Key: Any] = [
     .font: font,
     .foregroundColor: ink,
     .kern: 0,
   ]
-  let text = NSMutableAttributedString(string: "Catch_", attributes: attributes)
+  let text = NSMutableAttributedString(string: brandName + "_", attributes: attributes)
   text.addAttribute(
     .foregroundColor,
     value: blank,
@@ -233,14 +247,17 @@ private func renderHostLogo(size: NSSize) -> NSBitmapImageRep {
   NSColor.clear.setFill()
   NSRect(origin: .zero, size: size).fill()
 
-  let fontSize = size.height * 0.70
-  let font = hostFont(size: fontSize)
+  let font = fittedFont(
+    base: size.height * 0.70,
+    maxWidth: size.width * 0.92,
+    width: { lineWidth(font: $0) + size.width * 0.035 }
+  )
   let catchText = NSAttributedString(
-    string: "Catch",
+    string: brandName,
     attributes: hostTextAttributes(font: font, color: squareInk)
   )
   let hostText = NSAttributedString(
-    string: "Host",
+    string: hostSubBrand,
     attributes: hostTextAttributes(font: font, color: hostSubInk)
   )
   let catchSize = catchText.size()
@@ -269,14 +286,17 @@ private func renderHostIcon(size: Int) -> NSBitmapImageRep {
   squareBackground.setFill()
   NSRect(x: 0, y: 0, width: size, height: size).fill()
 
-  let fontSize = canvas * 0.29
-  let font = hostFont(size: fontSize)
+  let font = fittedFont(
+    base: canvas * 0.29,
+    maxWidth: canvas * maxMarkWidthRatio,
+    width: { NSAttributedString(string: brandName, attributes: [.font: $0, .kern: 0]).size().width }
+  )
   let catchText = NSAttributedString(
-    string: "Catch",
+    string: brandName,
     attributes: hostTextAttributes(font: font, color: squareInk)
   )
   let hostText = NSAttributedString(
-    string: "Host",
+    string: hostSubBrand,
     attributes: hostTextAttributes(font: font, color: hostSubInk)
   )
   let catchSize = catchText.size()
@@ -293,6 +313,20 @@ private func renderHostIcon(size: Int) -> NSBitmapImageRep {
 
 private func hostFont(size: CGFloat) -> NSFont {
   consumerWordmarkFont(size: size)
+}
+
+/// The design size, stepped down so the measured width fits; widths scale
+/// linearly with size at zero tracking, so one measurement is exact.
+private func fittedFont(base: CGFloat, maxWidth: CGFloat, width: (NSFont) -> CGFloat) -> NSFont {
+  let font = hostFont(size: base)
+  let measured = width(font)
+  return measured <= maxWidth ? font : hostFont(size: base * maxWidth / measured)
+}
+
+/// The width of the brand name and host sub-brand on one line, without the gap.
+private func lineWidth(font: NSFont) -> CGFloat {
+  NSAttributedString(string: brandName, attributes: [.font: font, .kern: 0]).size().width
+    + NSAttributedString(string: hostSubBrand, attributes: [.font: font, .kern: 0]).size().width
 }
 
 private func hostTextAttributes(font: NSFont, color: NSColor) -> [NSAttributedString.Key: Any] {
