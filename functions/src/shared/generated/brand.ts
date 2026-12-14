@@ -14,7 +14,7 @@ const record = {
     "adminOrigin": "https://admin.catchdates.com"
   },
   "support": {
-    "email": "suvrat.garg@gmail.com",
+    "email": "support@joinoutmore.com",
     "phone": "+919893191829",
     "phoneDisplay": "+91 98931 91829",
     "whatsapp": "+919893191829"

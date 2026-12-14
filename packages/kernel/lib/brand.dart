@@ -11,7 +11,7 @@ final class Brand {
   static const webWwwOrigin = 'https://www.catchdates.com';
   static const webAppOrigin = 'https://app.catchdates.com';
   static const webAdminOrigin = 'https://admin.catchdates.com';
-  static const supportEmail = 'suvrat.garg@gmail.com';
+  static const supportEmail = 'support@joinoutmore.com';
   static const supportPhone = '+919893191829';
   static const supportPhoneDisplay = '+91 98931 91829';
   static const supportWhatsapp = '+919893191829';
