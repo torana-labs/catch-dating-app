@@ -46,7 +46,36 @@ class CatchFrameworkErrorState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Widget page = Builder(builder: _buildPage);
+    Widget page = Builder(
+      builder: (context) {
+        Widget content = CatchErrorState(
+          title: copy.title,
+          message: copy.message,
+          actions: [
+            if (_exitNavigator(context) != null)
+              CatchErrorBackButton(
+                label: _backLabel(context),
+                onPressed: () {
+                  if (!context.mounted) return;
+                  _exitNavigator(context)?.maybePop();
+                },
+              ),
+          ],
+          footer: showDebugDetails
+              ? CatchErrorDetailsAccordion(
+                  details: details.exceptionAsString(),
+                  label: copy.debugDetailsLabel,
+                )
+              : null,
+        );
+        if (MediaQuery.maybeOf(context) != null) {
+          content = SafeArea(child: content);
+        }
+        return Material(color: CatchTokens.of(context).ground, child: content);
+      },
+    );
+    // The Builder above reads the theme these provide when the failure sits
+    // above the app's own.
     if (Theme.of(context).extension<CatchTokens>() == null) {
       page = Theme(data: CatchTheme.light, child: page);
     }
@@ -54,33 +83,6 @@ class CatchFrameworkErrorState extends StatelessWidget {
       page = Directionality(textDirection: TextDirection.ltr, child: page);
     }
     return page;
-  }
-
-  Widget _buildPage(BuildContext context) {
-    Widget content = CatchErrorState(
-      title: copy.title,
-      message: copy.message,
-      actions: [
-        if (_exitNavigator(context) != null)
-          CatchErrorBackButton(
-            label: _backLabel(context),
-            onPressed: () {
-              if (!context.mounted) return;
-              _exitNavigator(context)?.maybePop();
-            },
-          ),
-      ],
-      footer: showDebugDetails
-          ? CatchErrorDetailsAccordion(
-              details: details.exceptionAsString(),
-              label: copy.debugDetailsLabel,
-            )
-          : null,
-    );
-    if (MediaQuery.maybeOf(context) != null) {
-      content = SafeArea(child: content);
-    }
-    return Material(color: CatchTokens.of(context).ground, child: content);
   }
 }
 

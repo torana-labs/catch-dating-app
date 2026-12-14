@@ -3230,7 +3230,7 @@
       "priority": "P1",
       "status": "approved",
       "targetContract": "catch.error_state",
-      "qualityReference": "CatchErrorState",
+      "qualityReference": "CatchFrameworkErrorState",
       "decisionSource": "owner-delegated:2026-09-09 source and rendered review",
       "acceptedVisualDelta": [
         "Production resting images are unchanged. Diagnostic expansion and chevron rotation become immediate when reduced motion is enabled.",
