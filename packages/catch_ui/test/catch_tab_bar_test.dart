@@ -3,6 +3,8 @@ import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'support/tooltip_finder.dart';
+
 List<CatchTabBarItem<String>> _items({bool pinned = false}) => [
   CatchTabBarItem<String>(
     id: 'today',
@@ -131,11 +133,11 @@ void main() {
       ),
     );
     expect(find.text('Lantern Lane Social'), findsNothing);
-    expect(find.byTooltip('Lantern Lane Social'), findsOneWidget);
+    expect(findByTooltip('Lantern Lane Social'), findsOneWidget);
     expect(find.text('Meher'), findsNothing);
     expect(find.text('Records'), findsNothing);
     expect(find.text('Events'), findsOneWidget);
-    await tester.tap(find.byTooltip('New event'));
+    await tester.tap(findByTooltip('New event'));
     expect(created, 1);
     final semantics = tester.ensureSemantics();
     expect(

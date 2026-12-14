@@ -3,6 +3,8 @@ import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'support/tooltip_finder.dart';
+
 Widget _host(Widget child, {double width = 390}) => MaterialApp(
   home: Scaffold(
     body: CatchRoot(
@@ -174,7 +176,7 @@ void main() {
         ),
       ),
     );
-    final send = find.byTooltip('Send');
+    final send = findByTooltip('Send');
     await tester.tap(send);
     expect(sent, isEmpty);
     await tester.enterText(find.byType(TextField), '  See you  ');
