@@ -1,0 +1,27 @@
+/* The route sketch: a 16:9 map-ground drawing that fills its column, the route in the format's accent. */
+.trace {
+  display: grid;
+  gap: var(--catch-space-s2);
+  margin: 0;
+}
+
+.drawing {
+  inline-size: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--catch-radius-interactive-tile);
+  background: var(--catch-theme-map);
+}
+
+.route {
+  fill: none;
+  stroke: var(--catch-accent, var(--catch-theme-accent));
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 3;
+}
+
+.marker {
+  fill: var(--catch-theme-ink);
+  stroke: var(--catch-theme-surface);
+  stroke-width: 2;
+}

@@ -1,0 +1,21 @@
+/*
+ * The signature pad: the field's hairline box at a 5:2 signing shape that
+ * follows the column's width. The canvas reads its ink and type from here.
+ */
+.pad {
+  display: block;
+  inline-size: 100%;
+  aspect-ratio: 5 / 2;
+  border: var(--catch-stroke-hairline) solid var(--catch-theme-line2);
+  border-radius: var(--catch-radius-sm);
+  background: var(--catch-theme-surface);
+  color: var(--catch-theme-ink);
+  font-family: var(--catch-font-stack-display);
+  touch-action: none;
+  cursor: crosshair;
+}
+
+.pad[data-disabled] {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
