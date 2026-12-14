@@ -1,5 +1,5 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND.
-// Source: design/tokens/catch.icons.json (Lucide 1.71.0).
+// Source: design/tokens/catch.icons.json (Lucide 1.85.0).
 // Regenerate with `node tool/design/generate_icon_catalog.mjs`.
 // SVG node data (24 x 24 box) for the activity and playbook roles, for
 // artwork drawn outside React, such as link-preview cards.
@@ -53,16 +53,16 @@ export const catchIconNodes = {
     ["path", {"d":"M17.488 15H9"}],
   ],
   activityCycling: [
+    ["path", {"d":"M12 17.5v-2.672a2 2 0 00-.586-1.414l-2.006-2.006a.5.5 0 01.053-.754l3.116-2.337a.5.5 0 01.716.123l1.113 1.67a2 2 0 001.664.89H17"}],
+    ["circle", {"cx":"16","cy":"5","r":"1","fill":"currentColor"}],
     ["circle", {"cx":"18.5","cy":"17.5","r":"3.5"}],
     ["circle", {"cx":"5.5","cy":"17.5","r":"3.5"}],
-    ["circle", {"cx":"15","cy":"5","r":"1"}],
-    ["path", {"d":"M12 17.5V14l-3-3 4-3 2 3h2"}],
   ],
   activitySpinClass: [
+    ["path", {"d":"M12 17.5v-2.672a2 2 0 00-.586-1.414l-2.006-2.006a.5.5 0 01.053-.754l3.116-2.337a.5.5 0 01.716.123l1.113 1.67a2 2 0 001.664.89H17"}],
+    ["circle", {"cx":"16","cy":"5","r":"1","fill":"currentColor"}],
     ["circle", {"cx":"18.5","cy":"17.5","r":"3.5"}],
     ["circle", {"cx":"5.5","cy":"17.5","r":"3.5"}],
-    ["circle", {"cx":"15","cy":"5","r":"1"}],
-    ["path", {"d":"M12 17.5V14l-3-3 4-3 2 3h2"}],
   ],
   activityYoga: [
     ["circle", {"cx":"12","cy":"12","r":"3"}],
