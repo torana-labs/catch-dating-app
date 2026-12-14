@@ -51,6 +51,7 @@ import {
 } from "../events/eventAttendees";
 
 import {formConversionReceiptId} from "./organizerFormAdmissionIdentity";
+import {BRAND} from "../shared/generated/brand";
 
 type ConversionFields =
   PreviewOrganizerFormConversionCallableResponse["fields"];
@@ -578,7 +579,7 @@ async function applyEventAttendeeConversion(params: {
     payload: {
       eventId,
       importKey: `form_${params.data.responseId}`.slice(0, 120),
-      fileName: "Catch form response",
+      fileName: `${BRAND.name} form response`,
       format: "manual",
       rows: [{
         rowId: params.data.responseId.slice(0, 120),

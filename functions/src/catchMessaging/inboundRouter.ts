@@ -145,7 +145,7 @@ export const replyCopy = Object.freeze({
     const shown = labels.slice(0, MAX_LABELS).join(", ");
     const more = labels.length > MAX_LABELS ? ` and ${labels.length - MAX_LABELS} more` : "";
     const noun = labels.length === 1 ? "organizer" : "organizers";
-    const base = `Got it. Queued ${labels.length} ${noun} for a Catch listing: ${shown}${more}. I'll message you here when it's ready.`;
+    const base = `Got it. Queued ${labels.length} ${noun} for a ${BRAND.name} listing: ${shown}${more}. I'll message you here when it's ready.`;
     return onlyLinkInBio ?
       `${base} I can't read Linktree or Beacons pages, so if you have their Luma, Instagram or website link, send that too.` :
       base;
@@ -156,17 +156,17 @@ export const replyCopy = Object.freeze({
     const shown = labels.slice(0, MAX_LABELS).join(", ");
     const more = labels.length > MAX_LABELS ? ` and ${labels.length - MAX_LABELS} more` : "";
     const noun = labels.length === 1 ? "organizer" : "organizers";
-    const base = `Got it. Queued ${labels.length} ${noun} for a Catch listing: ${shown}${more}. It shows on ${BRAND.web.domain} once it's built and checked.`;
+    const base = `Got it. Queued ${labels.length} ${noun} for a ${BRAND.name} listing: ${shown}${more}. It shows on ${BRAND.web.domain} once it's built and checked.`;
     return onlyLinkInBio ?
       `${base} I can't read Linktree or Beacons pages, so if you have their Luma, Instagram or website link, send that too.` :
       base;
   },
-  instagramUnclear: "Is this a nomination? Send it again starting with \"nominate\" and I'll queue it. If it's a question, the Catch team will reply here.",
+  instagramUnclear: `Is this a nomination? Send it again starting with "nominate" and I'll queue it. If it's a question, the ${BRAND.name} team will reply here.`,
   instagramShareWithoutProfile: "I can't tell whose account a shared post comes from. Send their Instagram @handle or profile link to nominate them.",
   nominationWithoutLinks: "I couldn't find a link in that. Send an Instagram profile, Luma page or website to nominate an organizer.",
   rateLimited: "You've sent a lot of nominations in the last hour. Please send that one again in a little while.",
-  clarificationQuestion: "Is this a nomination? Reply 1 to nominate the organizer in your message, or 2 if it's a question for the Catch team.",
-  supportAcknowledged: "Thanks. The Catch team will reply here.",
+  clarificationQuestion: `Is this a nomination? Reply 1 to nominate the organizer in your message, or 2 if it's a question for the ${BRAND.name} team.`,
+  supportAcknowledged: `Thanks. The ${BRAND.name} team will reply here.`,
   listingReady: (label: string, eventCount: number) => eventCount > 0 ?
     `${label} is ready: the listing is built with ${eventCount} upcoming ${eventCount === 1 ? "event" : "events"}. It goes live after a quick check.` :
     `${label} is ready: the listing is built. No upcoming events were found on the pages I could read. It goes live after a quick check.`,

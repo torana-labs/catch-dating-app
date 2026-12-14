@@ -7,6 +7,7 @@
       ]},
     {"path": "copy/native_en.json", "kind": "json-values", "then": "node tool/copy/sync_native_copy.mjs"},
     {"path": "copy/structured_domain_copy_en.json", "kind": "json-values"},
+    {"path": "copy/notifications_en.json", "kind": "json-values", "then": "node tool/copy/sync_notification_copy.mjs --write"},
     {"path": "website/src/content/meta.json", "kind": "json-values", "then": "cd website && node scripts/renderPreviewCards.mjs --update"},
     {"path": "apps/consumer/web/index.html", "kind": "text", "fields": "all"},
     {"path": "apps/consumer/web/manifest.json", "kind": "text", "fields": "all"},
@@ -45,6 +46,7 @@
   ],
   "regenerated": [
     "packages/l10n/lib/generated/structured_domain_copy.g.dart",
+    "functions/src/shared/generated/notificationCopyEn.ts",
     "apps/consumer/ios/Runner/Info.plist",
     "apps/host/ios/Runner/Info.plist",
     "apps/consumer/macos/Runner/Info.plist",

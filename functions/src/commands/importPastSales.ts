@@ -52,6 +52,7 @@ import {
 import {recordTryItEvent} from "./guestListTarget";
 import {localDateTime} from "./importEventFromLink";
 import {readTryItWorkspace, type WorkspaceLookup} from "./workspace";
+import {BRAND} from "../shared/generated/brand";
 
 // Command sales.import-past (contracts/commands/catalog.json; #2062 C7). A
 // phone-verified visitor with a try-it workspace sends one past night's guest
@@ -475,7 +476,7 @@ function summaryFor(status: Response["status"], report: PastSalesReport | null, 
   if (report.guests) lines.push(`${report.guests.firstTime} first-timers, ${report.guests.repeat} back again.`);
   const catchFee = report.fees.catch ? money(report.fees.catch.feeMinor) : null;
   if (catchFee) {
-    lines.push(`Catch's fee would be ${catchFee}, after your first ${report.fees.catch!.freeTrialDays} days free.`);
+    lines.push(`${BRAND.name}'s fee would be ${catchFee}, after your first ${report.fees.catch!.freeTrialDays} days free.`);
   }
   if (report.fees.current && report.fees.differenceMinor !== null) {
     const difference = money(Math.abs(report.fees.differenceMinor));

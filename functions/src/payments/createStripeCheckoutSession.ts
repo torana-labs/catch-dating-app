@@ -57,6 +57,7 @@ import {findHostPaymentAccount, providerAccountId} from
   "./hostPaymentAccounts";
 import {fetchEventWithCohortCounts} from
   "../domain/events/eventCohortCounts";
+import {BRAND} from "../shared/generated/brand";
 
 interface CreateStripeCheckoutSessionDeps {
   firestore: () => FirebaseFirestore.Firestore;
@@ -345,7 +346,7 @@ export async function createStripeCheckoutSessionHandler(
 
 function checkoutEventTitle(event: EventDocument): string {
   const kind = event.eventFormat?.activityKind ?? "event";
-  return `Catch ${kind} at ${event.meetingPoint}`;
+  return `${BRAND.name} ${kind} at ${event.meetingPoint}`;
 }
 
 function successUrlForSession(eventId: string): string {
