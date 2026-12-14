@@ -505,7 +505,7 @@ class EventSuccessCompanionRouteScreen extends ConsumerWidget {
     final rotationState = catchAsyncStateFromAsyncValue(rotationAsync);
     final standingsState = catchAsyncStateFromAsyncValue(standingsAsync);
 
-    // Wave 3: moment-specific feedback, preference, wingman, and assignments.
+    // Wave 3: moment-specific feedback, preference, host help, and assignments.
     routeState = routeState.withMomentData(
       feedbackState: feedbackState,
       preferenceState: preferenceState,
@@ -565,7 +565,7 @@ class EventSuccessCompanionRouteScreen extends ConsumerWidget {
       EventSuccessController.guidedRotationsOptOutMutation,
     );
 
-    // Surface companion action failures (feedback, wingman, opt-outs, first
+    // Surface companion action failures (feedback, host help, opt-outs, first
     // hello, match clues). These run as fire-and-forget mutations from the
     // cards, so without these listeners a failed write would be silent.
     listenToCatchMutationErrors(

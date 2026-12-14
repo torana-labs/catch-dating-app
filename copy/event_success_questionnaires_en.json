@@ -14,7 +14,7 @@
           "options": [
             { "id": "event_energy_easy_conversation", "label": "Easy conversation" },
             { "id": "event_energy_playful_competition", "label": "Playful competition" },
-            { "id": "event_energy_quiet_chemistry", "label": "Quiet chemistry" },
+            { "id": "event_energy_quiet_chemistry", "label": "A quieter, deeper chat" },
             { "id": "event_energy_new_people", "label": "Meeting a few new people" }
           ]
         },
@@ -52,15 +52,15 @@
     },
     {
       "id": "flirty",
-      "title": "Flirty",
-      "subtitle": "More playful prompts for explicitly dating-forward events.",
+      "title": "Playful",
+      "subtitle": "Lighter, high-energy prompts for lively social events.",
       "questions": [
         {
           "id": "flirty_energy",
-          "prompt": "The kind of spark I enjoy is",
+          "prompt": "The conversations I enjoy most are",
           "options": [
             { "id": "flirty_energy_banter", "label": "Quick banter" },
-            { "id": "flirty_energy_slow_burn", "label": "A slow burn" },
+            { "id": "flirty_energy_slow_burn", "label": "Ones that build slowly" },
             { "id": "flirty_energy_playful_challenge", "label": "A playful challenge" }
           ]
         },
