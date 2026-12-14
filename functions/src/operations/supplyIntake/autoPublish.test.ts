@@ -134,7 +134,7 @@ async function harness({role = "associate", nominatorActive = true, claims = {sa
 
 test("while auto-publishing is paused, even a complete associate nomination waits for staff", async () => {
   const h = await harness();
-  assert.deepEqual(await autoPublishNominatedListing(h.deps as never, h.requestId, h.state()),
+  assert.deepEqual(await autoPublishNominatedListing(h.deps as never, h.requestId, h.state(), {paused: true}),
     {outcome: "needs_review", reasons: ["auto_publish_paused"]});
   assert.equal(h.db.entries().filter(([key]) => key.startsWith("organizers/")).length, 0);
 });
