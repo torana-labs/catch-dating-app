@@ -4570,6 +4570,26 @@ by status, newest first under rules. Answers, the respondent's identity and
 contact, the connection, the account and hashes stay on the server-only ledger
 document; `listOrganizerFormPayments` stays for older Host builds.
 
+`hostSaleViews/{paymentId}` holds one owner row per captured sale into the
+organizer's own provider account, for Host Sales: a website ticket
+(`purpose: publicEvent`), an offer or a form fee. Native in-app bookings are
+collected by Catch and get no row. Each row has `organizerId`, `paymentId`,
+`purpose`, `month` (the India-time month of capture), `capturedAtMillis`,
+`currency`, `amountMinor`, `refundedMinor`, `providerFeeMinor` (the provider's
+whole fee including its GST), `netMinor` (amount less refunds and the fee),
+`placeCount`, `status` (`paid`, `partRefunded` or `refunded`, from the refunded
+amount alone), `eventId`, `itemName` (the event name, or the form fee's
+description), `guestName` (the name given at checkout, the organizer's own
+contact for an offer, or the form respondent unless anonymous),
+`providerPaymentId` and `version`. The `hostSaleView` projection of
+`dispatchGuestPayments` keeps it current and removes it when the payment is
+gone or was never captured; a host-sale-views copy-forward migration will
+create rows for payments captured before it. The organizer's owner lists one
+month's rows, optionally by status, newest first, and sums them with aggregate
+queries under rules. Phone, email, answers, provider order and refund ids,
+routing, the connection, the account and Catch's commission stay on the
+server-only payment document.
+
 `organizerFormPaymentWebhooks` stores minimal signed-event receipts. Raw bytes
 are verified against the bound merchant or platform secret and account before
 persistence; provider state is then re-read by a retrying worker or recovery

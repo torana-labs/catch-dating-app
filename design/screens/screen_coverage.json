@@ -676,6 +676,13 @@
       "screenId": "screen.host.clubs"
     },
     {
+      "routeId": "hostOrganizerSalesScreen",
+      "status": "contracted",
+      "priority": "P2",
+      "reason": "Covered by screen.host.clubs as the owner-only Sales spoke reached from Payments: the organizer's own takings by month and each payment.",
+      "screenId": "screen.host.clubs"
+    },
+    {
       "routeId": "hostOrganizerMembershipsScreen",
       "status": "contracted",
       "priority": "P2",

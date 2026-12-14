@@ -46,6 +46,17 @@
     },
     {
       "routes": [
+        "hostOrganizerSalesScreen"
+      ],
+      "file": "lib/hosts/organizer/sales_screen.dart",
+      "symbol": "HostSalesScreen",
+      "family": "pushed-route",
+      "expression": "CatchScreen",
+      "bodyGeometry": "standard",
+      "topEdge": "safe-area"
+    },
+    {
+      "routes": [
         "hostOrganizerMembershipsScreen"
       ],
       "file": "lib/hosts/organizer/memberships_screen.dart",
