@@ -39,7 +39,7 @@ dependencies:
 dev_dependencies:
   material_ui: ^1.13.0
   archive: ^4.7.1
-  build_runner: ^2.16.1
+  build_runner: ^2.16.2
   catch_test_support:
     path: ../../packages/catch_test_support
   cloud_firestore: ^6.10.2
