@@ -181,7 +181,7 @@ enum EventSuccessActivityAssignmentAttribute implements Labelled {
   @override
   final String label;
 
-  /// Whether this signal comes from a dating profile and needs an explicit
+  /// Whether this signal comes from a guest profile and needs an explicit
   /// per-event opt-in. Never selected by a default.
   final bool sensitive;
 

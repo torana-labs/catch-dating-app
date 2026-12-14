@@ -51,9 +51,7 @@
               "minimum": 0,
               "maximum": 100000000
             },
-            "currency": {
-              "const": "INR"
-            },
+            "currency": {"$ref": "../shared/payment_routing.schema.json#/definitions/paymentCurrency"},
             "expiresAtMillis": {
               "type": "integer",
               "minimum": 1,
@@ -156,9 +154,7 @@
               "minimum": 100,
               "maximum": 100000000
             },
-            "currency": {
-              "const": "INR"
-            },
+            "currency": {"$ref": "../shared/payment_routing.schema.json#/definitions/paymentCurrency"},
             "mode": {
               "enum": [
                 "test",
@@ -204,6 +200,7 @@
                       "maximum": 100000000
                     },
                     "currency": {
+                      "description": "Razorpay checkout options, so always INR.",
                       "const": "INR"
                     },
                     "description": {

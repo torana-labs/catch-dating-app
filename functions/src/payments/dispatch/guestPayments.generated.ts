@@ -11,6 +11,8 @@ import {hostEventSetupViewPaymentProjections} from
   "../../hostReadModels/eventSetupViewTriggers";
 import {hostFormPaymentViewProjections} from
   "../../hostReadModels/formPaymentViewTriggers";
+import {hostSaleViewProjections} from
+  "../../hostReadModels/saleViewTriggers";
 import {eventSuccessScorecardPaymentProjections} from
   "../../marketplace/eventSuccessScorecards";
 
@@ -22,5 +24,6 @@ export const dispatchGuestPayments = dispatchTrigger(
     hostContactDetailPaymentProjections,
     hostEventSetupViewPaymentProjections,
     hostFormPaymentViewProjections,
+    hostSaleViewProjections,
     eventSuccessScorecardPaymentProjections,
   ]);

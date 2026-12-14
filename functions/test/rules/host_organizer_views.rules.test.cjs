@@ -1,6 +1,6 @@
 // Firestore rules: the Organiser screen's direct reads (tracking settings,
-// the owner's bills, the page journey). Shared fixtures and the emulator
-// lifecycle live in rulesHarness.cjs.
+// the owner's bills and sales, the page journey). Shared fixtures and the
+// emulator lifecycle live in rulesHarness.cjs.
 const {
   assert,
   assertFails,
@@ -135,6 +135,64 @@ describe("firestore.rules", () => {
         ownerUserId: "new-owner", hostUserIds: ["owner"]}));
       await assertFails(getDoc(doc(owner, "hostOrganizerBillViews",
         "org_2026-10")));
+    });
+
+    it("lets only the organizer's owner list its sale views", async () => {
+      await setup();
+      const sale = (organizerId, paymentId, month, status, capturedAtMillis) =>
+        ({organizerId, paymentId, purpose: "publicEvent", month,
+          capturedAtMillis, currency: "INR", amountMinor: 50_000,
+          refundedMinor: status === "paid" ? 0 : 50_000,
+          providerFeeMinor: 1_180,
+          netMinor: status === "paid" ? 48_820 : -1_180, placeCount: 1,
+          status, eventId: "event-1", itemName: "Lakeside 10K",
+          guestName: "Asha Rao", providerPaymentId: "pay_A", version: 1});
+      await seed(["hostSaleViews", "p1"], sale("org", "p1", "2026-11",
+        "paid", 2));
+      await seed(["hostSaleViews", "p2"], sale("org", "p2", "2026-11",
+        "refunded", 3));
+      await seed(["hostSaleViews", "p3"], sale("org", "p3", "2026-10",
+        "paid", 1));
+      await seed(["hostSaleViews", "legacy-1"], sale("legacy", "legacy-1",
+        "2026-11", "paid", 1));
+      await seed(["hostSaleViews", "other-1"], sale("other", "other-1",
+        "2026-11", "paid", 1));
+      const owner = authedDb("owner");
+      const month = await assertSucceeds(getDocs(query(
+        collection(owner, "hostSaleViews"), where("organizerId", "==", "org"),
+        where("month", "==", "2026-11"), orderBy("capturedAtMillis", "desc"),
+        limit(50))));
+      assert.deepEqual(month.docs.map((item) => item.id), ["p2", "p1"]);
+      const refunded = await assertSucceeds(getDocs(query(
+        collection(owner, "hostSaleViews"), where("organizerId", "==", "org"),
+        where("month", "==", "2026-11"), where("status", "==", "refunded"),
+        orderBy("capturedAtMillis", "desc"), limit(50))));
+      assert.deepEqual(refunded.docs.map((item) => item.id), ["p2"]);
+      await assertSucceeds(getDoc(doc(owner, "hostSaleViews", "p1")));
+      // Without ownerUserId the primary host owns the organizer.
+      await assertSucceeds(getDocs(query(
+        collection(authedDb("host-1"), "hostSaleViews"),
+        where("organizerId", "==", "legacy"), where("month", "==", "2026-11"),
+        limit(50))));
+      // Managers who are not the owner, strangers and foreign sales fail.
+      for (const uid of ["manager", "host-1", "stranger"]) {
+        await assertFails(getDoc(doc(authedDb(uid), "hostSaleViews", "p1")));
+        await assertFails(getDocs(query(collection(authedDb(uid),
+          "hostSaleViews"), where("organizerId", "==", "org"),
+        where("month", "==", "2026-11"), limit(50))));
+      }
+      await assertFails(getDoc(doc(testEnv.unauthenticatedContext()
+        .firestore(), "hostSaleViews", "p1")));
+      await assertFails(getDoc(doc(owner, "hostSaleViews", "other-1")));
+      await assertFails(getDocs(collection(owner, "hostSaleViews")));
+      await assertFails(setDoc(doc(owner, "hostSaleViews", "forged"),
+        sale("org", "forged", "2026-11", "paid", 4)));
+      await assertFails(updateDoc(doc(owner, "hostSaleViews", "p1"),
+        {netMinor: 0}));
+      await assertFails(deleteDoc(doc(owner, "hostSaleViews", "p1")));
+      await seed(["organizers", "org"], organizer({hostUserId: "host-1",
+        ownerUserId: "new-owner", hostUserIds: ["owner"]}));
+      await assertFails(getDoc(doc(owner, "hostSaleViews", "p1")));
     });
 
     it("lets each reader get only their own journey view", async () => {

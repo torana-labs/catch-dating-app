@@ -767,7 +767,8 @@
         "hostOrganizerEventDefaultsScreen",
         "hostOrganizerLiveGuideScreen",
         "hostOrganizerTeamScreen",
-        "hostOrganizerPaymentsScreen"
+        "hostOrganizerPaymentsScreen",
+        "hostOrganizerSalesScreen"
       ],
       "handoffRouteIds": [
         "hostCreateOrganizerScreen",

@@ -2,15 +2,14 @@ import 'dart:async';
 
 import 'package:catch_dating_app/auth/presentation/auth_form_keys.dart';
 import 'package:catch_dating_app/auth/presentation/auth_page_presentation.dart';
+import 'package:catch_dating_app/auth/presentation/auth_step_screen.dart';
 import 'package:catch_dating_app/auth/presentation/host_auth_card.dart';
-import 'package:catch_dating_app/onboarding/shared/onboarding_step_layout.dart';
 import 'package:catch_dating_app/pages/sign_in/auth_controller.dart';
 import 'package:catch_dating_app/pages/sign_in/auth_input.dart';
 import 'package:catch_dating_app/pages/sign_in/auth_presentation_state.dart';
 import 'package:catch_kernel/country_markets.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -138,15 +137,10 @@ class _OtpStepState extends ConsumerState<OtpStep> {
     );
     final t = CatchTokens.of(context);
     final l10n = context.l10n;
-    final resendStatus = viewState.secondsUntilResend <= 0
-        ? l10n.authResendNowStatus
-        : l10n.authResendCountdownStatus(
-            minutes: viewState.secondsUntilResend ~/ 60,
-            seconds: (viewState.secondsUntilResend % 60).toString().padLeft(
-              2,
-              '0',
-            ),
-          );
+    final resendStatus = l10n.authResendCountdownStatus(
+      minutes: viewState.secondsUntilResend ~/ 60,
+      seconds: (viewState.secondsUntilResend % 60).toString().padLeft(2, '0'),
+    );
 
     if (widget.presentation == AuthPagePresentation.hostInline) {
       final verifyError = verifyMutation.hasError
@@ -308,51 +302,70 @@ class _OtpStepState extends ConsumerState<OtpStep> {
       );
     }
 
-    return OnboardingStepLayout(
-      footer: CatchButton(
-        label: l10n.authVerifyAction,
-        leading: Icon(CatchIcons.checkRounded),
-        onPressed: viewState.canVerify
-            ? () => _submit(_otpController.text)
-            : null,
-        status: (viewState.verifyButtonLoading)
-            ? CatchButtonStatus.loading
-            : CatchButtonStatus.idle,
-        fullWidth: true,
+    final verifyError = verifyMutation.hasError
+        ? appErrorMessage(
+            (verifyMutation as MutationError).error,
+            l10n: l10n,
+            context: AppErrorContext.auth,
+          )
+        : null;
+    final changeNumber = viewState.canChangeNumber
+        ? () =>
+              ref.read(authControllerProvider.notifier).goToStep(AuthStep.phone)
+        : null;
+    return AuthStepScreen(
+      onBack: changeNumber ?? () {},
+      dock: CatchDock(
+        key: AuthFormKeys.verify,
+        primary: CatchDockAction(
+          label: l10n.authVerifyAction,
+          onPressed: viewState.canVerify
+              ? () => _submit(_otpController.text)
+              : null,
+          loading: viewState.verifyButtonLoading,
+        ),
+      ),
+      title: l10n.authOtpTitle,
+      subtitle: Wrap(
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: CatchSpacing.s1,
+        children: [
+          CatchText(
+            l10n.authOtpSentTo(
+              phoneNumber: viewState.displayPhoneNumber.isEmpty
+                  ? l10n.authYourNumber
+                  : viewState.displayPhoneNumber,
+            ),
+            tone: CatchTextTone.secondary,
+          ),
+          CatchButton.text(
+            key: AuthFormKeys.changeNumber,
+            label: l10n.authChangeNumberAction,
+            onPressed: changeNumber,
+            tone: CatchButtonTone.neutral,
+          ),
+        ],
       ),
       children: [
-        CatchStepHeader(
-          stepLabelBuilder: catchStepHeaderLabelBuilder(context.l10n),
-          compactStepLabelBuilder: catchStepHeaderCompactLabelBuilder(
-            context.l10n,
-          ),
-          title: l10n.authOtpTitle,
-          subtitle: l10n.authOtpSentTo(
-            phoneNumber: viewState.displayPhoneNumber.isEmpty
-                ? l10n.authYourNumber
-                : viewState.displayPhoneNumber,
-          ),
-          showBack: false,
-          gutter: false,
-        ),
-        gapH28,
         CatchCodeInput(
           semanticsLabel: context.l10n.coreCatchOtpCodeFieldSemanticLabel,
           inputKey: AuthFormKeys.otpField,
           contract: CatchContractConstraints.mobileFormStateAuthOtpCode,
           controller: _otpController,
           autofocus: viewState.shouldAutofocus,
+          status: verifyError != null
+              ? CatchCodeInputStatus.error
+              : CatchCodeInputStatus.ready,
           onSubmitted: _submit,
           onChanged: _handleCodeChanged,
         ),
-        if (verifyMutation.hasError) ...[
-          gapH16,
-          CatchBanner.error(
-            message: appErrorMessage(
-              (verifyMutation as MutationError).error,
-              l10n: context.l10n,
-              context: AppErrorContext.auth,
-            ),
+        if (verifyError != null) ...[
+          gapH8,
+          CatchText(
+            verifyError,
+            key: AuthFormKeys.otpError,
+            variant: CatchTextVariant.bodySmall,
+            tone: CatchTextTone.danger,
           ),
         ],
         if (sendMutation.hasError) ...[
@@ -365,39 +378,24 @@ class _OtpStepState extends ConsumerState<OtpStep> {
             ),
           ),
         ],
-        gapH20,
-        Text(
-          resendStatus,
-          style: CatchTextStyles.monoLabel(context, color: t.ink3),
-        ),
-        gapH12,
-        Wrap(
-          spacing: CatchSpacing.s3,
-          runSpacing: CatchSpacing.s2,
-          children: [
-            CatchButton(
-              key: AuthFormKeys.resendOtp,
-              label: viewState.isSendPending
-                  ? l10n.authSendingCodeAction
-                  : l10n.authResendCodeAction,
-              onPressed: viewState.canResend ? _resendOtp : null,
-              variant: CatchButtonVariant.quiet,
-              size: CatchButtonSize.md,
-              foregroundColor: t.ink,
-            ),
-            CatchButton(
-              key: AuthFormKeys.changeNumber,
-              label: l10n.authChangeNumberAction,
-              onPressed: viewState.canChangeNumber
-                  ? () => ref
-                        .read(authControllerProvider.notifier)
-                        .goToStep(AuthStep.phone)
-                  : null,
-              variant: CatchButtonVariant.quiet,
-              size: CatchButtonSize.md,
-              foregroundColor: t.ink2,
-            ),
-          ],
+        gapH16,
+        Align(
+          alignment: Alignment.centerLeft,
+          child: viewState.canResend
+              ? CatchButton.text(
+                  key: AuthFormKeys.resendOtp,
+                  label: l10n.authResendCodeAction,
+                  onPressed: _resendOtp,
+                  tone: CatchButtonTone.neutral,
+                )
+              : CatchText(
+                  viewState.isSendPending
+                      ? l10n.authSendingCodeAction
+                      : resendStatus,
+                  key: AuthFormKeys.resendOtp,
+                  variant: CatchTextVariant.bodySmall,
+                  tone: CatchTextTone.tertiary,
+                ),
         ),
       ],
     );

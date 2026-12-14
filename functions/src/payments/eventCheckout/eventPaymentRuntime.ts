@@ -10,11 +10,12 @@ import type {EventPaymentAuthority, EventPaymentProcessorDeps} from
   "./eventPaymentProcessor";
 import type {EventPaymentState} from "./eventPaymentState";
 import type {PaymentRoutingSnapshot} from "../paymentRouting";
+import type {PaymentCurrency} from "../paymentRoutes";
 
 /** Recovery loads the frozen configuration, regardless of today's default. */
 export async function eventPaymentProviderFor(input: {
   db: FirebaseFirestore.Firestore; routing: PaymentRoutingSnapshot;
-  organizerId: string; currency: "INR"; amountPaise: number;
+  organizerId: string; currency: PaymentCurrency; amountPaise: number;
 }, deps: RazorpayCollectionRoutingDeps = razorpayCollectionRoutingDefaults) {
   const {db, routing: snapshot, organizerId, currency, amountPaise} = input;
   assertPaymentRouteSnapshot(snapshot, {organizerId,

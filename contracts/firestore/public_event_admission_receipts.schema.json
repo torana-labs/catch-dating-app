@@ -64,9 +64,7 @@
       "maximum": 20,
       "description": "Places the admitted booking holds; must match its payment. Missing means 1."
     },
-    "currency": {
-      "const": "INR"
-    },
+    "currency": {"$ref": "../shared/payment_routing.schema.json#/definitions/paymentCurrency"},
     "routing": {
       "$ref": "../shared/payment_routing.schema.json#/definitions/snapshot"
     },

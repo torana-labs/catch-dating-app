@@ -5412,7 +5412,7 @@
           "action": "keep"
         }
       ],
-      "rationale": "Name-family review (batch 2): DashboardErrorScreen dispatches to CatchErrorScaffold with dashboard fallback copy (K4-scale branching). ForceUpdateCheckErrorScreen renders in the pre-shell bootstrap context (Theme.textTheme, no Catch chrome) — a deliberate constraint. WO-023 D1 escalation recorded: raw maxWidth: 420 has no exact semantic token; nearest candidates are CatchLayout.frameworkErrorMaxWidth (460) and CatchLayout.maxContentWidth (600), so no code token was invented.",
+      "rationale": "Name-family review (batch 2): DashboardErrorScreen dispatches to CatchErrorScaffold with dashboard fallback copy (K4-scale branching). ForceUpdateCheckErrorScreen keeps its own route-level class for the startup gate. Updated 2026-12-14 (error anatomy fold): it no longer draws its own icon, legacy text and raw 420 width; it composes CatchErrorScaffold with the offline icon and puts the development diagnostic in the footer slot, so both members share the canonical error anatomy.",
       "decidedBy": "claude",
       "date": "2026-07-04",
       "status": "recorded-WO-023-escalation"
@@ -8013,7 +8013,7 @@
     {
       "clusterId": "pattern-family:framework-error-fallback",
       "patternFamilyId": "framework-error-fallback",
-      "decision": "keep-distinct",
+      "decision": "unify-renderer-keep-adapters",
       "canonicalSymbol": "CatchFrameworkErrorState",
       "members": [
         {
@@ -8029,9 +8029,9 @@
           "action": "keep"
         }
       ],
-      "rationale": "Framework build failure replaces a broken subtree using its own minimal Material, safe-area, scrolling and safe-copy boundary, with optional diagnostics and no app recovery or providers. Normal error state presents actions within a functioning tree. The shared icon and typography stay canonical; diagnostic disclosure uses the existing Accordion role and now honors reduced motion. Old View and DebugDetails symbols and paths are deleted, and production callers and previews move in the same slice.",
+      "rationale": "Updated 2026-12-14: the framework fallback no longer owns a second error anatomy (raised card on the grey bg, displayXs title, no action). CatchErrorState renders its content, CatchErrorBackButton is its way out (nearest navigator that can pop, else the root one; omitted when neither can), and CatchErrorDetailsAccordion sits in the new CatchErrorState footer slot. CatchFrameworkErrorState stays only as the ErrorWidget.builder placement adapter: a Material page on the white ground, a safe area, and fallback Catch theme and text direction, with no Scaffold, providers or router, because a failing subtree may sit in unbounded constraints or above the app theme. CatchLayout.frameworkErrorMaxWidth is removed.",
       "decidedBy": "owner-delegated -> codex",
-      "date": "2026-09-09",
+      "date": "2026-12-14",
       "status": "implemented"
     },
     {

@@ -1614,7 +1614,7 @@
         "NoResultsState",
         "EmptyListState"
       ],
-      "absorbs": ["CatchErrorState", "CatchFrameworkErrorState"],
+      "absorbs": ["CatchErrorState"],
       "summary": "Successful empty content uses stacked page or inline section anatomy. Inline title icons occupy the heading only; message-only states omit the decorative icon and paragraphs keep the full width.",
       "dart": {
         "symbol": "CatchEmptyState",
@@ -2002,6 +2002,14 @@
             "notes": "Defaults to an empty action list."
           },
           {
+            "name": "footer",
+            "type": "widget",
+            "required": false,
+            "dartType": "Widget?",
+            "tsType": "ReactNode",
+            "notes": "Content below the actions, such as the debug-only diagnostic disclosure of the framework fallback."
+          },
+          {
             "name": "mode",
             "type": "enum",
             "required": false,
@@ -2034,6 +2042,11 @@
               "catch.button"
             ],
             "notes": "Use only for a secondary recovery command; primary retry stays in onRetry."
+          },
+          {
+            "name": "footer",
+            "kind": "optional-footer-widget",
+            "notes": "Optional content below the actions: diagnostics or a development note, never a second recovery command."
           }
         ],
         "tokens": [
@@ -2057,7 +2070,10 @@
           "CatchFrameworkErrorState",
           "appErrorDescriptor"
         ],
-        "goldens": [],
+        "goldens": [
+          "framework_error_state",
+          "framework_error_state_debug_details"
+        ],
         "members": [
           {
             "id": "catch.error_state.error_back_action",
@@ -2227,9 +2243,10 @@
             "id": "catch.error_state.framework_error_view",
             "symbol": "CatchFrameworkErrorState",
             "file": "packages/catch_ui/lib/src/components/catch_framework_error_state.dart",
-            "summary": "Framework-build-error fallback that stays intentionally boring and robust while composing the shared branded error medallion.",
+            "summary": "ErrorWidget.builder placement adapter: canonical CatchErrorState content on a Material page with the ground colour, a back action when a navigator can pop, and opt-in diagnostics in the footer.",
             "states": [
               "user-safe",
+              "with-back",
               "debug-details",
               "collapsed-details",
               "expanded-details"
@@ -2238,7 +2255,7 @@
               "conceptRole": "member",
               "conceptId": "catch.error_state",
               "parentConceptId": "catch.error_state",
-              "qualifier": "variant",
+              "qualifier": "adapter",
               "decisionRef": "contract-family:catch.error_state"
             },
             "level": "L3",
@@ -2248,14 +2265,14 @@
               "comparedWith": [
                 "catch.error_state"
               ],
-              "reason": "The app error state assumes a working widget tree and presents caller-owned retry or other recovery. This member is installed in ErrorWidget.builder after a framework build failure: it supplies its own Material, safe-area and scrolling containment, has no provider or navigation dependency, and reveals exception text only behind an opt-in diagnostic disclosure. It shares the branded icon and typography while retaining this minimal fallback boundary."
+              "reason": "Renders no anatomy of its own: CatchErrorState draws the content, CatchErrorBackButton the way out and CatchErrorDetailsAccordion the footer. It stays a separate member because ErrorWidget.builder mounts it wherever a subtree failed: it supplies a Material page on the ground and a safe area instead of a Scaffold, which cannot lay out in unbounded slots, falls back to the Catch theme and a text direction when the failure sits above the app, and reads no providers or router. Back pops the nearest navigator that can pop, else the root one, and is omitted when neither can."
             }
           },
           {
             "id": "catch.error_state.framework_error_debug_details",
             "symbol": "CatchErrorDetailsAccordion",
             "file": "packages/catch_ui/lib/src/components/catch_error_details_accordion.dart",
-            "summary": "Tokenized debug-only framework error disclosure used by CatchFrameworkErrorState.",
+            "summary": "Tokenized debug-only error disclosure the framework fallback places in the CatchErrorState footer.",
             "states": [
               "collapsed",
               "expanded",
@@ -2304,7 +2321,7 @@
           "Shared renderers require caller-resolved retryLabel whenever onRetry is supplied; CatchLocalized error adapters resolve the app descriptor during build.",
           "Recovery content is cardless; inherit any justified fill or outline from the owning route or section.",
           "Use scaffold and sliver members for placement only; do not create separate error visual systems.",
-          "Keep framework crash surfaces separate in CatchFrameworkErrorState, but compose the shared error icon medallion."
+          "Framework crash surfaces mount through CatchFrameworkErrorState, which only places CatchErrorState; never draw a second error anatomy for them."
         ]
       },
       "governance": {
@@ -23011,21 +23028,19 @@
       "kind": "primitive",
       "tier": "T4",
       "aliases": [
-        "WelcomeFocusText",
-        "WelcomeLockup",
+        "WelcomeLine",
         "WelcomeReelText"
       ],
-      "summary": "Measured welcome brand/phrase lockup and rich moving-reel text, with caller-supplied copy and colors.",
+      "summary": "One centred line of the welcome reel, set exactly as the native launch mark sets its wordmark, with caller-supplied copy and colours and an optional coloured full stop.",
       "verification": {
         "vehicle": "widgetbook-contract",
-        "reason": "The contract preview covers brand, focus, reel, focused reel and large text; focused unit tests and the existing welcome/bootstrap tests exercise fitting, semantics and handoff behavior."
+        "reason": "The contract preview covers the lead verb, a reel verb, the landed line and large text; focused unit tests and the welcome/bootstrap tests exercise the baseline grid, semantics and handoff."
       },
       "dart": {
         "symbol": "CatchWelcomeText",
         "file": "packages/catch_ui/lib/src/components/catch_welcome_text.dart",
         "constructors": [
-          "CatchWelcomeText.focus",
-          "CatchWelcomeText.reel"
+          "CatchWelcomeText"
         ]
       },
       "design": {
@@ -23047,75 +23062,37 @@
       "contract": {
         "props": [
           {
-            "name": "brandLabel",
+            "name": "text",
             "type": "string",
-            "required": false,
-            "dartType": "String?",
-            "notes": "Required by .focus; localized by the feature."
+            "required": true,
+            "dartType": "String",
+            "notes": "Localized by the feature, without a closing full stop."
           },
           {
-            "name": "phrase",
-            "type": "string",
-            "required": false,
-            "dartType": "String?",
-            "notes": "Required by .reel; optional in .focus."
-          },
-          {
-            "name": "catchColor",
+            "name": "color",
             "type": "color",
-            "required": false,
-            "dartType": "Color?",
-            "notes": "Required by .focus."
-          },
-          {
-            "name": "phraseColor",
-            "type": "color",
-            "required": false,
-            "dartType": "Color?",
-            "notes": "Required by .reel and by .focus when a phrase is supplied."
+            "required": true,
+            "dartType": "Color"
           },
           {
             "name": "periodColor",
             "type": "color",
             "required": false,
             "dartType": "Color?",
-            "notes": "Required by .reel; features supply their derived period color."
-          },
-          {
-            "name": "underlineColor",
-            "type": "color",
-            "required": false,
-            "dartType": "Color?",
-            "notes": "Required by .focus with a phrase; optional in .reel."
-          },
-          {
-            "name": "maxWidth",
-            "type": "number",
-            "required": false,
-            "dartType": "double?",
-            "notes": "Required by .focus; the material fits the measured lockup into this bound."
-          },
-          {
-            "name": "showBrandUnderscore",
-            "type": "bool",
-            "required": false,
-            "dartType": "bool",
-            "notes": "Only .focus uses the underscore paint; it is excluded from the spoken brand label.",
-            "default": false
+            "notes": "Paints a closing full stop in this colour; null sets none. The stop is spoken as part of the line."
           }
         ],
         "states": [
-          "brand",
-          "focus",
+          "lead",
           "reel",
-          "focused-reel",
+          "landed",
           "large-text"
         ],
         "slots": [],
         "tokens": [
           "font.family.voice",
           "theme.light.color.ink",
-          "theme.light.color.primary"
+          "activity.socialRun.accent"
         ],
         "dartRoles": [
           "CatchWelcomeTokens"
@@ -23124,7 +23101,7 @@
         "accessibility": {
           "largeText": {
             "minimumScale": 2,
-            "policy": "Retain the existing capped welcome scale and measured fitting while preserving complete semantic copy."
+            "policy": "Text scale is capped at CatchWelcomeTokens.welcomeReelMaxTextScale so the line keeps the launch mark's baseline grid; the full line stays in semantics."
           },
           "reducedMotion": {
             "policy": "The material owns no animation; features select their stable resting or reduced-motion state."

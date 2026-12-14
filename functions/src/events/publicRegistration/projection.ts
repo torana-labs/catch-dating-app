@@ -93,7 +93,9 @@ export async function projectPublicPayment(input: {
             publicToken: p.routing.checkoutKey,
             orderId: p.providerOrderId,
             amountPaise: p.amountPaise,
-            currency: p.currency,
+            // The binding check above proved a Razorpay route, and every
+            // Razorpay route charges INR (PAYMENT_ROUTE_RULES).
+            currency: "INR",
             description: checkoutDescription(p),
             expiresAtMillis: p.checkoutExpiresAt.toMillis(),
           };

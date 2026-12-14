@@ -1,0 +1,141 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/firestore/host_sale_views.schema.json",
+  "title": "HostSaleViewDocument",
+  "description": "Server-maintained owner read view of one captured guest payment into an organizer's own provider account, for the Host Sales page: what was bought, by whom (the name the guest gave this organizer), when, and the money (amount, refunds, the provider's fee including its GST, and the net). The view id is the guestPayments id. Written by a projection on guestPayments documents whose purpose is publicEvent, offer or form once they are captured, and deleted when the payment is gone or was never captured. Month is the India-time calendar month of capture, so the Host app sums one month with aggregate queries. Never a phone number, email, answers, provider order or refund ids, routing, connection, account or Catch's commission, and never identity, permission or mutation authority. Readable only by the organizer's owner.",
+  "type": "object",
+  "additionalProperties": false,
+  "x-firestore-collection": "hostSaleViews",
+  "x-firestore-path": "hostSaleViews/{paymentId}",
+  "x-document-id-field": "paymentId",
+  "x-owner": "Host read model projector (hostReadModels sale view projection)",
+  "required": [
+    "organizerId",
+    "paymentId",
+    "purpose",
+    "month",
+    "capturedAtMillis",
+    "currency",
+    "amountMinor",
+    "refundedMinor",
+    "providerFeeMinor",
+    "netMinor",
+    "placeCount",
+    "status",
+    "eventId",
+    "itemName",
+    "guestName",
+    "providerPaymentId",
+    "version"
+  ],
+  "properties": {
+    "organizerId": {
+      "$ref": "../shared/event_common.schema.json#/definitions/documentId",
+      "x-catch-ownership": "server-only"
+    },
+    "paymentId": {
+      "$ref": "../shared/event_common.schema.json#/definitions/documentId",
+      "x-catch-ownership": "server-only"
+    },
+    "purpose": {
+      "type": "string",
+      "enum": ["publicEvent", "offer", "form"],
+      "description": "The checkout: a website ticket, an event offer or a form fee.",
+      "x-catch-ownership": "server-only"
+    },
+    "month": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$",
+      "description": "India-time calendar month of capture, YYYY-MM.",
+      "x-catch-ownership": "server-only"
+    },
+    "capturedAtMillis": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991,
+      "x-catch-ownership": "server-only"
+    },
+    "currency": {
+      "type": "string",
+      "pattern": "^[A-Z]{3}$",
+      "x-catch-ownership": "server-only"
+    },
+    "amountMinor": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100000000,
+      "description": "What the guest paid, in minor units.",
+      "x-catch-ownership": "server-only"
+    },
+    "refundedMinor": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100000000,
+      "description": "Refunded to the guest so far, in minor units.",
+      "x-catch-ownership": "server-only"
+    },
+    "providerFeeMinor": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100000000,
+      "description": "The payment provider's whole fee including its GST, 0 until the provider reports it.",
+      "x-catch-ownership": "server-only"
+    },
+    "netMinor": {
+      "type": "integer",
+      "minimum": -100000000,
+      "maximum": 100000000,
+      "description": "amountMinor less refundedMinor and providerFeeMinor: what reaches the organizer's provider account. Negative only when a full refund follows a fee the provider kept.",
+      "x-catch-ownership": "server-only"
+    },
+    "placeCount": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 20,
+      "description": "Places (tickets) the payment bought; 1 for offers and form fees.",
+      "x-catch-ownership": "server-only"
+    },
+    "status": {
+      "type": "string",
+      "enum": ["paid", "partRefunded", "refunded"],
+      "description": "From the refunded amount alone: none, some, or all of it.",
+      "x-catch-ownership": "server-only"
+    },
+    "eventId": {
+      "anyOf": [
+        {"$ref": "../shared/event_common.schema.json#/definitions/documentId"},
+        {"type": "null"}
+      ],
+      "description": "The event a ticket or offer was for; null for a form fee.",
+      "x-catch-ownership": "server-only"
+    },
+    "itemName": {
+      "anyOf": [
+        {"type": "string", "minLength": 1, "maxLength": 160},
+        {"type": "null"}
+      ],
+      "description": "What was bought as the guest saw it: the event name, or the form fee's description; null when the source names nothing.",
+      "x-catch-ownership": "server-only"
+    },
+    "guestName": {
+      "anyOf": [
+        {"type": "string", "minLength": 1, "maxLength": 160},
+        {"type": "null"}
+      ],
+      "description": "The name the guest gave this organizer at checkout (website ticket), on the organizer's own contact (offer) or on the form response unless it was anonymous; null otherwise.",
+      "x-catch-ownership": "server-only"
+    },
+    "providerPaymentId": {
+      "anyOf": [
+        {"type": "string", "minLength": 1, "maxLength": 128},
+        {"type": "null"}
+      ],
+      "description": "The provider's payment id, as the organizer sees it in their own provider dashboard.",
+      "x-catch-ownership": "server-only"
+    },
+    "version": {
+      "const": 1,
+      "x-catch-ownership": "server-only"
+    }
+  }
+}

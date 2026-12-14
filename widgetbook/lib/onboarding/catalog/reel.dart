@@ -1,8 +1,5 @@
 import 'package:catch_dating_app/pages/start/onboarding_welcome_body.dart';
-import 'package:catch_kernel/activity_taxonomy.dart';
-import 'package:catch_platform/theme/activity_palette.dart';
 import 'package:catch_tokens/catch_tokens.dart';
-import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 
@@ -10,189 +7,137 @@ import '../../preview_layout_contracts.dart';
 import '../../support/contract_preview.dart';
 import '../../support/phone_preview.dart';
 
+Widget _scene(WelcomeReelFrame frame, {double landingValue = 0}) =>
+    WidgetbookMaterialPhoneFrame(
+      child: WelcomeSurface(
+        onSkip: null,
+        child: WelcomeSceneLayout(
+          frame: frame,
+          landingValue: landingValue,
+          onContinue: widgetbookNoop,
+          onExplore: widgetbookNoop,
+        ),
+      ),
+    );
+
 @widgetbook.UseCase(
   name: 'Welcome scene states',
   type: WelcomeSceneLayout,
   path: '[P1 product surfaces]/Onboarding/Pages',
 )
 Widget welcomeSceneStates(BuildContext context) {
-  return const WidgetbookWrapCatalogFrame(
+  return WidgetbookWrapCatalogFrame(
     title: 'WelcomeSceneLayout',
     children: [
       WidgetbookPhoneStateCard(
-        label: 'spinning',
-        child: WidgetbookMaterialPhoneFrame(
-          child: WelcomeSceneLayout(
-            viewportWidth: 320,
-            viewportHeight: 760,
-            mediaPadding: EdgeInsets.only(
-              top: WidgetbookPreviewLayout.onboardingWelcomeMediaTop,
-              bottom: WidgetbookPreviewLayout.onboardingWelcomeMediaBottom,
-            ),
-            spinValue: 0.42,
-            landingValue: 0,
-            landed: false,
-            onContinue: widgetbookNoop,
-            onExplore: widgetbookNoop,
+        label: 'launch mark',
+        child: _scene(WelcomeReelFrame.mark),
+      ),
+      WidgetbookPhoneStateCard(
+        label: 'rolling',
+        child: _scene(WelcomeReelTimeline.frameAtProgress(0.45)),
+      ),
+      WidgetbookPhoneStateCard(
+        label: 'reduced-motion cross-fade',
+        child: _scene(WelcomeReelFrame.crossfade(0.5)),
+      ),
+      WidgetbookPhoneStateCard(
+        label: 'landed',
+        child: _scene(WelcomeReelFrame.landed, landingValue: 1),
+      ),
+    ],
+  );
+}
+
+@widgetbook.UseCase(
+  name: 'Reel viewport states',
+  type: WelcomeReelViewport,
+  path: '[P1 product surfaces]/Onboarding/Pages',
+)
+Widget welcomeReelViewportStates(BuildContext context) {
+  Widget window(WelcomeReelFrame frame) => SizedBox(
+    width: WidgetbookPreviewLayout.onboardingWelcomeLineWidth,
+    height: CatchWelcomeTokens.welcomeReelRowHeight,
+    child: WelcomeReelViewport(frame: frame),
+  );
+
+  return WidgetbookWrapCatalogFrame(
+    title: 'WelcomeReelViewport',
+    children: [
+      WidgetbookPhoneStateCard(
+        label: 'launch mark',
+        child: window(WelcomeReelFrame.mark),
+      ),
+      WidgetbookPhoneStateCard(
+        label: 'between rows',
+        child: window(
+          const WelcomeReelFrame(
+            position: 2.5,
+            leadOpacity: 1,
+            cursorVisible: true,
           ),
         ),
       ),
       WidgetbookPhoneStateCard(
         label: 'landed',
-        child: WidgetbookMaterialPhoneFrame(
-          child: WelcomeSceneLayout(
-            viewportWidth: 320,
-            viewportHeight: 760,
-            mediaPadding: EdgeInsets.only(
-              top: WidgetbookPreviewLayout.onboardingWelcomeMediaTop,
-              bottom: WidgetbookPreviewLayout.onboardingWelcomeMediaBottom,
-            ),
-            spinValue: 1,
-            landingValue: 1,
-            landed: true,
-            onContinue: widgetbookNoop,
-            onExplore: widgetbookNoop,
-          ),
-        ),
+        child: window(WelcomeReelFrame.landed),
       ),
     ],
   );
 }
 
 @widgetbook.UseCase(
-  name: 'Welcome focus lockup states',
-  type: WelcomeFocusText,
-  path: '[P1 product surfaces]/Onboarding/Pages',
-)
-Widget welcomeFocusLockupStates(BuildContext context) {
-  final socialRun =
-      ActivityPalette.pigments[ActivityKind.socialRun] ??
-      ActivityPalette.pigments[ActivityKind.openActivity]!;
-  const maxWidth = WidgetbookPreviewLayout.onboardingWelcomeFocusWidth;
-
-  return WidgetbookWrapCatalogFrame(
-    title: 'WelcomeFocusText',
-    children: [
-      WidgetbookPhoneStateCard(
-        label: 'static Catch_ handoff',
-        child: ColoredBox(
-          color: CatchTokens.light.bg,
-          child: Padding(
-            padding: const EdgeInsets.all(CatchSpacing.s4),
-            child: WelcomeFocusText(
-              catchColor: CatchTokens.light.ink,
-              maxWidth: maxWidth,
-              showBrandUnderscore: true,
-            ),
-          ),
-        ),
-      ),
-      WidgetbookPhoneStateCard(
-        label: 'fixed the sunset 5K focus',
-        child: ColoredBox(
-          color: CatchTokens.editorialDark.bg,
-          child: Padding(
-            padding: const EdgeInsets.all(CatchSpacing.s4),
-            child: WelcomeFocusText(
-              phrase: 'the sunset 5K',
-              catchColor: CatchTokens.editorialDark.ink,
-              maxWidth: maxWidth,
-              phraseColor: socialRun,
-              underlineColor: socialRun,
-            ),
-          ),
-        ),
-      ),
-    ],
-  );
-}
-
-@widgetbook.UseCase(
-  name: 'Welcome reel band states',
-  type: WelcomeReelList,
-  path: '[P1 product surfaces]/Onboarding/Pages',
-)
-Widget welcomeReelBandStates(BuildContext context) {
-  return WidgetbookWrapCatalogFrame(
-    title: 'WelcomeReelList',
-    children: [
-      WidgetbookPhoneStateCard(
-        label: 'spinning band',
-        child: ColoredBox(
-          color: CatchTokens.editorialDark.bg,
-          child: const SizedBox(
-            height: WidgetbookPreviewLayout.profileSectionPreviewHeight,
-            child: WelcomeReelList(
-              viewportWidth: 320,
-              spinValue: 0.5,
-              landingValue: 0,
-              landed: false,
-            ),
-          ),
-        ),
-      ),
-      WidgetbookPhoneStateCard(
-        label: 'landed focus',
-        child: ColoredBox(
-          color: CatchTokens.editorialDark.bg,
-          child: const SizedBox(
-            height: WidgetbookPreviewLayout.profileSectionPreviewHeight,
-            child: WelcomeReelList(
-              viewportWidth: 320,
-              spinValue: 1,
-              landingValue: 1,
-              landed: true,
-            ),
-          ),
-        ),
-      ),
-    ],
-  );
-}
-
-@widgetbook.UseCase(
-  name: 'Welcome reel row states',
+  name: 'Reel row states',
   type: WelcomeReelRow,
   path: '[P1 product surfaces]/Onboarding/Pages',
 )
 Widget welcomeReelRowStates(BuildContext context) {
+  Widget row(int index) => SizedBox(
+    width: WidgetbookPreviewLayout.onboardingWelcomeLineWidth,
+    height: CatchWelcomeTokens.welcomeReelRowHeight,
+    child: Stack(
+      children: [
+        WelcomeReelRow(
+          index: index,
+          offset: 0,
+          opacity: 1,
+          cursorVisible: true,
+        ),
+      ],
+    ),
+  );
+
   return WidgetbookWrapCatalogFrame(
     title: 'WelcomeReelRow',
     children: [
+      WidgetbookPhoneStateCard(label: 'launch mark', child: row(0)),
+      WidgetbookPhoneStateCard(label: 'activity verb', child: row(1)),
+      WidgetbookPhoneStateCard(label: 'landed', child: row(welcomeLandingRow)),
+    ],
+  );
+}
+
+@widgetbook.UseCase(
+  name: 'Launch mark states',
+  type: WelcomeLaunchImage,
+  path: '[P1 product surfaces]/Onboarding/Pages',
+)
+Widget welcomeLaunchMarkStates(BuildContext context) {
+  return const WidgetbookWrapCatalogFrame(
+    title: 'WelcomeLaunchImage',
+    children: [
       WidgetbookPhoneStateCard(
-        label: 'activity phrase',
-        child: ColoredBox(
-          color: CatchTokens.editorialDark.bg,
-          child: const SizedBox(
-            height: WidgetbookPreviewLayout.onboardingReelRowPreviewHeight,
-            child: WelcomeReelRow(
-              viewportWidth: 320,
-              phrase: WelcomePhrase('the long table', ActivityKind.dinner),
-              phraseIndex: 2,
-              rowIndex: 2,
-              trackOffset: 0,
-              landingValue: 0,
-              landed: false,
-            ),
-          ),
+        label: 'cursor on',
+        child: SizedBox.square(
+          dimension: CatchWelcomeTokens.launchMarkExtent,
+          child: WelcomeLaunchImage(),
         ),
       ),
       WidgetbookPhoneStateCard(
-        label: 'landing phrase',
-        child: ColoredBox(
-          color: CatchTokens.editorialDark.bg,
-          child: const SizedBox(
-            height: WidgetbookPreviewLayout.onboardingReelRowPreviewHeight,
-            child: WelcomeReelRow(
-              viewportWidth: 320,
-              phrase: WelcomePhrase('out more', ActivityKind.running),
-              phraseIndex: welcomeLandingIndex,
-              rowIndex: 2,
-              trackOffset: 0,
-              landingValue: 1,
-              landed: true,
-            ),
-          ),
+        label: 'cursor off',
+        child: SizedBox.square(
+          dimension: CatchWelcomeTokens.launchMarkExtent,
+          child: WelcomeLaunchImage(cursorVisible: false),
         ),
       ),
     ],
@@ -200,50 +145,15 @@ Widget welcomeReelRowStates(BuildContext context) {
 }
 
 @widgetbook.UseCase(
-  name: 'Welcome reveal states',
-  type: WelcomeRevealTransition,
+  name: 'Welcome surface',
+  type: WelcomeSurface,
   path: '[P1 product surfaces]/Onboarding/Pages',
 )
-Widget welcomeRevealEntranceStates(BuildContext context) {
-  return WidgetbookWrapCatalogFrame(
-    title: 'WelcomeRevealTransition',
-    children: [
-      WidgetbookPhoneStateCard(
-        label: 'settling',
-        child: ColoredBox(
-          color: CatchTokens.editorialDark.bg,
-          child: Padding(
-            padding: const EdgeInsets.all(CatchSpacing.s6),
-            child: WelcomeRevealTransition(
-              landingValue: 0.62,
-              order: 0,
-              child: CatchLegacyText(
-                'Show up to something you would do anyway.',
-                variant: CatchLegacyTextVariant.bodyM,
-                color: CatchTokens.editorialWhite,
-              ),
-            ),
-          ),
-        ),
-      ),
-      WidgetbookPhoneStateCard(
-        label: 'visible',
-        child: ColoredBox(
-          color: CatchTokens.editorialDark.bg,
-          child: Padding(
-            padding: const EdgeInsets.all(CatchSpacing.s6),
-            child: WelcomeRevealTransition(
-              landingValue: 1,
-              order: 1,
-              child: CatchLegacyText(
-                'Continue with phone',
-                variant: CatchLegacyTextVariant.titleS,
-                color: CatchTokens.editorialWhite,
-              ),
-            ),
-          ),
-        ),
-      ),
-    ],
+Widget welcomeCanvasStates(BuildContext context) {
+  return const WidgetbookMaterialPhoneFrame(
+    child: WelcomeSurface(
+      onSkip: widgetbookNoop,
+      child: Center(child: WelcomeLaunchImage()),
+    ),
   );
 }

@@ -1,5 +1,5 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND.
-// Source: design/tokens/catch.icons.json (Lucide 1.71.0).
+// Source: design/tokens/catch.icons.json (Lucide 1.85.0).
 // Regenerate with `node tool/design/generate_icon_catalog.mjs`.
 // Loaded lazily through catchIconGlyphLoader; never import it statically.
 import type {LucideIcon} from "lucide-react";
@@ -23,7 +23,6 @@ import {
   Bell,
   BellOff,
   BellRing,
-  Bike,
   BookOpenCheck,
   Bookmark,
   Bot,
@@ -145,6 +144,7 @@ import {
   PanelRightOpen,
   PartyPopper,
   Pencil,
+  PersonCycling,
   Phone,
   PlaneLanding,
   Play,
@@ -430,8 +430,8 @@ export const catchIconGlyphs = {
   activityPadel: Volleyball,
   activityTennis: Volleyball,
   activityBadminton: Feather,
-  activityCycling: Bike,
-  activitySpinClass: Bike,
+  activityCycling: PersonCycling,
+  activitySpinClass: PersonCycling,
   activityYoga: Flower,
   activityStrengthTraining: Dumbbell,
   activityPubQuiz: Brain,

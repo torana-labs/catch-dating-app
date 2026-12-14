@@ -236,50 +236,20 @@ class ForceUpdateCheckErrorScreen extends StatelessWidget {
     final diagnostic = forceUpdateDevelopmentDiagnostic(error);
     final l10n = context.l10n;
 
-    return CatchScaffold.standalone(
-      body: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(CatchSpacing.s6),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 420),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Icon(CatchIcons.offline, size: 48),
-                gapH24,
-                CatchLegacyText(
-                  l10n.sharedForceUpdateCheckErrorTitle,
-                  variant: CatchLegacyTextVariant.titleL,
-                  textAlign: TextAlign.center,
-                ),
-                gapH12,
-                CatchLegacyText(
-                  l10n.sharedForceUpdateCheckErrorBody,
-                  variant: CatchLegacyTextVariant.bodyM,
-                  textAlign: TextAlign.center,
-                ),
-                if (diagnostic != null) ...[
-                  gapH12,
-                  CatchLegacyText(
-                    diagnostic,
-                    variant: CatchLegacyTextVariant.bodyS,
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                    textAlign: TextAlign.center,
-                  ),
-                ],
-                gapH24,
-                CatchButton(
-                  label: l10n.sharedActionTryAgain,
-                  onPressed: onRetry,
-                  leading: Icon(CatchIcons.refresh),
-                  fullWidth: true,
-                ),
-              ],
+    return CatchErrorScaffold(
+      icon: CatchIcons.offline,
+      title: l10n.sharedForceUpdateCheckErrorTitle,
+      message: l10n.sharedForceUpdateCheckErrorBody,
+      onRetry: onRetry,
+      retryLabel: l10n.sharedActionTryAgain,
+      footer: diagnostic == null
+          ? null
+          : CatchText(
+              diagnostic,
+              variant: CatchTextVariant.bodyMeta,
+              tone: CatchTextTone.secondary,
+              align: TextAlign.center,
             ),
-          ),
-        ),
-      ),
     );
   }
 }

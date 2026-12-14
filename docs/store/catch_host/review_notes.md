@@ -78,6 +78,16 @@ dormant Route payout (KYC) card is hidden in the app. Source:
 `lib/hosts/presentation/payments/host_organizer_bills_section.dart` and
 `test/hosts/organizer/payments_body_test.dart`.
 
+**Sales (Dec 2026).** Organizer → Payments → Sales shows the organizer's own
+money: what guests paid into the organizer's own provider account for website
+tickets, event offers and form fees, the refunds, the provider's own fees and
+the net, by month, with each payment's guest and provider payment id. Native
+bookings, which Catch collects, are left out. Sales shows nothing Catch
+charges: no commission, cap, bill amount or price. It is the owner's
+receivables, like a payout report, not a purchase. Source:
+`lib/hosts/organizer/sales_body.dart`, `functions/src/hostReadModels/saleViewStore.ts`
+and `test/hosts/sales/sales_body_test.dart`, which asserts no Catch wording.
+
 ### External pages the Host app opens
 
 | Destination | Opened from | State on 2026-10-22 |

@@ -5769,9 +5769,13 @@ enum _AuthCaptureMode {
 }
 
 class _AuthCapture extends StatelessWidget {
-  const _AuthCapture({this.mode = _AuthCaptureMode.phoneEntry});
+  const _AuthCapture({
+    this.mode = _AuthCaptureMode.phoneEntry,
+    this.appRole = AppRole.host,
+  });
 
   final _AuthCaptureMode mode;
+  final AppRole appRole;
 
   @override
   Widget build(BuildContext context) {
@@ -5790,7 +5794,7 @@ class _AuthCapture extends StatelessWidget {
     return _AuthCaptureSeeder(
       mode: mode,
       child: AuthScreen(
-        appRole: AppRole.host,
+        appRole: appRole,
         initialPhoneNumber: initialPhoneNumber,
         initialOtpCode: initialCode,
         initialResendSeconds: mode == _AuthCaptureMode.resendReady ? 0 : null,
@@ -5798,6 +5802,13 @@ class _AuthCapture extends StatelessWidget {
     );
   }
 }
+
+const _welcomeLaunchMarks = <ImageProvider<Object>>[
+  AssetImage(WelcomeLaunchImage.lightAsset),
+  AssetImage(WelcomeLaunchImage.darkAsset),
+  AssetImage(WelcomeLaunchImage.lightCursorOffAsset),
+  AssetImage(WelcomeLaunchImage.darkCursorOffAsset),
+];
 
 final _authProviderOverrides = <Object>[
   authRepositoryProvider.overrideWithValue(const _CaptureAuthRepository()),
@@ -5807,6 +5818,11 @@ final _authProviderOverrides = <Object>[
 final _authAustraliaProviderOverrides = <Object>[
   authRepositoryProvider.overrideWithValue(const _CaptureAuthRepository()),
   authInitialCountryDialCodeProvider.overrideWithValue('+61'),
+];
+
+const _authCountryFlags = <ImageProvider<Object>>[
+  AssetImage('flags/in.png', package: 'country_code_picker'),
+  AssetImage('flags/au.png', package: 'country_code_picker'),
 ];
 
 const _authHostBrandImages = <ImageProvider<Object>>[
@@ -6978,6 +6994,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     routeIds: const <String>['startScreen'],
     device: CaptureDevice.reviewPhone,
     providerOverrides: [captureAnalyticsOverride],
+    precache: _welcomeLaunchMarks,
     builder: (context) => const OnboardingWelcomeBody(),
   ),
   ScreenCaptureEntry(
@@ -6986,6 +7003,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     device: CaptureDevice.reviewPhone,
     disableAnimations: true,
     providerOverrides: [captureAnalyticsOverride],
+    precache: _welcomeLaunchMarks,
     builder: (context) => const OnboardingWelcomeBody(),
   ),
   ScreenCaptureEntry(
@@ -6995,6 +7013,87 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     textScale: 2,
     providerOverrides: [captureAnalyticsOverride],
     builder: (context) => const OnboardingWelcomeBody(playIntro: false),
+  ),
+  ScreenCaptureEntry(
+    id: 'auth_app_phone_entry',
+    routeIds: const <String>['authScreen'],
+    device: CaptureDevice.reviewPhone,
+    providerOverrides: _authProviderOverrides,
+    precache: _authCountryFlags,
+    builder: (context) => const _AuthCapture(appRole: AppRole.consumer),
+  ),
+  ScreenCaptureEntry(
+    id: 'auth_app_phone_valid',
+    routeIds: const <String>['authScreen'],
+    device: CaptureDevice.reviewPhone,
+    providerOverrides: _authProviderOverrides,
+    precache: _authCountryFlags,
+    builder: (context) => const _AuthCapture(
+      mode: _AuthCaptureMode.phoneValid,
+      appRole: AppRole.consumer,
+    ),
+  ),
+  ScreenCaptureEntry(
+    id: 'auth_app_phone_validation_error',
+    routeIds: const <String>['authScreen'],
+    device: CaptureDevice.reviewPhone,
+    providerOverrides: _authProviderOverrides,
+    precache: _authCountryFlags,
+    drive: _driveAuthPhoneValidationError,
+    builder: (context) => const _AuthCapture(appRole: AppRole.consumer),
+  ),
+  ScreenCaptureEntry(
+    id: 'auth_app_send_code_pending',
+    routeIds: const <String>['authScreen'],
+    device: CaptureDevice.reviewPhone,
+    providerOverrides: _authProviderOverrides,
+    precache: _authCountryFlags,
+    builder: (context) => const _AuthCapture(
+      mode: _AuthCaptureMode.sendCodePending,
+      appRole: AppRole.consumer,
+    ),
+  ),
+  ScreenCaptureEntry(
+    id: 'auth_app_otp_partial',
+    routeIds: const <String>['authScreen'],
+    device: CaptureDevice.reviewPhone,
+    providerOverrides: _authProviderOverrides,
+    precache: _authCountryFlags,
+    builder: (context) => const _AuthCapture(
+      mode: _AuthCaptureMode.otpPartial,
+      appRole: AppRole.consumer,
+    ),
+  ),
+  ScreenCaptureEntry(
+    id: 'auth_app_resend_ready',
+    routeIds: const <String>['authScreen'],
+    device: CaptureDevice.reviewPhone,
+    providerOverrides: _authProviderOverrides,
+    precache: _authCountryFlags,
+    builder: (context) => const _AuthCapture(
+      mode: _AuthCaptureMode.resendReady,
+      appRole: AppRole.consumer,
+    ),
+  ),
+  ScreenCaptureEntry(
+    id: 'auth_app_verify_code_error',
+    routeIds: const <String>['authScreen'],
+    device: CaptureDevice.reviewPhone,
+    providerOverrides: _authProviderOverrides,
+    precache: _authCountryFlags,
+    builder: (context) => const _AuthCapture(
+      mode: _AuthCaptureMode.verifyCodeError,
+      appRole: AppRole.consumer,
+    ),
+  ),
+  ScreenCaptureEntry(
+    id: 'auth_app_phone_text_scale_2',
+    routeIds: const <String>['authScreen'],
+    device: CaptureDevice.reviewPhone,
+    providerOverrides: _authProviderOverrides,
+    precache: _authCountryFlags,
+    textScale: 2,
+    builder: (context) => const _AuthCapture(appRole: AppRole.consumer),
   ),
   ScreenCaptureEntry(
     id: 'auth_phone_entry',
@@ -10140,6 +10239,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     id: 'host_onboarding_sign_in',
     routeIds: const <String>['authScreen'],
     device: CaptureDevice.claudePhone390,
+    precache: _authHostBrandImages,
     providerOverrides: hostOnboardingSignInOverrides(),
     builder: (context) => hostOnboardingSignInCapture(),
   ),
@@ -10147,6 +10247,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     id: 'host_onboarding_code',
     routeIds: const <String>['authScreen'],
     device: CaptureDevice.claudePhone390,
+    precache: _authHostBrandImages,
     providerOverrides: hostOnboardingCodeOverrides(),
     builder: (context) => hostOnboardingCodeCapture(),
   ),
