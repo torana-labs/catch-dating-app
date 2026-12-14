@@ -48,6 +48,7 @@ const controller = {
   handlePhoneSubmit: noop, handleCodeSubmit: noop, handleEmailSubmit: noop, recoverPayment: noop, withdraw: asyncNoop,
   payments: {payment: null, pending: false, pay: asyncNoop, refresh: asyncNoop, status: {message: "", tone: ""}},
   restartAfterPayment: asyncNoop, startConsentPromotion: asyncNoop, pendingConsentResponseId: null,
+  resendIn: 0, resendCode: asyncNoop, changePhoneNumber: noop, resendEmailLink: asyncNoop, changeEmail: noop,
 } as unknown as Controller;
 const at = (patch: Record<string, unknown>) => ({...controller, ...patch}) as unknown as Controller;
 const receipt = {responseId: "response-1", status: "submitted", profileReviewAvailable: false,
@@ -86,8 +87,28 @@ export const Embedded: Story = {args: {controller: at({embed: true})}};
 export const FieldErrors: Story = {args: {controller: at({answers: {}, errors: {name: "Your name is required.", pace: "Choose one."}})}};
 export const Loading: Story = {args: {controller: at({stage: "loading", form: null})}};
 export const Identity: Story = {parameters: {catchComponent: {id: "public_form_view", routeIds: ["public_form"], states: ["identity"]}}, args: {controller: at({stage: "identity", form: {...form, definition: {...definition, identityPolicy: "emailOrPhoneVerified"}}})}};
-export const PhoneCode: Story = {args: {controller: at({stage: "phoneCode", phoneNumber: "+919819022117"})}};
-export const EmailSent: Story = {args: {controller: at({stage: "emailSent"})}};
+const identityForm = {...form, definition: {...definition, identityPolicy: "emailOrPhoneVerified"}};
+/** The code step: the number it went to, the code, Confirm, then resend (counting down) and Change number. */
+export const PhoneCode: Story = {
+  args: {controller: at({stage: "phoneCode", form: identityForm, phoneNumber: "+919999999999", resendIn: 42})},
+  play: async ({canvasElement}) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByText("Didn’t get it? Resend in 0:42")).toBeVisible();
+    await expect(canvas.getByRole("button", {name: publicFormsCopy.changePhone})).toBeVisible();
+  },
+};
+/** The code step once the cooldown has run out: Resend code is a button. */
+export const PhoneCodeResend: Story = {args: {controller: at({stage: "phoneCode", form: identityForm, phoneNumber: "+919999999999"})}};
+/** The link step: the address it went to, then Resend link, Change email address and Back. */
+export const EmailSent: Story = {
+  args: {controller: at({stage: "emailSent", form: identityForm, email: "tara@example.test"})},
+  play: async ({canvasElement}) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("button", {name: publicFormsCopy.resendEmailLink})).toBeVisible();
+    await expect(canvas.getByRole("button", {name: publicFormsCopy.changeEmail})).toBeVisible();
+    await expect(canvas.getByRole("button", {name: publicFormsCopy.identityBack})).toBeVisible();
+  },
+};
 /** The review: every answer, the consent and the messages tile, then Send. */
 export const Review: Story = {
   parameters: {catchComponent: {id: "public_form_view", routeIds: ["public_form"], states: ["review"]}},
