@@ -10,10 +10,6 @@ import type {EventMessagingBudgetApplicationReceiptDocument} from
   "../shared/generated/eventMessagingBudgetApplicationReceiptDocument";
 import type {EventMessagingBudgetDecisionDocument} from
   "../shared/generated/eventMessagingBudgetDecisionDocument";
-import type {EventAssistanceSmsBudgetDocument} from
-  "../shared/generated/eventAssistanceSmsBudgetDocument";
-import type {EventRcsBudgetDocument} from
-  "../shared/generated/eventRcsBudgetDocument";
 import type {EventWhatsappBudgetDocument} from
   "../shared/generated/eventWhatsappBudgetDocument";
 import {
@@ -36,22 +32,6 @@ import {
   reviewEventMessageSetupInTransaction,
 } from "../eventSuccess/operations/messageSetupReview";
 import {
-  parseSmsBudget,
-  smsBudgetId,
-  smsBudgetScopes,
-} from "../eventSuccess/operations/smsDispatchStore";
-import {smsCollections} from
-  "../eventSuccess/operations/smsPermissionRecords";
-import {
-  parseRcsBudget,
-  rcsBudgetId,
-  rcsBudgetScopes,
-  RCS_BUDGETS,
-} from "../eventSuccess/operations/rcsDispatchRecords";
-import {parseRcsConfig} from "../eventSuccess/operations/rcsProtocol";
-import {rcsConsentCollections} from
-  "../eventSuccess/operations/rcsConsent";
-import {
   parseWhatsappBudget,
   whatsappBudgetId,
   whatsappBudgetScopes,
@@ -73,9 +53,7 @@ const allowedRoles = ["adminOwner"] as const;
 const effect =
   "budgets_staged_paused_no_spending_or_dispatch_authority" as const;
 
-type RouteId = EventMessagingBudgetDecisionDocument["routeId"];
-type Budget = EventAssistanceSmsBudgetDocument | EventRcsBudgetDocument |
-  EventWhatsappBudgetDocument;
+type Budget = EventWhatsappBudgetDocument;
 type BudgetScope = Budget["scope"];
 type BudgetReceipt =
   EventMessagingBudgetApplicationReceiptDocument["eventBudget"];
@@ -101,7 +79,6 @@ interface ChannelBudgetSource {
   scopes: [BudgetScope, BudgetScope];
   ids: [string, string];
   parse(value: unknown): Budget;
-  agentId?: string;
 }
 
 interface AppliedBudgets {
@@ -197,8 +174,7 @@ async function adminApplyEventMessagingBudgetWork(
       purpose: decision.purpose,
     }, () => now);
     assertCurrentApproval(decision, setup);
-    const source = await readChannelBudgetSource(db, tx, decision, setup,
-      now);
+    const source = readChannelBudgetSource(decision, setup, now);
     const applied = await applyBudgets(db, tx, source, decision, setup,
       receiptId, now);
     const timestamp = deps.serverTimestamp();
@@ -359,64 +335,30 @@ function assertBudgetEvidence(
   }
 }
 
-async function readChannelBudgetSource(
-  db: FirebaseFirestore.Firestore,
-  tx: Transaction,
+function readChannelBudgetSource(
   decision: EventMessagingBudgetDecisionDocument,
   setup: MessageSetupReview,
   now: number
-): Promise<ChannelBudgetSource> {
+): ChannelBudgetSource {
   if (setup.budgets.kind !== "reviewed") return unreachable();
-  const context = decision.context;
-  switch (decision.routeId) {
-  case "catchEventSms": {
-    const scopes = smsBudgetScopes(context, now);
-    return source(smsCollections.budgets, scopes,
-      (scope) => smsBudgetId(decision.senderId, scope), parseSmsBudget);
+  if (decision.routeId !== "organizerEventWhatsapp") {
+    throw new HttpsError("failed-precondition", "Unknown messaging route.");
   }
-  case "catchEventRcs": {
-    const senderSnap = await tx.get(db.collection(rcsConsentCollections.senders)
-      .doc(decision.senderId));
-    let config;
-    try {
-      config = parseRcsConfig(senderSnap.data());
-    } catch {
-      throw new HttpsError(
-        "failed-precondition",
-        "The approved RCS sender is no longer valid."
-      );
-    }
-    if (config.senderId !== decision.senderId ||
-        operationContentHash(config) !== setup.budgets.sourceHash) {
-      throw new HttpsError(
-        "aborted",
-        "The approved RCS sender changed. Review it again."
-      );
-    }
-    const scopes = rcsBudgetScopes(context, now);
-    return source(RCS_BUDGETS, scopes,
-      (scope) => rcsBudgetId(decision.senderId, scope), parseRcsBudget,
-      config.agentId);
-  }
-  case "organizerEventWhatsapp": {
-    const currency = setup.budgets.currency;
-    const scopes = whatsappBudgetScopes(context, now);
-    return source(WHATSAPP_BUDGETS, scopes,
-      (scope) => whatsappBudgetId(decision.senderId, currency, scope),
-      parseWhatsappBudget);
-  }
-  }
+  const currency = setup.budgets.currency;
+  const scopes = whatsappBudgetScopes(decision.context, now);
+  return source(WHATSAPP_BUDGETS, scopes,
+    (scope) => whatsappBudgetId(decision.senderId, currency, scope),
+    parseWhatsappBudget);
 }
 
 function source(
   collection: string,
   scopes: readonly [BudgetScope, BudgetScope],
   id: (scope: BudgetScope) => string,
-  parse: (value: unknown) => Budget,
-  agentId?: string
+  parse: (value: unknown) => Budget
 ): ChannelBudgetSource {
   return {collection, scopes: [scopes[0], scopes[1]],
-    ids: [id(scopes[0]), id(scopes[1])], parse, agentId};
+    ids: [id(scopes[0]), id(scopes[1])], parse};
 }
 
 async function applyBudgets(
@@ -450,7 +392,7 @@ async function applyBudgets(
     const before = prior[index];
     const scope = source.scopes[index];
     const startsAt = scope.kind === "senderDay" ?
-      senderDayStart(decision.routeId, scope.day) :
+      senderDayStart(scope.day) :
       Math.min(before?.startsAt ?? now, now);
     const endsAt = scope.kind === "senderDay" ?
       startsAt + 86_400_000 : decision.decision.validUntil;
@@ -471,11 +413,9 @@ async function applyBudgets(
       endsAt,
       updatedAt: now,
     };
-    const candidate = decision.routeId === "catchEventRcs" ?
-      {...common, agentId: source.agentId ?? unreachable()} : common;
     let budget: Budget;
     try {
-      budget = source.parse(candidate);
+      budget = source.parse(common);
     } catch {
       throw new HttpsError(
         "failed-precondition",
@@ -499,9 +439,8 @@ async function applyBudgets(
   return {event: receipts[0], senderDay: receipts[1]};
 }
 
-function senderDayStart(routeId: RouteId, day: string): number {
-  const suffix = routeId === "catchEventSms" ? "+05:30" : "Z";
-  const start = Date.parse(day + "T00:00:00" + suffix);
+function senderDayStart(day: string): number {
+  const start = Date.parse(day + "T00:00:00Z");
   if (!Number.isSafeInteger(start) || start < 0) {
     throw new HttpsError("failed-precondition", "Invalid billing day.");
   }
@@ -589,9 +528,7 @@ function unreachable(): never {
 export const adminApplyEventMessagingBudget = callable(
   adminApplyEventMessagingBudgetSpec());
 
-function channelForRoute(routeId: string): "sms" | "rcs" | "whatsapp" {
-  if (routeId === "catchEventSms") return "sms";
-  if (routeId === "catchEventRcs") return "rcs";
+function channelForRoute(routeId: string): "whatsapp" {
   if (routeId === "organizerEventWhatsapp") return "whatsapp";
   throw new HttpsError("failed-precondition", "Unknown messaging route.");
 }

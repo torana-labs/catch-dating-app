@@ -55,7 +55,7 @@ void main() {
       expect((change.command['payload']! as Map)['action'], 'manualHandoff');
       expect(
         () => change.snapshot.attempts.add((
-          channel: AssistanceDeliveryChannel.sms,
+          channel: AssistanceDeliveryChannel.whatsapp,
           state: AssistanceDeliveryAttemptState.failed,
           at: 2000,
         )),
@@ -159,7 +159,7 @@ void main() {
         'deliveryStatus': 'unknown',
         'attempts': [
           {'channel': 'whatsapp', 'state': 'unknown', 'at': 1600},
-          {'channel': 'sms', 'state': 'failed', 'at': 1500},
+          {'channel': 'whatsapp', 'state': 'failed', 'at': 1500},
         ],
       },
     );
@@ -323,21 +323,28 @@ void main() {
         {'lifecycle': 'new-status'},
         {
           'attempts': [
-            {'channel': 'sms', 'state': 'unknown', 'at': 999},
+            {'channel': 'whatsapp', 'state': 'unknown', 'at': 999},
           ],
         },
         {
           'attempts': [
-            {'channel': 'sms', 'state': 'unknown', 'at': 2001},
+            {'channel': 'whatsapp', 'state': 'unknown', 'at': 2001},
           ],
         },
         {
           'attempts': List.filled(7, {
-            'channel': 'sms',
+            'channel': 'whatsapp',
             'state': 'unknown',
             'at': 1500,
           }),
         },
+        // SMS and RCS retired (#1060); their attempts are no longer evidence.
+        for (final retired in ['sms', 'rcs'])
+          {
+            'attempts': [
+              {'channel': retired, 'state': 'unknown', 'at': 1500},
+            ],
+          },
         {
           'handling': {
             'kind': 'manual',
@@ -502,7 +509,7 @@ void main() {
           'revision': 2,
           'deliveryStatus': 'unknown',
           'attempts': [
-            {'channel': 'rcs', 'state': 'unknown', 'at': 1500},
+            {'channel': 'whatsapp', 'state': 'unknown', 'at': 1500},
           ],
         },
       );
@@ -514,7 +521,7 @@ void main() {
           'lifecycle': 'responded',
           'deliveryStatus': 'read',
           'attempts': [
-            {'channel': 'rcs', 'state': 'read', 'at': 3000},
+            {'channel': 'whatsapp', 'state': 'read', 'at': 3000},
           ],
           'availability': 'sourceChanged',
           'attendeeId': null,
@@ -544,7 +551,9 @@ void main() {
         },
         {
           'attempts': [
-            {'channel': 'sms', 'state': 'unknown', 'at': 1500},
+            // A replay cannot add or drop attempts behind the reviewed row.
+            {'channel': 'whatsapp', 'state': 'unknown', 'at': 1500},
+            {'channel': 'whatsapp', 'state': 'read', 'at': 3000},
           ],
         },
       ]) {

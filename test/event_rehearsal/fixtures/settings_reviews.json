@@ -707,8 +707,7 @@
           "status": "enabled",
           "configuration": {
             "routes": [
-              "organizerEventWhatsapp",
-              "catchEventSms"
+              "organizerEventWhatsapp"
             ],
             "responseDeadline": null,
             "deliveryPolicy": {
@@ -997,8 +996,7 @@
         "status": "enabled",
         "configuration": {
           "routes": [
-            "organizerEventWhatsapp",
-            "catchEventSms"
+            "organizerEventWhatsapp"
           ],
           "responseDeadline": null,
           "deliveryPolicy": {
@@ -1309,8 +1307,7 @@
           "status": "enabled",
           "configuration": {
             "routes": [
-              "organizerEventWhatsapp",
-              "catchEventSms"
+              "organizerEventWhatsapp"
             ],
             "responseDeadline": null,
             "deliveryPolicy": {
@@ -1634,8 +1631,7 @@
         "status": "enabled",
         "configuration": {
           "routes": [
-            "organizerEventWhatsapp",
-            "catchEventSms"
+            "organizerEventWhatsapp"
           ],
           "responseDeadline": null,
           "deliveryPolicy": {
@@ -2023,8 +2019,7 @@
           "status": "enabled",
           "configuration": {
             "routes": [
-              "organizerEventWhatsapp",
-              "catchEventSms"
+              "organizerEventWhatsapp"
             ],
             "responseDeadline": null,
             "deliveryPolicy": {
@@ -2181,8 +2176,7 @@
             "departureConfirmed": true,
             "responseDeadline": null,
             "routes": [
-              "organizerEventWhatsapp",
-              "catchEventSms"
+              "organizerEventWhatsapp"
             ],
             "deliveryPolicy": {
               "maxAttempts": 3,
@@ -2421,8 +2415,7 @@
         "status": "enabled",
         "configuration": {
           "routes": [
-            "organizerEventWhatsapp",
-            "catchEventSms"
+            "organizerEventWhatsapp"
           ],
           "responseDeadline": null,
           "deliveryPolicy": {
@@ -2810,8 +2803,7 @@
           "status": "paused",
           "configuration": {
             "routes": [
-              "organizerEventWhatsapp",
-              "catchEventSms"
+              "organizerEventWhatsapp"
             ],
             "responseDeadline": null,
             "deliveryPolicy": {
@@ -2968,8 +2960,7 @@
             "departureConfirmed": true,
             "responseDeadline": null,
             "routes": [
-              "organizerEventWhatsapp",
-              "catchEventSms"
+              "organizerEventWhatsapp"
             ],
             "deliveryPolicy": {
               "maxAttempts": 3,
@@ -3216,8 +3207,7 @@
         "status": "paused",
         "configuration": {
           "routes": [
-            "organizerEventWhatsapp",
-            "catchEventSms"
+            "organizerEventWhatsapp"
           ],
           "responseDeadline": null,
           "deliveryPolicy": {
@@ -3605,8 +3595,7 @@
           "status": "paused",
           "configuration": {
             "routes": [
-              "organizerEventWhatsapp",
-              "catchEventSms"
+              "organizerEventWhatsapp"
             ],
             "responseDeadline": null,
             "deliveryPolicy": {
@@ -3769,8 +3758,7 @@
             "departureConfirmed": true,
             "responseDeadline": null,
             "routes": [
-              "organizerEventWhatsapp",
-              "catchEventSms"
+              "organizerEventWhatsapp"
             ],
             "deliveryPolicy": {
               "maxAttempts": 3,
@@ -4025,8 +4013,7 @@
         "status": "paused",
         "configuration": {
           "routes": [
-            "organizerEventWhatsapp",
-            "catchEventSms"
+            "organizerEventWhatsapp"
           ],
           "responseDeadline": null,
           "deliveryPolicy": {
@@ -4395,8 +4382,7 @@
           "status": "paused",
           "configuration": {
             "routes": [
-              "organizerEventWhatsapp",
-              "catchEventSms"
+              "organizerEventWhatsapp"
             ],
             "responseDeadline": null,
             "deliveryPolicy": {
@@ -4553,8 +4539,7 @@
             "departureConfirmed": true,
             "responseDeadline": null,
             "routes": [
-              "organizerEventWhatsapp",
-              "catchEventSms"
+              "organizerEventWhatsapp"
             ],
             "deliveryPolicy": {
               "maxAttempts": 3,
@@ -4817,8 +4802,7 @@
         "status": "paused",
         "configuration": {
           "routes": [
-            "organizerEventWhatsapp",
-            "catchEventSms"
+            "organizerEventWhatsapp"
           ],
           "responseDeadline": null,
           "deliveryPolicy": {
@@ -5206,8 +5190,7 @@
           "status": "paused",
           "configuration": {
             "routes": [
-              "organizerEventWhatsapp",
-              "catchEventSms"
+              "organizerEventWhatsapp"
             ],
             "responseDeadline": null,
             "deliveryPolicy": {
@@ -5364,8 +5347,7 @@
             "departureConfirmed": true,
             "responseDeadline": null,
             "routes": [
-              "organizerEventWhatsapp",
-              "catchEventSms"
+              "organizerEventWhatsapp"
             ],
             "deliveryPolicy": {
               "maxAttempts": 3,
@@ -5616,8 +5598,7 @@
         "status": "paused",
         "configuration": {
           "routes": [
-            "organizerEventWhatsapp",
-            "catchEventSms"
+            "organizerEventWhatsapp"
           ],
           "responseDeadline": null,
           "deliveryPolicy": {
@@ -6005,8 +5986,7 @@
           "status": "paused",
           "configuration": {
             "routes": [
-              "organizerEventWhatsapp",
-              "catchEventSms"
+              "organizerEventWhatsapp"
             ],
             "responseDeadline": null,
             "deliveryPolicy": {
@@ -6163,8 +6143,7 @@
             "departureConfirmed": true,
             "responseDeadline": null,
             "routes": [
-              "organizerEventWhatsapp",
-              "catchEventSms"
+              "organizerEventWhatsapp"
             ],
             "deliveryPolicy": {
               "maxAttempts": 3,
@@ -6427,8 +6406,7 @@
         "status": "paused",
         "configuration": {
           "routes": [
-            "organizerEventWhatsapp",
-            "catchEventSms"
+            "organizerEventWhatsapp"
           ],
           "responseDeadline": null,
           "deliveryPolicy": {

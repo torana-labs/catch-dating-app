@@ -34,8 +34,6 @@ import {
   EventRuntimeRouteMap,
   Form,
 } from "../../shared/ui/primitives";
-import {EventRcsPreferencesPanel} from "../eventMessaging/EventRcsPreferencesPanel";
-import {EventSmsPreferencePanel} from "../eventMessaging/EventSmsPreferencePanel";
 import {EventWhatsappPreferencesPanel} from "../eventMessaging/EventWhatsappPreferencesPanel";
 import {useEventRuntimeController} from "./useEventRuntimeController";
 import {
@@ -362,13 +360,7 @@ function MessagingPreferences({controller}: {controller: EventRuntimeController}
   const event = controller.bootstrap?.event;
   const attendeeId = controller.bootstrap?.participant?.eventAttendeeId;
   if (!event || !attendeeId) return null;
-  return (
-    <>
-      <EventSmsPreferencePanel attendeeId={attendeeId} eventId={event.eventId} />
-      <EventRcsPreferencesPanel attendeeId={attendeeId} eventId={event.eventId} />
-      <EventWhatsappPreferencesPanel attendeeId={attendeeId} eventId={event.eventId} />
-    </>
-  );
+  return <EventWhatsappPreferencesPanel attendeeId={attendeeId} eventId={event.eventId} />;
 }
 
 /** The round (RbWebLive) and, once the final scores are out, the reveal (RbWebLiveReveal). */

@@ -1,7 +1,6 @@
 import {Timestamp} from "firebase-admin/firestore";
 import type {Firestore, Transaction} from "firebase-admin/firestore";
 import {HttpsError} from "firebase-functions/v2/https";
-import {operationContentHash} from "../../operations/durableActions";
 import {
   contactPermissionReceiptRef,
   eventContactPermissionRef,
@@ -16,58 +15,39 @@ import {
 } from "../../shared/eventContactPermissions";
 import {EventContactPermissionWriter, EventContactReceiptWrite} from
   "../../messaging/eventContactPermissions";
-import {Permission as SmsPermission, parseSmsPermission, smsPermissionId} from
-  "./smsPermissionRecords";
-import {ConsentReceipt as SmsReceipt, parseSmsConsentReceipt} from
-  "./smsConsent";
 import {Permission as WhatsappPermission, parseWhatsappPermission,
   whatsappPermissionId, whatsappSenderHash} from "./whatsappPermissionRecords";
 import {ConsentReceipt as WhatsappReceipt, parseWhatsappConsentReceipt} from
   "./whatsappConsent";
-import {Permission as RcsPermission, ConsentReceipt as RcsReceipt,
-  parseRcsPermission, parseRcsConsentReceipt, rcsPermissionId,
-  rcsSenderHash} from "./rcsConsent";
 
 /**
  * Event-day consent in users/{uid}/contactPermissions/event_{eventId}
- * (issue #2494). Each channel's permission and receipt map one to one onto
+ * (issue #2494). The WhatsApp permission and receipt map one to one onto
  * an event grant and a contactPermissionReceipts entry, and back. The maps
  * are exact inverses, so a send gate rebuilds the very permission and
  * receipt the channel checks always read, and every permissionHash still
  * matches. The uid is the document's path; the event, organiser, channel
  * and route are fixed by the document and the grant key.
  */
-export type EventPermission = SmsPermission | WhatsappPermission |
-  RcsPermission;
-export type EventReceipt = SmsReceipt | WhatsappReceipt | RcsReceipt;
+export type EventPermission = WhatsappPermission;
+export type EventReceipt = WhatsappReceipt;
 type ChannelPermission<C extends EventServiceChannel> =
   Extract<EventPermission, {channel: C}>;
 type ChannelReceipt<C extends EventServiceChannel> =
   Extract<EventReceipt, {channel: C}>;
 
-const routes = {sms: "catchEventSms", rcs: "catchEventRcs",
-  whatsapp: "organizerEventWhatsapp"} as const;
-
-/** SMS had no sender hash: its identity is the Catch route and sender id. */
-export function smsSenderIdentityHash(senderId: string): string {
-  return operationContentHash([routes.sms, senderId]);
-}
+const routes = {whatsapp: "organizerEventWhatsapp"} as const;
 
 /** The sender identity hash a permission binds. */
 export function eventSenderIdentityHash(permission: EventPermission): string {
-  switch (permission.channel) {
-  case "sms": return smsSenderIdentityHash(permission.senderId);
-  case "whatsapp": return whatsappSenderHash(permission.context.organizerId,
+  return whatsappSenderHash(permission.context.organizerId,
     permission.senderId, permission.sender);
-  case "rcs": return rcsSenderHash(permission.senderId, permission.sender);
-  }
 }
 
 /** The uid a permission names, or null for a first-time withdrawal. */
 export function eventPermissionSubject(permission: EventPermission):
   string | null {
-  return permission.channel === "rcs" ? permission.subjectUid :
-    permission.evidence?.subjectUid ?? null;
+  return permission.evidence?.subjectUid ?? null;
 }
 
 const fromMillis = (value: number) => Timestamp.fromMillis(value);
@@ -107,15 +87,8 @@ export function eventGrantFromPermission(uid: string,
       acceptedAt: fromMillis(evidence.acceptedAt),
       phoneVerifiedAt: fromMillis(evidence.phoneVerifiedAt),
       ...("senderHash" in evidence ? {senderHash: evidence.senderHash} : {}),
-      ...("reviewHash" in evidence ? {reviewHash: evidence.reviewHash,
-        reviewedStopHash: evidence.reviewedStopHash} : {}),
     },
-    ...(permission.channel === "rcs" ? {rcs: {
-      sourceGeneration: permission.sourceGeneration,
-      subscriptionId: permission.subscriptionId,
-      sender: permission.sender}} : {}),
-    ...(permission.channel === "whatsapp" ?
-      {whatsapp: {sender: permission.sender}} : {}),
+    whatsapp: {sender: permission.sender},
   };
 }
 
@@ -144,31 +117,13 @@ export function permissionFromEventGrant<C extends EventServiceChannel>(
     copyVersion: evidence.termsVersion,
     acceptedAt: toMillis(evidence.acceptedAt),
     phoneVerifiedAt: toMillis(evidence.phoneVerifiedAt)};
-  if (channel === "sms") {
-    return parseSmsPermission({...base,
-      permissionId: smsPermissionId(context, grant.attendeeId, grant.senderId),
-      evidence: proof && {...proof, subjectUid: uid},
-    }) as ChannelPermission<C>;
-  }
-  if (channel === "whatsapp") {
-    if (!grant.whatsapp) throw new Error("Event WhatsApp grant has no sender");
-    return parseWhatsappPermission({...base,
-      permissionId: whatsappPermissionId(context, grant.attendeeId,
-        grant.senderId),
-      sender: grant.whatsapp.sender,
-      evidence: proof && {...proof, subjectUid: uid,
-        senderHash: evidence!.senderHash},
-    }) as ChannelPermission<C>;
-  }
-  if (!grant.rcs) throw new Error("Event RCS grant has no sender");
-  return parseRcsPermission({...base,
-    permissionId: rcsPermissionId(context, grant.attendeeId, grant.senderId),
-    subjectUid: uid, sender: grant.rcs.sender,
-    sourceGeneration: grant.rcs.sourceGeneration,
-    subscriptionId: grant.rcs.subscriptionId,
-    evidence: proof && {...proof, senderHash: evidence!.senderHash,
-      reviewHash: evidence!.reviewHash,
-      reviewedStopHash: evidence!.reviewedStopHash},
+  if (!grant.whatsapp) throw new Error("Event WhatsApp grant has no sender");
+  return parseWhatsappPermission({...base,
+    permissionId: whatsappPermissionId(context, grant.attendeeId,
+      grant.senderId),
+    sender: grant.whatsapp.sender,
+    evidence: proof && {...proof, subjectUid: uid,
+      senderHash: evidence!.senderHash},
   }) as ChannelPermission<C>;
 }
 
@@ -203,10 +158,6 @@ export function eventReceiptFromReceipt(uid: string,
       permissionHash: receipt.permissionHash,
       linkId: "linkId" in receipt ? receipt.linkId ?? null : null,
       ...("senderHash" in receipt ? {senderHash: receipt.senderHash} : {}),
-      ...(receipt.channel === "rcs" ? {
-        sourceGeneration: receipt.sourceGeneration,
-        reviewHash: receipt.reviewHash,
-        reviewedStopHash: receipt.reviewedStopHash} : {}),
     },
   };
 }
@@ -237,18 +188,8 @@ export function receiptFromEventReceipt<C extends EventServiceChannel>(
     permissionHash: event.permissionHash,
     source: link ? "messageLink" : "verifiedParticipant",
   };
-  if (channel === "sms") {
-    return parseSmsConsentReceipt({...base,
-      linkId: event.linkId}) as ChannelReceipt<C>;
-  }
-  if (channel === "whatsapp") {
-    return parseWhatsappConsentReceipt({...base, linkId: event.linkId,
-      senderHash: event.senderHash}) as ChannelReceipt<C>;
-  }
-  return parseRcsConsentReceipt({...base, senderHash: event.senderHash,
-    sourceGeneration: event.sourceGeneration, reviewHash: event.reviewHash,
-    reviewedStopHash: event.reviewedStopHash,
-    ...(link ? {linkId: event.linkId} : {})}) as ChannelReceipt<C>;
+  return parseWhatsappConsentReceipt({...base, linkId: event.linkId,
+    senderHash: event.senderHash}) as ChannelReceipt<C>;
 }
 
 /**

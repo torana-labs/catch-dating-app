@@ -5,7 +5,7 @@
  * share sender, consent, or suppression state merely because both use Meta.
  */
 export type CommunicationTransport =
-  "catchApp" | "whatsapp" | "sms" | "rcs" | "email";
+  "catchApp" | "whatsapp" | "email";
 
 export type CommunicationRouteDefinition = Readonly<{
   id:
@@ -17,8 +17,6 @@ export type CommunicationRouteDefinition = Readonly<{
     | "catchEventAnnouncement"
     | "organizerFollowerUpdate"
     | "organizerFollowerWhatsapp"
-    | "catchEventSms"
-    | "catchEventRcs"
     | "organizerEventWhatsapp"
     | "organizerProgramWhatsapp"
     | "catchProgramActivity";
@@ -161,32 +159,6 @@ export const communicationRoutes = {
     deliveryMode: "followerUpdate",
     audienceScope: "organizerFollowers",
     consentScope: "followerUpdates",
-    observability: "providerReceipts",
-    requiresHostFinalSend: false,
-    supportsReplies: true,
-    supportsScheduling: false,
-  },
-  catchEventSms: {
-    id: "catchEventSms",
-    transport: "sms",
-    adapterKey: "event_service_sms",
-    senderIdentity: "catchPlatform",
-    deliveryMode: "eventService",
-    audienceScope: "eventRoster",
-    consentScope: "eventService",
-    observability: "providerReceipts",
-    requiresHostFinalSend: false,
-    supportsReplies: false,
-    supportsScheduling: false,
-  },
-  catchEventRcs: {
-    id: "catchEventRcs",
-    transport: "rcs",
-    adapterKey: "event_service_rcs",
-    senderIdentity: "catchPlatform",
-    deliveryMode: "eventService",
-    audienceScope: "eventRoster",
-    consentScope: "eventService",
     observability: "providerReceipts",
     requiresHostFinalSend: false,
     supportsReplies: true,

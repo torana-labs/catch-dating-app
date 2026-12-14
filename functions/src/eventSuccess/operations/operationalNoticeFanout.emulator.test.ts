@@ -14,8 +14,10 @@ import {OperationalNoticeFanoutStore} from
   "./operationalNoticeFanoutStore";
 import {enqueuePlanChangeNoticeFanout, enqueuePostEventFollowUpFanout} from
   "./operationalNoticeFanoutSignals";
-import {rcsHarness} from "./rcsDispatchTestHarness";
-import {start} from "./whatsappTestHarness";
+import {harness, start} from "./whatsappTestHarness";
+import type {Harness} from "./whatsappTestHarness";
+import {WhatsappPolicy, whatsappTemplateSnapshot} from "./whatsappTemplate";
+import {operationContentHash} from "../../operations/durableActions";
 import {processChangedAssistanceWork} from "./liveWorkTriggers";
 import {AssistanceCheckpointWorkStore} from "./checkpointWorkStore";
 import {AssistanceDeliveryWorkStore} from "./deliveryWorkStore";
@@ -28,8 +30,23 @@ const stamp = (millis: number) => ({_seconds: Math.floor(millis / 1000),
 const attendeeFixture = () => JSON.parse(readFileSync(
   "../contracts/fixtures/valid/event_attendee_doc.json", "utf8"));
 
+/** Reviewed buttonless WhatsApp notice templates; these tests never send. */
+async function approveNoticeTemplates(h: Harness,
+  purposes: WhatsappPolicy["templates"][number]["purpose"][]) {
+  const id = "notice-" + h.scope.senderId;
+  const template = {...(await h.read(h.templatePath))!, name: "event_notice",
+    buttonKinds: [], buttonLabels: [], buttonUrls: []};
+  await h.write("organizerMessageTemplates/" + id, template);
+  const policy = (await h.read(h.policyPath)) as WhatsappPolicy;
+  await h.write(h.policyPath, {...policy, templates: [...policy.templates,
+    ...purposes.map((purpose) => ({...policy.templates[0], purpose,
+      templateDocumentId: id, quickReplies: [], templateHash:
+        operationContentHash(whatsappTemplateSnapshot(template))}))]});
+}
+
 async function setup(count = 1, realDb?: Firestore) {
-  const h = await rcsHarness(realDb, randomUUID(), ["catchEventRcs"]);
+  const h = await harness(realDb, randomUUID(), ["organizerEventWhatsapp"]);
+  await approveNoticeTemplates(h, ["planChanged"]);
   const settings = new EventAssistanceSettingsStore(h.db, () => h.clock.now);
   const scope = {context: h.context, groupId: "event:whole",
     workflowKind: "planChangeCommunication" as const};
@@ -42,8 +59,8 @@ async function setup(count = 1, realDb?: Firestore) {
       setting: {kind: "enabled", authority: "executeWithinPolicy"},
       config: {templateIntent: "planChange", audience: "affectedGuests",
         maximumPerGuest: 1, expiryMinutes: 30, delivery: {
-          routes: [{routeId: "catchEventRcs",
-            senderId: h.rcsConfig.senderId}],
+          routes: [{routeId: "organizerEventWhatsapp",
+            senderId: h.scope.senderId}],
           policy: {maxAttempts: 2, maxAttemptsPerRoute: 1,
             minimumRetrySeconds: 1}}}}}});
   const original = {...attendeeFixture(), eventId: h.context.eventId,
@@ -133,8 +150,9 @@ test("a policy revision change stops unfinished fanout before publication",
 test("post-event fanout waits and skips guests who did not attend",
   async () => {
     const eventEnd = start + 60_000;
-    const h = await rcsHarness(undefined, randomUUID(), ["catchEventRcs"],
-      eventEnd);
+    const h = await harness(undefined, randomUUID(),
+      ["organizerEventWhatsapp"], eventEnd);
+    await approveNoticeTemplates(h, ["followUp"]);
     const settings = new EventAssistanceSettingsStore(h.db,
       () => h.clock.now);
     const scope = {context: h.context, groupId: "event:whole",
@@ -148,8 +166,8 @@ test("post-event fanout waits and skips guests who did not attend",
         setting: {kind: "enabled", authority: "executeWithinPolicy"},
         config: {templateIntent: "followUp", audience: "affectedGuests",
           maximumPerGuest: 1, expiryMinutes: 60, delivery: {
-            routes: [{routeId: "catchEventRcs",
-              senderId: h.rcsConfig.senderId}],
+            routes: [{routeId: "organizerEventWhatsapp",
+              senderId: h.scope.senderId}],
             policy: {maxAttempts: 2, maxAttemptsPerRoute: 1,
               minimumRetrySeconds: 1}}}}}});
     const checkedIn = {...attendeeFixture(), eventId: h.context.eventId,

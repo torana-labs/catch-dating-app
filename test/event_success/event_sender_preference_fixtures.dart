@@ -15,7 +15,9 @@ EventSenderPreferenceScope senderScope(
 );
 
 String senderCursor(EventSenderChannel channel, String hash) =>
-    '${channel == EventSenderChannel.whatsapp ? 'wa' : channel.name}-permission:${hash * 64}';
+    '${switch (channel) {
+      EventSenderChannel.whatsapp => 'wa',
+    }}-permission:${hash * 64}';
 
 Map<String, Object?> senderPageRaw(
   EventSenderPreferenceScope scope, {
@@ -73,16 +75,11 @@ Map<String, Object?> senderResponse(
       'version': 'catch-event-service-${scope.channel.name}-v1',
       'text': 'Fixture consent for this event.',
     },
-    if (scope.channel == EventSenderChannel.whatsapp) ...{
-      'stopRecordHash': null,
-      'sender': {
-        'displayName': 'Organizer',
-        'displayPhoneNumber': '+919000000001',
-        'bindingHash': 'b' * 64,
-      },
-    } else if (scope.channel == EventSenderChannel.rcs) ...{
-      'eventTitle': 'Evening run',
-      'sender': {'displayName': 'Catch Events'},
+    'stopRecordHash': null,
+    'sender': {
+      'displayName': 'Organizer',
+      'displayPhoneNumber': '+919000000001',
+      'bindingHash': 'b' * 64,
     },
     ...patch,
   },

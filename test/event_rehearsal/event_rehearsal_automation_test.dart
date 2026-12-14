@@ -268,9 +268,12 @@ void main() {
     expect(parsed.status, RehearsalAutomationStatus.enabled);
     expect(parsed.evaluation!.policy, isA<AssistanceJoinWaiting>());
     (source['outcomes']! as List).clear();
-    ((source['plan']! as Map)['routes'] as List)[0] = 'catchEventRcs';
+    ((source['plan']! as Map)['routes'] as List)[0] = 'changed';
     expect(parsed.outcomes.length, 2);
-    expect(parsed.plan.routes.single, AssistanceMessageRoute.catchEventSms);
+    expect(
+      parsed.plan.routes.single,
+      AssistanceMessageRoute.organizerEventWhatsapp,
+    );
     expect(() => parsed.outcomes.clear(), throwsUnsupportedError);
     final script = <RehearsalDeliveryOutcome>[
       const RehearsalDeliveryUnknown(RehearsalDeliveryUncertainty.timeout),

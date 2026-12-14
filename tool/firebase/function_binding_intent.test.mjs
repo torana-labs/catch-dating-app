@@ -214,7 +214,7 @@ test("current secret consumers and direct readers resolve from current source", 
   const consumers = [...new Set([...collectSecretConsumers({sourceRoot: repo}).values()].flat())];
   assert.ok(consumers.length > 0);
   consumers.push("cancelEvent", "refreshProgramFlightStatuses",
-    "eventAssistanceRcsWebhook", "onAssistanceWorkChanged",
+    "onAssistanceWorkChanged",
     "evaluateDueEventAssistanceWork", "adminSendCatchWhatsappReply");
   const result = collect(repo, {consumers: [...new Set(consumers)]});
   assert.equal(result.functions.length, new Set(consumers).size);

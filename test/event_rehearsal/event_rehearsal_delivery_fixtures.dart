@@ -21,7 +21,7 @@ Map<String, Object?> practiceDeliveryRow({
   'purpose': 'joiningUpdate',
   'deliveryStatus': status,
   'attempts': [
-    {'channel': 'sms', 'state': status, 'at': 500},
+    {'channel': 'whatsapp', 'state': status, 'at': 500},
   ],
   'coordination': {'kind': 'untracked'},
   'handling': manual
@@ -55,9 +55,8 @@ Map<String, Object?> practiceDeliveryBootstrap({
       {
         'attemptId': 'attempt-$i',
         'routeId': switch ((attempts[i] as Map)['channel']) {
-          'sms' => 'catchEventSms',
           'whatsapp' => 'organizerEventWhatsapp',
-          _ => 'catchEventRcs',
+          final other => throw ArgumentError('Unknown channel $other'),
         },
         'status': (attempts[i] as Map)['state'],
       },

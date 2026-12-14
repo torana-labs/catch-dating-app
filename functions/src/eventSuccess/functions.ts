@@ -14,8 +14,9 @@ export {onEventRuntimeParticipantWritten} from
   "./operations/runtimeRequiredDataTrigger";
 export {getEventAssistanceParticipantContext} from
   "./operations/participantContext";
-// Event-day preferences and withdrawal links for SMS, RCS and WhatsApp: one
-// callable per action (issue #2494 step 2).
+// Event-day preferences and withdrawal links: one callable per action (issue
+// #2494 step 2). WhatsApp is the only live channel; SMS and RCS retired
+// (#1060).
 export {
   getEventMessagePreference, setEventMessagePreference,
   listEventMessagePreferences, getEventMessageWithdrawal,
@@ -25,14 +26,8 @@ export {setEventAssistanceSetting} from
   "./operations/policySettingsHandlers";
 export {confirmEventAssistanceDeparture, changeEventAssistanceRoute} from
   "./operations/groupProgressHandlers";
-export {onEventAssistanceRcsCallbackCreated} from
-  "./operations/rcsWebhookProcessing";
-export {eventAssistanceRcsWebhook} from
-  "./operations/rcsDeliveryWebhook";
 export {onEventAssistanceWhatsappEventCreated} from
   "./operations/whatsappWebhookProcessing";
-export {eventAssistanceSmsDeliveryWebhook} from
-  "./operations/smsDeliveryWebhook";
 export {
   onAssistanceEventChanged, onAssistanceRosterChanged,
   onAssistanceStaffChanged, onAssistanceCheckpointChanged,
@@ -41,8 +36,6 @@ export {
   onAssistanceRuntimeConfigChanged,
   onAssistanceMembershipChanged, onAssistanceMessageChanged,
   onAssistanceBudgetChanged,
-  onAssistanceRcsSenderChanged, onAssistanceRcsSubscriptionChanged,
-  onAssistanceSmsSenderChanged,
   onAssistanceWhatsappSenderChanged,
   onAssistanceWhatsappPolicyChanged,
   onAssistanceWhatsappTemplateChanged,

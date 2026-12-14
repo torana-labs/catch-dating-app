@@ -101,8 +101,9 @@ export async function decline(h: Harness) {
     episodeId: guest.episodeId,
     workflow: {kind: "lateJoin", occurrenceId: "departure"},
     createdAt: start, expiresAt: end - 1,
-    permittedRoutes: ["catchEventSms"], deliveryPolicy: {maxAttempts: 1,
-      maxAttemptsPerRoute: 1, minimumRetrySeconds: 1},
+    permittedRoutes: ["organizerEventWhatsapp"],
+    deliveryPolicy: {maxAttempts: 1, maxAttemptsPerRoute: 1,
+      minimumRetrySeconds: 1},
     guidance: h.progress.guidance, choices: [{choiceId: "decline",
       label: "Not coming", value: {kind: "joinIntent",
         intention: {kind: "notComing"}}}]};

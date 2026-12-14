@@ -1,6 +1,6 @@
 {
   "$schema": "./website.components.schema.json",
-  "version": 116,
+  "version": 117,
   "updated": "2026-12-14",
   "owner": "marketing_website",
   "sourceOfTruth": {
@@ -4036,62 +4036,6 @@
       "notes": "The boards' neutral notice with the protected mark: who sees the IDs and when they are deleted. Drawn through the IDs and hotel stories."
     },
     {
-      "id": "event_sms_preference_panel",
-      "kind": "supporting-component",
-      "routeIds": [
-        "event_runtime",
-        "event_detail_canonical",
-        "event_invite"
-      ],
-      "owner": "features/eventMessaging",
-      "source": "website/src/features/eventMessaging/EventSmsPreferencePanel.tsx",
-      "exportName": "EventSmsPreferencePanel",
-      "css": [
-        "website/src/styles/event-runtime.css"
-      ],
-      "storybook": {
-        "status": "planned",
-        "states": [
-          "offer",
-          "enabled",
-          "uncertain",
-          "unavailable",
-          "loading",
-          "error"
-        ]
-      },
-      "notes": "Optional verified event text preferences shared by successful registration and guest runtime. Sender availability never grants consent; the existing event-service copy is returned by the server."
-    },
-    {
-      "id": "event_sms_preference_card",
-      "kind": "supporting-component",
-      "routeIds": [
-        "event_runtime",
-        "event_detail_canonical",
-        "event_invite"
-      ],
-      "owner": "features/eventMessaging",
-      "source": "website/src/features/eventMessaging/EventSmsPreferencePanel.tsx",
-      "exportName": "EventSmsPreferenceCard",
-      "css": [
-        "website/src/styles/event-runtime.css"
-      ],
-      "storybook": {
-        "status": "ready",
-        "states": [
-          "offer",
-          "enabled",
-          "uncertain",
-          "unavailable",
-          "loading",
-          "error"
-        ],
-        "story": "website/src/stories/EventMessaging.stories.tsx",
-        "exportName": "Preference"
-      },
-      "notes": "Optional verified event text preferences shared by successful registration and guest runtime. Sender availability never grants consent; the existing event-service copy is returned by the server."
-    },
-    {
       "id": "event_message_withdrawal_panel",
       "kind": "supporting-component",
       "routeIds": [
@@ -4111,12 +4055,10 @@
           "uncertain",
           "error",
           "loading",
-          "closed-instructions",
-          "whatsapp",
-          "rcs"
+          "closed-instructions"
         ]
       },
-      "notes": "Shared SMS/WhatsApp/RCS message-link withdrawal with independent channel authority. Retains revocation after instruction expiry; no recipient identity, auth session or consent grant action is exposed."
+      "notes": "WhatsApp message-link withdrawal, the only event-day channel. Retains revocation after instruction expiry; no recipient identity, auth session or consent grant action is exposed."
     },
     {
       "id": "event_message_withdrawal_card",
@@ -4138,72 +4080,12 @@
           "uncertain",
           "error",
           "loading",
-          "closed-instructions",
-          "whatsapp",
-          "rcs"
+          "closed-instructions"
         ],
         "story": "website/src/stories/EventMessaging.stories.tsx",
         "exportName": "MessageWithdrawal"
       },
-      "notes": "Shared SMS/WhatsApp/RCS message-link withdrawal with independent channel authority. Retains revocation after instruction expiry; no recipient identity, auth session or consent grant action is exposed."
-    },
-    {
-      "id": "event_rcs_preferences_panel",
-      "kind": "supporting-component",
-      "routeIds": [
-        "event_runtime",
-        "event_detail_canonical",
-        "event_invite"
-      ],
-      "owner": "features/eventMessaging",
-      "source": "website/src/features/eventMessaging/EventRcsPreferencesPanel.tsx",
-      "exportName": "EventRcsPreferencesPanel",
-      "css": [
-        "website/src/styles/event-runtime.css"
-      ],
-      "storybook": {
-        "status": "planned",
-        "states": [
-          "offer",
-          "enabled",
-          "earlier",
-          "unavailable",
-          "uncertain",
-          "loading",
-          "error"
-        ]
-      },
-      "notes": "Verified, sender-specific RCS preference review. Earlier senders are disclosed separately for withdrawal. Exact reviewed consent and uncertain request identity are preserved."
-    },
-    {
-      "id": "event_rcs_preferences_card",
-      "kind": "supporting-component",
-      "routeIds": [
-        "event_runtime",
-        "event_detail_canonical",
-        "event_invite"
-      ],
-      "owner": "features/eventMessaging",
-      "source": "website/src/features/eventMessaging/EventRcsPreferencesPanel.tsx",
-      "exportName": "EventRcsPreferencesCard",
-      "css": [
-        "website/src/styles/event-runtime.css"
-      ],
-      "storybook": {
-        "status": "ready",
-        "states": [
-          "offer",
-          "enabled",
-          "earlier",
-          "unavailable",
-          "uncertain",
-          "loading",
-          "error"
-        ],
-        "story": "website/src/stories/EventRcsPreferences.stories.tsx",
-        "exportName": "Offer"
-      },
-      "notes": "Verified, sender-specific RCS preference review. Earlier senders are disclosed separately for withdrawal. Exact reviewed consent and uncertain request identity are preserved."
+      "notes": "WhatsApp message-link withdrawal, the only event-day channel. Retains revocation after instruction expiry; no recipient identity, auth session or consent grant action is exposed."
     },
     {
       "id": "event_whatsapp_preferences_panel",

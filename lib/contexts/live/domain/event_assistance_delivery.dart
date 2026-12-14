@@ -26,7 +26,7 @@ enum AssistanceDeliveryAttemptState {
   revoked,
 }
 
-enum AssistanceDeliveryChannel { sms, whatsapp, rcs }
+enum AssistanceDeliveryChannel { whatsapp }
 
 enum AssistanceMessageLifecycle { active, cancelled, superseded, responded }
 

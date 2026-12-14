@@ -109,14 +109,11 @@ function scopeFor(collection: Collection, documentId: string,
     attendeeId = null;
     break;
   }
-  case "eventAssistanceRcsSenders":
-  case "eventAssistanceSmsSenders":
   case "organizerSenderConnections":
   case "eventAssistanceWhatsappPolicies":
   case "organizerMessageTemplates":
   case "organizerWhatsappEndpointStops":
   case "organizerContactChannelStates":
-  case "eventAssistanceRcsSubscriptions":
     return readinessScope(collection, documentId, value);
   case "events":
     context = {mode: "live", eventId: documentId,
@@ -165,19 +162,13 @@ function scopeFor(collection: Collection, documentId: string,
 function projection(collection: Collection, snapshot: Snapshot) {
   if (!snapshot) return null;
   const value = snapshot.value;
-  if (collection === "eventAssistanceRcsSubscriptions" && !value.lastStop) {
-    return null;
-  }
   let fields: string[];
   switch (collection) {
-  case "eventAssistanceRcsSenders":
-  case "eventAssistanceSmsSenders":
   case "organizerSenderConnections":
   case "organizerMessageTemplates":
   case "organizerWhatsappEndpointStops":
   case "eventAssistanceWhatsappPolicies": fields = Object.keys(value); break;
   case "eventAssistanceBudgets":
-  case "eventAssistanceRcsSubscriptions":
   case "organizerContactChannelStates": fields = readinessFields(collection)!;
     break;
   case "events": fields = ["organizerId", "status",

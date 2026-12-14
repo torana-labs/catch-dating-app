@@ -32,7 +32,7 @@
         "requestId": "example-budget-review",
         "organizerId": "example-organizer",
         "eventId": "example-event",
-        "routeId": "catchEventRcs",
+        "routeId": "organizerEventWhatsapp",
         "senderId": "example-sender",
         "purpose": "joiningUpdate",
         "expectedRevision": 0,
@@ -385,7 +385,7 @@
       "example": {
         "organizerId": "example-organizer",
         "eventId": "example-event",
-        "routeId": "catchEventRcs",
+        "routeId": "organizerEventWhatsapp",
         "senderId": "example-sender",
         "purpose": "joiningUpdate"
       }

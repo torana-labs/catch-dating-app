@@ -37,7 +37,7 @@ class MessageIdentityRepository extends Fake
 class MessageSenderRepository extends SenderTestRepository {
   int pageCount = 0;
   final List<String> viewedSenders = [];
-  int smsReadCount = 0;
+  int currentReadCount = 0;
   bool history = false;
   bool hidden = false;
   @override
@@ -59,8 +59,8 @@ class MessageSenderRepository extends SenderTestRepository {
     String senderId,
   ) async {
     viewedSenders.add(senderId);
-    if (scope.channel == EventSenderChannel.sms) smsReadCount++;
     final earlier = senderId == 'sender-prior';
+    if (!earlier) currentReadCount++;
     return senderView(
       scope,
       senderId: senderId,
@@ -70,12 +70,11 @@ class MessageSenderRepository extends SenderTestRepository {
           'preference': 'enabled',
           'expiresAt': 3000,
         },
-        if (scope.channel == EventSenderChannel.whatsapp)
-          'sender': {
-            'displayName': earlier ? 'Previous Organizer' : 'Current Organizer',
-            'displayPhoneNumber': '+919000000001',
-            'bindingHash': 'b' * 64,
-          },
+        'sender': {
+          'displayName': earlier ? 'Previous Organizer' : 'Current Organizer',
+          'displayPhoneNumber': '+919000000001',
+          'bindingHash': 'b' * 64,
+        },
       },
     );
   }

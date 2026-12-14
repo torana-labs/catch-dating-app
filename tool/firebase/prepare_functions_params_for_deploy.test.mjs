@@ -62,15 +62,11 @@ test("disabled legacy Meta params remain visibly unconfigured", () => {
     'SUPPLY_MESSAGE_NOMINATIONS_ENABLED="false"',
     'CATCH_WHATSAPP_AUTOREPLY_CREDENTIAL_VERSION=" "',
     'SERPAPI_KEY_VERSION=" "',
-    'EVENT_ASSISTANCE_RCS_ENABLED="false"',
-    'EVENT_ASSISTANCE_RCS_WEBHOOK_ENABLED="false"',
-    'EVENT_ASSISTANCE_SMS_REPORTS_ENABLED="false"',
     'FORM_DOMAIN_CNAME_TARGET=" "',
     'FLIGHT_WEBHOOK_BASE_URL=" "',
     'FLIGHT_PROVIDER_CONFIG_VERSION=" "',
     'FLIGHT_PROVIDER_POLICY=" "',
     'EVENT_ASSISTANCE_GUEST_KEY_VERSION=" "',
-    'EVENT_ASSISTANCE_RCS_WEBHOOK_KEY_VERSION=" "',
     'PROGRAM_ASSISTANT_ENABLED="false"',
     'PROGRAM_ASSISTANT_FEDERATION_RULE_ID=" "',
     'ANTHROPIC_ORGANIZATION_ID=" "',
@@ -133,15 +129,11 @@ test("empty GitHub repository variables default Meta to disabled", () => {
     'SUPPLY_MESSAGE_NOMINATIONS_ENABLED="false"',
     'CATCH_WHATSAPP_AUTOREPLY_CREDENTIAL_VERSION=" "',
     'SERPAPI_KEY_VERSION=" "',
-    'EVENT_ASSISTANCE_RCS_ENABLED="false"',
-    'EVENT_ASSISTANCE_RCS_WEBHOOK_ENABLED="false"',
-    'EVENT_ASSISTANCE_SMS_REPORTS_ENABLED="false"',
     'FORM_DOMAIN_CNAME_TARGET=" "',
     'FLIGHT_WEBHOOK_BASE_URL=" "',
     'FLIGHT_PROVIDER_CONFIG_VERSION=" "',
     'FLIGHT_PROVIDER_POLICY=" "',
     'EVENT_ASSISTANCE_GUEST_KEY_VERSION=" "',
-    'EVENT_ASSISTANCE_RCS_WEBHOOK_KEY_VERSION=" "',
     'PROGRAM_ASSISTANT_ENABLED="false"',
     'PROGRAM_ASSISTANT_FEDERATION_RULE_ID=" "',
     'ANTHROPIC_ORGANIZATION_ID=" "',
@@ -252,35 +244,22 @@ test("missing or unsafe public provider ids fail before writing deployment confi
   }
 });
 
-test("event assistance flags default false and accept explicit enablement", () => {
+test("retired SMS and RCS event-assistance params are never emitted (#1060)", () => {
   const functionsDir = fixture();
   const result = prepareFunctionsParamsForDeploy({
     functionsDir,
     projectId: "catchdates-dev",
     environment: {
       ...publicIds,
-      EVENT_ASSISTANCE_RCS_ENABLED: " TRUE ",
+      EVENT_ASSISTANCE_RCS_ENABLED: "true",
       EVENT_ASSISTANCE_RCS_WEBHOOK_ENABLED: "true",
+      EVENT_ASSISTANCE_SMS_REPORTS_ENABLED: "true",
+      EVENT_ASSISTANCE_RCS_WEBHOOK_KEY_VERSION:
+        "projects/catchdates-dev/secrets/EVENT_ASSISTANCE_RCS_WEBHOOK_KEYS/versions/1",
     },
   });
   const contents = fs.readFileSync(result.outputPath, "utf8");
-  assert.match(contents, /EVENT_ASSISTANCE_RCS_ENABLED="true"/);
-  assert.match(contents, /EVENT_ASSISTANCE_RCS_WEBHOOK_ENABLED="true"/);
-  assert.match(contents, /EVENT_ASSISTANCE_SMS_REPORTS_ENABLED="false"/);
-});
-
-test("event assistance flags reject non-boolean values before writing", () => {
-  const functionsDir = fixture();
-  assert.throws(() => prepareFunctionsParamsForDeploy({
-    functionsDir,
-    projectId: "catchdates-dev",
-    environment: {
-      ...publicIds,
-      EVENT_ASSISTANCE_SMS_REPORTS_ENABLED: "1",
-    },
-  }), /EVENT_ASSISTANCE_SMS_REPORTS_ENABLED must be true or false/);
-  assert.equal(fs.existsSync(path.join(functionsDir, ".env.catchdates-dev")),
-    false);
+  assert.doesNotMatch(contents, /EVENT_ASSISTANCE_(RCS|SMS)_/);
 });
 
 test("Instagram claims switch on only with Catch's account and handle", () => {
@@ -598,8 +577,7 @@ test("supplied falsy or malformed provenance never writes a deployment file", ()
 test("assistance references are represented explicitly and constrained to their own secret", () => {
   const options = {projectId: "catchdates-dev", sourceSha: "a".repeat(40), environment: publicIds};
   const blank = functionsParamsProvenance(options);
-  for (const [name, secret] of [["EVENT_ASSISTANCE_GUEST_KEY_VERSION", "EVENT_ASSISTANCE_GUEST_KEYS"],
-    ["EVENT_ASSISTANCE_RCS_WEBHOOK_KEY_VERSION", "EVENT_ASSISTANCE_RCS_WEBHOOK_KEYS"]]) {
+  for (const [name, secret] of [["EVENT_ASSISTANCE_GUEST_KEY_VERSION", "EVENT_ASSISTANCE_GUEST_KEYS"]]) {
     assert.equal(blank.references[name], null);
     const reference = `projects/catchdates-dev/secrets/${secret}/versions/7`;
     assert.equal(functionsParamsProvenance({...options, environment: {...publicIds, [name]: reference}}).references[name], reference);
@@ -654,8 +632,7 @@ test("Catch gate combinations fail closed without coupling organizer or other ch
       assert.ok(contents.includes(`${name}="${value}"\n`));
     }
     assert.ok(contents.includes('CATCH_WHATSAPP_WEBHOOK_ENABLED="true"\n'));
-    for (const name of ["META_WHATSAPP_ENABLED", "EVENT_ASSISTANCE_RCS_ENABLED",
-      "EVENT_ASSISTANCE_RCS_WEBHOOK_ENABLED", "EVENT_ASSISTANCE_SMS_REPORTS_ENABLED"]) {
+    for (const name of ["META_WHATSAPP_ENABLED"]) {
       assert.ok(contents.includes(`${name}="false"\n`));
     }
     assert.doesNotMatch(contents, /CATCH_WHATSAPP_ACCESS_TOKEN=|must-not-be-emitted/);

@@ -42,7 +42,7 @@
       "$ref": "../shared/event_common.schema.json#/definitions/documentId",
       "description": "Event receipts only: the organiser running the event."
     },
-    "channel": {"type": "string", "enum": ["whatsapp", "sms", "rcs", "phone", "email"]},
+    "channel": {"type": "string", "enum": ["whatsapp", "sms", "phone", "email"]},
     "purpose": {
       "type": "string",
       "enum": ["eventOperations", "marketing", "followerUpdates", "eventService", "bookingUpdates"]
@@ -125,7 +125,6 @@
         "attendeeGeneration": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
         "senderId": {"$ref": "../shared/event_common.schema.json#/definitions/documentId"},
         "senderHash": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
-        "sourceGeneration": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
         "recipientEndpointId": {
           "type": "string",
           "minLength": 1,
@@ -134,11 +133,7 @@
         },
         "appliedRevision": {"type": "integer", "minimum": 1, "maximum": 9007199254740991},
         "permissionHash": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
-        "linkId": {"anyOf": [{"type": "string", "pattern": "^[a-f0-9]{32}$"}, {"type": "null"}]},
-        "reviewHash": {"anyOf": [{"type": "string", "pattern": "^[a-f0-9]{64}$"}, {"type": "null"}]},
-        "reviewedStopHash": {
-          "anyOf": [{"type": "string", "pattern": "^[a-f0-9]{64}$"}, {"type": "null"}]
-        }
+        "linkId": {"anyOf": [{"type": "string", "pattern": "^[a-f0-9]{32}$"}, {"type": "null"}]}
       }
     }
   },
@@ -222,7 +217,7 @@
       "if": {"properties": {"purpose": {"const": "eventService"}}, "required": ["purpose"]},
       "then": {
         "properties": {
-          "channel": {"enum": ["sms", "rcs", "whatsapp"]},
+          "channel": {"enum": ["whatsapp"]},
           "event": {
             "required": [
               "requestHash",

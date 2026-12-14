@@ -1,9 +1,5 @@
-import type {EventAssistanceSmsWithdrawalCallableResponse} from "../../shared/contracts/generated/eventAssistanceSmsWithdrawalCallableResponse";
-import type {EventWhatsappWithdrawalCallableResponse} from "../../shared/contracts/generated/eventWhatsappWithdrawalCallableResponse";
-import type {EventRcsWithdrawalCallableResponse} from "../../shared/contracts/generated/eventRcsWithdrawalOutput";
+import type {EventWhatsappWithdrawalCallableResponse as Response} from "../../shared/contracts/generated/eventWhatsappWithdrawalCallableResponse";
 
-type Response = EventAssistanceSmsWithdrawalCallableResponse |
-  EventWhatsappWithdrawalCallableResponse | EventRcsWithdrawalCallableResponse;
 const preferences = {enabled: true, disabled: true, expired: true} satisfies
   Record<Response["view"]["preference"], true>;
 const outcomes = {read: true, applied: true, replayed: true, conflict: true} satisfies

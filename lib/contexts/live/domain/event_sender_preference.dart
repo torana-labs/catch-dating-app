@@ -1,7 +1,7 @@
 import 'package:catch_dating_app/contexts/live/domain/event_assistance_parsing.dart';
-import 'package:catch_kernel/brand.dart';
 
-enum EventSenderChannel { sms, whatsapp, rcs }
+/// WhatsApp is the only event-day channel; SMS and RCS retired (#1060).
+enum EventSenderChannel { whatsapp }
 
 /// Channel is part of the cache identity; consent never transfers between them.
 final class EventSenderPreferenceScope {
@@ -35,7 +35,6 @@ enum EventSenderAvailability {
   notAdmitted,
   eventClosed,
   senderUnavailable,
-  subscriptionUnavailable,
 }
 
 enum EventSenderPreferenceOutcome { read, applied, replayed, conflict }
@@ -59,9 +58,7 @@ final class EventSenderPreferencePage {
 
   static void requireCursor(EventSenderChannel channel, String? cursor) {
     final prefix = switch (channel) {
-      EventSenderChannel.sms => 'sms',
       EventSenderChannel.whatsapp => 'wa',
-      EventSenderChannel.rcs => 'rcs',
     };
     if (cursor != null &&
         !RegExp('^$prefix-permission:[a-f0-9]{64}\$').hasMatch(cursor)) {
@@ -166,14 +163,6 @@ sealed class EventSenderPreferenceView {
   }
 }
 
-/// SMS always represents the Catch platform brand; selection identifies the
-/// configured delivery channel, not a new marketing or organizer permission.
-final class EventSmsSenderPreferenceView extends EventSenderPreferenceView {
-  const EventSmsSenderPreferenceView._(super.facts) : super._();
-  @override
-  String get senderDisplayName => Brand.name;
-}
-
 final class EventWhatsappPreferenceSender {
   const EventWhatsappPreferenceSender._(
     this.displayName,
@@ -197,17 +186,6 @@ final class EventWhatsappPreferenceView extends EventSenderPreferenceView {
   String? get senderDisplayName => sender?.displayName;
 }
 
-final class EventRcsPreferenceView extends EventSenderPreferenceView {
-  const EventRcsPreferenceView._(
-    super.facts,
-    this.eventTitle,
-    this.senderDisplayName,
-  ) : super._();
-  final String eventTitle;
-  @override
-  final String? senderDisplayName;
-}
-
 /// Immutable request including the exact reviewed terms, reused on uncertainty.
 final class EventSenderPreferenceChange {
   const EventSenderPreferenceChange._(
@@ -227,15 +205,12 @@ final class EventSenderPreferenceChange {
     'senderId': snapshot.senderId,
     'requestId': requestId,
     'expectedRevision': snapshot.revision,
-    if (snapshot is EventSmsSenderPreferenceView)
-      'expectedReviewHash': snapshot.reviewHash,
     'decision': switch (decision) {
       EventSenderPreferenceDecision.revoke => {'kind': 'revoke'},
       EventSenderPreferenceDecision.grant => {
         'kind': 'grant',
         'copyVersion': snapshot.consentVersion,
-        if (snapshot is! EventSmsSenderPreferenceView)
-          'reviewHash': snapshot.reviewHash,
+        'reviewHash': snapshot.reviewHash,
         if (snapshot case final EventWhatsappPreferenceView whatsapp) ...{
           'senderHash': whatsapp.sender!.bindingHash,
           'stopRecordHash': whatsapp.stopRecordHash,
@@ -257,8 +232,6 @@ final class EventSenderPreferenceResult {
   }) {
     assistanceId(expectedSenderId);
     final result = assistanceObject(data, {'outcome', 'view'});
-    final whatsapp = expectedScope.channel == EventSenderChannel.whatsapp;
-    final sms = expectedScope.channel == EventSenderChannel.sms;
     final raw = assistanceObject(result['view'], {
       'eventId',
       'attendeeId',
@@ -272,9 +245,8 @@ final class EventSenderPreferenceResult {
       'phoneLastFour',
       'expiresAt',
       'consent',
-      if (!sms) 'sender',
-      if (whatsapp) 'stopRecordHash',
-      if (expectedScope.channel == EventSenderChannel.rcs) 'eventTitle',
+      'sender',
+      'stopRecordHash',
     });
     if (raw['eventId'] != expectedScope.eventId ||
         raw['attendeeId'] != expectedScope.attendeeId ||
@@ -298,9 +270,7 @@ final class EventSenderPreferenceResult {
         suffix != null &&
             (suffix is! String || !RegExp(r'^[0-9]{4}$').hasMatch(suffix)) ||
         availability == EventSenderAvailability.ready &&
-            (suffix == null || !sms && raw['sender'] == null) ||
-        (whatsapp || sms) &&
-            availability == EventSenderAvailability.subscriptionUnavailable ||
+            (suffix == null || raw['sender'] == null) ||
         assistanceBoolean(raw['canEnable']) !=
             (availability == EventSenderAvailability.ready) ||
         consent['version'] !=
@@ -310,9 +280,7 @@ final class EventSenderPreferenceResult {
         preference != EventSenderPreference.notSet &&
             (revision == null || expiresAt == null || suffix == null) ||
         preference == EventSenderPreference.enabled && expiresAt! <= now ||
-        (whatsapp || sms) &&
-            preference == EventSenderPreference.expired &&
-            expiresAt! > now) {
+        preference == EventSenderPreference.expired && expiresAt! > now) {
       throw const FormatException('Inconsistent event message preference.');
     }
     final facts = (
@@ -328,44 +296,30 @@ final class EventSenderPreferenceResult {
       consentVersion: consent['version']! as String,
       consentText: assistanceText(consent['text'], 500),
     );
-    final EventSenderPreferenceView view;
-    if (sms) {
-      view = EventSmsSenderPreferenceView._(facts);
-    } else if (whatsapp) {
-      EventWhatsappPreferenceSender? sender;
-      if (raw['sender'] case final Object value) {
-        final fields = assistanceObject(value, {
-          'displayName',
-          'displayPhoneNumber',
-          'bindingHash',
-        });
-        final number = assistanceText(fields['displayPhoneNumber'], 32);
-        if (number.length < 7) {
-          throw const FormatException('Invalid sender number.');
-        }
-        sender = EventWhatsappPreferenceSender._(
-          assistanceText(fields['displayName'], 160),
-          number,
-          assistanceHash(fields['bindingHash']),
-        );
+    EventWhatsappPreferenceSender? sender;
+    if (raw['sender'] case final Object value) {
+      final fields = assistanceObject(value, {
+        'displayName',
+        'displayPhoneNumber',
+        'bindingHash',
+      });
+      final number = assistanceText(fields['displayPhoneNumber'], 32);
+      if (number.length < 7) {
+        throw const FormatException('Invalid sender number.');
       }
-      view = EventWhatsappPreferenceView._(
-        facts,
-        sender,
-        raw['stopRecordHash'] == null
-            ? null
-            : assistanceHash(raw['stopRecordHash']),
-      );
-    } else {
-      final sender = raw['sender'] == null
-          ? null
-          : assistanceObject(raw['sender'], {'displayName'});
-      view = EventRcsPreferenceView._(
-        facts,
-        assistanceText(raw['eventTitle'], 160),
-        sender == null ? null : assistanceText(sender['displayName'], 160),
+      sender = EventWhatsappPreferenceSender._(
+        assistanceText(fields['displayName'], 160),
+        number,
+        assistanceHash(fields['bindingHash']),
       );
     }
+    final view = EventWhatsappPreferenceView._(
+      facts,
+      sender,
+      raw['stopRecordHash'] == null
+          ? null
+          : assistanceHash(raw['stopRecordHash']),
+    );
     return EventSenderPreferenceResult._(
       assistanceEnum(EventSenderPreferenceOutcome.values, result['outcome']),
       view,
@@ -384,8 +338,7 @@ final class EventSenderPreferenceResult {
         EventSenderPreferenceDecision.grant =>
           view.preference == EventSenderPreference.enabled &&
               view.phoneLastFour == reviewed.phoneLastFour &&
-              (reviewed is EventSmsSenderPreferenceView ||
-                  view.reviewHash == reviewed.reviewHash),
+              view.reviewHash == reviewed.reviewHash,
         // Withdrawal keeps the old binding. A replaced recipient can see
         // notSet while the original grant was successfully revoked.
         EventSenderPreferenceDecision.revoke =>

@@ -80,7 +80,7 @@ void main() {
         final original = repository.writes.single.change;
         expect(
           (original.decision as RehearsalConfigureUpdates).configuration.routes,
-          hasLength(2),
+          hasLength(1),
         );
         expect(
           (original.decision as RehearsalConfigureUpdates)

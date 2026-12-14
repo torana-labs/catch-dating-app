@@ -41,25 +41,24 @@ test("readiness filtering ignores debits and inbox counters but wakes repairs",
         value: before}, after: {generation: 1, value: after}});
     const budget = {scope: {kind: "senderDay", day: "2026-09-07"},
       senderId: "sender", limitMicros: 1000, chargedMicros: 300, revision: 1};
-    // One budgets collection for every channel; `channel` picks the route.
-    const routes = {sms: "catchEventSms", rcs: "catchEventRcs",
-      whatsapp: "organizerEventWhatsapp"} as const;
-    for (const channel of ["sms", "rcs", "whatsapp"] as const) {
-      const collection = "eventAssistanceBudgets" as const;
-      const own = {...budget, channel};
-      assert.deepEqual(change(collection, own, {...own,
-        chargedMicros: 600, revision: 2, updatedAt: 101}), []);
-      assert.deepEqual(change(collection, own, {...own,
-        chargedMicros: 200, revision: 2}), [{kind: "sender",
-        routeId: routes[channel], senderId: "sender"}]);
-      assert.equal(change(collection, own, {...own,
-        limitMicros: 2000, revision: 2}).length, 1);
-      assert.equal(change(collection, own, {...own,
-        status: "paused"}).length, 1);
+    // `channel` picks the route; WhatsApp is the only event-day channel.
+    const collection = "eventAssistanceBudgets" as const;
+    const own = {...budget, channel: "whatsapp"};
+    assert.deepEqual(change(collection, own, {...own,
+      chargedMicros: 600, revision: 2, updatedAt: 101}), []);
+    assert.deepEqual(change(collection, own, {...own,
+      chargedMicros: 200, revision: 2}), [{kind: "sender",
+      routeId: "organizerEventWhatsapp", senderId: "sender"}]);
+    assert.equal(change(collection, own, {...own,
+      limitMicros: 2000, revision: 2}).length, 1);
+    assert.equal(change(collection, own, {...own,
+      status: "paused"}).length, 1);
+    // A budget without a known channel, or a retired one, names no route.
+    for (const value of [budget, {...budget, channel: "sms"},
+      {...budget, channel: "rcs"}]) {
+      assert.deepEqual(change(collection, value, {...value,
+        status: "paused"}), []);
     }
-    // A budget without a known channel names no route.
-    assert.deepEqual(change("eventAssistanceBudgets", budget, {...budget,
-      status: "paused"}), []);
     const state = {organizerId: "organizer", channel: "whatsapp",
       endpointHash: "a".repeat(64), suppressionStatus: "none"};
     assert.deepEqual(change("organizerContactChannelStates", state,
@@ -157,22 +156,23 @@ test("sender lookups exclude expired and unrelated routes",
       recipientEndpointId: "whatsapp:" + "a".repeat(64)}));
   });
 
-test("SMS selection is separate from WhatsApp and both queries have indexes",
+test("each sender's selection is separate and both queries have indexes",
   async () => {
     const h = await fixture();
     const path = RUNTIME_CONFIGS + "/" + h.runtime.binding.runtimeId;
     await h.write(path, {...await h.read(path), configuration:
       {...h.runtime.configuration, options: {...h.runtime.configuration.options,
-        routes: [{routeId: "catchEventSms", senderId: "sms-sender"}]}}});
-    const sms: ReadinessSourceScope = {kind: "sender",
-      routeId: "catchEventSms", senderId: "sms-sender"};
-    const keys = await h.lookup.list(sms, h.clock.now, null, 21);
+        routes: [{routeId: "organizerEventWhatsapp",
+          senderId: "other-sender"}]}}});
+    const other: ReadinessSourceScope = {kind: "sender",
+      routeId: "organizerEventWhatsapp", senderId: "other-sender"};
+    const keys = await h.lookup.list(other, h.clock.now, null, 21);
     assert.equal(keys.length, 1);
     assert.deepEqual(await h.lookup.list(h.input.scope, h.clock.now, null, 21),
       []);
-    assert.deepEqual(await h.lookup.resolve(sms, keys[0], h.clock.now),
+    assert.deepEqual(await h.lookup.resolve(other, keys[0], h.clock.now),
       {context: h.context, attendeeId: null});
-    await assert.rejects(h.lookup.list(sms, h.clock.now, null, 22));
+    await assert.rejects(h.lookup.list(other, h.clock.now, null, 22));
     const indexes = JSON.parse(readFileSync(
       "../firestore.indexes.json", "utf8"))
       .indexes as Array<{collectionGroup: string; fields: unknown[]}>;

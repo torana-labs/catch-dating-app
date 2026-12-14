@@ -49,8 +49,7 @@ export function practiceDeliveryReview(session: Session, actor: Actor,
     deliveryStatus: hostDeliveryStatus(record),
     attempts: record.attempts.map((a) => {
       if (a.mode !== "rehearsal") throw invalid();
-      const channels = {catchEventSms: "sms", catchEventRcs: "rcs",
-        organizerEventWhatsapp: "whatsapp"} as const;
+      const channels = {organizerEventWhatsapp: "whatsapp"} as const;
       return {channel: channels[a.routeId],
         state: a.state.kind, at: a.state.at};
     }), coordination: {kind: "untracked"}, handling: handoff ?

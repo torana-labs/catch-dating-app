@@ -4,8 +4,6 @@ import {renderAccountForm} from "../account/accountForm";
 import {useFreeEventRegistrationController} from "./useFreeEventRegistrationController";
 import {PublicPaidEventRegistration} from "./PublicPaidEventRegistration";
 import {EventWhatsappPreferencesPanel} from "../eventMessaging/EventWhatsappPreferencesPanel";
-import {EventRcsPreferencesPanel} from "../eventMessaging/EventRcsPreferencesPanel";
-import {EventSmsPreferencePanel} from "../eventMessaging/EventSmsPreferencePanel";
 import {eventDetailCopy} from "../../content/events";
 import {usePendingRequestNavigationBlocked} from "../../shared/pendingRequest";
 import {Form} from "../../shared/ui/primitives";
@@ -98,8 +96,6 @@ function FreeEventRegistration({
           <>
             <CatchButton fullWidth href={`/booking/${encodeURIComponent(eventId)}/`} label={eventDetailCopy.hero.guestAction}
               onPressed={go} />
-            <EventSmsPreferencePanel {...registeredScope} />
-            <EventRcsPreferencesPanel {...registeredScope} />
             <EventWhatsappPreferencesPanel {...registeredScope} />
           </> : null}
         {stage !== "success" ? <TermsLine /> : null}

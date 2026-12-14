@@ -21,6 +21,7 @@ import {readRuntimeSenderChoice, readRuntimeSenderSetup} from
   "./runtimeSenderSetup";
 import {prepareRosterWorkEnqueue, runtimeRosterInput} from
   "./rosterWorkEnqueue";
+import {withoutRetiredMessageRoutes} from "./retiredMessageRoutes";
 import {RuntimeContext, RUNTIME_CONFIGS, RUNTIME_CONFIG_RECEIPT_COMMAND,
   parseRuntimeConfig, runtimeConfigId, runtimeConfigSource,
   runtimeConfigStatus, validRuntimeConfiguration} from "./runtimeConfigRecords";
@@ -51,7 +52,9 @@ export class EventAssistanceRuntimeConfigStore {
     });
   }
 
-  async set(actorUid: string, input: unknown): Promise<Response> {
+  async set(actorUid: string, sent: unknown): Promise<Response> {
+    // Released Host builds may still name SMS or RCS routes (#1060).
+    const input = withoutRetiredMessageRoutes(sent);
     if (!validateSetEventAssistanceRuntimeConfigCallablePayload(input) ||
         input.command.kind === "configure" &&
         !validRuntimeConfiguration(input.command.configuration)) {

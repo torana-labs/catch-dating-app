@@ -1,5 +1,4 @@
 import type {SourceWork, ReadinessSourceScope} from "./sourceWorkRecords";
-import {rcsSubscriptionId} from "./rcsSubscriptions";
 
 type Collection = SourceWork["source"]["collection"];
 type Value = Record<string, unknown>;
@@ -7,20 +6,8 @@ type Value = Record<string, unknown>;
 export function readinessScope(collection: Collection, documentId: string,
   value: Value): ReadinessSourceScope | null {
   switch (collection) {
-  case "eventAssistanceRcsSenders":
-    return sender("catchEventRcs", documentId);
   case "eventAssistanceBudgets":
     return sender(budgetRoute(value.channel), value.senderId);
-  case "eventAssistanceRcsSubscriptions": {
-    if (typeof value.agentId !== "string" ||
-        typeof value.endpointHash !== "string") return null;
-    const subscriptionId = rcsSubscriptionId(value.agentId, value.endpointHash);
-    if (value.subscriptionId !== subscriptionId ||
-        documentId !== subscriptionId) return null;
-    return {kind: "rcsSubscription", subscriptionId};
-  }
-  case "eventAssistanceSmsSenders":
-    return sender("catchEventSms", documentId);
   case "organizerSenderConnections":
     return value.channel === "whatsapp" ?
       sender("organizerEventWhatsapp", documentId) : null;
@@ -45,12 +32,7 @@ type SenderRoute = Extract<ReadinessSourceScope, {kind: "sender"}>["routeId"];
 
 /** One budgets collection holds every channel; `channel` picks the route. */
 function budgetRoute(channel: unknown): SenderRoute | null {
-  switch (channel) {
-  case "sms": return "catchEventSms";
-  case "rcs": return "catchEventRcs";
-  case "whatsapp": return "organizerEventWhatsapp";
-  default: return null;
-  }
+  return channel === "whatsapp" ? "organizerEventWhatsapp" : null;
 }
 
 function sender(routeId: SenderRoute | null,
@@ -62,11 +44,8 @@ function sender(routeId: SenderRoute | null,
 /** Dispatch debits and inbox counters are not repair notifications. */
 export function readinessFields(collection: Collection): string[] | null {
   switch (collection) {
-  case "eventAssistanceRcsSubscriptions":
-    return ["subscriptionId", "agentId", "endpointHash", "lastStop"];
   case "eventAssistanceBudgets":
-    // agentId exists on RCS budgets only; it reads as null for the others.
-    return ["channel", "senderId", "agentId", "scope", "status", "approvalId",
+    return ["channel", "senderId", "scope", "status", "approvalId",
       "currency", "limitMicros", "startsAt", "endsAt"];
   case "organizerContactChannelStates":
     return ["organizerId", "contactId", "channel", "endpointHash",

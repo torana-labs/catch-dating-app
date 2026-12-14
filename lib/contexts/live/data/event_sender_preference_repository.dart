@@ -3,11 +3,7 @@ import 'package:catch_dating_app/contexts/live/domain/event_sender_preference.da
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/errors/backend_error_util.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
-import 'package:catch_platform/schema_contracts/generated/callables/get_event_assistance_sms_preference_callable_request.g.dart';
-import 'package:catch_platform/schema_contracts/generated/callables/get_event_rcs_preference_callable_request.g.dart';
 import 'package:catch_platform/schema_contracts/generated/callables/get_event_whatsapp_preference_callable_request.g.dart';
-import 'package:catch_platform/schema_contracts/generated/callables/list_event_rcs_preferences_callable_request.g.dart';
-import 'package:catch_platform/schema_contracts/generated/callables/list_event_sms_preferences_callable_request.g.dart';
 import 'package:catch_platform/schema_contracts/generated/callables/list_event_whatsapp_preferences_callable_request.g.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -27,22 +23,12 @@ class EventSenderPreferenceRepository {
   }) {
     EventSenderPreferencePage.requireCursor(scope.channel, cursor);
     final input = switch (scope.channel) {
-      EventSenderChannel.sms => ListEventSmsPreferencesCallableRequest(
-        eventId: scope.eventId,
-        attendeeId: scope.attendeeId,
-        cursor: cursor,
-      ).toJson(),
       EventSenderChannel.whatsapp =>
         ListEventWhatsappPreferencesCallableRequest(
           eventId: scope.eventId,
           attendeeId: scope.attendeeId,
           cursor: cursor,
         ).toJson(),
-      EventSenderChannel.rcs => ListEventRcsPreferencesCallableRequest(
-        eventId: scope.eventId,
-        attendeeId: scope.attendeeId,
-        cursor: cursor,
-      ).toJson(),
     };
     return _call(
       scope,
@@ -62,17 +48,7 @@ class EventSenderPreferenceRepository {
   ) {
     assistanceId(senderId);
     final input = switch (scope.channel) {
-      EventSenderChannel.sms => GetEventAssistanceSmsPreferenceCallableRequest(
-        eventId: scope.eventId,
-        attendeeId: scope.attendeeId,
-        senderId: senderId,
-      ).toJson(),
       EventSenderChannel.whatsapp => GetEventWhatsappPreferenceCallableRequest(
-        eventId: scope.eventId,
-        attendeeId: scope.attendeeId,
-        senderId: senderId,
-      ).toJson(),
-      EventSenderChannel.rcs => GetEventRcsPreferenceCallableRequest(
         eventId: scope.eventId,
         attendeeId: scope.attendeeId,
         senderId: senderId,

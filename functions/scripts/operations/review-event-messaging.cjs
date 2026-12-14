@@ -20,7 +20,7 @@ function parseFlags(argv) {
   if (names.some((name) => !flags[name]) ||
       !["dev", "prod"].includes(flags.environment) ||
       !/^[a-z][a-z0-9-]{4,28}[a-z0-9]$/.test(flags.project) ||
-      !["catchEventSms", "catchEventRcs", "organizerEventWhatsapp"].includes(flags.route) ||
+      flags.route !== "organizerEventWhatsapp" ||
       !MESSAGE_PURPOSES.includes(flags.purpose) ||
       [flags.event, flags.organizer, flags.sender].some((id) =>
         !/^[A-Za-z0-9][A-Za-z0-9._:-]{0,159}$/.test(id))) {

@@ -13,7 +13,6 @@ export 'package:catch_dating_app/contexts/live/domain/event_assistance_delivery.
 export 'package:catch_dating_app/contexts/live/domain/event_assistance_delivery_change.dart';
 export 'package:catch_dating_app/contexts/live/domain/event_assistance_delivery_scope.dart';
 export 'package:catch_dating_app/contexts/live/domain/event_sender_preference.dart';
-export 'package:catch_dating_app/contexts/live/domain/event_sms_preference.dart';
 export 'package:catch_dating_app/contexts/live/domain/event_success_assignment.dart';
 export 'package:catch_dating_app/contexts/live/domain/event_success_conversation_cue.dart';
 export 'package:catch_dating_app/contexts/live/domain/event_success_layout.dart';
@@ -46,7 +45,6 @@ export 'presentation/event_assistance_runtime_copy.dart'
 export 'presentation/event_assistance_runtime_limits_section.dart'; // public-api: shared value controls without sender authority
 export 'presentation/event_assistance_sweep_section.dart'; // public-api: shared live and rehearsal sweep roster
 export 'presentation/event_assistance_visit_section.dart'; // public-api: shared live and rehearsal visit observation controls
-export 'presentation/event_sms_preference_controller.dart'; // public-api: verified participant SMS review and mutation state for guest route composition
 export 'presentation/event_success_companion_screen.dart'; // public-api: route entry point exposed to app routing
 export 'presentation/event_success_defaults_section.dart'; // public-api: shared presentation component used outside this feature
 export 'presentation/event_success_questionnaire_config_editor.dart'; // public-api: shared presentation component used outside this feature

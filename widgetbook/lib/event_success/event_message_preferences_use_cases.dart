@@ -1,10 +1,8 @@
 import 'package:catch_dating_app/contexts/account/data/auth_repository.dart';
 import 'package:catch_dating_app/contexts/live/data/event_participant_context_repository.dart';
 import 'package:catch_dating_app/contexts/live/data/event_sender_preference_repository.dart';
-import 'package:catch_dating_app/contexts/live/data/event_sms_preference_repository.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_participant_context.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_sender_preference.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_sms_preference.dart';
 import 'package:catch_dating_app/pages/event/messages/event_message_channel_accordion.dart';
 import 'package:catch_dating_app/pages/event/messages/event_message_preference_section.dart';
 import 'package:catch_dating_app/pages/event/messages/event_message_preferences_navigation_section.dart';
@@ -78,9 +76,6 @@ class _Preview extends StatelessWidget {
       ),
       eventSenderPreferenceRepositoryProvider.overrideWith(
         (ref) => const _SenderRepository(),
-      ),
-      eventSmsPreferenceRepositoryProvider.overrideWith(
-        (ref) => const _SmsRepository(),
       ),
     ],
     child: Scaffold(
@@ -202,17 +197,12 @@ class _SenderRepository implements EventSenderPreferenceRepository {
           'version': 'catch-event-service-${scope.channel.name}-v1',
           'text': 'Allow service updates for this event.',
         },
-        if (scope.channel == EventSenderChannel.whatsapp) ...{
-          'sender': {
-            'displayName': 'Catch Run Club',
-            'displayPhoneNumber': '+919000000001',
-            'bindingHash': _hash,
-          },
-          'stopRecordHash': null,
-        } else if (scope.channel == EventSenderChannel.rcs) ...{
-          'eventTitle': 'Saturday social run',
-          'sender': {'displayName': 'Catch Events'},
+        'sender': {
+          'displayName': 'Catch Run Club',
+          'displayPhoneNumber': '+919000000001',
+          'bindingHash': _hash,
         },
+        'stopRecordHash': null,
       },
     },
     expectedScope: scope,
@@ -223,35 +213,4 @@ class _SenderRepository implements EventSenderPreferenceRepository {
   Future<EventSenderPreferenceResult> apply(
     EventSenderPreferenceChange change,
   ) => Future.error(UnsupportedError('Preview does not save permissions.'));
-}
-
-class _SmsRepository implements EventSmsPreferenceRepository {
-  const _SmsRepository();
-
-  @override
-  Future<EventSmsPreferenceView> fetch(EventSmsPreferenceScope scope) async =>
-      EventSmsPreferenceResult.fromCallableData({
-        'outcome': 'read',
-        'view': {
-          'eventId': scope.eventId,
-          'attendeeId': scope.attendeeId,
-          'senderId': scope.senderId,
-          'serverTime': 1000,
-          'revision': null,
-          'reviewHash': _hash,
-          'preference': 'notSet',
-          'canEnable': true,
-          'availability': 'ready',
-          'phoneLastFour': '9999',
-          'expiresAt': null,
-          'consent': {
-            'version': 'catch-event-service-sms-v1',
-            'text': 'Allow Catch to send service updates for this event.',
-          },
-        },
-      }, expectedScope: scope).view;
-
-  @override
-  Future<EventSmsPreferenceResult> apply(EventSmsPreferenceChange change) =>
-      Future.error(UnsupportedError('Preview does not save permissions.'));
 }

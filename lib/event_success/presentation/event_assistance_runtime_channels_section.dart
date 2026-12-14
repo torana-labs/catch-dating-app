@@ -30,7 +30,14 @@ class EventAssistanceRuntimeChannelsSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final channelFields = <Widget>[];
-    for (var index = 0; index < 3 && index <= draft.routes.length; index++) {
+    // One slot per route kind (at most three); a route kind fills one slot.
+    for (
+      var index = 0;
+      index < 3 &&
+          index < AssistanceMessageRoute.values.length &&
+          index <= draft.routes.length;
+      index++
+    ) {
       final saved = index < draft.routes.length ? draft.routes[index] : null;
       final selected = saved == null
           ? null
@@ -126,10 +133,6 @@ class EventAssistanceRuntimeChannelsSection extends StatelessWidget {
           CatchButton(
             key: ValueKey('runtime.more.${route.name}'),
             label: switch (route) {
-              AssistanceMessageRoute.catchEventSms =>
-                l.eventAssistanceRuntimeMoreSms,
-              AssistanceMessageRoute.catchEventRcs =>
-                l.eventAssistanceRuntimeMoreRcs,
               AssistanceMessageRoute.organizerEventWhatsapp =>
                 l.eventAssistanceRuntimeMoreWhatsapp,
             },

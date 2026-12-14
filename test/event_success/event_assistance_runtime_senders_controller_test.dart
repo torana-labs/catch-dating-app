@@ -24,13 +24,13 @@ AssistanceRuntimeView _page({
   final raw = (f['initial']! as Map).cast<String, Object?>();
   final view = (raw['view']! as Map).cast<String, Object?>();
   final setup = (view['senderSetup']! as Map).cast<String, Object?>();
-  setup['nextCursors'] = {'catchEventRcs': ?cursor};
+  setup['nextCursors'] = {'organizerEventWhatsapp': ?cursor};
   if (name != null) {
     setup['choices'] = [
       for (final c in setup['choices']! as List)
         {
           ...c as Map,
-          if (c['routeId'] == 'catchEventRcs') 'senderId': name,
+          if (c['routeId'] == 'organizerEventWhatsapp') 'senderId': name,
           'reviewHash': ?hash,
         },
     ];
@@ -62,12 +62,17 @@ void main() {
   late AssistanceRuntimeSession review;
   final scope = fixtures.readFixture(fixtures.fixture()).scope;
   final pageProvider = eventAssistanceRuntimeProvider(scope);
-  const rcs = AssistanceMessageRoute.catchEventRcs;
+  const whatsapp = AssistanceMessageRoute.organizerEventWhatsapp;
+  // Choices on the fixture's first page; a later page adds one more sender.
+  final firstPageChoices =
+      (((fixtures.fixture()['initial']! as Map)['view']! as Map)['senderSetup']!
+              as Map)['choices']!
+          as List;
   AssistanceRuntimeSenderDirectory directory() =>
       container.read(eventAssistanceRuntimeSendersProvider(review));
   Future<void> more() => container
       .read(eventAssistanceRuntimeSendersProvider(review).notifier)
-      .loadMore(rcs);
+      .loadMore(whatsapp);
   setUp(() async {
     repository = _Repository();
     auth = StreamController.broadcast();
@@ -115,8 +120,8 @@ void main() {
       expect(review.view.senderSetup, isNull);
       expect(directory().loadingFirstPage, isFalse);
       expect(directory().isCurrent, isTrue);
-      expect(directory().choices, hasLength(3));
-      expect(directory().cursors, {rcs: 'page-1'});
+      expect(directory().choices, hasLength(firstPageChoices.length));
+      expect(directory().cursors, {whatsapp: 'page-1'});
     },
   );
 
@@ -126,15 +131,15 @@ void main() {
       final first = directory();
       final load = more();
       expect(first.isCurrent, isFalse);
-      expect(directory().loadingRoute, rcs);
+      expect(directory().loadingRoute, whatsapp);
       await more();
       expect(repository.pages, hasLength(1));
-      expect(repository.cursors.single, {rcs: 'page-1'});
+      expect(repository.cursors.single, {whatsapp: 'page-1'});
       repository.pages.single.complete(
         _page(cursor: null, name: 'later-sender'),
       );
       await load;
-      expect(directory().choices, hasLength(4));
+      expect(directory().choices, hasLength(firstPageChoices.length + 1));
       expect(directory().cursors, isEmpty);
       final selected = directory().choices.singleWhere(
         (c) => c.senderId == 'later-sender',
@@ -147,7 +152,10 @@ void main() {
         AssistanceRuntimeConfigure(
           AssistanceRuntimeConfiguration(
             routes: [
-              AssistanceRuntimeRoute(route: rcs, senderId: selected.senderId),
+              AssistanceRuntimeRoute(
+                route: whatsapp,
+                senderId: selected.senderId,
+              ),
             ],
             responseDeadline: oldConfig.responseDeadline,
             deliveryPolicy: oldConfig.deliveryPolicy,
@@ -171,7 +179,7 @@ void main() {
         repository.pages.single.completeError(StateError('Read denied'));
       } else {
         final originalId = old.choices
-            .singleWhere((c) => c.route == rcs)
+            .singleWhere((c) => c.route == whatsapp)
             .senderId;
         repository.pages.single.complete(
           _page(
@@ -196,14 +204,14 @@ void main() {
         .cast<String, Object?>();
     raw['senderSetup'] = {
       'choices': [],
-      'nextCursors': {'catchEventRcs': 'page-2'},
+      'nextCursors': {'organizerEventWhatsapp': 'page-2'},
     };
     repository.pages.single.complete(
       AssistanceRuntimeView.fromJson(raw, expectedScope: scope),
     );
     await load;
-    expect(directory().choices, hasLength(3));
-    expect(directory().cursors[rcs], 'page-2');
+    expect(directory().choices, hasLength(firstPageChoices.length));
+    expect(directory().cursors[whatsapp], 'page-2');
   });
   for (final transition in ['delivery', 'signOut', 'sameUidReturn']) {
     test(

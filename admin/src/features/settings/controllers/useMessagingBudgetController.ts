@@ -58,7 +58,7 @@ export interface MessagingBudgetController {
 const defaultScope: AdminReviewEventMessagingBudgetCallablePayload = {
   organizerId: "",
   eventId: "",
-  routeId: "catchEventSms",
+  routeId: "organizerEventWhatsapp",
   senderId: "",
   purpose: "joiningUpdate",
 };

@@ -14,7 +14,7 @@ import {dispatchRehearsalMessage, prepareRehearsalLateJoin,
 const context = {mode: "rehearsal" as const, rehearsalId: "practice-1",
   virtualEventId: "virtual-1", clockId: "clock-1"};
 const options: LateJoinMessageOptions = {occurrenceId: "late-join",
-  permittedRoutes: ["organizerEventWhatsapp", "catchEventSms"],
+  permittedRoutes: ["organizerEventWhatsapp"],
   deliveryPolicy: {maxAttempts: 3, maxAttemptsPerRoute: 2,
     minimumRetrySeconds: 1}};
 
@@ -99,7 +99,7 @@ test("departure, attendance and policy readiness cannot be guessed", () => {
   }
 });
 
-test("uncertain WhatsApp waits; confirmed failure permits one SMS fallback",
+test("uncertain WhatsApp waits; confirmed failure permits one retry",
   () => {
     const base = setup();
     const original = structuredClone(base.record);
@@ -125,7 +125,7 @@ test("uncertain WhatsApp waits; confirmed failure permits one SMS fallback",
       now: 1121000, outcome: {kind: "delivered"}});
     assert.ok(fallback.decision.kind === "dispatch");
     assert.deepEqual(fallback.decision.candidate,
-      {mode: "rehearsal", routeId: "catchEventSms"});
+      {mode: "rehearsal", routeId: "organizerEventWhatsapp"});
     assert.equal(fallback.record.attempts.length, 2);
     const replay = dispatchRehearsalMessage({...base, record: fallback.record,
       now: 1122000, outcome: {kind: "delivered"}});

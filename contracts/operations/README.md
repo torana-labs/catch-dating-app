@@ -25,12 +25,13 @@ The contracts deliberately separate:
   activation.
 
 `event_messaging_setup_review.schema.json` is the portable, read-only operator
-review for one event messaging runtime, sender and its event and sender-day
-ceilings. Its literal `grantsDispatchAuthority: false` prevents the artifact
+review for one event messaging runtime, WhatsApp sender and its event and
+sender-day ceilings. WhatsApp (`organizerEventWhatsapp`) is the only route:
+SMS and RCS event messages retired in #1060. Its literal `grantsDispatchAuthority: false` prevents the artifact
 from being mistaken for sender activation, spend approval or send permission.
 `adminReviewEventMessagingBudget` exposes that bounded review plus the current
-decision summary to the Finance workspace without exposing credentials, private
-RCS agent ids, guest rosters, spending authority or dispatch authority. The
+decision summary to the Finance workspace without exposing credentials,
+guest rosters, spending authority or dispatch authority. The
 separate callable and Firestore contracts for
 `adminDecideEventMessagingBudget` bind a finance decision to that review's
 current runtime, sender and budget-source hashes. The resulting receipt has a

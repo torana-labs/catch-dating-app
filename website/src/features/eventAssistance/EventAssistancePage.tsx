@@ -10,11 +10,7 @@ import {useEventAssistanceController} from "./useEventAssistanceController";
 export function EventAssistancePage({credential}: {credential: Credential | null}) {
   const controller = useEventAssistanceController(credential);
   return <EventAssistanceView {...controller}
-    textPreferences={<>
-      <EventMessageWithdrawalPanel credential={credential} channel="sms" />
-      <EventMessageWithdrawalPanel credential={credential} channel="whatsapp" />
-      <EventMessageWithdrawalPanel credential={credential} channel="rcs" />
-    </>} />;
+    textPreferences={<EventMessageWithdrawalPanel credential={credential} />} />;
 }
 
 /** One block of the flow's column, as the board's flat cards. */

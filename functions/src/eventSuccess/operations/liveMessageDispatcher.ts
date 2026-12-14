@@ -9,28 +9,14 @@ import {threadIdentity} from "./guestRecords";
 import {hasAutomaticDelivery} from "./deliveryWorkRecords";
 import type {MessageRecord} from "./messageOutbox";
 import {EventMessageWorker} from "./messageWorker";
-import {EventSmsWorker} from "./smsWorker";
-import {SmsDispatchStore} from "./smsDispatchStore";
 import {EventWhatsappWorker} from "./whatsappWorker";
 import {WhatsappDispatchStore} from "./whatsappDispatchStore";
-import {EventRcsWorker} from "./rcsWorker";
-import {RcsDispatchStore} from "./rcsDispatchStore";
-import {RcsCredentialStore} from "./rcsCredentialStore";
-import {GoogleRbmProvider} from "./googleRbmProvider";
-import {eventRcsEnabled} from "./rcsLiveConfig";
 
 interface ChannelDependencies {
-  rcsEnabled: () => boolean;
   whatsappEnabled: () => boolean;
-  rcsCredentials: Pick<RcsCredentialStore, "access">;
-  rcsProvider?: Pick<GoogleRbmProvider, "getCapabilities" | "sendText">;
 }
-let rcsCredentialStore: RcsCredentialStore | undefined;
 const channelDefaults: ChannelDependencies = {
-  rcsEnabled: () => eventRcsEnabled.value(),
   whatsappEnabled: () => process.env.META_WHATSAPP_ENABLED === "true",
-  rcsCredentials: {access: (config) =>
-    (rcsCredentialStore ??= new RcsCredentialStore()).access(config)},
 };
 
 /** Stable per-message grant across retries, workers and fallback channels. */
@@ -75,14 +61,7 @@ export function createLiveMessageWorker(db: Firestore, message: MessageRecord,
   }
   const workers: ConstructorParameters<typeof EventMessageWorker>[1] = {};
   for (const route of automation.routes) {
-    if (route.routeId === "catchEventSms") {
-      workers.sms = new EventSmsWorker(new SmsDispatchStore(db,
-        route.senderId, keys, clock), undefined, undefined, clock);
-    } else if (route.routeId === "catchEventRcs" && deps.rcsEnabled()) {
-      workers.rcs = new EventRcsWorker(new RcsDispatchStore(db,
-        route.senderId, keys, clock), deps.rcsCredentials,
-      deps.rcsProvider ?? new GoogleRbmProvider(fetch, clock), clock);
-    } else if (route.routeId === "organizerEventWhatsapp" &&
+    if (route.routeId === "organizerEventWhatsapp" &&
           deps.whatsappEnabled()) {
       // Template sends use the organizer's bound token. App credentials are
       // needed by onboarding, not by this restricted sendTemplate port.

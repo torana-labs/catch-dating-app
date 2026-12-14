@@ -1,8 +1,6 @@
 import {cleanup, render, screen} from "@testing-library/react";
 import {afterEach, expect, it, vi} from "vitest";
 vi.mock("../../firebase", () => ({}));
-vi.mock("../eventMessaging/EventSmsPreferencePanel", () => ({EventSmsPreferencePanel: () => null}));
-vi.mock("../eventMessaging/EventRcsPreferencesPanel", () => ({EventRcsPreferencesPanel: () => null}));
 vi.mock("../eventMessaging/EventWhatsappPreferencesPanel", () => ({EventWhatsappPreferencesPanel: () => null}));
 import {PublicPaidRegistrationView} from "./PublicPaidEventRegistration";
 import type {usePublicCheckoutController} from "./usePublicCheckoutController";

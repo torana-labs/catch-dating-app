@@ -9,9 +9,8 @@ import {reviewEventMessageSetup} from
   "../eventSuccess/operations/messageSetupReview";
 import {EventAssistanceRuntimeConfigStore} from
   "../eventSuccess/operations/runtimeConfigStore";
-import {rcsHarness} from
-  "../eventSuccess/operations/rcsDispatchTestHarness";
-import {start} from "../eventSuccess/operations/whatsappTestHarness";
+import {harness, start} from
+  "../eventSuccess/operations/whatsappTestHarness";
 import {
   adminDecideEventMessagingBudgetHandler,
   eventMessagingBudgetDecisionId,
@@ -35,11 +34,11 @@ function callableRequest(
 }
 
 async function setup(configure = true) {
-  const h = await rcsHarness(undefined, "budget-decision");
+  const h = await harness(undefined, "budget-decision");
   const scope = {
     context: h.context,
-    routeId: "catchEventRcs" as const,
-    senderId: h.rcsConfig.senderId,
+    routeId: "organizerEventWhatsapp" as const,
+    senderId: h.scope.senderId,
     purpose: "joiningUpdate" as const,
   };
   if (configure) {
@@ -107,7 +106,7 @@ function assertHttpsCode(error: unknown, code: string): boolean {
 test("finance decision records exact setup evidence without changing budgets",
   async () => {
     const x = await setup();
-    const budgetsBefore = await Promise.all(x.h.rcsBudgetPaths.map(x.h.read));
+    const budgetsBefore = await Promise.all(x.h.budgetPaths.map(x.h.read));
 
     const result = await adminDecideEventMessagingBudgetHandler(
       callableRequest(x.payload), x.deps
@@ -135,10 +134,9 @@ test("finance decision records exact setup evidence without changing budgets",
       x.h.fake.read("eventMessagingBudgetDecisionReceipts/" + receiptId)
     ), true);
     assert.deepEqual(
-      await Promise.all(x.h.rcsBudgetPaths.map(x.h.read)),
+      await Promise.all(x.h.budgetPaths.map(x.h.read)),
       budgetsBefore
     );
-    assert.equal(x.h.requests.length, 0);
     assert.equal(
       x.h.fake.entries().filter(([path]) =>
         path.startsWith("adminAuditLogs/")).length,
@@ -259,7 +257,7 @@ test("approval bounds currency, validity, and ceilings to reviewed evidence",
     }
 
     const charged = await setup();
-    const eventPath = charged.h.rcsBudgetPaths[0];
+    const eventPath = charged.h.budgetPaths[0];
     const eventBudget = (await charged.h.read(eventPath))!;
     await charged.h.write(eventPath, {...eventBudget, chargedMicros: 600_000});
     const rereview = await reviewEventMessageSetup(charged.h.db,

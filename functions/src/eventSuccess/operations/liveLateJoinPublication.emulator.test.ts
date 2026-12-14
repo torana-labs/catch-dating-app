@@ -32,7 +32,6 @@ test("automatic publication reuses immutable content after clock advance",
       h.options.routes[0].senderId));
     assert.ok(!messageAllowsSender(first.intent, "organizerEventWhatsapp",
       "foreign-sender"));
-    assert.ok(!messageAllowsSender(first.intent, "catchEventSms", "sms"));
   });
 
 test("automatic publication rejects inconsistent authority and stale episodes",
@@ -47,6 +46,7 @@ test("automatic publication rejects inconsistent authority and stale episodes",
       {...intent, automation: {...automation,
         routes: [automation.routes[0], automation.routes[0]]}},
       {...intent, permittedRoutes: ["catchEventSms"]},
+      {...intent, permittedRoutes: []},
       {...intent, workflow: {...intent.workflow, kind: "guestCheckIn"}},
       {...intent, automation: {...automation, arbitraryAuthority: true}},
     ]) assert.throws(() => parseMessageIntent(value));

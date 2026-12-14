@@ -37,7 +37,13 @@ class EventRehearsalRuntimePreviewSection extends StatelessWidget {
           ),
           CatchSection.fieldRows(
             children: [
-              for (var i = 0; i < 3 && i <= draft.routes.length; i++)
+              for (
+                var i = 0;
+                i < 3 &&
+                    i <= draft.routes.length &&
+                    i < AssistanceMessageRoute.values.length;
+                i++
+              )
                 if (!enabled)
                   CatchField.content(
                     copy: catchFieldCopy(l),

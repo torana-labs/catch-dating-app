@@ -11,7 +11,6 @@ const defaultRepoRoot = path.resolve(toolDir, "../..");
 // path must not recreate their recurring infrastructure until product usage and
 // an explicit operating budget justify activation.
 export const dormantFirebaseFunctionTargets = Object.freeze([
-  "functions:eventAssistanceSmsDeliveryWebhook",
   "functions:onAssistanceEventChanged",
   "functions:onAssistancePlanChangeChanged",
   "functions:onAssistanceRosterChanged",
@@ -24,7 +23,6 @@ export const dormantFirebaseFunctionTargets = Object.freeze([
   "functions:onAssistanceProgressChanged",
   "functions:onAssistanceMembershipChanged",
   "functions:onAssistanceMessageChanged",
-  "functions:onAssistanceSmsSenderChanged",
   "functions:onAssistanceWhatsappSenderChanged",
   "functions:onAssistanceWhatsappPolicyChanged",
   "functions:onAssistanceWhatsappTemplateChanged",

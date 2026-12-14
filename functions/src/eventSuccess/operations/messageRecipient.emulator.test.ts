@@ -5,9 +5,11 @@ import {randomUUID} from "node:crypto";
 import {deleteApp, initializeApp} from "firebase-admin/app";
 import {messageRecipientMatches, MessageRecipientBinding,
   reviewMessageRecipient} from "./messageRecipient";
-import {rcsHarness} from "./rcsDispatchTestHarness";
-import {SmsPreferenceStore} from "./smsPreferenceStore";
-import {harness as whatsappHarness} from "./whatsappTestHarness";
+import type {Firestore} from "firebase-admin/firestore";
+import {EventMessageWorker} from "./messageWorker";
+import {parseWhatsappPermission, WHATSAPP_PERMISSIONS,
+  whatsappPermissionId} from "./whatsappPermissionRecords";
+import {harness as whatsappHarness, worker} from "./whatsappTestHarness";
 
 const actor = {uid: "guest-1", phone: "+919999999999"};
 const source = {linkedUid: actor.uid, rosterPhone: null,
@@ -16,6 +18,24 @@ const accepts = (value: unknown) => typeof value === "string" &&
   /^\+91[6-9][0-9]{9}$/.test(value);
 const binding: MessageRecipientBinding = {kind: "privateVerifiedPhone",
   subjectUid: actor.uid, sourceGeneration: source.sourceGeneration};
+
+/** A WhatsApp guest whose verified phone is not on the Host roster. */
+async function privateHarness(db?: Firestore, id = "private") {
+  const h = await whatsappHarness(db, id, ["organizerEventWhatsapp"],
+    undefined, true);
+  const requests: string[] = [];
+  const whatsapp = worker(h, async (_, init) => {
+    requests.push(init!.body as string);
+    return Response.json({messages: [{id: "wamid.fixture"}]});
+  });
+  const service = new EventMessageWorker(h.db, {whatsapp},
+    () => h.clock.now);
+  const dispatch = () => service.dispatch(h.messageId, h.link.linkId);
+  const permission = async () => parseWhatsappPermission(await h.read(
+    WHATSAPP_PERMISSIONS + "/" + whatsappPermissionId(h.context,
+      h.scope.attendeeId, h.scope.senderId)));
+  return {...h, requests, dispatch, permission};
+}
 
 test("private review requires a signed phone and canonical absence", () => {
   assert.deepEqual(reviewMessageRecipient(actor, source, accepts, null, false),
@@ -68,45 +88,39 @@ test("existing private consent keeps its reviewed number until withdrawal",
       {...previous, recipientBinding: undefined}, true).phone, changed.phone);
   });
 
-for (const route of ["catchEventSms", "organizerEventWhatsapp",
-  "catchEventRcs"] as const) {
-  test(route + " dispatch uses consent without a Host-visible phone",
-    async () => {
-      const h = await rcsHarness(undefined, route, [route], undefined, true);
-      const roster = await h.read(h.attendeePath);
-      assert.equal(roster!.phoneE164, null);
-      const result = await h.dispatch();
-      assert.equal(result.kind, "submitted");
-      if (result.kind !== "submitted") throw new Error("Expected dispatch");
-      assert.equal(result.routeId, route);
-      assert.equal(result.outcome.kind, "accepted");
-      assert.deepEqual(await h.read(h.attendeePath), roster);
-    });
-  test(route + " cannot inherit a private grant after a roster phone edit",
-    async () => {
-      const h = await rcsHarness(undefined, route, [route], undefined, true);
-      await h.write(h.attendeePath, {...await h.read(h.attendeePath),
-        phoneE164: h.actor.phone});
-      const result = await h.dispatch();
-      assert.notEqual(result.kind, "submitted");
-      assert.equal(h.requests.length, 0);
-    });
-}
-
-test("private SMS withdrawal works after the signed phone claim disappears",
+test("WhatsApp dispatch uses consent without a Host-visible phone",
   async () => {
-    const h = await rcsHarness(undefined, "sms-private", undefined,
-      undefined, true);
-    const store = new SmsPreferenceStore(h.db, () => h.clock.now,
-      "sms-sms-private");
+    const h = await privateHarness();
+    const roster = await h.read(h.attendeePath);
+    assert.equal(roster!.phoneE164, null);
+    const result = await h.dispatch();
+    assert.equal(result.kind, "submitted");
+    if (result.kind !== "submitted") throw new Error("Expected dispatch");
+    assert.equal(result.routeId, "organizerEventWhatsapp");
+    assert.equal(result.outcome.kind, "accepted");
+    assert.deepEqual(await h.read(h.attendeePath), roster);
+  });
+
+test("WhatsApp cannot inherit a private grant after a roster phone edit",
+  async () => {
+    const h = await privateHarness();
+    await h.write(h.attendeePath, {...await h.read(h.attendeePath),
+      phoneE164: h.actor.phone});
+    const result = await h.dispatch();
+    assert.notEqual(result.kind, "submitted");
+    assert.equal(h.requests.length, 0);
+  });
+
+test("private withdrawal works after the signed phone claim disappears",
+  async () => {
+    const h = await privateHarness(undefined, "private-withdraw");
     const withoutPhone = {...h.actor, phone: null};
-    const scope = {eventId: h.scope.eventId, attendeeId: h.scope.attendeeId};
-    const {view} = await store.get(withoutPhone, scope);
+    const {view} = await h.preferences.get(withoutPhone, h.scope);
     assert.equal(view.preference, "enabled");
     assert.equal(view.canEnable, false);
-    const result = await store.set(withoutPhone, {...scope,
+    const result = await h.preferences.set(withoutPhone, {...h.scope,
       requestId: "private-withdraw", expectedRevision: view.revision,
-      expectedReviewHash: view.reviewHash, decision: {kind: "revoke"}});
+      decision: {kind: "revoke"}});
     assert.equal(result.outcome, "applied");
     assert.equal(result.view.preference, "disabled");
     assert.equal((await h.read(h.attendeePath))!.phoneE164, null);
@@ -140,22 +154,14 @@ test("a WhatsApp STOP releases a prior private number for fresh enrollment",
 
 test("expired private grants do not pin a changed verified phone",
   async () => {
-    const h = await rcsHarness(undefined, "private-expiry", undefined,
-      undefined, true);
+    const h = await privateHarness(undefined, "private-expiry");
     const changed = {...h.actor, phone: "+918888887777"};
     h.clock.now = (await h.permission()).expiresAt;
-    const sms = new SmsPreferenceStore(h.db, () => h.clock.now,
-      "sms-private-expiry");
-    for (const {view} of [
-      await sms.get(changed, {...h.scope, senderId: "sms-private-expiry"}),
-      await h.preferences.get(changed, h.scope),
-      await h.rcsPreferences.get(changed, h.rcsScope),
-    ]) {
-      assert.equal(view.preference, "notSet");
-      assert.equal(view.phoneLastFour, "7777");
-      assert.equal(view.availability, "eventClosed");
-      assert.equal(view.canEnable, false);
-    }
+    const {view} = await h.preferences.get(changed, h.scope);
+    assert.equal(view.preference, "notSet");
+    assert.equal(view.phoneLastFour, "7777");
+    assert.equal(view.availability, "eventClosed");
+    assert.equal(view.canEnable, false);
     assert.equal((await h.read(h.attendeePath))!.phoneE164, null);
   });
 
@@ -165,8 +171,7 @@ test("Firestore private grants and dispatch leave the canonical roster intact",
       "private-recipient-" + randomUUID());
     const db = getEmulatorFirestore(app);
     try {
-      const h = await rcsHarness(db, randomUUID(),
-        ["catchEventRcs"], undefined, true);
+      const h = await privateHarness(db, randomUUID());
       const before = await db.doc(h.attendeePath).get();
       assert.equal(before.data()!.phoneE164, null);
       assert.equal((await h.permission()).recipientBinding?.kind,
@@ -182,49 +187,27 @@ test("Firestore private grants and dispatch leave the canonical roster intact",
     }
   });
 
-for (const channel of ["SMS", "WhatsApp", "RCS"] as const) {
-  for (const operation of ["read", "grant"] as const) {
-    test(channel + " " + operation + " cannot outlive its consent window",
-      async () => {
-        const h = await rcsHarness(undefined, "slow-consent", undefined,
-          undefined, true);
-        const sms = new SmsPreferenceStore(h.db, () => h.clock.now,
-          "sms-slow-consent");
-        const smsScope = {...h.scope, senderId: "sms-slow-consent"};
-        const smsView = (await sms.get(h.actor, smsScope)).view;
-        const waView = (await h.preferences.get(h.actor, h.scope)).view;
-        const rcsView = (await h.rcsPreferences.get(h.actor, h.rcsScope)).view;
-        const expiresAt = (await h.permission()).expiresAt;
-        const before = h.fake.entries();
-        h.fake.beforeRead = (path) => {
-          if (path === h.attendeePath) h.clock.now = expiresAt;
-        };
-        if (operation === "read") {
-          const {view} = await (channel === "SMS" ?
-            sms.get(h.actor, smsScope) : channel === "WhatsApp" ?
-              h.preferences.get(h.actor, h.scope) :
-              h.rcsPreferences.get(h.actor, h.rcsScope));
-          assert.equal(view.canEnable, false);
-          assert.equal(view.availability, "eventClosed");
-          assert.equal(view.serverTime, expiresAt);
-        } else {
-          const pending = channel === "SMS" ?
-            sms.set(h.actor, {...smsScope, requestId: "slow-grant",
-              expectedRevision: smsView.revision,
-              expectedReviewHash: smsView.reviewHash, decision: {kind: "grant",
-                copyVersion: smsView.consent.version}}) :
-            channel === "WhatsApp" ?
-              h.preferences.set(h.actor, {...h.grant, requestId: "slow-grant",
-                expectedRevision: waView.revision,
-                decision: {...h.grant.decision,
-                  reviewHash: waView.reviewHash}}) :
-              h.rcsPreferences.set(h.actor, {...h.rcsScope,
-                requestId: "slow-grant", expectedRevision: rcsView.revision,
-                decision: {kind: "grant", copyVersion: rcsView.consent.version,
-                  reviewHash: rcsView.reviewHash}});
-          await assert.rejects(pending, {code: "failed-precondition"});
-        }
-        assert.deepEqual(h.fake.entries(), before);
-      });
-  }
+for (const operation of ["read", "grant"] as const) {
+  test("WhatsApp " + operation + " cannot outlive its consent window",
+    async () => {
+      const h = await privateHarness(undefined, "slow-consent");
+      const waView = (await h.preferences.get(h.actor, h.scope)).view;
+      const expiresAt = (await h.permission()).expiresAt;
+      const before = h.fake.entries();
+      h.fake.beforeRead = (path) => {
+        if (path === h.attendeePath) h.clock.now = expiresAt;
+      };
+      if (operation === "read") {
+        const {view} = await h.preferences.get(h.actor, h.scope);
+        assert.equal(view.canEnable, false);
+        assert.equal(view.availability, "eventClosed");
+        assert.equal(view.serverTime, expiresAt);
+      } else {
+        await assert.rejects(h.preferences.set(h.actor, {...h.grant,
+          requestId: "slow-grant", expectedRevision: waView.revision,
+          decision: {...h.grant.decision, reviewHash: waView.reviewHash}}),
+        {code: "failed-precondition"});
+      }
+      assert.deepEqual(h.fake.entries(), before);
+    });
 }

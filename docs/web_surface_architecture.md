@@ -279,7 +279,7 @@ projects only `supportEmail` into rendered public pages, replacing the canonical
 address in source-controlled legal prose and using the same value for both
 mailto links. Legal wording, operator name, postal address and policy dates
 remain in source control. Other public routes make no contact-config read. The
-legacy Vite artifact uses the source-controlled Gmail fallback.
+legacy Vite artifact uses the source-controlled fallback (`brand.support.email`).
 
 The existing `github-actions-web-reader` runtime identity is checked by the
 website preview workflow for its sole `roles/datastore.viewer` project role and
@@ -293,12 +293,12 @@ The route is forced dynamic. Each request makes one bounded Firestore document
 read, shared only within that React render; no process-wide last-good cache is
 kept. A new valid revision appears on the next server request without a rebuild.
 Missing, malformed, timed-out or unavailable config renders the source-controlled
-`suvrat.garg@gmail.com` fallback on the same request. It does not expose raw
+`brand.support.email` fallback (`support@joinoutmore.com`) on the same request. It does not expose raw
 document fields or a private error. Updating this document does not release a
 new policy text or a backend deployment.
 
 Use `node --experimental-strip-types website/scripts/next/publicContactOperator.mjs
---env dev --email suvrat.garg@gmail.com --expect-revision absent` to inspect the
+--env dev --email support@joinoutmore.com --expect-revision absent` to inspect the
 DEV plan, then rerun with `--apply` using an authorized Firestore writer after
 DEV tests. The command reads and writes only that one document; it uses a
 transaction and refuses a changed revision or malformed existing document.
@@ -1524,34 +1524,28 @@ attendee web route, or the Consumer app according to capability. A web RSVP
 creates/links the same operational attendee record consumed by Host mobile and
 web; it does not require or silently create a dating profile.
 
-Verified event-service SMS preferences are owned by `features/eventMessaging`
-and composed by successful public registration and the guest runtime. The import
-scanner permits these consumers plus message-link withdrawal composition;
-messaging does not depend on its consumer pages.
-The optional control appears after a confirmed roster place and on the guest's
-venue/live page using only their own bootstrap `eventAttendeeId`. It never grants
-organizer marketing permission. Auth changes and event/attendee changes discard
-pending presentation state; unknown submissions retry the same request ID.
-Server revision and time keep stale reads from replacing a confirmed choice.
-Sender provisioning, Consumer app preferences, inbound opt-out and activation
-remain separate work. Rehearsal never mounts this live preference controller.
-
-Verified RCS and WhatsApp preferences use the same public registration and guest
-runtime entry points with independent consent. Their shared sender preference
-controller handles discovery, auth epochs, navigation, query lifecycle and exact
-retry; typed channel ports own callable parsing and consent evidence. RCS binds
-its reviewed hash and revision. WhatsApp displays the organizer name and business
-number and binds both the sender hash and current STOP-record hash, including
-changes that do not advance the permission revision. Query identities include the
-channel so concurrent cards cannot share private state or pending requests.
-Earlier senders are disclosed one at a time for withdrawal only. Discovery stays
-stable during the page session; full preference reads refresh while visible and
-pause during unresolved writes. Sender navigation is disabled until the exact
-request is confirmed or definitively rejected. Closed response validation and
-auth/event/sender scope fences prevent stale or foreign responses from entering
-private query state. The shared presentation card accepts channel-owned copy and
-availability explanations. These controls do not activate a sender, grant another
-channel permission or mount in rehearsal.
+Verified event-service WhatsApp preferences are owned by
+`features/eventMessaging` and composed by successful public registration and
+the guest runtime. SMS and RCS event messages retired in #1060; WhatsApp is the
+only event-day channel. The import scanner permits these consumers plus
+message-link withdrawal composition; messaging does not depend on its consumer
+pages. The optional control appears after a confirmed roster place and on the
+guest's venue/live page using only their own bootstrap `eventAttendeeId`. It
+never grants organizer marketing permission. Its sender preference controller
+handles discovery, auth epochs, navigation, query lifecycle and exact retry; a
+typed channel port owns callable parsing and consent evidence. The card displays
+the organizer name and business number and binds both the sender hash and
+current STOP-record hash, including changes that do not advance the permission
+revision. Query identities include the channel so private state and pending
+requests stay scoped. Earlier senders are disclosed one at a time for withdrawal
+only. Discovery stays stable during the page session; full preference reads
+refresh while visible and pause during unresolved writes. Sender navigation is
+disabled until the exact request is confirmed or definitively rejected. Closed
+response validation and auth/event/sender scope fences prevent stale or foreign
+responses from entering private query state. Server revision and time keep
+stale reads from replacing a confirmed choice. The control does not activate a
+sender, grant another channel permission or mount in rehearsal. Sender
+provisioning, inbound opt-out and activation remain separate work.
 
 ### No-Download Event Runtime And Invite Landing
 
@@ -1593,7 +1587,7 @@ The React marketing runtime owns the following non-SEO transactional routes:
   events are excluded. The secret never enters query keys or mutation variables;
   private cache state is discarded when the page instance unmounts. A separate
   shared message-withdrawal controller uses the same bearer link with narrower
-  authority and independent SMS/WhatsApp ports. It can stop only the original
+  authority and a WhatsApp port. It can stop only the original
   channel permission through its consent window, even if instructions are
   closed. An unissued channel hides its control. No guest identity or enable
   action is exposed. A changed secret or channel remounts the controller using

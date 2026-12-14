@@ -14,14 +14,10 @@ import {projectLateJoinMessageHistory, readLateJoinMessageHistory,
   MAX_LATE_JOIN_HISTORY} from "./lateJoinMessageHistory";
 import {readEventMessageContactability, EventMessageRouteSelection} from
   "./messageContactability";
-import {SmsPreferenceStore} from "./smsPreferenceStore";
-import {smsCollections, smsPermissionId, parseSmsPermission} from
-  "./smsPermissionRecords";
-import {SMS_CONSENT_RECEIPTS, SMS_CONSENT_VERSION} from "./smsConsent";
+import {WHATSAPP_CONSENT_RECEIPTS} from "./whatsappConsent";
 import {whatsappEndpointHash} from "./whatsappReplyProtocol";
-import {WHATSAPP_PERMISSIONS, whatsappPermissionId} from
-  "./whatsappPermissionRecords";
-import type {SmsConfig} from "./smsProtocol";
+import {WHATSAPP_PERMISSIONS, parseWhatsappPermission,
+  whatsappPermissionId} from "./whatsappPermissionRecords";
 import {readLiveLateJoinEvaluation} from "./liveLateJoinEvaluation";
 import {EventAssistanceSettingsStore} from "./policySettingsStore";
 import {suggestedTemplate} from "./policySettings";
@@ -33,7 +29,8 @@ function record(id = "one", createdAt = 100, materialKey = id): MessageRecord {
   return newMessageRecord({schemaVersion: 1, intentId: id, revision: 1,
     ...historyScope, eventId: context.eventId,
     workflow: {kind: "lateJoin", occurrenceId: id},
-    createdAt, expiresAt: 100_000, permittedRoutes: ["catchEventSms"],
+    createdAt, expiresAt: 100_000,
+    permittedRoutes: ["organizerEventWhatsapp"],
     deliveryPolicy: {maxAttempts: 3, maxAttemptsPerRoute: 3,
       minimumRetrySeconds: 1}, kind: "joiningUpdate",
     guidance: {revision: 1, destination: {kind: "fixedPlace",
@@ -48,12 +45,13 @@ function attempt(r: MessageRecord, state?: Attempt["state"]): Attempt {
     lifecycle: r.lifecycle, attempts: [], now,
     gate: {kind: "allow", checkedAt: now, validUntil: now + 30_000,
       instructionRevision: 1},
-    routes: [{routeId: "catchEventSms", state: {kind: "eligible",
+    routes: [{routeId: "organizerEventWhatsapp", state: {kind: "eligible",
       checkedAt: now,
       validUntil: now + 30_000, permissionRevision: "consent",
-      candidate: {mode: "live", binding: {routeId: "catchEventSms",
-        transport: "sms", provider: "gupshup", senderIdentity: "catchPlatform",
-        senderId: "sender", bindingRevision: 1, recipientEndpointId: "endpoint",
+      candidate: {mode: "live", binding: {routeId: "organizerEventWhatsapp",
+        transport: "whatsapp", provider: "meta",
+        senderIdentity: "organizerManaged", senderId: "sender",
+        bindingRevision: 1, recipientEndpointId: "endpoint",
         fallbackOwner: "catch"}}}}]});
   assert.ok(value);
   return state ? {...value, state} : value;
@@ -155,35 +153,9 @@ test("overflow and conflicts cannot become empty history", () => {
   }
 });
 
-async function sms(h: Awaited<ReturnType<typeof harness>>) {
-  const sender: SmsConfig = {schemaVersion: 1, senderId: "sms-source",
-    revision: 1, provider: "gupshup", senderIdentity: "catchPlatform",
-    country: "IN", status: "ready", mask: "CATCHS", principalEntityId: "100100",
-    credentialVersion: "projects/demo/secrets/SMS_FIXTURE/versions/1",
-    activation: {useCaseApprovalId: "fixture", senderApprovalId: "fixture",
-      approvedAt: start - 1, validUntil: start + 3_600_000}, maxSegments: 3,
-    quote: {revision: 1, currency: "INR", maxMicrosPerSegment: 500_000,
-      validUntil: start + 3_600_000}, templates: [{templateId: "template",
-      revision: 1, purpose: "joiningUpdate", dltTemplateId: "100200",
-      status: "approved", parts: [{kind: "variable", name: "instruction",
-        maxCharacters: 180}, {kind: "literal", text: " Reply: "},
-      {kind: "variable", name: "responseUrl", maxCharacters: 160}]}]};
-  await h.write(smsCollections.senders + "/" + sender.senderId, sender);
-  const store = new SmsPreferenceStore(h.db,
-    () => h.clock.now, sender.senderId);
-  const scope = {eventId: h.context.eventId, attendeeId: h.scope.attendeeId};
-  const smsReview = (await store.get(h.actor, scope)).view;
-  await store.set(h.actor, {...scope, requestId: "sms-grant",
-    expectedReviewHash: smsReview.reviewHash,
-    expectedRevision: null, decision: {kind: "grant",
-      copyVersion: SMS_CONSENT_VERSION}});
-  return {sender, store, scope};
-}
 function choices(h: Awaited<ReturnType<typeof harness>>):
   EventMessageRouteSelection[] {
-  return [{routeId: "organizerEventWhatsapp", senderId: h.scope.senderId},
-    {routeId: "catchEventSms", senderId: "sms-source"},
-    {routeId: "catchEventRcs", senderId: "rcs-source"}];
+  return [{routeId: "organizerEventWhatsapp", senderId: h.scope.senderId}];
 }
 async function contacts(h: Awaited<ReturnType<typeof harness>>,
   selections = choices(h)) {
@@ -195,12 +167,12 @@ async function contacts(h: Awaited<ReturnType<typeof harness>>,
 test("contactability checks each sender without writes or secrets",
   async () => {
     const h = await harness();
-    await sms(h);
     const before = h.fake.entries();
     const result = await contacts(h);
-    assert.deepEqual(result.map((r) => r.state.kind),
-      ["canPrepare", "canPrepare", "blocked"]);
-    assert.deepEqual(result[2].state,
+    assert.deepEqual(result.map((r) => r.state.kind), ["canPrepare"]);
+    const unknown = await contacts(h, [{routeId: "organizerEventWhatsapp",
+      senderId: "unknown-sender"}]);
+    assert.deepEqual(unknown[0].state,
       {kind: "blocked", reason: "notProvisioned"});
     assert.deepEqual(h.fake.entries(), before);
     assert.ok(!JSON.stringify(result).includes(h.actor.phone));
@@ -208,18 +180,16 @@ test("contactability checks each sender without writes or secrets",
     await h.preferences.set(h.actor, {...h.scope, requestId: "withdraw",
       expectedRevision: 1, decision: {kind: "revoke"}});
     assert.deepEqual((await contacts(h)).map((r) => r.state.kind),
-      ["blocked", "canPrepare", "blocked"]);
+      ["blocked"]);
   });
 
 test("STOP and independent CRM suppression block planning and final claims",
   async () => {
     const h = await harness();
-    await sms(h);
     await h.reserve();
     await h.stop(h.clock.now);
     assert.equal((await contacts(h))[0].state.kind, "blocked");
     assert.equal((await h.claim()).kind, "withheld");
-    assert.equal((await contacts(h))[1].state.kind, "canPrepare");
     const fresh = await harness(undefined, "crm");
     await fresh.reserve();
     const stamp = {_seconds: start / 1000, _nanoseconds: 0};
@@ -239,18 +209,19 @@ test("STOP and independent CRM suppression block planning and final claims",
 test("missing receipts, changed phones and expiry withhold preparation",
   async () => {
     const h = await harness();
-    const s = await sms(h);
-    const id = smsPermissionId(h.context, h.scope.attendeeId,
-      s.sender.senderId);
-    const permission = parseSmsPermission(h.fake.read(
-      smsCollections.permissions + "/" + id));
-    h.fake.remove(SMS_CONSENT_RECEIPTS + "/" + permission.currentReceiptId);
+    const id = whatsappPermissionId(h.context, h.scope.attendeeId,
+      h.scope.senderId);
+    const permission = parseWhatsappPermission(h.fake.read(
+      WHATSAPP_PERMISSIONS + "/" + id));
+    h.fake.remove(WHATSAPP_CONSENT_RECEIPTS + "/" +
+      permission.currentReceiptId);
     // The gate reads the receipt's copy in contactPermissionReceipts.
     h.fake.remove("contactPermissionReceipts/" + permission.currentReceiptId);
-    assert.equal((await contacts(h))[1].state.kind, "blocked");
-    await h.write(h.attendeePath, {...await h.read(h.attendeePath),
-      phoneE164: "+919888888888"});
     assert.equal((await contacts(h))[0].state.kind, "blocked");
+    const moved = await harness(undefined, "moved");
+    await moved.write(moved.attendeePath, {
+      ...await moved.read(moved.attendeePath), phoneE164: "+919888888888"});
+    assert.equal((await contacts(moved))[0].state.kind, "blocked");
     const fresh = await harness(undefined, "expired");
     fresh.clock.now = start + 3_600_000;
     assert.equal((await contacts(fresh))[0].state.kind, "blocked");

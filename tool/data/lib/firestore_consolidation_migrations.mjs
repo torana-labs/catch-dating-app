@@ -984,13 +984,11 @@ function functionsEventContacts() {
       validPreference: load(
         "./lib/shared/generated/validators/eventApprovalPreferenceDocument.js",
       ).validateEventApprovalPreferenceDocument,
+      // SMS and RCS event messages retired (#1060): their rows now read
+      // as unreadable permissions and are reported, never copied.
       parsers: {
-        sms: [ops("smsPermissionRecords").parseSmsPermission,
-          ops("smsConsent").parseSmsConsentReceipt],
         whatsapp: [ops("whatsappPermissionRecords").parseWhatsappPermission,
           ops("whatsappConsent").parseWhatsappConsentReceipt],
-        rcs: [ops("rcsConsent").parseRcsPermission,
-          ops("rcsConsent").parseRcsConsentReceipt],
       },
       Timestamp: load("firebase-admin/firestore").Timestamp,
     };
@@ -1006,7 +1004,7 @@ function functionsEventContacts() {
 const eventPermissionRows = new Map();
 /**
  * Every event-day permission of one event with the guest it belongs to:
- * evidence.subjectUid, RCS subjectUid, or the current receipt's actorUid.
+ * evidence.subjectUid or the current receipt's actorUid.
  * A row with a problem (unreadable, no current receipt, no recoverable uid)
  * is reported, never copied.
  */
@@ -1061,7 +1059,7 @@ async function eventContactDocument(db, eventId, uid) {
   const grants = {};
   let organizerId = null;
   let latest = 0;
-  for (const channel of ["sms", "rcs", "whatsapp"]) {
+  for (const channel of ["whatsapp"]) {
     const mine = rows.filter((row) => row.permission.channel === channel)
       .sort((a, b) => b.permission.updatedAt - a.permission.updatedAt ||
         (a.id < b.id ? -1 : 1));
@@ -2888,7 +2886,8 @@ export const MIGRATIONS = [
     description:
       "Issue #2494 step 1: event-day consent moves into " +
       "users/{uid}/contactPermissions/event_{eventId}. Each guest's " +
-      "event-day sms, rcs and whatsapp permissions (the latest per channel) " +
+      "event-day whatsapp permissions (the latest per channel; sms and rcs " +
+      "retired in #1060 and are reported, not copied) " +
       "and approval-notification choice become one event document, built by " +
       "the converters the live writers use; the guest is the permission's " +
       "subject or its current receipt's actor. Every event-day consent " +

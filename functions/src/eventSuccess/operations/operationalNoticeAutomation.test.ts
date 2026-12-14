@@ -4,22 +4,45 @@ import {randomUUID} from "node:crypto";
 import type {EventAssistanceMessageIntent as MessageIntent} from
   "../../shared/generated/eventAssistanceMessageIntent";
 import {operationCollections} from "../../operations/collections";
-import {rcsHarness} from "./rcsDispatchTestHarness";
-import {keys, start} from "./whatsappTestHarness";
+import {harness, keys, start, worker} from "./whatsappTestHarness";
 import {EventAssistanceSettingsStore} from "./policySettingsStore";
 import {ASSISTANCE_POLICY_VERSION, SETTINGS} from "./policySettings";
 import {deliveryWorkIds, hasAutomaticDelivery} from "./deliveryWorkRecords";
 import {assistanceMessageId} from "./messageOutbox";
 import {messageAllowsSender} from "./lateJoinDispatchPolicy";
-import {LiveMessageDispatcher, createLiveMessageWorker} from
-  "./liveMessageDispatcher";
+import {LiveMessageDispatcher} from "./liveMessageDispatcher";
+import {EventMessageWorker} from "./messageWorker";
+import type {Harness} from "./whatsappTestHarness";
+import {WhatsappPolicy, whatsappTemplateSnapshot} from "./whatsappTemplate";
+import {operationContentHash} from "../../operations/durableActions";
 import {operationalNoticeContentHash, parseMessageIntent} from
   "./messageProtocol";
 
 type Notice = Extract<MessageIntent, {kind: "operationalNotice"}>;
 
+/** A reviewed plan-change template whose one button acknowledges. */
+async function approvePlanChangeTemplate(h: Harness) {
+  const id = "notice-" + h.scope.senderId;
+  const template = {...(await h.read(h.templatePath))!, name: "plan_change",
+    buttonLabels: ["Got it"]};
+  await h.write("organizerMessageTemplates/" + id, template);
+  const policy = (await h.read(h.policyPath)) as WhatsappPolicy;
+  await h.write(h.policyPath, {...policy, templates: [...policy.templates,
+    {...policy.templates[0], purpose: "planChanged", templateDocumentId: id,
+      templateHash: operationContentHash(whatsappTemplateSnapshot(template)),
+      quickReplies: [{buttonIndex: 0, choiceId: "ack", label: "Got it",
+        action: "acknowledge"}]}]});
+}
+
 async function setup() {
-  const h = await rcsHarness(undefined, randomUUID(), ["catchEventRcs"]);
+  const h = await harness(undefined, randomUUID(), ["organizerEventWhatsapp"]);
+  await approvePlanChangeTemplate(h);
+  const requests: Array<{method: string; body: string}> = [];
+  const whatsapp = worker(h, async (_, init) => {
+    requests.push({method: init!.method ?? "POST",
+      body: String(init!.body ?? "")});
+    return Response.json({messages: [{id: "wamid.fixture"}]});
+  });
   const settings = new EventAssistanceSettingsStore(h.db, () => h.clock.now);
   const scope = {context: h.context, groupId: "event:whole",
     workflowKind: "planChangeCommunication" as const};
@@ -31,8 +54,8 @@ async function setup() {
         setting: {kind: "enabled", authority: "executeWithinPolicy"},
         config: {templateIntent: "planChange", audience: "affectedGuests",
           maximumPerGuest: 2, expiryMinutes: 30, delivery: {
-            routes: [{routeId: "catchEventRcs",
-              senderId: h.rcsConfig.senderId}],
+            routes: [{routeId: "organizerEventWhatsapp",
+              senderId: h.scope.senderId}],
             policy: {maxAttempts: 2, maxAttemptsPerRoute: 1,
               minimumRetrySeconds: 1}}}}}});
   assert.ok(saved.view.own);
@@ -43,8 +66,9 @@ async function setup() {
     attendeeId: h.scope.attendeeId, episodeId: h.intent.episodeId,
     workflow: {kind: "planChangeCommunication", occurrenceId: sourceId},
     createdAt: start, expiresAt: start + 15 * 60_000,
-    permittedRoutes: ["catchEventRcs"], deliveryPolicy: {maxAttempts: 2,
-      maxAttemptsPerRoute: 1, minimumRetrySeconds: 1},
+    permittedRoutes: ["organizerEventWhatsapp"],
+    deliveryPolicy: {maxAttempts: 2, maxAttemptsPerRoute: 1,
+      minimumRetrySeconds: 1},
     kind: "operationalNotice", noticeKind: "planChanged",
     title: "Meeting point updated", body: "Meet us at the first venue.",
     instructionRevision: sourceRevision, choices: [{choiceId: "ack",
@@ -55,18 +79,16 @@ async function setup() {
     groupId: scope.groupId, settingId: saved.view.own.settingId,
     settingRevision: saved.view.own.revision, sourceId, sourceRevision,
     contentHash: operationalNoticeContentHash(base), routes: [{
-      routeId: "catchEventRcs", senderId: h.rcsConfig.senderId}]}};
+      routeId: "organizerEventWhatsapp", senderId: h.scope.senderId}]}};
   const thread = await h.guests.publishMessage(intent, null);
   const messageId = assistanceMessageId(intent);
   const message = (await h.outbox.get(messageId))!;
+  // The production composition with the Meta transport swapped for a fake.
   const dispatcher = new LiveMessageDispatcher(h.db, () => h.clock.now,
-    {access: async () => keys}, (record, signingKeys) =>
-      createLiveMessageWorker(h.db, record, signingKeys, () => h.clock.now, {
-        rcsEnabled: () => true, whatsappEnabled: () => false,
-        rcsCredentials: {access: async () => h.credentials},
-        rcsProvider: h.rcsProvider}));
+    {access: async () => keys}, () =>
+      new EventMessageWorker(h.db, {whatsapp}, () => h.clock.now));
   return {h, settings, scope, saved, base, intent, thread, messageId, message,
-    dispatcher};
+    dispatcher, requests};
 }
 
 test("a bound plan-change notice enters the shared delivery coordinator",
@@ -74,10 +96,10 @@ test("a bound plan-change notice enters the shared delivery coordinator",
     const f = await setup();
     assert.deepEqual(parseMessageIntent(f.intent), f.intent);
     assert.equal(hasAutomaticDelivery(f.message), true);
-    assert.equal(messageAllowsSender(f.intent, "catchEventRcs",
-      f.h.rcsConfig.senderId), true);
-    assert.equal(messageAllowsSender(f.intent, "catchEventRcs", "other"),
-      false);
+    assert.equal(messageAllowsSender(f.intent, "organizerEventWhatsapp",
+      f.h.scope.senderId), true);
+    assert.equal(messageAllowsSender(f.intent, "organizerEventWhatsapp",
+      "other"), false);
     const ids = deliveryWorkIds(f.messageId);
     assert.ok(f.h.fake.read(operationCollections.runs + "/" + ids.runId));
     assert.ok(f.h.fake.read(operationCollections.workItems + "/" +
@@ -85,7 +107,7 @@ test("a bound plan-change notice enters the shared delivery coordinator",
     const result = await f.dispatcher.dispatch(f.message,
       f.h.clock.now + 60_000);
     assert.equal(result.kind, "submitted");
-    assert.equal(f.h.requests.filter((request) =>
+    assert.equal(f.requests.filter((request) =>
       request.method === "POST").length, 1);
   });
 
@@ -94,7 +116,7 @@ test("automatic notice identity binds source, revision, content and routes",
     const f = await setup();
     for (const changed of [
       {...f.intent, body: "Different body"},
-      {...f.intent, permittedRoutes: ["catchEventSms"] as const},
+      {...f.intent, permittedRoutes: [] as const},
       {...f.intent, instructionRevision: f.intent.instructionRevision + 1},
       {...f.intent, workflow: {...f.intent.workflow,
         kind: "postEventFollowUp" as const}},
@@ -121,7 +143,7 @@ test("pausing the saved policy withholds a queued operational notice",
     const result = await f.dispatcher.dispatch(f.message,
       f.h.clock.now + 60_000);
     assert.equal(result.kind, "waiting");
-    assert.equal(f.h.requests.filter((request) =>
+    assert.equal(f.requests.filter((request) =>
       request.method === "POST").length, 0);
     assert.equal((await f.h.outbox.get(f.messageId))!.attempts.length, 0);
   });
@@ -141,11 +163,11 @@ test("changing a policy sender without a new revision withholds its notice",
         ...own.preference.template,
         config: {...own.preference.template.config, delivery: {
           ...own.preference.template.config.delivery,
-          routes: [{routeId: "catchEventRcs", senderId: "different"}],
+          routes: [{routeId: "organizerEventWhatsapp", senderId: "different"}],
         }}}}});
     const result = await f.dispatcher.dispatch(f.message,
       f.h.clock.now + 60_000);
     assert.equal(result.kind, "waiting");
-    assert.equal(f.h.requests.filter((request) =>
+    assert.equal(f.requests.filter((request) =>
       request.method === "POST").length, 0);
   });

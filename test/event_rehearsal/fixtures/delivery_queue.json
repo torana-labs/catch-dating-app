@@ -180,8 +180,7 @@
             "departureConfirmed": true,
             "responseDeadline": null,
             "routes": [
-              "organizerEventWhatsapp",
-              "catchEventSms"
+              "organizerEventWhatsapp"
             ],
             "deliveryPolicy": {
               "maxAttempts": 3,
@@ -221,7 +220,7 @@
             "delivery": {
               "kind": "reconcile",
               "attemptIds": [
-                "attempt:b245fae723e0a08cc2f7d514aef7bafbd288b6ae8fad2e782a789864c75248a3"
+                "attempt:8179b1aede6d1d70559fa71492256245c8ea2372e19a7e8f969e953072301391"
               ],
               "notBefore": 121000
             }
@@ -231,21 +230,21 @@
           "intention": {
             "kind": "unknown"
           },
-          "latestMessageId": "outbox:0d4b7ce5c95a989148bdbe415b85f4a2ab2c92566225a4cd17abe26c90924f52"
+          "latestMessageId": "outbox:ffd99b2c502386a0407bd75e811e9c1e1687bf48b504bf6240d52961a8b48aa8"
         },
         "assistanceDelivery": {
           "conflictingEvidence": false,
           "attempts": [
             {
-              "attemptId": "attempt:b245fae723e0a08cc2f7d514aef7bafbd288b6ae8fad2e782a789864c75248a3",
+              "attemptId": "attempt:8179b1aede6d1d70559fa71492256245c8ea2372e19a7e8f969e953072301391",
               "routeId": "organizerEventWhatsapp",
               "status": "unknown"
             }
           ]
         },
         "assistanceMessage": {
-          "messageId": "outbox:0d4b7ce5c95a989148bdbe415b85f4a2ab2c92566225a4cd17abe26c90924f52",
-          "intentId": "message:533bab9340cf00744afae805842d07c09a16e35fea3e552216889d6be19d07ee",
+          "messageId": "outbox:ffd99b2c502386a0407bd75e811e9c1e1687bf48b504bf6240d52961a8b48aa8",
+          "intentId": "message:d022db063574a4a3e3b3e8a29aecea17bda9a2fcd4d55e87c212c7d76fbfce54",
           "intentRevision": 1,
           "text": "Join us at Practice venue.",
           "choices": [
@@ -326,9 +325,9 @@
       "coverage": "currentActorMessages",
       "deliveries": [
         {
-          "messageId": "outbox:0d4b7ce5c95a989148bdbe415b85f4a2ab2c92566225a4cd17abe26c90924f52",
+          "messageId": "outbox:ffd99b2c502386a0407bd75e811e9c1e1687bf48b504bf6240d52961a8b48aa8",
           "revision": 1,
-          "reviewHash": "e30822d7592d3e27b3ef562b2e55aff96b9c40e776d3cbf5d9644e096eb0989e",
+          "reviewHash": "1073e4042e365f43b4ced91c51284d6180e0d805021adfeb1127ea12af1a51a0",
           "createdAt": 1000,
           "expiresAt": 7201000,
           "lifecycle": "active",
@@ -538,8 +537,7 @@
             "departureConfirmed": true,
             "responseDeadline": null,
             "routes": [
-              "organizerEventWhatsapp",
-              "catchEventSms"
+              "organizerEventWhatsapp"
             ],
             "deliveryPolicy": {
               "maxAttempts": 3,
@@ -570,21 +568,21 @@
           "intention": {
             "kind": "unknown"
           },
-          "latestMessageId": "outbox:0d4b7ce5c95a989148bdbe415b85f4a2ab2c92566225a4cd17abe26c90924f52"
+          "latestMessageId": "outbox:ffd99b2c502386a0407bd75e811e9c1e1687bf48b504bf6240d52961a8b48aa8"
         },
         "assistanceDelivery": {
           "conflictingEvidence": false,
           "attempts": [
             {
-              "attemptId": "attempt:b245fae723e0a08cc2f7d514aef7bafbd288b6ae8fad2e782a789864c75248a3",
+              "attemptId": "attempt:8179b1aede6d1d70559fa71492256245c8ea2372e19a7e8f969e953072301391",
               "routeId": "organizerEventWhatsapp",
               "status": "unknown"
             }
           ]
         },
         "assistanceMessage": {
-          "messageId": "outbox:0d4b7ce5c95a989148bdbe415b85f4a2ab2c92566225a4cd17abe26c90924f52",
-          "intentId": "message:533bab9340cf00744afae805842d07c09a16e35fea3e552216889d6be19d07ee",
+          "messageId": "outbox:ffd99b2c502386a0407bd75e811e9c1e1687bf48b504bf6240d52961a8b48aa8",
+          "intentId": "message:d022db063574a4a3e3b3e8a29aecea17bda9a2fcd4d55e87c212c7d76fbfce54",
           "intentRevision": 1,
           "text": "Join us at Practice venue.",
           "choices": [
@@ -665,9 +663,9 @@
       "coverage": "currentActorMessages",
       "deliveries": [
         {
-          "messageId": "outbox:0d4b7ce5c95a989148bdbe415b85f4a2ab2c92566225a4cd17abe26c90924f52",
+          "messageId": "outbox:ffd99b2c502386a0407bd75e811e9c1e1687bf48b504bf6240d52961a8b48aa8",
           "revision": 2,
-          "reviewHash": "d5a13528c617f8358a20b1f1a04b33e1555e3a85ee0c2c85880e20c93c9d3494",
+          "reviewHash": "891b586564646e3ab6075495104b03cecf5cd89bd0ad33dcea10e739a2ed2289",
           "createdAt": 1000,
           "expiresAt": 7201000,
           "lifecycle": "active",
@@ -878,8 +876,7 @@
             "departureConfirmed": true,
             "responseDeadline": null,
             "routes": [
-              "organizerEventWhatsapp",
-              "catchEventSms"
+              "organizerEventWhatsapp"
             ],
             "deliveryPolicy": {
               "maxAttempts": 3,
@@ -910,21 +907,21 @@
           "intention": {
             "kind": "unknown"
           },
-          "latestMessageId": "outbox:0d4b7ce5c95a989148bdbe415b85f4a2ab2c92566225a4cd17abe26c90924f52"
+          "latestMessageId": "outbox:ffd99b2c502386a0407bd75e811e9c1e1687bf48b504bf6240d52961a8b48aa8"
         },
         "assistanceDelivery": {
           "conflictingEvidence": false,
           "attempts": [
             {
-              "attemptId": "attempt:b245fae723e0a08cc2f7d514aef7bafbd288b6ae8fad2e782a789864c75248a3",
+              "attemptId": "attempt:8179b1aede6d1d70559fa71492256245c8ea2372e19a7e8f969e953072301391",
               "routeId": "organizerEventWhatsapp",
               "status": "delivered"
             }
           ]
         },
         "assistanceMessage": {
-          "messageId": "outbox:0d4b7ce5c95a989148bdbe415b85f4a2ab2c92566225a4cd17abe26c90924f52",
-          "intentId": "message:533bab9340cf00744afae805842d07c09a16e35fea3e552216889d6be19d07ee",
+          "messageId": "outbox:ffd99b2c502386a0407bd75e811e9c1e1687bf48b504bf6240d52961a8b48aa8",
+          "intentId": "message:d022db063574a4a3e3b3e8a29aecea17bda9a2fcd4d55e87c212c7d76fbfce54",
           "intentRevision": 1,
           "text": "Join us at Practice venue.",
           "choices": [
@@ -1005,9 +1002,9 @@
       "coverage": "currentActorMessages",
       "deliveries": [
         {
-          "messageId": "outbox:0d4b7ce5c95a989148bdbe415b85f4a2ab2c92566225a4cd17abe26c90924f52",
+          "messageId": "outbox:ffd99b2c502386a0407bd75e811e9c1e1687bf48b504bf6240d52961a8b48aa8",
           "revision": 3,
-          "reviewHash": "1c2d52cdd31df812b085d1c26eab9d1beaff5e8aa9b668c9d988d8faca1838f2",
+          "reviewHash": "a8c6cc64faee95972508aa7002d10c7980c07d1e0b4aa12ae40d14c2352a2360",
           "createdAt": 1000,
           "expiresAt": 7201000,
           "lifecycle": "active",

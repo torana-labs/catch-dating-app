@@ -155,7 +155,7 @@ test(
     const attempts = h.message().record.attempts;
     assert.equal(attempts.length, 2);
     assert.ok(attempts[1].mode === "rehearsal");
-    assert.equal(attempts[1].routeId, "catchEventSms");
+    assert.equal(attempts[1].routeId, "organizerEventWhatsapp");
     assert.equal(attempts.every((a) => a.mode === "rehearsal" &&
     !("binding" in a)), true);
   });
@@ -457,7 +457,7 @@ test("automation advances fallback once per transition", async () => {
   await h.evaluate();
   assert.deepEqual(h.message().record.attempts.map((a) =>
     a.mode === "rehearsal" && a.routeId),
-  ["organizerEventWhatsapp", "catchEventSms"]);
+  ["organizerEventWhatsapp", "organizerEventWhatsapp"]);
   assert.equal(h.actor().assistanceAutomation?.evaluation?.delivery.kind,
     "delivered");
   h.advance(30);

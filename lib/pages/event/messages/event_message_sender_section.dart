@@ -18,9 +18,7 @@ class EventMessageSenderSection extends ConsumerWidget {
     final owner = ref.read(provider.notifier);
     final l = context.l10n;
     final channel = switch (scope.channel) {
-      EventSenderChannel.sms => EventMessageChannel.sms,
       EventSenderChannel.whatsapp => EventMessageChannel.whatsapp,
-      EventSenderChannel.rcs => EventMessageChannel.rcs,
     };
     void run(Future<Object?> Function() action) =>
         runEventMessageAction(context, action);
@@ -143,8 +141,6 @@ class EventMessageSenderSection extends ConsumerWidget {
               EventMessageAvailability.eventClosed,
             EventSenderAvailability.senderUnavailable =>
               EventMessageAvailability.senderUnavailable,
-            EventSenderAvailability.subscriptionUnavailable =>
-              EventMessageAvailability.subscriptionUnavailable,
           },
           phase: switch (state.phase) {
             EventSenderPreferencePhase.ready => EventMessageSavePhase.ready,
@@ -165,7 +161,6 @@ class EventMessageSenderSection extends ConsumerWidget {
           senderPhone: switch (view) {
             EventWhatsappPreferenceView(:final sender) =>
               sender?.displayPhoneNumber,
-            EventRcsPreferenceView() || EventSmsSenderPreferenceView() => null,
           },
           phoneLastFour: view.phoneLastFour,
           expiresAt: view.expiresAt,

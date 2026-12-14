@@ -10,9 +10,9 @@ import {
 /**
  * Event-day contact consent (issue #2494): one document per guest and event
  * at users/{uid}/contactPermissions/event_{eventId}, beside the catch and
- * organizer_ documents. It holds one grant per event-day channel (sms, rcs,
- * whatsapp, purpose eventService), each bound to one roster row, one sender
- * identity and one number until it expires, and the guest's two
+ * organizer_ documents. It holds the event-day WhatsApp grant (purpose
+ * eventService; SMS and RCS retired in #1060), bound to one roster row, one
+ * sender identity and one number until it expires, and the guest's two
  * approval-notification choices (phone and email, purpose bookingUpdates).
  * Every decision's receipt joins contactPermissionReceipts.
  *
@@ -22,10 +22,8 @@ import {
  */
 
 type Grants = ContactPermissionDocument["grants"];
-export type EventServiceChannel = "sms" | "rcs" | "whatsapp";
+export type EventServiceChannel = "whatsapp";
 export const eventServiceKeys = {
-  sms: "sms:eventService",
-  rcs: "rcs:eventService",
   whatsapp: "whatsapp:eventService",
 } as const;
 export type EventServiceKey =
@@ -41,14 +39,12 @@ export const eventGrantKeys: readonly EventGrantKey[] = [
   ...Object.values(eventServiceKeys), ...Object.values(bookingUpdatesKeys),
 ];
 
-export type EventServiceGrant = NonNullable<Grants["sms:eventService"]>;
+export type EventServiceGrant = NonNullable<Grants["whatsapp:eventService"]>;
 export type PhoneBookingUpdatesGrant =
   NonNullable<Grants["phone:bookingUpdates"]>;
 export type EmailBookingUpdatesGrant =
   NonNullable<Grants["email:bookingUpdates"]>;
 export interface EventContactGrants {
-  "sms:eventService"?: EventServiceGrant;
-  "rcs:eventService"?: EventServiceGrant;
   "whatsapp:eventService"?: EventServiceGrant;
   "phone:bookingUpdates"?: PhoneBookingUpdatesGrant;
   "email:bookingUpdates"?: EmailBookingUpdatesGrant;

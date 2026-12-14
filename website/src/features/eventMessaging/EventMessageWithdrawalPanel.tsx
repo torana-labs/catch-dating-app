@@ -1,10 +1,10 @@
 import {useMemo} from "react";
-import type {GetEventAssistanceSmsWithdrawalCallablePayload as Credential} from "../../shared/contracts/generated/getEventAssistanceSmsWithdrawalCallablePayload";
+import type {GetEventWhatsappWithdrawalCallablePayload as Credential} from "../../shared/contracts/generated/getEventWhatsappWithdrawalCallablePayload";
 import {Button, EventRuntimeModule, FormStatus} from "../../shared/ui/primitives";
 import {eventMessageWithdrawalCopy} from "../../content/eventMessaging";
 import {useEventMessageWithdrawalController, type MessageWithdrawalState, type MessageWithdrawalChannel} from "./useEventMessageWithdrawalController";
 
-export function EventMessageWithdrawalPanel({credential, channel = "sms"}: {credential: Credential | null; channel?: MessageWithdrawalChannel}) {
+export function EventMessageWithdrawalPanel({credential, channel = "whatsapp"}: {credential: Credential | null; channel?: MessageWithdrawalChannel}) {
   // An opaque React key discards the prior scope without exposing its secret.
   const scope = useMemo(() => crypto.randomUUID(), [credential?.linkId, credential?.secret, channel]);
   return <ScopedMessageWithdrawalPanel key={scope} credential={credential} channel={channel} />;
@@ -12,7 +12,7 @@ export function EventMessageWithdrawalPanel({credential, channel = "sms"}: {cred
 function ScopedMessageWithdrawalPanel({credential, channel}: {credential: Credential | null; channel: MessageWithdrawalChannel}) {
   return <EventMessageWithdrawalCard channel={channel} {...useEventMessageWithdrawalController(credential, channel)} />;
 }
-export function EventMessageWithdrawalCard({state, withdraw, refresh, channel = "sms"}: {
+export function EventMessageWithdrawalCard({state, withdraw, refresh, channel = "whatsapp"}: {
   channel?: MessageWithdrawalChannel;
   state: MessageWithdrawalState; withdraw: () => void; refresh: () => void;
 }) {

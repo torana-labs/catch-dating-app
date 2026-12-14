@@ -1389,7 +1389,7 @@ test("minimum safety obligations cover source, tests, lockfiles and generated ou
     {paths: ["lib/core/theme/app_theme.dart"], required: ["flutter", "visual_integration"]},
     {paths: ["packages/platform/lib/schema_contracts/generated/field_constraints.g.dart"], required: ["contracts", "flutter"]},
     {paths: ["functions/src/shared/generated/schemaRegistry.ts"], required: ["contracts", "functions", "firestore_rules"]},
-    {paths: ["website/src/shared/contracts/generated/withdrawEventAssistanceSmsCallablePayload.ts"], required: ["contracts", "marketing"]},
+    {paths: ["website/src/shared/contracts/generated/getEventWhatsappWithdrawalCallablePayload.ts"], required: ["contracts", "marketing"]},
     // Renames retain both sides; additions/deletions use the same path obligation.
     {paths: ["functions/src/chats/old.ts", "functions/src/chats/new.ts"], required: ["functions", "firestore_rules"]},
     {paths: ["docs/feature.md", "functions/src/chats/eventChatAccess.ts"], required: ["docs", "functions", "firestore_rules"]},

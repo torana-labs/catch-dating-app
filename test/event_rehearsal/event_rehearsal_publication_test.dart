@@ -238,10 +238,7 @@ void main() {
         () => _draft(point, rules: rules).configure(snapshot, [_delivered]),
         throwsFormatException,
       );
-      final routes = [
-        AssistanceMessageRoute.catchEventRcs,
-        AssistanceMessageRoute.catchEventSms,
-      ];
+      final routes = [AssistanceMessageRoute.organizerEventWhatsapp];
       final input = _draft(
         point,
         rules: rules,
@@ -255,10 +252,7 @@ void main() {
       expect(plan.rules.maxMessagesPerEpisode, 0);
       expect(plan.rules.minimumMinutesBetweenMessages, 5);
       expect(plan.responseDeadline, 1200000);
-      expect(plan.routes, [
-        AssistanceMessageRoute.catchEventRcs,
-        AssistanceMessageRoute.catchEventSms,
-      ]);
+      expect(plan.routes, [AssistanceMessageRoute.organizerEventWhatsapp]);
       for (final deadline in [1000, 1800001, 7200001]) {
         expect(
           () => _draft(

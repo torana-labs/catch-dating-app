@@ -116,7 +116,6 @@ void main() {
       final configured = snapshot('configured').settingsReview!;
       expect(configured.runtime!.configuration.routes, [
         AssistanceMessageRoute.organizerEventWhatsapp,
-        AssistanceMessageRoute.catchEventSms,
       ]);
       expect(configured.runtime!.configuration.laterChoices, isEmpty);
       expect(
@@ -266,7 +265,7 @@ void main() {
       final bad = sample('configured');
       final config = (review(bad)['runtime'] as Map)['configuration'] as Map;
       config['routes'] = [
-        {'routeId': 'catchEventSms', 'senderId': 'live'},
+        {'routeId': 'organizerEventWhatsapp', 'senderId': 'live'},
       ];
       expect(
         () => EventRehearsalBootstrap.fromCallableData(bad),

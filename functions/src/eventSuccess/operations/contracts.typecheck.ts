@@ -10,8 +10,6 @@ import type {EventAssistanceGuestResponse} from
   "../../shared/generated/eventAssistanceGuestResponse";
 import type {EventAssistanceMessageIntent} from
   "../../shared/generated/eventAssistanceMessageIntent";
-import type {EventAssistanceSmsConfig} from
-  "../../shared/generated/eventAssistanceSmsConfig";
 import type {EventWhatsappPolicyDocument} from
   "../../shared/generated/eventWhatsappPolicyDocument";
 import type {communicationRoutes} from
@@ -40,20 +38,15 @@ export function assertCorrelatedWireTypes(
 export function assertEventTemplatePurposeCoverage(): void {
   type Purpose = "joiningUpdate" | Extract<EventAssistanceMessageIntent,
     {kind: "operationalNotice"}>["noticeKind"];
-  type Sms = EventAssistanceSmsConfig["templates"][number]["purpose"];
   type Whatsapp = EventWhatsappPolicyDocument["templates"][number]["purpose"];
-  const sms: [Purpose] extends [Sms] ?
-    [Sms] extends [Purpose] ? true : never : never = true;
   const whatsapp: [Purpose] extends [Whatsapp] ?
     [Whatsapp] extends [Purpose] ? true : never : never = true;
-  void [sms, whatsapp];
+  void [whatsapp];
 }
 
 export function assertCorrelatedMessagingTypes(
   liveContext: Extract<EventAssistanceDeliveryAttempt, {mode: "live"}>[
-    "context"],
-  smsBinding: Extract<Extract<EventAssistanceDeliveryAttempt,
-    {mode: "live"}>["binding"], {routeId: "catchEventSms"}>
+    "context"]
 ): void {
   type RegisteredRoutes = {
     [K in keyof typeof communicationRoutes]:
@@ -64,16 +57,12 @@ export function assertCorrelatedMessagingTypes(
   const routeCoverage: [RegisteredRoutes] extends [IntentRoutes] ?
     [IntentRoutes] extends [RegisteredRoutes] ? true : never : never = true;
   type Practice = Extract<EventAssistanceDeliveryAttempt, {mode: "rehearsal"}>;
-  type Whatsapp = Extract<Extract<EventAssistanceDeliveryAttempt,
-    {mode: "live"}>["binding"], {routeId: "organizerEventWhatsapp"}>;
   // @ts-expect-error Rehearsal never carries a production event context.
   const invalidPractice: Practice["context"] = liveContext;
-  // @ts-expect-error SMS sender authority cannot become organizer WhatsApp.
-  const invalidSender: Whatsapp = smsBinding;
   type ResponseValue = EventAssistanceGuestResponse["value"];
   // @ts-expect-error A guest choice cannot manufacture physical attendance.
   const invalidResponse: ResponseValue = {kind: "checkIn"};
-  void [invalidPractice, invalidSender, invalidResponse, routeCoverage];
+  void [invalidPractice, invalidResponse, routeCoverage];
 }
 
 

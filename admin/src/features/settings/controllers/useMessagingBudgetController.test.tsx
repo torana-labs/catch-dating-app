@@ -32,7 +32,7 @@ const baseReview: AdminReviewEventMessagingBudgetCallableResponse = {
     schemaVersion: 1,
     kind: "recordedSetupReview",
     context: {mode: "live", organizerId: "organizer-1", eventId: "event-1"},
-    routeId: "catchEventSms",
+    routeId: "organizerEventWhatsapp",
     senderId: "sender-1",
     purpose: "joiningUpdate",
     observedAt: 1_800_000_000_000,
@@ -47,7 +47,7 @@ const baseReview: AdminReviewEventMessagingBudgetCallableResponse = {
       eventEnd: 1_800_086_400_000,
     },
     sender: {
-      routeId: "catchEventSms",
+      routeId: "organizerEventWhatsapp",
       senderId: "sender-1",
       displayName: "Catch",
       displayAddress: "CATCH",
@@ -129,7 +129,7 @@ describe("useMessagingBudgetController", () => {
     expect(mocks.loadMessagingBudgetReview.mock.calls[0][0]).toEqual({
       organizerId: "organizer-1",
       eventId: "event-1",
-      routeId: "catchEventSms",
+      routeId: "organizerEventWhatsapp",
       senderId: "sender-1",
       purpose: "joiningUpdate",
     });
@@ -173,7 +173,7 @@ describe("useMessagingBudgetController", () => {
       decisionRevision: 4,
       receiptId: "receipt-1",
       receiptPath: "eventMessagingBudgetApplications/receipt-1",
-      routeId: "catchEventSms",
+      routeId: "organizerEventWhatsapp",
       eventBudget: {
         budgetId: "event-budget",
         revision: 1,

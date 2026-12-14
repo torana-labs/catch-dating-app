@@ -80,10 +80,7 @@ void main() {
                   patch: switch (wrong) {
                     'participant' => {'attendeeId': 'foreign'},
                     'decision' => {'preference': 'disabled'},
-                    _ =>
-                      channel == EventSenderChannel.sms
-                          ? {'phoneLastFour': '7777'}
-                          : {'reviewHash': 'f' * 64},
+                    _ => {'reviewHash': 'f' * 64},
                   },
                 ),
                 expectedScope: expected,

@@ -20,7 +20,7 @@ function message(): MessageIntent {
     eventId: "event-1", attendeeId: "guest-1", episodeId: "episode-1",
     workflow: {kind: "planChangeCommunication", occurrenceId: "change-1"},
     createdAt: 1000000, expiresAt: 2000000,
-    permittedRoutes: ["organizerEventWhatsapp", "catchEventSms"],
+    permittedRoutes: ["organizerEventWhatsapp"],
     deliveryPolicy: {maxAttempts: 3, maxAttemptsPerRoute: 2,
       minimumRetrySeconds: 1},
     kind: "operationalNotice", noticeKind: "planChanged",
@@ -36,10 +36,6 @@ function facts(): OutboxFacts {
     {routeId: "organizerEventWhatsapp", transport: "whatsapp",
       provider: "meta", senderIdentity: "organizerManaged", senderId: "wa-1",
       bindingRevision: 1, recipientEndpointId: "endpoint-1",
-      fallbackOwner: "catch"},
-    {routeId: "catchEventSms", transport: "sms", provider: "sinch",
-      senderIdentity: "catchPlatform", senderId: "sms-1",
-      bindingRevision: 1, recipientEndpointId: "endpoint-2",
       fallbackOwner: "catch"},
   ];
   return {gate: {kind: "allow", checkedAt: 1000000,
@@ -189,7 +185,7 @@ test("slow reads cannot extend send permission", async () => {
   assert.equal(result.record.attempts.length, 0);
 });
 
-test("confirmed failure enables bounded fallback", async () => {
+test("confirmed failure enables a bounded retry", async () => {
   const {outbox, clock} = harness();
   const initial = await outbox.enqueue(message());
   const {record} = await outbox.reserve(initial.messageId);
@@ -207,7 +203,8 @@ test("confirmed failure enables bounded fallback", async () => {
   assert.equal(second.record.attempts.length, 2);
   const attempt = second.record.attempts[1];
   assert.ok(attempt.mode === "live");
-  assert.equal(attempt.binding.routeId, "catchEventSms");
+  assert.equal(attempt.binding.routeId, "organizerEventWhatsapp");
+  assert.equal(attempt.ordinal, 2);
 });
 
 test("late receipts reconcile closed messages", async () => {

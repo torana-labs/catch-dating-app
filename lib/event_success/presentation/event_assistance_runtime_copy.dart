@@ -6,8 +6,6 @@ import 'package:catch_l10n/l10n.dart';
 
 String runtimeRouteLabel(AppLocalizations l, AssistanceMessageRoute route) =>
     switch (route) {
-      AssistanceMessageRoute.catchEventSms => l.eventAssistanceRuntimeSms,
-      AssistanceMessageRoute.catchEventRcs => l.eventAssistanceRuntimeRcs,
       AssistanceMessageRoute.organizerEventWhatsapp =>
         l.eventAssistanceRuntimeWhatsapp,
     };

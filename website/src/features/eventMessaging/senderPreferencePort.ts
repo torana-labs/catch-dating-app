@@ -1,6 +1,7 @@
-import type {ListEventRcsPreferencesCallableResponse as Options} from "../../shared/contracts/generated/listEventRcsPreferencesOutput";
+import type {ListEventWhatsappPreferencesCallableResponse as Options} from "../../shared/contracts/generated/listEventWhatsappPreferencesOutput";
 
-export type PreferenceChannel = "sms" | "rcs" | "whatsapp";
+/** WhatsApp is the only event-day channel; SMS and RCS were retired in #1060. */
+export type PreferenceChannel = "whatsapp";
 export type SenderPreferenceScope = {eventId: string; attendeeId: string; senderId: string};
 export interface SenderPreferenceView extends SenderPreferenceScope {
   serverTime: number; revision: number | null;

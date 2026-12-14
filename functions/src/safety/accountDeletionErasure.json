@@ -242,11 +242,6 @@
       "needsDecision": true,
       "reason": "Event assistance messaging permission for the guest it concerns (subjectUid). Proposed: delete it with the account's other contact permissions."
     },
-    "eventAssistanceRcsDispatches": {
-      "handling": "kept",
-      "needsDecision": true,
-      "reason": "RCS dispatch whose reply binding names the guest (subjectUid). Proposed: delete or clear subjectUid at deletion."
-    },
     "eventAssistanceWhatsappReplyBindings": {
       "handling": "kept",
       "needsDecision": true,
@@ -427,13 +422,6 @@
     "eventSetupReceipts": {
       "handling": "kept",
       "reason": "Names the host team member who authored, changed or ran an organiser's shared business record; kept as its authorship history. A deleted host's personal Host projections are removed by removeOrganizerHostIdentity."
-    },
-    "eventShareIntents": {
-      "handling": "deleted",
-      "how": "queueOrganizerRecordCleanup deletes the account's share intents; host link counts were already incremented (#2468).",
-      "handledBy": [
-        "functions/src/safety/accountDeletionOrganizerRecords.ts"
-      ]
     },
     "eventStaffGrants": {
       "handling": "kept",

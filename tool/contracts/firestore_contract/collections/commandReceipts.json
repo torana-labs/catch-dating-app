@@ -36,7 +36,6 @@
     "setEventAssistanceParticipation",
     "confirmEventAssistanceDeparture",
     "changeEventAssistanceRoute",
-    "onEventAssistanceRcsCallbackCreated",
     "setEventAssistanceRuntimeConfig",
     "setEventAssistanceSetting",
     "setEventAssistanceGroupStaff",

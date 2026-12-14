@@ -1,4 +1,5 @@
-import type {CallableRequest} from "firebase-functions/v2/https";
+import {HttpsError, type CallableRequest} from
+  "firebase-functions/v2/https";
 import type {ValidateFunction} from "ajv";
 import {callable, type CallableSpec} from "../../platform/callables/callable";
 import {publicCallable, signedIn} from "../../platform/callables/policies";
@@ -13,41 +14,28 @@ import {validateGetEventMessageWithdrawalCallablePayload} from
 import {validateWithdrawEventMessageCallablePayload} from
   "../../shared/generated/validators/withdrawEventMessageInput";
 import {
-  getEventAssistanceSmsPreferenceHandler,
-  setEventAssistanceSmsPreferenceHandler,
-} from "./smsPreferenceHandlers";
-import {
   getEventWhatsappPreferenceHandler,
   setEventWhatsappPreferenceHandler,
 } from "./whatsappPreferenceHandlers";
-import {
-  getEventRcsPreferenceHandler,
-  setEventRcsPreferenceHandler,
-} from "./rcsPreferenceHandlers";
-import {listEventSmsPreferencesHandler} from "./smsPreferenceOptionsHandlers";
 import {listEventWhatsappPreferencesHandler} from
   "./whatsappPreferenceOptionsHandlers";
-import {listEventRcsPreferencesHandler} from "./rcsPreferenceOptionsHandlers";
-import {
-  getEventAssistanceSmsWithdrawalHandler,
-  withdrawEventAssistanceSmsHandler,
-} from "./smsWithdrawalHandlers";
 import {
   getEventWhatsappWithdrawalHandler,
   withdrawEventWhatsappHandler,
 } from "./whatsappWithdrawalHandlers";
-import {
-  getEventRcsWithdrawalHandler,
-  withdrawEventRcsHandler,
-} from "./rcsWithdrawalHandlers";
 
 /**
- * One callable per event-day consent action for every channel (issue #2494
- * step 2): get, set and list a verified guest's preference, and read and
- * use a message withdrawal link. Each takes {channel, request}; request is
- * the channel's own payload and the channel's handler validates it, applies
- * its rate limit and returns its own response, exactly as the 15
- * per-channel callables these replaced did.
+ * One callable per event-day consent action (issue #2494 step 2): get, set
+ * and list a verified guest's preference, and read and use a message
+ * withdrawal link. Each takes {channel, request}; request is the channel's
+ * own payload and the channel's handler validates it, applies its rate limit
+ * and returns its own response.
+ *
+ * WhatsApp is the only live channel. SMS and RCS retired (#1060), but
+ * released app builds still list every channel when the guest opens message
+ * preferences, so the envelope keeps accepting sms and rcs: list answers an
+ * empty sender page, which those builds show as unavailable and never follow
+ * with get or set; every other action refuses.
  */
 type Channel = "sms" | "rcs" | "whatsapp";
 type Handler = (request: CallableRequest<unknown>) => Promise<unknown>;
@@ -65,6 +53,30 @@ handlers: Record<Channel, Handler>): CallableSpec<Envelope, A, unknown> {
       handlers[data.channel]({...request, data: data.request})};
 }
 
+const retiredChannelId = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,159}$/;
+
+/** The empty sender page a released build shows as unavailable. */
+export function listRetiredChannelPreferences(
+  request: CallableRequest<unknown>, now: () => number = Date.now) {
+  const data = request.data;
+  const eventId = typeof data === "object" && data !== null ?
+    (data as Record<string, unknown>).eventId : undefined;
+  const attendeeId = typeof data === "object" && data !== null ?
+    (data as Record<string, unknown>).attendeeId : undefined;
+  if (typeof eventId !== "string" || !retiredChannelId.test(eventId) ||
+      typeof attendeeId !== "string" || !retiredChannelId.test(attendeeId)) {
+    throw new HttpsError("invalid-argument", "Invalid event message scope.");
+  }
+  return Promise.resolve({eventId, attendeeId, serverTime: now(),
+    configuredSenderId: null, previousSenderIds: [], nextCursor: null});
+}
+
+/** Any other action on a retired channel. */
+export function refuseRetiredChannel(): Promise<never> {
+  return Promise.reject(new HttpsError("failed-precondition",
+    "SMS and RCS event messages are no longer available."));
+}
+
 // A message link carries its own secret; the channel handler checks it and
 // rate-limits by network and credential.
 const withdrawalLink = publicCallable(
@@ -73,36 +85,36 @@ const withdrawalLink = publicCallable(
 export const getEventMessagePreferenceSpec = spec(
   "getEventMessagePreference", signedIn,
   validateGetEventMessagePreferenceCallablePayload, {
-    sms: (request) => getEventAssistanceSmsPreferenceHandler(request),
-    rcs: (request) => getEventRcsPreferenceHandler(request),
+    sms: refuseRetiredChannel,
+    rcs: refuseRetiredChannel,
     whatsapp: (request) => getEventWhatsappPreferenceHandler(request),
   });
 export const setEventMessagePreferenceSpec = spec(
   "setEventMessagePreference", signedIn,
   validateSetEventMessagePreferenceCallablePayload, {
-    sms: (request) => setEventAssistanceSmsPreferenceHandler(request),
-    rcs: (request) => setEventRcsPreferenceHandler(request),
+    sms: refuseRetiredChannel,
+    rcs: refuseRetiredChannel,
     whatsapp: (request) => setEventWhatsappPreferenceHandler(request),
   });
 export const listEventMessagePreferencesSpec = spec(
   "listEventMessagePreferences", signedIn,
   validateListEventMessagePreferencesCallablePayload, {
-    sms: (request) => listEventSmsPreferencesHandler(request),
-    rcs: (request) => listEventRcsPreferencesHandler(request),
+    sms: (request) => listRetiredChannelPreferences(request),
+    rcs: (request) => listRetiredChannelPreferences(request),
     whatsapp: (request) => listEventWhatsappPreferencesHandler(request),
   });
 export const getEventMessageWithdrawalSpec = spec(
   "getEventMessageWithdrawal", withdrawalLink,
   validateGetEventMessageWithdrawalCallablePayload, {
-    sms: (request) => getEventAssistanceSmsWithdrawalHandler(request),
-    rcs: (request) => getEventRcsWithdrawalHandler(request),
+    sms: refuseRetiredChannel,
+    rcs: refuseRetiredChannel,
     whatsapp: (request) => getEventWhatsappWithdrawalHandler(request),
   });
 export const withdrawEventMessageSpec = spec(
   "withdrawEventMessage", withdrawalLink,
   validateWithdrawEventMessageCallablePayload, {
-    sms: (request) => withdrawEventAssistanceSmsHandler(request),
-    rcs: (request) => withdrawEventRcsHandler(request),
+    sms: refuseRetiredChannel,
+    rcs: refuseRetiredChannel,
     whatsapp: (request) => withdrawEventWhatsappHandler(request),
   });
 

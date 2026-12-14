@@ -56,7 +56,7 @@ test("materialized params pass coverage", () => {
   const functionsDir = fixture({
     "search.ts":
       'export const appId = defineString("ALGOLIA_APPLICATION_ID");\n' +
-      'export const rcs = defineBoolean("EVENT_ASSISTANCE_RCS_ENABLED", {default: false});\n',
+      'export const nominations = defineBoolean("SUPPLY_MESSAGE_NOMINATIONS_ENABLED", {default: false});\n',
   });
   const result = checkParamsCoverage({functionsDir});
   assert.deepEqual(result.uncovered, []);
@@ -66,16 +66,16 @@ test("materialized params pass coverage", () => {
 test("env-file mode requires every declared param to have a value", () => {
   const functionsDir = fixture({
     "flags.ts":
-      'export const rcs = defineBoolean("EVENT_ASSISTANCE_RCS_ENABLED");\n' +
-      'export const sms = defineBoolean("EVENT_ASSISTANCE_SMS_REPORTS_ENABLED");\n',
+      'export const nominations = defineBoolean("SUPPLY_MESSAGE_NOMINATIONS_ENABLED");\n' +
+      'export const claims = defineBoolean("CATCH_INSTAGRAM_CLAIMS_ENABLED");\n',
   });
   const envFile = path.join(functionsDir, ".env.demo-project");
-  fs.writeFileSync(envFile, 'EVENT_ASSISTANCE_RCS_ENABLED="false"\n');
+  fs.writeFileSync(envFile, 'SUPPLY_MESSAGE_NOMINATIONS_ENABLED="false"\n');
   const incomplete = checkParamsCoverage({functionsDir, envFile});
   assert.deepEqual(incomplete.uncovered, []);
-  assert.deepEqual(incomplete.envMissing, ["EVENT_ASSISTANCE_SMS_REPORTS_ENABLED"]);
+  assert.deepEqual(incomplete.envMissing, ["CATCH_INSTAGRAM_CLAIMS_ENABLED"]);
   fs.writeFileSync(envFile,
-    'EVENT_ASSISTANCE_RCS_ENABLED="false"\nEVENT_ASSISTANCE_SMS_REPORTS_ENABLED="true"\n');
+    'SUPPLY_MESSAGE_NOMINATIONS_ENABLED="false"\nCATCH_INSTAGRAM_CLAIMS_ENABLED="true"\n');
   const complete = checkParamsCoverage({functionsDir, envFile});
   assert.deepEqual(complete.envMissing, []);
 });

@@ -411,7 +411,6 @@ source-complete features from provider/deployment gates.
 | Organizer WhatsApp campaigns | Conditional on exact opt-in + active Meta sender/template | Same | Same | Same | Same | Same |
 | Rich image/link invitation created by Host | Yes | Yes | Yes | Yes | Yes | Yes |
 | Personal attendee/referrer link | Conditional on Host-issued link to a known contact | Yes, self-service after verified runtime claim | Yes, self-service | Conditional on provider referral support | Yes, self-service for eligible attendees | Yes, self-service for eligible attendees |
-| Observe Catch share surface opened | Host share action only | Yes, runtime share/copy intent | Yes, Consumer share intent | No by sync alone | Yes on the adopted attendee surface | Yes on the adopted attendee surface |
 | Prove a WhatsApp message was sent or forwarded | No | No | No; Catch only sees its own share action and later link use | No | No | No |
 | Count human link opens | Conditional; bot-filtered estimate | Yes, estimate | Yes, estimate | Yes, estimate | Yes, estimate | Yes, estimate |
 | Count additional verified people using a link | Conditional on later OTP/check-in reconciliation | Yes | Yes | Conditional on returned code/identity | Yes | Yes |
@@ -513,7 +512,7 @@ Implementation must revalidate these official sources at adapter/sender launch:
 | **Useful but conditional** | Provider sync | Removes re-import/reconciliation work only where lawful, stable data access exists |
 | **Useful but conditional** | Spend/LTV and revenue attribution | High value only with authoritative order/refund data; actively misleading otherwise |
 | **Supporting** | Rich invitation image and preview | Improves presentation, but the tokenized link and downstream action are the measurable product |
-| **Gimmicky if overstated** | Share count, viral coefficient, unique people from cookies, or exact WhatsApp forwards | Catch cannot observe the claimed behavior; use share intent, opens, verified registrations and attendance instead |
+| **Gimmicky if overstated** | Share count, viral coefficient, unique people from cookies, or exact WhatsApp forwards | Catch cannot observe the claimed behavior; use opens, verified registrations and attendance instead |
 | **Harmful** | Opaque customer-value score, sensitive dating-data segments, universal direct-sync promise | Hides uncertainty, creates trust/safety risk, or depends on access Catch does not control |
 
 The first CRM release is therefore Audience facts/segments plus rich
@@ -1069,7 +1068,7 @@ imported person.
 | Current-event announcement | **Implemented:** `sendEventBroadcast` sends a non-replyable Activity and eligible push to booked, prospective, or everyone for one active event, capped at 500 recipients | "Event announcement"; not a cross-event campaign |
 | WhatsApp and SMS send | **WhatsApp implemented/provider-gated; SMS foundation only:** Meta setup, templates, campaigns, delivery receipts, STOP, inbound Inbox facets and service-window replies are implemented; SMS has no sender adapter | WhatsApp activates only after sender/template/consent/compliance gates; free-form replies require an inbound message inside the service window; SMS remains unavailable |
 | Channel permission ledger | **Foundation:** organizer-scoped WhatsApp/SMS preferences exist and account deletion removes them | Permission evidence only; not delivery readiness |
-| Named invite-source links | **Implemented end to end:** opaque tokens, Host/direct/promoter/partner and stable attendee-referrer kinds, token retrieval/disable, Host reporting, likely-human opens and share intents | Runtime-web and Consumer attendee sharing are self-service; no person-to-person send proof |
+| Named invite-source links | **Implemented end to end:** opaque tokens, Host/direct/promoter/partner and stable attendee-referrer kinds, token retrieval/disable, Host reporting and likely-human opens | Runtime-web and Consumer attendee sharing are self-service; no person-to-person send proof |
 | Rich share card | **Implemented in Flutter:** event details can be rendered and shared as an image plus text/link | Share creative; delivery and forwarding remain outside Catch |
 | Structured post-event feedback | **Implemented in Consumer Flutter and the no-download runtime:** ratings, number met, safety flag and private note feed protected feedback/scorecard contracts | Available per eligible event; automated cross-channel invitation is not complete |
 | Email/WhatsApp roster forwarding | **Implemented foundation:** expiring per-event alias/code, HMAC-authenticated normalized webhook, verified sender match and idempotent CSV import exist | Available only when the deployment configures an inbound provider; the current webhook commits after validation rather than creating the future manual-review draft |
@@ -1340,23 +1339,21 @@ similar. The registry encodes the audience scope, reply support and scheduling
 support explicitly so backend authorization and UI affordances cannot infer
 them from the transport.
 
-Automatic event-service delivery now has three explicit route contracts:
-`catchEventSms`, `catchEventRcs`, and `organizerEventWhatsapp`. The first two
-use an accurately identified Catch sender; WhatsApp uses the organizer's
-connection. All require event-service authority for the particular recipient
-and event, rather than inheriting campaign or follow permission. This sender
-configuration is the initial implementation assumption; provider onboarding
-must verify the actual registered sender and delegated event-service authority.
+Automatic event-service delivery has one explicit route contract,
+`organizerEventWhatsapp`, which uses the organizer's WhatsApp connection. SMS
+and RCS event messages retired in #1060, so the `catchEventSms` and
+`catchEventRcs` routes no longer exist. The route requires event-service
+authority for the particular recipient and event, rather than inheriting
+campaign or follow permission. Provider onboarding must verify the actual
+registered sender and delegated event-service authority.
 
-These routes currently have contracts, delivery-policy code and a private
-durable outbox. Provider adapters, the guest response page, trusted scheduling
-and Host setup/readiness integration remain pending. The outbox alone does not
-send messages. Their presence in the registry must not be shown
-as a connected or usable sender. `supportsReplies` describes native replies:
-SMS is false until a particular sender supports inbound messages; its planned
-response path is the scoped guest webpage. Arbitrary host scheduling remains
-false for these routes. Automatic event-assistance controls belong to event
-setup/readiness, with their own source-backed availability, rather than the
+The route has a contract, delivery-policy code and a private durable outbox.
+Provider adapters, the guest response page, trusted scheduling and Host
+setup/readiness integration remain pending. The outbox alone does not send
+messages. Its presence in the registry must not be shown as a connected or
+usable sender. `supportsReplies` describes native replies. Arbitrary host
+scheduling remains false for this route. Automatic event-assistance controls
+belong to event setup/readiness, with their own source-backed availability, rather than the
 manual campaign composer.
 
 | Route | Transport and sender | Delivery and audience | Permission | Evidence and replies | Host entry and current status |
@@ -1544,7 +1541,7 @@ token resolves server-side; none of these identifiers appear in the URL.
 
 | Signal | Observable? | Product wording |
 | --- | --- | --- |
-| Host/guest tapped Catch share | Yes on Catch web/app surfaces | "Share started" or "share intent" |
+| Host/guest tapped Catch share | Not recorded: share-intent telemetry retired in #2503 because nothing reported it | Do not show |
 | OS share target was selected | Platform-dependent and incomplete | Diagnostic only; do not publish as sent |
 | WhatsApp message was actually sent to another person | No for ordinary app-to-app or `wa.me` sharing | Never claim |
 | Recipient forwarded or copied the message | No | Never claim |
@@ -1556,7 +1553,7 @@ token resolves server-side; none of these identifiers appear in the URL.
 | Paid/refunded amount from Catch/provider | Conditional | "Attributed net revenue" only when authoritative |
 
 The Consumer app improves link creation, persistent referrer identity, native
-creative, share-intent telemetry and later push/network continuity. It still
+creative and later push/network continuity. It still
 cannot inspect private person-to-person WhatsApp behavior. A WhatsApp Business
 webhook reports messages between the connected business and a user; it does
 not reveal a guest forwarding an event to friends.
@@ -1568,7 +1565,6 @@ Add these server-owned contracts:
 | Collection/path | Purpose | Retention/privacy rule |
 | --- | --- | --- |
 | `eventInviteTouches/{touchId}` | Link resolution, likely-human open, redirect and optional verified session | Short raw retention; minimize/truncate network/device data; aggregates survive |
-| `eventShareIntents/{intentId}` | Catch surface, actor kind, link, creative and optional platform result | No recipient identity unless that recipient later acts through the link |
 | `eventInviteAttributions/{attributionId}` | Immutable link/referrer/source credit for registration, booking, check-in or revenue fact | Stores first/last evidence, primary credit, confidence and reversal/refund links |
 
 Open counting filters known preview crawlers and obvious bots, deduplicates
@@ -1814,7 +1810,7 @@ machine-readable screen contracts in the implementing PR.
 | Contract | Requirement |
 | --- | --- |
 | Primary object | Event invite links grouped by host channel, direct recipient, attendee referrer, promoter and partner |
-| Metrics | Share intents, all/likely-human opens, unique-browser estimate, verified registrations, additional people, checked-in referrals and exact attributed revenue |
+| Metrics | All/likely-human opens, unique-browser estimate, verified registrations, additional people, checked-in referrals and exact attributed revenue |
 | Wording | No "sent," "forwarded," "shares" or "people" derived from unverified opens |
 | Actions | Create/copy/disable link, open attributed facts, create rich invitation, export authorized report |
 | States | No links, active, disabled, expired, bot-heavy, external booking unobservable, provider stale, partial attribution |
@@ -2492,8 +2488,7 @@ families are:
 - `host_contact_resolution_*`;
 - `host_campaign_*`;
 - `host_sender_connection_*`;
-- `event_invite_link_*`;
-- `event_share_intent_*`; and
+- `event_invite_link_*`; and
 - `event_invite_attribution_*`.
 
 Payloads may include event/organizer opaque ids, source/capability enums,
@@ -2507,12 +2502,10 @@ Campaign/attribution reporting separates:
 - scheduled, attempted, accepted, sent, delivered, read, replied, failed and
   opted-out recipients;
 - all opens, likely-human opens and unique-browser estimate;
-- share intents, verified registrations, attended referrals and net attributed
-  revenue; and
+- verified registrations, attended referrals and net attributed revenue; and
 - exact, derived, self-reported and insufficient-data attribution confidence.
 
-No dashboard may derive a "viral coefficient" from share intents or link opens
-alone. No CRM metric may mix unknown provider revenue into zero revenue.
+No dashboard may derive a "viral coefficient" from link opens alone. No CRM metric may mix unknown provider revenue into zero revenue.
 
 ## Accessibility And Non-Functional Requirements
 
@@ -2603,8 +2596,8 @@ The owner must resolve these before their dependent implementation slice:
 - WhatsApp credentials or signing secrets are stored in Firestore, a webhook
   can guess tenant ownership, or out-of-order/replayed callbacks can duplicate
   messages or regress delivery state;
-- accepted/sent messages are labeled delivered, share intents are labeled
-  sends, or direct-recipient link reuse is labeled an exact share count;
+- accepted/sent messages are labeled delivered, or direct-recipient link reuse
+  is labeled an exact share count;
 - external booking, payment, refund, spend or revenue attribution is claimed
   without Catch authority or provider/reconciliation evidence;
 - a Consumer share action is presented as proof of private WhatsApp forwarding;

@@ -4,13 +4,6 @@ import type {EventMessagingSetupReview} from
   "../../shared/generated/eventMessagingSetupReview";
 import {validateEventMessagingSetupReview} from
   "../../shared/generated/validators/eventMessagingSetupReview";
-import {parseSmsConfig} from "./smsProtocol";
-import {parseSmsBudget, smsBudgetId, smsBudgetScopes} from "./smsDispatchStore";
-import {smsCollections} from "./smsPermissionRecords";
-import {parseRcsConfig} from "./rcsProtocol";
-import {parseRcsBudget, rcsBudgetId, rcsBudgetScopes, RCS_BUDGETS} from
-  "./rcsDispatchRecords";
-import {rcsConsentCollections} from "./rcsConsent";
 import {WHATSAPP_POLICIES} from "./whatsappTemplate";
 import {whatsappConsentSender} from "./whatsappConsentSender";
 import {parseWhatsappBudget, whatsappBudgetId, whatsappBudgetScopes,
@@ -22,8 +15,7 @@ import {parseRuntimeConfig, runtimeConfigId, runtimeConfigSource,
   "./runtimeConfigRecords";
 import {requireDocumentId} from "./guestRecords";
 
-type Budget = ReturnType<typeof parseSmsBudget | typeof parseRcsBudget |
-  typeof parseWhatsappBudget>;
+type Budget = ReturnType<typeof parseWhatsappBudget>;
 type BudgetScope = Budget["scope"];
 export type MessageBudgetReview = Extract<
   EventMessagingSetupReview["budgets"],
@@ -53,8 +45,9 @@ export async function reviewEventMessageSetupInTransaction(db: Firestore,
   requireDocumentId(input.senderId);
   if (input.context.mode !== "live") throw new Error("Live setup required");
   const runtimeId = runtimeConfigId(input.context);
-  if (!["catchEventSms", "catchEventRcs", "organizerEventWhatsapp"]
-    .includes(input.routeId)) throw new Error("Invalid message channel");
+  if (input.routeId !== "organizerEventWhatsapp") {
+    throw new Error("Invalid message channel");
+  }
   const now = clock();
   const [event, plan, runtime] = await tx.getAll(
     db.collection("events").doc(input.context.eventId),
@@ -109,7 +102,6 @@ interface BudgetSource {
   collection: string;
   currency: string;
   sourceHash: string;
-  agentId?: string;
   id(scope: BudgetScope): string;
   scopes(context: RuntimeContext, now: number): [BudgetScope, BudgetScope];
   parse(value: unknown): Budget;
@@ -119,41 +111,17 @@ async function readBudgetSource(db: Firestore, tx: Transaction,
   input: MessageSetupScope): Promise<BudgetSource | null> {
   const read = async (collection: string) => (await tx.get(db
     .collection(collection).doc(input.senderId))).data();
-  const value = await read({catchEventSms: smsCollections.senders,
-    catchEventRcs: rcsConsentCollections.senders,
-    organizerEventWhatsapp: WHATSAPP_POLICIES}[input.routeId]);
-  const connection = input.routeId === "organizerEventWhatsapp" ?
-    await read("organizerSenderConnections") : null;
+  const value = await read(WHATSAPP_POLICIES);
+  const connection = await read("organizerSenderConnections");
   try {
-    switch (input.routeId) {
-    case "catchEventSms": {
-      const sender = parseSmsConfig(value);
-      if (sender.senderId !== input.senderId) return null;
-      return {collection: smsCollections.budgets,
-        currency: sender.quote.currency,
-        sourceHash: operationContentHash(sender),
-        scopes: smsBudgetScopes, parse: parseSmsBudget,
-        id: (scope) => smsBudgetId(input.senderId, scope)};
-    }
-    case "catchEventRcs": {
-      const sender = parseRcsConfig(value);
-      if (sender.senderId !== input.senderId) return null;
-      return {collection: RCS_BUDGETS, currency: sender.quote.currency,
-        sourceHash: operationContentHash(sender), agentId: sender.agentId,
-        scopes: rcsBudgetScopes, parse: parseRcsBudget,
-        id: (scope) => rcsBudgetId(input.senderId, scope)};
-    }
-    case "organizerEventWhatsapp": {
-      const policy = whatsappConsentSender(input.senderId,
-        input.context.organizerId, connection, value)?.policy;
-      if (!policy) return null;
-      return {collection: WHATSAPP_BUDGETS, currency: policy.quote.currency,
-        sourceHash: operationContentHash([connection, policy]),
-        scopes: whatsappBudgetScopes, parse: parseWhatsappBudget,
-        id: (scope) => whatsappBudgetId(input.senderId, policy.quote.currency,
-          scope)};
-    }
-    }
+    const policy = whatsappConsentSender(input.senderId,
+      input.context.organizerId, connection, value)?.policy;
+    if (!policy) return null;
+    return {collection: WHATSAPP_BUDGETS, currency: policy.quote.currency,
+      sourceHash: operationContentHash([connection, policy]),
+      scopes: whatsappBudgetScopes, parse: parseWhatsappBudget,
+      id: (scope) => whatsappBudgetId(input.senderId, policy.quote.currency,
+        scope)};
   } catch {
     return null;
   }
@@ -174,11 +142,9 @@ function reviewBudget(value: unknown, scope: BudgetScope, budgetId: string,
     return unavailable("invalid");
   }
   const issue = budget.currency !== source.currency ? "currencyChanged" :
-    source.agentId && (!("agentId" in budget) ||
-      source.agentId !== budget.agentId) ? "agentChanged" :
-      budget.status !== "active" ? "paused" :
-        budget.endsAt <= now ? "expired" :
-          budget.limitMicros === budget.chargedMicros ? "exhausted" : null;
+    budget.status !== "active" ? "paused" :
+      budget.endsAt <= now ? "expired" :
+        budget.limitMicros === budget.chargedMicros ? "exhausted" : null;
   return {budgetId, scope, kind: "recorded", issue, revision: budget.revision,
     approvalId: budget.approvalId, currency: budget.currency,
     limitMicros: budget.limitMicros, chargedMicros: budget.chargedMicros,

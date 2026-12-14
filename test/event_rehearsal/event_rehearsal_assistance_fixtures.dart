@@ -44,7 +44,7 @@ RehearsalAssistancePlan practicePlan({
   ),
   departureConfirmed: false,
   responseDeadline: responseDeadline,
-  routes: routes ?? [AssistanceMessageRoute.catchEventSms],
+  routes: routes ?? [AssistanceMessageRoute.organizerEventWhatsapp],
   deliveryPolicy: AssistanceDeliveryPolicy(
     maxAttempts: 3,
     maxAttemptsPerRoute: 1,
@@ -92,7 +92,7 @@ Map<String, Object?> practiceActor({
       'attempts': [
         {
           'attemptId': 'attempt-1',
-          'routeId': 'catchEventSms',
+          'routeId': 'organizerEventWhatsapp',
           'status': 'accepted',
         },
       ],

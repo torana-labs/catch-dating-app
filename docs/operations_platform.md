@@ -1083,12 +1083,12 @@ attempt history, one-time dispatch claiming and late-receipt reconciliation.
 Its transaction contention boundary is independent of run completion, so a
 closed workflow cannot discard a later provider receipt. The workflow will
 reference that private message state instead of treating a work-item action
-receipt as delivery proof. `EventMessageWorker` now composes the concrete SMS
-and WhatsApp authority readers and adapters through that one outbox history;
-only the selected channel can claim spending and send. The dormant message
-delivery coordinator below supplies durable invocation. Scheduler activation,
-remaining workflow source readers, RCS and provider failure reconciliation
-remain integration work. These primitives do not enable Supply Intake
+receipt as delivery proof. `EventMessageWorker` now composes the concrete
+WhatsApp authority reader and adapter through that one outbox history; only
+that channel can claim spending and send. SMS and RCS event messages retired
+in #1060. The dormant message delivery coordinator below supplies durable
+invocation. Scheduler activation, remaining workflow source readers and
+provider failure reconciliation remain integration work. These primitives do not enable Supply Intake
 publication.
 
 ### Durable live assistance work
@@ -1257,31 +1257,25 @@ and scheduler target remain dormant in deployment policy.
 one `liveSourceWake` Operations run/item, enforced by
 `event_assistance_source_work.schema.json`. The source `eventId` is the
 CloudEvent delivery identity. Event scopes carry `scope.context`; readiness
-scopes carry an exact sender selection, organizer/WhatsApp endpoint hash, or
-RCS agent/phone conversation subscription ID.
+scopes carry an exact sender selection or organizer/WhatsApp endpoint hash.
 Repeated delivery reuses the same work. Source payloads only request a fresh
 evaluation and cannot supply authoritative domain facts or sender permission.
 
-The twenty-four source triggers cover relevant event configuration/lifecycle,
+The source triggers cover relevant event configuration/lifecycle,
 roster/check-in, live plan status, participation/replies, late-join settings,
 confirmed group progress, membership, runtime permission, message evidence and
-event-specific SMS/WhatsApp/RCS consent, sender configuration, approved templates,
+event-specific WhatsApp consent, sender configuration, approved templates,
 spending authority, provider STOP, CRM suppression and scoped staff grants. Owner or scope
 changes wake both previous and current affected scopes. Unrelated event
 counters and rehearsal state create no work. No-target checks avoid creating
 source runs when no guest, delivery or checkpoint work exists; newly created work evaluates
 current facts on its first execution.
 
-RCS sender changes select exact configured RCS routes. Event budget changes
-wake that event; UTC sender-day changes discover the corresponding sender.
-Debit increases and revision counters do not trigger repair, while released
-spending and changes to limits, approval, agent, currency or window do. RCS
-subscription discovery queries unexpired permissions by their receipt-covered
-conversation ID with expiry/document-ID cursors. Target resolution revalidates
-that key and current expiry before creating an attendee wake. START-only
-records and subsequent START observations create no work and grant no consent.
-STOP creation, removal or replacement rechecks only the affected conversation.
-The source dispatcher retains the same bounded retry and review lifecycle.
+Event budget changes wake that event; UTC sender-day changes discover the
+corresponding sender. Debit increases and revision counters do not trigger
+repair, while released spending and changes to limits, approval, currency or
+window do. The source dispatcher retains the same bounded retry and review
+lifecycle.
 
 Fanout scans only work for the exact organizer/event and optional attendee,
 then revalidates each target before waking it. Event-wide scopes merge bounded
@@ -1396,23 +1390,23 @@ held message, but does not prove a pending submission failed.
 ### Read-only event messaging setup review
 
 Trusted operators can inspect one event, channel and sender with
-`npm --prefix functions run operations:review-event-messaging -- --environment <dev|prod> --project <matching-project> --organizer <id> --event <id> --route <catchEventSms|organizerEventWhatsapp|catchEventRcs> --sender <id> --purpose <joiningUpdate|joiningInstructions|planChanged|eventCancelled|eventFinished|guestRequirement|assignmentChanged|participationCheck|followUp>`.
+`npm --prefix functions run operations:review-event-messaging -- --environment <dev|prod> --project <matching-project> --organizer <id> --event <id> --route organizerEventWhatsapp --sender <id> --purpose <joiningUpdate|joiningInstructions|planChanged|eventCancelled|eventFinished|guestRequirement|assignmentChanged|participationCheck|followUp>`.
 The command requires an explicit project matching the repository's environment
 alias and existing read access. It has no apply option, and it does not load
 provider credentials or invoke a messaging provider. The command is registered
 as the remote-read-only `operations:review-event-messaging` operator tool.
 
 The bounded read uses the same event source, saved runtime, sender, template
-and budget readers as runtime configuration and dispatch. The explicit purpose
-selects the exact SMS template, RCS allowlist entry or WhatsApp template policy
-being reviewed. It reports a saved late-join selection only when the purpose is
+and budget readers as runtime configuration and dispatch. WhatsApp is the only
+route the command accepts. The explicit purpose selects the exact WhatsApp
+template policy being reviewed. It reports a saved late-join selection only when the purpose is
 `joiningUpdate`, separately from runtime status, then reviews the exact event and
 sender-day budgets. Missing or invalid records remain distinct from paused,
-expired, exhausted, changed-currency or changed-agent limits. Valid budget
+expired, exhausted or changed-currency limits. Valid budget
 records retain their ceiling, conservative charges, remaining amount, approval
 reference and content hash even when unavailable. A read failure returns no
-partial report. A billing-day rollover requires another complete read; SMS
-uses its India window and WhatsApp/RCS use UTC.
+partial report. A billing-day rollover requires another complete read;
+sender days use UTC.
 
 This is a timestamped review of recorded setup, not an approval receipt or send
 permission. It makes no writes and does not verify provider registration,
@@ -1432,8 +1426,8 @@ scopes and recorded ceilings while preserving the literal
 The React Finance workspace uses `adminReviewEventMessagingBudget` as its
 read-only entry boundary. Finance supplies one exact organizer, event, route,
 sender and purpose. The callable returns the validated setup review and the
-current deterministic decision summary, while withholding credentials, the
-private RCS agent id and guest data. The response fixes spending and dispatch
+current deterministic decision summary, while withholding credentials and
+guest data. The response fixes spending and dispatch
 authority to false. Finance-only users can use this workflow without receiving
 the separate Host Analytics role.
 
@@ -1467,9 +1461,8 @@ sender and budget-source hashes; confirms the route is still selected when the
 purpose uses runtime routing; and verifies that neither prior ceiling, revision,
 hash nor conservative charge changed after approval. It then stages both the
 event and sender-day ceilings in `paused` state, preserving charges and
-advancing each revision. New event ceilings begin at application time; SMS
-sender-day windows use India time and WhatsApp/RCS use UTC. RCS also binds the
-private current agent id without returning it through the setup review.
+advancing each revision. New event ceilings begin at application time;
+sender-day windows use UTC.
 
 The application writes an immutable request-hash receipt and the admin audit in
 the same transaction. Exact retries replay that receipt; a changed request id

@@ -7,8 +7,10 @@ import {Firestore} from "firebase-admin/firestore";
 import {operationCollections} from "../../operations/collections";
 import {EventAssistanceSettingsStore} from "./policySettingsStore";
 import {deliveryWorkIds} from "./deliveryWorkRecords";
-import {rcsHarness} from "./rcsDispatchTestHarness";
-import {start} from "./whatsappTestHarness";
+import {harness, start} from "./whatsappTestHarness";
+import type {Harness} from "./whatsappTestHarness";
+import {WhatsappPolicy, whatsappTemplateSnapshot} from "./whatsappTemplate";
+import {operationContentHash} from "../../operations/durableActions";
 import {
   OPERATIONAL_NOTICE_PUBLICATIONS,
   OPERATIONAL_NOTICE_QUOTAS,
@@ -17,8 +19,23 @@ import {
   OperationalNoticeSourceReader,
 } from "./operationalNoticePublication";
 
+/** Reviewed buttonless WhatsApp notice templates; these tests never send. */
+async function approveNoticeTemplates(h: Harness,
+  purposes: WhatsappPolicy["templates"][number]["purpose"][]) {
+  const id = "notice-" + h.scope.senderId;
+  const template = {...(await h.read(h.templatePath))!, name: "event_notice",
+    buttonKinds: [], buttonLabels: [], buttonUrls: []};
+  await h.write("organizerMessageTemplates/" + id, template);
+  const policy = (await h.read(h.policyPath)) as WhatsappPolicy;
+  await h.write(h.policyPath, {...policy, templates: [...policy.templates,
+    ...purposes.map((purpose) => ({...policy.templates[0], purpose,
+      templateDocumentId: id, quickReplies: [], templateHash:
+        operationContentHash(whatsappTemplateSnapshot(template))}))]});
+}
+
 async function setup(maximumPerGuest = 1, realDb?: Firestore) {
-  const h = await rcsHarness(realDb, randomUUID(), ["catchEventRcs"]);
+  const h = await harness(realDb, randomUUID(), ["organizerEventWhatsapp"]);
+  await approveNoticeTemplates(h, ["planChanged"]);
   const settings = new EventAssistanceSettingsStore(h.db, () => h.clock.now);
   const settingScope = {context: h.context, groupId: "event:whole",
     workflowKind: "planChangeCommunication" as const};
@@ -31,8 +48,8 @@ async function setup(maximumPerGuest = 1, realDb?: Firestore) {
       setting: {kind: "enabled", authority: "executeWithinPolicy"},
       config: {templateIntent: "planChange", audience: "affectedGuests",
         maximumPerGuest, expiryMinutes: 30, delivery: {
-          routes: [{routeId: "catchEventRcs",
-            senderId: h.rcsConfig.senderId}],
+          routes: [{routeId: "organizerEventWhatsapp",
+            senderId: h.scope.senderId}],
           policy: {maxAttempts: 2, maxAttemptsPerRoute: 1,
             minimumRetrySeconds: 1}}}}}});
   let source: OperationalNoticeSource<"planChange"> = {
@@ -71,7 +88,7 @@ test("trusted source publication creates one capped message and replays",
     assert.equal(first.kind, "published");
     assert.equal(first.ordinal, 1);
     assert.deepEqual(first.intent.automation?.routes, [{
-      routeId: "catchEventRcs", senderId: f.h.rcsConfig.senderId}]);
+      routeId: "organizerEventWhatsapp", senderId: f.h.scope.senderId}]);
     assert.deepEqual(first.intent.deliveryPolicy, {maxAttempts: 2,
       maxAttemptsPerRoute: 1, minimumRetrySeconds: 1});
     const work = deliveryWorkIds(first.messageId);
@@ -146,7 +163,8 @@ test("execution policy rejects a sender that is not currently eligible",
         setting: {kind: "enabled", authority: "executeWithinPolicy"},
         config: {templateIntent: "planChange", audience: "affectedGuests",
           maximumPerGuest: 2, expiryMinutes: 30, delivery: {
-            routes: [{routeId: "catchEventRcs", senderId: "missing-sender"}],
+            routes: [{routeId: "organizerEventWhatsapp",
+              senderId: "missing-sender"}],
             policy: {maxAttempts: 2, maxAttemptsPerRoute: 1,
               minimumRetrySeconds: 1}}}}}}),
     {code: "failed-precondition"});

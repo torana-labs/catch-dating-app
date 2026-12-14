@@ -29,16 +29,19 @@ void main() {
         final capture = GlobalKey();
         await _pump(tester, fixtures, scale: scale, boundary: capture);
         expect(fixtures.identity.reads, 0);
-        expect(fixtures.senders.smsReadCount, 0);
+        expect(fixtures.senders.currentReadCount, 0);
         await _tap(tester, find.byKey(const ValueKey('event.messages.open')));
         expect(fixtures.identity.reads, 1);
-        expect(fixtures.senders.smsReadCount, 1);
+        expect(fixtures.senders.currentReadCount, 1);
         expect(fixtures.senders.writes, isEmpty);
         expect(fixtures.senders.writes, isEmpty);
         await _capture(tester, capture, 'initial-$scale');
-        await _tap(tester, find.text('SMS'));
+        await _tap(tester, find.text('WhatsApp'));
         expect(find.text('Fixture consent for this event.'), findsOneWidget);
-        await _tap(tester, find.byKey(const ValueKey('messages.sms.enable')));
+        await _tap(
+          tester,
+          find.byKey(const ValueKey('messages.whatsapp.enable')),
+        );
         expect(fixtures.senders.writes, hasLength(1));
         final original = fixtures.senders.writes.single.change;
         fixtures.senders.writes.single.result.completeError(
@@ -52,7 +55,7 @@ void main() {
           AppLifecycleState.resumed,
         );
         await pumpFeatureUi(tester);
-        expect(fixtures.senders.smsReadCount, 1);
+        expect(fixtures.senders.currentReadCount, 1);
         Navigator.of(
           tester.element(find.text('Fixture consent for this event.')),
         ).pop();
@@ -60,9 +63,9 @@ void main() {
         await _tap(tester, find.byKey(const ValueKey('event.messages.open')));
         // The unresolved owner's private lease survives the sheet and fresh
         // identity read; no new grant or review replaces the frozen request.
-        expect(fixtures.senders.smsReadCount, 1);
-        final retry = find.byKey(const ValueKey('messages.sms.retry'));
-        if (retry.evaluate().isEmpty) await _tap(tester, find.text('SMS'));
+        expect(fixtures.senders.currentReadCount, 1);
+        final retry = find.byKey(const ValueKey('messages.whatsapp.retry'));
+        if (retry.evaluate().isEmpty) await _tap(tester, find.text('WhatsApp'));
         await _tap(tester, retry);
         expect(fixtures.senders.writes, hasLength(2));
         expect(fixtures.senders.writes.last.change, same(original));
@@ -114,14 +117,14 @@ void main() {
       final fixtures = _Ui()..identity.resolution = resolution;
       await _pump(tester, fixtures);
       await _tap(tester, find.byKey(const ValueKey('event.messages.open')));
-      expect(fixtures.senders.smsReadCount, 0);
+      expect(fixtures.senders.currentReadCount, 0);
       expect(fixtures.senders.pageCount, 0);
-      expect(find.text('SMS'), findsNothing);
+      expect(find.text('WhatsApp'), findsNothing);
       expect(find.text('Reload'), findsOneWidget);
       fixtures.identity.resolution = 'linked';
       await _tap(tester, find.text('Reload'));
-      expect(fixtures.senders.smsReadCount, 1);
-      expect(fixtures.senders.pageCount, 3);
+      expect(fixtures.senders.currentReadCount, 1);
+      expect(fixtures.senders.pageCount, 1);
     });
   }
   testWidgets('sign-out removes the old terms and grant actions', (
@@ -135,12 +138,18 @@ void main() {
     await tester.pump();
     auth.add('guest-1');
     await pumpFeatureUi(tester);
-    await _tap(tester, find.text('SMS'));
-    expect(find.byKey(const ValueKey('messages.sms.enable')), findsOneWidget);
+    await _tap(tester, find.text('WhatsApp'));
+    expect(
+      find.byKey(const ValueKey('messages.whatsapp.enable')),
+      findsOneWidget,
+    );
     auth.add(null);
     await pumpFeatureUi(tester);
     expect(find.text('Fixture consent for this event.'), findsNothing);
-    expect(find.byKey(const ValueKey('messages.sms.enable')), findsNothing);
+    expect(
+      find.byKey(const ValueKey('messages.whatsapp.enable')),
+      findsNothing,
+    );
     expect(fixtures.senders.writes, isEmpty);
   });
 }

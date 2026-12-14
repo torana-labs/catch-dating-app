@@ -161,13 +161,6 @@ export const onAssistanceMessageChanged = sourceTrigger(
 export const onAssistanceBudgetChanged = sourceTrigger(
   "eventAssistanceBudgets");
 
-export const onAssistanceRcsSenderChanged = sourceTrigger(
-  "eventAssistanceRcsSenders");
-export const onAssistanceRcsSubscriptionChanged = sourceTrigger(
-  "eventAssistanceRcsSubscriptions");
-
-export const onAssistanceSmsSenderChanged = sourceTrigger(
-  "eventAssistanceSmsSenders");
 export const onAssistanceWhatsappSenderChanged = sourceTrigger(
   "organizerSenderConnections");
 export const onAssistanceWhatsappPolicyChanged = sourceTrigger(

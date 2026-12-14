@@ -53,7 +53,7 @@ void main() {
         draft.rules.unanswered,
         LateJoinUnansweredRule.keepUnknownUntilCutoff,
       );
-      expect(draft.routes, contains(AssistanceMessageRoute.catchEventSms));
+      expect(draft.routes, [AssistanceMessageRoute.organizerEventWhatsapp]);
       expect(draft.setting, isA<AssistanceTemplateEnabled>());
     });
 
@@ -158,7 +158,7 @@ void main() {
         laterPointIds: later,
         mode: mode,
         rules: practiceRules(),
-        routes: const [AssistanceMessageRoute.catchEventSms],
+        routes: const [AssistanceMessageRoute.organizerEventWhatsapp],
         outcomes: const [
           RehearsalDeliveryConfirmed(RehearsalConfirmedDelivery.delivered),
         ],

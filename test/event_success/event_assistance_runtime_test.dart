@@ -36,8 +36,6 @@ void main() {
         expect(commandSchema.validate(change.toJson()).isValid, isTrue);
         expect(config.routes.map((route) => route.route), [
           AssistanceMessageRoute.organizerEventWhatsapp,
-          AssistanceMessageRoute.catchEventRcs,
-          AssistanceMessageRoute.catchEventSms,
         ]);
         expect(change.toJson()['expectedSourceHash'], 'a' * 64);
         expect(change.toJson()['expectedRevision'], 0);
@@ -86,7 +84,7 @@ void main() {
       expect(config.laterChoices, hasLength(3));
       final exported = config.toJson();
       (exported['options']! as Map)['routes'] = [];
-      expect(config.routes, hasLength(3));
+      expect(config.routes, hasLength(1));
       expect(() => config.routes.clear(), throwsUnsupportedError);
       expect(() => config.laterChoices!.clear(), throwsUnsupportedError);
     },
@@ -101,15 +99,22 @@ void main() {
             {'routeId': 'marketingSms', 'senderId': 'sender'},
           ],
         },
+        // SMS and RCS event-day routes retired (#1060).
+        for (final retired in ['catchEventSms', 'catchEventRcs'])
+          {
+            'routes': [
+              {'routeId': retired, 'senderId': 'sender'},
+            ],
+          },
         {
           'routes': [
-            {'routeId': 'catchEventSms', 'senderId': 'one'},
-            {'routeId': 'catchEventSms', 'senderId': 'two'},
+            {'routeId': 'organizerEventWhatsapp', 'senderId': 'one'},
+            {'routeId': 'organizerEventWhatsapp', 'senderId': 'two'},
           ],
         },
         {
           'routes': [
-            {'routeId': 'catchEventSms', 'senderId': 'foreign/path'},
+            {'routeId': 'organizerEventWhatsapp', 'senderId': 'foreign/path'},
           ],
         },
         {'responseDeadline': 9001},

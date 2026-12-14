@@ -7,9 +7,9 @@ import {reviewEventMessageSetup} from
   "../eventSuccess/operations/messageSetupReview";
 import {EventAssistanceRuntimeConfigStore} from
   "../eventSuccess/operations/runtimeConfigStore";
-import {rcsHarness} from
-  "../eventSuccess/operations/rcsDispatchTestHarness";
-import {start} from "../eventSuccess/operations/whatsappTestHarness";
+import {EventMessageWorker} from "../eventSuccess/operations/messageWorker";
+import {harness, start, worker} from
+  "../eventSuccess/operations/whatsappTestHarness";
 import {
   adminDecideEventMessagingBudgetHandler,
 } from "./eventMessagingBudget";
@@ -19,8 +19,6 @@ import {
 } from "./eventMessagingBudgetApplication";
 
 type FakeData = Record<string, unknown>;
-type RouteId = "catchEventSms" | "catchEventRcs" |
-  "organizerEventWhatsapp";
 
 function callableRequest(
   data: FakeData,
@@ -36,14 +34,18 @@ function callableRequest(
   } as CallableRequest<unknown>;
 }
 
-async function setup(routeId: RouteId = "catchEventRcs",
-  suffix: string = routeId) {
-  const h = await rcsHarness(undefined, "budget-apply-" + suffix, [routeId]);
-  const senderId = routeId === "catchEventRcs" ? h.rcsConfig.senderId :
-    routeId === "catchEventSms" ? "sms-budget-apply-" + suffix :
-      h.scope.senderId;
-  const budgetPaths = routeId === "catchEventRcs" ? h.rcsBudgetPaths :
-    routeId === "catchEventSms" ? h.smsBudgets : h.budgetPaths;
+async function setup(suffix = "whatsapp") {
+  const h = await harness(undefined, "budget-apply-" + suffix);
+  const routeId = "organizerEventWhatsapp" as const;
+  const senderId = h.scope.senderId;
+  const budgetPaths = h.budgetPaths;
+  const requests: string[] = [];
+  const service = new EventMessageWorker(h.db, {whatsapp: worker(h,
+    async (_, init) => {
+      requests.push(init!.body as string);
+      return Response.json({messages: [{id: "wamid.fixture"}]});
+    })}, () => h.clock.now);
+  const dispatch = () => service.dispatch(h.messageId, h.link.linkId);
   const scope = {
     context: h.context,
     routeId,
@@ -119,7 +121,7 @@ async function setup(routeId: RouteId = "catchEventRcs",
     note: "Apply the approved event and sender-day ceilings.",
   };
   return {h, scope, review, budgetPaths, decisionPayload, decision,
-    applicationPayload, deps, rateLimitActions};
+    applicationPayload, deps, rateLimitActions, requests, dispatch};
 }
 
 function assertHttpsCode(error: unknown, code: string): boolean {
@@ -127,62 +129,54 @@ function assertHttpsCode(error: unknown, code: string): boolean {
   return true;
 }
 
-for (const routeId of ["catchEventSms", "catchEventRcs",
-  "organizerEventWhatsapp"] as const) {
-  test(`applies approved ${routeId} ceilings without provider work`,
-    async () => {
-      const x = await setup(routeId);
-      const result = await adminApplyEventMessagingBudgetHandler(
-        callableRequest(x.applicationPayload), x.deps
-      );
+test("applies approved WhatsApp ceilings without provider work",
+  async () => {
+    const x = await setup();
+    const result = await adminApplyEventMessagingBudgetHandler(
+      callableRequest(x.applicationPayload), x.deps
+    );
 
-      assert.equal(result.applied, true);
-      assert.equal(result.replayed, false);
-      assert.equal(result.routeId, routeId);
-      assert.equal(result.effect,
-        "budgets_staged_paused_no_spending_or_dispatch_authority");
-      assert.equal(result.stagesSpendingCeilings, true);
-      assert.equal(result.grantsSpendingAuthority, false);
-      assert.equal(result.grantsDispatchAuthority, false);
-      assert.equal(result.providerContacted, false);
-      assert.equal(result.workerActivated, false);
-      assert.equal(result.eventBudget.revision, 2);
-      assert.equal(result.senderDayBudget.revision, 2);
-      const eventBudget = (await x.h.read(x.budgetPaths[0]))!;
-      const senderDayBudget = (await x.h.read(x.budgetPaths[1]))!;
-      assert.equal(eventBudget.limitMicros, 3_000_000);
-      assert.equal(eventBudget.status, "paused");
-      assert.equal(eventBudget.chargedMicros, 250_000);
-      assert.equal(eventBudget.endsAt, start + 2 * 60 * 60 * 1000);
-      assert.equal(senderDayBudget.limitMicros, 5_000_000);
-      assert.equal(senderDayBudget.status, "paused");
-      assert.equal(senderDayBudget.chargedMicros, 400_000);
-      assert.equal(eventBudget.approvalId, result.receiptId);
-      assert.equal(senderDayBudget.approvalId, result.receiptId);
-      if (routeId === "catchEventRcs") {
-        assert.equal(eventBudget.agentId, x.h.rcsConfig.agentId);
-        assert.equal(senderDayBudget.agentId, x.h.rcsConfig.agentId);
-      } else {
-        assert.equal(Object.hasOwn(eventBudget, "agentId"), false);
-      }
-      const receipt = x.h.fake.read(result.receiptPath);
-      assert.equal(validateEventMessagingBudgetApplicationReceiptDocument(
-        receipt), true);
-      assert.equal(receipt?.providerContacted, false);
-      assert.equal(receipt?.workerActivated, false);
-      await x.h.dispatch();
-      assert.equal(x.h.requests.length, 0);
-      assert.equal(
-        x.h.fake.entries().filter(([path]) =>
-          path.startsWith("adminAuditLogs/")).length,
-        2
-      );
-      assert.deepEqual(x.rateLimitActions, [
-        "adminDecideEventMessagingBudget",
-        "adminApplyEventMessagingBudget",
-      ]);
-    });
-}
+    assert.equal(result.applied, true);
+    assert.equal(result.replayed, false);
+    assert.equal(result.routeId, "organizerEventWhatsapp");
+    assert.equal(result.effect,
+      "budgets_staged_paused_no_spending_or_dispatch_authority");
+    assert.equal(result.stagesSpendingCeilings, true);
+    assert.equal(result.grantsSpendingAuthority, false);
+    assert.equal(result.grantsDispatchAuthority, false);
+    assert.equal(result.providerContacted, false);
+    assert.equal(result.workerActivated, false);
+    assert.equal(result.eventBudget.revision, 2);
+    assert.equal(result.senderDayBudget.revision, 2);
+    const eventBudget = (await x.h.read(x.budgetPaths[0]))!;
+    const senderDayBudget = (await x.h.read(x.budgetPaths[1]))!;
+    assert.equal(eventBudget.limitMicros, 3_000_000);
+    assert.equal(eventBudget.status, "paused");
+    assert.equal(eventBudget.chargedMicros, 250_000);
+    assert.equal(eventBudget.endsAt, start + 2 * 60 * 60 * 1000);
+    assert.equal(senderDayBudget.limitMicros, 5_000_000);
+    assert.equal(senderDayBudget.status, "paused");
+    assert.equal(senderDayBudget.chargedMicros, 400_000);
+    assert.equal(eventBudget.approvalId, result.receiptId);
+    assert.equal(senderDayBudget.approvalId, result.receiptId);
+    assert.equal(Object.hasOwn(eventBudget, "agentId"), false);
+    const receipt = x.h.fake.read(result.receiptPath);
+    assert.equal(validateEventMessagingBudgetApplicationReceiptDocument(
+      receipt), true);
+    assert.equal(receipt?.providerContacted, false);
+    assert.equal(receipt?.workerActivated, false);
+    await x.dispatch();
+    assert.equal(x.requests.length, 0);
+    assert.equal(
+      x.h.fake.entries().filter(([path]) =>
+        path.startsWith("adminAuditLogs/")).length,
+      2
+    );
+    assert.deepEqual(x.rateLimitActions, [
+      "adminDecideEventMessagingBudget",
+      "adminApplyEventMessagingBudget",
+    ]);
+  });
 
 test("application replay is immutable and changed request reuse fails",
   async () => {
@@ -219,7 +213,7 @@ test("application replay is immutable and changed request reuse fails",
 
 test("application rejects stale, expired, changed, and unapproved decisions",
   async () => {
-    const stale = await setup("catchEventRcs", "stale");
+    const stale = await setup("stale");
     await assert.rejects(
       () => adminApplyEventMessagingBudgetHandler(callableRequest({
         ...stale.applicationPayload,
@@ -228,7 +222,7 @@ test("application rejects stale, expired, changed, and unapproved decisions",
       (error) => assertHttpsCode(error, "aborted")
     );
 
-    const expired = await setup("catchEventRcs", "expired");
+    const expired = await setup("expired");
     await assert.rejects(
       () => adminApplyEventMessagingBudgetHandler(
         callableRequest(expired.applicationPayload),
@@ -237,7 +231,7 @@ test("application rejects stale, expired, changed, and unapproved decisions",
       (error) => assertHttpsCode(error, "failed-precondition")
     );
 
-    const changed = await setup("catchEventRcs", "changed");
+    const changed = await setup("changed");
     const before = (await changed.h.read(changed.budgetPaths[0]))!;
     await changed.h.write(changed.budgetPaths[0], {...before,
       chargedMicros: 500_000, revision: 2, updatedAt: start});
@@ -247,7 +241,7 @@ test("application rejects stale, expired, changed, and unapproved decisions",
       (error) => assertHttpsCode(error, "aborted")
     );
 
-    const held = await setup("catchEventRcs", "held");
+    const held = await setup("held");
     const decisionPath = "eventMessagingBudgetDecisions/" +
       held.decision.decisionId;
     const stored = held.h.fake.read(decisionPath)!;
@@ -261,14 +255,14 @@ test("application rejects stale, expired, changed, and unapproved decisions",
   });
 
 test("only the admin owner role can apply an approval", async () => {
-  const support = await setup("catchEventRcs", "support");
+  const support = await setup("support");
   await assert.rejects(
     () => adminApplyEventMessagingBudgetHandler(
       callableRequest(support.applicationPayload, {support: true}),
       support.deps),
     (error) => assertHttpsCode(error, "permission-denied")
   );
-  const owner = await setup("catchEventRcs", "owner");
+  const owner = await setup("owner");
   const result = await adminApplyEventMessagingBudgetHandler(
     callableRequest(owner.applicationPayload, {adminOwner: true}, "owner-1"),
     owner.deps

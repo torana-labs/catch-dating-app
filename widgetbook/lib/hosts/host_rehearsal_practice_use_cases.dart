@@ -131,7 +131,7 @@ Widget hostRehearsalLateJoinFormUseCase(BuildContext context) =>
             minimumMinutesBetweenMessages: 10,
             unanswered: LateJoinUnansweredRule.keepUnknownUntilCutoff,
           ),
-          routes: const [AssistanceMessageRoute.catchEventSms],
+          routes: const [AssistanceMessageRoute.organizerEventWhatsapp],
           outcomes: const [
             RehearsalDeliveryConfirmed(RehearsalConfirmedDelivery.delivered),
           ],

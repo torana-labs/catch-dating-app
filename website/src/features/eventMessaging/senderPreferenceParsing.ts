@@ -1,4 +1,4 @@
-import type {ListEventRcsPreferencesCallableResponse as Options} from "../../shared/contracts/generated/listEventRcsPreferencesOutput";
+import type {ListEventWhatsappPreferencesCallableResponse as Options} from "../../shared/contracts/generated/listEventWhatsappPreferencesOutput";
 import type {PreferenceChannel, SenderPreferenceScope} from "./senderPreferencePort";
 
 export const record = (v: unknown): v is Record<string, unknown> =>
@@ -12,8 +12,7 @@ export const string = (v: unknown, max: number): v is string =>
 export const id = (v: unknown): v is string =>
   typeof v === "string" && /^[A-Za-z0-9][A-Za-z0-9._:-]{0,159}$/.test(v);
 const cursor = (v: unknown, channel: PreferenceChannel): v is string =>
-  typeof v === "string" && ({sms: /^sms-permission:[a-f0-9]{64}$/,
-    rcs: /^rcs-permission:[a-f0-9]{64}$/, whatsapp: /^wa-permission:[a-f0-9]{64}$/} satisfies
+  typeof v === "string" && ({whatsapp: /^wa-permission:[a-f0-9]{64}$/} satisfies
     Record<PreferenceChannel, RegExp>)[channel].test(v);
 const invalid = () => new Error("Invalid sender preference discovery response");
 

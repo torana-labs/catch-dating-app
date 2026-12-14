@@ -362,13 +362,7 @@
       "additionalProperties": false,
       "required": [],
       "properties": {
-        "catchEventSms": {
-          "$ref": "../operations/common.schema.json#/definitions/id"
-        },
         "organizerEventWhatsapp": {
-          "$ref": "../operations/common.schema.json#/definitions/id"
-        },
-        "catchEventRcs": {
           "$ref": "../operations/common.schema.json#/definitions/id"
         }
       }
@@ -385,9 +379,7 @@
         "routeId": {
           "type": "string",
           "enum": [
-            "catchEventSms",
-            "organizerEventWhatsapp",
-            "catchEventRcs"
+            "organizerEventWhatsapp"
           ]
         },
         "senderId": {
@@ -413,9 +405,7 @@
         "routeId": {
           "type": "string",
           "enum": [
-            "catchEventSms",
-            "organizerEventWhatsapp",
-            "catchEventRcs"
+            "organizerEventWhatsapp"
           ]
         },
         "senderId": {

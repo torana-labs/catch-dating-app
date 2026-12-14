@@ -7,8 +7,6 @@
     "EventServiceRouteId": {
       "type": "string",
       "enum": [
-        "catchEventSms",
-        "catchEventRcs",
         "organizerEventWhatsapp"
       ]
     },
@@ -229,8 +227,6 @@
               "items": {
                 "type": "string",
                 "enum": [
-                  "catchEventSms",
-                  "catchEventRcs",
                   "organizerEventWhatsapp"
                 ]
               },
@@ -500,8 +496,6 @@
               "items": {
                 "type": "string",
                 "enum": [
-                  "catchEventSms",
-                  "catchEventRcs",
                   "organizerEventWhatsapp"
                 ]
               },
@@ -647,125 +641,6 @@
     },
     "ProviderBinding": {
       "oneOf": [
-        {
-          "type": "object",
-          "additionalProperties": false,
-          "required": [
-            "routeId",
-            "transport",
-            "senderIdentity",
-            "provider",
-            "senderId",
-            "bindingRevision",
-            "recipientEndpointId",
-            "fallbackOwner"
-          ],
-          "properties": {
-            "routeId": {
-              "const": "catchEventSms",
-              "type": "string"
-            },
-            "transport": {
-              "const": "sms",
-              "type": "string"
-            },
-            "senderIdentity": {
-              "const": "catchPlatform",
-              "type": "string"
-            },
-            "provider": {
-              "type": "string",
-              "enum": [
-                "sinch",
-                "gupshup"
-              ]
-            },
-            "senderId": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 160,
-              "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._:-]*$"
-            },
-            "bindingRevision": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 9007199254740991
-            },
-            "recipientEndpointId": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 160,
-              "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._:-]*$"
-            },
-            "fallbackOwner": {
-              "type": "string",
-              "enum": [
-                "catch",
-                "provider"
-              ]
-            }
-          }
-        },
-        {
-          "type": "object",
-          "additionalProperties": false,
-          "required": [
-            "routeId",
-            "transport",
-            "senderIdentity",
-            "provider",
-            "senderId",
-            "bindingRevision",
-            "recipientEndpointId",
-            "fallbackOwner"
-          ],
-          "properties": {
-            "routeId": {
-              "const": "catchEventRcs",
-              "type": "string"
-            },
-            "transport": {
-              "const": "rcs",
-              "type": "string"
-            },
-            "senderIdentity": {
-              "const": "catchPlatform",
-              "type": "string"
-            },
-            "provider": {
-              "type": "string",
-              "enum": [
-                "sinch",
-                "gupshup",
-                "googleRbm"
-              ]
-            },
-            "senderId": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 160,
-              "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._:-]*$"
-            },
-            "bindingRevision": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 9007199254740991
-            },
-            "recipientEndpointId": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 160,
-              "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._:-]*$"
-            },
-            "fallbackOwner": {
-              "type": "string",
-              "enum": [
-                "catch",
-                "provider"
-              ]
-            }
-          }
-        },
         {
           "type": "object",
           "additionalProperties": false,
@@ -1273,8 +1148,6 @@
             "routeId": {
               "type": "string",
               "enum": [
-                "catchEventSms",
-                "catchEventRcs",
                 "organizerEventWhatsapp"
               ]
             },
@@ -1817,47 +1690,7 @@
                 "properties": {
                   "routeId": {
                     "type": "string",
-                    "const": "catchEventSms"
-                  },
-                  "senderId": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 160,
-                    "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._:-]*$"
-                  }
-                }
-              },
-              {
-                "type": "object",
-                "additionalProperties": false,
-                "required": [
-                  "routeId",
-                  "senderId"
-                ],
-                "properties": {
-                  "routeId": {
-                    "type": "string",
                     "const": "organizerEventWhatsapp"
-                  },
-                  "senderId": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 160,
-                    "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._:-]*$"
-                  }
-                }
-              },
-              {
-                "type": "object",
-                "additionalProperties": false,
-                "required": [
-                  "routeId",
-                  "senderId"
-                ],
-                "properties": {
-                  "routeId": {
-                    "type": "string",
-                    "const": "catchEventRcs"
                   },
                   "senderId": {
                     "type": "string",

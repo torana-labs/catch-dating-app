@@ -4,10 +4,6 @@ import type {EventAssistanceRuntimeConfigCallableResponse as Response} from
 import {validateOrganizerMessageTemplateDocument} from
   "../../shared/generated/validators/organizerMessageTemplateDocument";
 import {operationContentHash} from "../../operations/durableActions";
-import {parseSmsConfig} from "./smsProtocol";
-import {smsCollections} from "./smsPermissionRecords";
-import {parseRcsConfig} from "./rcsProtocol";
-import {rcsConsentCollections} from "./rcsConsent";
 import {whatsappConsentSender} from "./whatsappConsentSender";
 import {WHATSAPP_POLICIES, whatsappTemplateSnapshot} from "./whatsappTemplate";
 import {isMessagePurpose} from "./messageContactability";
@@ -15,7 +11,6 @@ import type {EventMessageRouteSelection, MessagePurpose} from
   "./messageContactability";
 import type {RuntimeConfiguration, RuntimeContext} from
   "./runtimeConfigRecords";
-import {BRAND} from "../../shared/generated/brand";
 
 type Setup = NonNullable<Response["view"]["senderSetup"]>;
 export type RuntimeSenderChoice = Setup["choices"][number];
@@ -28,12 +23,9 @@ export type MessageSenderChoice =
   Omit<RuntimeSenderChoice, "availability"> & {
     availability: MessageSenderAvailability;
   };
-const routes: readonly Route[] = ["catchEventSms", "organizerEventWhatsapp",
-  "catchEventRcs"];
+const routes: readonly Route[] = ["organizerEventWhatsapp"];
 const collections: Record<Route, string> = {
-  catchEventSms: smsCollections.senders,
   organizerEventWhatsapp: "organizerSenderConnections",
-  catchEventRcs: rcsConsentCollections.senders,
 };
 const pageSize = 20;
 
@@ -105,31 +97,6 @@ async function projectSender(db: Firestore, tx: Transaction,
     reviewHash: operationContentHash([context, routeId, senderId, evidence]),
   });
   switch (routeId) {
-  case "catchEventSms": {
-    let sender;
-    try {
-      sender = parseSmsConfig(value);
-    } catch {
-      return null;
-    }
-    if (sender.senderId !== senderId) return null;
-    return choice(BRAND.name, sender.mask,
-      status(sender.status === "ready", sender.activation, sender.quote, now,
-        sender.templates.some((t) => t.purpose === purpose &&
-          t.status === "approved")), sender);
-  }
-  case "catchEventRcs": {
-    let sender;
-    try {
-      sender = parseRcsConfig(value);
-    } catch {
-      return null;
-    }
-    if (sender.senderId !== senderId) return null;
-    return choice(sender.displayName, null,
-      status(sender.status === "ready", sender.activation, sender.quote, now,
-        sender.allowedPurposes.includes(purpose)), sender);
-  }
   case "organizerEventWhatsapp": {
     // Validate ownership before reading its private policy/template bindings.
     const identity = whatsappConsentSender(senderId, context.organizerId,

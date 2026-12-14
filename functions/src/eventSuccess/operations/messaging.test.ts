@@ -81,8 +81,7 @@ function input(): EventAssistanceLateJoinInput {
 function message(): MessageIntent {
   const result = buildLateJoinMessageIntent(input(), {
     occurrenceId: "late-join:episode-1",
-    permittedRoutes: ["organizerEventWhatsapp", "catchEventRcs",
-      "catchEventSms"],
+    permittedRoutes: ["organizerEventWhatsapp"],
     deliveryPolicy: {maxAttempts: 3, maxAttemptsPerRoute: 2,
       minimumRetrySeconds: 1},
     laterChoices: [{label: "Join at stop two", target: {
@@ -100,14 +99,6 @@ function delivery(): DeliveryEvaluationInput {
       senderIdentity: "organizerManaged", provider: "meta", senderId: "wa-1",
       bindingRevision: 1, recipientEndpointId: "endpoint-1",
       fallbackOwner: "catch"},
-    {routeId: "catchEventRcs", transport: "rcs",
-      senderIdentity: "catchPlatform",
-      provider: "sinch", senderId: "rcs-1", bindingRevision: 1,
-      recipientEndpointId: "endpoint-2", fallbackOwner: "catch"},
-    {routeId: "catchEventSms", transport: "sms",
-      senderIdentity: "catchPlatform",
-      provider: "sinch", senderId: "sms-1", bindingRevision: 1,
-      recipientEndpointId: "endpoint-3", fallbackOwner: "catch"},
   ];
   const routes: RouteReadiness[] = bindings.map((binding) => ({
     routeId: binding.routeId, state: {kind: "eligible",
@@ -168,11 +159,13 @@ test("late-join choices preserve the approved plan and attendance boundary",
     const rejectedFacts = input();
     rejectedFacts.guest.intention = {kind: "notComing"};
     assert.equal(buildLateJoinMessageIntent(rejectedFacts, {
-      occurrenceId: "late-join:episode-1", permittedRoutes: ["catchEventSms"],
+      occurrenceId: "late-join:episode-1",
+      permittedRoutes: ["organizerEventWhatsapp"],
       deliveryPolicy: intent.deliveryPolicy,
     }), null);
     assert.throws(() => buildLateJoinMessageIntent(input(), {
-      occurrenceId: "late-join:episode-1", permittedRoutes: ["catchEventSms"],
+      occurrenceId: "late-join:episode-1",
+      permittedRoutes: ["organizerEventWhatsapp"],
       deliveryPolicy: intent.deliveryPolicy,
       laterChoices: [{label: "Unapproved venue", target: {
         kind: "itineraryStop", itineraryId: "itinerary-1", stopId: "stop-99",
@@ -195,29 +188,29 @@ test("uncertain attempts cannot start another channel", () => {
   }
 });
 
-test("confirmed failures use bounded fallback", () => {
+test("confirmed failures retry within the bounded attempt limit", () => {
   const current = delivery();
   const failed: Attempt = {...firstAttempt(), state: {kind: "failed",
     classification: "technical", at: current.now, providerMessageId: null,
     evidenceId: "rejection-1"}};
   const waiting = planMessageDelivery({...current, attempts: [failed]});
   assert.equal(waiting.kind, "wait");
-  const rcs = prepareDeliveryAttempt({...current, now: current.now + 1000,
+  const retry = prepareDeliveryAttempt({...current, now: current.now + 1000,
     attempts: [failed]});
-  assert.ok(rcs?.mode === "live");
-  assert.equal(rcs.binding.routeId, "catchEventRcs");
-  const rcsFailed: Attempt = {...rcs, state: {kind: "failed", at: rcs.createdAt,
-    providerMessageId: null, classification: "technical",
+  assert.ok(retry?.mode === "live");
+  assert.equal(retry.binding.routeId, "organizerEventWhatsapp");
+  assert.equal(retry.ordinal, 2);
+  const retryFailed: Attempt = {...retry, state: {kind: "failed",
+    at: retry.createdAt, providerMessageId: null, classification: "technical",
     evidenceId: "rejection-2"}};
-  const sms = prepareDeliveryAttempt({...current, now: current.now + 3000,
-    attempts: [failed, rcsFailed]});
-  assert.ok(sms?.mode === "live");
-  assert.equal(sms.binding.routeId, "catchEventSms");
-  const smsFailed: Attempt = {...sms, state: {kind: "failed", at: sms.createdAt,
-    providerMessageId: null, classification: "technical",
-    evidenceId: "rejection-3"}};
+  // Each route gets its own submission allowance (two here); the total
+  // ceiling still caps attempts across retries.
   assert.deepEqual(planMessageDelivery({...current, now: current.now + 7000,
-    attempts: [failed, rcsFailed, smsFailed]}),
+    attempts: [failed, retryFailed]}),
+  {kind: "hostDecision", reason: "noEligibleRoute"});
+  const third: Attempt = {...retryFailed, attemptId: "attempt-3", ordinal: 3};
+  assert.deepEqual(planMessageDelivery({...current, now: current.now + 7000,
+    attempts: [failed, retryFailed, third]}),
   {kind: "hostDecision", reason: "attemptLimit"});
 });
 

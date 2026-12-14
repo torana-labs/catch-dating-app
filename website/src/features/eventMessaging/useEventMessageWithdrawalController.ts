@@ -1,28 +1,21 @@
 import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
 import {useEffect, useRef, useState} from "react";
-import {getEventAssistanceSmsWithdrawal, withdrawEventAssistanceSms, getEventWhatsappWithdrawal, withdrawEventWhatsapp, getEventRcsWithdrawal, withdrawEventRcs} from "../../firebase";
-import type {GetEventAssistanceSmsWithdrawalCallablePayload as Credential} from "../../shared/contracts/generated/getEventAssistanceSmsWithdrawalCallablePayload";
-import type {WithdrawEventAssistanceSmsCallablePayload as Submission} from "../../shared/contracts/generated/withdrawEventAssistanceSmsCallablePayload";
-import type {EventAssistanceSmsWithdrawalCallableResponse as SmsResponse} from "../../shared/contracts/generated/eventAssistanceSmsWithdrawalCallableResponse";
+import {getEventWhatsappWithdrawal, withdrawEventWhatsapp} from "../../firebase";
+import type {GetEventWhatsappWithdrawalCallablePayload as Credential} from "../../shared/contracts/generated/getEventWhatsappWithdrawalCallablePayload";
+import type {WithdrawEventWhatsappCallablePayload as Submission} from "../../shared/contracts/generated/withdrawEventWhatsappCallablePayload";
+import type {EventWhatsappWithdrawalCallableResponse as Response} from "../../shared/contracts/generated/eventWhatsappWithdrawalCallableResponse";
 import {eventMessageWithdrawalCopy} from "../../content/eventMessaging";
 import {websiteQueryKeys} from "../../shared/query/queryKeys";
-import type {EventWhatsappWithdrawalCallableResponse as WhatsappResponse} from "../../shared/contracts/generated/eventWhatsappWithdrawalCallableResponse";
-
-import type {EventRcsWithdrawalCallableResponse as RcsResponse} from "../../shared/contracts/generated/eventRcsWithdrawalOutput";
 import {messageWithdrawalResponse} from "./messageWithdrawalModel";
 
+/** WhatsApp is the only event-day channel; SMS and RCS were retired in #1060. */
 export type MessageWithdrawalChannel = keyof typeof eventMessageWithdrawalCopy;
-type Response = SmsResponse | WhatsappResponse | RcsResponse;
 
 const readers = {
-  sms: getEventAssistanceSmsWithdrawal,
   whatsapp: getEventWhatsappWithdrawal,
-  rcs: getEventRcsWithdrawal,
 } satisfies Record<MessageWithdrawalChannel, (input: Credential) => Promise<Response>>;
 const writers = {
-  sms: withdrawEventAssistanceSms,
   whatsapp: withdrawEventWhatsapp,
-  rcs: withdrawEventRcs,
 } satisfies Record<MessageWithdrawalChannel, (input: Submission) => Promise<Response>>;
 
 export type MessageWithdrawalState = {kind: "hidden" | "loading" | "error"} |
@@ -37,7 +30,7 @@ function newer(previous: Response | undefined, next: Response): Response {
 }
 
 /** The parent remounts this controller when the bearer credential changes. */
-export function useEventMessageWithdrawalController(credential: Credential | null, channel: MessageWithdrawalChannel = "sms") {
+export function useEventMessageWithdrawalController(credential: Credential | null, channel: MessageWithdrawalChannel = "whatsapp") {
   const copy = eventMessageWithdrawalCopy[channel];
   const readPreference = readers[channel];
   const withdrawPreference = writers[channel];

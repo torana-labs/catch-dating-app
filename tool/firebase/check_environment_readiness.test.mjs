@@ -172,8 +172,9 @@ test("target and capability filtering selects only relevant prerequisites", () =
     22,
   );
   // The event-assistance guest keyring is read only by dormant Functions.
-  // The ad conversions Meta token is an optional pinned reference.
-  assert.equal(selected("dev", ["functions"]).length, 36);
+  // The ad conversions Meta token is an optional pinned reference. The RCS
+  // webhook keyring retired with RCS event messages (#1060).
+  assert.equal(selected("dev", ["functions"]).length, 35);
   for (const environment of ["dev", "prod"]) {
     for (const [target, secrets] of [
       ["flightAlertWebhook", []],
@@ -1368,8 +1369,8 @@ test("offline direct-reader coverage rejects omitted and unsupported consumers",
     /unsupported direct-reader consumer/u);
   assert.deepEqual([...discoverDirectSecretReaders([
     {path: "functions/src/direct.ts", contents: "client.accessSecretVersion({name});"},
-    {path: "functions/src/delegated.ts", contents: "readRcsSecret(client, version);"},
-  ])], ["functions/src/direct.ts", "functions/src/delegated.ts"]);
+    {path: "functions/src/unrelated.ts", contents: "readConfig(client, version);"},
+  ])], ["functions/src/direct.ts"]);
 });
 
 test("metadata projections only request reference and activation fields, never the whole environment", () => {

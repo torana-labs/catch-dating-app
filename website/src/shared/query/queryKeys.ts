@@ -9,14 +9,12 @@ export const websiteQueryKeys = {
     requests: () => [...websiteQueryKeys.claims.all(), "requests"] as const,
   },
   eventMessaging: {
-    senderOptions: (channel: "sms" | "rcs" | "whatsapp", instance: string, identity: string) =>
-      [...websiteQueryKeys.all, "event-messaging", channel === "rcs" ? "rcs-options" : "whatsapp-options", instance, identity] as const,
-    senderPreference: (channel: "sms" | "rcs" | "whatsapp", instance: string, identity: string) =>
-      [...websiteQueryKeys.all, "event-messaging", channel === "rcs" ? "rcs-preference" : "whatsapp-preference", instance, identity] as const,
-    messageWithdrawal: (instance: string, channel: "sms" | "whatsapp" | "rcs") =>
+    senderOptions: (channel: "whatsapp", instance: string, identity: string) =>
+      [...websiteQueryKeys.all, "event-messaging", channel, "options", instance, identity] as const,
+    senderPreference: (channel: "whatsapp", instance: string, identity: string) =>
+      [...websiteQueryKeys.all, "event-messaging", channel, "preference", instance, identity] as const,
+    messageWithdrawal: (instance: string, channel: "whatsapp") =>
       [...websiteQueryKeys.all, "event-messaging", "withdrawal", channel, instance] as const,
-    smsPreference: (instance: string, identity: string) =>
-      [...websiteQueryKeys.all, "event-messaging", "sms-preference", instance, identity] as const,
   },
   eventRuntime: {
     conversationGraph: (eventId: string | null) =>

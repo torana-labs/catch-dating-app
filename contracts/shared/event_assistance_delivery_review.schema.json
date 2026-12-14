@@ -160,9 +160,7 @@
                 "properties": {
                   "channel": {
                     "enum": [
-                      "sms",
-                      "whatsapp",
-                      "rcs"
+                      "whatsapp"
                     ]
                   },
                   "state": {
@@ -420,9 +418,7 @@
                 "properties": {
                   "channel": {
                     "enum": [
-                      "sms",
-                      "whatsapp",
-                      "rcs"
+                      "whatsapp"
                     ]
                   },
                   "state": {

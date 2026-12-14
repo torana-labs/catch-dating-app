@@ -6,7 +6,6 @@ import {deleteApp, initializeApp} from "firebase-admin/app";
 import {Firestore} from "firebase-admin/firestore";
 import type {CallableRequest} from "firebase-functions/v2/https";
 import {harness} from "./whatsappTestHarness";
-import {rcsTestConfig} from "./rcsTestFixtures";
 import {operationContentHash} from "../../operations/durableActions";
 import {whatsappTemplateSnapshot} from "./whatsappTemplate";
 import {WhatsappPreferenceOptionsStore} from "./whatsappPreferenceOptionsStore";
@@ -22,11 +21,6 @@ import {validateListEventWhatsappPreferencesCallableResponse} from
 
 async function fixture(db?: Firestore) {
   const h = await harness(db, randomUUID());
-  const rcs = rcsTestConfig();
-  await h.write("eventAssistanceRcsSenders/rcs-sender", {...rcs,
-    senderId: "rcs-sender", activation: {...rcs.activation,
-      approvedAt: h.clock.now - 1000, validUntil: h.clock.now + 3_600_000},
-    quote: {...rcs.quote, validUntil: h.clock.now + 3_600_000}});
   const scope = {eventId: h.context.eventId, attendeeId: h.scope.attendeeId,
     cursor: null};
   const store = new WhatsappPreferenceOptionsStore(h.db, () => h.clock.now);
@@ -38,10 +32,9 @@ async function fixture(db?: Firestore) {
       expectedRevision: view.revision, expectedSourceHash: view.sourceHash,
       command: {kind: "configure", configuration: {
         expiresAt: h.clock.now + 3_600_000, maxEvaluations: 100,
-        options: {routes: [{routeId: "catchEventRcs", senderId: "rcs-sender"},
-          {routeId: "organizerEventWhatsapp", senderId}],
-        responseDeadline: null, deliveryPolicy: {maxAttempts: 3,
-          maxAttemptsPerRoute: 1, minimumRetrySeconds: 1}}}}});
+        options: {routes: [{routeId: "organizerEventWhatsapp", senderId}],
+          responseDeadline: null, deliveryPolicy: {maxAttempts: 3,
+            maxAttemptsPerRoute: 1, minimumRetrySeconds: 1}}}}});
   };
   const permissionPath = WHATSAPP_PERMISSIONS + "/" +
     whatsappPermissionId(h.context, h.scope.attendeeId, h.scope.senderId);

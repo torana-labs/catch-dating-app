@@ -11,8 +11,6 @@ Map<String, Object?> runtimeConfiguration({List<Object?>? choices}) => {
   'options': <String, Object?>{
     'routes': [
       {'routeId': 'organizerEventWhatsapp', 'senderId': 'sender-wa'},
-      {'routeId': 'catchEventRcs', 'senderId': 'sender-rcs'},
-      {'routeId': 'catchEventSms', 'senderId': 'sender-sms'},
     ],
     'responseDeadline': 8000,
     'deliveryPolicy': {

@@ -3,12 +3,9 @@ import {act, cleanup, fireEvent, render, renderHook, screen, waitFor, within} fr
 import type {PropsWithChildren} from "react";
 import {afterEach, beforeEach, describe, expect, it, vi} from "vitest";
 const api = vi.hoisted(() => ({list: vi.fn(), get: vi.fn(), set: vi.fn(),
-  rcsList: vi.fn(), rcsGet: vi.fn(), rcsSet: vi.fn(),
   listeners: new Set<(user: {uid: string} | null) => void>()}));
 vi.mock("../../firebase", () => ({listEventWhatsappPreferences: api.list,
   getEventWhatsappPreference: api.get, setEventWhatsappPreference: api.set,
-  listEventRcsPreferences: api.rcsList, getEventRcsPreference: api.rcsGet,
-  setEventRcsPreference: api.rcsSet,
   watchEventRuntimeAuthState: (listener: (user: {uid: string} | null) => void) => {
     api.listeners.add(listener); listener({uid: "guest-a"});
     return () => api.listeners.delete(listener);
@@ -17,13 +14,12 @@ vi.mock("../../firebase", () => ({listEventWhatsappPreferences: api.list,
 import {useEventWhatsappPreferencesController} from "./useEventWhatsappPreferencesController";
 import {useSenderPreferencesController} from "./useSenderPreferencesController";
 import {whatsappPreferencePort} from "./whatsappPreferencePort";
+import {newerSenderPreference} from "./senderPreferencePort";
 import {EventWhatsappPreferencesPanel} from "./EventWhatsappPreferencesPanel";
-import {EventRcsPreferencesPanel} from "./EventRcsPreferencesPanel";
 import {whatsappPreferenceResponse, whatsappPreferenceOptions} from "./whatsappPreferenceModel";
 import {whatsappOptionsFixture as options, whatsappPreferenceFixture as initial,
   whatsappEnabledFixture as enabled} from "../../stories/fixtures/whatsappPreferences";
-import {rcsOptionsFixture, rcsPreferenceFixture, rcsEnabledFixture} from "../../stories/fixtures/rcsPreferences";
-import {eventWhatsappMessagingCopy as copy, eventRcsMessagingCopy as rcsCopy} from "../../content/eventMessaging";
+import {eventWhatsappMessagingCopy as copy} from "../../content/eventMessaging";
 import type {EventWhatsappPreferenceCallableResponse as Response} from "../../shared/contracts/generated/eventWhatsappPreferenceCallableResponse";
 
 function setup() {
@@ -54,9 +50,6 @@ describe("verified WhatsApp sender preferences", () => {
     api.list.mockResolvedValue(options);
     api.get.mockImplementation(async (scope) => ({...initial, view: {...initial.view, ...scope}}));
     api.set.mockResolvedValue(enabled);
-    api.rcsList.mockResolvedValue(rcsOptionsFixture);
-    api.rcsGet.mockResolvedValue(rcsPreferenceFixture);
-    api.rcsSet.mockResolvedValue(rcsEnabledFixture);
   });
   afterEach(() => {cleanup(); vi.restoreAllMocks();});
 
@@ -72,7 +65,6 @@ describe("verified WhatsApp sender preferences", () => {
       decision: {kind: "grant", copyVersion: initial.view.consent.version,
         reviewHash: initial.view.reviewHash,
         senderHash: initial.view.sender!.bindingHash, stopRecordHash: null}});
-    expect(api.rcsSet).not.toHaveBeenCalled();
     act(() => h.result.current.refresh());
     await waitFor(() => expect(api.get.mock.calls.length).toBeGreaterThan(1));
     expect(h.result.current.state).toMatchObject({view: {revision: 1}}); h.unmount();
@@ -80,7 +72,7 @@ describe("verified WhatsApp sender preferences", () => {
 
   it.each(["sender", "stop", "recipient"])("rejects a stale click when %s changes at the same revision", async (kind) => {
     const h = harness(); await ready(h); const oldEnable = h.result.current.enable;
-    const key = h.client.getQueryCache().getAll().find((q) => q.queryKey.includes("whatsapp-preference"))!.queryKey;
+    const key = h.client.getQueryCache().getAll().find((q) => q.queryKey.includes("preference"))!.queryKey;
     act(() => {
       h.client.setQueryData(key, {...initial, view: {...initial.view, reviewHash: "e".repeat(64),
         ...(kind === "stop" ? {stopRecordHash: "b".repeat(64)} : kind === "sender" ?
@@ -90,27 +82,81 @@ describe("verified WhatsApp sender preferences", () => {
     expect(api.set).not.toHaveBeenCalled(); h.unmount();
   });
 
-  it("isolates both channels while an uncertain WhatsApp save remains retryable", async () => {
+  it("keeps an uncertain save retryable with the identical request", async () => {
     api.set.mockRejectedValueOnce(new Error("Lost response"));
     const context = setup();
-    const page = render(<><EventWhatsappPreferencesPanel eventId="event" attendeeId="attendee" />
-      <EventRcsPreferencesPanel eventId="event" attendeeId="attendee" /></>, context);
+    const page = render(<EventWhatsappPreferencesPanel eventId="event" attendeeId="attendee" />, context);
     fireEvent.click(await screen.findByRole("button", {name: copy.turnOn}));
     await screen.findByText(copy.uncertain);
     const wa = within(screen.getByRole("heading", {name: copy.title}).parentElement!);
     expect(wa.getByRole("button", {name: copy.manageEarlier}).hasAttribute("disabled")).toBe(true);
-    fireEvent.click(await screen.findByRole("button", {name: rcsCopy.turnOn}));
-    await screen.findByText(rcsCopy.savedOn);
-    expect(api.rcsSet.mock.calls[0][0].decision).toMatchObject({reviewHash: rcsPreferenceFixture.view.reviewHash});
-    expect(api.rcsSet.mock.calls[0][0].decision).not.toHaveProperty("senderHash");
     fireEvent.click(wa.getByRole("button", {name: copy.retry}));
     await screen.findByText(copy.savedOn);
     expect(api.set.mock.calls[1][0]).toEqual(api.set.mock.calls[0][0]);
     expect(api.set.mock.calls[1][0].decision.reviewHash).toBe(initial.view.reviewHash);
     expect(api.set.mock.calls[1][0].decision.senderHash).toBe(initial.view.sender!.bindingHash);
-    expect(context.client.getQueryCache().getAll().filter((q) => q.queryKey.includes("rcs-preference"))).toHaveLength(1);
-    expect(context.client.getQueryCache().getAll().filter((q) => q.queryKey.includes("whatsapp-preference"))).toHaveLength(1);
+    expect(context.client.getQueryCache().getAll().filter((q) => q.queryKey.includes("preference"))).toHaveLength(1);
     page.unmount();
+  });
+
+  it("withholds refreshes and other decisions while a save is uncertain", async () => {
+    api.set.mockRejectedValueOnce(new Error("Lost response"));
+    const h = harness(); await ready(h);
+    act(() => h.result.current.enable());
+    await waitFor(() => expect(h.result.current.state).toMatchObject({uncertain: true}));
+    api.get.mockResolvedValue({...initial, view: {...initial.view, serverTime: 1002, reviewHash: "b".repeat(64)}});
+    act(() => h.result.current.refresh());
+    expect(api.get).toHaveBeenCalledOnce();
+    expect(h.result.current.state).toMatchObject({view: {reviewHash: initial.view.reviewHash}});
+    act(() => h.result.current.disable());
+    expect(api.set).toHaveBeenCalledOnce();
+    act(() => h.result.current.retry());
+    await waitFor(() => expect(api.set).toHaveBeenCalledTimes(2));
+    expect(api.set.mock.calls[1][0]).toEqual(api.set.mock.calls[0][0]);
+    await waitFor(() => expect(h.result.current.state).toMatchObject({uncertain: false}));
+    h.unmount();
+  });
+
+  it("releases a definite rejection so the next tap is a new request", async () => {
+    api.set.mockRejectedValueOnce(Object.assign(new Error("No longer available"),
+      {code: "functions/failed-precondition"}));
+    const h = harness(); await ready(h);
+    act(() => h.result.current.enable());
+    await waitFor(() => expect(h.result.current.state).toMatchObject({
+      pending: false, uncertain: false, notice: copy.rejected}));
+    act(() => h.result.current.enable());
+    await waitFor(() => expect(api.set).toHaveBeenCalledTimes(2));
+    expect(api.set.mock.calls[1][0].requestId).not.toBe(api.set.mock.calls[0][0].requestId);
+    h.unmount();
+  });
+
+  it("keeps a new event usable while an old event save is unresolved", async () => {
+    const write = deferred<Response>(); api.set.mockReturnValueOnce(write.promise);
+    const page = render(<EventWhatsappPreferencesPanel eventId="event" attendeeId="attendee" />, setup());
+    fireEvent.click(await screen.findByRole("button", {name: copy.turnOn}));
+    await waitFor(() => expect(api.set).toHaveBeenCalledOnce());
+    api.list.mockResolvedValue({...options, eventId: "other"});
+    page.rerender(<EventWhatsappPreferencesPanel eventId="other" attendeeId="attendee" />);
+    fireEvent.click(await screen.findByRole("button", {name: copy.turnOn}));
+    await waitFor(() => expect(api.set).toHaveBeenCalledTimes(2));
+    expect(api.set.mock.calls[1][0].eventId).toBe("other");
+    await act(async () => write.resolve(enabled));
+    expect(screen.queryByRole("button", {name: copy.turnOff})).toBeNull();
+    page.unmount();
+  });
+
+  it("hides an unconfigured event and never invents a sender after forged or failed discovery", async () => {
+    api.list.mockResolvedValueOnce({...options, configuredSenderId: null, previousSenderIds: []});
+    let h = harness();
+    await waitFor(() => expect(h.result.current.state.kind).toBe("hidden"));
+    expect(api.get).not.toHaveBeenCalled(); h.unmount();
+    api.list.mockResolvedValueOnce({...options, eventId: "foreign"}); h = harness();
+    await waitFor(() => expect(h.result.current.state.kind).toBe("error"));
+    expect(api.get).not.toHaveBeenCalled(); h.unmount();
+    api.list.mockRejectedValueOnce(new Error("unavailable")); h = harness();
+    await waitFor(() => expect(h.result.current.state.kind).toBe("error"));
+    expect(api.get).not.toHaveBeenCalled();
+    expect(api.set).not.toHaveBeenCalled(); h.unmount();
   });
 
   it("fences delayed saves and old callbacks through A to B to A", async () => {
@@ -190,11 +236,12 @@ describe("verified WhatsApp sender preferences", () => {
     act(() => h.result.current.enable()); expect(api.set).not.toHaveBeenCalled(); h.unmount();
   });
 
-  it("rejects cross-channel reads and never caches unexpected private fields", async () => {
-    api.get.mockResolvedValueOnce({...rcsPreferenceFixture, view: {...rcsPreferenceFixture.view, senderId: "organizer-whatsapp"}});
+  it.each([{phone: "+919999999999"}, {consent: {...initial.view.consent, version: "catch-event-service-sms-v1"}}])(
+    "rejects foreign reads and never caches unexpected private fields: %j", async (patch) => {
+    api.get.mockResolvedValueOnce({...initial, view: {...initial.view, ...patch}});
     const h = harness(); await waitFor(() => expect(h.result.current.state.kind).toBe("error"));
     act(() => h.result.current.enable()); expect(api.set).not.toHaveBeenCalled();
-    expect(h.client.getQueryCache().getAll().filter((q) => q.queryKey.includes("whatsapp-preference"))
+    expect(h.client.getQueryCache().getAll().filter((q) => q.queryKey.includes("preference"))
       .every((q) => q.state.data === undefined)).toBe(true); h.unmount();
   });
 });
@@ -221,4 +268,29 @@ it("validates WhatsApp scope, sender number and both proof hashes before caching
     {previousSenderIds: ["duplicate", "duplicate"]}, {uid: "foreign"}, {eventId: "other"}]) {
     expect(() => whatsappPreferenceOptions({...options, ...patch}, initial.view, cursor)).toThrow();
   }
+});
+
+describe("sender preference ordering within one validated scope", () => {
+  const stopped: Response = {...enabled, view: {...enabled.view, revision: 2, preference: "disabled"}};
+  const newerRead: Response = {...stopped, outcome: "read", view: {...stopped.view, serverTime: 1002}};
+  const olderRead: Response = {...stopped, outcome: "read", view: {...stopped.view, serverTime: 999}};
+  const tiedRead: Response = {...stopped, outcome: "read", view: {...stopped.view}};
+  const earlierRevisionLaterTime: Response = {...enabled, view: {...enabled.view, serverTime: 1500}};
+  const laterRevisionEarlierTime: Response = {...stopped, view: {...stopped.view, serverTime: 999}};
+  const newerUnrecordedRead: Response = {...initial, view: {...initial.view, serverTime: 1001}};
+
+  it.each([
+    {name: "accepts the first response", previous: undefined, incoming: initial, expected: initial},
+    {name: "keeps a saved revision over an unrecorded read", previous: enabled, incoming: initial, expected: enabled},
+    {name: "accepts a saved revision over an unrecorded read", previous: initial, incoming: enabled, expected: enabled},
+    {name: "keeps a newer revision despite a later clock", previous: stopped, incoming: earlierRevisionLaterTime, expected: stopped},
+    {name: "accepts a newer revision despite an earlier clock", previous: enabled, incoming: laterRevisionEarlierTime, expected: laterRevisionEarlierTime},
+    {name: "accepts a later clock at equal revision", previous: stopped, incoming: newerRead, expected: newerRead},
+    {name: "rejects an earlier clock at equal revision", previous: stopped, incoming: olderRead, expected: stopped},
+    {name: "accepts the incoming response on an exact tie", previous: stopped, incoming: tiedRead, expected: tiedRead},
+    {name: "orders unrecorded reads by clock", previous: initial, incoming: newerUnrecordedRead, expected: newerUnrecordedRead},
+    {name: "rejects an older unrecorded read", previous: newerUnrecordedRead, incoming: initial, expected: newerUnrecordedRead},
+  ])("$name", ({previous, incoming, expected}) => {
+    expect(newerSenderPreference(previous, incoming)).toBe(expected);
+  });
 });

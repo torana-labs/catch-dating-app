@@ -3,7 +3,7 @@ import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/material.dart';
 
-enum EventMessageChannel { sms, whatsapp, rcs }
+enum EventMessageChannel { whatsapp }
 
 enum EventMessagePermission { notSet, enabled, disabled, expired }
 
@@ -13,7 +13,6 @@ enum EventMessageAvailability {
   notAdmitted,
   eventClosed,
   senderUnavailable,
-  subscriptionUnavailable,
 }
 
 enum EventMessageSavePhase { ready, saving, uncertain, refreshRequired }
@@ -24,9 +23,7 @@ String eventMessageChannelLabel(
   BuildContext context,
   EventMessageChannel channel,
 ) => switch (channel) {
-  EventMessageChannel.sms => context.l10n.eventMessagesSms,
   EventMessageChannel.whatsapp => context.l10n.eventMessagesWhatsapp,
-  EventMessageChannel.rcs => context.l10n.eventMessagesRcs,
 };
 
 /// Read-only presentation facts. Only the channel's retained controller owns
@@ -126,8 +123,6 @@ class EventMessagePreferenceSection extends StatelessWidget {
                 l.eventMessagesEventClosed,
               EventMessageAvailability.senderUnavailable =>
                 l.eventMessagesSenderUnavailable,
-              EventMessageAvailability.subscriptionUnavailable =>
-                l.eventMessagesSubscriptionUnavailable,
             }, variant: CatchLegacyTextVariant.supporting),
           ],
           gapH12,

@@ -20,11 +20,7 @@ final class RehearsalRuntimeDraft {
     RehearsalRuntimeConfiguration? value,
   ) => RehearsalRuntimeDraft(
     routes:
-        value?.routes ??
-        const [
-          AssistanceMessageRoute.organizerEventWhatsapp,
-          AssistanceMessageRoute.catchEventSms,
-        ],
+        value?.routes ?? const [AssistanceMessageRoute.organizerEventWhatsapp],
     responseDeadline: value?.responseDeadline,
     deliveryPolicy:
         value?.deliveryPolicy ??

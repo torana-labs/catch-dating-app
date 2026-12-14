@@ -41,10 +41,7 @@ void main() {
   );
 
   test('practice plans freeze ordered routes and later choices', () {
-    final routes = [
-      AssistanceMessageRoute.catchEventRcs,
-      AssistanceMessageRoute.catchEventSms,
-    ];
+    final routes = [AssistanceMessageRoute.organizerEventWhatsapp];
     final choices = [
       AssistanceLaterJoiningChoice(
         label: 'Studio',
@@ -64,14 +61,14 @@ void main() {
     expect(practicePlan().toJson().containsKey('laterChoices'), isFalse);
     expect(practicePlan(laterChoices: []).toJson()['laterChoices'], isEmpty);
     expect(before['departureConfirmed'], isFalse);
-    expect(before['routes'], ['catchEventRcs', 'catchEventSms']);
+    expect(before['routes'], ['organizerEventWhatsapp']);
     expect(before.containsKey('senderId'), isFalse);
     expect(() => practicePlan(routes: []), throwsFormatException);
     expect(
       () => practicePlan(
         routes: [
-          AssistanceMessageRoute.catchEventSms,
-          AssistanceMessageRoute.catchEventSms,
+          AssistanceMessageRoute.organizerEventWhatsapp,
+          AssistanceMessageRoute.organizerEventWhatsapp,
         ],
       ),
       throwsFormatException,
@@ -231,7 +228,7 @@ void main() {
           'attempts': [
             {
               'attemptId': 'attempt-1',
-              'routeId': 'catchEventSms',
+              'routeId': 'organizerEventWhatsapp',
               'status': 'assumedDelivered',
             },
           ],

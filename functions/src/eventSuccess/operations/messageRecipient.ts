@@ -1,9 +1,9 @@
-import type {EventAssistanceSmsPermissionDocument} from
-  "../../shared/generated/eventAssistanceSmsPermissionDocument";
+import type {EventWhatsappPermissionDocument} from
+  "../../shared/generated/eventWhatsappPermissionDocument";
 
 /** Shared closed provenance, never consent or a provider delivery permit. */
 export type MessageRecipientBinding =
-  NonNullable<EventAssistanceSmsPermissionDocument["recipientBinding"]>;
+  NonNullable<EventWhatsappPermissionDocument["recipientBinding"]>;
 export interface MessageRecipientSource {
   rosterPhone: unknown;
   linkedUid: unknown;

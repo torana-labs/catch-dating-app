@@ -45,15 +45,11 @@ export const materializedNonSecretParams = [
   "SUPPLY_MESSAGE_NOMINATIONS_ENABLED",
   "CATCH_WHATSAPP_AUTOREPLY_CREDENTIAL_VERSION",
   "SERPAPI_KEY_VERSION",
-  "EVENT_ASSISTANCE_RCS_ENABLED",
-  "EVENT_ASSISTANCE_RCS_WEBHOOK_ENABLED",
-  "EVENT_ASSISTANCE_SMS_REPORTS_ENABLED",
   "FORM_DOMAIN_CNAME_TARGET",
   "FLIGHT_WEBHOOK_BASE_URL",
   "FLIGHT_PROVIDER_CONFIG_VERSION",
   "FLIGHT_PROVIDER_POLICY",
   "EVENT_ASSISTANCE_GUEST_KEY_VERSION",
-  "EVENT_ASSISTANCE_RCS_WEBHOOK_KEY_VERSION",
   "PROGRAM_ASSISTANT_ENABLED",
   "PROGRAM_ASSISTANT_FEDERATION_RULE_ID",
   "ANTHROPIC_ORGANIZATION_ID",
@@ -224,14 +220,6 @@ function normalizedProviderParams(environment = process.env, projectId) {
       "CATCH_WHATSAPP_HOST_LEAD_WELCOME_META_ENABLED requires CATCH_WHATSAPP_HOST_LEAD_WELCOME_ENABLED");
   }
 
-  const eventAssistance = {
-    EVENT_ASSISTANCE_RCS_ENABLED: normalizedBooleanParam(
-      environment, "EVENT_ASSISTANCE_RCS_ENABLED"),
-    EVENT_ASSISTANCE_RCS_WEBHOOK_ENABLED: normalizedBooleanParam(
-      environment, "EVENT_ASSISTANCE_RCS_WEBHOOK_ENABLED"),
-    EVENT_ASSISTANCE_SMS_REPORTS_ENABLED: normalizedBooleanParam(
-      environment, "EVENT_ASSISTANCE_SMS_REPORTS_ENABLED"),
-  };
   const formDomainTarget = environment.FORM_DOMAIN_CNAME_TARGET?.trim() ?? "";
   assert(!formDomainTarget ||
     /^[a-z0-9](?:[a-z0-9.-]*[a-z0-9])$/.test(formDomainTarget),
@@ -303,8 +291,7 @@ function normalizedProviderParams(environment = process.env, projectId) {
   "SERPAPI_KEY_VERSION must pin SERPAPI_API_KEY in this project");
 
   const assistanceReferences = {};
-  for (const [name, secret] of [["EVENT_ASSISTANCE_GUEST_KEY_VERSION", "EVENT_ASSISTANCE_GUEST_KEYS"],
-    ["EVENT_ASSISTANCE_RCS_WEBHOOK_KEY_VERSION", "EVENT_ASSISTANCE_RCS_WEBHOOK_KEYS"]]) {
+  for (const [name, secret] of [["EVENT_ASSISTANCE_GUEST_KEY_VERSION", "EVENT_ASSISTANCE_GUEST_KEYS"]]) {
     const reference = environment[name]?.trim() || "";
     const prefix = `projects/${projectId}/secrets/${secret}/versions/`;
     assert(!reference || reference.startsWith(prefix) && /^[1-9][0-9]*$/.test(reference.slice(prefix.length)),
@@ -419,7 +406,6 @@ function normalizedProviderParams(environment = process.env, projectId) {
     SUPPLY_MESSAGE_NOMINATIONS_ENABLED: messageNominationsEnabled,
     CATCH_WHATSAPP_AUTOREPLY_CREDENTIAL_VERSION: autoReplyCredential || " ",
     SERPAPI_KEY_VERSION: serpApiKey || " ",
-    ...eventAssistance,
     // Blank preserves a fail-closed callable until hosting is provisioned.
     FORM_DOMAIN_CNAME_TARGET: formDomainTarget || " ",
     // Empty lets the function derive the URL from GCLOUD_PROJECT.
@@ -448,10 +434,10 @@ function normalizedProviderParams(environment = process.env, projectId) {
 const referenceNames = Object.freeze([
   "RAZORPAY_PLATFORM_PAYMENT_CONFIG_VERSION",
   "FLIGHT_PROVIDER_CONFIG_VERSION", "CATCH_WHATSAPP_REPLY_CREDENTIAL_VERSION",
-  "EVENT_ASSISTANCE_GUEST_KEY_VERSION", "EVENT_ASSISTANCE_RCS_WEBHOOK_KEY_VERSION",
+  "EVENT_ASSISTANCE_GUEST_KEY_VERSION",
 ]);
 const activationNames = Object.freeze([
-  "CATCH_WHATSAPP_REPLIES_ENABLED", "EVENT_ASSISTANCE_RCS_WEBHOOK_ENABLED", "FLIGHT_PROVIDER_POLICY",
+  "CATCH_WHATSAPP_REPLIES_ENABLED", "FLIGHT_PROVIDER_POLICY",
 ]);
 function paramsContents(params) {
   return Object.entries(params).map(([key, value]) => `${key}=${JSON.stringify(value)}`).join("\n") + "\n";

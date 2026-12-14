@@ -1,11 +1,8 @@
 import 'package:catch_dating_app/contexts/live/domain/event_assistance_observation.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_assistance_parsing.dart';
 
-enum AssistanceMessageRoute {
-  catchEventSms,
-  organizerEventWhatsapp,
-  catchEventRcs,
-}
+/// WhatsApp is the only event-day route; SMS and RCS retired (#1060).
+enum AssistanceMessageRoute { organizerEventWhatsapp }
 
 /// Ordered selection is explicit; it does not establish consent or readiness.
 final class AssistanceRuntimeRoute {

@@ -462,7 +462,7 @@ test("status correlation rejects wrong scope, recipient, time and receipt",
     }
   });
 
-test("ambiguous recipient or inconsistent status cannot unlock SMS fallback",
+test("ambiguous recipient or inconsistent status cannot unlock a retry",
   async () => {
     for (const status of ["failed", "sent", "delivered"] as const) {
       const h = await harness();

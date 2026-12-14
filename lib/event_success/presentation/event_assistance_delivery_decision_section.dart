@@ -139,12 +139,8 @@ class EventAssistanceDeliveryDecisionSection extends StatelessWidget {
                     content: CatchRecordLayout(
                       icon: CatchIcons.chat,
                       title: switch (item.attempts[i].channel) {
-                        AssistanceDeliveryChannel.sms =>
-                          l10n.eventAssistanceRuntimeSms,
                         AssistanceDeliveryChannel.whatsapp =>
                           l10n.eventAssistanceRuntimeWhatsapp,
-                        AssistanceDeliveryChannel.rcs =>
-                          l10n.eventAssistanceRuntimeRcs,
                       },
                       metadata: deliveryTimeLabel(context, item.attempts[i].at),
                       facts: [

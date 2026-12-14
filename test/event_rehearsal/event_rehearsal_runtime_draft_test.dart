@@ -23,7 +23,8 @@ void main() {
       expect(capped.configuration().deliveryPolicy.maxAttempts, 1);
       final noRoutes = draft.withRoute(0, null).withRoute(0, null);
       expect(noRoutes.canConfigure(settingsSnapshot('initial')), isFalse);
-      expect(draft.withRoute(0, draft.routes[1]), same(draft));
+      // A route kind already used in another slot is refused.
+      expect(draft.withRoute(1, draft.routes[0]), same(draft));
     },
   );
   test('used outcomes and source choices survive edits', () {

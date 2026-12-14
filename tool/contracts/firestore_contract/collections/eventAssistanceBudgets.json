@@ -3,7 +3,7 @@
   "path": "eventAssistanceBudgets/{budgetId}",
   "rulesMatch": "/eventAssistanceBudgets/{budgetId}",
   "rulesTestFile": "functions/test/rules/safety_privacy_rules.rules.test.cjs",
-  "owner": "trusted event-assistance messaging services (sms, rcs, whatsapp)",
+  "owner": "trusted event-assistance messaging services (whatsapp)",
   "writerContext": "live",
   "read": "server only",
   "write": "server only",

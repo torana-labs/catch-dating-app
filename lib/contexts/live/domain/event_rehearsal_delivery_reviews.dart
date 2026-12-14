@@ -117,8 +117,6 @@ final class RehearsalDeliveryReviews {
         final old = delivery.attempts[i];
         final attempt = evidence.attempts[i];
         final channel = switch (old.route) {
-          AssistanceMessageRoute.catchEventSms => AssistanceDeliveryChannel.sms,
-          AssistanceMessageRoute.catchEventRcs => AssistanceDeliveryChannel.rcs,
           AssistanceMessageRoute.organizerEventWhatsapp =>
             AssistanceDeliveryChannel.whatsapp,
         };

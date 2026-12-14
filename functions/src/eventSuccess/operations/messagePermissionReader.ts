@@ -8,52 +8,16 @@ import {parseWhatsappStop, WHATSAPP_ENDPOINT_STOPS, whatsappStopId} from
   "../../shared/organizerWhatsappStops";
 import {GuestSourceFacts, readGuestSourceFacts, requireDocumentId} from
   "./guestRecords";
-import {Permission as SmsPermission, smsPermissionId} from
-  "./smsPermissionRecords";
-import {smsPermissionHasReceipt} from "./smsConsent";
 import {Permission as WhatsappPermission, whatsappPermissionId} from
   "./whatsappPermissionRecords";
 import {whatsappPermissionHasReceipt} from "./whatsappConsent";
 import {readEventChannelConsent} from "./eventContactGrants";
 import {whatsappEndpointHash} from "./whatsappReplyProtocol";
 
-export type MessagePermissionScope = {context: SmsPermission["context"];
+export type MessagePermissionScope = {context: WhatsappPermission["context"];
   attendeeId: string; senderId: string};
 type Blocked = {kind: "blocked"; reason: "missingPermission" | "suppressed"};
 type Allowed<T> = {kind: "allowed"; permission: T; source: GuestSourceFacts};
-
-/** Exact event-service consent shared by planning and the final SMS claim. */
-export async function readSmsMessagePermission(db: Firestore, tx: Transaction,
-  scope: MessagePermissionScope, now: number):
-  Promise<Blocked | Allowed<SmsPermission>> {
-  requireClock(now);
-  const {context, attendeeId, senderId} = scope;
-  const id = smsPermissionId(context, attendeeId, senderId);
-  // The row's linked guest owns the consent; an unlinked row has none, and
-  // no one's permission document is read for it (issue #2494).
-  const attendeeSnap = await tx.get(db.collection("eventAttendees")
-    .doc(attendeeId));
-  const attendee = attendeeSnap.data();
-  const uid = linkedUid(attendee);
-  if (uid === null) return missing();
-  const consent = await readEventChannelConsent(db, tx, "sms", uid,
-    context.eventId);
-  if (!consent) return missing();
-  const {permission, receipt} = consent;
-  if (permission.status !== "granted") return suppressed();
-  if (!smsPermissionHasReceipt(permission, receipt)) return missing();
-  const source = await readGuestSourceFacts(db, tx, context, attendeeId);
-  if (permission.permissionId !== id || permission.senderId !== senderId ||
-      permission.attendeeGeneration !== source.attendeeGeneration ||
-      !messageRecipientMatches(permission.recipientBinding, {
-        rosterPhone: attendee?.phoneE164, linkedUid: attendee?.linkedUid,
-        sourceGeneration: source.sourceGeneration,
-      }, (phone) => phone === permission.phoneE164) ||
-      permission.evidence.subjectUid !== attendee?.linkedUid ||
-      permission.updatedAt > now || permission.expiresAt <= now ||
-      now >= Math.floor(source.eventEnd) + 86_400_000) return missing();
-  return {kind: "allowed", permission, source};
-}
 
 /** Sender consent and STOP/CRM suppression, without send rights. */
 export async function readWhatsappMessagePermission(db: Firestore,

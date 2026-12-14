@@ -16,7 +16,7 @@ const page = {eventId: "event", attendeeId: "attendee", serverTime: 1000,
   configuredSenderId: "current", previousSenderIds: [] as string[], nextCursor: null as string | null};
 
 function harness(channel: PreferenceChannel, previousSenderIds: string[] = []) {
-  const cursor = {sms: "sms", whatsapp: "wa", rcs: "rcs"}[channel] + "-permission:" + "a".repeat(64);
+  const cursor = {whatsapp: "wa"}[channel] + "-permission:" + "a".repeat(64);
   const list = vi.fn().mockResolvedValue({...page, previousSenderIds, nextCursor: cursor});
   const read = vi.fn(async (scope) => ({outcome: "read" as const, view: {...scope,
     serverTime: 1000, revision: null, preference: "notSet" as const, canEnable: true}}));
@@ -40,7 +40,7 @@ function harness(channel: PreferenceChannel, previousSenderIds: string[] = []) {
 
 afterEach(cleanup);
 
-describe.each<PreferenceChannel>(["sms", "whatsapp", "rcs"])("%s sender history", (channel) => {
+describe.each<PreferenceChannel>(["whatsapp"])("%s sender history", (channel) => {
   it.each([
     {configuredSenderId: "replacement", serverTime: 1001},
     {configuredSenderId: "current", serverTime: 999},

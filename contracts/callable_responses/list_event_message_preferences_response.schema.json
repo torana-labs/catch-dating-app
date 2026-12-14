@@ -2,16 +2,48 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://catch.app/contracts/callable_responses/list_event_message_preferences_response.schema.json",
   "title": "ListEventMessagePreferencesCallableResponse",
-  "description": "The channel's own sender list, returned by listEventMessagePreferences (issue #2494 step 2).",
+  "description": "The channel's own sender list, returned by listEventMessagePreferences (issue #2494 step 2). The retired sms and rcs channels return an empty list (#1060).",
   "anyOf": [
     {
-      "$ref": "./list_event_sms_preferences_response.schema.json"
-    },
-    {
-      "$ref": "./list_event_rcs_preferences_response.schema.json"
-    },
-    {
       "$ref": "./list_event_whatsapp_preferences_response.schema.json"
+    },
+    {
+      "description": "The empty sender list the retired sms and rcs channels return, so released app builds hide those sections (#1060).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "eventId",
+        "attendeeId",
+        "serverTime",
+        "configuredSenderId",
+        "previousSenderIds",
+        "nextCursor"
+      ],
+      "properties": {
+        "eventId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,159}$"
+        },
+        "attendeeId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,159}$"
+        },
+        "serverTime": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "configuredSenderId": {
+          "type": "null"
+        },
+        "previousSenderIds": {
+          "type": "array",
+          "maxItems": 0
+        },
+        "nextCursor": {
+          "type": "null"
+        }
+      }
     }
   ]
 }

@@ -9,13 +9,30 @@ import {EventPlanChangeSourceReader, PostEventFollowUpSourceReader,
   postEventFollowUpSourceId} from "./operationalNoticeSourceReaders";
 import {OperationalNoticePublisher} from "./operationalNoticePublication";
 import {EventAssistanceSettingsStore} from "./policySettingsStore";
-import {rcsHarness} from "./rcsDispatchTestHarness";
+import {harness} from "./whatsappTestHarness";
+import type {Harness} from "./whatsappTestHarness";
+import {WhatsappPolicy, whatsappTemplateSnapshot} from "./whatsappTemplate";
+import {operationContentHash} from "../../operations/durableActions";
 import {contractFixture} from "../../shared/contractFixtures";
 
 const start = Date.parse("2026-09-07T12:00:00Z");
 const end = start + 3_600_000;
 const stamp = (millis: number) => ({_seconds: Math.floor(millis / 1000),
   _nanoseconds: millis % 1000 * 1_000_000});
+
+/** Reviewed buttonless WhatsApp notice templates; these tests never send. */
+async function approveNoticeTemplates(h: Harness,
+  purposes: WhatsappPolicy["templates"][number]["purpose"][]) {
+  const id = "notice-" + h.scope.senderId;
+  const template = {...(await h.read(h.templatePath))!, name: "event_notice",
+    buttonKinds: [], buttonLabels: [], buttonUrls: []};
+  await h.write("organizerMessageTemplates/" + id, template);
+  const policy = (await h.read(h.policyPath)) as WhatsappPolicy;
+  await h.write(h.policyPath, {...policy, templates: [...policy.templates,
+    ...purposes.map((purpose) => ({...policy.templates[0], purpose,
+      templateDocumentId: id, quickReplies: [], templateHash:
+        operationContentHash(whatsappTemplateSnapshot(template))}))]});
+}
 
 async function setup() {
   const fake = new ProgressFirestore();
@@ -122,8 +139,9 @@ test("post-event reader uses terminal completion for checked-in guests",
 
 test("trusted plan-change source publishes through the notice boundary",
   async () => {
-    const h = await rcsHarness(undefined, "plan-source",
-      ["catchEventRcs"], end);
+    const h = await harness(undefined, "plan-source",
+      ["organizerEventWhatsapp"], end);
+    await approveNoticeTemplates(h, ["planChanged"]);
     const attendee = {...contractFixture("event_attendee_doc"),
       eventId: h.context.eventId, organizerId: h.context.organizerId,
       status: "registered",
@@ -158,7 +176,7 @@ test("trusted plan-change source publishes through the notice boundary",
     assert.match(result.intent.body, /Second venue/);
   });
 
-async function configure(h: Awaited<ReturnType<typeof rcsHarness>>,
+async function configure(h: Awaited<ReturnType<typeof harness>>,
   workflowKind: "planChangeCommunication" | "postEventFollowUp",
   templateIntent: "planChange" | "followUp") {
   const store = new EventAssistanceSettingsStore(h.db, () => h.clock.now);
@@ -170,8 +188,9 @@ async function configure(h: Awaited<ReturnType<typeof rcsHarness>>,
       version: 1, setting: {kind: "enabled",
         authority: "executeWithinPolicy"}, config: {templateIntent,
         audience: "affectedGuests", maximumPerGuest: 1,
-        expiryMinutes: 30, delivery: {routes: [{routeId: "catchEventRcs",
-          senderId: h.rcsConfig.senderId}], policy: {maxAttempts: 2,
+        expiryMinutes: 30, delivery: {routes: [{
+          routeId: "organizerEventWhatsapp", senderId: h.scope.senderId}],
+        policy: {maxAttempts: 2,
           maxAttemptsPerRoute: 1, minimumRetrySeconds: 1}}}}}});
 }
 

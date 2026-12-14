@@ -4,7 +4,7 @@
   "additionalProperties": false,
   "$id": "https://catch.app/contracts/callables/get_event_message_preference_payload.schema.json",
   "title": "GetEventMessagePreferenceCallablePayload",
-  "description": "Review the verified guest's event-day preference on one channel. One callable for SMS, RCS and WhatsApp (issue #2494 step 2); it replaced the three per-channel callables.",
+  "description": "Review the verified guest's event-day preference on one channel. One callable per action (issue #2494 step 2). WhatsApp is the only live channel; sms and rcs stay accepted so released app builds get an empty or unavailable answer (#1060).",
   "required": [
     "channel",
     "request"
@@ -19,16 +19,13 @@
       ]
     },
     "request": {
-      "description": "The channel's own request, unchanged from its former per-channel callable.",
+      "description": "The channel's own request. For the retired sms and rcs channels, any object.",
       "anyOf": [
         {
-          "$ref": "./get_event_assistance_sms_preference_payload.schema.json"
-        },
-        {
-          "$ref": "./get_event_rcs_preference_payload.schema.json"
-        },
-        {
           "$ref": "./get_event_whatsapp_preference_payload.schema.json"
+        },
+        {
+          "$ref": "#/definitions/retiredChannelRequest"
         }
       ]
     }
@@ -48,7 +45,7 @@
       "then": {
         "properties": {
           "request": {
-            "$ref": "./get_event_assistance_sms_preference_payload.schema.json"
+            "$ref": "#/definitions/retiredChannelRequest"
           }
         }
       }
@@ -67,7 +64,7 @@
       "then": {
         "properties": {
           "request": {
-            "$ref": "./get_event_rcs_preference_payload.schema.json"
+            "$ref": "#/definitions/retiredChannelRequest"
           }
         }
       }
@@ -91,5 +88,11 @@
         }
       }
     }
-  ]
+  ],
+  "definitions": {
+    "retiredChannelRequest": {
+      "description": "SMS and RCS event-day messages retired (#1060). Released app builds still send their old per-channel request; the callable answers without reading more than the event and attendee ids.",
+      "type": "object"
+    }
+  }
 }

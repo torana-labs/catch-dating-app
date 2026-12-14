@@ -35,7 +35,7 @@ export function practicePlan(now: number): PracticePlan {
     destination: {kind: "fixedPlace", placeId: "meeting", lateEntry: "allowed"},
     materialKey: "venue-1", text: "Meet us at the practice venue.",
     validUntil: now + 7200000}, departureConfirmed: true,
-  responseDeadline: null, routes: ["organizerEventWhatsapp", "catchEventSms"],
+  responseDeadline: null, routes: ["organizerEventWhatsapp"],
   deliveryPolicy: {maxAttempts: 3, maxAttemptsPerRoute: 2,
     minimumRetrySeconds: 1}};
 }

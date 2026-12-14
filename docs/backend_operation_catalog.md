@@ -306,9 +306,11 @@ trigger could follow.
 reviews computed before a commit and checked again by it.
 
 **Read path decision (Nov 2026): server-trust, private source data.**
-`listEventMessagePreferences` (one callable for SMS, WhatsApp and RCS since
-issue #2494 step 2) is the discovery step of the consent review, over
-private permission history. `getOrganizerMessagingSetup` reads server-only
+`listEventMessagePreferences` (one callable per action since issue #2494
+step 2) is the discovery step of the consent review, over private permission
+history. WhatsApp is the only live channel: SMS and RCS event messages retired
+in #1060, and for released app builds the callable answers channel `sms` or
+`rcs` with an empty sender page. `getOrganizerMessagingSetup` reads server-only
 sender connections. `getOrganizerBillingStatus` moved to
 `hostOrganizerBillingViews` (#2306): the trigger copies only the trial length
 from the server-only commercial terms, with the trial's anchor, start and end
@@ -536,8 +538,11 @@ and the assistant settings to `programAssistantSettingViews`: the trigger
 copies only the display number, verified name, status and connection id, so
 provider ids and secrets stay on `organizerSenderConnections`.
 `getEventAssistanceRuntimeConfig` stays a callable: its sender picker pages
-Catch SMS and RCS senders with WhatsApp ones and computes each choice's
-availability for the event and a review hash.
+the organizer's WhatsApp senders and computes each choice's availability for
+the event and a review hash. `setEventAssistanceRuntimeConfig` drops the
+retired `catchEventSms` and `catchEventRcs` routes that released Host builds
+still send before it validates the input
+(`functions/src/eventSuccess/operations/retiredMessageRoutes.ts`).
 
 **Read path decision (Nov 2026, #1339, revised by #2306).** `listProgramGuests`
 moved to `programGuestDirectoryViews`: its trigger resolves phone numbers and
@@ -907,7 +912,7 @@ collections by owner decision (12 Nov 2026).
 | `eventSuccessConversationGraphs/{eventId_uid}` | Event Success conversation graph callables | Only the subject attendee may get the deterministic document. Hosts, other attendees, collection queries, and every direct client write are denied; Hosts receive only the numeric scorecard projection. |
 | `eventSuccessUnitOutcomes/{eventId}` | `recordEventSuccessUnitOutcomes` callable | Event Host get only. Lists, attendee reads, and every direct client write are denied. |
 | `eventSuccessStandings/{eventId}` | `recordEventSuccessUnitOutcomes` callable | Authorized Host, active participant, or ready external runtime identity may get the event projection. Lists and every direct client write are denied. |
-| `eventInviteLinkSecrets`, `eventInviteTouches`, `eventShareIntents`, `eventInviteAttributions` | Invite bearer-token, measurement and verified-fact attribution callables/triggers | Server-only. Touch and intent evidence use TTL; raw tokens and immutable attribution facts are never directly exposed. |
+| `eventInviteLinkSecrets`, `eventInviteTouches`, `eventInviteAttributions` | Invite bearer-token, measurement and verified-fact attribution callables/triggers | Server-only. Touch evidence uses TTL; raw tokens and immutable attribution facts are never directly exposed. |
 | `organizerAudienceSummaries/{organizerId}` | Audience projection and CRM summary callable | Server-only. Summaries expose only authorized aggregate responses; the projection's redelivery receipts are `commandReceipts` entries. |
 | `organizerClaimRequests/{requestId}` / `scheduleLocks/{lockId}` | Organizer claim callables; event publication, schedule edit, booking and waitlist callables (organizer locks `organizer_{organizerId}_{slot}`, user locks `user_{uid}_{slot}`) | Server-only; direct client reads/writes denied. |
 | `organizers/{organizerId}` writes | Organizer create/update/archive/delete, admin publishing, and projection triggers | Public read; direct client writes denied. |

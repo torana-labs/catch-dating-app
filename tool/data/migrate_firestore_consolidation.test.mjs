@@ -7,7 +7,7 @@ import test from "node:test";
 import {
   MIGRATIONS, migrationsByName, preReceiptHostLeadId,
 } from "./lib/firestore_consolidation_migrations.mjs";
-import {createFunctionsRequire} from "../lib/repo_paths.mjs";
+import {createFunctionsRequire, fromRepo} from "../lib/repo_paths.mjs";
 import {applyMigrationPlan, planMigration, writePlanBackup} from "./lib/copy_forward.mjs";
 
 const scheduleLocks = MIGRATIONS.find((migration) => migration.name === "schedule-locks");
@@ -1722,44 +1722,18 @@ test("unknown migration names are rejected", () => {
 test("contact-permissions-events builds the documents the live writers write", async () => {
   const migration = MIGRATIONS.find((entry) => entry.name === "contact-permissions-events");
   const load = createFunctionsRequire();
-  const {ProgressFirestore} = load("./lib/eventSuccess/operations/groupProgressTestFixtures.js");
-  const {SmsPreferenceStore} = load("./lib/eventSuccess/operations/smsPreferenceStore.js");
-  const {SMS_CONSENT_VERSION, CATCH_EVENT_SMS_SENDER_ID} =
-    load("./lib/eventSuccess/operations/smsConsent.js");
+  // SMS and RCS event messages retired (#1060); the live WhatsApp writer
+  // grants through the shared fixture and records both the old and new rows.
+  const {harness} = load("./lib/eventSuccess/operations/whatsappTestHarness.js");
   const {preferenceId} = load("./lib/events/approvalNotifications/model.js");
-  const start = Date.parse("2026-09-07T12:00:00Z");
-  const live = new ProgressFirestore();
-  live.write("events/event-one", {organizerId: "organizer-one", status: "active",
-    name: "Test event", endTime: {seconds: (start + 3_600_000) / 1000, nanoseconds: 0}});
-  live.write("eventAttendees/attendee-one", {organizerId: "organizer-one",
-    eventId: "event-one", linkedUid: "guest-one", phoneE164: "+919999999999",
-    status: "registered", createdAt: {seconds: start / 1000, nanoseconds: 5}});
-  live.write(`eventAssistanceSmsSenders/${CATCH_EVENT_SMS_SENDER_ID}`, {
-    schemaVersion: 1, senderId: CATCH_EVENT_SMS_SENDER_ID, revision: 1,
-    provider: "gupshup", senderIdentity: "catchPlatform", country: "IN",
-    status: "ready", mask: "CATCHS", principalEntityId: "12345",
-    credentialVersion: "projects/catchdates-dev/secrets/EVENT_SMS/versions/1",
-    activation: {useCaseApprovalId: "fixture-approval",
-      senderApprovalId: "fixture-header", approvedAt: start - 1000,
-      validUntil: start + 86_400_000},
-    maxSegments: 3, quote: {revision: 1, currency: "INR",
-      maxMicrosPerSegment: 500_000, validUntil: start + 86_400_000},
-    templates: [{templateId: "fixture", revision: 1, purpose: "joiningUpdate",
-      dltTemplateId: "123456", status: "approved", parts: [
-        {kind: "variable", name: "instruction", maxCharacters: 150},
-        {kind: "literal", text: " Reply: "},
-        {kind: "variable", name: "responseUrl", maxCharacters: 160}]}]});
-  // The live writer grants SMS and records both the old and the new rows.
-  const store = new SmsPreferenceStore(live, () => start);
-  const actor = {uid: "guest-one", phone: "+919999999999"};
-  const scope = {eventId: "event-one", attendeeId: "attendee-one"};
-  const view = (await store.get(actor, scope)).view;
-  const result = await store.set(actor, {...scope, requestId: "grant-1",
-    expectedRevision: null, expectedReviewHash: view.reviewHash,
-    decision: {kind: "grant", copyVersion: SMS_CONSENT_VERSION}});
-  assert.equal(result.outcome, "applied");
+  // The fixture reads contract files relative to functions/.
+  const cwd = process.cwd();
+  process.chdir(fromRepo("functions"));
+  const h = await harness().finally(() => process.chdir(cwd));
+  const start = h.clock.now;
+  const live = h.fake;
   const written = Object.fromEntries(live.entries());
-  const eventPath = "users/guest-one/contactPermissions/event_event-one";
+  const eventPath = `users/${h.actor.uid}/contactPermissions/event_${h.context.eventId}`;
   assert.ok(written[eventPath]);
   // An approval choice with no event-day permission beside it.
   const choice = {eventId: "event-two", organizerId: "organizer-one", uid: "guest-two",
@@ -1785,7 +1759,7 @@ test("contact-permissions-events builds the documents the live writers write", a
     item && typeof item === "object" && typeof item._seconds === "number" ?
       item._seconds * 1000 + Math.floor(item._nanoseconds / 1e6) : item));
   assert.deepEqual(millis(db.data[eventPath]), millis(written[eventPath]));
-  const receiptId = written[eventPath].grants["sms:eventService"].receiptId;
+  const receiptId = written[eventPath].grants["whatsapp:eventService"].receiptId;
   assert.deepEqual(millis(db.data[`contactPermissionReceipts/${receiptId}`]),
     millis(written[`contactPermissionReceipts/${receiptId}`]));
   const alone = db.data["users/guest-two/contactPermissions/event_event-two"];
@@ -1799,8 +1773,8 @@ test("contact-permissions-events builds the documents the live writers write", a
   assert.equal(again.totals.toCreate, 0);
   assert.equal(again.totals.conflicts, 0);
   const stale = millis(db.data[eventPath]);
-  db.data[eventPath].grants["sms:eventService"] = {
-    ...db.data[eventPath].grants["sms:eventService"], updatedAt: {
+  db.data[eventPath].grants["whatsapp:eventService"] = {
+    ...db.data[eventPath].grants["whatsapp:eventService"], updatedAt: {
       toMillis: () => start - 1}};
   const conflicted = await planMigration(db, migration);
   assert.equal(conflicted.totals.conflicts, 1);

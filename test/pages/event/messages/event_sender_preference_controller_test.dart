@@ -461,7 +461,7 @@ void main() {
   }
 
   test(
-    'WhatsApp and RCS remain independently operable for the same participant',
+    'WhatsApp scopes for two events remain independently operable',
     () async {
       final repository = SenderTestRepository();
       final auth = StreamController<String?>.broadcast();
@@ -478,11 +478,14 @@ void main() {
         await auth.close();
       });
       final waScope = senderScope(EventSenderChannel.whatsapp);
-      final rcsScope = senderScope(EventSenderChannel.rcs);
+      final otherScope = senderScope(
+        EventSenderChannel.whatsapp,
+        eventId: 'event-2',
+      );
       final wa = eventSenderPreferenceControllerProvider(waScope);
-      final rcs = eventSenderPreferenceControllerProvider(rcsScope);
+      final other = eventSenderPreferenceControllerProvider(otherScope);
       container.listen(wa, (_, _) {});
-      container.listen(rcs, (_, _) {});
+      container.listen(other, (_, _) {});
       auth.add('guest-1');
       await repository.waitForPages(2);
       for (final page in repository.pages) {
@@ -495,18 +498,18 @@ void main() {
       await container.pump();
       final waReview =
           (container.read(wa) as EventSenderPreferenceReady).review!;
-      final rcsReview =
-          (container.read(rcs) as EventSenderPreferenceReady).review!;
+      final otherReview =
+          (container.read(other) as EventSenderPreferenceReady).review!;
       await expectLater(
-        container.read(rcs.notifier).enable(waReview),
+        container.read(other.notifier).enable(waReview),
         throwsA(isA<ValidationException>()),
       );
       final waSave = container.read(wa.notifier).enable(waReview);
-      final rcsSave = container.read(rcs.notifier).enable(rcsReview);
-      expect(
-        repository.writes.map((w) => w.change.snapshot.scope.channel).toSet(),
-        {EventSenderChannel.whatsapp, EventSenderChannel.rcs},
-      );
+      final otherSave = container.read(other.notifier).enable(otherReview);
+      expect(repository.writes.map((w) => w.change.snapshot.scope).toSet(), {
+        waScope,
+        otherScope,
+      });
       final failure = expectLater(waSave, throwsA(isA<NetworkException>()));
       repository.writes.first.result.completeError(
         const NetworkException('unavailable', 'Lost reply'),
@@ -515,13 +518,13 @@ void main() {
         senderApplied(repository.writes.last.change),
       );
       await failure;
-      await rcsSave;
+      await otherSave;
       expect(
         (container.read(wa) as EventSenderPreferenceReady).canRetry,
         isTrue,
       );
       expect(
-        (container.read(rcs) as EventSenderPreferenceReady).canDisable,
+        (container.read(other) as EventSenderPreferenceReady).canDisable,
         isTrue,
       );
     },

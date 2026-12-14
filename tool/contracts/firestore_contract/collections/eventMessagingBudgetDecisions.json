@@ -13,7 +13,7 @@
   ],
   "migrationNotes": [
     "Stores a revision-fenced finance decision bound to current runtime, sender, budget-source and setup-review hashes.",
-    "The Finance review callable returns a bounded current decision summary without exposing credentials or private RCS agent identity.",
+    "The Finance review callable returns a bounded current decision summary without exposing credentials or private sender identity.",
     "The record has a literal decision-only effect and grants no spending, dispatch, provider or activation authority."
   ]
 }

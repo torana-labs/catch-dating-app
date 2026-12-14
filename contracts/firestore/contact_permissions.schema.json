@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://catch.app/contracts/firestore/contact_permissions.schema.json",
   "title": "ContactPermissionDocument",
-  "description": "Server-owned answer to whether one sender may message this person, stored at users/{uid}/contactPermissions/{senderKey}: senderKey is catch, organizer_{organizerId} or event_{eventId}. grants holds one explicit answer per channel:purpose, each bound to the receipt in contactPermissionReceipts that proves it and, for an opt-in, to the phone number it was given for. granted lists the keys that are effective now. No document, or no key, means no consent. Every consent decision rewrites it in the transaction that records the decision's receipt (issue #2460). An event document (issue #2494) holds the event-day sms, rcs and whatsapp grants, one per channel and bound to one roster row, one sender identity and one number until it expires, plus the approval-notification choices; its expiresAt, the latest grant expiry, is the field a TTL policy deletes it by.",
+  "description": "Server-owned answer to whether one sender may message this person, stored at users/{uid}/contactPermissions/{senderKey}: senderKey is catch, organizer_{organizerId} or event_{eventId}. grants holds one explicit answer per channel:purpose, each bound to the receipt in contactPermissionReceipts that proves it and, for an opt-in, to the phone number it was given for. granted lists the keys that are effective now. No document, or no key, means no consent. Every consent decision rewrites it in the transaction that records the decision's receipt (issue #2460). An event document (issue #2494) holds the event-day whatsapp grant (SMS and RCS retired in #1060), bound to one roster row, one sender identity and one number until it expires, plus the approval-notification choices; its expiresAt, the latest grant expiry, is the field a TTL policy deletes it by.",
   "type": "object",
   "additionalProperties": false,
   "x-firestore-collection": "contactPermissions",
@@ -37,8 +37,6 @@
         "whatsapp:marketing": {"$ref": "#/definitions/grant"},
         "whatsapp:followerUpdates": {"$ref": "#/definitions/grant"},
         "sms:marketing": {"$ref": "#/definitions/grant"},
-        "sms:eventService": {"$ref": "#/definitions/eventServiceGrant"},
-        "rcs:eventService": {"$ref": "#/definitions/eventServiceGrant"},
         "whatsapp:eventService": {"$ref": "#/definitions/eventServiceGrant"},
         "phone:bookingUpdates": {"$ref": "#/definitions/phoneBookingUpdatesGrant"},
         "email:bookingUpdates": {"$ref": "#/definitions/emailBookingUpdatesGrant"}
@@ -69,8 +67,6 @@
         "whatsapp:marketing",
         "whatsapp:followerUpdates",
         "sms:marketing",
-        "sms:eventService",
-        "rcs:eventService",
         "whatsapp:eventService",
         "phone:bookingUpdates",
         "email:bookingUpdates"
@@ -169,12 +165,12 @@
         "revision": {"type": "integer", "minimum": 1, "maximum": 9007199254740991},
         "senderId": {
           "$ref": "../shared/event_common.schema.json#/definitions/documentId",
-          "description": "The sender the guest saw: the SMS sender id, the organiser's WhatsApp sender connection or the RCS sender."
+          "description": "The sender the guest saw: the organiser's WhatsApp sender connection."
         },
         "senderIdentityHash": {
           "type": "string",
           "pattern": "^[a-f0-9]{64}$",
-          "description": "Hash of the displayed sender identity, never of credentials. WhatsApp and RCS use their existing sender hashes; SMS hashes its route and sender id."
+          "description": "Hash of the displayed sender identity, never of credentials: the WhatsApp sender hash."
         },
         "attendeeId": {"$ref": "../shared/event_common.schema.json#/definitions/documentId"},
         "attendeeGeneration": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
@@ -206,38 +202,11 @@
                 "senderHash": {
                   "type": "string",
                   "pattern": "^[a-f0-9]{64}$",
-                  "description": "WhatsApp and RCS: the sender identity hash the guest accepted."
-                },
-                "reviewHash": {
-                  "type": "string",
-                  "pattern": "^[a-f0-9]{64}$",
-                  "description": "RCS: the review the guest accepted."
-                },
-                "reviewedStopHash": {
-                  "anyOf": [{"type": "string", "pattern": "^[a-f0-9]{64}$"}, {"type": "null"}],
-                  "description": "RCS: the conversation STOP the guest reviewed, if any."
+                  "description": "The WhatsApp sender identity hash the guest accepted."
                 }
               }
             }
           ]
-        },
-        "rcs": {
-          "type": "object",
-          "additionalProperties": false,
-          "description": "RCS grants only.",
-          "required": ["sourceGeneration", "subscriptionId", "sender"],
-          "properties": {
-            "sourceGeneration": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
-            "subscriptionId": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 180,
-              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
-            },
-            "sender": {
-              "$ref": "../shared/event_assistance_rcs_consent.schema.json#/definitions/Sender"
-            }
-          }
         },
         "whatsapp": {
           "type": "object",
@@ -324,8 +293,6 @@
           "grants": {
             "propertyNames": {
               "enum": [
-                "sms:eventService",
-                "rcs:eventService",
                 "whatsapp:eventService",
                 "phone:bookingUpdates",
                 "email:bookingUpdates"
@@ -335,8 +302,6 @@
           "granted": {
             "items": {
               "enum": [
-                "sms:eventService",
-                "rcs:eventService",
                 "whatsapp:eventService",
                 "phone:bookingUpdates",
                 "email:bookingUpdates"

@@ -51,15 +51,12 @@
             "eventAssistanceMemberships",
             "eventAssistanceMessages",
             "eventAssistanceRuntimeConfigs",
-            "eventAssistanceSmsSenders",
             "organizerSenderConnections",
             "eventAssistanceWhatsappPolicies",
             "organizerMessageTemplates",
             "organizerWhatsappEndpointStops",
             "organizerContactChannelStates",
             "eventStaffGrants",
-            "eventAssistanceRcsSenders",
-            "eventAssistanceRcsSubscriptions",
             "eventAssistancePermissions",
             "eventAssistanceBudgets",
             "contactPermissions"
@@ -138,9 +135,7 @@
             "routeId": {
               "type": "string",
               "enum": [
-                "catchEventSms",
-                "organizerEventWhatsapp",
-                "catchEventRcs"
+                "organizerEventWhatsapp"
               ]
             },
             "senderId": {
@@ -167,24 +162,6 @@
             "recipientEndpointId": {
               "type": "string",
               "pattern": "^whatsapp:[a-f0-9]{64}$"
-            }
-          }
-        },
-        {
-          "type": "object",
-          "additionalProperties": false,
-          "required": [
-            "kind",
-            "subscriptionId"
-          ],
-          "properties": {
-            "kind": {
-              "type": "string",
-              "const": "rcsSubscription"
-            },
-            "subscriptionId": {
-              "type": "string",
-              "pattern": "^rcs-subscription:[a-f0-9]{64}$"
             }
           }
         }

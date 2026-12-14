@@ -168,8 +168,6 @@
     "routeId": {
       "type": "string",
       "enum": [
-        "catchEventSms",
-        "catchEventRcs",
         "organizerEventWhatsapp"
       ]
     },
@@ -339,7 +337,6 @@
                 "paused",
                 "expired",
                 "currencyChanged",
-                "agentChanged",
                 "exhausted",
                 null
               ]

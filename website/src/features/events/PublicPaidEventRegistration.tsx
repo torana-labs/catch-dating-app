@@ -29,8 +29,6 @@ import {
 import {publicCheckoutFlowCopy as flow} from "../../content/publicCheckout";
 import {usePendingRequestNavigationBlocked} from "../../shared/pendingRequest";
 import {Form} from "../../shared/ui/primitives";
-import { EventSmsPreferencePanel } from "../eventMessaging/EventSmsPreferencePanel";
-import { EventRcsPreferencesPanel } from "../eventMessaging/EventRcsPreferencesPanel";
 import { EventWhatsappPreferencesPanel } from "../eventMessaging/EventWhatsappPreferencesPanel";
 import {checkoutPlaces, MAX_CHECKOUT_PLACES, type CheckoutPlaceFields} from "./checkoutPlaces";
 import {phoneFieldCopy} from "@content/phoneField";
@@ -345,11 +343,7 @@ export function PublicPaidRegistrationView(c: CheckoutView) {
             )}
           </CatchStack>
           {admission && !cancellationReview ? (
-            <>
-              <EventSmsPreferencePanel eventId={admission.eventId} attendeeId={admission.attendeeId} />
-              <EventRcsPreferencesPanel eventId={admission.eventId} attendeeId={admission.attendeeId} />
-              <EventWhatsappPreferencesPanel eventId={admission.eventId} attendeeId={admission.attendeeId} />
-            </>
+            <EventWhatsappPreferencesPanel eventId={admission.eventId} attendeeId={admission.attendeeId} />
           ) : null}
         </>
       )}

@@ -866,48 +866,6 @@
       "recordReferences": false
     },
     {
-      "id": "functions.reference.sms",
-      "sourcePaths": [
-        "functions/src/eventSuccess/operations/gupshupSmsProvider.ts"
-      ],
-      "owner": "event-assistance",
-      "credentialClass": "provider-envelope",
-      "consumers": [
-        "onAssistanceMessageChanged",
-        "onAssistanceWorkChanged",
-        "evaluateDueEventAssistanceWork"
-      ],
-      "binding": {
-        "kind": "record",
-        "exactReference": "same-project-numeric",
-        "identity": "observed-function-service-account"
-      },
-      "activationPolicy": "per-record-runtime-authority",
-      "rotationCompatibility": "provider-overlap",
-      "recordReferences": true
-    },
-    {
-      "id": "functions.reference.rcs",
-      "sourcePaths": [
-        "functions/src/eventSuccess/operations/rcsCredentialStore.ts"
-      ],
-      "owner": "event-assistance",
-      "credentialClass": "provider-private-key",
-      "consumers": [
-        "onAssistanceMessageChanged",
-        "onAssistanceWorkChanged",
-        "evaluateDueEventAssistanceWork"
-      ],
-      "binding": {
-        "kind": "record",
-        "exactReference": "same-project-numeric",
-        "identity": "observed-function-service-account"
-      },
-      "activationPolicy": "per-record-runtime-authority",
-      "rotationCompatibility": "provider-overlap",
-      "recordReferences": true
-    },
-    {
       "id": "functions.reference.instagram-access-token",
       "sourcePaths": [
         "functions/src/organizers/instagramAccessTokenStore.ts"
@@ -926,29 +884,6 @@
       "activationPolicy": "per-record-runtime-authority",
       "rotationCompatibility": "provider-overlap",
       "recordReferences": true
-    },
-    {
-      "id": "functions.reference.rcs-webhook",
-      "sourcePaths": [
-        "functions/src/eventSuccess/operations/rcsWebhookKeyStore.ts"
-      ],
-      "owner": "event-assistance",
-      "credentialClass": "webhook-keyring",
-      "consumers": [
-        "eventAssistanceRcsWebhook"
-      ],
-      "binding": {
-        "kind": "parameter",
-        "exactReference": "same-project-numeric",
-        "identity": "observed-function-service-account",
-        "parameter": "EVENT_ASSISTANCE_RCS_WEBHOOK_KEY_VERSION",
-        "optional": true,
-        "secret": "EVENT_ASSISTANCE_RCS_WEBHOOK_KEYS",
-        "enabledParameter": "EVENT_ASSISTANCE_RCS_WEBHOOK_ENABLED"
-      },
-      "activationPolicy": "blank-current-reference-unconfigured",
-      "rotationCompatibility": "retained-signing-keys",
-      "recordReferences": false
     },
     {
       "id": "functions.reference.organizer-provider",

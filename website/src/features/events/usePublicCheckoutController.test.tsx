@@ -9,8 +9,6 @@ vi.mock("../../analytics", async (importOriginal) => ({...await importOriginal<t
   trackCheckoutOpened: api.checkoutOpened, trackBookingConfirmed: api.bookingConfirmed}));
 vi.mock("../../firebase", () => ({managePublicEventCheckout: api.call, watchPublicFormAuthState: api.watch, beginPublicEventPhoneVerification: api.otp, signOutGuestUser: api.signOut}));
 vi.mock("../../shared/payments/razorpayCheckout", () => ({openRazorpayCheckout: api.open}));
-vi.mock("../eventMessaging/EventSmsPreferencePanel", () => ({EventSmsPreferencePanel: () => null}));
-vi.mock("../eventMessaging/EventRcsPreferencesPanel", () => ({EventRcsPreferencesPanel: () => null}));
 vi.mock("../eventMessaging/EventWhatsappPreferencesPanel", () => ({EventWhatsappPreferencesPanel: () => null}));
 import {organizerPaymentsNotReady, usePublicCheckoutController} from "./usePublicCheckoutController";
 import {PublicPaidEventRegistration} from "./PublicPaidEventRegistration";

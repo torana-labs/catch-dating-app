@@ -6,8 +6,6 @@ test("the route registry covers every supported communication route", () => {
   assert.deepEqual(Object.keys(communicationRoutes).sort(), [
     "catchChat",
     "catchEventAnnouncement",
-    "catchEventRcs",
-    "catchEventSms",
     "catchProgramActivity",
     "catchWhatsapp",
     "organizerEventWhatsapp",
@@ -59,8 +57,6 @@ test("every route declares audience, reply, and scheduling semantics", () => {
       "organizerFollowers",
       "organizerFollowers",
       "eventRoster",
-      "eventRoster",
-      "eventRoster",
       "programGuests",
       "programGuests",
     ],
@@ -81,19 +77,16 @@ test("every route declares audience, reply, and scheduling semantics", () => {
 });
 
 test("automated event routes preserve service and sender boundaries", () => {
-  for (const route of [communicationRoutes.catchEventSms,
-    communicationRoutes.catchEventRcs,
-    communicationRoutes.organizerEventWhatsapp]) {
-    assert.equal(route.consentScope, "eventService");
-    assert.equal(route.audienceScope, "eventRoster");
-    assert.equal(route.requiresHostFinalSend, false);
-    assert.equal(route.supportsScheduling, false);
-  }
-  assert.equal(communicationRoutes.catchEventSms.supportsReplies, false);
-  assert.equal(communicationRoutes.organizerEventWhatsapp.senderIdentity,
-    "organizerManaged");
-  assert.equal(communicationRoutes.catchEventSms.senderIdentity,
-    "catchPlatform");
+  const route = communicationRoutes.organizerEventWhatsapp;
+  assert.equal(route.consentScope, "eventService");
+  assert.equal(route.audienceScope, "eventRoster");
+  assert.equal(route.requiresHostFinalSend, false);
+  assert.equal(route.supportsScheduling, false);
+  assert.equal(route.senderIdentity, "organizerManaged");
+  const eventServiceRoutes = Object.values(communicationRoutes)
+    .filter((candidate) => candidate.deliveryMode === "eventService")
+    .map((candidate) => candidate.id);
+  assert.deepEqual(eventServiceRoutes, ["organizerEventWhatsapp"]);
 });
 
 test("program routes keep separate authority from event and campaign routes",

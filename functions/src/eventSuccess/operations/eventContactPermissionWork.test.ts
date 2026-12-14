@@ -31,10 +31,10 @@ const change = (before: EventContactPermission["grants"] | null,
 
 test("a changed channel grant wakes its roster row only", () => {
   const changes = eventContactSourceChanges(change(
-    {"sms:eventService": grant("attendee-1", 1),
-      "rcs:eventService": grant("attendee-1", 1)},
-    {"sms:eventService": grant("attendee-1", 2),
-      "rcs:eventService": grant("attendee-1", 1)}));
+    {"whatsapp:eventService": grant("attendee-1", 1),
+      "phone:bookingUpdates": booking("optedIn")},
+    {"whatsapp:eventService": grant("attendee-1", 2),
+      "phone:bookingUpdates": booking("optedOut")}));
   assert.equal(changes.length, 1);
   assert.equal(changes[0].source.collection, "contactPermissions");
   assert.equal(changes[0].source.documentId, "event_event-1");
@@ -53,10 +53,10 @@ test("approval choices and unchanged grants wake no live work", () => {
 
 test("a deleted document wakes every grant it held", () => {
   const changes = eventContactSourceChanges(change(
-    {"sms:eventService": grant("attendee-1", 1),
-      "whatsapp:eventService": grant("attendee-2", 1)}, null));
+    {"whatsapp:eventService": grant("attendee-2", 1),
+      "phone:bookingUpdates": booking("optedIn")}, null));
   assert.deepEqual(changes.map((item) =>
     sourceWakeScopes(item)[0]).map((scope) =>
     "attendeeId" in scope ? scope.attendeeId : null),
-  ["attendee-1", "attendee-2"]);
+  ["attendee-2"]);
 });

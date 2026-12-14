@@ -333,7 +333,7 @@ can move a section:
 - `event_assistance_*` goes to P3.4 live (the `LiveNeeds` board). Its twins in
   `lib/event_rehearsal` go to P5 events with the rest of Rehearsal.
 - `event_attendance_*` goes to P5 events (`EventAttendance`), not the door.
-- Attendee message consent (`event_sms_preference`, `event_sender_preference`,
+- Attendee message consent (`event_sender_preference`,
   `event_message_preferences`) goes to P6 live.
 - Rotation, pod and reveal controls go to P5 live/formats; the rest of the host
   console stays in P3.4.
@@ -3511,7 +3511,7 @@ Layout only, deleted with the screen:
 **`test/pages/event/event_share_card_test.dart`** — behaviour · subject `lib/pages/event/event_share_card.dart` · decided by rules
 
 - `parts` exports an event invite as a png with the event link
-- `parts` uses a personal invite URL and records only share intent
+- `parts` uses a personal invite URL
 
 **`test/events/event_viewer_state_provider_test.dart`** — behaviour · subject `lib/pages/event/widgets/event_detail_dock.dart`, `lib/contexts/bookings/actions/event_booking_controller.dart` · decided by rules
 
@@ -3823,7 +3823,7 @@ Layout only, deleted with the screen:
 - `action` account A to B to A fences old pages, changes and navigation callbacks
 - `action` auth errors discard an uncertain review after the sheet closes
 - `action` read failures and backward views cannot reuse a prior checkbox callback
-- `action` WhatsApp and RCS remain independently operable for the same participant
+- `action` WhatsApp scopes for two events remain independently operable
 
 **`test/event_success/event_sender_preference_receipt_test.dart`** — behaviour · subject `lib/pages/event/messages/event_sender_preference_controller.dart` · decided by rules
 
@@ -3831,23 +3831,6 @@ Layout only, deleted with the screen:
 - `action` a selected sender read cannot expose a different sender
 - `action` the state owner rejects an applied receipt with wrong {wrong}
 - `action` retry is actionable as soon as its uncertain state is visible
-
-**`test/event_success/event_sms_preference_controller_test.dart`** — behaviour · subject `lib/event_success/presentation/event_sms_preference_controller.dart` · decided by rules
-
-- `action` loading, read errors, refresh and sign-out expose no old review
-- `action` repeated taps share one request and no preference changes optimistically
-- `action` uncertainty permits only an identical retry, including after resume
-- `action` same-revision conflict requires the returned review and a new request
-- `action` definite rejection requires a read; malformed replies remain uncertain
-- `action` old account reads and writes cannot replace current participant state
-- `action` authentication errors discard pending choices before the same UID returns
-- `action` inactive offers hide but existing grants retain withdrawal
-- `action` different attendees have independent state and refresh scope
-- `action` a submitted preference remains tracked when its observer is dismissed
-- `action` an uncertain SMS decision survives closing and reopening its sheet
-- `action` a detached SMS retry cannot survive {transition}
-- `action` the state owner rejects a receipt from a different participant
-- `action` a retry from the error state receives a fresh active future
 
 **`test/event_success/event_success_companion_launcher_test.dart`** — behaviour · subject `lib/event_success/event_success_companion_launcher.dart` · decided by rules
 

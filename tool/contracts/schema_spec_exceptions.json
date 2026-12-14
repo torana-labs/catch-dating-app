@@ -4,9 +4,7 @@
     "shared",
     "storage"
   ],
-  "specsInHelperDirectories": [
-    "shared/event_assistance_rcs_capability.schema.json"
-  ],
+  "specsInHelperDirectories": [],
   "notGenerated": [
     "callable_responses/admin_list_action_executions_response.schema.json",
     "callable_responses/get_sales_partner_preparation_response.schema.json",
@@ -106,17 +104,8 @@
   },
   "typeOutputs": {
     "AdminBuildSalesOutreachInputPayload": "functions/src/shared/generated/adminSalesIntelligenceDraftCallablePayload.ts",
-    "EventAssistanceRcsCallbackIdentityDocument": "functions/src/shared/generated/eventAssistanceRcsCallbackIdentity.ts",
-    "EventRcsPreferenceCallableResponse": "functions/src/shared/generated/eventRcsPreferenceOutput.ts",
-    "EventRcsWithdrawalCallableResponse": "functions/src/shared/generated/eventRcsWithdrawalOutput.ts",
-    "GetEventRcsPreferenceCallablePayload": "functions/src/shared/generated/getEventRcsPreferenceInput.ts",
-    "GetEventRcsWithdrawalCallablePayload": "functions/src/shared/generated/getEventRcsWithdrawalInput.ts",
     "JoinWaitlistHTTPRequest": "functions/src/shared/generated/joinWaitlistHttpRequest.ts",
     "JoinWaitlistHTTPResponse": "functions/src/shared/generated/joinWaitlistHttpResponse.ts",
-    "ListEventRcsPreferencesCallablePayload": "functions/src/shared/generated/listEventRcsPreferencesInput.ts",
-    "ListEventRcsPreferencesCallableResponse": "functions/src/shared/generated/listEventRcsPreferencesOutput.ts",
-    "ListEventSmsPreferencesCallablePayload": "functions/src/shared/generated/listEventSmsPreferencesInput.ts",
-    "ListEventSmsPreferencesCallableResponse": "functions/src/shared/generated/listEventSmsPreferencesOutput.ts",
     "ListEventWhatsappPreferencesCallablePayload": "functions/src/shared/generated/listEventWhatsappPreferencesInput.ts",
     "ListEventWhatsappPreferencesCallableResponse": "functions/src/shared/generated/listEventWhatsappPreferencesOutput.ts",
     "OperationRun": "functions/src/shared/generated/operationRunContract.ts",
@@ -128,9 +117,7 @@
     "SalesIntelligenceClauseDocument": "functions/src/shared/generated/salesIntelligenceClausesDocument.ts",
     "SalesIntelligencePolicyDocument": "functions/src/shared/generated/salesIntelligencePoliciesDocument.ts",
     "SalesIntelligenceReceiptDocument": "functions/src/shared/generated/salesIntelligenceReceiptsDocument.ts",
-    "SalesIntelligenceScoreSnapshotDocument": "functions/src/shared/generated/salesIntelligenceScoreSnapshotsDocument.ts",
-    "SetEventRcsPreferenceCallablePayload": "functions/src/shared/generated/setEventRcsPreferenceInput.ts",
-    "WithdrawEventRcsCallablePayload": "functions/src/shared/generated/withdrawEventRcsInput.ts"
+    "SalesIntelligenceScoreSnapshotDocument": "functions/src/shared/generated/salesIntelligenceScoreSnapshotsDocument.ts"
   },
   "additionalTypeOutputDirectories": {
     "admin/src/generated/contracts": [
@@ -294,19 +281,11 @@
     ],
     "website/src/shared/contracts/generated": [
       "EventAssistanceGuestViewCallableResponse",
-      "EventAssistanceSmsPreferenceCallableResponse",
-      "EventAssistanceSmsWithdrawalCallableResponse",
       "EventGuestEntryDocument",
-      "EventRcsPreferenceCallableResponse",
-      "EventRcsWithdrawalCallableResponse",
       "EventRehearsalGuestBootstrapCallableResponse",
       "EventWhatsappPreferenceCallableResponse",
       "EventWhatsappWithdrawalCallableResponse",
       "GetEventAssistanceGuestViewCallablePayload",
-      "GetEventAssistanceSmsPreferenceCallablePayload",
-      "GetEventAssistanceSmsWithdrawalCallablePayload",
-      "GetEventRcsPreferenceCallablePayload",
-      "GetEventRcsWithdrawalCallablePayload",
       "GetEventRehearsalGuestBootstrapCallablePayload",
       "GetEventWhatsappPreferenceCallablePayload",
       "GetEventWhatsappWithdrawalCallablePayload",
@@ -317,10 +296,6 @@
       "JoinWaitlistHTTPResponse",
       "ListingRequestHTTPRequest",
       "ListingRequestHTTPResponse",
-      "ListEventRcsPreferencesCallablePayload",
-      "ListEventRcsPreferencesCallableResponse",
-      "ListEventSmsPreferencesCallablePayload",
-      "ListEventSmsPreferencesCallableResponse",
       "ListEventWhatsappPreferencesCallablePayload",
       "ListEventWhatsappPreferencesCallableResponse",
       "ManageEventApprovalNotificationsCallablePayload",
@@ -328,16 +303,12 @@
       "ManagePublicEventCheckoutCallablePayload",
       "ManagePublicEventCheckoutCallableResponse",
       "ProgramHouseholdRsvpViewCallableResponse",
-      "SetEventAssistanceSmsPreferenceCallablePayload",
-      "SetEventRcsPreferenceCallablePayload",
       "SetEventWhatsappPreferenceCallablePayload",
       "SubmitEventAssistanceGuestChoiceCallablePayload",
       "SubmitEventAssistanceGuestChoiceCallableResponse",
       "SubmitEventRehearsalGuestActionCallablePayload",
       "SubmitProgramHouseholdRsvpCallablePayload",
       "SubmitProgramHouseholdRsvpCallableResponse",
-      "WithdrawEventAssistanceSmsCallablePayload",
-      "WithdrawEventRcsCallablePayload",
       "WithdrawEventWhatsappCallablePayload"
     ]
   }

@@ -13,13 +13,7 @@ void main() {
         'reviewed grants and original-binding withdrawals match canonical schemas',
         () {
           final schema = JsonSchema.create(
-            channel == EventSenderChannel.whatsapp
-                ? contractSchema('SetEventWhatsappPreferenceCallablePayload')
-                : channel == EventSenderChannel.sms
-                ? contractSchema(
-                    'SetEventAssistanceSmsPreferenceCallablePayload',
-                  )
-                : contractSchema('SetEventRcsPreferenceCallablePayload'),
+            contractSchema('SetEventWhatsappPreferenceCallablePayload'),
           );
           final grant = senderView(scope).prepareChange(
             requestId: 'grant-1',
@@ -41,11 +35,9 @@ void main() {
           expect(grant.toJson()['decision'], {
             'kind': 'grant',
             'copyVersion': 'catch-event-service-${channel.name}-v1',
-            if (channel != EventSenderChannel.sms) 'reviewHash': 'a' * 64,
-            if (channel == EventSenderChannel.whatsapp) ...{
-              'senderHash': 'b' * 64,
-              'stopRecordHash': null,
-            },
+            'reviewHash': 'a' * 64,
+            'senderHash': 'b' * 64,
+            'stopRecordHash': null,
           });
         },
       );
@@ -54,18 +46,9 @@ void main() {
         'typed states preserve disabled sender withdrawal and closed channel fields',
         () {
           final schema = JsonSchema.create(
-            channel == EventSenderChannel.whatsapp
-                ? contractSchema('EventWhatsappPreferenceCallableResponse')
-                : channel == EventSenderChannel.sms
-                ? contractSchema('EventAssistanceSmsPreferenceCallableResponse')
-                : contractSchema('EventRcsPreferenceCallableResponse'),
+            contractSchema('EventWhatsappPreferenceCallableResponse'),
           );
           for (final availability in EventSenderAvailability.values) {
-            if (channel != EventSenderChannel.rcs &&
-                availability ==
-                    EventSenderAvailability.subscriptionUnavailable) {
-              continue;
-            }
             final raw = senderResponse(
               scope,
               patch: {
@@ -86,14 +69,7 @@ void main() {
             expect(view.canEnable, isFalse);
             expect(view.senderDisplayName, isNotEmpty);
           }
-          expect(
-            senderView(scope),
-            channel == EventSenderChannel.whatsapp
-                ? isA<EventWhatsappPreferenceView>()
-                : channel == EventSenderChannel.sms
-                ? isA<EventSmsSenderPreferenceView>()
-                : isA<EventRcsPreferenceView>(),
-          );
+          expect(senderView(scope), isA<EventWhatsappPreferenceView>());
         },
       );
 
@@ -124,17 +100,21 @@ void main() {
             {'preference': 'disabled', 'revision': null, 'expiresAt': 3000},
             {
               'consent': {
-                'version':
-                    'catch-event-service-${channel == EventSenderChannel.sms ? 'rcs' : 'sms'}-v1',
+                'version': 'catch-event-service-sms-v1',
                 'text': 'Wrong channel',
               },
             },
-            if (channel == EventSenderChannel.whatsapp) ...[
-              {'stopRecordHash': 'old'},
-              {'eventTitle': 'Wrong fields'},
-              {'availability': 'subscriptionUnavailable', 'canEnable': false},
-            ] else
-              {'stopRecordHash': null},
+            {'stopRecordHash': 'old'},
+            {'eventTitle': 'Wrong fields'},
+            {'availability': 'subscriptionUnavailable', 'canEnable': false},
+            // A sender number too short to dial is rejected.
+            {
+              'sender': {
+                'displayName': 'Host',
+                'displayPhoneNumber': '+91',
+                'bindingHash': 'b' * 64,
+              },
+            },
           ]) {
             expect(
               () => senderView(scope, patch: patch),
@@ -167,11 +147,7 @@ void main() {
         'discovery is bounded and rejects leaked, foreign and non-advancing pages',
         () {
           final schema = JsonSchema.create(
-            channel == EventSenderChannel.whatsapp
-                ? contractSchema('ListEventWhatsappPreferencesCallableResponse')
-                : channel == EventSenderChannel.sms
-                ? contractSchema('ListEventSmsPreferencesCallableResponse')
-                : contractSchema('ListEventRcsPreferencesCallableResponse'),
+            contractSchema('ListEventWhatsappPreferencesCallableResponse'),
           );
           final cursor = senderCursor(channel, 'a');
           final raw = senderPageRaw(
@@ -203,14 +179,9 @@ void main() {
               'previousSenderIds': ['bad/id'],
             },
             {'previousSenderIds': List.generate(51, (i) => 'old-$i')},
-            {
-              'nextCursor': senderCursor(
-                channel == EventSenderChannel.rcs
-                    ? EventSenderChannel.whatsapp
-                    : EventSenderChannel.rcs,
-                'b',
-              ),
-            },
+            // Retired SMS and RCS cursors never page a WhatsApp history.
+            {'nextCursor': 'sms-permission:${'b' * 64}'},
+            {'nextCursor': 'rcs-permission:${'b' * 64}'},
             {'nextCursor': cursor},
             {'serverTime': -1},
             {'privatePhone': 'private'},
@@ -239,7 +210,7 @@ void main() {
           for (final patch in <Map<String, Object?>>[
             {'revision': 2},
             {'preference': 'disabled'},
-            if (channel != EventSenderChannel.sms) {'reviewHash': 'c' * 64},
+            {'reviewHash': 'c' * 64},
           ]) {
             expect(
               () => senderApplied(grant, patch: patch).requireChange(grant),
@@ -273,11 +244,23 @@ void main() {
     });
   }
 
-  test(
-    'RCS can expire under a shortened event before the saved grant expiry',
-    () {
-      final view = senderView(
-        senderScope(EventSenderChannel.rcs),
+  test('an expired WhatsApp grant cannot outlive its saved expiry', () {
+    final scope = senderScope(EventSenderChannel.whatsapp);
+    final view = senderView(
+      scope,
+      patch: {
+        'revision': 1,
+        'preference': 'expired',
+        'expiresAt': 1000,
+        'availability': 'eventClosed',
+        'canEnable': false,
+      },
+    );
+    expect(view.canEnable, isFalse);
+    expect(view.canDisable, isFalse);
+    expect(
+      () => senderView(
+        scope,
         patch: {
           'revision': 1,
           'preference': 'expired',
@@ -285,16 +268,18 @@ void main() {
           'availability': 'eventClosed',
           'canEnable': false,
         },
-      );
-      expect(view.canEnable, isFalse);
-      expect(view.canDisable, isFalse);
-    },
-  );
+      ),
+      throwsFormatException,
+    );
+  });
 
-  test('channel and attendee form independent scope identities', () {
+  test('event and attendee form independent scope identities', () {
     final whatsapp = senderScope(EventSenderChannel.whatsapp);
     expect(whatsapp, senderScope(EventSenderChannel.whatsapp));
-    expect(whatsapp, isNot(senderScope(EventSenderChannel.rcs)));
+    expect(
+      whatsapp,
+      isNot(senderScope(EventSenderChannel.whatsapp, eventId: 'other')),
+    );
     expect(
       whatsapp,
       isNot(senderScope(EventSenderChannel.whatsapp, attendeeId: 'other')),

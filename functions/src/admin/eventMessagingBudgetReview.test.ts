@@ -1,8 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {CallableRequest} from "firebase-functions/v2/https";
-import {rcsHarness} from
-  "../eventSuccess/operations/rcsDispatchTestHarness";
+import {harness} from "../eventSuccess/operations/whatsappTestHarness";
 import {
   adminDecideEventMessagingBudgetHandler,
   eventMessagingBudgetDecisionId,
@@ -26,13 +25,12 @@ function request(
 }
 
 async function setup() {
-  const h = await rcsHarness(undefined, "admin-budget-review",
-    ["catchEventRcs"]);
+  const h = await harness(undefined, "admin-budget-review");
   const payload = {
     organizerId: h.context.organizerId,
     eventId: h.context.eventId,
-    routeId: "catchEventRcs" as const,
-    senderId: h.rcsConfig.senderId,
+    routeId: "organizerEventWhatsapp" as const,
+    senderId: h.scope.senderId,
     purpose: "joiningInstructions" as const,
   };
   const rateLimitActions: string[] = [];
@@ -71,7 +69,10 @@ test("Finance reviews exact setup and current decision without authority",
     assert.equal(first.review.budgets.kind, "reviewed");
     assert.equal(first.grantsSpendingAuthority, false);
     assert.equal(first.grantsDispatchAuthority, false);
-    assert.equal(JSON.stringify(first).includes(x.h.rcsConfig.agentId), false);
+    for (const secret of [x.h.expected.connection.secretVersionResource,
+      x.h.actor.phone]) {
+      assert.equal(JSON.stringify(first).includes(String(secret)), false);
+    }
     if (!first.review.sender || first.review.budgets.kind !== "reviewed") {
       assert.fail("Expected a complete setup review");
     }
