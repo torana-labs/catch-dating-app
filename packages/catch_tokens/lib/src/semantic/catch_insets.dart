@@ -1,4 +1,3 @@
-import 'package:catch_tokens/src/components/catch_welcome_tokens.dart';
 import 'package:catch_tokens/src/primitives/catch_spacing.dart';
 import 'package:catch_tokens/src/semantic/catch_layout.dart';
 import 'package:flutter/material.dart';
@@ -139,21 +138,6 @@ abstract final class CatchInsets {
   /// Side breathing room for the full-bleed Catches profile on wide panes.
   static const EdgeInsets catchesWideProfile = EdgeInsets.symmetric(
     horizontal: CatchSpacing.s8,
-  );
-
-  /// Full-screen welcome hero padding.
-  static const EdgeInsets welcomeHero = EdgeInsets.fromLTRB(
-    CatchSpacing.s7,
-    CatchSpacing.s6,
-    CatchSpacing.s7,
-    CatchSpacing.s7,
-  );
-
-  /// Reel row copy inset in the animated welcome splash.
-  static const EdgeInsets welcomeReelRow = EdgeInsets.only(
-    left: CatchWelcomeTokens.welcomeReelObjectLeft,
-    right: CatchWelcomeTokens.welcomeReelObjectRight,
-    top: CatchSpacing.micro14,
   );
 
   /// Header/body padding for page-level intro rows before dense content.

@@ -13,6 +13,8 @@ private let splashMarkLightURL = root.appendingPathComponent("assets/branding/ca
 private let splashMarkDarkURL = root.appendingPathComponent("assets/branding/catch_splash_mark_dark.png")
 private let launchMarkLightURL = root.appendingPathComponent("assets/branding/catch_launch_mark_light.png")
 private let launchMarkDarkURL = root.appendingPathComponent("assets/branding/catch_launch_mark_dark.png")
+private let launchMarkCursorOffLightURL = root.appendingPathComponent("assets/branding/catch_launch_mark_cursor_off_light.png")
+private let launchMarkCursorOffDarkURL = root.appendingPathComponent("assets/branding/catch_launch_mark_cursor_off_dark.png")
 private let hostSplashMarkLightURL = root.appendingPathComponent("assets/branding/catch_host_splash_mark_light.png")
 private let hostSplashMarkDarkURL = root.appendingPathComponent("assets/branding/catch_host_splash_mark_dark.png")
 private let hostLogoURL = root.appendingPathComponent("assets/branding/catch_hosts_logo.png")
@@ -65,8 +67,17 @@ writePNG(splashMarkLight, to: splashMarkLightURL)
 let splashMarkDark = renderSplashMark(ink: squareInk, size: iconSize)
 writePNG(splashMarkDark, to: splashMarkDarkURL)
 
-writePNG(renderLaunchMark(ink: NSColor(hex: 0x141114)), to: launchMarkLightURL)
-writePNG(renderLaunchMark(ink: NSColor(hex: 0xF6EFE6)), to: launchMarkDarkURL)
+writePNG(renderLaunchMark(ink: NSColor(hex: 0x141114), cursor: true), to: launchMarkLightURL)
+writePNG(renderLaunchMark(ink: NSColor(hex: 0xF6EFE6), cursor: true), to: launchMarkDarkURL)
+// The Welcome reel blinks the `_` cursor once by swapping to these.
+writePNG(renderLaunchMark(ink: NSColor(hex: 0x141114), cursor: false), to: launchMarkCursorOffLightURL)
+writePNG(renderLaunchMark(ink: NSColor(hex: 0xF6EFE6), cursor: false), to: launchMarkCursorOffDarkURL)
+// Widgetbook previews the reel from its own asset bundle.
+for url in [launchMarkLightURL, launchMarkDarkURL, launchMarkCursorOffLightURL, launchMarkCursorOffDarkURL] {
+  let copy = root.appendingPathComponent("widgetbook/assets/branding").appendingPathComponent(url.lastPathComponent)
+  try? FileManager.default.removeItem(at: copy)
+  try! FileManager.default.copyItem(at: url, to: copy)
+}
 
 let hostSplashMarkLight = renderHostSplashMark(
   catchInk: roundInk,
@@ -160,7 +171,7 @@ private func renderSplashMark(ink: NSColor, size: Int) -> NSBitmapImageRep {
 }
 
 /// The Consumer native splash and the Welcome reel's first row.
-private func renderLaunchMark(ink: NSColor) -> NSBitmapImageRep {
+private func renderLaunchMark(ink: NSColor, cursor: Bool) -> NSBitmapImageRep {
   let size = splashMarkSize
   let bitmap = makeBitmap(size: size)
   let context = NSGraphicsContext(bitmapImageRep: bitmap)!
@@ -184,7 +195,7 @@ private func renderLaunchMark(ink: NSColor) -> NSBitmapImageRep {
   )
   text.addAttribute(
     .foregroundColor,
-    value: blank,
+    value: cursor ? blank : NSColor.clear,
     range: NSRange(location: text.length - 1, length: 1)
   )
   let line = CTLineCreateWithAttributedString(text)
