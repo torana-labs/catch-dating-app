@@ -220,7 +220,7 @@ imported through `package:catch_tokens/catch_tokens.dart`. Shared theme wiring, 
   completed earlier.
 - **Dramatic scale jumps** — a large display over a small kicker; avoid many mid sizes.
 - **Zero tracking by default.** Only the `display-*` roles and `label-code` track.
-  `CatchWelcomeText` owns the ratified `-0.5px` welcome exception inside its package-internal paint recipe.
+  `CatchWelcomeText` owns the welcome exception (46px, weight 760, `-0.03em`) inside its package-internal paint recipe, matching the native launch mark so the splash and the reel read as one line.
 - **Near-1.0 display leading** and **generous body leading (~1.5–1.6)**.
 - **Archivo is roman-only in the app.** Do not request Archivo italics or add ignored
   `fontStyle` parameters.

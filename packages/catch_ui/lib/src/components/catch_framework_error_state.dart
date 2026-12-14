@@ -1,8 +1,8 @@
 import 'package:catch_tokens/catch_tokens.dart';
+import 'package:catch_ui/src/components/catch_error_back_button.dart';
 import 'package:catch_ui/src/components/catch_error_details_accordion.dart';
-import 'package:catch_ui/src/foundations/catch_text_styles.dart';
-import 'package:catch_ui/src/primitives/catch_gap.dart';
-import 'package:catch_ui/src/primitives/catch_icon_tile.dart';
+import 'package:catch_ui/src/components/catch_error_state.dart';
+import 'package:catch_ui/src/foundations/catch_theme.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
@@ -19,11 +19,19 @@ class CatchFrameworkErrorCopy {
   final String debugDetailsLabel;
 }
 
-/// Branded fallback for Flutter framework build errors.
+/// Placement adapter that mounts [CatchErrorState] as Flutter's
+/// [ErrorWidget.builder] fallback.
 ///
-/// This intentionally avoids higher-level app primitives that depend on
-/// complex layout or provider state. Error fallbacks must be boring and robust:
-/// if the normal widget tree is already failing, this view still needs to paint.
+/// The content is the canonical error anatomy. This adapter adds only what a
+/// failing tree cannot be trusted to supply: a Material page on the white
+/// ground, a safe area, and the Catch theme and a text direction when the
+/// failure sits above the app's own. It reads no providers and no router, and
+/// it never uses a Scaffold, which cannot lay out in the unbounded slots a
+/// failing widget may occupy.
+///
+/// Its way out is the canonical back action: it pops the nearest navigator
+/// that can pop, else the root one, and is left out when neither can. A
+/// failure in a tab root keeps the shell around it, so its tabs stay usable.
 class CatchFrameworkErrorState extends StatelessWidget {
   const CatchFrameworkErrorState({
     super.key,
@@ -38,65 +46,58 @@ class CatchFrameworkErrorState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tokens =
-        Theme.of(context).extension<CatchTokens>() ??
-        CatchTokens.editorialLight;
-    final debugText = details.exceptionAsString();
-
-    return Material(
-      color: tokens.bg,
-      child: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(CatchSpacing.s6),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(
-                maxWidth: CatchLayout.frameworkErrorMaxWidth,
+    Widget page = Builder(
+      builder: (context) {
+        Widget content = CatchErrorState(
+          title: copy.title,
+          message: copy.message,
+          actions: [
+            if (_exitNavigator(context) != null)
+              CatchErrorBackButton(
+                label: _backLabel(context),
+                onPressed: () {
+                  if (!context.mounted) return;
+                  _exitNavigator(context)?.maybePop();
+                },
               ),
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: tokens.surface,
-                  borderRadius: BorderRadius.circular(CatchRadius.lg),
-                  border: Border.all(color: tokens.line),
-                  boxShadow: CatchElevation.raised,
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.all(CatchSpacing.s6),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      const CatchIconTile.error(),
-                      gapH18,
-                      Text(
-                        copy.title,
-                        style: CatchTextStyles.displayXs(context),
-                        textAlign: TextAlign.center,
-                      ),
-                      gapH8,
-                      Text(
-                        copy.message,
-                        style: CatchTextStyles.bodyLead(
-                          context,
-                          color: tokens.ink2,
-                        ),
-                        textAlign: TextAlign.center,
-                      ),
-                      if (showDebugDetails) ...[
-                        gapH18,
-                        CatchErrorDetailsAccordion(
-                          details: debugText,
-                          label: copy.debugDetailsLabel,
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
+          ],
+          footer: showDebugDetails
+              ? CatchErrorDetailsAccordion(
+                  details: details.exceptionAsString(),
+                  label: copy.debugDetailsLabel,
+                )
+              : null,
+        );
+        if (MediaQuery.maybeOf(context) != null) {
+          content = SafeArea(child: content);
+        }
+        return Material(color: CatchTokens.of(context).ground, child: content);
+      },
     );
+    // The Builder above reads the theme these provide when the failure sits
+    // above the app's own.
+    if (Theme.of(context).extension<CatchTokens>() == null) {
+      page = Theme(data: CatchTheme.light, child: page);
+    }
+    if (Directionality.maybeOf(context) == null) {
+      page = Directionality(textDirection: TextDirection.ltr, child: page);
+    }
+    return page;
   }
 }
+
+/// The nearest navigator that can pop, else the root navigator if it can.
+NavigatorState? _exitNavigator(BuildContext context) {
+  final nearest = Navigator.maybeOf(context);
+  if (nearest != null && nearest.canPop()) return nearest;
+  final root = Navigator.maybeOf(context, rootNavigator: true);
+  if (root != null && root.canPop()) return root;
+  return null;
+}
+
+/// Material's localized back label, or its English default when the failure
+/// sits above the app's localizations.
+String _backLabel(BuildContext context) =>
+    (Localizations.of<MaterialLocalizations>(context, MaterialLocalizations) ??
+            const DefaultMaterialLocalizations())
+        .backButtonTooltip;

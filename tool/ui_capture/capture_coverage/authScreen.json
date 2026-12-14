@@ -5,6 +5,14 @@
   "captureIds": [
     "host_onboarding_sign_in",
     "host_onboarding_code",
+    "auth_app_phone_entry",
+    "auth_app_phone_valid",
+    "auth_app_phone_validation_error",
+    "auth_app_send_code_pending",
+    "auth_app_otp_partial",
+    "auth_app_resend_ready",
+    "auth_app_verify_code_error",
+    "auth_app_phone_text_scale_2",
     "auth_phone_entry",
     "auth_phone_valid",
     "auth_otp_entry",
@@ -23,5 +31,5 @@
     "auth_otp_text_scale_2",
     "auth_otp_reduced_motion"
   ],
-  "reason": "Auth captures cover empty and valid phone entry, empty and partial OTP entry, resend-ready, phone validation error, country picker open, non-default country code, send/verify/resend pending and error states, phone and OTP text scale 2.0, and OTP reduced motion."
+  "reason": "Auth captures cover empty and valid phone entry, empty and partial OTP entry, resend-ready, phone validation error, country picker open, non-default country code, send/verify/resend pending and error states, phone and OTP text scale 2.0, and OTP reduced motion; auth_app_* cover the app's own phone and code steps."
 }

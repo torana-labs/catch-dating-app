@@ -281,7 +281,7 @@ final class EventSuccessRotationSlot {
   /// Doubles: the partner (the same person as [peerUid]).
   final String? partnerUid;
 
-  /// Doubles: the two players across the net. Empty for singles and pairs.
+  /// Doubles: the two players across the net. Empty for one-on-one games and pairs.
   final List<String> opponentUids;
 
   /// Doubles: the zero-based court.

@@ -1,5 +1,6 @@
 import {GUEST_PAYMENTS, type GuestPaymentPurpose} from
   "../payments/guestPayments";
+import {isPaymentRoute} from "../payments/paymentRoutes";
 import type {HostAnalyticsCallableResponse as Response}
   from "../shared/generated/hostAnalyticsCallableResponse";
 
@@ -596,12 +597,7 @@ function offerAdmissionMetrics(
     routing.purpose === "eventAdmission" &&
     routing.amountMinor === data.amountPaise &&
     pathValue(routing, "selection.currency") === data.currency &&
-    [
-      "razorpayRoute",
-      "razorpayOAuth",
-      "stripeConnectDirect",
-      "stripeConnectDestination",
-    ].includes(String(pathValue(routing, "selection.route")));
+    isPaymentRoute(pathValue(routing, "selection.route"));
   const paymentValid = ({id, data}: Row) => {
     const mode = pathValue(data, "routing.selection.mode");
     if (mode === "test") return false;

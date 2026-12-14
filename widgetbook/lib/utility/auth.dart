@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:catch_dating_app/auth/presentation/auth_screen.dart';
+import 'package:catch_dating_app/auth/presentation/auth_step_screen.dart';
 import 'package:catch_dating_app/auth/presentation/host_auth_card.dart';
 import 'package:catch_dating_app/auth/presentation/otp_step.dart';
 import 'package:catch_dating_app/auth/presentation/phone_step.dart';
@@ -589,4 +590,97 @@ class _WidgetbookAuthRepository implements AuthRepository {
 
   @override
   Future<void> signOut() async {}
+}
+
+@widgetbook.UseCase(
+  name: 'Step frame',
+  type: AuthStepScreen,
+  path: '[P3 utility surfaces]/Auth',
+)
+Widget authStepScreenStates(BuildContext context) {
+  return WidgetbookPageCatalogFrame(
+    title: 'AuthStepScreen',
+    contractId: 'screen.auth.step',
+    children: [
+      WidgetbookPageStateCard(
+        label: 'title, explanation and docked action',
+        child: _authFrame(
+          child: AuthStepScreen(
+            title: "What's your number?",
+            subtitle: const CatchText(
+              "We'll text you a code to sign in.",
+              tone: CatchTextTone.secondary,
+            ),
+            onBack: widgetbookNoop,
+            dock: const CatchDock(
+              primary: CatchDockAction(
+                label: 'Send code',
+                onPressed: widgetbookNoop,
+              ),
+            ),
+            children: const [],
+          ),
+        ),
+      ),
+    ],
+  );
+}
+
+@widgetbook.UseCase(
+  name: 'Phone number states',
+  type: AuthPhoneNumberField,
+  path: '[P3 utility surfaces]/Auth',
+)
+Widget authPhoneNumberFieldStates(BuildContext context) {
+  Widget field({bool hasError = false, bool enabled = true}) =>
+      AuthPhoneNumberField(
+        label: 'Mobile number',
+        placeholder: 'Enter your mobile number',
+        controller: TextEditingController(text: '98765 43210'),
+        countryCode: '+91',
+        enabled: enabled,
+        hasError: hasError,
+        onCountryChanged: (_) {},
+      );
+
+  return WidgetbookContractFrame(
+    title: 'AuthPhoneNumberField',
+    contractId: 'screen.auth.phone_number',
+    states: const ['resting', 'error', 'disabled'],
+    children: [
+      WidgetbookContractStateCard(label: 'resting', child: field()),
+      WidgetbookContractStateCard(label: 'error', child: field(hasError: true)),
+      WidgetbookContractStateCard(
+        label: 'disabled',
+        child: field(enabled: false),
+      ),
+    ],
+  );
+}
+
+@widgetbook.UseCase(
+  name: 'Legal line',
+  type: AuthLegalText,
+  path: '[P3 utility surfaces]/Auth',
+)
+Widget authLegalLineStates(BuildContext context) {
+  return WidgetbookContractFrame(
+    title: 'AuthLegalText',
+    contractId: 'screen.auth.legal_line',
+    states: const ['linked', 'unlinked'],
+    children: [
+      WidgetbookContractStateCard(
+        label: 'linked',
+        child: AuthLegalText(
+          termsUri: Uri.parse('https://example.com/terms'),
+          privacyUri: Uri.parse('https://example.com/privacy'),
+          onOpen: (_) {},
+        ),
+      ),
+      WidgetbookContractStateCard(
+        label: 'unlinked',
+        child: AuthLegalText(termsUri: null, privacyUri: null, onOpen: (_) {}),
+      ),
+    ],
+  );
 }

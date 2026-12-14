@@ -33,7 +33,7 @@ class OnboardingWelcomeBody extends ConsumerStatefulWidget {
 
 class _OnboardingWelcomeBodyState extends ConsumerState<OnboardingWelcomeBody>
     with TickerProviderStateMixin {
-  late final AnimationController _spinController;
+  late final AnimationController _reelController;
   late final AnimationController _landingController;
   late final Listenable _sceneListenable;
 
@@ -44,35 +44,42 @@ class _OnboardingWelcomeBodyState extends ConsumerState<OnboardingWelcomeBody>
   @override
   void initState() {
     super.initState();
-    _spinController = AnimationController(
+    _reelController = AnimationController(
       vsync: this,
-      duration: CatchMotion.welcomeReel,
-    )..addStatusListener(_handleSpinStatus);
+      duration: WelcomeReelTimeline.duration,
+    )..addStatusListener(_handleReelStatus);
     _landingController = AnimationController(
       vsync: this,
       duration: CatchMotion.welcomeLandingReveal,
     );
-    _sceneListenable = Listenable.merge([_spinController, _landingController]);
+    _sceneListenable = Listenable.merge([_reelController, _landingController]);
   }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final renderLandedImmediately = _shouldRenderLandedImmediately(context);
+    final reducedMotion = MediaQuery.of(context).disableAnimations;
+    final bootPlayedReel = StartupAnimationScope.maybeOf(context) ?? false;
+    final renderLanded = !widget.playIntro || reducedMotion || bootPlayedReel;
     _logShown(
-      renderLandedImmediately
-          ? MediaQuery.of(context).disableAnimations
+      renderLanded
+          ? reducedMotion
                 ? context.l10n.onboardingWelcomePageVisiblecopyReducedMotion
                 : context.l10n.onboardingWelcomePageVisiblecopyDirect
           : context.l10n.onboardingWelcomePageVisiblecopyAnimated,
     );
-    if (renderLandedImmediately) {
-      _land(immediate: true, notify: _started);
+    if (renderLanded) {
+      // After the cold-start reel the line is already in place: only the copy
+      // and actions under it arrive, so the route swap is invisible.
+      _land(
+        revealImmediately: !widget.playIntro || reducedMotion,
+        notify: _started,
+      );
       return;
     }
     if (!_started && !_landed) {
       _started = true;
-      _spinController.forward();
+      _reelController.forward();
     }
   }
 
@@ -80,48 +87,43 @@ class _OnboardingWelcomeBodyState extends ConsumerState<OnboardingWelcomeBody>
   void didUpdateWidget(covariant OnboardingWelcomeBody oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.playIntro && !widget.playIntro) {
-      _land(immediate: true);
+      _land(revealImmediately: true);
     }
   }
 
   @override
   void dispose() {
-    _spinController
-      ..removeStatusListener(_handleSpinStatus)
+    _reelController
+      ..removeStatusListener(_handleReelStatus)
       ..dispose();
     _landingController.dispose();
     super.dispose();
   }
 
-  void _handleSpinStatus(AnimationStatus status) {
+  void _handleReelStatus(AnimationStatus status) {
     if (status == AnimationStatus.completed && !_landed) {
-      _land(immediate: false);
+      HapticFeedback.selectionClick();
+      _land(revealImmediately: false);
     }
-  }
-
-  bool _shouldRenderLandedImmediately(BuildContext context) {
-    return !widget.playIntro ||
-        MediaQuery.of(context).disableAnimations ||
-        (StartupAnimationScope.maybeOf(context) ?? false);
   }
 
   void _skip() {
     if (!_landed) {
       _logSkipped();
-      _land(immediate: false);
+      _land(revealImmediately: false);
     }
   }
 
-  void _land({required bool immediate, bool notify = true}) {
+  void _land({required bool revealImmediately, bool notify = true}) {
     final wasLanded = _landed;
     _started = true;
     _landed = true;
-    _spinController.stop();
-    _spinController.value = 1;
-    if (immediate) {
+    _reelController
+      ..stop()
+      ..value = 1;
+    if (revealImmediately) {
       _landingController.value = 1;
     } else if (_landingController.value == 0) {
-      HapticFeedback.selectionClick();
       _landingController.forward();
     }
     if (notify && mounted && !wasLanded) {
@@ -163,58 +165,79 @@ class _OnboardingWelcomeBodyState extends ConsumerState<OnboardingWelcomeBody>
 
   @override
   Widget build(BuildContext context) {
-    const d = CatchTokens.editorialDark;
+    return WelcomeSurface(
+      tapTargetKey: OnboardingWelcomeBody.splashTapTargetKey,
+      onSkip: _landed ? null : _skip,
+      child: AnimatedBuilder(
+        animation: _sceneListenable,
+        builder: (context, _) => WelcomeSceneLayout(
+          frame: _landed
+              ? WelcomeReelFrame.landed
+              : WelcomeReelTimeline.frameAtProgress(_reelController.value),
+          landingValue: _landingController.value,
+          onContinue: () {
+            _logCta(context.l10n.onboardingWelcomePageVisiblecopyContinuePhone);
+            context.go(_authLocation(context));
+          },
+          onExplore: () {
+            _logCta(context.l10n.onboardingWelcomePageVisiblecopySeeWhatsOn);
+            context.goNamed(app_router.Routes.exploreScreen.name);
+          },
+        ),
+      ),
+    );
+  }
+}
+
+/// The first-run canvas: the theme's ground (white in light, ink in dark),
+/// the native splash's own colour, edge to edge, with a tap that skips the
+/// reel while it plays.
+class WelcomeSurface extends StatelessWidget {
+  const WelcomeSurface({
+    super.key,
+    required this.child,
+    required this.onSkip,
+    this.tapTargetKey,
+  });
+
+  final Widget child;
+
+  /// Skips the reel; null once it has landed.
+  final VoidCallback? onSkip;
+
+  final Key? tapTargetKey;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = CatchTokens.of(context);
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final overlay = dark
+        ? SystemUiOverlayStyle.light
+        : SystemUiOverlayStyle.dark;
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.light.copyWith(
+      value: overlay.copyWith(
         statusBarColor: Colors.transparent,
-        systemNavigationBarColor: d.bg,
-        systemNavigationBarIconBrightness: Brightness.light,
+        systemNavigationBarColor: t.surface,
+        systemNavigationBarIconBrightness: dark
+            ? Brightness.light
+            : Brightness.dark,
       ),
       // ignore: catch_ui_lints/catch_no_raw_surface_shell -- D18 drawing debt until this moves onto a library component (CAT-227)
       child: ColoredBox(
-        color: d.bg,
+        color: t.surface,
         child: Semantics(
-          button: !_landed,
-          label: _landed
+          button: onSkip != null,
+          label: onSkip == null
               ? null
               : context.l10n.onboardingWelcomePageLabelSkipWelcomeAnimation,
-          onTap: _landed ? null : _skip,
+          onTap: onSkip,
           // ignore: catch_ui_lints/catch_no_raw_surface_shell -- D18 drawing debt until this moves onto a library component (CAT-227)
           child: GestureDetector(
-            key: OnboardingWelcomeBody.splashTapTargetKey,
+            key: tapTargetKey,
             behavior: HitTestBehavior.opaque,
-            onTap: _landed ? null : _skip,
-            child: CatchViewport.scene(
-              maxWidth: CatchWelcomeTokens.welcomeMaxWidth,
-              builder: (context, viewport) => AnimatedBuilder(
-                animation: _sceneListenable,
-                builder: (context, _) {
-                  return WelcomeSceneLayout(
-                    viewportWidth: viewport.width,
-                    viewportHeight: viewport.height,
-                    mediaPadding: viewport.mediaPadding,
-                    spinValue: _spinController.value,
-                    landingValue: _landingController.value,
-                    landed: _landed,
-                    onContinue: () {
-                      _logCta(
-                        context
-                            .l10n
-                            .onboardingWelcomePageVisiblecopyContinuePhone,
-                      );
-                      context.go(_authLocation(context));
-                    },
-                    onExplore: () {
-                      _logCta(
-                        context.l10n.onboardingWelcomePageVisiblecopySeeWhatsOn,
-                      );
-                      context.goNamed(app_router.Routes.exploreScreen.name);
-                    },
-                  );
-                },
-              ),
-            ),
+            onTap: onSkip,
+            child: SizedBox.expand(child: child),
           ),
         ),
       ),
@@ -222,401 +245,293 @@ class _OnboardingWelcomeBodyState extends ConsumerState<OnboardingWelcomeBody>
   }
 }
 
+/// The Welcome scene. The reel line sits on the screen's vertical centre,
+/// where the native splash centred the launch mark; `Get` sits one row above
+/// it. Nothing in the line moves once it lands: the body copy and the actions
+/// arrive under it.
 class WelcomeSceneLayout extends StatelessWidget {
   const WelcomeSceneLayout({
     super.key,
-    required this.viewportWidth,
-    required this.viewportHeight,
-    required this.mediaPadding,
-    required this.spinValue,
+    required this.frame,
     required this.landingValue,
-    required this.landed,
     required this.onContinue,
     required this.onExplore,
     this.showLandingContent = true,
   });
 
-  static const catchWordKey = ValueKey<String>('welcome-reel-catch-word');
+  static const leadKey = ValueKey<String>('welcome-reel-lead');
+  static const lineKey = ValueKey<String>('welcome-reel-line');
+  static const bodyKey = ValueKey<String>('welcome-reel-body');
 
-  final double viewportWidth;
-  final double viewportHeight;
-  final EdgeInsets mediaPadding;
-  final double spinValue;
+  final WelcomeReelFrame frame;
   final double landingValue;
-  final bool landed;
   final VoidCallback onContinue;
   final VoidCallback onExplore;
   final bool showLandingContent;
 
   @override
   Widget build(BuildContext context) {
-    const tokens = CatchTokens.editorialDark;
-    final sceneWidth = viewportWidth;
-    final wheelTop = CatchWelcomeTokens.welcomeReelTopFor(mediaPadding);
-    final reelHeight = math.min(
-      CatchWelcomeTokens.welcomeReelHeight,
-      math.max(0.0, viewportHeight - wheelTop),
-    );
-    final catchTop = CatchWelcomeTokens.welcomeReelCatchTopFor(mediaPadding);
-    final catchLeft = CatchWelcomeTokens.welcomeReelCatchLeftForWidth(
-      sceneWidth,
-    );
-    final rightInset = CatchWelcomeTokens.welcomeReelRightForWidth(sceneWidth);
-    final focusedPhraseIndex = welcomeFocusedPhraseIndex(
-      spinValue: spinValue,
-      landed: landed,
-    );
-    final focusedPhrase = welcomePhraseBank[focusedPhraseIndex];
-    final pigment =
-        ActivityPalette.pigments[focusedPhrase.activityKind] ??
-        ActivityPalette.pigments[ActivityKind.openActivity]!;
-    final colorCool = _durationProgress(
-      landingValue,
-      CatchMotion.welcomeTextCool,
-    );
-    final phraseColor = landed && focusedPhraseIndex == welcomeLandingIndex
-        ? Color.lerp(pigment, tokens.ink, colorCool)!
-        : pigment;
+    final t = CatchTokens.of(context);
     final buttonsBottom = math.max(
       CatchWelcomeTokens.welcomeButtonsBottom,
-      mediaPadding.bottom + CatchSpacing.s4,
+      CatchTabViewportScope.scrollTerminalClearanceOf(
+        context,
+        extra: CatchSpacing.s4,
+      ),
     );
-    final ctaTop =
-        viewportHeight -
-        buttonsBottom -
-        CatchWelcomeTokens.welcomeCtaApproxHeight;
-    final minBodyTop = catchTop + CatchWelcomeTokens.welcomeHeadlineToBodyGap;
-    final maxBodyTop = math.max(
-      minBodyTop,
-      ctaTop -
-          CatchWelcomeTokens.welcomeMinBodyToCtaGap -
-          CatchWelcomeTokens.welcomeCtaApproxHeight,
-    );
-    final bodyTop = math
-        .min(CatchWelcomeTokens.welcomeBodyTop, maxBodyTop)
-        .clamp(minBodyTop, CatchWelcomeTokens.welcomeBodyTop)
-        .toDouble();
+    final landed = showLandingContent && frame.isLanded;
 
-    return Stack(
-      clipBehavior: Clip.none,
+    // Two equal halves around the line keep it on the screen's centre, where
+    // the native splash centred the launch mark.
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Positioned(
-          left: 0,
-          right: 0,
-          top: wheelTop,
-          height: reelHeight,
-          child: WelcomeReelList(
-            viewportWidth: sceneWidth,
-            spinValue: spinValue,
-            landingValue: landingValue,
-            landed: landed,
-            hideFocusedPhrase: true,
-          ),
-        ),
-        Positioned(
-          key: WelcomeSceneLayout.catchWordKey,
-          left: catchLeft,
-          right: rightInset,
-          top: catchTop,
-          child: AnimatedSwitcher(
-            duration: CatchMotion.fast,
-            switchInCurve: CatchMotion.easeOutCurve,
-            switchOutCurve: CatchMotion.easeInCubicCurve,
-            layoutBuilder: (currentChild, previousChildren) => Stack(
-              alignment: Alignment.topLeft,
-              clipBehavior: Clip.none,
-              children: [...previousChildren, ?currentChild],
-            ),
-            transitionBuilder: (child, animation) =>
-                FadeTransition(opacity: animation, child: child),
-            child: WelcomeFocusText(
-              key: ValueKey<int>(focusedPhraseIndex),
-              phrase: focusedPhrase.object,
-              catchColor: tokens.ink,
-              maxWidth: sceneWidth - catchLeft - rightInset,
-              phraseColor: phraseColor,
-              underlineColor: pigment,
+        Expanded(
+          child: Align(
+            alignment: Alignment.bottomCenter,
+            // ignore: catch_ui_lints/catch_no_raw_surface_shell -- D18 drawing debt until this moves onto a library component (CAT-227)
+            child: Opacity(
+              key: leadKey,
+              opacity: frame.leadOpacity,
+              child: CatchWelcomeText(
+                text: context.l10n.onboardingWelcomePageTextCatch,
+                color: t.ink,
+              ),
             ),
           ),
         ),
-        if (landed && showLandingContent) ...[
-          Positioned(
-            left: CatchWelcomeTokens.welcomeBodyHorizontalPadding,
-            right: CatchWelcomeTokens.welcomeBodyHorizontalPadding,
-            top: bodyTop,
-            child: WelcomeRevealTransition(
-              landingValue: landingValue,
-              order: 0,
-              child: CatchLegacyText(
-                context.l10n.onboardingWelcomePageTextShowUpToSomething,
-                variant: CatchLegacyTextVariant.bodyL,
-                color: tokens.ink.withValues(
-                  alpha: CatchOpacity.welcomeIntroBody,
+        Semantics(
+          key: lineKey,
+          label: frame.isLanded
+              ? '${context.l10n.onboardingWelcomePageTextCatch} '
+                    '$welcomeLandingPhrase.'
+              : null,
+          excludeSemantics: true,
+          child: SizedBox(
+            height: CatchWelcomeTokens.welcomeReelRowHeight,
+            child: WelcomeReelViewport(frame: frame),
+          ),
+        ),
+        Expanded(
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              if (landed) ...[
+                Positioned(
+                  key: bodyKey,
+                  left: CatchWelcomeTokens.welcomeBodyHorizontalPadding,
+                  right: CatchWelcomeTokens.welcomeBodyHorizontalPadding,
+                  top: CatchWelcomeTokens.welcomeLineToBodyGap,
+                  child: WelcomeRevealTransition(
+                    landingValue: landingValue,
+                    order: 0,
+                    child: CatchText(
+                      context.l10n.onboardingWelcomePageTextShowUpToSomething,
+                      tone: CatchTextTone.secondary,
+                      align: TextAlign.center,
+                    ),
+                  ),
                 ),
-              ),
-            ),
-          ),
-          Positioned(
-            left: CatchWelcomeTokens.welcomeBodyHorizontalPadding,
-            right: CatchWelcomeTokens.welcomeBodyHorizontalPadding,
-            bottom: buttonsBottom,
-            child: IgnorePointer(
-              ignoring: landingValue < 0.4,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  WelcomeRevealTransition(
-                    landingValue: landingValue,
-                    order: 1,
-                    child: CatchButton(
-                      label: context
-                          .l10n
-                          .onboardingWelcomePageLabelContinueWithPhone,
-                      onPressed: onContinue,
-                      fullWidth: true,
-                      backgroundColor: tokens.primary,
-                      foregroundColor: tokens.primaryInk,
+                Positioned(
+                  left: CatchWelcomeTokens.welcomeButtonsHorizontalPadding,
+                  right: CatchWelcomeTokens.welcomeButtonsHorizontalPadding,
+                  bottom: buttonsBottom,
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(
+                        maxWidth: CatchWelcomeTokens.welcomeMaxWidth,
+                      ),
+                      child: IgnorePointer(
+                        ignoring: _revealProgress(landingValue, 1) < 1,
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            WelcomeRevealTransition(
+                              landingValue: landingValue,
+                              order: 1,
+                              child: CatchButton(
+                                label: context
+                                    .l10n
+                                    .onboardingWelcomePageLabelContinueWithPhone,
+                                onPressed: onContinue,
+                                fullWidth: true,
+                              ),
+                            ),
+                            const SizedBox(
+                              height: CatchWelcomeTokens.welcomeButtonGap,
+                            ),
+                            WelcomeRevealTransition(
+                              landingValue: landingValue,
+                              order: 2,
+                              child: CatchButton(
+                                label: context
+                                    .l10n
+                                    .onboardingWelcomePageLabelSeeWhatSOn,
+                                onPressed: onExplore,
+                                variant: CatchButtonVariant.secondary,
+                                fullWidth: true,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
                     ),
                   ),
-                  const SizedBox(height: CatchWelcomeTokens.welcomeButtonGap),
-                  WelcomeRevealTransition(
-                    landingValue: landingValue,
-                    order: 2,
-                    child: CatchButton(
-                      label: context.l10n.onboardingWelcomePageLabelSeeWhatSOn,
-                      onPressed: onExplore,
-                      variant: CatchButtonVariant.secondary,
-                      fullWidth: true,
-                      backgroundColor: Colors.transparent,
-                      foregroundColor: tokens.ink,
-                      borderColor: tokens.line2,
-                    ),
-                  ),
-                ],
-              ),
-            ),
+                ),
+              ],
+            ],
           ),
-        ],
+        ),
       ],
     );
   }
 }
 
-/// Localized binding for the library-owned welcome focus lockup.
-class WelcomeFocusText extends StatelessWidget {
-  const WelcomeFocusText({
-    super.key,
-    required this.catchColor,
-    required this.maxWidth,
-    this.phrase,
-    this.phraseColor,
-    this.underlineColor,
-    this.showBrandUnderscore = false,
-  }) : assert(
-         phrase == null || (phraseColor != null && underlineColor != null),
-       );
+/// The one-line window the reel rolls through. Row 0 is the launch mark
+/// image itself, so the native splash, the first Flutter frame and the reel's
+/// first row are one picture.
+class WelcomeReelViewport extends StatelessWidget {
+  const WelcomeReelViewport({super.key, required this.frame});
 
-  static const textKey = CatchWelcomeText.textKey;
-  static const underlineKey = CatchWelcomeText.underlineKey;
+  static const markKey = ValueKey<String>('welcome-reel-launch-mark');
 
-  final String? phrase;
-  final Color catchColor;
-  final double maxWidth;
-  final Color? phraseColor;
-  final Color? underlineColor;
-  final bool showBrandUnderscore;
-
-  @override
-  Widget build(BuildContext context) => CatchWelcomeText.focus(
-    // The static mark is the wordmark; the reel leads with its verb.
-    brandLabel: showBrandUnderscore
-        ? Brand.name
-        : context.l10n.onboardingWelcomePageTextCatch,
-    catchColor: catchColor,
-    maxWidth: maxWidth,
-    phrase: phrase,
-    phraseColor: phraseColor,
-    underlineColor: underlineColor,
-    showBrandUnderscore: showBrandUnderscore,
-  );
-}
-
-class WelcomeReelList extends StatelessWidget {
-  const WelcomeReelList({
-    super.key,
-    this.viewportWidth = CatchWelcomeTokens.welcomeReferenceWidth,
-    required this.spinValue,
-    required this.landingValue,
-    required this.landed,
-    this.hideFocusedPhrase = false,
-  });
-
-  final double viewportWidth;
-  final double spinValue;
-  final double landingValue;
-  final bool landed;
-  final bool hideFocusedPhrase;
+  final WelcomeReelFrame frame;
 
   @override
   Widget build(BuildContext context) {
-    final offset = _welcomeTrackOffset(spinValue: spinValue, landed: landed);
-    final trackHeight =
-        welcomePhraseBank.length * CatchWelcomeTokens.welcomeReelRowHeight;
+    const rowHeight = CatchWelcomeTokens.welcomeReelRowHeight;
+    final fade = frame.markFade;
+    final rows = <Widget>[];
+    if (fade != null) {
+      rows
+        ..add(
+          WelcomeReelRow(
+            index: 0,
+            offset: 0,
+            opacity: 1 - fade,
+            cursorVisible: frame.cursorVisible,
+          ),
+        )
+        ..add(
+          WelcomeReelRow(
+            index: welcomeLandingRow,
+            offset: 0,
+            opacity: fade,
+            cursorVisible: frame.cursorVisible,
+          ),
+        );
+    } else {
+      for (var index = 0; index <= welcomeLandingRow; index += 1) {
+        final offset = (index - frame.position) * rowHeight;
+        if (offset.abs() >= rowHeight) continue;
+        rows.add(
+          WelcomeReelRow(
+            index: index,
+            offset: offset,
+            opacity: CatchOpacity.visible,
+            cursorVisible: frame.cursorVisible,
+          ),
+        );
+      }
+    }
 
     // ignore: catch_ui_lints/catch_no_raw_surface_shell -- D18 drawing debt until this moves onto a library component (CAT-227)
-    return ShaderMask(
-      blendMode: BlendMode.dstIn,
-      shaderCallback: (bounds) {
-        // ignore: catch_ui_lints/catch_no_raw_surface_shell -- D18 drawing debt until this moves onto a library component (CAT-227)
-        return const LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [
-            CatchWelcomeColors.reelMaskClear,
-            CatchWelcomeColors.reelMaskOpaque,
-            CatchWelcomeColors.reelMaskOpaque,
-            CatchWelcomeColors.reelMaskClear,
-          ],
-          stops: [
-            0,
-            CatchOpacity.welcomeReelMaskLead,
-            CatchOpacity.welcomeReelMaskTail,
-            1,
-          ],
-        ).createShader(bounds);
-      },
-      // ignore: catch_ui_lints/catch_no_raw_surface_shell -- D18 drawing debt until this moves onto a library component (CAT-227)
-      child: ClipRect(
-        child: OverflowBox(
-          alignment: Alignment.topCenter,
-          minHeight: trackHeight * 2,
-          maxHeight: trackHeight * 2,
-          child: Transform.translate(
-            offset: Offset(0, -offset),
-            child: SizedBox(
-              height: trackHeight * 2,
-              child: Column(
-                children: [
-                  for (var copy = 0; copy < 2; copy += 1)
-                    for (
-                      var index = 0;
-                      index < welcomePhraseBank.length;
-                      index += 1
-                    )
-                      WelcomeReelRow(
-                        viewportWidth: viewportWidth,
-                        phrase: welcomePhraseBank[index],
-                        phraseIndex: index,
-                        rowIndex: copy * welcomePhraseBank.length + index,
-                        trackOffset: offset,
-                        landingValue: landingValue,
-                        landed: landed,
-                        hideWhenFocused: hideFocusedPhrase,
-                      ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
+    return ClipRect(
+      child: Stack(clipBehavior: Clip.none, children: rows),
     );
   }
 }
 
+/// One row of [WelcomeReelViewport]: the launch mark (row 0), a verb in its
+/// activity pigment, or the landed `out more.` in ink with the brand's stop.
 class WelcomeReelRow extends StatelessWidget {
   const WelcomeReelRow({
     super.key,
-    required this.viewportWidth,
-    required this.phrase,
-    required this.phraseIndex,
-    required this.rowIndex,
-    required this.trackOffset,
-    required this.landingValue,
-    required this.landed,
-    this.hideWhenFocused = false,
+    required this.index,
+    required this.offset,
+    required this.opacity,
+    required this.cursorVisible,
   });
 
-  static const focusedPhraseKey = ValueKey<String>(
-    'welcome-reel-focused-phrase',
-  );
-  static const focusedUnderlineKey = CatchWelcomeText.reelUnderlineKey;
-
-  final double viewportWidth;
-  final WelcomePhrase phrase;
-  final int phraseIndex;
-  final int rowIndex;
-  final double trackOffset;
-  final double landingValue;
-  final bool landed;
-  final bool hideWhenFocused;
+  final int index;
+  final double offset;
+  final double opacity;
+  final bool cursorVisible;
 
   @override
   Widget build(BuildContext context) {
-    const tokens = CatchTokens.editorialDark;
-    final center = CatchWelcomeTokens.welcomeReelRowCenter(
-      rowIndex: rowIndex,
-      trackOffset: trackOffset,
-    );
-    final distance = center - CatchWelcomeTokens.welcomeReelFocus;
-    final absDistance = distance.abs();
-    final inFocus = CatchWelcomeTokens.welcomeReelRowIsFocused(distance);
-    final isLandingFocus =
-        landed && phraseIndex == welcomeLandingIndex && inFocus;
-    final pigment =
-        ActivityPalette.pigments[phrase.activityKind] ??
-        ActivityPalette.pigments[ActivityKind.openActivity]!;
-    final mutedPigment = Color.lerp(
-      tokens.ink3,
-      pigment,
-      CatchOpacity.welcomeReelDecolorPigment,
-    )!;
-    final dimOpacity = math.max(
-      CatchOpacity.welcomeReelDimMin,
-      1 - (absDistance / CatchWelcomeTokens.welcomeReelDimRange),
-    );
-    final nonFocusFade = _durationProgress(
-      landingValue,
-      CatchMotion.welcomeNonFocusFade,
-    );
-    final colorCool = _durationProgress(
-      landingValue,
-      CatchMotion.welcomeTextCool,
-    );
-    final textColor = isLandingFocus
-        ? Color.lerp(pigment, tokens.ink, colorCool)!
-        : inFocus
-        ? pigment
-        : mutedPigment;
-    final rowOpacity = landed && !isLandingFocus
-        ? dimOpacity * (1 - nonFocusFade)
-        : dimOpacity;
-    final periodOpacity = inFocus && !hideWhenFocused ? 1.0 : 0.0;
+    final t = CatchTokens.of(context);
+    final Widget child;
+    if (index == 0) {
+      child = WelcomeLaunchImage(
+        key: WelcomeReelViewport.markKey,
+        cursorVisible: cursorVisible,
+      );
+    } else if (index == welcomeLandingRow) {
+      child = CatchWelcomeText(
+        text: welcomeLandingPhrase,
+        color: t.ink,
+        periodColor: CatchWelcomeColors.wordmarkBlank,
+      );
+    } else {
+      final phrase = welcomePhraseBank[index - 1];
+      final pigment = ActivityPalette.of(
+        context,
+      ).forKind(phrase.activityKind).accent;
+      child = CatchWelcomeText(
+        text: phrase.object,
+        color: pigment,
+        periodColor: pigment,
+      );
+    }
 
-    final effectiveOpacity = hideWhenFocused && inFocus ? 0.0 : rowOpacity;
-
-    return SizedBox(
+    return Positioned(
+      left: 0,
+      right: 0,
+      top: offset,
       height: CatchWelcomeTokens.welcomeReelRowHeight,
       // ignore: catch_ui_lints/catch_no_raw_surface_shell -- D18 drawing debt until this moves onto a library component (CAT-227)
-      child: Opacity(
-        opacity: effectiveOpacity.clamp(0, 1).toDouble(),
-        child: Padding(
-          padding: EdgeInsets.only(
-            left: CatchWelcomeTokens.welcomeReelObjectLeftForWidth(
-              viewportWidth,
-            ),
-            right: CatchWelcomeTokens.welcomeReelRightForWidth(viewportWidth),
-          ),
-          child: Align(
-            alignment: Alignment.topLeft,
-            child: CatchWelcomeText.reel(
-              key: inFocus ? focusedPhraseKey : null,
-              phrase: phrase.object,
-              phraseColor: textColor,
-              periodColor: textColor.withValues(alpha: periodOpacity),
-              underlineColor: inFocus && !hideWhenFocused ? pigment : null,
-            ),
-          ),
-        ),
+      child: Opacity(opacity: opacity, child: child),
+    );
+  }
+}
+
+/// The native launch mark, drawn at the native rect: a
+/// [CatchWelcomeTokens.launchMarkExtent] square centred on its row, which
+/// itself sits on the screen's centre.
+class WelcomeLaunchImage extends StatelessWidget {
+  const WelcomeLaunchImage({super.key, this.cursorVisible = true});
+
+  static const lightAsset = 'assets/branding/catch_launch_mark_light.png';
+  static const darkAsset = 'assets/branding/catch_launch_mark_dark.png';
+  static const lightCursorOffAsset =
+      'assets/branding/catch_launch_mark_cursor_off_light.png';
+  static const darkCursorOffAsset =
+      'assets/branding/catch_launch_mark_cursor_off_dark.png';
+
+  final bool cursorVisible;
+
+  static String assetFor(Brightness brightness, {bool cursorVisible = true}) {
+    final dark = brightness == Brightness.dark;
+    if (cursorVisible) return dark ? darkAsset : lightAsset;
+    return dark ? darkCursorOffAsset : lightCursorOffAsset;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final brightness = Theme.of(context).brightness;
+    return OverflowBox(
+      minWidth: CatchWelcomeTokens.launchMarkExtent,
+      maxWidth: CatchWelcomeTokens.launchMarkExtent,
+      minHeight: CatchWelcomeTokens.launchMarkExtent,
+      maxHeight: CatchWelcomeTokens.launchMarkExtent,
+      // ignore: catch_ui_lints/catch_no_raw_surface_shell -- D18 drawing debt until this moves onto a library component (CAT-227)
+      child: Image.asset(
+        assetFor(brightness, cursorVisible: cursorVisible),
+        width: CatchWelcomeTokens.launchMarkExtent,
+        height: CatchWelcomeTokens.launchMarkExtent,
+        gaplessPlayback: true,
+        semanticLabel: Brand.name,
       ),
     );
   }

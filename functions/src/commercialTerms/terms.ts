@@ -1,4 +1,5 @@
 import {createHash} from "node:crypto";
+import {isPaymentRoute, PAYMENT_ROUTE_RULES} from "../payments/paymentRoutes";
 import type {CommercialTerms} from "../shared/generated/commercialTerms";
 import type {CommercialTermsOverride} from
   "../shared/generated/commercialTermsOverride";
@@ -27,19 +28,10 @@ export function commercialTermsRevisionId(termsId: string, revision: number):
 
 /**
  * Money flow is the payment route the routing policy selected; terms never
- * restate it. A route that is not listed here has no implementation yet.
+ * restate it. Null means the value is not a payment route.
  */
 export function moneyFlowForRoute(route: string): MoneyFlow | null {
-  switch (route) {
-  case "razorpayOAuth":
-  case "stripeConnectDirect":
-    return "hostCollected";
-  case "razorpayRoute":
-  case "stripeConnectDestination":
-    return "platformSplit";
-  default:
-    return null;
-  }
+  return isPaymentRoute(route) ? PAYMENT_ROUTE_RULES[route].moneyFlow : null;
 }
 
 /**
