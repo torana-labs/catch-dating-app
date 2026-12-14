@@ -82,10 +82,12 @@ class CatchDockNote {
 /// the header and the footer scroll rather than take the screen.
 ///
 /// The bar and the pane are one surface with the page: they paint the ground
-/// of the page above them (from [CatchScreenScope]) through the home
-/// indicator to the bottom edge, and draw their top hairline only while the
-/// body's content runs on beneath them, as iOS bottom bars do.
-class CatchDock extends StatelessWidget {
+/// of the page above them through the home indicator to the bottom edge, and
+/// draw their top hairline only while the body's content runs on beneath
+/// them, as iOS bottom bars do. The dock follows the body's scroll through
+/// the scaffold around it, as an app bar does, so only the dock rebuilds;
+/// outside a scaffold it reads [CatchScreenScope].
+class CatchDock extends StatefulWidget {
   const CatchDock({
     super.key,
     required CatchDockAction this.primary,
@@ -153,16 +155,80 @@ class CatchDock extends StatelessWidget {
       : CatchDockPlacement.bar;
 
   @override
+  State<CatchDock> createState() => _CatchDockState();
+}
+
+class _CatchDockState extends State<CatchDock> {
+  ScrollNotificationObserverState? _observer;
+
+  /// The body's scroll as the scaffold reports it; null until it does.
+  CatchScreenScopeData? _observed;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final observer = ScrollNotificationObserver.maybeOf(context);
+    if (identical(observer, _observer)) return;
+    _observer?.removeListener(_handleScroll);
+    _observer = observer?..addListener(_handleScroll);
+  }
+
+  @override
+  void dispose() {
+    _observer?.removeListener(_handleScroll);
+    super.dispose();
+  }
+
+  void _handleScroll(ScrollNotification notification) {
+    // Only the body counts: not the dock's own scrolling text or controls,
+    // and not content the dock is laid out inside and moves with.
+    final source = notification.context;
+    final sender = source?.findAncestorStateOfType<ScrollableState>();
+    if (sender == null || _scrollsWith(sender) || _contains(source!)) return;
+    final observed = _observed ?? const CatchScreenScopeData(scrolled: false);
+    final data = observed.after(notification, context);
+    if (data != null && data != _observed) setState(() => _observed = data);
+  }
+
+  bool _contains(BuildContext source) {
+    var inside = false;
+    source.visitAncestorElements((element) {
+      inside = identical(element, context);
+      return !inside;
+    });
+    return inside;
+  }
+
+  bool _scrollsWith(ScrollableState scrollable) {
+    var inside = false;
+    context.visitAncestorElements((element) {
+      inside =
+          element is StatefulElement && identical(element.state, scrollable);
+      return !inside;
+    });
+    return inside;
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final CatchDock(
+      :primary,
+      :secondary,
+      :summary,
+      :danger,
+      :note,
+      :next,
+      :child,
+    ) = widget;
     final tokens = CatchTokens.of(context);
-    final place = placementOf(context);
+    final place = widget.placementOf(context);
     final safeBottom = MediaQuery.paddingOf(context).bottom;
     final gutter = switch (CatchRootScope.sizeClassOf(context)) {
       CatchWindowSize.compact => GeneratedCatchLayoutTokens.gutterCompact,
       CatchWindowSize.medium => GeneratedCatchLayoutTokens.gutterMedium,
       CatchWindowSize.expanded => GeneratedCatchLayoutTokens.gutterExpanded,
     };
-    final screen = CatchScreenScope.maybeOf(context);
+    final screen = _observed ?? CatchScreenScope.maybeOf(context);
     // The page's own ground, or nothing until the page reports it: the
     // scaffold behind the dock then shows through, which is the same colour.
     final surface = BoxDecoration(
@@ -171,10 +237,6 @@ class CatchDock extends StatelessWidget {
           ? Border(top: BorderSide(color: tokens.line))
           : null,
     );
-    final primary = this.primary;
-    final secondary = this.secondary;
-    final danger = this.danger;
-    final note = this.note;
     final lead = place == CatchDockPlacement.pane ? next ?? summary : summary;
     // The dock's own text must not take the screen at large text sizes: past
     // a fifth of the screen height it scrolls, and its scrolling is its own.
@@ -182,11 +244,13 @@ class CatchDock extends StatelessWidget {
       maxHeight: MediaQuery.sizeOf(context).height / 5,
     );
     final [header, footer] = [
-      for (final slot in [this.header, this.footer])
+      for (final slot in [widget.header, widget.footer])
         slot == null
             ? null
-            : NotificationListener<ScrollNotification>(
-                onNotification: (_) => true,
+            : NotificationListener<Notification>(
+                onNotification: (notification) =>
+                    notification is ScrollNotification ||
+                    notification is ScrollMetricsNotification,
                 child: ConstrainedBox(
                   constraints: textBound,
                   child: SingleChildScrollView(primary: false, child: slot),

@@ -71,6 +71,36 @@ void main() {
     expect(_surface(tester).border, isNull);
   });
 
+  testWidgets('scrolling updates the dock without rebuilding the body', (
+    tester,
+  ) async {
+    // The dock follows the body's scroll as an app bar does: a scroll
+    // rebuilds the dock alone, never the page around it.
+    var bodyBuilds = 0;
+    await _pump(
+      tester,
+      CatchScaffold.workspace(
+        footer: const CatchDock(
+          primary: CatchDockAction(label: 'Continue with phone'),
+        ),
+        body: Builder(
+          builder: (context) {
+            bodyBuilds += 1;
+            return ListView(children: const [SizedBox(height: 3000)]);
+          },
+        ),
+      ),
+    );
+    final builds = bodyBuilds;
+    expect(_surface(tester).border, isNotNull);
+
+    await tester.drag(find.byType(ListView), const Offset(0, -4000));
+    await tester.pump();
+
+    expect(_surface(tester).border, isNull);
+    expect(bodyBuilds, builds);
+  });
+
   testWidgets('a shell dock takes the ground of the page above it', (
     tester,
   ) async {

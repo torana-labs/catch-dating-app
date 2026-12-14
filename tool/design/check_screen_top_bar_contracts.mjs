@@ -321,65 +321,35 @@ function checkCanonicalScreenScaffoldAppBar({root, findings}) {
 
 function findCanonicalScreenScaffoldAppBarIndex(source) {
   const classPattern = new RegExp(
-    `\\bclass\\s+${canonicalScreenScaffoldSymbol}\\s+extends\\s+` +
-      "(StatelessWidget|StatefulWidget)\\b",
+    `\\bclass\\s+${canonicalScreenScaffoldSymbol}\\s+extends\\s+StatelessWidget\\b`,
     "u",
   );
   const classMatch = classPattern.exec(source);
   if (classMatch == null) return null;
-  const classBody = readMatchedClassBody(source, classMatch);
-  if (classBody == null) return null;
-  if (!/\bfinal\s+PreferredSizeWidget\?\s+title\s*;/u.test(classBody.body)) {
+  const classOpenBrace = source.indexOf(
+    "{",
+    classMatch.index + classMatch[0].length,
+  );
+  if (classOpenBrace < 0) return null;
+  const classBody = readBalanced(source, classOpenBrace, "{", "}");
+  if (!/\bfinal\s+PreferredSizeWidget\?\s+title\s*;/u.test(classBody)) {
     return null;
   }
 
-  // A stateful scaffold builds in its one State class, which must bind
-  // `title` straight from the widget before forwarding it.
-  const stateful = classMatch[1] === "StatefulWidget";
-  const buildOwner = stateful
-    ? readMatchedClassBody(
-        source,
-        new RegExp(
-          `\\bclass\\s+_${canonicalScreenScaffoldSymbol}State\\s+extends\\s+` +
-            `State\\s*<\\s*${canonicalScreenScaffoldSymbol}\\s*>`,
-          "u",
-        ).exec(source),
-      )
-    : classBody;
-  if (buildOwner == null) return null;
-
   const buildMatches = [
-    ...buildOwner.body.matchAll(
+    ...classBody.matchAll(
       /\bWidget\s+build\s*\(\s*BuildContext\s+context\s*\)\s*\{/gu,
     ),
   ];
   if (buildMatches.length !== 1) return null;
   const buildMatch = buildMatches[0];
   const buildOpenBrace =
-    buildOwner.openBrace +
-    (buildMatch.index ?? 0) +
-    buildMatch[0].lastIndexOf("{");
+    classOpenBrace + (buildMatch.index ?? 0) + buildMatch[0].lastIndexOf("{");
   const buildBody = readBalanced(source, buildOpenBrace, "{", "}");
-  if (
-    stateful &&
-    !new RegExp(
-      `\\bfinal\\s+${canonicalScreenScaffoldSymbol}\\s*\\([^()]*` +
-        ":title\\b[^()]*\\)\\s*=\\s*widget\\s*;",
-      "u",
-    ).test(buildBody)
-  ) {
-    return null;
-  }
-  // The scaffold may sit directly inside the scroll scope it publishes to
-  // its title and footer; no other wrapper is allowed.
-  const scope = String.raw`(?:CatchScreenScope\s*\(\s*data\s*:\s*_data\s*,\s*child\s*:\s*)?`;
-  const directScaffolds = [
-    ...buildBody.matchAll(new RegExp(String.raw`\breturn\s+${scope}Scaffold\s*\(`, "gu")),
-  ];
-  const constrainedScaffolds = [...buildBody.matchAll(new RegExp(
-    String.raw`\breturn\s+LayoutBuilder\s*\(\s*builder\s*:\s*\(\s*context\s*,\s*constraints\s*\)\s*=>\s*${scope}Scaffold\s*\(`,
-    "gu",
-  ))];
+  const directScaffolds = [...buildBody.matchAll(/\breturn\s+Scaffold\s*\(/gu)];
+  const constrainedScaffolds = [...buildBody.matchAll(
+    /\breturn\s+LayoutBuilder\s*\(\s*builder\s*:\s*\(\s*context\s*,\s*constraints\s*\)\s*=>\s*Scaffold\s*\(/gu,
+  )];
   const scaffoldMatches = [...directScaffolds, ...constrainedScaffolds];
   if (scaffoldMatches.length !== 1) return null;
 
@@ -409,16 +379,6 @@ function findCanonicalScreenScaffoldAppBarIndex(source) {
   const appBarMatches = [...scaffoldCall.matchAll(appBarPattern)];
   if (appBarMatches.length !== 1) return null;
   return scaffoldOpenParen + (appBarMatches[0].index ?? 0);
-}
-
-function readMatchedClassBody(source, classMatch) {
-  if (classMatch == null) return null;
-  const openBrace = source.indexOf(
-    "{",
-    classMatch.index + classMatch[0].length,
-  );
-  if (openBrace < 0) return null;
-  return {openBrace, body: readBalanced(source, openBrace, "{", "}")};
 }
 
 function collectAppBars(root, {canonicalScreenScaffoldAppBarIndex = null} = {}) {

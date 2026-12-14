@@ -76,8 +76,8 @@ class CatchScreenScopeData {
 }
 
 /// Publishes a screen's scroll state to its top bar, body and dock.
-/// [CatchScreen] provides it for its frame, and [CatchScaffold] for its title
-/// and footer.
+/// [CatchScreen] provides it for its frame. A dock in a scaffold follows the
+/// scaffold's scroll itself.
 class CatchScreenScope extends InheritedWidget {
   const CatchScreenScope({super.key, required this.data, required super.child});
 

@@ -2862,21 +2862,6 @@ List<String> resolvedScaffoldOwnershipFailures({
   final failures = <String>[];
   if (relativePath == canonicalScaffoldPath) {
     final canonicalOwner = _namedDeclaration(unit, 'CatchScaffold');
-    // A stateful CatchScaffold builds in its one State class.
-    final canonicalState = switch (_namedDeclaration(
-      unit,
-      '_CatchScaffoldState',
-    )) {
-      final ClassDeclaration state
-          when state.extendsClause?.superclass.toSource() ==
-              'State<CatchScaffold>' =>
-        state,
-      _ => null,
-    };
-    bool ownedBy(AstNode? owner, _ResolvedScaffoldFinding finding) =>
-        owner != null &&
-        finding.node.offset >= owner.offset &&
-        finding.node.end <= owner.end;
     final allowed = canonicalOwner == null
         ? const <_ResolvedScaffoldFinding>[]
         : findings
@@ -2884,8 +2869,8 @@ List<String> resolvedScaffoldOwnershipFailures({
                 (finding) =>
                     finding.kind == _ScaffoldFindingKind.construction &&
                     finding.isExactScaffold &&
-                    (ownedBy(canonicalOwner, finding) ||
-                        ownedBy(canonicalState, finding)),
+                    finding.node.offset >= canonicalOwner.offset &&
+                    finding.node.end <= canonicalOwner.end,
               )
               .toList();
     if (canonicalOwner == null || allowed.length != 1) {
