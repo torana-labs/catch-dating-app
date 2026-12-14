@@ -83,7 +83,6 @@ class PaymentRepository {
     required String currencyCode,
     String? inviteCode,
     String? inviteLinkId,
-    String? crossPathsPairHoldId,
   }) async {
     if (currencyCode.trim().toUpperCase() == defaultCurrencyCode) {
       throw const PaidBookingUnavailableException(
@@ -94,7 +93,6 @@ class PaymentRepository {
       eventId: eventId,
       inviteCode: inviteCode,
       inviteLinkId: inviteLinkId,
-      crossPathsPairHoldId: crossPathsPairHoldId,
     );
   }
 
@@ -102,14 +100,12 @@ class PaymentRepository {
     required String eventId,
     String? inviteCode,
     String? inviteLinkId,
-    String? crossPathsPairHoldId,
   }) async {
     _requireCurrentSession();
     final result = await _createStripeCheckoutSession(
       eventId: eventId,
       inviteCode: inviteCode,
       inviteLinkId: inviteLinkId,
-      crossPathsPairHoldId: crossPathsPairHoldId,
     );
     _requireCurrentSession();
     final session = _parseStripeCheckoutResponse(result.data);
@@ -151,7 +147,6 @@ class PaymentRepository {
     required String eventId,
     String? inviteCode,
     String? inviteLinkId,
-    String? crossPathsPairHoldId,
   }) => withBackendErrorContext(
     () => _functions
         .httpsCallable('signUpForFreeEvent')
@@ -160,7 +155,6 @@ class PaymentRepository {
             eventId: eventId,
             inviteCode: inviteCode,
             inviteLinkId: inviteLinkId,
-            crossPathsPairHoldId: crossPathsPairHoldId,
           ).toJson(),
         ),
     context: const BackendErrorContext(
@@ -242,7 +236,6 @@ class PaymentRepository {
     required String eventId,
     String? inviteCode,
     String? inviteLinkId,
-    String? crossPathsPairHoldId,
   }) => withBackendErrorContext(
     () => _functions
         .httpsCallable('createStripeCheckoutSession')
@@ -251,7 +244,6 @@ class PaymentRepository {
             eventId: eventId,
             inviteCode: inviteCode?.trim(),
             inviteLinkId: inviteLinkId?.trim(),
-            crossPathsPairHoldId: crossPathsPairHoldId?.trim(),
           ).toJson(),
         ),
     context: const BackendErrorContext(

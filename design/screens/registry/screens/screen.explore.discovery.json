@@ -54,10 +54,6 @@
         "symbol": "exploreFeedViewModel"
       },
       {
-        "file": "lib/explore/presentation/explore_cross_paths_provider.dart",
-        "symbol": "exploreCrossPathsSuggestions"
-      },
-      {
         "file": "lib/explore/presentation/explore_view_model.dart",
         "symbol": "SelectedExploreCity"
       },
@@ -84,7 +80,7 @@
         "symbol": "OrganizerFollowController"
       }
     ],
-    "notes": "ExploreScreen reads separate club, event-feed, and optional consent-safe Cross Paths provider seams, then maps route provider waves through ExploreDiscoveryScreenState before composing browse chrome, filter state, mixed event/person/organizer feed composition, empty/error states, map-pill copy, and mutation listening. Cross Paths failure stays non-blocking and renders no people."
+    "notes": "ExploreScreen reads separate club and event-feed provider seams, then maps route provider waves through ExploreDiscoveryScreenState before composing browse chrome, filter state, mixed event/organizer feed composition, empty/error states, map-pill copy, and mutation listening."
   },
   "designRefs": [
     {
@@ -99,7 +95,7 @@
       "kind": "claude",
       "status": "available",
       "path": "/Users/suvratgarg/Downloads/Catch Design System (1)/components/explore",
-      "notes": "CoverStory and CountPill contracts plus a retired standalone CrossPathsCard proposal. Production Cross Paths now composes the canonical catch.person_polaroid with separate event context and actions."
+      "notes": "CoverStory and CountPill contracts."
     },
     {
       "id": "claude.explore-spec-v2",
@@ -140,18 +136,6 @@
       "id": "explore_joined_clubs",
       "status": "captured",
       "notes": "Signed-in Explore fixture with joined-club membership data and the production mixed feed."
-    },
-    {
-      "id": "explore_cross_paths_person",
-      "status": "captured",
-      "capturedAt": "2026-08-05",
-      "notes": "Deterministic event-first Explore feed with one server-shaped, consent-safe person Polaroid inserted without replacing the associated event ticket."
-    },
-    {
-      "id": "explore_cross_paths_profile_preview",
-      "status": "captured",
-      "capturedAt": "2026-08-05",
-      "notes": "Sanitized Cross Paths profile preview with persistent associated-event context and a distinct event action."
     },
     {
       "id": "explore_map",
@@ -328,7 +312,7 @@
       "id": "discovery_feed",
       "kind": "populated",
       "status": "captured",
-      "source": "Explore feed with production cover-story header, time filter rail, mixed event/person/organizer cards, type browse grid, and floating map count pill. The member_event_discovery fixture mirrors the Claude Bandra/Khar pub-quiz reference scenario while Cross Paths remains an optional server-owned enrichment.",
+      "source": "Explore feed with production cover-story header, time filter rail, mixed event/organizer cards, type browse grid, and floating map count pill. The member_event_discovery fixture mirrors the Claude Bandra/Khar pub-quiz reference scenario.",
       "captureIds": [
         "member_event_discovery",
         "explore_cover_contrast_floor",
@@ -344,40 +328,6 @@
         "test/explore/explore_widgets_test.dart"
       ],
       "nextAction": "Above-threshold advisory comparison improved from 61.62% mismatch / 90.26 meanDelta to 41.87% mismatch / 36.74 meanDelta. Continue resolving generated title, card rhythm, map interleave, status chrome, and bottom dock divergences."
-    },
-    {
-      "id": "cross_paths_suggestion",
-      "kind": "populated",
-      "status": "captured",
-      "source": "exploreCrossPathsSuggestionsProvider requests at most two server-ranked, consent-safe suggestions for currently visible first-party events. ExploreFeedSectionState inserts each CatchPolaroid after event content in the same date group without replacing its event ticket; provider errors and expired tokens fail closed to no people.",
-      "captureIds": [
-        "explore_cross_paths_person"
-      ],
-      "previewIds": [
-        "CrossPathsExploreCard/Cross Paths person card"
-      ],
-      "tests": [
-        "test/cross_paths/cross_paths_contract_test.dart",
-        "test/cross_paths/cross_paths_explore_card_test.dart",
-        "test/explore/explore_view_model_test.dart"
-      ],
-      "nextAction": "Invitation delivery is now separately contracted and remains available only after confirmed booking; launch only after legal copy, seeded supply, signing-key, TTL, and staged-cohort gates are complete."
-    },
-    {
-      "id": "cross_paths_profile_preview",
-      "kind": "populated",
-      "status": "captured",
-      "source": "CrossPathsProfilePreviewSheet reuses the sanitized existing profile surface, keeps the associated first-party event context visible, and derives join-first, invitation-ready, pending, accepted-plan, or terminal action state from a participant-scoped invitation stream.",
-      "captureIds": [
-        "explore_cross_paths_profile_preview"
-      ],
-      "previewIds": [
-        "CrossPathsProfilePreviewSheet/Cross Paths profile preview"
-      ],
-      "tests": [
-        "test/cross_paths/cross_paths_explore_card_test.dart"
-      ],
-      "nextAction": "Invitation callable, participant rules, expiry, and plan-chat lifecycle are implemented; keep staged rollout and privacy-policy approval as the enablement gates."
     },
     {
       "id": "search_query",
@@ -618,8 +568,8 @@
     }
   ],
   "composition": {
-    "currentLayout": "ExploreScreen composes Scaffold, SafeArea, browse chrome, filter rail, CustomScrollView slivers, membership mutation listener, mixed event/person/organizer feed, empty/error states, and floating map count pill; route provider-wave branch precedence, empty-state derivation, and map count label route through ExploreDiscoveryScreenState, which delegates body loading/error/content/empty branches to ExploreScreenBodyState and map label derivation to ExploreMapLauncherState. Browse/search-open chrome labels and search expansion policy route through ExploreChromeState, city-trigger chrome labels/icons route through ExploreCityButtonState, filter active-count/sheet-option copy routes through ExploreFilterRailState and ExploreFilterSheetState, cover-story copy routes through ExploreCoverStoryState, and mixed-feed card ordering plus event/external/person/organizer row labels route through ExploreFeedSectionState, ExploreEventRowState, ExploreExternalEventRowState, CrossPathsExploreCard, and ExploreOrganizerCardState. Cross Paths is optional fail-closed enrichment and never replaces its associated event ticket. ExploreMapScreen is a child route that reuses the event map view model; the retired map peek-rail summary/ticket adapters are no longer part of the active composition.",
-    "targetLayout": "ExploreScreen should map provider state into an ExploreDiscoveryScreenState and compose registered sections: browse chrome, scope/filter rail, cover story, day ticket feed, club interleaves, cross-paths card, event type browse grid, map launcher, empty/error states, and map route sheet/overlay.",
+    "currentLayout": "ExploreScreen composes Scaffold, SafeArea, browse chrome, filter rail, CustomScrollView slivers, membership mutation listener, mixed event/organizer feed, empty/error states, and floating map count pill; route provider-wave branch precedence, empty-state derivation, and map count label route through ExploreDiscoveryScreenState, which delegates body loading/error/content/empty branches to ExploreScreenBodyState and map label derivation to ExploreMapLauncherState. Browse/search-open chrome labels and search expansion policy route through ExploreChromeState, city-trigger chrome labels/icons route through ExploreCityButtonState, filter active-count/sheet-option copy routes through ExploreFilterRailState and ExploreFilterSheetState, cover-story copy routes through ExploreCoverStoryState, and mixed-feed card ordering plus event/external/organizer row labels route through ExploreFeedSectionState, ExploreEventRowState, ExploreExternalEventRowState, and ExploreOrganizerCardState. ExploreMapScreen is a child route that reuses the event map view model; the retired map peek-rail summary/ticket adapters are no longer part of the active composition.",
+    "targetLayout": "ExploreScreen should map provider state into an ExploreDiscoveryScreenState and compose registered sections: browse chrome, scope/filter rail, cover story, day ticket feed, club interleaves, event type browse grid, map launcher, empty/error states, and map route sheet/overlay.",
     "sections": [
       {
         "id": "section.explore.chrome",
@@ -696,7 +646,7 @@
           "file": "lib/explore/presentation/widgets/explore_events_section.dart",
           "symbol": "buildExploreEventsSlivers"
         },
-        "currentOwner": "ExploreBody, ExploreEventsSection, ExploreFeedSectionState, ExploreCoverStoryState, ExploreEventRowState, ExploreExternalEventRowState, CrossPathsExploreCard, and ExploreOrganizerCardState",
+        "currentOwner": "ExploreBody, ExploreEventsSection, ExploreFeedSectionState, ExploreCoverStoryState, ExploreEventRowState, ExploreExternalEventRowState, and ExploreOrganizerCardState",
         "targetOwner": "registered mixed Explore feed section",
         "dependencies": [
           "catch.button",
@@ -709,8 +659,6 @@
         "states": [
           "cover_story",
           "event_row",
-          "cross_paths_person",
-          "cross_paths_profile_preview",
           "organizer_poster",
           "club_row",
           "search_filtered",
@@ -719,7 +667,7 @@
         "previewIds": [
           "ExploreFeedSliverBody/Feed states"
         ],
-        "migration": "ExploreFeedSectionState owns mixed feed card selection, result-count copy, Cross Paths person insertion, organizer intermix ranking, and This Week promotion. ExploreCoverStoryState owns the ranked cover-story identity and availability-aware CTA copy with an injected clock for tests. Explore event tickets reuse the consent-safe veiled attendee stack, ExploreOrganizerCardState owns organizer context, and CrossPathsExploreCard composes catch.person_polaroid with separate associated-event context and actions from a server-owned sanitized suggestion. DateTicket/EventTicket roles map to catch.event_card; organizer spotlights map to catch.organizer_poster through OrganizerCard. The old standalone CrossPathsCard proposal remains retired."
+        "migration": "ExploreFeedSectionState owns mixed feed card selection, result-count copy, organizer intermix ranking, and This Week promotion. ExploreCoverStoryState owns the ranked cover-story identity and availability-aware CTA copy with an injected clock for tests. Explore event tickets reuse the consent-safe veiled attendee stack, and ExploreOrganizerCardState owns organizer context. DateTicket/EventTicket roles map to catch.event_card; organizer spotlights map to catch.organizer_poster through OrganizerCard."
       },
       {
         "id": "section.explore.cover_story",
@@ -895,7 +843,7 @@
     {
       "id": "DS-EXPLORE-004",
       "status": "closed",
-      "nextAction": "Closed by ExploreDiscoveryScreenState, which maps route provider-wave inputs into map launcher state, route body branch state, and empty-state copy/action before ExploreScreen renders visual slivers. Existing provider-free section states own feed-card planning, cover/search-open/event/external/person/organizer/map-sheet/filter/chrome labels, and map labels. Cross Paths now consumes a private server-ranked suggestion seam and composes the canonical person Polaroid without exposing attendee rosters."
+      "nextAction": "Closed by ExploreDiscoveryScreenState, which maps route provider-wave inputs into map launcher state, route body branch state, and empty-state copy/action before ExploreScreen renders visual slivers. Existing provider-free section states own feed-card planning, cover/search-open/event/external/organizer/map-sheet/filter/chrome labels, and map labels."
     },
     {
       "id": "DS-EXPLORE-005",

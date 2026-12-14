@@ -178,12 +178,6 @@ String? notificationRoute(ActivityNotification notification) {
   if (notification.matchId case final matchId?) {
     return Routes.chatScreen.path.replaceFirst(':matchId', matchId);
   }
-  if (notification.invitationId case final invitationId?) {
-    return Routes.crossPathsInvitationScreen.path.replaceFirst(
-      ':invitationId',
-      invitationId,
-    );
-  }
   final organizerId = notification.organizerId;
   if (notification.eventId case final eventId? when organizerId != null) {
     return Routes.eventDetailScreen.path

@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:catch_dating_app/contexts/account/data/auth_repository.dart';
 import 'package:catch_dating_app/contexts/bookings/actions/event_booking_controller.dart';
 import 'package:catch_dating_app/contexts/bookings/domain/event_participation.dart';
-import 'package:catch_dating_app/contexts/connections/data/cross_paths_repository.dart';
 import 'package:catch_dating_app/contexts/events/data/event_calendar_links.dart';
 import 'package:catch_dating_app/contexts/events/domain/event.dart';
 import 'package:catch_dating_app/contexts/events/domain/event_profile_requirements.dart';
@@ -12,8 +11,6 @@ import 'package:catch_dating_app/contexts/organizers/data/organizers_repository.
 import 'package:catch_dating_app/contexts/profiles/domain/profile_readiness.dart';
 import 'package:catch_dating_app/contexts/profiles/domain/user_profile.dart';
 import 'package:catch_dating_app/pages/event/attendee_event_share_controller.dart';
-import 'package:catch_dating_app/pages/event/cross_paths_event_consent_controller.dart';
-import 'package:catch_dating_app/pages/event/cross_paths_event_consent_state.dart';
 import 'package:catch_dating_app/pages/event/event_detail_controller.dart';
 import 'package:catch_dating_app/pages/event/event_detail_display_state.dart';
 import 'package:catch_dating_app/pages/event/event_detail_information_state.dart';
@@ -32,7 +29,6 @@ import 'package:catch_dating_app/pages/event/widgets/event_detail_surface_style.
 import 'package:catch_dating_app/pages/organizer/organizer_host_contact_controller.dart';
 import 'package:catch_kernel/organizer_supply_capabilities.dart';
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/analytics/app_analytics.dart';
 import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/catch_async_state.dart';
@@ -66,7 +62,6 @@ class EventDetailScreen extends ConsumerStatefulWidget {
     this.inviteLinkId,
     this.presentationMode = EventDetailPresentationMode.standard,
     this.heroTag,
-    this.attribution,
     this.enableMapNetworkTiles = true,
   });
 
@@ -77,7 +72,6 @@ class EventDetailScreen extends ConsumerStatefulWidget {
   final String? inviteLinkId;
   final EventDetailPresentationMode presentationMode;
   final Object? heroTag;
-  final EventDetailAttribution? attribution;
   final bool enableMapNetworkTiles;
 
   @override
@@ -171,34 +165,6 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
       final saveMutation = ref.watch(
         EventDetailController.toggleSavedEventMutation,
       );
-      final crossPathsConsentMutation = ref.watch(
-        CrossPathsEventConsentController.setConsentMutation,
-      );
-      final crossPathsEligible = crossPathsEventConsentEligible(
-        event: vm.event,
-        participation: vm.participation,
-        userProfile: vm.userProfile,
-        now: now,
-      );
-      final crossPathsConsentReadable = vm.userProfile != null;
-      final crossPathsConsentAsync = crossPathsConsentReadable
-          ? ref.watch(
-              watchCrossPathsEventConsentProvider(
-                vm.event.id,
-                vm.userProfile!.uid,
-              ),
-            )
-          : null;
-      final crossPathsConsentSnapshotState = crossPathsConsentAsync == null
-          ? null
-          : catchAsyncStateFromAsyncValue(crossPathsConsentAsync);
-      final crossPathsConsentState = crossPathsEventConsentSectionStateFrom(
-        eligibleToEnable: crossPathsEligible,
-        loaded: crossPathsConsentSnapshotState?.hasData == true,
-        enabled: crossPathsConsentSnapshotState?.value?.enabled == true,
-        pending: crossPathsConsentMutation.isPending,
-        unavailable: crossPathsConsentSnapshotState?.hasError == true,
-      );
       final share = ref.watch(externalShareControllerProvider);
       final calendar = ref.watch(eventCalendarControllerProvider);
       final canOpenCompanion = eventDetailCanOpenCompanion(
@@ -240,41 +206,7 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
 
       if (vm.isAuthenticated) {
         ref.listen(EventBookingController.bookMutation, (prev, next) {
-          final attribution = widget.attribution;
-          if (attribution?.source == EventDetailAttributionSource.crossPaths &&
-              prev?.isPending != true &&
-              next.isPending) {
-            ref
-                .read(appAnalyticsProvider)
-                .logEvent(
-                  AnalyticsEvents.crossPathsBookingStarted,
-                  parameters: {
-                    AnalyticsParameters.eventId: vm.event.id,
-                    AnalyticsParameters.surface: 'event_detail',
-                    AnalyticsParameters.rankingVersion:
-                        attribution!.rankingVersion,
-                    AnalyticsParameters.reasonCodes: attribution.reasonCodes
-                        .join(','),
-                  },
-                );
-          }
           if (prev?.isPending == true && next.isSuccess) {
-            if (attribution?.source ==
-                EventDetailAttributionSource.crossPaths) {
-              ref
-                  .read(appAnalyticsProvider)
-                  .logEvent(
-                    AnalyticsEvents.crossPathsBookingCompleted,
-                    parameters: {
-                      AnalyticsParameters.eventId: vm.event.id,
-                      AnalyticsParameters.surface: 'event_detail',
-                      AnalyticsParameters.rankingVersion:
-                          attribution!.rankingVersion,
-                      AnalyticsParameters.reasonCodes: attribution.reasonCodes
-                          .join(','),
-                    },
-                  );
-            }
             showCatchNotice(
               context,
               context.l10n.eventsEventDetailScreenVisiblecopyBookingConfirmed,
@@ -306,10 +238,7 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
       listenToCatchMutationErrors(
         context,
         ref,
-        mutations: [
-          EventDetailController.toggleSavedEventMutation,
-          CrossPathsEventConsentController.setConsentMutation,
-        ],
+        mutations: [EventDetailController.toggleSavedEventMutation],
         errorContext: AppErrorContext.event,
       );
       return CatchScaffold.workspace(
@@ -387,7 +316,6 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
           presentationMode: widget.presentationMode,
           heroTag: widget.heroTag,
           enableMapNetworkTiles: widget.enableMapNetworkTiles,
-          crossPathsConsentState: crossPathsConsentState,
           messagePreferencesSection: !isHostApp && vm.isAuthenticated
               ? Theme(
                   data: Theme.of(context).copyWith(
@@ -407,13 +335,6 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
                   ),
                 )
               : null,
-          onCrossPathsConsentChanged: (enabled) =>
-              CrossPathsEventConsentController.setConsentMutation.run(
-                ref,
-                (tx) => tx
-                    .get(crossPathsEventConsentControllerProvider.notifier)
-                    .setConsent(eventId: vm.event.id, enabled: enabled),
-              ),
         ),
         footer:
             _showsEventDetailBottomNavigation(

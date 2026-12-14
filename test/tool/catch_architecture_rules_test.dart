@@ -495,7 +495,7 @@ final repository = ref.read(bookingRepositoryProvider);
       );
       for (final allowed in const [
         'lib/explore/presentation/explore_view_model.dart',
-        'lib/explore/presentation/explore_cross_paths_provider.dart',
+        'lib/event_success/presentation/event_assistance_cases_provider.dart',
         'lib/explore/presentation/explore_controller.dart',
       ]) {
         expect(

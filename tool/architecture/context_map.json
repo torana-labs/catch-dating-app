@@ -77,8 +77,6 @@
 
     {"path": "lib/explore/", "context": "discovery"},
 
-    {"path": "lib/cross_paths/", "context": "connections"},
-
 
     {"path": "lib/swipes/", "context": "connections"},
 

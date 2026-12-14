@@ -40,8 +40,6 @@ final class SettingsProfileState {
 
 final class SettingsPreferenceValues {
   const SettingsPreferenceValues({
-    required this.showInCrossPaths,
-    required this.crossPathsInvitations,
     required this.showOnMap,
     required this.newCatches,
     required this.messages,
@@ -57,9 +55,7 @@ final class SettingsPreferenceValues {
   });
 
   const SettingsPreferenceValues.defaults()
-    : showInCrossPaths = false,
-      crossPathsInvitations = false,
-      showOnMap = true,
+    : showOnMap = true,
       newCatches = true,
       messages = true,
       eventReminders = true,
@@ -74,8 +70,6 @@ final class SettingsPreferenceValues {
 
   factory SettingsPreferenceValues.fromProfile(UserProfile profile) {
     return SettingsPreferenceValues(
-      showInCrossPaths: profile.prefsShowInCrossPaths,
-      crossPathsInvitations: profile.prefsCrossPathsInvitations,
       showOnMap: profile.prefsShowOnMap,
       newCatches: profile.prefsNewCatches,
       messages: profile.prefsMessages,
@@ -91,8 +85,6 @@ final class SettingsPreferenceValues {
     );
   }
 
-  final bool showInCrossPaths;
-  final bool crossPathsInvitations;
   final bool showOnMap;
   final bool newCatches;
   final bool messages;
@@ -110,8 +102,6 @@ final class SettingsPreferenceValues {
 
   bool valueFor(SettingsPreference preference) {
     return switch (preference) {
-      SettingsPreference.showInCrossPaths => showInCrossPaths,
-      SettingsPreference.crossPathsInvitations => crossPathsInvitations,
       SettingsPreference.showOnMap => showOnMap,
       SettingsPreference.newCatches => newCatches,
       SettingsPreference.messages => messages,
@@ -134,14 +124,6 @@ final class SettingsPreferenceValues {
     bool selected(SettingsPreference candidate, bool current) =>
         preference == candidate ? value : current;
     return SettingsPreferenceValues(
-      showInCrossPaths: selected(
-        SettingsPreference.showInCrossPaths,
-        showInCrossPaths,
-      ),
-      crossPathsInvitations: selected(
-        SettingsPreference.crossPathsInvitations,
-        crossPathsInvitations,
-      ),
       showOnMap: selected(SettingsPreference.showOnMap, showOnMap),
       newCatches: selected(SettingsPreference.newCatches, newCatches),
       messages: selected(SettingsPreference.messages, messages),

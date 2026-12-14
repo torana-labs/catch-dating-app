@@ -68,10 +68,6 @@
       {
         "file": "lib/pages/event/widgets/event_detail_body.dart",
         "symbol": "EventDetailBody"
-      },
-      {
-        "file": "lib/pages/event/cross_paths_event_consent_state.dart",
-        "symbol": "CrossPathsEventConsentSectionState"
       }
     ],
     "mutationOwners": [
@@ -86,13 +82,9 @@
       {
         "file": "lib/contexts/events/data/event_calendar_links.dart",
         "symbol": "EventCalendarController"
-      },
-      {
-        "file": "lib/pages/event/cross_paths_event_consent_controller.dart",
-        "symbol": "CrossPathsEventConsentController"
       }
     ],
-    "notes": "EventDetailScreen owns the aggregate view model, route-level provider reads, mutation listeners, navigation intents, host/companion/social adapters, and the fail-closed Cross Paths consent read/mutation. EventDetailBody and CrossPathsEventConsentSection receive explicit provider-free state and callbacks."
+    "notes": "EventDetailScreen owns the aggregate view model, route-level provider reads, mutation listeners, navigation intents, and host/companion/social adapters. EventDetailBody receives explicit provider-free state and callbacks."
   },
   "designRefs": [
     {
@@ -128,7 +120,7 @@
       "kind": "repo",
       "status": "available",
       "path": "design/components/catch.components.json",
-      "notes": "`catch.event_detail_sections` groups Event Detail hero, ticket facts, overview primitives, host/social sections, the Cross Paths event-consent control, companion prompt, booking dock, and avatar stack without promoting event-only compounds to reusable primitives."
+      "notes": "`catch.event_detail_sections` groups Event Detail hero, ticket facts, overview primitives, host/social sections, companion prompt, booking dock, and avatar stack without promoting event-only compounds to reusable primitives."
     }
   ],
   "captures": [
@@ -860,38 +852,6 @@
         "migration": "Make review access an explicit adapter field and avoid having the section recompute attendance rules."
       },
       {
-        "id": "section.event.cross_paths_consent",
-        "name": "Cross Paths event consent",
-        "status": "implemented_local",
-        "layer": "section",
-        "claudeComponents": [
-          "Section"
-        ],
-        "flutter": {
-          "file": "lib/pages/event/cross_paths_event_consent_section.dart",
-          "symbol": "CrossPathsEventConsentSection"
-        },
-        "currentOwner": "EventDetailScreen + CrossPathsEventConsentSection",
-        "targetOwner": "route-owned consent state plus provider-free Event Detail section",
-        "dependencies": [
-          "catch.field",
-          "catch.section"
-        ],
-        "states": [
-          "hidden",
-          "loading",
-          "off",
-          "on",
-          "pending",
-          "unavailable",
-          "text_scale_2"
-        ],
-        "previewIds": [
-          "CrossPathsEventConsentSection/Cross Paths consent states"
-        ],
-        "migration": "Implemented behind a default-off flag. EventDetailScreen resolves effective local visibility, owns the caller-scoped provider and callable mutation, and passes explicit state/callbacks to the provider-free section."
-      },
-      {
         "id": "section.event.companion_invite",
         "name": "Companion and invite prompts",
         "status": "implemented_local",
@@ -959,17 +919,17 @@
     {
       "id": "DS-EVENT-DETAIL-001",
       "status": "closed",
-      "nextAction": "`catch.event_detail_sections` is now the canonical screen-contract registry entry for Event Detail hero, ticket facts, overview primitives, host/social sections, Cross Paths event consent, companion prompt, booking dock, and avatar stack; reusable primitives stay in their existing shared contracts."
+      "nextAction": "`catch.event_detail_sections` is now the canonical screen-contract registry entry for Event Detail hero, ticket facts, overview primitives, host/social sections, companion prompt, booking dock, and avatar stack; reusable primitives stay in their existing shared contracts."
     },
     {
       "id": "DS-EVENT-DETAIL-002",
       "status": "closed",
-      "nextAction": "Widgetbook entries now cover EventDetailHeroTopBar, TicketStub, Overview, HintList, Itinerary, PhotoStrip, MapCard, MechanismList, HostCard, WhoIsGoingSection/social proof, Reviews, Cross Paths event consent, companion/invite prompts, and provider-free EventBookingDock states."
+      "nextAction": "Widgetbook entries now cover EventDetailHeroTopBar, TicketStub, Overview, HintList, Itinerary, PhotoStrip, MapCard, MechanismList, HostCard, WhoIsGoingSection/social proof, Reviews, companion/invite prompts, and provider-free EventBookingDock states."
     },
     {
       "id": "DS-EVENT-DETAIL-003",
       "status": "closed",
-      "nextAction": "Host lookup, companion plan lookup, Cross Paths consent, booking dock mode, body section visibility, invite-loop visibility, host-app bottom-nav visibility, and social/review access now map through provider-free EventDetailHostState, EventDetailCompanionState, CrossPathsEventConsentSectionState, EventDetailBookingDockState, EventDetailSectionVisibilityState, and EventDetailSocialState."
+      "nextAction": "Host lookup, companion plan lookup, booking dock mode, body section visibility, invite-loop visibility, host-app bottom-nav visibility, and social/review access now map through provider-free EventDetailHostState, EventDetailCompanionState, EventDetailBookingDockState, EventDetailSectionVisibilityState, and EventDetailSocialState."
     },
     {
       "id": "DS-EVENT-DETAIL-004",

@@ -1,7 +1,6 @@
 // architecture: provider-free
 import 'package:catch_dating_app/contexts/discovery/domain/explore_event_recommendation.dart';
 import 'package:catch_dating_app/contexts/organizers/domain/organizer.dart';
-import 'package:catch_dating_app/cross_paths/cross_paths.dart';
 import 'package:catch_dating_app/explore/presentation/explore_feed_view_model.dart';
 import 'package:catch_dating_app/explore/presentation/explore_view_model.dart';
 import 'package:catch_dating_app/explore/presentation/widgets/explore_event_type_browse_grid.dart';
@@ -38,9 +37,6 @@ List<Widget> buildExploreBodySlivers({
   ValueChanged<ActivityKind>? onActivitySelected,
   ExploreEventSelected? onEventSelected,
   ValueChanged<ExploreExternalEventItem>? onExternalEventOpened,
-  List<CrossPathsSuggestion> crossPathsSuggestions = const [],
-  CrossPathsProfileSelected? onCrossPathsProfileSelected,
-  CrossPathsImpression? onCrossPathsImpression,
   ValueChanged<Organizer>? onOrganizerSelected,
   ExploreViewModel? organizersViewModel,
   Object? organizerSectionError,
@@ -70,9 +66,6 @@ List<Widget> buildExploreBodySlivers({
     onSetTimeFilter: onSetTimeFilter,
     onEventSelected: onEventSelected,
     onExternalEventOpened: onExternalEventOpened,
-    crossPathsSuggestions: crossPathsSuggestions,
-    onCrossPathsProfileSelected: onCrossPathsProfileSelected,
-    onCrossPathsImpression: onCrossPathsImpression,
     onOrganizerSelected: onOrganizerSelected,
     candidateOrganizers: viewModel?.allOrganizers ?? const [],
     joinedOrganizerIds: viewModel?.joinedOrganizerIds ?? const {},

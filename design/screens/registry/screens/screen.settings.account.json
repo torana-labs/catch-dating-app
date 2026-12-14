@@ -91,7 +91,7 @@
       "kind": "repo",
       "status": "available",
       "path": "test/safety/settings_screen_test.dart",
-      "notes": "Settings tests cover profile-backed account rows, optimistic preference writes/rollback including the feature-gated default-off Cross Paths master preference, blocked user unblock, history rows, host-app handoff, sign-out, and delete-account confirmation."
+      "notes": "Settings tests cover profile-backed account rows, optimistic preference writes/rollback, blocked user unblock, history rows, host-app handoff, sign-out, and delete-account confirmation."
     },
     {
       "id": "claude.settings-account",
@@ -663,13 +663,10 @@
         ],
         "states": [
           "privacy_safety_defaults",
-          "cross_paths_global_consent_hidden",
-          "cross_paths_global_consent_off",
-          "cross_paths_global_consent_on",
           "blocked_accounts_loading_error",
           "delete_account_flow"
         ],
-        "migration": "Keep safety row layout reusable while SettingsController owns destructive and privacy mutations. The Cross Paths master row remains hidden unless the consent-controls rollout flag is enabled, and missing profile values resolve off.",
+        "migration": "Keep safety row layout reusable while SettingsController owns destructive and privacy mutations.",
         "previewIds": [
           "SettingsScreen/Screen states",
           "CatchDialog/Contract states",

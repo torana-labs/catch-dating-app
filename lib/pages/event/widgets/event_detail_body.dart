@@ -3,8 +3,6 @@ import 'package:catch_dating_app/contexts/bookings/domain/event_participation.da
 import 'package:catch_dating_app/contexts/events/domain/event.dart';
 import 'package:catch_dating_app/contexts/profiles/domain/user_profile.dart';
 import 'package:catch_dating_app/contexts/reviews/domain/review.dart';
-import 'package:catch_dating_app/pages/event/cross_paths_event_consent_section.dart';
-import 'package:catch_dating_app/pages/event/cross_paths_event_consent_state.dart';
 import 'package:catch_dating_app/pages/event/event_detail_display_state.dart';
 import 'package:catch_dating_app/pages/event/event_detail_information_state.dart';
 import 'package:catch_dating_app/pages/event/event_detail_route_transition.dart';
@@ -59,9 +57,6 @@ class EventDetailBody extends StatelessWidget {
     this.presentationMode = EventDetailPresentationMode.standard,
     this.heroTag,
     this.enableMapNetworkTiles = true,
-    this.crossPathsConsentState =
-        const CrossPathsEventConsentSectionState.hidden(),
-    this.onCrossPathsConsentChanged,
     this.messagePreferencesSection,
   });
 
@@ -97,8 +92,6 @@ class EventDetailBody extends StatelessWidget {
   final EventDetailPresentationMode presentationMode;
   final Object? heroTag;
   final bool enableMapNetworkTiles;
-  final CrossPathsEventConsentSectionState crossPathsConsentState;
-  final ValueChanged<bool>? onCrossPathsConsentChanged;
   final Widget? messagePreferencesSection;
 
   @override
@@ -177,10 +170,6 @@ class EventDetailBody extends StatelessWidget {
                         alpha: CatchOpacity.eventDetailLightBorder,
                       ),
               ),
-            CrossPathsEventConsentSection(
-              state: crossPathsConsentState,
-              onChanged: onCrossPathsConsentChanged,
-            ),
             ?messagePreferencesSection,
             EventDetailHostsSection(
               event: event,

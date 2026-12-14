@@ -3,7 +3,6 @@ import 'package:catch_dating_app/contexts/discovery/data/city_repository.dart';
 import 'package:catch_dating_app/contexts/organizers/domain/organizer.dart';
 import 'package:catch_dating_app/contexts/profiles/data/user_profile_repository.dart';
 import 'package:catch_dating_app/contexts/profiles/domain/user_profile.dart';
-import 'package:catch_dating_app/cross_paths/cross_paths.dart';
 import 'package:catch_dating_app/explore/presentation/explore_feed_providers.dart';
 import 'package:catch_dating_app/explore/presentation/explore_feed_view_model.dart';
 import 'package:catch_dating_app/explore/presentation/explore_view_model.dart';
@@ -14,7 +13,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../support/widgetbook_harness.dart';
-import 'cross_paths_fixtures.dart';
 import 'fixtures.dart';
 
 class WidgetbookExploreScope extends StatelessWidget {
@@ -28,7 +26,6 @@ class WidgetbookExploreScope extends StatelessWidget {
     this.feed,
     this.uid = widgetbookExploreViewerUid,
     this.deviceLocation,
-    this.outgoingInvitation,
   });
 
   final Widget child;
@@ -39,7 +36,6 @@ class WidgetbookExploreScope extends StatelessWidget {
   final AsyncValue<ExploreFeedViewModel>? feed;
   final String? uid;
   final LocationCoordinate? deviceLocation;
-  final CrossPathsInvitation? outgoingInvitation;
 
   @override
   Widget build(BuildContext context) {
@@ -87,11 +83,6 @@ class WidgetbookExploreScope extends StatelessWidget {
           effectiveViewModel,
         ),
         exploreFeedViewModelProvider.overrideWithValue(effectiveFeed),
-        if (uid != null)
-          watchOutgoingCrossPathsInvitationProvider(
-            uid!,
-            widgetbookExploreCrossPathsSuggestion.event.eventId,
-          ).overrideWith((ref) => Stream.value(outgoingInvitation)),
       ],
       child: _SeedExploreState(
         searchQuery: searchQuery,

@@ -127,18 +127,6 @@ Widget settingsScreenStates(BuildContext context) {
         ),
       ),
       WidgetbookPageStateCard(
-        label: 'Cross Paths global opt-in',
-        child: WidgetbookUtilityDeviceFrame(
-          child: _SettingsScope(
-            profileStream: Stream.value(
-              widgetbookUtilityViewer.copyWith(prefsShowInCrossPaths: true),
-            ),
-            blockedUsersStream: Stream.value(const <BlockedUser>[]),
-            child: const SettingsScreen(),
-          ),
-        ),
-      ),
-      WidgetbookPageStateCard(
         label: 'profile loading',
         child: WidgetbookUtilityDeviceFrame(
           child: _SettingsScope(

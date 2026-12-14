@@ -66,7 +66,6 @@ Event buildEvent({
   int? bookedCount,
   int? checkedInCount,
   int? waitlistedCount,
-  bool crossPathsDiscoveryEnabled = false,
   EventLifecycleStatus status = EventLifecycleStatus.active,
   EventConstraints constraints = const EventConstraints(),
   EventPolicyBundle? eventPolicy,
@@ -104,7 +103,6 @@ Event buildEvent({
     capacityLimit: capacityLimit,
     description: description,
     priceInPaise: priceInPaise,
-    crossPathsDiscoveryEnabled: crossPathsDiscoveryEnabled,
     currency: currency,
     bookedCount: bookedCount,
     checkedInCount: checkedInCount,
@@ -865,14 +863,12 @@ class FakePaymentRepository extends Fake implements PaymentRepository {
 
   String? bookedFreeEventInviteCode;
   String? bookedFreeEventInviteLinkId;
-  String? bookedFreeEventCrossPathsPairHoldId;
 
   @override
   Future<void> bookFreeEvent({
     required String eventId,
     String? inviteCode,
     String? inviteLinkId,
-    String? crossPathsPairHoldId,
   }) async {
     if (bookFreeEventError != null) {
       throw bookFreeEventError!;
@@ -881,7 +877,6 @@ class FakePaymentRepository extends Fake implements PaymentRepository {
     bookedFreeEventId = eventId;
     bookedFreeEventInviteCode = inviteCode;
     bookedFreeEventInviteLinkId = inviteLinkId;
-    bookedFreeEventCrossPathsPairHoldId = crossPathsPairHoldId;
   }
 
   @override
@@ -890,7 +885,6 @@ class FakePaymentRepository extends Fake implements PaymentRepository {
     required String currencyCode,
     String? inviteCode,
     String? inviteLinkId,
-    String? crossPathsPairHoldId,
   }) async {
     if (!supportsPaid) {
       throw const PaidBookingUnsupportedException();
@@ -904,7 +898,6 @@ class FakePaymentRepository extends Fake implements PaymentRepository {
       currencyCode: currencyCode,
       inviteCode: inviteCode,
       inviteLinkId: inviteLinkId,
-      crossPathsPairHoldId: crossPathsPairHoldId,
     );
     return processPaymentResult ??
         PaymentConfirmationData(
@@ -926,14 +919,12 @@ class ProcessPaymentCall {
     required this.currencyCode,
     this.inviteCode,
     this.inviteLinkId,
-    this.crossPathsPairHoldId,
   });
 
   final String eventId;
   final String currencyCode;
   final String? inviteCode;
   final String? inviteLinkId;
-  final String? crossPathsPairHoldId;
 }
 
 class FakePublicProfileRepository extends Fake

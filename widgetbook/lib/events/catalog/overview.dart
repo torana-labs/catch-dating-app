@@ -1,6 +1,4 @@
 import 'package:catch_dating_app/contexts/events/domain/event_policy.dart';
-import 'package:catch_dating_app/pages/event/cross_paths_event_consent_section.dart';
-import 'package:catch_dating_app/pages/event/cross_paths_event_consent_state.dart';
 import 'package:catch_dating_app/pages/event/event_detail_display_state.dart';
 import 'package:catch_dating_app/pages/event/event_detail_information_state.dart';
 import 'package:catch_dating_app/pages/event/event_detail_route_transition.dart';
@@ -98,45 +96,6 @@ Widget eventDescriptionState(BuildContext context) {
       description:
           'A low-pressure morning plan with a clear route, relaxed pace, and coffee after.',
     ),
-  );
-}
-
-@widgetbook.UseCase(
-  name: 'Cross Paths consent states',
-  type: CrossPathsEventConsentSection,
-  path: '[Event Detail]/Sections',
-)
-Widget crossPathsEventConsentStates(BuildContext context) {
-  Widget state({bool enabled = false, bool loaded = true}) => IgnorePointer(
-    child: CrossPathsEventConsentSection(
-      state: CrossPathsEventConsentSectionState(
-        visible: true,
-        enabled: enabled,
-        loaded: loaded,
-        pending: false,
-        unavailable: false,
-      ),
-      onChanged: _noopBool,
-    ),
-  );
-
-  return WidgetbookScrollCatalogFrame(
-    title: 'CrossPathsEventConsentSection',
-    catalogId: 'section.event.cross_paths_consent',
-    children: [
-      WidgetbookPageStateCard(label: 'available and off', child: state()),
-      WidgetbookPageStateCard(label: 'enabled', child: state(enabled: true)),
-      WidgetbookPageStateCard(label: 'loading', child: state(loaded: false)),
-      WidgetbookPageStateCard(
-        label: 'text scale 2',
-        child: MediaQuery(
-          data: MediaQuery.of(
-            context,
-          ).copyWith(textScaler: const TextScaler.linear(2)),
-          child: state(),
-        ),
-      ),
-    ],
   );
 }
 
@@ -333,8 +292,6 @@ Widget eventPhotoHeaderState(BuildContext context) {
     child: EventPhotoHeader(event: widgetbookEvent),
   );
 }
-
-void _noopBool(bool value) {}
 
 @widgetbook.UseCase(
   name: 'Ticket stub tile skeleton',

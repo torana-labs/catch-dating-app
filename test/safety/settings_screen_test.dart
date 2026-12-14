@@ -137,7 +137,6 @@ void main() {
     expect(find.text('No blocked accounts'), findsOneWidget);
     expect(find.byKey(SettingsKeys.showOnMapSwitch), findsOneWidget);
     expect(find.byKey(SettingsKeys.weeklyDigestSwitch), findsOneWidget);
-    expect(find.byKey(SettingsKeys.showInCrossPathsSwitch), findsOneWidget);
     expect(find.text('Edit profile'), findsNothing);
     expect(find.text('Privacy policy'), findsNothing);
     expect(find.text('Terms'), findsNothing);
@@ -145,29 +144,6 @@ void main() {
     expect(find.text('${Brand.name} 1.0.1 · made in Bombay'), findsOneWidget);
     expect(_topBarMaterial(tester).color, CatchTokens.editorialLight.bg);
   });
-
-  testWidgets(
-    'shows the private Cross Paths toggle as a shipped privacy control',
-    (tester) async {
-      final userRepository = _FakeSettingsUserProfileRepository();
-      final container = _settingsContainer(
-        user: buildUser().copyWith(prefsShowInCrossPaths: false),
-        blockedUsers: const [],
-        userRepository: userRepository,
-      );
-      addTearDown(container.dispose);
-
-      await _pumpSettings(tester, container);
-      await tester.scrollUntilVisible(
-        find.byKey(SettingsKeys.showInCrossPathsSwitch),
-        300,
-      );
-      await tester.tap(find.byKey(SettingsKeys.showInCrossPathsSwitch));
-      await pumpFeatureUi(tester);
-
-      expect(userRepository.updatedFields, {'prefsShowInCrossPaths': true});
-    },
-  );
 
   testWidgets('settings rows align to the section text lane', (tester) async {
     final container = _settingsContainer(

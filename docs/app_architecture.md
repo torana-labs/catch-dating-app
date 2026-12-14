@@ -794,14 +794,7 @@ execute.
 
 Explore social proof must not create profile reads per event row. The discovery
 ticket may render `signedUpCount` through veiled activity avatars using the
-shared Event Detail privacy contract. Cross Paths consumes a single private,
-server-owned batched suggestion response that revalidates layered consent,
-showcase eligibility, reciprocal preferences, safety, actionable event state,
-and exposure caps. `ExploreScreen` treats that response as optional enrichment:
-errors, unknown versions, expired tokens, search, map, or missing event matches
-resolve to no identifiable people without blocking the event feed. Consent
-documents remain permission inputs and are never queried as a roster or direct
-suggestion source. Organizer cards may reuse already-loaded organizer-manager
+shared Event Detail privacy contract. Organizer cards may reuse already-loaded organizer-manager
 and aggregate rating data through shared identity atoms.
 
 ## Dependency Direction
@@ -4848,132 +4841,9 @@ child: CatchPolaroid(
 
 Context such as organizer authority, reactions, or eventual event overlap is
 passed as overlay/adjacent composition and must remain source-backed. In
-particular, the Cross Paths consent controls do not make an Explore rail valid
-merely because the person-polaroid component exists; identifiable attendees
-still require a sanitized server-owned suggestion response.
-
-### Exhibit ARCH-CROSS-PATHS-CONSENT-001: Fail-Closed Layered Consent
-
-<!-- exhibit-freshness: ARCH-CROSS-PATHS-CONSENT-001 owner=recursive_audit_loop -->
-
-Reference files:
-
-- `lib/cross_paths/cross_paths.dart`
-- `lib/contexts/connections/data/cross_paths_repository.dart`
-- `lib/contexts/connections/domain/cross_paths_suggestion.dart`
-- `lib/explore/presentation/explore_cross_paths_provider.dart`
-- `lib/cross_paths/presentation/cross_paths_explore_card.dart`
-- `lib/contexts/connections/domain/cross_paths_invitation.dart`
-- `lib/contexts/connections/domain/cross_paths_pair_hold.dart`
-- `lib/cross_paths/presentation/cross_paths_invitation_controller.dart`
-- `lib/cross_paths/presentation/cross_paths_invitation_screen.dart`
-- `lib/pages/event/cross_paths_event_consent_controller.dart`
-- `lib/pages/event/cross_paths_event_consent_state.dart`
-- `lib/pages/event/cross_paths_event_consent_section.dart`
-- `lib/contexts/events/domain/event.dart`
-- `lib/safety/presentation/settings_screen.dart`
-- `functions/src/crossPaths/pilotPolicy.ts`
-- `functions/src/crossPaths/setCrossPathsEventConsent.ts`
-- `functions/src/crossPaths/invitations.ts`
-- `functions/src/crossPaths/pairHolds.ts`
-- `functions/src/events/eventPolicy.ts`
-- `functions/src/events/signUpUserForEvent.ts`
-- `test/pages/event/cross_paths_event_consent_section_test.dart`
-
-Use layered consent for an identifiable people surface: a private default-false
-global preference is the master permission, a deterministic caller-scoped edge
-is the event permission, an Admin-owned default-false event switch selects the
-small set of events allowed into the Mumbai pilot, and the server owns all
-effective-eligibility and ranking decisions. Consent records and the event
-switch are inputs to `getCrossPathsSuggestions`; they are never themselves a
-roster or suggestion source.
-
-The Event Detail reference gate is intentionally fail-closed:
-
-```dart
-final crossPathsEligible = crossPathsEventConsentEligible(
-  event: vm.event,
-  participation: vm.participation,
-  userProfile: vm.userProfile,
-  now: now,
-);
-final crossPathsConsentReadable = vm.userProfile != null;
-final crossPathsConsentAsync = crossPathsConsentReadable
-    ? ref.watch(
-        watchCrossPathsEventConsentProvider(
-          vm.event.id,
-          vm.userProfile!.uid,
-        ),
-      )
-    : null;
-final crossPathsConsentState = crossPathsEventConsentSectionStateFrom(
-  eligibleToEnable: crossPathsEligible,
-  loaded: crossPathsConsentAsync?.hasValue == true,
-  enabled: crossPathsConsentAsync?.asData?.value?.enabled == true,
-  pending: crossPathsConsentMutation.isPending,
-  unavailable: crossPathsConsentAsync?.hasError == true,
-);
-```
-
-Preserve these boundaries in later adopters:
-
-- the client surface is shipped without a rollout flag; this cannot bypass
-  server-owned selected-event, layered-consent, showcase, admission, or safety
-  checks;
-- a missing global field, missing event edge, loading state, or read failure
-  never resolves to enabled;
-- a missing/false event switch or a real event outside `in-mh-mumbai` never
-  resolves to consent-eligible or suggestion-eligible;
-- an existing enabled event edge remains caller-readable and revocable after
-  booking or global eligibility disappears, while an ineligible disabled edge
-  remains hidden;
-- Event Detail owns provider reads and mutation orchestration; its body and
-  `CrossPathsEventConsentSection` receive provider-free state and callbacks;
-- cross-feature presentation imports route through
-  `lib/cross_paths/cross_paths.dart`; the reusable section accepts neutral
-  presentation values and never imports Event Detail internals;
-- Settings writes the private master through the typed user-profile patch;
-- the client queries only the caller's own event edge and never writes it;
-- the App-Check-protected callable revalidates the master preference, terms,
-  Admin-selected Mumbai event, deterministic participation identity, and
-  `signedUp` state before enabling;
-- disable remains callable-owned and available after eligibility disappears;
-- Explore consumes only the sanitized, versioned, short-lived batched response
-  from `getCrossPathsSuggestions`; it never joins participation, profile,
-  preference, block, or eligibility collections on the client;
-- `ExploreFeedSectionState` receives provider-free suggestion values, preserves
-  the associated event ticket, and enforces the first-eight event-majority and
-  no-adjacent-non-event composition contract;
-- `CrossPathsExploreCard` keeps the canonical person Polaroid person-only and
-  owns adjacent event context plus distinct profile/event actions.
-- invitation documents remain participant-readable and callable-only writable;
-  Explore and Activity watch only the current member's specific invitation
-  edges and never query an attendee roster;
-- `CrossPathsInvitationController` owns send/respond/cancel mutation state,
-  while `CrossPathsInvitationScreen` owns route parameters, async branches,
-  participant identity, provider invalidation, and navigation to the accepted
-  event plan;
-- organizer-configured companion inventory remains part of the canonical event
-  admission policy. General admission subtracts the reserved pool, while
-  `crossPathsPair` admission can consume only that pool and never changes
-  waitlist ordering;
-- an accepted invitation for an unbooked sender may create one server-owned,
-  participant-readable hold. `active` is not a booking; the controller hands
-  its frozen quote and id to the existing payment repository, and
-  `signUpUserForEvent` alone converts it atomically into participation,
-  confirmed pair accounting, and an event plan;
-- hold release is idempotent and lifecycle-owned. Expiry, explicit
-  cancellation, event/participation/safety invalidation, failed paid
-  fulfillment, and account deletion return capacity without client writes;
-- discovery consent revocation invalidates pending invitations only. An
-  accepted companion hold is explicit pair intent and follows hold expiry or
-  meeting-invalidating lifecycle boundaries, just like an accepted plan;
-- accepted plans reuse `matches` storage with the explicit
-  `crossPathsEventPlan` type, event-scoped deterministic identity, and expiry;
-  chat state keeps them out of dating-match celebrations and analytics;
-- consent revocation invalidates pending invitations only. Event cancellation,
-  booking loss, an explicit plan cancellation, or a block may close an accepted
-  plan because those boundaries invalidate the meeting itself.
+particular, an Explore rail is not valid merely because the person-polaroid
+component exists; identifiable attendees still require a sanitized
+server-owned response.
 
 ### Exhibit ARCH-SCREEN-001: Feature Screen Boundary
 

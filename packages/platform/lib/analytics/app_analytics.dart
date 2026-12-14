@@ -343,16 +343,6 @@ abstract final class AnalyticsEvents {
   static const organizerViewed = 'club_viewed';
   static const organizerJoined = 'club_joined';
   static const exploreEventOpened = 'explore_event_opened';
-  static const crossPathsImpression = 'cross_paths_impression';
-  static const crossPathsProfileOpened = 'cross_paths_profile_open';
-  static const crossPathsEventOpened = 'cross_paths_event_open';
-  static const crossPathsBookingStarted = 'cross_paths_booking_started';
-  static const crossPathsBookingCompleted = 'cross_paths_booking_completed';
-  static const crossPathsInvitationSent = 'cross_paths_invitation_sent';
-  static const crossPathsInvitationAccepted = 'cross_paths_invitation_accepted';
-  static const crossPathsInvitationDeclined = 'cross_paths_invitation_declined';
-  static const crossPathsInvitationCancelled =
-      'cross_paths_invitation_cancelled';
   static const exploreMapEventSelected = 'explore_map_event_selected';
   static const homeOpened = 'home_opened';
   static const homeModuleImpression = 'home_module_impression';
@@ -396,10 +386,6 @@ abstract final class AnalyticsParameters {
   static const activityKind = 'activity_kind';
   static const availabilityStatus = 'availability_status';
   static const exploreSource = 'explore_source';
-  static const viewerBookingStatus = 'viewer_booking_status';
-  static const position = 'position';
-  static const rankingVersion = 'ranking_version';
-  static const reasonCodes = 'reason_codes';
   static const distanceKm = 'distance_km';
   static const homeState = 'state';
   static const homeModule = 'module';

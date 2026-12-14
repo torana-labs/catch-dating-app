@@ -70,7 +70,7 @@ abstract final class CachePolicies {
     refresh: Duration(seconds: 8),
   );
 
-  /// Discovery: search results, recommendations, cross-paths suggestions,
+  /// Discovery: search results, recommendations,
   /// "who's going" avatars (question 5).
   /// Its load deadlines are the defaults, ten seconds each.
   static const discovery = CachePolicy(

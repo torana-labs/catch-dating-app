@@ -326,14 +326,12 @@ class _DeferredPaymentRepository extends FakePaymentRepository {
     required String eventId,
     String? inviteCode,
     String? inviteLinkId,
-    String? crossPathsPairHoldId,
   }) async {
     freeCalls++;
     await super.bookFreeEvent(
       eventId: eventId,
       inviteCode: inviteCode,
       inviteLinkId: inviteLinkId,
-      crossPathsPairHoldId: crossPathsPairHoldId,
     );
     if (freeCompletion != null) await freeCompletion!.future;
   }
@@ -344,7 +342,6 @@ class _DeferredPaymentRepository extends FakePaymentRepository {
     required String currencyCode,
     String? inviteCode,
     String? inviteLinkId,
-    String? crossPathsPairHoldId,
   }) async {
     checkoutCalls++;
     final receipt = await super.processPayment(
@@ -352,7 +349,6 @@ class _DeferredPaymentRepository extends FakePaymentRepository {
       currencyCode: currencyCode,
       inviteCode: inviteCode,
       inviteLinkId: inviteLinkId,
-      crossPathsPairHoldId: crossPathsPairHoldId,
     );
     final completion = checkoutCompletion;
     if (completion != null) return completion.future;

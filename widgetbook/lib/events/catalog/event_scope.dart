@@ -72,7 +72,6 @@ class WidgetbookEventFakePaymentRepository implements PaymentRepository {
     required String eventId,
     String? inviteCode,
     String? inviteLinkId,
-    String? crossPathsPairHoldId,
   }) async {}
 
   @override
@@ -81,7 +80,6 @@ class WidgetbookEventFakePaymentRepository implements PaymentRepository {
     required String currencyCode,
     String? inviteCode,
     String? inviteLinkId,
-    String? crossPathsPairHoldId,
   }) async {
     return PaymentConfirmationData(
       paymentId: 'widgetbook-payment',

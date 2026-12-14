@@ -52,21 +52,6 @@ class SettingsNotificationsSection extends StatelessWidget {
         ),
         CatchField.toggle(
           copy: catchFieldCopy(context.l10n),
-          key: SettingsKeys.crossPathsInvitationsSwitch,
-          contract: CatchContractConstraints
-              .updateUserProfilePatchPrefsCrossPathsInvitations,
-          title: context.l10n.safetySettingsScreenTitleCrossPathsInvitations,
-          icon: CatchIcons.findPerson,
-          value: state.preferences.crossPathsInvitations,
-          onChanged: preferenceChangesBlocked
-              ? null
-              : (value) => onSave(
-                  preference: SettingsPreference.crossPathsInvitations,
-                  value: value,
-                ),
-        ),
-        CatchField.toggle(
-          copy: catchFieldCopy(context.l10n),
           key: SettingsKeys.messagesSwitch,
           contract:
               CatchContractConstraints.updateUserProfilePatchPrefsMessages,

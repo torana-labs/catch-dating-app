@@ -1,6 +1,5 @@
 // architecture: provider-free
 import 'package:catch_dating_app/contexts/organizers/domain/organizer.dart';
-import 'package:catch_dating_app/cross_paths/cross_paths.dart';
 import 'package:catch_dating_app/explore/presentation/explore_feed_view_model.dart';
 import 'package:catch_dating_app/explore/presentation/explore_mixed_feed_state.dart';
 import 'package:catch_dating_app/explore/presentation/explore_screen_state.dart';
@@ -19,15 +18,6 @@ import 'package:flutter/material.dart';
 export 'package:catch_dating_app/explore/presentation/widgets/explore_event_row.dart';
 export 'package:catch_dating_app/explore/presentation/widgets/explore_feed_empty_state.dart';
 export 'package:catch_dating_app/explore/presentation/widgets/organizer_card.dart';
-
-typedef CrossPathsProfileSelected =
-    void Function(CrossPathsSuggestion suggestion, ExploreEventItem eventItem);
-typedef CrossPathsImpression =
-    void Function(
-      CrossPathsSuggestion suggestion,
-      ExploreEventItem eventItem,
-      int position,
-    );
 
 final EdgeInsets _exploreEventsErrorPadding = CatchInsets.pageBody.copyWith(
   top: CatchSpacing.s3,
@@ -50,9 +40,6 @@ List<Widget> buildExploreEventsSlivers(
   ValueChanged<ExploreTimeFilter>? onSetTimeFilter,
   ExploreEventSelected? onEventSelected,
   ValueChanged<ExploreExternalEventItem>? onExternalEventOpened,
-  List<CrossPathsSuggestion> crossPathsSuggestions = const [],
-  CrossPathsProfileSelected? onCrossPathsProfileSelected,
-  CrossPathsImpression? onCrossPathsImpression,
   ValueChanged<Organizer>? onOrganizerSelected,
   bool pinnedDayHeaders = true,
   bool promoteFeaturedItem = false,
@@ -137,9 +124,6 @@ List<Widget> buildExploreEventsSlivers(
                   now: now,
                   onEventSelected: onEventSelected,
                   onExternalEventOpened: onExternalEventOpened,
-                  crossPathsSuggestions: crossPathsSuggestions,
-                  onCrossPathsProfileSelected: onCrossPathsProfileSelected,
-                  onCrossPathsImpression: onCrossPathsImpression,
                   onOrganizerSelected: onOrganizerSelected,
                 ),
               ];
@@ -160,9 +144,6 @@ class ExploreFeedSliverBody extends StatelessWidget {
     required this.now,
     required this.onEventSelected,
     required this.onExternalEventOpened,
-    required this.crossPathsSuggestions,
-    required this.onCrossPathsProfileSelected,
-    required this.onCrossPathsImpression,
     required this.onOrganizerSelected,
   });
 
@@ -176,9 +157,6 @@ class ExploreFeedSliverBody extends StatelessWidget {
   final DateTime? now;
   final ExploreEventSelected? onEventSelected;
   final ValueChanged<ExploreExternalEventItem>? onExternalEventOpened;
-  final List<CrossPathsSuggestion> crossPathsSuggestions;
-  final CrossPathsProfileSelected? onCrossPathsProfileSelected;
-  final CrossPathsImpression? onCrossPathsImpression;
   final ValueChanged<Organizer>? onOrganizerSelected;
 
   @override
@@ -191,7 +169,6 @@ class ExploreFeedSliverBody extends StatelessWidget {
       showThisWeekList: showThisWeekList,
       promoteFeaturedItem: promoteFeaturedItem,
       now: now,
-      crossPathsSuggestions: crossPathsSuggestions,
     );
     if (sectionState.isEmpty) {
       return const SliverToBoxAdapter(child: SizedBox.shrink());
@@ -263,11 +240,6 @@ class ExploreFeedSliverBody extends StatelessWidget {
               ),
               itemBuilder: (context, index) {
                 final cards = group.cards;
-                final position = _exploreMixedFeedPosition(
-                  sectionState.cardGroups,
-                  group,
-                  index,
-                );
                 return switch (cards[index]) {
                   ExploreMixedEventRowCard(:final item) => ExploreFeedEventRow(
                     item: item,
@@ -289,27 +261,6 @@ class ExploreFeedSliverBody extends StatelessWidget {
                       organizer: organizer,
                       onOrganizerSelected: onOrganizerSelected,
                     ),
-                  ExploreMixedPersonCard(:final suggestion, :final eventItem) =>
-                    CrossPathsExploreCard(
-                      suggestion: suggestion,
-                      event: eventItem.event,
-                      onProfileSelected: onCrossPathsProfileSelected == null
-                          ? null
-                          : () => onCrossPathsProfileSelected!(
-                              suggestion,
-                              eventItem,
-                            ),
-                      onEventSelected: onEventSelected == null
-                          ? null
-                          : () => onEventSelected!(eventItem, 'cross_paths'),
-                      onImpression: onCrossPathsImpression == null
-                          ? null
-                          : () => onCrossPathsImpression!(
-                              suggestion,
-                              eventItem,
-                              position,
-                            ),
-                    ),
                 };
               },
             ),
@@ -319,17 +270,4 @@ class ExploreFeedSliverBody extends StatelessWidget {
       ],
     );
   }
-}
-
-int _exploreMixedFeedPosition(
-  List<ExploreFeedCardGroup> groups,
-  ExploreFeedCardGroup target,
-  int index,
-) {
-  var position = index + 1;
-  for (final group in groups) {
-    if (identical(group, target)) return position;
-    position += group.cards.length;
-  }
-  return position;
 }

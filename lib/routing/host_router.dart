@@ -1277,6 +1277,5 @@ EventDetailScreen _eventDetailScreen(GoRouterState state) {
     initialEvent: extra.initialEvent,
     presentationMode: extra.presentationMode,
     heroTag: extra.heroTag,
-    attribution: extra.attribution,
   );
 }

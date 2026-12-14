@@ -1,9 +1,6 @@
 import 'package:flutter/widgets.dart';
 
 abstract final class SettingsKeys {
-  static const showInCrossPathsSwitch = ValueKey(
-    'settings.showInCrossPaths.switch',
-  );
   static const showOnMapSwitch = ValueKey('settings.showOnMap.switch');
   static const showReligionSwitch = ValueKey('settings.showReligion.switch');
   static const showRelationshipGoalSwitch = ValueKey(
@@ -13,9 +10,6 @@ abstract final class SettingsKeys {
   static const showSmokingSwitch = ValueKey('settings.showSmoking.switch');
   static const showChildrenSwitch = ValueKey('settings.showChildren.switch');
   static const newCatchesSwitch = ValueKey('settings.newCatches.switch');
-  static const crossPathsInvitationsSwitch = ValueKey(
-    'settings.crossPathsInvitations.switch',
-  );
   static const messagesSwitch = ValueKey('settings.messages.switch');
   static const eventRemindersSwitch = ValueKey(
     'settings.eventReminders.switch',

@@ -409,23 +409,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                           : context.l10n.hostAnalyticsPrivacyOff,
                       onTap: operationPending ? null : _chooseHostAnalytics,
                     ),
-                  CatchField.toggle(
-                    copy: catchFieldCopy(context.l10n),
-                    key: SettingsKeys.showInCrossPathsSwitch,
-                    contract: CatchContractConstraints
-                        .updateUserProfilePatchPrefsShowInCrossPaths,
-                    title:
-                        context.l10n.safetySettingsScreenTitleShowInCrossPaths,
-                    body: context.l10n.safetySettingsScreenBodyShowInCrossPaths,
-                    icon: CatchIcons.like,
-                    value: state.preferences.showInCrossPaths,
-                    onChanged: preferenceChangesBlocked
-                        ? null
-                        : (value) => _savePref(
-                            preference: SettingsPreference.showInCrossPaths,
-                            value: value,
-                          ),
-                  ),
                   CatchField.read(
                     copy: catchFieldCopy(context.l10n),
                     title: context.l10n.safetySettingsScreenTitleBlockedUsers,
