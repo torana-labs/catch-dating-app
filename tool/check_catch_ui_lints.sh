@@ -603,7 +603,7 @@ class ProbeRawRoute extends StatelessWidget {
   );
 }
 DART
-expect_probe exact catch_dock_owns_bottom_bar 4
+expect_probe exact "catch_dock_owns_bottom_bar" 4
 
 stage_probe "a dock in a bottom-bar slot is legal" <<'DART'
 import 'package:catch_ui/catch_ui.dart';
@@ -640,7 +640,7 @@ class ProbeRoute extends StatelessWidget {
   );
 }
 DART
-expect_probe exact catch_dock_owns_bottom_bar 0
+expect_probe exact "catch_dock_owns_bottom_bar" 0
 
 probe_path="$probe_root/lib/hosts/presentation/host_async_state_lint_probe.dart"
 stage_probe "Host route-edge async-state violation" <<'DART'

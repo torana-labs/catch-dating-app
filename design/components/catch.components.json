@@ -18838,9 +18838,9 @@
     },
     {
       "id": "catch.bottom_action",
-      "verification": {
-        "vehicle": "widgetbook-contract",
-        "reason": "Each placement renders in the Widgetbook contract; dock_family goldens and catch_dock_test pin the bar, card and pane."
+      "enforcement": {
+        "code": "catch_dock_owns_bottom_bar",
+        "vehicle": "plugin"
       },
       "name": "CatchDock",
       "status": "active",
@@ -18963,10 +18963,10 @@
           "bar",
           "card",
           "pane",
-          "header",
-          "footer",
-          "custom",
           "content-below",
+          "custom",
+          "footer",
+          "header",
           "accent-primary"
         ],
         "slots": [

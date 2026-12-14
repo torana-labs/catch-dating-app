@@ -1,6 +1,9 @@
 {
   "routeId": "hostAppEventMomentsScreen",
-  "status": "planned",
+  "status": "captured",
   "priority": "P1",
-  "reason": "The organizer moments workspace is implemented with scope loading/error/empty/list/editor/mutation states; captures remain planned until an authenticated organizer fixture is admitted to the canonical capture catalog."
+  "captureIds": [
+    "host_event_moment_new"
+  ],
+  "reason": "The new-moment editor, with its save dock, is captured. The scope loading, error, empty, list and mutation states wait for an authenticated organizer fixture in the canonical capture catalog."
 }

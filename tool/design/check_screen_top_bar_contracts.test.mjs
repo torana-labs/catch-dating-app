@@ -1144,6 +1144,45 @@ for (const [label, width, child, valid] of [
   });
 }
 
+for (const [label, binding, wrapper, valid] of [
+  ["title bound from the widget inside the scroll scope", "final CatchScaffold(:body, :title) = widget;", "CatchScreenScope(data: _data, child: ", true],
+  ["title bound from the widget with no scope", "final CatchScaffold(:title) = widget;", "", true],
+  ["title from somewhere else", "final title = rogueTitle;", "CatchScreenScope(data: _data, child: ", false],
+  ["another wrapper", "final CatchScaffold(:title) = widget;", "Padding(padding: EdgeInsets.zero, child: ", false],
+]) {
+  test(`stateful scaffold app-bar boundary: ${label}`, () => {
+    const close = wrapper === "" ? "" : ")";
+    const root = fixtureRoot({
+      source: "Scaffold(appBar: CatchLegacyTopBar.route(title: 'Details'));",
+      contract: compactContract(),
+      includeRootContracts: false,
+      canonicalScaffoldSource: `
+        class CatchScaffold extends StatefulWidget {
+          final PreferredSizeWidget? title;
+        }
+        class _CatchScaffoldState extends State<CatchScaffold> {
+          Widget build(BuildContext context) {
+            ${binding}
+            return LayoutBuilder(
+              builder: (context, constraints) => ${wrapper}Scaffold(
+                appBar: switch (title) {
+                  final CatchScaledPreferredSize scaled => PreferredSize(
+                    preferredSize: scaled.preferredSizeFor(context, width: constraints.hasBoundedWidth ? constraints.maxWidth : null,),
+                    child: scaled,
+                  ),
+                  final bar => bar,
+                },
+              )${close},
+            );
+          }
+        }
+      `,
+    });
+    const result = checkScreenTopBarContracts({root});
+    assert.equal(hasFinding(result, "canonical-screen-scaffold-app-bar-drift"), !valid);
+  });
+}
+
 test("navigation policy reads the top bar's direct configuration", () => {
   const root = fixtureRoot({
     source: `Scaffold(appBar: CatchLegacyTopBar.route(
