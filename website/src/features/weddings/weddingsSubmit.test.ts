@@ -4,7 +4,7 @@ import {initialStepTwoDraft, type WeddingsApplication} from "./weddingsModel";
 import {createWeddingsSubmit, weddingsApplicationRequest} from "./weddingsSubmit";
 
 const application: WeddingsApplication = {
-  who: "A wedding planner", what: "A wedding", name: " Meher Shah ", company: "Meher Shah Weddings", phone: "98201 44718", date: "2026-12-12",
+  who: "A wedding planner", what: "A wedding", name: " Meher Shah ", company: "Meher Shah Weddings", phone: "90000 00015", date: "2026-12-12",
   destination: "Udaipur", guests: "150 to 400", tools: ["Spreadsheets"], ...initialStepTwoDraft, lastTime: "",
 };
 
@@ -15,7 +15,7 @@ function respond(status: number, body: unknown) {
 describe("weddings submit", () => {
   it("builds a phone-only Host application with the programme answers", () => {
     const request = weddingsApplicationRequest(application);
-    expect(request).toMatchObject({fullName: "Meher Shah", phone: "+919820144718", role: "host", programme: "weddings"});
+    expect(request).toMatchObject({fullName: "Meher Shah", phone: "+919000000015", role: "host", programme: "weddings"});
     expect(request.programmeApplication).toMatchObject({planningCompany: "Meher Shah Weddings", weddingDate: "2026-12-12",
       functions: initialStepTwoDraft.functions, teamSize: initialStepTwoDraft.team});
     expect(request.programmeApplication).toMatchObject({applicantRole: "A wedding planner", programmeKind: "A wedding"});

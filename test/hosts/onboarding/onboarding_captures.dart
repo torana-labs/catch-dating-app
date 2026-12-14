@@ -21,7 +21,7 @@ const _organizerId = 'lantern-lane';
 
 /// Sign in with the number typed.
 Widget hostOnboardingSignInCapture() =>
-    const HostSignInScreen(initialPhoneNumber: '9820144718');
+    const HostSignInScreen(initialPhoneNumber: '9000000015');
 
 List<Override> hostOnboardingSignInOverrides() => [
   authInitialCountryDialCodeProvider.overrideWithValue('+91'),
@@ -77,7 +77,7 @@ List<Override> hostOnboardingSetupOverrides(HostSetupStep step) => [
 class _CodeStepAuthController extends AuthController {
   @override
   AuthScreenState build() => const AuthScreenState(
-    phoneNumber: '9820144718',
+    phoneNumber: '9000000015',
     verificationId: 'capture',
     step: AuthStep.otp,
   );

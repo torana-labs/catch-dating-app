@@ -32,7 +32,7 @@ void main() {
         tester,
         HostSignInBody(
           countryCode: '+91',
-          initialPhoneNumber: '9820144718',
+          initialPhoneNumber: '9000000015',
           canSend: canSend,
           sending: sending,
           sendError: sendError,
@@ -61,8 +61,8 @@ void main() {
 
       await tester.tap(find.text('Text me a code'));
       await tester.tap(find.text('Get ${Brand.name}'));
-      await tester.enterText(find.byType(EditableText), '98201');
-      expect(calls, ['send', 'catch', 'phone:98201']);
+      await tester.enterText(find.byType(EditableText), '90000');
+      expect(calls, ['send', 'catch', 'phone:90000']);
     });
 
     testWidgets('a number that cannot be sent keeps Text me a code off', (

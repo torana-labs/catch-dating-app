@@ -17,7 +17,7 @@ import {
 afterEach(() => window.sessionStorage.clear());
 
 const stepOne: WeddingsStepOneDraft = {
-  who: "A wedding planner", what: "A wedding", name: "Meher Shah", company: "Meher Shah Weddings", phone: "98201 44718", date: "2026-12-12",
+  who: "A wedding planner", what: "A wedding", name: "Meher Shah", company: "Meher Shah Weddings", phone: "90000 00015", date: "2026-12-12",
   destination: "Udaipur", guests: "150 to 400", tools: ["Spreadsheets"],
 };
 const storageKey = "catch_weddings_application_step_one_v2";
@@ -42,8 +42,8 @@ describe("weddings model", () => {
   });
 
   it("summarises step 1 for step 2 and step 2 for the sent state", () => {
-    expect(stepTwoContact(stepOne)).toBe("Meher Shah · Meher Shah Weddings · +91 98201 44718");
-    expect(stepTwoContact({...stepOne, company: ""})).toBe("Meher Shah · +91 98201 44718");
+    expect(stepTwoContact(stepOne)).toBe("Meher Shah · Meher Shah Weddings · +91 90000 00015");
+    expect(stepTwoContact({...stepOne, company: ""})).toBe("Meher Shah · +91 90000 00015");
     expect(sentSummary({...initialStepTwoDraft, hotels: 1, flying: "More than half", wants: ["Door check-in"], heard: "A hotel"}))
       .toBe("5 functions · 1 hotel · a team of 24 · more than half flying in · wants: Door check-in");
   });
