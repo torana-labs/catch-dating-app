@@ -18,6 +18,7 @@ const findOrganizerFormPayment = vi.hoisted(() => vi.fn());
 const createOrganizerFormAssetIntent = vi.hoisted(() => vi.fn());
 const uploadOrganizerFormAsset = vi.hoisted(() => vi.fn());
 const finalizeOrganizerFormAsset = vi.hoisted(() => vi.fn());
+const sendPublicFormEmailSignInLink = vi.hoisted(() => vi.fn());
 
 vi.mock("../../firebase", () => ({
   beginOrganizerFormResponse,
@@ -30,14 +31,14 @@ vi.mock("../../firebase", () => ({
   promoteFormCommunicationIntent,
   findOrganizerFormPayment,
   saveOrganizerFormResponseDraft,
-  sendPublicFormEmailSignInLink: vi.fn(),
+  sendPublicFormEmailSignInLink,
   submitOrganizerFormResponse,
   uploadOrganizerFormAsset,
   watchPublicFormAuthState,
   withdrawOrganizerFormResponse: vi.fn(),
 }));
 
-import {usePublicFormController} from "./usePublicFormController";
+import {publicFormResendCooldownSeconds, usePublicFormController} from "./usePublicFormController";
 import {PublicFormPage} from "./PublicFormPage";
 import type {PublicFormQuestion} from "./publicFormModel";
 
@@ -890,4 +891,90 @@ describe("anonymous contact defaults", () => {
       expect(view.result.current.answers.phone).toBe("+919000000002");
       view.unmount();
     });
+});
+
+describe("code and link recovery", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    window.localStorage.clear();
+    window.sessionStorage.clear();
+    watchPublicFormAuthState.mockImplementation((listener) => {
+      listener(null);
+      return vi.fn();
+    });
+  });
+  afterEach(() => {vi.useRealTimers();});
+
+  async function countDown(result: {current: ReturnType<typeof usePublicFormController>}) {
+    for (let second = 0; second < publicFormResendCooldownSeconds; second++) {
+      await act(async () => {vi.advanceTimersByTime(1000);});
+    }
+    expect(result.current.resendIn).toBe(0);
+  }
+
+  it("resends a phone code only after the cooldown and changes the number without losing answers", async () => {
+    const identityForm = {...form, definition: {...form.definition, identityPolicy: "emailOrPhoneVerified"}};
+    getPublicOrganizerForm.mockResolvedValue(identityForm);
+    const firstClear = vi.fn();
+    beginPublicEventPhoneVerification.mockResolvedValueOnce({clear: firstClear, confirm: vi.fn()})
+      .mockResolvedValue({clear: vi.fn(), confirm: vi.fn()});
+    const {result} = renderHook(() => usePublicFormController("public-form-1"), {wrapper: wrapper()});
+    await waitFor(() => expect(result.current.stage).toBe("identity"));
+    act(() => {
+      result.current.updateAnswer("name", "Maya");
+      result.current.setPhoneNumber("+919999999999");
+    });
+    vi.useFakeTimers({shouldAdvanceTime: true});
+    await act(async () => {
+      await result.current.handlePhoneSubmit({preventDefault: vi.fn()} as never);
+    });
+    expect(result.current.stage).toBe("phoneCode");
+    expect(result.current.resendIn).toBe(publicFormResendCooldownSeconds);
+    await act(async () => {await result.current.resendCode();});
+    expect(beginPublicEventPhoneVerification).toHaveBeenCalledOnce();
+    await countDown(result);
+    vi.useRealTimers();
+    await act(async () => {await result.current.resendCode();});
+    expect(beginPublicEventPhoneVerification).toHaveBeenCalledTimes(2);
+    expect(beginPublicEventPhoneVerification).toHaveBeenLastCalledWith("+919999999999", expect.any(String));
+    expect(firstClear).toHaveBeenCalled();
+    expect(result.current.resendIn).toBe(publicFormResendCooldownSeconds);
+    act(() => {
+      result.current.setCode("123");
+      result.current.changePhoneNumber();
+    });
+    expect(result.current.stage).toBe("identity");
+    expect(result.current.code).toBe("");
+    expect(result.current.resendIn).toBe(0);
+    expect(result.current.phoneNumber).toBe("+919999999999");
+    expect(result.current.answers).toEqual({name: "Maya"});
+  });
+
+  it("resends an email link only after the cooldown and changes the address", async () => {
+    const emailForm = {...form, definition: {...form.definition, identityPolicy: "emailVerified"}};
+    getPublicOrganizerForm.mockResolvedValue(emailForm);
+    sendPublicFormEmailSignInLink.mockResolvedValue(undefined);
+    const {result} = renderHook(() => usePublicFormController("public-form-1"), {wrapper: wrapper()});
+    await waitFor(() => expect(result.current.stage).toBe("identity"));
+    act(() => {result.current.setEmail(" maya@example.test ");});
+    vi.useFakeTimers({shouldAdvanceTime: true});
+    await act(async () => {
+      await result.current.handleEmailSubmit({preventDefault: vi.fn()} as never);
+    });
+    expect(result.current.stage).toBe("emailSent");
+    expect(sendPublicFormEmailSignInLink).toHaveBeenCalledWith("maya@example.test", expect.any(String));
+    expect(result.current.resendIn).toBe(publicFormResendCooldownSeconds);
+    await act(async () => {await result.current.resendEmailLink();});
+    expect(sendPublicFormEmailSignInLink).toHaveBeenCalledOnce();
+    await countDown(result);
+    vi.useRealTimers();
+    await act(async () => {await result.current.resendEmailLink();});
+    expect(sendPublicFormEmailSignInLink).toHaveBeenCalledTimes(2);
+    expect(result.current.stage).toBe("emailSent");
+    expect(result.current.resendIn).toBe(publicFormResendCooldownSeconds);
+    act(() => {result.current.changeEmail();});
+    expect(result.current.stage).toBe("identity");
+    expect(result.current.email).toBe(" maya@example.test ");
+    expect(result.current.resendIn).toBe(0);
+  });
 });

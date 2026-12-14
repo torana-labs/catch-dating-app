@@ -67,7 +67,7 @@ export function scoreCompatibilityPair(
 }
 
 /**
- * Scores a dating-coded pair with explicit hard/soft signal metadata.
+ * Scores a mutual-interest pair with explicit hard/soft signal metadata.
  * @param {CompatibilityParticipant} a First attendee.
  * @param {CompatibilityParticipant} b Second attendee.
  * @param {DatingCompatibilityOptions} options Scoring options.

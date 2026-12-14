@@ -53,6 +53,9 @@ class StartupBrandHeader extends StatelessWidget {
     );
 
     if (resolvedRole == AppRole.host) {
+      // The mark's transparent square runs past the band, so its glyphs sit
+      // in the band on the page gutter, where the native launch screen draws
+      // them.
       return SizedBox(
         width: double.infinity,
         height: CatchStartupTokens.hostStartupBrandStageExtent,
@@ -61,15 +64,12 @@ class StartupBrandHeader extends StatelessWidget {
             constraints: const BoxConstraints(
               maxWidth: CatchLayout.maxContentWidth,
             ),
-            child: SizedBox(
-              width: double.infinity,
-              child: Padding(
-                padding: const EdgeInsets.only(
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                Positioned(
                   top: CatchStartupTokens.hostStartupLogoTopInset,
                   left: CatchStartupTokens.hostStartupLogoLeadingInset,
-                ),
-                child: Align(
-                  alignment: Alignment.topLeft,
                   // ignore: catch_ui_lints/catch_no_raw_surface_shell -- D18 drawing debt until this moves onto a library component (CAT-227)
                   child: Image.asset(
                     iconAsset,
@@ -79,7 +79,7 @@ class StartupBrandHeader extends StatelessWidget {
                     semanticLabel: context.l10n.appTitleHost,
                   ),
                 ),
-              ),
+              ],
             ),
           ),
         ),
@@ -138,7 +138,7 @@ class _CatchStartupLoadingScreenState extends State<SplashScreen> {
     final isHost = AppConfig.appRole == AppRole.host;
 
     return CatchScaffold.standalone(
-      backgroundColor: t.bg,
+      backgroundColor: t.ground,
       body: Stack(
         alignment: Alignment.center,
         children: [

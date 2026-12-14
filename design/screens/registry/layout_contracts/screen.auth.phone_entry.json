@@ -4,10 +4,10 @@
       "routes": [
         "authScreen"
       ],
-      "file": "lib/auth/presentation/auth_screen.dart",
-      "symbol": "AuthScreen",
+      "file": "lib/auth/presentation/auth_step_screen.dart",
+      "symbol": "AuthStepScreen",
       "family": "standalone",
-      "expression": "CatchScaffold.standalone",
+      "expression": "CatchScreen",
       "bodyGeometry": "intrinsic",
       "topEdge": "safe-area"
     },
@@ -23,5 +23,5 @@
       "topEdge": "safe-area"
     }
   ],
-  "reason": "Consumer and Host auth frames share the explicit standalone family."
+  "reason": "Both auth frames are standalone: the app's phone and code steps draw the system CatchScreen frame with a back top bar and a docked action, and Host keeps its branded CatchScaffold.standalone frame."
 }

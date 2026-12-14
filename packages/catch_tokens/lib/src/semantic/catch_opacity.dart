@@ -175,16 +175,6 @@ abstract final class CatchOpacity {
   /// Floating circular control surface over full-bleed media.
   static const double floatingControlFill = 0.88;
 
-  static const double welcomeHeroBody = 0.88;
-  static const double welcomeIntroBody = 0.66;
-  static const double welcomeReelDimMin = 0.12;
-  static const double welcomeReelDimDistanceRows = 3.2;
-  static const double welcomeReelDecolorPigment = 0.26;
-  static const double welcomeSecondaryButtonFill = 0.14;
-  static const double welcomeSecondaryButtonBorder = 0.42;
-  static const double welcomeTrackPattern = 0.16;
-  static const double welcomeReelMaskLead = 0.14;
-  static const double welcomeReelMaskTail = 0.88;
   static const double mapDistanceRingStroke = 0.38;
   static const double mapDistanceRingFill = 0.08;
   static const double mapUserLocationStroke = 0.92;

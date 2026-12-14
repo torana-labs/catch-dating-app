@@ -41,6 +41,7 @@ import 'package:catch_dating_app/contexts/events/domain/event_policy.dart';
 import 'package:catch_dating_app/contexts/events/domain/event_private_access.dart';
 import 'package:catch_dating_app/contexts/events/domain/guest_event_card.dart';
 import 'package:catch_dating_app/contexts/events/domain/organizer_event_venue.dart';
+import 'package:catch_dating_app/contexts/events/domain/organizer_moment.dart';
 import 'package:catch_dating_app/contexts/formats/domain/event_success_playbooks/modules.dart';
 import 'package:catch_dating_app/contexts/forms/data/host_application_repository.dart';
 import 'package:catch_dating_app/contexts/forms/domain/forms/host_form_automation.dart';
@@ -137,6 +138,7 @@ import 'package:catch_dating_app/hosts/events/events_screen.dart'
     show HostEventsTabScreen;
 import 'package:catch_dating_app/hosts/events/host_event_booking_controller.dart';
 import 'package:catch_dating_app/hosts/events/host_event_manage_controller.dart';
+import 'package:catch_dating_app/hosts/events/presentation/moments/organizer_moments_screen.dart';
 import 'package:catch_dating_app/hosts/events/rehearsal_practice_screen.dart';
 import 'package:catch_dating_app/hosts/events/rehearsal_practice_tools_screen.dart';
 import 'package:catch_dating_app/hosts/forms/form_automations_screen.dart';
@@ -200,6 +202,8 @@ import 'package:catch_dating_app/public_profile/presentation/public_profile_cont
 import 'package:catch_dating_app/public_profile/presentation/public_profile_screen.dart';
 import 'package:catch_dating_app/reviews/presentation/reviews_history_screen.dart';
 import 'package:catch_dating_app/reviews/presentation/reviews_history_state.dart';
+import 'package:catch_dating_app/routing/shell/adaptive_tab_scaffold.dart';
+import 'package:catch_dating_app/routing/shell/app_shell.dart';
 import 'package:catch_dating_app/safety/presentation/settings_keys.dart';
 import 'package:catch_dating_app/safety/presentation/settings_screen.dart';
 import 'package:catch_dating_app/swipes/presentation/event_host_photo_viewer_screen.dart';
@@ -5668,9 +5672,13 @@ enum _AuthCaptureMode {
 }
 
 class _AuthCapture extends StatelessWidget {
-  const _AuthCapture({this.mode = _AuthCaptureMode.phoneEntry});
+  const _AuthCapture({
+    this.mode = _AuthCaptureMode.phoneEntry,
+    this.appRole = AppRole.host,
+  });
 
   final _AuthCaptureMode mode;
+  final AppRole appRole;
 
   @override
   Widget build(BuildContext context) {
@@ -5689,7 +5697,7 @@ class _AuthCapture extends StatelessWidget {
     return _AuthCaptureSeeder(
       mode: mode,
       child: AuthScreen(
-        appRole: AppRole.host,
+        appRole: appRole,
         initialPhoneNumber: initialPhoneNumber,
         initialOtpCode: initialCode,
         initialResendSeconds: mode == _AuthCaptureMode.resendReady ? 0 : null,
@@ -5697,6 +5705,13 @@ class _AuthCapture extends StatelessWidget {
     );
   }
 }
+
+const _welcomeLaunchMarks = <ImageProvider<Object>>[
+  AssetImage(WelcomeLaunchImage.lightAsset),
+  AssetImage(WelcomeLaunchImage.darkAsset),
+  AssetImage(WelcomeLaunchImage.lightCursorOffAsset),
+  AssetImage(WelcomeLaunchImage.darkCursorOffAsset),
+];
 
 final _authProviderOverrides = <Object>[
   authRepositoryProvider.overrideWithValue(const _CaptureAuthRepository()),
@@ -5706,6 +5721,11 @@ final _authProviderOverrides = <Object>[
 final _authAustraliaProviderOverrides = <Object>[
   authRepositoryProvider.overrideWithValue(const _CaptureAuthRepository()),
   authInitialCountryDialCodeProvider.overrideWithValue('+61'),
+];
+
+const _authCountryFlags = <ImageProvider<Object>>[
+  AssetImage('flags/in.png', package: 'country_code_picker'),
+  AssetImage('flags/au.png', package: 'country_code_picker'),
 ];
 
 const _authHostBrandImages = <ImageProvider<Object>>[
@@ -6877,6 +6897,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     routeIds: const <String>['startScreen'],
     device: CaptureDevice.reviewPhone,
     providerOverrides: [captureAnalyticsOverride],
+    precache: _welcomeLaunchMarks,
     builder: (context) => const OnboardingWelcomeBody(),
   ),
   ScreenCaptureEntry(
@@ -6885,6 +6906,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     device: CaptureDevice.reviewPhone,
     disableAnimations: true,
     providerOverrides: [captureAnalyticsOverride],
+    precache: _welcomeLaunchMarks,
     builder: (context) => const OnboardingWelcomeBody(),
   ),
   ScreenCaptureEntry(
@@ -6894,6 +6916,87 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     textScale: 2,
     providerOverrides: [captureAnalyticsOverride],
     builder: (context) => const OnboardingWelcomeBody(playIntro: false),
+  ),
+  ScreenCaptureEntry(
+    id: 'auth_app_phone_entry',
+    routeIds: const <String>['authScreen'],
+    device: CaptureDevice.reviewPhone,
+    providerOverrides: _authProviderOverrides,
+    precache: _authCountryFlags,
+    builder: (context) => const _AuthCapture(appRole: AppRole.consumer),
+  ),
+  ScreenCaptureEntry(
+    id: 'auth_app_phone_valid',
+    routeIds: const <String>['authScreen'],
+    device: CaptureDevice.reviewPhone,
+    providerOverrides: _authProviderOverrides,
+    precache: _authCountryFlags,
+    builder: (context) => const _AuthCapture(
+      mode: _AuthCaptureMode.phoneValid,
+      appRole: AppRole.consumer,
+    ),
+  ),
+  ScreenCaptureEntry(
+    id: 'auth_app_phone_validation_error',
+    routeIds: const <String>['authScreen'],
+    device: CaptureDevice.reviewPhone,
+    providerOverrides: _authProviderOverrides,
+    precache: _authCountryFlags,
+    drive: _driveAuthPhoneValidationError,
+    builder: (context) => const _AuthCapture(appRole: AppRole.consumer),
+  ),
+  ScreenCaptureEntry(
+    id: 'auth_app_send_code_pending',
+    routeIds: const <String>['authScreen'],
+    device: CaptureDevice.reviewPhone,
+    providerOverrides: _authProviderOverrides,
+    precache: _authCountryFlags,
+    builder: (context) => const _AuthCapture(
+      mode: _AuthCaptureMode.sendCodePending,
+      appRole: AppRole.consumer,
+    ),
+  ),
+  ScreenCaptureEntry(
+    id: 'auth_app_otp_partial',
+    routeIds: const <String>['authScreen'],
+    device: CaptureDevice.reviewPhone,
+    providerOverrides: _authProviderOverrides,
+    precache: _authCountryFlags,
+    builder: (context) => const _AuthCapture(
+      mode: _AuthCaptureMode.otpPartial,
+      appRole: AppRole.consumer,
+    ),
+  ),
+  ScreenCaptureEntry(
+    id: 'auth_app_resend_ready',
+    routeIds: const <String>['authScreen'],
+    device: CaptureDevice.reviewPhone,
+    providerOverrides: _authProviderOverrides,
+    precache: _authCountryFlags,
+    builder: (context) => const _AuthCapture(
+      mode: _AuthCaptureMode.resendReady,
+      appRole: AppRole.consumer,
+    ),
+  ),
+  ScreenCaptureEntry(
+    id: 'auth_app_verify_code_error',
+    routeIds: const <String>['authScreen'],
+    device: CaptureDevice.reviewPhone,
+    providerOverrides: _authProviderOverrides,
+    precache: _authCountryFlags,
+    builder: (context) => const _AuthCapture(
+      mode: _AuthCaptureMode.verifyCodeError,
+      appRole: AppRole.consumer,
+    ),
+  ),
+  ScreenCaptureEntry(
+    id: 'auth_app_phone_text_scale_2',
+    routeIds: const <String>['authScreen'],
+    device: CaptureDevice.reviewPhone,
+    providerOverrides: _authProviderOverrides,
+    precache: _authCountryFlags,
+    textScale: 2,
+    builder: (context) => const _AuthCapture(appRole: AppRole.consumer),
   ),
   ScreenCaptureEntry(
     id: 'auth_phone_entry',
@@ -9663,6 +9766,29 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     ),
   ),
   memberEventDiscoveryCapture,
+  // Explore for a signed-out guest inside the tab shell, with the shell
+  // anchored Continue with phone dock below it.
+  ScreenCaptureEntry(
+    id: 'explore_signed_out_shell',
+    routeIds: const <String>['exploreScreen'],
+    device: CaptureDevice.iphone17Pro,
+    providerOverrides: memberEventDiscoveryCapture.providerOverrides,
+    builder: (context) => const AdaptiveTabScaffold(
+      activeIndex: 1,
+      anchoredFallback: GuestAuthCtaBar(),
+      body: ExploreScreen(),
+    ),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_event_moment_new',
+    routeIds: const <String>['hostAppEventMomentsScreen'],
+    device: CaptureDevice.iphone17Pro,
+    builder: (context) => OrganizerMomentEditScreen(
+      scope: const OrganizerMomentScope.event('event-capture'),
+      onSaved: () {},
+      onCancel: () {},
+    ),
+  ),
   ScreenCaptureEntry(
     id: 'explore_cover_contrast_floor',
     routeIds: const <String>['exploreScreen'],
@@ -9944,6 +10070,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     id: 'host_onboarding_sign_in',
     routeIds: const <String>['authScreen'],
     device: CaptureDevice.claudePhone390,
+    precache: _authHostBrandImages,
     providerOverrides: hostOnboardingSignInOverrides(),
     builder: (context) => hostOnboardingSignInCapture(),
   ),
@@ -9951,6 +10078,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     id: 'host_onboarding_code',
     routeIds: const <String>['authScreen'],
     device: CaptureDevice.claudePhone390,
+    precache: _authHostBrandImages,
     providerOverrides: hostOnboardingCodeOverrides(),
     builder: (context) => hostOnboardingCodeCapture(),
   ),

@@ -44,9 +44,7 @@
           "minimum": 100,
           "maximum": 10000000
         },
-        "currency": {
-          "const": "INR"
-        },
+        "currency": {"$ref": "payment_routing.schema.json#/definitions/paymentCurrency"},
         "mode": {
           "type": "string",
           "enum": [
@@ -91,6 +89,7 @@
                   "maximum": 10000000
                 },
                 "currency": {
+                  "description": "Razorpay checkout options, so always INR.",
                   "const": "INR"
                 },
                 "description": {
@@ -174,9 +173,7 @@
           "minimum": 100,
           "maximum": 10000000
         },
-        "currency": {
-          "const": "INR"
-        },
+        "currency": {"$ref": "payment_routing.schema.json#/definitions/paymentCurrency"},
         "refundedAmountPaise": {
           "type": "integer",
           "minimum": 0,

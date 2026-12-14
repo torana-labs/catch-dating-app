@@ -32,6 +32,37 @@ const _eventDetailPathFragments = <String>[
 // suites import it.
 const _testSupportPackage = '/packages/catch_test_support/';
 
+// Bottom-bar slots, their hosts, and what a bar in them must not be: the
+// dock owns the fill, the hairline and the home-indicator inset.
+const _bottomBarSlotHosts = <String>{
+  'AdaptiveTabScaffold',
+  'CatchRouteScaffold',
+  'CatchScaffold',
+  'CatchScreen',
+  'Scaffold',
+};
+const _bottomBarSlots = <String>[
+  'anchoredFallback',
+  'bottomNavigationBar',
+  'dock',
+  'footer',
+];
+const _bottomBarClassSuffixes = <String>[
+  'ActionBar',
+  'BottomBar',
+  'BottomNavigationBar',
+  'CtaBar',
+  'Dock',
+];
+const _bottomBarPaintingTypes = <String>{
+  'CatchLegacySurface',
+  'ColoredBox',
+  'Container',
+  'DecoratedBox',
+  'Material',
+  'SafeArea',
+};
+
 const _excludedPathFragments = <String>[
   '/packages/catch_tokens/lib/',
   '/packages/platform/lib/theme/',
@@ -469,6 +500,12 @@ class CatchUiLayoutRules extends MultiAnalysisRule {
     severity: DiagnosticSeverity.INFO,
   );
 
+  static const dockOwnsBottomBar = LintCode(
+    'catch_dock_owns_bottom_bar',
+    'A bottom bar is a CatchDock, which paints the page ground through the home indicator and draws its hairline only over scrolled content. Pass CatchDock or CatchDock.custom to the footer, dock or bottomNavigationBar slot; do not paint a fill or wrap the bar in its own SafeArea.',
+    severity: DiagnosticSeverity.INFO,
+  );
+
   static const fieldRequiresSectionContext = LintCode(
     'catch_field_requires_section_context',
     'Place CatchField inside CatchSection, fieldRows or CatchFieldLanes.',
@@ -572,6 +609,7 @@ class CatchUiLayoutRules extends MultiAnalysisRule {
     noAsyncFlushHack,
     topBarRequiresActionGroup,
     shellOwnsTabScaffold,
+    dockOwnsBottomBar,
     fieldRequiresSectionContext,
     fieldGeometryIsSectionOwned,
     fieldDividerIsSectionOwned,
@@ -984,6 +1022,15 @@ class _CatchUiLayoutVisitor extends SimpleAstVisitor<void> {
       _reportAtNode(node, CatchUiLayoutRules.shellOwnsTabScaffold);
     }
 
+    if (!_isCatchUiLibraryPath && _bottomBarSlotHosts.contains(typeName)) {
+      for (final slot in _bottomBarSlots) {
+        final bar = _namedArgument(node, slot);
+        if (bar != null && _paintsOwnBottomBar(bar)) {
+          _reportAtNode(bar, CatchUiLayoutRules.dockOwnsBottomBar);
+        }
+      }
+    }
+
     if (isFeaturePresentationPath && typeName == 'LayoutBuilder') {
       _reportAtNode(node, CatchUiLayoutRules.noShellLocalMeasurement);
     }
@@ -1164,6 +1211,9 @@ class _CatchUiLayoutVisitor extends SimpleAstVisitor<void> {
 
   @override
   void visitMethodDeclaration(MethodDeclaration node) {
+    if (node.name.lexeme == 'build' && !_isCatchUiLibraryPath) {
+      _checkBottomBarBuild(node);
+    }
     if (!isFeaturePresentationPath) return;
 
     final name = node.name.lexeme;
@@ -1350,6 +1400,42 @@ class _CatchUiLayoutVisitor extends SimpleAstVisitor<void> {
     }
     return false;
   }
+
+  /// A feature bottom bar (a class named like one) whose build returns its
+  /// own fill or safe-area wrapper instead of a CatchDock.
+  void _checkBottomBarBuild(MethodDeclaration node) {
+    final owner = node.thisOrAncestorOfType<ClassDeclaration>();
+    final name = owner?.namePart.typeName.lexeme;
+    if (name == null || !_bottomBarClassSuffixes.any(name.endsWith)) return;
+    final body = node.body;
+    final returned = switch (body) {
+      ExpressionFunctionBody(:final expression) => [expression],
+      BlockFunctionBody(:final block) => [
+        for (final statement in block.statements)
+          if (statement is ReturnStatement) ?statement.expression,
+      ],
+      _ => const <Expression>[],
+    };
+    for (final expression in returned) {
+      if (_paintsOwnBottomBar(expression)) {
+        _reportAtNode(expression, CatchUiLayoutRules.dockOwnsBottomBar);
+      }
+    }
+  }
+
+  /// Whether [bar], in any branch of a conditional, is a widget that paints
+  /// a fill or insets itself from the home indicator: the dock's job.
+  bool _paintsOwnBottomBar(Expression bar) {
+    final expression = bar.unParenthesized;
+    if (expression is ConditionalExpression) {
+      return _paintsOwnBottomBar(expression.thenExpression) ||
+          _paintsOwnBottomBar(expression.elseExpression);
+    }
+    return expression is InstanceCreationExpression &&
+        _bottomBarPaintingTypes.contains(_constructorTypeName(expression));
+  }
+
+  bool get _isCatchUiLibraryPath => path.contains('/packages/catch_ui/lib/');
 
   bool _scaffoldOwnsTabNavigation(InstanceCreationExpression node) {
     final bottomNavigation = _namedArgument(node, 'bottomNavigationBar');

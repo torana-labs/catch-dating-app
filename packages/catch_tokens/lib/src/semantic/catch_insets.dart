@@ -1,4 +1,3 @@
-import 'package:catch_tokens/src/components/catch_welcome_tokens.dart';
 import 'package:catch_tokens/src/primitives/catch_spacing.dart';
 import 'package:catch_tokens/src/semantic/catch_layout.dart';
 import 'package:flutter/material.dart';
@@ -129,6 +128,30 @@ abstract final class CatchInsets {
 
   /// Inset Host authentication card below the shared brand stage. The whole
   /// stage scrolls when needed to keep focused controls clear of the keyboard.
+  /// The app's sign-in step body, under its back-only top bar.
+  static const EdgeInsets authStepBody = EdgeInsets.fromLTRB(
+    CatchSpacing.screenPx,
+    CatchSpacing.s2,
+    CatchSpacing.screenPx,
+    CatchSpacing.s6,
+  );
+
+  /// Host sign-in's page under the brand band: the promise at the top, the
+  /// form low, the guest prompt above the home indicator.
+  static const EdgeInsets hostSignInBody = EdgeInsets.fromLTRB(
+    CatchSpacing.screenPx,
+    CatchSpacing.s2,
+    CatchSpacing.screenPx,
+    CatchSpacing.s4,
+  );
+
+  /// The number the code went to, with Change at its end.
+  static const EdgeInsetsDirectional hostSignInSentToRow =
+      EdgeInsetsDirectional.only(
+        start: CatchSpacing.micro14,
+        end: CatchSpacing.s1,
+      );
+
   static const EdgeInsets hostAuthStage = EdgeInsets.fromLTRB(
     CatchSpacing.screenPx,
     CatchSpacing.s4,
@@ -139,21 +162,6 @@ abstract final class CatchInsets {
   /// Side breathing room for the full-bleed Catches profile on wide panes.
   static const EdgeInsets catchesWideProfile = EdgeInsets.symmetric(
     horizontal: CatchSpacing.s8,
-  );
-
-  /// Full-screen welcome hero padding.
-  static const EdgeInsets welcomeHero = EdgeInsets.fromLTRB(
-    CatchSpacing.s7,
-    CatchSpacing.s6,
-    CatchSpacing.s7,
-    CatchSpacing.s7,
-  );
-
-  /// Reel row copy inset in the animated welcome splash.
-  static const EdgeInsets welcomeReelRow = EdgeInsets.only(
-    left: CatchWelcomeTokens.welcomeReelObjectLeft,
-    right: CatchWelcomeTokens.welcomeReelObjectRight,
-    top: CatchSpacing.micro14,
   );
 
   /// Header/body padding for page-level intro rows before dense content.
@@ -375,6 +383,19 @@ abstract final class CatchInsets {
   static const EdgeInsets iconLabelHorizontal = EdgeInsets.symmetric(
     horizontal: CatchSpacing.micro6,
   );
+
+  /// The dial-code chip inside the phone field, as the website's
+  /// CatchFieldPhone pads it: 8 before the code, 6 after the chevron.
+  static const EdgeInsets authCountryCodeChip = EdgeInsets.fromLTRB(
+    CatchSpacing.s2,
+    0,
+    CatchSpacing.micro6,
+    0,
+  );
+
+  /// The gap between the phone field's edge and its dial-code chip.
+  static const EdgeInsetsDirectional authCountryCodeChipMargin =
+      EdgeInsetsDirectional.only(start: CatchSpacing.s2);
 
   /// Margin between the selected country flag and dial code text.
   static const EdgeInsets countryCodeFlagMargin = EdgeInsets.only(

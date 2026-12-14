@@ -243,6 +243,7 @@ enum Routes {
     '/host/organizers/payments',
     AppRouteAudience.host,
   ),
+  hostOrganizerSalesScreen('/host/organizers/sales', AppRouteAudience.host),
   hostOrganizerMembershipsScreen(
     '/host/organizers/memberships',
     AppRouteAudience.host,

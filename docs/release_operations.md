@@ -255,15 +255,15 @@ in `apps/consumer/pubspec.yaml`; edit that config and run
 hand-editing platform drawables/storyboards. Host splash assets come only from
 the brand generator below. Before regenerating,
 verify the configured splash image is a transparent mark that composites cleanly
-on both `#F4F4F1` and `#0F0E10`; a baked app-icon tile is not an acceptable
+on both `#FFFFFF` and `#141114`; a baked app-icon tile is not an acceptable
 native splash image. The native splash mark is generated as transparent output
 by `tool/branding/generate_catch_icon.swift` and is a separate asset from the
 opaque launcher icon; edit the generator and `apps/consumer/pubspec.yaml`, then
 re-run the
 Swift generator and `flutter_native_splash:create`. Finally run
 `dart run tool/branding/generate_native_brand_assets.dart`: it reapplies the
-Consumer-only iOS responsive launch constraints that align `Catch_` with the
-Welcome reel and reapplies the Host-specific centered `Catch Host` launch
+Consumer splash colours and the iOS constraints that centre the 288pt
+`Outmore_` launch mark, the Welcome reel's first row, and reapplies the Host-specific centered `Catch Host` launch
 storyboard/assets on the installable Host target. Never hand-edit those
 generated storyboards or platform drawables. The Host static mark uses Archivo
 at explicit `wght: 600` / `wdth: 78`, then hands directly to Host auth/home
@@ -2020,26 +2020,6 @@ What to do when it fires: restore billing (reopen the account or link a new one
 to both projects), then re-run the deferred `Deploy backend`, `Admin Website`
 and `Website Release` runs, or wait for the next merge to main.
 
-### Seed an environment through the workflow
-
-`Seed environment data` (`.github/workflows/ops-seed-environment.yml`,
-`workflow_dispatch`) runs `tool/demo/seed_demo_data.mjs` against one
-environment with that environment's deploy identity, so a reseed is a logged
-run with an artifact rather than a command on a laptop. Inputs: the
-environment, the scenario (`--list-scenarios`), `apply` (unchecked is a dry
-run), `reset_synthetic` (delete the previous seed's manifest documents first;
-it never touches organic data) and optional `anchor_users`. Writing to prod
-passes the tool's `--allow-prod` guard; the run refuses to write while the
-platform is not serving, because the read-model triggers must be live to build
-views from the seeded documents. The seeded documents fire the deployed
-triggers, so no separate read-model backfill follows a seed.
-
-Order of operations after a schema change: deploy, dry-run the seed on dev,
-apply with `reset_synthetic` on dev, run `Firestore Data Validation` on dev,
-then the same on prod. Before any run with `reset_synthetic` on prod, take the
-backups the data-retention rules require (a Firestore managed export at the
-least) and keep them until the retention question is settled.
-
 ## CD Policy
 
 Backend promotion follows [Deploy Backend](#deploy-backend). Store, Hosting
@@ -2668,10 +2648,20 @@ cron time. A run from before the workflow reached main is not owed: if no
 commit on main touched the workflow file by that cron time, the check reads
 `not_scheduled_yet` and nothing is reported.
 
+Since 14 Dec 2026 (#2651) a Cloudflare Worker dispatches the time-sensitive
+workflows at their cron times, because GitHub starts this repository's
+scheduled runs 12-14 hours late; `infra/cron-dispatcher/README.md` lists what
+it dispatches and how each late schedule skips. For Data Validation, Deploy
+backend and Mobile Beta, only a scheduled run or the on-time dispatch titled
+"<name> (scheduled)" (for example "Deploy backend (scheduled)") counts, from
+10 minutes before the cron. Another dispatch, such as the watchdog's own dev
+deploy or a run by hand, no longer stands in for it.
+
 | Workflow | Cron (UTC) | If no run started | Reported on |
 |---|---|---|---|
-| Firestore Data Validation (`data-validation.yml`) | 20:13 | Not dispatched: it uses prod, though read-only | "Scheduled run missed" |
+| Firestore Data Validation (`data-validation.yml`) | 20:13 | Not dispatched: it uses prod, though read-only; the command includes `-f scheduled=true` | "Scheduled run missed" |
 | Deploy backend (`backend-deploy.yml`) | 21:13 | Dispatched once for dev; prod is never dispatched | "Scheduled run missed" |
+| Mobile Beta (`mobile-beta.yml`) | 21:37 | Not dispatched: it uploads to TestFlight and Play with the prod-mobile credentials; the command sets `-f scheduled=true` | "Scheduled run missed" |
 | CI nightly (`ci.yml`, started by `ci-nightly.yml`) | 02:23 (also after main push CI, once a day from 02:00); only a run titled "CI nightly" counts | Backfilled once with a `full` dispatch; the night counts as unknown | "Main CI is red" |
 | Test read map (`test-read-map.yml`) | 03:41 (also after main push CI, once a day from 00:00) | Not dispatched: report-only shadow job | "Scheduled run missed" |
 | Proof reuse daily (`proof-reuse-daily.yml`) | 05:17 (also after main push CI, once a day from 02:00) | Not dispatched: report-only; dispatch it with that day's `date` | "Scheduled run missed" |
@@ -2679,7 +2669,9 @@ commit on main touched the workflow file by that cron time, the check reads
 Each missed run gets one comment on its issue (opened if none is open) naming
 the run, what was dispatched and, for a prod run, the command to run it, for
 example `gh workflow run backend-deploy.yml --repo <owner>/<repo> --ref main -f
-environment=prod`. Run a prod deploy only after checking the dev deploy
+environment=prod`. Data Validation's command also sets `-f scheduled=true`, so
+a run started from it is titled "Firestore Data Validation (scheduled)" and the
+late fallback skips. Run a prod deploy only after checking the dev deploy
 succeeded. The comment carries a hidden marker. The watchdog reads markers from
 both issues, closed ones included, updated in the last 3 days, and never
 dispatches or reports a run that already has one, so each expected run is
@@ -2831,16 +2823,28 @@ yet:
   (`--not-before-hour 2`), so the day it rolls up has finished its last queue
   runs.
 
-A dispatch always runs. Every other wake that day finds the artifact and skips,
+The on-time dispatcher (#2651, `infra/cron-dispatcher/README.md`) also
+dispatches both at their cron times with `scheduled: true`. The workflow
+passes that to the gate as `SCHEDULED_DISPATCH=true` (from
+`inputs.scheduled`), and the gate treats
+that wake like the cron: it works only when the day's artifact does not exist
+yet (and, for Proof reuse daily, only from 02:00 UTC).
+
+A dispatch by hand, without `scheduled`, always runs. Every other wake that day finds the artifact and skips,
 and each workflow's concurrency group keeps two wakes from working at once.
 The Scheduled run watchdog counts a run of either workflow from that first
 working hour of the day, so a wake before the cron time is not a miss.
 
 The CI nightly works the same way (owner decision, 26 Nov 2026), except that
 the day's work is a dispatch. `ci.yml` has no cron of its own any more.
-`.github/workflows/ci-nightly.yml` wakes after main's push CI and on its
-fallback cron (02:23 UTC), and its gate (`tool/ci/ci_nightly.mjs`) lets the
-first wake from 02:00 UTC dispatch `ci.yml` on `main` with `nightly: true`.
+`.github/workflows/ci-nightly.yml` wakes after main's push CI, on a
+`workflow_dispatch` (no inputs) that the on-time dispatcher sends at 02:23 UTC,
+and on its fallback cron (02:23 UTC). Its gate (`tool/ci/ci_nightly.mjs`)
+passes every wake through the same once-a-day decision as above
+(`decideDailyRun` in `daily_once_gate.mjs`, as a scheduled dispatch), so the
+dispatch is gated like the cron, and lets the first wake from 02:00 UTC
+dispatch `ci.yml` on `main` with `nightly: true`. A nightly by hand is still
+dispatched on `ci.yml` itself.
 That run is titled "CI nightly" and runs every lane in full. The dispatch job
 then uploads the marker `ci-nightly-<today>` (kept 3 days). A later wake that
 day skips when it finds the marker or a "CI nightly" run created today, so the

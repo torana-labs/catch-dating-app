@@ -222,7 +222,8 @@ String eventSuccessRevealCompatibilityExplanation(String value) =>
         'You share an event answer that can make this round easier to start.',
       'balanced' => 'Balanced by the host for variety and comfort.',
       'social' => 'A lightweight social pairing for this format.',
-      'mixed' => 'A group fit balanced across romantic and social signals.',
+      'mixed' =>
+        'A group fit balanced across shared interests and social signals.',
       _ => 'Adjusted by the host for the live room.',
     };
 

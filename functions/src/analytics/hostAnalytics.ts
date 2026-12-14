@@ -491,7 +491,7 @@ export function buildHostAnalyticsFromRecords(
         totals.matches,
         "count",
         sourceStatus,
-        datingCountCaption(groupSizeFloor),
+        connectionCountCaption(groupSizeFloor),
         previousTotals.matches
       ),
       metricCard(
@@ -500,7 +500,7 @@ export function buildHostAnalyticsFromRecords(
         totals.chats,
         "count",
         sourceStatus,
-        datingCountCaption(groupSizeFloor),
+        connectionCountCaption(groupSizeFloor),
         previousTotals.chats
       ),
     ],
@@ -547,7 +547,7 @@ export function buildHostAnalyticsFromRecords(
         records.operationalAttendees ?? []
       ),
       ...(groupSizeFloor > 0 ?
-        [datingCountFloorRow(groupSizeFloor, withheldEventIds.size)] :
+        [connectionCountFloorRow(groupSizeFloor, withheldEventIds.size)] :
         []),
       ...(records.linkRows === null ? [linkClicksUnavailable] : []),
     ],
@@ -626,7 +626,7 @@ async function loadHostAnalytics(
   response.summaryCards.push(...registrationAnalytics.summaryCards);
   response.dataQuality.push(...registrationAnalytics.dataQuality);
   if (payload.eventId) {
-    // The event report's coach block, floored like the dating counts.
+    // The event report's coach block, floored like the connection counts.
     response.eventCoach = await loadHostEventCoach(db, payload.eventId,
       groupSizeFloor);
   }
@@ -1193,7 +1193,7 @@ function emptyAttendeeSources(): Record<
 }
 
 /**
- * Zeroes the dating counts of every event whose group is below the floor
+ * Zeroes the connection counts of every event whose group is below the floor
  * (FIX-21), so they reach no per-event row, total or trend. The group is
  * the guests who came, from the mart or the operational roster, whichever
  * is larger. Mutates the accumulators.
@@ -1222,28 +1222,28 @@ function withholdSmallGroupDatingCounts(
 }
 
 /**
- * Caption for a dating-count card under the group-size floor.
+ * Caption for a connection-count card under the group-size floor.
  * @param {number} floor Group-size floor; 0 means none.
  * @return {string | null} Caption, or null when no floor applies.
  */
-function datingCountCaption(floor: number): string | null {
+function connectionCountCaption(floor: number): string | null {
   return floor > 0 ?
     `Counts only events where at least ${floor} guests came.` :
     null;
 }
 
 /**
- * Data-quality row that explains withheld dating counts.
+ * Data-quality row that explains withheld connection counts.
  * @param {number} floor Group-size floor.
  * @param {number} withheldCount Events whose counts were withheld.
  * @return {object} Data-quality row.
  */
-function datingCountFloorRow(
+function connectionCountFloorRow(
   floor: number,
   withheldCount: number
 ): HostAnalyticsCallableResponse["dataQuality"][number] {
   return {
-    id: "dating-count-group-floor",
+    id: "connection-count-group-floor",
     state: withheldCount > 0 ? "partial" : "ok",
     detail: withheldCount > 0 ?
       `Connections and chats leave out ${withheldCount} ` +
@@ -1253,7 +1253,7 @@ function datingCountFloorRow(
         "guests came.",
     owner: "Guest privacy",
     runbook: "docs/data_contracts.md",
-    nextAction: "No action; small groups never show dating counts.",
+    nextAction: "No action; small groups never show connection counts.",
   };
 }
 
@@ -1420,7 +1420,7 @@ function buildTrend(
     bucket.metrics.checkoutDropoff += intValue(row.checkoutDropoffCount);
     bucket.metrics.demand += intValue(row.demandCount);
     bucket.metrics.reviews += intValue(row.reviewCount);
-    // Rows without an event carry no dating counts; a withheld event's rows
+    // Rows without an event carry no connection counts; a withheld event's rows
     // add nothing, so a trend bucket never reveals a small group's counts.
     if (row.eventId && !withheldEventIds.has(row.eventId)) {
       bucket.metrics.matches += intValue(row.mutualMatchCount);

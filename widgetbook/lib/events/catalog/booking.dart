@@ -183,24 +183,19 @@ Widget eventDetailDockStates(BuildContext context) {
     title: 'EventDetailDock',
     contractId: 'section.event.booking_dock_connected',
     children: [
-      for (final (label, darkSurface) in [
-        ('eligible on light surface', false),
-        ('eligible on dark surface', true),
-      ])
-        WidgetbookPageStateCard(
-          label: label,
-          child: WidgetbookFixtureScope(
-            overrides: overrides,
-            child: EventDetailDock(
-              event: widgetbookEvent,
-              userProfile: widgetbookEventsViewer,
-              organizerId: widgetbookEventsOrganizerId,
-              participation: null,
-              now: widgetbookEventsNow,
-              darkSurface: darkSurface,
-            ),
+      WidgetbookPageStateCard(
+        label: 'eligible',
+        child: WidgetbookFixtureScope(
+          overrides: overrides,
+          child: EventDetailDock(
+            event: widgetbookEvent,
+            userProfile: widgetbookEventsViewer,
+            organizerId: widgetbookEventsOrganizerId,
+            participation: null,
+            now: widgetbookEventsNow,
           ),
         ),
+      ),
     ],
   );
 }

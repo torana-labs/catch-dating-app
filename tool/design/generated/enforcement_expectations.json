@@ -9,6 +9,9 @@
     "catch_async_requires_state_surface": [
       "catch.async_value"
     ],
+    "catch_dock_owns_bottom_bar": [
+      "catch.bottom_action"
+    ],
     "catch_error_state_requires_action": [
       "catch.async_value"
     ],

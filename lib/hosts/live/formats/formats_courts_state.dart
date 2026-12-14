@@ -19,7 +19,7 @@ class HostFormatsCourt {
   final int index;
   final List<String> players;
 
-  /// Doubles: the partnership across the net. Empty for singles.
+  /// Doubles: the partnership across the net. Empty for one-on-one games.
   final List<String> opponents;
 
   bool get isDoubles => opponents.isNotEmpty;

@@ -185,7 +185,7 @@ abstract final class EventSuccessModuleCatalog {
     stage: EventSuccessStage.before,
     attendeePromise: 'Conversations start with a reason beyond looks.',
     hostPromise:
-        'Creates reveal clues and optional pairing context without promising chemistry.',
+        'Creates reveal clues and optional pairing context without promising that anyone will click.',
     enabledByDefault: false,
     setupSteps: [
       'Ask fewer than ten questions in the first version.',
@@ -193,7 +193,7 @@ abstract final class EventSuccessModuleCatalog {
       'Explain compatibility as conversation context, not destiny.',
     ],
     riskControls: [
-      'Avoid implying Outmore can predict chemistry.',
+      'Avoid implying Outmore can predict who will get along.',
       'Do not block organic interaction before the reveal.',
     ],
   );
@@ -249,7 +249,7 @@ abstract final class EventSuccessModuleCatalog {
     hostConfigurable: false,
     attendeePromise: 'Feedback is specific and private.',
     hostPromise:
-        'Separates welcome, balance, structure, safety, and chemistry.',
+        'Separates welcome, balance, structure, safety, and rapport.',
     setupSteps: [
       'Ask short dimension-level questions after the event.',
       'Use private summaries before drawing public conclusions.',
@@ -266,7 +266,7 @@ abstract final class EventSuccessModuleCatalog {
     attendeePromise:
         'The next event should feel better because this one taught us something.',
     hostPromise:
-        'Turns check-in, mixing, crushes, reviews, and repeats into advice.',
+        'Turns check-in, mixing, mutual interest, reviews, and repeats into advice.',
     setupSteps: [
       'Show a short post-event brief.',
       'Recommend one or two changes, not a dashboard wall.',

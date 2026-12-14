@@ -55,7 +55,11 @@ describe("offer response and authored schema", () => {
     "../contracts/callable_responses/manage_event_offer_checkout_response.schema.json",
     "utf8",
   ));
-  const schemaAccepts = new Ajv().compile(schema);
+  const ajv = new Ajv();
+  // The response shares the checkout currency with the payment routing contract.
+  ajv.addSchema(JSON.parse(readFileSync(
+    "../contracts/shared/payment_routing.schema.json", "utf8")));
+  const schemaAccepts = ajv.compile(schema);
   const payment = {
     paymentId: `ep_${"a".repeat(32)}`, status: "captured", amountPaise: 10000,
     currency: "INR", mode: "test", refundedAmountPaise: 0,

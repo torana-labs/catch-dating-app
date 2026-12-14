@@ -2,8 +2,8 @@ import 'dart:async';
 
 import 'package:catch_dating_app/auth/presentation/auth_form_keys.dart';
 import 'package:catch_dating_app/auth/presentation/auth_page_presentation.dart';
+import 'package:catch_dating_app/auth/presentation/auth_step_screen.dart';
 import 'package:catch_dating_app/auth/presentation/host_auth_card.dart';
-import 'package:catch_dating_app/onboarding/shared/onboarding_step_layout.dart';
 import 'package:catch_dating_app/pages/sign_in/auth_controller.dart';
 import 'package:catch_dating_app/pages/sign_in/auth_input.dart';
 import 'package:catch_dating_app/pages/sign_in/auth_presentation_state.dart';
@@ -39,6 +39,7 @@ class PhoneStep extends ConsumerStatefulWidget {
 class _PhoneStepState extends ConsumerState<PhoneStep> {
   final _formKey = GlobalKey<FormState>();
   final _phoneController = TextEditingController();
+  var _showPhoneError = false;
 
   @override
   void initState() {
@@ -57,18 +58,24 @@ class _PhoneStepState extends ConsumerState<PhoneStep> {
 
   void _submit() {
     if (ref.read(AuthController.sendOtpMutation).isPending) return;
-    if (_formKey.currentState!.validate()) {
-      final countryCode = ref.read(authControllerProvider).countryCode;
-      unawaited(
-        AuthController.sendOtpMutation
-            .run(ref, (tx) async {
-              await tx
-                  .get(authControllerProvider.notifier)
-                  .sendOtp(_phoneController.text.trim(), countryCode);
-            })
-            .catchError((Object _) {}),
-      );
+    final valid = widget.presentation == AuthPagePresentation.hostInline
+        ? _formKey.currentState!.validate()
+        : AuthInput.phoneNumberIssue(_phoneController.text) == null;
+    if (!valid) {
+      // The app's sign-in names the problem once, under the field.
+      setState(() => _showPhoneError = true);
+      return;
     }
+    final countryCode = ref.read(authControllerProvider).countryCode;
+    unawaited(
+      AuthController.sendOtpMutation
+          .run(ref, (tx) async {
+            await tx
+                .get(authControllerProvider.notifier)
+                .sendOtp(_phoneController.text.trim(), countryCode);
+          })
+          .catchError((Object _) {}),
+    );
   }
 
   void _openLink(Uri uri) =>
@@ -207,137 +214,70 @@ class _PhoneStepState extends ConsumerState<PhoneStep> {
       );
     }
 
-    return Form(
-      key: _formKey,
-      child: OnboardingStepLayout(
-        footer: CatchButton(
-          key: AuthFormKeys.sendCode,
-          label: l10n.authSendCodeAction,
-          leading: Icon(CatchIcons.forward),
-          onPressed: _submit,
-          status: (viewState.sendButtonLoading)
-              ? CatchButtonStatus.loading
-              : CatchButtonStatus.idle,
-          fullWidth: true,
+    final phoneError = _showPhoneError ? l10n.authInvalidPhoneNumber : null;
+    return AuthStepScreen(
+      onBack: () => leaveAuth(context),
+      dock: CatchDock(
+        key: AuthFormKeys.sendCode,
+        primary: CatchDockAction(
+          label: viewState.sendButtonLoading
+              ? l10n.authHostSendingCodeAction
+              : l10n.authSendCodeAction,
+          onPressed: viewState.requestControlsEnabled ? _submit : null,
+          loading: viewState.sendButtonLoading,
         ),
-        children: [
-          CatchStepHeader(
-            stepLabelBuilder: catchStepHeaderLabelBuilder(context.l10n),
-            compactStepLabelBuilder: catchStepHeaderCompactLabelBuilder(
-              context.l10n,
-            ),
-            title: l10n.authPhoneTitle,
-            subtitle: l10n.authPhoneSubtitle,
-            showBack: false,
-            gutter: false,
-          ),
-          gapH28,
-          CatchFieldLabelText(
-            copy: catchFieldLabelTextCopy(context.l10n),
-            label: l10n.authPhoneFieldLabel,
-          ),
-          const SizedBox(height: CatchSpacing.s2),
-          CatchFieldLanes.custom(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                PhoneCountryCodePicker(
-                  countryCode: viewState.countryCode,
-                  enabled: viewState.requestControlsEnabled,
-                  onChanged: (code) {
-                    ref
-                        .read(authControllerProvider.notifier)
-                        .setCountryCode(code);
-                  },
-                ),
-                gapW8,
-                Expanded(
-                  child: CatchField.input(
-                    copy: catchFieldCopy(context.l10n),
-                    key: AuthFormKeys.phoneField,
-                    title: l10n.authPhoneFieldLabel,
-                    contract: CatchContractConstraints
-                        .onboardingDraftDocumentPhoneNumber,
-                    labelMode: CatchFieldLabelTextMode.hidden,
-                    controller: _phoneController,
-                    autofocus: viewState.shouldAutofocus,
-                    states: <WidgetState>{
-                      if (!viewState.requestControlsEnabled)
-                        WidgetState.disabled,
-                    },
-                    keyboardType: TextInputType.phone,
-                    textInputAction: TextInputAction.done,
-                    autofillHints: const [
-                      AutofillHints.telephoneNumberNational,
-                    ],
-                    onSubmitted: (_) => _submit(),
-                    onChanged: (_) => ref
-                        .read(authControllerProvider.notifier)
-                        .clearSendOtpErrorIfIdle(),
-                    inputFormatters: [
-                      FilteringTextInputFormatter.digitsOnly,
-                      LengthLimitingTextInputFormatter(
-                        AuthInput.maxPhoneDigits,
-                      ),
-                    ],
-                    placeholder: '98765 43210',
-                    onValidate: (value) =>
-                        AuthInput.phoneNumberIssue(value) == null
-                        ? null
-                        : l10n.authInvalidPhoneNumber,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          if (mutation.hasError) ...[
-            gapH16,
-            CatchBanner.error(
-              message: appErrorMessage(
-                (mutation as MutationError).error,
-                l10n: context.l10n,
-                context: AppErrorContext.auth,
-              ),
-            ),
-          ],
-          gapH16,
-          // The legal line, where the number is given, with its links under
-          // the words.
-          CatchStack(
-            key: const ValueKey<String>('auth-legal-notice'),
-            gap: CatchStackGap.g4,
-            align: CatchStackAlign.start,
-            children: [
-              CatchText(
-                l10n.authLegalAgreement,
-                variant: CatchTextVariant.bodySmall,
-                tone: CatchTextTone.secondary,
-              ),
-              CatchStack(
-                direction: CatchStackDirection.row,
-                gap: CatchStackGap.g8,
-                wrap: true,
-                children: [
-                  if (AppConfig.termsUrl case final uri?)
-                    CatchButton(
-                      label: l10n.authLegalTermsLink,
-                      onPressed: () => _openLink(uri),
-                      variant: CatchButtonVariant.quiet,
-                      size: CatchButtonSize.sm,
-                    ),
-                  if (AppConfig.privacyPolicyUrl case final uri?)
-                    CatchButton(
-                      label: l10n.authLegalPrivacyLink,
-                      onPressed: () => _openLink(uri),
-                      variant: CatchButtonVariant.quiet,
-                      size: CatchButtonSize.sm,
-                    ),
-                ],
-              ),
-            ],
+      ),
+      title: l10n.authPhoneTitle,
+      subtitle: CatchText(
+        l10n.authPhoneSubtitle,
+        tone: CatchTextTone.secondary,
+      ),
+      children: [
+        AuthPhoneNumberField(
+          inputKey: AuthFormKeys.phoneField,
+          label: l10n.authPhoneFieldLabel,
+          placeholder: l10n.authPhoneFieldPlaceholder,
+          controller: _phoneController,
+          countryCode: viewState.countryCode,
+          enabled: viewState.requestControlsEnabled,
+          hasError: phoneError != null,
+          autofocus: viewState.shouldAutofocus,
+          onCountryChanged: (code) {
+            ref.read(authControllerProvider.notifier).setCountryCode(code);
+          },
+          onSubmitted: (_) => _submit(),
+          onChanged: (_) {
+            ref.read(authControllerProvider.notifier).clearSendOtpErrorIfIdle();
+            if (_showPhoneError) setState(() => _showPhoneError = false);
+          },
+        ),
+        if (phoneError != null) ...[
+          gapH8,
+          CatchText(
+            phoneError,
+            key: AuthFormKeys.phoneError,
+            variant: CatchTextVariant.bodySmall,
+            tone: CatchTextTone.danger,
           ),
         ],
-      ),
+        if (mutation.hasError) ...[
+          gapH16,
+          CatchBanner.error(
+            message: appErrorMessage(
+              (mutation as MutationError).error,
+              l10n: context.l10n,
+              context: AppErrorContext.auth,
+            ),
+          ),
+        ],
+        gapH16,
+        AuthLegalText(
+          key: const ValueKey<String>('auth-legal-notice'),
+          termsUri: AppConfig.termsUrl,
+          privacyUri: AppConfig.privacyPolicyUrl,
+          onOpen: _openLink,
+        ),
+      ],
     );
   }
 }
@@ -426,46 +366,55 @@ class PhoneCountryCodePicker extends StatelessWidget {
         borderRadius: BorderRadius.circular(CatchRadius.xs),
       ),
       builder: embedded
-          ? (selected) {
-              final flagUri = selected?.flagUri;
-              return Padding(
-                padding: CatchInsets.inlineHorizontal,
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (flagUri != null)
+          ? (selected) => Padding(
+              padding: CatchInsets.authCountryCodeChipMargin,
+              // The website's phone chip (CatchFieldPhone): the dial code in a
+              // grey block inside the field, at the number's size, with a
+              // chevron that says it opens.
+              child: Center(
+                widthFactor: 1,
+                child: SizedBox(
+                  height: CatchStartupTokens.authCountryCodeChipHeight,
+                  // ignore: catch_ui_lints/catch_no_raw_surface_shell -- D18 drawing debt until this moves onto a library component (CAT-227)
+                  child: DecoratedBox(
+                    // ignore: catch_ui_lints/catch_no_raw_surface_shell -- D18 drawing debt until this moves onto a library component (CAT-227)
+                    decoration: BoxDecoration(
+                      color: t.tile,
                       // ignore: catch_ui_lints/catch_no_raw_surface_shell -- D18 drawing debt until this moves onto a library component (CAT-227)
-                      Image.asset(
-                        flagUri,
-                        package: 'country_code_picker',
-                        width: CatchSpacing.s6,
+                      borderRadius: BorderRadius.circular(CatchRadius.xs),
+                    ),
+                    child: Padding(
+                      padding: CatchInsets.authCountryCodeChip,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            selected?.dialCode ?? countryCode,
+                            style: CatchTextStyles.fieldRowValue(
+                              context,
+                              color: t.ink,
+                            ),
+                          ),
+                          gapW2,
+                          Icon(
+                            CatchIcons.expand,
+                            size: CatchIconSize.sm,
+                            color: t.ink,
+                          ),
+                        ],
                       ),
-                    gapW8,
-                    CatchLegacyText(
-                      selected?.dialCode ?? countryCode,
-                      variant: CatchLegacyTextVariant.bodyLead,
-                      color: t.ink,
                     ),
-                    gapW4,
-                    Icon(
-                      CatchIcons.expand,
-                      size: CatchIconSize.sm,
-                      color: t.ink3,
-                    ),
-                  ],
+                  ),
                 ),
-              );
-            }
+              ),
+            )
           : null,
     );
 
     return ConstrainedBox(
       key: AuthFormKeys.countryCode,
       constraints: embedded
-          ? const BoxConstraints(
-              minWidth: CatchStartupTokens.authCountryCodeEmbeddedWidth,
-              minHeight: CatchField.mdControlHeight,
-            )
+          ? const BoxConstraints(minHeight: CatchField.mdControlHeight)
           : const BoxConstraints(
               minWidth: CatchLayout.countryCodeSelectorWidth,
               minHeight: CatchField.mdControlHeight,

@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://catch.app/contracts/shared/host_roster_insight_common.schema.json",
   "title": "HostRosterInsightCommon",
-  "description": "Shared shapes for the door's roster insights: one manager-only, event-relative attendance and Catch-payment row per attendee. Private Event Success, dating, feedback and safety data are excluded.",
+  "description": "Shared shapes for the door's roster insights: one manager-only, event-relative attendance and Catch-payment row per attendee. Private Event Success, guest profile, feedback and safety data are excluded.",
   "type": "object",
   "definitions": {
     "storedSignal": {

@@ -118,6 +118,21 @@ describe("Explore", {timeout: 20_000}, () => {
     expect(screen.getByRole("region", {name: "Follow them for their next plan."})).toBeTruthy();
   });
 
+  it("tells an open city with no hosts yet that its first plans are on the way, and offers a host the trial", () => {
+    const firstHosts: HomeCatalog = {...mumbaiLiveCatalog, plans: {...mumbaiLiveCatalog.plans, plans: [], planCount: 0, organizers: []}};
+    show(firstHosts, "/mumbai/");
+    const lead = screen.getByRole("region", {name: "Mumbai’s first plans are on the way."});
+    expect(within(lead).getByText("Hosts here are setting up their first plans.")).toBeTruthy();
+    // An empty organiser list is no place to send anyone.
+    expect(within(lead).queryByRole("link", {name: "See who hosts here"})).toBeNull();
+    expect(within(lead).getByRole("link", {name: "Get notified"}).getAttribute("href")).toBe("#notify");
+    expect(within(lead).getByRole("link", {name: "Host in Mumbai? Start free trial"}).getAttribute("href")).toBe("/host/start/");
+    cleanup();
+    show(firstHosts, "/mumbai/?show=organisers");
+    expect(screen.getByText("No organisers in Mumbai yet.")).toBeTruthy();
+    expect(screen.getByRole("link", {name: "Host in Mumbai? Start free trial"}).getAttribute("href")).toBe("/host/start/");
+  });
+
   it("drops What's on from the header only when the read model says nothing is on in the next 30 days", () => {
     show(mumbaiDiscoveryCatalog, "/mumbai/");
     expect(within(screen.getByRole("banner")).getAllByRole("link", {name: "What’s on"}).length).toBeGreaterThan(0);

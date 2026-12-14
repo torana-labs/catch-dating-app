@@ -1,5 +1,6 @@
 import {Timestamp} from "firebase-admin/firestore";
 import type {PaymentRoutingSnapshot} from "../paymentRouting";
+import type {PaymentCurrency} from "../paymentRoutes";
 
 /** Financial state shared by event checkouts. Source-specific ledgers validate
  * their complete persisted contracts before returning this projection.
@@ -10,7 +11,7 @@ export interface EventPaymentState {
   routing: PaymentRoutingSnapshot;
   receipt: string;
   amountPaise: number;
-  currency: "INR";
+  currency: PaymentCurrency;
   status: "creatingOrder" | "orderUnknown" | "checkoutReady" | "verifying" |
     "captured" | "admitted" | "expired" | "refundPending" | "refunded" |
     "reviewRequired" | "failed" | "cancelled";

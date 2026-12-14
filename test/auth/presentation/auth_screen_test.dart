@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:catch_dating_app/auth/presentation/auth_form_keys.dart';
 import 'package:catch_dating_app/auth/presentation/auth_screen.dart';
+import 'package:catch_dating_app/auth/presentation/auth_step_screen.dart';
 import 'package:catch_dating_app/auth/presentation/host_auth_card.dart';
 import 'package:catch_dating_app/contexts/account/data/auth_repository.dart';
 import 'package:catch_dating_app/pages/sign_in/auth_controller.dart';
@@ -104,7 +105,7 @@ void main() {
             );
             expect(tester.getRect(find.byType(HostAuthCard)).top, card.top);
             expect(find.text('Sign in with your phone'), findsNothing);
-            expect(find.text('Enter the code'), findsOneWidget);
+            expect(find.text('Enter the 6-digit code'), findsOneWidget);
             expect(tester.takeException(), isNull);
             await tester.pumpWidget(const SizedBox.shrink());
           },
@@ -246,14 +247,7 @@ void main() {
         findsOneWidget,
       );
       expect(find.byType(CatchStepHeader), findsNothing);
-      expect(
-        find.byWidgetPredicate(
-          (widget) =>
-              widget is CatchLegacyDock &&
-              widget.variant == CatchDockVariant.utility,
-        ),
-        findsNothing,
-      );
+      expect(find.byType(CatchDock), findsNothing);
 
       final sendButton = tester.widget<CatchButton>(
         find.byKey(AuthFormKeys.sendCode),
@@ -303,7 +297,7 @@ void main() {
       await tester.pump(CatchMotion.fast);
 
       expect(find.byType(HostAuthScaffold), findsOneWidget);
-      expect(find.text('Enter the code'), findsOneWidget);
+      expect(find.text('Enter the 6-digit code'), findsOneWidget);
       expect(find.text('+91'), findsOneWidget);
       expect(find.text('•••••• 9999'), findsOneWidget);
       expect(find.text('Edit number'), findsOneWidget);
@@ -348,18 +342,12 @@ void main() {
 
       await pumpAuthScreen(tester, container: container);
 
-      expect(find.byType(CatchScaffold), findsOneWidget);
-      expect(find.byType(CatchPageBody), findsOneWidget);
-      expect(
-        find.byWidgetPredicate(
-          (widget) =>
-              widget is CatchLegacyDock &&
-              widget.variant == CatchDockVariant.utility,
-        ),
-        findsOneWidget,
-      );
-      expect(find.byType(CatchStepHeader), findsOneWidget);
+      expect(find.byType(CatchScreen), findsOneWidget);
+      expect(find.byType(CatchTopBar), findsOneWidget);
+      expect(find.byKey(AuthFormKeys.sendCode), findsOneWidget);
+      expect(find.byType(AuthPhoneNumberField), findsOneWidget);
       expect(find.text("What's your number?"), findsOneWidget);
+      expect(find.text("We'll text you a code to sign in."), findsOneWidget);
       expect(find.text('Send code'), findsOneWidget);
     });
 
@@ -391,16 +379,15 @@ void main() {
 
       await pumpAuthScreen(tester, container: container);
 
-      expect(
-        find.text(
-          'By continuing you agree to ${Brand.name}’s terms and privacy policy.',
-        ),
-        findsOneWidget,
+      final legal = find.text(
+        'By continuing you agree to ${Brand.name}’s Terms and Privacy policy.',
+        findRichText: true,
       );
+      expect(legal, findsOneWidget);
       expect(find.textContaining('Google and Meta'), findsNothing);
+      await tester.ensureVisible(legal);
       for (final label in ['Terms', 'Privacy policy']) {
-        await tester.ensureVisible(find.text(label));
-        await tester.tap(find.text(label));
+        await tester.tapOnText(find.textRange.ofSubstring(label));
         await tester.pump();
       }
       expect(opened, [
@@ -468,7 +455,7 @@ void main() {
       container.read(authControllerProvider.notifier).goToStep(AuthStep.otp);
       await tester.pump();
 
-      expect(find.text('Enter the code'), findsOneWidget);
+      expect(find.text('Enter the 6-digit code'), findsOneWidget);
     });
 
     testWidgets('change number returns to phone step', (tester) async {
@@ -516,7 +503,7 @@ void main() {
 
       expect(repository.verifiedPhoneNumber, '+919999999999');
       expect(container.read(authControllerProvider).step, AuthStep.otp);
-      expect(find.text('Enter the code'), findsOneWidget);
+      expect(find.text('Enter the 6-digit code'), findsOneWidget);
     });
 
     testWidgets(
@@ -603,7 +590,7 @@ void main() {
       await tester.tap(find.byKey(AuthFormKeys.sendCode));
       await tester.pump();
 
-      expect(find.text('Please enter a valid phone number.'), findsOneWidget);
+      expect(find.text("That number doesn't look right."), findsOneWidget);
       expect(repository.verifyPhoneNumberCallCount, 0);
       expect(container.read(authControllerProvider).step, AuthStep.phone);
     });

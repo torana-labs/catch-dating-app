@@ -1,37 +1,152 @@
 part of 'onboarding_welcome_body.dart';
 
-double _welcomeTrackOffset({required double spinValue, required bool landed}) {
-  final trackH =
-      welcomePhraseBank.length * CatchWelcomeTokens.welcomeReelRowHeight;
-  final base =
-      CatchWelcomeTokens.welcomeReelLandingOffset(welcomeLandingIndex) % trackH;
-  if (landed) return base;
+class WelcomePhrase {
+  const WelcomePhrase(this.object, this.activityKind);
 
-  final eased = _welcomeSpinEase(spinValue, CatchMotion.welcomeSpinCurvePower);
-  final endY = base + (CatchMotion.welcomeReelSpins * trackH);
-  return (endY * eased) % trackH;
+  final String object;
+  final ActivityKind activityKind;
 }
 
-int welcomeFocusedPhraseIndex({
-  required double spinValue,
-  required bool landed,
-}) {
-  final offset = _welcomeTrackOffset(spinValue: spinValue, landed: landed);
-  final centeredRow =
-      ((offset +
-                  CatchWelcomeTokens.welcomeReelFocus -
-                  CatchWelcomeTokens.welcomeReelRowHalfHeight) /
-              CatchWelcomeTokens.welcomeReelRowHeight)
-          .round();
-  return centeredRow % welcomePhraseBank.length;
+/// The reel's verbs, in order. Each reads after the localized lead verb
+/// (`Get`), and the reel always lands on [welcomeLandingPhrase].
+const welcomePhraseBank = <WelcomePhrase>[
+  WelcomePhrase('running', ActivityKind.socialRun),
+  WelcomePhrase('cooking', ActivityKind.dinner),
+  WelcomePhrase('quizzing', ActivityKind.pubQuiz),
+  WelcomePhrase('on court', ActivityKind.padel),
+  WelcomePhrase('climbing', ActivityKind.strengthTraining),
+  WelcomePhrase('dancing', ActivityKind.barCrawl),
+  WelcomePhrase('stretching', ActivityKind.yoga),
+  WelcomePhrase('cycling', ActivityKind.cycling),
+  WelcomePhrase('together', ActivityKind.dinner),
+  WelcomePhrase('talking', ActivityKind.singlesMixer),
+  WelcomePhrase('moving', ActivityKind.socialRun),
+];
+
+/// Where the reel lands: `Get out more.`, in ink with the brand's orange stop.
+const welcomeLandingPhrase = 'out more';
+
+/// Row 0 is the launch mark; rows 1…n are [welcomePhraseBank]; the last row
+/// is [welcomeLandingPhrase].
+final welcomeLandingRow = welcomePhraseBank.length + 1;
+
+/// One instant of the reel, derived from elapsed time.
+@immutable
+class WelcomeReelFrame {
+  const WelcomeReelFrame({
+    required this.position,
+    required this.leadOpacity,
+    required this.cursorVisible,
+    this.markFade,
+  });
+
+  /// The first frame: the launch mark exactly as the native splash drew it.
+  static const mark = WelcomeReelFrame(
+    position: 0,
+    leadOpacity: 0,
+    cursorVisible: true,
+  );
+
+  /// The landed line, `Get out more.`.
+  static final landed = WelcomeReelFrame(
+    position: 0.0 + welcomeLandingRow,
+    leadOpacity: 1,
+    cursorVisible: true,
+  );
+
+  /// Reduced motion: no rolling, one cross-fade from the mark ([markFade] 0)
+  /// to the landed line ([markFade] 1).
+  factory WelcomeReelFrame.crossfade(double value) => WelcomeReelFrame(
+    position: 0.0 + welcomeLandingRow,
+    leadOpacity: value,
+    cursorVisible: true,
+    markFade: value,
+  );
+
+  /// Which row sits in the line, in rows; fractional while a row slides.
+  final double position;
+
+  /// Opacity of the localized lead verb above the line.
+  final double leadOpacity;
+
+  /// Whether the launch mark's `_` cursor shows (it blinks once).
+  final bool cursorVisible;
+
+  /// Non-null only for the reduced-motion cross-fade.
+  final double? markFade;
+
+  bool get isLanded =>
+      markFade == null ? position >= welcomeLandingRow : markFade! >= 1;
 }
 
-double _welcomeSpinEase(double progress, double curvePower) {
-  if (progress <= 0) return 0;
-  if (progress >= 1) return 1;
-  final a = math.pow(progress, curvePower).toDouble();
-  final b = math.pow(1 - progress, curvePower).toDouble();
-  return a / (a + b);
+/// The stepped reel: hold on the mark while its cursor blinks, then step
+/// through each verb (a slide, then a dwell that shortens mid-reel and
+/// lengthens again), then a slower slide onto [welcomeLandingPhrase].
+abstract final class WelcomeReelTimeline {
+  static final List<int> _stepStartsMs = _buildStepStarts();
+
+  /// Total duration of the reel, mark hold through landing.
+  static final Duration duration = CatchMotion.welcomeReelSpan(
+    _stepStartsMs.last + CatchMotion.welcomeLandingSlide.inMilliseconds,
+  );
+
+  static List<int> _buildStepStarts() {
+    final verbSteps = welcomePhraseBank.length;
+    final slide = CatchMotion.welcomeStepSlide.inMilliseconds;
+    final longest = CatchMotion.welcomeStepDwellLongest.inMilliseconds;
+    final shortest = CatchMotion.welcomeStepDwellShortest.inMilliseconds;
+    final starts = <int>[];
+    var at = CatchMotion.welcomeMarkHold.inMilliseconds;
+    for (var step = 0; step < verbSteps; step += 1) {
+      starts.add(at);
+      final t = verbSteps == 1 ? 0.0 : step / (verbSteps - 1);
+      final dwell =
+          shortest + ((longest - shortest) * (1 - math.sin(math.pi * t)));
+      at += slide + dwell.round();
+    }
+    // The landing step starts where the last verb's dwell ends.
+    starts.add(at);
+    return starts;
+  }
+
+  static WelcomeReelFrame frameAt(Duration elapsed) =>
+      _frameAtMs(elapsed.inMilliseconds);
+
+  static WelcomeReelFrame _frameAtMs(int ms) {
+    final cursorVisible =
+        ms < CatchMotion.welcomeCursorOff.inMilliseconds ||
+        ms >= CatchMotion.welcomeCursorOn.inMilliseconds;
+    final holdMs = CatchMotion.welcomeMarkHold.inMilliseconds;
+    final leadOpacity =
+        ((ms - holdMs) / CatchMotion.welcomeGetFade.inMilliseconds).clamp(
+          0.0,
+          1.0,
+        );
+
+    var position = 0.0;
+    for (var step = 0; step < _stepStartsMs.length; step += 1) {
+      final start = _stepStartsMs[step];
+      if (ms < start) break;
+      final isLanding = step == _stepStartsMs.length - 1;
+      final slideMs = isLanding
+          ? CatchMotion.welcomeLandingSlide.inMilliseconds
+          : CatchMotion.welcomeStepSlide.inMilliseconds;
+      final raw = ((ms - start) / slideMs).clamp(0.0, 1.0);
+      final eased = isLanding
+          ? CatchMotion.easeOutCubicCurve.transform(raw)
+          : CatchMotion.welcomeStepCurve.transform(raw);
+      position = step + eased;
+    }
+
+    return WelcomeReelFrame(
+      position: position,
+      leadOpacity: leadOpacity,
+      cursorVisible: cursorVisible,
+    );
+  }
+
+  static WelcomeReelFrame frameAtProgress(double progress) =>
+      _frameAtMs((duration.inMilliseconds * progress).round());
 }
 
 double _revealProgress(double value, int order) {
@@ -45,36 +160,6 @@ double _revealProgress(double value, int order) {
   final raw = ((value - start) / (end - start)).clamp(0, 1).toDouble();
   return CatchMotion.welcomeRevealCurve.transform(raw);
 }
-
-class WelcomePhrase {
-  const WelcomePhrase(this.object, this.activityKind);
-
-  final String object;
-  final ActivityKind activityKind;
-}
-
-double _durationProgress(double value, Duration duration) {
-  final end =
-      duration.inMilliseconds / CatchMotion.welcomeLandingReveal.inMilliseconds;
-  return (value / end).clamp(0, 1).toDouble();
-}
-
-const welcomePhraseBank = <WelcomePhrase>[
-  WelcomePhrase('running', ActivityKind.socialRun),
-  WelcomePhrase('cooking', ActivityKind.dinner),
-  WelcomePhrase('quizzing', ActivityKind.pubQuiz),
-  WelcomePhrase('on court', ActivityKind.padel),
-  WelcomePhrase('out more', ActivityKind.running),
-  WelcomePhrase('climbing', ActivityKind.strengthTraining),
-  WelcomePhrase('dancing', ActivityKind.barCrawl),
-  WelcomePhrase('stretching', ActivityKind.yoga),
-  WelcomePhrase('cycling', ActivityKind.cycling),
-  WelcomePhrase('together', ActivityKind.dinner),
-  WelcomePhrase('talking', ActivityKind.singlesMixer),
-  WelcomePhrase('moving', ActivityKind.socialRun),
-];
-
-const welcomeLandingIndex = 4;
 
 String _authLocation(BuildContext context) {
   final from = _safeFrom(

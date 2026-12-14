@@ -2,7 +2,9 @@ import 'dart:async';
 
 import 'package:catch_dating_app/contexts/organizers/domain/organizer.dart';
 import 'package:catch_dating_app/contexts/payments/data/host_organizer_bills_repository.dart';
+import 'package:catch_dating_app/contexts/payments/data/host_sales_repository.dart';
 import 'package:catch_dating_app/contexts/payments/domain/host_organizer_billing_status.dart';
+import 'package:catch_dating_app/contexts/payments/domain/host_sales.dart';
 import 'package:catch_dating_app/hosts/forms/host_form_payment_controller.dart';
 import 'package:catch_dating_app/hosts/organizer/organizer_controller.dart';
 import 'package:catch_dating_app/hosts/organizer/organizer_screen.dart';
@@ -61,6 +63,16 @@ class OrganizerPaymentsScreen extends ConsumerWidget {
       final trial = isOwner
           ? ref.watch(hostOrganizerBillingStatusProvider(organizer.id)).value
           : null;
+      final sales = isOwner
+          ? ref
+                .watch(
+                  hostSalesSummaryProvider(
+                    organizerId: organizer.id,
+                    month: HostSalesMonth.of(now ?? DateTime.now()),
+                  ),
+                )
+                .value
+          : null;
       final setupState = connection?.value;
       final state = OrganizerPaymentsState(
         isOwner: isOwner,
@@ -73,6 +85,7 @@ class OrganizerPaymentsScreen extends ConsumerWidget {
         billsError: bills?.error,
         trial: trial?.trial,
         plan: trial?.plan ?? HostPlanStatus.ticketing,
+        sales: sales,
       );
       // Route's Catch-collected payout (KYC) card stays hidden: its
       // organizerHostClaims precondition fails for new hosts, and the payout
@@ -135,6 +148,11 @@ class OrganizerPaymentsScreen extends ConsumerWidget {
         );
         if (confirmed != true) return;
         await ref.read(connection.notifier).disconnect(ready.connectionId);
+      case OrganizerPaymentsAction.sales:
+        await context.pushNamed<void>(
+          Routes.hostOrganizerSalesScreen.name,
+          queryParameters: {'organizerId': organizer.id},
+        );
       case OrganizerPaymentsAction.refunds:
         await context.pushNamed<void>(
           Routes.hostOrganizerEventDefaultsScreen.name,

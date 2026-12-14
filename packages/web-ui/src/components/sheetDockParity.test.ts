@@ -8,9 +8,9 @@ import {describe, expect, it} from "vitest";
 const read = (relative: string) => fs.readFileSync(fileURLToPath(new URL(relative, import.meta.url)), "utf8");
 const sheet = read("../../../catch_ui/lib/src/components/catch_sheet.dart");
 const header = read("../../../catch_ui/lib/src/components/catch_sheet_header.dart");
-// The web dock still draws the pre-redesign recipes, so it mirrors Flutter's
-// CatchLegacyDock until its port to the system placements.
-const dock = read("../../../catch_ui/lib/src/components/catch_legacy_dock.dart");
+// The web dock still draws the pre-redesign recipes until its port to the
+// system placements; what both share is checked against Flutter's CatchDock.
+const dock = read("../../../catch_ui/lib/src/components/catch_dock.dart");
 const layout = read("../../../catch_tokens/lib/src/semantic/catch_layout.dart");
 const sheetCss = read("./CatchSheet.module.css");
 const sheetTs = read("./CatchSheet.tsx");
@@ -65,17 +65,16 @@ describe("CatchSheet parity", () => {
 });
 
 describe("CatchDock parity", () => {
-  it("keeps the utility padding, the action insets and the large full-width button", () => {
-    expect(dock).toMatch(/EdgeInsets\.fromLTRB\(\s*CatchSpacing\.s4,\s*CatchSpacing\.s3,\s*CatchSpacing\.s4,\s*CatchSpacing\.s3,\s*\)/);
-    expect(dockCss).toContain("padding: var(--catch-space-s3) var(--catch-space-s4);");
-    expect(dock).toContain("size: CatchButtonSize.lg,");
+  it("keeps the large full-width primary and the line-coloured top hairline", () => {
+    expect(dock).toContain("CatchButtonSize.lg");
     expect(dockTs).toContain('size="lg"');
-    expect(dock).toContain("fullWidth: true,");
-    expect(dock).toContain("gapW14,");
-    expect(dockCss).toContain("gap: var(--catch-space-micro14);");
-    expect(dock).toContain("const SizedBox(height: CatchSpacing.s2),\n                      ConstrainedBox(\n                        constraints: textBound,\n                        child: SingleChildScrollView(\n                          primary: false,\n                          child: Text(\n                            action.footnote!,");
-    expect(dockCss).toContain("margin: var(--catch-space-s2) 0 0;");
-    expect(dock).toContain("Border(top: BorderSide(color: t.line))");
+    expect(dock).toContain("fullWidth: place != CatchDockPlacement.pane,");
+    expect(dockTs).toContain("fullWidth");
+    expect(dock).toContain("Border(top: BorderSide(color: tokens.line))");
     expect(dockCss).toContain("border-top: var(--catch-stroke-hairline) solid var(--catch-theme-line);");
+  });
+
+  it("bounds the header and footer at a fifth of the screen at large text", () => {
+    expect(dock).toContain("maxHeight: MediaQuery.sizeOf(context).height / 5,");
   });
 });

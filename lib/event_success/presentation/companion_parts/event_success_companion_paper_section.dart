@@ -27,11 +27,7 @@ class CompanionPaperScaffold extends StatelessWidget {
       key: const ValueKey('eventSuccessCompanionPaper'),
       backgroundColor: t.bg,
       footer: showSelfCheckIn
-          ? SafeArea(
-              minimum: CatchInsets.pageBody.copyWith(
-                top: CatchSpacing.s2,
-                bottom: CatchSpacing.s3,
-              ),
+          ? CatchDock.custom(
               child: CompanionSelfCheckInSection(
                 event: event,
                 actionState: selfCheckInActionState,

@@ -4,10 +4,16 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 /// Package-internal welcome paint; use CatchWelcomeText from the public API.
-/// The welcome reel is set in the page-title display role.
+/// The welcome reel is set exactly as the native launch mark draws `Outmore_`
+/// (`tool/branding/generate_catch_icon.swift`), so the two read as one line.
 @internal
-TextStyle catchWelcomeTextStyle(Color color) => CatchTextStyles._display(
-  GeneratedCatchTypeRoleTokens.displayTitle,
+TextStyle catchWelcomeTextStyle(Color color) => CatchFonts.voice(
+  fontSize: CatchWelcomeTokens.welcomeLineFontSize,
+  height: 1,
+  fontWeight: FontWeight(CatchWelcomeTokens.welcomeLineWeight.round()),
+  letterSpacing:
+      CatchWelcomeTokens.welcomeLineTrackingEm *
+      CatchWelcomeTokens.welcomeLineFontSize,
   color: color,
 );
 
