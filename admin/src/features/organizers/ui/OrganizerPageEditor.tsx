@@ -10,6 +10,7 @@ import {
   CatchStack,
   CatchLegacyText,
   type CatchMetaEntry,
+  useCatchViewport,
 } from "@catch/web-ui";
 import {useState, type ReactNode} from "react";
 import type {
@@ -183,11 +184,14 @@ function OrganizerPageEditorForm({editor}: {editor: OrganizerPageEditorControlle
   const update = <K extends keyof OrganizerPublishingFormState>(key: K, value: OrganizerPublishingFormState[K]) =>
     setForm({...form, [key]: value});
   const errorOf = (targetId: string) => issues.find((issue) => issue.targetId === targetId)?.detail;
+  // Admin has no CatchRoot, so collapseBelow would always read compact; the
+  // page's measured viewport says whether two fields fit side by side.
+  const pairDirection = useCatchViewport().sizeClass === "compact" ? "column" : "row";
   return (
     <CatchGap size="majorSection">
       <CatchSection dividers="none" title="Who they are">
         <CatchGap size="section">
-          <CatchStack collapseBelow="medium" direction="row" equal gap={12}>
+          <CatchStack direction={pairDirection} equal={pairDirection === "row"} gap={12}>
             <CatchField errorText={errorOf("organizer-name")} onChanged={(value) => update("name", value)} recipe="input" title="Name" value={form.name} />
             <CatchField
               onChanged={(value) => update("organizerType", (value ?? "") as OrganizerType)}
@@ -203,7 +207,7 @@ function OrganizerPageEditorForm({editor}: {editor: OrganizerPageEditorControlle
             title="Label shown instead (optional)"
             value={form.publicCategoryLabel}
           />
-          <CatchStack collapseBelow="medium" direction="row" equal gap={12}>
+          <CatchStack direction={pairDirection} equal={pairDirection === "row"} gap={12}>
             <CatchField
               errorText={errorOf("organizer-area")}
               helperText="Only an area we have checked."
