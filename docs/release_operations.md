@@ -138,12 +138,19 @@ Function deployment plans:
 - `expireCrossPathsInvitations`
 - `expireCrossPathsPairHolds`
 - `expireEventRehearsals`
-- `expireEventWaitlistOffers`
 
 They were undeployed from dev and production on 2026-09-02 after live
 queries found no pending campaigns, delivery operations, rehearsal sessions,
 payment reconciliation, waitlist offers, invitations, pair holds, or future
-active events. Re-enabling one is a deliberate source-policy change: prove the
+active events.
+
+`expireEventWaitlistOffers` left this list on 14 Dec 2026 (owner decision,
+#1061), because hosts send waitlist offers in production. It runs every five
+minutes (Asia/Kolkata), warns guests an hour before an offer lapses and expires
+lapsed `active` and `accepted` offers, 200 of each per run, through the
+`eventWaitlistOffers (status, expiresAt)` index. Its four empty-or-small
+queries per run cost about 35,000 Firestore reads and one Scheduler job a
+month, well under a dollar. Re-enabling one is a deliberate source-policy change: prove the
 corresponding live workload, define its environment scope and monthly budget,
 run its focused Functions tests, deploy dev then production, and
 verify both the Function and Scheduler job after each environment. Do not use a
