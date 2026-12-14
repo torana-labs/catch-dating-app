@@ -7,7 +7,7 @@
   "guard": "apply-flag",
   "checkSafety": "local-readonly",
   "status": "active",
-  "description": "Plans, and with --apply makes, the joinoutmore.com Cloudflare zone match tool/cloudflare/edge_policy.json: proxied DNS, strict TLS, Bot Fight Mode, AI-crawler blocking, one firewall rule and one rate-limit rule. Rules it did not create are kept.",
+  "description": "Plans, and with --apply makes, each website Cloudflare zone (the brand domain and the old domains) match tool/cloudflare/edge_policy.json: proxied DNS, strict TLS, Bot Fight Mode, AI-crawler blocking, one firewall rule and one rate-limit rule. Rules it did not create are kept.",
   "checks": [
     "node --check tool/cloudflare/apply_edge_policy.mjs",
     "node --test tool/cloudflare/apply_edge_policy.test.mjs"
@@ -23,5 +23,5 @@
       "node"
     ]
   },
-  "runbook": "docs/release_operations.md#cloudflare-edge-for-catchdatescom"
+  "runbook": "docs/release_operations.md#cloudflare-edge"
 }

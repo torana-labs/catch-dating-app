@@ -1282,9 +1282,9 @@ account's project roles, its exact impersonation principal, and both GitHub
 environment variables. A repository-wide principal is not an acceptable
 substitute for the environment-scoped attribute.
 
-## Cloudflare edge for catchdates.com
+## Cloudflare edge
 
-catchdates.com's DNS already lives on Cloudflare (`byron`/`carioca.ns.cloudflare.com`), with the apex A record and `www` CNAME set to DNS-only. Proxying them puts the Cloudflare free plan in front of the site:
+The website's domains keep their DNS on Cloudflare, with the apex and `www` records proxied. That puts the Cloudflare free plan in front of the site:
 
 - Bot Fight Mode;
 - Cloudflare's AI-crawler block;
@@ -1293,24 +1293,26 @@ catchdates.com's DNS already lives on Cloudflare (`byron`/`carioca.ns.cloudflare
 
 Verified search engines and link-preview fetchers pass. robots.txt stays ours (`website/app/robots.ts`), not Cloudflare's managed one.
 
-`tool/cloudflare/edge_policy.json` is the desired state, and `tool/cloudflare/apply_edge_policy.mjs` applies it. A run without `--apply` only reads and prints the plan. Rules whose description lacks the `catch-edge: ` prefix are kept exactly as they are.
+`tool/cloudflare/edge_policy.json` is the desired state, and `tool/cloudflare/apply_edge_policy.mjs` applies it to every zone it covers: the brand domain (`web.domain` in `packages/brand/brand.json`) and each domain in `oldZones`, which redirect to the brand domain. Proxied names are written relative to the zone (`@`, `www`), so one list serves every zone. A run without `--apply` only reads and prints the plan, and `--apply` changes nothing while any zone has a blocker. Rules whose description lacks the `catch-edge: ` prefix are kept exactly as they are.
 
-The policy's `declared` block records zone settings the owner sets in the dashboard rather than through this tool: today the "Add visitor location headers" managed transform (Rules → Settings → Managed Transforms), which the website's city guess reads. The tool checks their shape but never plans or writes them, so the token needs no extra permission. If the dashboard changes, update the block to match.
+The policy's `declared` block records zone settings the owner sets in the dashboard rather than through this tool: today the "Add visitor location headers" managed transform (Rules → Settings → Managed Transforms), which the website's city guess reads. It must be on in every zone the policy covers. The tool checks their shape but never plans or writes them, so the token needs no extra permission. If the dashboard changes, update the block to match.
 
-Token, created by the zone owner in the Cloudflare dashboard:
-- **Scope:** zone `catchdates.com` only.
-- **Permissions:** Zone Settings Edit, DNS Edit, Zone WAF Edit, Bot Management Edit, and Zone Read.
+Token, created by the zone owner in the Cloudflare dashboard and stored as the `CLOUDFLARE_API_TOKEN` secret in Secret Manager (project `catch-dating-app-64e51`), which the script reads when the environment variable is unset:
+- **Scope:** the zones the policy covers, and no others.
+- **Permissions:** Zone Settings Edit, DNS Edit, Zone WAF Edit, Firewall Services Edit, Bot Management Edit, and Zone Read. Custom and rate-limit rules need Zone WAF; Firewall Services alone is refused.
 
 ```sh
-CLOUDFLARE_API_TOKEN=... node tool/cloudflare/apply_edge_policy.mjs           # plan
-CLOUDFLARE_API_TOKEN=... node tool/cloudflare/apply_edge_policy.mjs --apply   # make it so
-CLOUDFLARE_API_TOKEN=... node tool/cloudflare/apply_edge_policy.mjs           # expect 0 changes
+node tool/cloudflare/apply_edge_policy.mjs           # plan every zone
+node tool/cloudflare/apply_edge_policy.mjs --apply   # make it so
+node tool/cloudflare/apply_edge_policy.mjs           # expect 0 changes in every zone
 ```
+
+When the brand domain changes, add the old one to `oldZones`, add the new zone to the token's scope, and run the plan.
 
 TLS goes to Full (strict) before any record is proxied. Firebase Hosting already holds a certificate for both names, and it renews through the HTTP challenge, which still reaches Firebase through the proxy.
 
 After applying, verify:
-1. `curl -sI https://catchdates.com` shows a `cf-ray` header and a 200.
+1. `curl -sI https://<zone>` shows a `cf-ray` header for every zone, with a 200 on the brand domain.
 2. A shared organizer link still previews in WhatsApp, Instagram, X and LinkedIn.
 3. Google Search Console's URL inspection fetches an organizer page.
 4. `curl -s -o /dev/null -w '%{http_code}' https://catchdates.com/organizers/` returns a challenge (403), while a browser loads the page.
