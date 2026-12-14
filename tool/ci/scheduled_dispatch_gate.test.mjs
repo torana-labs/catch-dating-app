@@ -111,7 +111,7 @@ test("each gated workflow: a read-only gate on schedule only, titled as its on-t
     assert.match(gate, /^ {4}permissions:\n {6}actions: read\n {6}contents: read\n {4}outputs:/mu, file);
     assert.ok(gate.includes(`run: node tool/ci/scheduled_dispatch_gate.mjs --workflow ${file} --title "${scheduledTitle(name)}"`), file);
     assert.doesNotMatch(gate, /write/u, file);
-    assert.match(source, new RegExp(`^run-name: \\$\\{\\{ inputs\\.scheduled && '${scheduledTitle(name).replace(/[()]/gu, "\\$&")}' \\|\\| '${name}' \\}\\}$`, "mu"), file);
+    assert.match(source, new RegExp(`^run-name: \\$\\{\\{ inputs\\.scheduled && '${scheduledTitle(name).replace(/[.*+?^${}()|[\]\\]/gu, "\\$&")}' \\|\\| '${name}' \\}\\}$`, "mu"), file);
     for (const job of firstJobs) {
       const block = jobs.slice(jobs.indexOf(`\n  ${job}:\n`));
       assert.match(block, /^ {4}needs: on-time$/mu, `${file} ${job}`);
