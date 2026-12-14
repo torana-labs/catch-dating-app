@@ -10,7 +10,7 @@ export type {HostProfileDocument} from "./generated/firestoreAdminTypes";
 
 /**
  * Returns a professional host snapshot for club/event display.
- * Host profile data wins over dating profile data. User profile fields are
+ * Host profile data wins over guest profile data. User profile fields are
  * fallback-only for migration and are never required for host operation.
  * @param {object} params Lookup inputs.
  * @param {string} params.uid Host auth uid.

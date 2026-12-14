@@ -75,7 +75,7 @@ export const organizerTrackingPublicationPolicy:
     ]),
     excludedActivityKinds: Object.freeze(
       // socialRun and dinner were removed for native organisers (owner
-      // decision relayed 19 Nov 2026, #2063); the singles and crawl classes
+      // decision relayed 19 Nov 2026, #2063); the mixer and crawl classes
       // stay, as do the excluded interaction models below.
       ["singlesMixer", "barCrawl"]),
     // seatedTable was removed so a Catch-hosted dinner qualifies (owner
@@ -91,8 +91,13 @@ export const organizerTrackingPublicationPolicy:
       // stay unknown.
       activityKinds: Object.freeze(["pubQuiz", "yoga", "padel", "pickleball",
         "tennis", "cycling", "socialRun", "dinner"]),
-      blockedWords: Object.freeze(["single", "singles", "dating", "date night",
-        "speed date", "speed dating", "mixer", "matchmaking", "matchmaker"]),
+      // Detection list that keeps partner-seeking listings out.
+      blockedWords: Object.freeze([
+        "single", "singles", // dating-language-ok: detection
+        "dating", "date night", // dating-language-ok: detection
+        "speed date", "speed dating", // dating-language-ok: detection
+        "mixer", "matchmaking", "matchmaker", // dating-language-ok: detection
+      ]),
     }),
   });
 

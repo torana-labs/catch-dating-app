@@ -177,7 +177,7 @@ export async function refreshEventSuccessScorecard(
     (doc) => doc.data() as EventSuccessConversationGraphDocument
   );
   // Host inquiries may carry event provenance, but they are support threads,
-  // not attendee-to-attendee connections. Keep legacy dating matches whose
+  // not attendee-to-attendee connections. Keep legacy guest matches whose
   // conversationType predates the discriminator while excluding every
   // organizerHostInquiry before the shared scorecard and funnel paths.
   const matches = matchesSnap.docs
@@ -737,10 +737,10 @@ async function loadCatchAggregates(params: {
 }
 
 /**
- * Treats pre-discriminator match documents as dating matches for backwards
+ * Treats pre-discriminator match documents as guest matches for backwards
  * compatibility while excluding event-scoped organizer support threads.
  * @param {MatchDocument} match Candidate connection document.
- * @return {boolean} Whether the document belongs in dating/event-success data.
+ * @return {boolean} Whether the document belongs in guest/event-success data.
  */
 function isDatingMatch(match: MatchDocument): boolean {
   return match.conversationType == null || match.conversationType === "match";

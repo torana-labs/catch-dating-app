@@ -43,7 +43,7 @@
  *   the need for per-second precision.
  * - **Not a hard guarantee:** Firestore transactions can retry under
  *   contention. At extremely high throughput (>200 req/s for a single
- *   user), counters may slightly exceed limits. For a dating app, this is
+ *   user), counters may slightly exceed limits. For this app, this is
  *   acceptable — the goal is abuse prevention, not billing precision.
  */
 

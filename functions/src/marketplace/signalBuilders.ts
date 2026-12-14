@@ -270,7 +270,7 @@ export function buildFeedbackSignalFact(
 }
 
 /**
- * Detects private-crush profile decisions from reaction metadata.
+ * Detects private-interest profile decisions from reaction metadata.
  * @param {SwipeDocument} swipeData Profile decision document.
  * @return {boolean} Whether the decision is private interest.
  */
@@ -281,7 +281,8 @@ export function buildFeedbackSignalFact(
  */
 function isPrivateInterest(swipeData: SwipeDocument): boolean {
   return (
-    swipeData.reactionTargetLabel === "Private crush" ||
+    // A legacy stored label; nothing writes it any more.
+    swipeData.reactionTargetLabel === "Private crush" || // dating-language-ok
     swipeData.reactionTargetPreview === "Private post-event interest"
   );
 }

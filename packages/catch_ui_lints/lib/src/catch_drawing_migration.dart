@@ -5,7 +5,7 @@ import 'package:analyzer/dart/element/type.dart';
 import 'migration_scope.dart';
 
 /// SDK drawing constructors and strategy bases (D18 / CAT-227).
-/// Icon and Tooltip are inventoried now but stay dormant until CAT-226 ships.
+/// Icon and Tooltip stay dormant on legacy paths until their call sites move.
 const drawingMigrationKinds = <String>{
   'AnimatedContainer',
   'Container',
@@ -68,11 +68,12 @@ final activeDrawingKinds = Set<String>.unmodifiable(
   drawingMigrationKinds.difference(unavailableDrawingKinds),
 );
 
-/// `catch_ui` has `CatchIcon`, so the new roots need no raw Icon. It has no
-/// tooltip yet, so Tooltip stays dormant there too.
+/// `catch_ui` has `CatchIcon` and `CatchTooltip`, so the new roots need no raw
+/// Icon or Tooltip.
 final newRootDrawingKinds = Set<String>.unmodifiable({
   ...activeDrawingKinds,
   'Icon',
+  'Tooltip',
 });
 
 typedef DrawingMigrationSite = ({AstNode node, String kind});

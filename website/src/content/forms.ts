@@ -48,6 +48,16 @@ export const publicFormsCopy = {
   completeEmailSignIn: "Continue with verified email",
   emailSentTitle: "Check your email",
   emailSentBody: "Open the link on this device to continue your saved response.",
+  // The code and link steps' recovery, worded as the one sign-in sheet's
+  // (signInCopy.resendIn, signInCopy.resend).
+  codeSentTo: "We sent a code to {phone}.",
+  emailSentTo: "We sent a link to {email}.",
+  resendIn: "Didn’t get it? Resend in {time}",
+  resendCode: "Resend code",
+  resendEmailLink: "Resend link",
+  changePhone: "Change number",
+  changeEmail: "Change email address",
+  identityBack: "Back",
   previous: "Back",
   next: "Continue",
   review: "Review answers",

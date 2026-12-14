@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://catch.app/contracts/firestore/host_profiles.schema.json",
   "title": "HostProfileDocument",
-  "description": "Professional host identity stored at hostProfiles/{uid}. This document is separate from users/{uid} dating profile data and publicProfiles/{uid}.",
+  "description": "Professional host identity stored at hostProfiles/{uid}. This document is separate from users/{uid} guest profile data and publicProfiles/{uid}.",
   "type": "object",
   "additionalProperties": false,
   "x-firestore-collection": "hostProfiles",
@@ -36,7 +36,7 @@
     "bio": {
       "type": ["string", "null"],
       "maxLength": 500,
-      "description": "Professional host bio. Must not mirror dating-profile prompts."
+      "description": "Professional host bio. Must not mirror guest-profile prompts."
     },
     "status": {
       "type": "string",

@@ -15,12 +15,18 @@ const at = (iso) => Date.parse(iso);
 /** The workflow_run payload of a completed CI run. */
 const ciRun = (event, extra = {}) => ({event, head_branch: "main", head_repository: {full_name: repository}, ...extra});
 
-test("each kind of wake: only main's own push CI and the cron can dispatch, and only from 02:00", () => {
+test("each kind of wake: only main's own push CI, the cron and the on-time dispatcher can dispatch, and only from 02:00", () => {
   const now = at("2026-11-27T02:30:00Z");
   const wake = (event, workflowRun) => nightlyWake({event, workflowRun, repository, artifacts: [], now});
   assert.deepEqual(wake("workflow_run", ciRun("push")),
     {dispatch: true, reason: "today's nightly has not been dispatched yet", day: "2026-11-27", marker: "ci-nightly-2026-11-27"});
   assert.equal(wake("schedule").dispatch, true);
+  // The on-time dispatcher's wake (infra/cron-dispatcher) is gated like the cron.
+  assert.equal(wake("workflow_dispatch").dispatch, true);
+  assert.deepEqual(nightlyWake({event: "workflow_dispatch", repository, artifacts: [], now: at("2026-11-27T01:59:59Z")}).reason,
+    "before 2:00 UTC");
+  assert.equal(nightlyWake({event: "workflow_dispatch", repository, artifacts: [{name: "ci-nightly-2026-11-27", expired: false}],
+    now}).dispatch, false);
   for (const [label, workflowRun] of [
     ["a pull request's CI", ciRun("pull_request")],
     ["a merge-queue group's CI", ciRun("merge_group")],
@@ -35,13 +41,13 @@ test("each kind of wake: only main's own push CI and the cron can dispatch, and 
   assert.deepEqual(nightlyWake({event: "workflow_run", workflowRun: ciRun("push"), repository, artifacts: [],
     now: at("2026-11-27T01:59:59Z")}).reason, "before 2:00 UTC");
   // A nightly by hand is dispatched on ci.yml itself, never through this gate.
-  for (const event of ["workflow_dispatch", "push", "pull_request"]) {
+  for (const event of ["push", "pull_request"]) {
     assert.throws(() => wake(event), /Unexpected event/u, event);
   }
 });
 
 test("a simulated day: the cron and many push-CI wakes dispatch exactly one nightly", () => {
-  for (const order of [["cron-first"], ["push-first"], ["lost-marker"]]) {
+  for (const order of [["cron-first"], ["push-first"], ["lost-marker"], ["on-time"]]) {
     const artifacts = [];
     const dispatchedRuns = [];
     const dispatches = [];
@@ -49,6 +55,7 @@ test("a simulated day: the cron and many push-CI wakes dispatch exactly one nigh
       ["workflow_run", "2026-11-27T00:40:00Z", ciRun("push")],
       ["workflow_run", "2026-11-27T01:55:00Z", ciRun("pull_request")],
       ...(order[0] === "cron-first" ? [["schedule", "2026-11-27T02:23:00Z"]] : []),
+      ...(order[0] === "on-time" ? [["workflow_dispatch", "2026-11-27T02:23:01Z"]] : []),
       ["workflow_run", "2026-11-27T02:41:00Z", ciRun("push")],
       ["workflow_run", "2026-11-27T03:10:00Z", ciRun("workflow_dispatch", {display_title: NIGHTLY_TITLE})],
       ["workflow_run", "2026-11-27T05:02:00Z", ciRun("push")],
@@ -64,7 +71,8 @@ test("a simulated day: the cron and many push-CI wakes dispatch exactly one nigh
       // A marker upload that fails after the dispatch still leaves the run to find.
       if (order[0] !== "lost-marker") artifacts.push({name: wake.marker, expired: false});
     }
-    assert.deepEqual(dispatches, [order[0] === "cron-first" ? "2026-11-27T02:23:00Z" : "2026-11-27T02:41:00Z"], order[0]);
+    const first = {"cron-first": "2026-11-27T02:23:00Z", "on-time": "2026-11-27T02:23:01Z"}[order[0]] ?? "2026-11-27T02:41:00Z";
+    assert.deepEqual(dispatches, [first], order[0]);
   }
   // The next UTC day owes its own nightly; yesterday's marker and run do not count.
   assert.equal(nightlyWake({event: "workflow_run", workflowRun: ciRun("push"), repository,
@@ -124,10 +132,11 @@ test("nightlyRuns reads dispatched and scheduled runs, keeps only nightlies, new
   assert.equal(nightlyRuns(() => ({}), repository).length, 0);
 });
 
-test("ci-nightly.yml: the cron fallback and main's push CI wake one gated job; only the dispatch job may write, and only the nightly", () => {
+test("ci-nightly.yml: the cron fallback, main's push CI and the on-time dispatch wake one gated job; only the dispatch job may write, and only the nightly", () => {
   const source = workflow("ci-nightly.yml");
-  assert.match(source, /^on:\n  schedule:\n(?:    #.*\n)?    - cron: "23 2 \* \* \*"\n  workflow_run:\n    workflows: \[CI\]\n    types: \[completed\]\n    branches: \[main\]\n\n/mu);
-  assert.doesNotMatch(source, /workflow_dispatch:|pull_request|push:/u);
+  assert.match(source, /^on:\n  schedule:\n(?:    #.*\n)?    - cron: "23 2 \* \* \*"\n  workflow_run:\n    workflows: \[CI\]\n    types: \[completed\]\n    branches: \[main\]\n(?:  #.*\n)*  workflow_dispatch:\n\n/mu);
+  // The on-time dispatch takes no inputs, so it cannot steer the nightly.
+  assert.doesNotMatch(source, /inputs|pull_request|push:/u);
   assert.match(source, /^permissions: \{\}$/mu);
   assert.match(source, /^concurrency:\n  # .*\n  group: ci-nightly\n  cancel-in-progress: false$/mu);
   assert.match(source, /github\.event\.workflow_run\.event == 'push' &&\n\s+github\.event\.workflow_run\.head_repository\.full_name == github\.repository &&\n\s+github\.event\.workflow_run\.head_branch == 'main'/u);

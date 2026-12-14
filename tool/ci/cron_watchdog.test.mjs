@@ -61,15 +61,50 @@ test("the expected run is the latest occurrence whose grace period has passed", 
   assert.throws(() => latestOccurrence("61 21 * * *", 0), /Invalid/u);
 });
 
-test("a run that started after its occurrence is fine, whether scheduled late or dispatched", () => {
+test("a run that started after its occurrence is fine, whether scheduled late or the on-time dispatch", () => {
   const now = at("2026-11-23T01:00:00Z");
-  for (const runs of [[run("2026-11-22T21:14:05Z")], [run("2026-11-23T00:40:00Z", "workflow_dispatch")]]) {
+  const onTime = (iso) => ({...run(iso, "workflow_dispatch"), display_title: "Deploy backend (scheduled)"});
+  // The on-time dispatcher's clock may run a little early (EARLY_MINUTES).
+  for (const runs of [[run("2026-11-22T21:14:05Z")], [onTime("2026-11-22T21:13:02Z")], [onTime("2026-11-22T21:05:00Z")]]) {
     const decision = decide({now, graceHours: 3, repository, runs: {"deploy-backend": runs}, records: new Set(),
       targets: only("deploy-backend")});
     assert.deepEqual(decision.dispatches, []);
     assert.deepEqual(decision.reports, {});
     assert.equal(decision.checks[0].status, "started");
   }
+});
+
+test("for an on-time target, only its scheduled run or its on-time dispatch stands in for the schedule", () => {
+  assert.deepEqual(TARGETS.filter((entry) => entry.onTime).map((entry) => [entry.id, entry.onTime]), [
+    ["data-validation", "Firestore Data Validation (scheduled)"],
+    ["deploy-backend", "Deploy backend (scheduled)"],
+    ["mobile-beta", "Mobile Beta (scheduled)"],
+  ]);
+  // Each title is the one its workflow gives a `scheduled` dispatch.
+  for (const entry of TARGETS.filter((item) => item.onTime)) {
+    const source = fs.readFileSync(new URL(`../../.github/workflows/${entry.workflow}`, import.meta.url), "utf8");
+    assert.ok(source.includes(`run-name: \${{ inputs.scheduled && '${entry.onTime}' ||`), entry.workflow);
+  }
+  const now = at("2026-11-23T01:00:00Z");
+  for (const [label, runs] of [
+    ["a dispatch by hand, titled as the workflow", [run("2026-11-22T21:20:00Z", "workflow_dispatch")]],
+    ["the on-time dispatch from more than EARLY_MINUTES early", [{...run("2026-11-22T21:02:59Z", "workflow_dispatch"),
+      display_title: "Deploy backend (scheduled)"}]],
+    ["the previous day's on-time dispatch", [{...run("2026-11-21T21:13:02Z", "workflow_dispatch"),
+      display_title: "Deploy backend (scheduled)"}]],
+  ]) {
+    const decision = decide({now, graceHours: 3, repository, runs: {"deploy-backend": runs}, records: new Set(),
+      targets: only("deploy-backend")});
+    assert.equal(decision.checks[0].status, "missing", label);
+  }
+});
+
+test("a missing Mobile Beta nightly is reported for the owner with the on-time dispatch's command, never dispatched", () => {
+  const decision = decide({now: at("2026-11-23T00:40:00Z"), graceHours: 3, repository, runs: {"mobile-beta": []},
+    records: new Set(), targets: only("mobile-beta")});
+  assert.deepEqual(decision.dispatches, []);
+  assert.match(decision.reports[MISSED_TITLE], /\*\*Mobile Beta\*\* \(`mobile-beta\.yml`, cron `37 21 \* \* \*`\): no run started between 2026-11-22T21:37:00\.000Z and 2026-11-23T00:37:00\.000Z\./u);
+  assert.match(decision.reports[MISSED_TITLE], /Not dispatched \(uses prod\)\. To run it: `gh workflow run mobile-beta\.yml --repo example-org\/example-repo --ref main -f scheduled=true`/u);
 });
 
 test("a missing Data Validation run is reported once for the owner, never dispatched", () => {
@@ -80,7 +115,7 @@ test("a missing Data Validation run is reported once for the owner, never dispat
   assert.deepEqual(Object.keys(decision.reports), [MISSED_TITLE]);
   const report = decision.reports[MISSED_TITLE];
   assert.match(report, /no run started between 2026-11-22T20:13:00\.000Z and 2026-11-22T23:13:00\.000Z/u);
-  assert.match(report, /Not dispatched \(uses prod\)\. To run it: `gh workflow run data-validation\.yml --repo example-org\/example-repo --ref main -f environment=prod -f max_docs=5000 -f fail_on_warning=false`/u);
+  assert.match(report, /Not dispatched \(uses prod\)\. To run it: `gh workflow run data-validation\.yml --repo example-org\/example-repo --ref main -f scheduled=true -f environment=prod -f max_docs=5000 -f fail_on_warning=false`/u);
   const records = recordsFrom([report]);
   assert.deepEqual([...records], ["data-validation@2026-11-22T20:13:00.000Z"]);
   // The next hourly check finds the record and does nothing more.

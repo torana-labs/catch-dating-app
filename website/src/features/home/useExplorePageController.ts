@@ -81,6 +81,8 @@ export function useExplorePageController(catalog: HomeCatalog, location: {pathna
     // Beyond today, plans carry their date, so the next two weeks read in order.
     plans: matchedPlans.map((plan) => discoveryPlanCard(plan, city.timezone, filters.when !== "today")),
     organizers: organizerCards,
+    /** An open city where no host has published yet: its first hosts are on their way. */
+    firstHosts: live && cityOrganizers(plans).length === 0,
     /** The hosts band under the plans: the first few organisers, and a way to see them all. */
     hosts: organizerCards.slice(0, hostsBandSize),
     moreHosts: organizerCards.length > hostsBandSize,

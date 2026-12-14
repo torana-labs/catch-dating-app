@@ -37,7 +37,7 @@ const resultsAnchor = "explore-results";
  */
 export function exploreHeading(explore: {
   state: Explore["state"]; city: Pick<Explore["city"], "label">; filters: Pick<Explore["filters"], "view">;
-  liveCity: Pick<NonNullable<Explore["liveCity"]>, "label"> | null;
+  liveCity: Pick<NonNullable<Explore["liveCity"]>, "label"> | null; firstHosts: boolean;
 }): {kicker: string; title: string; lead: string} {
   const city = explore.city.label;
   const plansView = explore.filters.view === "plans";
@@ -46,6 +46,9 @@ export function exploreHeading(explore: {
       lead: explore.liveCity ? fill(copy.soonLead, {liveCity: explore.liveCity.label}) : copy.soonLeadAlone};
   }
   if (plansView && explore.state === "quiet") return {kicker: copy.quiet.kicker, title: fill(copy.quiet.title, {city}), lead: copy.quiet.lead};
+  if (plansView && explore.state === "empty" && explore.firstHosts) {
+    return {kicker: fill(copy.eyebrow, {city}), title: fill(copy.firstHostsTitle, {city}), lead: copy.soonLeadAlone};
+  }
   if (plansView && explore.state === "empty") return {kicker: fill(copy.eyebrow, {city}), title: fill(copy.liveNoPlans, {city}), lead: copy.liveNoPlansBody};
   return {kicker: fill(copy.eyebrow, {city}), title: fill(copy.title, {city}), lead: copy.lead};
 }
@@ -57,6 +60,10 @@ function exploreActions(explore: Explore): CatchBandAction[] | undefined {
       ...(explore.liveCity ? [{label: fill(copy.liveCityAction, {city: explore.liveCity.label}), href: explore.cityHref(explore.liveCity.slug)}] : []),
       {label: fill(copy.soonHostAction, {city: explore.city.label}), href: "/host/#start", variant: "secondary"},
     ];
+  }
+  if (explore.state === "empty" && explore.filters.view === "plans" && explore.firstHosts) {
+    return [{label: copy.getNotified, href: `#${cityAlertsAnchor}`},
+      {label: fill(copy.firstHostsAction, {city: explore.city.label}), href: "/host/start/", variant: "secondary"}];
   }
   if (explore.state === "empty" && explore.filters.view === "plans") {
     return [{label: copy.seeHosts, href: explore.organisersHref}, {label: copy.getNotified, href: `#${cityAlertsAnchor}`, variant: "secondary"}];
@@ -123,7 +130,8 @@ function exploreEmpty(explore: Explore): CatchCardGridEmpty | undefined {
   const clear = <CatchButton label={copy.clear} onPressed={explore.clear} variant="secondary" />;
   if (explore.filters.view === "organisers") {
     return explore.filtered ? {title: copy.noOrganisers, message: fill(copy.noOrganisersBody, {city}), actions: clear} :
-      {title: fill(copy.soonNoOrganisers, {city}), message: copy.soonNoOrganisersBody};
+      {title: fill(copy.soonNoOrganisers, {city}), message: copy.soonNoOrganisersBody,
+        actions: explore.firstHosts ? <CatchButton href="/host/start/" label={fill(copy.firstHostsAction, {city})} variant="secondary" /> : undefined};
   }
   if (explore.filtered) return {title: copy.noPlans, message: copy.noPlansBody, actions: clear};
   if (explore.state === "soon") return {title: fill(copy.soonNoPlans, {city}), message: copy.soonNoPlansBody};
