@@ -1,7 +1,22 @@
 import {websiteCopy} from "@content/generated";
-import type {PublicReviewCardModel} from "../../shared/ui/primitives";
 import type {HostListing, HostListingReview} from "../organizers/types";
 import {brand} from "../../content/brand";
+
+export interface PublicReviewCardModel {
+  id: string;
+  reviewerName: string;
+  createdAtLabel: string;
+  rating: number;
+  comment: string;
+  verified: boolean;
+  verificationLabel: string;
+  sourceLabel: string;
+  ownerResponse?: {
+    hostName: string;
+    message: string;
+    updatedAtLabel: string;
+  } | null;
+}
 
 export interface ListingReviewSummary {
   displayRating: number;

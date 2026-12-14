@@ -20,14 +20,14 @@ export function EventSenderPreferencesCard({state, navigation, enable, disable, 
     state: SenderPreferenceState<View>; copy: Copy; unavailableText: string;
   }) {
   if (state.kind === "hidden" && !navigation.showNext) return null;
-  const navigating = navigation.busy ? null : undefined;
+  const navigating = <T,>(handler: T): T | null => navigation.busy ? null : handler;
   return <CatchGroundCard as="section" ground="white" outlined>
     <CatchStack gap={12}>
       <CatchText as="h2" variant="title-row">{navigation.earlier ? copy.earlierTitle : copy.title}</CatchText>
       {state.kind === "loading" ? <Status message={copy.loading} /> : null}
       {state.kind === "error" ? <>
         <Status error message={copy.loadFailed} />
-        <CatchStack align="start"><CatchButton label={copy.refresh} onPressed={navigating ?? refresh} size="md" variant="secondary" /></CatchStack>
+        <CatchStack align="start"><CatchButton label={copy.refresh} onPressed={navigating(refresh)} size="md" variant="secondary" /></CatchStack>
       </> : null}
       {state.kind === "ready" ? <>
         <CatchStack gap={2}>
@@ -54,10 +54,10 @@ export function EventSenderPreferencesCard({state, navigation, enable, disable, 
           state.notice === copy.changed} message={state.notice} /> : null}
       </> : null}
       <CatchStack direction="row" gap={8} wrap>
-        {navigation.showEarlier ? <CatchButton label={copy.manageEarlier} onPressed={navigating ?? manageEarlier} size="md" variant="secondary" /> : null}
-        {navigation.showPrevious ? <CatchButton label={copy.previousSender} onPressed={navigating ?? previous} size="md" variant="secondary" /> : null}
-        {navigation.showNext ? <CatchButton label={copy.nextSender} onPressed={navigating ?? (() => void next())} size="md" variant="secondary" /> : null}
-        {navigation.showCurrent ? <CatchButton label={copy.backToCurrent} onPressed={navigating ?? current} size="md" variant="secondary" /> : null}
+        {navigation.showEarlier ? <CatchButton label={copy.manageEarlier} onPressed={navigating(manageEarlier)} size="md" variant="secondary" /> : null}
+        {navigation.showPrevious ? <CatchButton label={copy.previousSender} onPressed={navigating(previous)} size="md" variant="secondary" /> : null}
+        {navigation.showNext ? <CatchButton label={copy.nextSender} onPressed={navigating(() => void next())} size="md" variant="secondary" /> : null}
+        {navigation.showCurrent ? <CatchButton label={copy.backToCurrent} onPressed={navigating(current)} size="md" variant="secondary" /> : null}
       </CatchStack>
     </CatchStack>
   </CatchGroundCard>;

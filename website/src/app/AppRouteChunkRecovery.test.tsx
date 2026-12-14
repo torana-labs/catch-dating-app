@@ -1,10 +1,9 @@
 import {brand} from "@catch/brand";
-import {CatchField} from "@catch/web-ui";
+import {CatchButton, CatchField} from "@catch/web-ui";
 import {act, cleanup, fireEvent, render, screen, waitFor} from "@testing-library/react";
 import {useState, type ReactNode} from "react";
 import {useParams} from "react-router";
 import {afterEach, beforeEach, describe, expect, it, vi} from "vitest";
-import {Button} from "../shared/ui/primitives";
 
 const faults = vi.hoisted(() => ({
   legal: false, form: false, persistent: false, hostname: "localhost",
@@ -23,7 +22,7 @@ function Form() {
       value={answer}
       onChanged={(value) => setAnswer(value)}
     />
-    <Button onClick={() => faults.submit(answer)}>Submit answer</Button></>;
+    <CatchButton label="Submit answer" onPressed={() => faults.submit(answer)} /></>;
 }
 
 vi.mock("./usePageLifecycle", () => ({
