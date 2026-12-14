@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import {applyEdgePlan, cloudflareApi, loadEdgePolicy, planEdgePolicy} from "./apply_edge_policy.mjs";
+import {applyEdgePlan, cloudflareApi, edgeZones, loadEdgePolicy, planEdgePolicy} from "./apply_edge_policy.mjs";
 
 const ZONE = "zone-1";
+const OLD = "catchdates.com";
 const policy = loadEdgePolicy();
 
 // A fake Cloudflare API holding one zone's state and recording every write.
@@ -57,7 +58,7 @@ function fakeCloudflare(state = {}) {
 
 test("planning reads the zone and writes nothing", async () => {
   const cf = fakeCloudflare();
-  const plan = await planEdgePolicy({policy, api: cf.api});
+  const plan = await planEdgePolicy({policy, zone: OLD, api: cf.api});
   assert.equal(cf.writes.length, 0);
   assert.deepEqual(plan.blockers, []);
   assert.deepEqual(plan.changes.map((change) => `${change.kind} ${change.target}`), [
@@ -69,14 +70,14 @@ test("planning reads the zone and writes nothing", async () => {
 
 test("applying makes TLS strict before proxying and then has nothing left to do", async () => {
   const cf = fakeCloudflare();
-  await applyEdgePlan({plan: await planEdgePolicy({policy, api: cf.api}), api: cf.api});
+  await applyEdgePlan({plan: await planEdgePolicy({policy, zone: OLD, api: cf.api}), api: cf.api});
   const order = cf.writes.map((write) => write.route);
   assert.ok(order.indexOf("/zones/zone-1/settings/ssl") < order.indexOf("/zones/zone-1/dns_records/a1"));
   assert.deepEqual([cf.zone.settings.ssl, cf.zone.bot.fight_mode, cf.zone.bot.ai_bots_protection],
     ["strict", true, "block"]);
   assert.deepEqual(cf.zone.dns.filter((record) => record.type !== "TXT").map((record) => record.proxied), [true, true]);
   assert.equal(cf.zone.dns.find((record) => record.type === "TXT").proxied, false);
-  const replan = await planEdgePolicy({policy, api: cf.api});
+  const replan = await planEdgePolicy({policy, zone: OLD, api: cf.api});
   assert.deepEqual(replan.changes, []);
 });
 
@@ -84,7 +85,7 @@ test("rules someone else made are kept exactly as they are", async () => {
   const theirs = {id: "r-theirs", description: "Owner's own geo block", expression: "ip.geoip.country eq \"XX\"",
     action: "block", enabled: true, version: "3", last_updated: "2026-10-01"};
   const cf = fakeCloudflare({rulesets: {http_request_firewall_custom: {rules: [theirs]}}});
-  await applyEdgePlan({plan: await planEdgePolicy({policy, api: cf.api}), api: cf.api});
+  await applyEdgePlan({plan: await planEdgePolicy({policy, zone: OLD, api: cf.api}), api: cf.api});
   const rules = cf.zone.rulesets.http_request_firewall_custom.rules;
   assert.deepEqual(rules[0], {id: "r-theirs", description: "Owner's own geo block",
     expression: "ip.geoip.country eq \"XX\"", action: "block", enabled: true});
@@ -94,11 +95,11 @@ test("rules someone else made are kept exactly as they are", async () => {
 
 test("a missing record or an unknown zone stops the run", async () => {
   const cf = fakeCloudflare({dns: []});
-  const plan = await planEdgePolicy({policy, api: cf.api});
+  const plan = await planEdgePolicy({policy, zone: OLD, api: cf.api});
   assert.equal(plan.blockers.length, 2);
   await assert.rejects(applyEdgePlan({plan, api: cf.api}), /Resolve blockers first/u);
   assert.equal(cf.writes.length, 0);
-  await assert.rejects(planEdgePolicy({policy: {...policy, zone: "other.com"}, api: cf.api}), /Unexpected GET/u);
+  await assert.rejects(planEdgePolicy({policy, zone: "other.com", api: cf.api}), /Unexpected GET/u);
 });
 
 test("no token, no run; API errors name the call but never the token", async () => {
@@ -119,16 +120,16 @@ test("every managed rule carries the managed prefix", () => {
 
 test("a stored rule that differs from the policy is still planned", async () => {
   const cf = fakeCloudflare();
-  await applyEdgePlan({plan: await planEdgePolicy({policy, api: cf.api}), api: cf.api});
+  await applyEdgePlan({plan: await planEdgePolicy({policy, zone: OLD, api: cf.api}), api: cf.api});
   cf.zone.rulesets.http_ratelimit.rules[0].ratelimit.requests_per_period = 500;
-  const replan = await planEdgePolicy({policy, api: cf.api});
+  const replan = await planEdgePolicy({policy, zone: OLD, api: cf.api});
   assert.deepEqual(replan.changes.map((change) => change.target), ["http_ratelimit"]);
 });
 
 test("declared managed transforms are recorded, checked for shape, and never planned or written", async () => {
   assert.equal(policy.declared.managedTransforms.add_visitor_location_headers, true);
   const {api, writes} = fakeCloudflare();
-  const plan = await planEdgePolicy({policy, api});
+  const plan = await planEdgePolicy({policy, zone: OLD, api});
   assert.equal(plan.changes.some((change) => JSON.stringify(change).includes("visitor_location")), false);
   await applyEdgePlan({plan, api});
   assert.equal(writes.some((write) => write.route.includes("managed_headers") || JSON.stringify(write.data ?? {}).includes("visitor_location")), false);
@@ -138,4 +139,21 @@ test("declared managed transforms are recorded, checked for shape, and never pla
   const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "edge-")), "policy.json");
   fs.writeFileSync(file, JSON.stringify({...policy, declared: {managedTransforms: {add_visitor_location_headers: "yes"}}}));
   assert.throws(() => loadEdgePolicy(file), /must be true or false/u);
+});
+
+test("the policy covers the brand domain first, then each old domain once", () => {
+  assert.deepEqual(edgeZones({oldZones: ["catchdates.com"]}, "example.org"), ["example.org", "catchdates.com"]);
+  assert.deepEqual(edgeZones({oldZones: ["example.org"]}, "example.org"), ["example.org"]);
+  assert.ok(policy.oldZones.includes(OLD));
+});
+
+test("proxied names are relative to the zone, so one list serves every zone", async () => {
+  const fs = await import("node:fs");
+  const os = await import("node:os");
+  const path = await import("node:path");
+  const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "edge-")), "policy.json");
+  fs.writeFileSync(file, JSON.stringify({...policy, dns: {proxied: ["www.example.org"]}}));
+  assert.throws(() => loadEdgePolicy(file), /relative to the zone/u);
+  fs.writeFileSync(file, JSON.stringify({...policy, version: 1}));
+  assert.throws(() => loadEdgePolicy(file), /version 2/u);
 });

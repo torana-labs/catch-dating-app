@@ -260,6 +260,13 @@ export const hostRosterInsightAttendeeProjections = defineProjections(
 export const onHostRosterInsightTraitsChanged = onDocumentWritten({
   ...options, document: "organizerContactTraits/{documentId}",
 }, (event) => reconcileForWrite("organizerContactTraits", event));
+/**
+ * A booking payment write: its spend delta, then the roster labels.
+ * Accepted payload trust (#2472): the per-guest spend change is the
+ * before-to-after delta from the payload, applied once per trigger event id
+ * (receipted in the organizer's totals), so the deltas sum to the current
+ * total in any delivery order; the labels re-read their sources.
+ */
 export const onHostRosterInsightBookingPaymentChanged = onDocumentWritten({
   ...options, document: `${GUEST_PAYMENTS}/{documentId}`,
 }, async (event) => {

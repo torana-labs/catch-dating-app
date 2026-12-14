@@ -143,11 +143,6 @@
       "minimum": 0,
       "x-catch-ownership": "callable-owned"
     },
-    "shareIntentCount": {
-      "type": "integer",
-      "minimum": 0,
-      "x-catch-ownership": "callable-owned"
-    },
     "verifiedRegistrationCount": {
       "type": "integer",
       "minimum": 0,

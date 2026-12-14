@@ -1,24 +1,32 @@
 #!/usr/bin/env node
+import {execFileSync} from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import {fileURLToPath, pathToFileURL} from "node:url";
+import {brand} from "@catch/brand";
 import {parseCommonArgs} from "../lib/cli_args.mjs";
 
-// Plans, and with --apply makes, the catchdates.com Cloudflare zone match
+// Plans, and with --apply makes, each Cloudflare zone the website uses match
 // edge_policy.json: proxied DNS, TLS settings, Bot Fight Mode and AI-crawler
-// blocking, one custom firewall rule and one rate-limit rule. The default run
-// only reads and prints the plan. Rules whose description lacks the managed
-// prefix belong to someone else and are kept exactly as they are. The token
-// comes from CLOUDFLARE_API_TOKEN, set by the zone owner; it is never logged.
+// blocking, one custom firewall rule and one rate-limit rule. The zones are the
+// brand domain and the policy's old domains. The default run only reads and
+// prints the plan. Rules whose description lacks the managed prefix belong to
+// someone else and are kept exactly as they are. The token comes from
+// CLOUDFLARE_API_TOKEN or, when that is unset, the CLOUDFLARE_API_TOKEN secret
+// in Secret Manager; it is never logged.
 
 const API = "https://api.cloudflare.com/client/v4";
 const POLICY_PATH = path.join(path.dirname(fileURLToPath(import.meta.url)), "edge_policy.json");
 const RULE_FIELDS = ["description", "expression", "action", "action_parameters", "ratelimit", "enabled"];
+const TOKEN_SECRET = ["CLOUDFLARE_API_TOKEN", "catch-dating-app-64e51"];
 
 export function loadEdgePolicy(file = POLICY_PATH) {
   const policy = JSON.parse(fs.readFileSync(file, "utf8"));
-  if (policy.version !== 1 || typeof policy.zone !== "string" || typeof policy.managedPrefix !== "string") {
-    throw new Error("edge_policy.json is not a version 1 policy.");
+  if (policy.version !== 2 || !Array.isArray(policy.oldZones) || typeof policy.managedPrefix !== "string") {
+    throw new Error("edge_policy.json is not a version 2 policy.");
+  }
+  for (const label of policy.dns?.proxied ?? []) {
+    if (label.includes(".")) throw new Error(`dns.proxied takes names relative to the zone (@, www), not ${label}.`);
   }
   // Declared settings record dashboard state; they must be on/off flags, and the plan never touches them.
   for (const [name, value] of Object.entries(policy.declared?.managedTransforms ?? {})) {
@@ -52,10 +60,15 @@ export function cloudflareApi({token, fetch = globalThis.fetch}) {
     put: (route, body) => call("PUT", route, body)};
 }
 
-/** Reads the zone and lists what differs from the policy. Never writes. */
-export async function planEdgePolicy({policy, api}) {
-  const zones = await api.get(`/zones?name=${encodeURIComponent(policy.zone)}`);
-  if (!Array.isArray(zones) || zones.length !== 1) throw new Error(`Zone ${policy.zone} was not found for this token.`);
+/** The zones the policy covers: the brand domain first, then the old domains. */
+export function edgeZones(policy, domain = brand.web.domain) {
+  return [...new Set([domain, ...policy.oldZones])];
+}
+
+/** Reads one zone and lists what differs from the policy. Never writes. */
+export async function planEdgePolicy({policy, zone, api}) {
+  const zones = await api.get(`/zones?name=${encodeURIComponent(zone)}`);
+  if (!Array.isArray(zones) || zones.length !== 1) throw new Error(`Zone ${zone} was not found for this token.`);
   const zoneId = zones[0].id;
   const changes = [];
   const blockers = [];
@@ -89,7 +102,8 @@ export async function planEdgePolicy({policy, api}) {
   // Proxying goes last in the plan: TLS must already be strict when traffic
   // starts flowing through Cloudflare.
   const records = (await api.get(`/zones/${zoneId}/dns_records?per_page=100`)) ?? [];
-  for (const name of policy.dns?.proxied ?? []) {
+  for (const label of policy.dns?.proxied ?? []) {
+    const name = label === "@" ? zone : `${label}.${zone}`;
     const matches = records.filter((record) => record.name === name && ["A", "AAAA", "CNAME"].includes(record.type));
     if (matches.length === 0) blockers.push(`No A, AAAA or CNAME record for ${name}.`);
     for (const record of matches) {
@@ -99,7 +113,7 @@ export async function planEdgePolicy({policy, api}) {
       }
     }
   }
-  return {zone: policy.zone, zoneId, changes, blockers};
+  return {zone, zoneId, changes, blockers};
 }
 
 /** Makes the planned changes, in plan order. */
@@ -140,18 +154,34 @@ function covers(actual, expected) {
 async function main() {
   const args = parseCommonArgs(process.argv.slice(2), {allowPositionals: false});
   if (args.help) {
-    console.log("Usage: CLOUDFLARE_API_TOKEN=... node tool/cloudflare/apply_edge_policy.mjs [--apply] [--json]");
+    console.log("Usage: node tool/cloudflare/apply_edge_policy.mjs [--apply] [--json]  (token: CLOUDFLARE_API_TOKEN, else Secret Manager)");
     return;
   }
   const policy = loadEdgePolicy();
-  const api = cloudflareApi({token: process.env.CLOUDFLARE_API_TOKEN});
-  const plan = await planEdgePolicy({policy, api});
-  const summary = {zone: plan.zone, blockers: plan.blockers,
-    changes: plan.changes.map(({kind, target, from, to}) => ({kind, target, from, to}))};
-  console.log(args.json ? JSON.stringify(summary, null, 2) : formatPlan(summary, args.apply));
+  const api = cloudflareApi({token: accessToken()});
+  const plans = [];
+  for (const zone of edgeZones(policy)) plans.push(await planEdgePolicy({policy, zone, api}));
+  const summaries = plans.map((plan) => ({zone: plan.zone, blockers: plan.blockers,
+    changes: plan.changes.map(({kind, target, from, to}) => ({kind, target, from, to}))}));
+  console.log(args.json ? JSON.stringify(summaries, null, 2) :
+    summaries.map((summary) => formatPlan(summary, args.apply)).join("\n\n"));
   if (!args.apply) return;
-  const applied = await applyEdgePlan({plan, api});
+  const blocked = plans.filter((plan) => plan.blockers.length > 0).map((plan) => plan.zone);
+  if (blocked.length > 0) throw new Error(`Nothing was changed. Resolve blockers first in ${blocked.join(", ")}.`);
+  let applied = 0;
+  for (const plan of plans) applied += await applyEdgePlan({plan, api});
   console.log(`Applied ${applied} change(s). Run again without --apply to confirm nothing is left.`);
+}
+
+function accessToken() {
+  if (process.env.CLOUDFLARE_API_TOKEN) return process.env.CLOUDFLARE_API_TOKEN;
+  try {
+    return execFileSync("gcloud", ["secrets", "versions", "access", "latest",
+      `--secret=${TOKEN_SECRET[0]}`, `--project=${TOKEN_SECRET[1]}`],
+    {encoding: "utf8", stdio: ["ignore", "pipe", "ignore"]}).trim();
+  } catch {
+    return "";
+  }
 }
 
 function formatPlan({zone, blockers, changes}, applying) {
