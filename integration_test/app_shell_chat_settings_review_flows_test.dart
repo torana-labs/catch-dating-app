@@ -184,10 +184,9 @@ void main() {
       ),
     );
 
-    await openAppTab(tester, 'Explore');
-    await openOrganizerDetail(tester, organizer);
-    await pumpAppShellFrames(tester);
-    await openEventDetail(tester, organizer: organizer, event: run);
+    // A club schedule lists only upcoming events, so no screen this suite
+    // mounts links to a past one; the journey under test starts on its page.
+    await openEventDetailDirect(tester, organizer: organizer, event: run);
     await tester.scrollUntilVisible(
       find.byKey(ReviewKeys.writeReviewButton),
       300,
