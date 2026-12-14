@@ -85,7 +85,7 @@ export async function actOnEventChatMessageHandler(
         tx.create(blockRef, {blockerUserId: uid, blockedUserId: targetUid,
           createdAt: now, source: "chat"} satisfies BlockDocument);
       }
-      // The existing onBlockCreated trigger closes dating matches as well.
+      // The existing onBlockCreated trigger closes guest matches as well.
       // All event readers check the block edge immediately on their next read.
     } else {
       // Retain server-only evidence for safety review; every participant reader

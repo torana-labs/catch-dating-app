@@ -146,7 +146,7 @@ export function storedOwnerLinks(
  * The owner links the page shows: still live at build time, pinned first,
  * otherwise in the owner's order. Only the contract's fields are copied, so
  * nothing but the owner's own words reaches the page (the CAT-247 rule keeps
- * dating framing off public pages). Stored links that no longer pass the URL
+ * audience framing off public pages). Stored links that no longer pass the URL
  * policy are left out rather than failing the whole page.
  * @param {unknown} raw organizers/{id}.ownerLinks.
  * @param {number} now Build time in epoch milliseconds.

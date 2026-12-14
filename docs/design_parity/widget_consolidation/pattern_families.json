@@ -4008,13 +4008,6 @@
           "rationale": "Approved .focus and .reel material with localized String and Color presentation inputs."
         },
         {
-          "symbol": "WelcomeFocusText",
-          "disposition": "unify",
-          "target": "CatchWelcomeText",
-          "preview": "required",
-          "rationale": "Retain a thin localization binding; delegate all focus drawing."
-        },
-        {
           "symbol": "WelcomeReelRow",
           "disposition": "unify",
           "target": "CatchWelcomeText",

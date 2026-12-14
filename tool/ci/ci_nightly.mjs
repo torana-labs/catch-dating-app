@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 // The CI nightly, once per UTC day (owner decision, 26 Nov 2026). GitHub
 // starts this repository's scheduled runs 7.5-10.6 hours late, so
-// .github/workflows/ci-nightly.yml wakes after each push CI run on main as
-// well as on its fallback cron, and dispatches ci.yml on main with
+// .github/workflows/ci-nightly.yml wakes after each push CI run on main, on
+// the on-time dispatcher's dispatch (infra/cron-dispatcher, #2651) and on its
+// fallback cron, and dispatches ci.yml on main with
 // `nightly: true` from the first wake of the day that passes this gate. That
 // helper is the only workflow allowed to dispatch the nightly; the nightly
 // run is titled "CI nightly", and every nightly-only behaviour downstream asks
@@ -79,13 +80,15 @@ export function nightlyWake({event, workflowRun, repository, artifacts, dispatch
       return skip("woken by a CI run that is not this repository's main");
     }
   } else {
-    // No workflow_dispatch: a nightly by hand is dispatched on ci.yml itself.
-    assert.equal(event, "schedule", `Unexpected event ${event}`);
+    // A dispatch of ci-nightly.yml is the on-time dispatcher's wake
+    // (infra/cron-dispatcher), gated like the cron; a nightly by hand is
+    // dispatched on ci.yml itself.
+    assert.ok(["schedule", "workflow_dispatch"].includes(event), `Unexpected event ${event}`);
   }
   const started = dispatchedRuns.find((run) => isNightlyRun(run) && utcDay(Date.parse(run.created_at)) === day);
   if (started) return skip(`today's nightly already started (run ${started.id})`);
   const named = artifacts.filter((artifact) => artifact.name === marker);
-  const decision = decideDailyRun({event, artifacts: named, now, notBeforeHour: NIGHTLY_FROM_HOUR});
+  const decision = decideDailyRun({event, artifacts: named, now, notBeforeHour: NIGHTLY_FROM_HOUR, scheduledDispatch: true});
   return {dispatch: decision.run, reason: decision.run ? "today's nightly has not been dispatched yet" : decision.reason,
     day, marker};
 }

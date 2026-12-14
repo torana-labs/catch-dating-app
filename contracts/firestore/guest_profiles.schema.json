@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://catch.app/contracts/firestore/guest_profiles.schema.json",
   "title": "GuestProfileDocument",
-  "description": "Server-only full dating profile of one guest, at guestProfiles/{uid} (#2493, FIX-8). The uid is the document id and is not stored in document data. It holds everything a guest's matching-feed card shows, including the sensitive answers (religion, relationship goal, drinking, smoking, children, gender, age). No client reads it: the matching-feed callables, which decide who may see whom, read it with the admin SDK and return it to the guests they chose. publicProfiles is the card any signed-in account can read, and it is being narrowed to that card.",
+  "description": "Server-only full profile of one guest, at guestProfiles/{uid} (#2493, FIX-8). The uid is the document id and is not stored in document data. It holds everything a guest's matching-feed card shows, including the sensitive answers (religion, relationship goal, drinking, smoking, children, gender, age). No client reads it: the matching-feed callables, which decide who may see whom, read it with the admin SDK and return it to the guests they chose. publicProfiles is the card any signed-in account can read, and it is being narrowed to that card.",
   "type": "object",
   "additionalProperties": false,
   "x-firestore-collection": "guestProfiles",

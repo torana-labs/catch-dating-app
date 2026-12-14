@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://catch.app/contracts/shared/listing_program_common.schema.json",
   "title": "ListingProgramCommon",
-  "description": "Shared definitions for programmatic organizer listings (the listings Catch sources itself and staff approve): the cohort an approval tags an organizer with, and the formats such a listing may carry. Owner decision 10 (19 Nov 2026): nightlife and singles are never programmatic formats.",
+  "description": "Shared definitions for programmatic organizer listings (the listings Catch sources itself and staff approve): the cohort an approval tags an organizer with, and the formats such a listing may carry. Owner decision 10 (19 Nov 2026): nightlife and partner-seeking events are never programmatic formats.",
   "definitions": {
     "cohortId": {
       "type": "string",

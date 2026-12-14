@@ -53,13 +53,13 @@ part 'event_success_repository/arrival.dart';
 part 'event_success_repository/assignment.dart';
 part 'event_success_repository/compatibility.dart';
 part 'event_success_repository/feedback.dart';
+part 'event_success_repository/host_help.dart';
 part 'event_success_repository/layout.dart';
 part 'event_success_repository/plan.dart';
 part 'event_success_repository/preference.dart';
 part 'event_success_repository/presence.dart';
 part 'event_success_repository/providers.dart';
 part 'event_success_repository/standings.dart';
-part 'event_success_repository/wingman.dart';
 
 const _plansPath = 'eventSuccessPlans';
 

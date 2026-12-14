@@ -23,28 +23,26 @@ const _hostLaunchScreenPath =
 // Host launch geometry mirrors CatchStartupTokens.hostStartupLogo* and the shared
 // maxContentWidth. A clamped reading lane preserves the same transparent mark
 // canvas and safe-area anchor across native launch, Flutter startup and auth.
+// The insets are negative: the square's transparent margin runs past the safe
+// area so its glyphs land in the 56pt brand band, on the 20pt page gutter.
 const _hostLaunchImageExtent = 224;
-const _hostLaunchImageTopInset = 72;
-const _hostLaunchImageLeadingInset = 16;
+const _hostLaunchImageTopInset = -84;
+const _hostLaunchImageLeadingInset = -9;
 const _hostLaunchReadingLaneWidth = 600;
 const _hostLaunchImageCenterOffset =
     _hostLaunchImageLeadingInset +
     _hostLaunchImageExtent / 2 -
     _hostLaunchReadingLaneWidth / 2;
 
-// Consumer LaunchImage is a 256pt transparent square. Its generated Catch_
-// alpha bounds begin at x=42/y=102. These geometry values mirror the Welcome
-// reel's 320pt contract in CatchLayout without changing the Host launch screen.
-const _consumerLaunchSourceExtent = 256;
-const _consumerLaunchImageExtent = 138;
-const _consumerLaunchMarkAlphaLeft = 42;
-const _consumerLaunchMarkAlphaTop = 102;
-const _consumerWelcomeMaxWidth = 430;
-const _consumerWelcomeCatchLeft = 24;
-const _consumerWelcomeReelTop = 50;
-const _consumerWelcomeCatchFocusTop = 199;
-const _consumerWelcomeCatchGlyphTopOffset = 4;
-const _consumerWelcomeSafeTopGap = 4;
+// Consumer LaunchImage is the 288pt transparent `Outmore_` square that
+// generate_catch_icon.swift draws: Android 12's splash icon size. Every
+// platform centres it on the screen at that size, and the Welcome reel's first
+// frame draws the same image at the same rect (CatchWelcomeTokens.splashMark*).
+const _consumerLaunchImageExtent = 288;
+
+// The Consumer splash shares the first-run canvas: the theme's ground (white
+// in light, ink in dark), not the grey tile.
+const _consumerSplashColorToken = 'ground';
 
 const _androidIconSizes = <String, int>{
   'mipmap-mdpi': 48,
@@ -372,7 +370,7 @@ void _writeHostLaunchBackground(_NativeBrandTokens tokens) {
       '$directory/$filename',
       image.fill(
         image.Image(width: 1, height: 1),
-        color: tokens.color('tile', mode),
+        color: tokens.color('ground', mode),
       ),
     );
   }
@@ -479,30 +477,6 @@ int _applePixelSize(Map<String, dynamic> item) {
 }
 
 void _writeConsumerLaunchScreen() {
-  final imageLeading =
-      _consumerWelcomeCatchLeft -
-      ((_consumerLaunchMarkAlphaLeft * _consumerLaunchImageExtent) /
-              _consumerLaunchSourceExtent)
-          .round();
-  final imageCenterOffset =
-      imageLeading +
-      (_consumerLaunchImageExtent ~/ 2) -
-      (_consumerWelcomeMaxWidth ~/ 2);
-  final scaledAlphaTop =
-      ((_consumerLaunchMarkAlphaTop * _consumerLaunchImageExtent) /
-              _consumerLaunchSourceExtent)
-          .round();
-  final imageTopWithoutTallSafeArea =
-      _consumerWelcomeReelTop +
-      _consumerWelcomeCatchFocusTop -
-      scaledAlphaTop +
-      _consumerWelcomeCatchGlyphTopOffset;
-  final imageTopFromSafeArea =
-      _consumerWelcomeSafeTopGap +
-      _consumerWelcomeCatchFocusTop -
-      scaledAlphaTop +
-      _consumerWelcomeCatchGlyphTopOffset;
-
   final file = File(_consumerLaunchScreenPath);
   file.parent.createSync(recursive: true);
   file.writeAsStringSync(
@@ -530,15 +504,10 @@ void _writeConsumerLaunchScreen() {
                         </subviews>
                         <color key="backgroundColor" red="1" green="1" blue="1" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
                         <constraints>
-                            <constraint firstItem="YRO-k0-Ey4" firstAttribute="leading" relation="greaterThanOrEqual" secondItem="Ze5-6b-2t3" secondAttribute="leading" constant="$imageLeading" id="1yB-uU-min"/>
-                            <constraint firstItem="YRO-k0-Ey4" firstAttribute="leading" secondItem="Ze5-6b-2t3" secondAttribute="leading" constant="$imageLeading" priority="749" id="3T2-ad-Qdv"/>
-                            <constraint firstItem="YRO-k0-Ey4" firstAttribute="centerX" secondItem="Ze5-6b-2t3" secondAttribute="centerX" constant="$imageCenterOffset" priority="750" id="6hC-xM-max"/>
+                            <constraint firstItem="YRO-k0-Ey4" firstAttribute="centerX" secondItem="Ze5-6b-2t3" secondAttribute="centerX" id="6hC-xM-max"/>
+                            <constraint firstItem="YRO-k0-Ey4" firstAttribute="centerY" secondItem="Ze5-6b-2t3" secondAttribute="centerY" id="CtP-no-pref"/>
                             <constraint firstItem="YRO-k0-Ey4" firstAttribute="width" constant="$_consumerLaunchImageExtent" id="8Lw-Wd-256"/>
                             <constraint firstItem="YRO-k0-Ey4" firstAttribute="height" constant="$_consumerLaunchImageExtent" id="9Lh-Ht-256"/>
-                            <constraint firstItem="YRO-k0-Ey4" firstAttribute="top" relation="greaterThanOrEqual" secondItem="Ze5-6b-2t3" secondAttribute="top" constant="$imageTopWithoutTallSafeArea" id="AtP-no-notch"/>
-                            <constraint firstItem="YRO-k0-Ey4" firstAttribute="top" relation="greaterThanOrEqual" secondItem="6Tk-OE-BBY" secondAttribute="top" constant="$imageTopFromSafeArea" id="BtP-safe-min"/>
-                            <constraint firstItem="YRO-k0-Ey4" firstAttribute="top" secondItem="Ze5-6b-2t3" secondAttribute="top" constant="$imageTopWithoutTallSafeArea" priority="749" id="CtP-no-pref"/>
-                            <constraint firstItem="YRO-k0-Ey4" firstAttribute="top" secondItem="6Tk-OE-BBY" secondAttribute="top" constant="$imageTopFromSafeArea" priority="750" id="DtP-safe-pref"/>
                             <constraint firstItem="tWc-Dq-wcI" firstAttribute="bottom" secondItem="Ze5-6b-2t3" secondAttribute="bottom" id="RPx-PI-7Xg"/>
                             <constraint firstItem="tWc-Dq-wcI" firstAttribute="top" secondItem="Ze5-6b-2t3" secondAttribute="top" id="SdS-ul-q2q"/>
                             <constraint firstAttribute="trailing" secondItem="tWc-Dq-wcI" secondAttribute="trailing" id="Swv-Gf-Rwn"/>
@@ -553,7 +522,7 @@ void _writeConsumerLaunchScreen() {
         </scene>
     </scenes>
     <resources>
-        <image name="LaunchImage" width="256" height="256"/>
+        <image name="LaunchImage" width="$_consumerLaunchImageExtent" height="$_consumerLaunchImageExtent"/>
         <image name="LaunchBackground" width="1" height="1"/>
     </resources>
 </document>
@@ -587,7 +556,7 @@ void _writeHostLaunchScreen() {
                             <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleToFill" image="LaunchBackground" translatesAutoresizingMaskIntoConstraints="NO" id="tWc-Dq-wcI"/>
                             <imageView opaque="NO" clipsSubviews="YES" contentMode="scaleAspectFit" image="LaunchImage" translatesAutoresizingMaskIntoConstraints="NO" id="YRO-k0-Ey4"/>
                         </subviews>
-                        <color key="backgroundColor" red="0.952941176" green="0.952941176" blue="0.945098039" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                        <color key="backgroundColor" red="1" green="1" blue="1" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
                         <constraints>
                             <constraint firstItem="tWc-Dq-wcI" firstAttribute="leading" secondItem="Ze5-6b-2t3" secondAttribute="leading" id="1Lw-Bg-Ld"/>
                             <constraint firstAttribute="trailing" secondItem="tWc-Dq-wcI" secondAttribute="trailing" id="2Lw-Bg-Tr"/>
@@ -621,8 +590,8 @@ void _writeNativeBrandManifest(_NativeBrandTokens tokens) {
   _writeJson('tool/branding/native_branding.generated.json', {
     'source': _tokenPath,
     'colors': {
-      'splash_light_bg': tokens.colorHex('tile', 'light'),
-      'splash_dark_bg': tokens.colorHex('tile', 'dark'),
+      'splash_light_bg': tokens.colorHex(_consumerSplashColorToken, 'light'),
+      'splash_dark_bg': tokens.colorHex(_consumerSplashColorToken, 'dark'),
       'web_theme': tokens.colorHex('ink', 'light'),
       'dev_ribbon': tokens.colorHex('tile', 'light'),
       'ribbon_ink': tokens.colorHex('ink', 'light'),
@@ -780,8 +749,8 @@ String _projectPath(String projectRoot, String relativePath) {
 
 void _syncPubspecTokens(_NativeBrandTokens tokens) {
   final file = File(_consumerSplashPubspecPath);
-  final splashLight = tokens.colorHex('tile', 'light');
-  final splashDark = tokens.colorHex('tile', 'dark');
+  final splashLight = tokens.colorHex(_consumerSplashColorToken, 'light');
+  final splashDark = tokens.colorHex(_consumerSplashColorToken, 'dark');
   var pubspec = file.readAsStringSync();
 
   pubspec = _replaceRequiredLine(
@@ -832,10 +801,10 @@ String _replaceRequiredLine(String source, RegExp pattern, String replacement) {
 void _verifyPubspecTokens(_NativeBrandTokens tokens) {
   final pubspec = File(_consumerSplashPubspecPath).readAsStringSync();
   final expected = <String>[
-    "color: \"${tokens.colorHex('tile', 'light')}\"",
-    "color_web: \"${tokens.colorHex('tile', 'light')}\"",
-    "color_dark: \"${tokens.colorHex('tile', 'dark')}\"",
-    "color_dark_web: \"${tokens.colorHex('tile', 'dark')}\"",
+    "color: \"${tokens.colorHex(_consumerSplashColorToken, 'light')}\"",
+    "color_web: \"${tokens.colorHex(_consumerSplashColorToken, 'light')}\"",
+    "color_dark: \"${tokens.colorHex(_consumerSplashColorToken, 'dark')}\"",
+    "color_dark_web: \"${tokens.colorHex(_consumerSplashColorToken, 'dark')}\"",
   ];
   final missing = expected.where((line) => !pubspec.contains(line)).toList();
   if (missing.isNotEmpty) {

@@ -12,7 +12,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 /// Own-profile membership badges and the entry to My memberships. Badges are
-/// shown to the member only; the public dating profile never lists clubs.
+/// shown to the member only; the public guest profile never lists clubs.
 class HostMembershipProfileSection extends ConsumerWidget {
   const HostMembershipProfileSection({super.key});
 

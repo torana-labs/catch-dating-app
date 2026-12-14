@@ -18,7 +18,7 @@ import {supplyIntakeCollections} from "../operations/supplyIntake/worker";
 // it, its events go through publishListingEvents, the path
 // adminPublishListingEvents uses, with the owner as the actor: the same
 // import plan, organizer and contract checks, waivers and idempotency
-// receipts, and every automated check (dating framing, attribution, price)
+// receipts, and every automated check (audience framing, attribution, price)
 // must pass or the event waits for staff. An identity imported from a third
 // party's page must be verified first, an organizer with no applied import is
 // ignored, and a redelivered event replays its receipts.

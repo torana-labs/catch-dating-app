@@ -27,6 +27,21 @@ test("a dispatch always works, whatever exists and whatever the hour", () => {
     notBeforeHour: 2}), {run: true, reason: "dispatched by hand"});
 });
 
+test("the on-time dispatcher's dispatch (scheduled) is gated like the schedule it stands in for", () => {
+  const now = at("2026-11-24T05:17:00Z");
+  assert.deepEqual(decideDailyRun({event: "workflow_dispatch", scheduledDispatch: true, artifacts: [], now, notBeforeHour: 2}),
+    {run: true, reason: "no run has produced today's artifact yet"});
+  assert.equal(decideDailyRun({event: "workflow_dispatch", scheduledDispatch: true,
+    artifacts: [artifact("proof-reuse-daily-2026-11-23")], now, notBeforeHour: 2}).run, false);
+  assert.equal(decideDailyRun({event: "workflow_dispatch", scheduledDispatch: true, artifacts: [],
+    now: at("2026-11-24T01:00:00Z"), notBeforeHour: 2}).run, false);
+  for (const file of ["test-read-map.yml", "proof-reuse-daily.yml"]) {
+    const source = fs.readFileSync(new URL(`../../.github/workflows/${file}`, import.meta.url), "utf8");
+    assert.match(source, /^ {2}workflow_dispatch:\n {4}inputs:\n(?: {6}date:\n(?: {8}.*\n)+)? {6}scheduled:\n/mu, file);
+    assert.match(source, /SCHEDULED_DISPATCH: \$\{\{ inputs\.scheduled == true \}\}\n {8}run: node tool\/ci\/daily_once_gate\.mjs /u, file);
+  }
+});
+
 test("--not-before-hour holds early wakes back so the previous day can settle", () => {
   const early = decideDailyRun({event: "workflow_run", artifacts: [], now: at("2026-11-24T01:59:59Z"), notBeforeHour: 2});
   assert.deepEqual(early, {run: false, reason: "before 2:00 UTC"});
@@ -46,20 +61,27 @@ const exists = endpoint.includes("name=proof-reuse-daily-2026-11-23&");
 console.log(JSON.stringify({artifacts: exists ? [{name: "proof-reuse-daily-2026-11-23", expired: false},
   {name: "proof-reuse-daily-2026-11-23-other", expired: false}] : [{name: "near-miss", expired: false}]}));
 `, {mode: 0o755});
-    const run = (name, event) => {
-      const output = path.join(dir, `out-${name}`);
+    let runs = 0;
+    const run = (name, event, extra = {}) => {
+      const output = path.join(dir, `out-${name}-${runs += 1}`);
       const result = spawnSync(process.execPath, [script, "--artifact", name], {encoding: "utf8",
         env: {...process.env, PATH: `${bin}${path.delimiter}${process.env.PATH}`, GITHUB_REPOSITORY: "example-org/example-repo",
-          GITHUB_EVENT_NAME: event, GITHUB_OUTPUT: output}});
+          GITHUB_EVENT_NAME: event, GITHUB_OUTPUT: output, SCHEDULED_DISPATCH: "", ...extra}});
       assert.equal(result.status, 0, result.stderr);
       return fs.readFileSync(output, "utf8");
     };
     assert.match(run("proof-reuse-daily-2026-11-23", "schedule"), /^run=false\nreason=proof-reuse-daily-2026-11-23 already exists\n$/u);
     // Only an exact name counts.
     assert.match(run("test-read-map-day-2026-11-24", "workflow_run"), /^run=true\n/u);
+    // SCHEDULED_DISPATCH=true gates a dispatch; without it a dispatch always runs.
+    assert.match(run("proof-reuse-daily-2026-11-23", "workflow_dispatch", {SCHEDULED_DISPATCH: "true"}),
+      /^run=false\nreason=proof-reuse-daily-2026-11-23 already exists\n$/u);
+    assert.match(run("proof-reuse-daily-2026-11-23", "workflow_dispatch"), /^run=true\nreason=dispatched by hand\n$/u);
     assert.deepEqual(fs.readFileSync(path.join(dir, "calls"), "utf8").trim().split("\n"), [
       "repos/example-org/example-repo/actions/artifacts?name=proof-reuse-daily-2026-11-23&per_page=100",
       "repos/example-org/example-repo/actions/artifacts?name=test-read-map-day-2026-11-24&per_page=100",
+      "repos/example-org/example-repo/actions/artifacts?name=proof-reuse-daily-2026-11-23&per_page=100",
+      "repos/example-org/example-repo/actions/artifacts?name=proof-reuse-daily-2026-11-23&per_page=100",
     ]);
     const bad = spawnSync(process.execPath, [script, "--artifact", "a b"], {encoding: "utf8"});
     assert.notEqual(bad.status, 0);

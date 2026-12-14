@@ -255,15 +255,15 @@ in `apps/consumer/pubspec.yaml`; edit that config and run
 hand-editing platform drawables/storyboards. Host splash assets come only from
 the brand generator below. Before regenerating,
 verify the configured splash image is a transparent mark that composites cleanly
-on both `#F4F4F1` and `#0F0E10`; a baked app-icon tile is not an acceptable
+on both `#FFFFFF` and `#141114`; a baked app-icon tile is not an acceptable
 native splash image. The native splash mark is generated as transparent output
 by `tool/branding/generate_catch_icon.swift` and is a separate asset from the
 opaque launcher icon; edit the generator and `apps/consumer/pubspec.yaml`, then
 re-run the
 Swift generator and `flutter_native_splash:create`. Finally run
 `dart run tool/branding/generate_native_brand_assets.dart`: it reapplies the
-Consumer-only iOS responsive launch constraints that align `Catch_` with the
-Welcome reel and reapplies the Host-specific centered `Catch Host` launch
+Consumer splash colours and the iOS constraints that centre the 288pt
+`Outmore_` launch mark, the Welcome reel's first row, and reapplies the Host-specific centered `Catch Host` launch
 storyboard/assets on the installable Host target. Never hand-edit those
 generated storyboards or platform drawables. The Host static mark uses Archivo
 at explicit `wght: 600` / `wdth: 78`, then hands directly to Host auth/home

@@ -3,14 +3,17 @@
 // GitHub starts this repository's scheduled runs 7.5-10.6 hours late, so the
 // Test read map and Proof reuse daily also wake after each push CI run on
 // main. This decides whether a wake does the day's work: a manual dispatch
-// always does; a schedule or workflow_run wake does only when the day's
-// artifact does not exist yet (and, with --not-before-hour, only from that UTC
-// hour, so a roll-up of the previous day waits for its last queue runs).
+// always does; a schedule or workflow_run wake, or the on-time dispatcher's
+// dispatch (infra/cron-dispatcher, `scheduled: true`, #2651), does only when
+// the day's artifact does not exist yet (and, with --not-before-hour, only
+// from that UTC hour, so a roll-up of the previous day waits for its last
+// queue runs).
 //
 //   node tool/ci/daily_once_gate.mjs --artifact <name> [--not-before-hour <0-23>]
 //
-// Needs GH_TOKEN, GITHUB_REPOSITORY and GITHUB_EVENT_NAME; writes run=true|false
-// and reason=<text> to GITHUB_OUTPUT. Reads the Actions API, writes nothing.
+// Needs GH_TOKEN, GITHUB_REPOSITORY and GITHUB_EVENT_NAME; SCHEDULED_DISPATCH=true
+// marks the on-time dispatcher's dispatch. Writes run=true|false and
+// reason=<text> to GITHUB_OUTPUT. Reads the Actions API, writes nothing.
 import assert from "node:assert/strict";
 import {spawnSync} from "node:child_process";
 import fs from "node:fs";
@@ -24,11 +27,13 @@ import {fileURLToPath} from "node:url";
  * @param {Array<{name:string, expired:boolean}>} input.artifacts Artifacts named as the day's output.
  * @param {number} input.now Milliseconds since the epoch.
  * @param {number} [input.notBeforeHour] The first UTC hour a scheduled or workflow_run wake may work.
+ * @param {boolean} [input.scheduledDispatch] A dispatch is the on-time dispatcher's wake, gated like
+ *   the schedule it stands in for, not a run by hand.
  * @returns {{run:boolean, reason:string}}
  */
-export function decideDailyRun({event, artifacts, now, notBeforeHour = 0}) {
-  if (event === "workflow_dispatch") return {run: true, reason: "dispatched by hand"};
-  assert.ok(["schedule", "workflow_run"].includes(event), `Unexpected event ${event}`);
+export function decideDailyRun({event, artifacts, now, notBeforeHour = 0, scheduledDispatch = false}) {
+  if (event === "workflow_dispatch" && !scheduledDispatch) return {run: true, reason: "dispatched by hand"};
+  assert.ok(["schedule", "workflow_run", "workflow_dispatch"].includes(event), `Unexpected event ${event}`);
   const hour = new Date(now).getUTCHours();
   if (hour < notBeforeHour) return {run: false, reason: `before ${notBeforeHour}:00 UTC`};
   const done = artifacts.filter((artifact) => !artifact.expired);
@@ -60,7 +65,7 @@ function main() {
   assert.equal(listed.status, 0, listed.stderr);
   const artifacts = (JSON.parse(listed.stdout).artifacts ?? []).filter((artifact) => artifact.name === args.artifact);
   const decision = decideDailyRun({event: process.env.GITHUB_EVENT_NAME, artifacts, now: Date.now(),
-    notBeforeHour: args.notBeforeHour});
+    notBeforeHour: args.notBeforeHour, scheduledDispatch: process.env.SCHEDULED_DISPATCH === "true"});
   console.log(`${decision.run ? "Run" : "Skip"}: ${decision.reason}`);
   if (process.env.GITHUB_OUTPUT) {
     fs.appendFileSync(process.env.GITHUB_OUTPUT, `run=${decision.run}\nreason=${decision.reason}\n`);

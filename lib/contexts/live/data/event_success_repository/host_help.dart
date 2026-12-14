@@ -11,7 +11,7 @@ mixin _EventSuccessWingmanRepository on _EventSuccessRepositoryCore {
     ).snapshots().map((doc) => doc.exists ? doc.data() : null),
     context: const BackendErrorContext(
       service: BackendService.firestore,
-      action: 'watch user wingman request',
+      action: 'watch your host help request',
       resource: _wingmanRequestsPath,
     ),
   );
@@ -31,7 +31,7 @@ mixin _EventSuccessWingmanRepository on _EventSuccessRepositoryCore {
         .map((snap) => snap.docs.map((doc) => doc.data()).toList()),
     context: const BackendErrorContext(
       service: BackendService.firestore,
-      action: 'watch event wingman requests',
+      action: 'watch event host help requests',
       resource: _wingmanRequestsPath,
     ),
   );
@@ -58,7 +58,7 @@ mixin _EventSuccessWingmanRepository on _EventSuccessRepositoryCore {
     },
     context: const BackendErrorContext(
       service: BackendService.functions,
-      action: 'save event wingman request',
+      action: 'save event host help request',
       resource: _wingmanRequestsPath,
     ),
   );
@@ -76,7 +76,7 @@ mixin _EventSuccessWingmanRepository on _EventSuccessRepositoryCore {
         },
         context: const BackendErrorContext(
           service: BackendService.functions,
-          action: 'withdraw event wingman request',
+          action: 'withdraw event host help request',
           resource: _wingmanRequestsPath,
         ),
       );
@@ -100,7 +100,7 @@ mixin _EventSuccessWingmanRepository on _EventSuccessRepositoryCore {
     },
     context: const BackendErrorContext(
       service: BackendService.functions,
-      action: 'fetch wingman request candidates',
+      action: 'fetch host help candidates',
       resource: _wingmanRequestsPath,
     ),
   );

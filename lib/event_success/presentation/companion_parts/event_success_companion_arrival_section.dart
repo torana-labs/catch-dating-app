@@ -135,7 +135,7 @@ class CompanionArrivalSection extends StatelessWidget {
 
 /// Compact co-presence indicator. Tells the attendee they're not in here
 /// alone, with a brief alpha-pulse the moment the count climbs. Used on
-/// solo-feeling surfaces (questionnaire, eventually First Hello / wingman).
+/// solo-feeling surfaces (questionnaire, eventually First Hello / host help).
 
 class CompanionOthersInRoomText extends StatefulWidget {
   const CompanionOthersInRoomText({super.key, required this.checkedInCount});

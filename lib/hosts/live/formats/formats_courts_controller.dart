@@ -317,7 +317,7 @@ EventSuccessStructureConfig hostFormatsCourtsStructure(
   );
 }
 
-/// People on one court: the saved seats, or two (singles) when unset.
+/// People on one court: the saved seats, or two (one-on-one) when unset.
 int _seatsPerCourt(EventSuccessStructureConfig structure) {
   final seats = structure.resourceCapacity?.seatsPerUnit;
   return seats == null || seats < 2 ? 2 : seats;
