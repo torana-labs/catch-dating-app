@@ -442,7 +442,7 @@ export const AdminFormStory: Story = {
   render: () => (
     <AdminWorkspace>
       <AdminForm onSubmit={(event) => event.preventDefault()}>
-        <CatchStack collapseBelow="medium" direction="row" equal gap={12}>
+        <CatchStack direction="row" equal gap={12}>
           <CatchField
             recipe="input"
             title="Organizer"
