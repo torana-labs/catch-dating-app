@@ -9,7 +9,7 @@
     "role": "none",
     "expression": "none",
     "owner": "standalone route",
-    "reason": "This standalone entry route intentionally has no app top bar."
+    "reason": "Host has no app top bar; the app's phone and code steps draw a tool top bar with a back button inside CatchScreen."
   },
   "statePolicy": {
     "requiredStates": [
@@ -72,6 +72,10 @@
       {
         "file": "lib/auth/presentation/otp_step.dart",
         "symbol": "OtpStep"
+      },
+      {
+        "file": "lib/auth/presentation/auth_step_screen.dart",
+        "symbol": "AuthStepScreen"
       }
     ],
     "mutationOwners": [
@@ -84,7 +88,7 @@
         "symbol": "AuthRepository"
       }
     ],
-    "notes": "AuthScreen remains the state shell over AuthController.step. Consumer swaps the existing standalone PhoneStep/OtpStep presentations. Host uses the user-selected plain Quiet Stage: the existing larger horizontal mark shares a safe-area reading lane with native launch and Flutter startup, and a top-aligned inset HostAuthCard switches between phone entry and inline OTP. One scroll owner reveals focused controls on short screens or with a keyboard. PhoneStep owns local phone editing, country picker UI, validation, and send feedback; OtpStep owns OTP text, cooldown, verify/resend feedback, and edit-number navigation. AuthPhoneEntryViewState and AuthOtpEntryViewState expose fixtureable phone, masked-number, OTP, cooldown, mutation, resend, verify, and edit-number display policy."
+    "notes": "AuthScreen remains the state shell over AuthController.step. The app renders PhoneStep and OtpStep on AuthStepScreen: CatchScreen with a back top bar, a title and supporting line, the step's content, and a docked primary action; its phone control (AuthPhoneNumberField) draws focus and error on the whole flag, dial code and number. Host uses the user-selected plain Quiet Stage: the existing larger horizontal mark shares a safe-area reading lane with native launch and Flutter startup, and a top-aligned inset HostAuthCard switches between phone entry and inline OTP. One scroll owner reveals focused controls on short screens or with a keyboard. PhoneStep owns local phone editing, country picker UI, validation, and send feedback; OtpStep owns OTP text, cooldown, verify/resend feedback, and edit-number navigation. AuthPhoneEntryViewState and AuthOtpEntryViewState expose fixtureable phone, masked-number, OTP, cooldown, mutation, resend, verify, and edit-number display policy."
   },
   "designRefs": [
     {
@@ -131,6 +135,46 @@
     }
   ],
   "captures": [
+    {
+      "id": "auth_app_phone_entry",
+      "status": "captured",
+      "notes": "App empty phone entry on AuthStepScreen."
+    },
+    {
+      "id": "auth_app_phone_valid",
+      "status": "captured",
+      "notes": "App valid phone entry with Send code enabled."
+    },
+    {
+      "id": "auth_app_phone_validation_error",
+      "status": "captured",
+      "notes": "App phone validation error on the whole phone control."
+    },
+    {
+      "id": "auth_app_send_code_pending",
+      "status": "captured",
+      "notes": "App send-code pending with phone controls frozen."
+    },
+    {
+      "id": "auth_app_otp_partial",
+      "status": "captured",
+      "notes": "App code step with three digits entered."
+    },
+    {
+      "id": "auth_app_resend_ready",
+      "status": "captured",
+      "notes": "App code step with Resend code available."
+    },
+    {
+      "id": "auth_app_verify_code_error",
+      "status": "captured",
+      "notes": "App code step verify failure."
+    },
+    {
+      "id": "auth_app_phone_text_scale_2",
+      "status": "captured",
+      "notes": "App phone entry at text scale 2.0 with the phone control reflowed."
+    },
     {
       "id": "auth_phone_entry",
       "status": "captured",
@@ -230,7 +274,10 @@
       "captureIds": [
         "auth_phone_entry",
         "auth_phone_valid",
-        "auth_phone_text_scale_2"
+        "auth_phone_text_scale_2",
+        "auth_app_phone_entry",
+        "auth_app_phone_valid",
+        "auth_app_phone_text_scale_2"
       ],
       "tests": [
         "test/auth/presentation/auth_screen_test.dart"
@@ -265,7 +312,8 @@
         "PhoneStep/Phone entry states"
       ],
       "captureIds": [
-        "auth_phone_validation_error"
+        "auth_phone_validation_error",
+        "auth_app_phone_validation_error"
       ],
       "tests": [
         "test/pages/sign_in/auth_input_test.dart",
@@ -284,7 +332,8 @@
       ],
       "captureIds": [
         "auth_send_code_pending",
-        "auth_send_code_error"
+        "auth_send_code_error",
+        "auth_app_send_code_pending"
       ],
       "tests": [
         "test/auth/presentation/auth_screen_test.dart"
@@ -295,7 +344,7 @@
       "id": "otp_entry",
       "kind": "populated",
       "status": "captured",
-      "source": "After codeSent, Host AuthScreen keeps the same route and startup-aligned mark while OtpStep reveals masked-number confirmation, a separate Edit number button, CatchCodeInput, auto-verification status, and a full-width resend cooldown/action inside the same HostAuthCard. Consumer retains its standalone OTP presentation.",
+      "source": "After codeSent, Host AuthScreen keeps the same route and startup-aligned mark while OtpStep reveals masked-number confirmation, a separate Edit number button, CatchCodeInput, auto-verification status, and a full-width resend cooldown/action inside the same HostAuthCard. The app shows 'Enter the 6-digit code', 'Sent to …' with Change number, CatchCodeInput, a quiet resend countdown and a docked Verify action on AuthStepScreen.",
       "previewIds": [
         "AuthScreen/Screen states",
         "OtpStep/OTP entry states"
@@ -305,7 +354,9 @@
         "auth_otp_partial",
         "auth_resend_ready",
         "auth_otp_text_scale_2",
-        "auth_otp_reduced_motion"
+        "auth_otp_reduced_motion",
+        "auth_app_otp_partial",
+        "auth_app_resend_ready"
       ],
       "tests": [
         "test/auth/presentation/auth_screen_test.dart"
@@ -325,7 +376,8 @@
         "auth_verify_code_pending",
         "auth_verify_code_error",
         "auth_resend_pending",
-        "auth_resend_error"
+        "auth_resend_error",
+        "auth_app_verify_code_error"
       ],
       "tests": [
         "test/auth/presentation/auth_screen_test.dart"
@@ -342,7 +394,8 @@
       ],
       "captureIds": [
         "auth_phone_text_scale_2",
-        "auth_otp_text_scale_2"
+        "auth_otp_text_scale_2",
+        "auth_app_phone_text_scale_2"
       ],
       "nextAction": "Add validation-error text-scale capture once validation capture has a deterministic seam."
     },
@@ -361,7 +414,7 @@
     }
   ],
   "composition": {
-    "currentLayout": "AuthScreen watches AuthController.step and projects one of two presentation adapters. Consumer keeps the standalone onboarding pages. HostAuthScaffold owns a startup-identical StartupBrandHeader and one scrollable brand/card column; AnimatedSwitcher replaces the top-aligned inset HostAuthCard content between PhoneStep and inline OtpStep. The step widgets retain text controllers, validation, timers, mutation calls, and branded feedback, while provider-free view states own derived labels, masking, loading, cooldown, and action enablement.",
+    "currentLayout": "AuthScreen watches AuthController.step and projects one of two presentation adapters. The app composes AuthStepScreen (CatchScreen) for its phone and code steps. HostAuthScaffold owns a startup-identical StartupBrandHeader and one scrollable brand/card column; AnimatedSwitcher replaces the top-aligned inset HostAuthCard content between PhoneStep and inline OtpStep. The step widgets retain text controllers, validation, timers, mutation calls, and branded feedback, while provider-free view states own derived labels, masking, loading, cooldown, and action enablement.",
     "targetLayout": "Implemented: keep AuthController as the shared mutation owner, local text/timer lifecycle in the step widgets, and role-specific composition in AuthScreen. Preserve the Host startup/auth logo anchor and one-card inline transition while routing reusable display policy through AuthPhoneEntryViewState and AuthOtpEntryViewState.",
     "sections": [
       {

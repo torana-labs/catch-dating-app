@@ -238,7 +238,7 @@ void main() {
 
     // The native splash centres a launchMarkExtent square on the ground
     // colour; the first Flutter frame must draw the same picture.
-    final mark = find.byKey(WelcomeReelWindow.markKey);
+    final mark = find.byKey(WelcomeReelViewport.markKey);
     expect(mark, findsOneWidget);
     expect(
       tester.getRect(find.descendant(of: mark, matching: find.byType(Image))),
@@ -251,7 +251,10 @@ void main() {
     final image = tester.widget<Image>(
       find.descendant(of: mark, matching: find.byType(Image)),
     );
-    expect((image.image as AssetImage).assetName, WelcomeLaunchMark.lightAsset);
+    expect(
+      (image.image as AssetImage).assetName,
+      WelcomeLaunchImage.lightAsset,
+    );
     final canvas = tester.widget<ColoredBox>(
       find
           .descendant(
@@ -304,7 +307,7 @@ void main() {
     await tester.pump(CatchMotion.welcomeReducedCrossfade ~/ 2);
 
     // Mid fade both the mark and the landed line are on screen, in place.
-    expect(find.byKey(WelcomeReelWindow.markKey), findsOneWidget);
+    expect(find.byKey(WelcomeReelViewport.markKey), findsOneWidget);
     expect(
       find.descendant(
         of: find.byKey(WelcomeSceneLayout.lineKey),

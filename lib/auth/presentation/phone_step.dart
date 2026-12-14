@@ -271,7 +271,7 @@ class _PhoneStepState extends ConsumerState<PhoneStep> {
           ),
         ],
         gapH16,
-        AuthLegalLine(
+        AuthLegalText(
           key: const ValueKey<String>('auth-legal-notice'),
           termsUri: AppConfig.termsUrl,
           privacyUri: AppConfig.privacyPolicyUrl,

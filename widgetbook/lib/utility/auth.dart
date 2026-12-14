@@ -660,18 +660,18 @@ Widget authPhoneNumberFieldStates(BuildContext context) {
 
 @widgetbook.UseCase(
   name: 'Legal line',
-  type: AuthLegalLine,
+  type: AuthLegalText,
   path: '[P3 utility surfaces]/Auth',
 )
 Widget authLegalLineStates(BuildContext context) {
   return WidgetbookContractFrame(
-    title: 'AuthLegalLine',
+    title: 'AuthLegalText',
     contractId: 'screen.auth.legal_line',
     states: const ['linked', 'unlinked'],
     children: [
       WidgetbookContractStateCard(
         label: 'linked',
-        child: AuthLegalLine(
+        child: AuthLegalText(
           termsUri: Uri.parse('https://example.com/terms'),
           privacyUri: Uri.parse('https://example.com/privacy'),
           onOpen: (_) {},
@@ -679,7 +679,7 @@ Widget authLegalLineStates(BuildContext context) {
       ),
       WidgetbookContractStateCard(
         label: 'unlinked',
-        child: AuthLegalLine(termsUri: null, privacyUri: null, onOpen: (_) {}),
+        child: AuthLegalText(termsUri: null, privacyUri: null, onOpen: (_) {}),
       ),
     ],
   );

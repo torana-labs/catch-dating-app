@@ -5781,10 +5781,10 @@ class _AuthCapture extends StatelessWidget {
 }
 
 const _welcomeLaunchMarks = <ImageProvider<Object>>[
-  AssetImage(WelcomeLaunchMark.lightAsset),
-  AssetImage(WelcomeLaunchMark.darkAsset),
-  AssetImage(WelcomeLaunchMark.lightCursorOffAsset),
-  AssetImage(WelcomeLaunchMark.darkCursorOffAsset),
+  AssetImage(WelcomeLaunchImage.lightAsset),
+  AssetImage(WelcomeLaunchImage.darkAsset),
+  AssetImage(WelcomeLaunchImage.lightCursorOffAsset),
+  AssetImage(WelcomeLaunchImage.darkCursorOffAsset),
 ];
 
 final _authProviderOverrides = <Object>[

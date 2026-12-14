@@ -11,7 +11,7 @@ import 'package:go_router/go_router.dart';
 
 /// One step of the app's sign-in: back at the top, a display title over its
 /// explanation, the step's controls, and the step's one action pinned in the
-/// dock above the keyboard. White ground, the Welcome canvas's colour.
+/// dock above the keyboard. White ground, the Welcome surface's colour.
 class AuthStepScreen extends StatelessWidget {
   const AuthStepScreen({
     super.key,
@@ -233,8 +233,8 @@ class _AuthPhoneNumberFieldState extends State<AuthPhoneNumberField> {
 
 /// The one terms line under the phone field, with Terms and Privacy policy
 /// linked inline. A document with no configured address reads as plain text.
-class AuthLegalLine extends StatefulWidget {
-  const AuthLegalLine({
+class AuthLegalText extends StatefulWidget {
+  const AuthLegalText({
     super.key,
     required this.termsUri,
     required this.privacyUri,
@@ -246,10 +246,10 @@ class AuthLegalLine extends StatefulWidget {
   final ValueChanged<Uri> onOpen;
 
   @override
-  State<AuthLegalLine> createState() => _AuthLegalLineState();
+  State<AuthLegalText> createState() => _AuthLegalTextState();
 }
 
-class _AuthLegalLineState extends State<AuthLegalLine> {
+class _AuthLegalTextState extends State<AuthLegalText> {
   // Private-use characters stand in for the links while the localized line
   // is split around them.
   static const _termsMark = '\u{E000}';

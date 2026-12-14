@@ -9,7 +9,7 @@ import '../../support/phone_preview.dart';
 
 Widget _scene(WelcomeReelFrame frame, {double landingValue = 0}) =>
     WidgetbookMaterialPhoneFrame(
-      child: WelcomeCanvas(
+      child: WelcomeSurface(
         onSkip: null,
         child: WelcomeSceneLayout(
           frame: frame,
@@ -50,19 +50,19 @@ Widget welcomeSceneStates(BuildContext context) {
 }
 
 @widgetbook.UseCase(
-  name: 'Reel window states',
-  type: WelcomeReelWindow,
+  name: 'Reel viewport states',
+  type: WelcomeReelViewport,
   path: '[P1 product surfaces]/Onboarding/Pages',
 )
-Widget welcomeReelWindowStates(BuildContext context) {
+Widget welcomeReelViewportStates(BuildContext context) {
   Widget window(WelcomeReelFrame frame) => SizedBox(
     width: WidgetbookPreviewLayout.onboardingWelcomeLineWidth,
     height: CatchWelcomeTokens.welcomeReelRowHeight,
-    child: WelcomeReelWindow(frame: frame),
+    child: WelcomeReelViewport(frame: frame),
   );
 
   return WidgetbookWrapCatalogFrame(
-    title: 'WelcomeReelWindow',
+    title: 'WelcomeReelViewport',
     children: [
       WidgetbookPhoneStateCard(
         label: 'launch mark',
@@ -87,26 +87,57 @@ Widget welcomeReelWindowStates(BuildContext context) {
 }
 
 @widgetbook.UseCase(
+  name: 'Reel row states',
+  type: WelcomeReelRow,
+  path: '[P1 product surfaces]/Onboarding/Pages',
+)
+Widget welcomeReelRowStates(BuildContext context) {
+  Widget row(int index) => SizedBox(
+    width: WidgetbookPreviewLayout.onboardingWelcomeLineWidth,
+    height: CatchWelcomeTokens.welcomeReelRowHeight,
+    child: Stack(
+      children: [
+        WelcomeReelRow(
+          index: index,
+          offset: 0,
+          opacity: 1,
+          cursorVisible: true,
+        ),
+      ],
+    ),
+  );
+
+  return WidgetbookWrapCatalogFrame(
+    title: 'WelcomeReelRow',
+    children: [
+      WidgetbookPhoneStateCard(label: 'launch mark', child: row(0)),
+      WidgetbookPhoneStateCard(label: 'activity verb', child: row(1)),
+      WidgetbookPhoneStateCard(label: 'landed', child: row(welcomeLandingRow)),
+    ],
+  );
+}
+
+@widgetbook.UseCase(
   name: 'Launch mark states',
-  type: WelcomeLaunchMark,
+  type: WelcomeLaunchImage,
   path: '[P1 product surfaces]/Onboarding/Pages',
 )
 Widget welcomeLaunchMarkStates(BuildContext context) {
   return const WidgetbookWrapCatalogFrame(
-    title: 'WelcomeLaunchMark',
+    title: 'WelcomeLaunchImage',
     children: [
       WidgetbookPhoneStateCard(
         label: 'cursor on',
         child: SizedBox.square(
           dimension: CatchWelcomeTokens.launchMarkExtent,
-          child: WelcomeLaunchMark(),
+          child: WelcomeLaunchImage(),
         ),
       ),
       WidgetbookPhoneStateCard(
         label: 'cursor off',
         child: SizedBox.square(
           dimension: CatchWelcomeTokens.launchMarkExtent,
-          child: WelcomeLaunchMark(cursorVisible: false),
+          child: WelcomeLaunchImage(cursorVisible: false),
         ),
       ),
     ],
@@ -114,15 +145,15 @@ Widget welcomeLaunchMarkStates(BuildContext context) {
 }
 
 @widgetbook.UseCase(
-  name: 'Welcome canvas',
-  type: WelcomeCanvas,
+  name: 'Welcome surface',
+  type: WelcomeSurface,
   path: '[P1 product surfaces]/Onboarding/Pages',
 )
 Widget welcomeCanvasStates(BuildContext context) {
   return const WidgetbookMaterialPhoneFrame(
-    child: WelcomeCanvas(
+    child: WelcomeSurface(
       onSkip: widgetbookNoop,
-      child: Center(child: WelcomeLaunchMark()),
+      child: Center(child: WelcomeLaunchImage()),
     ),
   );
 }

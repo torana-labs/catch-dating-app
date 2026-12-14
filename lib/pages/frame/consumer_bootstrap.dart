@@ -239,8 +239,8 @@ class _CatchConsumerBootScreenState extends State<CatchConsumerBootScreen>
   Future<void> _prepareMatchingFirstFrame() async {
     final brightness = Theme.of(context).brightness;
     final assets = [
-      WelcomeLaunchMark.assetFor(brightness),
-      WelcomeLaunchMark.assetFor(brightness, cursorVisible: false),
+      WelcomeLaunchImage.assetFor(brightness),
+      WelcomeLaunchImage.assetFor(brightness, cursorVisible: false),
     ];
     try {
       final prepareFirstFrame = widget.prepareFirstFrame;
@@ -339,7 +339,7 @@ class _CatchConsumerBootScreenState extends State<CatchConsumerBootScreen>
 
   @override
   Widget build(BuildContext context) {
-    return WelcomeCanvas(
+    return WelcomeSurface(
       key: CatchConsumerBootScreen.reelKey,
       tapTargetKey: CatchConsumerBootScreen.tapTargetKey,
       onSkip: _landed ? null : _skip,

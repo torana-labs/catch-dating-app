@@ -165,7 +165,7 @@ class _OnboardingWelcomeBodyState extends ConsumerState<OnboardingWelcomeBody>
 
   @override
   Widget build(BuildContext context) {
-    return WelcomeCanvas(
+    return WelcomeSurface(
       tapTargetKey: OnboardingWelcomeBody.splashTapTargetKey,
       onSkip: _landed ? null : _skip,
       child: AnimatedBuilder(
@@ -192,8 +192,8 @@ class _OnboardingWelcomeBodyState extends ConsumerState<OnboardingWelcomeBody>
 /// The first-run canvas: the theme's ground (white in light, ink in dark),
 /// the native splash's own colour, edge to edge, with a tap that skips the
 /// reel while it plays.
-class WelcomeCanvas extends StatelessWidget {
-  const WelcomeCanvas({
+class WelcomeSurface extends StatelessWidget {
+  const WelcomeSurface({
     super.key,
     required this.child,
     required this.onSkip,
@@ -306,7 +306,7 @@ class WelcomeSceneLayout extends StatelessWidget {
           excludeSemantics: true,
           child: SizedBox(
             height: CatchWelcomeTokens.welcomeReelRowHeight,
-            child: WelcomeReelWindow(frame: frame),
+            child: WelcomeReelViewport(frame: frame),
           ),
         ),
         Expanded(
@@ -338,10 +338,39 @@ class WelcomeSceneLayout extends StatelessWidget {
                       constraints: const BoxConstraints(
                         maxWidth: CatchWelcomeTokens.welcomeMaxWidth,
                       ),
-                      child: _WelcomeActions(
-                        landingValue: landingValue,
-                        onContinue: onContinue,
-                        onExplore: onExplore,
+                      child: IgnorePointer(
+                        ignoring: _revealProgress(landingValue, 1) < 1,
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            WelcomeRevealTransition(
+                              landingValue: landingValue,
+                              order: 1,
+                              child: CatchButton(
+                                label: context
+                                    .l10n
+                                    .onboardingWelcomePageLabelContinueWithPhone,
+                                onPressed: onContinue,
+                                fullWidth: true,
+                              ),
+                            ),
+                            const SizedBox(
+                              height: CatchWelcomeTokens.welcomeButtonGap,
+                            ),
+                            WelcomeRevealTransition(
+                              landingValue: landingValue,
+                              order: 2,
+                              child: CatchButton(
+                                label: context
+                                    .l10n
+                                    .onboardingWelcomePageLabelSeeWhatSOn,
+                                onPressed: onExplore,
+                                variant: CatchButtonVariant.secondary,
+                                fullWidth: true,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),
@@ -355,55 +384,11 @@ class WelcomeSceneLayout extends StatelessWidget {
   }
 }
 
-class _WelcomeActions extends StatelessWidget {
-  const _WelcomeActions({
-    required this.landingValue,
-    required this.onContinue,
-    required this.onExplore,
-  });
-
-  final double landingValue;
-  final VoidCallback onContinue;
-  final VoidCallback onExplore;
-
-  @override
-  Widget build(BuildContext context) {
-    return IgnorePointer(
-      ignoring: _revealProgress(landingValue, 1) < 1,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          WelcomeRevealTransition(
-            landingValue: landingValue,
-            order: 1,
-            child: CatchButton(
-              label: context.l10n.onboardingWelcomePageLabelContinueWithPhone,
-              onPressed: onContinue,
-              fullWidth: true,
-            ),
-          ),
-          const SizedBox(height: CatchWelcomeTokens.welcomeButtonGap),
-          WelcomeRevealTransition(
-            landingValue: landingValue,
-            order: 2,
-            child: CatchButton(
-              label: context.l10n.onboardingWelcomePageLabelSeeWhatSOn,
-              onPressed: onExplore,
-              variant: CatchButtonVariant.secondary,
-              fullWidth: true,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 /// The one-line window the reel rolls through. Row 0 is the launch mark
 /// image itself, so the native splash, the first Flutter frame and the reel's
 /// first row are one picture.
-class WelcomeReelWindow extends StatelessWidget {
-  const WelcomeReelWindow({super.key, required this.frame});
+class WelcomeReelViewport extends StatelessWidget {
+  const WelcomeReelViewport({super.key, required this.frame});
 
   static const markKey = ValueKey<String>('welcome-reel-launch-mark');
 
@@ -417,7 +402,7 @@ class WelcomeReelWindow extends StatelessWidget {
     if (fade != null) {
       rows
         ..add(
-          _WelcomeReelRow(
+          WelcomeReelRow(
             index: 0,
             offset: 0,
             opacity: 1 - fade,
@@ -425,7 +410,7 @@ class WelcomeReelWindow extends StatelessWidget {
           ),
         )
         ..add(
-          _WelcomeReelRow(
+          WelcomeReelRow(
             index: welcomeLandingRow,
             offset: 0,
             opacity: fade,
@@ -437,7 +422,7 @@ class WelcomeReelWindow extends StatelessWidget {
         final offset = (index - frame.position) * rowHeight;
         if (offset.abs() >= rowHeight) continue;
         rows.add(
-          _WelcomeReelRow(
+          WelcomeReelRow(
             index: index,
             offset: offset,
             opacity: CatchOpacity.visible,
@@ -454,10 +439,11 @@ class WelcomeReelWindow extends StatelessWidget {
   }
 }
 
-/// One row of [WelcomeReelWindow]: the launch mark (row 0), a verb in its
+/// One row of [WelcomeReelViewport]: the launch mark (row 0), a verb in its
 /// activity pigment, or the landed `out more.` in ink with the brand's stop.
-class _WelcomeReelRow extends StatelessWidget {
-  const _WelcomeReelRow({
+class WelcomeReelRow extends StatelessWidget {
+  const WelcomeReelRow({
+    super.key,
     required this.index,
     required this.offset,
     required this.opacity,
@@ -474,8 +460,8 @@ class _WelcomeReelRow extends StatelessWidget {
     final t = CatchTokens.of(context);
     final Widget child;
     if (index == 0) {
-      child = WelcomeLaunchMark(
-        key: WelcomeReelWindow.markKey,
+      child = WelcomeLaunchImage(
+        key: WelcomeReelViewport.markKey,
         cursorVisible: cursorVisible,
       );
     } else if (index == welcomeLandingRow) {
@@ -510,8 +496,8 @@ class _WelcomeReelRow extends StatelessWidget {
 /// The native launch mark, drawn at the native rect: a
 /// [CatchWelcomeTokens.launchMarkExtent] square centred on its row, which
 /// itself sits on the screen's centre.
-class WelcomeLaunchMark extends StatelessWidget {
-  const WelcomeLaunchMark({super.key, this.cursorVisible = true});
+class WelcomeLaunchImage extends StatelessWidget {
+  const WelcomeLaunchImage({super.key, this.cursorVisible = true});
 
   static const lightAsset = 'assets/branding/catch_launch_mark_light.png';
   static const darkAsset = 'assets/branding/catch_launch_mark_dark.png';

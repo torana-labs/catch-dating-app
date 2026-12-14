@@ -38,7 +38,7 @@ void _registerWelcomePageTests() {
             home: SizedBox(
               width: 320,
               height: CatchWelcomeTokens.welcomeReelRowHeight,
-              child: WelcomeReelWindow(
+              child: WelcomeReelViewport(
                 frame: WelcomeReelFrame(
                   position: row.toDouble(),
                   leadOpacity: 1,
