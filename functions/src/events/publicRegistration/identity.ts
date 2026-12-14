@@ -14,6 +14,7 @@ import {
 } from "../seatIdentityAuthority";
 import {registrationUnavailable} from
   "../../domain/events/publicRegistrationTerms";
+import {BRAND} from "../../shared/generated/brand";
 
 /** Resolve the existing phone row before inventing an attendee ID. Import
  * provenance survives registration; ambiguity blocks collection of money.
@@ -103,7 +104,7 @@ export async function preparePublicGuestIdentity(input: {
       resolved?.revision !== prepared.identity.revision
     ) {
       registrationUnavailable(
-        "Existing Catch booking needs reconciliation.",
+        `Existing ${BRAND.name} booking needs reconciliation.`,
       );
     }
   }

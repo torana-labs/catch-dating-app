@@ -1,3 +1,4 @@
+import {brand} from "@catch/brand";
 import type {AdminManageOrganizerBillsCallablePayload} from
   "../../../generated/contracts/adminManageOrganizerBillsCallablePayload";
 import type {AdminManageOrganizerBillsCallableResponse} from
@@ -219,7 +220,7 @@ let issues: Issue[] = [
     canConfirmBooking: false, resolution: null},
   {issueId: "organizerBills:sample-lantern_2026-10", kind: "bill",
     source: "organizerBills", targetId: "sample-lantern_2026-10",
-    title: "Catch bill unpaid", subtitle: "2026-10 · ₹6,400 · 2026-27/031",
+    title: `${brand.name} bill unpaid`, subtitle: "2026-10 · ₹6,400 · 2026-27/031",
     organizerId: "sample-lantern", organizerName: "Lantern Lane Social",
     amountMinor: 640_000, waitingSinceMillis: ist("2026-11-18T07:00:00"),
     status: "overdue",

@@ -194,7 +194,7 @@ export function safeAcquisitionEvent(input: CatchAcquisitionEvent, context: Meas
     page_path: path,
     // Fixed origin/title; never document.title, referrer, search, hash, or arbitrary host.
     page_location: `${brand.web.origin}${path}`,
-    page_title: "Catch",
+    page_title: brand.name,
     page_name: routes[path],
     audience: "organizer",
     ...approvedCampaignLabels(context.campaign ?? {}),

@@ -1,3 +1,4 @@
+import {brand} from "@catch/brand";
 import {CatchBadge, CatchField, CatchLegacyText, CatchFilePickerButton} from "@catch/web-ui";
 import {useCallback, useEffect, useState} from "react";
 import {
@@ -193,7 +194,7 @@ function MarketingFeatureDropView({
       >
         <AdminMarketingHelpText>
           This renderer follows the design-system feature-drop template: 4:5
-          Instagram frames, Catch wordmark, Archivo headline system, IBM Plex
+          Instagram frames, {brand.name} wordmark, Archivo headline system, IBM Plex
           Mono labels, activity pigment as the only chroma, and approved app
           screenshots inside the template phone shell.
         </AdminMarketingHelpText>
@@ -457,7 +458,7 @@ function MarketingDrafts({
               <strong>PNG export available</strong>
               <span>
                 Downloads one 1080x1350 PNG per slide using the current
-                editable draft copy and existing Catch web tokens.
+                editable draft copy and existing {brand.name} web tokens.
               </span>
             </QualityRow>
             <marketingPreviewPanels.MarketingDraftPreview draft={draft} />
@@ -574,7 +575,7 @@ function MarketingSlideImageEditor({
       webPath: capture.webPath,
       fileName: `${capture.id}.png`,
       altText: capture.alt,
-      credit: "Catch deterministic app screenshot pipeline",
+      credit: `${brand.name} deterministic app screenshot pipeline`,
       fit: "contain",
     });
   }, [appCaptures, onChange]);

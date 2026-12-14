@@ -6,6 +6,7 @@ import type {
   HostListingExternalEvent,
   HostListingReview,
 } from "../organizers/types";
+import {brand} from "../../content/brand";
 
 export type EventSupplyKind = "catchNative" | "external";
 export type EventRegistrationState =
@@ -149,7 +150,7 @@ function catchEventRecord(
     remainingCapacity,
     requirements: event.requirements ?? "",
     sourceHref: null,
-    sourceLabel: "Catch",
+    sourceLabel: brand.name,
     startTime: event.startTime,
     summary: event.summary,
     supply: "catchNative",

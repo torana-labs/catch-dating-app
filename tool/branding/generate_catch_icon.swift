@@ -17,8 +17,20 @@ private let hostLogoURL = root.appendingPathComponent("assets/branding/catch_hos
 private let hostIconURL = root.appendingPathComponent("assets/branding/catch_hosts_icon.png")
 
 private let iconSize = 1024
-/// The brand name every mark draws; packages/brand/brand.json `name`.
-private let brandName = "Outmore"
+/// The brand name every mark draws, read from packages/brand/brand.json `name`
+/// so a rename needs only the brand record and a rerun of this script.
+private let brandName: String = {
+  let recordURL = root.appendingPathComponent("packages/brand/brand.json")
+  guard
+    let data = try? Data(contentsOf: recordURL),
+    let record = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+    let name = record["name"] as? String,
+    !name.isEmpty
+  else {
+    fatalError("Unable to read the brand name from \(recordURL.path)")
+  }
+  return name
+}()
 /// The host sub-brand drawn beside or under the brand name.
 private let hostSubBrand = "Host"
 /// The widest a mark may run across its canvas, so longer names step down in size.

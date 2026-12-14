@@ -1,3 +1,4 @@
+import {brand} from "@catch/brand";
 import {cleanup, fireEvent, render, screen, waitFor} from "@testing-library/react";
 import {QueryClient, QueryClientProvider} from "@tanstack/react-query";
 import {afterEach, beforeEach, describe, expect, it, vi} from "vitest";
@@ -91,7 +92,7 @@ describe("Support WhatsApp replies", () => {
     const {onNotice} = mount();
     await screen.findByText("[voice note]");
     expect(screen.queryByRole("button", {name: "Record reply"})).toBeNull();
-    expect(screen.getByText(/Sends from Catch's WhatsApp number/u))
+    expect(screen.getByText(new RegExp(`Sends from ${brand.name}'s WhatsApp number`, "u")))
       .toBeTruthy();
     fireEvent.change(screen.getByLabelText("Reply to Asha Rao"),
       {target: {value: " Checking now. "}});
@@ -154,7 +155,7 @@ describe("Support WhatsApp replies", () => {
     state.reply = {mode: "record", canSend: false,
       blockedReason: "switchedOff", windowClosesAtMillis: null};
     mount();
-    await screen.findByText(/Sending from Catch's WhatsApp number is off/u);
+    await screen.findByText(new RegExp(`Sending from ${brand.name}'s WhatsApp number is off`, "u"));
     expect(screen.getByRole("button", {name: "Record reply"})).toBeTruthy();
     expect(screen.queryByRole("button", {name: "Send reply"})).toBeNull();
   });

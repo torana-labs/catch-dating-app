@@ -1,3 +1,4 @@
+import {brand} from "@catch/brand";
 import {describe, expect, it} from "vitest";
 import type {ClaimEvidence} from "../api/inboxRepository";
 import {claimApprovalIssue, claimChecks} from "./claimEvidence";
@@ -19,7 +20,7 @@ describe("claim evidence", () => {
 
   it("holds approval until the profile is finished and the organizer exists", () => {
     expect(claimApprovalIssue(evidence({requesterProfile: {exists: true, profileComplete: false}}))).toMatch(/finish/u);
-    expect(claimApprovalIssue(evidence({requesterProfile: {exists: false, profileComplete: false}}))).toMatch(/no Catch profile/u);
+    expect(claimApprovalIssue(evidence({requesterProfile: {exists: false, profileComplete: false}}))).toMatch(new RegExp(`no ${brand.name} profile`, "u"));
     expect(claimApprovalIssue(evidence({organizer: {...evidence().organizer, exists: false}}))).toMatch(/gone/u);
   });
 

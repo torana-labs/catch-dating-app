@@ -1,6 +1,7 @@
 import {websiteCopy} from "@content/generated";
 import type {PublicReviewCardModel} from "../../shared/ui/primitives";
 import type {HostListing, HostListingReview} from "../organizers/types";
+import {brand} from "../../content/brand";
 
 export interface ListingReviewSummary {
   displayRating: number;
@@ -129,8 +130,8 @@ function reviewCardForReview(
     rating: review.rating,
     comment: review.comment,
     verified,
-    verificationLabel: verified ? "Verified Catch attendee" : "Unverified public review",
-    sourceLabel: review.source === "catchEvent" ? "Catch event" : "Public web",
+    verificationLabel: verified ? `Verified ${brand.name} attendee` : "Unverified public review",
+    sourceLabel: review.source === "catchEvent" ? `${brand.name} event` : "Public web",
     ownerResponse: review.ownerResponse ? {
       hostName: review.ownerResponse.hostName,
       message: review.ownerResponse.message,

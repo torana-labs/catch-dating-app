@@ -1,4 +1,5 @@
 import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
+import {BRAND} from "../shared/generated/brand";
 
 export const ADMIN_ROLE_CLAIMS = [
   "admin",
@@ -58,7 +59,7 @@ export function requireAdmin(
   if (!roles.some((role) => allowedRoles.includes(role))) {
     throw new HttpsError(
       "permission-denied",
-      "This account is not authorized for Catch admin."
+      `This account is not authorized for ${BRAND.adminName}.`
     );
   }
 

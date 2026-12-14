@@ -1,4 +1,5 @@
 // @vitest-environment-options {"url":"https://console.example.invalid/operator-session"}
+import {brand} from "@catch/brand";
 import {cleanup, render, screen} from "@testing-library/react";
 import {afterEach, expect, it, vi} from "vitest";
 import {App} from "./App";
@@ -13,7 +14,7 @@ afterEach(cleanup);
 it("routes the export-only view without starting the role-gated Admin workspace or requesting a token", async () => {
   window.history.replaceState({}, "", "/operator-session");
   render(<App />);
-  await screen.findByRole("heading", {name: "Catch operator session"});
+  await screen.findByRole("heading", {name: `${brand.name} operator session`});
   expect(mocks.session).not.toHaveBeenCalled();
   expect(mocks.getIdTokenResult).not.toHaveBeenCalled();
   expect((screen.getByRole("button", {name: "Save my current Google session"}) as HTMLButtonElement).disabled).toBe(true);

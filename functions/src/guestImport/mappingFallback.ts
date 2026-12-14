@@ -17,6 +17,7 @@ import {proposeHostRosterMapping, type HostRosterMappingProposalProvider} from
 import type {ColumnShape} from "./columnShapes";
 import {runAiFallback, type AiFallbackDeps} from
   "../commands/aiFallback/runner";
+import {BRAND} from "../shared/generated/brand";
 
 export interface GuestMappingModelPolicy {
   schemaVersion: 1;
@@ -180,15 +181,15 @@ export function guestMappingProposalProvider(params: {
 }
 
 const GUEST_MAPPING_PROMPT = "You map a guest-list spreadsheet's columns to " +
-  "Catch guest fields. You see only each column's header and the shape of " +
-  "its values (empty, phone-like, email-like, date-like, number, text), " +
-  "never a value. Return the zero-based column index for each field you " +
-  "are sure of and leave out any field you are not; displayName is the " +
+  `${BRAND.name} guest fields. You see only each column's header and the ` +
+  "shape of its values (empty, phone-like, email-like, date-like, number, " +
+  "text), never a value. Return the zero-based column index for each field " +
+  "you are sure of and leave out any field you are not; displayName is the " +
   "guest's name. confidence is how sure you are of the whole mapping.";
 
 const PAST_SALES_MAPPING_PROMPT = "You map a ticket-sales export's " +
-  "columns to Catch fields for a past night's report. You see only each " +
-  "column's header and the shape of its values (empty, phone-like, " +
+  `columns to ${BRAND.name} fields for a past night's report. You see only ` +
+  "each column's header and the shape of its values (empty, phone-like, " +
   "email-like, date-like, number, text), never a value. Return the " +
   "zero-based column index for each field you are sure of and leave out " +
   "any field you are not; displayName is the guest's name, revenueAmount " +

@@ -1,3 +1,4 @@
+import {brand} from "@catch/brand";
 import {cleanup, fireEvent, render, screen, within} from "@testing-library/react";
 import {afterEach, describe, expect, it, vi} from "vitest";
 import {sampleFinanceMonth} from "../api/financeMonthRepository";
@@ -15,8 +16,8 @@ function controller(overrides: Partial<FinanceMonthController> = {}): FinanceMon
 describe("Finance", () => {
   it("states the month line by line, with GST off", () => {
     render(<FinanceScreen controller={controller()} latestMonth="2026-10" onExport={vi.fn()} onOpenBills={vi.fn()} />);
-    expect(screen.getByText("Ticket sales through Catch")).toBeTruthy();
-    expect(screen.getByText("What Catch earned")).toBeTruthy();
+    expect(screen.getByText(`Ticket sales through ${brand.name}`)).toBeTruthy();
+    expect(screen.getByText(`What ${brand.name} earned`)).toBeTruthy();
     expect(screen.getByText("Not registered yet, so bills carry none. Settings → Payments")).toBeTruthy();
   });
 

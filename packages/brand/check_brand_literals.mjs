@@ -33,11 +33,6 @@ const excluded = [
 ];
 const binary = /\.(?:png|jpe?g|gif|webp|avif|ico|icns|svgz|pdf|ttf|otf|woff2?|mp4|mov|lottie|zip|gz|jar|keystore|p12|mobileprovision)$/iu;
 
-// Files where user-facing copy lives; the display name may not be typed there.
-// The ARB and copy/*.json catalogs are managed surfaces instead.
-const copyFiles = [
-  /^website\/src\/content\/.+\.(?:json|ts)$/u,
-];
 
 export function managedFiles(root = repoRoot) {
   const managed = JSON.parse(fs.readFileSync(path.join(packageDir, "managed_surfaces.json"), "utf8"));
@@ -56,8 +51,9 @@ export function rules(record = brand) {
     ...[record.support.phone, record.support.phoneDisplay, record.support.whatsapp].filter(Boolean)
       .filter((value, index, all) => all.indexOf(value) === index)
       .map((value) => ({id: "support-phone", pattern: new RegExp(literal(value), "u"), applies: () => true})),
-    {id: "name-in-copy", pattern: new RegExp(`\\b${escape(record.name)}\\b`, "u"),
-      applies: (file) => copyFiles.some((copy) => copy.test(file))},
+    // The name anywhere outside the record, its generated copies and the
+    // managed surfaces: code, tests, config and website copy all read it.
+    {id: "brand-name", pattern: new RegExp(`(?<![\\w-])${escape(record.name)}(?!\\w)`, "u"), applies: () => true},
   ];
 }
 

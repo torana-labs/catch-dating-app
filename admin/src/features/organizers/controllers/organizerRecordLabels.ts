@@ -1,3 +1,4 @@
+import {brand} from "@catch/brand";
 import {formatInr} from "./organizerMoney";
 import type {
   OrganizerDirectoryRow,
@@ -76,7 +77,7 @@ export function journeyStepCopy(
   case "nominated": return {
     title: who ? `${who} nominated it` : "Nominated",
     subtitle: step.detail?.replace(/^https?:\/\//u, "") ?? null};
-  case "listingBuilt": return {title: "Catch read its pages and built the listing",
+  case "listingBuilt": return {title: `${brand.name} read its pages and built the listing`,
     subtitle: step.detail === null ? null :
       step.detail === "1" ? "1 event found" : `${step.detail} events found`};
   case "approved": return {title: who ? `${who} approved it` : "Approved",
@@ -99,7 +100,7 @@ export function journeyStepCopy(
 
 const channelLabels: Record<NonNullable<OrganizerOverview["growth"]>[
   "channel"], string> = {
-  imported: "Catch found it",
+  imported: `${brand.name} found it`,
   sales_associate: "A sales associate",
   partner: "A partner",
   guest: "A guest",
@@ -129,7 +130,7 @@ const signupSourceLabels: Record<NonNullable<
   googleSearch: "Google search",
   instagramPost: "Instagram post or reel",
   friendOrHost: "A friend or another host",
-  teamOutreach: "Someone from Catch reached out",
+  teamOutreach: `Someone from ${brand.name} reached out`,
   other: "Somewhere else",
 };
 

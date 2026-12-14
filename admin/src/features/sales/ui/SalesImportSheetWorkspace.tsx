@@ -1,3 +1,4 @@
+import {brand} from "@catch/brand";
 import {
   CatchButton, CatchCheckboxInput, CatchEmptyState, CatchField, CatchFilePickerButton, CatchGap, CatchLegacyIcon,
   CatchIndexRow, CatchMetaRow, CatchSection, CatchSheet, CatchLegacyText,
@@ -51,10 +52,10 @@ export function SalesImportSheetWorkspace({applyImport, isSaving, onClose}: {
         {c.rows.length ? <>
           {column("Host name column", "name")}
           {column("Summary column", "summary")}
-          {column("Catch host ID (optional)", "organizerId")}
+          {column(`${brand.name} host ID (optional)`, "organizerId")}
           {column("Past research (optional)", "researchStatus")}
           <CatchLegacyText as="p" variant="supporting">
-            Rows without a Catch host ID wait for identity review. New hosts start as Needs research; past research is kept
+            Rows without a {brand.name} host ID wait for identity review. New hosts start as Needs research; past research is kept
             as history and doesn't qualify anyone. Every column is kept privately, mapped or not.
           </CatchLegacyText>
           {c.batchCount > 1 ? <CatchField recipe="select" title="Batch to review" value={String(c.batch)}

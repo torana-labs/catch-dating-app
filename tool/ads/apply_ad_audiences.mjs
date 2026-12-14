@@ -13,7 +13,7 @@ import {googleAdsApi} from "./apply_google_campaigns.mjs";
 // lead form and Page/Instagram engagement) and Google remarketing lists from
 // the Google tag. It is create-only: an audience whose name already exists is
 // left exactly as it is, and nothing is ever deleted, so the host list the
-// Functions maintain ("Catch | Active hosts") is never touched. Google lists
+// Functions maintain ("<brand> | Active hosts") is never touched. Google lists
 // are attached to the named search campaign for observation only, so they
 // never narrow who sees the ads. The default run reads both accounts and
 // prints the plan without making anything. Tokens come from the same places
@@ -29,7 +29,7 @@ const META_SOURCES = {
   page: {maxDays: 365},
 };
 const metaId = (value) => typeof value === "string" && /^[0-9]{5,20}$/.test(value);
-const named = (value) => typeof value === "string" && value.startsWith("Catch | ") && value.length <= 100;
+const named = (value) => typeof value === "string" && value.startsWith(`${brand.name} | `) && value.length <= 100;
 
 export function loadAdAudiences(file = POLICY_PATH) {
   const policy = JSON.parse(fs.readFileSync(file, "utf8"));
@@ -41,7 +41,7 @@ export function loadAdAudiences(file = POLICY_PATH) {
   if (!/^[0-9]{10}$/.test(google.customerId ?? "")) throw new Error("google.customerId must be a 10-digit id.");
   const names = new Set();
   const unique = (where, name) => {
-    if (!named(name)) throw new Error(`${where} must be named "Catch | ..." (at most 100 characters).`);
+    if (!named(name)) throw new Error(`${where} must be named "${brand.name} | ..." (at most 100 characters).`);
     if (names.has(name)) throw new Error(`${where} "${name}" is declared twice.`);
     names.add(name);
   };

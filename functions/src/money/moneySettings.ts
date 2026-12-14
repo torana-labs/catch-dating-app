@@ -29,6 +29,7 @@ import {
 } from "../platform/callables/callable";
 import {adminRoles} from "../platform/callables/policies";
 import type {AdminContext} from "../platform/adminAuth";
+import {BRAND} from "../shared/generated/brand";
 
 export const moneySettingsCollection = "moneySettings";
 export const moneySettingsId = "platform";
@@ -53,7 +54,7 @@ export async function readMoneySettings(db: Db, tx?: Tx):
   const data = snap.data();
   if (!validateMoneySettingsDocument(data)) {
     throw new HttpsError("failed-precondition",
-      "Catch's money settings are not valid. Save them again.");
+      `${BRAND.name}'s money settings are not valid. Save them again.`);
   }
   return {settings: data.settings, stored: data};
 }

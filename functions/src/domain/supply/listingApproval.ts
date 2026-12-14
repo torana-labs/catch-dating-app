@@ -27,6 +27,7 @@ import {newSalesAccount} from "../../admin/sales/account";
 import type {SalesActivity, SalesOpportunity, SalesTask} from "../../admin/sales/types";
 import {growthFactsCollection, listingChannel, newGrowthFacts} from "../../growth/organizerGrowthFacts";
 import {checkListingSuppression, suppressionModule} from "../../listingSuppressions/registry";
+import {BRAND} from "../../shared/generated/brand";
 
 const curationCollection = "organizerIntakeCurationDecisions";
 const reviewDecisionCollection = "organizerIntakeReviewDecisions";
@@ -177,7 +178,7 @@ export async function approveListing(deps: ListingApprovalDeps, approver: Listin
         assertProgrammaticListingChecklist(approver.checklist);
       }
     } else if (data.cohortId !== undefined) {
-      throw new HttpsError("invalid-argument", "A cohort is only for a listing Catch sourced (a nomination or discovery).");
+      throw new HttpsError("invalid-argument", `A cohort is only for a listing ${BRAND.name} sourced (a nomination or discovery).`);
     }
     formats = data.formats ?? (programmatic ? formatsForListingCategories(listing.categories) : []);
     salesRecords = approver.salesRecords ?? data.cohortId === undefined;

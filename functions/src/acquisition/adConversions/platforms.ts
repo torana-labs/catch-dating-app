@@ -1,6 +1,7 @@
 import {HOST_META_EVENTS_URL} from "../metaSender";
 import type {Delivery, SendOutcome} from "./deliveries";
 import {sha256Hex} from "./hostConversions";
+import {BRAND} from "../../shared/generated/brand";
 
 /** Fixed Catch destinations named in docs/ads_conversion_spec.md. */
 export const GOOGLE_ADS_CUSTOMER_ID = "1016806229";
@@ -45,7 +46,7 @@ export function metaEvent(delivery: Delivery) {
     custom_data: {
       content_category: "host",
       ...(delivery.metaLeadId ?
-        {event_source: "crm", lead_event_source: "Catch"} : {}),
+        {event_source: "crm", lead_event_source: BRAND.name} : {}),
       ...(delivery.valueMinor !== null ? {
         value: delivery.valueMinor / 100, currency: delivery.currency,
       } : {}),

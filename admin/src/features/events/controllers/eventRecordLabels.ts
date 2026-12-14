@@ -1,3 +1,4 @@
+import {brand} from "@catch/brand";
 import type {EventDirectoryRow} from "../api/eventDirectoryRepository";
 
 export type RecordTone = "success" | "warning" | "danger" | "info" |
@@ -21,7 +22,7 @@ const platformLabels: Record<NonNullable<EventDirectoryRow["platform"]>,
 export function eventSourceLabel(
   row: Pick<EventDirectoryRow, "source" | "platform">
 ): {label: string; tone: "brand" | "neutral"} {
-  if (row.source === "catch") return {label: "Catch", tone: "brand"};
+  if (row.source === "catch") return {label: brand.name, tone: "brand"};
   return {
     label: row.platform ? platformLabels[row.platform] : "Imported",
     tone: "neutral",
@@ -32,7 +33,7 @@ export function eventSourceLabel(
 export function eventOriginLabel(
   row: Pick<EventDirectoryRow, "source" | "platform">
 ): string {
-  return row.source === "catch" ? "Made in Catch" :
+  return row.source === "catch" ? `Made in ${brand.name}` :
     `From ${eventSourceLabel(row).label}`;
 }
 

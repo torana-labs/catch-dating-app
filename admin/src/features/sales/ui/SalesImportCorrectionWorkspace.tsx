@@ -1,3 +1,4 @@
+import {brand} from "@catch/brand";
 import {
   CatchButton, CatchCheckboxInput, CatchEmptyState, CatchField, CatchGap, CatchIndexRow, CatchSection, CatchSheet, CatchLegacyText,
 } from "@catch/web-ui";
@@ -40,7 +41,7 @@ export function SalesImportCorrectionWorkspace({applyCorrection, group, isSaving
         {plan?.alreadyCompensated ? <CatchLegacyText as="p" variant="supporting" role="status">
           This host is already corrected. Refresh their Sales record to see where it stands.</CatchLegacyText> : null}
         {plan?.mode === "archive_companion" && !plan.alreadyCompensated ? <CatchLegacyText as="p" variant="supporting">
-          This archives the host's untouched private Sales record and holds outreach. The Catch organizer and the import's
+          This archives the host's untouched private Sales record and holds outreach. The {brand.name} organizer and the import's
           evidence remain.</CatchLegacyText> : null}
         {plan?.mode === "remove_cohorts" && !plan.alreadyCompensated ? <CatchLegacyText as="p" variant="supporting">
           Only the cohorts this import added will be removed: {plan.cohortIdsRemoved.join(", ")}. Later work on the host

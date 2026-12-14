@@ -52,7 +52,7 @@ export function loadMetaCampaigns(file = POLICY_PATH, catalog = readMarketCatalo
   const forms = new Map();
   for (const form of policy.leadForms ?? []) {
     const where = `lead form "${form.name}"`;
-    if (!form.name?.startsWith("Catch Host |")) throw new Error(`${where} must be named "Catch Host | ...".`);
+    if (!form.name?.startsWith(`${brand.stores.hostAppName} |`)) throw new Error(`${where} must be named "${brand.stores.hostAppName} | ...".`);
     if (forms.has(form.name)) throw new Error(`${where} is declared twice.`);
     forms.set(form.name, form);
     limit(where, "intro title", form.introTitle, 60);
@@ -288,7 +288,7 @@ export async function planMetaCampaigns({policy, api, render = renderFeedImage})
     formIds = new Map((forms.data ?? []).filter((form) => form.status === "ACTIVE")
       .map((form) => [form.name, form.id]));
   }
-  // Exclusions are named audiences Catch maintains (the daily host list). One
+  // Exclusions are named audiences the product maintains (the daily host list). One
   // that does not exist yet is skipped with a note, never a blocker: it is
   // created by its own job and added on the next run after that.
   const audiences = await api.get(`${act}/customaudiences`, {fields: "id,name", limit: "200"});

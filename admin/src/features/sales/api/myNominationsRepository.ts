@@ -1,3 +1,4 @@
+import {brand} from "@catch/brand";
 import {httpsCallable} from "firebase/functions";
 import type {AdminListMyNominationsCallablePayload} from
   "../../../generated/contracts/adminListMyNominationsCallablePayload";
@@ -28,7 +29,7 @@ const sampleNow = Date.parse("2026-10-31T12:00:00.000Z");
 const at = (hours: number) => new Date(sampleNow - hours * 3_600_000).toISOString();
 
 export const sampleNominations: MyNomination[] = [
-  {itemId: "supply-saffron-table", type: "stuck", title: "Saffron Table", subtitle: "Instagram asked to sign in, so Catch could not read the page.",
+  {itemId: "supply-saffron-table", type: "stuck", title: "Saffron Table", subtitle: `Instagram asked to sign in, so ${brand.name} could not read the page.`,
     city: "mumbai", state: {code: "needs_person", label: "Stuck: page needs sign-in", tone: "danger"}, status: "waiting",
     sentAt: at(4), updatedAt: at(4), doneAt: null},
   {itemId: "supply-tiny-orbit", type: "listing", title: "Tiny Orbit", subtitle: "https://tinyorbit.example", city: "mumbai",

@@ -23,7 +23,7 @@
 	<key>LSMinimumSystemVersion</key>
 	<string>$(MACOSX_DEPLOYMENT_TARGET)</string>
 	<key>NSCameraUsageDescription</key>
-	<string>Catch uses the camera to scan host QR codes for event check-in.</string>
+	<string>Outmore uses the camera to scan host QR codes for event check-in.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>This app needs access to your photo library so you can upload profile photos.</string>
 	<key>NSHumanReadableCopyright</key>

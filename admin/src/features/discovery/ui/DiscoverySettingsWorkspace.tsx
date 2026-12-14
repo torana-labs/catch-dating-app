@@ -1,3 +1,4 @@
+import {brand} from "@catch/brand";
 import {
   CatchButton,
   CatchField,
@@ -33,15 +34,15 @@ const SURFACES: ReadonlyArray<{key: DiscoverySurface; title: string;
   {key: "cityOrganizers", title: "City pages and Explore's organisers tab",
     subtitle: "The organisers listed for each city"},
   {key: "plans", title: "Their plans in “This week” and Explore",
-    subtitle: "Plans you can't book on Catch link out to the organiser"},
+    subtitle: `Plans you can't book on ${brand.name} link out to the organiser`},
   {key: "totals", title: "City and format totals",
     subtitle: "Counts like 8 organisers in Indore, and when a format page " +
       "is indexed"},
 ];
 
 const AUDIENCES: ReadonlyArray<{key: DiscoveryAudience; label: string}> = [
-  {key: "onCatch", label: "On Catch"},
-  {key: "notOnCatch", label: "Not on Catch yet"},
+  {key: "onCatch", label: `On ${brand.name}`},
+  {key: "notOnCatch", label: `Not on ${brand.name} yet`},
 ];
 
 const changedAt = new Intl.DateTimeFormat("en-IN", {day: "numeric",
@@ -187,7 +188,7 @@ export function DiscoverySettingsWorkspace({
       />
       <CatchGap size="section">
         <CatchLegacyText as="p" variant="bodyM">
-          Where organisers appear, by whether they run their page on Catch. A
+          Where organisers appear, by whether they run their page on {brand.name}. A
           single organiser&apos;s page can still be hidden on its own page; it
           can never show somewhere these rules hide it.
         </CatchLegacyText>
@@ -212,16 +213,16 @@ export function DiscoverySettingsWorkspace({
               rowKey="key" rows={rows} />
           )}
           <Supporting>
-            On Catch means the organiser has claimed or verified their page.
-            Not on Catch yet means their page is unclaimed or a claim is
+            On {brand.name} means the organiser has claimed or verified their page.
+            Not on {brand.name} yet means their page is unclaimed or a claim is
             pending.
           </Supporting>
           <Supporting>
             Their organiser page and organiser search always include
-            organisers not on Catch yet, so they can claim their page.
+            organisers not on {brand.name} yet, so they can claim their page.
           </Supporting>
           <Supporting>
-            Search engines and the Catch app are set on each organiser&apos;s
+            Search engines and the {brand.name} app are set on each organiser&apos;s
             page.
           </Supporting>
         </Section>

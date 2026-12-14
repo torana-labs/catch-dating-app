@@ -12,6 +12,7 @@ import {rcsEndpointId, rcsPhoneHash} from "./rcsProtocol";
 import {RcsSubscription, rcsSubscriptionId} from "./rcsSubscriptions";
 import {EVENT_ASSISTANCE_CONSENT_RECEIPTS, EVENT_ASSISTANCE_PERMISSIONS} from
   "./messageConsentCollections";
+import {BRAND} from "../../shared/generated/brand";
 
 export type {Permission, ConsentReceipt};
 export const rcsConsentCollections = {
@@ -21,9 +22,9 @@ export const rcsConsentCollections = {
 } as const;
 export const RCS_CONSENT_VERSION = "catch-event-service-rcs-v1";
 export const RCS_CONSENT_TEXT =
-  "Receive RCS messages from the Catch sender shown here about joining, " +
-  "changes and follow-up for this event, until 24 hours after it ends. " +
-  "I can turn them off here or reply STOP in the conversation.";
+  `Receive RCS messages from the ${BRAND.name} sender shown here about ` +
+  "joining, changes and follow-up for this event, until 24 hours after it " +
+  "ends. I can turn them off here or reply STOP in the conversation.";
 export const RCS_CONSENT_HASH = operationContentHash([
   RCS_CONSENT_VERSION, RCS_CONSENT_TEXT,
 ]);

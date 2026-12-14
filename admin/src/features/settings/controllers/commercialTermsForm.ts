@@ -1,3 +1,4 @@
+import {brand} from "@catch/brand";
 import type {CommercialTerms} from "../../../generated/contracts/commercialTerms";
 import type {CommercialTermsOverride} from
   "../../../generated/contracts/commercialTermsOverride";
@@ -49,7 +50,7 @@ const taxOptions = [
 ] as const;
 const bearerOptions = [
   {value: "host", label: "The host"},
-  {value: "platform", label: "Catch"},
+  {value: "platform", label: brand.name},
 ] as const;
 const countsOptions = [
   {value: "yes", label: "Counts toward commission"},
@@ -68,7 +69,7 @@ export const termsFields: readonly TermsField[] = [
     options: baseOptions},
   {id: "taxTreatment", label: "GST", group: "Commission", kind: "choice",
     options: taxOptions,
-    helperText: "Before GST adds GST on top when Catch charges it."},
+    helperText: `Before GST adds GST on top when ${brand.name} charges it.`},
   {id: "trialDays", label: "Trial", group: "Trial and tools-only fee",
     kind: "days", helperText: "Days from the host's first event."},
   {id: "toolsOnlyFee", label: "Tools-only fee", group:
@@ -81,7 +82,7 @@ export const termsFields: readonly TermsField[] = [
       termsPurposeLabels[purpose], kind: "choice", options: countsOptions},
     {id: `${purpose}.atSource`, label: "Fee deducted at source", group:
       termsPurposeLabels[purpose], kind: "percent",
-    helperText: "Only when Catch splits the payment. Use 0 for none."},
+    helperText: `Only when ${brand.name} splits the payment. Use 0 for none.`},
   ]),
 ];
 

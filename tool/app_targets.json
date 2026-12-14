@@ -2,7 +2,7 @@
   "$schema": "catch.app-targets/v1",
   "schemaVersion": 1,
   "logicalName": "catch-installable-app-targets",
-  "reason": "Catch ships Consumer and Host as independent store products. Their runtime composition, native identity, Firebase registration, capabilities, links, force-update policy, and release ownership must resolve from one checked contract.",
+  "reason": "Outmore ships Consumer and Host as independent store products. Their runtime composition, native identity, Firebase registration, capabilities, links, force-update policy, and release ownership must resolve from one checked contract.",
   "appleNativeDependencies": {
     "firebaseCoreFlutterVersion": "4.15.2",
     "cloudFirestoreFlutterVersion": "6.10.2",

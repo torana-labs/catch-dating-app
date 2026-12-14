@@ -7,6 +7,7 @@ import {validateEventAssistanceSmsConsentReceiptDocument} from
 import {operationContentHash} from "../../operations/durableActions";
 import {EVENT_ASSISTANCE_CONSENT_RECEIPTS} from
   "./messageConsentCollections";
+import {BRAND} from "../../shared/generated/brand";
 
 export type {ConsentReceipt};
 // Stable Catch identity; rotating provider credentials never changes consent.
@@ -14,8 +15,9 @@ export const CATCH_EVENT_SMS_SENDER_ID = "catch-event-sms";
 export const SMS_CONSENT_RECEIPTS = EVENT_ASSISTANCE_CONSENT_RECEIPTS;
 export const SMS_CONSENT_VERSION = "catch-event-service-sms-v1";
 export const SMS_CONSENT_TEXT =
-  "Receive text messages from Catch about joining, changes and follow-up " +
-  "for this event, until 24 hours after it ends. I can turn them off here.";
+  `Receive text messages from ${BRAND.name} about joining, changes and ` +
+  "follow-up for this event, until 24 hours after it ends. I can turn them " +
+  "off here.";
 export const SMS_CONSENT_HASH = operationContentHash([
   SMS_CONSENT_VERSION, SMS_CONSENT_TEXT,
 ]);
