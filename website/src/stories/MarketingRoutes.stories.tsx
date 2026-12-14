@@ -1,7 +1,4 @@
 import type {Meta, StoryObj} from "@storybook/react-vite";
-import {CatchField, CatchGap} from "@catch/web-ui";
-import {activePhoneCountry} from "../content/markets";
-import {phoneFieldCopy} from "../content/phoneField";
 import {consumerHomeStoryListings} from "./fixtures/consumerHome";
 import {publicEventListingsContext} from "../features/organizers/usePublicEventListingsController";
 import {MemoryRouter} from "react-router";
@@ -23,23 +20,9 @@ import {WebsiteQueryProvider} from "../shared/query/queryClient";
 import {PageShell} from "../shared/site";
 import {bareEventPage, fullEventPage, importedEventPage} from "./fixtures/eventPages";
 import {organizerListingAt} from "./fixtures/demoWorldListing";
-import {demoEventId, demoEventName, eventTimesMillis, venueLabel} from "./fixtures/demoWorld";
 import type {EventPageData} from "../features/events/eventPageModel";
-import {eventRuntimeCopy} from "../content/eventRuntime";
-import {
-  Button,
-  EventRuntimeFrame,
-  EventRuntimeKicker,
-  EventRuntimeLive,
-  EventRuntimeLiveHeader,
-  EventRuntimePanel,
-  EventRuntimeStageMarquee,
-  Form,
-} from "../shared/ui/primitives";
-import {
-  deriveEventRuntimeMarqueeParticles,
-  eventRuntimeVisualAssetPath,
-} from "../features/eventRuntime/eventRuntimeMotion";
+import {EventRuntimeView} from "../features/eventRuntime/EventRuntimePage";
+import {eventRuntimePhoneEntry} from "./fixtures/eventRuntimePhoneEntry";
 
 const generatedOrganizerListing = requireListing("moonmoth");
 // Synthetic, Storybook-only review permissions to exercise the populated public state.
@@ -110,80 +93,7 @@ export const EventRuntime: Story = {
   },
   render: () => (
     <PageShell pageClassName="event-runtime-page">
-      <EventRuntimeFrame
-        brandLabel={eventRuntimeCopy.brand}
-        brandWord={eventRuntimeCopy.brandWord}
-        eventTitle={demoEventName}
-      >
-        <EventRuntimePanel
-          body={eventRuntimeCopy.phoneBody}
-          kicker={eventRuntimeCopy.phoneKicker}
-          title={eventRuntimeCopy.phoneTitle}
-        >
-          <Form onSubmit={(event) => event.preventDefault()}><CatchGap size="formField">
-            <CatchField
-              recipe="phone"
-              copy={phoneFieldCopy}
-              countryCode={activePhoneCountry}
-              id="storybook-event-runtime-phone"
-              title={eventRuntimeCopy.phoneLabel}
-              inputHint={eventRuntimeCopy.phonePlaceholder}
-            />
-            <Button type="submit">{eventRuntimeCopy.sendCode}</Button>
-          </CatchGap></Form>
-        </EventRuntimePanel>
-      </EventRuntimeFrame>
-    </PageShell>
-  ),
-};
-
-export const EventRuntimeShells: Story = {
-  name: "Event runtime shells",
-  parameters: {
-    a11y: {test: "error"},
-    catchComponent: {
-      id: "shared_event_runtime_shells",
-      routeIds: ["event_assistance", "sales_demo"],
-      states: ["phone-entry", "live-module-shell"],
-    },
-  },
-  render: EventRuntime.render,
-};
-
-export const EventRuntimeMotionParity: Story = {
-  name: "Event runtime motion parity · anticipation midpoint",
-  parameters: {
-    a11y: {test: "error"},
-  },
-  render: () => (
-    <PageShell pageClassName="event-runtime-page">
-      <EventRuntimeFrame
-        brandLabel={eventRuntimeCopy.brand}
-        brandWord={eventRuntimeCopy.brandWord}
-        eventTitle="Event parity 2026"
-      >
-        <EventRuntimeLive
-          activityId="tennis"
-          background={(
-            <EventRuntimeStageMarquee
-              participantCount={24}
-              particles={deriveEventRuntimeMarqueeParticles(2_263_797_243, 72)}
-              phase="anticipation"
-              phaseProgress={0.5}
-              seedAngleTurns={2_263_797_243 / 0x1_0000_0000}
-              stageSource={eventRuntimeVisualAssetPath("pulse")}
-              sunriseSource={eventRuntimeVisualAssetPath("sunrise")}
-              tickProgress={0}
-            />
-          )}
-        >
-          <EventRuntimeLiveHeader badge={null}>
-            <EventRuntimeKicker>Live reveal</EventRuntimeKicker>
-            <h1>The room is watching together</h1>
-            <p>Everyone here sees this same server-clocked moment.</p>
-          </EventRuntimeLiveHeader>
-        </EventRuntimeLive>
-      </EventRuntimeFrame>
+      <EventRuntimeView controller={eventRuntimePhoneEntry} />
     </PageShell>
   ),
 };
