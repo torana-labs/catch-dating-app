@@ -1,3 +1,4 @@
+import {brand} from "@catch/brand";
 import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
 import {useCallback, useState} from "react";
 import type {CommercialTerms} from "../../../generated/contracts/commercialTerms";
@@ -229,7 +230,7 @@ export function useCommercialTermsController({
         onError(messageFromError(error, "These terms could not be saved."));
       } else {
         updateEditor((current) => ({...current, unconfirmed: payload}));
-        onError("The save may not have reached Catch. Retry the same save; " +
+        onError(`The save may not have reached ${brand.name}. Retry the same save; ` +
           "it is applied once even if the first one arrived.");
       }
       return false;

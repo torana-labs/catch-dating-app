@@ -5,6 +5,7 @@ import {grantSecret, guestSecretHash} from "./guestLinkTokens";
 import type {GuestLinkSigningKeys} from
   "../../platform/guestLinkSigningKeys";
 import {RcsConfig, RcsContentInput} from "./rcsProtocol";
+import {BRAND} from "../../shared/generated/brand";
 
 export const rcsTestNow = Date.parse("2026-09-08T10:00:00Z");
 export const rcsTestAttemptId = "attempt:" + "a".repeat(64);
@@ -14,7 +15,7 @@ export const rcsTestKeys: GuestLinkSigningKeys = {
 
 export function rcsTestConfig(): RcsConfig {
   return {schemaVersion: 1, senderId: "fixture-rcs", revision: 1,
-    displayName: "Catch event updates",
+    displayName: `${BRAND.name} event updates`,
     provider: "googleRbm", senderIdentity: "catchPlatform",
     agentId: "fixture-agent@rbm.goog", region: "asia", status: "ready",
     credentialVersion: "projects/fixture/secrets/rcs/versions/1",

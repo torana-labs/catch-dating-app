@@ -1,3 +1,4 @@
+import {brand} from "@catch/brand";
 import type {Growth, NominatorRow} from "../api/growthRepository";
 
 export type GrowthChannel = Growth["channels"][number]["channel"];
@@ -31,7 +32,7 @@ export const signupSourceLabels: Record<GrowthSignupSource, string> = {
   googleSearch: "Google search",
   instagramPost: "Instagram post or reel",
   friendOrHost: "A friend or another host",
-  teamOutreach: "Someone from Catch reached out",
+  teamOutreach: `Someone from ${brand.name} reached out`,
   other: "Somewhere else",
 };
 

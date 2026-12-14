@@ -1,3 +1,4 @@
+import {brand} from "@catch/brand";
 import {httpsCallable} from "firebase/functions";
 import type {AdminListSupplyIntakePoliciesCallableResponse} from
   "../../../../generated/contracts/adminListSupplyIntakePoliciesCallableResponse";
@@ -12,7 +13,7 @@ export type SupplyIntakePolicyDecision = Pick<AdminDecideOrganizerPolicyGapPaylo
   "checklist">;
 
 const samplePolicies: SupplyIntakePolicies = {policies: [{gapId: "on_demand_page_fetch_policy",
-  label: "Read the pages a nomination names", enables: "Catch fetches the public pages a nomination gives.",
+  label: "Read the pages a nomination names", enables: `${brand.name} fetches the public pages a nomination gives.`,
   configPath: "operations/src/workflows/supply-intake/config/acquisition_policy.json (pageFetch)",
   decisionId: "policy-on-demand-page-fetch-policy", decision: null, enabled: false, configCitesDecision: false,
   limits: [{label: "Pages per nomination", value: 0}, {label: "Pages per month", value: 0}]}]};

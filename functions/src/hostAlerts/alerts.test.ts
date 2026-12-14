@@ -55,7 +55,7 @@ test("support alert names the sender and links to the conversation", () => {
   kind: "existing"});
   assert.equal(later?.kind, "supportReturn");
   assert.notEqual(later?.alertId, alert.alertId);
-  assert.equal(later?.sender, "A Catch host (no name on file)");
+  assert.equal(later?.sender, `A ${BRAND.name} host (no name on file)`);
   assert.equal([...later!.preview].length, PREVIEW_LIMIT);
   assert.ok(later?.preview.endsWith("…"));
   assert.equal(supportAlert({conversationId: "bad", messageId: "src-x",

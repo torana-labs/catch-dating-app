@@ -33,6 +33,7 @@ import type {CatchTextSender} from "./autoReply";
 import {CATCH_ENDPOINT_STOPS, CATCH_RECEIPTS} from "./whatsappEndpointStops";
 import {catchEndpointHash, catchReplyHash, catchStopId} from
   "./whatsappReply";
+import {BRAND} from "../shared/generated/brand";
 
 // Staff replies from Admin → Support to a WhatsApp conversation, sent as a
 // free-form text from Catch's own number. One request id is one send: the
@@ -93,7 +94,8 @@ function refusal(error: SupportReplyRefused): HttpsError {
     return new HttpsError("not-found", "Conversation not found.");
   case "notWhatsapp":
     return new HttpsError("failed-precondition",
-      "Only WhatsApp conversations can be answered from Catch's number.");
+      `Only WhatsApp conversations can be answered from ${BRAND.name}'s ` +
+        "number.");
   case "conflict":
     return new HttpsError("already-exists",
       "That request was already used for a different reply.");
@@ -108,21 +110,22 @@ function refusal(error: SupportReplyRefused): HttpsError {
         "WhatsApp refused the reply, so it was not sent.");
   case "unknown":
     return new HttpsError("unavailable",
-      "Catch couldn't confirm whether WhatsApp got this reply. Check the " +
-        "conversation before sending it again.");
+      `${BRAND.name} couldn't confirm whether WhatsApp got this reply. Check ` +
+        "the conversation before sending it again.");
   case "switchedOff":
     return new HttpsError("failed-precondition",
-      "Sending from Catch's WhatsApp number is switched off.");
+      `Sending from ${BRAND.name}'s WhatsApp number is switched off.`);
   case "stopped":
     return new HttpsError("failed-precondition",
-      "They asked Catch to stop messaging them, so Catch can't reply.");
+      `They asked ${BRAND.name} to stop messaging them, so ${BRAND.name} ` +
+        "can't reply.");
   case "noInboundMessage":
   case "windowClosed":
     // The seam for approved template messages, which WhatsApp allows
     // outside the window. Not built: only free-form replies are sent.
     return new HttpsError("failed-precondition",
       "WhatsApp only allows a reply within 24 hours of their last " +
-        "message. Catch can reply once they write again.");
+        `message. ${BRAND.name} can reply once they write again.`);
   }
 }
 
@@ -194,7 +197,7 @@ export async function sendSupportConversationReply(
   }
   if (!send) {
     throw new HttpsError("unavailable",
-      "Catch's WhatsApp sender isn't set up in this environment.");
+      `${BRAND.name}'s WhatsApp sender isn't set up in this environment.`);
   }
 
   let claimed: Awaited<ReturnType<typeof claimSupportWhatsappReply>>;

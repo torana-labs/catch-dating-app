@@ -1,3 +1,4 @@
+import {brand} from "@catch/brand";
 import {CatchButton, CatchCheckboxInput, CatchEmptyState, CatchField, CatchGap, CatchIndexRow, CatchMetaRow, CatchSection, CatchLegacyText} from "@catch/web-ui";
 import {useEffect, useLayoutEffect, useRef, useState} from "react";
 import {dataMode} from "../../../shared/api/dataMode";
@@ -329,7 +330,7 @@ function WordingPanel({c, isAdminOwner}: {c: Controller; isAdminOwner: boolean})
       {isAdminOwner ? <>
         <CatchLegacyText as="h3" variant="sectionTitle">Prepare an exact sentence for review</CatchLegacyText>
         <CatchField recipe="select" title="Sentence purpose" value={kind} onChanged={(value) => setKind((value ?? "") as typeof kind)}
-          {...selectChoices([{value: "observation", label: "Host observation"}, {value: "capability", label: "Catch capability"},
+          {...selectChoices([{value: "observation", label: "Host observation"}, {value: "capability", label: `${brand.name} capability`},
             {value: "reference", label: "Private reference"}, {value: "cta", label: "Question or next step"}])} />
         <CatchField recipe="input" title="Exact wording" maxLines={3} value={wording} onChanged={setWording} />
         <CatchField recipe="select" title="Reviewed evidence on this page" value={evidenceId} onChanged={(value) => setEvidenceId(value ?? "")}

@@ -162,8 +162,8 @@ export function supportAlert(input: {
     detail: input.kind === "new" ? "New conversation" :
       "First message from them in over 4 hours",
     sender: text(thread.displayName) ??
-      (audience === "organizer" ? "A Catch host (no name on file)" :
-        audience === "guest" ? "A Catch member (no name on file)" :
+      (audience === "organizer" ? `A ${BRAND.name} host (no name on file)` :
+        audience === "guest" ? `A ${BRAND.name} member (no name on file)` :
           "New contact (no name on file)"),
     channel,
     preview: clip(body, PREVIEW_LIMIT),

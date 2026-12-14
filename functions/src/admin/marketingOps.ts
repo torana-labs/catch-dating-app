@@ -23,6 +23,7 @@ import {
 } from
   "../shared/generated/validators/adminRecordMarketingReviewDecisionInput";
 import {validateCallableWithAjv} from "../shared/validation";
+import {BRAND} from "../shared/generated/brand";
 
 const marketingOpsRoles = ["admin", "adminOwner", "support"] as const;
 const decisionCollection = "marketingReviewDecisions";
@@ -435,8 +436,8 @@ function assertDecisionAllowed(
   if (!checklist.noCatchHostingImplied) {
     throw new HttpsError(
       "failed-precondition",
-      "Approval requires confirming the copy does not imply Catch hosts " +
-        "third-party events."
+      `Approval requires confirming the copy does not imply ${BRAND.name} ` +
+        "hosts third-party events."
     );
   }
   if (data.targetType === "event_candidate" &&
@@ -548,7 +549,7 @@ function buildMarketingContentDraft(
       autoPosting: false,
     },
     brandContract: {
-      logo: "Catch _",
+      logo: `${BRAND.name} _`,
       headlineFont: "Archivo",
       labelFont: "IBM Plex Mono",
       bodyFont: "SF Pro Text",
@@ -726,8 +727,8 @@ function buildEventDraftSlides(
     id: "cta",
     role: "cta",
     headline: "Know a plan we should review?",
-    body: "Send it through organizer intake. Catch only promotes sourced " +
-      "events after human review.",
+    body: `Send it through organizer intake. ${BRAND.name} only promotes ` +
+      "sourced events after human review.",
     image: null,
   });
   return slides;
@@ -749,8 +750,8 @@ function buildFeatureDraftSlides(
     {
       id: "cover",
       role: "cover",
-      headline: "Four things that make a night with Catch different.",
-      body: "A short tour of what makes Catch different, built from " +
+      headline: `Four things that make a night with ${BRAND.name} different.`,
+      body: `A short tour of what makes ${BRAND.name} different, built from ` +
         "approved app screenshots.",
       image: null,
     },
@@ -770,7 +771,7 @@ function buildFeatureDraftSlides(
   slides.push({
     id: "cta",
     role: "cta",
-    headline: "Update Catch to try it.",
+    headline: `Update ${BRAND.name} to try it.`,
     body: "Feature explainers use approved product screenshots and reviewed " +
       "copy before export.",
     image: null,
@@ -795,7 +796,7 @@ function captureImage(
     webPath: stringValue(capture.webPath) ?? null,
     fileName: `${stringValue(capture.id) ?? "app-capture"}.png`,
     altText: stringValue(capture.alt) ?? "",
-    credit: "Catch deterministic app screenshot pipeline",
+    credit: `${BRAND.name} deterministic app screenshot pipeline`,
     fit: "contain",
   };
 }
@@ -843,7 +844,8 @@ function eventDraftCaption(
     `${city} plans this week, checked before public use.`,
     ...items,
     "",
-    "Catch is not the host for third-party events unless explicitly stated.",
+    `${BRAND.name} is not the host for third-party events unless explicitly ` +
+      "stated.",
   ].join("\n");
 }
 
@@ -853,7 +855,7 @@ function eventDraftCaption(
  */
 function featureDraftCaption(): string {
   return [
-    "A quick product tour from approved Catch screenshots.",
+    `A quick product tour from approved ${BRAND.name} screenshots.`,
     "Review copy and screenshot rights before marking export ready.",
   ].join("\n");
 }

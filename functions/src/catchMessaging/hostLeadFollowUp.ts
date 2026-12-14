@@ -29,6 +29,7 @@ import {supportRepliesConfigured, type SupportConversationReplyConfig} from
   "./supportConversationReply";
 import {CATCH_ENDPOINT_STOPS} from "./whatsappEndpointStops";
 import {catchEndpointHash, catchReplyHash, catchStopId} from "./whatsappReply";
+import {BRAND} from "../shared/generated/brand";
 
 // Staff send the approved host_lead_follow_up template to a host lead from
 // the Admin inbox ("Hi {{1}}, thanks for asking about Catch Host, and sorry
@@ -86,8 +87,8 @@ function dayLabel(millis: number): string {
 function refusal(error: SupportReplyRefused): HttpsError {
   switch (error.reason) {
   case "stopped":
-    return failed("They asked Catch to stop messaging them, so Catch " +
-      "can't send the follow-up.");
+    return failed(`They asked ${BRAND.name} to stop messaging them, so ` +
+      `${BRAND.name} can't send the follow-up.`);
   case "conflict":
     return new HttpsError("already-exists",
       "That request was already used for a different send.");
@@ -96,11 +97,12 @@ function refusal(error: SupportReplyRefused): HttpsError {
   case "failed":
     return failed("WhatsApp refused the follow-up, so it was not sent.");
   case "unknown":
-    return new HttpsError("unavailable", "Catch couldn't confirm whether " +
-      "WhatsApp got this follow-up. Check their Support thread before " +
-      "sending it again.");
+    return new HttpsError("unavailable", `${BRAND.name} couldn't confirm ` +
+      "whether WhatsApp got this follow-up. Check their Support thread " +
+      "before sending it again.");
   default:
-    return failed("Sending from Catch's WhatsApp number is switched off.");
+    return failed(`Sending from ${BRAND.name}'s WhatsApp number is ` +
+      "switched off.");
   }
 }
 
@@ -142,7 +144,7 @@ export async function sendHostLeadFollowUp(request: CallableRequest<unknown>,
   if (!phone) throw failed("This lead has no WhatsApp number.");
   if (!hostLead) {
     throw failed("The follow-up is for people asking about running " +
-      "events on Catch, which this lead isn't.");
+      `events on ${BRAND.name}, which this lead isn't.`);
   }
   if (intent.status !== "needs_identity_review") {
     throw failed("This lead is already linked or dismissed.");
@@ -156,7 +158,7 @@ export async function sendHostLeadFollowUp(request: CallableRequest<unknown>,
   }
   if (!send) {
     throw new HttpsError("unavailable",
-      "Catch's WhatsApp sender isn't set up in this environment.");
+      `${BRAND.name}'s WhatsApp sender isn't set up in this environment.`);
   }
 
   const template = CATCH_TEMPLATES.host_lead_follow_up;
@@ -250,7 +252,7 @@ export function assertFollowUpAllowed(facts: {
   if (earlier !== undefined &&
       facts.nowMillis - earlier < HOST_LEAD_FOLLOW_UP_GAP_MS) {
     throw failed(`A follow-up went to this number on ${dayLabel(earlier)}. ` +
-      "Catch sends one a week at most, so the next can go on " +
+      `${BRAND.name} sends one a week at most, so the next can go on ` +
       `${dayLabel(earlier + HOST_LEAD_FOLLOW_UP_GAP_MS)}.`);
   }
 }

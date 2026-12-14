@@ -1,3 +1,4 @@
+import {brand} from "@catch/brand";
 import type {ClaimEvidence} from "../api/inboxRepository";
 
 export interface ClaimCheck {
@@ -9,8 +10,8 @@ export interface ClaimCheck {
 /** Why the owner cannot approve this claim yet, or null. The backend refuses the same cases. */
 export function claimApprovalIssue(evidence: ClaimEvidence): string | null {
   if (!evidence.organizer.exists) return "The organizer's record is gone, so this cannot be approved.";
-  if (!evidence.requesterProfile.exists) return "They have no Catch profile yet.";
-  if (!evidence.requesterProfile.profileComplete) return "They must finish their Catch profile first.";
+  if (!evidence.requesterProfile.exists) return `They have no ${brand.name} profile yet.`;
+  if (!evidence.requesterProfile.profileComplete) return `They must finish their ${brand.name} profile first.`;
   return null;
 }
 
@@ -19,8 +20,8 @@ export function claimChecks(evidence: ClaimEvidence): ClaimCheck[] {
   const {organizer, requesterProfile, proofUrls} = evidence;
   return [
     requesterProfile.exists && requesterProfile.profileComplete ?
-      {title: "Their Catch profile is complete", passed: true} :
-      {title: requesterProfile.exists ? "Their Catch profile is incomplete" : "They have no Catch profile",
+      {title: `Their ${brand.name} profile is complete`, passed: true} :
+      {title: requesterProfile.exists ? `Their ${brand.name} profile is incomplete` : `They have no ${brand.name} profile`,
         detail: "Approval waits until they finish it.", passed: false},
     proofUrls.length ? {title: `${proofUrls.length} proof ${proofUrls.length === 1 ? "link" : "links"}`,
       detail: "Open each one: it should show they run this organizer.", passed: true} :

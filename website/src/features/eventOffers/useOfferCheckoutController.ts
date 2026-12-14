@@ -10,6 +10,7 @@ import {rememberOfferPayment, rememberOfferGrant, type OfferCredential} from "./
 import {assertOfferResponse, type OfferGrant, type OfferPayment} from "./offerCheckoutModel";
 import {catchPhoneE164} from "@catch/web-ui/phone";
 import {activePhoneCountry} from "@content/markets";
+import {brand} from "../../content/brand";
 
 type Phase = "loading" | "phone" | "otp" | "ready" | "unavailable";
 type Challenge = Awaited<ReturnType<typeof beginPublicEventPhoneVerification>>;
@@ -185,7 +186,7 @@ export function useOfferCheckoutController(credential: OfferCredential | null) {
       if (!current(epoch) || !ready?.checkout) return;
       const controller = new AbortController();
       abortCheckout.current = controller;
-      const callback = await openRazorpayCheckout(ready.checkout, "Catch", controller.signal);
+      const callback = await openRazorpayCheckout(ready.checkout, brand.name, controller.signal);
       if (!current(epoch)) return;
       apply(await command({action: "status", paymentId: ready.paymentId, callback}), epoch, ready.paymentId);
     } catch {

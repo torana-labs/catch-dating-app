@@ -1,3 +1,4 @@
+import {brand} from "@catch/brand";
 import {
   CatchButton,
   CatchField,
@@ -327,8 +328,8 @@ function AdMatchingOptOutPanel({
     <CatchGap size="related">
       <CatchLegacyText as="h2" variant="sectionTitle">Ad matching</CatchLegacyText>
       <CatchLegacyText as="p" color="ink2" variant="bodyM">
-        If they ask Catch to stop sharing their details with advertising
-        partners, record it here. Catch stops sending their details at once
+        If they ask {brand.name} to stop sharing their details with advertising
+        partners, record it here. {brand.name} stops sending their details at once
         and removes them from any shared list within seven days.
       </CatchLegacyText>
       <CatchField

@@ -11,7 +11,7 @@ PRODUCT_NAME = catch_host_app
 PRODUCT_BUNDLE_IDENTIFIER = com.catchdates.host
 
 // The copyright displayed in application information
-PRODUCT_COPYRIGHT = Copyright © 2026 Catch Dates. All rights reserved.
+PRODUCT_COPYRIGHT = Copyright © 2026 Torana. All rights reserved.
 
 // The Firebase config the "Copy Firebase Environment Config" phase bundles.
 // Unflavored builds (`flutter build macos`, `flutter test -d macos`) carry the

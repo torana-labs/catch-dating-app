@@ -26,6 +26,7 @@ import {
 } from "../platform/callables/callable";
 import {adminRoles} from "../platform/callables/policies";
 import type {AdminContext} from "../platform/adminAuth";
+import {BRAND} from "../shared/generated/brand";
 
 // Reviewing and publishing imported events share the external-event roles.
 const listingEventRoles = ["admin", "adminOwner", "support"] as const;
@@ -229,7 +230,7 @@ async function adminPublishListingEventsWork(
   if (!checklist.outboundLinksReviewed || !checklist.noCatchBookingPaymentsWaitlist ||
       !checklist.ownerSafeCopyReviewed) {
     throw new HttpsError("failed-precondition",
-      "Confirm the outbound links, that Catch takes no booking, payment or waitlist, and the copy before publishing.");
+      `Confirm the outbound links, that ${BRAND.name} takes no booking, payment or waitlist, and the copy before publishing.`);
   }
   const chosen = new Set(data.eventWorkItemIds);
   const resolutions = new Map<string, ListingEventReview["blockerResolutions"]>();

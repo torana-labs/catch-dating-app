@@ -1,3 +1,4 @@
+import {brand} from "@catch/brand";
 import {
   CatchBarIndicator,
   CatchButton,
@@ -120,7 +121,7 @@ export function FinanceScreen({
   const header = (
     <CatchWorkspaceHeader
       actions={<CatchButton label={controller.isExporting ? "Exporting" : "Export for the accountant"} onPressed={controller.isExporting ? null : onExport} size="sm" variant="secondary" />}
-      note="every rupee that passed through Catch"
+      note={`every rupee that passed through ${brand.name}`}
       title="Finance"
       views={{
         label: "Month",
@@ -152,7 +153,7 @@ export function FinanceScreen({
     {label: "Ticket sales", value: compact(sales.netMinor),
       note: growth === null ? `${sales.events} events` : `${growth >= 0 ? "Up" : "Down"} ${Math.abs(growth)}% on ${previous ? monthLong.format(monthDate(previous.month)) : "last month"}`,
       noteTone: growth === null ? "secondary" : growth >= 0 ? "success" : "warning"},
-    {label: "Catch earned", value: rupees(earned.billedMinor),
+    {label: `${brand.name} earned`, value: rupees(earned.billedMinor),
       note: sales.netMinor > 0 ? `${(earned.billedMinor * 100 / sales.netMinor).toFixed(1)}% of ticket sales` : "nothing billed"},
     {label: "Costs", value: rupees(costs.totalMinor), note: ads > 0 ? `${rupees(ads)} of it ads` : undefined},
     {label: "Left over", value: rupees(data.leftOverMinor), note: "before salaries", noteTone: data.leftOverMinor >= 0 ? "success" : "danger"},
@@ -160,12 +161,12 @@ export function FinanceScreen({
   const main = (
     <CatchGap size="section">
       <CatchMetricSection label="The month at a glance" metrics={stats} />
-      <CatchSection title="Ticket sales through Catch">
+      <CatchSection title={`Ticket sales through ${brand.name}`}>
         <Line amount={rupees(sales.grossMinor)} subtitle={`${sales.events} events by ${sales.organizers} organizers · paid into their own Razorpay`} title="Ticket sales" />
         <Line amount={rupees(-sales.refundedMinor)} title="Refunds" />
         <Line amount={rupees(sales.netMinor)} subtitle="What organizers kept before Razorpay fees" title="Net ticket sales" />
       </CatchSection>
-      <CatchSection action={{label: "Bills", onPressed: onOpenBills}} title="What Catch earned">
+      <CatchSection action={{label: "Bills", onPressed: onOpenBills}} title={`What ${brand.name} earned`}>
         <Line amount={rupees(earned.uncappedMinor)} subtitle={`${earned.billedOrganizers} organizers billed`} title="Commission" />
         {earned.capsAndTermsMinor !== 0 ? (
           <Line
@@ -195,11 +196,11 @@ export function FinanceScreen({
         {costs.nominatorCreditPaidMinor > 0 ? <Line amount={rupees(costs.nominatorCreditPaidMinor)} subtitle="Paid to partners on the 10th" title="Nominator credit" /> : null}
         <Line amount={rupees(costs.totalMinor)} title="Total" />
       </CatchSection>
-      <CatchSection title="Not Catch's money">
+      <CatchSection title={`Not ${brand.name}'s money`}>
         <Line amount={rupees(notCatch.providerFeeMinor)} subtitle={`Including ${rupees(notCatch.providerTaxMinor)} tax. Organizers pay these; shown so they can see their net`} title="Razorpay fees on ticket sales" />
         <Line
           amount={notCatch.gstRegistered ? rupees(notCatch.gstMinor) : "—"}
-          subtitle={notCatch.gstRegistered ? "Collected on Catch's bills" : "Not registered yet, so bills carry none. Settings → Payments"}
+          subtitle={notCatch.gstRegistered ? `Collected on ${brand.name}'s bills` : "Not registered yet, so bills carry none. Settings → Payments"}
           title="GST"
         />
       </CatchSection>
@@ -208,17 +209,17 @@ export function FinanceScreen({
   );
   const aside = (
     <CatchGap size="section">
-      <CatchSection dividers="none" title="Catch earned each month">
+      <CatchSection dividers="none" title={`${brand.name} earned each month`}>
         <CatchBarIndicator
           bars={data.series.map((point) => ({label: monthShort.format(monthDate(point.month)), value: Math.round(point.earnedMinor / 100_000), partial: point.partial}))}
-          label="Catch earned each month, ₹ thousand"
+          label={`${brand.name} earned each month, ₹ thousand`}
           recipe="chart"
         />
       </CatchSection>
       <CatchSection dividers="none" title="Ticket sales each month">
         <CatchBarIndicator
           bars={data.series.map((point) => ({label: monthShort.format(monthDate(point.month)), value: Math.round(point.salesMinor / 10_000_000), partial: point.partial}))}
-          label="Ticket sales through Catch each month, ₹ lakh"
+          label={`Ticket sales through ${brand.name} each month, ₹ lakh`}
           recipe="chart"
         />
       </CatchSection>

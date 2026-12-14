@@ -1,3 +1,4 @@
+import {brand} from "@catch/brand";
 import {
   CatchBarIndicator,
   CatchButton,
@@ -91,7 +92,7 @@ export function OrganizerBillsWorkspace({
     <CatchGap size="majorSection">
       <CatchMetaRow entries={[
         {label: "Ticket sales, all time", value: `${rupees(summary.salesMinor)} · ${summary.paymentCount.toLocaleString("en-IN")} tickets`},
-        {label: "Catch earned, all time", value: rupees(summary.earnedMinor)},
+        {label: `${brand.name} earned, all time`, value: rupees(summary.earnedMinor)},
         ...(trial ? [{label: "Free trial", value: trial}] : []),
         {label: "Plan", value: plan},
         ...reviewEntries,
@@ -134,7 +135,7 @@ export function OrganizerBillsWorkspace({
           {amountRow("Ticket sales", rupees(latest.salesMinor),
             latest.refundedMinor > 0 ? `After ${rupees(latest.refundedMinor)} refunded` : undefined)}
           {amountRow("Razorpay fees", rupees(-latest.providerFeeMinor), "Taken by Razorpay")}
-          {amountRow("Catch bill", rupees(-latest.billMinor), latest.writtenOff ? "Written off" : undefined)}
+          {amountRow(`${brand.name} bill`, rupees(-latest.billMinor), latest.writtenOff ? "Written off" : undefined)}
           {amountRow("They kept", rupees(latest.keptMinor))}
         </CatchSection>
       ) : null}

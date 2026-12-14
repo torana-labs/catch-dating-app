@@ -53,7 +53,7 @@ void main() {
       expect(view.senderSetup!.choices.map((c) => c.displayName), [
         Brand.name,
         'Fixture organizer',
-        'Catch event updates',
+        '${Brand.name} event updates',
       ]);
       expect(view.senderSetup!.choices.every((c) => c.canSelect), isTrue);
       final change = view.prepareChange(

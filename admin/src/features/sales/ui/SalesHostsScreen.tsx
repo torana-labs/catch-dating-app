@@ -1,3 +1,4 @@
+import {brand} from "@catch/brand";
 import {
   CatchBadge,
   CatchButton,
@@ -117,7 +118,7 @@ function LogActivitySheet({model, onClose}: {model: SalesHostsModel; onClose: ()
           onChanged={(value) => setType((value ?? "note") as typeof type)} />
         {manual ? <CatchField recipe="select" title="Where" value={channel} values={["whatsapp", "email", "other"]}
           itemLabelBuilder={(value) => ({whatsapp: "WhatsApp", email: "Email", other: "Somewhere else"})[value] ?? value}
-          helperText="You're saying you sent this outside Catch. Catch can't confirm it arrived."
+          helperText={`You're saying you sent this outside ${brand.name}. ${brand.name} can't confirm it arrived.`}
           onChanged={(value) => setChannel((value ?? "whatsapp") as typeof channel)} /> : null}
         <CatchField recipe="input" title="When" value={when} onChanged={setWhen} keyboardType="datetime" />
         <CatchField recipe="input" title="What should the team know?" maxLines={3} value={note} onChanged={setNote} />
@@ -502,7 +503,7 @@ function HostPage({model, host, onBack, onOpenOrganizer, onOpenFit, onOpenPrivac
           {label: "Stage", value: deal ? stageLabel(deal.stage) : "No deal yet"},
           {label: "Research", value: research.text, ...(research.tone ? {tone: research.tone} : {})},
           {label: "City", value: host.organizerSummary.city ?? "Not set"},
-          {label: "On Catch", value: host.organizerSummary.claimStatus === "claimed" ? "Claimed" :
+          {label: `On ${brand.name}`, value: host.organizerSummary.claimStatus === "claimed" ? "Claimed" :
             host.organizerSummary.appVisibility === "discoverable" ? "Listed" : "Listed, hidden"},
           ...(host.account.summary ? [{label: "Summary", value: host.account.summary, wide: true}] : []),
         ]} />

@@ -90,6 +90,7 @@ import {assertAccountMayBook} from "../safety/accountStanding";
 import {applyBatchImportSeats, prepareFirestoreBatchSeatImport} from
   "./seatAuthority/batchSeatImport";
 import {updateEventBookingCounters} from "../domain/events/eventDocumentWrites";
+import {BRAND} from "../shared/generated/brand";
 
 type ImportRow = ImportEventAttendeesCallablePayload["rows"][number];
 type ImportError = EventAttendeeImportDocument["errors"][number];
@@ -386,7 +387,7 @@ async function importAttendees(
       // identity, attendance, or payment facts.
       if (existing?.source === "catchBooking") {
         throw new HttpsError("failed-precondition",
-          `Catch booking needs separate review (${row.rowId}).`);
+          `${BRAND.name} booking needs separate review (${row.rowId}).`);
       }
       if (existing?.linkedUid &&
           ((row.phoneE164 && row.phoneE164 !== existing.phoneE164) ||

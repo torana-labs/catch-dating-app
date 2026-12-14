@@ -1,3 +1,4 @@
+import {brand} from "@catch/brand";
 import {
   CatchButton,
   CatchCheckboxInput,
@@ -134,7 +135,7 @@ function PaymentsOverview({terms, routing, money, isExporting, lastMonthLabel, o
       </CatchSection>
       {credit ? (
         <CatchSection container="tile" note="decided 1 Nov" title="Partner credit">
-          <Row action={change(() => onEdit("credit"))} title="Credit" value={<Value>{`${percentOf(credit.rateBasisPoints)} of what the organizer pays Catch`}</Value>} />
+          <Row action={change(() => onEdit("credit"))} title="Credit" value={<Value>{`${percentOf(credit.rateBasisPoints)} of what the organizer pays ${brand.name}`}</Value>} />
           <Row action={change(() => onEdit("credit"))} title="For" value={<Value>{`${credit.months} months from their first paid bill`}</Value>} />
           <Row
             action={change(() => onEdit("credit"))}
@@ -160,7 +161,7 @@ function PaymentsOverview({terms, routing, money, isExporting, lastMonthLabel, o
           <Row
             action={<CatchCheckboxInput label="Registered" onChanged={money.isSaving ? null : (next) => setConfirmingGst(next)} semanticLabel="GST registered" value={settings.gstRegistered} />}
             subtitle={settings.gstRegistered ? `On: bills add GST at ${percentOf(settings.gstRateBasisPoints)}.` :
-              "Off: bills carry no GST. Turn on only when the accountant says Catch must register."}
+              `Off: bills carry no GST. Turn on only when the accountant says ${brand.name} must register.`}
             title="GST registered"
           />
           <Row subtitle="One unbroken sequence per financial year" title="Invoice numbers" value={<Value>{`Next: ${money.state?.nextInvoiceNumber ?? "—"}`}</Value>} />
@@ -214,11 +215,11 @@ function PaymentsOverview({terms, routing, money, isExporting, lastMonthLabel, o
           },
         }}
         message={confirmingGst ?
-          "Bills made from now on add GST. Bills already made keep what they say. Turn this on only when the accountant confirms Catch is registered." :
+          `Bills made from now on add GST. Bills already made keep what they say. Turn this on only when the accountant confirms ${brand.name} is registered.` :
           "Bills made from now on carry no GST. Bills already made keep what they say."}
         onClose={() => setConfirmingGst(null)}
         open={confirmingGst !== null}
-        title={confirmingGst ? "Catch is GST registered?" : "Catch is no longer GST registered?"}
+        title={confirmingGst ? `${brand.name} is GST registered?` : `${brand.name} is no longer GST registered?`}
       />
     </CatchGap>
   );
@@ -308,11 +309,11 @@ function TermsEditor({controller, onDone}: {controller: CommercialTermsControlle
       <>
         {header}
         {controller.loadState === "ready" && !listing?.platform && organizer ?
-          <CatchLegacyText as="p" color="attentionText" variant="bodyM">Save Catch's platform terms before giving this organizer their own.</CatchLegacyText> :
+          <CatchLegacyText as="p" color="attentionText" variant="bodyM">Save {brand.name}'s platform terms before giving this organizer their own.</CatchLegacyText> :
           controller.loadState === "ready" && !listing?.platform ? (
             <CatchGap crossAxisAlignment="start" size="related">
               <CatchLegacyText as="p" color="attentionText" variant="bodyM">
-                Platform terms are not saved yet. Until they are, payments Catch splits and host memberships stay unavailable, and host-collected payments record no terms for the bills.
+                Platform terms are not saved yet. Until they are, payments {brand.name} splits and host memberships stay unavailable, and host-collected payments record no terms for the bills.
               </CatchLegacyText>
               <CatchGap direction="horizontal" size="related" wrap>
                 <CatchButton label="Start from the owner's 30 Oct decision" onPressed={controller.startFromOwnerDecision} size="sm" />
@@ -339,7 +340,7 @@ function TermsEditor({controller, onDone}: {controller: CommercialTermsControlle
             {changed.map((row) => <Row key={row.id} subtitle={`Now ${row.before}`} title={row.field} value={<Value>{row.after}</Value>} />)}
           </CatchSection>
           <Row subtitle={editor.reason.trim()} title="Reason" />
-          {editor.unconfirmed ? <CatchLegacyText as="p" color="attentionText" variant="bodyS">Catch did not confirm the last save. Retrying sends exactly the same change, and it is applied only once.</CatchLegacyText> : null}
+          {editor.unconfirmed ? <CatchLegacyText as="p" color="attentionText" variant="bodyS">{brand.name} did not confirm the last save. Retrying sends exactly the same change, and it is applied only once.</CatchLegacyText> : null}
           <CatchGap direction="horizontal" size="related" wrap>
             <CatchButton
               label={controller.isSaving ? "Saving" : editor.unconfirmed ? "Retry the same save" : `Save as revision ${editor.baseRevision + 1}`}
@@ -546,7 +547,7 @@ function CreditEditor({controller, settings, onDone}: {controller: PaymentSettin
       <CatchWorkspaceHeader back={{label: "Back to Payments", onPressed: onDone}} kicker="Settings · Payments" title="Partner credit and bills" />
       <CatchGap size="section">
         <CatchSection title="Partner credit">
-          <CatchField keyboardType="decimal" onChanged={setRate} recipe="input" suffixText="%" title="Credit, of what the organizer pays Catch before GST" value={rate} />
+          <CatchField keyboardType="decimal" onChanged={setRate} recipe="input" suffixText="%" title={`Credit, of what the organizer pays ${brand.name} before GST`} value={rate} />
           <CatchField keyboardType="number" onChanged={setMonths} recipe="input" suffixText="months" title="For, from their first paid bill" value={months} />
           <CatchField keyboardType="number" onChanged={setLapse} recipe="input" suffixText="days" title="A nomination lapses after" value={lapse} />
           <CatchField keyboardType="decimal" onChanged={setMinimum} prefixText="₹" recipe="input" title="Smallest payout; less rolls over" value={minimum} />

@@ -1,3 +1,4 @@
+import {brand} from "@catch/brand";
 import {cleanup, fireEvent, render, screen, within} from "@testing-library/react";
 import {afterEach, describe, expect, it, vi} from "vitest";
 import {sampleManageOrganizerBills, sampleManagePaymentIssues} from "../api/moneySamples";
@@ -51,7 +52,7 @@ describe("Money", () => {
     const bills = billsController("sample-lantern");
     renderMoney("bills", bills, issuesController(0));
     expect(screen.getByText("Commission at 4%")).toBeTruthy();
-    expect(screen.getByText("None: Catch is not GST-registered yet")).toBeTruthy();
+    expect(screen.getByText(`None: ${brand.name} is not GST-registered yet`)).toBeTruthy();
     expect(screen.getAllByText("Overdue 2 days").length).toBeGreaterThan(0);
     fireEvent.change(screen.getByRole("textbox", {name: /Note/u}), {target: {value: "Called Meher"}});
     fireEvent.click(screen.getByRole("button", {name: "Record a reminder"}));
