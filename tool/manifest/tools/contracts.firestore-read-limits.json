@@ -8,10 +8,11 @@
   "ciRequirements": {
     "repositoryView": "full",
     "setup": [
-      "node"
+      "node",
+      "functions-npm"
     ]
   },
-  "description": "Rejects numeric repository read limits and unbounded Firestore collection reads outside the canonical ReadLimitPolicy and reviewed-exception contracts.",
+  "description": "Rejects numeric repository read limits and unbounded Firestore collection reads outside the canonical ReadLimitPolicy and reviewed-exception contracts, and unbounded collection or query .get() reads in functions/src outside the shrink-only reviewed sweeps in tool/contracts/firestore_read_limit_sweeps.json.",
   "checks": [
     "node --check tool/contracts/check_firestore_read_limits.mjs",
     "node --test tool/contracts/check_firestore_read_limits.test.mjs",
@@ -28,6 +29,15 @@
         "packages/platform/lib/firebase/cursor_page.dart"
       ],
       "instruction": "Growing repository reads use a reviewed ReadLimitPolicy value plus an opaque cursor path. Numeric limit and take literals must not be reintroduced in repository code, and bounded-set exceptions must remain explicit in data_contracts.md."
+    },
+    {
+      "id": "FIRESTORE-READ-LIMIT-FUNCTIONS-001",
+      "title": "Functions collection reads are bounded or reviewed sweeps",
+      "appliesTo": [
+        "functions/src/**/*.ts",
+        "tool/contracts/firestore_read_limit_sweeps.json"
+      ],
+      "instruction": "A collection or query read ending in .get() (or transaction.get(query)) in functions/src uses .limit() or an aggregation such as .count(). A read that must see the whole set (account deletion, a rebuild, a completeness check) is listed in firestore_read_limit_sweeps.json by path, function and collection with a one-line reason. The list only shrinks: remove an entry once its read is bounded."
     }
   ],
   "queueGate": "always"
