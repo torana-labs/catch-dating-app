@@ -5,6 +5,7 @@ import type {WalkthroughBookingDocument} from "../../shared/generated/firestoreA
 import {slotLabel} from "../../walkthroughs/calendar";
 import {WALKTHROUGH_COLLECTIONS} from "../../walkthroughs/model";
 import {isConfirmed, walkthroughInboxItemId} from "../../walkthroughs/store";
+import {BRAND} from "../../shared/generated/brand";
 
 // A walkthrough booking is a staff task in the Admin Inbox: reply on WhatsApp
 // to confirm the slot, then record it with adminUpdateWalkthroughBooking
@@ -54,11 +55,11 @@ export function projectWalkthroughBooking(bookingId: string, data: Record<string
   if (sent && sent.state !== "sending") {
     const what = `the booking message for ${slotLabel(sent.slotStartAt)}`;
     const [title, detail, tone]: [string, string | null, JourneyStep["tone"]] =
-      sent.state === "accepted" ? [`Sent ${what} on WhatsApp`, "From Catch's number; replies land in Support", "success"] :
+      sent.state === "accepted" ? [`Sent ${what} on WhatsApp`, `From ${BRAND.name}'s number; replies land in Support`, "success"] :
         sent.state === "failed" ? [`WhatsApp refused ${what}`,
           sent.deliveryErrorCode === null ? "Not sent" : `WhatsApp error ${sent.deliveryErrorCode}`, "danger"] :
           sent.state === "unknown" ? [`Couldn't confirm ${what} was sent`, "Check their Support thread", "warning"] :
-            [`Didn't send ${what}`, sent.skipReason === "stopped" ? "They sent STOP to Catch's number" :
+            [`Didn't send ${what}`, sent.skipReason === "stopped" ? `They sent STOP to ${BRAND.name}'s number` :
               "No WhatsApp sender is set up here", "muted"];
     journey.push({stepId: `whatsapp-${sent.messageId ?? "booked"}-${sent.state}`, occurredAt: sent.attemptedAt,
       title, detail, actorUid: null, tone});

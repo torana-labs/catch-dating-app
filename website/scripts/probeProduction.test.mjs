@@ -6,7 +6,7 @@ import {brand} from "@catch/brand";
 
 const contract = {
   path: "/privacy/",
-  title: "Privacy policy | Outmore",
+  title: `Privacy policy | ${brand.name}`,
   canonicalPath: "/privacy/",
   markers: ["Privacy policy"],
 };
@@ -16,7 +16,7 @@ test("production probes include the dynamic public Forms runtime", () => {
     productionProbeContracts.find((entry) => entry.path.startsWith("/f/")),
     {
       path: "/f/__catch_public_form_route_probe__/",
-      title: "Organizer form | Outmore",
+      title: `Organizer form | ${brand.name}`,
       canonicalPath: "/f/",
       markers: [],
     }
@@ -48,7 +48,7 @@ test("production probe reports status, metadata, and content drift", async () =>
   assert.equal(result.ok, false);
   assert.deepEqual(result.findings, [
     "expected HTTP 200, received 404",
-    "missing title: Privacy policy | Outmore",
+    `missing title: Privacy policy | ${brand.name}`,
     `missing canonical: ${brand.web.origin}/privacy/`,
     "missing marker: Privacy policy",
   ]);
@@ -64,7 +64,7 @@ test("production probes check the retired directory's redirect to Explore", asyn
     assert.deepEqual(result.findings, []);
   }
   const stale = await probePage({baseUrl: brand.web.origin, contract: directory, timeoutMs: 100,
-    fetchImpl: async () => new Response("<title>Organisers, clubs and communities | Catch</title>", {status: 200})});
+    fetchImpl: async () => new Response(`<title>Organisers, clubs and communities | ${brand.name}</title>`, {status: 200})});
   assert.deepEqual(stale.findings, ["expected HTTP 301, received 200",
     `expected redirect to ${brand.web.origin}/explore/?show=organisers, received none`]);
   const elsewhere = await probePage({baseUrl: brand.web.origin, contract: directory, timeoutMs: 100,

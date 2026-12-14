@@ -1,3 +1,4 @@
+import {brand} from "@catch/brand";
 import {CatchLegacyText, CatchField} from "@catch/web-ui";
 import {useEffect, useRef, useState} from "react";
 import {auth} from "../../../shared/api/firebase";
@@ -77,7 +78,7 @@ export function OperatorSessionScreen() {
       if (alive.current) {
         const code = sessionFailureCode(error);
         const message = !submitted ? (code === "client_sign_in_required" ?
-          "Session was not sent. Use Catch’s normal Google sign-in before restarting; refreshing does not replace a fresh sign-in." :
+          `Session was not sent. Use ${brand.name}’s normal Google sign-in before restarting; refreshing does not replace a fresh sign-in.` :
           "Session was not sent. Review the selected account and local setup before restarting.") :
           code === "helper_admission_failed" || code === "helper_verification_failed" ?
             "The helper rejected the save before commit. Check its local diagnostic record before restarting." :
@@ -97,7 +98,7 @@ export function OperatorSessionScreen() {
     } catch {setStatus("Cancellation unconfirmed. Check the helper/session file before restarting.");}
   };
   return <AdminSignInScreen><AdminSignInPanel>
-    <CatchLegacyText as="h1" variant="headline">Catch operator session</CatchLegacyText><CatchLegacyText as="p" variant="supporting">{status}</CatchLegacyText>
+    <CatchLegacyText as="h1" variant="headline">{brand.name} operator session</CatchLegacyText><CatchLegacyText as="p" variant="supporting">{status}</CatchLegacyText>
     {initial ? <><CatchLegacyText as="p" variant="supporting">Selected local directory: {initial.home}. Source: {initial.runtime.sourceSha}.</CatchLegacyText>
       <CatchLegacyText as="p" variant="supporting">Runtime fingerprint: {initial.runtime.executionSha256}.</CatchLegacyText>
       <CatchField recipe="input" title="Selected profile configuration — never enter tokens, passwords or secret payloads" maxLines={12} value={configuration} onChanged={setConfiguration}
@@ -106,6 +107,6 @@ export function OperatorSessionScreen() {
     {request ? <CatchLegacyText as="p" variant="supporting">Project: {request.projectId}. Google account: {request.actorUid}. Endpoint scope: {request.scopeSha256}.</CatchLegacyText> : null}
     <AdminButton disabled={!request || pending || consumed || cancelled || !alive.current} onClick={() => void transfer()}>Save my current Google session</AdminButton>
     <AdminButton disabled={!initial || cancelled || !alive.current} onClick={() => void cancel()}>Cancel</AdminButton>
-    <CatchLegacyText as="p" variant="supporting">This creates no plan, approval or Admin grant. Sign in only through Catch’s normal Google UI.</CatchLegacyText>
+    <CatchLegacyText as="p" variant="supporting">This creates no plan, approval or Admin grant. Sign in only through {brand.name}’s normal Google UI.</CatchLegacyText>
   </AdminSignInPanel></AdminSignInScreen>;
 }

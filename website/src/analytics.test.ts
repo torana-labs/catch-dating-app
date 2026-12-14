@@ -3,6 +3,7 @@ import {initializeMarketingAnalytics, setMarketingConsent, createMarketingEventI
   getMarketingConsent, trackClientErrorSignal, trackMarketingEvent, trackPageView, trackWebsiteLeadFormEvent, waitlistAnalyticsPayload} from "./analytics";
 import {currentCheckoutAdContext} from "./analytics/adContext";
 import {catchAttributionKey} from "./analytics/catchMeasurement";
+import {brand} from "@catch/brand";
 
 beforeEach(() => {
   localStorage.clear();
@@ -209,7 +210,7 @@ test.each(["/claim", "/claim/"])("approved labels survive host to actual CTA %s"
   const payload = waitlistAnalyticsPayload("test", "host");
   expect(payload.attribution?.firstTouch.values).toEqual({utm_source: "google", utm_medium: "cpc", utm_campaign: "launch_2026"});
   expect(payload.analytics.pagePath).toBe("/claim/");
-  expect(payload.analytics.pageTitle).toBe("Catch");
+  expect(payload.analytics.pageTitle).toBe(brand.name);
   expect(JSON.stringify(payload)).not.toMatch(/private|secret|grant|organizerId/u);
 });
 

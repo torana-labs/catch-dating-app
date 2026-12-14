@@ -1,3 +1,4 @@
+import {brand} from "@catch/brand";
 import {
   CatchBarIndicator,
   CatchDock,
@@ -58,7 +59,7 @@ const notes: Record<GrowthView, string> = {
   cohorts: "organizers, by the month we listed them",
   channels: "what each channel costs and brings",
   nominators: "who brings organizers that stay",
-  best: "ranked by what Catch earned in the last 90 days",
+  best: `ranked by what ${brand.name} earned in the last 90 days`,
 };
 
 /**
@@ -211,8 +212,8 @@ function cohortsView(data: Growth): [ReactNode, ReactNode, CatchMetricData[]] {
   const stats: CatchMetricData[] = [
     {label: "Listed", value: summary.listed.toLocaleString("en-IN"), note: summary.sinceMonth ? `since ${monthName(summary.sinceMonth)}` : undefined},
     {label: "Claimed", value: share(summary.claimed, summary.listed), note: `${summary.claimed} · median ${days(summary.claimMedianDays)}`},
-    {label: "Ran an event on Catch", value: share(summary.ranEvent, summary.listed), note: `${summary.ranEvent} · median ${days(summary.ranEventMedianDays)}`},
-    {label: "Paying Catch", value: String(summary.paying), note: "past their free month", noteTone: "success"},
+    {label: `Ran an event on ${brand.name}`, value: share(summary.ranEvent, summary.listed), note: `${summary.ranEvent} · median ${days(summary.ranEventMedianDays)}`},
+    {label: `Paying ${brand.name}`, value: String(summary.paying), note: "past their free month", noteTone: "success"},
   ];
   const cohortRows: CohortRow[] = data.cohorts.map((cohort, index) => ({
     key: cohort.month,
@@ -237,8 +238,8 @@ function cohortsView(data: Growth): [ReactNode, ReactNode, CatchMetricData[]] {
       <CatchSection dividers="none" note="median days, counted from the day we listed them" title="From listing to first event">
         <CatchTable<CohortRow> columns={cohortColumns} density="compact" label="From listing to first event" rowKey="key" rows={cohortRows} />
       </CatchSection>
-      <CatchSection dividers="none" note="ticket sales per organizer that ran an event, in its months on Catch" title="Do they spend more over time?">
-        <CatchTable<SpendRow> columns={spendColumns} density="compact" label="Ticket sales per organizer, by month on Catch" rowKey="key" rows={spendRows} />
+      <CatchSection dividers="none" note={`ticket sales per organizer that ran an event, in its months on ${brand.name}`} title="Do they spend more over time?">
+        <CatchTable<SpendRow> columns={spendColumns} density="compact" label={`Ticket sales per organizer, by month on ${brand.name}`} rowKey="key" rows={spendRows} />
       </CatchSection>
     </CatchGap>
   );
@@ -251,7 +252,7 @@ function cohortsView(data: Growth): [ReactNode, ReactNode, CatchMetricData[]] {
       <CatchSection title="How each step is counted">
         <Definition subtitle="The day the page was published, claimed or not" title="Listed" />
         <Definition subtitle="The day the owner approved the claim" title="Claimed" />
-        <Definition subtitle="The first event on Catch with at least one booking" title="Ran an event" />
+        <Definition subtitle={`The first event on ${brand.name} with at least one booking`} title="Ran an event" />
         <Definition subtitle="Paid bookings less refunds, into the organizer's Razorpay" title="Ticket sales" />
       </CatchSection>
     </CatchGap>
@@ -277,7 +278,7 @@ const channelColumns: CatchTableColumn<ChannelRow>[] = [
   {key: "listed", label: "Listed", kind: "number", width: "70px"},
   {key: "claimed", label: "Claimed", kind: "number", width: "80px"},
   {key: "paying", label: "Paying", kind: "number", width: "70px"},
-  {key: "earned", label: "Catch earned", kind: "number", width: "110px"},
+  {key: "earned", label: `${brand.name} earned`, kind: "number", width: "110px"},
   {key: "cost", label: "Cost", align: "end", width: "90px"},
   {key: "perPaying", label: "Per paying", align: "end", width: "100px"},
 ];
@@ -465,7 +466,7 @@ function NominatorInspector({controller, nominator, onSelect, onClose}: {
     {label: "Role", value: nominatorRoleLabels[nominator.role]},
     {label: "Nominated", value: `${nominator.nominated} · ${nominator.claimed} claimed (${share(nominator.claimed, nominator.nominated)})`, tone: nominator.claimed > 0 ? "success" as const : undefined},
     {label: "Paying", value: `${nominator.paying} ${nominator.paying === 1 ? "organizer" : "organizers"}`},
-    {label: "Their organizers paid Catch", value: rupees(nominator.paidToCatchMinor)},
+    {label: `Their organizers paid ${brand.name}`, value: rupees(nominator.paidToCatchMinor)},
     {label: "Credit owed", value: nominator.role === "associate" ? "None; their pay covers it" : rupees(nominator.creditOwedMinor)},
     {label: "Credit paid so far", value: rupees(nominator.creditPaidMinor)},
   ];
@@ -545,7 +546,7 @@ interface BestRow {
 const bestColumns: CatchTableColumn<BestRow>[] = [
   {key: "organizer", label: "Organizer", kind: "title"},
   {key: "sales", label: "Ticket sales", kind: "number", width: "120px"},
-  {key: "earned", label: "Catch earned", align: "end", width: "120px", sort: "desc"},
+  {key: "earned", label: `${brand.name} earned`, align: "end", width: "120px", sort: "desc"},
   {key: "events", label: "Events", kind: "number", width: "80px"},
   {key: "trend", label: "Last 90 days", width: "130px"},
   {key: "from", label: "Came from", width: "150px"},

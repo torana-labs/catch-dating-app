@@ -19,6 +19,7 @@ Rises with the keyboard; hides on scroll down and returns on scroll up (app shel
 
 `catch.bottom_action`:
 - `CatchDock`
+- `CatchDock.custom`
 <!-- generated:flutter:end -->
 
 ## Replaces

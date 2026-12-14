@@ -153,13 +153,6 @@ Widget chatsEmptyStateVariants(BuildContext context) {
           ),
         ),
         WidgetbookPageStateCard(
-          label: 'host inbox empty',
-          child: WidgetbookMatchesPrimitiveReviewFrame(
-            height: WidgetbookPreviewLayout.profileSectionPreviewHeight,
-            child: ChatsEmptyState.hostInbox(),
-          ),
-        ),
-        WidgetbookPageStateCard(
           label: 'search empty',
           child: WidgetbookMatchesPrimitiveReviewFrame(
             height: WidgetbookPreviewLayout.profileSectionPreviewHeight,

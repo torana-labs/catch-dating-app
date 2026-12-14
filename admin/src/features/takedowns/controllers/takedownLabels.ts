@@ -1,3 +1,4 @@
+import {brand} from "@catch/brand";
 import type {
   TakedownDeclineReason,
   TakedownInfoTemplate,
@@ -41,7 +42,7 @@ export const takedownDeclineLabels: Record<TakedownDeclineReason, string> = {
   couldNotVerify: "We could not verify it",
   noAuthority: "They are not authorised to ask",
   insufficientBasis: "The listing is factual and lawful",
-  notOurListing: "Not a page on Catch",
+  notOurListing: `Not a page on ${brand.name}`,
   duplicate: "A duplicate request",
   abusive: "Abusive or repeated",
   noResponse: "No reply to our request for more",
@@ -64,7 +65,7 @@ export const takedownInfoTemplates: Record<TakedownInfoTemplate, {label: string;
   orderCopy: {label: "Send a copy of the order",
     message: "Please send a copy of the order, or confirm where we can verify it with the issuer."},
   clarifyTarget: {label: "Say which page",
-    message: "Please send the link to the exact page on Catch this request is about."},
+    message: `Please send the link to the exact page on ${brand.name} this request is about.`},
 };
 
 const hour = 3_600_000;

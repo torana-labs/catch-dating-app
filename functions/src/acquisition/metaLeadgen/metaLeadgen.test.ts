@@ -14,6 +14,7 @@ import {matchingMetaLead, hostDeliveryRecords} from
   "../adConversions/deliveries";
 import {metaEvent} from "../adConversions/platforms";
 import {hashedPhone} from "../adConversions/hostConversions";
+import {BRAND} from "../../shared/generated/brand";
 
 const now = Date.parse("2026-11-18T10:00:00Z");
 const change = {leadgenId: "1234567890123456", pageId: "123456789",
@@ -155,7 +156,7 @@ test("a qualified host carries its Meta lead as a CRM stage", async () => {
   const event = metaEvent(meta);
   assert.equal(event.user_data.lead_id, "1234567890123456");
   assert.equal(event.custom_data.event_source, "crm");
-  assert.equal(event.custom_data.lead_event_source, "Catch");
+  assert.equal(event.custom_data.lead_event_source, BRAND.name);
   assert.equal(event.action_source, "system_generated");
   const [plain] = hostDeliveryRecords({organizerId: "org-1",
     conversion: "organizer_qualified",

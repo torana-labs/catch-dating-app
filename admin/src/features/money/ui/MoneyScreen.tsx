@@ -1,3 +1,4 @@
+import {brand} from "@catch/brand";
 import {
   CatchButton,
   CatchDialog,
@@ -520,7 +521,7 @@ function MoneyBillInspector({
           <CatchIndexRow
             titleVariant="titleS"
             subtitle={gst.registered ? `GST at ${percent(gst.rateBasisPoints)}` :
-              gstRegistered ? "None: this bill was made before Catch registered" : "None: Catch is not GST-registered yet"}
+              gstRegistered ? `None: this bill was made before ${brand.name} registered` : `None: ${brand.name} is not GST-registered yet`}
             title="GST"
             trailing={<Amount empty={gst.amountMinor === 0} minor={gst.amountMinor} />}
           />
@@ -529,7 +530,7 @@ function MoneyBillInspector({
             subtitle={bill.status === "paid" ? `Paid ${bill.paidVia === "paymentLink" ? "by payment link" : "and marked by hand"}` :
               bill.status === "free" ? bill.refundCredit?.appliedMinor ? "Refund credit covers this bill" :
                 "Every sale fell in the free month" :
-                bill.status === "sent" ? "Share the payment link with them: Catch doesn't message organizers about bills yet" :
+                bill.status === "sent" ? `Share the payment link with them: ${brand.name} doesn't message organizers about bills yet` :
                   "Paid by UPI or card from the link"}
             title={bill.dueAtMillis !== null ? `Total due ${due.text.split(" · ")[0]}` : "Total"}
             trailing={<Amount empty={bill.status === "free"} minor={bill.totalMinor} />}
@@ -538,7 +539,7 @@ function MoneyBillInspector({
         <CatchSection note="for their records" title="Their costs">
           <CatchIndexRow
             titleVariant="titleS"
-            subtitle={`Including ${rupees(sales.providerTaxMinor)} tax. Taken by Razorpay from their account; Catch never sees this money`}
+            subtitle={`Including ${rupees(sales.providerTaxMinor)} tax. Taken by Razorpay from their account; ${brand.name} never sees this money`}
             title="Razorpay fees"
             trailing={<Amount minor={sales.providerFeeMinor} />}
           />

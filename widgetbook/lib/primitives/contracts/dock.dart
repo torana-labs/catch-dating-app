@@ -78,7 +78,15 @@ Widget catchSystemDockContractStates(BuildContext context) {
   return WidgetbookContractFrame(
     title: 'CatchDock',
     contractId: 'catch.bottom_action',
-    states: const ['auto', 'bar', 'card', 'pane'],
+    states: const [
+      'auto',
+      'bar',
+      'card',
+      'pane',
+      'content-below',
+      'custom',
+      'footer',
+    ],
     children: [
       WidgetbookContractStateCard(
         label: 'auto',
@@ -156,6 +164,82 @@ Widget catchSystemDockContractStates(BuildContext context) {
           width: WidgetbookShellLayout.pane,
           sizeClass: CatchWindowSize.medium,
           dock: _PaneDock(),
+        ),
+      ),
+      WidgetbookContractStateCard(
+        label: 'content-below',
+        description:
+            'One surface with the page; the hairline shows only while the '
+            'body runs on under the dock.',
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: CatchSpacing.s3,
+          children: [
+            for (final contentBelow in const [false, true])
+              CatchScreenScope(
+                data: CatchScreenScopeData(
+                  scrolled: contentBelow,
+                  contentBelow: contentBelow,
+                ),
+                child: _DockWindow(
+                  width: WidgetbookShellLayout.phone,
+                  sizeClass: CatchWindowSize.compact,
+                  dock: CatchDock(
+                    primary: CatchDockAction(
+                      label: 'Continue with phone',
+                      onPressed: () {},
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+      WidgetbookContractStateCard(
+        label: 'custom',
+        description: 'The dock surface around controls the caller lays out.',
+        child: _DockWindow(
+          width: WidgetbookShellLayout.phone,
+          sizeClass: CatchWindowSize.compact,
+          dock: CatchDock.custom(
+            child: Row(
+              spacing: CatchSpacing.s3,
+              children: [
+                const CatchText(
+                  '128 members',
+                  variant: CatchTextVariant.titleRow,
+                ),
+                Expanded(
+                  child: CatchButton(
+                    label: 'Join',
+                    fullWidth: true,
+                    onPressed: () {},
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+      WidgetbookContractStateCard(
+        label: 'footer',
+        description: 'A note above and a footnote below the action.',
+        child: _DockWindow(
+          width: WidgetbookShellLayout.phone,
+          sizeClass: CatchWindowSize.compact,
+          dock: CatchDock(
+            primary: CatchDockAction(label: 'Confirm', onPressed: () {}),
+            header: const CatchText(
+              'Free to join',
+              variant: CatchTextVariant.bodyMeta,
+              tone: CatchTextTone.secondary,
+            ),
+            footer: const CatchText(
+              'No charge until the host approves.',
+              variant: CatchTextVariant.bodyMeta,
+              tone: CatchTextTone.secondary,
+            ),
+          ),
         ),
       ),
     ],

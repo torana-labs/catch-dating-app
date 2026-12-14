@@ -3,48 +3,24 @@ import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
 class ChatsEmptyState extends StatelessWidget {
-  const ChatsEmptyState({
-    super.key,
-    this.title,
-    this.message,
-    this._iconRole = _ChatsEmptyStateIconRole.catchWindow,
-  }) : _variant = _ChatsEmptyStateVariant.noCatches;
-
-  const ChatsEmptyState.hostInbox({super.key})
-    : title = null,
-      message = null,
-      _variant = _ChatsEmptyStateVariant.hostInbox,
-      _iconRole = _ChatsEmptyStateIconRole.hostInquiry;
+  const ChatsEmptyState({super.key, this.title, this.message})
+    : _variant = _ChatsEmptyStateVariant.noCatches;
 
   const ChatsEmptyState.noSearchResults({super.key})
     : title = null,
       message = null,
-      _variant = _ChatsEmptyStateVariant.noSearchResults,
-      _iconRole = _ChatsEmptyStateIconRole.catchWindow;
-
-  const ChatsEmptyState.noHostSearchResults({super.key})
-    : title = null,
-      message = null,
-      _variant = _ChatsEmptyStateVariant.noHostSearchResults,
-      _iconRole = _ChatsEmptyStateIconRole.hostInquiry;
-
-  const ChatsEmptyState.noUnreadQueries({super.key})
-    : title = null,
-      message = null,
-      _variant = _ChatsEmptyStateVariant.noUnreadQueries,
-      _iconRole = _ChatsEmptyStateIconRole.hostInquiry;
+      _variant = _ChatsEmptyStateVariant.noSearchResults;
 
   final String? title;
   final String? message;
   final _ChatsEmptyStateVariant _variant;
-  final _ChatsEmptyStateIconRole _iconRole;
 
   @override
   Widget build(BuildContext context) {
     final resolvedTitle = title ?? _variant.title(context.l10n);
     final resolvedMessage = message ?? _variant.message(context.l10n);
     return CatchEmptyState(
-      icon: _iconRole.icon,
+      icon: CatchIcons.like,
       title: resolvedTitle,
       message: resolvedMessage,
       padding: CatchInsets.contentRelaxed,
@@ -55,40 +31,17 @@ class ChatsEmptyState extends StatelessWidget {
 
 enum _ChatsEmptyStateVariant {
   noCatches,
-  hostInbox,
-  noSearchResults,
-  noHostSearchResults,
-  noUnreadQueries;
+  noSearchResults;
 
   String title(AppLocalizations l10n) => switch (this) {
     _ChatsEmptyStateVariant.noCatches => l10n.chatsEmptyStateNoCatchesTitle,
-    _ChatsEmptyStateVariant.hostInbox => l10n.chatsEmptyStateHostInboxTitle,
     _ChatsEmptyStateVariant.noSearchResults =>
       l10n.chatsEmptyStateNoSearchResultsTitle,
-    _ChatsEmptyStateVariant.noHostSearchResults =>
-      l10n.chatsEmptyStateNoHostSearchResultsTitle,
-    _ChatsEmptyStateVariant.noUnreadQueries =>
-      l10n.chatsEmptyStateNoUnreadQueriesTitle,
   };
 
   String message(AppLocalizations l10n) => switch (this) {
     _ChatsEmptyStateVariant.noCatches => l10n.chatsEmptyStateNoCatchesMessage,
-    _ChatsEmptyStateVariant.hostInbox => l10n.chatsEmptyStateHostInboxMessage,
     _ChatsEmptyStateVariant.noSearchResults =>
       l10n.chatsEmptyStateNoSearchResultsMessage,
-    _ChatsEmptyStateVariant.noHostSearchResults =>
-      l10n.chatsEmptyStateNoHostSearchResultsMessage,
-    _ChatsEmptyStateVariant.noUnreadQueries =>
-      l10n.chatsEmptyStateNoUnreadQueriesMessage,
-  };
-}
-
-enum _ChatsEmptyStateIconRole {
-  catchWindow,
-  hostInquiry;
-
-  IconData get icon => switch (this) {
-    _ChatsEmptyStateIconRole.catchWindow => CatchIcons.like,
-    _ChatsEmptyStateIconRole.hostInquiry => CatchIcons.chat,
   };
 }

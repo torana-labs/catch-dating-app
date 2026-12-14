@@ -145,17 +145,10 @@ class GuestAuthCtaBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return CatchLegacyDock(
-      padding: const EdgeInsets.fromLTRB(
-        CatchSpacing.s4,
-        CatchSpacing.micro10,
-        CatchSpacing.s4,
-        CatchSpacing.s3,
-      ),
-      child: CatchButton(
+    return CatchDock(
+      primary: CatchDockAction(
         label: context.l10n.consumerAuthContinueWithPhone,
         onPressed: () => context.go(_authLocation(context)),
-        fullWidth: true,
       ),
     );
   }

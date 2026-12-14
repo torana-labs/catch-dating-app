@@ -60,7 +60,7 @@
       "id": "host-today",
       "status": "active",
       "audience": "host",
-      "surface": "Catch Host Today on a Saturday",
+      "surface": "Outmore Host Today on a Saturday",
       "fixtureKey": "hostMarketingIndia.host.todayDashboard",
       "captureId": "host_home_dashboard",
       "routeIds": [
@@ -98,8 +98,8 @@
         "placeholderPath": "website/public/assets/app-screenshots/placeholders/host-today.png"
       },
       "copy": {
-        "alt": "Catch Host on a Saturday: a trivia social tonight, two applications waiting on a decision and two more events this week",
-        "caption": "Today in Catch Host: tonight's event, what needs you and the rest of the week.",
+        "alt": "Outmore Host on a Saturday: a trivia social tonight, two applications waiting on a decision and two more events this week",
+        "caption": "Today in Outmore Host: tonight's event, what needs you and the rest of the week.",
         "walkthroughStep": "Today"
       }
     },
@@ -108,7 +108,7 @@
       "id": "host-live-tablet",
       "status": "active",
       "audience": "host",
-      "surface": "Catch Host live console on a tablet",
+      "surface": "Outmore Host live console on a tablet",
       "fixtureKey": "hostMarketingIndia.host.liveConsoleTablet",
       "captureId": "host_live_now_tablet",
       "routeIds": [
@@ -145,7 +145,7 @@
         "placeholderPath": "website/public/assets/app-screenshots/placeholders/host-live-tablet.png"
       },
       "copy": {
-        "alt": "Catch Host on a tablet: tonight's run of show beside the room",
+        "alt": "Outmore Host on a tablet: tonight's run of show beside the room",
         "caption": "The live console on a tablet, with the run of show and the room side by side.",
         "walkthroughStep": "Run the night"
       }
@@ -155,7 +155,7 @@
       "id": "host-live-tablet-colleges",
       "status": "active",
       "audience": "host",
-      "surface": "Catch Host live console on a tablet during a college film screening",
+      "surface": "Outmore Host live console on a tablet during a college film screening",
       "fixtureKey": "hostMarketingIndia.host.liveTabletColleges",
       "captureId": "host_live_tablet_colleges",
       "routeIds": [
@@ -192,7 +192,7 @@
         "placeholderPath": "website/public/assets/app-screenshots/placeholders/host-live-tablet-colleges.png"
       },
       "copy": {
-        "alt": "Catch Host on a tablet during a college film screening, the run of show beside the room. Freshers' Film Screening: 271 in of 300 places",
+        "alt": "Outmore Host on a tablet during a college film screening, the run of show beside the room. Freshers' Film Screening: 271 in of 300 places",
         "caption": "The live console on a tablet, with the run of show and the room side by side.",
         "walkthroughStep": "Run the night"
       }
@@ -202,7 +202,7 @@
       "id": "host-live-tablet-communities",
       "status": "active",
       "audience": "host",
-      "surface": "Catch Host live console on a tablet during a book club meetup",
+      "surface": "Outmore Host live console on a tablet during a book club meetup",
       "fixtureKey": "hostMarketingIndia.host.liveTabletCommunities",
       "captureId": "host_live_tablet_communities",
       "routeIds": [
@@ -239,7 +239,7 @@
         "placeholderPath": "website/public/assets/app-screenshots/placeholders/host-live-tablet-communities.png"
       },
       "copy": {
-        "alt": "Catch Host on a tablet during a book club meetup, the run of show beside the room. Monthly Book Club: 19 in at four tables",
+        "alt": "Outmore Host on a tablet during a book club meetup, the run of show beside the room. Monthly Book Club: 19 in at four tables",
         "caption": "The live console on a tablet, with the run of show and the room side by side.",
         "walkthroughStep": "Run the night"
       }
@@ -249,7 +249,7 @@
       "id": "host-live-tablet-creators",
       "status": "active",
       "audience": "host",
-      "surface": "Catch Host live console on a tablet during a creator's meetup",
+      "surface": "Outmore Host live console on a tablet during a creator's meetup",
       "fixtureKey": "hostMarketingIndia.host.liveTabletCreators",
       "captureId": "host_live_tablet_creators",
       "routeIds": [
@@ -286,7 +286,7 @@
         "placeholderPath": "website/public/assets/app-screenshots/placeholders/host-live-tablet-creators.png"
       },
       "copy": {
-        "alt": "Catch Host on a tablet during a creator's meetup, the run of show beside the room. Sketch and Coffee Meetup: 36 in of 40",
+        "alt": "Outmore Host on a tablet during a creator's meetup, the run of show beside the room. Sketch and Coffee Meetup: 36 in of 40",
         "caption": "The live console on a tablet, with the run of show and the room side by side.",
         "walkthroughStep": "Run the night"
       }
@@ -296,7 +296,7 @@
       "id": "host-live-tablet-facilities",
       "status": "active",
       "audience": "host",
-      "surface": "Catch Host live console on a tablet during a pickleball social",
+      "surface": "Outmore Host live console on a tablet during a pickleball social",
       "fixtureKey": "hostMarketingIndia.host.liveTabletFacilities",
       "captureId": "host_live_tablet_facilities",
       "routeIds": [
@@ -333,7 +333,7 @@
         "placeholderPath": "website/public/assets/app-screenshots/placeholders/host-live-tablet-facilities.png"
       },
       "copy": {
-        "alt": "Catch Host on a tablet during a pickleball social, the run of show beside the room. Thursday Pickleball Social: 29 in across eight courts",
+        "alt": "Outmore Host on a tablet during a pickleball social, the run of show beside the room. Thursday Pickleball Social: 29 in across eight courts",
         "caption": "The live console on a tablet, with the run of show and the room side by side.",
         "walkthroughStep": "Run the night"
       }
@@ -343,7 +343,7 @@
       "id": "host-live-tablet-outdoors",
       "status": "active",
       "audience": "host",
-      "surface": "Catch Host live console on a tablet during a sunrise trek",
+      "surface": "Outmore Host live console on a tablet during a sunrise trek",
       "fixtureKey": "hostMarketingIndia.host.liveTabletOutdoors",
       "captureId": "host_live_tablet_outdoors",
       "routeIds": [
@@ -380,7 +380,7 @@
         "placeholderPath": "website/public/assets/app-screenshots/placeholders/host-live-tablet-outdoors.png"
       },
       "copy": {
-        "alt": "Catch Host on a tablet during a sunrise trek, the run of show beside the room. Sunday Sunrise Trek: 26 walkers in three pace groups",
+        "alt": "Outmore Host on a tablet during a sunrise trek, the run of show beside the room. Sunday Sunrise Trek: 26 walkers in three pace groups",
         "caption": "The live console on a tablet, with the run of show and the room side by side.",
         "walkthroughStep": "Run the night"
       }
@@ -390,7 +390,7 @@
       "id": "host-live-tablet-racket-sports",
       "status": "active",
       "audience": "host",
-      "surface": "Catch Host live console on a tablet during a padel mixer",
+      "surface": "Outmore Host live console on a tablet during a padel mixer",
       "fixtureKey": "hostMarketingIndia.host.liveTabletRacketSports",
       "captureId": "host_live_tablet_racket_sports",
       "routeIds": [
@@ -427,7 +427,7 @@
         "placeholderPath": "website/public/assets/app-screenshots/placeholders/host-live-tablet-racket-sports.png"
       },
       "copy": {
-        "alt": "Catch Host on a tablet during a padel mixer, the run of show beside the room. Friday Padel Mixer: 16 players on four courts",
+        "alt": "Outmore Host on a tablet during a padel mixer, the run of show beside the room. Friday Padel Mixer: 16 players on four courts",
         "caption": "The live console on a tablet, with the run of show and the room side by side.",
         "walkthroughStep": "Run the night"
       }
@@ -437,7 +437,7 @@
       "id": "host-live-tablet-run-clubs",
       "status": "active",
       "audience": "host",
-      "surface": "Catch Host live console on a tablet during a Sunday social run",
+      "surface": "Outmore Host live console on a tablet during a Sunday social run",
       "fixtureKey": "hostMarketingIndia.host.liveTabletRunClubs",
       "captureId": "host_live_tablet_runs",
       "routeIds": [
@@ -474,7 +474,7 @@
         "placeholderPath": "website/public/assets/app-screenshots/placeholders/host-live-tablet-run-clubs.png"
       },
       "copy": {
-        "alt": "Catch Host on a tablet during a Sunday social run, the run of show beside the room. Sunday 6 AM Social Run: 48 runners in three pace groups",
+        "alt": "Outmore Host on a tablet during a Sunday social run, the run of show beside the room. Sunday 6 AM Social Run: 48 runners in three pace groups",
         "caption": "The live console on a tablet, with the run of show and the room side by side.",
         "walkthroughStep": "Run the night"
       }
@@ -484,7 +484,7 @@
       "id": "host-live-tablet-studios",
       "status": "active",
       "audience": "host",
-      "surface": "Catch Host live console on a tablet during a sunrise yoga class",
+      "surface": "Outmore Host live console on a tablet during a sunrise yoga class",
       "fixtureKey": "hostMarketingIndia.host.liveTabletStudios",
       "captureId": "host_live_tablet_studios",
       "routeIds": [
@@ -521,7 +521,7 @@
         "placeholderPath": "website/public/assets/app-screenshots/placeholders/host-live-tablet-studios.png"
       },
       "copy": {
-        "alt": "Catch Host on a tablet during a sunrise yoga class, the run of show beside the room. Saturday Sunrise Yoga: 18 in of 20 mats",
+        "alt": "Outmore Host on a tablet during a sunrise yoga class, the run of show beside the room. Saturday Sunrise Yoga: 18 in of 20 mats",
         "caption": "The live console on a tablet, with the run of show and the room side by side.",
         "walkthroughStep": "Run the night"
       }
@@ -531,7 +531,7 @@
       "id": "host-live-tablet-supper-clubs",
       "status": "active",
       "audience": "host",
-      "surface": "Catch Host live console on a tablet during a supper club dinner",
+      "surface": "Outmore Host live console on a tablet during a supper club dinner",
       "fixtureKey": "hostMarketingIndia.host.liveTabletSupperClubs",
       "captureId": "host_live_tablet_suppers",
       "routeIds": [
@@ -568,7 +568,7 @@
         "placeholderPath": "website/public/assets/app-screenshots/placeholders/host-live-tablet-supper-clubs.png"
       },
       "copy": {
-        "alt": "Catch Host on a tablet during a supper club dinner, the run of show beside the room. Supper for Twelve: everyone seated at two tables",
+        "alt": "Outmore Host on a tablet during a supper club dinner, the run of show beside the room. Supper for Twelve: everyone seated at two tables",
         "caption": "The live console on a tablet, with the run of show and the room side by side.",
         "walkthroughStep": "Run the night"
       }
@@ -578,7 +578,7 @@
       "id": "host-live-tablet-teams",
       "status": "active",
       "audience": "host",
-      "surface": "Catch Host live console on a tablet during a team social",
+      "surface": "Outmore Host live console on a tablet during a team social",
       "fixtureKey": "hostMarketingIndia.host.liveTabletTeams",
       "captureId": "host_live_tablet_teams",
       "routeIds": [
@@ -615,7 +615,7 @@
         "placeholderPath": "website/public/assets/app-screenshots/placeholders/host-live-tablet-teams.png"
       },
       "copy": {
-        "alt": "Catch Host on a tablet during a team social, the run of show beside the room. Friday Team Social: 64 colleagues in mixed groups",
+        "alt": "Outmore Host on a tablet during a team social, the run of show beside the room. Friday Team Social: 64 colleagues in mixed groups",
         "caption": "The live console on a tablet, with the run of show and the room side by side.",
         "walkthroughStep": "Run the night"
       }
@@ -625,7 +625,7 @@
       "id": "host-live-tablet-venues",
       "status": "active",
       "audience": "host",
-      "surface": "Catch Host live console on a tablet during an open mic night",
+      "surface": "Outmore Host live console on a tablet during an open mic night",
       "fixtureKey": "hostMarketingIndia.host.liveTabletVenues",
       "captureId": "host_live_tablet_venues",
       "routeIds": [
@@ -662,7 +662,7 @@
         "placeholderPath": "website/public/assets/app-screenshots/placeholders/host-live-tablet-venues.png"
       },
       "copy": {
-        "alt": "Catch Host on a tablet during an open mic night, the run of show beside the room. Thursday Open Mic: 51 in of 60",
+        "alt": "Outmore Host on a tablet during an open mic night, the run of show beside the room. Thursday Open Mic: 51 in of 60",
         "caption": "The live console on a tablet, with the run of show and the room side by side.",
         "walkthroughStep": "Run the night"
       }
@@ -672,7 +672,7 @@
       "id": "host-live-tablet-workshops",
       "status": "active",
       "audience": "host",
-      "surface": "Catch Host live console on a tablet during a pottery workshop",
+      "surface": "Outmore Host live console on a tablet during a pottery workshop",
       "fixtureKey": "hostMarketingIndia.host.liveTabletWorkshops",
       "captureId": "host_live_tablet_workshops",
       "routeIds": [
@@ -709,7 +709,7 @@
         "placeholderPath": "website/public/assets/app-screenshots/placeholders/host-live-tablet-workshops.png"
       },
       "copy": {
-        "alt": "Catch Host on a tablet during a pottery workshop, the run of show beside the room. Pottery Basics Workshop: 11 at six wheels",
+        "alt": "Outmore Host on a tablet during a pottery workshop, the run of show beside the room. Pottery Basics Workshop: 11 at six wheels",
         "caption": "The live console on a tablet, with the run of show and the room side by side.",
         "walkthroughStep": "Run the night"
       }
@@ -756,8 +756,8 @@
         "placeholderPath": "website/public/assets/app-screenshots/placeholders/guest-explore.png"
       },
       "copy": {
-        "alt": "A guest's Explore screen in the Catch app, with tonight's plans nearby",
-        "caption": "Guests find tonight's plans in the Catch app.",
+        "alt": "A guest's Explore screen in the Outmore app, with tonight's plans nearby",
+        "caption": "Guests find tonight's plans in the Outmore app.",
         "walkthroughStep": "Get found"
       }
     },
@@ -766,7 +766,7 @@
       "id": "host-live-console",
       "status": "active",
       "audience": "host",
-      "surface": "Catch Host live console",
+      "surface": "Outmore Host live console",
       "fixtureKey": "hostMarketingIndia.host.liveConsole",
       "captureId": "host_live_console",
       "routeIds": [
@@ -803,7 +803,7 @@
         "placeholderPath": "website/public/assets/app-screenshots/placeholders/host-live-console.png"
       },
       "copy": {
-        "alt": "Catch Host's live console during the night, with who's here and what's next",
+        "alt": "Outmore Host's live console during the night, with who's here and what's next",
         "caption": "The live console: who's here and what's next.",
         "walkthroughStep": "Run the night"
       }
@@ -813,7 +813,7 @@
       "id": "host-post-event-report",
       "status": "active",
       "audience": "host",
-      "surface": "Catch Host event report",
+      "surface": "Outmore Host event report",
       "fixtureKey": "hostMarketingIndia.host.postEventReport",
       "captureId": "host_post_event_report",
       "routeIds": [
@@ -850,7 +850,7 @@
         "placeholderPath": "website/public/assets/app-screenshots/placeholders/host-post-event-report.png"
       },
       "copy": {
-        "alt": "Catch Host's report after the trivia social: 18 came, 12 of them new, rated 4.7 by three guests",
+        "alt": "Outmore Host's report after the trivia social: 18 came, 12 of them new, rated 4.7 by three guests",
         "caption": "After the night: who came, who was new and what they said.",
         "walkthroughStep": "Follow up"
       }
@@ -860,7 +860,7 @@
       "id": "host-post-event-report-more",
       "status": "active",
       "audience": "host",
-      "surface": "Catch Host event report, further down",
+      "surface": "Outmore Host event report, further down",
       "fixtureKey": "hostMarketingIndia.host.postEventReportMore",
       "captureId": "host_post_event_report_more",
       "routeIds": [
@@ -907,7 +907,7 @@
       "id": "host-formats-pods",
       "status": "active",
       "audience": "host",
-      "surface": "Catch Host groups by pace",
+      "surface": "Outmore Host groups by pace",
       "fixtureKey": "hostMarketingIndia.host.formatsPods",
       "captureId": "host_formats_pods_phone",
       "routeIds": [
@@ -944,7 +944,7 @@
         "placeholderPath": "website/public/assets/app-screenshots/placeholders/host-formats-pods.png"
       },
       "copy": {
-        "alt": "Catch Host building groups of six to eight from each guest's pace",
+        "alt": "Outmore Host building groups of six to eight from each guest's pace",
         "caption": "Groups built before the night, so no group is all strangers.",
         "walkthroughStep": "Plan"
       }
@@ -954,7 +954,7 @@
       "id": "host-formats-pods-chatty",
       "status": "active",
       "audience": "host",
-      "surface": "Catch Host groups by pace, cut out",
+      "surface": "Outmore Host groups by pace, cut out",
       "fixtureKey": "hostMarketingIndia.host.formatsPods.chattyPod",
       "captureId": "host_formats_pods_chatty_fragment",
       "routeIds": [
@@ -1002,7 +1002,7 @@
       "id": "host-formats-pods-needs-pod",
       "status": "active",
       "audience": "host",
-      "surface": "Catch Host groups by pace, cut out",
+      "surface": "Outmore Host groups by pace, cut out",
       "fixtureKey": "hostMarketingIndia.host.formatsPods.needsPod",
       "captureId": "host_formats_pods_needs_pod_fragment",
       "routeIds": [
@@ -1050,7 +1050,7 @@
       "id": "host-door-in",
       "status": "active",
       "audience": "host",
-      "surface": "Catch Host door, checked in",
+      "surface": "Outmore Host door, checked in",
       "fixtureKey": "hostMarketingIndia.host.doorCheckedIn",
       "captureId": "host_door_in",
       "routeIds": [
@@ -1087,7 +1087,7 @@
         "placeholderPath": "website/public/assets/app-screenshots/placeholders/host-door-in.png"
       },
       "copy": {
-        "alt": "Catch Host's door screen with a guest checked in and their group shown",
+        "alt": "Outmore Host's door screen with a guest checked in and their group shown",
         "caption": "Guests check in at the door and see their group once.",
         "walkthroughStep": "Check in"
       }
@@ -1097,7 +1097,7 @@
       "id": "host-door-arriving",
       "status": "active",
       "audience": "host",
-      "surface": "Catch Host door, arrivals",
+      "surface": "Outmore Host door, arrivals",
       "fixtureKey": "hostMarketingIndia.host.doorArriving",
       "captureId": "host_door_arriving",
       "routeIds": [
@@ -1134,7 +1134,7 @@
         "placeholderPath": "website/public/assets/app-screenshots/placeholders/host-door-arriving.png"
       },
       "copy": {
-        "alt": "Catch Host's door screen listing guests arriving tonight",
+        "alt": "Outmore Host's door screen listing guests arriving tonight",
         "caption": "The door: who's arriving and who's in.",
         "walkthroughStep": "Check in"
       }
@@ -1144,7 +1144,7 @@
       "id": "host-door-arriving-new-guest",
       "status": "active",
       "audience": "host",
-      "surface": "Catch Host door, arrivals, cut out",
+      "surface": "Outmore Host door, arrivals, cut out",
       "fixtureKey": "hostMarketingIndia.host.doorArriving.newGuest",
       "captureId": "host_door_arriving_new_guest_fragment",
       "routeIds": [
@@ -1192,7 +1192,7 @@
       "id": "host-door-arriving-regular",
       "status": "active",
       "audience": "host",
-      "surface": "Catch Host door, arrivals, cut out",
+      "surface": "Outmore Host door, arrivals, cut out",
       "fixtureKey": "hostMarketingIndia.host.doorArriving.regularGuest",
       "captureId": "host_door_arriving_regular_fragment",
       "routeIds": [
@@ -1240,7 +1240,7 @@
       "id": "host-live-needs",
       "status": "active",
       "audience": "host",
-      "surface": "Catch Host live needs",
+      "surface": "Outmore Host live needs",
       "fixtureKey": "hostMarketingIndia.host.liveNeeds",
       "captureId": "host_live_needs_phone",
       "routeIds": [
@@ -1277,7 +1277,7 @@
         "placeholderPath": "website/public/assets/app-screenshots/placeholders/host-live-needs.png"
       },
       "copy": {
-        "alt": "Catch Host's live console showing who needs attention right now",
+        "alt": "Outmore Host's live console showing who needs attention right now",
         "caption": "What needs you right now, in one list.",
         "walkthroughStep": "Run the night"
       }
@@ -1287,7 +1287,7 @@
       "id": "host-formats-rules",
       "status": "active",
       "audience": "host",
-      "surface": "Catch Host seating and level rules",
+      "surface": "Outmore Host seating and level rules",
       "fixtureKey": "hostMarketingIndia.host.formatsRules",
       "captureId": "host_formats_rules_phone",
       "routeIds": [
@@ -1324,8 +1324,8 @@
         "placeholderPath": "website/public/assets/app-screenshots/placeholders/host-formats-rules.png"
       },
       "copy": {
-        "alt": "Catch Host's rules for a format: table sizes, levels and who to keep apart",
-        "caption": "Set the rules once; Catch plans around them.",
+        "alt": "Outmore Host's rules for a format: table sizes, levels and who to keep apart",
+        "caption": "Set the rules once; Outmore plans around them.",
         "walkthroughStep": "Plan"
       }
     },
@@ -1334,7 +1334,7 @@
       "id": "host-formats-rules-consent",
       "status": "active",
       "audience": "host",
-      "surface": "Catch Host seating and level rules, cut out",
+      "surface": "Outmore Host seating and level rules, cut out",
       "fixtureKey": "hostMarketingIndia.host.formatsRules.consent",
       "captureId": "host_formats_rules_consent_fragment",
       "routeIds": [
@@ -1382,7 +1382,7 @@
       "id": "host-formats-rules-first-time",
       "status": "active",
       "audience": "host",
-      "surface": "Catch Host seating and level rules, cut out",
+      "surface": "Outmore Host seating and level rules, cut out",
       "fixtureKey": "hostMarketingIndia.host.formatsRules.firstTimeRule",
       "captureId": "host_formats_rules_first_time_fragment",
       "routeIds": [
@@ -1430,7 +1430,7 @@
       "id": "host-formats-mix",
       "status": "active",
       "audience": "host",
-      "surface": "Catch Host mixing groups",
+      "surface": "Outmore Host mixing groups",
       "fixtureKey": "hostMarketingIndia.host.formatsMix",
       "captureId": "host_formats_mix_phone",
       "routeIds": [
@@ -1467,7 +1467,7 @@
         "placeholderPath": "website/public/assets/app-screenshots/placeholders/host-formats-mix.png"
       },
       "copy": {
-        "alt": "Catch Host moving one person from each group between rounds",
+        "alt": "Outmore Host moving one person from each group between rounds",
         "caption": "Mix the room between rounds; only the people moving get a buzz.",
         "walkthroughStep": "Run the night"
       }
@@ -1477,7 +1477,7 @@
       "id": "host-live-scores",
       "status": "active",
       "audience": "host",
-      "surface": "Catch Host scores",
+      "surface": "Outmore Host scores",
       "fixtureKey": "hostMarketingIndia.host.liveScores",
       "captureId": "host_live_scores_phone",
       "routeIds": [
@@ -1514,7 +1514,7 @@
         "placeholderPath": "website/public/assets/app-screenshots/placeholders/host-live-scores.png"
       },
       "copy": {
-        "alt": "Catch Host's scores screen with the leaderboard hidden until the end",
+        "alt": "Outmore Host's scores screen with the leaderboard hidden until the end",
         "caption": "Scores in, standings hidden until the end.",
         "walkthroughStep": "Run the night"
       }
@@ -1524,7 +1524,7 @@
       "id": "host-live-scores-team",
       "status": "active",
       "audience": "host",
-      "surface": "Catch Host scores, cut out",
+      "surface": "Outmore Host scores, cut out",
       "fixtureKey": "hostMarketingIndia.host.liveScores.teamScore",
       "captureId": "host_live_scores_team_fragment",
       "routeIds": [
@@ -1572,7 +1572,7 @@
       "id": "host-live-scores-standings",
       "status": "active",
       "audience": "host",
-      "surface": "Catch Host scores, cut out",
+      "surface": "Outmore Host scores, cut out",
       "fixtureKey": "hostMarketingIndia.host.liveScores.standings",
       "captureId": "host_live_scores_standings_fragment",
       "routeIds": [
@@ -1620,7 +1620,7 @@
       "id": "host-live-scores-third-team",
       "status": "active",
       "audience": "host",
-      "surface": "Catch Host scores, cut out",
+      "surface": "Outmore Host scores, cut out",
       "fixtureKey": "hostMarketingIndia.host.liveScores.thirdTeamScore",
       "captureId": "host_live_scores_third_team_fragment",
       "routeIds": [
@@ -1668,7 +1668,7 @@
       "id": "host-formats-courts-setup",
       "status": "active",
       "audience": "host",
-      "surface": "Catch Host courts setup",
+      "surface": "Outmore Host courts setup",
       "fixtureKey": "hostMarketingIndia.host.formatsCourtsSetup",
       "captureId": "host_formats_courts_setup_phone",
       "routeIds": [
@@ -1705,7 +1705,7 @@
         "placeholderPath": "website/public/assets/app-screenshots/placeholders/host-formats-courts-setup.png"
       },
       "copy": {
-        "alt": "Catch Host planning rounds on three courts from each player's level",
+        "alt": "Outmore Host planning rounds on three courts from each player's level",
         "caption": "Rounds planned so every match is close.",
         "walkthroughStep": "Plan"
       }
@@ -1715,7 +1715,7 @@
       "id": "host-formats-courts",
       "status": "active",
       "audience": "host",
-      "surface": "Catch Host courts live",
+      "surface": "Outmore Host courts live",
       "fixtureKey": "hostMarketingIndia.host.formatsCourts",
       "captureId": "host_formats_courts_phone",
       "routeIds": [
@@ -1752,7 +1752,7 @@
         "placeholderPath": "website/public/assets/app-screenshots/placeholders/host-formats-courts.png"
       },
       "copy": {
-        "alt": "Catch Host's courts screen with the next round and each player's court time",
+        "alt": "Outmore Host's courts screen with the next round and each player's court time",
         "caption": "Court time counted for every player.",
         "walkthroughStep": "Run the night"
       }
@@ -1762,7 +1762,7 @@
       "id": "host-formats-courts-court",
       "status": "active",
       "audience": "host",
-      "surface": "Catch Host courts live, cut out",
+      "surface": "Outmore Host courts live, cut out",
       "fixtureKey": "hostMarketingIndia.host.formatsCourts.courtRow",
       "captureId": "host_formats_courts_court_fragment",
       "routeIds": [
@@ -1810,7 +1810,7 @@
       "id": "host-formats-courts-sitting-out",
       "status": "active",
       "audience": "host",
-      "surface": "Catch Host courts live, cut out",
+      "surface": "Outmore Host courts live, cut out",
       "fixtureKey": "hostMarketingIndia.host.formatsCourts.sittingOut",
       "captureId": "host_formats_courts_sitting_out_fragment",
       "routeIds": [
@@ -1858,7 +1858,7 @@
       "id": "host-formats-crawl",
       "status": "active",
       "audience": "host",
-      "surface": "Catch Host crawl route",
+      "surface": "Outmore Host crawl route",
       "fixtureKey": "hostMarketingIndia.host.formatsCrawl",
       "captureId": "host_formats_crawl_phone",
       "routeIds": [
@@ -1895,7 +1895,7 @@
         "placeholderPath": "website/public/assets/app-screenshots/placeholders/host-formats-crawl.png"
       },
       "copy": {
-        "alt": "Catch Host's route for a four-stop crawl with a lead for each group",
+        "alt": "Outmore Host's route for a four-stop crawl with a lead for each group",
         "caption": "A route with stops, shared with your team.",
         "walkthroughStep": "Plan"
       }
@@ -1905,7 +1905,7 @@
       "id": "host-formats-crawl-move",
       "status": "active",
       "audience": "host",
-      "surface": "Catch Host moving groups between stops",
+      "surface": "Outmore Host moving groups between stops",
       "fixtureKey": "hostMarketingIndia.host.formatsCrawlMove",
       "captureId": "host_formats_crawl_move_phone",
       "routeIds": [
@@ -1942,7 +1942,7 @@
         "placeholderPath": "website/public/assets/app-screenshots/placeholders/host-formats-crawl-move.png"
       },
       "copy": {
-        "alt": "Catch Host's crawl screen confirming who left one stop and arrived at the next",
+        "alt": "Outmore Host's crawl screen confirming who left one stop and arrived at the next",
         "caption": "Each lead confirms who left and who arrived.",
         "walkthroughStep": "Run the night"
       }
@@ -1952,7 +1952,7 @@
       "id": "host-formats-crawl-move-message",
       "status": "active",
       "audience": "host",
-      "surface": "Catch Host moving groups between stops, cut out",
+      "surface": "Outmore Host moving groups between stops, cut out",
       "fixtureKey": "hostMarketingIndia.host.formatsCrawlMove.groupMessage",
       "captureId": "host_formats_crawl_move_message_fragment",
       "routeIds": [
@@ -2000,7 +2000,7 @@
       "id": "host-formats-crawl-move-map",
       "status": "active",
       "audience": "host",
-      "surface": "Catch Host moving groups between stops, cut out",
+      "surface": "Outmore Host moving groups between stops, cut out",
       "fixtureKey": "hostMarketingIndia.host.formatsCrawlMove.routeMap",
       "captureId": "host_formats_crawl_move_map_fragment",
       "routeIds": [
@@ -2085,7 +2085,7 @@
         "placeholderPath": "website/public/assets/app-screenshots/placeholders/guest-checked-in.png"
       },
       "copy": {
-        "alt": "Checked in at Monday Morning Run in the Catch app: the small starter group to meet first, four people by name",
+        "alt": "Checked in at Monday Morning Run in the Outmore app: the small starter group to meet first, four people by name",
         "caption": "Checked in: the small group you’ll meet first.",
         "walkthroughStep": "Show up"
       }
@@ -2132,7 +2132,7 @@
         "placeholderPath": "website/public/assets/app-screenshots/placeholders/guest-after-event.png"
       },
       "copy": {
-        "alt": "The morning after Saturday Trivia Social in the Catch app: a private rating for the organizer, the group chat, and the people you met to stay in touch with",
+        "alt": "The morning after Saturday Trivia Social in the Outmore app: a private rating for the organizer, the group chat, and the people you met to stay in touch with",
         "caption": "After the night: rate it privately, keep chatting and stay in touch.",
         "walkthroughStep": "Stay in touch"
       }
@@ -2142,7 +2142,7 @@
       "id": "guest-book-sheet",
       "status": "active",
       "audience": "guest",
-      "surface": "Booking a plan in the Catch app",
+      "surface": "Booking a plan in the Outmore app",
       "fixtureKey": "hostMarketingIndia.guest.bookSheet",
       "captureId": "guest_book_sheet",
       "routeIds": [
@@ -2179,7 +2179,7 @@
         "placeholderPath": "website/public/assets/app-screenshots/placeholders/guest-book-sheet.png"
       },
       "copy": {
-        "alt": "Saturday Trivia Social in the Catch app: what the night is, Harbour Room as the place, and Join event with 7 spots left",
+        "alt": "Saturday Trivia Social in the Outmore app: what the night is, Harbour Room as the place, and Join event with 7 spots left",
         "caption": "Book in a couple of taps: the plan, the place and the spots left.",
         "walkthroughStep": "Book"
       }
@@ -2226,7 +2226,7 @@
         "placeholderPath": "website/public/assets/app-screenshots/placeholders/guest-reminder.png"
       },
       "copy": {
-        "alt": "The Catch app home the evening before: Saturday Trivia Social tomorrow at Harbour Room, with directions and add to calendar",
+        "alt": "The Outmore app home the evening before: Saturday Trivia Social tomorrow at Harbour Room, with directions and add to calendar",
         "caption": "The day before: your plan, where to meet and directions.",
         "walkthroughStep": "Reminders"
       }
@@ -2273,7 +2273,7 @@
         "placeholderPath": "website/public/assets/app-screenshots/placeholders/guest-group-chat.png"
       },
       "copy": {
-        "alt": "Saturday Trivia Social's group chat in the Catch app the morning after, with guests planning to come back next Saturday",
+        "alt": "Saturday Trivia Social's group chat in the Outmore app the morning after, with guests planning to come back next Saturday",
         "caption": "The group chat stays open after the night.",
         "walkthroughStep": "Group chat"
       }
@@ -2283,7 +2283,7 @@
       "id": "guest-follow-host",
       "status": "active",
       "audience": "guest",
-      "surface": "An organiser's page in the Catch app",
+      "surface": "An organiser's page in the Outmore app",
       "fixtureKey": "hostMarketingIndia.guest.followHost",
       "captureId": "guest_follow_host",
       "routeIds": [
@@ -2320,7 +2320,7 @@
         "placeholderPath": "website/public/assets/app-screenshots/placeholders/guest-follow-host.png"
       },
       "copy": {
-        "alt": "Evening Club's page in the Catch app: its next plan on Saturday 24 October and a Follow organizer button",
+        "alt": "Evening Club's page in the Outmore app: its next plan on Saturday 24 October and a Follow organizer button",
         "caption": "Follow the hosts you like and see their next plan first.",
         "walkthroughStep": "Follow"
       }
@@ -2330,7 +2330,7 @@
       "id": "guest-follow-host-followers",
       "status": "active",
       "audience": "guest",
-      "surface": "An organiser's page in the Catch app, cut out",
+      "surface": "An organiser's page in the Outmore app, cut out",
       "fixtureKey": "hostMarketingIndia.guest.followHost.followers",
       "captureId": "guest_follow_host_followers_fragment",
       "routeIds": [
@@ -2378,7 +2378,7 @@
       "id": "guest-follow-host-follow",
       "status": "active",
       "audience": "guest",
-      "surface": "An organiser's page in the Catch app, cut out",
+      "surface": "An organiser's page in the Outmore app, cut out",
       "fixtureKey": "hostMarketingIndia.guest.followHost.followButton",
       "captureId": "guest_follow_host_follow_fragment",
       "routeIds": [
@@ -2426,7 +2426,7 @@
       "id": "host-create-first-event",
       "status": "active",
       "audience": "host",
-      "surface": "Creating a first event in Catch Host",
+      "surface": "Creating a first event in Outmore Host",
       "fixtureKey": "hostMarketingIndia.host.createFirstEvent",
       "captureId": "host_create_first_event",
       "routeIds": [
@@ -2463,8 +2463,8 @@
         "placeholderPath": "website/public/assets/app-screenshots/placeholders/host-create-first-event.png"
       },
       "copy": {
-        "alt": "Creating an event in Catch Host, step 1 of 4: Saturday Trivia Social as a quiz or trivia night",
-        "caption": "Your first event in Catch Host, one step at a time.",
+        "alt": "Creating an event in Outmore Host, step 1 of 4: Saturday Trivia Social as a quiz or trivia night",
+        "caption": "Your first event in Outmore Host, one step at a time.",
         "walkthroughStep": "Create"
       }
     },
@@ -2473,7 +2473,7 @@
       "id": "host-create-colleges",
       "status": "active",
       "audience": "host",
-      "surface": "Creating a first event in Catch Host for a college society",
+      "surface": "Creating a first event in Outmore Host for a college society",
       "fixtureKey": "hostMarketingIndia.host.createColleges",
       "captureId": "host_create_colleges",
       "routeIds": [
@@ -2510,8 +2510,8 @@
         "placeholderPath": "website/public/assets/app-screenshots/placeholders/host-create-colleges.png"
       },
       "copy": {
-        "alt": "Creating an event in Catch Host, step 1 of 4: Freshers' Film Screening as a film screening",
-        "caption": "Your first event in Catch Host, one step at a time.",
+        "alt": "Creating an event in Outmore Host, step 1 of 4: Freshers' Film Screening as a film screening",
+        "caption": "Your first event in Outmore Host, one step at a time.",
         "walkthroughStep": "Create"
       }
     },
@@ -2520,7 +2520,7 @@
       "id": "host-create-communities",
       "status": "active",
       "audience": "host",
-      "surface": "Creating a first event in Catch Host for a community",
+      "surface": "Creating a first event in Outmore Host for a community",
       "fixtureKey": "hostMarketingIndia.host.createCommunities",
       "captureId": "host_create_communities",
       "routeIds": [
@@ -2557,8 +2557,8 @@
         "placeholderPath": "website/public/assets/app-screenshots/placeholders/host-create-communities.png"
       },
       "copy": {
-        "alt": "Creating an event in Catch Host, step 1 of 4: Monthly Book Club as a book club meetup",
-        "caption": "Your first event in Catch Host, one step at a time.",
+        "alt": "Creating an event in Outmore Host, step 1 of 4: Monthly Book Club as a book club meetup",
+        "caption": "Your first event in Outmore Host, one step at a time.",
         "walkthroughStep": "Create"
       }
     },
@@ -2567,7 +2567,7 @@
       "id": "host-create-nightlife",
       "status": "active",
       "audience": "host",
-      "surface": "Creating a first event in Catch Host for a nightlife host",
+      "surface": "Creating a first event in Outmore Host for a nightlife host",
       "fixtureKey": "hostMarketingIndia.host.createNightlife",
       "captureId": "host_create_nightlife",
       "routeIds": [
@@ -2604,8 +2604,8 @@
         "placeholderPath": "website/public/assets/app-screenshots/placeholders/host-create-nightlife.png"
       },
       "copy": {
-        "alt": "Creating an event in Catch Host, step 1 of 4: Friday Bandra Pub Crawl as a bar crawl",
-        "caption": "Your first event in Catch Host, one step at a time.",
+        "alt": "Creating an event in Outmore Host, step 1 of 4: Friday Bandra Pub Crawl as a bar crawl",
+        "caption": "Your first event in Outmore Host, one step at a time.",
         "walkthroughStep": "Create"
       }
     },
@@ -2614,7 +2614,7 @@
       "id": "host-create-racket-sports",
       "status": "active",
       "audience": "host",
-      "surface": "Creating a first event in Catch Host for a racket sports host",
+      "surface": "Creating a first event in Outmore Host for a racket sports host",
       "fixtureKey": "hostMarketingIndia.host.createRacketSports",
       "captureId": "host_create_racket_sports",
       "routeIds": [
@@ -2651,8 +2651,8 @@
         "placeholderPath": "website/public/assets/app-screenshots/placeholders/host-create-racket-sports.png"
       },
       "copy": {
-        "alt": "Creating an event in Catch Host, step 1 of 4: Friday Pickleball Mixer as pickleball",
-        "caption": "Your first event in Catch Host, one step at a time.",
+        "alt": "Creating an event in Outmore Host, step 1 of 4: Friday Pickleball Mixer as pickleball",
+        "caption": "Your first event in Outmore Host, one step at a time.",
         "walkthroughStep": "Create"
       }
     },
@@ -2661,7 +2661,7 @@
       "id": "host-create-run-clubs",
       "status": "active",
       "audience": "host",
-      "surface": "Creating a first event in Catch Host for a run club",
+      "surface": "Creating a first event in Outmore Host for a run club",
       "fixtureKey": "hostMarketingIndia.host.createRunClubs",
       "captureId": "host_create_runs",
       "routeIds": [
@@ -2698,8 +2698,8 @@
         "placeholderPath": "website/public/assets/app-screenshots/placeholders/host-create-run-clubs.png"
       },
       "copy": {
-        "alt": "Creating an event in Catch Host, step 1 of 4: Sunday 6 AM Social Run as a social run",
-        "caption": "Your first event in Catch Host, one step at a time.",
+        "alt": "Creating an event in Outmore Host, step 1 of 4: Sunday 6 AM Social Run as a social run",
+        "caption": "Your first event in Outmore Host, one step at a time.",
         "walkthroughStep": "Create"
       }
     },
@@ -2708,7 +2708,7 @@
       "id": "host-create-studios",
       "status": "active",
       "audience": "host",
-      "surface": "Creating a first event in Catch Host for a studio",
+      "surface": "Creating a first event in Outmore Host for a studio",
       "fixtureKey": "hostMarketingIndia.host.createStudios",
       "captureId": "host_create_studios",
       "routeIds": [
@@ -2745,8 +2745,8 @@
         "placeholderPath": "website/public/assets/app-screenshots/placeholders/host-create-studios.png"
       },
       "copy": {
-        "alt": "Creating an event in Catch Host, step 1 of 4: Saturday Sunrise Yoga as yoga",
-        "caption": "Your first event in Catch Host, one step at a time.",
+        "alt": "Creating an event in Outmore Host, step 1 of 4: Saturday Sunrise Yoga as yoga",
+        "caption": "Your first event in Outmore Host, one step at a time.",
         "walkthroughStep": "Create"
       }
     },
@@ -2755,7 +2755,7 @@
       "id": "host-create-supper-clubs",
       "status": "active",
       "audience": "host",
-      "surface": "Creating a first event in Catch Host for a supper club",
+      "surface": "Creating a first event in Outmore Host for a supper club",
       "fixtureKey": "hostMarketingIndia.host.createSupperClubs",
       "captureId": "host_create_suppers",
       "routeIds": [
@@ -2792,8 +2792,8 @@
         "placeholderPath": "website/public/assets/app-screenshots/placeholders/host-create-supper-clubs.png"
       },
       "copy": {
-        "alt": "Creating an event in Catch Host, step 1 of 4: Supper for Twelve as a supper",
-        "caption": "Your first event in Catch Host, one step at a time.",
+        "alt": "Creating an event in Outmore Host, step 1 of 4: Supper for Twelve as a supper",
+        "caption": "Your first event in Outmore Host, one step at a time.",
         "walkthroughStep": "Create"
       }
     },
@@ -2802,7 +2802,7 @@
       "id": "host-create-teams",
       "status": "active",
       "audience": "host",
-      "surface": "Creating a first event in Catch Host for a people team",
+      "surface": "Creating a first event in Outmore Host for a people team",
       "fixtureKey": "hostMarketingIndia.host.createTeams",
       "captureId": "host_create_teams",
       "routeIds": [
@@ -2839,8 +2839,8 @@
         "placeholderPath": "website/public/assets/app-screenshots/placeholders/host-create-teams.png"
       },
       "copy": {
-        "alt": "Creating an event in Catch Host, step 1 of 4: Friday Team Social as a team social",
-        "caption": "Your first event in Catch Host, one step at a time.",
+        "alt": "Creating an event in Outmore Host, step 1 of 4: Friday Team Social as a team social",
+        "caption": "Your first event in Outmore Host, one step at a time.",
         "walkthroughStep": "Create"
       }
     },
@@ -2849,7 +2849,7 @@
       "id": "host-create-venues",
       "status": "active",
       "audience": "host",
-      "surface": "Creating a first event in Catch Host for a venue",
+      "surface": "Creating a first event in Outmore Host for a venue",
       "fixtureKey": "hostMarketingIndia.host.createVenues",
       "captureId": "host_create_venues",
       "routeIds": [
@@ -2886,8 +2886,8 @@
         "placeholderPath": "website/public/assets/app-screenshots/placeholders/host-create-venues.png"
       },
       "copy": {
-        "alt": "Creating an event in Catch Host, step 1 of 4: Thursday Open Mic as an open mic",
-        "caption": "Your first event in Catch Host, one step at a time.",
+        "alt": "Creating an event in Outmore Host, step 1 of 4: Thursday Open Mic as an open mic",
+        "caption": "Your first event in Outmore Host, one step at a time.",
         "walkthroughStep": "Create"
       }
     },
@@ -2937,7 +2937,7 @@
         "placeholderPath": "website/public/assets/app-screenshots/placeholders/host-demo-practice.png"
       },
       "copy": {
-        "alt": "A private Catch demo open in Safari: Your demo · Saturday Trivia Social, the four steps to try on a sample guest, and a note that nothing real is sent",
+        "alt": "A private Outmore demo open in Safari: Your demo · Saturday Trivia Social, the four steps to try on a sample guest, and a note that nothing real is sent",
         "caption": "Your demo link: try each step on a sample guest. Nothing is sent.",
         "walkthroughStep": "Demo"
       }
@@ -2947,7 +2947,7 @@
       "id": "host-form-responses",
       "status": "active",
       "audience": "host",
-      "surface": "A form's responses in Catch Host",
+      "surface": "A form's responses in Outmore Host",
       "fixtureKey": "hostAudience.forms.responses",
       "captureId": "host_responses_phone",
       "routeIds": [
@@ -2985,7 +2985,7 @@
         "placeholderPath": "website/public/assets/app-screenshots/placeholders/host-form-responses.png"
       },
       "copy": {
-        "alt": "A form's responses in Catch Host, sorted into new, in review, in, offered and waitlisted, with each person's pace and distance",
+        "alt": "A form's responses in Outmore Host, sorted into new, in review, in, offered and waitlisted, with each person's pace and distance",
         "caption": "Every answer in one list, sorted by where each person is.",
         "walkthroughStep": "Review"
       }
@@ -2995,7 +2995,7 @@
       "id": "host-form-responses-new",
       "status": "active",
       "audience": "host",
-      "surface": "A form's responses in Catch Host, cut out",
+      "surface": "A form's responses in Outmore Host, cut out",
       "fixtureKey": "hostAudience.forms.responses.newResponse",
       "captureId": "host_form_responses_new_fragment",
       "routeIds": [
@@ -3044,7 +3044,7 @@
       "id": "host-form-response",
       "status": "active",
       "audience": "host",
-      "surface": "One form response in Catch Host",
+      "surface": "One form response in Outmore Host",
       "fixtureKey": "hostAudience.forms.response",
       "captureId": "host_response_phone",
       "routeIds": [
@@ -3081,7 +3081,7 @@
         "placeholderPath": "website/public/assets/app-screenshots/placeholders/host-form-response.png"
       },
       "copy": {
-        "alt": "One person's form answers in Catch Host, a note only the team sees, and buttons to offer a place or say not now",
+        "alt": "One person's form answers in Outmore Host, a note only the team sees, and buttons to offer a place or say not now",
         "caption": "Read the answers, add a note, offer a place.",
         "walkthroughStep": "Review"
       }
@@ -3091,7 +3091,7 @@
       "id": "host-application",
       "status": "active",
       "audience": "host",
-      "surface": "A booking application in Catch Host",
+      "surface": "A booking application in Outmore Host",
       "fixtureKey": "hostAudience.applications.detail",
       "captureId": "host_application_detail",
       "routeIds": [
@@ -3128,7 +3128,7 @@
         "placeholderPath": "website/public/assets/app-screenshots/placeholders/host-application.png"
       },
       "copy": {
-        "alt": "A guest's application to a Saturday social in Catch Host: their answers, a team-only note and Offer a place",
+        "alt": "A guest's application to a Saturday social in Outmore Host: their answers, a team-only note and Offer a place",
         "caption": "Approve each guest before they book.",
         "walkthroughStep": "Approve"
       }
@@ -3138,7 +3138,7 @@
       "id": "host-people",
       "status": "active",
       "audience": "host",
-      "surface": "The organiser's people in Catch Host",
+      "surface": "The organiser's people in Outmore Host",
       "fixtureKey": "hostAudience.people.list",
       "captureId": "host_people_phone",
       "routeIds": [
@@ -3175,7 +3175,7 @@
         "placeholderPath": "website/public/assets/app-screenshots/placeholders/host-people.png"
       },
       "copy": {
-        "alt": "The people list in Catch Host: everyone who has booked, with regulars, new and drifting guests and their last night",
+        "alt": "The people list in Outmore Host: everyone who has booked, with regulars, new and drifting guests and their last night",
         "caption": "Everyone who has come, sorted for you.",
         "walkthroughStep": "People"
       }
@@ -3185,7 +3185,7 @@
       "id": "host-people-regular",
       "status": "active",
       "audience": "host",
-      "surface": "The organiser's people in Catch Host, cut out",
+      "surface": "The organiser's people in Outmore Host, cut out",
       "fixtureKey": "hostAudience.people.list.regular",
       "captureId": "host_people_regular_fragment",
       "routeIds": [
@@ -3233,7 +3233,7 @@
       "id": "host-people-drifting",
       "status": "active",
       "audience": "host",
-      "surface": "The organiser's people in Catch Host, cut out",
+      "surface": "The organiser's people in Outmore Host, cut out",
       "fixtureKey": "hostAudience.people.list.drifting",
       "captureId": "host_people_drifting_fragment",
       "routeIds": [
@@ -3281,7 +3281,7 @@
       "id": "host-person",
       "status": "active",
       "audience": "host",
-      "surface": "One guest's history in Catch Host",
+      "surface": "One guest's history in Outmore Host",
       "fixtureKey": "hostAudience.people.person",
       "captureId": "host_person_phone",
       "routeIds": [
@@ -3318,7 +3318,7 @@
         "placeholderPath": "website/public/assets/app-screenshots/placeholders/host-person.png"
       },
       "copy": {
-        "alt": "One guest's page in Catch Host: nights attended, spend, no-shows, and the notes and tags only the team sees",
+        "alt": "One guest's page in Outmore Host: nights attended, spend, no-shows, and the notes and tags only the team sees",
         "caption": "Their whole history with you, on one page.",
         "walkthroughStep": "People"
       }
@@ -3328,7 +3328,7 @@
       "id": "host-automations",
       "status": "active",
       "audience": "host",
-      "surface": "Automatic messages in Catch Host",
+      "surface": "Automatic messages in Outmore Host",
       "fixtureKey": "hostAudience.people.automations",
       "captureId": "host_automations_phone",
       "routeIds": [
@@ -3365,7 +3365,7 @@
         "placeholderPath": "website/public/assets/app-screenshots/placeholders/host-automations.png"
       },
       "copy": {
-        "alt": "Automatic messages in Catch Host: a thank-you after each night, the plan when someone is let in, and a welcome after a form answer",
+        "alt": "Automatic messages in Outmore Host: a thank-you after each night, the plan when someone is let in, and a welcome after a form answer",
         "caption": "The messages you'd forget, sent for you.",
         "walkthroughStep": "Messages"
       }
@@ -3375,7 +3375,7 @@
       "id": "host-event-share-links",
       "status": "active",
       "audience": "host",
-      "surface": "Invite links for an event in Catch Host",
+      "surface": "Invite links for an event in Outmore Host",
       "fixtureKey": "hostOperations.event.shareLinks",
       "captureId": "host_event_share_links",
       "routeIds": [
@@ -3412,7 +3412,7 @@
         "placeholderPath": "website/public/assets/app-screenshots/placeholders/host-event-share-links.png"
       },
       "copy": {
-        "alt": "An event's share screen in Catch Host: the private link and a named link for each place it was shared, with how many opened and booked",
+        "alt": "An event's share screen in Outmore Host: the private link and a named link for each place it was shared, with how many opened and booked",
         "caption": "A link for each place you share, and who booked from it.",
         "walkthroughStep": "Share"
       }
@@ -3422,7 +3422,7 @@
       "id": "host-event-share-links-whatsapp",
       "status": "active",
       "audience": "host",
-      "surface": "Invite links for an event in Catch Host, cut out",
+      "surface": "Invite links for an event in Outmore Host, cut out",
       "fixtureKey": "hostOperations.event.shareLinks.whatsappLink",
       "captureId": "host_event_share_links_whatsapp_fragment",
       "routeIds": [
@@ -3470,7 +3470,7 @@
       "id": "host-memberships",
       "status": "active",
       "audience": "host",
-      "surface": "Paid memberships in Catch Host",
+      "surface": "Paid memberships in Outmore Host",
       "fixtureKey": "hostOrganizer.memberships",
       "captureId": "host_organizer_memberships",
       "routeIds": [
@@ -3507,7 +3507,7 @@
         "placeholderPath": "website/public/assets/app-screenshots/placeholders/host-memberships.png"
       },
       "copy": {
-        "alt": "Memberships in Catch Host: the programme is live, with a monthly plan for regulars and a capped founding plan",
+        "alt": "Memberships in Outmore Host: the programme is live, with a monthly plan for regulars and a capped founding plan",
         "caption": "Monthly and yearly plans, with member prices and early access.",
         "walkthroughStep": "Memberships"
       }
@@ -3517,7 +3517,7 @@
       "id": "host-team",
       "status": "active",
       "audience": "host",
-      "surface": "The organiser's team in Catch Host",
+      "surface": "The organiser's team in Outmore Host",
       "fixtureKey": "hostOrganizer.team",
       "captureId": "host_organizer_team_phone",
       "routeIds": [
@@ -3554,7 +3554,7 @@
         "placeholderPath": "website/public/assets/app-screenshots/placeholders/host-team.png"
       },
       "copy": {
-        "alt": "The team in Catch Host: the owner and a host, inviting someone by phone, and what each role can do",
+        "alt": "The team in Outmore Host: the owner and a host, inviting someone by phone, and what each role can do",
         "caption": "Bring in a host without handing over the money.",
         "walkthroughStep": "Team"
       }
@@ -3564,7 +3564,7 @@
       "id": "host-payments",
       "status": "active",
       "audience": "host",
-      "surface": "Payments and the Catch bill in Catch Host",
+      "surface": "Payments and the Outmore bill in Outmore Host",
       "fixtureKey": "hostOrganizer.payments",
       "captureId": "host_organizer_payments_phone",
       "routeIds": [
@@ -3601,8 +3601,8 @@
         "placeholderPath": "website/public/assets/app-screenshots/placeholders/host-payments.png"
       },
       "copy": {
-        "alt": "Payments and billing in Catch Host: guests pay the organiser's own Razorpay account, this month's Catch bill and past bills",
-        "caption": "Ticket money goes to you; Catch sends one bill a month.",
+        "alt": "Payments and billing in Outmore Host: guests pay the organiser's own Razorpay account, this month's Outmore bill and past bills",
+        "caption": "Ticket money goes to you; Outmore sends one bill a month.",
         "walkthroughStep": "Payments"
       }
     },
@@ -3611,7 +3611,7 @@
       "id": "host-insights",
       "status": "active",
       "audience": "host",
-      "surface": "Insights for an organiser in Catch Host",
+      "surface": "Insights for an organiser in Outmore Host",
       "fixtureKey": "hostOrganizer.insights",
       "captureId": "host_insights_phone",
       "routeIds": [
@@ -3648,7 +3648,7 @@
         "placeholderPath": "website/public/assets/app-screenshots/placeholders/host-insights.png"
       },
       "copy": {
-        "alt": "Insights in Catch Host: bookings each week, ticket sales, and where page visitors came from",
+        "alt": "Insights in Outmore Host: bookings each week, ticket sales, and where page visitors came from",
         "caption": "See what your page and your nights are doing.",
         "walkthroughStep": "Insights"
       }
@@ -3695,7 +3695,7 @@
         "placeholderPath": "website/public/assets/app-screenshots/placeholders/guest-first-hello.png"
       },
       "copy": {
-        "alt": "A guest's event companion in the Catch app: a first-arrival mission to find one person, with a question to ask them",
+        "alt": "A guest's event companion in the Outmore app: a first-arrival mission to find one person, with a question to ask them",
         "caption": "A first hello, with a mission.",
         "walkthroughStep": "First hello"
       }
@@ -3793,7 +3793,7 @@
         "placeholderPath": "website/public/assets/app-screenshots/placeholders/guest-web-public-form.png"
       },
       "copy": {
-        "alt": "A Catch form open in Safari: an application to join a Sunday run, with questions that follow from earlier answers",
+        "alt": "A Outmore form open in Safari: an application to join a Sunday run, with questions that follow from earlier answers",
         "caption": "Answer on the phone, no app needed.",
         "walkthroughStep": "Apply"
       }

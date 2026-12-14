@@ -1,5 +1,8 @@
 import {afterEach, describe, expect, it, vi} from "vitest";
-import {developmentFirebaseConfig, firebaseConfigFromEnvironment} from "@catch/web-config/firebase";
+import {brand} from "@catch/brand";
+import {
+  developmentFirebaseConfig, firebaseConfigFromEnvironment, withServingAuthDomain,
+} from "@catch/web-config/firebase";
 
 const productionEnvironment = {
   VITE_FIREBASE_API_KEY: "production-key",
@@ -51,5 +54,26 @@ describe("shared Firebase environment resolution", () => {
       .toEqual(developmentFirebaseConfig);
     expect(firebaseConfigFromEnvironment({VITE_FIREBASE_PROJECT_ID: "override"}, developmentFirebaseConfig))
       .toMatchObject({projectId: "override", apiKey: developmentFirebaseConfig.apiKey});
+  });
+
+  it("signs in through the serving host only on the surface's own hosts", () => {
+    const origins = ["https://club.example", "https://www.club.example"];
+    expect(withServingAuthDomain(developmentFirebaseConfig, "www.club.example", origins))
+      .toEqual({...developmentFirebaseConfig, authDomain: "www.club.example"});
+    for (const host of ["localhost", "other.example", "club.example.test", undefined]) {
+      expect(withServingAuthDomain(developmentFirebaseConfig, host, origins)).toBe(developmentFirebaseConfig);
+    }
+    expect(withServingAuthDomain(null, "club.example", origins)).toBeNull();
+  });
+
+  it("uses the website's own host as authDomain when served there", async () => {
+    const host = new URL(brand.web.origin).hostname;
+    vi.stubGlobal("location", {hostname: host});
+    try {
+      const {firebaseConfig} = await readConfig(false, productionEnvironment);
+      expect(firebaseConfig?.authDomain).toBe(host);
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });

@@ -191,15 +191,9 @@ Widget eventDetailGuestBookCtaStates(BuildContext context) {
     catalogId: 'section.event.guest_book_cta',
     children: [
       WidgetbookPageStateCard(
-        label: 'light dock',
+        label: 'signed out',
         child: const WidgetbookContentFrame(
           child: GuestBookDock(onPressed: widgetbookNoop),
-        ),
-      ),
-      WidgetbookPageStateCard(
-        label: 'dark dock',
-        child: const WidgetbookContentFrame(
-          child: GuestBookDock(onPressed: widgetbookNoop, darkSurface: true),
         ),
       ),
     ],

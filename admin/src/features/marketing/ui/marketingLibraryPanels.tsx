@@ -1,3 +1,4 @@
+import {brand} from "@catch/brand";
 import {
   CatchAdminCommandRow,
   CatchAdminCommandStack,
@@ -580,7 +581,7 @@ function MarketingAppFeatureMediaView({
           <strong>Feasible without operator downloads</strong>
           <span>
             The backend can publish from approved hosted assets after the
-            Catch Instagram professional account is connected and approved.
+            {brand.name} Instagram professional account is connected and approved.
           </span>
         </QualityRow>
         <QualityRow tone="warning" icon={<Clock3 size={16} strokeWidth={1.9} />}>

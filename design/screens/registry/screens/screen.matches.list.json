@@ -38,7 +38,7 @@
     "symbol": "ChatsListScreen"
   },
   "stateController": {
-    "primary": "HostInboxScreenState + ChatsListDisplayState + chatsListViewModelProvider",
+    "primary": "ChatsListScreenState + ChatsListDisplayState + chatsListViewModelProvider",
     "files": [
       {
         "file": "lib/chats/presentation/inbox/chat_inbox_screen.dart",
@@ -46,7 +46,7 @@
       },
       {
         "file": "lib/pages/inbox/chats_list_screen_state.dart",
-        "symbol": "HostInboxScreenState"
+        "symbol": "ChatsListScreenState"
       },
       {
         "file": "lib/pages/inbox/chats_list_screen_state.dart",
@@ -83,7 +83,7 @@
         "symbol": "MatchRepository"
       }
     ],
-    "notes": "The route uses ChatsListViewModel for match aggregation/search. HostInboxScreenState and ChatsListDisplayState now live in chats_list_screen_state.dart and own host filter projection, unread count, search affordance, loading/error/content/empty mapping, unread filtering, visible row derivation, and empty-state selection before ChatsList renders sections. ChatsListCelebrationController owns new-match celebration target selection and dialog execution. ChatsSearchHeaderController owns search-open close policy, while ChatsListScreen passes chatSearchQueryProvider value and callback into the header."
+    "notes": "The route uses ChatsListViewModel for match aggregation/search. ChatsListScreenState and ChatsListDisplayState live in chats_list_screen_state.dart and own search affordance, loading/error/content/empty mapping, visible row derivation, and empty-state selection before ChatsList renders sections. The route is Consumer-only; Host uses the Messages screen. ChatsListCelebrationController owns new-match celebration target selection and dialog execution. ChatsSearchHeaderController owns search-open close policy, while ChatsListScreen passes chatSearchQueryProvider value and callback into the header."
   },
   "designRefs": [
     {
@@ -367,7 +367,7 @@
     }
   ],
   "composition": {
-    "currentLayout": "ChatsListScreen owns host filter state, reads ChatsListViewModel and chatSearchQueryProvider, builds HostInboxScreenState, then passes header data, search value/callback, and ChatsListDisplayState into sliver header plus ChatsList. ChatsList renders loading/error/empty/body branches from display state and delegates new-match celebration target selection/effect execution to ChatsListCelebrationController. ChatsSearchHeaderController owns search-open close policy.",
+    "currentLayout": "ChatsListScreen owns the events/messages scope, reads ChatsListViewModel and chatSearchQueryProvider, builds ChatsListScreenState, then passes header data, search value/callback, and ChatsListDisplayState into sliver header plus ChatsList. ChatsList renders loading/error/empty/body branches from display state and delegates new-match celebration target selection/effect execution to ChatsListCelebrationController. ChatsSearchHeaderController owns search-open close policy.",
     "targetLayout": "Matches List search/filter, row-list, empty/error, and celebration behavior is adapter/controller-owned for the current contract. Continue only reference/capture parity unless future product policy adds a new interaction seam.",
     "sections": [
       {
@@ -377,8 +377,7 @@
         "layer": "section",
         "claudeComponents": [
           "ChatsHeader",
-          "SearchHeader",
-          "HostFilter"
+          "SearchHeader"
         ],
         "flutter": {
           "file": "lib/pages/inbox/widgets/chats_sliver_header.dart",
@@ -395,10 +394,9 @@
           "default",
           "search_open",
           "long_query",
-          "host_filter",
           "text_scale_2"
         ],
-        "migration": "HostInboxScreenState now owns search affordance, host filter projection, and unread count. ChatsListScreen passes the query value and callback into ChatsSliverHeader, and ChatsSearchHeaderController owns search-open close policy. Add header previews only if future design references require separate header variants.",
+        "migration": "ChatsListScreenState owns search affordance. ChatsListScreen passes the query value and callback into ChatsSliverHeader, and ChatsSearchHeaderController owns search-open close policy. Add header previews only if future design references require separate header variants.",
         "previewIds": [
           "ChatsListScreen/Consumer route states"
         ]
@@ -415,7 +413,7 @@
           "file": "lib/pages/inbox/chats_list_screen_state.dart",
           "symbol": "ChatsListDisplayState"
         },
-        "currentOwner": "HostInboxScreenState + ChatsListDisplayState",
+        "currentOwner": "ChatsListScreenState + ChatsListDisplayState",
         "targetOwner": "state adapter selecting loading/error/empty/body sections",
         "dependencies": [
           "catch.surface"
@@ -425,10 +423,9 @@
           "error",
           "empty",
           "search_empty",
-          "host_unread_empty",
           "populated"
         ],
-        "migration": "ChatsListDisplayState now owns loading/error/content/empty mapping, unread filtering, visible row derivation, search-empty/no-unread/default empty selection, and display-error retry intents before ChatsList renders provider-free body sections. ChatsListCelebrationController owns new-match celebration target selection and effect execution.",
+        "migration": "ChatsListDisplayState now owns loading/error/content/empty mapping, visible row derivation, search-empty/default empty selection, and display-error retry intents before ChatsList renders provider-free body sections. ChatsListCelebrationController owns new-match celebration target selection and effect execution.",
         "previewIds": [
           "ChatsListScreen/Consumer route states"
         ]
@@ -453,7 +450,6 @@
         ],
         "states": [
           "consumer_threads",
-          "host_queries",
           "new_matches",
           "unread_threads"
         ],
@@ -487,10 +483,9 @@
           "unread",
           "read",
           "own_latest_message",
-          "host_square_avatar",
           "long_name"
         ],
-        "migration": "Promote after host inbox contract proves shared row needs; add Widgetbook states for unread/new/host variants.",
+        "migration": "Add Widgetbook states for unread and new-match variants if the row diverges from the shared field.",
         "previewIds": [
           "ChatsListScreen/Consumer route states"
         ]
@@ -502,8 +497,7 @@
         "layer": "section",
         "claudeComponents": [
           "ChatsEmptyState",
-          "NoSearchResults",
-          "NoUnreadQueries"
+          "NoSearchResults"
         ],
         "flutter": {
           "file": "lib/pages/inbox/widgets/chats_empty_state.dart",
@@ -516,9 +510,7 @@
         ],
         "states": [
           "no_matches",
-          "no_search_results",
-          "no_unread_queries",
-          "host_empty"
+          "no_search_results"
         ],
         "migration": "Add previews and captures for each empty-state branch before visual parity edits.",
         "previewIds": [
@@ -559,17 +551,17 @@
     {
       "id": "DS-MATCHES-LIST-001",
       "status": "closed",
-      "nextAction": "Closed by ChatsListScreen/Consumer route states and the separate HostInboxScreen/Event-scoped states Widgetbook coverage; the legacy shared Host list preview remains supporting evidence only."
+      "nextAction": "Closed by ChatsListScreen/Consumer route states. The legacy Host branch of this screen and its preview were retired; Host uses the Messages screen."
     },
     {
       "id": "DS-MATCHES-LIST-002",
       "status": "closed",
-      "nextAction": "Closed. Deterministic list captures and the canonical Messaging inbox reference cover the populated list baseline, and a fresh advisory comparison against matches_list_context is within threshold at 6.84% mismatch / 8.21 meanDelta, maxDelta 227, masked 77996. HostInboxScreenState, ChatsListDisplayState, ChatsListCelebrationController, and ChatsSearchHeaderController own the code seams. Additional search/filter/loading/empty reference variants are reference-only unless design exports distinct panels or the interaction state becomes external."
+      "nextAction": "Closed. Deterministic list captures and the canonical Messaging inbox reference cover the populated list baseline, and a fresh advisory comparison against matches_list_context is within threshold at 6.84% mismatch / 8.21 meanDelta, maxDelta 227, masked 77996. ChatsListScreenState, ChatsListDisplayState, ChatsListCelebrationController, and ChatsSearchHeaderController own the code seams. Additional search/filter/loading/empty reference variants are reference-only unless design exports distinct panels or the interaction state becomes external."
     },
     {
       "id": "DS-MATCHES-LIST-003",
       "status": "closed",
-      "nextAction": "Closed. HostInboxScreenState and ChatsListDisplayState own host filter projection, unread count, search affordance, loading/error/content/empty mapping, unread filtering, visible row derivation, empty-state selection, and display-error retry intents. ChatsListCelebrationController owns new-match celebration target selection and dialog execution. ChatsSearchHeaderController owns search-open close policy, and ChatsListScreen passes chatSearchQueryProvider value/callback into the header. Reopen only if future product policy adds a new search, filter, or celebration interaction seam."
+      "nextAction": "Closed. ChatsListScreenState and ChatsListDisplayState own search affordance, loading/error/content/empty mapping, visible row derivation, empty-state selection, and display-error retry intents. ChatsListCelebrationController owns new-match celebration target selection and dialog execution. ChatsSearchHeaderController owns search-open close policy, and ChatsListScreen passes chatSearchQueryProvider value/callback into the header. Reopen only if future product policy adds a new search, filter, or celebration interaction seam."
     },
     {
       "id": "DS-MATCHES-LIST-004",

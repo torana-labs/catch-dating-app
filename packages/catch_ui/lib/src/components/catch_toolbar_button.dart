@@ -119,7 +119,7 @@ class _CatchToolbarButtonState extends State<CatchToolbarButton> {
             onFocusChange: (value) => setState(() => _focused = value),
             onHover: (value) => setState(() => _hovered = value),
             onHighlightChanged: (value) => setState(() => _pressed = value),
-            borderRadius: BorderRadius.circular(CatchRadius.pill),
+            borderRadius: BorderRadius.circular(CatchRadius.button),
             splashFactory: NoSplash.splashFactory,
             child: SizedBox(
               height: targetHeight,
@@ -127,7 +127,7 @@ class _CatchToolbarButtonState extends State<CatchToolbarButton> {
                 widthFactor: 1,
                 child: CatchLegacySurface(
                   height: visualHeight,
-                  radius: CatchRadius.pill,
+                  radius: CatchRadius.button,
                   backgroundColor: enabled && (_hovered || _pressed)
                       ? Color.alphaBlend(
                           t.ink.withValues(

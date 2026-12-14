@@ -83,10 +83,21 @@ export function runRegeneration(root, when) {
 // own migration_scope.dart, so both sides agree on what is already drawn.
 const migrationScopePath = "packages/catch_ui_lints/lib/src/migration_scope.dart";
 
+// migration_scope.dart lists the roots one per line in _newRootPatterns, so
+// parallel lanes add their own lines; an older single raw _newRoot RegExp is
+// still read.
 export function newRootMatcher(migrationScopeSource) {
-  const match = /final _newRoot = RegExp\(\s*r'([^']+)'/u.exec(migrationScopeSource ?? "");
+  const source = migrationScopeSource ?? "";
+  const list = /const _newRootPatterns = <String>\[([\s\S]*?)\];/u.exec(source);
+  if (list != null) {
+    const entries = [...list[1].matchAll(/^\s*r'([^']+)',/gmu)].map((entry) => entry[1]);
+    if (entries.length === 0) throw new Error(`${migrationScopePath} lists no _newRootPatterns; update newRootMatcher.`);
+    const pattern = new RegExp(`^(?:${entries.join("|")})`, "u");
+    return (file) => pattern.test(file);
+  }
+  const match = /final _newRoot = RegExp\(\s*r'([^']+)'/u.exec(source);
   if (match == null) {
-    throw new Error(`${migrationScopePath} no longer defines _newRoot as a raw RegExp; update newRootMatcher.`);
+    throw new Error(`${migrationScopePath} defines neither _newRootPatterns nor a raw _newRoot RegExp; update newRootMatcher.`);
   }
   const pattern = new RegExp(match[1], "u");
   return (file) => pattern.test(file);

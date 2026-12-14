@@ -12,6 +12,7 @@ import type {ContactPermissionReceipt, ContactSender} from
 import {grantFromReceipt, nextContactPermission,
   readContactPermissionState, writeContactPermissionState} from
   "../messaging/contactPermissions";
+import {BRAND} from "../shared/generated/brand";
 
 type Choices = NonNullable<
   SaveOrganizerFormResponseDraftCallablePayload["messagingChoices"]>;
@@ -25,15 +26,15 @@ export const formMessagingTerms = {
   purposeTermsVersion: "form-whatsapp-v2" as const,
   organizerWhatsapp: "Send me event announcements and updates from this " +
     "organizer on WhatsApp. Optional. I can opt out at any time.",
-  catchWhatsapp: "Send me event recommendations and Catch updates from " +
-    "Catch on WhatsApp. Optional. I can opt out at any time.",
+  catchWhatsapp: `Send me event recommendations and ${BRAND.name} updates ` +
+    `from ${BRAND.name} on WhatsApp. Optional. I can opt out at any time.`,
   organizerOperationsWhatsapp: "Send me WhatsApp updates from this " +
     "organizer about this application or event, including payment links " +
     "and reminders. Optional.",
   organizerMarketingWhatsapp: "Send me WhatsApp messages from this " +
     "organizer about future events and offers. Optional.",
-  catchMarketingWhatsapp: "Send me WhatsApp messages from Catch about " +
-    "upcoming experiences and offers. Optional.",
+  catchMarketingWhatsapp: `Send me WhatsApp messages from ${BRAND.name} ` +
+    "about upcoming experiences and offers. Optional.",
 };
 
 export function formMessagingOffer(definition: Definition) {

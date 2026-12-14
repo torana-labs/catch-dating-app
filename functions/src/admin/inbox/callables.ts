@@ -32,6 +32,7 @@ import {
   runCallable,
 } from "../../platform/callables/callable";
 import {adminRoles} from "../../platform/callables/policies";
+import {BRAND} from "../../shared/generated/brand";
 
 /** Ops and the owner work the inbox; a sales associate may open their own nominations. */
 export const inboxRoles = ["admin", "adminOwner", "support"] as const;
@@ -252,7 +253,7 @@ async function adminUpdateInboxItemWork(
       if (!before.dismissal) throw new HttpsError("failed-precondition", "Only a dismissed item can come back.");
     } else if (before.status !== "waiting" && before.status !== "snoozed") {
       throw new HttpsError("failed-precondition", before.status === "done" ?
-        "This item is already done." : "Catch is still working on this item.");
+        "This item is already done." : `${BRAND.name} is still working on this item.`);
     }
     if (data.action === "dismiss" && !dismissableTypes.includes(before.type)) {
       throw new HttpsError("failed-precondition", "Decide this item instead of dismissing it.");
@@ -261,7 +262,7 @@ async function adminUpdateInboxItemWork(
       const assignment = assigneeSnap.data();
       if (!assigneeSnap.exists || assignment?.status === "revoked" ||
           !Array.isArray(assignment?.roles) || assignment.roles.length === 0) {
-        throw new HttpsError("failed-precondition", "Items can only be assigned to Catch staff.");
+        throw new HttpsError("failed-precondition", `Items can only be assigned to ${BRAND.name} staff.`);
       }
     }
     let next: InboxItemDocument = {...before, updatedAt: nowIso};

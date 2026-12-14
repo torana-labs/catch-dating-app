@@ -41,8 +41,6 @@ class EventBookingDock extends StatelessWidget {
     this.leadingContent,
     this.buttonKey,
     this.isLoading = false,
-    this.backgroundColor,
-    this.dividerColor,
     this.buttonAccentColor,
     this.catchLine,
     this.catchLineAccent,
@@ -56,8 +54,6 @@ class EventBookingDock extends StatelessWidget {
   final Widget? leadingContent;
   final Key? buttonKey;
   final bool isLoading;
-  final Color? backgroundColor;
-  final Color? dividerColor;
   final Color? buttonAccentColor;
   final String? catchLine;
   final Color? catchLineAccent;
@@ -69,26 +65,58 @@ class EventBookingDock extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = CatchTokens.of(context);
     final error = errorMessage;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        ?upsell,
-        if (error != null) CatchBanner.error(message: error),
-        CatchLegacyDock.primary(
-          label: label,
-          onPressed: onPressed,
-          leading: leadingContent,
-          buttonKey: buttonKey,
-          isLoading: isLoading,
-          backgroundColor: backgroundColor,
-          dividerColor: dividerColor,
-          buttonAccentColor: buttonAccentColor,
-          catchLine: catchLine,
-          catchLineAccent: catchLineAccent,
-          footnote: footnote,
+    final catchLine = this.catchLine;
+    final footnote = this.footnote;
+    final header = [
+      ?upsell,
+      if (error != null) CatchBanner.error(message: error),
+      if (catchLine != null)
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(
+              CatchIcons.spark,
+              size: CatchIconSize.xs,
+              color: catchLineAccent ?? t.ink2,
+            ),
+            gapW6,
+            Flexible(
+              child: Text(
+                catchLine.toUpperCase(),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
+                style: CatchTextStyles.monoLabel(context, color: t.ink2),
+              ),
+            ),
+          ],
         ),
-      ],
+    ];
+    return CatchDock(
+      primary: CatchDockAction(
+        key: buttonKey,
+        label: label,
+        onPressed: onPressed,
+        loading: isLoading,
+        accentColor: buttonAccentColor,
+      ),
+      summary: leadingContent,
+      header: header.isEmpty
+          ? null
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: CatchSpacing.s2,
+              children: header,
+            ),
+      footer: footnote == null
+          ? null
+          : Text(
+              footnote,
+              textAlign: TextAlign.center,
+              style: CatchTextStyles.monoLabelS(context, color: t.ink3),
+            ),
     );
   }
 }
@@ -108,7 +136,6 @@ class EventDetailDock extends ConsumerWidget {
     this.inviteCode,
     this.inviteLinkId,
     this.now,
-    this.darkSurface = false,
   });
 
   final Event event;
@@ -122,21 +149,13 @@ class EventDetailDock extends ConsumerWidget {
   final String? inviteCode;
   final String? inviteLinkId;
   final DateTime? now;
-  final bool darkSurface;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     if (!organizerCapabilities.bookable) return const SizedBox.shrink();
-    final t = CatchTokens.of(context);
     final activity = ActivityPalette.resolve(context, event.activityKind);
     final bookingAccent = activity.accent;
     final referenceNow = now ?? ref.watch(appClockProvider).now();
-    final ctaBackground = darkSurface ? t.ink : null;
-    final ctaDivider = darkSurface
-        ? CatchTokens.editorialWhite.withValues(
-            alpha: CatchOpacity.eventDetailCtaDarkDivider,
-          )
-        : null;
 
     final supportsPaid = ref.watch(
       eventPaidBookingSupportProvider(event.currency),
@@ -178,8 +197,6 @@ class EventDetailDock extends ConsumerWidget {
                 l10n: context.l10n,
                 context: AppErrorContext.event,
               ),
-        backgroundColor: ctaBackground,
-        dividerColor: ctaDivider,
       );
     }
     final viewer = viewerState!.value!;
@@ -465,8 +482,6 @@ class EventDetailDock extends ConsumerWidget {
       catchLine: dockState.catchLine,
       catchLineAccent: dockState.catchLine == null ? null : bookingAccent,
       leadingContent: leadingContent,
-      backgroundColor: ctaBackground,
-      dividerColor: ctaDivider,
       errorMessage: errorMessage,
       footnote: dockState.membershipNote,
       upsell: switch (dockState.membershipOffer) {

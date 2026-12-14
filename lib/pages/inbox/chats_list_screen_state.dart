@@ -1,21 +1,16 @@
 import 'package:catch_dating_app/pages/inbox/chats_list_view_model.dart';
-import 'package:catch_dating_app/pages/inbox/host_inbox_filter.dart';
 import 'package:catch_platform/catch_async_state.dart';
 
-class HostInboxScreenState {
-  const HostInboxScreenState({
-    required this.hostFilter,
-    required this.unreadThreadCount,
+class ChatsListScreenState {
+  const ChatsListScreenState({
     required this.showSearchAction,
     required this.displayState,
   });
 
-  factory HostInboxScreenState.fromAsync({
+  factory ChatsListScreenState.fromAsync({
     required CatchAsyncState<ChatsListViewModel> viewModel,
     required CatchAsyncState<String?> uid,
     required String query,
-    required HostInboxFilter selectedFilter,
-    required bool isHostApp,
   }) {
     final String? uidValue;
     final CatchAsyncState<ChatsListViewModel> effectiveViewModel;
@@ -36,42 +31,23 @@ class HostInboxScreenState {
         ? effectiveViewModel.value
         : null;
     final normalizedQuery = query.trim();
-    final hostFilter = isHostApp ? selectedFilter : null;
 
-    return HostInboxScreenState(
-      hostFilter: hostFilter,
-      unreadThreadCount: _unreadThreadCount(source),
+    return ChatsListScreenState(
       showSearchAction:
           (source?.totalThreadCount ?? 0) > 0 || normalizedQuery.isNotEmpty,
       displayState: ChatsListDisplayState.fromAsync(
         viewModel: effectiveViewModel,
         uid: uidValue,
         query: normalizedQuery,
-        hostFilter: hostFilter,
       ),
     );
   }
 
-  final HostInboxFilter? hostFilter;
-  final int unreadThreadCount;
   final bool showSearchAction;
   final ChatsListDisplayState displayState;
-
-  static int _unreadThreadCount(ChatsListViewModel? vm) {
-    if (vm == null) return 0;
-    return [
-      ...vm.newMatches,
-      ...vm.conversations,
-    ].where((preview) => preview.unreadCount > 0).length;
-  }
 }
 
-enum ChatsListEmptyKind {
-  noThreads,
-  noSearchResults,
-  noHostSearchResults,
-  noUnreadQueries,
-}
+enum ChatsListEmptyKind { noThreads, noSearchResults }
 
 enum ChatsListRetryIntent { reloadViewModel }
 
@@ -82,7 +58,6 @@ sealed class ChatsListDisplayState {
     required CatchAsyncState<ChatsListViewModel> viewModel,
     required String? uid,
     required String query,
-    required HostInboxFilter? hostFilter,
   }) {
     return switch (viewModel.status) {
       CatchAsyncStatus.loading => const ChatsListLoading(),
@@ -91,7 +66,6 @@ sealed class ChatsListDisplayState {
         source: viewModel.value!,
         uid: uid,
         query: query,
-        hostFilter: hostFilter,
       ),
     };
   }
@@ -100,61 +74,29 @@ sealed class ChatsListDisplayState {
     required ChatsListViewModel source,
     required String? uid,
     required String query,
-    required HostInboxFilter? hostFilter,
   }) {
     final searchedValue = source.filterByQuery(query);
-    final visibleValue = _visibleViewModelFor(
-      source: searchedValue,
-      hostFilter: hostFilter,
-    );
-    if (visibleValue.isEmpty || uid == null) {
+    if (searchedValue.isEmpty || uid == null) {
       return ChatsListEmpty(
         kind: _emptyKindFor(
           query: query,
           source: source,
           searched: searchedValue,
-          visible: visibleValue,
-          hostFilter: hostFilter,
         ),
       );
     }
-    return ChatsListContent(viewModel: visibleValue);
-  }
-
-  static ChatsListViewModel _visibleViewModelFor({
-    required ChatsListViewModel source,
-    required HostInboxFilter? hostFilter,
-  }) {
-    if (hostFilter != HostInboxFilter.unread) return source;
-
-    return source.copyWith(
-      newMatches: List.unmodifiable(
-        source.newMatches.where((preview) => preview.unreadCount > 0),
-      ),
-      conversations: List.unmodifiable(
-        source.conversations.where((preview) => preview.unreadCount > 0),
-      ),
-    );
+    return ChatsListContent(viewModel: searchedValue);
   }
 
   static ChatsListEmptyKind _emptyKindFor({
     required String query,
     required ChatsListViewModel source,
     required ChatsListViewModel searched,
-    required ChatsListViewModel visible,
-    required HostInboxFilter? hostFilter,
   }) {
     if (query.isNotEmpty &&
         searched.visibleThreadCount == 0 &&
         source.totalThreadCount > 0) {
-      return hostFilter == null
-          ? ChatsListEmptyKind.noSearchResults
-          : ChatsListEmptyKind.noHostSearchResults;
-    }
-    if (hostFilter == HostInboxFilter.unread &&
-        searched.visibleThreadCount > 0 &&
-        visible.isEmpty) {
-      return ChatsListEmptyKind.noUnreadQueries;
+      return ChatsListEmptyKind.noSearchResults;
     }
     return ChatsListEmptyKind.noThreads;
   }

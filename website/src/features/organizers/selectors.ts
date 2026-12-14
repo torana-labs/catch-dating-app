@@ -1,6 +1,7 @@
 import {activeMarket} from "@content/markets";
 import type {HostListing, HostListingCatchEvent, HostListingExternalEvent} from "./types";
 import {organizerPolicyForListing} from "./organizerPolicy";
+import {brand} from "../../content/brand";
 
 export type OrganizerStatusFilter = "all" | "verified" | "claimed" | "unclaimed";
 export type OrganizerSort = "relevance" | "reviews" | "rating" | "upcoming" | "confidence";
@@ -151,7 +152,7 @@ export function nextFutureCatchEvent(listing: HostListing): {title: string} | nu
     Date.parse(listing.metrics.nextEventAt) :
     Number.NaN;
   if (Number.isFinite(metricTime) && metricTime >= Date.now()) {
-    return {title: listing.metrics?.nextEventLabel ?? "Upcoming Catch event"};
+    return {title: listing.metrics?.nextEventLabel ?? `Upcoming ${brand.name} event`};
   }
 
   let nearestEvent: HostListingCatchEvent | null = null;

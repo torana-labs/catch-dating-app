@@ -424,6 +424,33 @@ test("invalid native maps and missing metadata never dispatch", async () => {
   assert.equal(calls, 0);
 });
 
+test("a template without quick-reply buttons sends with an empty reply list",
+  async () => {
+    const sent: TemplateRequest[] = [];
+    const provider = new MetaWhatsappProvider(config, async (_, init) => {
+      sent.push(JSON.parse(String(init?.body)));
+      return jsonResponse({messages: [{id: "wamid.plain"}]});
+    }, () => 100);
+    const plain: MetaTemplateSnapshot = {...replyTemplate, buttonKinds: [],
+      buttonLabels: []};
+    const linked: MetaTemplateSnapshot = {...replyTemplate,
+      buttonKinds: ["URL"], buttonLabels: ["View update"]};
+    for (const template of [plain, linked]) {
+      const result = await provider.sendTemplate({...sendInput, template,
+        variables: {}, quickReplyPayloads: []});
+      assert.equal(result.providerMessageId, "wamid.plain");
+    }
+    assert.equal(sent.length, 2);
+    for (const body of sent) {
+      assert.equal(body.template?.components, undefined);
+    }
+    await assert.rejects(provider.sendTemplate({...sendInput,
+      template: plain, variables: {}, quickReplyPayloads: [
+        {buttonIndex: 0, label: "Joining later", payload: "r1"}]}),
+    /Template reply metadata is unavailable/);
+    assert.equal(sent.length, 2);
+  });
+
 test("positional header variables stay positional and legacy data works",
   async () => {
     let sent: TemplateRequest = {};

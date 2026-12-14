@@ -61,8 +61,9 @@ test("the guard derives its patterns from the record", () => {
     social: {instagramHandle: "lumen_app"}, support: {...brand.support, email: "help@lumen.example"}};
   const counts = scanText("website/src/content/x.ts",
     "const a = 'https://lumen.example/x';\nconst b = 'Lumen is here';\nconst c = 'LumenButton';\n@lumen_app", rules(renamed));
-  assert.deepEqual(counts, {"domain": 1, "instagram-handle": 1, "name-in-copy": 1});
-  assert.deepEqual(scanText("functions/src/x.ts", "Lumen is here", rules(renamed)), {});
+  assert.deepEqual(counts, {"domain": 1, "instagram-handle": 1, "brand-name": 1});
+  assert.deepEqual(scanText("functions/src/x.ts", "Lumen is here", rules(renamed)), {"brand-name": 1});
+  assert.deepEqual(scanText("functions/src/x.ts", "X-Lumen-Id and LumenButton", rules(renamed)), {});
   assert.deepEqual(scanText("functions/src/x.ts",
     "to: 'help@lumen.example', // brand-literal-ok: owner inbox", rules(renamed)), {});
 });
@@ -97,6 +98,18 @@ test("a rebrand rewrites every managed surface and leaves the noun exceptions al
     }
   }
   assert.ok(rewritten >= managed.surfaces.length);
+  // After a rename, no surface that carries names may still show the old one.
+  const oldName = new RegExp(`(?<![\\w-])${applied.name}(?!\\w)`, "u");
+  for (const surface of managed.surfaces.filter((entry) => entry.kind === "json-values" || entry.fields === "all")) {
+    for (const file of surfacePaths(repoRoot, surface)) {
+      const after = rewriteSurface(fs.readFileSync(path.join(repoRoot, file), "utf8"), surface, applied, renamed);
+      const shown = surface.exceptKeys
+        ? JSON.stringify(Object.fromEntries(Object.entries(JSON.parse(after))
+          .filter(([key]) => !surface.exceptKeys.includes(key.replace(/^@/u, "")))))
+        : after;
+      assert.doesNotMatch(shown, oldName, `${file} still shows ${applied.name} after a rename`);
+    }
+  }
   const arb = managed.surfaces.find((surface) => surface.path.endsWith(".arb"));
   const messages = JSON.parse(fs.readFileSync(path.join(repoRoot, arb.path), "utf8"));
   const after = JSON.parse(rewriteSurface(JSON.stringify(messages, null, 2), arb, applied, renamed));

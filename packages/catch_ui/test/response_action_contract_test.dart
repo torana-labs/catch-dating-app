@@ -58,26 +58,4 @@ void main() {
       await mouse.removePointer();
     });
   }
-  testWidgets('page action has no floating perimeter', (tester) async {
-    await tester.pumpWidget(
-      MaterialApp(
-        theme: CatchTheme.light,
-        home: Scaffold(
-          body: Builder(
-            builder: (context) =>
-                const TextButton(onPressed: null, child: Text('Save')),
-          ),
-          bottomNavigationBar: CatchLegacyDock.pageAction(
-            label: 'Open person',
-            onPressed: () {},
-          ),
-        ),
-      ),
-    );
-    expect(
-      find.byKey(const ValueKey('catch_bottom_action.floating_chrome')),
-      findsNothing,
-    );
-    expect(find.text('Open person').hitTestable(), findsOneWidget);
-  });
 }

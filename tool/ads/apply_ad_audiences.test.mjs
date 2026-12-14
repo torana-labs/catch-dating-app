@@ -12,6 +12,7 @@ import {
   planGoogleAudiences,
   planMetaAudiences,
 } from "./apply_ad_audiences.mjs";
+import {brand} from "@catch/brand";
 
 const policy = loadAdAudiences();
 
@@ -31,29 +32,29 @@ test("the committed policy loads and never targets sensitive traits", () => {
 });
 
 test("the loader rejects bad names, durations and sources", () => {
-  assert.throws(withPolicy((p) => { p.meta.audiences[0].name = "Host visitors"; }), /named "Catch \| \.\.\."/);
+  assert.throws(withPolicy((p) => { p.meta.audiences[0].name = "Host visitors"; }), new RegExp(`named "${brand.name} \\| \\.\\.\\."`));
   assert.throws(withPolicy((p) => { p.meta.audiences[1].name = p.meta.audiences[0].name; }), /declared twice/);
   assert.throws(withPolicy((p) => { p.meta.audiences[0].retentionDays = 181; }), /1 to 180 days/);
   assert.throws(withPolicy((p) => { p.meta.audiences[2].retentionDays = 91; }), /1 to 90 days/);
   assert.throws(withPolicy((p) => { p.meta.audiences[0].source = "email"; }), /unknown source/);
   assert.throws(withPolicy((p) => { p.meta.audiences[0].event = "Lead"; }), /exactly one of urlContains or event/);
   assert.throws(withPolicy((p) => { p.google.audiences[0].membershipDays = 541; }), /1 to 540 days/);
-  assert.throws(withPolicy((p) => { p.google.observeOn.audiences.push("Catch | Nobody"); }), /undeclared audience/);
+  assert.throws(withPolicy((p) => { p.google.observeOn.audiences.push(`${brand.name} | Nobody`); }), /undeclared audience/);
 });
 
 test("Meta audiences become pixel, lead form and engagement rules", () => {
   const byName = new Map(policy.meta.audiences.map((a) => [a.name, metaAudienceParams(policy.meta, a)]));
-  const visitors = byName.get("Catch | Host page visitors | 180d");
+  const visitors = byName.get(`${brand.name} | Host page visitors | 180d`);
   assert.equal(visitors.prefill, true);
   assert.deepEqual(visitors.rule.inclusions.rules[0].event_sources, [{id: policy.meta.pixelId, type: "pixel"}]);
   assert.equal(visitors.rule.inclusions.rules[0].retention_seconds, 180 * 86_400);
   assert.deepEqual(visitors.rule.inclusions.rules[0].filter.filters[0],
     {field: "url", operator: "i_contains", value: "/host"});
-  const opened = byName.get("Catch | Lead form opened, not sent | 90d");
+  const opened = byName.get(`${brand.name} | Lead form opened, not sent | 90d`);
   assert.deepEqual(opened.rule.inclusions.rules[0].event_sources, [{id: policy.meta.pageId, type: "lead"}]);
   assert.equal(opened.rule.exclusions.rules[0].filter.filters[0].value, "lead_generation_submitted");
   assert.equal("prefill" in opened, false);
-  assert.equal(byName.get("Catch | Instagram engagers | 365d").rule.inclusions.rules[0].event_sources[0].type,
+  assert.equal(byName.get(`${brand.name} | Instagram engagers | 365d`).rule.inclusions.rules[0].event_sources[0].type,
     "ig_business");
 });
 
@@ -68,11 +69,11 @@ test("Google lists are URL rules with their membership span", () => {
 
 test("plans keep existing audiences and create only the missing ones", async () => {
   const existing = policy.meta.audiences[0].name;
-  const metaApi = {get: async () => ({data: [{id: "1", name: existing}, {id: "2", name: "Catch | Active hosts"}]})};
+  const metaApi = {get: async () => ({data: [{id: "1", name: existing}, {id: "2", name: `${brand.name} | Active hosts`}]})};
   const metaPlan = await planMetaAudiences({meta: policy.meta, api: metaApi});
   assert.deepEqual(metaPlan.filter((row) => row.kind === "keep").map((row) => row.name), [existing]);
   assert.equal(metaPlan.filter((row) => row.kind === "create").length, policy.meta.audiences.length - 1);
-  assert.equal(metaPlan.some((row) => row.name === "Catch | Active hosts"), false);
+  assert.equal(metaPlan.some((row) => row.name === `${brand.name} | Active hosts`), false);
 
   const queries = [];
   const googleApi = {search: async (query) => {
@@ -93,7 +94,7 @@ test("plans keep existing audiences and create only the missing ones", async () 
     `observe:${policy.google.observeOn.campaign}`,
     `attach:${policy.google.audiences[1].name}`,
   ]);
-  assert.match(queries[1], /campaign\.name = 'Catch Host \| Search \| Organisers'/);
+  assert.match(queries[1], new RegExp(`campaign\\.name = '${brand.stores.hostAppName} \\| Search \\| Organisers'`));
 });
 
 test("apply creates Meta audiences, then Google lists, then observes and attaches", async () => {

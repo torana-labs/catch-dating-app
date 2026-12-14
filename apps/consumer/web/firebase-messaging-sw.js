@@ -15,7 +15,7 @@ const messaging = firebase.messaging();
 
 messaging.onBackgroundMessage((payload) => {
   const notification = payload.notification ?? {};
-  const title = notification.title ?? 'Catch';
+  const title = notification.title ?? 'Outmore';
   const options = {
     body: notification.body,
     icon: '/icons/Icon-192.png',

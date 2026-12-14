@@ -1,3 +1,4 @@
+import {brand} from "@catch/brand";
 import {act, renderHook, waitFor} from "@testing-library/react";
 import {describe, expect, it} from "vitest";
 import {createQueryHarness} from "../../../shared/test/queryHarness";
@@ -50,7 +51,7 @@ describe("event record labels", () => {
     expect(eventSourceLabel({source: "imported", platform: "luma"}))
       .toEqual({label: "Luma", tone: "neutral"});
     expect(eventSourceLabel({source: "catch", platform: null}).label)
-      .toBe("Catch");
+      .toBe(brand.name);
     expect(eventOriginLabel({source: "imported", platform: "district"}))
       .toBe("From District");
     expect(eventStatusLabel("needsCheck"))

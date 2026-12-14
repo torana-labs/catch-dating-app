@@ -1,8 +1,8 @@
 /*
  * catch.icon_button, transcribed from the system's .c-icon-button: a 44, 40
- * or 32px circle (or 10px square); outlined draws the control line and turns
- * white on a tile or a format colour; filled is the primary colour; overlay is
- * a frosted white disc over photos; pressed fills with the primary colour. A
+ * or 32px square at the button radius (10px, like every button); outlined
+ * draws the control line and turns white on a tile or a format colour; filled
+ * is the primary colour; overlay is a frosted white square over photos; pressed fills with the primary colour. A
  * small button keeps a 44px touch target.
  */
 .button {
@@ -15,7 +15,7 @@
   margin: 0;
   padding: 0;
   border: 0;
-  border-radius: var(--catch-radius-pill);
+  border-radius: var(--catch-radius-button);
   background: transparent;
   color: inherit;
   text-decoration: none;

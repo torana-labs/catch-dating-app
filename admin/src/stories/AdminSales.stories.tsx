@@ -1,3 +1,4 @@
+import {brand} from "@catch/brand";
 import type {Meta, StoryObj} from "@storybook/react-vite";
 import {sampleNominations} from "../features/sales/api/myNominationsRepository";
 import type {SalesAccountDetail, SalesEvidence, SalesOpportunity, SalesTask} from "../features/sales/api/salesTypes";
@@ -103,8 +104,8 @@ const commercialModel: SalesHostCommercialModel = {dealId: "o1", selectDeal: noo
     termVersion: 1, paymentStatus: "unknown", manuallyAttestedHostRevenue: null, bookedHostRevenueMinor: null}],
   record: {opportunity: {opportunityId: "o1", organizerId: "harbor", stage: "pilot_running", revision: 4, motion: "first_workflow_pilot", ownerUid: "sample-owner",
     nextStep: "Week two check-in", nextStepAt: iso(3)},
-  pilotPlan: {organizerId: "harbor", opportunityId: "o1", revision: 2, status: "active", workflowId: "guest-applications", objective: "Fill two quiz nights through Catch",
-    successMeasures: ["Forty guests apply", "Host runs check-in on Catch"], startsAt: iso(-7), endsAt: iso(21),
+  pilotPlan: {organizerId: "harbor", opportunityId: "o1", revision: 2, status: "active", workflowId: "guest-applications", objective: `Fill two quiz nights through ${brand.name}`,
+    successMeasures: ["Forty guests apply", `Host runs check-in on ${brand.name}`], startsAt: iso(-7), endsAt: iso(21),
     reviewEvidence: {evidenceId: "e1", sourceRef: "Call with Kavya", contentHash: "sample", observedAt: iso(-2)}, outcomeEvidence: null},
   quote: {organizerId: "harbor", opportunityId: "o1", quoteId: "q1", revision: 3, termVersion: 1, status: "accepted_reviewed", approvedDecisionId: "d1", acceptedDecisionId: "d2"},
   quoteVersion: {termVersion: 1, terms: quoteTerms, termsHash: "sample"},

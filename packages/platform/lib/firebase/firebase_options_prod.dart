@@ -1,5 +1,6 @@
 // Firebase options for the prod environment.
 // ignore_for_file: type=lint
+import 'package:catch_kernel/brand.dart';
 import 'package:catch_platform/app_config.dart';
 import 'package:firebase_core/firebase_core.dart' show FirebaseOptions;
 import 'package:flutter/foundation.dart'
@@ -8,7 +9,10 @@ import 'package:flutter/foundation.dart'
 class DefaultFirebaseOptionsProd {
   static FirebaseOptions get currentPlatform {
     if (kIsWeb) {
-      return AppConfig.appRole.isHost ? hostWeb : web;
+      return withServingAuthDomain(
+        AppConfig.appRole.isHost ? hostWeb : web,
+        Uri.base.host,
+      );
     }
     switch (defaultTargetPlatform) {
       case TargetPlatform.android:
@@ -28,6 +32,20 @@ class DefaultFirebaseOptionsProd {
           'DefaultFirebaseOptionsProd are not supported for this platform.',
         );
     }
+  }
+
+  /// Firebase Hosting serves the sign-in helper pages (/__/auth/handler and
+  /// /__/auth/iframe) on every custom domain. Served from the web app's own
+  /// host, sign-in runs through that host, so popups and the reCAPTCHA show
+  /// the product's domain. Any other host keeps the configured authDomain.
+  /// The host must be an authorised redirect URI on the Google OAuth client.
+  static FirebaseOptions withServingAuthDomain(
+    FirebaseOptions options,
+    String servingHost,
+  ) {
+    return servingHost == Uri.parse(Brand.webAppOrigin).host
+        ? options.copyWith(authDomain: servingHost)
+        : options;
   }
 
   static const FirebaseOptions web = FirebaseOptions(

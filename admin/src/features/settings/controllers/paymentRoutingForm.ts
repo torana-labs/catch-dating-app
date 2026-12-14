@@ -1,3 +1,4 @@
+import {brand} from "@catch/brand";
 import type {ManagePaymentRoutingPolicyCallablePayload} from
   "../../../generated/contracts/managePaymentRoutingPolicyCallablePayload";
 import type {ManagePaymentRoutingPolicyCallableResponse} from
@@ -33,7 +34,7 @@ export type RoutingDraft = Record<RoutingPurpose, PurposeDraft>;
 export const routeOptions = [
   {value: "off", label: "Off"},
   {value: "razorpayOAuth", label: "Host collects (organizer's Razorpay)"},
-  {value: "razorpayRoute", label: "Catch splits (Razorpay Route)"},
+  {value: "razorpayRoute", label: `${brand.name} splits (Razorpay Route)`},
 ] as const;
 export const modeOptions = [
   {value: "test", label: "Test mode"},
@@ -70,7 +71,7 @@ export function describeSelection(selection: RoutingSelection | null): {
   }
   const route = selection.route === "razorpayOAuth" ?
     "Host collects (organizer's Razorpay)" :
-    selection.route === "razorpayRoute" ? "Catch splits (Razorpay Route)" :
+    selection.route === "razorpayRoute" ? `${brand.name} splits (Razorpay Route)` :
       `${selection.route} (not supported in the console)`;
   return {route, mode: selection.mode};
 }
@@ -187,7 +188,7 @@ export function requiredConfirmations(policy: RoutingPolicy,
       confirmations.push({id: `${purpose}.route`, purpose,
         phrase: `${label} route`,
         reason: `${routingPurposeLabels[purpose]} will be collected on ` +
-          "Catch's platform account and split through Razorpay Route. " +
+          `${brand.name}'s platform account and split through Razorpay Route. ` +
           "Route payments stay unavailable until platform commercial terms " +
           "are saved and the platform account is set up."});
     }

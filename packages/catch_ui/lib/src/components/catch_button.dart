@@ -442,7 +442,7 @@ class _CatchButtonState extends State<CatchButton> {
       );
 
       final pill = CatchLegacySurface(
-        radius: CatchRadius.pill,
+        radius: CatchRadius.button,
         emphasis: CatchSurfaceEmphasis.raised,
         backgroundColor: t.floatingPillFill,
         borderRole: _focused ? CatchBorderRole.focus : CatchBorderRole.control,

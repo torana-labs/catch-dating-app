@@ -3,7 +3,6 @@ import 'package:catch_dating_app/contexts/connections/data/match_repository.dart
 import 'package:catch_dating_app/pages/inbox/chats_list_celebration_controller.dart';
 import 'package:catch_dating_app/pages/inbox/chats_list_screen_state.dart';
 import 'package:catch_dating_app/pages/inbox/chats_list_view_model.dart';
-import 'package:catch_dating_app/pages/inbox/host_inbox_filter.dart';
 import 'package:catch_dating_app/pages/inbox/widgets/chat_conversations_list.dart';
 import 'package:catch_dating_app/pages/inbox/widgets/chats_empty_state.dart';
 import 'package:catch_dating_app/pages/inbox/widgets/chats_list_body.dart';
@@ -19,14 +18,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 class ChatsList extends ConsumerWidget {
-  const ChatsList({
-    super.key,
-    this.hostFilter,
-    this.displayState,
-    this.onThreadSelected,
-  });
+  const ChatsList({super.key, this.displayState, this.onThreadSelected});
 
-  final HostInboxFilter? hostFilter;
   final ChatsListDisplayState? displayState;
   final ChatThreadSelectedCallback? onThreadSelected;
 
@@ -54,7 +47,6 @@ class ChatsList extends ConsumerWidget {
           viewModel: _catchAsyncState(ref.watch(chatsListViewModelProvider)),
           uid: uid,
           query: query,
-          hostFilter: hostFilter,
         );
 
     return switch (effectiveState) {
@@ -81,14 +73,7 @@ class ChatsList extends ConsumerWidget {
         child: switch (kind) {
           ChatsListEmptyKind.noSearchResults =>
             const ChatsEmptyState.noSearchResults(),
-          ChatsListEmptyKind.noHostSearchResults =>
-            const ChatsEmptyState.noHostSearchResults(),
-          ChatsListEmptyKind.noUnreadQueries =>
-            const ChatsEmptyState.noUnreadQueries(),
-          ChatsListEmptyKind.noThreads =>
-            AppConfig.appRole.isHost
-                ? const ChatsEmptyState.hostInbox()
-                : const ChatsEmptyState(),
+          ChatsListEmptyKind.noThreads => const ChatsEmptyState(),
         },
       ),
     };

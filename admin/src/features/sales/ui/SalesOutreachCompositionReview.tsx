@@ -1,3 +1,4 @@
+import {brand} from "@catch/brand";
 import {CatchButton, CatchField, CatchGap, CatchMetaRow, CatchLegacyText} from "@catch/web-ui";
 import {useEffect, useLayoutEffect, useMemo, useRef, useState} from "react";
 import type {ReactNode} from "react";
@@ -168,7 +169,7 @@ function SalesOutreachCompositionReviewBody({organizerId, evaluatedAt,
           ...opportunities.map((row) => ({value: row.opportunityId, label: `${label(row.motion)} · ${label(row.stage)}`}))])} />
       <CatchField recipe="select" title="Host observation" value={observationId} onChanged={(value) => setObservationId(value ?? "")} inputMode={mode}
         {...selectChoices(options("observation"))} />
-      <CatchField recipe="select" title="Catch capability" value={capabilityId} onChanged={(value) => setCapabilityId(value ?? "")} inputMode={mode}
+      <CatchField recipe="select" title={`${brand.name} capability`} value={capabilityId} onChanged={(value) => setCapabilityId(value ?? "")} inputMode={mode}
         {...selectChoices(options("capability"))} />
       <CatchField recipe="select" title="Private reference (optional)" value={referenceId} onChanged={(value) => setReferenceId(value ?? "")} inputMode={mode}
         {...selectChoices(options("reference", true))} />

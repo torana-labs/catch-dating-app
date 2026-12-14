@@ -670,34 +670,39 @@ class _EventDetailBottomNavigationBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (!isAuthenticated) {
-      return GuestBookDock(onPressed: onGuestBook, darkSurface: darkSurface);
-    }
-
-    if (!eventDetailHasBookingReadyProfile(
-      userProfile,
-      now: now,
-      event: event,
-    )) {
-      return EventBookingDock(
-        label: completeProfileLabel,
-        onPressed: onCompleteProfile,
-      );
-    }
-
-    return EventDetailDock(
-      event: event,
-      userProfile: userProfile!,
-      organizerId: organizerId,
-      participation: participation,
-      organizerCapabilities: organizerCapabilities,
-      isSaved: isSaved,
-      isHosted: isHosted,
-      isOrganizerMember: isOrganizerMember,
-      inviteCode: inviteCode,
-      inviteLinkId: inviteLinkId,
-      now: now,
-      darkSurface: darkSurface,
+    final Widget dock = !isAuthenticated
+        ? GuestBookDock(onPressed: onGuestBook)
+        : !eventDetailHasBookingReadyProfile(
+            userProfile,
+            now: now,
+            event: event,
+          )
+        ? EventBookingDock(
+            label: completeProfileLabel,
+            onPressed: onCompleteProfile,
+          )
+        : EventDetailDock(
+            event: event,
+            userProfile: userProfile!,
+            organizerId: organizerId,
+            participation: participation,
+            organizerCapabilities: organizerCapabilities,
+            isSaved: isSaved,
+            isHosted: isHosted,
+            isOrganizerMember: isOrganizerMember,
+            inviteCode: inviteCode,
+            inviteLinkId: inviteLinkId,
+            now: now,
+          );
+    if (!darkSurface) return dock;
+    // The dock paints the page ground, so on the dark spotlight page its
+    // text, buttons and hairline take the dark tokens, as the sections do.
+    final theme = Theme.of(context);
+    return Theme(
+      data: theme.copyWith(
+        extensions: [...theme.extensions.values, CatchTokens.editorialDark],
+      ),
+      child: dock,
     );
   }
 }

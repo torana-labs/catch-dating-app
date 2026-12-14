@@ -23,9 +23,9 @@
 	<key>LSMinimumSystemVersion</key>
 	<string>$(MACOSX_DEPLOYMENT_TARGET)</string>
 	<key>NSCameraUsageDescription</key>
-	<string>Catch Host uses the camera only to scan event check-in QR codes.</string>
+	<string>Outmore Host uses the camera only to scan event check-in QR codes.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Catch Host lets you choose photos from your library for your organizer page, your events and your chats.</string>
+	<string>Outmore Host lets you choose photos from your library for your organizer page, your events and your chats.</string>
 	<key>NSHumanReadableCopyright</key>
 	<string>$(PRODUCT_COPYRIGHT)</string>
 	<key>NSMainNibFile</key>

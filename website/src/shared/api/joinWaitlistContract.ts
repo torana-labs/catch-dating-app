@@ -24,7 +24,7 @@ export function parseJoinWaitlistHttpResponse(
 ): JoinWaitlistHTTPResponse {
   if (!matchesJsonSchema(value, joinWaitlistResponseSchema)) {
     throw new Error(
-      "Catch returned an unexpected waitlist response. Please try again."
+      "We got an unexpected waitlist response. Please try again."
     );
   }
   return value as JoinWaitlistHTTPResponse;

@@ -1,3 +1,4 @@
+import {brand} from "@catch/brand";
 import {cleanup, fireEvent, render, screen, within} from "@testing-library/react";
 import {afterEach, describe, expect, it, vi} from "vitest";
 import type {CommercialTermsController} from "../controllers/useCommercialTermsController";
@@ -32,9 +33,9 @@ function renderPayments(value: PaymentSettingsController, onEdit = vi.fn(), onEx
 describe("Settings → Payments", () => {
   it("states the credit rule and the next invoice number", () => {
     renderPayments(money());
-    expect(screen.getByText("10% of what the organizer pays Catch")).toBeTruthy();
+    expect(screen.getByText(`10% of what the organizer pays ${brand.name}`)).toBeTruthy();
     expect(screen.getByText("Next: 2026-27/032")).toBeTruthy();
-    expect(screen.getByText("Off: bills carry no GST. Turn on only when the accountant says Catch must register.")).toBeTruthy();
+    expect(screen.getByText(`Off: bills carry no GST. Turn on only when the accountant says ${brand.name} must register.`)).toBeTruthy();
   });
 
   it("turns GST on only after the dialog confirms", async () => {

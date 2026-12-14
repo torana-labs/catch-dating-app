@@ -78,7 +78,9 @@ class _CatchFieldCommitButtonState extends State<CatchFieldCommitButton> {
       ),
       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
       side: BorderSide(color: widget.primary ? Colors.transparent : t.line2),
-      shape: const StadiumBorder(),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.all(Radius.circular(CatchRadius.button)),
+      ),
       textStyle: CatchTextStyles.control(context),
       leading: widget.loading
           ? ExcludeSemantics(
@@ -108,7 +110,7 @@ class _CatchFieldCommitButtonState extends State<CatchFieldCommitButton> {
                 : 'catch-field-cancel-focus-outline',
           ),
           states: _showFocusHighlight ? const {WidgetState.focused} : const {},
-          borderRadius: BorderRadius.circular(CatchRadius.pill),
+          borderRadius: BorderRadius.circular(CatchRadius.button),
           child: button,
         ),
       ),

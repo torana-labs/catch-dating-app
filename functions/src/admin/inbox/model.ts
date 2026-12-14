@@ -398,7 +398,7 @@ function projectEnquiry(sourceId: string, data: Data): InboxProjection | null {
     title: text(data.fullName) ?? "Host enquiry",
     subtitle: partner ? "Partner nomination" :
       weddings ? weddingsSubtitle(data) : metaAd ? metaLeadSubtitle(data) :
-        "Wants to run events on Catch",
+        `Wants to run events on ${BRAND.name}`,
     cameFrom: partner ? "Partner" : metaAd ? "Meta lead ad" :
       weddings ? "Weddings website" : "Host website",
     nominatorUid: text(data.partnerUid),
@@ -522,10 +522,10 @@ function whatsappTemplateSteps(data: Data): JourneyStep[] {
     const what = templateLabels[String(send.templateName)] ?? "a template message";
     const code = typeof send.deliveryErrorCode === "number" ? `WhatsApp error ${send.deliveryErrorCode}` : null;
     const [title, detail, tone]: [string, string | null, JourneyTone] =
-      state === "accepted" ? [`Sent ${what} on WhatsApp`, "From Catch's number; replies land in Support", "success"] :
+      state === "accepted" ? [`Sent ${what} on WhatsApp`, `From ${BRAND.name}'s number; replies land in Support`, "success"] :
         state === "failed" ? [`WhatsApp refused ${what}`, code ?? "Not sent; reply by hand", "danger"] :
           state === "unknown" ? [`Couldn't confirm ${what} was sent`, "Check their Support thread before sending anything", "warning"] :
-            [`Didn't send ${what}`, send.skipReason === "stopped" ? "They sent STOP to Catch's number" :
+            [`Didn't send ${what}`, send.skipReason === "stopped" ? `They sent STOP to ${BRAND.name}'s number` :
               send.skipReason === "recentlySent" ? "Their number had a welcome in the last week" :
                 "No WhatsApp sender is set up here", "muted"];
     return [{stepId: `whatsapp-${text(send.messageId) ?? field}-${state}`, occurredAt, title, detail,
@@ -539,8 +539,8 @@ function metaLeadSubtitle(data: Data): string {
     typeof data.hostApplication === "object" ?
     data.hostApplication as Data : {};
   const organization = text(application.organizationName);
-  return organization ? `${organization}, wants to run events on Catch` :
-    "Wants to run events on Catch";
+  return organization ? `${organization}, wants to run events on ${BRAND.name}` :
+    `Wants to run events on ${BRAND.name}`;
 }
 
 function weddingsSubtitle(data: Data): string {
@@ -551,7 +551,7 @@ function weddingsSubtitle(data: Data): string {
     text(application.weddingDate) ? `wedding from ${
       text(application.weddingDate)}` : null].filter(Boolean);
   return parts.length ? `Weddings pilot: ${parts.join(", ")}` :
-    "Wants to run a wedding on Catch";
+    `Wants to run a wedding on ${BRAND.name}`;
 }
 
 const accessStates: Record<string, InboxState> = {

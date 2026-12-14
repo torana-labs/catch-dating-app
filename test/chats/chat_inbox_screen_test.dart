@@ -13,7 +13,6 @@ import 'package:catch_dating_app/pages/inbox/chats_list_celebration_controller.d
 import 'package:catch_dating_app/pages/inbox/chats_list_screen_state.dart';
 import 'package:catch_dating_app/pages/inbox/chats_list_view_model.dart';
 import 'package:catch_dating_app/pages/inbox/chats_search_header_controller.dart';
-import 'package:catch_dating_app/pages/inbox/host_inbox_filter.dart';
 import 'package:catch_dating_app/pages/inbox/widgets/chats_sliver_header.dart';
 import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/catch_async_state.dart';
@@ -152,7 +151,7 @@ ChatThreadPreview _previewForStateTest({
 void main() {
   tearDown(AppConfig.resetEntrypointRoleOverrideForTesting);
 
-  group('HostInboxScreenState', () {
+  group('ChatsListScreenState', () {
     test('chats view model propagates uid auth errors', () {
       final error = StateError('auth failed');
       final container = ProviderContainer(
@@ -170,42 +169,28 @@ void main() {
       expect(viewModel.error, same(error));
     });
 
-    test('computes host filter, unread count, and visible rows', () {
+    test('keeps every thread visible and offers search', () {
       final unread = _previewForStateTest(
-        match: _buildMatch(
-          id: 'host-unread',
-          unreadCounts: const {'host-1': 3},
-          conversationType: MatchConversationType.organizerHostInquiry,
-        ),
+        match: _buildMatch(id: 'unread', unreadCounts: const {'runner-1': 3}),
         unreadCount: 3,
       );
-      final read = _previewForStateTest(
-        match: _buildMatch(
-          id: 'host-read',
-          conversationType: MatchConversationType.organizerHostInquiry,
-        ),
-      );
+      final read = _previewForStateTest(match: _buildMatch(id: 'read'));
 
-      final state = HostInboxScreenState.fromAsync(
+      final state = ChatsListScreenState.fromAsync(
         viewModel: CatchAsyncState<ChatsListViewModel>.data(
           _stateTestViewModel(conversations: [unread, read]),
         ),
-        uid: const CatchAsyncState<String?>.data('host-1'),
+        uid: const CatchAsyncState<String?>.data('runner-1'),
         query: '',
-        selectedFilter: HostInboxFilter.unread,
-        isHostApp: true,
       );
 
-      expect(state.hostFilter, HostInboxFilter.unread);
-      expect(state.unreadThreadCount, 1);
       expect(state.showSearchAction, isTrue);
       final content = state.displayState as ChatsListContent;
-      expect(content.viewModel.visibleThreadCount, 1);
-      expect(content.viewModel.conversations.single.matchId, 'host-unread');
+      expect(content.viewModel.visibleThreadCount, 2);
     });
 
-    test('maps search and unread empty states', () {
-      final searchEmpty = HostInboxScreenState.fromAsync(
+    test('maps search and no-thread empty states', () {
+      final searchEmpty = ChatsListScreenState.fromAsync(
         viewModel: const CatchAsyncState<ChatsListViewModel>.data(
           ChatsListViewModel(
             newMatches: <ChatThreadPreview>[],
@@ -213,65 +198,50 @@ void main() {
             totalThreadCount: 2,
           ),
         ),
-        uid: const CatchAsyncState<String?>.data('host-1'),
-        query: 'no matching attendee',
-        selectedFilter: HostInboxFilter.all,
-        isHostApp: true,
+        uid: const CatchAsyncState<String?>.data('runner-1'),
+        query: 'no matching name',
       );
       expect(
         (searchEmpty.displayState as ChatsListEmpty).kind,
-        ChatsListEmptyKind.noHostSearchResults,
+        ChatsListEmptyKind.noSearchResults,
       );
+      expect(searchEmpty.showSearchAction, isTrue);
 
-      final noUnread = HostInboxScreenState.fromAsync(
+      final noThreads = ChatsListScreenState.fromAsync(
         viewModel: CatchAsyncState<ChatsListViewModel>.data(
-          _stateTestViewModel(
-            conversations: [
-              _previewForStateTest(
-                match: _buildMatch(
-                  id: 'host-read',
-                  conversationType: MatchConversationType.organizerHostInquiry,
-                ),
-              ),
-            ],
-          ),
+          _stateTestViewModel(),
         ),
-        uid: const CatchAsyncState<String?>.data('host-1'),
+        uid: const CatchAsyncState<String?>.data('runner-1'),
         query: '',
-        selectedFilter: HostInboxFilter.unread,
-        isHostApp: true,
       );
       expect(
-        (noUnread.displayState as ChatsListEmpty).kind,
-        ChatsListEmptyKind.noUnreadQueries,
+        (noThreads.displayState as ChatsListEmpty).kind,
+        ChatsListEmptyKind.noThreads,
       );
+      expect(noThreads.showSearchAction, isFalse);
     });
 
     test('maps async loading and error branches', () {
-      final loading = HostInboxScreenState.fromAsync(
+      final loading = ChatsListScreenState.fromAsync(
         viewModel: const CatchAsyncState<ChatsListViewModel>.loading(),
-        uid: const CatchAsyncState<String?>.data('host-1'),
+        uid: const CatchAsyncState<String?>.data('runner-1'),
         query: '',
-        selectedFilter: HostInboxFilter.all,
-        isHostApp: true,
       );
       expect(loading.displayState, isA<ChatsListLoading>());
       expect(loading.showSearchAction, isFalse);
 
-      final error = StateError('host inbox failed');
-      final failed = HostInboxScreenState.fromAsync(
+      final error = StateError('chats failed');
+      final failed = ChatsListScreenState.fromAsync(
         viewModel: CatchAsyncState<ChatsListViewModel>.error(error),
-        uid: const CatchAsyncState<String?>.data('host-1'),
+        uid: const CatchAsyncState<String?>.data('runner-1'),
         query: '',
-        selectedFilter: HostInboxFilter.all,
-        isHostApp: true,
       );
       final errorState = failed.displayState as ChatsListError;
       expect(errorState.error, same(error));
       expect(errorState.retryIntent, ChatsListRetryIntent.reloadViewModel);
 
       final authError = StateError('auth failed');
-      final authFailed = HostInboxScreenState.fromAsync(
+      final authFailed = ChatsListScreenState.fromAsync(
         viewModel: const CatchAsyncState<ChatsListViewModel>.data(
           ChatsListViewModel(
             newMatches: <ChatThreadPreview>[],
@@ -281,10 +251,63 @@ void main() {
         ),
         uid: CatchAsyncState<String?>.error(authError),
         query: '',
-        selectedFilter: HostInboxFilter.all,
-        isHostApp: true,
       );
       expect((authFailed.displayState as ChatsListError).error, authError);
+    });
+
+    test('Host role view model keeps attendee queries only', () async {
+      // Host Messages reads chatsListViewModelProvider; this guards the role
+      // filter the retired Host branch of ChatsListScreen used to cover.
+      AppConfig.configureEntrypointRole(AppRole.host);
+      final hostInquiry = _buildMatch(
+        id: 'host-inquiry',
+        user1Id: 'guest-1',
+        user2Id: 'host-1',
+        lastMessageAt: DateTime(2026, 4, 23, 12),
+        lastMessagePreview: 'Is there parking near the start?',
+        lastMessageSenderId: 'guest-1',
+        conversationType: MatchConversationType.organizerHostInquiry,
+      );
+      final datingMatch = _buildMatch(
+        id: 'dating-match',
+        user1Id: 'host-1',
+        lastMessageAt: DateTime(2026, 4, 23, 11),
+        lastMessagePreview: 'Consumer chat should stay out.',
+        lastMessageSenderId: 'runner-2',
+      );
+      final matches = [hostInquiry, datingMatch];
+      final container = ProviderContainer(
+        overrides: [
+          uidProvider.overrideWithValue(const AsyncData<String?>('host-1')),
+          watchMatchesForUserProvider(
+            'host-1',
+          ).overrideWith((ref) => Stream.value(matches)),
+          publicProfileRepositoryProvider.overrideWithValue(
+            FakePublicProfileRepository()
+              ..profiles = [
+                buildPublicProfile(uid: 'runner-2', name: 'Taylor'),
+              ],
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+      final subscription = container.listen(
+        chatsListViewModelProvider,
+        (_, _) {},
+      );
+      addTearDown(subscription.close);
+
+      await container.read(watchMatchesForUserProvider('host-1').future);
+      final viewModel = container.read(chatsListViewModelProvider).requireValue;
+
+      expect(viewModel.totalThreadCount, 1);
+      expect(
+        [
+          ...viewModel.newMatches,
+          ...viewModel.conversations,
+        ].map((preview) => preview.matchId),
+        ['host-inquiry'],
+      );
     });
   });
 
@@ -372,13 +395,9 @@ void main() {
           theme: AppTheme.light,
           home: const Scaffold(
             body: ChatsBrowseHeader(
-              presentation: ChatsBrowsePresentation.consumer,
               showSearchAction: false,
               searchValue: '',
               onSearchChanged: null,
-              hostFilter: null,
-              hostUnreadCount: 0,
-              onHostFilterChanged: null,
             ),
           ),
         ),
@@ -411,21 +430,13 @@ void main() {
                     slivers: [
                       ...CatchSliverHeader(
                         title: const SizedBox.shrink(),
-                        bottomHeight: chatsBrowseHeaderHeight(
-                          context: context,
-                          hasHostFilter: false,
-                          hasHeaderSubtitle: false,
-                        ),
+                        bottomHeight: chatsBrowseHeaderHeight(context: context),
                         bottom: ChatsBrowseHeader(
-                          presentation: ChatsBrowsePresentation.consumer,
                           showSearchAction: true,
                           searchValue: ref.watch(chatSearchQueryProvider),
                           onSearchChanged: ref
                               .read(chatSearchQueryProvider.notifier)
                               .setQuery,
-                          hostFilter: null,
-                          hostUnreadCount: 0,
-                          onHostFilterChanged: null,
                         ),
                       ).buildSlivers(context),
                       const SliverToBoxAdapter(child: SizedBox(height: 700)),
@@ -538,44 +549,6 @@ void main() {
       ),
       findsOneWidget,
     );
-  });
-
-  testWidgets('host inbox empty state uses explicit attendee-query copy', (
-    tester,
-  ) async {
-    AppConfig.configureEntrypointRole(AppRole.host);
-    final matchRepository = _FakeMatchRepository(matches: const []);
-    final conversationRepository = _FakeConversationRepository();
-
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          uidProvider.overrideWith((ref) => Stream.value('host-1')),
-          matchRepositoryProvider.overrideWithValue(matchRepository),
-          conversationRepositoryProvider.overrideWithValue(
-            conversationRepository,
-          ),
-          watchMatchesForUserProvider(
-            'host-1',
-          ).overrideWith((ref) => Stream.value(const [])),
-        ],
-        child: MaterialApp(
-          theme: AppTheme.light,
-          home: const ChatsListScreen(initialScope: ConsumerChatScope.messages),
-        ),
-      ),
-    );
-
-    await pumpFeatureUi(tester);
-
-    expect(find.text('No attendee queries yet'), findsOneWidget);
-    expect(
-      find.text(
-        'Guest and attendee questions will appear here once people reach out about an event.',
-      ),
-      findsOneWidget,
-    );
-    expect(find.text('No messages yet'), findsNothing);
   });
 
   testWidgets('shows search-specific empty copy when a query has no matches', (
@@ -775,232 +748,6 @@ void main() {
     expect(publicProfileRepository.fetchPublicProfilesCalls, [
       ['runner-2'],
     ]);
-  });
-
-  testWidgets('host inbox keeps attendee queries inbound-only', (tester) async {
-    AppConfig.configureEntrypointRole(AppRole.host);
-    final unreadInquiry = _buildMatch(
-      id: 'host-inquiry',
-      user1Id: 'guest-1',
-      user2Id: 'host-1',
-      lastMessageAt: DateTime(2026, 4, 23, 12),
-      lastMessagePreview: 'Is there parking near the start?',
-      lastMessageSenderId: 'guest-1',
-      unreadCounts: const {'host-1': 1},
-      conversationType: MatchConversationType.organizerHostInquiry,
-    );
-    final readInquiry = _buildMatch(
-      id: 'host-read-inquiry',
-      user1Id: 'guest-2',
-      user2Id: 'host-1',
-      lastMessageAt: DateTime(2026, 4, 23, 11),
-      lastMessagePreview: 'Do I need ID at check-in?',
-      lastMessageSenderId: 'guest-2',
-      conversationType: MatchConversationType.organizerHostInquiry,
-    );
-    final inquiries = [unreadInquiry, readInquiry];
-    final matchRepository = _FakeMatchRepository(matches: inquiries);
-    final conversationRepository = _FakeConversationRepository();
-
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          uidProvider.overrideWith((ref) => Stream.value('host-1')),
-          matchRepositoryProvider.overrideWithValue(matchRepository),
-          conversationRepositoryProvider.overrideWithValue(
-            conversationRepository,
-          ),
-          watchMatchesForUserProvider(
-            'host-1',
-          ).overrideWith((ref) => Stream.value(inquiries)),
-        ],
-        child: MaterialApp(
-          theme: AppTheme.light,
-          home: const ChatsListScreen(initialScope: ConsumerChatScope.messages),
-        ),
-      ),
-    );
-
-    await pumpFeatureUi(tester);
-
-    expect(find.text('Messaging'), findsOneWidget);
-    expect(find.text('One-to-one conversations and replies.'), findsOneWidget);
-    expect(find.text('All'), findsOneWidget);
-    expect(find.text('Unread · 1'), findsOneWidget);
-    expect(find.text('Message 2 attendees'), findsNothing);
-    expect(find.text('Reminders, the meeting point, changes'), findsNothing);
-    expect(find.text('Is there parking near the start?'), findsOneWidget);
-    expect(find.text('Do I need ID at check-in?'), findsOneWidget);
-    expect(find.text('Messages from your matches'), findsNothing);
-    expect(find.text('CONVERSATIONS'), findsNothing);
-
-    await tester.tap(find.text('Unread · 1'));
-    await pumpFeatureUi(tester);
-
-    expect(find.text('Is there parking near the start?'), findsOneWidget);
-    expect(find.text('Do I need ID at check-in?'), findsNothing);
-  });
-
-  testWidgets('host inbox search empty uses attendee-query copy', (
-    tester,
-  ) async {
-    AppConfig.configureEntrypointRole(AppRole.host);
-    final hostInquiry = _buildMatch(
-      id: 'host-inquiry',
-      user1Id: 'guest-1',
-      user2Id: 'host-1',
-      lastMessageAt: DateTime(2026, 4, 23, 12),
-      lastMessagePreview: 'Is there parking near the start?',
-      lastMessageSenderId: 'guest-1',
-      conversationType: MatchConversationType.organizerHostInquiry,
-    );
-    final matchRepository = _FakeMatchRepository(matches: [hostInquiry]);
-    final conversationRepository = _FakeConversationRepository();
-    final container = ProviderContainer(
-      overrides: [
-        uidProvider.overrideWith((ref) => Stream.value('host-1')),
-        matchRepositoryProvider.overrideWithValue(matchRepository),
-        conversationRepositoryProvider.overrideWithValue(
-          conversationRepository,
-        ),
-        watchMatchesForUserProvider(
-          'host-1',
-        ).overrideWith((ref) => Stream.value([hostInquiry])),
-      ],
-    );
-    addTearDown(container.dispose);
-    container.read(chatSearchQueryProvider.notifier).setQuery('zara');
-
-    await tester.pumpWidget(
-      UncontrolledProviderScope(
-        container: container,
-        child: MaterialApp(
-          theme: AppTheme.light,
-          home: const ChatsListScreen(initialScope: ConsumerChatScope.messages),
-        ),
-      ),
-    );
-
-    await pumpFeatureUi(tester);
-
-    expect(find.text('No attendee queries match your search'), findsOneWidget);
-    expect(
-      find.text('Try another attendee name or clear the search field.'),
-      findsOneWidget,
-    );
-    expect(find.text('No chats match your search'), findsNothing);
-  });
-
-  testWidgets('host inbox rows navigate to host chat route', (tester) async {
-    AppConfig.configureEntrypointRole(AppRole.host);
-    final hostInquiry = _buildMatch(
-      id: 'host-inquiry',
-      user1Id: 'guest-1',
-      user2Id: 'host-1',
-      lastMessageAt: DateTime(2026, 4, 23, 12),
-      lastMessagePreview: 'Is there parking near the start?',
-      lastMessageSenderId: 'guest-1',
-      conversationType: MatchConversationType.organizerHostInquiry,
-    );
-    final matchRepository = _FakeMatchRepository(matches: [hostInquiry]);
-    final conversationRepository = _FakeConversationRepository();
-    final router = GoRouter(
-      initialLocation: Routes.hostInboxScreen.path,
-      routes: [
-        GoRoute(
-          path: Routes.hostInboxScreen.path,
-          name: Routes.hostInboxScreen.name,
-          builder: (_, _) =>
-              const ChatsListScreen(initialScope: ConsumerChatScope.messages),
-          routes: [
-            GoRoute(
-              path: ':matchId',
-              name: Routes.hostChatScreen.name,
-              builder: (_, state) =>
-                  Text('Host chat ${state.pathParameters['matchId']}'),
-            ),
-          ],
-        ),
-      ],
-    );
-
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          uidProvider.overrideWith((ref) => Stream.value('host-1')),
-          matchRepositoryProvider.overrideWithValue(matchRepository),
-          conversationRepositoryProvider.overrideWithValue(
-            conversationRepository,
-          ),
-          watchMatchesForUserProvider(
-            'host-1',
-          ).overrideWith((ref) => Stream.value([hostInquiry])),
-        ],
-        child: MaterialApp.router(theme: AppTheme.light, routerConfig: router),
-      ),
-    );
-
-    await pumpFeatureUi(tester);
-
-    expect(find.text('Host conversation'), findsOneWidget);
-
-    await tester.tap(find.text('Host conversation'));
-    await pumpFeatureUi(tester);
-
-    expect(find.text('Host chat host-inquiry'), findsOneWidget);
-  });
-
-  testWidgets('host inbox hides consumer dating matches', (tester) async {
-    AppConfig.configureEntrypointRole(AppRole.host);
-    final hostInquiry = _buildMatch(
-      id: 'host-inquiry',
-      user1Id: 'guest-1',
-      user2Id: 'host-1',
-      lastMessageAt: DateTime(2026, 4, 23, 12),
-      lastMessagePreview: 'Is there parking near the start?',
-      lastMessageSenderId: 'guest-1',
-      conversationType: MatchConversationType.organizerHostInquiry,
-    );
-    final datingMatch = _buildMatch(
-      id: 'dating-match',
-      user1Id: 'host-1',
-      lastMessageAt: DateTime(2026, 4, 23, 11),
-      lastMessagePreview: 'Consumer chat should stay out.',
-      lastMessageSenderId: 'runner-2',
-    );
-    final matches = [hostInquiry, datingMatch];
-    final matchRepository = _FakeMatchRepository(matches: matches);
-    final conversationRepository = _FakeConversationRepository();
-    final publicProfileRepository = FakePublicProfileRepository()
-      ..profiles = [buildPublicProfile(uid: 'runner-2', name: 'Taylor')];
-
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          uidProvider.overrideWith((ref) => Stream.value('host-1')),
-          matchRepositoryProvider.overrideWithValue(matchRepository),
-          conversationRepositoryProvider.overrideWithValue(
-            conversationRepository,
-          ),
-          publicProfileRepositoryProvider.overrideWithValue(
-            publicProfileRepository,
-          ),
-          watchMatchesForUserProvider(
-            'host-1',
-          ).overrideWith((ref) => Stream.value(matches)),
-        ],
-        child: MaterialApp(
-          theme: AppTheme.light,
-          home: const ChatsListScreen(initialScope: ConsumerChatScope.messages),
-        ),
-      ),
-    );
-
-    await pumpFeatureUi(tester);
-
-    expect(find.text('Is there parking near the start?'), findsOneWidget);
-    expect(find.text('Consumer chat should stay out.'), findsNothing);
-    expect(find.text('Taylor'), findsNothing);
   });
 
   testWidgets('does not mark own latest message as unread', (tester) async {

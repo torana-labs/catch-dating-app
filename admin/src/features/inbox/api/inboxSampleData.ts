@@ -1,3 +1,4 @@
+import {brand} from "@catch/brand";
 import type {ClaimEvidence, InboxItem, JourneyStep, ListingEventReview} from "./inboxRepository";
 
 /** The canvas boards' inbox, so sample mode shows every type. */
@@ -26,7 +27,7 @@ export const sampleInboxItems: InboxItem[] = [
   sampleItem({itemId: "supply-tiny-orbit", type: "listing", title: "Tiny Orbit", subtitle: "https://tinyorbit.example",
     cameFrom: "Website form", state: {code: "ready", label: "Ready to decide", tone: "success"}}, 26),
   sampleItem({itemId: "enquiry-harbor", type: "enquiry", sourceKind: "salesInboundIntent", sourceId: "harbor",
-    sourcePath: "salesInboundIntents/harbor", title: "Quayside Supper Club", subtitle: "Wants to run events on Catch",
+    sourcePath: "salesInboundIntents/harbor", title: "Quayside Supper Club", subtitle: `Wants to run events on ${brand.name}`,
     cameFrom: "Host website", state: {code: "new", label: "New", tone: "neutral"}}, 24),
   sampleItem({itemId: "enquiry-lead-loft", type: "lead", sourceKind: "salesInboundIntent", sourceId: "lead-loft",
     sourcePath: "salesInboundIntents/lead-loft", title: "List a space: The Loft",
@@ -35,7 +36,7 @@ export const sampleInboxItems: InboxItem[] = [
   sampleItem({itemId: "supply-pune-run", type: "listing", title: "Hillfort Run Club", subtitle: "https://instagram.com/hillfortrunclub",
     cameFrom: "Partner on WhatsApp", city: "pune", state: {code: "outside_launch_cities", label: "Outside launch cities", tone: "warning"}}, 6),
   sampleItem({itemId: "supply-saffron-table", type: "stuck", title: "Saffron Table",
-    subtitle: "Instagram asked to sign in, so Catch could not read the page.", cameFrom: "Sales associate on WhatsApp",
+    subtitle: `Instagram asked to sign in, so ${brand.name} could not read the page.`, cameFrom: "Sales associate on WhatsApp",
     nominatorUid: "sample-riya", state: {code: "needs_person", label: "Needs a person", tone: "danger"}}, 4),
 ];
 
@@ -58,7 +59,7 @@ export const sampleInboxJourneys: Record<string, JourneyStep[]> = {
   ],
   "supply-saffron-table": [
     {stepId: "submitted", occurredAt: hoursAgo(4), title: "Sales associate sent a link on WhatsApp", detail: "https://instagram.com/saffrontable", actorUid: "sample-riya", tone: "ink"},
-    {stepId: "failed-1", occurredAt: hoursAgo(4), title: "Could not finish", detail: "Instagram asked to sign in, so Catch could not read the page.", actorUid: null, tone: "danger"},
+    {stepId: "failed-1", occurredAt: hoursAgo(4), title: "Could not finish", detail: `Instagram asked to sign in, so ${brand.name} could not read the page.`, actorUid: null, tone: "danger"},
   ],
 };
 

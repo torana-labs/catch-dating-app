@@ -2,10 +2,8 @@ import 'package:catch_dating_app/chats/presentation/inbox/event_chat_directory_s
 import 'package:catch_dating_app/contexts/account/data/auth_repository.dart';
 import 'package:catch_dating_app/pages/inbox/chats_list_screen_state.dart';
 import 'package:catch_dating_app/pages/inbox/chats_list_view_model.dart';
-import 'package:catch_dating_app/pages/inbox/host_inbox_filter.dart';
 import 'package:catch_dating_app/pages/inbox/widgets/chats_list.dart';
 import 'package:catch_dating_app/pages/inbox/widgets/chats_sliver_header.dart';
-import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/routing/route_contract.dart';
@@ -27,39 +25,28 @@ class ChatsListScreen extends ConsumerStatefulWidget {
 
 class _ChatsListScreenState extends ConsumerState<ChatsListScreen> {
   late ConsumerChatScope _scope = widget.initialScope;
-  HostInboxFilter _hostInboxFilter = HostInboxFilter.all;
 
   @override
   Widget build(BuildContext context) {
-    final isHostApp = AppConfig.appRole.isHost;
-
     final uidAsync = ref.watch(uidProvider);
-    final showEvents = !isHostApp && _scope == ConsumerChatScope.events;
+    final showEvents = _scope == ConsumerChatScope.events;
     final viewModelAsync = showEvents
         ? const AsyncLoading<ChatsListViewModel>()
         : ref.watch(chatsListViewModelProvider);
     final searchValue = ref.watch(chatSearchQueryProvider);
     final query = searchValue.trim();
-    final screenState = HostInboxScreenState.fromAsync(
+    final screenState = ChatsListScreenState.fromAsync(
       viewModel: _catchAsyncState(viewModelAsync),
       uid: _catchAsyncState(uidAsync),
       query: query,
-      selectedFilter: _hostInboxFilter,
-      isHostApp: isHostApp,
     );
 
     return CatchRootScreenScaffold.fullBleed(
       title: ChatsBrowseHeader(
-        presentation: isHostApp
-            ? ChatsBrowsePresentation.host
-            : ChatsBrowsePresentation.consumer,
         showSearchAction: !showEvents && screenState.showSearchAction,
         searchValue: showEvents ? '' : searchValue,
         onSearchChanged: ref.read(chatSearchQueryProvider.notifier).setQuery,
-        hostFilter: screenState.hostFilter,
-        hostUnreadCount: screenState.unreadThreadCount,
-        onHostFilterChanged: _handleHostFilterChanged,
-        consumerScope: isHostApp ? null : _scope,
+        consumerScope: _scope,
         onConsumerScopeChanged: (scope) => setState(() => _scope = scope),
       ),
       children: [
@@ -67,7 +54,6 @@ class _ChatsListScreenState extends ConsumerState<ChatsListScreen> {
           const EventChatDirectorySection()
         else
           ChatsList(
-            hostFilter: screenState.hostFilter,
             displayState: screenState.displayState,
             onThreadSelected: _openChatThread,
           ),
@@ -75,16 +61,11 @@ class _ChatsListScreenState extends ConsumerState<ChatsListScreen> {
     );
   }
 
-  void _handleHostFilterChanged(HostInboxFilter filter) {
-    if (filter == _hostInboxFilter) return;
-    setState(() => _hostInboxFilter = filter);
-  }
-
   void _openChatThread(ChatThreadPreview preview) {
-    final routeName = AppConfig.appRole.isHost
-        ? Routes.hostChatScreen.name
-        : Routes.chatScreen.name;
-    context.goNamed(routeName, pathParameters: {'matchId': preview.matchId});
+    context.goNamed(
+      Routes.chatScreen.name,
+      pathParameters: {'matchId': preview.matchId},
+    );
   }
 }
 

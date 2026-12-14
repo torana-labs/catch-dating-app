@@ -33,7 +33,7 @@ function editablePlan(plan: DemoBlueprint["setupPlan"]): DemoSetupPlanInput {
     requirements: [...plan.requirements], templateId: plan.templateId,
     title: plan.title};
   return {mode: "manual", requirements: plan?.requirements ??
-    ["Review requirements with the Catch team before creating a form."]};
+    [`Review requirements with the ${brand.name} team before creating a form.`]};
 }
 function emptyForm(organizerName: string): FormState {
   return {preview: {brandName: organizerName.slice(0, 160), headline: "",
@@ -416,7 +416,7 @@ function BlueprintEditor({form, edit, disabled, templateOptions}: {form: FormSta
     {form.mappings.map((mapping, index) => <CatchGap key={index} size="related">
       <CatchField recipe="input" title={`Source field ${index + 1}`} value={mapping.sourceField} inputMode={disabled ? "inactive" : "editable"}
         onChanged={(sourceField) => edit({...form, mappings: form.mappings.map((part, at) => at === index ? {...part, sourceField} : part)})} />
-      <CatchField recipe="input" title={`Catch field ${index + 1} (if supported)`} value={mapping.catchField ?? ""} inputMode={disabled ? "inactive" : "editable"}
+      <CatchField recipe="input" title={`${brand.name} field ${index + 1} (if supported)`} value={mapping.catchField ?? ""} inputMode={disabled ? "inactive" : "editable"}
         onChanged={(catchField) => edit({...form, mappings: form.mappings.map((part, at) => at === index ? {...part, catchField: catchField || null} : part)})} />
       <CatchField recipe="select" title={`Mapping outcome ${index + 1}`} value={mapping.disposition} inputMode={disabled ? "inactive" : "editable"}
         {...selectChoices(dispositions)}

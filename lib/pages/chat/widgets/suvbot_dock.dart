@@ -38,7 +38,7 @@ class SuvbotDock extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return CatchLegacyDock(
+    return CatchDock.custom(
       child: actions.when(
         data: (items) {
           final t = CatchTokens.of(context);

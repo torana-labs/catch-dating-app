@@ -3,27 +3,81 @@ import 'package:catch_ui/src/components/catch_dock.dart';
 import 'package:catch_ui/src/components/catch_top_bar.dart';
 import 'package:catch_ui/src/patterns/catch_app_shell.dart';
 import 'package:catch_ui/src/patterns/catch_scaffold.dart';
+import 'package:flutter/foundation.dart' show precisionErrorTolerance;
 import 'package:material_ui/material_ui.dart';
 
 /// What a screen tells the parts inside it.
 @immutable
 class CatchScreenScopeData {
-  const CatchScreenScopeData({required this.scrolled});
+  const CatchScreenScopeData({
+    required this.scrolled,
+    this.contentBelow = false,
+    this.ground,
+  });
+
+  static const double _scrolledAfter = 4;
 
   /// Whether the body has scrolled past 4 px: the top bar shows its hairline
   /// and a `subject` bar turns solid.
   final bool scrolled;
 
+  /// Whether the body's content runs on below the viewport, under the dock:
+  /// the dock shows its hairline only then.
+  final bool contentBelow;
+
+  /// The ground of the page whose body scrolled: the dock paints it, so the
+  /// dock and the page are one surface. Null until the body first lays out.
+  final Color? ground;
+
+  /// This data after [notification] from the body, or null when it is not
+  /// the body's own vertical scroll. A tab the shell keeps offstage still
+  /// lays out; while [listener] is on stage, only the visible tab counts.
+  CatchScreenScopeData? after(
+    Notification notification,
+    BuildContext listener,
+  ) {
+    final (depth, metrics, source) = switch (notification) {
+      ScrollNotification(:final depth, :final metrics, :final context) => (
+        depth,
+        metrics,
+        context,
+      ),
+      ScrollMetricsNotification(:final depth, :final metrics, :final context) =>
+        (depth, metrics, context),
+      _ => (-1, null, null),
+    };
+    if (depth != 0 || metrics == null || metrics.axis != Axis.vertical) {
+      return null;
+    }
+    final live = source != null && source.mounted;
+    if (live &&
+        TickerMode.getValuesNotifier(source).value.enabled !=
+            TickerMode.getValuesNotifier(listener).value.enabled) {
+      return null;
+    }
+    return CatchScreenScopeData(
+      scrolled: metrics.pixels > _scrolledAfter,
+      contentBelow: metrics.extentAfter > precisionErrorTolerance,
+      ground:
+          (live ? Scaffold.maybeOf(source)?.widget.backgroundColor : null) ??
+          ground,
+    );
+  }
+
   @override
   bool operator ==(Object other) =>
-      other is CatchScreenScopeData && other.scrolled == scrolled;
+      other is CatchScreenScopeData &&
+      other.scrolled == scrolled &&
+      other.contentBelow == contentBelow &&
+      other.ground == ground;
 
   @override
-  int get hashCode => scrolled.hashCode;
+  int get hashCode => Object.hash(scrolled, contentBelow, ground);
 }
 
-/// Publishes a [CatchScreen]'s scroll state to its top bar and body.
-/// [CatchScreen] is its only provider.
+/// Publishes a screen's scroll state to its top bar, body and dock.
+/// [CatchScreen] provides it for its frame. A dock in a scaffold follows the
+/// scaffold's scroll itself.
 class CatchScreenScope extends InheritedWidget {
   const CatchScreenScope({super.key, required this.data, required super.child});
 
@@ -36,6 +90,10 @@ class CatchScreenScope extends InheritedWidget {
   static bool scrolledOf(BuildContext context) =>
       maybeOf(context)?.scrolled ?? false;
 
+  /// False outside a screen.
+  static bool contentBelowOf(BuildContext context) =>
+      maybeOf(context)?.contentBelow ?? false;
+
   @override
   bool updateShouldNotify(CatchScreenScope oldWidget) => data != oldWidget.data;
 }
@@ -43,8 +101,9 @@ class CatchScreenScope extends InheritedWidget {
 /// One screen's frame, inside a [CatchAppShell] or alone: the top bar, the
 /// body, the dock and an overlay.
 ///
-/// It owns the scroll state the top bar reads ([CatchScreenScope.scrolled],
-/// set once the body's vertical scroll passes 4 px). It places the top bar
+/// It owns the scroll state the top bar and the dock read
+/// ([CatchScreenScope]: scrolled once the body's vertical scroll passes 4 px,
+/// content below while the body runs on under the dock). It places the top bar
 /// above the body, or over it for a `subject` bar so the hero runs under the
 /// status bar; it keeps the dock below the body, so the body never runs under
 /// it, and the dock chooses its own `bar` or `card` placement from the size
@@ -80,26 +139,13 @@ class CatchScreen extends StatefulWidget {
 }
 
 class _CatchScreenState extends State<CatchScreen> {
-  static const double _scrolledAfter = 4;
-
-  bool _scrolled = false;
+  CatchScreenScopeData _data = const CatchScreenScopeData(scrolled: false);
 
   /// Scrolling and metrics changes alike, so a restored or programmatic
   /// offset marks the screen scrolled as a drag does.
   bool _handleScroll(Notification notification) {
-    final (depth, metrics) = switch (notification) {
-      ScrollNotification(:final depth, :final metrics) => (depth, metrics),
-      ScrollMetricsNotification(:final depth, :final metrics) => (
-        depth,
-        metrics,
-      ),
-      _ => (-1, null),
-    };
-    if (depth != 0 || metrics == null || metrics.axis != Axis.vertical) {
-      return false;
-    }
-    final scrolled = metrics.pixels > _scrolledAfter;
-    if (scrolled != _scrolled) setState(() => _scrolled = scrolled);
+    final data = _data.after(notification, context);
+    if (data != null && data != _data) setState(() => _data = data);
     return false;
   }
 
@@ -161,7 +207,7 @@ class _CatchScreenState extends State<CatchScreen> {
     return CatchScaffold.workspace(
       backgroundColor: tokens.ground,
       body: CatchScreenScope(
-        data: CatchScreenScopeData(scrolled: _scrolled),
+        data: _data,
         // One stack whether or not an overlay shows, so a toast coming and
         // going never rebuilds the frame or loses its scroll position.
         child: Stack(

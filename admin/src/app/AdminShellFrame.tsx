@@ -1,3 +1,4 @@
+import {brand} from "@catch/brand";
 import {
   CatchButton,
   CatchGap,
@@ -78,7 +79,7 @@ export function AdminShellFrame({
           active={navigation.some((entry) => entry.nav === currentNav) ? currentNav :
             navigation.find((entry) => entry.alsoActive?.includes(currentNav))?.nav ?? currentNav}
           footer={<AccountFooter account={account} />}
-          header={{title: "Catch Admin", note: headerNote}}
+          header={{title: brand.adminName, note: headerNote}}
           items={items}
           label="Admin"
           more={{href: adminPathForNav("more"), onPressed: () => go("more")}}

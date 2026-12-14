@@ -170,7 +170,7 @@ class CatchIconAction extends StatefulWidget {
   static const double defaultSize = CatchLayout.iconButtonSize;
   static const double navSize = CatchLayout.iconButtonNavSize;
 
-  /// Layout and hit extent, distinct from the visible circle's diameter.
+  /// Layout and hit extent, distinct from the visible square's extent.
   /// Ancestor chrome must reserve this extent rather than [navSize].
   static double targetExtentFor(double visualExtent) =>
       math.max(visualExtent, CatchPlatformTokens.minimumInteractiveExtent);
@@ -191,10 +191,11 @@ class CatchIconAction extends StatefulWidget {
   /// Override border color. Defaults to the variant's handoff border.
   final Color? borderColor;
 
-  /// Visible circle diameter. Cannot reduce the platform minimum hit area.
+  /// Visible square extent. Cannot reduce the platform minimum hit area.
   final double size;
 
-  /// Override shape radius. Defaults to [CatchRadius.pill] (full circle).
+  /// Override shape radius. Defaults to [CatchRadius.button], the 10px corner
+  /// every button takes.
   final double? borderRadius;
 
   /// Accessible label and hover affordance for icon-only actions.
@@ -250,7 +251,7 @@ class _CatchIconActionState extends State<CatchIconAction> {
     final disabled = widget.status == CatchIconActionStatus.disabled;
     final size = widget.size;
     final targetExtent = CatchIconAction.targetExtentFor(size);
-    final radius = widget.borderRadius ?? CatchRadius.pill;
+    final radius = widget.borderRadius ?? CatchRadius.button;
     final palette = _IconActionPalette.from(
       tokens: t,
       variant: variant,

@@ -1,3 +1,4 @@
+import {brand} from "@catch/brand";
 import type {SalesImportBatch} from "../api/salesTypes";
 
 /** All the batches of one file, which share an import name. */
@@ -57,11 +58,11 @@ export function salesImportSummary(group: SalesImportGroup, currentUserUid: stri
 }
 
 const skipReasons: Record<string, string> = {
-  identity_unresolved: "no Catch host ID, so it waits for identity review",
+  identity_unresolved: `no ${brand.name} host ID, so it waits for identity review`,
   repeated_source_row: "the same row appears twice",
   source_row_imported: "already imported",
   source_content_conflict: "already imported with different content",
-  canonical_organizer_missing: "no Catch host has this ID",
+  canonical_organizer_missing: `no ${brand.name} host has this ID`,
   account_contract_invalid: "this host's Sales record can't take an import",
   private_account_archived: "this host is archived in Sales",
 };
