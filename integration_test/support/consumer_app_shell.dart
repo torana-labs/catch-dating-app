@@ -7,11 +7,10 @@
 library;
 
 import 'package:catch_dating_app/routing/consumer_router.dart';
+import 'package:catch_test_support/app_shell/app_shell_test_harness.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'app_shell_test_harness.dart';
-
-export 'app_shell_test_harness.dart';
+export 'package:catch_test_support/app_shell/app_shell_test_harness.dart';
 
 /// Pumps the guest app with the guest router.
 Future<void> pumpCatchAppShell(

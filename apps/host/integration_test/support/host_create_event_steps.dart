@@ -4,12 +4,11 @@
 import 'package:catch_dating_app/events/presentation/location_picker_screen.dart';
 import 'package:catch_dating_app/hosts/create/create_event_form_keys.dart';
 import 'package:catch_kernel/location_coordinate.dart';
+import 'package:catch_test_support/app_shell/app_shell_test_harness.dart';
+import 'package:catch_test_support/app_shell/app_shell_workflow_steps.dart';
 import 'package:flutter/material.dart' show TextField;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import '../../../../integration_test/support/app_shell_test_harness.dart';
-import '../../../../integration_test/support/app_shell_workflow_steps.dart';
 
 Future<void> submitValidEvent(WidgetTester tester) async {
   await fillCreateEventBasicsStep(tester);
