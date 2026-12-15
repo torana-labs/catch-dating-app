@@ -709,7 +709,6 @@ class CatchUiLayoutRules extends MultiAnalysisRule {
         path.contains('/lib/routing/shell/') ||
         path.contains('/presentation/');
   }
-
 }
 
 class _CatchUiLayoutVisitor extends SimpleAstVisitor<void> {

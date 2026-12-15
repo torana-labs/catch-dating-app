@@ -6,7 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:riverpod/misc.dart' show Override;
 
-import '../catalog/screen_capture_catalog.dart';
+import '../host/host_capture_catalog.dart';
 import 'host_audience_journey_fixture.dart';
 
 void main() {
