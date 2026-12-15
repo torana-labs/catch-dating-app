@@ -1131,10 +1131,11 @@ describe("firestore.rules", () => {
         "contactPermissions", "event_event-2"), event));
     });
 
-    it("keeps invite secrets, touches and attribution server-only", async () => {
+    it("keeps invite secrets, touches, share intents, and attribution server-only", async () => {
       const paths = [
         ["eventInviteLinkSecrets", "invite-1"],
         ["eventInviteTouches", "touch-1"],
+        ["eventShareIntents", "intent-1"],
         ["eventInviteAttributions", "attribution-1"],
         ["eventVenueSessions", "session-1"],
         ["eventVenueSessionRedemptions", "redemption-1"],

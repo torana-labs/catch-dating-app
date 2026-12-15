@@ -12,6 +12,7 @@ import {
   getEventSuccessConversationGraph,
   heartbeatEventRuntimePresence,
   recordEventInviteLinkOpen,
+  recordEventRuntimeShareIntent,
   requestEventRuntimeHostHelp,
   saveEventRuntimeCompatibilityAnswers,
   saveEventRuntimeFeedback,
@@ -567,6 +568,11 @@ export function useEventRuntimeController(
       url: shareUrl,
     };
     if (typeof navigator.share === "function") {
+      void recordEventRuntimeShareIntent({
+        eventId: participant.eventId,
+        inviteLinkId: link.inviteLinkId,
+        channelHint: "systemShare",
+      }).catch(() => undefined);
       try {
         await navigator.share(shareData);
         setStatus({message: eventRuntimeCopy.shareOpened, tone: "is-success"});
@@ -586,6 +592,11 @@ export function useEventRuntimeController(
         setStatus({message: eventRuntimeError(error), tone: "is-error"});
         return;
       }
+      void recordEventRuntimeShareIntent({
+        eventId: participant.eventId,
+        inviteLinkId: link.inviteLinkId,
+        channelHint: "copyLink",
+      }).catch(() => undefined);
       setStatus({message: eventRuntimeCopy.shareCopied, tone: "is-success"});
       return;
     }
