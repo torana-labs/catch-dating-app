@@ -12,7 +12,7 @@ import 'package:catch_dating_app/contexts/payments/payments.dart';
 import 'package:catch_dating_app/contexts/profiles/profiles.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
-import 'package:catch_test_support/host_memberships/host_membership_fixtures.dart';
+import 'package:catch_test_support/host_membership_fixtures.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 

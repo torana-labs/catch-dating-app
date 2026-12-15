@@ -1,5 +1,5 @@
 import 'package:catch_dating_app/contexts/payments/data/host_membership_repository.dart';
-import 'package:catch_test_support/host_memberships/host_membership_fixtures.dart';
+import 'package:catch_test_support/host_membership_fixtures.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';

@@ -65,104 +65,62 @@ class _FirstHelloCheckInCardState extends State<FirstHelloCheckInCard>
 
   @override
   Widget build(BuildContext context) {
-    final t = CatchTokens.of(context);
+    final l10n = context.l10n;
     final mission = widget.mission;
     final starting = widget.actionState.startPending || _starting;
     final saving = widget.actionState.completePending || _saving;
     final skipping = widget.actionState.skipPending;
     if (mission == null) {
       return CompanionStageSurface(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        child: CatchStack(
           children: [
-            Wrap(
-              spacing: CatchSpacing.s2,
-              runSpacing: CatchSpacing.s2,
-              crossAxisAlignment: WrapCrossAlignment.center,
+            StageSectionHeader(
+              icon: CatchIcons.wavingHandOutlined,
+              label: l10n
+                  .eventSuccessEventSuccessCompanionArrivalMissionLabelFirstHello,
+              trailing: CatchPrivacyBadge(
+                copy: catchPrivacyBadgeCopy(l10n),
+                variant: CatchPrivacyBadgeVariant.catchPrivate,
+              ),
+            ),
+            CatchStack(
+              gap: CatchStackGap.g6,
               children: [
-                StageSectionHeader(
-                  icon: CatchIcons.wavingHandOutlined,
-                  label: context
-                      .l10n
-                      .eventSuccessEventSuccessCompanionArrivalMissionLabelFirstHello,
-                  color: t.primary,
+                CatchText(
+                  l10n.eventSuccessEventSuccessCompanionArrivalMissionTextStartYourFirstHello,
+                  variant: CatchTextVariant.displaySm,
                 ),
-                CatchPrivacyBadge(
-                  copy: catchPrivacyBadgeCopy(context.l10n),
-                  variant: CatchPrivacyBadgeVariant.catchPrivate,
+                CatchText(
+                  l10n.eventSuccessEventSuccessCompanionArrivalMissionTextWeWillConfirmYou,
+                  tone: CatchTextTone.secondary,
                 ),
               ],
             ),
-            gapH12,
-            CatchLegacyText(
-              context
-                  .l10n
-                  .eventSuccessEventSuccessCompanionArrivalMissionTextStartYourFirstHello,
-              variant: CatchLegacyTextVariant.titleL,
+            CatchNotice.inline(
+              body: l10n
+                  .eventSuccessEventSuccessCompanionArrivalMissionTextThisIsAPrivate,
+              icon: CatchIcons.nearMeOutlined,
             ),
-            gapH6,
-            CatchLegacyText(
-              context
-                  .l10n
-                  .eventSuccessEventSuccessCompanionArrivalMissionTextWeWillConfirmYou,
-              variant: CatchLegacyTextVariant.supporting,
-              color: t.ink2,
+            CatchButton(
+              label: l10n
+                  .eventSuccessEventSuccessCompanionArrivalMissionLabelStartFirstHello,
+              leading: CatchIcon(CatchIcons.playArrowRounded),
+              status: (starting)
+                  ? CatchButtonStatus.loading
+                  : CatchButtonStatus.idle,
+              onPressed: starting || widget.onStart == null ? null : _start,
+              fullWidth: true,
             ),
-            gapH14,
-            CompanionStageBanner(
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Icon(
-                    CatchIcons.nearMeOutlined,
-                    size: CatchIconSize.md,
-                    color: t.primary,
-                  ),
-                  gapW8,
-                  Expanded(
-                    child: CatchLegacyText(
-                      context
-                          .l10n
-                          .eventSuccessEventSuccessCompanionArrivalMissionTextThisIsAPrivate,
-                      variant: CatchLegacyTextVariant.sectionTitle,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            gapH14,
-            CompanionStageActionSection(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  CatchButton(
-                    label: context
-                        .l10n
-                        .eventSuccessEventSuccessCompanionArrivalMissionLabelStartFirstHello,
-                    leading: Icon(CatchIcons.playArrowRounded),
-                    status: (starting)
-                        ? CatchButtonStatus.loading
-                        : CatchButtonStatus.idle,
-                    onPressed: starting || widget.onStart == null
-                        ? null
-                        : _start,
-                    fullWidth: true,
-                  ),
-                  gapH8,
-                  CatchButton(
-                    label: context
-                        .l10n
-                        .eventSuccessEventSuccessCompanionArrivalMissionLabelUseNormalCheckIn,
-                    variant: CatchButtonVariant.quiet,
-                    leading: Icon(CatchIcons.qrCode2Rounded),
-                    status: (skipping)
-                        ? CatchButtonStatus.loading
-                        : CatchButtonStatus.idle,
-                    onPressed: starting || skipping ? null : widget.onSkip,
-                    fullWidth: true,
-                  ),
-                ],
-              ),
+            CatchButton(
+              label: l10n
+                  .eventSuccessEventSuccessCompanionArrivalMissionLabelUseNormalCheckIn,
+              variant: CatchButtonVariant.quiet,
+              leading: CatchIcon(CatchIcons.qrCode2Rounded),
+              status: (skipping)
+                  ? CatchButtonStatus.loading
+                  : CatchButtonStatus.idle,
+              onPressed: starting || skipping ? null : widget.onSkip,
+              fullWidth: true,
             ),
           ],
         ),
@@ -170,66 +128,27 @@ class _FirstHelloCheckInCardState extends State<FirstHelloCheckInCard>
     }
 
     final selectedAnswerId = _answerId;
-    return Stack(
-      children: [
-        CompanionStageSurface(
-          child: FirstHelloMissionEditor(
-            mission: mission,
-            selectedAnswerId: selectedAnswerId,
-            saving: saving,
-            skipping: skipping,
-            onAnswerSelected: (answerId) =>
-                setState(() => _answerId = answerId),
-            onComplete: widget.onComplete == null ? null : _complete,
-            onSkip: widget.onSkip,
-          ),
-        ),
-        if (_celebrating)
-          Positioned.fill(
-            child: IgnorePointer(
-              child: AnimatedBuilder(
-                animation: _celebration,
-                builder: (context, _) {
-                  final v = _celebration.value;
-                  // Triangle wave: alpha rises 0→peak then falls back to 0.
-                  final alpha =
-                      (v < CatchOpacity.arrivalCelebrationLowMultiplier
-                          ? v * 2
-                          : (1 - v) * 2) *
-                      CatchOpacity.arrivalCelebrationPeak;
-                  return CatchLegacySurface(
-                    tone: CatchSurfaceTone.transparent,
-                    radius: CatchRadius.sm,
-                    padding: EdgeInsets.zero,
-                    duration: Duration.zero,
-                    // ignore: catch_ui_lints/catch_no_raw_surface_shell -- D18 drawing debt until this moves onto a library component (CAT-227)
-                    gradient: LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [
-                        CatchEventSuccessColors.arrivalCelebrationWarm
-                            .withValues(alpha: alpha),
-                        CatchEventSuccessColors.arrivalCelebrationHot
-                            .withValues(
-                              alpha:
-                                  alpha *
-                                  CatchOpacity.arrivalCelebrationMidMultiplier,
-                            ),
-                        CatchEventSuccessColors.arrivalCelebrationGold
-                            .withValues(
-                              alpha:
-                                  alpha *
-                                  CatchOpacity.arrivalCelebrationLowMultiplier,
-                            ),
-                      ],
-                    ),
-                    child: const SizedBox.expand(),
-                  );
-                },
-              ),
-            ),
-          ),
-      ],
+    final card = CompanionStageSurface(
+      child: FirstHelloMissionEditor(
+        mission: mission,
+        selectedAnswerId: selectedAnswerId,
+        saving: saving,
+        skipping: skipping,
+        onAnswerSelected: (answerId) => setState(() => _answerId = answerId),
+        onComplete: widget.onComplete == null ? null : _complete,
+        onSkip: widget.onSkip,
+      ),
+    );
+    if (!_celebrating) return card;
+    // The hello lands: the card swells and settles once while the check-in
+    // saves.
+    return AnimatedBuilder(
+      animation: _celebration,
+      builder: (context, child) => Transform.scale(
+        scale: 1 + math.sin(_celebration.value * math.pi) * 0.03,
+        child: child,
+      ),
+      child: card,
     );
   }
 
@@ -298,66 +217,49 @@ class FirstHelloMissionEditor extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = CatchTokens.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    final l10n = context.l10n;
+    return CatchStack(
       children: [
-        Wrap(
-          spacing: CatchSpacing.s2,
-          runSpacing: CatchSpacing.s2,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            StageSectionHeader(
-              icon: CatchIcons.wavingHandOutlined,
-              label: context
-                  .l10n
-                  .eventSuccessEventSuccessCompanionArrivalMissionLabelFirstHello,
-              color: t.primary,
-            ),
-            CatchPrivacyBadge(
-              copy: catchPrivacyBadgeCopy(context.l10n),
-              variant: CatchPrivacyBadgeVariant.catchPrivate,
-            ),
-          ],
+        StageSectionHeader(
+          icon: CatchIcons.wavingHandOutlined,
+          label: l10n
+              .eventSuccessEventSuccessCompanionArrivalMissionLabelFirstHello,
+          trailing: CatchPrivacyBadge(
+            copy: catchPrivacyBadgeCopy(l10n),
+            variant: CatchPrivacyBadgeVariant.catchPrivate,
+          ),
         ),
-        gapH12,
-        CatchLegacyText(
-          context.l10n
-              .eventSuccessEventSuccessCompanionArrivalMissionTextFindTargetdisplayname(
+        CatchStack(
+          gap: CatchStackGap.g6,
+          children: [
+            CatchText(
+              l10n.eventSuccessEventSuccessCompanionArrivalMissionTextFindTargetdisplayname(
                 targetDisplayName: mission.targetDisplayName,
               ),
-          variant: CatchLegacyTextVariant.titleL,
+              variant: CatchTextVariant.displaySm,
+            ),
+            CatchText(mission.targetContext, tone: CatchTextTone.secondary),
+          ],
         ),
-        gapH6,
-        CatchLegacyText(
-          mission.targetContext,
-          variant: CatchLegacyTextVariant.supporting,
-          color: t.ink2,
-        ),
-        gapH14,
         CompanionStageBanner(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          child: CatchStack(
+            direction: CatchStackDirection.row,
+            gap: CatchStackGap.g8,
             children: [
-              Icon(
-                CatchIcons.questionAnswerOutlined,
-                size: CatchIconSize.md,
-                color: t.primary,
-              ),
-              gapW8,
+              CatchIcon(CatchIcons.questionAnswerOutlined),
               Expanded(
-                child: CatchLegacyText(
+                child: CatchText(
                   mission.question,
-                  variant: CatchLegacyTextVariant.sectionTitle,
+                  variant: CatchTextVariant.titleRow,
                 ),
               ),
             ],
           ),
         ),
-        gapH14,
-        Wrap(
-          spacing: CatchSpacing.s2,
-          runSpacing: CatchSpacing.s2,
+        CatchStack(
+          direction: CatchStackDirection.row,
+          wrap: true,
+          gap: CatchStackGap.g8,
           children: [
             for (final option in mission.answerOptions)
               CompanionBouncyChip(
@@ -367,48 +269,31 @@ class FirstHelloMissionEditor extends StatelessWidget {
               ),
           ],
         ),
-        gapH14,
-        CatchLegacyText(
-          context
-              .l10n
-              .eventSuccessEventSuccessCompanionArrivalMissionTextCompleteThisTinyMission,
-          variant: CatchLegacyTextVariant.supporting,
-          color: t.ink2,
+        CatchText(
+          l10n.eventSuccessEventSuccessCompanionArrivalMissionTextCompleteThisTinyMission,
+          variant: CatchTextVariant.bodySmall,
+          tone: CatchTextTone.secondary,
         ),
-        gapH14,
-        CompanionStageActionSection(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              CatchButton(
-                label: context
-                    .l10n
-                    .eventSuccessEventSuccessCompanionArrivalMissionLabelCompleteCheckIn,
-                leading: Icon(CatchIcons.checkRounded),
-                status: (saving)
-                    ? CatchButtonStatus.loading
-                    : CatchButtonStatus.idle,
-                onPressed:
-                    selectedAnswerId == null || saving || onComplete == null
-                    ? null
-                    : () => onComplete!(selectedAnswerId!),
-                fullWidth: true,
-              ),
-              gapH8,
-              CatchButton(
-                label: context
-                    .l10n
-                    .eventSuccessEventSuccessCompanionArrivalMissionLabelCanTFindThem,
-                variant: CatchButtonVariant.quiet,
-                leading: Icon(CatchIcons.swapHorizRounded),
-                status: (skipping)
-                    ? CatchButtonStatus.loading
-                    : CatchButtonStatus.idle,
-                onPressed: saving || skipping ? null : onSkip,
-                fullWidth: true,
-              ),
-            ],
-          ),
+        CatchButton(
+          label: l10n
+              .eventSuccessEventSuccessCompanionArrivalMissionLabelCompleteCheckIn,
+          leading: CatchIcon(CatchIcons.checkRounded),
+          status: (saving) ? CatchButtonStatus.loading : CatchButtonStatus.idle,
+          onPressed: selectedAnswerId == null || saving || onComplete == null
+              ? null
+              : () => onComplete!(selectedAnswerId!),
+          fullWidth: true,
+        ),
+        CatchButton(
+          label: l10n
+              .eventSuccessEventSuccessCompanionArrivalMissionLabelCanTFindThem,
+          variant: CatchButtonVariant.quiet,
+          leading: CatchIcon(CatchIcons.swapHorizRounded),
+          status: (skipping)
+              ? CatchButtonStatus.loading
+              : CatchButtonStatus.idle,
+          onPressed: saving || skipping ? null : onSkip,
+          fullWidth: true,
         ),
       ],
     );

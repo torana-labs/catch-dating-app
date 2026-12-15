@@ -1,4 +1,5 @@
 import 'package:catch_tokens/catch_tokens.dart';
+import 'package:catch_ui/src/components/catch_avatar.dart';
 import 'package:catch_ui/src/components/catch_badge.dart';
 import 'package:catch_ui/src/components/catch_button.dart';
 import 'package:catch_ui/src/foundations/catch_icons.dart';
@@ -232,6 +233,15 @@ class CatchIndexRow extends StatelessWidget {
     return MediaQuery.textScalerOf(context).scale(size) * (style.height ?? 1);
   }
 
+  /// The height of a lead of known size (an avatar or a tile), or null.
+  double? _leadExtent() {
+    final leading = this.leading;
+    if (leading != null) return leading is CatchAvatar ? leading.size : null;
+    if (time != null) return null;
+    if (date != null) return CatchSpacing.s16;
+    return icon != null ? GeneratedCatchSizeTokens.avatarMd : null;
+  }
+
   @override
   Widget build(BuildContext context) {
     final t = CatchTokens.of(context);
@@ -433,20 +443,42 @@ class CatchIndexRow extends StatelessWidget {
             children: [timeText, main],
           )
         : timeText ?? main;
-    // On a timeline the marker centres on the title's first line, so every
-    // step's line meets its marker however many lines the row has.
+    // The lead sits on the title's first line: a shorter lead centres on it,
+    // a taller one meets the title's top, so a timeline meets its markers.
     final joinsNext = CatchTimelineStepScope.joinsNextOf(context);
     final onTimeline = joinsNext != null;
-    final lead = markerLead != null && onTimeline
-        ? SizedBox(
-            height: _titleLineHeight(context),
+    final titleLineHeight = _titleLineHeight(context);
+    // A rank, display text on rows of one line, centres against the copy.
+    final rankLead =
+        leading == null &&
+        time == null &&
+        date == null &&
+        icon == null &&
+        marker == null &&
+        rank != null;
+    final lead = markerLead == null || rankLead
+        ? markerLead
+        : ConstrainedBox(
+            constraints: BoxConstraints(minHeight: titleLineHeight),
             child: Align(
               alignment: AlignmentDirectional.centerStart,
               widthFactor: 1,
+              heightFactor: 1,
               child: markerLead,
             ),
-          )
-        : markerLead;
+          );
+    // Copy shorter than a lead of known height centres against it.
+    final leadExtent = _leadExtent();
+    final leadCopy = leadExtent == null || leadExtent <= titleLineHeight
+        ? copy
+        : ConstrainedBox(
+            constraints: BoxConstraints(minHeight: leadExtent),
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              heightFactor: 1,
+              child: copy,
+            ),
+          );
     final value = this.value;
     final valueText = value == null
         ? null
@@ -488,8 +520,20 @@ class CatchIndexRow extends StatelessWidget {
           ? CrossAxisAlignment.start
           : CrossAxisAlignment.center,
       children: [
-        if (lead != null) ...[lead, if (system) gapW12 else gapW16],
-        Expanded(child: copy),
+        Expanded(
+          child: lead == null
+              ? copy
+              : Row(
+                  crossAxisAlignment: rankLead
+                      ? CrossAxisAlignment.center
+                      : CrossAxisAlignment.start,
+                  children: [
+                    lead,
+                    if (system) gapW12 else gapW16,
+                    Expanded(child: leadCopy),
+                  ],
+                ),
+        ),
         if (ends.isNotEmpty) ...[
           gapW12,
           if (ends.length == 1)

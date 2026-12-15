@@ -48,10 +48,6 @@
       "moveTo": "packages/catch_test_support/lib/ui_captures/shared/capture_viewer.dart"
     },
     {
-      "path": "test/host_memberships/host_membership_fixtures.dart",
-      "moveTo": "packages/catch_test_support/lib/host_memberships/host_membership_fixtures.dart"
-    },
-    {
       "path": "test/ui_captures/catalog/screen_capture_entry.dart",
       "moveTo": "packages/catch_test_support/lib/ui_captures/screen_capture_entry.dart"
     },
@@ -85,7 +81,6 @@
     }
   ],
   "moves": {
-    "test/host_memberships/host_membership_fixtures.dart": "packages/catch_test_support/lib/host_memberships/host_membership_fixtures.dart",
     "test/platform/cache/cache_lifetime_harness.dart": "packages/catch_test_support/lib/platform/cache/cache_lifetime_harness.dart",
     "test/ui_captures/catalog/screen_capture_entry.dart": "packages/catch_test_support/lib/ui_captures/screen_capture_entry.dart",
     "test/ui_captures/catalog/shared/app_role_capture.dart": "packages/catch_test_support/lib/ui_captures/shared/app_role_capture.dart",

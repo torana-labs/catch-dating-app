@@ -47,67 +47,56 @@ class _EventSuccessFeedbackFormState extends State<EventSuccessFeedbackForm> {
   @override
   Widget build(BuildContext context) {
     final saving = widget.actionState.isSaving || _submitPending;
-    final t = CatchTokens.of(context);
+    final l10n = context.l10n;
     return CompanionStageSurface(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: CatchStack(
         children: [
-          Wrap(
-            spacing: CatchSpacing.s2,
-            runSpacing: CatchSpacing.s2,
-            crossAxisAlignment: WrapCrossAlignment.center,
+          CatchStack(
+            gap: CatchStackGap.g6,
             children: [
-              CatchLegacyText(
-                widget.existingFeedback == null
-                    ? context
-                          .l10n
-                          .eventSuccessEventSuccessCompanionFeedbackTextHowDidItFeel
-                    : context
-                          .l10n
-                          .eventSuccessEventSuccessCompanionFeedbackTextYourFeedbackIsSaved,
-                variant: CatchLegacyTextVariant.titleL,
+              CatchStack(
+                direction: CatchStackDirection.row,
+                gap: CatchStackGap.g8,
+                align: CatchStackAlign.center,
+                children: [
+                  Expanded(
+                    child: CatchText(
+                      widget.existingFeedback == null
+                          ? l10n.eventSuccessEventSuccessCompanionFeedbackTextHowDidItFeel
+                          : l10n.eventSuccessEventSuccessCompanionFeedbackTextYourFeedbackIsSaved,
+                      variant: CatchTextVariant.displaySm,
+                    ),
+                  ),
+                  CatchPrivacyBadge(
+                    copy: catchPrivacyBadgeCopy(l10n),
+                    variant: CatchPrivacyBadgeVariant.catchPrivate,
+                  ),
+                ],
               ),
-              CatchPrivacyBadge(
-                copy: catchPrivacyBadgeCopy(context.l10n),
-                variant: CatchPrivacyBadgeVariant.catchPrivate,
+              CatchText(
+                l10n.eventSuccessEventSuccessCompanionFeedbackTextThisIsPrivateFirst,
+                tone: CatchTextTone.secondary,
               ),
             ],
           ),
-          gapH4,
-          CatchLegacyText(
-            context
-                .l10n
-                .eventSuccessEventSuccessCompanionFeedbackTextThisIsPrivateFirst,
-            variant: CatchLegacyTextVariant.supporting,
-            color: t.ink2,
-          ),
-          gapH12,
           RatingRow(
-            label: context
-                .l10n
-                .eventSuccessEventSuccessCompanionFeedbackLabelWelcome,
+            label: l10n.eventSuccessEventSuccessCompanionFeedbackLabelWelcome,
             value: _welcome,
             onChanged: (value) => setState(() => _welcome = value),
           ),
-          gapH8,
           RatingRow(
-            label: context
-                .l10n
-                .eventSuccessEventSuccessCompanionFeedbackLabelStructure,
+            label: l10n.eventSuccessEventSuccessCompanionFeedbackLabelStructure,
             value: _structure,
             onChanged: (value) => setState(() => _structure = value),
           ),
-          gapH8,
           CounterRow(
             value: _metPeople,
             onChanged: (value) => setState(() => _metPeople = value),
           ),
-          gapH8,
           CatchFieldLanes.single(
             child: CatchField.toggle(
-              copy: catchFieldCopy(context.l10n),
-              title: context
-                  .l10n
+              copy: catchFieldCopy(l10n),
+              title: l10n
                   .eventSuccessEventSuccessCompanionFeedbackTitleIWantCatchTo,
               contract: CatchContractConstraints
                   .eventSuccessFeedbackDocumentSafetyConcern,
@@ -116,37 +105,26 @@ class _EventSuccessFeedbackFormState extends State<EventSuccessFeedbackForm> {
               onChanged: (value) => setState(() => _safetyConcern = value),
             ),
           ),
-          gapH8,
-          CompanionStageBanner(
-            child: CatchFieldLanes.single(
-              child: CatchField.input(
-                copy: catchFieldCopy(context.l10n),
-                title: context
-                    .l10n
-                    .eventSuccessEventSuccessCompanionFeedbackTitlePrivateNoteToCatch,
-                contract: CatchContractConstraints
-                    .eventSuccessFeedbackDocumentPrivateNote,
-                controller: _noteController,
-                maxLines: 3,
-              ),
+          CatchFieldLanes.single(
+            child: CatchField.input(
+              copy: catchFieldCopy(l10n),
+              title: l10n
+                  .eventSuccessEventSuccessCompanionFeedbackTitlePrivateNoteToCatch,
+              contract: CatchContractConstraints
+                  .eventSuccessFeedbackDocumentPrivateNote,
+              controller: _noteController,
+              maxLines: 3,
             ),
           ),
-          gapH12,
-          CompanionStageActionSection(
-            child: CatchButton(
-              label: widget.existingFeedback == null
-                  ? context
-                        .l10n
-                        .eventSuccessEventSuccessCompanionFeedbackLabelSubmitFeedback
-                  : context
-                        .l10n
-                        .eventSuccessEventSuccessCompanionFeedbackLabelUpdateFeedback,
-              status: (saving)
-                  ? CatchButtonStatus.loading
-                  : CatchButtonStatus.idle,
-              onPressed: saving ? null : _submit,
-              fullWidth: true,
-            ),
+          CatchButton(
+            label: widget.existingFeedback == null
+                ? l10n.eventSuccessEventSuccessCompanionFeedbackLabelSubmitFeedback
+                : l10n.eventSuccessEventSuccessCompanionFeedbackLabelUpdateFeedback,
+            status: (saving)
+                ? CatchButtonStatus.loading
+                : CatchButtonStatus.idle,
+            onPressed: saving ? null : _submit,
+            fullWidth: true,
           ),
         ],
       ),
@@ -216,28 +194,22 @@ class RatingRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = CatchTokens.of(context);
-    return Row(
+    return CatchStack(
+      direction: CatchStackDirection.row,
+      align: CatchStackAlign.center,
       children: [
-        Expanded(
-          child: CatchLegacyText(
-            label,
-            variant: CatchLegacyTextVariant.sectionTitle,
-          ),
-        ),
+        Expanded(child: CatchText(label, variant: CatchTextVariant.titleRow)),
         for (var i = 1; i <= 5; i++)
-          CatchIconAction(
+          CatchIconAction.icon(
+            icon: CatchIcons.rating,
+            variant: CatchIconActionVariant.plain,
+            active: i <= value,
             tooltip: context.l10n
                 .eventSuccessEventSuccessCompanionFeedbackTooltipLabelI(
                   label: label,
                   i: i,
                 ),
             onPressed: () => onChanged(i),
-            child: Icon(
-              i <= value ? CatchIcons.rating : CatchIcons.rating,
-              color: i <= value ? t.gold : t.ink3,
-              size: CatchIconSize.md,
-            ),
           ),
       ],
     );
@@ -252,40 +224,29 @@ class CounterRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = CatchTokens.of(context);
-    return Row(
+    final l10n = context.l10n;
+    return CatchStack(
+      direction: CatchStackDirection.row,
+      align: CatchStackAlign.center,
       children: [
         Expanded(
-          child: CatchLegacyText(
-            context
-                .l10n
-                .eventSuccessEventSuccessCompanionFeedbackTextPeopleIMet,
-            variant: CatchLegacyTextVariant.sectionTitle,
+          child: CatchText(
+            l10n.eventSuccessEventSuccessCompanionFeedbackTextPeopleIMet,
+            variant: CatchTextVariant.titleRow,
           ),
         ),
-        CatchIconAction(
-          tooltip: context
-              .l10n
+        CatchStepper(
+          value: value,
+          min: 0,
+          onChanged: (next) => onChanged(next.toInt()),
+          decreaseSemanticLabel: l10n
               .eventSuccessEventSuccessCompanionFeedbackTooltipDecreasePeopleMet,
-          onPressed: value <= 0 ? null : () => onChanged(value - 1),
-          child: Icon(
-            CatchIcons.removeItem,
-            color: value <= 0 ? t.ink3 : t.ink2,
-            size: CatchIconSize.md,
-          ),
-        ),
-        CatchLegacyText(
-          context.l10n.eventSuccessEventSuccessCompanionFeedbackTextValue(
-            value: value,
-          ),
-          variant: CatchLegacyTextVariant.sectionTitle,
-        ),
-        CatchIconAction(
-          tooltip: context
-              .l10n
+          increaseSemanticLabel: l10n
               .eventSuccessEventSuccessCompanionFeedbackTooltipIncreasePeopleMet,
-          onPressed: () => onChanged(value + 1),
-          child: Icon(CatchIcons.create, color: t.ink2, size: CatchIconSize.md),
+          valueLabelBuilder: (next) =>
+              l10n.eventSuccessEventSuccessCompanionFeedbackTextValue(
+                value: next.toInt(),
+              ),
         ),
       ],
     );
