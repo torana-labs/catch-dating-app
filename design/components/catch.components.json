@@ -20324,7 +20324,7 @@
       "status": "active",
       "kind": "composite",
       "tier": "T2",
-      "aliases": ["EditorialCard", "MediaCard", "FeatureCard", "PosterCard", "OrganizerPoster", "CatchOrganizerCard"],
+      "aliases": ["EditorialCard", "MediaCard", "FeatureCard", "PosterCard", "OrganizerPoster"],
       "summary": "Canonical organizer material with editorial, photo, split, and minimal layouts plus paper, ink, and signal treatments.",
       "dart": {
         "symbol": "CatchPoster",
