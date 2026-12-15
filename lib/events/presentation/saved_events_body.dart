@@ -11,7 +11,8 @@ import 'package:flutter/widgets.dart';
 /// come as a rail of compact cards, the ones gone by after them, then the
 /// line on who sees saves.
 ///
-/// Phones scroll each rail sideways; wider windows wrap it into rows.
+/// Phones scroll each rail sideways; wider windows wrap it into rows and
+/// show the next save at the same size as the rest.
 class SavedEventsBody extends StatelessWidget {
   const SavedEventsBody({
     super.key,
@@ -30,9 +31,9 @@ class SavedEventsBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final wrap = CatchRootScope.sizeClassOf(context) == CatchWindowSize.compact
-        ? CatchRailMode.never
-        : CatchRailMode.always;
+    final compact =
+        CatchRootScope.sizeClassOf(context) == CatchWindowSize.compact;
+    final wrap = compact ? CatchRailMode.never : CatchRailMode.always;
     final saves = state;
 
     if (saves == null) {
@@ -77,14 +78,14 @@ class SavedEventsBody extends StatelessWidget {
       );
     }
 
-    // Every save as a card: when, what, who and where, and the price. The
-    // next save is a cover; the rest are compact.
+    // Every save as a card: when, what, who and where, and the price. On a
+    // phone the next save is a cover; everything else is compact.
     final next = saves.next;
     final cards = <String, CatchEventCard>{
       for (final event in saves.orderedEvents)
         event.eventId: CatchEventCard(
           key: ValueKey<String>('saved-event-${event.eventId}'),
-          variant: event == next
+          variant: compact && event == next
               ? CatchEventCardVariant.cover
               : CatchEventCardVariant.compact,
           title: event.title,
@@ -120,7 +121,17 @@ class SavedEventsBody extends StatelessWidget {
               key: const ValueKey<String>('saved-next'),
               title: l10n.eventsSavedNext,
               dividers: CatchSectionPlacement.none,
-              children: [cards[next.eventId]!],
+              children: [
+                if (compact)
+                  cards[next.eventId]!
+                else
+                  CatchRail(
+                    label: l10n.eventsSavedNext,
+                    itemWidth: CatchLayout.recommendationRailItemMinWidth,
+                    wrap: wrap,
+                    children: [cards[next.eventId]!],
+                  ),
+              ],
             ),
           if (later.isNotEmpty)
             CatchSection(
