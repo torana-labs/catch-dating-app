@@ -29,7 +29,6 @@ class ProfileSurface extends StatelessWidget {
     this.sharedRunTitle,
     this.reactionsEnabled = true,
     this.reactionsPending = false,
-    this.showAge = true,
   });
 
   final PublicProfile profile;
@@ -42,9 +41,6 @@ class ProfileSurface extends StatelessWidget {
   final String? sharedRunTitle;
   final bool reactionsEnabled;
   final bool reactionsPending;
-
-  /// False hides the age from the name line and its spoken label.
-  final bool showAge;
 
   @override
   Widget build(BuildContext context) {
@@ -62,7 +58,7 @@ class ProfileSurface extends StatelessWidget {
       content,
       l10n: context.l10n,
       name: profile.name,
-      age: showAge ? profile.age : null,
+      age: profile.age,
       running: profile.activityPreferences.running,
       kicker: _kicker(sharedRunTitle),
       kickerActivity: ActivityKind.socialRun,
@@ -70,12 +66,10 @@ class ProfileSurface extends StatelessWidget {
     );
 
     return Semantics(
-      label: showAge
-          ? context.l10n.swipesProfileSurfaceLabelProfileOfNameAge(
-              name: profile.name,
-              age: profile.age,
-            )
-          : profile.name,
+      label: context.l10n.swipesProfileSurfaceLabelProfileOfNameAge(
+        name: profile.name,
+        age: profile.age,
+      ),
       hint: _semanticHint(mode),
       child: ProfileBody(
         data: view,

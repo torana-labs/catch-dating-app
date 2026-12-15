@@ -17,7 +17,7 @@ ProfileView profileViewFromCardContent(
   ProfileCardContent content, {
   required AppLocalizations l10n,
   required String name,
-  required int? age,
+  required int age,
   required RunningPreferences running,
   String? kicker,
   ActivityKind? kickerActivity,

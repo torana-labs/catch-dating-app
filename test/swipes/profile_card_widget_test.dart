@@ -67,12 +67,11 @@ void main() {
       expect(find.text('Running rhythm'), findsOneWidget);
       // The only detail on this profile was the relationship goal, which is
       // never shown, so the Details section is left out entirely.
-      await tester.fling(
+      await tester.drag(
         find.byKey(ProfileBody.scrollViewKey),
         const Offset(0, -4000),
-        2000,
       );
-      await tester.pumpAndSettle();
+      await tester.pump();
       expect(find.text('Details'), findsNothing);
       expect(find.text('Looking for'), findsNothing);
       // The relationship goal stays on the profile but is never shown.

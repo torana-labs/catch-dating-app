@@ -16,7 +16,7 @@ import 'package:flutter/widgets.dart';
 class ProfileView {
   const ProfileView({
     required this.name,
-    this.age,
+    required this.age,
     this.heroPhotoUrl,
     this.heroReaction,
     this.kicker,
@@ -27,8 +27,7 @@ class ProfileView {
 
   final String name;
 
-  /// Null when the viewer is not shown this person's age.
-  final int? age;
+  final int age;
 
   /// Hero image, a network URL or a bundled asset path; null renders the
   /// system image fallback.

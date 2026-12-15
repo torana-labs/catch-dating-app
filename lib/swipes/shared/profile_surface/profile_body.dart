@@ -103,29 +103,36 @@ class ProfileHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final reaction = data.heroReaction;
-    final age = data.age;
 
     return CatchPolaroid(
       media: ProfilePhoto(url: data.heroPhotoUrl),
       mediaOverlay: onReact != null && reaction != null
-          ? ProfileReactionOverlay(
-              child: ProfileReactionAction(
-                target: reaction,
-                onReact: onReact!,
-                style: ProfileReactionActionVariant.overlay,
-                enabled: reactionsEnabled,
-                isPending: reactionsPending,
-              ),
+          ? Stack(
+              children: [
+                Positioned(
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  child: Padding(
+                    padding: CatchInsets.contentDense,
+                    child: ProfileReactionAction(
+                      target: reaction,
+                      onReact: onReact!,
+                      style: ProfileReactionActionVariant.overlay,
+                      enabled: reactionsEnabled,
+                      isPending: reactionsPending,
+                    ),
+                  ),
+                ),
+              ],
             )
           : null,
       kicker: data.kicker,
       accentColor: accent,
-      name: age == null
-          ? data.name
-          : context.l10n.swipesCatchProfileViewTextNameAge(
-              name: data.name,
-              age: age,
-            ),
+      name: context.l10n.swipesCatchProfileViewTextNameAge(
+        name: data.name,
+        age: data.age,
+      ),
       meta: data.metaLine,
     );
   }
@@ -157,21 +164,6 @@ class ProfilePhoto extends StatelessWidget {
         errorBuilder: (context, _, _) =>
             CatchImageFallbackSurface(icon: CatchIcons.person),
       ),
-    );
-  }
-}
-
-/// Places a reaction control in the top end corner of a photo.
-class ProfileReactionOverlay extends StatelessWidget {
-  const ProfileReactionOverlay({super.key, required this.child});
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    return Align(
-      alignment: AlignmentDirectional.topEnd,
-      child: Padding(padding: CatchInsets.contentDense, child: child),
     );
   }
 }
@@ -261,7 +253,10 @@ class ProfileCompatibilitySection extends StatelessWidget {
           ],
         ),
         if (section.confidence.isNotEmpty)
-          ProfileTagWrap(
+          CatchStack(
+            direction: CatchStackDirection.row,
+            gap: CatchStackGap.g8,
+            wrap: true,
             children: [
               for (final signal in section.confidence)
                 CatchChip.tag(label: signal),
@@ -330,7 +325,10 @@ class ProfileRunningSection extends StatelessWidget {
             tone: CatchTextTone.secondary,
           ),
         if (section.tags.isNotEmpty)
-          ProfileTagWrap(
+          CatchStack(
+            direction: CatchStackDirection.row,
+            gap: CatchStackGap.g8,
+            wrap: true,
             children: [
               for (final tag in section.tags) CatchChip.tag(label: tag),
             ],
@@ -390,8 +388,12 @@ class ProfilePhotoSection extends StatelessWidget {
               aspect: CatchAspectRatio.portrait4x5,
             ),
             if (onReact != null && reaction != null)
-              Positioned.fill(
-                child: ProfileReactionOverlay(
+              Positioned(
+                top: 0,
+                left: 0,
+                right: 0,
+                child: Padding(
+                  padding: CatchInsets.contentDense,
                   child: ProfileReactionAction(
                     target: reaction,
                     onReact: onReact!,
@@ -410,23 +412,6 @@ class ProfilePhotoSection extends StatelessWidget {
             tone: CatchTextTone.secondary,
           ),
       ],
-    );
-  }
-}
-
-/// Tags that wrap onto as many lines as they need.
-class ProfileTagWrap extends StatelessWidget {
-  const ProfileTagWrap({super.key, required this.children});
-
-  final List<Widget> children;
-
-  @override
-  Widget build(BuildContext context) {
-    return CatchStack(
-      direction: CatchStackDirection.row,
-      gap: CatchStackGap.g8,
-      wrap: true,
-      children: children,
     );
   }
 }
