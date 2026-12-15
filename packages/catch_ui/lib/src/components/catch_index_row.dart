@@ -1,4 +1,5 @@
 import 'package:catch_tokens/catch_tokens.dart';
+import 'package:catch_ui/src/components/catch_avatar.dart';
 import 'package:catch_ui/src/components/catch_badge.dart';
 import 'package:catch_ui/src/components/catch_button.dart';
 import 'package:catch_ui/src/foundations/catch_icons.dart';
@@ -232,6 +233,19 @@ class CatchIndexRow extends StatelessWidget {
     return MediaQuery.textScalerOf(context).scale(size) * (style.height ?? 1);
   }
 
+  /// The height of a lead the row knows the size of: an avatar, the date or
+  /// icon tile, or the marker dot. Null for a time, a rank or any other
+  /// leading widget.
+  double? _leadExtent(BuildContext context) {
+    final leading = this.leading;
+    if (leading != null) return leading is CatchAvatar ? leading.size : null;
+    if (time != null) return null;
+    if (date != null) return CatchSpacing.s16;
+    if (icon != null) return GeneratedCatchSizeTokens.avatarMd;
+    if (marker != null) return CatchSpacing.micro10;
+    return null;
+  }
+
   @override
   Widget build(BuildContext context) {
     final t = CatchTokens.of(context);
@@ -433,20 +447,47 @@ class CatchIndexRow extends StatelessWidget {
             children: [timeText, main],
           )
         : timeText ?? main;
-    // On a timeline the marker centres on the title's first line, so every
-    // step's line meets its marker however many lines the row has.
+    // The lead sits on the title's first line, however many lines the copy
+    // takes: a lead shorter than that line centres on it, a taller one (an
+    // avatar or a tile) meets the title's top. On a timeline this also keeps
+    // every step's line meeting its marker.
     final joinsNext = CatchTimelineStepScope.joinsNextOf(context);
     final onTimeline = joinsNext != null;
-    final lead = markerLead != null && onTimeline
-        ? SizedBox(
-            height: _titleLineHeight(context),
+    final titleLineHeight = _titleLineHeight(context);
+    // A rank is display text a little taller than the title, on rows of one
+    // line: it centres against the copy as it always has.
+    final rankLead =
+        leading == null &&
+        time == null &&
+        date == null &&
+        icon == null &&
+        marker == null &&
+        rank != null;
+    final lead = markerLead == null || rankLead
+        ? markerLead
+        : ConstrainedBox(
+            constraints: BoxConstraints(minHeight: titleLineHeight),
             child: Align(
               alignment: AlignmentDirectional.centerStart,
               widthFactor: 1,
+              heightFactor: 1,
               child: markerLead,
             ),
-          )
-        : markerLead;
+          );
+    // Copy shorter than a lead the row knows the height of centres against
+    // it, so a one-line row beside an avatar, a tile or a rank reads as
+    // before.
+    final leadExtent = _leadExtent(context);
+    final leadCopy = leadExtent == null || leadExtent <= titleLineHeight
+        ? copy
+        : ConstrainedBox(
+            constraints: BoxConstraints(minHeight: leadExtent),
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              heightFactor: 1,
+              child: copy,
+            ),
+          );
     final value = this.value;
     final valueText = value == null
         ? null
@@ -488,8 +529,20 @@ class CatchIndexRow extends StatelessWidget {
           ? CrossAxisAlignment.start
           : CrossAxisAlignment.center,
       children: [
-        if (lead != null) ...[lead, if (system) gapW12 else gapW16],
-        Expanded(child: copy),
+        Expanded(
+          child: lead == null
+              ? copy
+              : Row(
+                  crossAxisAlignment: rankLead
+                      ? CrossAxisAlignment.center
+                      : CrossAxisAlignment.start,
+                  children: [
+                    lead,
+                    if (system) gapW12 else gapW16,
+                    Expanded(child: leadCopy),
+                  ],
+                ),
+        ),
         if (ends.isNotEmpty) ...[
           gapW12,
           if (ends.length == 1)
