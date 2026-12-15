@@ -1,15 +1,15 @@
 import 'dart:async';
 
-import 'package:catch_dating_app/contexts/live/domain/event_assistance_checkpoint.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_rehearsal_movement.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_rehearsal_movement_command.dart';
+import 'package:catch_dating_app/event_rehearsal/presentation/event_rehearsal_checkpoint_request_sheet.dart';
 import 'package:catch_dating_app/event_rehearsal/presentation/event_rehearsal_movement_controller.dart';
 import 'package:catch_dating_app/event_rehearsal/presentation/event_rehearsal_movement_view_model.dart';
-import 'package:catch_dating_app/event_rehearsal/presentation/widgets/event_rehearsal_checkpoint_visit_sheet.dart';
 import 'package:catch_dating_app/event_success/event_success.dart'
     show
-        EventAssistanceCheckpointRequestSection,
-        EventAssistanceCheckpointPhase;
+        EventAssistanceCheckpointSection,
+        EventAssistanceCheckpointPhase,
+        assistanceCheckpointRequestCopy;
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
@@ -18,11 +18,8 @@ import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-class EventRehearsalCheckpointRequestSheet extends ConsumerWidget {
-  const EventRehearsalCheckpointRequestSheet({
-    super.key,
-    required this.selection,
-  });
+class EventRehearsalCheckpointSheet extends ConsumerWidget {
+  const EventRehearsalCheckpointSheet({super.key, required this.selection});
   final RehearsalMovementSelection selection;
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -34,7 +31,7 @@ class EventRehearsalCheckpointRequestSheet extends ConsumerWidget {
     final candidate = state is RehearsalMovementForm ? state : null;
     final command = candidate?.change?.command;
     final sameReport =
-        command is RehearsalManageCheckpoint &&
+        command is RehearsalRecordCheckpoint &&
         command.selectedRevision == selection.progressRevision;
     final pendingOther =
         !sameReport &&
@@ -52,14 +49,11 @@ class EventRehearsalCheckpointRequestSheet extends ConsumerWidget {
       }());
     }
 
-    Future<void> reviewGuest(String id, String name) async {
+    Future<void> manageRequest() async {
       await showCatchBottomSheet<void>(
         context: context,
-        builder: (_) => EventRehearsalCheckpointVisitSheet(
-          selection: selection,
-          attendeeId: id,
-          guestName: name,
-        ),
+        builder: (_) =>
+            EventRehearsalCheckpointRequestSheet(selection: selection),
       );
       if (context.mounted) {
         controller.reload();
@@ -70,7 +64,7 @@ class EventRehearsalCheckpointRequestSheet extends ConsumerWidget {
     return PopScope(
       canPop: state.canDismiss,
       child: CatchSheet.standard(
-        title: context.l10n.eventAssistanceCheckpointRequestTitle,
+        title: context.l10n.eventAssistanceCheckpointTitle,
         badge: context.l10n.hostEventRehearsalBadge,
         badgeTone: CatchBadgeTone.danger,
         child: switch (state) {
@@ -87,30 +81,16 @@ class EventRehearsalCheckpointRequestSheet extends ConsumerWidget {
                         variant: CatchTextVariant.bodySmall,
                         tone: CatchTextTone.secondary,
                       ),
-                      if (command is RehearsalResolveCheckpointVisit &&
-                          command.selectedRevision ==
+                      if ((command is RehearsalManageCheckpoint ||
+                              command is RehearsalResolveCheckpointVisit) &&
+                          command?.selectedRevision ==
                               selection.progressRevision)
                         CatchButton(
-                          key: const ValueKey('checkpoint.visit.pending'),
-                          label:
-                              context.l10n.eventAssistanceCheckpointVisitReview,
-                          onPressed: candidate.canRetry
-                              ? () => reviewGuest(
-                                  command.visit.attendeeId,
-                                  command
-                                      .snapshot
-                                      .checkpoint!
-                                      .departure
-                                      .roster!
-                                      .members
-                                      .singleWhere(
-                                        (m) =>
-                                            m.attendeeId ==
-                                            command.visit.attendeeId,
-                                      )
-                                      .displayName,
-                                )
-                              : null,
+                          key: const ValueKey('checkpoint.manageRequest'),
+                          label: context
+                              .l10n
+                              .eventAssistanceCheckpointRequestManage,
+                          onPressed: candidate.canRetry ? manageRequest : null,
                         )
                       else if (candidate.canRetry)
                         CatchButton(
@@ -153,67 +133,38 @@ class EventRehearsalCheckpointRequestSheet extends ConsumerWidget {
                               RehearsalMovementPhase.saved =>
                                 EventAssistanceCheckpointPhase.saved,
                             };
-                      final permissions = RehearsalCheckpointRequestPermissions(
-                        snapshot,
-                      );
-                      final available = checkpoint.availability;
-                      return EventAssistanceCheckpointRequestSection(
+                      return EventAssistanceCheckpointSection(
                         reviewIdentity: review,
-                        request: checkpoint.request,
-                        eligibility: checkpoint.closeout.value?.eligibility,
-                        canClose: permissions.canClose,
-                        canReopen: permissions.canReopen,
-                        canReassign: permissions.canReassign,
-                        reporterOptions:
-                            snapshot.checkpoint?.reporterOptions.value,
-                        checkpointLabel: available is AssistanceCheckpointRoster
-                            ? available.label
-                            : null,
-                        observationSummary:
-                            available is AssistanceCheckpointRoster
-                            ? context.l10n.eventAssistanceHistoryObserved(
-                                count: available.members
-                                    .where((m) => m.accountedFor)
-                                    .length,
-                                total: available.members.length,
-                              )
-                            : null,
-                        contextMessage:
-                            '${snapshot.groups.firstWhere((g) => g.groupId == snapshot.scope.groupId).label}\n${context.l10n.hostEventRehearsalAssistanceAs(name: role?.practiceOperatorId == null ? context.l10n.hostEventRehearsalHostRole : role?.operators[role.practiceOperatorId]?.displayName ?? context.l10n.hostEventRehearsalUnavailableRole)}',
-                        members: available is AssistanceCheckpointRoster
-                            ? available.members
-                            : const [],
-                        guestNames: {
+                        availability: checkpoint.availability,
+                        names: {
                           for (final m
                               in checkpoint.departure.roster?.members ??
                                   <RehearsalDepartureMember>[])
                             m.attendeeId: m.displayName,
                         },
-                        reviewableGuestIds: {
-                          for (final r
-                              in checkpoint.accountabilityReviews.value ??
-                                  <RehearsalCheckpointVisitReview>[])
-                            if (r.canResolve) r.attendeeId,
-                        },
-                        onReviewGuest: (id) => reviewGuest(
-                          id,
-                          checkpoint.departure.roster!.members
-                              .singleWhere((m) => m.attendeeId == id)
-                              .displayName,
-                        ),
+                        progressRevision: checkpoint.progressRevision,
+                        contextMessage:
+                            '${snapshot.groups.firstWhere((g) => g.groupId == snapshot.scope.groupId).label}\n${context.l10n.hostEventRehearsalAssistanceAs(name: role?.practiceOperatorId == null ? context.l10n.hostEventRehearsalHostRole : role?.operators[role.practiceOperatorId]?.displayName ?? context.l10n.hostEventRehearsalUnavailableRole)}',
+                        canReport: snapshot.canReport,
                         phase:
                             phase == EventAssistanceCheckpointPhase.ready &&
                                 !review.isCurrent
                             ? EventAssistanceCheckpointPhase.refreshRequired
                             : phase,
-                        submittedDecision: sameReport ? command.decision : null,
+                        submittedObservation: sameReport
+                            ? command.observation
+                            : null,
                         error: form?.error,
-                        onConfirm: (decision) => run(() {
+                        requestMessage: assistanceCheckpointRequestCopy(
+                          context,
+                          checkpoint.request,
+                        ),
+                        onConfirm: (observation) => run(() {
                           controller.open(review);
                           return controller.submit(
-                            RehearsalManageCheckpoint(
+                            RehearsalRecordCheckpoint(
                               snapshot: snapshot,
-                              decision: decision,
+                              observation: observation,
                             ),
                           );
                         }),
@@ -225,6 +176,7 @@ class EventRehearsalCheckpointRequestSheet extends ConsumerWidget {
                             ref.read(query.notifier).reload();
                           }
                         },
+                        onManageRequest: manageRequest,
                         onDone: () => Navigator.of(context).pop(),
                       );
                     },

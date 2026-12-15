@@ -1,14 +1,14 @@
 import 'package:catch_dating_app/event_rehearsal/presentation/event_rehearsal_assistance_view_model.dart';
-import 'package:catch_dating_app/event_rehearsal/presentation/event_rehearsal_pending_help.dart';
-import 'package:catch_dating_app/event_rehearsal/presentation/widgets/event_rehearsal_help_queue_sheet.dart';
+import 'package:catch_dating_app/event_rehearsal/presentation/event_rehearsal_delivery_queue_sheet.dart';
+import 'package:catch_dating_app/event_rehearsal/presentation/event_rehearsal_pending_deliveries.dart';
 import 'package:catch_dating_app/event_success/event_success.dart'
-    show EventAssistanceHelpEntrySection;
+    show EventAssistanceDeliveryEntrySection;
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-class EventRehearsalHelpSection extends ConsumerWidget {
-  const EventRehearsalHelpSection({
+class EventRehearsalDeliverySection extends ConsumerWidget {
+  const EventRehearsalDeliverySection({
     super.key,
     required this.sessionId,
     this.practiceOperatorId,
@@ -17,9 +17,9 @@ class EventRehearsalHelpSection extends ConsumerWidget {
   final String? practiceOperatorId;
   @override
   Widget build(BuildContext context, WidgetRef ref) =>
-      EventAssistanceHelpEntrySection(
+      EventAssistanceDeliveryEntrySection(
         confirmationNeeded: ref
-            .watch(eventRehearsalPendingHelpProvider)
+            .watch(eventRehearsalPendingDeliveriesProvider)
             .any((s) => s.sessionId == sessionId),
         onReview: () {
           final query = eventRehearsalAssistanceProvider(
@@ -29,7 +29,7 @@ class EventRehearsalHelpSection extends ConsumerWidget {
           if (ref.read(query.exists)) ref.read(query.notifier).reload();
           showCatchBottomSheet<void>(
             context: context,
-            builder: (_) => EventRehearsalHelpQueueSheet(
+            builder: (_) => EventRehearsalDeliveryQueueSheet(
               sessionId: sessionId,
               practiceOperatorId: practiceOperatorId,
             ),

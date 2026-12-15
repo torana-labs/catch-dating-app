@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:catch_dating_app/contexts/live/domain/event_rehearsal_help_requests.dart';
 import 'package:catch_dating_app/event_rehearsal/presentation/event_rehearsal_assistance_view_model.dart';
 import 'package:catch_dating_app/event_rehearsal/presentation/event_rehearsal_help_controller.dart';
-import 'package:catch_dating_app/event_rehearsal/presentation/widgets/event_rehearsal_help_queue_sheet.dart';
+import 'package:catch_dating_app/event_rehearsal/presentation/event_rehearsal_help_queue_sheet.dart';
 import 'package:catch_dating_app/event_success/event_success.dart'
     show EventAssistanceHelpDecisionSection, EventAssistanceHelpPhase;
 import 'package:catch_l10n/l10n.dart';
