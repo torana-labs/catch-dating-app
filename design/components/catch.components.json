@@ -12342,7 +12342,7 @@
             ],
             "dartType": "CatchPageBodySize",
             "tsType": "CatchPageBodySize",
-            "notes": "Screen recipe. The system ScreenBody lane: reading caps the content at the 600 reading lane (layout.paneLane) and centres it on wider windows; full fills the gutters. The gutters follow the size class: 20, 32 and 48."
+            "notes": "Screen recipe. The system ScreenBody lane: reading caps the content at the 600 reading lane (layout.paneLane) and centres it on wider windows; full fills the gutters. The gutters follow the size class: 20, 32 and 48 (layout.gutterCompact, gutterMedium, gutterExpanded). Flutter reads the size class from the nearest CatchRoot; outside a root the gutters stay at the compact 20."
           },
           {
             "name": "gutter",
