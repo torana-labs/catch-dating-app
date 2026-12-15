@@ -18162,14 +18162,14 @@
           },
           {
             "name": "enableMapNetworkTiles",
-            "type": "boolean",
+            "type": "bool",
             "required": false,
             "default": true,
             "dartType": "bool"
           },
           {
             "name": "messages",
-            "type": "slot",
+            "type": "widget",
             "required": false,
             "dartType": "Widget?",
             "notes": "Event chat, the consent-safe Cross Paths control and message choices under your place, for signed-in guests."
