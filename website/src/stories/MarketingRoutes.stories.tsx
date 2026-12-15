@@ -297,18 +297,6 @@ export const Contact: Story = {
   render: () => <LegalStoryPage pageKey="contact" />,
 };
 
-export const LegalDocumentShell: Story = {
-  name: "Legal document shell",
-  parameters: {
-    catchComponent: {
-      id: "shared_legal_document_shell",
-      routeIds: ["privacy", "terms", "help"],
-      states: ["document", "sections", "contact"],
-    },
-  },
-  render: () => <LegalStoryPage pageKey="privacy" />,
-};
-
 export const OrganizerListing: Story = {
   name: "/organizers/:slug/",
   parameters: {

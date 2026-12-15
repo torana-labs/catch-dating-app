@@ -1,6 +1,6 @@
 import {cleanup, render, screen} from "@testing-library/react";
 import {afterEach, describe, expect, it} from "vitest";
-import {CatchForm, CatchFormLockProvider} from "./CatchForm";
+import {CatchForm, CatchFormLockContext} from "./CatchForm";
 
 afterEach(cleanup);
 
@@ -28,7 +28,7 @@ describe("CatchForm", () => {
   });
 
   it("disables every form under a locked provider", () => {
-    render(<CatchFormLockProvider locked><CatchForm aria-label="Join"><Fields /></CatchForm></CatchFormLockProvider>);
+    render(<CatchFormLockContext.Provider value><CatchForm aria-label="Join"><Fields /></CatchForm></CatchFormLockContext.Provider>);
     expect(field().matches(":disabled")).toBe(true);
   });
 });

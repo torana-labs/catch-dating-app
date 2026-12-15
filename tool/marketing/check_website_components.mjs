@@ -147,15 +147,17 @@ function validateComponent(component, context) {
     }
   }
 
-  // Only an unstyled supporting component (an element callers style) owns no
-  // stylesheet; routes, sections and flows always do.
-  if (!Array.isArray(component.css) ||
-      (component.css.length === 0 && component.kind !== "supporting-component")) {
-    errors.push(`${label}: css must list at least one owned stylesheet.`);
+  // Website components draw only from @catch/web-ui and own no stylesheet;
+  // a web-ui component lists its own CSS modules.
+  if (!Array.isArray(component.css)) {
+    errors.push(`${label}: css must be a list of owned stylesheets.`);
   } else {
     for (const cssPath of component.css) {
       if (!fs.existsSync(fromRepo(cssPath))) {
         errors.push(`${label}: css file does not exist: ${cssPath}.`);
+      }
+      if (cssPath.startsWith("website/")) {
+        errors.push(`${label}: website components own no stylesheet: ${cssPath}.`);
       }
     }
   }

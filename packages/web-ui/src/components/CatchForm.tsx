@@ -4,16 +4,12 @@ import {createContext, forwardRef, useContext} from "react";
 import type {FormHTMLAttributes, ReactNode} from "react";
 import styles from "./CatchForm.module.css";
 
-const CatchFormLockContext = createContext(false);
-
 /**
- * Locks every CatchForm inside it while the page waits on a request that must
- * not be interrupted, such as a payment or a booking. The app owns when that
- * is; the library owns what a locked form does.
+ * True locks every CatchForm below its provider while the page waits on a
+ * request that must not be interrupted, such as a payment or a booking. The
+ * app owns when that is; the library owns what a locked form does.
  */
-export function CatchFormLockProvider({children, locked}: {children: ReactNode; locked: boolean}) {
-  return <CatchFormLockContext.Provider value={locked}>{children}</CatchFormLockContext.Provider>;
-}
+export const CatchFormLockContext = createContext(false);
 
 export interface CatchFormProps extends Omit<FormHTMLAttributes<HTMLFormElement>, "className" | "style"> {
   children: ReactNode;
@@ -26,7 +22,7 @@ export interface CatchFormProps extends Omit<FormHTMLAttributes<HTMLFormElement>
 
 /**
  * A page form. It never draws: the fields and buttons inside it do. While it
- * is pending, or a CatchFormLockProvider above it is locked, one fieldset
+ * is pending, or a CatchFormLockContext provider above it is locked, one fieldset
  * disables every control in it without changing the layout. Session replay
  * never records what is typed in it.
  */

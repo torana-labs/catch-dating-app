@@ -48,7 +48,6 @@
         "lib/**",
         "packages/platform/lib/**",
         "admin/src/shared/ui/**",
-        "website/src/shared/ui/**",
         "packages/web-ui/**"
       ],
       "instruction": "Every declared component surface symbol must exist in its implementation owner. Surface registry entries marked lexicon=true must reference a real catch.components id and exactly match that contract's surface symbol. Adopted cross-stack form primitives must declare a valid Flutter-owned interaction mode, while each stack retains its native implementation."

@@ -1,7 +1,7 @@
 import type {Meta, StoryObj} from "@storybook/react-vite";
 import {CatchBand} from "./CatchBand";
 import {CatchButton} from "./CatchButton";
-import {CatchForm, CatchFormLockProvider} from "./CatchForm";
+import {CatchForm, CatchFormLockContext} from "./CatchForm";
 import {CatchField} from "./CatchField";
 import {CatchStack} from "./CatchStack";
 import {CatchText} from "./CatchText";
@@ -38,7 +38,7 @@ export const States: Story = {
       <CatchStack gap={32}>
         <Example label="At rest" />
         <Example label="Sending" pending />
-        <CatchFormLockProvider locked><Example label="Locked while a payment finishes" /></CatchFormLockProvider>
+        <CatchFormLockContext.Provider value><Example label="Locked while a payment finishes" /></CatchFormLockContext.Provider>
       </CatchStack>
     </CatchBand>
   ),

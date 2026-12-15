@@ -276,7 +276,7 @@ export {CatchConsentBanner} from "./components/CatchConsentBanner";
 export type {CatchConsentBannerChoice, CatchConsentBannerProps} from "./components/CatchConsentBanner";
 export {CatchFloorPlan} from "./components/CatchFloorPlan";
 export type {CatchFloorPlanPosition, CatchFloorPlanProps, CatchFloorPlanShape, CatchFloorPlanUnit} from "./components/CatchFloorPlan";
-export {CatchForm, CatchFormLockProvider} from "./components/CatchForm";
+export {CatchForm, CatchFormLockContext} from "./components/CatchForm";
 export type {CatchFormProps} from "./components/CatchForm";
 export {CatchRouteTrace} from "./components/CatchRouteTrace";
 export type {CatchRouteTracePoint, CatchRouteTraceProps} from "./components/CatchRouteTrace";
