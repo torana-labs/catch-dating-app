@@ -31,16 +31,12 @@ class SavedEventsScreen extends ConsumerWidget {
     final l10n = context.l10n;
     final uidState = catchAsyncStateFromAsyncValue(ref.watch(uidProvider));
     final uid = uidState.value;
-    final savesState = uid == null
-        ? null
-        : catchAsyncStateFromAsyncValue(
-            ref.watch(watchSavedEventCardsProvider(uid)),
-          );
-    final cards = uidState.isLoading
-        ? null
-        : uid == null
-        ? const <GuestEventCard>[]
-        : savesState!.value;
+    final savesState = catchAsyncStateFromAsyncValue(
+      uid == null
+          ? const AsyncData(<GuestEventCard>[])
+          : ref.watch(watchSavedEventCardsProvider(uid)),
+    );
+    final cards = uidState.isLoading ? null : savesState.value;
     final saves = cards == null
         ? null
         : SavedEventsListState.from(cards, now: referenceNow ?? DateTime.now());
@@ -62,7 +58,7 @@ class SavedEventsScreen extends ConsumerWidget {
         context: AppErrorContext.auth,
         onRetry: () => ref.invalidate(uidProvider),
       );
-    } else if (savesState != null && savesState.hasError && cards == null) {
+    } else if (savesState.hasError && cards == null) {
       body = CatchLocalizedErrorState(
         savesState.error!,
         context: AppErrorContext.event,
