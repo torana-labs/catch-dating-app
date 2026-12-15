@@ -1,0 +1,233 @@
+import 'package:catch_dating_app/contexts/account/data/auth_repository.dart';
+import 'package:catch_dating_app/contexts/bookings/data/event_participation_repository.dart';
+import 'package:catch_dating_app/contexts/bookings/domain/event_participation.dart';
+import 'package:catch_dating_app/contexts/discovery/data/saved_event_repository.dart';
+import 'package:catch_dating_app/contexts/discovery/domain/saved_event.dart';
+import 'package:catch_dating_app/contexts/payments/data/payment_history_repository.dart';
+import 'package:catch_dating_app/contexts/payments/domain/payment.dart';
+import 'package:catch_dating_app/contexts/profiles/data/user_profile_repository.dart';
+import 'package:catch_dating_app/contexts/profiles/domain/user_profile.dart';
+import 'package:catch_dating_app/user_profile/presentation/profile_edit_screen.dart';
+import 'package:catch_dating_app/user_profile/presentation/profile_screen.dart';
+import 'package:catch_dating_app/user_profile/presentation/you_body.dart';
+import 'package:catch_dating_app/user_profile/presentation/you_state.dart';
+import 'package:catch_platform/routing/route_contract.dart';
+import 'package:catch_platform/theme/app_theme.dart';
+import 'package:catch_test_support/events_test_helpers.dart';
+import 'package:catch_test_support/test_pump_helpers.dart';
+import 'package:catch_ui/catch_ui.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+
+void main() {
+  final user = buildUser(
+    name: 'Asha Rao',
+    gender: Gender.woman,
+    bio: 'Quiz team captain and slow runner.',
+  ).copyWith(city: 'Bandra', instagramHandle: '@asha.rao');
+  final event = buildEvent();
+
+  Payment payment(String id, int amount, DateTime at, PaymentStatus status) =>
+      Payment(
+        id: id,
+        userId: user.uid,
+        orderId: 'order-$id',
+        paymentId: 'pay-$id',
+        eventId: event.id,
+        amount: amount,
+        status: status,
+        createdAt: at,
+      );
+
+  Future<GoRouter> pumpYou(
+    WidgetTester tester, {
+    Stream<UserProfile?>? profile,
+    List<EventParticipation> plans = const [],
+    List<SavedEvent> saved = const [],
+    List<Payment> payments = const [],
+    bool settle = true,
+  }) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(390, 1400);
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final router = GoRouter(
+      initialLocation: Routes.profileScreen.path,
+      routes: [
+        GoRoute(
+          path: Routes.profileScreen.path,
+          name: Routes.profileScreen.name,
+          builder: (context, state) => const ProfileScreen(),
+        ),
+        for (final route in [
+          Routes.calendarScreen,
+          Routes.savedEventsScreen,
+          Routes.formProfilesScreen,
+          Routes.myMembershipsScreen,
+          Routes.reviewsHistoryScreen,
+          Routes.paymentHistoryScreen,
+          Routes.settingsScreen,
+        ])
+          GoRoute(
+            path: route.path == Routes.formProfilesScreen.path
+                ? '/forms-test'
+                : route.path,
+            name: route.name,
+            builder: (context, state) =>
+                Scaffold(body: Text('${route.name} reached')),
+          ),
+      ],
+    );
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          uidProvider.overrideWithValue(AsyncData<String?>(user.uid)),
+          watchUserProfileProvider.overrideWith(
+            (ref) => profile ?? Stream.value(user),
+          ),
+          watchEventParticipationsForUserProvider(
+            user.uid,
+          ).overrideWith((ref) => Stream.value(plans)),
+          watchSavedEventsForUserProvider(
+            user.uid,
+          ).overrideWith((ref) => Stream.value(saved)),
+          watchPaymentsForUserProvider(
+            user.uid,
+          ).overrideWith((ref) => Stream.value(payments)),
+        ],
+        child: MaterialApp.router(theme: AppTheme.light, routerConfig: router),
+      ),
+    );
+    if (settle) {
+      await pumpFeatureUi(tester);
+    } else {
+      await pumpFeatureUiFor(tester, const Duration(milliseconds: 300));
+    }
+    return router;
+  }
+
+  testWidgets('shows who the guest is and who sees what', (tester) async {
+    await pumpYou(tester);
+
+    expect(find.text('You'), findsOneWidget);
+    expect(find.text('Asha Rao'), findsOneWidget);
+    expect(find.textContaining('Woman · Bandra'), findsOneWidget);
+    expect(find.text('Quiz team captain and slow runner.'), findsOneWidget);
+    expect(find.textContaining('Instagram @asha.rao · your age'), findsOne);
+    expect(find.byKey(const ValueKey('you-host-spotlight')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('each row says what is there', (tester) async {
+    await pumpYou(
+      tester,
+      plans: [
+        buildEventParticipation(event: event, uid: user.uid),
+        buildEventParticipation(event: event, uid: user.uid),
+      ],
+      saved: [
+        SavedEvent(
+          id: 's1',
+          uid: user.uid,
+          eventId: event.id,
+          savedAt: DateTime(2026, 10, 2),
+        ),
+      ],
+      payments: [
+        payment('a', 99800, DateTime(2026, 10, 27), PaymentStatus.completed),
+        payment('b', 50000, DateTime(2026, 10, 3), PaymentStatus.completed),
+        payment('c', 10000, DateTime(2026, 11, 2), PaymentStatus.failed),
+      ],
+    );
+
+    expect(find.text('2 coming up'), findsOneWidget);
+    expect(find.text('1 event you’re thinking about'), findsOneWidget);
+    expect(find.text('Last paid ₹998 on 27 Oct'), findsOneWidget);
+  });
+
+  testWidgets('says plainly when nothing is there yet', (tester) async {
+    await pumpYou(tester);
+
+    expect(find.text('Nothing booked yet'), findsOneWidget);
+    expect(find.text('Nothing saved yet'), findsOneWidget);
+    expect(find.text('No payments yet'), findsOneWidget);
+  });
+
+  for (final (destination, route) in [
+    (YouDestination.plans, Routes.calendarScreen),
+    (YouDestination.saved, Routes.savedEventsScreen),
+    (YouDestination.forms, Routes.formProfilesScreen),
+    (YouDestination.memberships, Routes.myMembershipsScreen),
+    (YouDestination.reviews, Routes.reviewsHistoryScreen),
+    (YouDestination.payments, Routes.paymentHistoryScreen),
+    (YouDestination.settings, Routes.settingsScreen),
+  ]) {
+    testWidgets('the ${destination.name} row opens ${route.name}', (
+      tester,
+    ) async {
+      await pumpYou(tester);
+      final row = find.byKey(ValueKey('you-row-${destination.name}'));
+      await tester.ensureVisible(row);
+      await tester.tap(row);
+      await pumpFeatureUi(tester);
+
+      expect(find.text('${route.name} reached'), findsOneWidget);
+    });
+  }
+
+  testWidgets('the settings button opens settings', (tester) async {
+    await pumpYou(tester);
+    await tester.tap(find.byKey(const ValueKey('you-settings')));
+    await pumpFeatureUi(tester);
+
+    expect(find.text('${Routes.settingsScreen.name} reached'), findsOneWidget);
+  });
+
+  testWidgets('Edit pushes profile editing', (tester) async {
+    await pumpYou(tester);
+    await tester.tap(find.byKey(const ValueKey('you-edit')));
+    await pumpFeatureUi(tester);
+
+    expect(find.byType(ProfileEditScreen), findsOneWidget);
+    expect(find.text('Your profile'), findsOneWidget);
+  });
+
+  testWidgets('shows the skeleton while the profile loads', (tester) async {
+    await pumpYou(
+      tester,
+      profile: const Stream<UserProfile?>.empty(),
+      settle: false,
+    );
+
+    expect(find.byType(YouSkeleton), findsOneWidget);
+  });
+
+  testWidgets('keeps the rows when the profile is not finished', (
+    tester,
+  ) async {
+    await pumpYou(tester, profile: Stream<UserProfile?>.value(null));
+
+    expect(find.byType(CatchEmptyState), findsOneWidget);
+    expect(find.byKey(const ValueKey('you-row-settings')), findsOneWidget);
+  });
+
+  test('the last payment is the newest one that went through', () {
+    final newest = payment(
+      'a',
+      100,
+      DateTime(2026, 10, 27),
+      PaymentStatus.completed,
+    );
+    expect(
+      youLastPayment([
+        payment('b', 100, DateTime(2026, 10, 3), PaymentStatus.completed),
+        newest,
+        payment('c', 100, DateTime(2026, 11, 3), PaymentStatus.refunded),
+      ]),
+      newest,
+    );
+    expect(youLastPayment(const []), isNull);
+  });
+}

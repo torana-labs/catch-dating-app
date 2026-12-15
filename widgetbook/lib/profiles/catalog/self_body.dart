@@ -2,18 +2,17 @@ import 'package:catch_dating_app/contexts/profiles/domain/user_profile.dart';
 import 'package:catch_dating_app/contexts/profiles/profiles.dart'
     show UpdateUserProfilePatch;
 import 'package:catch_dating_app/image_uploads/shared/photo_grid.dart';
+import 'package:catch_dating_app/user_profile/presentation/profile_edit_screen.dart';
 import 'package:catch_dating_app/user_profile/presentation/profile_screen.dart';
 import 'package:catch_dating_app/user_profile/presentation/self_profile_screen_state.dart';
 import 'package:catch_dating_app/user_profile/presentation/widgets/profile_inline_editors.dart';
-import 'package:catch_dating_app/user_profile/presentation/widgets/profile_insights_tab_sliver_body.dart'
-    show ProfileInsightsTabSliverBody;
-import 'package:catch_dating_app/user_profile/presentation/widgets/profile_preview_body.dart';
-import 'package:catch_dating_app/user_profile/presentation/widgets/profile_sliver_header.dart';
 import 'package:catch_dating_app/user_profile/presentation/widgets/profile_tab_body.dart';
+import 'package:catch_dating_app/user_profile/presentation/you_body.dart';
+import 'package:catch_dating_app/user_profile/presentation/you_state.dart';
 import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_test_support/design_fixtures/profile_surface_fixtures.dart';
-import 'package:catch_tokens/catch_tokens.dart';
+import 'package:catch_test_support/design_fixtures/utility_surface_fixtures.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
@@ -99,34 +98,6 @@ Widget profileScreenSelfTabBodyStates(BuildContext context) {
 }
 
 @widgetbook.UseCase(
-  name: 'Insights sliver body states',
-  type: ProfileInsightsTabSliverBody,
-  path: '[P1 product surfaces]/Profiles/Sections',
-)
-Widget profileInsightsTabSliverBodyStates(BuildContext context) {
-  return const WidgetbookProfileProfileCatalog(
-    title: 'ProfileInsightsTabSliverBody',
-    contractId: 'screen.profile.insights_tab.sliver_body',
-    children: [
-      WidgetbookProfileStateCard(
-        label: 'analytics body',
-        child: WidgetbookProfileSectionFrame(
-          height: WidgetbookPreviewLayout.profilePhonePreviewHeight,
-          child: CustomScrollView(
-            slivers: [
-              CatchPageBody.slivers(
-                mode: CatchPageBodyMode.standard,
-                children: [ProfileInsightsTabSliverBody()],
-              ),
-            ],
-          ),
-        ),
-      ),
-    ],
-  );
-}
-
-@widgetbook.UseCase(
   name: 'Self section states',
   type: ProfileScreen,
   path: '[P1 product surfaces]/Profiles',
@@ -136,19 +107,6 @@ Widget profileScreenSelfSectionStates(BuildContext context) {
     title: 'Profile sections',
     contractId: 'screen.profile.self sections',
     children: [
-      WidgetbookProfileStateCard(
-        label: 'header edit / preview selected',
-        child: WidgetbookProfileSectionFrame(
-          height: WidgetbookPreviewLayout.profileSectionPreviewHeight,
-          child: Column(
-            children: const [
-              Expanded(child: _ProfileHeaderPreview(initialIndex: 0)),
-              CatchDivider.section(),
-              Expanded(child: _ProfileHeaderPreview(initialIndex: 1)),
-            ],
-          ),
-        ),
-      ),
       WidgetbookProfileStateCard(
         label: 'edit tab complete profile',
         child: WidgetbookProfileSectionFrame(
@@ -203,13 +161,6 @@ Widget profileScreenSelfSectionStates(BuildContext context) {
         ),
       ),
       WidgetbookProfileStateCard(
-        label: 'preview tab default',
-        child: WidgetbookProfileSectionFrame(
-          height: WidgetbookPreviewLayout.profilePhonePreviewHeight,
-          child: ProfilePreviewBody(profile: widgetbookProfileOwnProfile),
-        ),
-      ),
-      WidgetbookProfileStateCard(
         label: 'long content and text scale',
         child: WidgetbookProfileSectionFrame(
           height: WidgetbookPreviewLayout.profileEditorPreviewHeight,
@@ -231,54 +182,193 @@ Widget profileScreenSelfSectionStates(BuildContext context) {
   );
 }
 
-class _ProfileHeaderPreview extends StatefulWidget {
-  const _ProfileHeaderPreview({required this.initialIndex});
+final _youContent = YouState(
+  status: YouStatus.content,
+  user: widgetbookProfileViewer,
+  age: 29,
+  upcomingCount: 2,
+  savedCount: 1,
+  lastPayment: youLastPayment(UtilitySurfaceFixtures.payments),
+  paymentsLoaded: true,
+);
 
-  final int initialIndex;
+void _ignoreDestination(YouDestination _) {}
 
-  @override
-  State<_ProfileHeaderPreview> createState() => _ProfileHeaderPreviewState();
+void _ignoreTap() {}
+
+@widgetbook.UseCase(
+  name: 'You body states',
+  type: YouBody,
+  path: '[P1 product surfaces]/Profiles/You',
+)
+Widget youBodyStates(BuildContext context) {
+  return WidgetbookProfileProfileCatalog(
+    title: 'YouBody',
+    contractId: 'screen.profile.self.you_body',
+    children: [
+      for (final (label, state) in [
+        ('loading', const YouState.loading()),
+        ('content', _youContent),
+        (
+          'nothing booked, saved or paid',
+          YouState(
+            status: YouStatus.content,
+            user: widgetbookProfileIncompleteViewer,
+            upcomingCount: 0,
+            savedCount: 0,
+            paymentsLoaded: true,
+          ),
+        ),
+        ('profile not finished', const YouState(status: YouStatus.unavailable)),
+        (
+          'load error',
+          YouState(
+            status: YouStatus.error,
+            error: StateError('Profile failed'),
+          ),
+        ),
+      ])
+        WidgetbookProfileStateCard(
+          label: label,
+          child: WidgetbookProfileSectionFrame(
+            height: WidgetbookPreviewLayout.profilePhonePreviewHeight,
+            child: YouBody(
+              state: state,
+              onOpen: _ignoreDestination,
+              onRetry: _ignoreTap,
+            ),
+          ),
+        ),
+    ],
+  );
 }
 
-class _ProfileHeaderPreviewState extends State<_ProfileHeaderPreview>
-    with SingleTickerProviderStateMixin {
-  late final TabController _controller;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = TabController(
-      length: 3,
-      initialIndex: widget.initialIndex,
-      vsync: this,
-    );
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return CustomScrollView(
-      slivers: [
-        ...CatchSliverHeader(
-          title: const CatchLegacyTopBar.primaryRail(
-            title: 'Your profile',
-            actions: [ProfileSettingsButton()],
-          ),
-          bottomHeight: CatchLayout.tabRailHeight,
-          bottom: ProfileTabBar(controller: _controller),
-        ).buildSlivers(context),
-        const SliverFillRemaining(
-          hasScrollBody: false,
-          child: Center(child: Text('Header review body')),
+@widgetbook.UseCase(
+  name: 'Identity states',
+  type: YouIdentity,
+  path: '[P1 product surfaces]/Profiles/You',
+)
+Widget youIdentityStates(BuildContext context) {
+  return WidgetbookProfileProfileCatalog(
+    title: 'YouIdentity',
+    contractId: 'screen.profile.self.you_identity',
+    children: [
+      WidgetbookProfileStateCard(
+        label: 'complete profile',
+        child: YouIdentity(
+          user: widgetbookProfileViewer,
+          age: 29,
+          onEdit: _ignoreTap,
         ),
-      ],
-    );
-  }
+      ),
+      WidgetbookProfileStateCard(
+        label: 'no birthday or photo yet',
+        child: YouIdentity(
+          user: widgetbookProfileIncompleteViewer,
+          age: null,
+          onEdit: _ignoreTap,
+        ),
+      ),
+      WidgetbookProfileStateCard(
+        label: 'long content',
+        child: YouIdentity(
+          user: _longContentViewer,
+          age: 34,
+          onEdit: _ignoreTap,
+        ),
+      ),
+    ],
+  );
+}
+
+@widgetbook.UseCase(
+  name: 'Place rows states',
+  type: YouPlaces,
+  path: '[P1 product surfaces]/Profiles/You',
+)
+Widget youPlacesStates(BuildContext context) {
+  return WidgetbookProfileProfileCatalog(
+    title: 'YouPlaces',
+    contractId: 'screen.profile.self.you_places',
+    children: [
+      WidgetbookProfileStateCard(
+        label: 'counts and last payment',
+        child: YouPlaces(state: _youContent, onOpen: _ignoreDestination),
+      ),
+      const WidgetbookProfileStateCard(
+        label: 'listeners still loading',
+        child: YouPlaces(
+          state: YouState(status: YouStatus.content),
+          onOpen: _ignoreDestination,
+        ),
+      ),
+    ],
+  );
+}
+
+@widgetbook.UseCase(
+  name: 'Skeleton states',
+  type: YouSkeleton,
+  path: '[P1 product surfaces]/Profiles/You',
+)
+Widget youSkeletonStates(BuildContext context) {
+  return const WidgetbookProfileProfileCatalog(
+    title: 'YouSkeleton',
+    contractId: 'screen.profile.self.you_skeleton',
+    children: [
+      WidgetbookProfileStateCard(
+        label: 'loading',
+        child: WidgetbookProfileSectionFrame(
+          height: WidgetbookPreviewLayout.profilePhonePreviewHeight,
+          child: YouSkeleton(),
+        ),
+      ),
+    ],
+  );
+}
+
+@widgetbook.UseCase(
+  name: 'Edit screen states',
+  type: ProfileEditScreen,
+  path: '[P1 product surfaces]/Profiles/You',
+)
+Widget profileEditScreenStates(BuildContext context) {
+  const idleUploadState = widgetbookProfileIdlePhotoUploadState;
+
+  return WidgetbookProfileProfileCatalog(
+    title: 'ProfileEditScreen',
+    contractId: 'screen.profile.self.edit_screen',
+    children: [
+      WidgetbookProfileStateCard(
+        label: 'loading',
+        child: WidgetbookProfileSectionFrame(
+          height: WidgetbookPreviewLayout.profilePhonePreviewHeight,
+          child: WidgetbookProfileEditScreenPreview(
+            state: SelfProfileScreenState(
+              status: SelfProfileRouteStatus.loading,
+              uploadState: idleUploadState,
+              mutationMode: SelfProfileMutationMode.idle,
+            ),
+          ),
+        ),
+      ),
+      WidgetbookProfileStateCard(
+        label: 'ready',
+        child: WidgetbookProfileSectionFrame(
+          height: WidgetbookPreviewLayout.profileExpandedPreviewHeight,
+          child: WidgetbookProfileEditScreenPreview(
+            state: SelfProfileScreenState.fromAsync(
+              profileState: CatchAsyncState.data(widgetbookProfileViewer),
+              today: ProfileSurfaceFixtures.now,
+              uploadState: idleUploadState,
+              uploadMutationPending: false,
+              saveMutationPending: false,
+            ),
+          ),
+        ),
+      ),
+    ],
+  );
 }
 
 class _InlineEditorVariants extends StatefulWidget {

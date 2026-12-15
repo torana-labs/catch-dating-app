@@ -7,9 +7,9 @@
   },
   "topBar": {
     "role": "screen",
-    "expression": "CatchRootScreenScaffold.withPrimaryRail",
-    "owner": "CatchRootScreenScaffold.withPrimaryRail",
-    "reason": "The root owner owns the canonical profile title and peer-navigation chrome."
+    "expression": "CatchTopBar",
+    "owner": "ProfileScreen",
+    "reason": "The You tab's home top bar carries the title and the Settings action; the shell's dock or rail owns peer navigation."
   },
   "statePolicy": {
     "requiredStates": [
@@ -38,11 +38,19 @@
     "symbol": "ProfileScreen"
   },
   "stateController": {
-    "primary": "SelfProfileScreenState + watchUserProfileProvider + photoUploadControllerProvider + ProfileEditController",
+    "primary": "SelfProfileScreenState + watchEventParticipationsForUser + watchSavedEventsForUser + watchPaymentsForUser + ProfileEditController",
     "files": [
       {
         "file": "lib/user_profile/presentation/profile_screen.dart",
         "symbol": "ProfileScreen"
+      },
+      {
+        "file": "lib/user_profile/presentation/you_state.dart",
+        "symbol": "YouState"
+      },
+      {
+        "file": "lib/user_profile/presentation/profile_edit_screen.dart",
+        "symbol": "ProfileEditScreen"
       },
       {
         "file": "lib/user_profile/presentation/self_profile_screen_state.dart",
@@ -71,10 +79,6 @@
       {
         "file": "lib/user_profile/presentation/profile_edit_controller.dart",
         "symbol": "ProfileEditController"
-      },
-      {
-        "file": "lib/contexts/profiles/domain/public_profile.dart",
-        "symbol": "publicProfileFromUserProfile"
       }
     ],
     "mutationOwners": [
@@ -91,7 +95,7 @@
         "symbol": "UserProfileRepository"
       }
     ],
-    "notes": "ProfileScreen owns tab, scroll, and preview bridge lifecycle while SelfProfileScreenState resolves current profile provider waves, upload/save mutation modes, preview projection, and retry intent. SelfProfileEditTabState derives photo-grid state, prompt slots, and immutable basics/about/running/lifestyle row descriptors. SelfProfilePhotoActionController resolves photo editor/delete/reorder intents and executes existing photo mutation wrappers. SelfProfileInlineEditPatchFactory owns inline edit patch creation while saves still route through ProfileEditController."
+    "notes": "ProfileScreen is the You tab: it folds the profile, upcoming plans, saved events and payments listeners into YouState and renders YouBody (identity, place rows and the host spotlight). Edit pushes ProfileEditScreen, which keeps the existing photo grid and inline editors over SelfProfileScreenState; SelfProfileEditTabState, SelfProfilePhotoActionController and SelfProfileInlineEditPatchFactory keep their roles there."
   },
   "designRefs": [
     {
@@ -99,21 +103,21 @@
       "kind": "repo",
       "status": "available",
       "path": "test/ui_captures/catalog/screen_capture_catalog.dart",
-      "notes": "Self-profile captures now include flagship profile surface plus full-route loading/error/offline/unavailable, edit/preview, upload-pending, upload-failure snackbar, text-scale, reduced-motion, and paired light/dark variants."
+      "notes": "Self-profile captures cover the You tab (content, loading, error, offline, unavailable, text scale, reduced motion, light/dark) and the pushed profile editor (edit, upload pending, upload failure, inline save pending and error)."
     },
     {
       "id": "claude.profile-self",
       "kind": "claude",
       "status": "available",
-      "notes": "Canonical Claude Design source for self-profile edit and preview references.",
-      "path": "/Users/suvratgarg/Downloads/Catch Design System (2)/templates/catch-profile/Profile.dc.html"
+      "notes": "The You board (RbAppYou) is the source for the You tab; the profile editor keeps the older catch-profile edit template until the four-step setup trim lands.",
+      "path": "~/Development/catch-dating-app/catch-design-source/catch-directions/project/RbAppYou.dc.html"
     },
     {
       "id": "repo.profile-self-reference-screens",
       "kind": "repo",
       "status": "available",
       "path": "design/reference_screens/manifest.json",
-      "notes": "Self-profile edit and preview PNG references plus masks are registered for advisory pixel comparison."
+      "notes": "The older self-profile edit PNG reference and masks stay registered for advisory comparison against the pushed editor; the preview reference retired with the preview tab."
     }
   ],
   "captures": [
@@ -125,42 +129,42 @@
     {
       "id": "profile_self_loading",
       "status": "captured",
-      "notes": "Deterministic ProfileScreen route capture registered in screen_capture_catalog.dart."
+      "notes": "Deterministic You tab capture (ProfileScreen) registered in screen_capture_catalog.dart."
     },
     {
       "id": "profile_self_error",
       "status": "captured",
-      "notes": "Deterministic ProfileScreen route capture registered in screen_capture_catalog.dart."
+      "notes": "Deterministic You tab capture (ProfileScreen) registered in screen_capture_catalog.dart."
     },
     {
       "id": "profile_self_offline",
       "status": "captured",
-      "notes": "Deterministic ProfileScreen route capture registered in screen_capture_catalog.dart."
+      "notes": "Deterministic You tab capture (ProfileScreen) registered in screen_capture_catalog.dart."
     },
     {
       "id": "profile_self_unavailable",
       "status": "captured",
-      "notes": "Deterministic ProfileScreen route capture registered in screen_capture_catalog.dart."
+      "notes": "Deterministic You tab capture (ProfileScreen) registered in screen_capture_catalog.dart."
+    },
+    {
+      "id": "profile_self_you",
+      "status": "captured",
+      "notes": "Deterministic You tab capture: identity, place rows with counts and last payment, and the host spotlight."
     },
     {
       "id": "profile_self_edit_tab",
       "status": "captured",
-      "notes": "Deterministic ProfileScreen route capture registered in screen_capture_catalog.dart."
-    },
-    {
-      "id": "profile_self_preview_tab",
-      "status": "captured",
-      "notes": "Deterministic ProfileScreen route capture registered in screen_capture_catalog.dart."
+      "notes": "Deterministic ProfileEditScreen capture: the pushed profile editor with photos, prompts and fields."
     },
     {
       "id": "profile_self_photo_upload_pending",
       "status": "captured",
-      "notes": "Deterministic ProfileScreen route capture registered in screen_capture_catalog.dart."
+      "notes": "Deterministic ProfileEditScreen capture with a photo upload pending in the grid."
     },
     {
       "id": "profile_self_photo_upload_error",
       "status": "captured",
-      "notes": "Deterministic ProfileScreen route capture drives the real PhotoUploadController upload failure path and surfaces the route snackbar."
+      "notes": "Deterministic ProfileEditScreen capture drives the real PhotoUploadController upload failure path and surfaces the notice."
     },
     {
       "id": "profile_self_inline_save_pending",
@@ -175,17 +179,17 @@
     {
       "id": "profile_self_text_scale_2",
       "status": "captured",
-      "notes": "Deterministic ProfileScreen route capture registered in screen_capture_catalog.dart."
+      "notes": "Deterministic You tab capture (ProfileScreen) registered in screen_capture_catalog.dart."
     },
     {
       "id": "profile_self_reduced_motion",
       "status": "captured",
-      "notes": "Deterministic ProfileScreen route capture registered in screen_capture_catalog.dart."
+      "notes": "Deterministic You tab capture (ProfileScreen) registered in screen_capture_catalog.dart."
     },
     {
       "id": "profile_self_light_dark",
       "status": "captured",
-      "notes": "Deterministic ProfileScreen route capture records the explicit paired light/dark audit baseline."
+      "notes": "Deterministic You tab capture records the paired light/dark audit baseline."
     }
   ],
   "states": [
@@ -193,9 +197,10 @@
       "id": "profile_loading",
       "kind": "loading",
       "status": "captured",
-      "source": "watchUserProfileProvider loading preserves the NestedScrollView shell and renders ProfileTabSkeletonSliverBody or ProfileSurfaceSkeleton in the active tab body.",
+      "source": "While the profile listener loads, ProfileScreen renders YouSkeleton inside the screen body.",
       "previewIds": [
-        "ProfileScreen/Self route states"
+        "ProfileScreen/Self route states",
+        "YouSkeleton/Skeleton states"
       ],
       "captureIds": [
         "profile_self_loading"
@@ -219,9 +224,10 @@
       "id": "profile_unavailable",
       "kind": "empty",
       "status": "captured",
-      "source": "AsyncData(null) renders ProfileScreen's typed unavailable tab-page branch with CatchEmptyState and onboarding/sign-in recovery copy.",
+      "source": "AsyncData(null) renders a CatchEmptyState above the place rows, so plans, payments and settings stay reachable.",
       "previewIds": [
-        "ProfileScreen/Self route states"
+        "ProfileScreen/Self route states",
+        "YouBody/You body states"
       ],
       "captureIds": [
         "profile_self_unavailable"
@@ -229,20 +235,38 @@
       "nextAction": "Unavailable profile is captured; next clarify onboarding/sign-in recovery copy against design references."
     },
     {
+      "id": "you_default",
+      "kind": "populated",
+      "status": "captured",
+      "source": "YouBody renders the identity (avatar, name, age, gender and city, one prompt answer, the privacy note and the Edit chip), the place rows (Your plans, Saved, Your forms, Memberships, Reviews, Payments and refunds, Settings) with live counts, and the host spotlight.",
+      "tests": [
+        "test/user_profile/you_screen_test.dart"
+      ],
+      "previewIds": [
+        "YouBody/You body states",
+        "YouIdentity/Identity states",
+        "YouPlaces/Place rows states"
+      ],
+      "captureIds": [
+        "profile_self_you"
+      ],
+      "nextAction": "Add the Nights out and People met stats once a read model exists; the old Insights callable measured dating metrics and retired with its tab."
+    },
+    {
       "id": "edit_tab_default",
       "kind": "populated",
       "status": "captured",
-      "source": "ProfileTabSliverBody renders core profile guidance, Photos, Prompts, About you, Lifestyle, and collapsed optional activity preferences from SelfProfileEditTabState descriptors.",
+      "source": "ProfileEditScreen, pushed from the You tab's Edit chip, renders ProfileTabBody: core guidance, Photos, Prompts, About you, Lifestyle and the optional activity preferences from SelfProfileEditTabState descriptors.",
       "tests": [
         "test/profile/profile_widgets_test.dart"
       ],
       "previewIds": [
-        "ProfileScreen/Self route states"
+        "ProfileEditScreen/Edit screen states"
       ],
       "captureIds": [
         "profile_self_edit_tab"
       ],
-      "nextAction": "Edit tab route is captured; preserve descriptor derivation in SelfProfileEditTabState and callback ownership in the existing edit/photo controllers during future parity work."
+      "nextAction": "Trim the editor to the four-step setup fields (birthday, gender, interested in, one prompt, Instagram, formats, city) in the follow-up."
     },
     {
       "id": "photo_grid",
@@ -262,12 +286,12 @@
       "id": "photo_upload_mutation",
       "kind": "mutation",
       "status": "captured",
-      "source": "PhotoUploadController serializes upload/delete/reorder/savePhoto writes and ProfileScreen surfaces uploadError through showCatchErrorSnackBar.",
+      "source": "PhotoUploadController serializes upload/delete/reorder/savePhoto writes and ProfileEditScreen surfaces upload errors through showCatchNoticeError.",
       "tests": [
         "test/image_uploads/photo_upload_controller_test.dart"
       ],
       "previewIds": [
-        "ProfileScreen/Self route states"
+        "ProfileEditScreen/Edit screen states"
       ],
       "captureIds": [
         "profile_self_photo_upload_pending",
@@ -347,40 +371,22 @@
       ]
     },
     {
-      "id": "preview_tab_default",
-      "kind": "populated",
-      "status": "captured",
-      "source": "ProfilePreviewBody maps the current UserProfile into PublicProfile and renders ProfileSurface/ProfileBody without reaction affordances.",
-      "captureIds": [
-        "profile_self",
-        "profile_self_preview_tab"
-      ],
-      "tests": [
-        "test/profile/profile_widgets_test.dart",
-        "test/swipes/profile_card_widget_test.dart",
-        "test/swipes/profile_view_mapper_test.dart"
-      ],
-      "previewIds": [
-        "ProfileScreen/Self section states"
-      ],
-      "nextAction": "Preview tab route is captured through initialTabIndex; next compare against exported preview references and mask dynamic profile imagery."
-    },
-    {
       "id": "settings_action",
       "kind": "populated",
       "status": "captured",
-      "source": "ProfileSliverHeader exposes a Settings action that routes to settingsScreen.",
+      "source": "The You top bar's Settings action and the Settings place row both route to settingsScreen.",
       "previewIds": [
-        "ProfileScreen/Self section states"
+        "ProfileScreen/Self route states"
       ],
       "captureIds": [
-        "profile_self_edit_tab",
+        "profile_self_you",
         "profile_self_text_scale_2"
       ],
       "tests": [
-        "test/profile/profile_widgets_test.dart"
+        "test/user_profile/you_screen_test.dart",
+        "test/profile/profile_shell_layout_tests.dart"
       ],
-      "nextAction": "Affordance placement is captured and profile_widgets_test proves tapping Settings routes to settingsScreen."
+      "nextAction": "Covered by you_screen_test: the top-bar action and the row both reach settingsScreen."
     },
     {
       "id": "offline",
@@ -399,29 +405,27 @@
       "id": "text_scale_2",
       "kind": "accessibility",
       "status": "captured",
-      "source": "ProfileSurface has text-scale coverage below 2.0; no full-route text-scale 2.0 profile capture exists.",
+      "source": "profile_self_text_scale_2 records the You tab at text scale 2.0.",
       "previewIds": [
-        "ProfileScreen/Self route states",
-        "ProfileScreen/Self section states"
+        "ProfileScreen/Self route states"
       ],
       "captureIds": [
         "profile_self_text_scale_2"
       ],
-      "nextAction": "Large-text edit route is captured; next add focused captures for open inline drawers and preview surface at text scale 2.0."
+      "nextAction": "Add a text-scale capture of the profile editor if design review needs it."
     },
     {
       "id": "reduced_motion",
       "kind": "accessibility",
       "status": "captured",
-      "source": "Inline drawer, tab, and preview scroll bridge motion have not been captured under reduced-motion settings.",
+      "source": "profile_self_reduced_motion records the You tab with animations disabled.",
       "previewIds": [
-        "ProfileScreen/Self route states",
-        "ProfileScreen/Self section states"
+        "ProfileScreen/Self route states"
       ],
       "captureIds": [
         "profile_self_reduced_motion"
       ],
-      "nextAction": "Reduced-motion edit route is captured; next add focused drawer/tab animation review if adapter work changes motion ownership."
+      "nextAction": "Add editor drawer motion review if motion ownership changes."
     },
     {
       "id": "light_dark",
@@ -433,20 +437,19 @@
         "test/swipes/profile_card_widget_test.dart"
       ],
       "previewIds": [
-        "ProfileScreen/Self route states",
-        "ProfileScreen/Self section states"
+        "ProfileScreen/Self route states"
       ],
       "captureIds": [
         "profile_self_light_dark",
-        "profile_self_edit_tab",
-        "profile_self_preview_tab"
+        "profile_self_you",
+        "profile_self_edit_tab"
       ],
-      "nextAction": "Paired light/dark edit and preview captures are registered; next compare both against exported design references."
+      "nextAction": "Paired light/dark You tab captures are registered; compare against the RbAppYou board."
     }
   ],
   "composition": {
-    "currentLayout": "ProfileScreen owns tab/scroll controllers and preview bridge physics, then renders typed SelfProfileScreenState branches for loading/error/unavailable/ready. SelfProfileEditTabState owns photo-grid and prompt-slot view data. SelfProfilePhotoActionController owns photo editor/delete/reorder intents. SelfProfileInlineEditPatchFactory owns inline edit patch creation, while ProfileTabBody still derives basics/about/running/lifestyle row widget descriptors inline.",
-    "targetLayout": "ProfileScreen should resolve current-profile, upload, save, and preview projection into SelfProfileScreenState and compose provider-free header, photo grid, info sections, inline editors, and preview sections from immutable view data plus typed callbacks.",
+    "currentLayout": "ProfileScreen folds the profile, plans, saved and payments listeners into YouState and renders YouBody in a CatchScreen with a home top bar. Edit pushes ProfileEditScreen, which renders ProfileTabBody over SelfProfileScreenState with the existing photo and inline editor controllers.",
+    "targetLayout": "The You tab stays a read-model composition of registered catch_ui rows; the editor narrows to the four-step setup fields.",
     "sections": [
       {
         "id": "section.profile.self_screen_adapter",
@@ -481,39 +484,66 @@
       },
       {
         "id": "section.profile.self_header",
-        "name": "Self profile header and tab switcher",
+        "name": "You identity",
         "status": "implemented_local",
         "layer": "section",
         "claudeComponents": [
-          "ProfileHeader",
-          "ProfileTabSwitcher"
+          "YouIdentity"
         ],
         "flutter": {
-          "file": "lib/user_profile/presentation/widgets/profile_sliver_header.dart",
-          "symbol": "ProfileTabBar"
+          "file": "lib/user_profile/presentation/you_body.dart",
+          "symbol": "YouIdentity"
         },
-        "currentOwner": "ProfileScreen",
-        "targetOwner": "provider-free self-profile header section",
+        "currentOwner": "YouBody",
+        "targetOwner": "provider-free You identity section",
         "dependencies": [
-          "catch.icon_button",
-          "catch.chip.field",
-          "catch.top_bar"
+          "catch.avatar",
+          "catch.chip",
+          "catch.text"
         ],
         "states": [
-          "edit_selected",
-          "preview_selected",
-          "settings_action",
+          "complete",
+          "no_birthday_or_photo",
+          "long_content",
           "text_scale_2",
           "light_dark"
         ],
-        "migration": "Keep sliver ownership in the route but move tab labels/actions into a stable provider-free section contract with captures for text scale and theme variants.",
+        "migration": "Identity reads the profile only; the Edit chip pushes ProfileEditScreen.",
         "previewIds": [
-          "ProfileScreen/Self section states"
+          "YouIdentity/Identity states"
+        ]
+      },
+      {
+        "id": "section.profile.you_places",
+        "name": "You place rows",
+        "status": "implemented_local",
+        "layer": "section",
+        "claudeComponents": [
+          "YouPlaces"
+        ],
+        "flutter": {
+          "file": "lib/user_profile/presentation/you_body.dart",
+          "symbol": "YouPlaces"
+        },
+        "currentOwner": "YouBody",
+        "targetOwner": "provider-free You place rows",
+        "dependencies": [
+          "catch.section",
+          "catch.index_row"
+        ],
+        "states": [
+          "counts",
+          "listeners_loading",
+          "nothing_yet"
+        ],
+        "migration": "Counts come from the plans, saved and payments listeners; each stays quiet until its listener answers.",
+        "previewIds": [
+          "YouPlaces/Place rows states"
         ]
       },
       {
         "id": "section.profile.self_edit_tab",
-        "name": "Self profile edit tab",
+        "name": "Profile editor",
         "status": "implemented_local",
         "layer": "section",
         "claudeComponents": [
@@ -521,10 +551,10 @@
           "SectionStack"
         ],
         "flutter": {
-          "file": "lib/user_profile/presentation/widgets/profile_tab_body.dart",
-          "symbol": "ProfileTabSliverBody"
+          "file": "lib/user_profile/presentation/profile_edit_screen.dart",
+          "symbol": "ProfileEditScreen"
         },
-        "currentOwner": "ProfileScreen",
+        "currentOwner": "ProfileEditScreen",
         "targetOwner": "provider-free profile edit tab section",
         "dependencies": [
           "catch.field",
@@ -538,7 +568,8 @@
         ],
         "migration": "SelfProfileEditTabState derives photo-grid state, prompt slots, and immutable basics/about/running/lifestyle row descriptors. ProfileTabBody renders those descriptors through canonical CatchSection and CatchField composition while photo and inline-save behavior remain owned by their existing controllers.",
         "previewIds": [
-          "ProfileScreen/Self section states"
+          "ProfileEditScreen/Edit screen states",
+          "ProfileTabBody/Edit tab content states"
         ]
       },
       {
@@ -586,7 +617,7 @@
           "file": "lib/user_profile/presentation/widgets/profile_tab_body.dart",
           "symbol": "ProfileFieldRow"
         },
-        "currentOwner": "ProfileTabSliverBody",
+        "currentOwner": "ProfileTabBody",
         "targetOwner": "provider-free profile info section list",
         "dependencies": [
           "catch.field",
@@ -618,9 +649,9 @@
         ],
         "flutter": {
           "file": "lib/user_profile/presentation/widgets/profile_tab_body.dart",
-          "symbol": "ProfileTabSliverBody"
+          "symbol": "ProfileTabBody"
         },
-        "currentOwner": "ProfileTabSliverBody",
+        "currentOwner": "ProfileTabBody",
         "targetOwner": "registered inline profile editor compound",
         "dependencies": [
           "catch.field",
@@ -644,36 +675,6 @@
         ]
       },
       {
-        "id": "section.profile.self_preview_tab",
-        "name": "Self profile preview tab",
-        "status": "implemented_local",
-        "layer": "section",
-        "claudeComponents": [
-          "ProfilePreview",
-          "ProfileSurface"
-        ],
-        "flutter": {
-          "file": "lib/user_profile/presentation/widgets/profile_preview_body.dart",
-          "symbol": "ProfilePreviewBody"
-        },
-        "currentOwner": "ProfileScreen",
-        "targetOwner": "provider-free profile preview section",
-        "dependencies": [
-          "catch.surface"
-        ],
-        "states": [
-          "default",
-          "long_content",
-          "no_prompts",
-          "text_scale_2",
-          "light_dark"
-        ],
-        "migration": "Reuse ProfileSurface for the visual body, but move current-user to public-profile projection and scroll bridge wiring into the screen adapter.",
-        "previewIds": [
-          "ProfileScreen/Self section states"
-        ]
-      },
-      {
         "id": "section.profile.self_unavailable",
         "name": "Self profile unavailable state",
         "status": "implemented_local",
@@ -682,10 +683,10 @@
           "ProfileUnavailableState"
         ],
         "flutter": {
-          "file": "lib/user_profile/presentation/profile_screen.dart",
-          "symbol": "ProfileScreen"
+          "file": "lib/user_profile/presentation/you_body.dart",
+          "symbol": "YouBody"
         },
-        "currentOwner": "ProfileScreen",
+        "currentOwner": "YouBody",
         "targetOwner": "provider-free empty/access section",
         "dependencies": [
           "catch.surface"
@@ -694,9 +695,9 @@
           "missing_profile",
           "signed_out_recovery"
         ],
-        "migration": "Clarify whether missing current-user profile is empty, permission, or onboarding recovery and add capture coverage.",
+        "migration": "An unfinished profile shows CatchEmptyState above the place rows so the rest of You stays reachable.",
         "previewIds": [
-          "ProfileScreen/Self route states"
+          "YouBody/You body states"
         ]
       }
     ]
@@ -705,12 +706,12 @@
     {
       "id": "DS-PROFILE-SELF-001",
       "status": "closed",
-      "nextAction": "Widgetbook states and captures now cover header, edit tab, photo grid, info sections, inline editors, preview tab, loading, error, empty, upload pending/failure, text scale, reduced motion, and light/dark. Reopen only if a new self-profile section becomes contractual."
+      "nextAction": "Widgetbook states and captures cover the You body, identity, place rows, skeleton and the profile editor. Reopen only if a new You section becomes contractual."
     },
     {
       "id": "DS-PROFILE-SELF-002",
       "status": "blocked",
-      "nextAction": "Blocked after the 2026-07-03 reference refresh and fixture alignment. Deterministic route captures now cover loading, error, offline, unavailable, edit tab, preview tab, upload pending, upload failure, inline save pending/error drawers, text scale, reduced motion, and paired light/dark, and Settings navigation proof is covered by profile_widgets_test. Fresh edit/preview handoff exports still model a compact two-tab header and older edit field/photo-grid layout while production ProfileScreen intentionally renders Edit, Preview, and Insights plus current photo/editor rows. The refreshed advisory compare remains above threshold: preview 26.84% mismatch / 46.15 meanDelta, edit 13.67% mismatch / 20.03 meanDelta. Resume when the canonical self-profile source reflects the current production IA or product chooses to remove the Insights/current edit-grid treatment."
+      "nextAction": "The You tab follows the RbAppYou board; the pushed editor still compares against the older catch-profile edit export. Resume once the editor is trimmed to the four-step setup and a matching board exists."
     },
     {
       "id": "DS-PROFILE-SELF-003",
