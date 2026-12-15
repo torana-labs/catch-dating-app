@@ -360,7 +360,7 @@ can move a section:
 
 - `body` FCM completion does not rebuild the keyed consumer navigation shell
 
-**`test/routing/host_navigation_workspace_test.dart`** — behaviour · subject `lib/routing/host_navigation_workspace.dart` · decided by rules
+**`apps/host/test/routing/host_navigation_workspace_test.dart`** — behaviour · subject `lib/routing/host_navigation_workspace.dart` · decided by rules
 
 - `journey` {destination} preserves {view} through the real shell at {width}
 - `body` navigator anchor does not mount a second production index
@@ -371,19 +371,19 @@ can move a section:
 - `journey` legacy Audience submission links resolve to typed routes with the person parent
 - `journey` routed panes keep index state, nested Back and push results across widths
 
-**`test/routing/host_shell_navigation_test.dart`** — mixed (2 layout cases go with the screen) · subject `lib/routing/shell/host_app_shell.dart` · decided by rules
+**`apps/host/test/routing/host_shell_navigation_test.dart`** — mixed (2 layout cases go with the screen) · subject `lib/routing/shell/host_app_shell.dart` · decided by rules
 
 - `body` real Host shell owns the lifecycle IA and switches branches
 - `body` Audience Forms draft survives destination changes and shell reflow
 
-**`test/routing/host_workspace_review_regression_test.dart`** — behaviour · subject `lib/hosts/presentation/forms/host_response_offer_preferences_route_screen.dart`, `lib/pages/chat/event_chat_screen.dart` · decided by rules
+**`apps/host/test/routing/host_workspace_review_regression_test.dart`** — behaviour · subject `lib/hosts/presentation/forms/host_response_offer_preferences_route_screen.dart`, `lib/pages/chat/event_chat_screen.dart` · decided by rules
 
 - `journey` expanded Manage can open Guests twice and retain both drafts
 - `journey` Manage Chat {destination} keeps organizer and ancestor state
 - `journey` Manage Chat Participants person keeps organizer and Manage state
 - `journey` direct {destination} Back reaches its contextual parent
 
-**`test/routing/router_redirect_test.dart`** — behaviour · subject `lib/routing/host_legacy_redirects.dart` · decided by rules · also under P3.2 events/create
+**`test/routing/router_redirect_test.dart`** — behaviour · subject `apps/host/lib/routing/host_legacy_redirects.dart` · decided by rules · also under P3.2 events/create
 
 - `domain` Host organizer routes: legacy Host root redirects to Today
 - `domain` Host organizer routes: legacy event operator links redirect onto the work shell
@@ -711,7 +711,7 @@ Layout only, deleted with the screen:
 - `action` discard intent survives a lost response and restart
 - `action` a raced apply switches discard retry back to original save
 
-**`test/routing/router_redirect_test.dart`** — behaviour · subject `lib/routing/host_legacy_redirects.dart` · decided by rules, 1 by hand · also under P3.0 shell
+**`test/routing/router_redirect_test.dart`** — behaviour · subject `apps/host/lib/routing/host_legacy_redirects.dart` · decided by rules, 1 by hand · also under P3.0 shell
 
 - `journey` Host organizer routes: GoRouter keeps the canonical create-event child route
 

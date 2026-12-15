@@ -1,7 +1,7 @@
 import 'package:catch_dating_app/hosts/people/compose_screen.dart';
 import 'package:catch_dating_app/hosts/people/conversation/conversation_people.dart';
 import 'package:catch_dating_app/hosts/people/messages_screen.dart';
-import 'package:catch_dating_app/routing/host_router.dart' as app_router;
+import 'package:catch_host_app/routing/host_router.dart' as app_router;
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

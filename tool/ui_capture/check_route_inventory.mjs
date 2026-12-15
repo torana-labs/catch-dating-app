@@ -15,7 +15,7 @@ import {fromRepo, relativeToRepo} from "../lib/repo_paths.mjs";
  */
 export const canonicalRouterFiles = [
   "lib/routing/consumer_router.dart",
-  "lib/routing/host_router.dart",
+  "apps/host/lib/routing/host_router.dart",
 ];
 const routeContractPath = fromRepo("packages/platform/lib/routing/route_contract.dart");
 // The inventory is derived from live source on every read; nothing commits it.

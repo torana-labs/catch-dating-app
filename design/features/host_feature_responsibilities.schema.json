@@ -70,7 +70,7 @@
     },
     "guidePath": {
       "type": "string",
-      "pattern": "^(lib|functions|contracts|test|tool|design)/[^\\s]+$"
+      "pattern": "^(apps|lib|packages|functions|contracts|test|tool|design)/[^\\s]+$"
     },
     "guideSection": {
       "type": "object",

@@ -1,6 +1,6 @@
 import 'package:catch_dating_app/contexts/account/data/auth_repository.dart';
 import 'package:catch_dating_app/contexts/profiles/data/user_profile_repository.dart';
-import 'package:catch_dating_app/routing/host_router.dart';
+import 'package:catch_host_app/routing/host_router.dart';
 import 'package:catch_platform/analytics/app_analytics.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
 import 'package:catch_test_support/analytics_test_helpers.dart';
@@ -31,7 +31,7 @@ void main() {
 
     expectRouterTopology(
       container.read(hostGoRouterProvider),
-      'test/routing/router_topology_host.json',
+      'apps/host/test/routing/router_topology_host.json',
     );
   });
 }
