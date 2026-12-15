@@ -137,6 +137,15 @@ import 'package:catch_test_support/hosts/people/people_fixtures.dart';
 import 'package:catch_test_support/hosts/programmes/planner_captures.dart';
 import 'package:catch_test_support/hosts/programmes/staff_captures.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
+import 'package:catch_test_support/ui_captures/fixtures/host_audience_journey_fixture.dart';
+import 'package:catch_test_support/ui_captures/fixtures/sales_demo_synthetic_fixtures.dart';
+import 'package:catch_test_support/ui_captures/screen_capture_entry.dart';
+import 'package:catch_test_support/ui_captures/shared/app_role_capture.dart';
+import 'package:catch_test_support/ui_captures/shared/capture_fixtures.dart';
+import 'package:catch_test_support/ui_captures/shared/capture_viewer.dart';
+import 'package:catch_test_support/ui_captures/shared/host_shell_capture_overrides.dart';
+import 'package:catch_test_support/ui_captures/shared/member_discovery_fixtures.dart';
+import 'package:catch_test_support/ui_captures/support/capture_device.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:cloud_firestore/cloud_firestore.dart' show Timestamp;
 import 'package:cloud_functions/cloud_functions.dart';
@@ -158,15 +167,6 @@ import 'package:flutter_test/flutter_test.dart'
 import '../../hosts/live/live_captures.dart';
 import '../../hosts/onboarding/onboarding_captures.dart';
 import '../../hosts/organizer/organizer_captures.dart';
-import '../catalog/screen_capture_entry.dart';
-import '../catalog/shared/app_role_capture.dart';
-import '../catalog/shared/capture_fixtures.dart';
-import '../catalog/shared/capture_viewer.dart';
-import '../catalog/shared/host_shell_capture_overrides.dart';
-import '../catalog/shared/member_discovery_fixtures.dart';
-import '../fixtures/host_audience_journey_fixture.dart';
-import '../fixtures/sales_demo_synthetic_fixtures.dart';
-import '../support/capture_device.dart';
 import 'entries/host_application_detail.dart';
 import 'entries/host_automations_phone.dart';
 import 'entries/host_create_colleges.dart';
@@ -247,7 +247,7 @@ import 'shared/host_insights_capture.dart';
 import 'shared/host_live_capture.dart';
 import 'shared/host_routed_shell_capture.dart';
 
-export '../catalog/screen_capture_entry.dart';
+export 'package:catch_test_support/ui_captures/screen_capture_entry.dart';
 
 part 'host_audience_capture_fixtures.dart';
 

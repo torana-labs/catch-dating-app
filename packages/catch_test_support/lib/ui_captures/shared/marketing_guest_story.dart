@@ -8,10 +8,10 @@ import 'package:catch_dating_app/contexts/profiles/domain/user_profile.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 
 import 'package:catch_test_support/profile_readiness_fixtures.dart';
-import '../../fixtures/sales_demo_synthetic_fixtures.dart';
-import 'capture_fixtures.dart';
-import 'marketing_host_organizer.dart';
-import 'marketing_host_report_event.dart';
+import 'package:catch_test_support/ui_captures/fixtures/sales_demo_synthetic_fixtures.dart';
+import 'package:catch_test_support/ui_captures/shared/capture_fixtures.dart';
+import 'package:catch_test_support/ui_captures/shared/marketing_host_organizer.dart';
+import 'package:catch_test_support/ui_captures/shared/marketing_host_report_event.dart';
 
 // The scenario's organizer and event descriptions are notes for the capture
 // pipeline. The guest screens show the copy a host would publish instead.

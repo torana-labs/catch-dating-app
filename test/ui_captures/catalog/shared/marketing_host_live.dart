@@ -18,10 +18,10 @@ import 'package:catch_dating_app/contexts/profiles/data/user_profile_repository.
 import 'package:catch_dating_app/contexts/reviews/data/reviews_repository.dart';
 import 'package:catch_dating_app/contexts/reviews/domain/review.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
-import '../../fixtures/sales_demo_synthetic_fixtures.dart';
-import 'capture_fixtures.dart';
-import 'capture_viewer.dart';
-import 'marketing_host_organizer.dart';
+import 'package:catch_test_support/ui_captures/fixtures/sales_demo_synthetic_fixtures.dart';
+import 'package:catch_test_support/ui_captures/shared/capture_fixtures.dart';
+import 'package:catch_test_support/ui_captures/shared/capture_viewer.dart';
+import 'package:catch_test_support/ui_captures/shared/marketing_host_organizer.dart';
 
 final marketingHostLiveEvent = hostMarketingIndiaScenario.event(
   captureFixtures,

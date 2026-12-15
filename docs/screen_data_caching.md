@@ -219,7 +219,7 @@ drops the event because it sends only its closed product events.
 ## Testing
 
 Every migrated read owner passes the six tests in
-`test/platform/cache/cache_lifetime_harness.dart`: leave and return within
+`packages/catch_test_support/lib/platform/cache/cache_lifetime_harness.dart`: leave and return within
 `retain`; return after `staleAfter`; after `retain`; a paused listener
 outliving `retain`; a new session never observing the previous session's
 value; a write tag refetching only the matching keys. Apply it with a

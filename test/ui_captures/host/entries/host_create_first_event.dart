@@ -5,13 +5,12 @@ import 'package:catch_dating_app/contexts/events/data/event_repository.dart';
 import 'package:catch_dating_app/contexts/events/domain/event.dart';
 import 'package:catch_dating_app/hosts/create/create_screen.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
-
-import '../../catalog/screen_capture_entry.dart';
-import '../../catalog/shared/capture_fixtures.dart';
-import '../../catalog/shared/marketing_guest_story.dart';
-import '../../catalog/shared/marketing_host_organizer.dart';
-import '../../fixtures/sales_demo_synthetic_fixtures.dart';
-import '../../support/capture_device.dart';
+import 'package:catch_test_support/ui_captures/fixtures/sales_demo_synthetic_fixtures.dart';
+import 'package:catch_test_support/ui_captures/screen_capture_entry.dart';
+import 'package:catch_test_support/ui_captures/shared/capture_fixtures.dart';
+import 'package:catch_test_support/ui_captures/shared/marketing_guest_story.dart';
+import 'package:catch_test_support/ui_captures/shared/marketing_host_organizer.dart';
+import 'package:catch_test_support/ui_captures/support/capture_device.dart';
 
 // In the create flow a trivia night is the Quiz or trivia format, so the draft
 // carries what choosing it sets (CreateController.setFormat), and the

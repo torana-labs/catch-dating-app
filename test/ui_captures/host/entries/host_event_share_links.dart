@@ -8,10 +8,9 @@ import 'package:catch_dating_app/contexts/events/domain/event_private_access.dar
 import 'package:catch_dating_app/hosts/events/access/event_share_screen.dart';
 import 'package:catch_dating_app/hosts/events/event_workspace_controller.dart';
 import 'package:catch_test_support/design_fixtures/host_operations_fixtures.dart';
+import 'package:catch_test_support/ui_captures/screen_capture_entry.dart';
+import 'package:catch_test_support/ui_captures/support/capture_device.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart' show AsyncData;
-
-import '../../catalog/screen_capture_entry.dart';
-import '../../support/capture_device.dart';
 
 // An invite-only event's share screen in Catch Host: the private link, and
 // named links with how many people each one brought.
