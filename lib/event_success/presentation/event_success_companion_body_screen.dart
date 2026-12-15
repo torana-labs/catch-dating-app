@@ -354,6 +354,7 @@ class _EventSuccessCompanionScreenState
             child: EventSuccessRoomMap(
               layout: widget.spatialLayout!,
               assignments: [assignment!],
+              viewerUid: widget.userProfile.uid,
             ),
           ),
           momentKey: screenState.transitionKey('micro-pod-room-map'),
@@ -386,6 +387,7 @@ class _EventSuccessCompanionScreenState
             child: EventSuccessRoomMap(
               layout: widget.spatialLayout!,
               assignments: [assignment!],
+              viewerUid: widget.userProfile.uid,
             ),
           ),
           momentKey: screenState.transitionKey('rotation-room-map'),
@@ -449,6 +451,7 @@ class _EventSuccessCompanionScreenState
             child: EventSuccessRoomMap(
               layout: widget.spatialLayout!,
               assignments: [assignment!],
+              viewerUid: widget.userProfile.uid,
             ),
           ),
           momentKey: screenState.transitionKey('reveal-room-map'),
