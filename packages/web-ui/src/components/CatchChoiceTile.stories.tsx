@@ -3,6 +3,7 @@ import {useState, type ReactNode} from "react";
 import {expect, userEvent, within} from "storybook/test";
 import {CatchChoiceTile} from "./CatchChoiceTile";
 import {CatchGap} from "./CatchGap";
+import {CatchMarker} from "./CatchMarker";
 import {CatchText} from "./CatchText";
 const noop = () => {};
 const meta = {title: "Web UI/CatchChoiceTile", component: CatchChoiceTile,
@@ -36,7 +37,8 @@ function States() {
   </div></CatchGap>;
 }
 const days = [["Mon", "26"], ["Tue", "27"], ["Wed", "28"], ["Thu", "29"]] as const;
-/** Flutter's board states (row, tile, day, add, format) and wave 3 emphases (attention, vacant), in fictional copy. */
+const marks = [["Mon", "26", true], ["Tue", "27", true], ["Wed", "28", false]] as const;
+/** Flutter's board states (row, tile, day, trailing, add, format) and wave 3 emphases (attention, vacant), in fictional copy. */
 function SystemStates() {
   return <CatchGap size="inline">
     <State label="row"><div role="radiogroup" aria-label="Who can come">
@@ -50,6 +52,22 @@ function SystemStates() {
         <CatchChoiceTile variant="day" title={day} subtitle={date} selected={date === "27"} onTap={noop} />
       </div>)}
     </div></State>
+    <State label="trailing"><CatchGap size="inline">
+      <div role="radiogroup" aria-label="Plans" style={{display: "flex", gap: "var(--catch-space-s2)"}}>
+        {marks.map(([day, date, booked]) => <div key={date} style={{width: "var(--catch-space-s12)"}}>
+          <CatchChoiceTile variant="day" title={day} subtitle={date} selected={date === "27"} onTap={noop}
+            trailing={<CatchMarker kind={booked ? "dot" : "ring"} size={8} />} />
+        </div>)}
+      </div>
+      <div role="radiogroup" aria-label="Release">
+        <CatchChoiceTile variant="row" title="Members first" subtitle="Opens to everyone a day later" onTap={noop}
+          trailing={<CatchMarker size={8} />} />
+      </div>
+      <div role="radiogroup" aria-label="Tables" style={{width: "var(--catch-space-s28)"}}>
+        <CatchChoiceTile variant="tile" title="Table 2" subtitle="Regulars" meta="3 of 4" onTap={noop}
+          trailing={<CatchMarker size={8} />} />
+      </div>
+    </CatchGap></State>
     <State label="add"><CatchChoiceTile variant="add" title="Add a step" onTap={noop} /></State>
     <State label="format"><div role="radiogroup" aria-label="Formats" style={{width: "var(--catch-space-s28)"}}>
       <CatchChoiceTile variant="tile" title="Supper" format="dinner" selected onTap={noop} />
@@ -67,7 +85,7 @@ function ThemeStates() {
 }
 // Contract states, each labelled, in each theme: default, selected, focused (the play moves
 // keyboard focus onto the first tile) and disabled-by-null-action for the leading-radio tile,
-// then the system card's row, tile, day, add, format, attention and vacant.
+// then the system card's row, tile, day, trailing, add, format, attention and vacant.
 export const Contract: Story = {
   render: () => <><ThemeStates /><div data-catch-theme="dark" style={{background: "var(--catch-theme-bg)"}}><ThemeStates /></div></>,
   play: async ({canvasElement}) => {

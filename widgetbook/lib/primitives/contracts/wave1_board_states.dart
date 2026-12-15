@@ -359,7 +359,7 @@ Widget catchChoiceTileBoardStates(BuildContext context) {
   return WidgetbookContractFrame(
     title: 'CatchChoiceTile',
     contractId: 'catch.option_card',
-    states: const ['row', 'tile', 'day', 'add', 'format'],
+    states: const ['row', 'tile', 'day', 'trailing', 'add', 'format'],
     children: [
       _state(
         context,
@@ -411,6 +411,59 @@ Widget catchChoiceTileBoardStates(BuildContext context) {
                 onTap: widgetbookNoop,
                 variant: CatchChoiceTileVariant.day,
               ),
+          ],
+        ),
+      ),
+      _state(
+        context,
+        label: 'trailing',
+        description: 'A mark under a date, before a radio, after corner meta.',
+        child: CatchStack(
+          gap: CatchStackGap.g12,
+          children: [
+            CatchRail(
+              label: 'Plans',
+              itemWidth: CatchSpacing.s12,
+              wrap: CatchRailMode.never,
+              children: [
+                for (final (day, date, booked) in const [
+                  ('Mon', '26', true),
+                  ('Tue', '27', true),
+                  ('Wed', '28', false),
+                ])
+                  CatchChoiceTile(
+                    title: day,
+                    subtitle: date,
+                    selected: date == '27',
+                    onTap: widgetbookNoop,
+                    variant: CatchChoiceTileVariant.day,
+                    trailing: booked
+                        ? const CatchMarker(size: CatchMarkerSize.sm)
+                        : const CatchMarker(
+                            variant: CatchMarkerVariant.ring,
+                            size: CatchMarkerSize.sm,
+                          ),
+                  ),
+              ],
+            ),
+            const CatchChoiceTile(
+              title: 'Members first',
+              subtitle: 'Opens to everyone a day later',
+              onTap: widgetbookNoop,
+              variant: CatchChoiceTileVariant.row,
+              trailing: CatchMarker(size: CatchMarkerSize.sm),
+            ),
+            const SizedBox(
+              width: GeneratedCatchSpacingTokens.s28,
+              child: CatchChoiceTile(
+                title: 'Table 2',
+                subtitle: 'Regulars',
+                meta: '3 of 4',
+                onTap: widgetbookNoop,
+                variant: CatchChoiceTileVariant.tile,
+                trailing: CatchMarker(size: CatchMarkerSize.sm),
+              ),
+            ),
           ],
         ),
       ),
