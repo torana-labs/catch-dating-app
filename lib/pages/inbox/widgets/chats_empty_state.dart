@@ -1,7 +1,9 @@
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 
+/// What Chats says when there are no conversations yet, or none match the
+/// search.
 class ChatsEmptyState extends StatelessWidget {
   const ChatsEmptyState({super.key, this.title, this.message})
     : _variant = _ChatsEmptyStateVariant.noCatches;
@@ -20,11 +22,9 @@ class ChatsEmptyState extends StatelessWidget {
     final resolvedTitle = title ?? _variant.title(context.l10n);
     final resolvedMessage = message ?? _variant.message(context.l10n);
     return CatchEmptyState(
-      icon: CatchIcons.like,
+      icon: CatchIcons.chat,
       title: resolvedTitle,
       message: resolvedMessage,
-      padding: CatchInsets.contentRelaxed,
-      titleStyle: CatchTextStyles.displayXs(context),
     );
   }
 }

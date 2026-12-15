@@ -21,13 +21,33 @@ import 'event_chat_message_actions_controller_test.dart' show messagePage;
 import 'event_chat_participants_widget_test.dart' show RoomFixtureController;
 
 class SafetyFixture extends RoomFixtureController {
+  SafetyFixture({this.manage = true});
+
+  /// A host (true) or a member of the room.
+  final bool manage;
   final calls = <(EventChatSafetyAction, EventChatReportReason?, String)>[];
   @override
   Future<EventChatState> build(String eventId) async {
     final base = await super.build(eventId);
+    final access = base.access;
     return EventChatState(
       uid: 'maya',
-      access: base.access,
+      access: manage
+          ? access
+          : EventChatAccess(
+              eventId: access.eventId,
+              title: access.title,
+              organizerId: access.organizerId,
+              roomStatus: access.roomStatus,
+              roomRevision: access.roomRevision,
+              membershipStatus: access.membershipStatus,
+              membershipRevision: access.membershipRevision,
+              canManage: false,
+              canJoin: access.canJoin,
+              canReadMessages: access.canReadMessages,
+              profileClaimRequired: access.profileClaimRequired,
+              termsVersion: access.termsVersion,
+            ),
       messages: messagePage().messages,
       typing: const [],
       nextBeforeSequence: null,
@@ -72,12 +92,13 @@ Future<SafetyFixture> pumpSafety(
   WidgetTester tester, {
   bool dark = false,
   double scale = 1,
+  bool manage = true,
 }) async {
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = const Size(390, 844);
   addTearDown(tester.view.resetDevicePixelRatio);
   addTearDown(tester.view.resetPhysicalSize);
-  final fixture = SafetyFixture();
+  final fixture = SafetyFixture(manage: manage);
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
@@ -117,8 +138,9 @@ void main() {
         await tester.tap(find.byTooltip('Message actions'));
         await pumpFeatureUi(tester);
         expect(find.text('Report message'), findsOneWidget);
-        expect(find.text('Block sender'), findsOneWidget);
         expect(find.text('Remove message'), findsOneWidget);
+        // A host bans from the people screen; their menu keeps to five.
+        expect(find.text('Block sender'), findsNothing);
         await capture(tester, 'menu-${dark ? 'dark' : 'light'}-$scale');
         final report = find.text('Report message');
         await tester.ensureVisible(report);
@@ -143,12 +165,11 @@ void main() {
       });
     }
   }
-  testWidgets('block cancellation writes nothing, removal needs confirmation', (
-    tester,
-  ) async {
-    final fixture = await pumpSafety(tester);
+  testWidgets('a member can block; cancelling writes nothing', (tester) async {
+    final fixture = await pumpSafety(tester, manage: false);
     await tester.tap(find.byTooltip('Message actions'));
     await pumpFeatureUi(tester);
+    expect(find.text('Remove message'), findsNothing);
     await tester.tap(find.text('Block sender'));
     await pumpFeatureUi(tester);
     expect(find.textContaining('They stay in the event'), findsOneWidget);
@@ -156,6 +177,11 @@ void main() {
     await tester.tap(find.text('Cancel'));
     await pumpFeatureUi(tester);
     expect(fixture.calls, isEmpty);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('a host removes a message only after confirming', (tester) async {
+    final fixture = await pumpSafety(tester);
     await tester.tap(find.byTooltip('Message actions'));
     await pumpFeatureUi(tester);
     await tester.tap(find.text('Remove message'));

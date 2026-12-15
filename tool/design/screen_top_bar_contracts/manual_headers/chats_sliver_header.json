@@ -1,7 +1,0 @@
-{
-  "path": "lib/pages/inbox/widgets/chats_sliver_header.dart",
-  "symbol": "ChatsBrowseHeader",
-  "role": "screen",
-  "owner": "CatchLegacyTopBar.primaryRail",
-  "reason": "Consumer Chats keeps its legacy primary-rail top bar until its redesign wave rewrites it; the Host inbox moved to the Messages screen."
-}

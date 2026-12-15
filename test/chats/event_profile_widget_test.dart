@@ -97,7 +97,7 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
-  testWidgets('sender name opens the selected participant profile', (
+  testWidgets('the message menu opens the sender event profile', (
     tester,
   ) async {
     var opened = false;
@@ -113,9 +113,11 @@ void main() {
         onViewProfile: () => opened = true,
       ),
     );
-    final sender = find.byTooltip('View event profile');
-    expect(tester.getSize(sender).height, greaterThanOrEqualTo(44));
-    await tester.tap(sender);
+    final menu = find.byTooltip('Message actions');
+    expect(tester.getSize(menu).height, greaterThanOrEqualTo(44));
+    await tester.tap(menu);
+    await pumpFeatureUi(tester);
+    await tester.tap(find.text('View event profile'));
     await pumpFeatureUi(tester);
     expect(opened, true);
   });

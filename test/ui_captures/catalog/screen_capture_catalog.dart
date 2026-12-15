@@ -5,6 +5,7 @@ import 'dart:typed_data';
 import 'package:catch_dating_app/auth/presentation/auth_form_keys.dart';
 import 'package:catch_dating_app/auth/presentation/auth_screen.dart';
 import 'package:catch_dating_app/chats/presentation/inbox/chat_inbox_screen.dart';
+import 'package:catch_dating_app/chats/presentation/inbox/event_chat_directory_controller.dart';
 import 'package:catch_dating_app/contexts/account/data/auth_repository.dart';
 import 'package:catch_dating_app/contexts/account/data/launch_access_repository.dart';
 import 'package:catch_dating_app/contexts/account/domain/launch_access_application.dart';
@@ -191,7 +192,6 @@ import 'package:catch_dating_app/pages/event/event_detail_view_model.dart';
 import 'package:catch_dating_app/pages/event/widgets/who_is_going_section.dart';
 import 'package:catch_dating_app/pages/inbox/chats_list_view_model.dart';
 import 'package:catch_dating_app/pages/inbox/match_celebration_dialog.dart';
-import 'package:catch_dating_app/pages/inbox/widgets/chats_sliver_header.dart';
 import 'package:catch_dating_app/pages/onboarding/onboarding_controller.dart';
 import 'package:catch_dating_app/pages/onboarding/onboarding_step.dart';
 import 'package:catch_dating_app/pages/onboarding/setup_preferences.dart';
@@ -4402,6 +4402,13 @@ List<Object> _matchesListProviderOverrides({
   return [
     uidProvider.overrideWithValue(AsyncData<String?>(uid)),
     chatsListViewModelProvider.overrideWithValue(effectiveViewModel),
+    eventChatDirectoryProvider.overrideWith(
+      (ref) => Stream.value(
+        effectiveMatches.isEmpty
+            ? const <EventChatAccess>[]
+            : captureEventGroups,
+      ),
+    ),
     matchRepositoryProvider.overrideWithValue(matchRepository),
     if (uid != null)
       watchMatchesForUserProvider(uid).overrideWith((ref) {
@@ -4514,9 +4521,7 @@ List<Object> get _matchesPublicProfileOverrides {
 Widget _matchesListCapture({
   String searchQuery = '',
   AppRole role = AppRole.consumer,
-  Widget child = const ChatsListScreen(
-    initialScope: ConsumerChatScope.messages,
-  ),
+  Widget child = const ChatsListScreen(),
 }) {
   return AppRoleCapture(
     role: role,
@@ -12105,6 +12110,20 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     providerOverrides: _matchesListProviderOverrides(),
     builder: (context) => _matchesListCapture(),
   ),
+  ScreenCaptureEntry(
+    id: 'matches_list_medium',
+    routeIds: const <String>['matchesListScreen'],
+    device: CaptureDevice.auditMedium,
+    providerOverrides: _matchesListProviderOverrides(),
+    builder: (context) => _matchesListCapture(),
+  ),
+  ScreenCaptureEntry(
+    id: 'matches_list_expanded',
+    routeIds: const <String>['matchesListScreen'],
+    device: CaptureDevice.auditDesktop,
+    providerOverrides: _matchesListProviderOverrides(),
+    builder: (context) => _matchesListCapture(),
+  ),
   matchChatContextCapture,
   ScreenCaptureEntry(
     id: 'match_chat_messages_loading',
@@ -12289,14 +12308,16 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     device: CaptureDevice.iphone17Pro,
     providerOverrides: [
       uidProvider.overrideWith((ref) => Stream.value(matchChatViewerUid)),
+      eventChatDirectoryProvider.overrideWith(
+        (ref) => Stream.value(captureEventGroups),
+      ),
       matchRepositoryProvider.overrideWithValue(_matchesListMatchRepository),
       for (final profile in _matchesListProfiles)
         watchPublicProfileProvider(
           profile.uid,
         ).overrideWith((ref) => Stream.value(profile)),
     ],
-    builder: (context) =>
-        const ChatsListScreen(initialScope: ConsumerChatScope.messages),
+    builder: (context) => const ChatsListScreen(),
   ),
   ScreenCaptureEntry(
     id: 'host_form_overview',

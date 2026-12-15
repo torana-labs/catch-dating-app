@@ -20,14 +20,13 @@ void main() {
       MaterialApp(
         theme: AppTheme.light,
         home: Scaffold(
-          body: CustomScrollView(
-            slivers: [
-              ChatConversationsList(
-                matches: [selected, other],
-                selectedMatchId: selected.matchId,
-                onThreadSelected: (preview) => tapped = preview,
-              ),
-            ],
+          body: SingleChildScrollView(
+            child: ChatConversationsList(
+              title: 'People you met',
+              matches: [selected, other],
+              selectedMatchId: selected.matchId,
+              onThreadSelected: (preview) => tapped = preview,
+            ),
           ),
         ),
       ),
@@ -49,17 +48,6 @@ void main() {
       tester.getSemantics(rowAction(otherRow)).flagsCollection.isSelected,
       isNot(Tristate.isTrue),
     );
-    final activePaint = find.descendant(
-      of: selectedRow,
-      matching: find.byKey(const ValueKey('catch-field-active-overlay')),
-    );
-    expect(
-      (tester.widget<AnimatedContainer>(activePaint).decoration!
-              as BoxDecoration)
-          .color,
-      isNot(Colors.transparent),
-    );
-
     await tester.tap(find.text('Selected guest'));
     expect(tapped?.matchId, selected.matchId);
     semantics.dispose();

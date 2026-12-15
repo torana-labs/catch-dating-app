@@ -4,7 +4,6 @@ import 'package:catch_dating_app/contexts/messaging/domain/event_chat_profile.da
 import 'package:catch_dating_app/pages/chat/event_profile_copy.dart';
 import 'package:catch_dating_app/pages/chat/widgets/event_profile_answer_field.dart';
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/material.dart';
 
@@ -51,56 +50,56 @@ class _EventProfileIdentitySectionState
   @override
   Widget build(BuildContext context) {
     final profile = widget.profile, l = context.l10n;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+    final isEmpty =
+        profile.coreFields.isEmpty &&
+        profile.cardFields.isEmpty &&
+        profile.photo == null &&
+        profile.introduction == null;
+    return CatchStack(
+      gap: CatchStackGap.section,
       children: [
-        Row(
+        CatchStack(
           children: [
-            if (_image case final image?) ...[
-              SizedBox.square(
-                dimension: CatchLayout.avatarIdentityExtent,
-                // ignore: catch_ui_lints/catch_no_raw_surface_shell -- D18 drawing debt until this moves onto a library component (CAT-227)
-                child: ClipOval(
-                  // ignore: catch_ui_lints/catch_no_raw_surface_shell -- D18 drawing debt until this moves onto a library component (CAT-227)
-                  child: Image(
-                    image: image,
-                    fit: BoxFit.cover,
-                    semanticLabel: profile.displayName,
-                    errorBuilder: (_, _, _) => CatchAvatar(
-                      size: CatchLayout.avatarIdentityExtent,
-                      name: profile.displayName,
+            CatchStack(
+              direction: CatchStackDirection.row,
+              align: CatchStackAlign.center,
+              gap: CatchStackGap.g16,
+              children: [
+                if (_image case final image?)
+                  SizedBox.square(
+                    dimension: CatchAvatarSize.xl.extent,
+                    // ignore: catch_ui_lints/catch_no_raw_surface_shell -- D18 drawing debt: protected in-memory bytes have no library image component yet (CAT-227)
+                    child: ClipOval(
+                      // ignore: catch_ui_lints/catch_no_raw_surface_shell -- D18 drawing debt: protected in-memory bytes have no library image component yet (CAT-227)
+                      child: Image(
+                        image: image,
+                        fit: BoxFit.cover,
+                        semanticLabel: profile.displayName,
+                        errorBuilder: (_, _, _) => CatchAvatar.system(
+                          size: CatchAvatarSize.xl,
+                          name: profile.displayName,
+                        ),
+                      ),
                     ),
                   ),
+                Expanded(
+                  child: CatchText(
+                    profile.displayName,
+                    variant: CatchTextVariant.pageTitle,
+                  ),
                 ),
-              ),
-              gapW16,
-            ],
-            Expanded(
-              child: CatchLegacyText(
-                profile.displayName,
-                variant: CatchLegacyTextVariant.displayXs,
-              ),
+              ],
             ),
+            CatchText(
+              l.eventProfileSharedHere,
+              variant: CatchTextVariant.bodyMeta,
+              tone: CatchTextTone.secondary,
+            ),
+            if (profile.introduction case final introduction?)
+              CatchText(introduction, variant: CatchTextVariant.bodyLead),
           ],
         ),
-        gapH12,
-        CatchLegacyText(
-          l.eventProfileSharedHere,
-          variant: CatchLegacyTextVariant.supporting,
-        ),
-        if (profile.introduction case final introduction?) ...[
-          gapH12,
-          CatchLegacyText(
-            introduction,
-            variant: CatchLegacyTextVariant.bodyL,
-            color: CatchTokens.of(context).ink,
-          ),
-        ],
-        gapH24,
-        if (profile.coreFields.isEmpty &&
-            profile.cardFields.isEmpty &&
-            profile.photo == null &&
-            profile.introduction == null)
+        if (isEmpty)
           CatchEmptyState(
             icon: CatchIcons.person,
             title: l.eventProfileEmpty,
@@ -117,8 +116,7 @@ class _EventProfileIdentitySectionState
                 ),
             ],
           ),
-        if (profile.cardFields.isNotEmpty) ...[
-          gapH24,
+        if (profile.cardFields.isNotEmpty)
           CatchSection.fieldRows(
             title: l.eventProfileSelectedAnswers,
             children: [
@@ -129,7 +127,6 @@ class _EventProfileIdentitySectionState
                 ),
             ],
           ),
-        ],
       ],
     );
   }

@@ -85,13 +85,13 @@ void _registerChatScreenSuvbotTests() {
       expect(find.text('No typing needed'), findsOneWidget);
       expect(find.text('Refresh all'), findsOneWidget);
       expect(find.text('Check setup'), findsOneWidget);
-      expect(find.text('CREATE A TEST STATE'), findsOneWidget);
+      expect(find.text('Create a test state'), findsOneWidget);
       expect(find.text('Signups'), findsOneWidget);
       expect(find.text('Post-event'), findsOneWidget);
       expect(find.text('Chats'), findsOneWidget);
       expect(find.text('Payments'), findsOneWidget);
       expect(find.text('Reset...'), findsOneWidget);
-      expect(find.text('YOU BOTH RAN'), findsNothing);
+      expect(find.text('You both ran'), findsNothing);
       expect(find.byType(TextField), findsNothing);
       expect(find.byIcon(CatchIcons.photo), findsNothing);
       expect(find.byIcon(CatchIcons.send), findsNothing);

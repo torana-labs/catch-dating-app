@@ -168,26 +168,6 @@ Widget timestampedMessageTextState(BuildContext context) {
   );
 }
 
-@widgetbook.UseCase(
-  name: 'Media message body',
-  type: MediaMessageBody,
-  path: '[P1 product surfaces]/Matches and chat/Primitives',
-)
-Widget mediaMessageBodyState(BuildContext context) {
-  final t = CatchTokens.of(context);
-
-  return Padding(
-    padding: CatchInsets.content,
-    child: MediaMessageBody(
-      text: 'Route card from tonight.',
-      timestamp: '8:04 PM',
-      imageUrl: MatchesChatSurfaceFixtures.imageMessages.first.imageUrl,
-      textStyle: CatchTextStyles.bodyL(context, color: t.ink),
-      timestampStyle: CatchTextStyles.meta(context, color: t.ink3),
-    ),
-  );
-}
-
 class _ChatMessageListFrame extends StatefulWidget {
   const _ChatMessageListFrame({required this.messages, this.event});
 
@@ -223,13 +203,16 @@ class _ChatMessageListFrameState extends State<_ChatMessageListFrame> {
           return Scaffold(
             backgroundColor: t.bg,
             body: SafeArea(
-              child: ChatMessageList(
-                messagesAsync: widget.messages,
-                currentUid: MatchesChatSurfaceFixtures.viewerUid,
-                otherName: 'Taylor',
-                event: widget.event,
-                scrollController: _scrollController,
-                onRetry: () {},
+              child: widget.messages.when(
+                data: (messages) => ChatMessageList(
+                  messages: messages,
+                  currentUid: MatchesChatSurfaceFixtures.viewerUid,
+                  otherName: 'Taylor',
+                  event: widget.event,
+                  scrollController: _scrollController,
+                ),
+                loading: () => const ChatMessageSkeleton(),
+                error: (_, _) => ChatMessageErrorState(onRetry: () {}),
               ),
             ),
           );

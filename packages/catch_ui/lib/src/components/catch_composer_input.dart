@@ -2,6 +2,7 @@ import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_icon_action.dart';
 import 'package:catch_ui/src/foundations/catch_icons.dart';
 import 'package:catch_ui/src/foundations/catch_root.dart';
+import 'package:catch_ui/src/primitives/catch_loading_indicator.dart';
 import 'package:catch_ui/src/primitives/catch_text.dart';
 import 'package:catch_ui/src/primitives/catch_text_input.dart';
 import 'package:catch_ui/src/primitives/catch_text_variant.dart';
@@ -16,6 +17,12 @@ import 'package:flutter/material.dart';
 /// one the composer owns it. A [closedNote] replaces the field in a chat that
 /// no longer takes messages. [placeholder] and [sendLabel] are
 /// caller-localized.
+///
+/// [sending] shows the send button working and holds it until the send
+/// settles; the field stays editable. With [clearOnSend] off the caller
+/// clears the draft itself, once the message is saved, so a failed send
+/// keeps it. [maxLength] caps the draft at the contract's limit and
+/// [maxLines] lets the field grow to that many lines.
 class CatchComposerInput extends StatefulWidget {
   const CatchComposerInput({
     super.key,
@@ -25,7 +32,17 @@ class CatchComposerInput extends StatefulWidget {
     this.controller,
     this.leading,
     this.closedNote,
-  });
+    this.sending = false,
+    this.clearOnSend = true,
+    this.maxLength,
+    this.maxLines = 1,
+    this.autofocus = false,
+  }) : assert(maxLines > 0);
+
+  /// The send button, for tests that tap it.
+  static const Key sendButtonKey = ValueKey<String>(
+    'catch_composer_input.send',
+  );
 
   final String placeholder;
 
@@ -37,6 +54,11 @@ class CatchComposerInput extends StatefulWidget {
 
   /// The chat is closed: "This chat closed when the event ended."
   final String? closedNote;
+  final bool sending;
+  final bool clearOnSend;
+  final int? maxLength;
+  final int maxLines;
+  final bool autofocus;
 
   @override
   State<CatchComposerInput> createState() => _CatchComposerInputState();
@@ -57,9 +79,9 @@ class _CatchComposerInputState extends State<CatchComposerInput> {
   void _send() {
     final onSend = widget.onSend;
     final text = _controller.text.trim();
-    if (onSend == null || text.isEmpty) return;
+    if (onSend == null || widget.sending || text.isEmpty) return;
     onSend(text);
-    _controller.clear();
+    if (widget.clearOnSend) _controller.clear();
   }
 
   @override
@@ -94,7 +116,9 @@ class _CatchComposerInputState extends State<CatchComposerInput> {
             valueListenable: _controller,
             builder: (context, value, _) {
               final canSend =
-                  widget.onSend != null && value.text.trim().isNotEmpty;
+                  widget.onSend != null &&
+                  !widget.sending &&
+                  value.text.trim().isNotEmpty;
               const pill = OutlineInputBorder(
                 borderRadius: BorderRadius.all(
                   Radius.circular(CatchRadius.pill),
@@ -108,11 +132,16 @@ class _CatchComposerInputState extends State<CatchComposerInput> {
                   Expanded(
                     child: CatchTextInput(
                       controller: _controller,
+                      autofocus: widget.autofocus,
+                      maxLength: widget.maxLength,
+                      minLines: 1,
+                      maxLines: widget.maxLines,
                       textCapitalization: TextCapitalization.sentences,
                       textInputAction: TextInputAction.send,
                       onSubmitted: (_) => _send(),
                       decoration: InputDecoration(
                         hintText: widget.placeholder,
+                        counterText: '',
                         isDense: true,
                         filled: true,
                         fillColor: t.tile,
@@ -135,19 +164,26 @@ class _CatchComposerInputState extends State<CatchComposerInput> {
                     ),
                   ),
                   CatchIconAction(
+                    key: CatchComposerInput.sendButtonKey,
                     variant: CatchIconActionVariant.plain,
                     backgroundColor: t.primary,
                     size: GeneratedCatchSizeTokens.controlMd,
-                    status: canSend
+                    status: canSend || widget.sending
                         ? CatchIconActionStatus.enabled
                         : CatchIconActionStatus.disabled,
                     onPressed: canSend ? _send : null,
                     tooltip: widget.sendLabel,
-                    child: Icon(
-                      CatchIcons.send,
-                      size: CatchIconSize.md,
-                      color: t.primaryInk,
-                    ),
+                    liveRegion: widget.sending,
+                    child: widget.sending
+                        ? SizedBox.square(
+                            dimension: CatchIconSize.md,
+                            child: CatchLoadingIndicator(color: t.primaryInk),
+                          )
+                        : Icon(
+                            CatchIcons.send,
+                            size: CatchIconSize.md,
+                            color: t.primaryInk,
+                          ),
                   ),
                 ],
               );

@@ -4,8 +4,7 @@ import 'package:catch_dating_app/contexts/account/data/auth_repository.dart';
 import 'package:catch_dating_app/contexts/messaging/domain/event_chat.dart';
 import 'package:catch_dating_app/contexts/messaging/domain/event_chat_timing.dart';
 import 'package:catch_dating_app/pages/chat/event_chat_controller.dart';
-import 'package:catch_dating_app/pages/chat/widgets/chat_input.dart';
-import 'package:catch_dating_app/pages/chat/widgets/event_chat_message_tile.dart';
+import 'package:catch_dating_app/pages/chat/widgets/event_chat_page_body.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
@@ -13,16 +12,25 @@ import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/routing/route_contract.dart';
-import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
+import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+/// An event's group chat: the room's messages, its schedule in the top bar
+/// and, by role, the moves a member or a host can make. [embedded] draws it
+/// as the detail pane of the split Chats list, under a pane header.
 class EventChatScreen extends ConsumerStatefulWidget {
-  const EventChatScreen({super.key, required this.eventId, this.pickSchedule});
+  const EventChatScreen({
+    super.key,
+    required this.eventId,
+    this.pickSchedule,
+    this.embedded = false,
+  });
   final String eventId;
+  final bool embedded;
   final Future<({DateTime opensAt, DateTime closesAt})?> Function(BuildContext)?
   pickSchedule;
   @override
@@ -320,6 +328,12 @@ class _EventChatScreenState extends ConsumerState<EventChatScreen>
     });
   }
 
+  /// The event chat route's query, passed on to the screens it opens; none
+  /// beside the Chats list, which is another route.
+  Map<String, String> _routeQuery(BuildContext context) => widget.embedded
+      ? const {}
+      : GoRouterState.of(context).uri.queryParameters;
+
   @override
   Widget build(BuildContext context) {
     final provider = eventChatControllerProvider(widget.eventId);
@@ -339,461 +353,254 @@ class _EventChatScreenState extends ConsumerState<EventChatScreen>
         });
       }
     });
-    return CatchRouteScaffold(
-      topBarBuilder: (context, scrolledUnder) => CatchLegacyTopBar.route(
-        title: current?.access.title ?? context.l10n.eventChatTitle,
-        navigation: const CatchTopBarNavigation(
-          mode: CatchTopBarNavigationMode.back,
-        ),
-        emphasis: scrolledUnder
-            ? CatchTopBarEmphasis.divided
-            : CatchTopBarEmphasis.plain,
-        actions: [
-          if (current?.access.canReadMessages == true)
-            CatchIconAction.toolbar(
-              tooltip: context.l10n.eventChatParticipantsTitle,
-              icon: CatchIcons.peopleOutlineRounded,
-              onPressed: current!.busy
-                  ? null
-                  : () => context.pushNamed(
-                      Routes.eventChatParticipantsScreen.name,
-                      pathParameters: {'eventId': widget.eventId},
-                      queryParameters: GoRouterState.of(
-                        context,
-                      ).uri.queryParameters,
-                    ),
-            ),
-          if (current != null)
-            CatchIconAction(
-              tooltip: context.l10n.eventProfileMine,
-              onPressed: current.busy
-                  ? null
-                  : () => context.pushNamed(
-                      Routes.eventProfileSharingScreen.name,
-                      pathParameters: {'eventId': widget.eventId},
-                      queryParameters: GoRouterState.of(
-                        context,
-                      ).uri.queryParameters,
-                    ),
-              child: Icon(CatchIcons.personOutlineRounded),
-            ),
-          if (current != null &&
-              current.access.canManage &&
-              current.access.roomStatus != 'archived')
-            CatchActionMenu<EventChatAction>(
-              tooltip: context.l10n.eventChatTitle,
-              enabled: !current.busy,
-              items: [
+    final l = context.l10n;
+    final menu = current == null
+        ? null
+        : CatchActionMenu<_EventChatMenuItem>(
+            key: const ValueKey<String>('event-chat-menu'),
+            tooltip: l.eventChatMemberActions,
+            enabled: !current.busy,
+            items: [
+              CatchActionMenuItem(
+                value: const _EventChatMenuItem.profile(),
+                label: l.eventProfileMine,
+              ),
+              for (final action in _memberActions(current.access))
                 CatchActionMenuItem(
-                  value: current.access.isRoomOpen
-                      ? EventChatAction.close
-                      : EventChatAction.open,
-                  label: current.access.isRoomOpen
-                      ? context.l10n.eventChatClose
-                      : context.l10n.eventChatOpen,
+                  value: _EventChatMenuItem.access(action),
+                  label: _accessActionLabel(l, current.access, action),
                 ),
+            ],
+            onSelected: (item) {
+              final action = item.action;
+              if (action == null) {
+                context.pushNamed(
+                  Routes.eventProfileSharingScreen.name,
+                  pathParameters: {'eventId': widget.eventId},
+                  queryParameters: _routeQuery(context),
+                );
+              } else {
+                unawaited(_handleAccessAction(action, current.uid));
+              }
+            },
+          );
+    final manageActions = current == null
+        ? const <EventChatAction>[]
+        : _manageActions(current.access);
+    final manage = current == null || manageActions.isEmpty
+        ? null
+        : CatchActionMenu<EventChatAction>(
+            key: const ValueKey<String>('event-chat-manage'),
+            tooltip: l.eventChatTitle,
+            enabled: !current.busy,
+            items: [
+              for (final action in manageActions)
                 CatchActionMenuItem(
-                  value: EventChatAction.schedule,
-                  label: context.l10n.eventChatSchedule,
+                  value: action,
+                  label: _accessActionLabel(l, current.access, action),
+                  isDestructive: action == EventChatAction.archive,
                 ),
-                if (current.access.roomStatus == 'open' ||
-                    current.access.roomStatus == 'announcementsOnly')
-                  CatchActionMenuItem(
-                    value: EventChatAction.pause,
-                    label: context.l10n.eventChatPause,
-                  ),
-                if (current.access.roomStatus == 'open' ||
-                    current.access.roomStatus == 'paused')
-                  CatchActionMenuItem(
-                    value: EventChatAction.announcementsOnly,
-                    label: context.l10n.eventChatAnnouncementsOnly,
-                  ),
-                if (current.access.roomStatus == 'paused' ||
-                    current.access.roomStatus == 'announcementsOnly')
-                  CatchActionMenuItem(
-                    value: EventChatAction.resume,
-                    label: context.l10n.eventChatResume,
-                  ),
-                CatchActionMenuItem(
-                  value: EventChatAction.archive,
-                  label: context.l10n.eventChatArchive,
-                ),
-              ],
-              onSelected: (action) =>
-                  unawaited(_handleAccessAction(action, current.uid)),
-            ),
-          if (current != null && current.access.hasJoined)
-            CatchActionMenu<EventChatAction>(
-              tooltip: context.l10n.eventChatMemberActions,
-              enabled: !current.busy,
-              items: [
-                CatchActionMenuItem(
-                  value: EventChatAction.leave,
-                  label: context.l10n.eventChatLeave,
-                ),
-                CatchActionMenuItem(
-                  value: current.access.notificationsMuted
-                      ? EventChatAction.unmute
-                      : EventChatAction.mute,
-                  label: current.access.notificationsMuted
-                      ? context.l10n.eventChatUnmute
-                      : context.l10n.eventChatMute,
-                ),
-              ],
-              onSelected: (action) =>
-                  unawaited(_handleAccessAction(action, current.uid)),
-            ),
-        ],
-      ),
-      body: CatchRouteBody.fullBleed(
-        child: CatchAsyncBoundary<EventChatState>(
-          value: value,
-          retainDataOn: const {},
-          onRetry: () => unawaited(_controller.refresh()),
-          builder: (context, state) => EventChatPageBody(
-            state: state,
-            draft: _draft,
-            scrollController: _scroll,
-            now: DateTime.now(),
-            replyId: _replyId,
-            reactionId: _reactionId,
-            announcement: _announcement,
-            onAnnouncementChanged: (value) =>
-                setState(() => _announcement = value),
-            onSend: () => unawaited(_send(state.uid)),
-            onMessageAction: (message, action) =>
-                unawaited(_messageAction(state, message, action)),
-            onViewProfile: (uid) => context.pushNamed(
-              Routes.eventParticipantProfileScreen.name,
-              pathParameters: {
-                'eventId': widget.eventId,
-                'participantUid': uid,
-              },
-            ),
-            onLoadEarlier: () => unawaited(_controller.loadEarlier()),
-            onAction: (action) =>
-                unawaited(_handleAccessAction(action, state.uid)),
-            onReviewProfile: AppConfig.appRole.isHost
+            ],
+            onSelected: (action) =>
+                unawaited(_handleAccessAction(action, current.uid)),
+          );
+    final people = current?.access.canReadMessages == true
+        ? CatchIconAction.toolbar(
+            key: const ValueKey<String>('event-chat-participants'),
+            tooltip: l.eventChatParticipantsTitle,
+            icon: CatchIcons.people,
+            onPressed: current!.busy
                 ? null
-                : () => context.pushNamed(Routes.formProfilesScreen.name),
-            onReply: (id) => setState(() {
-              _replyId = id;
-              _reactionId = null;
-            }),
-            onShowReactions: (id) {
-              FocusManager.instance.primaryFocus?.unfocus();
-              setState(() => _reactionId = id);
-            },
-            onReaction: (message, reaction) {
-              setState(() => _reactionId = null);
-              unawaited(
-                _controller.react(message, reaction, reviewedUid: state.uid),
-              );
-            },
-          ),
+                : () => context.pushNamed(
+                    Routes.eventChatParticipantsScreen.name,
+                    pathParameters: {'eventId': widget.eventId},
+                    queryParameters: _routeQuery(context),
+                  ),
+          )
+        : null;
+    final title = current?.access.title ?? l.eventChatTitle;
+    final kicker = current == null
+        ? null
+        : eventChatScheduleLine(context, current.access);
+    final body = CatchAsyncBoundary<EventChatState>(
+      value: value,
+      retainDataOn: const {},
+      onRetry: () => unawaited(_controller.refresh()),
+      builder: (context, state) => EventChatPageBody(
+        state: state,
+        draft: _draft,
+        scrollController: _scroll,
+        now: DateTime.now(),
+        replyId: _replyId,
+        reactionId: _reactionId,
+        announcement: _announcement,
+        onAnnouncementChanged: (value) => setState(() => _announcement = value),
+        onSend: () => unawaited(_send(state.uid)),
+        onMessageAction: (message, action) =>
+            unawaited(_messageAction(state, message, action)),
+        onViewProfile: (uid) => context.pushNamed(
+          Routes.eventParticipantProfileScreen.name,
+          pathParameters: {'eventId': widget.eventId, 'participantUid': uid},
         ),
+        onLoadEarlier: () => unawaited(_controller.loadEarlier()),
+        onAction: (action) => unawaited(_handleAccessAction(action, state.uid)),
+        onReviewProfile: AppConfig.appRole.isHost
+            ? null
+            : () => context.pushNamed(Routes.formProfilesScreen.name),
+        onReply: (id) => setState(() {
+          _replyId = id;
+          _reactionId = null;
+        }),
+        onShowReactions: (id) {
+          FocusManager.instance.primaryFocus?.unfocus();
+          setState(() => _reactionId = id);
+        },
+        onReaction: (message, reaction) {
+          setState(() => _reactionId = null);
+          unawaited(
+            _controller.react(message, reaction, reviewedUid: state.uid),
+          );
+        },
+      ),
+    );
+
+    // Beside the inbox the pane header stands in for the top bar.
+    if (widget.embedded) {
+      final access = current?.access;
+      return CatchScreen(
+        key: const ValueKey<String>('event-chat-pane'),
+        bodyScrolls: false,
+        body: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            CatchPageBody(
+              child: CatchPaneHeader(
+                key: const ValueKey<String>('event-chat-pane-header'),
+                title: title,
+                kicker: l.eventChatGroupKicker,
+                note: kicker,
+                trailing: CatchStack(
+                  direction: CatchStackDirection.row,
+                  gap: CatchStackGap.g8,
+                  align: CatchStackAlign.center,
+                  children: [
+                    if (access != null)
+                      CatchButton(
+                        label: l.eventChatSeeEvent,
+                        variant: CatchButtonVariant.secondary,
+                        size: CatchButtonSize.sm,
+                        onPressed: () => context.pushNamed(
+                          Routes.dashboardEventDetailScreen.name,
+                          pathParameters: {
+                            'organizerId': access.organizerId,
+                            'eventId': access.eventId,
+                          },
+                        ),
+                      ),
+                    ?people,
+                    ?manage,
+                    ?menu,
+                  ],
+                ),
+              ),
+            ),
+            Expanded(child: body),
+          ],
+        ),
+      );
+    }
+
+    return CatchRoot(
+      child: CatchScreen(
+        key: const ValueKey<String>('event-chat-screen'),
+        bodyScrolls: false,
+        topBar: CatchTopBar(
+          variant: CatchTopBarVariant.tool,
+          title: title,
+          kicker: kicker,
+          back: const CatchTopBarBack(),
+          actions: [?people, ?manage, ?menu],
+        ),
+        body: body,
       ),
     );
   }
 }
 
-class EventChatPageBody extends StatelessWidget {
-  const EventChatPageBody({
-    super.key,
-    required this.state,
-    required this.draft,
-    required this.scrollController,
-    required this.now,
-    required this.replyId,
-    required this.reactionId,
-    this.announcement = false,
-    this.onAnnouncementChanged,
-    required this.onSend,
-    required this.onLoadEarlier,
-    required this.onAction,
-    required this.onReviewProfile,
-    required this.onReply,
-    required this.onShowReactions,
-    required this.onReaction,
-    this.onViewProfile,
-    this.onMessageAction,
-  });
-  final EventChatState state;
-  final TextEditingController draft;
-  final ScrollController scrollController;
-  final DateTime now;
-  final String? replyId, reactionId;
-  final bool announcement;
-  final ValueChanged<bool>? onAnnouncementChanged;
-  final VoidCallback onSend, onLoadEarlier;
-  final ValueChanged<String>? onViewProfile;
-  final void Function(EventChatMessage, EventChatSafetyAction)? onMessageAction;
-  final ValueChanged<EventChatAction> onAction;
-  final VoidCallback? onReviewProfile;
-  final ValueChanged<String?> onReply, onShowReactions;
-  final void Function(EventChatMessage, EventChatReaction?) onReaction;
+/// One entry in the group chat's menu: the viewer's event profile, or a
+/// change to the room or to their membership.
+@immutable
+class _EventChatMenuItem {
+  const _EventChatMenuItem.profile() : action = null;
+  const _EventChatMenuItem.access(EventChatAction this.action);
+
+  final EventChatAction? action;
+
   @override
-  Widget build(BuildContext context) {
-    final l = context.l10n;
-    final access = state.access;
-    final reply = state.messages
-        .where((m) => m.messageId == replyId && m.available)
-        .firstOrNull;
-    final reacting = state.messages
-        .where((m) => m.messageId == reactionId && m.available)
-        .firstOrNull;
-    final typing = state.typingAt(now).map((p) => p.displayName).join(', ');
-    if (!access.canReadMessages || !state.active) {
-      return CatchPageBody.screen(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            gapH24,
-            CatchLegacyText(
-              access.membershipUnavailable
-                  ? l.eventChatMembershipRemoved
-                  : !access.isRoomOpen
-                  ? l.eventChatNotOpen
-                  : l.eventChatJoinTitle,
-              variant: CatchLegacyTextVariant.displayXs,
-            ),
-            gapH16,
-            CatchLegacyText(
-              !access.isRoomOpen
-                  ? access.canManage
-                        ? l.eventChatHostSetup
-                        : l.eventChatGuestWaiting
-                  : l.eventChatJoinDisclosure,
-              variant: CatchLegacyTextVariant.bodyL,
-            ),
-            gapH24,
-            if (access.canManage &&
-                !access.isRoomOpen &&
-                access.roomStatus != 'archived')
-              CatchButton(
-                label: l.eventChatOpen,
-                fullWidth: true,
-                status: state.busy
-                    ? CatchButtonStatus.loading
-                    : CatchButtonStatus.idle,
-                onPressed: state.busy
-                    ? null
-                    : () => onAction(EventChatAction.open),
-              ),
-            if (access.profileClaimRequired) ...[
-              gapH24,
-              CatchLegacyText(
-                l.eventChatProfileRequired,
-                variant: CatchLegacyTextVariant.sectionTitle,
-              ),
-              gapH8,
-              CatchLegacyText(
-                onReviewProfile == null
-                    ? l.eventChatProfileHostHelp
-                    : l.eventChatProfileHelp,
-                variant: CatchLegacyTextVariant.bodyL,
-              ),
-              if (onReviewProfile != null) ...[
-                gapH16,
-                CatchButton(
-                  label: l.eventChatReviewProfile,
-                  fullWidth: true,
-                  variant: CatchButtonVariant.secondary,
-                  onPressed: onReviewProfile,
-                ),
-              ],
-            ] else if (access.canJoin) ...[
-              CatchButton(
-                label: l.eventChatJoin,
-                fullWidth: true,
-                status: state.busy
-                    ? CatchButtonStatus.loading
-                    : CatchButtonStatus.idle,
-                onPressed: state.busy
-                    ? null
-                    : () => onAction(EventChatAction.join),
-              ),
-            ],
-          ],
-        ),
-      );
+  bool operator ==(Object other) =>
+      other is _EventChatMenuItem && other.action == action;
+
+  @override
+  int get hashCode => action.hashCode;
+}
+
+/// The member's own moves: leave, and mute or unmute.
+List<EventChatAction> _memberActions(EventChatAccess access) => [
+  if (access.hasJoined) ...[
+    EventChatAction.leave,
+    access.notificationsMuted ? EventChatAction.unmute : EventChatAction.mute,
+  ],
+];
+
+/// A host's moves on the room, at most five at once: open or close,
+/// schedule, pause, announcements only or resume, and archive.
+List<EventChatAction> _manageActions(EventChatAccess access) => [
+  if (access.canManage && access.roomStatus != 'archived') ...[
+    access.isRoomOpen ? EventChatAction.close : EventChatAction.open,
+    EventChatAction.schedule,
+    if (access.roomStatus == 'open' || access.roomStatus == 'announcementsOnly')
+      EventChatAction.pause,
+    if (access.roomStatus == 'open' || access.roomStatus == 'paused')
+      EventChatAction.announcementsOnly,
+    if (access.roomStatus == 'paused' ||
+        access.roomStatus == 'announcementsOnly')
+      EventChatAction.resume,
+    EventChatAction.archive,
+  ],
+];
+
+String _accessActionLabel(
+  AppLocalizations l,
+  EventChatAccess access,
+  EventChatAction action,
+) => switch (action) {
+  EventChatAction.leave => l.eventChatLeave,
+  EventChatAction.mute => l.eventChatMute,
+  EventChatAction.unmute => l.eventChatUnmute,
+  EventChatAction.open => l.eventChatOpen,
+  EventChatAction.close => l.eventChatClose,
+  EventChatAction.schedule => l.eventChatSchedule,
+  EventChatAction.pause => l.eventChatPause,
+  EventChatAction.announcementsOnly => l.eventChatAnnouncementsOnly,
+  EventChatAction.resume => l.eventChatResume,
+  EventChatAction.archive => l.eventChatArchive,
+  EventChatAction.join => l.eventChatJoin,
+};
+
+/// The room's schedule for the top bar: when it opens, how long it stays
+/// open, or that it is read-only now.
+String? eventChatScheduleLine(BuildContext context, EventChatAccess access) {
+  final l = context.l10n;
+  final opensAt = access.opensAtMillis;
+  final closesAt = access.closesAtMillis;
+  String day(int millis) => AppTimeFormatters.weekdayDayMonth(
+    DateTime.fromMillisecondsSinceEpoch(millis),
+  );
+  if (!access.isRoomOpen) {
+    if (access.roomStatus == 'closed' || access.roomStatus == 'archived') {
+      return l.eventChatReadOnlyKicker;
     }
-    return Column(
-      children: [
-        Expanded(
-          child: state.messages.isEmpty
-              ? Center(
-                  child: Padding(
-                    padding: CatchInsets.contentRelaxed,
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        CatchLegacyText(
-                          l.eventChatEmptyTitle,
-                          variant: CatchLegacyTextVariant.displayXs,
-                        ),
-                        gapH12,
-                        CatchLegacyText(
-                          l.eventChatEmptyBody,
-                          textAlign: TextAlign.center,
-                          variant: CatchLegacyTextVariant.bodyL,
-                        ),
-                      ],
-                    ),
-                  ),
-                )
-              : ListView.builder(
-                  controller: scrollController,
-                  reverse: true,
-                  padding: CatchInsets.content,
-                  itemCount:
-                      state.messages.length +
-                      (state.nextBeforeSequence == null ? 0 : 1),
-                  itemBuilder: (context, index) {
-                    if (index == state.messages.length) {
-                      return CatchButton(
-                        label: l.eventChatEarlier,
-                        variant: CatchButtonVariant.quiet,
-                        onPressed: state.busy ? null : onLoadEarlier,
-                      );
-                    }
-                    final message = state.messages[index];
-                    return Padding(
-                      key: ValueKey(message.messageId),
-                      padding: CatchInsets.chatBubbleGroupEnd,
-                      child: EventChatMessageTile(
-                        message: message,
-                        isMe: message.senderUid == state.uid,
-                        enabled: state.canSend,
-                        safetyEnabled:
-                            state.active &&
-                            access.canReadMessages &&
-                            !state.busy,
-                        onReport:
-                            onMessageAction != null &&
-                                message.senderUid != state.uid
-                            ? () => onMessageAction!(
-                                message,
-                                EventChatSafetyAction.report,
-                              )
-                            : null,
-                        onBlock:
-                            onMessageAction != null &&
-                                message.senderUid != state.uid
-                            ? () => onMessageAction!(
-                                message,
-                                EventChatSafetyAction.block,
-                              )
-                            : null,
-                        onRemove:
-                            onMessageAction != null &&
-                                (message.senderUid == state.uid ||
-                                    access.canManage)
-                            ? () => onMessageAction!(
-                                message,
-                                EventChatSafetyAction.remove,
-                              )
-                            : null,
-                        onReply: () => onReply(message.messageId),
-                        onViewProfile:
-                            message.senderUid == null || onViewProfile == null
-                            ? null
-                            : () => onViewProfile!(message.senderUid!),
-                        onReact: () => onShowReactions(message.messageId),
-                        onReaction: (reaction) => onReaction(message, reaction),
-                      ),
-                    );
-                  },
-                ),
-        ),
-        if (typing.isNotEmpty)
-          Padding(
-            padding: CatchInsets.contentHorizontal,
-            child: CatchLegacyText(
-              l.eventChatTyping(names: typing),
-              variant: CatchLegacyTextVariant.supporting,
-            ),
-          ),
-        if (reacting != null && state.canSend)
-          EventChatReactionSection(
-            selected: reacting.myReaction,
-            onClose: () => onShowReactions(null),
-            onSelected: (reaction) => onReaction(reacting, reaction),
-          ),
-        if (replyId != null && reacting == null && state.canSend)
-          Padding(
-            padding: CatchInsets.contentHorizontal,
-            child: Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      CatchLegacyText(
-                        reply == null
-                            ? l.eventChatUnavailable
-                            : l.eventChatReplyingTo(
-                                name: reply.senderName ?? '',
-                              ),
-                        variant: CatchLegacyTextVariant.supporting,
-                      ),
-                      if (reply != null)
-                        CatchLegacyText(
-                          reply.text ?? '',
-                          maxLines: 2,
-                          variant: CatchLegacyTextVariant.bodyM,
-                        ),
-                    ],
-                  ),
-                ),
-                CatchIconAction(
-                  tooltip: l.eventChatClearReply,
-                  onPressed: () => onReply(null),
-                  child: Icon(CatchIcons.closeRounded),
-                ),
-              ],
-            ),
-          ),
-        if (!access.canPostMessages)
-          Padding(
-            padding: CatchInsets.contentHorizontal,
-            child: CatchLegacyText(
-              access.announcementsOnly
-                  ? l.eventChatAnnouncementsReadOnly
-                  : l.eventChatReadOnly,
-              variant: CatchLegacyTextVariant.supporting,
-            ),
-          ),
-        if (reacting == null &&
-            access.canPostMessages &&
-            access.canManage &&
-            access.roomStatus == 'open')
-          Padding(
-            padding: CatchInsets.contentHorizontal,
-            child: CatchFieldLanes.single(
-              child: CatchField.toggle(
-                copy: catchFieldCopy(l),
-                title: l.eventChatAnnouncement,
-                value: announcement,
-                contractExemption:
-                    'The callable validates announcement authority and mode.',
-                onChanged: onAnnouncementChanged,
-              ),
-            ),
-          ),
-        if (reacting == null && access.canPostMessages)
-          ChatInput(
-            controller: draft,
-            sending: state.busy,
-            showImageButton: false,
-            contract: CatchContractConstraints
-                .sendEventChatMessageCallablePayloadText,
-            disabledReason: replyId != null && reply == null
-                ? l.eventChatUnavailable
-                : null,
-            onSend: onSend,
-          ),
-      ],
-    );
+    return opensAt == null ? null : l.eventChatOpensOn(date: day(opensAt));
   }
+  return closesAt == null ? null : l.eventChatOpenUntil(date: day(closesAt));
 }
