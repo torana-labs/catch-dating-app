@@ -7,9 +7,9 @@
       "file": "lib/explore/presentation/explore_screen.dart",
       "symbol": "_ExploreScreenState",
       "family": "root",
-      "expression": "CatchRootScreenScaffold.withPrimaryRail",
-      "bodyGeometry": "full-bleed",
-      "topEdge": "header-owned"
+      "expression": "CatchScreen",
+      "bodyGeometry": "standard",
+      "topEdge": "safe-area"
     },
     {
       "routes": [
@@ -17,11 +17,11 @@
       ],
       "file": "lib/explore/presentation/explore_map_screen.dart",
       "symbol": "_ExploreMapScreenState",
-      "family": "immersive",
-      "expression": "CatchScaffold.workspace",
+      "family": "pushed-route",
+      "expression": "CatchScreen",
       "bodyGeometry": "full-bleed",
-      "topEdge": "body-owned"
+      "topEdge": "safe-area"
     }
   ],
-  "reason": "Explore declares separate canonical list-root and immersive-map owners."
+  "reason": "Explore draws the system CatchScreen frame as its tab root, with the tab-home top bar; the map is a pushed CatchScreen whose tool top bar sits over a full-bleed map."
 }

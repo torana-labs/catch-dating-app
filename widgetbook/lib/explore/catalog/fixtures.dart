@@ -3,7 +3,7 @@ import 'package:catch_dating_app/contexts/events/domain/event.dart';
 import 'package:catch_dating_app/contexts/events/domain/event_policy.dart';
 import 'package:catch_dating_app/contexts/organizers/domain/organizer.dart';
 import 'package:catch_dating_app/contexts/profiles/domain/user_profile.dart';
-import 'package:catch_dating_app/explore/presentation/explore_chrome_state.dart';
+import 'package:catch_dating_app/explore/presentation/explore_state.dart';
 import 'package:catch_dating_app/explore/presentation/explore_feed_view_model.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_kernel/city_data.dart';
@@ -18,6 +18,7 @@ const widgetbookExploreMumbai = CityData(
   label: 'Mumbai',
   latitude: 19.076,
   longitude: 72.8777,
+  lifecycle: 'live',
 );
 
 const widgetbookExploreDelhi = CityData(
@@ -25,6 +26,7 @@ const widgetbookExploreDelhi = CityData(
   label: 'Delhi',
   latitude: 28.7041,
   longitude: 77.1025,
+  lifecycle: 'waitlist',
 );
 
 ExploreCityPickerState widgetbookExploreCityPickerState({

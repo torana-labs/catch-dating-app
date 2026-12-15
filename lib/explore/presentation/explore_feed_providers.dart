@@ -1,19 +1,17 @@
 import 'package:catch_dating_app/contexts/account/data/auth_repository.dart';
 import 'package:catch_dating_app/contexts/bookings/data/event_participation_repository.dart';
-import 'package:catch_dating_app/contexts/bookings/data/guest_event_cards_repository.dart';
 import 'package:catch_dating_app/contexts/bookings/domain/event_participation.dart';
 import 'package:catch_dating_app/contexts/bookings/domain/viewer_event_availability.dart';
 import 'package:catch_dating_app/contexts/discovery/data/event_discovery_repository.dart';
 import 'package:catch_dating_app/contexts/discovery/data/explore_recommendations_repository.dart';
 import 'package:catch_dating_app/contexts/discovery/data/explore_search_repository.dart';
 import 'package:catch_dating_app/contexts/discovery/data/saved_event_repository.dart';
-import 'package:catch_dating_app/contexts/discovery/domain/explore_event_recommendation.dart';
 import 'package:catch_dating_app/contexts/discovery/domain/saved_event.dart';
 import 'package:catch_dating_app/contexts/events/data/external_event_repository.dart';
 import 'package:catch_dating_app/contexts/events/domain/event.dart';
 import 'package:catch_dating_app/contexts/events/domain/event_policy.dart';
 import 'package:catch_dating_app/contexts/events/domain/external_event.dart';
-import 'package:catch_dating_app/contexts/events/domain/guest_event_card.dart';
+import 'package:catch_dating_app/contexts/events/parts/event_catch_format.dart';
 import 'package:catch_dating_app/contexts/organizers/data/organizer_follow_repository.dart';
 import 'package:catch_dating_app/contexts/organizers/domain/organizer.dart';
 import 'package:catch_dating_app/contexts/profiles/data/user_profile_repository.dart';
@@ -72,7 +70,7 @@ AsyncValue<String?> exploreViewerCohortId(Ref ref) {
   return AsyncData(cohortId);
 }
 
-// provider-graph: high-fan-out:exploreFeedViewModelProvider watch -- The eighteen dependencies are a cohesive discovery aggregate spanning filters, viewer eligibility, memberships, participations, saves, internal and external supply, search, and club names. Splitting now would duplicate partial-loading and precedence logic; revisit if a second route needs a stable subset or fan-out rises above twenty.
+// provider-graph: high-fan-out:exploreFeedViewModelProvider watch -- The dependencies are a cohesive discovery aggregate spanning the window, viewer eligibility, follows, participations, saves, internal and external supply and search. Splitting now would duplicate partial-loading and precedence logic; revisit if a second route needs a stable subset.
 @riverpod
 AsyncValue<ExploreFeedViewModel> exploreFeedViewModel(Ref ref) {
   final city = ref.watch(selectedExploreCityProvider);
@@ -80,22 +78,12 @@ AsyncValue<ExploreFeedViewModel> exploreFeedViewModel(Ref ref) {
   final filters = ref.watch(exploreFiltersProvider);
   final uidAsync = ref.watch(uidProvider);
   final now = ref.watch(exploreDiscoveryReferenceNowProvider);
-  final selectedTimeWindow = exploreTimeWindowFor(filters.timeFilter, now);
-  final queryTimeWindow =
-      isExploreDateStripFilter(filters.timeFilter) &&
-          filters.timeFilter != ExploreTimeFilter.anytime
-      ? exploreDateStripQueryWindow(now)
-      : selectedTimeWindow;
+  final selectedWindow = exploreTimeWindowFor(filters.timeFilter, now);
+  final queryWindow = exploreQueryWindowFor(filters.timeFilter, now);
   final activityKindFilter = _activityKindForFilter(filters.activityTag);
   final distanceFilterKm = exploreDistanceFilterKm(filters.distanceFilter);
   final normalizedQuery = query.trim().toLowerCase();
-  final deviceLocationAsync = distanceFilterKm == null
-      ? const AsyncData<LocationCoordinate?>(null)
-      : ref.watch(deviceLocationProvider);
   final uidState = catchAsyncStateFromAsyncValue(uidAsync);
-  final deviceLocationState = catchAsyncStateFromAsyncValue(
-    deviceLocationAsync,
-  );
   // Server search keys off the debounced query so typing doesn't fire a
   // Cloud Function call per keystroke. Local substring matching below uses
   // the live `normalizedQuery`, so the feed stays responsive while it settles.
@@ -111,8 +99,13 @@ AsyncValue<ExploreFeedViewModel> exploreFeedViewModel(Ref ref) {
             cityName: city.effectiveMarketId,
           ),
         );
-
   final searchState = catchAsyncStateFromAsyncValue(searchAsync);
+  final deviceLocationAsync = distanceFilterKm == null
+      ? const AsyncData<LocationCoordinate?>(null)
+      : ref.watch(deviceLocationProvider);
+  final deviceLocationState = catchAsyncStateFromAsyncValue(
+    deviceLocationAsync,
+  );
 
   if (uidState.isLoading || deviceLocationState.isLoading) {
     return const AsyncLoading();
@@ -164,54 +157,32 @@ AsyncValue<ExploreFeedViewModel> exploreFeedViewModel(Ref ref) {
     savedEventEdgesAsync,
   );
 
-  if (userProfileState.isLoading ||
-      viewerCohortIdState.isLoading ||
-      followedOrganizerIdsState.isLoading ||
-      participationsState.isLoading ||
-      savedEventEdgesState.isLoading) {
-    return const AsyncLoading();
-  }
-  if (viewerCohortIdState.hasError) {
-    return AsyncError(
-      viewerCohortIdState.error!,
-      viewerCohortIdState.stackTrace ?? StackTrace.current,
-    );
-  }
-  if (userProfileState.hasError) {
-    return AsyncError(
-      userProfileState.error!,
-      userProfileState.stackTrace ?? StackTrace.current,
-    );
-  }
-  if (followedOrganizerIdsState.hasError) {
-    return AsyncError(
-      followedOrganizerIdsState.error!,
-      followedOrganizerIdsState.stackTrace ?? StackTrace.current,
-    );
-  }
-  if (participationsState.hasError) {
-    return AsyncError(
-      participationsState.error!,
-      participationsState.stackTrace ?? StackTrace.current,
-    );
-  }
-  if (savedEventEdgesState.hasError) {
-    return AsyncError(
-      savedEventEdgesState.error!,
-      savedEventEdgesState.stackTrace ?? StackTrace.current,
-    );
+  final reads = [
+    userProfileState,
+    viewerCohortIdState,
+    followedOrganizerIdsState,
+    participationsState,
+    savedEventEdgesState,
+  ];
+  if (reads.any((read) => read.isLoading)) return const AsyncLoading();
+  for (final read in reads) {
+    if (read.hasError) {
+      return AsyncError(read.error!, read.stackTrace ?? StackTrace.current);
+    }
   }
 
   final followedOrganizerIds = followedOrganizerIdsState.value ?? <String>{};
-  final membershipOrganizerIds = followedOrganizerIds;
   final userProfile = userProfileState.value;
   final viewerCohortId = viewerCohortIdState.value;
 
+  // The window is read whole for every format, so picking a format filters
+  // what is already loaded instead of reading again. The Filters sheet's
+  // activity and distance narrow the read itself.
   final windowRequest = ExploreDiscoveryWindowRequest(
     internalQuery: EventDiscoveryQuery.forCity(
       marketId: city.effectiveMarketId,
-      startAt: queryTimeWindow?.start ?? now,
-      endBefore: queryTimeWindow?.end,
+      startAt: queryWindow.start,
+      endBefore: queryWindow.end,
       activityKinds: [?activityKindFilter],
       center: deviceLocationState.value,
       maxDistanceKm: distanceFilterKm,
@@ -219,20 +190,15 @@ AsyncValue<ExploreFeedViewModel> exploreFeedViewModel(Ref ref) {
     ),
     externalQuery: ExternalEventDiscoveryQuery.forCity(
       citySlug: city.effectiveSlug,
-      startAt: queryTimeWindow?.start ?? now,
-      endBefore: queryTimeWindow?.end,
+      startAt: queryWindow.start,
+      endBefore: queryWindow.end,
       activityKinds: [?activityKindFilter],
     ),
   );
-  final discoveryWindowAsync = ref.watch(
-    exploreDiscoveryWindowProvider(windowRequest),
-  );
   final discoveryWindowState = catchAsyncStateFromAsyncValue(
-    discoveryWindowAsync,
+    ref.watch(exploreDiscoveryWindowProvider(windowRequest)),
   );
-  if (discoveryWindowState.isLoading) {
-    return const AsyncLoading();
-  }
+  if (discoveryWindowState.isLoading) return const AsyncLoading();
   if (discoveryWindowState.hasError) {
     return AsyncError(
       discoveryWindowState.error!,
@@ -313,239 +279,105 @@ AsyncValue<ExploreFeedViewModel> exploreFeedViewModel(Ref ref) {
   for (final event in searchEventsState.value ?? const <Event>[]) {
     eventsById[event.id] = event;
   }
+  final format = filters.format;
   final deviceLocation = deviceLocationState.value;
-  final allItems = eventsById.values
-      .where((event) => event.isUpcomingAt(now))
-      .map((event) {
-        // The organizer comes from the summary the event carries; an event
-        // without one reads as a hidden organizer and is not listed.
-        final organizer = exploreOrganizerOf(event);
-        final participation = participationByEventId[event.id];
-        final isSignedUpSyntheticFixture =
-            event.synthetic &&
-            participation?.status == EventParticipationStatus.signedUp;
-        if (event.synthetic && !isSignedUpSyntheticFixture) {
-          return null;
-        }
-        if (organizer == null ||
-            (!organizer.isPubliclyBrowseable && !isSignedUpSyntheticFixture)) {
-          return null;
-        }
-        final isOrganizerMember = membershipOrganizerIds.contains(
-          event.organizerId,
-        );
-        final distanceFromUserKm = _distanceFromUserKm(
-          event: event,
-          deviceLocation: deviceLocation,
-        );
-        return ExploreEventItem(
-          event: event,
-          organizer: organizer,
-          availability: resolveViewerEventAvailability(
-            event: event,
-            userProfile: userProfile,
-            participation: participationByEventId[event.id],
-            isSaved: savedEventIds.contains(event.id),
-            isOrganizerMember: isOrganizerMember,
-            now: now,
-          ),
-          isJoinedOrganizerMember: isOrganizerMember,
-          isFollowedOrganizerSignal: followedOrganizerIds.contains(
-            event.organizerId,
-          ),
-          distanceFromUserKm: distanceFromUserKm,
-        );
-      })
-      .nonNulls
-      .where(
-        (item) => _matchesOrganizerScopeFilters(
-          organizer: item.organizer,
-          filters: filters,
-          joinedOrganizerIds: membershipOrganizerIds,
-          activityKindFilter: activityKindFilter,
-        ),
-      )
-      .where((item) => _matchesDistanceFilter(item, distanceFilterKm))
-      .where(
-        (item) => _matchesSearch(
-          item,
-          normalizedQuery,
-          serverEventIds: serverEventIds,
-          serverOrganizerIds: serverOrganizerIds,
-        ),
-      )
-      .toList();
   final items =
-      allItems
-          .where((item) => _matchesEventTimeFilters(item.event, filters, now))
-          .toList()
-        ..sort((a, b) => a.event.startTime.compareTo(b.event.startTime));
-  final allExternalItems = discoveryWindow.externalEvents
-      .where((event) => event.isUpcomingAt(now))
-      .map((event) {
-        return ExploreExternalEventItem(
-          event: event,
-          distanceFromUserKm: _externalDistanceFromUserKm(
-            event: event,
-            deviceLocation: deviceLocation,
-          ),
-        );
-      })
-      .where((item) => _matchesExternalDistanceFilter(item, distanceFilterKm))
-      .where((item) => _matchesExternalSearch(item, normalizedQuery))
-      .toList();
-  final externalItems =
-      allExternalItems
+      eventsById.values
           .where(
-            (item) =>
-                _matchesExternalEventTimeFilters(item.event, filters, now),
+            (event) =>
+                event.isUpcomingAt(now) &&
+                selectedWindow.contains(event.startTime) &&
+                (format == null ||
+                    catchFormatForActivity(event.activityKind) == format),
+          )
+          .map((event) {
+            // The organizer comes from the summary the event carries; an
+            // event without one reads as a hidden organizer and is not
+            // listed.
+            final organizer = exploreOrganizerOf(event);
+            final participation = participationByEventId[event.id];
+            final isSignedUpSyntheticFixture =
+                event.synthetic &&
+                participation?.status == EventParticipationStatus.signedUp;
+            if (event.synthetic && !isSignedUpSyntheticFixture) return null;
+            if (organizer == null ||
+                (!organizer.isPubliclyBrowseable &&
+                    !isSignedUpSyntheticFixture)) {
+              return null;
+            }
+            final isOrganizerMember = followedOrganizerIds.contains(
+              event.organizerId,
+            );
+            return ExploreEventItem(
+              event: event,
+              organizer: organizer,
+              availability: resolveViewerEventAvailability(
+                event: event,
+                userProfile: userProfile,
+                participation: participation,
+                isSaved: savedEventIds.contains(event.id),
+                isOrganizerMember: isOrganizerMember,
+                now: now,
+              ),
+              isJoinedOrganizerMember: isOrganizerMember,
+              distanceFromUserKm: _distanceFromUserKm(
+                event: event,
+                deviceLocation: deviceLocation,
+              ),
+            );
+          })
+          .nonNulls
+          .where(
+            (item) => _matchesOrganizerScopeFilters(
+              organizer: item.organizer,
+              filters: filters,
+              joinedOrganizerIds: followedOrganizerIds,
+              activityKindFilter: activityKindFilter,
+            ),
+          )
+          .where((item) => _matchesDistanceFilter(item, distanceFilterKm))
+          .where(
+            (item) => _matchesSearch(
+              item,
+              normalizedQuery,
+              serverEventIds: serverEventIds,
+              serverOrganizerIds: serverOrganizerIds,
+            ),
           )
           .toList()
         ..sort((a, b) => a.event.startTime.compareTo(b.event.startTime));
-  final dateSupplyCounts = _exploreDateSupplyCounts(
-    internalItems: allItems,
-    externalItems: allExternalItems,
-    now: now,
-  );
+  final externalItems =
+      discoveryWindow.externalEvents
+          .where(
+            (event) =>
+                event.isUpcomingAt(now) &&
+                selectedWindow.contains(event.startTime) &&
+                (format == null ||
+                    catchFormatForActivity(event.activityKind) == format),
+          )
+          .map(
+            (event) => ExploreExternalEventItem(
+              event: event,
+              distanceFromUserKm: _externalDistanceFromUserKm(
+                event: event,
+                deviceLocation: deviceLocation,
+              ),
+            ),
+          )
+          .where(
+            (item) => _matchesExternalDistanceFilter(item, distanceFilterKm),
+          )
+          .where((item) => _matchesExternalSearch(item, normalizedQuery))
+          .toList()
+        ..sort((a, b) => a.event.startTime.compareTo(b.event.startTime));
 
   return AsyncData(
     ExploreFeedViewModel(
       items: List.unmodifiable(items),
-      featuredEventId: selectExploreFeaturedEventId(
-        items: items,
-        viewer: userProfile,
-        signedUpEventIds: {
-          for (final participation
-              in participationsState.value ?? const <EventParticipation>[])
-            if (participation.status == EventParticipationStatus.signedUp)
-              participation.eventId,
-        },
-        now: now,
-      ),
       externalItems: List.unmodifiable(externalItems),
-      dateSupplyCounts: dateSupplyCounts,
       isExhaustive: discoveryWindow.isExhaustive,
       isLoadingMore: discoveryWindow.isLoadingMore,
       windowRequest: windowRequest,
-    ),
-  );
-}
-
-Map<ExploreTimeFilter, int> _exploreDateSupplyCounts({
-  required List<ExploreEventItem> internalItems,
-  required List<ExploreExternalEventItem> externalItems,
-  required DateTime now,
-}) {
-  final starts = <DateTime>[
-    for (final item in internalItems) item.event.startTime,
-    for (final item in externalItems) item.event.startTime,
-  ];
-  return Map.unmodifiable({
-    for (final filter in displayedExploreDateFilters)
-      filter: filter == ExploreTimeFilter.anytime
-          ? starts.length
-          : starts
-                .where(
-                  (start) => exploreTimeWindowFor(filter, now)!.contains(start),
-                )
-                .length,
-  });
-}
-
-@riverpod
-AsyncValue<List<ExploreEventRecommendation>> exploreRecommendations(Ref ref) {
-  final uidAsync = ref.watch(uidProvider);
-  final followedOrganizerIdsAsync = ref.watch(
-    currentUserFollowedOrganizerIdsProvider,
-  );
-  final uidState = catchAsyncStateFromAsyncValue(uidAsync);
-  final followedOrganizerIdsState = catchAsyncStateFromAsyncValue(
-    followedOrganizerIdsAsync,
-  );
-  if (uidState.isLoading || followedOrganizerIdsState.isLoading) {
-    return const AsyncLoading();
-  }
-  if (uidState.hasError) {
-    return AsyncError(
-      uidState.error!,
-      uidState.stackTrace ?? StackTrace.current,
-    );
-  }
-  if (followedOrganizerIdsState.hasError) {
-    return AsyncError(
-      followedOrganizerIdsState.error!,
-      followedOrganizerIdsState.stackTrace ?? StackTrace.current,
-    );
-  }
-
-  final uid = uidState.value;
-  final followedOrganizerIds = followedOrganizerIdsState.value ?? <String>{};
-  if (uid == null || followedOrganizerIds.isEmpty) {
-    return const AsyncData(<ExploreEventRecommendation>[]);
-  }
-
-  final userAsync = ref.watch(watchUserProfileProvider);
-  // The guest's own event cards are enough for the time-of-day signal.
-  final signedUpEventsAsync = ref.watch(watchSignedUpEventCardsProvider(uid));
-  final attendedEventsAsync = ref.watch(watchAttendedEventCardsProvider(uid));
-  final candidatesAsync = ref.watch(
-    exploreRecommendedEventsProvider(
-      ExploreRecommendationsQuery(
-        userId: uid,
-        followedOrganizerIds: followedOrganizerIds,
-      ),
-    ),
-  );
-  final userState = catchAsyncStateFromAsyncValue(userAsync);
-  final signedUpEventsState = catchAsyncStateFromAsyncValue(
-    signedUpEventsAsync,
-  );
-  final attendedEventsState = catchAsyncStateFromAsyncValue(
-    attendedEventsAsync,
-  );
-  final candidatesState = catchAsyncStateFromAsyncValue(candidatesAsync);
-  if (userState.isLoading ||
-      signedUpEventsState.isLoading ||
-      attendedEventsState.isLoading ||
-      candidatesState.isLoading) {
-    return const AsyncLoading();
-  }
-  if (userState.hasError) {
-    return AsyncError(
-      userState.error!,
-      userState.stackTrace ?? StackTrace.current,
-    );
-  }
-  if (signedUpEventsState.hasError) {
-    return AsyncError(
-      signedUpEventsState.error!,
-      signedUpEventsState.stackTrace ?? StackTrace.current,
-    );
-  }
-  if (attendedEventsState.hasError) {
-    return AsyncError(
-      attendedEventsState.error!,
-      attendedEventsState.stackTrace ?? StackTrace.current,
-    );
-  }
-  if (candidatesState.hasError) {
-    return AsyncError(
-      candidatesState.error!,
-      candidatesState.stackTrace ?? StackTrace.current,
-    );
-  }
-
-  final signedUpEvents = signedUpEventsState.value ?? const <GuestEventCard>[];
-  return AsyncData(
-    rankExploreEventRecommendations(
-      candidates:
-          candidatesState.value ??
-          const <ExploreEventRecommendationCandidate>[],
-      signedUpEventIds: signedUpEvents.map((event) => event.eventId).toSet(),
-      attendedEvents: attendedEventsState.value ?? const <GuestEventCard>[],
-      signedUpEvents: signedUpEvents,
-      viewer: userState.value,
-      now: ref.watch(exploreDiscoveryReferenceNowProvider),
     ),
   );
 }
@@ -564,24 +396,6 @@ bool _matchesOrganizerScopeFilters({
     joinedOrganizerIds: joinedOrganizerIds,
     activityHandledByEventFilter: activityKindFilter != null,
   );
-}
-
-bool _matchesEventTimeFilters(
-  Event event,
-  ExploreFilterSelection filters,
-  DateTime now,
-) {
-  final window = exploreTimeWindowFor(filters.timeFilter, now);
-  return window == null || window.contains(event.startTime);
-}
-
-bool _matchesExternalEventTimeFilters(
-  ExternalEvent event,
-  ExploreFilterSelection filters,
-  DateTime now,
-) {
-  final window = exploreTimeWindowFor(filters.timeFilter, now);
-  return window == null || window.contains(event.startTime);
 }
 
 bool _matchesDistanceFilter(ExploreEventItem item, double? maxKm) {

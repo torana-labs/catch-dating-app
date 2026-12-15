@@ -43,18 +43,7 @@ final memberEventDiscoveryCapture = ScreenCaptureEntry(
     exploreFeedViewModelProvider.overrideWithValue(
       AsyncData(
         ExploreFeedViewModel(
-          items: [memberDiscoveryItems.first],
-          featuredEventId: memberDiscoveryItems.first.event.id,
-          dateSupplyCounts: {
-            ExploreTimeFilter.tonight: 1,
-            ExploreTimeFilter.tomorrow: 1,
-            ExploreTimeFilter.dayTwo: 1,
-            ExploreTimeFilter.dayThree: 0,
-            ExploreTimeFilter.dayFour: 1,
-            ExploreTimeFilter.dayFive: 0,
-            ExploreTimeFilter.daySix: 1,
-            ExploreTimeFilter.anytime: memberDiscoveryItems.length,
-          },
+          items: memberDiscoveryItems,
         ),
       ),
     ),

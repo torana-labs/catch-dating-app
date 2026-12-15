@@ -301,18 +301,18 @@ final class DebouncedExploreSearchQueryProvider
 String _$debouncedExploreSearchQueryHash() =>
     r'0be4e553c01c500a1440750e22e28e250d3b37d3';
 
-/// Session lifetime: filters are browse state shared by the Explore list, map
-/// and feed view models, and the next account starts from the defaults.
+/// Session lifetime: filters are browse state shared by the Explore list and
+/// map, and the next account starts from the defaults.
 
 @ProviderFor(ExploreFilters)
 final exploreFiltersProvider = ExploreFiltersProvider._();
 
-/// Session lifetime: filters are browse state shared by the Explore list, map
-/// and feed view models, and the next account starts from the defaults.
+/// Session lifetime: filters are browse state shared by the Explore list and
+/// map, and the next account starts from the defaults.
 final class ExploreFiltersProvider
     extends $NotifierProvider<ExploreFilters, ExploreFilterSelection> {
-  /// Session lifetime: filters are browse state shared by the Explore list, map
-  /// and feed view models, and the next account starts from the defaults.
+  /// Session lifetime: filters are browse state shared by the Explore list and
+  /// map, and the next account starts from the defaults.
   ExploreFiltersProvider._()
     : super(
         from: null,
@@ -340,10 +340,10 @@ final class ExploreFiltersProvider
   }
 }
 
-String _$exploreFiltersHash() => r'67382fa2afd68ea58db857b0756950d033516a82';
+String _$exploreFiltersHash() => r'e04d1d77a7174eb2c94c3a7dfc2e05513f96f235';
 
-/// Session lifetime: filters are browse state shared by the Explore list, map
-/// and feed view models, and the next account starts from the defaults.
+/// Session lifetime: filters are browse state shared by the Explore list and
+/// map, and the next account starts from the defaults.
 
 abstract class _$ExploreFilters extends $Notifier<ExploreFilterSelection> {
   ExploreFilterSelection build();

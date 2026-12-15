@@ -20,7 +20,10 @@
     "explore_cross_paths_person",
     "explore_cross_paths_profile_preview",
     "explore_text_scale_2",
-    "explore_reduced_motion"
+    "explore_reduced_motion",
+    "explore_medium",
+    "explore_expanded",
+    "explore_launching_city"
   ],
-  "reason": "Explore discovery route captures now cover populated, signed-out inside the tab shell with its Continue with phone dock, signed-in joined clubs, worst-case bright cover contrast, loading, source error, feed error, offline, empty city, no-search, no-filter, active search, active filters, unclaimed host projection, Cross Paths person and profile-preview states, text-scale, and reduced-motion states."
+  "reason": "Explore discovery route captures cover the week feed, signed-out inside the tab shell, signed-in followed organisers, the cover-story contrast floor, loading, organiser source error, feed error, offline, empty city, no-search, filters with no results, active search, active filters, unclaimed host projection, Cross Paths person and profile-preview states, medium and expanded windows, a city launching soon, text-scale, and reduced-motion states."
 }

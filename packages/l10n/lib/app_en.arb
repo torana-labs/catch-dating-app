@@ -4339,71 +4339,8 @@
     "x-owner": "product",
     "x-surface": "events.shared.map_pin_tile"
   },
-  "exploreExploreMapScreenTooltipBackToExplore": "Back to Explore",
-  "@exploreExploreMapScreenTooltipBackToExplore": {
-    "description": "Product copy used by lib/explore/presentation/explore_map_screen.dart (tooltip).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "explore.presentation.explore_map_screen"
-  },
-  "exploreExploreScreenTooltipSavedEvents": "Saved events",
-  "@exploreExploreScreenTooltipSavedEvents": {
-    "description": "Product copy used by lib/explore/presentation/explore_screen.dart (tooltip).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "explore.presentation.explore_screen"
-  },
-  "exploreExploreScreenActionLoadMorePlans": "Load more plans",
-  "@exploreExploreScreenActionLoadMorePlans": {
-    "description": "Button that advances the cursor-paginated Explore discovery window.",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "explore.presentation.explore_screen"
-  },
-  "exploreExploreScreenTitleNoOrganizersMatchThis": "No organizers match this search",
-  "@exploreExploreScreenTitleNoOrganizersMatchThis": {
-    "description": "Product copy used by lib/explore/presentation/widgets/explore_screen_empty_state.dart (title).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "explore.presentation.explore_screen"
-  },
-  "exploreExploreScreenMessageClearTheSearchOr": "Clear the search or filters to bring nearby organizers back into view.",
-  "@exploreExploreScreenMessageClearTheSearchOr": {
-    "description": "Product copy used by lib/explore/presentation/widgets/explore_screen_empty_state.dart (message).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "explore.presentation.explore_screen"
-  },
-  "exploreExploreScreenMessageTryAnotherOrganizerNeighborhood": "Try another organizer, neighborhood, host, or tag.",
-  "@exploreExploreScreenMessageTryAnotherOrganizerNeighborhood": {
-    "description": "Product copy used by lib/explore/presentation/widgets/explore_screen_empty_state.dart (message).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "explore.presentation.explore_screen"
-  },
-  "exploreExploreScreenTitleNoOrganizersMatchThese": "No organizers match these filters",
-  "@exploreExploreScreenTitleNoOrganizersMatchThese": {
-    "description": "Product copy used by lib/explore/presentation/widgets/explore_screen_empty_state.dart (title).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "explore.presentation.explore_screen"
-  },
-  "exploreExploreScreenMessageClearOneOrMore": "Clear one or more filters to bring nearby organizers back into view.",
-  "@exploreExploreScreenMessageClearOneOrMore": {
-    "description": "Product copy used by lib/explore/presentation/widgets/explore_screen_empty_state.dart (message).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "explore.presentation.explore_screen"
-  },
   "exploreExploreScreenLabelClearSearchAndFilters": "Clear search and filters",
   "@exploreExploreScreenLabelClearSearchAndFilters": {
-    "description": "Product copy used by lib/explore/presentation/widgets/explore_clear_button.dart (label).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "explore.presentation.explore_screen"
-  },
-  "exploreExploreScreenLabelClearSearch": "Clear search",
-  "@exploreExploreScreenLabelClearSearch": {
     "description": "Product copy used by lib/explore/presentation/widgets/explore_clear_button.dart (label).",
     "x-audience": "consumer",
     "x-owner": "product",
@@ -4419,13 +4356,6 @@
   "exploreExploreScreenLabelClear": "Clear",
   "@exploreExploreScreenLabelClear": {
     "description": "Product copy used by lib/explore/presentation/widgets/explore_clear_button.dart (label).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "explore.presentation.explore_screen"
-  },
-  "exploreExploreScreenLabelChangeCity": "Change city",
-  "@exploreExploreScreenLabelChangeCity": {
-    "description": "Recovery action shown when the selected Explore city has no clubs.",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "explore.presentation.explore_screen"
@@ -4450,20 +4380,6 @@
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "explore.presentation.widgets.explore_city_picker"
-  },
-  "exploreExploreEventRowsTitleThisWeek": "This week",
-  "@exploreExploreEventRowsTitleThisWeek": {
-    "description": "Product copy used by lib/explore/presentation/widgets/explore_event_rows.dart (title).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "explore.presentation.widgets.explore_event_rows"
-  },
-  "exploreExploreEventTypeBrowseGridTextByActivity": "BY ACTIVITY",
-  "@exploreExploreEventTypeBrowseGridTextByActivity": {
-    "description": "Product copy used by lib/explore/presentation/widgets/explore_event_type_browse_grid.dart (Text).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "explore.presentation.widgets.explore_event_type_browse_grid"
   },
   "exploreExploreFilterRailTitleExploreFilters": "Explore filters",
   "@exploreExploreFilterRailTitleExploreFilters": {
@@ -6733,13 +6649,6 @@
     "x-owner": "product",
     "x-surface": "events.presentation.widgets.event_detail_hero_app_bar"
   },
-  "exploreExploreMapScreenBodyNoSelectedMapEvent": "no-selected-map-event",
-  "@exploreExploreMapScreenBodyNoSelectedMapEvent": {
-    "description": "Product copy used by lib/explore/presentation/explore_map_screen.dart (body).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "explore.presentation.explore_map_screen"
-  },
   "hostsOrganizerHostDefaultsStepLabelAdmissionFormat": "Admission format",
   "@hostsOrganizerHostDefaultsStepLabelAdmissionFormat": {
     "description": "Product copy used by lib/hosts/presentation/organizer_management/create/widgets/organizer_host_defaults_step.dart (label).",
@@ -7259,16 +7168,6 @@
     "x-owner": "product",
     "x-surface": "events.presentation.widgets.who_is_going"
   },
-  "exploreExploreScreenTitleNoOrganizersInCitylabel": "No organizers in {cityLabel} yet",
-  "@exploreExploreScreenTitleNoOrganizersInCitylabel": {
-    "description": "Product copy used by lib/explore/presentation/widgets/explore_screen_empty_state.dart (title).",
-    "placeholders": {
-      "cityLabel": {}
-    },
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "explore.presentation.explore_screen"
-  },
   "exploreCatchCoverStoryLabelChangeLocationLocation": "Change location, {location}",
   "@exploreCatchCoverStoryLabelChangeLocationLocation": {
     "description": "Product copy used by lib/explore/presentation/widgets/catch_cover_story.dart (label).",
@@ -7278,57 +7177,6 @@
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "explore.presentation.widgets.catch_cover_story"
-  },
-  "exploreExploreCityPickerLabelSelectLabel": "Select {label}",
-  "@exploreExploreCityPickerLabelSelectLabel": {
-    "description": "Product copy used by lib/explore/presentation/widgets/explore_city_picker.dart (label).",
-    "placeholders": {
-      "label": {}
-    },
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "explore.presentation.widgets.explore_city_picker"
-  },
-  "exploreExploreEventTypeBrowseGridLabelLabelCountlabel": "{label}, {countLabel}",
-  "@exploreExploreEventTypeBrowseGridLabelLabelCountlabel": {
-    "description": "Product copy used by lib/explore/presentation/widgets/explore_event_type_browse_grid.dart (label).",
-    "placeholders": {
-      "label": {},
-      "countLabel": {}
-    },
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "explore.presentation.widgets.explore_event_type_browse_grid"
-  },
-  "exploreExploreEventTypeBrowseGridTextCount": "{count}",
-  "@exploreExploreEventTypeBrowseGridTextCount": {
-    "description": "Product copy used by lib/explore/presentation/widgets/explore_event_type_browse_grid.dart (Text).",
-    "placeholders": {
-      "count": {}
-    },
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "explore.presentation.widgets.explore_event_type_browse_grid"
-  },
-  "exploreExploreEventTypeBrowseGridLabelRemainingcountMoreTypes": "+ {remainingCount} MORE TYPES",
-  "@exploreExploreEventTypeBrowseGridLabelRemainingcountMoreTypes": {
-    "description": "Product copy used by lib/explore/presentation/widgets/explore_event_type_browse_grid.dart (label).",
-    "placeholders": {
-      "remainingCount": {}
-    },
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "explore.presentation.widgets.explore_event_type_browse_grid"
-  },
-  "exploreExploreEventTypeBrowseGridLabelShowRemainingcountMoreActivity": "Show {remainingCount} more activity types",
-  "@exploreExploreEventTypeBrowseGridLabelShowRemainingcountMoreActivity": {
-    "description": "Product copy used by lib/explore/presentation/widgets/explore_event_type_browse_grid.dart (label).",
-    "placeholders": {
-      "remainingCount": {}
-    },
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "explore.presentation.widgets.explore_event_type_browse_grid"
   },
   "hostsEditHostedEventScreenTitleStepCurrencycode": "Step ({currencyCode})",
   "@hostsEditHostedEventScreenTitleStepCurrencycode": {
@@ -9998,13 +9846,6 @@
     "x-owner": "product",
     "x-surface": "event_success.presentation.companion_parts.event_success_companion_wingman"
   },
-  "exploreExploreScreenMessageTryAnotherCityFrom": "Try another city from the location control, or create the first organizer when you are ready to host.",
-  "@exploreExploreScreenMessageTryAnotherCityFrom": {
-    "description": "Product copy used by lib/explore/presentation/widgets/explore_screen_empty_state.dart (message).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "explore.presentation.explore_screen"
-  },
   "forceUpdateUpdateRequiredScreenTextANewVersionOf": "A new version of Outmore is available. Please update to continue.",
   "@forceUpdateUpdateRequiredScreenTextANewVersionOf": {
     "description": "Product copy used by lib/pages/frame/force_update/update_required_screen.dart (Text).",
@@ -11386,25 +11227,6 @@
     "x-owner": "product",
     "x-surface": "reviews.presentation.reviews_history_view_model"
   },
-  "exploreExploreScreenStateLabelMap": "Map",
-  "@exploreExploreScreenStateLabelMap": {
-    "description": "Product copy used by lib/explore/presentation/explore_chrome_state.dart (label).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "explore.presentation.explore_screen_state"
-  },
-  "exploreExploreScreenStateSemanticsMapEventCount": "Map, {mappableEventCount, plural, =1 {1 event} other {{mappableEventCount} events}}",
-  "@exploreExploreScreenStateSemanticsMapEventCount": {
-    "description": "Accessible map-launcher label with the number of mapped events.",
-    "placeholders": {
-      "mappableEventCount": {
-        "type": "int"
-      }
-    },
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "explore.presentation.explore_screen_state"
-  },
   "exploreExploreScreenStateLabelAny": "Any",
   "@exploreExploreScreenStateLabelAny": {
     "description": "Product copy used by lib/explore/presentation/explore_filter_state.dart (label).",
@@ -11436,184 +11258,6 @@
   "exploreExploreScreenStateLabel10Km": "10 km",
   "@exploreExploreScreenStateLabel10Km": {
     "description": "Product copy used by lib/explore/presentation/explore_filter_state.dart (label).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "explore.presentation.explore_screen_state"
-  },
-  "exploreExploreScreenStateCtaViewAndBook": "View and book",
-  "@exploreExploreScreenStateCtaViewAndBook": {
-    "description": "Explore cover-story CTA for an event the viewer can book after opening its details.",
-    "x-audience": "consumer",
-    "x-copy-kind": "action",
-    "x-owner": "product",
-    "x-product-role": "member",
-    "x-surface": "explore.presentation.explore_screen_state"
-  },
-  "exploreExploreScreenStateCtaViewAndRequest": "View and request",
-  "@exploreExploreScreenStateCtaViewAndRequest": {
-    "description": "Explore cover-story CTA for an event that requires an attendance request.",
-    "x-audience": "consumer",
-    "x-copy-kind": "action",
-    "x-owner": "product",
-    "x-product-role": "member",
-    "x-surface": "explore.presentation.explore_screen_state"
-  },
-  "exploreExploreScreenStateCtaViewWaitlist": "View waitlist",
-  "@exploreExploreScreenStateCtaViewWaitlist": {
-    "description": "Explore cover-story CTA for an event whose waitlist can be viewed from details.",
-    "x-audience": "consumer",
-    "x-copy-kind": "action",
-    "x-owner": "product",
-    "x-product-role": "member",
-    "x-surface": "explore.presentation.explore_screen_state"
-  },
-  "exploreExploreScreenStateCtaViewEvent": "View event",
-  "@exploreExploreScreenStateCtaViewEvent": {
-    "description": "Explore cover-story CTA for an event that has no immediate booking action.",
-    "x-audience": "consumer",
-    "x-copy-kind": "action",
-    "x-owner": "product",
-    "x-product-role": "member",
-    "x-surface": "explore.presentation.explore_screen_state"
-  },
-  "exploreExploreScreenStateActionlabelOpen": "Open",
-  "@exploreExploreScreenStateActionlabelOpen": {
-    "description": "Product copy used by lib/explore/presentation/explore_event_display_state.dart (actionLabel).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "explore.presentation.explore_screen_state"
-  },
-  "exploreExploreScreenStateActionlabelNoLink": "No link",
-  "@exploreExploreScreenStateActionlabelNoLink": {
-    "description": "Product copy used by lib/explore/presentation/explore_event_display_state.dart (actionLabel).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "explore.presentation.explore_screen_state"
-  },
-  "exploreExploreScreenStateCaptionOrganizerToKnow": "Organizer to know",
-  "@exploreExploreScreenStateCaptionOrganizerToKnow": {
-    "description": "Product copy used by lib/explore/presentation/explore_organizer_display_state.dart (caption).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "explore.presentation.explore_screen_state"
-  },
-  "exploreExploreScreenStateLabelHostedBy": "Hosted by",
-  "@exploreExploreScreenStateLabelHostedBy": {
-    "description": "Eyebrow above the host identity shown on an Explore club polaroid.",
-    "x-audience": "consumer",
-    "x-copy-kind": "label",
-    "x-owner": "product",
-    "x-product-role": "member",
-    "x-surface": "explore.presentation.explore_screen_state"
-  },
-  "exploreExploreScreenStateTitleNoEventsMatchThis": "No events match this search",
-  "@exploreExploreScreenStateTitleNoEventsMatchThis": {
-    "description": "Product copy used by lib/explore/presentation/explore_screen_state.dart (title).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "explore.presentation.explore_screen_state"
-  },
-  "exploreExploreScreenStateMessageClearTheSearchAnd": "Clear the search and filters to see every upcoming event.",
-  "@exploreExploreScreenStateMessageClearTheSearchAnd": {
-    "description": "Product copy used by lib/explore/presentation/explore_screen_state.dart (message).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "explore.presentation.explore_screen_state"
-  },
-  "exploreExploreScreenStateActionlabelClearSearchAndFilters": "Clear search and filters",
-  "@exploreExploreScreenStateActionlabelClearSearchAndFilters": {
-    "description": "Product copy used by lib/explore/presentation/explore_screen_state.dart (actionLabel).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "explore.presentation.explore_screen_state"
-  },
-  "exploreExploreScreenStateTitleNothingTonight": "Nothing tonight",
-  "@exploreExploreScreenStateTitleNothingTonight": {
-    "description": "Product copy used by lib/explore/presentation/explore_screen_state.dart (title).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "explore.presentation.explore_screen_state"
-  },
-  "exploreExploreScreenStateMessageTheNextGoodFit": "The next good fit may be over the weekend.",
-  "@exploreExploreScreenStateMessageTheNextGoodFit": {
-    "description": "Product copy used by lib/explore/presentation/explore_screen_state.dart (message).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "explore.presentation.explore_screen_state"
-  },
-  "exploreExploreScreenStateTitleNothingTomorrow": "Nothing tomorrow",
-  "@exploreExploreScreenStateTitleNothingTomorrow": {
-    "description": "Product copy used by lib/explore/presentation/explore_screen_state.dart (title).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "explore.presentation.explore_screen_state"
-  },
-  "exploreExploreScreenStateMessageOpenUpTheWeekend": "Open up the weekend to catch more event slots.",
-  "@exploreExploreScreenStateMessageOpenUpTheWeekend": {
-    "description": "Product copy used by lib/explore/presentation/explore_screen_state.dart (message).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "explore.presentation.explore_screen_state"
-  },
-  "exploreExploreScreenStateTitleNothingThisWeekend": "Nothing this weekend",
-  "@exploreExploreScreenStateTitleNothingThisWeekend": {
-    "description": "Product copy used by lib/explore/presentation/explore_screen_state.dart (title).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "explore.presentation.explore_screen_state"
-  },
-  "exploreExploreScreenStateMessageThisWeekHasThe": "This week has the broader event slate.",
-  "@exploreExploreScreenStateMessageThisWeekHasThe": {
-    "description": "Product copy used by lib/explore/presentation/explore_screen_state.dart (message).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "explore.presentation.explore_screen_state"
-  },
-  "exploreExploreScreenStateActionlabelSeeThisWeek": "See this week",
-  "@exploreExploreScreenStateActionlabelSeeThisWeek": {
-    "description": "Product copy used by lib/explore/presentation/explore_screen_state.dart (actionLabel).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "explore.presentation.explore_screen_state"
-  },
-  "exploreExploreScreenStateTitleNothingThisWeek": "Nothing this week",
-  "@exploreExploreScreenStateTitleNothingThisWeek": {
-    "description": "Product copy used by lib/explore/presentation/explore_screen_state.dart (title).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "explore.presentation.explore_screen_state"
-  },
-  "exploreExploreScreenStateMessageRemoveTheTimeWindow": "Remove the time window to see every upcoming event.",
-  "@exploreExploreScreenStateMessageRemoveTheTimeWindow": {
-    "description": "Product copy used by lib/explore/presentation/explore_screen_state.dart (message).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "explore.presentation.explore_screen_state"
-  },
-  "exploreExploreScreenStateActionlabelSeeAnytime": "See anytime",
-  "@exploreExploreScreenStateActionlabelSeeAnytime": {
-    "description": "Product copy used by lib/explore/presentation/explore_screen_state.dart (actionLabel).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "explore.presentation.explore_screen_state"
-  },
-  "exploreExploreScreenStateTitleNoUpcomingEventsMatch": "No upcoming events match this view",
-  "@exploreExploreScreenStateTitleNoUpcomingEventsMatch": {
-    "description": "Product copy used by lib/explore/presentation/explore_screen_state.dart (title).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "explore.presentation.explore_screen_state"
-  },
-  "exploreExploreScreenStateMessageTryADifferentArea": "Try a different area, a wider distance, or check the organizer directory below.",
-  "@exploreExploreScreenStateMessageTryADifferentArea": {
-    "description": "Product copy used by lib/explore/presentation/explore_screen_state.dart (message).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "explore.presentation.explore_screen_state"
-  },
-  "exploreExploreScreenStateActionlabelClearFilters": "Clear filters",
-  "@exploreExploreScreenStateActionlabelClearFilters": {
-    "description": "Product copy used by lib/explore/presentation/explore_screen_state.dart (actionLabel).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "explore.presentation.explore_screen_state"
@@ -12029,52 +11673,9 @@
     "x-owner": "product",
     "x-surface": "explore.presentation.widgets.explore_filter_rail"
   },
-  "exploreExploreFilterRailLabelTomorrow": "Tomorrow",
-  "@exploreExploreFilterRailLabelTomorrow": {
-    "description": "Product copy used by lib/explore/presentation/widgets/explore_filter_rail.dart (label).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "explore.presentation.widgets.explore_filter_rail"
-  },
-  "exploreExploreFilterRailLabelWeekend": "Weekend",
-  "@exploreExploreFilterRailLabelWeekend": {
-    "description": "Product copy used by lib/explore/presentation/widgets/explore_filter_rail.dart (label).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "explore.presentation.widgets.explore_filter_rail"
-  },
   "exploreExploreFilterRailLabelThisWeek": "This week",
   "@exploreExploreFilterRailLabelThisWeek": {
     "description": "Product copy used by lib/explore/presentation/widgets/explore_filter_rail.dart (label).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "explore.presentation.widgets.explore_filter_rail"
-  },
-  "exploreExploreFilterRailLabelAny": "Any",
-  "@exploreExploreFilterRailLabelAny": {
-    "description": "Compact final option in the Explore seven-day date strip.",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "explore.presentation.widgets.explore_filter_rail"
-  },
-  "exploreExploreFilterRailDateSupply": "{label} · {count}",
-  "@exploreExploreFilterRailDateSupply": {
-    "description": "Explore date-strip label paired with the current supply count.",
-    "placeholders": {
-      "label": {},
-      "count": {"type": "int"}
-    },
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "explore.presentation.widgets.explore_filter_rail"
-  },
-  "exploreExploreFilterRailDateSupplyPlus": "{label} · {count}+",
-  "@exploreExploreFilterRailDateSupplyPlus": {
-    "description": "Explore date-strip label with a lower-bound supply count when more discovery pages exist.",
-    "placeholders": {
-      "label": {},
-      "count": {"type": "int"}
-    },
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "explore.presentation.widgets.explore_filter_rail"
@@ -13832,13 +13433,6 @@
     "x-owner": "product",
     "x-surface": "events.presentation.widgets.event_pins_map"
   },
-  "exploreExploreScreenVisiblecopyCoverHeader": "cover_header",
-  "@exploreExploreScreenVisiblecopyCoverHeader": {
-    "description": "Product copy used by lib/explore/presentation/explore_screen.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "explore.presentation.explore_screen"
-  },
   "exploreExploreScreenVisiblecopyExternalSupply": "external_supply",
   "@exploreExploreScreenVisiblecopyExternalSupply": {
     "description": "Product copy used by lib/explore/presentation/explore_screen.dart (visibleCopy).",
@@ -13860,40 +13454,6 @@
     "x-owner": "product",
     "x-surface": "explore.presentation.explore_screen"
   },
-  "exploreExploreScreenStateVisiblecopyChooseCityLabel": "Choose city: {label}",
-  "@exploreExploreScreenStateVisiblecopyChooseCityLabel": {
-    "description": "Product copy used by lib/explore/presentation/explore_chrome_state.dart (visibleCopy).",
-    "placeholders": {
-      "label": {}
-    },
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "explore.presentation.explore_screen_state"
-  },
-  "exploreExploreScreenStateVisiblecopyExploreLabel": "EXPLORE · {label}",
-  "@exploreExploreScreenStateVisiblecopyExploreLabel": {
-    "description": "Product copy used by lib/explore/presentation/explore_chrome_state.dart (visibleCopy).",
-    "placeholders": {
-      "label": {}
-    },
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "explore.presentation.explore_screen_state"
-  },
-  "exploreExploreScreenStateVisiblecopyExplore": "Explore",
-  "@exploreExploreScreenStateVisiblecopyExplore": {
-    "description": "Product copy used by lib/explore/presentation/explore_chrome_state.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "explore.presentation.explore_screen_state"
-  },
-  "exploreExploreScreenStateVisiblecopySearchEventsOrOrganizers": "Search events or organizers",
-  "@exploreExploreScreenStateVisiblecopySearchEventsOrOrganizers": {
-    "description": "Product copy used by lib/explore/presentation/explore_chrome_state.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "explore.presentation.explore_screen_state"
-  },
   "exploreExploreScreenStateVisiblecopyOpenExploreFilters": "Open explore filters",
   "@exploreExploreScreenStateVisiblecopyOpenExploreFilters": {
     "description": "Product copy used by lib/explore/presentation/explore_filter_state.dart (visibleCopy).",
@@ -13910,225 +13470,6 @@
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "explore.presentation.explore_screen_state"
-  },
-  "exploreExploreScreenStateVisiblecopyTimePricelabel": "{time} - {priceLabel}",
-  "@exploreExploreScreenStateVisiblecopyTimePricelabel": {
-    "description": "Product copy used by lib/explore/presentation/explore_event_display_state.dart (visibleCopy).",
-    "placeholders": {
-      "time": {},
-      "priceLabel": {}
-    },
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "explore.presentation.explore_screen_state"
-  },
-  "exploreExploreScreenStateVisiblecopySignedupcountGoingCoverspotslabel": "{signedUpCount} going - {coverSpotsLabel}",
-  "@exploreExploreScreenStateVisiblecopySignedupcountGoingCoverspotslabel": {
-    "description": "Product copy used by lib/explore/presentation/explore_event_display_state.dart (visibleCopy).",
-    "placeholders": {
-      "signedUpCount": {},
-      "coverSpotsLabel": {}
-    },
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "explore.presentation.explore_screen_state"
-  },
-  "exploreExploreScreenStateVisiblecopyFromTouppercase": "FROM {toUpperCase}",
-  "@exploreExploreScreenStateVisiblecopyFromTouppercase": {
-    "description": "Product copy used by lib/explore/presentation/explore_event_display_state.dart (visibleCopy).",
-    "placeholders": {
-      "toUpperCase": {}
-    },
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "explore.presentation.explore_screen_state"
-  },
-  "exploreExploreScreenStateVisiblecopyExternal": "External",
-  "@exploreExploreScreenStateVisiblecopyExternal": {
-    "description": "Product copy used by lib/explore/presentation/explore_event_display_state.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "explore.presentation.explore_screen_state"
-  },
-  "exploreExploreScreenStateVisiblecopyTimePricelabelc30029": "{time} · {priceLabel}",
-  "@exploreExploreScreenStateVisiblecopyTimePricelabelc30029": {
-    "description": "Product copy used by lib/explore/presentation/explore_event_display_state.dart (visibleCopy).",
-    "placeholders": {
-      "time": {},
-      "priceLabel": {}
-    },
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "explore.presentation.explore_screen_state"
-  },
-  "exploreExploreScreenStateVisiblecopyOpenExternalEventSource": "Open external event source",
-  "@exploreExploreScreenStateVisiblecopyOpenExternalEventSource": {
-    "description": "Product copy used by lib/explore/presentation/explore_event_display_state.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "explore.presentation.explore_screen_state"
-  },
-  "exploreExploreScreenStateVisiblecopyExternalEventLinkUnavailable": "External event link unavailable",
-  "@exploreExploreScreenStateVisiblecopyExternalEventLinkUnavailable": {
-    "description": "Product copy used by lib/explore/presentation/explore_event_display_state.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "explore.presentation.explore_screen_state"
-  },
-  "exploreExploreScreenStateVisiblecopyReadOnlySupplyNo": "READ-ONLY SUPPLY · NO CATCH BOOKING",
-  "@exploreExploreScreenStateVisiblecopyReadOnlySupplyNo": {
-    "description": "Product copy used by lib/explore/presentation/explore_event_display_state.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "explore.presentation.explore_screen_state"
-  },
-  "exploreExploreScreenStateVisiblecopyOrganizerToKnow": "ORGANIZER TO KNOW",
-  "@exploreExploreScreenStateVisiblecopyOrganizerToKnow": {
-    "description": "Product copy used by lib/explore/presentation/explore_organizer_display_state.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "explore.presentation.explore_screen_state"
-  },
-  "exploreExploreScreenStateVisiblecopyPlan": "PLAN",
-  "@exploreExploreScreenStateVisiblecopyPlan": {
-    "description": "Product copy used by lib/explore/presentation/explore_mixed_feed_state.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "explore.presentation.explore_screen_state"
-  },
-  "exploreExploreScreenStateVisiblecopyPlans": "PLANS",
-  "@exploreExploreScreenStateVisiblecopyPlans": {
-    "description": "Product copy used by lib/explore/presentation/explore_mixed_feed_state.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "explore.presentation.explore_screen_state"
-  },
-  "exploreExploreScreenStateVisiblecopyCountNoun": "{count} {noun}",
-  "@exploreExploreScreenStateVisiblecopyCountNoun": {
-    "description": "Product copy used by lib/explore/presentation/explore_mixed_feed_state.dart (visibleCopy).",
-    "placeholders": {
-      "count": {},
-      "noun": {}
-    },
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "explore.presentation.explore_screen_state"
-  },
-  "exploreExploreScreenStateVisiblecopyCountPlusNoun": "{count}+ {noun}",
-  "@exploreExploreScreenStateVisiblecopyCountPlusNoun": {
-    "description": "Honest Explore result count while more cursor pages are available.",
-    "placeholders": {
-      "count": {},
-      "noun": {}
-    },
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "explore.presentation.explore_screen_state"
-  },
-  "exploreExploreScreenStateVisiblecopyCountNounDatespan": "{count} {noun} · {dateSpan}",
-  "@exploreExploreScreenStateVisiblecopyCountNounDatespan": {
-    "description": "Product copy used by lib/explore/presentation/explore_mixed_feed_state.dart (visibleCopy).",
-    "placeholders": {
-      "count": {},
-      "noun": {},
-      "dateSpan": {}
-    },
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "explore.presentation.explore_screen_state"
-  },
-  "exploreExploreScreenStateVisiblecopyCountPlusNounDatespan": "{count}+ {noun} · {dateSpan}",
-  "@exploreExploreScreenStateVisiblecopyCountPlusNounDatespan": {
-    "description": "Honest dated Explore result count while more cursor pages are available.",
-    "placeholders": {
-      "count": {},
-      "noun": {},
-      "dateSpan": {}
-    },
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "explore.presentation.explore_screen_state"
-  },
-  "exploreExploreScreenStateVisiblecopyNextNextevent": "Next: {nextEvent}",
-  "@exploreExploreScreenStateVisiblecopyNextNextevent": {
-    "description": "Product copy used by lib/explore/presentation/explore_organizer_display_state.dart (visibleCopy).",
-    "placeholders": {
-      "nextEvent": {}
-    },
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "explore.presentation.explore_screen_state"
-  },
-  "exploreExploreScreenStateVisiblecopyOrganizermembercountlabelArea": "{organizerMemberCountLabel} - {area}",
-  "@exploreExploreScreenStateVisiblecopyOrganizermembercountlabelArea": {
-    "description": "Product copy used by lib/explore/presentation/explore_organizer_display_state.dart (visibleCopy).",
-    "placeholders": {
-      "organizerMemberCountLabel": {},
-      "area": {}
-    },
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "explore.presentation.explore_screen_state"
-  },
-  "exploreExploreScreenStateVisiblecopyCovertimescopeNameLocationname": "{coverTimeScope} - {name} - {locationName}",
-  "@exploreExploreScreenStateVisiblecopyCovertimescopeNameLocationname": {
-    "description": "Product copy used by lib/explore/presentation/explore_event_display_state.dart (visibleCopy).",
-    "placeholders": {
-      "coverTimeScope": {},
-      "name": {},
-      "locationName": {}
-    },
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "explore.presentation.explore_screen_state"
-  },
-  "exploreExploreScreenStateVisiblecopyTonight": "Tonight",
-  "@exploreExploreScreenStateVisiblecopyTonight": {
-    "description": "Product copy used by lib/explore/presentation/explore_event_display_state.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "explore.presentation.explore_screen_state"
-  },
-  "exploreExploreScreenStateVisiblecopyTomorrow": "Tomorrow",
-  "@exploreExploreScreenStateVisiblecopyTomorrow": {
-    "description": "Product copy used by lib/explore/presentation/explore_event_display_state.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "explore.presentation.explore_screen_state"
-  },
-  "exploreExploreScreenStateVisiblecopyThisWeek": "This week",
-  "@exploreExploreScreenStateVisiblecopyThisWeek": {
-    "description": "Product copy used by lib/explore/presentation/explore_event_display_state.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "explore.presentation.explore_screen_state"
-  },
-  "exploreExploreScreenStateVisiblecopy1Left": "1 left",
-  "@exploreExploreScreenStateVisiblecopy1Left": {
-    "description": "Product copy used by lib/explore/presentation/explore_event_display_state.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "explore.presentation.explore_screen_state"
-  },
-  "exploreExploreScreenStateVisiblecopySpotsLeft": "{spots} left",
-  "@exploreExploreScreenStateVisiblecopySpotsLeft": {
-    "description": "Product copy used by lib/explore/presentation/explore_event_display_state.dart (visibleCopy).",
-    "placeholders": {
-      "spots": {}
-    },
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "explore.presentation.explore_screen_state"
-  },
-  "exploreExploreEventRowsVisiblecopyComingUpLength": "COMING UP · {length}",
-  "@exploreExploreEventRowsVisiblecopyComingUpLength": {
-    "description": "Product copy used by lib/explore/presentation/widgets/explore_event_rows.dart (visibleCopy).",
-    "placeholders": {
-      "length": {}
-    },
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "explore.presentation.widgets.explore_event_rows"
   },
   "hostsEditHostedEventScreenVisiblecopyDD": "^\\d*\\.?\\d*",
   "@hostsEditHostedEventScreenVisiblecopyDD": {
@@ -16432,154 +15773,6 @@
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "core.formatters.catch_distance_formatter"
-  },
-  "exploreExploreScreenStateAvailabilityOpen": "Open",
-  "@exploreExploreScreenStateAvailabilityOpen": {
-    "description": "Explore availability label for an event open to the viewer.",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "explore.presentation.explore_screen_state"
-  },
-  "exploreExploreScreenStateAvailabilityApprovedToJoin": "Approved to join",
-  "@exploreExploreScreenStateAvailabilityApprovedToJoin": {
-    "description": "Explore availability label after a viewer is approved.",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "explore.presentation.explore_screen_state"
-  },
-  "exploreExploreScreenStateAvailabilityRequestRequired": "Request required",
-  "@exploreExploreScreenStateAvailabilityRequestRequired": {
-    "description": "Explore availability label when a join request is required.",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "explore.presentation.explore_screen_state"
-  },
-  "exploreExploreScreenStateAvailabilityWaitlistOpen": "Waitlist open",
-  "@exploreExploreScreenStateAvailabilityWaitlistOpen": {
-    "description": "Explore availability label when only the waitlist is open.",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "explore.presentation.explore_screen_state"
-  },
-  "exploreExploreScreenStateAvailabilityFull": "Full",
-  "@exploreExploreScreenStateAvailabilityFull": {
-    "description": "Explore availability label for a full event.",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "explore.presentation.explore_screen_state"
-  },
-  "exploreExploreScreenStateAvailabilityFullForYou": "Your group is full",
-  "@exploreExploreScreenStateAvailabilityFullForYou": {
-    "description": "Explore availability label when viewer-specific inventory is full.",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "explore.presentation.explore_screen_state"
-  },
-  "exploreExploreScreenStateAvailabilityInviteRequired": "Invite required",
-  "@exploreExploreScreenStateAvailabilityInviteRequired": {
-    "description": "Explore availability label for an invite-only event.",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "explore.presentation.explore_screen_state"
-  },
-  "exploreExploreScreenStateAvailabilityMembersOnly": "Members only",
-  "@exploreExploreScreenStateAvailabilityMembersOnly": {
-    "description": "Explore availability label for a members-only event.",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "explore.presentation.explore_screen_state"
-  },
-  "exploreExploreScreenStateAvailabilitySetPreferences": "Set preferences",
-  "@exploreExploreScreenStateAvailabilitySetPreferences": {
-    "description": "Explore availability label when run preferences are missing.",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "explore.presentation.explore_screen_state"
-  },
-  "exploreExploreScreenStateAvailabilityEnded": "Ended",
-  "@exploreExploreScreenStateAvailabilityEnded": {
-    "description": "Explore availability label for a past event.",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "explore.presentation.explore_screen_state"
-  },
-  "exploreExploreScreenStateAvailabilityCancelled": "Cancelled",
-  "@exploreExploreScreenStateAvailabilityCancelled": {
-    "description": "Explore availability label for a cancelled event.",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "explore.presentation.explore_screen_state"
-  },
-  "exploreExploreScreenStateAvailabilityAgeRestricted": "Age restricted",
-  "@exploreExploreScreenStateAvailabilityAgeRestricted": {
-    "description": "Explore availability fallback for an age-restricted event.",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "explore.presentation.explore_screen_state"
-  },
-  "exploreExploreScreenStateAvailabilityMinimumAge": "Must be {minAge}+",
-  "@exploreExploreScreenStateAvailabilityMinimumAge": {
-    "description": "Explore availability label for a minimum-age restriction.",
-    "placeholders": {"minAge": {"type": "int"}},
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "explore.presentation.explore_screen_state"
-  },
-  "exploreExploreScreenStateAvailabilityMaximumAge": "Max age {maxAge}",
-  "@exploreExploreScreenStateAvailabilityMaximumAge": {
-    "description": "Explore availability label for a maximum-age restriction.",
-    "placeholders": {"maxAge": {"type": "int"}},
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "explore.presentation.explore_screen_state"
-  },
-  "exploreExploreScreenStateAvailabilitySpotsLeft": "{spots, plural, =1{1 spot left} other{{spots} spots left}}",
-  "@exploreExploreScreenStateAvailabilitySpotsLeft": {
-    "description": "Explore low-inventory availability label.",
-    "placeholders": {"spots": {"type": "int"}},
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "explore.presentation.explore_screen_state"
-  },
-  "exploreExploreScreenStateGoingCount": "{count, plural, =1{1 going} other{{count} going}}",
-  "@exploreExploreScreenStateGoingCount": {
-    "description": "Explore event attendance count.",
-    "placeholders": {"count": {"type": "int"}},
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "explore.presentation.explore_screen_state"
-  },
-  "exploreExploreScreenStateGoingAvailability": "{goingLabel} · {availabilityLabel}",
-  "@exploreExploreScreenStateGoingAvailability": {
-    "description": "Explore attendance and availability decision line.",
-    "placeholders": {"goingLabel": {}, "availabilityLabel": {}},
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "explore.presentation.explore_screen_state"
-  },
-  "exploreExploreScreenStateOrganizerRatingReviews": "{rating} · {reviewCount, plural, =0{NO REVIEWS} =1{1 REVIEW} other{{reviewCount} REVIEWS}}",
-  "@exploreExploreScreenStateOrganizerRatingReviews": {
-    "description": "Compact club rating and review-count line on Explore cards.",
-    "placeholders": {"rating": {}, "reviewCount": {"type": "int"}},
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "explore.presentation.explore_screen_state"
-  },
-  "exploreExploreScreenStateOrganizerCardSemantics": "{title}, {caption}, {supportingLabel}, {memberCountLabel}, {ratingReviewLabel}",
-  "@exploreExploreScreenStateOrganizerCardSemantics": {
-    "description": "Composed screen-reader label for an Explore club card.",
-    "placeholders": {"title": {}, "caption": {}, "supportingLabel": {}, "memberCountLabel": {}, "ratingReviewLabel": {}},
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "explore.presentation.widgets.explore_organizer_cards"
-  },
-  "exploreExploreScreenStateExternalEventSemantics": "{title}, {sourceLabel}, {statusLabel}, {supportingLabel}, {timePriceLabel}, {readOnlySupplyLabel}",
-  "@exploreExploreScreenStateExternalEventSemantics": {
-    "description": "Composed screen-reader summary for an external Explore event row.",
-    "placeholders": {"title": {}, "sourceLabel": {}, "statusLabel": {}, "supportingLabel": {}, "timePriceLabel": {}, "readOnlySupplyLabel": {}},
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "explore.presentation.widgets.explore_event_rows"
   },
   "crossPathsPairInventoryActionAskTogether": "Ask to go together",
   "@crossPathsPairInventoryActionAskTogether": {"description": "CTA for sending an invitation that can reserve a Cross Paths pair spot.", "x-audience": "consumer", "x-owner": "product", "x-surface": "cross_paths.presentation.cross_paths_explore_card"},
@@ -29214,5 +28407,105 @@
   "hostRehearsalLateJoinReplied": "Replied: {choice}",
   "@hostRehearsalLateJoinReplied": {"description": "Late joiner sheet: the made-up guest's reply to the latest directions.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.events", "placeholders": {"choice": {"type": "String"}}},
   "hostRehearsalLateJoinChoiceLabel": "Button label for {place} (optional)",
-  "@hostRehearsalLateJoinChoiceLabel": {"description": "Late joiner sheet: optional short button label for one place the guest can choose later; empty uses the place name.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.events", "placeholders": {"place": {"type": "String"}}}
+  "@hostRehearsalLateJoinChoiceLabel": {"description": "Late joiner sheet: optional short button label for one place the guest can choose later; empty uses the place name.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.events", "placeholders": {"place": {"type": "String"}}},
+  "exploreTitle": "Explore",
+  "@exploreTitle": {"description": "Explore tab: top bar title.", "x-audience": "consumer", "x-owner": "product", "x-surface": "explore.presentation"},
+  "exploreSearchPlaceholder": "Events, organisers, places",
+  "@exploreSearchPlaceholder": {"description": "Explore search field placeholder.", "x-audience": "consumer", "x-owner": "product", "x-surface": "explore.presentation"},
+  "exploreShowOnMap": "Show on a map",
+  "@exploreShowOnMap": {"description": "Explore top bar: tooltip for the map button.", "x-audience": "consumer", "x-owner": "product", "x-surface": "explore.presentation"},
+  "exploreMap": "Map",
+  "@exploreMap": {"description": "Explore top bar on wide screens: label of the map button.", "x-audience": "consumer", "x-owner": "product", "x-surface": "explore.presentation"},
+  "exploreCityButtonSemantics": "City: {city}. Change city",
+  "@exploreCityButtonSemantics": {"description": "Explore top bar: screen-reader label of the city button.", "x-audience": "consumer", "x-owner": "product", "x-surface": "explore.presentation", "placeholders": {"city": {"type": "String"}}},
+  "exploreCityLaunchingSoon": "Launching soon",
+  "@exploreCityLaunchingSoon": {"description": "City picker: note under a city whose events are not open yet.", "x-audience": "consumer", "x-owner": "product", "x-surface": "explore.presentation"},
+  "exploreFormatsLabel": "Formats",
+  "@exploreFormatsLabel": {"description": "Explore: screen-reader label for the row of format chips.", "x-audience": "consumer", "x-owner": "product", "x-surface": "explore.presentation"},
+  "exploreFormatEverything": "Everything",
+  "@exploreFormatEverything": {"description": "Explore format chip: shows every format.", "x-audience": "consumer", "x-owner": "product", "x-surface": "explore.presentation"},
+  "exploreFormatGames": "Quizzes",
+  "@exploreFormatGames": {"description": "Explore format chip: quizzes and game nights.", "x-audience": "consumer", "x-owner": "product", "x-surface": "explore.presentation"},
+  "exploreFormatRun": "Runs",
+  "@exploreFormatRun": {"description": "Explore format chip: run club events.", "x-audience": "consumer", "x-owner": "product", "x-surface": "explore.presentation"},
+  "exploreFormatDinner": "Suppers",
+  "@exploreFormatDinner": {"description": "Explore format chip: supper clubs and dinners.", "x-audience": "consumer", "x-owner": "product", "x-surface": "explore.presentation"},
+  "exploreFormatCourts": "Racket sports",
+  "@exploreFormatCourts": {"description": "Explore format chip: padel, pickleball, tennis and similar.", "x-audience": "consumer", "x-owner": "product", "x-surface": "explore.presentation"},
+  "exploreFormatNightsOut": "Parties",
+  "@exploreFormatNightsOut": {"description": "Explore format chip: parties and nights out.", "x-audience": "consumer", "x-owner": "product", "x-surface": "explore.presentation"},
+  "exploreTimeNextWeek": "Next week",
+  "@exploreTimeNextWeek": {"description": "Explore time chip and map title: the seven days after this week.", "x-audience": "consumer", "x-owner": "product", "x-surface": "explore.presentation"},
+  "exploreSectionTonight": "Tonight",
+  "@exploreSectionTonight": {"description": "Explore section title: events tonight.", "x-audience": "consumer", "x-owner": "product", "x-surface": "explore.presentation"},
+  "exploreSectionThisWeekend": "This weekend",
+  "@exploreSectionThisWeekend": {"description": "Explore section title: events this weekend.", "x-audience": "consumer", "x-owner": "product", "x-surface": "explore.presentation"},
+  "exploreSectionComingUp": "Coming up",
+  "@exploreSectionComingUp": {"description": "Explore section title: later events this week.", "x-audience": "consumer", "x-owner": "product", "x-surface": "explore.presentation"},
+  "exploreWindowTitle": "{when} in {city} · {count, plural, =1{1 event} other{{count} events}}",
+  "@exploreWindowTitle": {"description": "Explore section title for one time window, with its event count.", "x-audience": "consumer", "x-owner": "product", "x-surface": "explore.presentation", "placeholders": {"when": {"type": "String"}, "city": {"type": "String"}, "count": {"type": "int"}}},
+  "exploreTonightEmpty": "Nothing on tonight yet.",
+  "@exploreTonightEmpty": {"description": "Explore Tonight section: empty note.", "x-audience": "consumer", "x-owner": "product", "x-surface": "explore.presentation"},
+  "exploreTonightEmptyFormat": "Nothing tonight in this format.",
+  "@exploreTonightEmptyFormat": {"description": "Explore Tonight section: empty note while a format chip is on.", "x-audience": "consumer", "x-owner": "product", "x-surface": "explore.presentation"},
+  "exploreLoadMore": "Show more events",
+  "@exploreLoadMore": {"description": "Explore: button under the events that loads the next page.", "x-audience": "consumer", "x-owner": "product", "x-surface": "explore.presentation"},
+  "exploreOrganizersTitle": "Organisers near you",
+  "@exploreOrganizersTitle": {"description": "Explore section title: organisers in the selected city.", "x-audience": "consumer", "x-owner": "product", "x-surface": "explore.presentation"},
+  "exploreOrganizersShowAll": "{count, plural, =1{Show 1 organiser} other{Show all {count} organisers}}",
+  "@exploreOrganizersShowAll": {"description": "Explore organisers section: link under the list that shows every organiser.", "x-audience": "consumer", "x-owner": "product", "x-surface": "explore.presentation", "placeholders": {"count": {"type": "int"}}},
+  "exploreOrganizersShowFewer": "Show fewer",
+  "@exploreOrganizersShowFewer": {"description": "Explore organisers section: link that collapses the list again.", "x-audience": "consumer", "x-owner": "product", "x-surface": "explore.presentation"},
+  "exploreFollow": "Follow",
+  "@exploreFollow": {"description": "Explore organiser row: follow action.", "x-audience": "consumer", "x-owner": "product", "x-surface": "explore.presentation"},
+  "exploreFollowing": "Following",
+  "@exploreFollowing": {"description": "Explore organiser row: state when the viewer already follows the organiser.", "x-audience": "consumer", "x-owner": "product", "x-surface": "explore.presentation"},
+  "exploreLaunchingTitle": "{city} is launching soon",
+  "@exploreLaunchingTitle": {"description": "Explore: title when the selected city is not open yet.", "x-audience": "consumer", "x-owner": "product", "x-surface": "explore.presentation", "placeholders": {"city": {"type": "String"}}},
+  "exploreLaunchingMessage": "Events in {city} open soon. Pick a live city to look around meanwhile.",
+  "@exploreLaunchingMessage": {"description": "Explore: message when the selected city is not open yet.", "x-audience": "consumer", "x-owner": "product", "x-surface": "explore.presentation", "placeholders": {"city": {"type": "String"}}},
+  "exploreChangeCity": "Change city",
+  "@exploreChangeCity": {"description": "Explore: button that opens the city picker.", "x-audience": "consumer", "x-owner": "product", "x-surface": "explore.presentation"},
+  "exploreSearchEmptyTitle": "Nothing matches “{query}”",
+  "@exploreSearchEmptyTitle": {"description": "Explore: empty title for a search with no results.", "x-audience": "consumer", "x-owner": "product", "x-surface": "explore.presentation", "placeholders": {"query": {"type": "String"}}},
+  "exploreSearchEmptyMessage": "Try another word, or clear the search.",
+  "@exploreSearchEmptyMessage": {"description": "Explore: empty message for a search with no results.", "x-audience": "consumer", "x-owner": "product", "x-surface": "explore.presentation"},
+  "exploreEmptyTitle": "Nothing on in {city} yet",
+  "@exploreEmptyTitle": {"description": "Explore: empty title when a city has no events in the window.", "x-audience": "consumer", "x-owner": "product", "x-surface": "explore.presentation", "placeholders": {"city": {"type": "String"}}},
+  "exploreEmptyMessage": "Try another week or format.",
+  "@exploreEmptyMessage": {"description": "Explore: empty message when a city has no events in the window.", "x-audience": "consumer", "x-owner": "product", "x-surface": "explore.presentation"},
+  "exploreClearSearch": "Clear search",
+  "@exploreClearSearch": {"description": "Explore empty state: clears the search.", "x-audience": "consumer", "x-owner": "product", "x-surface": "explore.presentation"},
+  "exploreShowEveryFormat": "Show every format",
+  "@exploreShowEveryFormat": {"description": "Explore empty state: clears the format chip.", "x-audience": "consumer", "x-owner": "product", "x-surface": "explore.presentation"},
+  "explorePriceWithPlaces": "{price} · {count, plural, =1{1 place left} other{{count} places left}}",
+  "@explorePriceWithPlaces": {"description": "Explore event card: the price and the places left, as one line.", "x-audience": "consumer", "x-owner": "product", "x-surface": "explore.presentation", "placeholders": {"price": {"type": "String"}, "count": {"type": "int"}}},
+  "exploreFlagFull": "Full",
+  "@exploreFlagFull": {"description": "Explore event card: the badge on an event with no places left.", "x-audience": "consumer", "x-owner": "product", "x-surface": "explore.presentation"},
+  "exploreExternalLink": "Tickets",
+  "@exploreExternalLink": {"description": "Explore card for an event listed on another site: the words on its link out.", "x-audience": "consumer", "x-owner": "product", "x-surface": "explore.presentation"},
+  "exploreExternalSource": "On {platform}",
+  "@exploreExternalSource": {"description": "Explore card for an event listed on another site: where it is listed.", "x-audience": "consumer", "x-owner": "product", "x-surface": "explore.presentation", "placeholders": {"platform": {"type": "String"}}},
+  "exploreExternalSemantics": "{title}, listed on {platform}. Opens {platform}.",
+  "@exploreExternalSemantics": {"description": "Explore card for an event listed on another site: screen-reader label.", "x-audience": "consumer", "x-owner": "product", "x-surface": "explore.presentation", "placeholders": {"title": {"type": "String"}, "platform": {"type": "String"}}},
+  "exploreWhenTonight": "Tonight · {time}",
+  "@exploreWhenTonight": {"description": "Explore card: when line for an event tonight.", "x-audience": "consumer", "x-owner": "product", "x-surface": "explore.presentation", "placeholders": {"time": {"type": "String"}}},
+  "exploreWhenToday": "Today · {time}",
+  "@exploreWhenToday": {"description": "Explore card: when line for an event earlier today.", "x-audience": "consumer", "x-owner": "product", "x-surface": "explore.presentation", "placeholders": {"time": {"type": "String"}}},
+  "exploreWhenDay": "{day} · {time}",
+  "@exploreWhenDay": {"description": "Explore card: when line for a later event.", "x-audience": "consumer", "x-owner": "product", "x-surface": "explore.presentation", "placeholders": {"day": {"type": "String"}, "time": {"type": "String"}}},
+  "exploreMapTitle": "{when} in {city}",
+  "@exploreMapTitle": {"description": "Explore map: top bar title.", "x-audience": "consumer", "x-owner": "product", "x-surface": "explore.presentation", "placeholders": {"when": {"type": "String"}, "city": {"type": "String"}}},
+  "exploreMapBack": "Back to Explore",
+  "@exploreMapBack": {"description": "Explore map: back button.", "x-audience": "consumer", "x-owner": "product", "x-surface": "explore.presentation"},
+  "exploreMapShowList": "Show as a list",
+  "@exploreMapShowList": {"description": "Explore map: tooltip of the list button.", "x-audience": "consumer", "x-owner": "product", "x-surface": "explore.presentation"},
+  "exploreMapSeeEvent": "See the event",
+  "@exploreMapSeeEvent": {"description": "Explore map sheet: opens the event page.", "x-audience": "consumer", "x-owner": "product", "x-surface": "explore.presentation"},
+  "exploreMapDirections": "Directions",
+  "@exploreMapDirections": {"description": "Explore map sheet: opens directions in the maps app.", "x-audience": "consumer", "x-owner": "product", "x-surface": "explore.presentation"},
+  "exploreMapPlacesLeft": "{count, plural, =1{1 place left} other{{count} places left}}",
+  "@exploreMapPlacesLeft": {"description": "Explore map sheet: places left for the picked event.", "x-audience": "consumer", "x-owner": "product", "x-surface": "explore.presentation", "placeholders": {"count": {"type": "int"}}},
+  "exploreMapOpenSource": "Open on {platform}",
+  "@exploreMapOpenSource": {"description": "Explore map sheet: opens an event listed on another site.", "x-audience": "consumer", "x-owner": "product", "x-surface": "explore.presentation", "placeholders": {"platform": {"type": "String"}}}
 }

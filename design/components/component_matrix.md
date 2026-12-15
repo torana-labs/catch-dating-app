@@ -66,7 +66,7 @@ symbol outside `catch_ui`.
 | PaneLayout | `catch.pane_layout` | T2 | `CatchPaneLayout` | `CatchPaneLayout` | align; absorbs: `CatchWorkspacePaneScaffold` |
 | EventCard | `catch.event_card` | T2 | `CatchEventCard` | `CatchEventCard` | align; absorbs: `CatchEventPoster`, `CatchPreviewCard`, `CatchLinkTile`, `CatchPlanCard` |
 | EventCard | `catch.cover_story` | T4 | `FeaturedEventPoster` (app) | — | port react |
-| OrganiserCard | `catch.organizer_poster` | T2 | `CatchPoster` | — | port react; absorbs: `CatchOrganizerCard` |
+| OrganiserCard | `catch.organizer_poster` | T2 | `CatchPoster` | — | port react |
 | OrganiserCard | `catch.club_cover` | T2 | `OrganizerCover` (app) | `OrganizerCover` | align |
 | Ticket | `catch.ticket` | T2 | `CatchTicket` | `CatchTicket` | align |
 | Sheet | `catch.sheet` | T2 | `CatchSheet` | `CatchSheet` | align; absorbs: `CatchSelectionSheet`, `CatchShareCardSheet` |

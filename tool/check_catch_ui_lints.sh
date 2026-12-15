@@ -1364,7 +1364,7 @@ stage_probe "new-root screen may watch providers" <<'DART'
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 DART
 expect_probe exact catch_arch_provider_free_boundary 0
-probe_path="$probe_root/arch/lib/explore/presentation/widgets/legacy_body.dart"
+probe_path="$probe_root/arch/lib/swipes/presentation/widgets/legacy_body.dart"
 stage_probe "legacy body is provider-free only when marked" <<'DART'
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 DART

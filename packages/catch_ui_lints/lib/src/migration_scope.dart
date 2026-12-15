@@ -53,6 +53,12 @@ const _newRootPatterns = <String>[
   r'lib/dashboard/presentation/widgets/activity_section\.dart',
   r'lib/dashboard/presentation/your_plans_body\.dart',
   r'lib/dashboard/presentation/your_plans_screen\.dart',
+  // Explore, except three old widgets kept until their replacements land:
+  // the recommendation card and section (Home's Widgetbook page) and the
+  // cover story poster (catch.cover_story, retired with the event card cover).
+  r'lib/explore/explore\.dart',
+  r'lib/explore/presentation/(?!widgets/)',
+  r'lib/explore/presentation/widgets/explore_(?:city_picker|filter_rail)\.dart',
 ];
 
 final _newRoot = RegExp('^(?:${_newRootPatterns.join('|')})');

@@ -2,8 +2,6 @@ import 'package:catch_dating_app/contexts/organizers/domain/organizer.dart';
 import 'package:catch_dating_app/explore/presentation/explore_feed_view_model.dart';
 import 'package:catch_dating_app/explore/presentation/explore_view_model.dart';
 import 'package:catch_l10n/l10n.dart';
-import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 
 class ExploreFilterRailState {
   const ExploreFilterRailState({
@@ -29,87 +27,6 @@ class ExploreFilterRailState {
   final int activeCount;
   final String filterButtonSemanticLabel;
 }
-
-class ExploreDateStripState {
-  const ExploreDateStripState({required this.options});
-
-  factory ExploreDateStripState.from({
-    required ExploreFeedViewModel? viewModel,
-    required AppLocalizations l10n,
-    DateTime? now,
-  }) {
-    final referenceNow = now ?? DateTime.now();
-    return ExploreDateStripState(
-      options: List.unmodifiable([
-        for (final filter in displayedExploreDateFilters)
-          ExploreDateStripOption(
-            value: filter,
-            label: _exploreDateStripLabel(
-              filter,
-              referenceNow,
-              viewModel?.dateSupplyCount(filter),
-              l10n,
-              countIsLowerBound: viewModel?.isExhaustive == false,
-            ),
-          ),
-      ]),
-    );
-  }
-
-  final List<ExploreDateStripOption> options;
-}
-
-class ExploreDateStripOption {
-  const ExploreDateStripOption({required this.value, required this.label});
-
-  final ExploreTimeFilter value;
-  final String label;
-}
-
-String _exploreDateStripLabel(
-  ExploreTimeFilter filter,
-  DateTime now,
-  int? supplyCount,
-  AppLocalizations l10n, {
-  required bool countIsLowerBound,
-}) {
-  final baseLabel = switch (filter) {
-    ExploreTimeFilter.tonight => l10n.exploreExploreFilterRailLabelTonight,
-    ExploreTimeFilter.tomorrow => l10n.exploreExploreFilterRailLabelTomorrow,
-    ExploreTimeFilter.dayTwo ||
-    ExploreTimeFilter.dayThree ||
-    ExploreTimeFilter.dayFour ||
-    ExploreTimeFilter.dayFive ||
-    ExploreTimeFilter.daySix => DateFormat('EEE d').format(
-      DateUtils.dateOnly(
-        now,
-      ).add(Duration(days: _exploreDateStripDayOffset(filter))),
-    ),
-    ExploreTimeFilter.anytime => l10n.exploreExploreFilterRailLabelAny,
-    ExploreTimeFilter.weekend => l10n.exploreExploreFilterRailLabelWeekend,
-    ExploreTimeFilter.thisWeek => l10n.exploreExploreFilterRailLabelThisWeek,
-  };
-  if (supplyCount == null) return baseLabel;
-  if (countIsLowerBound) {
-    return l10n.exploreExploreFilterRailDateSupplyPlus(
-      label: baseLabel,
-      count: supplyCount,
-    );
-  }
-  return l10n.exploreExploreFilterRailDateSupply(
-    label: baseLabel,
-    count: supplyCount,
-  );
-}
-
-int _exploreDateStripDayOffset(ExploreTimeFilter filter) => switch (filter) {
-  ExploreTimeFilter.dayTwo => 2,
-  ExploreTimeFilter.dayThree => 3,
-  ExploreTimeFilter.dayFour => 4,
-  ExploreTimeFilter.dayFive => 5,
-  ExploreTimeFilter.daySix => 6,
-  _ => 0,
-};
 
 class ExploreFilterSheetState {
   const ExploreFilterSheetState({

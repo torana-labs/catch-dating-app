@@ -20163,7 +20163,6 @@
       "kind": "composite",
       "tier": "T2",
       "aliases": ["EditorialCard", "MediaCard", "FeatureCard", "PosterCard", "OrganizerPoster"],
-      "absorbs": ["CatchOrganizerCard"],
       "summary": "Canonical organizer material with editorial, photo, split, and minimal layouts plus paper, ink, and signal treatments.",
       "dart": {
         "symbol": "CatchPoster",
@@ -20342,27 +20341,6 @@
             },
             "level": "L5",
             "roleNoun": "Cover"
-          },
-          {
-            "id": "catch.organizer_poster.explore",
-            "symbol": "OrganizerCard",
-            "file": "lib/explore/presentation/widgets/organizer_card.dart",
-            "summary": "Explore spotlight adopter that composes organizer authority, rating, host identity, and tags into the canonical poster.",
-            "states": [
-              "photo",
-              "fallback",
-              "claimed",
-              "source-backed"
-            ],
-            "governance": {
-              "conceptRole": "member",
-              "conceptId": "catch.organizer_poster",
-              "parentConceptId": "catch.organizer_poster",
-              "qualifier": "layout",
-              "decisionRef": "contract-family:catch.organizer_poster"
-            },
-            "level": "L5",
-            "roleNoun": "Card"
           },
           {
             "id": "catch.organizer_poster.image",

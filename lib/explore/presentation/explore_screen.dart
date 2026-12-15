@@ -2,134 +2,85 @@ import 'dart:async';
 
 import 'package:catch_dating_app/contexts/account/data/auth_repository.dart';
 import 'package:catch_dating_app/contexts/discovery/data/city_repository.dart';
-import 'package:catch_dating_app/contexts/discovery/data/explore_recommendations_repository.dart';
-import 'package:catch_dating_app/contexts/discovery/data/explore_search_repository.dart';
-import 'package:catch_dating_app/contexts/events/domain/event.dart';
+import 'package:catch_dating_app/contexts/events/domain/event_extensions.dart';
 import 'package:catch_dating_app/contexts/organizers/actions/organizer_follow_controller.dart';
 import 'package:catch_dating_app/contexts/organizers/data/organizers_repository.dart';
-import 'package:catch_dating_app/contexts/organizers/domain/organizer.dart';
 import 'package:catch_dating_app/cross_paths/cross_paths.dart';
-import 'package:catch_dating_app/explore/presentation/explore_chrome_state.dart';
+import 'package:catch_dating_app/explore/presentation/explore_body.dart';
 import 'package:catch_dating_app/explore/presentation/explore_city_controller.dart';
 import 'package:catch_dating_app/explore/presentation/explore_cross_paths_provider.dart';
 import 'package:catch_dating_app/explore/presentation/explore_discovery_window_controller.dart';
 import 'package:catch_dating_app/explore/presentation/explore_feed_providers.dart';
-import 'package:catch_dating_app/explore/presentation/explore_feed_view_model.dart';
 import 'package:catch_dating_app/explore/presentation/explore_filter_state.dart';
-import 'package:catch_dating_app/explore/presentation/explore_screen_state.dart';
+import 'package:catch_dating_app/explore/presentation/explore_organizer_display_state.dart';
+import 'package:catch_dating_app/explore/presentation/explore_state.dart';
 import 'package:catch_dating_app/explore/presentation/explore_view_model.dart';
-import 'package:catch_dating_app/explore/presentation/widgets/explore_body.dart';
 import 'package:catch_dating_app/explore/presentation/widgets/explore_city_picker.dart';
-import 'package:catch_dating_app/explore/presentation/widgets/explore_feed_skeleton.dart';
 import 'package:catch_dating_app/explore/presentation/widgets/explore_filter_rail.dart';
-import 'package:catch_dating_app/explore/presentation/widgets/explore_header.dart';
-import 'package:catch_dating_app/explore/presentation/widgets/explore_screen_empty_state.dart';
 import 'package:catch_dating_app/pages/event/event_detail_route_transition.dart';
-import 'package:catch_dating_app/routing/shell/app_shell_active_tab.dart';
 import 'package:catch_kernel/city_data.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/analytics/app_analytics.dart';
-import 'package:catch_platform/cache/app_clock.dart';
-import 'package:catch_platform/cache/cache_policies.dart';
 import 'package:catch_platform/device/device_location.dart';
 import 'package:catch_platform/device/external_links.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
-import 'package:catch_platform/errors/app_exception.dart';
+import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_sliver_error_state.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/riverpod_ui/failed_reads.dart';
-import 'package:catch_platform/riverpod_ui/provider_settled.dart';
 import 'package:catch_platform/routing/route_contract.dart';
+import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
+import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-abstract final class ExploreScreenKeys {
-  static const scrollView = PageStorageKey<String>('explore.scroll_view');
-}
-
-/// Explore — the supply-side feed (design-system Explore).
+/// Explore: the city's coming week, by format, and the organisers near you.
 ///
-/// A single scrolling feed: the browse header (city + search) and filter rail
-/// sit above day-grouped event tickets, club polaroids, and the editorial
-/// spotlight. The map is no longer an always-on canvas — it is a focused route
-/// reached from the centered floating map pill ([ExploreMapScreen]).
+/// It watches the feed and organiser compositions, builds [ExploreState] and
+/// turns the body's callbacks into navigation. The search sits in the body
+/// on compact and medium windows and in the top bar on expanded ones; the map
+/// opens from the top bar.
 class ExploreScreen extends ConsumerStatefulWidget {
-  const ExploreScreen({super.key});
+  const ExploreScreen({super.key, this.now});
+
+  /// A fixed clock for previews and tests; null follows the feed's clock.
+  final DateTime? now;
 
   @override
   ConsumerState<ExploreScreen> createState() => _ExploreScreenState();
 }
 
 class _ExploreScreenState extends ConsumerState<ExploreScreen> {
-  bool _searchRequested = false;
-  bool? _wasExploreTabActive;
-  bool _reentryRefreshQueued = false;
   bool _guestJoinedFilterResetQueued = false;
   final Set<String> _loggedCrossPathsImpressions = <String>{};
-  Timer? _initialLoadDeadline;
-  bool _initialLoadTimedOut = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _startInitialLoadDeadline();
-  }
-
-  @override
-  void dispose() {
-    _initialLoadDeadline?.cancel();
-    super.dispose();
-  }
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    final activeIndex = CatchTabViewportScope.maybeIndexOf(context);
-    if (activeIndex == null) return;
-    final isActive = activeIndex == appShellOrganizersTabIndex;
-    final shouldRefresh = _wasExploreTabActive == false && isActive;
-    _wasExploreTabActive = isActive;
-    if (!shouldRefresh || _reentryRefreshQueued) return;
-    _reentryRefreshQueued = true;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      _reentryRefreshQueued = false;
-      if (!mounted) return;
-      unawaited(_refreshExploreData());
-    });
-  }
 
   @override
   Widget build(BuildContext context) {
-    final uidAsync = ref.watch(uidProvider);
-    final feedAsync = ref.watch(exploreFeedViewModelProvider);
-    final uidState = catchAsyncStateFromAsyncValue(uidAsync);
-    final feedState = catchAsyncStateFromAsyncValue(feedAsync);
-    final crossPathsState = catchAsyncStateFromAsyncValue(
-      ref.watch(exploreCrossPathsSuggestionsProvider),
-    );
-    final crossPathsSuggestions =
-        crossPathsState.value ?? const <CrossPathsSuggestion>[];
-    final recommendationsState = catchAsyncStateFromAsyncValue(
-      ref.watch(exploreRecommendationsProvider),
-    );
-    final viewModelAsync = ref.watch(exploreOrganizersViewModelProvider);
-    final viewModelState = catchAsyncStateFromAsyncValue(viewModelAsync);
+    final l10n = context.l10n;
     ref.watch(exploreCityControllerProvider);
+    final DateTime now =
+        widget.now ?? ref.watch(exploreDiscoveryReferenceNowProvider);
+    final uidState = catchAsyncStateFromAsyncValue(ref.watch(uidProvider));
     final city = ref.watch(selectedExploreCityProvider);
-    final cityListAsync = ref.watch(cityListProvider);
-    final cityListState = catchAsyncStateFromAsyncValue(cityListAsync);
-    final cityOptions = cityListState.value ?? const <CityData>[];
-    final cityPickerState = ExploreCityPickerState.from(
+    final filters = ref.watch(exploreFiltersProvider);
+    final query = ref.watch(exploreSearchQueryProvider);
+    final cityListState = catchAsyncStateFromAsyncValue(
+      ref.watch(cityListProvider),
+    );
+    final cityPicker = ExploreCityPickerState.from(
       selectedCity: city,
-      cities: cityOptions,
-      cityListLoading: cityListState.isLoading && cityOptions.isEmpty,
+      cities: cityListState.value ?? const <CityData>[],
+      cityListLoading: cityListState.isLoading,
       cityListError: cityListState.hasError ? cityListState.error : null,
     );
-    final query = ref.watch(exploreSearchQueryProvider).trim();
-    final filters = ref.watch(exploreFiltersProvider);
+    final feedState = catchAsyncStateFromAsyncValue(
+      ref.watch(exploreFeedViewModelProvider),
+    );
+    // Following-only needs an account: a signed-out viewer never sees it
+    // applied, and a stale choice is cleared after the frame.
     final showAccountControls = exploreShowsAccountControls(
       authResolved: uidState.hasData,
       uid: uidState.value,
@@ -140,539 +91,287 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
     final visibleFilters = showAccountControls
         ? filters
         : filters.copyWith(joinedOnly: false);
-    final sourceOrganizersAsync = ref.watch(exploreSourceOrganizersProvider);
-    final sourceOrganizersState = catchAsyncStateFromAsyncValue(
-      sourceOrganizersAsync,
+    final crossPathsState = catchAsyncStateFromAsyncValue(
+      ref.watch(exploreCrossPathsSuggestionsProvider),
     );
-    final sourceOrganizers = sourceOrganizersState.value ?? const [];
-    final hasSourceOrganizers = sourceOrganizers.isNotEmpty;
-    final featuredItem = feedState.value?.featuredItem;
-    final showFeaturedCover =
-        featuredItem != null && !_searchRequested && query.isEmpty;
-    final filterRailState = ExploreFilterRailState.from(
-      visibleFilters,
-      l10n: context.l10n,
-    );
-    final dateStripState = ExploreDateStripState.from(
-      viewModel: feedState.value,
-      l10n: context.l10n,
-      now: ref.watch(exploreDiscoveryReferenceNowProvider),
-    );
-    final filterSheetState = ExploreFilterSheetState.from(
+    final state = ExploreState.from(
+      city: city,
       filters: visibleFilters,
-      sourceOrganizers: sourceOrganizers,
-      l10n: context.l10n,
-      viewModel: feedState.value,
-      feedLoading: feedState.isLoading,
-    );
-    final screenState = ExploreDiscoveryScreenState.from(
-      l10n: context.l10n,
-      cityLabel: city.label,
       query: query,
-      filters: visibleFilters,
-      hasSourceOrganizers: hasSourceOrganizers,
-      mappableEventCount: feedState.value?.mappableEventCount,
-      viewModelLoading: viewModelState.isLoading,
-      viewModelError: viewModelState.hasError ? viewModelState.error : null,
-      viewModel: viewModelState.value,
-      eventFeedLoading: feedState.isLoading,
-      eventFeedError: feedState.hasError ? feedState.error : null,
-      eventFeedHasContent: feedState.value?.isEmpty == false,
+      feed: feedState,
+      organizers: catchAsyncStateFromAsyncValue(
+        ref.watch(exploreOrganizersViewModelProvider),
+      ),
+      now: now,
+      authResolved: uidState.hasData,
+      uid: uidState.value,
+      crossPathsSuggestions:
+          crossPathsState.value ?? const <CrossPathsSuggestion>[],
     );
-    final bodyState = screenState.bodyState;
-    _syncInitialLoadDeadline(bodyState.kind == ExploreScreenBodyKind.loading);
-
-    void retryBodyState(ExploreScreenRetryTarget? retryTarget) {
-      _restartInitialLoadDeadline();
-      switch (retryTarget) {
-        case ExploreScreenRetryTarget.eventFeed:
-          ref.invalidate(exploreDiscoveryWindowProvider);
-          ref.retryFailedReads(
-            feedState.error,
-            composition: exploreFeedViewModelProvider,
-          );
-        case ExploreScreenRetryTarget.explore:
-        case null:
-          // The read owners; the organizer and feed compositions rebuild
-          // from them.
-          ref.invalidate(
-            watchOrganizersByLocationProvider(city.effectiveMarketId),
-          );
-          ref.invalidate(exploreServerSearchProvider);
-          ref.invalidate(exploreDiscoveryWindowProvider);
-      }
-    }
-
-    void openFeaturedEvent(ExploreEventItem item) {
-      ref
-          .read(appAnalyticsProvider)
-          .logEvent(
-            AnalyticsEvents.exploreEventOpened,
-            parameters: {
-              AnalyticsParameters.eventId: item.event.id,
-              AnalyticsParameters.organizerId: item.event.organizerId,
-              AnalyticsParameters.exploreSource:
-                  context.l10n.exploreExploreScreenVisiblecopyCoverHeader,
-            },
-          );
-      context.pushNamed(
-        Routes.eventDetailScreen.name,
-        pathParameters: item.event.detailRouteParameters,
-        extra: EventDetailRouteExtra(
-          initialEvent: item.event,
-          presentationMode: EventDetailPresentationMode.spotlightDark,
-        ),
-      );
-    }
-
-    void openEvent(ExploreEventItem item, String source) {
-      CrossPathsSuggestion? crossPathsSuggestion;
-      if (source.startsWith('cross_paths')) {
-        for (final suggestion in crossPathsSuggestions) {
-          if (suggestion.event.eventId == item.event.id) {
-            crossPathsSuggestion = suggestion;
-            break;
-          }
-        }
-        ref
-            .read(appAnalyticsProvider)
-            .logEvent(
-              AnalyticsEvents.crossPathsEventOpened,
-              parameters: {
-                AnalyticsParameters.eventId: item.event.id,
-                AnalyticsParameters.surface: 'explore',
-                AnalyticsParameters.viewerBookingStatus:
-                    crossPathsSuggestion?.event.viewerBookingStatus.name,
-                AnalyticsParameters.rankingVersion:
-                    crossPathsSuggestion?.rankingVersion,
-                AnalyticsParameters.reasonCodes: crossPathsSuggestion
-                    ?.reasonCodes
-                    .map((reason) => reason.wireValue)
-                    .join(','),
-              },
-            );
-      }
-      ref
-          .read(appAnalyticsProvider)
-          .logEvent(
-            AnalyticsEvents.exploreEventOpened,
-            parameters: {
-              AnalyticsParameters.eventId: item.event.id,
-              AnalyticsParameters.organizerId: item.organizer.id,
-              AnalyticsParameters.exploreSource: source,
-              AnalyticsParameters.activityKind: item.event.activityKind.name,
-              AnalyticsParameters.availabilityStatus:
-                  item.availability?.status.name,
-              AnalyticsParameters.distanceKm: item.distanceFromUserKm == null
-                  ? null
-                  : double.parse(item.distanceFromUserKm!.toStringAsFixed(2)),
-            },
-          );
-      context.pushNamed(
-        Routes.eventDetailScreen.name,
-        pathParameters: item.event.detailRouteParameters,
-        extra: EventDetailRouteExtra(
-          initialEvent: item.event,
-          transition: EventDetailRouteTransition.ticketCard,
-          presentationMode: EventDetailPresentationMode.ticket,
-          heroTag: eventTicketHeroTag(item.event.id, source),
-          attribution: crossPathsSuggestion == null
-              ? null
-              : EventDetailAttribution(
-                  source: EventDetailAttributionSource.crossPaths,
-                  suggestionToken: crossPathsSuggestion.suggestionToken,
-                  rankingVersion: crossPathsSuggestion.rankingVersion,
-                  reasonCodes: crossPathsSuggestion.reasonCodes
-                      .map((reason) => reason.wireValue)
-                      .toList(growable: false),
-                ),
-        ),
-      );
-    }
-
-    void openCrossPathsProfile(
-      CrossPathsSuggestion suggestion,
-      ExploreEventItem eventItem,
-    ) {
-      ref
-          .read(appAnalyticsProvider)
-          .logEvent(
-            AnalyticsEvents.crossPathsProfileOpened,
-            parameters: {
-              AnalyticsParameters.eventId: eventItem.event.id,
-              AnalyticsParameters.surface: 'explore',
-              AnalyticsParameters.viewerBookingStatus:
-                  suggestion.event.viewerBookingStatus.name,
-              AnalyticsParameters.rankingVersion: suggestion.rankingVersion,
-              AnalyticsParameters.reasonCodes: suggestion.reasonCodes
-                  .map((reason) => reason.wireValue)
-                  .join(','),
-            },
-          );
-      unawaited(
-        showCrossPathsProfilePreview(
-          context: context,
-          suggestion: suggestion,
-          event: eventItem.event,
-          onEventSelected: () => openEvent(eventItem, 'cross_paths_profile'),
-          onPlanSelected: (matchId) => context.pushNamed(
-            Routes.chatScreen.name,
-            pathParameters: {'matchId': matchId},
-          ),
-        ),
-      );
-    }
-
-    void logCrossPathsImpression(
-      CrossPathsSuggestion suggestion,
-      ExploreEventItem eventItem,
-      int position,
-    ) {
-      if (!_loggedCrossPathsImpressions.add(suggestion.suggestionToken)) return;
-      ref
-          .read(appAnalyticsProvider)
-          .logEvent(
-            AnalyticsEvents.crossPathsImpression,
-            parameters: {
-              AnalyticsParameters.eventId: eventItem.event.id,
-              AnalyticsParameters.surface: 'explore',
-              AnalyticsParameters.position: position,
-              AnalyticsParameters.viewerBookingStatus:
-                  suggestion.event.viewerBookingStatus.name,
-              AnalyticsParameters.rankingVersion: suggestion.rankingVersion,
-              AnalyticsParameters.reasonCodes: suggestion.reasonCodes
-                  .map((reason) => reason.wireValue)
-                  .join(','),
-            },
-          );
-    }
-
-    void openExternalEvent(ExploreExternalEventItem item) {
-      final uri = item.event.primaryExternalUri;
-      if (uri == null) return;
-      ref
-          .read(appAnalyticsProvider)
-          .logEvent(
-            AnalyticsEvents.exploreEventOpened,
-            parameters: {
-              AnalyticsParameters.eventId: item.event.id,
-              AnalyticsParameters.exploreSource:
-                  context.l10n.exploreExploreScreenVisiblecopyExternalSupply,
-              AnalyticsParameters.activityKind: item.event.activityKind.name,
-              AnalyticsParameters.availabilityStatus:
-                  context.l10n.exploreExploreScreenVisiblecopyExternalOutbound,
-              context.l10n.exploreExploreScreenVisiblecopyExternalPlatform:
-                  item.event.platformLabel,
-              AnalyticsParameters.distanceKm: item.distanceFromUserKm == null
-                  ? null
-                  : double.parse(item.distanceFromUserKm!.toStringAsFixed(2)),
-            },
-          );
-      unawaited(ref.read(externalLinkControllerProvider).openExternal(uri));
-    }
-
-    void openOrganizer(Organizer organizer) {
-      context.pushNamed(
-        Routes.organizerDetailScreen.name,
-        pathParameters: {'organizerId': organizer.id},
-        extra: organizer,
-      );
-    }
-
-    void openExploreFilters() {
-      unawaited(
-        showCatchBottomSheet<void>(
-          context: context,
-          builder: (_) => Consumer(
-            builder: (sheetContext, ref, _) {
-              final liveFilters = ref.watch(exploreFiltersProvider);
-              final liveFeed = ref.watch(exploreFeedViewModelProvider);
-              final liveFeedState = catchAsyncStateFromAsyncValue(liveFeed);
-              final liveUidState = catchAsyncStateFromAsyncValue(
-                ref.watch(uidProvider),
-              );
-              final showJoinedOnly = liveUidState.value != null;
-              final visibleLiveFilters = showJoinedOnly
-                  ? liveFilters
-                  : liveFilters.copyWith(joinedOnly: false);
-              return ExploreFilterSheet(
-                filters: visibleLiveFilters,
-                state: filterSheetState.withLiveResults(
-                  filters: visibleLiveFilters,
-                  viewModel: liveFeedState.value,
-                  feedLoading: liveFeedState.isLoading,
-                  l10n: sheetContext.l10n,
-                ),
-                onDistanceFilterSelected: (filter) =>
-                    unawaited(_applyDistanceFilter(filter)),
-                onToggleJoinedOnly: showJoinedOnly
-                    ? () => ref
-                          .read(exploreFiltersProvider.notifier)
-                          .toggleJoinedOnly()
-                    : null,
-                onToggleHighRatedOnly: () => ref
-                    .read(exploreFiltersProvider.notifier)
-                    .toggleHighRatedOnly(),
-                onToggleActivityTag: (tag) => ref
-                    .read(exploreFiltersProvider.notifier)
-                    .toggleActivityTag(tag),
-                onToggleArea: (area) =>
-                    ref.read(exploreFiltersProvider.notifier).toggleArea(area),
-                onClearFilters: () =>
-                    ref.read(exploreFiltersProvider.notifier).clear(),
-                showJoinedOnly: showJoinedOnly,
-              );
-            },
-          ),
-        ),
-      );
-    }
-
-    Widget savedEventsAction() {
-      return CatchIconAction.toolbar(
-        icon: CatchIcons.bookmark,
-        tooltip: context.l10n.exploreExploreScreenTooltipSavedEvents,
-        onPressed: () => context.push(Routes.savedEventsScreen.path),
-      );
-    }
-
-    final bodySlivers =
-        _initialLoadTimedOut && bodyState.kind == ExploreScreenBodyKind.loading
-        ? <Widget>[
-            CatchLocalizedSliverErrorState(
-              const NetworkException(
-                'timeout',
-                'Explore is taking longer than expected. Please try again.',
-              ),
-              context: AppErrorContext.explore,
-              onRetry: () => retryBodyState(ExploreScreenRetryTarget.explore),
-            ),
-          ]
-        : switch (bodyState.kind) {
-            ExploreScreenBodyKind.loading => <Widget>[
-              SliverToBoxAdapter(
-                child: Padding(
-                  padding: CatchInsets.pageBody.copyWith(bottom: 0),
-                  child: const ExploreFeedSkeleton(),
-                ),
-              ),
-            ],
-            ExploreScreenBodyKind.error => [
-              CatchLocalizedSliverErrorState(
-                bodyState.error!,
-                context:
-                    bodyState.retryTarget == ExploreScreenRetryTarget.eventFeed
-                    ? AppErrorContext.event
-                    : AppErrorContext.explore,
-                onRetry: () => retryBodyState(bodyState.retryTarget),
-              ),
-            ],
-            ExploreScreenBodyKind.content => buildExploreBodySlivers(
-              context: context,
-              feedState: feedState,
-              recommendationsState: recommendationsState,
-              organizersViewModel: bodyState.viewModel,
-              filters: visibleFilters,
-              searchQuery: query,
-              onRetryFeed: () => ref.retryFailedReads(
-                feedState.error,
-                composition: exploreFeedViewModelProvider,
-              ),
-              onRetryOrganizers: () =>
-                  retryBodyState(ExploreScreenRetryTarget.explore),
-              onClearSearch: () =>
-                  ref.read(exploreSearchQueryProvider.notifier).clear(),
-              onClearFilters: () =>
-                  ref.read(exploreFiltersProvider.notifier).clear(),
-              onLoadMore: () => unawaited(_loadMore(feedState.value)),
-              onSetTimeFilter: (filter) => ref
-                  .read(exploreFiltersProvider.notifier)
-                  .setTimeFilter(filter),
-              onActivitySelected: (activityKind) => ref
-                  .read(exploreFiltersProvider.notifier)
-                  .toggleActivityTag(activityKind.name),
-              onEventSelected: openEvent,
-              crossPathsSuggestions: crossPathsSuggestions,
-              onCrossPathsProfileSelected: openCrossPathsProfile,
-              onCrossPathsImpression: logCrossPathsImpression,
-              onExternalEventOpened: openExternalEvent,
-              onOrganizerSelected: openOrganizer,
-              promoteFeaturedItem: showFeaturedCover,
-            ),
-            ExploreScreenBodyKind.contentWithoutOrganizers =>
-              buildExploreBodySlivers(
-                context: context,
-                feedState: feedState,
-                recommendationsState: recommendationsState,
-                filters: visibleFilters,
-                searchQuery: query,
-                organizerSectionError: bodyState.error,
-                onRetryFeed: () => ref.retryFailedReads(
-                  feedState.error,
-                  composition: exploreFeedViewModelProvider,
-                ),
-                onRetryOrganizers: () => retryBodyState(bodyState.retryTarget),
-                onClearSearch: () =>
-                    ref.read(exploreSearchQueryProvider.notifier).clear(),
-                onClearFilters: () =>
-                    ref.read(exploreFiltersProvider.notifier).clear(),
-                onLoadMore: () => unawaited(_loadMore(feedState.value)),
-                onSetTimeFilter: (filter) => ref
-                    .read(exploreFiltersProvider.notifier)
-                    .setTimeFilter(filter),
-                onActivitySelected: (activityKind) => ref
-                    .read(exploreFiltersProvider.notifier)
-                    .toggleActivityTag(activityKind.name),
-                onEventSelected: openEvent,
-                crossPathsSuggestions: crossPathsSuggestions,
-                onCrossPathsProfileSelected: openCrossPathsProfile,
-                onCrossPathsImpression: logCrossPathsImpression,
-                onExternalEventOpened: openExternalEvent,
-                onOrganizerSelected: openOrganizer,
-                promoteFeaturedItem: showFeaturedCover,
-              ),
-            ExploreScreenBodyKind.empty => [
-              CatchStateViewport.sliver(
-                child: ExploreScreenEmptyState(
-                  state: bodyState.emptyState!,
-                  onClearSearch: () =>
-                      ref.read(exploreSearchQueryProvider.notifier).clear(),
-                  onClearFilters: () =>
-                      ref.read(exploreFiltersProvider.notifier).clear(),
-                  onChangeCity: cityPickerState.enabled
-                      ? () => unawaited(
-                          showExploreCityPickerSheet(
-                            context: context,
-                            state: cityPickerState,
-                            onSelected: (selectedCity) => ref
-                                .read(selectedExploreCityProvider.notifier)
-                                .setCity(selectedCity),
-                          ),
-                        )
-                      : null,
-                ),
-              ),
-            ],
-          };
-
-    listenToCatchMutationErrors(
-      context,
-      ref,
-      mutations: [OrganizerFollowController.joinMutation],
+    final filterButton = ExploreFilterRailState.from(
+      visibleFilters.copyWith(timeFilter: defaultExploreTimeFilter),
+      l10n: l10n,
     );
-    return Stack(
-      children: [
-        CatchRootScreenScaffold.withPrimaryRail(
-          topEdge: CatchRootScreenScrollViewPlacement.headerOwned,
-          header: CatchRootScreenHeader.custom(
-            ExploreDiscoveryCoverHeader(
-              cityPickerState: cityPickerState,
-              query: query,
-              featuredItem: featuredItem,
-              onCitySelected: (selectedCity) => ref
-                  .read(selectedExploreCityProvider.notifier)
-                  .setCity(selectedCity),
-              onQueryChanged: (value) =>
-                  ref.read(exploreSearchQueryProvider.notifier).setQuery(value),
-              actions: showAccountControls ? [savedEventsAction()] : const [],
-              heroActions: showAccountControls
-                  ? [savedEventsAction()]
-                  : const [],
-              searchRequested: _searchRequested,
-              onSearchRequestedChanged: (expanded) {
-                if (_searchRequested == expanded) return;
-                setState(() => _searchRequested = expanded);
-              },
-              onFeaturedEventSelected: openFeaturedEvent,
-            ),
+    final expanded =
+        CatchRootScope.sizeClassOf(context) == CatchWindowSize.expanded;
+
+    void selectCity(CityData selected) =>
+        ref.read(selectedExploreCityProvider.notifier).setCity(selected);
+    void setQuery(String value) =>
+        ref.read(exploreSearchQueryProvider.notifier).setQuery(value);
+    final canOpenMap = state.mappableCount > 0;
+    void openMap() => context.pushNamed(Routes.exploreMapScreen.name);
+
+    final topBar = CatchTopBar(
+      variant: CatchTopBarVariant.tabHome,
+      title: l10n.exploreTitle,
+      search: expanded
+          ? CatchTopBarSearch(
+              copy: catchSearchFieldCopy(l10n),
+              contract:
+                  CatchContractConstraints.exploreSearchCallablePayloadQuery,
+              value: query,
+              placeholder: l10n.exploreSearchPlaceholder,
+              tooltip: l10n.exploreSearchPlaceholder,
+              onChanged: setQuery,
+            )
+          : null,
+      actions: [
+        if (state.status != ExploreStatus.launching)
+          CatchIconAction.counted(
+            key: const ValueKey<String>('explore-filter-button'),
+            icon: CatchIcons.filters,
+            count: filterButton.activeCount,
+            tooltip: filterButton.filterButtonSemanticLabel,
+            onPressed: _openFilters,
           ),
-          actions: ExploreFilterRail(
-            filters: visibleFilters,
-            state: filterRailState,
-            dateStripState: dateStripState,
-            sheetState: filterSheetState,
-            onTimeFilterSelected: (filter) =>
-                ref.read(exploreFiltersProvider.notifier).setTimeFilter(filter),
-            onDistanceFilterSelected: (filter) =>
-                unawaited(_applyDistanceFilter(filter)),
-            onToggleJoinedOnly: showAccountControls
-                ? () => ref
-                      .read(exploreFiltersProvider.notifier)
-                      .toggleJoinedOnly()
-                : null,
-            onToggleHighRatedOnly: () =>
-                ref.read(exploreFiltersProvider.notifier).toggleHighRatedOnly(),
-            onToggleActivityTag: (tag) => ref
-                .read(exploreFiltersProvider.notifier)
-                .toggleActivityTag(tag),
-            onToggleArea: (area) =>
-                ref.read(exploreFiltersProvider.notifier).toggleArea(area),
-            onClearFilters: () =>
-                ref.read(exploreFiltersProvider.notifier).clear(),
-            onOpenFilters: openExploreFilters,
-            showJoinedOnly: showAccountControls,
+        if (expanded)
+          CatchButton(
+            key: const ValueKey<String>('explore-map'),
+            label: l10n.exploreMap,
+            variant: CatchButtonVariant.secondary,
+            size: CatchButtonSize.md,
+            leading: CatchIcon(CatchIcons.map, size: CatchIconSize.xs),
+            onPressed: canOpenMap ? openMap : null,
+          )
+        else
+          CatchIconAction.toolbar(
+            key: const ValueKey<String>('explore-map'),
+            icon: CatchIcons.map,
+            tooltip: l10n.exploreShowOnMap,
+            onPressed: canOpenMap ? openMap : null,
           ),
-          body: CatchRootScreenBody.single(
-            page: CatchRootScreenPageSpec.scroll(
-              page: CatchRootScreenPageScrollView.fullBleed(
-                scrollKey: ExploreScreenKeys.scrollView,
-                physics: const AlwaysScrollableScrollPhysics(),
-                onRefresh: _refreshExploreData,
-                children: [
-                  SliverToBoxAdapter(
-                    child: ExploreAppliedFilterRail(
-                      filters: visibleFilters,
-                      showJoinedOnly: showAccountControls,
-                      onDistanceFilterSelected: (filter) =>
-                          unawaited(_applyDistanceFilter(filter)),
-                      onToggleJoinedOnly: showAccountControls
-                          ? () => ref
-                                .read(exploreFiltersProvider.notifier)
-                                .toggleJoinedOnly()
-                          : null,
-                      onToggleHighRatedOnly: () => ref
-                          .read(exploreFiltersProvider.notifier)
-                          .toggleHighRatedOnly(),
-                      onToggleActivityTag: (tag) => ref
-                          .read(exploreFiltersProvider.notifier)
-                          .toggleActivityTag(tag),
-                      onToggleArea: (area) => ref
-                          .read(exploreFiltersProvider.notifier)
-                          .toggleArea(area),
-                    ),
-                  ),
-                  ...bodySlivers,
-                ],
-              ),
-            ),
-          ),
-        ),
-        if (screenState.mapLauncherState.isVisible)
-          Positioned(
-            left: 0,
-            right: 0,
-            bottom: exploreMapLauncherBottomOffset(context),
-            child: SafeArea(
-              top: false,
-              child: Center(
-                child: CatchButton.floating(
-                  label: screenState.mapLauncherState.actionLabel,
-                  count:
-                      int.tryParse(
-                        screenState.mapLauncherState.countLabel ?? '',
-                      ) ??
-                      0,
-                  icon: CatchIcons.map,
-                  semanticsLabel: screenState.mapLauncherState.semanticLabel,
-                  onPressed: () {
-                    catchTransitionHaptic();
-                    context.pushNamed(Routes.exploreMapScreen.name);
-                  },
-                ),
-              ),
-            ),
-          ),
+        ExploreCityButton(state: cityPicker, onSelected: selectCity),
       ],
+    );
+
+    final filtersNotifier = ref.read(exploreFiltersProvider.notifier);
+    final Widget body;
+    if (state.status == ExploreStatus.error) {
+      body = CatchLocalizedErrorState(
+        state.error!,
+        context: AppErrorContext.explore,
+        onRetry: () => _retry(feedState.error, city),
+      );
+    } else {
+      body = ExploreBody(
+        state: state,
+        now: now,
+        onQueryChanged: setQuery,
+        onFormatSelected: (format) =>
+            ref.read(exploreFiltersProvider.notifier).setFormat(format),
+        onTimeSelected: (filter) =>
+            ref.read(exploreFiltersProvider.notifier).setTimeFilter(filter),
+        onOpenEntry: _openEntry,
+        onOpenPersonEvent: (person) => _openCrossPathsEvent(person),
+        onOpenPerson: _openCrossPathsProfile,
+        onPersonSeen: _logCrossPathsImpression,
+        filterActions: ExploreFilterActions(
+          showJoinedOnly: showAccountControls,
+          onDistanceFilterSelected: (filter) =>
+              unawaited(_applyDistanceFilter(filter)),
+          onToggleJoinedOnly: filtersNotifier.toggleJoinedOnly,
+          onToggleHighRatedOnly: filtersNotifier.toggleHighRatedOnly,
+          onToggleActivityTag: filtersNotifier.toggleActivityTag,
+          onToggleArea: filtersNotifier.toggleArea,
+          onClearFilters: filtersNotifier.clear,
+        ),
+        onOpenOrganizer: (entry) => context.pushNamed(
+          Routes.organizerDetailScreen.name,
+          pathParameters: {'organizerId': entry.organizer.id},
+          extra: entry.organizer,
+        ),
+        onFollow: _follow,
+        onLoadMore: () => unawaited(_loadMore()),
+        onChangeCity: cityPicker.enabled
+            ? () => unawaited(
+                showExploreCityPickerSheet(
+                  context: context,
+                  state: cityPicker,
+                  onSelected: selectCity,
+                ),
+              )
+            : null,
+      );
+    }
+
+    return CatchRoot(
+      child: CatchScreen(
+        key: const ValueKey<String>('explore-screen'),
+        topBar: topBar,
+        bodyScrolls: false,
+        body: body,
+      ),
+    );
+  }
+
+  void _retry(Object? error, CityData city) {
+    ref.invalidate(exploreDiscoveryWindowProvider);
+    ref.invalidate(watchOrganizersByLocationProvider(city.effectiveMarketId));
+    ref.retryFailedReads(error, composition: exploreFeedViewModelProvider);
+  }
+
+  void _openEntry(ExploreEntry entry) {
+    final analytics = ref.read(appAnalyticsProvider);
+    final item = entry.item;
+    if (item != null) {
+      analytics.logEvent(
+        AnalyticsEvents.exploreEventOpened,
+        parameters: {
+          AnalyticsParameters.eventId: item.event.id,
+          AnalyticsParameters.organizerId: item.organizer.id,
+          AnalyticsParameters.exploreSource: 'feed',
+          AnalyticsParameters.activityKind: item.event.activityKind.name,
+          AnalyticsParameters.availabilityStatus:
+              item.availability?.status.name,
+        },
+      );
+      context.pushNamed(
+        Routes.eventDetailScreen.name,
+        pathParameters: item.event.detailRouteParameters,
+        extra: EventDetailRouteExtra(initialEvent: item.event),
+      );
+      return;
+    }
+    final event = entry.external!.event;
+    final uri = event.primaryExternalUri;
+    if (uri == null) return;
+    analytics.logEvent(
+      AnalyticsEvents.exploreEventOpened,
+      parameters: {
+        AnalyticsParameters.eventId: event.id,
+        AnalyticsParameters.exploreSource: 'external',
+        AnalyticsParameters.activityKind: event.activityKind.name,
+      },
+    );
+    unawaited(ref.read(externalLinkControllerProvider).openExternal(uri));
+  }
+
+  void _follow(ExploreOrganizerEntry entry) {
+    final organizerId = entry.organizer.id;
+    final follow = entry.follow;
+    if (follow == ExploreOrganizerMembershipActionState.hidden) return;
+    if (follow == ExploreOrganizerMembershipActionState.signInGate) {
+      context.go(
+        Uri(
+          path: Routes.authScreen.path,
+          queryParameters: {'from': Routes.exploreScreen.path},
+        ).toString(),
+      );
+      return;
+    }
+    final following = follow == ExploreOrganizerMembershipActionState.following;
+    final mutation = following
+        ? OrganizerFollowController.leaveMutation(organizerId)
+        : OrganizerFollowController.joinMutation(organizerId);
+    unawaited(
+      mutation
+          .run(ref, (transaction) async {
+            final controller = transaction.get(
+              organizerFollowControllerProvider.notifier,
+            );
+            await (following
+                ? controller.leave(organizerId)
+                : controller.join(organizerId));
+          })
+          .catchError((Object error) {
+            if (!mounted) return;
+            showCatchNoticeError(
+              context,
+              error,
+              errorContext: AppErrorContext.organizer,
+            );
+          }),
+    );
+  }
+
+  Future<void> _loadMore() async {
+    final feed = ref.read(exploreFeedViewModelProvider).value;
+    final request = feed?.windowRequest;
+    if (feed == null ||
+        request == null ||
+        !feed.hasMore ||
+        feed.isLoadingMore) {
+      return;
+    }
+    try {
+      await ref
+          .read(exploreDiscoveryWindowProvider(request).notifier)
+          .loadNext();
+    } catch (error) {
+      if (!mounted) return;
+      showCatchNoticeError(
+        context,
+        error,
+        errorContext: AppErrorContext.explore,
+        onRetry: () => unawaited(_loadMore()),
+      );
+    }
+  }
+
+  /// The Filters sheet: distance, followed organisers, rating, activity and
+  /// area, with a live count of what they leave.
+  void _openFilters() {
+    unawaited(
+      showCatchBottomSheet<void>(
+        context: context,
+        builder: (_) => Consumer(
+          builder: (sheetContext, ref, _) {
+            final liveFilters = ref.watch(exploreFiltersProvider);
+            final liveFeedState = catchAsyncStateFromAsyncValue(
+              ref.watch(exploreFeedViewModelProvider),
+            );
+            final sourceOrganizers = catchAsyncStateFromAsyncValue(
+              ref.watch(exploreSourceOrganizersProvider),
+            ).value;
+            final showJoined =
+                catchAsyncStateFromAsyncValue(ref.watch(uidProvider)).value !=
+                null;
+            final visibleLiveFilters = showJoined
+                ? liveFilters
+                : liveFilters.copyWith(joinedOnly: false);
+            final notifier = ref.read(exploreFiltersProvider.notifier);
+            return ExploreFilterSheet(
+              filters: visibleLiveFilters,
+              state: ExploreFilterSheetState.from(
+                filters: visibleLiveFilters,
+                sourceOrganizers: sourceOrganizers ?? const [],
+                l10n: sheetContext.l10n,
+                viewModel: liveFeedState.value,
+                feedLoading: liveFeedState.isLoading,
+              ),
+              onDistanceFilterSelected: (filter) =>
+                  unawaited(_applyDistanceFilter(filter)),
+              onToggleJoinedOnly: showJoined ? notifier.toggleJoinedOnly : null,
+              onToggleHighRatedOnly: notifier.toggleHighRatedOnly,
+              onToggleActivityTag: notifier.toggleActivityTag,
+              onToggleArea: notifier.toggleArea,
+              onClearFilters: notifier.clear,
+              showJoinedOnly: showJoined,
+            );
+          },
+        ),
+      ),
     );
   }
 
@@ -684,6 +383,31 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
     _showLocationFailure(failure);
   }
 
+  void _showLocationFailure(DeviceLocationFailure failure) {
+    final l10n = context.l10n;
+    final canOpenSettings =
+        failure == DeviceLocationFailure.servicesDisabled ||
+        failure == DeviceLocationFailure.permissionDeniedForever;
+    showCatchNotice(
+      context,
+      switch (failure) {
+        DeviceLocationFailure.servicesDisabled =>
+          l10n.exploreExploreMapScreenMessageLocationServicesDisabled,
+        DeviceLocationFailure.permissionDeniedForever =>
+          l10n.exploreExploreMapScreenMessageLocationPermissionDeniedForever,
+        _ => l10n.exploreExploreMapScreenMessageLocationUnavailable,
+      },
+      actionLabel: canOpenSettings
+          ? l10n.exploreExploreMapScreenActionOpenSettings
+          : null,
+      onAction: canOpenSettings
+          ? () => unawaited(
+              ref.read(deviceLocationProvider.notifier).openRecoverySettings(),
+            )
+          : null,
+    );
+  }
+
   void _scheduleGuestJoinedFilterReset() {
     if (_guestJoinedFilterResetQueued) return;
     _guestJoinedFilterResetQueued = true;
@@ -692,108 +416,98 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
       if (!mounted) return;
       final uidData = ref.read(uidProvider).asData;
       if (uidData == null || uidData.value != null) return;
-      final filters = ref.read(exploreFiltersProvider);
-      if (!filters.joinedOnly) return;
+      if (!ref.read(exploreFiltersProvider).joinedOnly) return;
       ref.read(exploreFiltersProvider.notifier).toggleJoinedOnly();
     });
   }
 
-  Future<void> _refreshExploreData() async {
-    _restartInitialLoadDeadline();
-    ref.invalidate(exploreDiscoveryReferenceNowProvider);
-    ref.invalidate(exploreDiscoveryWindowProvider);
-    ref.invalidate(watchOrganizersByLocationProvider);
-    // The one-shot reads under the organizer, feed and recommendation
-    // compositions; the compositions rebuild from them.
-    ref.invalidate(exploreServerSearchProvider);
-    ref.invalidate(exploreRecommendedEventsProvider);
-
-    // The feed is a synchronous composition with no `.future`: wait for the
-    // recomposed feed to leave loading, at most the refresh deadline.
-    await untilSettled(
-      ref,
-      exploreFeedViewModelProvider,
-      isSettled: (feed) => !catchAsyncStateFromAsyncValue(feed).isLoading,
-      deadline: CachePolicies.discovery.refresh,
-    );
+  Map<String, Object?> _crossPathsParameters(ExploreCrossPathsEntry person) {
+    final suggestion = person.suggestion;
+    return {
+      AnalyticsParameters.eventId: person.item.event.id,
+      AnalyticsParameters.surface: 'explore',
+      AnalyticsParameters.viewerBookingStatus:
+          suggestion.event.viewerBookingStatus.name,
+      AnalyticsParameters.rankingVersion: suggestion.rankingVersion,
+      AnalyticsParameters.reasonCodes: suggestion.reasonCodes
+          .map((reason) => reason.wireValue)
+          .join(','),
+    };
   }
 
-  void _startInitialLoadDeadline() {
-    _initialLoadDeadline?.cancel();
-    _initialLoadDeadline = ref.read(appClockProvider).timer(
-      CachePolicies.discovery.firstLoad,
-      () {
-        if (!mounted) return;
-        setState(() => _initialLoadTimedOut = true);
+  /// Opens the event a Cross Paths person is going to, attributed to them.
+  void _openCrossPathsEvent(
+    ExploreCrossPathsEntry person, {
+    String source = 'cross_paths',
+  }) {
+    final item = person.item;
+    final suggestion = person.suggestion;
+    final analytics = ref.read(appAnalyticsProvider);
+    analytics.logEvent(
+      AnalyticsEvents.crossPathsEventOpened,
+      parameters: _crossPathsParameters(person),
+    );
+    analytics.logEvent(
+      AnalyticsEvents.exploreEventOpened,
+      parameters: {
+        AnalyticsParameters.eventId: item.event.id,
+        AnalyticsParameters.organizerId: item.organizer.id,
+        AnalyticsParameters.exploreSource: source,
+        AnalyticsParameters.activityKind: item.event.activityKind.name,
+        AnalyticsParameters.availabilityStatus: item.availability?.status.name,
       },
     );
+    context.pushNamed(
+      Routes.eventDetailScreen.name,
+      pathParameters: item.event.detailRouteParameters,
+      extra: EventDetailRouteExtra(
+        initialEvent: item.event,
+        attribution: EventDetailAttribution(
+          source: EventDetailAttributionSource.crossPaths,
+          suggestionToken: suggestion.suggestionToken,
+          rankingVersion: suggestion.rankingVersion,
+          reasonCodes: suggestion.reasonCodes
+              .map((reason) => reason.wireValue)
+              .toList(growable: false),
+        ),
+      ),
+    );
   }
 
-  void _restartInitialLoadDeadline() {
-    if (_initialLoadTimedOut) {
-      setState(() => _initialLoadTimedOut = false);
-    }
-    _startInitialLoadDeadline();
+  void _openCrossPathsProfile(ExploreCrossPathsEntry person) {
+    ref
+        .read(appAnalyticsProvider)
+        .logEvent(
+          AnalyticsEvents.crossPathsProfileOpened,
+          parameters: _crossPathsParameters(person),
+        );
+    unawaited(
+      showCrossPathsProfilePreview(
+        context: context,
+        suggestion: person.suggestion,
+        event: person.item.event,
+        onEventSelected: () =>
+            _openCrossPathsEvent(person, source: 'cross_paths_profile'),
+        onPlanSelected: (matchId) => context.pushNamed(
+          Routes.chatScreen.name,
+          pathParameters: {'matchId': matchId},
+        ),
+      ),
+    );
   }
 
-  void _syncInitialLoadDeadline(bool loading) {
-    if (loading) {
-      if (_initialLoadDeadline == null && !_initialLoadTimedOut) {
-        _startInitialLoadDeadline();
-      }
+  void _logCrossPathsImpression(ExploreCrossPathsEntry person) {
+    if (!_loggedCrossPathsImpressions.add(person.suggestion.suggestionToken)) {
       return;
     }
-    _initialLoadDeadline?.cancel();
-    _initialLoadDeadline = null;
-    _initialLoadTimedOut = false;
-  }
-
-  Future<void> _loadMore(ExploreFeedViewModel? feed) async {
-    final request = feed?.windowRequest;
-    if (request == null || feed?.hasMore != true || feed!.isLoadingMore) return;
-    try {
-      await ref
-          .read(exploreDiscoveryWindowProvider(request).notifier)
-          .loadNext();
-    } catch (error) {
-      if (!mounted) return;
-      showCatchNoticeError(
-        context,
-        error,
-        errorContext: AppErrorContext.explore,
-        onRetry: () => unawaited(_loadMore(feed)),
-      );
-    }
-  }
-
-  void _showLocationFailure(DeviceLocationFailure failure) {
-    final canOpenSettings =
-        failure == DeviceLocationFailure.servicesDisabled ||
-        failure == DeviceLocationFailure.permissionDeniedForever;
-    final message = switch (failure) {
-      DeviceLocationFailure.servicesDisabled =>
-        context.l10n.exploreExploreMapScreenMessageLocationServicesDisabled,
-      DeviceLocationFailure.permissionDeniedForever =>
-        context
-            .l10n
-            .exploreExploreMapScreenMessageLocationPermissionDeniedForever,
-      _ => context.l10n.exploreExploreMapScreenMessageLocationUnavailable,
-    };
-    showCatchNotice(
-      context,
-      message,
-      actionLabel: canOpenSettings
-          ? context.l10n.exploreExploreMapScreenActionOpenSettings
-          : null,
-      onAction: canOpenSettings
-          ? () {
-              unawaited(
-                ref
-                    .read(deviceLocationProvider.notifier)
-                    .openRecoverySettings(),
-              );
-            }
-          : null,
-    );
+    ref
+        .read(appAnalyticsProvider)
+        .logEvent(
+          AnalyticsEvents.crossPathsImpression,
+          parameters: {
+            ..._crossPathsParameters(person),
+            AnalyticsParameters.position: person.position,
+          },
+        );
   }
 }

@@ -7,7 +7,8 @@
     "explore_map_selected_pin",
     "explore_map_distance_ring",
     "explore_map_loading",
-    "explore_map_error"
+    "explore_map_error",
+    "explore_map_expanded"
   ],
-  "reason": "Explore map route captures now cover pins-ready, selected-pin, distance-ring, loading, and feed-error states with network tiles disabled."
+  "reason": "Explore map route captures cover pins-ready, a picked event sheet, the distance ring, loading, feed-error and the expanded window with network tiles disabled."
 }
