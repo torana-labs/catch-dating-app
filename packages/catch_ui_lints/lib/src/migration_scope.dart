@@ -77,18 +77,9 @@ const _newRootPatterns = <String>[
   r'lib/event_success/presentation/event_success_setup_body\.dart',
   r'lib/event_success/presentation/event_success_room_setup_section\.dart',
   r'lib/event_success/presentation/event_assistance_',
-  // Rehearsal widgets that read providers stay off the list until their
-  // reads move to the screens; the provider-free ones join one by one.
-  r'lib/event_rehearsal/presentation/(?!widgets/)',
-  r'lib/event_rehearsal/presentation/widgets/event_rehearsal_choice_tile\.dart',
-  r'lib/event_rehearsal/presentation/widgets/event_rehearsal_customise_sheet\.dart',
-  r'lib/event_rehearsal/presentation/widgets/event_rehearsal_entry_page_body\.dart',
-  r'lib/event_rehearsal/presentation/widgets/event_rehearsal_entry_scaffold\.dart',
-  r'lib/event_rehearsal/presentation/widgets/event_rehearsal_guest_link_section\.dart',
-  r'lib/event_rehearsal/presentation/widgets/event_rehearsal_runtime_preview_section\.dart',
-  r'lib/event_rehearsal/presentation/widgets/event_rehearsal_setup_section\.dart',
-  r'lib/event_rehearsal/presentation/widgets/event_rehearsal_simulator_body\.dart',
-  r'lib/event_rehearsal/presentation/widgets/event_rehearsal_source_sheet\.dart',
+  // Rehearsal: the sections and sheets that read providers sit beside the
+  // screens; widgets/ holds only provider-free drawing.
+  r'lib/event_rehearsal/presentation/',
 ];
 
 final _newRoot = RegExp('^(?:${_newRootPatterns.join('|')})');
