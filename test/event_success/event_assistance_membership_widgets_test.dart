@@ -11,7 +11,7 @@ import 'package:catch_dating_app/contexts/live/domain/event_assistance_participa
 import 'package:catch_dating_app/contexts/live/domain/event_rehearsal.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_rehearsal_assistance_command.dart';
 import 'package:catch_dating_app/event_rehearsal/presentation/event_rehearsal_assistance_view_model.dart';
-import 'package:catch_dating_app/event_rehearsal/presentation/widgets/event_rehearsal_membership_sheet.dart';
+import 'package:catch_dating_app/event_rehearsal/presentation/event_rehearsal_membership_sheet.dart';
 import 'package:catch_dating_app/event_success/presentation/event_assistance_membership_provider.dart';
 import 'package:catch_dating_app/event_success/presentation/event_assistance_membership_section.dart';
 import 'package:catch_dating_app/event_success/presentation/event_assistance_membership_sheet.dart';

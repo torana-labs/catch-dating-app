@@ -1,9 +1,10 @@
-import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 
 /// A destination with its explanation attached, rather than a field value
-/// squeezed into a trailing lane. All copy wraps at its natural height.
+/// squeezed into a trailing lane. All copy wraps at its natural height: the
+/// title above its explanation, a chevron (or the disclosure state) at the
+/// end, and the whole row pressable.
 class EventRehearsalChoiceTile extends StatelessWidget {
   const EventRehearsalChoiceTile({
     super.key,
@@ -23,51 +24,35 @@ class EventRehearsalChoiceTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Semantics(
     expanded: expanded,
-    child: CatchLegacySurface(
-      tone: CatchSurfaceTone.transparent,
-      onTap: onTap,
+    child: CatchSurface(
+      block: CatchSurfaceBlock.plain,
+      onPress: onTap,
       child: Padding(
         padding: CatchInsets.tileVertical,
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        child: CatchStack(
+          direction: CatchStackDirection.row,
+          gap: CatchStackGap.g16,
+          align: CatchStackAlign.start,
           children: [
-            if (icon != null) ...[
-              CatchIconTile(
-                icon: icon!,
-                iconColor: CatchTokens.of(context).ink,
-                size: CatchSpacing.s10,
-                iconSize: CatchIconSize.sm,
-              ),
-              gapW16,
-            ],
+            if (icon case final icon?) CatchIcon(icon),
             Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+              child: CatchStack(
+                gap: CatchStackGap.g8,
                 children: [
-                  CatchLegacyText(
-                    title,
-                    variant: CatchLegacyTextVariant.sectionTitle,
-                  ),
-                  gapH8,
-                  CatchLegacyText(
+                  CatchText(title, variant: CatchTextVariant.titleRow),
+                  CatchText(
                     description,
-                    variant: CatchLegacyTextVariant.supporting,
+                    variant: CatchTextVariant.bodySmall,
+                    tone: CatchTextTone.secondary,
                   ),
                 ],
               ),
             ),
-            gapW16,
-            ExcludeSemantics(
-              child: Icon(
-                expanded == null
-                    ? CatchIcons.forward
-                    : expanded!
-                    ? CatchIcons.collapse
-                    : CatchIcons.expand,
-                size: CatchIconSize.md,
-                color: CatchTokens.of(context).ink2,
-              ),
-            ),
+            CatchIcon(switch (expanded) {
+              null => CatchIcons.forward,
+              true => CatchIcons.collapse,
+              false => CatchIcons.expand,
+            }),
           ],
         ),
       ),

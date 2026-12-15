@@ -28,6 +28,7 @@ class YouBody extends StatelessWidget {
     final l10n = context.l10n;
     return switch (state.status) {
       YouStatus.loading => const CatchPageBody.screen(
+        lane: CatchPageBodySize.reading,
         variant: CatchPageBodyVariant.fixed,
         children: [YouSkeleton()],
       ),
@@ -37,6 +38,7 @@ class YouBody extends StatelessWidget {
         onRetry: onRetry,
       ),
       YouStatus.unavailable => CatchPageBody.screen(
+        lane: CatchPageBodySize.reading,
         variant: CatchPageBodyVariant.fixed,
         children: [
           CatchEmptyState(
@@ -48,6 +50,7 @@ class YouBody extends StatelessWidget {
         ],
       ),
       YouStatus.content => CatchPageBody.screen(
+        lane: CatchPageBodySize.reading,
         variant: CatchPageBodyVariant.fixed,
         children: [
           YouIdentity(

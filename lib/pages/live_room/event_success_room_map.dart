@@ -1,21 +1,17 @@
-// size-exemption: pre-existing; split before it grows further.
 import 'dart:async';
-import 'dart:math' as math;
 
+import 'package:catch_dating_app/contexts/events/parts/event_catch_format.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_success_assignment.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_success_layout.dart';
 import 'package:catch_dating_app/contexts/profiles/domain/public_profile.dart';
-import 'package:catch_dating_app/pages/live_room/event_success_room_seat_positions.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/responsive/component_breakpoints.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
-import 'package:catch_platform/theme/activity_palette.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 part 'event_success_attendee_spatial_row.dart';
@@ -135,7 +131,123 @@ class _EventSuccessRoomMapState extends State<EventSuccessRoomMap> {
     EventSuccessLayoutUnit? unitById(String? unitId) => unitId == null
         ? null
         : widget.layout.units.where((unit) => unit.id == unitId).firstOrNull;
-    final normalized = normalizeEventSuccessLayoutUnits(widget.layout.units);
+    // Room reading order: front row first, left to right, then the layout's
+    // own order for units that share a cell.
+    final units = [...widget.layout.units]..sort(_compareReadingOrder);
+    final activityKind = widget.activityKind;
+    final format = activityKind == null
+        ? null
+        : catchFormatForActivity(activityKind);
+    // Each unit: its label, who sits there (or why it can't take the
+    // selected attendee) and how full it is. The drag target keeps its accept
+    // rules; a tap places only while an attendee is selected and the unit is
+    // a valid destination.
+    final tiles = <Widget>[];
+    for (final unit in units) {
+      final assignments = assignmentsByUnit[unit.id] ?? const [];
+      final destination = destinationByUnit[unit.id];
+      final invalid = destination != null && !destination.valid;
+      final reason = destination?.reason == null
+          ? null
+          : _reasonLabel(context, destination!.reason!);
+      final alert = assignments.any(
+        (assignment) => widget.exclusionAlertUids.contains(assignment.uid),
+      );
+      final selectedDestination = _destinationUnitId == unit.id;
+      final attendeeSelected = _selected != null;
+      // Units are choices only while a Host is placing an attendee. Until
+      // then (and always on the guest's read-only map) they are plain tiles at
+      // full strength, so only a refused destination ever looks disabled. A
+      // pending save keeps the choices live; _chooseDestination ignores taps
+      // until it settles, so the map doesn't flash faded.
+      final choosing = widget.interactive && attendeeSelected;
+      final onTap = !choosing || invalid
+          ? null
+          : () => _chooseDestination(unit.id);
+      final status =
+          reason ??
+          (selectedDestination
+              ? context.l10n.eventSuccessRoomMapSelectedDestination
+              : alert
+              ? context.l10n.eventSuccessRoomMapNeedsAttention
+              : context.l10n.eventSuccessRoomMapAvailable);
+      final occupants = _occupantSummary(context, assignments, profileByUid);
+      final tile = Semantics(
+        container: true,
+        excludeSemantics: true,
+        button: choosing,
+        enabled: !choosing || onTap != null,
+        selected: selectedDestination,
+        label: context.l10n.eventSuccessRoomMapUnitSemantics(
+          unitLabel: unit.label,
+          occupied: assignments.length,
+          capacity: unit.capacity,
+          status: status,
+        ),
+        onTap: onTap,
+        child: !choosing
+            ? CatchSurface(
+                key: ValueKey<String>('event_success.room.unit.${unit.id}'),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    CatchText(unit.label, variant: CatchTextVariant.titleRow),
+                    gapH4,
+                    CatchText(
+                      _occupancyLabel(context, unit, assignments),
+                      variant: CatchTextVariant.bodyMeta,
+                      tone: CatchTextTone.secondary,
+                      numeric: true,
+                    ),
+                    if (occupants != null) ...[
+                      gapH4,
+                      CatchText(
+                        occupants,
+                        variant: CatchTextVariant.bodySmall,
+                        tone: CatchTextTone.secondary,
+                      ),
+                    ],
+                    if (alert) ...[
+                      gapH8,
+                      CatchBadge(
+                        label: context.l10n.eventSuccessRoomMapNeedsAttention,
+                        tone: CatchBadgeTone.warning,
+                      ),
+                    ],
+                  ],
+                ),
+              )
+            : CatchChoiceTile(
+                key: ValueKey<String>('event_success.room.unit.${unit.id}'),
+                variant: CatchChoiceTileVariant.tile,
+                contractExemption: 'A room unit on the live seat map.',
+                title: unit.label,
+                // The reason shows as text, not a tooltip: tablets have no hover.
+                subtitle: invalid ? reason ?? occupants : occupants,
+                meta: _occupancyLabel(context, unit, assignments),
+                selected: selectedDestination,
+                format: format,
+                emphasis: alert
+                    ? CatchChoiceTileEmphasis.attention
+                    : assignments.isEmpty
+                    ? CatchChoiceTileEmphasis.vacant
+                    : CatchChoiceTileEmphasis.regular,
+                onTap: onTap,
+              ),
+      );
+      final pending = _pending;
+      tiles.add(
+        !attendeeSelected || !widget.interactive
+            ? tile
+            : DragTarget<String>(
+                onWillAcceptWithDetails: (_) =>
+                    !pending && destination?.valid == true,
+                onAcceptWithDetails: (_) =>
+                    unawaited(_applyDestination(unit.id)),
+                builder: (context, candidateData, rejectedData) => tile,
+              ),
+      );
+    }
     Widget content(bool canDrag) => CatchSectionList(
       emptyStateOmitted: true,
       gap: CatchSpacing.s3,
@@ -186,40 +298,38 @@ class _EventSuccessRoomMapState extends State<EventSuccessRoomMap> {
                     key: 'release:${_selected!.uid}',
                   ),
           ),
-        CatchLegacySurface(
-          backgroundColor: CatchTokens.of(context).raised,
-          borderRole: CatchBorderRole.separator,
-          padding: CatchInsets.content,
-          child: AspectRatio(
-            aspectRatio: CatchAspectRatio.roomMap,
-            child: CustomMultiChildLayout(
-              delegate: _EventSuccessRoomMapLayoutDelegate(normalized),
+        // The units as system choice tiles in reading order: two a row on a
+        // compact width, three on a medium one and four on an expanded one,
+        // read from the map's own width. Each row shares the width equally;
+        // the tiles size to their content.
+        CatchViewport.box(
+          builder: (context, viewport) {
+            final columns = switch (viewport.sizeClass) {
+              CatchWindowSize.compact => 2,
+              CatchWindowSize.medium => 3,
+              CatchWindowSize.expanded => 4,
+            };
+            return CatchStack(
+              gap: CatchStackGap.g8,
               children: [
-                for (final positioned in normalized)
-                  LayoutId(
-                    id: positioned.id,
-                    child: _EventSuccessPositionedMapUnit(
-                      unit: widget.layout.units.firstWhere(
-                        (unit) => unit.id == positioned.id,
-                      ),
-                      assignments: assignmentsByUnit[positioned.id] ?? const [],
-                      profileByUid: profileByUid,
-                      destination: destinationByUnit[positioned.id],
-                      attendeeSelected: _selected != null,
-                      selectedDestination: _destinationUnitId == positioned.id,
-                      pending: _pending,
-                      interactive: widget.interactive,
-                      alertUids: widget.exclusionAlertUids,
-                      activityKind: widget.activityKind,
-                      onChooseDestination: _chooseDestination,
-                      onApplyDraggedDestination: _applyDestination,
-                    ),
+                for (var start = 0; start < tiles.length; start += columns)
+                  CatchStack(
+                    direction: CatchStackDirection.row,
+                    equal: true,
+                    gap: CatchStackGap.g8,
+                    children: [
+                      for (var index = start; index < start + columns; index++)
+                        // An empty share keeps a short last row's tiles the
+                        // width of the rows above.
+                        index < tiles.length
+                            ? tiles[index]
+                            : const SizedBox.shrink(),
+                    ],
                   ),
               ],
-            ),
-          ),
+            );
+          },
         ),
-        const _EventSuccessRoomLegend(),
         if (widget.interactive) ...[
           CatchSection.fieldRows(
             title: context.l10n.eventSuccessRoomMapSelectAttendee,
@@ -341,101 +451,6 @@ class _EventSuccessRoomMapState extends State<EventSuccessRoomMap> {
   }
 }
 
-class _EventSuccessRoomMapLayoutDelegate extends MultiChildLayoutDelegate {
-  _EventSuccessRoomMapLayoutDelegate(this.units);
-
-  final List<NormalizedEventSuccessLayoutUnit> units;
-
-  @override
-  void performLayout(Size size) {
-    for (final unit in units) {
-      if (!hasChild(unit.id)) continue;
-      final inset = CatchSpacing.s1;
-      final childSize = Size(
-        (unit.width * size.width - (inset * 2)).clamp(0, size.width),
-        (unit.height * size.height - (inset * 2)).clamp(0, size.height),
-      );
-      layoutChild(
-        unit.id,
-        BoxConstraints(
-          minWidth: childSize.width,
-          maxWidth: childSize.width,
-          minHeight: childSize.height,
-          maxHeight: childSize.height,
-        ),
-      );
-      positionChild(
-        unit.id,
-        Offset(unit.left * size.width + inset, unit.top * size.height + inset),
-      );
-    }
-  }
-
-  @override
-  bool shouldRelayout(
-    covariant _EventSuccessRoomMapLayoutDelegate oldDelegate,
-  ) => !listEquals(oldDelegate.units, units);
-}
-
-class _EventSuccessPositionedMapUnit extends StatelessWidget {
-  const _EventSuccessPositionedMapUnit({
-    required this.unit,
-    required this.assignments,
-    required this.profileByUid,
-    required this.destination,
-    required this.attendeeSelected,
-    required this.selectedDestination,
-    required this.pending,
-    required this.interactive,
-    required this.alertUids,
-    required this.activityKind,
-    required this.onChooseDestination,
-    required this.onApplyDraggedDestination,
-  });
-
-  final EventSuccessLayoutUnit unit;
-  final List<EventSuccessAssignment> assignments;
-  final Map<String, PublicProfile> profileByUid;
-  final EventSuccessSpatialDestination? destination;
-  final bool attendeeSelected;
-  final bool selectedDestination;
-  final bool pending;
-  final bool interactive;
-  final Set<String> alertUids;
-  final ActivityKind? activityKind;
-  final ValueChanged<String> onChooseDestination;
-  final Future<void> Function(String unitId) onApplyDraggedDestination;
-
-  @override
-  Widget build(BuildContext context) {
-    final invalid = destination != null && !destination!.valid;
-    final child = _EventSuccessMapUnit(
-      unit: unit,
-      assignments: assignments,
-      profileByUid: profileByUid,
-      invalid: invalid,
-      selectedDestination: selectedDestination,
-      alert: assignments.any(
-        (assignment) => alertUids.contains(assignment.uid),
-      ),
-      alertUids: alertUids,
-      activityKind: activityKind,
-      onTap: !interactive || pending || !attendeeSelected || invalid
-          ? null
-          : () => onChooseDestination(unit.id),
-      invalidReason: destination?.reason == null
-          ? null
-          : _reasonLabel(context, destination!.reason!),
-    );
-    if (!attendeeSelected || !interactive) return child;
-    return DragTarget<String>(
-      onWillAcceptWithDetails: (_) => !pending && destination?.valid == true,
-      onAcceptWithDetails: (_) => unawaited(onApplyDraggedDestination(unit.id)),
-      builder: (context, candidateData, rejectedData) => child,
-    );
-  }
-}
-
 class _EventSuccessSelectedPlacementCard extends StatelessWidget {
   const _EventSuccessSelectedPlacementCard({
     required this.assignment,
@@ -545,13 +560,9 @@ class _EventSuccessSelectedPlacementCard extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [identity, gapH12, move],
     );
-    return CatchLegacySurface(
-      padding: CatchInsets.contentDense,
-      borderSpec: CatchBorder.resolve(
-        t,
-        CatchBorderRole.separator,
-        color: needsAttention ? t.warning : t.line,
-      ),
+    // The badge carries the attention, confirmed or assigned state.
+    return CatchSurface(
+      padding: CatchSurfacePadding.sm,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -618,334 +629,70 @@ class _EventSuccessSelectedPlacementCard extends StatelessWidget {
 
 enum _PlacementSecondaryAction { confirm, release }
 
-class _EventSuccessRoomLegend extends StatelessWidget {
-  const _EventSuccessRoomLegend();
-
-  @override
-  Widget build(BuildContext context) {
-    final t = CatchTokens.of(context);
-    return Wrap(
-      spacing: CatchSpacing.s2,
-      runSpacing: CatchSpacing.s2,
-      children: [
-        _EventSuccessRoomLegendItem(
-          color: t.primary,
-          label: context.l10n.eventSuccessRoomMapAssigned,
-        ),
-        _EventSuccessRoomLegendItem(
-          color: t.success,
-          label: context.l10n.eventSuccessRoomMapConfirmedShort,
-        ),
-        _EventSuccessRoomLegendItem(
-          color: t.line2,
-          label: context.l10n.eventSuccessRoomMapOpen,
-        ),
-        _EventSuccessRoomLegendItem(
-          color: t.ink3,
-          label: context.l10n.eventSuccessRoomMapUnavailable,
-          icon: CatchIcons.block,
-        ),
-      ],
-    );
-  }
+int _compareReadingOrder(
+  EventSuccessLayoutUnit left,
+  EventSuccessLayoutUnit right,
+) {
+  final byRow = left.gridY.compareTo(right.gridY);
+  if (byRow != 0) return byRow;
+  final byColumn = left.gridX.compareTo(right.gridX);
+  if (byColumn != 0) return byColumn;
+  return left.order.compareTo(right.order);
 }
 
-class _EventSuccessRoomLegendItem extends StatelessWidget {
-  const _EventSuccessRoomLegendItem({
-    required this.color,
-    required this.label,
-    this.icon,
-  });
+/// How many occupants a unit tile names before it counts the rest.
+const _namedOccupants = 2;
 
-  final Color color;
-  final String label;
-  final IconData? icon;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = CatchTokens.of(context);
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        CatchLegacySurface(
-          width: CatchIconSize.md,
-          height: CatchIconSize.md,
-          radius: CatchRadius.pill,
-          backgroundColor: t.surface,
-          borderSpec: CatchBorderSpec(
-            role: CatchBorderRole.boundary,
-            color: color,
-            width: CatchStroke.underline,
-          ),
-          child: icon == null
-              ? const SizedBox.shrink()
-              : Icon(icon, size: CatchIconSize.micro, color: color),
-        ),
-        gapW4,
-        CatchText(
-          label,
-          variant: CatchTextVariant.bodyMeta,
-          tone: CatchTextTone.secondary,
-        ),
-      ],
-    );
-  }
+/// The unit's occupants compactly, "Rhea, Dev +2": first names from their
+/// public profiles, or the assignment's own title when no profile is loaded.
+/// Null for an empty unit.
+String? _occupantSummary(
+  BuildContext context,
+  List<EventSuccessAssignment> assignments,
+  Map<String, PublicProfile> profileByUid,
+) {
+  if (assignments.isEmpty) return null;
+  final ordered = [...assignments]
+    ..sort((left, right) => left.uid.compareTo(right.uid));
+  final names = [
+    for (final assignment in ordered)
+      _firstName(profileByUid[assignment.uid]?.name) ?? assignment.displayTitle,
+  ];
+  final named = names.take(_namedOccupants).join(', ');
+  final more = names.length - _namedOccupants;
+  return more > 0
+      ? context.l10n.eventSuccessRoomMapUnitOccupantsMore(
+          names: named,
+          count: more,
+        )
+      : named;
 }
 
-class _EventSuccessMapUnit extends StatelessWidget {
-  const _EventSuccessMapUnit({
-    required this.unit,
-    required this.assignments,
-    required this.profileByUid,
-    required this.invalid,
-    required this.selectedDestination,
-    required this.alert,
-    required this.alertUids,
-    required this.activityKind,
-    required this.onTap,
-    required this.invalidReason,
-  });
-
-  final EventSuccessLayoutUnit unit;
-  final List<EventSuccessAssignment> assignments;
-  final Map<String, PublicProfile> profileByUid;
-  final bool invalid;
-  final bool selectedDestination;
-  final bool alert;
-  final Set<String> alertUids;
-  final ActivityKind? activityKind;
-  final VoidCallback? onTap;
-  final String? invalidReason;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = CatchTokens.of(context);
-    final orderedAssignments = [...assignments]
-      ..sort((left, right) => left.uid.compareTo(right.uid));
-    final isTable =
-        unit.shape == EventSuccessLayoutShape.round ||
-        unit.shape == EventSuccessLayoutShape.rect;
-    final borderColor = alert
-        ? t.warning
-        : invalid
-        ? t.ink3
-        : selectedDestination
-        ? t.success
-        : t.line2;
-    final statusLabel =
-        invalidReason ??
-        (selectedDestination
-            ? context.l10n.eventSuccessRoomMapSelectedDestination
-            : alert
-            ? context.l10n.eventSuccessRoomMapNeedsAttention
-            : context.l10n.eventSuccessRoomMapAvailable);
-    final surface = Semantics(
-      button: onTap != null,
-      label: context.l10n.eventSuccessRoomMapUnitSemantics(
-        unitLabel: unit.label,
-        occupied: assignments.length,
-        capacity: unit.capacity,
-        status: statusLabel,
-      ),
-      child: CatchLegacySurface(
-        key: ValueKey<String>('event_success.room.unit.${unit.id}'),
-        radius: CatchRadius.md,
-        borderSpec: isTable && !selectedDestination && !alert && !invalid
-            ? null
-            : CatchBorderSpec(
-                role: CatchBorderRole.boundary,
-                color: borderColor,
-                width: selectedDestination || alert
-                    ? CatchStroke.underline
-                    : CatchStroke.hairline,
-              ),
-        backgroundColor: selectedDestination
-            ? t.success.withValues(alpha: CatchOpacity.subtleFill)
-            : alert
-            ? t.warning.withValues(alpha: CatchOpacity.subtleFill)
-            : invalid
-            ? t.surface.withValues(alpha: CatchOpacity.disabledControl)
-            : isTable
-            ? Colors.transparent
-            : t.surface,
-        onTap: onTap,
-        child: Padding(
-          padding: CatchInsets.compactControlContent,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: CatchText(
-                      unit.label,
-                      maxLines: 1,
-                      align: TextAlign.center,
-                      variant: CatchTextVariant.bodyMeta,
-                      tone: selectedDestination
-                          ? CatchTextTone.success
-                          : CatchTextTone.primary,
-                    ),
-                  ),
-                  if (invalid || alert)
-                    Icon(
-                      invalid ? CatchIcons.block : CatchIcons.warning,
-                      size: CatchIconSize.sm,
-                      color: invalid ? t.ink3 : t.warning,
-                    ),
-                ],
-              ),
-              gapH4,
-              Expanded(
-                child: ExcludeSemantics(
-                  child: Stack(
-                    children: [
-                      Align(
-                        child: FractionallySizedBox(
-                          widthFactor: CatchLayout.roomMapUnitWidthFactor,
-                          heightFactor: CatchLayout.roomMapUnitHeightFactor,
-                          child: _EventSuccessUnitShape(
-                            shape: unit.shape,
-                            invalid: invalid,
-                          ),
-                        ),
-                      ),
-                      for (final indexed in roomSeatAlignments(
-                        math.min(
-                          unit.capacity,
-                          CatchLayout.roomMapMaxVisiblePositions,
-                        ),
-                        unit.shape,
-                      ).indexed)
-                        Align(
-                          alignment: indexed.$2,
-                          child: _EventSuccessCapacityPosition(
-                            extent: CatchLayout.roomMapPositionExtent,
-                            assignment: indexed.$1 < orderedAssignments.length
-                                ? orderedAssignments[indexed.$1]
-                                : null,
-                            profile: indexed.$1 < orderedAssignments.length
-                                ? profileByUid[orderedAssignments[indexed.$1]
-                                      .uid]
-                                : null,
-                            confirmed:
-                                indexed.$1 < orderedAssignments.length &&
-                                orderedAssignments[indexed.$1]
-                                        .confirmedLayoutUnitId ==
-                                    unit.id,
-                            needsAttention:
-                                indexed.$1 < orderedAssignments.length &&
-                                alertUids.contains(
-                                  orderedAssignments[indexed.$1].uid,
-                                ),
-                            unavailable: invalid,
-                            activityKind: activityKind,
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-    if (invalidReason == null) return surface;
-    return Tooltip(message: invalidReason!, child: surface);
-  }
+String? _firstName(String? name) {
+  final first = name?.trim().split(RegExp(r'\s+')).first;
+  return first == null || first.isEmpty ? null : first;
 }
 
-class _EventSuccessUnitShape extends StatelessWidget {
-  const _EventSuccessUnitShape({required this.shape, required this.invalid});
-
-  final EventSuccessLayoutShape shape;
-  final bool invalid;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = CatchTokens.of(context);
-    final radius = switch (shape) {
-      EventSuccessLayoutShape.round => CatchRadius.pill,
-      EventSuccessLayoutShape.rect => CatchRadius.sm,
-      EventSuccessLayoutShape.row => CatchRadius.xs,
-      EventSuccessLayoutShape.court => CatchRadius.md,
-      EventSuccessLayoutShape.zone => CatchRadius.lg,
-    };
-    final surface = CatchLegacySurface(
-      radius: radius,
-      backgroundColor: invalid
-          ? t.raised.withValues(alpha: CatchOpacity.disabledControl)
-          : t.surface,
-      borderSpec: CatchBorder.resolve(
-        t,
-        CatchBorderRole.boundary,
-        color: invalid ? t.ink3 : t.line2,
-      ),
-      child: const SizedBox.expand(),
-    );
-    if (shape != EventSuccessLayoutShape.round) return surface;
-    return Center(
-      child: AspectRatio(aspectRatio: CatchAspectRatio.square, child: surface),
-    );
-  }
-}
-
-class _EventSuccessCapacityPosition extends StatelessWidget {
-  const _EventSuccessCapacityPosition({
-    required this.extent,
-    required this.assignment,
-    required this.profile,
-    required this.confirmed,
-    required this.needsAttention,
-    required this.unavailable,
-    required this.activityKind,
-  });
-
-  final double extent;
-  final EventSuccessAssignment? assignment;
-  final PublicProfile? profile;
-  final bool confirmed;
-  final bool needsAttention;
-  final bool unavailable;
-  final ActivityKind? activityKind;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = CatchTokens.of(context);
-    final assignment = this.assignment;
-    if (assignment == null) {
-      return CatchLegacySurface(
-        width: extent,
-        height: extent,
-        radius: CatchRadius.pill,
-        backgroundColor: t.surface,
-        borderSpec: CatchBorderSpec(
-          role: CatchBorderRole.boundary,
-          color: unavailable ? t.ink3 : t.line2,
-          width: CatchStroke.underline,
-        ),
-        child: unavailable
-            ? Icon(CatchIcons.block, size: CatchIconSize.micro, color: t.ink3)
-            : const SizedBox.shrink(),
-      );
-    }
-    final ringColor = needsAttention
-        ? t.warning
-        : confirmed
-        ? t.success
-        : t.primary;
-    return CatchAvatar(
-      size: extent,
-      name: profile?.name ?? assignment.displayTitle,
-      imageUrl: profile?.primaryPhotoThumbnailUrl,
-      colors: activityKind == null
-          ? null
-          : ActivityPalette.resolve(context, activityKind!).avatarColors,
-      borderWidth: CatchStroke.underline,
-      borderColor: ringColor,
-    );
-  }
+/// How full the unit is, "3 of 4", and how many of its attendees the Host
+/// has confirmed are there: the seat rings used to show that per seat.
+String _occupancyLabel(
+  BuildContext context,
+  EventSuccessLayoutUnit unit,
+  List<EventSuccessAssignment> assignments,
+) {
+  final confirmed = assignments
+      .where((assignment) => assignment.confirmedLayoutUnitId == unit.id)
+      .length;
+  return confirmed == 0
+      ? context.l10n.eventSuccessRoomMapUnitOccupancy(
+          occupied: assignments.length,
+          capacity: unit.capacity,
+        )
+      : context.l10n.eventSuccessRoomMapUnitOccupancyConfirmed(
+          occupied: assignments.length,
+          capacity: unit.capacity,
+          confirmed: confirmed,
+        );
 }
 
 String _reasonLabel(

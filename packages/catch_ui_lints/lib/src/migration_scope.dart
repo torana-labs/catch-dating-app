@@ -62,12 +62,15 @@ const _newRootPatterns = <String>[
   r'lib/swipes/presentation/event_(?:recap|host_photo)',
   r'lib/public_profile/',
   r'lib/swipes/shared/profile_surface/',
+  r'lib/user_profile/presentation/form_profiles_screen\.dart',
+  r'lib/user_profile/presentation/form_profile_review_screen\.dart',
   // Explore, except three old widgets kept until their replacements land:
   // the recommendation card and section (Home's Widgetbook page) and the
   // cover story poster (catch.cover_story, retired with the event card cover).
   r'lib/explore/explore\.dart',
   r'lib/explore/presentation/(?!widgets/)',
   r'lib/explore/presentation/widgets/explore_(?:city_picker|filter_rail)\.dart',
+  r'lib/events/presentation/saved_events_',
   // Host live mode and rehearsal (P6, #1460): the guest companion, reveal,
   // overrides and assistance sections live mode composes.
   r'lib/event_success/presentation/reveal/',
@@ -79,6 +82,9 @@ const _newRootPatterns = <String>[
   r'lib/event_success/presentation/event_success_setup_body\.dart',
   r'lib/event_success/presentation/event_success_room_setup_section\.dart',
   r'lib/event_success/presentation/event_assistance_',
+  // Rehearsal: the sections and sheets that read providers sit beside the
+  // screens; widgets/ holds only provider-free drawing.
+  r'lib/event_rehearsal/presentation/',
 ];
 
 final _newRoot = RegExp('^(?:${_newRootPatterns.join('|')})');

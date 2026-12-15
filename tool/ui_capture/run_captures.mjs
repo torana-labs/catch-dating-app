@@ -1,8 +1,13 @@
 #!/usr/bin/env node
 import fs from "node:fs";
+import path from "node:path";
 import {spawnSync} from "node:child_process";
 import {repoRoot} from "../lib/repo_paths.mjs";
-import {readCaptureCatalogSource} from "./lib/capture_catalog_sources.mjs";
+import {
+  captureCatalogById,
+  capturePackageDir,
+  readCaptureCatalogSource,
+} from "./lib/capture_catalog_sources.mjs";
 
 const args = process.argv.slice(2);
 const profile = valueAfter("--profile");
@@ -42,12 +47,17 @@ if (coveragePath && ids.split(",").filter(Boolean).length < 1) {
   console.error("--coverage-path requires a capture id.");
   process.exit(64);
 }
-const testPath = "test/ui_captures/capture_runner_test.dart";
+// Each catalog half renders through its own runner, from the package that
+// holds it, so paths handed to Flutter are absolute.
+const batches = runnerBatches(ids.split(",").map(id => id.trim()).filter(Boolean));
+if (coveragePath && batches.length > 1) {
+  console.error("--coverage-path requires captures from one catalog.");
+  process.exit(64);
+}
 
 const flutterArgs = [
   "test",
-  testPath,
-  `--dart-define=CAPTURE_OUTPUT_DIR=${outputDir}`,
+  `--dart-define=CAPTURE_OUTPUT_DIR=${path.resolve(repoRoot, outputDir)}`,
 ];
 if (platform) flutterArgs.push(`--dart-define=CAPTURE_PLATFORM=${platform}`);
 if (sfFont) flutterArgs.push(`--dart-define=CAPTURE_SF_FONT=${sfFont}`);
@@ -57,7 +67,7 @@ if (pixelRatio) flutterArgs.push(`--dart-define=CAPTURE_DPR=${pixelRatio}`);
 if (outputLayout) flutterArgs.push(`--dart-define=CAPTURE_OUTPUT_LAYOUT=${outputLayout}`);
 // A coverage render is the exporter's, after the pinned `flutter pub get
 // --enforce-lockfile`; resolving again in every render only costs time.
-if (coveragePath) flutterArgs.push("--no-pub", "--coverage", `--coverage-path=${coveragePath}`);
+if (coveragePath) flutterArgs.push("--no-pub", "--coverage", `--coverage-path=${path.resolve(repoRoot, coveragePath)}`);
 
 console.log(`Rendering UI captures: ${ids}`);
 console.log(`Output directory: ${outputDir}`);
@@ -69,13 +79,34 @@ if (outputLayout) console.log(`Output layout: ${outputLayout}`);
 
 // Ids travel in the environment, not as a define, so renders of different
 // captures with the same options reuse one compiled test.
-const result = spawnSync("flutter", flutterArgs, {
-  cwd: repoRoot,
-  env: {...process.env, CAPTURE_IDS: ids},
-  stdio: "inherit",
-});
+let status = 0;
+for (const batch of batches) {
+  const packageDir = path.join(repoRoot, capturePackageDir(batch.runner));
+  const result = spawnSync("flutter", [flutterArgs[0], path.relative(packageDir, path.join(repoRoot, batch.runner)), ...flutterArgs.slice(1)], {
+    cwd: packageDir,
+    env: {...process.env, CAPTURE_IDS: batch.ids.join(",")},
+    stdio: "inherit",
+  });
+  if ((result.status ?? 1) !== 0) status = result.status ?? 1;
+}
 
-process.exit(result.status ?? 1);
+process.exit(status);
+
+/** The ids grouped by the runner of the catalog half that declares each. */
+function runnerBatches(captureIds) {
+  const catalogs = captureCatalogById();
+  const byRunner = new Map();
+  for (const id of captureIds) {
+    const catalog = catalogs.get(id);
+    if (!catalog) {
+      console.error(`No capture catalog declares ${id}.`);
+      process.exit(65);
+    }
+    if (!byRunner.has(catalog.runner)) byRunner.set(catalog.runner, []);
+    byRunner.get(catalog.runner).push(id);
+  }
+  return [...byRunner].map(([runner, batchIds]) => ({runner, ids: batchIds}));
+}
 
 function valueAfter(flag) {
   const index = args.indexOf(flag);

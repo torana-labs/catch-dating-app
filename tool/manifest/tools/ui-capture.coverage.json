@@ -13,6 +13,9 @@
     "tool/ui_capture/capture_coverage/**",
     "test/ui_captures/catalog/screen_capture_catalog.dart",
     "test/ui_captures/catalog/entries/**",
+    "test/ui_captures/host/host_capture_catalog.dart",
+    "test/ui_captures/host/host_audience_capture_fixtures.dart",
+    "test/ui_captures/host/entries/**",
     "tool/marketing/capture_manifest.json",
     "tool/ui_capture/lib/capture_catalog_sources.mjs"
   ],
