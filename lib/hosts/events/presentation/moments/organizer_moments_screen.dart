@@ -8,7 +8,6 @@ import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_platform/time/time_formatters.dart';
-import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -59,73 +58,74 @@ class _OrganizerMomentsScreenState
     }
     final momentsAsync = ref.watch(_provider);
     final l = context.l10n;
-    return CatchRouteScaffold(
-      topBarBuilder: (context, scrolledUnder) => CatchLegacyTopBar.route(
-        title: l.hostMomentsTitle,
-        subtitle: widget.scopeTitle,
-        navigation: const CatchTopBarNavigation(
-          mode: CatchTopBarNavigationMode.back,
+    return CatchRoot(
+      child: CatchScreen(
+        key: const ValueKey<String>('host-moments-screen'),
+        bodyScrolls: false,
+        topBar: CatchTopBar(
+          variant: CatchTopBarVariant.tool,
+          kicker: widget.scopeTitle,
+          title: l.hostMomentsTitle,
+          back: const CatchTopBarBack(),
+          actions: [
+            CatchIconAction.toolbar(
+              key: const ValueKey('moment-create'),
+              icon: CatchIcons.add,
+              tooltip: l.hostMomentsNew,
+              onPressed: () => _startEdit(null),
+            ),
+          ],
         ),
-        emphasis: scrolledUnder
-            ? CatchTopBarEmphasis.divided
-            : CatchTopBarEmphasis.plain,
-        actions: [
-          CatchIconAction.toolbar(
-            key: const ValueKey('moment-create'),
-            icon: CatchIcons.add,
-            tooltip: l.hostMomentsNew,
-            onPressed: () => _startEdit(null),
-          ),
-        ],
-      ),
-      body: CatchRouteBody.standardConstrained(
-        child: CatchAsyncBoundary<OrganizerMomentsState>(
-          value: momentsAsync,
-          onRetry: () => ref.invalidate(_provider),
-          initialLoadTimeout: null,
-          loadingBuilder: (_) => CatchSection.containedLoadingRows(
-            title: l.hostMomentsTitle,
-            layouts: List.generate(
-              4,
-              (_) => CatchRecordLayout.placeholder(
-                icon: CatchIcons.magic,
-                hasMetadata: true,
-                hasDescription: true,
+        body: CatchPageBody.screen(
+          lane: CatchPageBodySize.reading,
+          child: CatchAsyncBoundary<OrganizerMomentsState>(
+            value: momentsAsync,
+            onRetry: () => ref.invalidate(_provider),
+            initialLoadTimeout: null,
+            loadingBuilder: (_) => CatchSection.containedLoadingRows(
+              title: l.hostMomentsTitle,
+              layouts: List.generate(
+                4,
+                (_) => CatchRecordLayout.placeholder(
+                  icon: CatchIcons.magic,
+                  hasMetadata: true,
+                  hasDescription: true,
+                ),
               ),
             ),
-          ),
-          errorBuilder: (_, error, _, onBoundaryRetry) =>
-              CatchLocalizedErrorState(
-                error,
-                context: AppErrorContext.event,
-                onRetry: onBoundaryRetry,
-              ),
-          builder: (context, state) {
-            if (state.moments.isEmpty) {
-              return CatchEmptyState(
-                icon: CatchIcons.magic,
-                title: l.hostMomentsEmptyTitle,
-                message: l.hostMomentsEmptyBody,
-              );
-            }
-            return CatchSection.containedRows(
-              title: l.hostMomentsTitle,
-              children: [
-                for (final moment in state.moments)
-                  CatchField.navigate(
-                    key: ValueKey('moment-${moment.momentId}'),
-                    onActivate: () => _startEdit(moment),
-                    secondaryAction: _momentMenu(context, state, moment),
-                    content: CatchRecordLayout(
-                      title: moment.name,
-                      icon: CatchIcons.magic,
-                      metadata: _momentMetadata(context, moment),
-                      description: _momentSummary(context, moment),
+            errorBuilder: (_, error, _, onBoundaryRetry) =>
+                CatchLocalizedErrorState(
+                  error,
+                  context: AppErrorContext.event,
+                  onRetry: onBoundaryRetry,
+                ),
+            builder: (context, state) {
+              if (state.moments.isEmpty) {
+                return CatchEmptyState(
+                  icon: CatchIcons.magic,
+                  title: l.hostMomentsEmptyTitle,
+                  message: l.hostMomentsEmptyBody,
+                );
+              }
+              return CatchSection.containedRows(
+                title: l.hostMomentsTitle,
+                children: [
+                  for (final moment in state.moments)
+                    CatchField.navigate(
+                      key: ValueKey('moment-${moment.momentId}'),
+                      onActivate: () => _startEdit(moment),
+                      secondaryAction: _momentMenu(context, state, moment),
+                      content: CatchRecordLayout(
+                        title: moment.name,
+                        icon: CatchIcons.magic,
+                        metadata: _momentMetadata(context, moment),
+                        description: _momentSummary(context, moment),
+                      ),
                     ),
-                  ),
-              ],
-            );
-          },
+                ],
+              );
+            },
+          ),
         ),
       ),
     );

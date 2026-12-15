@@ -270,7 +270,7 @@ void main() {
     }
     expect(
       tester
-          .widget<CheckboxListTile>(
+          .widget<CatchCheckboxInput>(
             find.byKey(const ValueKey('phone-import-sharing')),
           )
           .onChanged,
