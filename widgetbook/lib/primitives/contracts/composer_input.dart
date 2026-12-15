@@ -35,7 +35,7 @@ Widget catchComposerInputContractStates(BuildContext context) {
   return WidgetbookContractFrame(
     title: 'CatchComposerInput',
     contractId: 'catch.composer_input',
-    states: const ['empty', 'draft', 'leading', 'closed'],
+    states: const ['empty', 'draft', 'leading', 'closed', 'sending'],
     children: [
       _state(
         context,
@@ -82,6 +82,18 @@ Widget catchComposerInputContractStates(BuildContext context) {
           placeholder: 'Message',
           sendLabel: 'Send',
           closedNote: 'This chat closed when the event ended.',
+        ),
+      ),
+      _state(
+        context,
+        label: 'sending',
+        description: 'A send in flight: the button works and the draft stays.',
+        child: CatchComposerInput(
+          placeholder: 'Message',
+          sendLabel: 'Sending message',
+          controller: TextEditingController(text: 'On my way'),
+          status: CatchComposerInputStatus.sending,
+          onSend: (_) {},
         ),
       ),
     ],

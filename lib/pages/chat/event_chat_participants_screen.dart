@@ -8,7 +8,6 @@ import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/routing/route_contract.dart';
-import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -140,55 +139,60 @@ class _EventChatParticipantsScreenState
     final active =
         _resumed && ((ModalRoute.isCurrentOf(context) ?? true) || _ownedDialog);
     _syncActive(active);
-    return CatchRouteScaffold(
-      topBarBuilder: (context, scrolledUnder) => CatchLegacyTopBar.route(
-        title: context.l10n.eventChatParticipantsTitle,
-        navigation: const CatchTopBarNavigation(
-          mode: CatchTopBarNavigationMode.back,
+    final l = context.l10n;
+    return CatchRoot(
+      child: CatchScreen(
+        key: const ValueKey<String>('event-chat-participants-screen'),
+        topBar: CatchTopBar(
+          variant: CatchTopBarVariant.tool,
+          title: l.eventChatParticipantsTitle,
+          back: const CatchTopBarBack(),
+          actions: [
+            CatchIconAction.toolbar(
+              tooltip: l.eventChatRefresh,
+              icon: CatchIcons.refresh,
+              onPressed: !active || presented.isLoading
+                  ? null
+                  : () => unawaited(ref.read(provider.notifier).refresh()),
+            ),
+          ],
         ),
-        emphasis: scrolledUnder
-            ? CatchTopBarEmphasis.divided
-            : CatchTopBarEmphasis.plain,
-        actions: [
-          CatchIconAction.toolbar(
-            tooltip: context.l10n.eventChatRefresh,
-            icon: CatchIcons.refresh,
-            onPressed: !active || presented.isLoading
-                ? null
-                : () => unawaited(ref.read(provider.notifier).refresh()),
-          ),
-        ],
-      ),
-      body: CatchRouteBody.standardConstrained(
-        child: !active
-            ? const SizedBox.shrink()
-            : CatchAsyncBoundary<EventChatParticipantsState>(
-                value: value,
-                retainDataOn: const {},
-                onRetry: () => unawaited(ref.read(provider.notifier).refresh()),
-                builder: (context, state) => EventChatParticipantsRowList(
-                  state: state,
-                  onOpen: (uid) => context.pushNamed(
-                    Routes.eventParticipantProfileScreen.name,
-                    pathParameters: {
-                      'eventId': widget.eventId,
-                      'participantUid': uid,
-                    },
-                    queryParameters: GoRouterState.of(
-                      context,
-                    ).uri.queryParameters,
+        body: CatchPageBody.screen(
+          lane: CatchPageBodySize.reading,
+          child: !active
+              ? const SizedBox.shrink()
+              : CatchAsyncBoundary<EventChatParticipantsState>(
+                  value: value,
+                  retainDataOn: const {},
+                  onRetry: () =>
+                      unawaited(ref.read(provider.notifier).refresh()),
+                  builder: (context, state) => EventChatParticipantsRowList(
+                    state: state,
+                    onOpen: (uid) => context.pushNamed(
+                      Routes.eventParticipantProfileScreen.name,
+                      pathParameters: {
+                        'eventId': widget.eventId,
+                        'participantUid': uid,
+                      },
+                      queryParameters: GoRouterState.of(
+                        context,
+                      ).uri.queryParameters,
+                    ),
+                    onLoadMore: () =>
+                        unawaited(ref.read(provider.notifier).loadMore()),
+                    onManage: (person, action) =>
+                        unawaited(_manageMember(state, person, action)),
                   ),
-                  onLoadMore: () =>
-                      unawaited(ref.read(provider.notifier).loadMore()),
-                  onManage: (person, action) =>
-                      unawaited(_manageMember(state, person, action)),
                 ),
-              ),
+        ),
       ),
     );
   }
 }
 
+/// Everyone in the room: each person's avatar, name and role or standing,
+/// opening their event profile; a host can remove, ban or reinstate from
+/// each row. More people load under the list.
 class EventChatParticipantsRowList extends StatelessWidget {
   const EventChatParticipantsRowList({
     super.key,
@@ -204,68 +208,55 @@ class EventChatParticipantsRowList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+    final canManage = state.access?.canManage == true && onManage != null;
+    return CatchStack(
+      gap: CatchStackGap.section,
       children: [
-        CatchLegacyText(
+        CatchText(
           l.eventChatParticipantsDescription,
-          variant: CatchLegacyTextVariant.bodyM,
-          color: CatchTokens.of(context).ink,
+          tone: CatchTextTone.secondary,
         ),
-        gapH24,
-        if (state.page.items.isEmpty)
-          CatchLegacyText(
-            state.page.nextCursor == null
-                ? l.eventChatParticipantsEmpty
-                : l.eventChatParticipantsContinue,
-            variant: CatchLegacyTextVariant.supporting,
-          ),
-        if (state.page.items.isNotEmpty)
-          CatchSection.fieldRows(
-            first: true,
-            children: [
-              for (final person in state.page.items)
-                Row(
-                  key: ValueKey('event-participant-${person.uid}'),
-                  children: [
-                    Expanded(
-                      child: CatchField.nav(
-                        copy: catchFieldCopy(l),
-                        title: person.displayName,
-                        body: [
-                          if (person.uid == state.uid) l.eventChatYou,
-                          person.isRemoved
-                              ? l.eventChatMemberRemoved
-                              : person.isBanned
-                              ? l.eventChatMemberBanned
-                              : person.isHost
-                              ? l.eventChatParticipantHost
-                              : l.eventChatParticipantAttendee,
-                        ].join(' · '),
-                        emphasis: CatchFieldEmphasis.title,
-                        titleMaxLines: 3,
-                        bodyMaxLines: 3,
-                        onTap: person.isJoined
-                            ? () => onOpen(person.uid)
-                            : null,
-                      ),
-                    ),
-                    if (state.access?.canManage == true &&
-                        onManage != null &&
-                        person.uid != state.uid &&
-                        !person.isHost)
-                      CatchActionMenu<String>(
+        CatchSection(
+          empty: state.page.nextCursor == null
+              ? l.eventChatParticipantsEmpty
+              : l.eventChatParticipantsContinue,
+          children: [
+            for (final person in state.page.items)
+              CatchIndexRow(
+                key: ValueKey('event-participant-${person.uid}'),
+                leading: CatchAvatar.system(
+                  size: CatchAvatarSize.md,
+                  name: person.displayName,
+                ),
+                title: person.displayName,
+                subtitle: [
+                  if (person.uid == state.uid) l.eventChatYou,
+                  person.isRemoved
+                      ? l.eventChatMemberRemoved
+                      : person.isBanned
+                      ? l.eventChatMemberBanned
+                      : person.isHost
+                      ? l.eventChatParticipantHost
+                      : l.eventChatParticipantAttendee,
+                ].join(' · '),
+                titleMaxLines: 2,
+                density: CatchIndexRowSize.regular,
+                trailing: canManage && person.uid != state.uid && !person.isHost
+                    ? CatchActionMenu<String>(
                         tooltip: l.eventChatMemberActions,
+                        variant: CatchIconActionVariant.plain,
                         items: [
                           if (person.isJoined)
                             CatchActionMenuItem(
                               value: 'remove',
                               label: l.eventChatRemoveMember,
+                              isDestructive: true,
                             ),
                           if (!person.isBanned)
                             CatchActionMenuItem(
                               value: 'ban',
                               label: l.eventChatBanMember,
+                              isDestructive: true,
                             ),
                           if (!person.isJoined)
                             CatchActionMenuItem(
@@ -274,20 +265,19 @@ class EventChatParticipantsRowList extends StatelessWidget {
                             ),
                         ],
                         onSelected: (action) => onManage!(person, action),
-                      ),
-                  ],
-                ),
-            ],
-          ),
-        if (state.page.nextCursor != null) ...[
-          gapH24,
+                      )
+                    : null,
+                onTap: person.isJoined ? () => onOpen(person.uid) : null,
+              ),
+          ],
+        ),
+        if (state.page.nextCursor != null)
           CatchButton(
             label: l.eventChatParticipantsMore,
             variant: CatchButtonVariant.secondary,
             fullWidth: true,
             onPressed: onLoadMore,
           ),
-        ],
       ],
     );
   }

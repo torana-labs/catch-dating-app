@@ -24,7 +24,6 @@ import 'package:catch_dating_app/pages/chat/chat_scroll_coordinator.dart';
 import 'package:catch_dating_app/pages/chat/chat_thread_action_controller.dart';
 import 'package:catch_dating_app/pages/chat/chat_thread_lookup_state.dart';
 import 'package:catch_dating_app/pages/chat/host_chat_screen_state.dart';
-import 'package:catch_dating_app/pages/chat/widgets/chat_input.dart';
 import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_platform/device/external_share.dart';
 import 'package:catch_platform/theme/app_theme.dart';
@@ -1427,14 +1426,14 @@ void main() {
         expect(find.byType(CatchLoadingIndicator), findsOneWidget);
         expect(
           tester.widget<TextField>(find.byType(TextField)).enabled,
-          isTrue,
+          isNot(false),
         );
         expect(find.byTooltip('Send an image'), findsOneWidget);
 
         await tester.enterText(find.byType(TextField), 'Next thought');
         await tester.pump();
 
-        await tester.tap(find.byKey(ChatInput.sendButtonKey));
+        await tester.tap(find.byTooltip('Sending message'));
         await tester.pump();
 
         expect(conversationRepository.sendCalls, hasLength(1));
@@ -1448,7 +1447,7 @@ void main() {
         );
         expect(
           tester.widget<TextField>(find.byType(TextField)).enabled,
-          isTrue,
+          isNot(false),
         );
         expect(find.byIcon(CatchIcons.send), findsOneWidget);
         expect(
@@ -1676,7 +1675,8 @@ void main() {
         ),
       );
 
-      await pumpFeatureUi(tester);
+      // The read retries on its own first; the error shows once it fails.
+      await pumpUntilFound(tester, find.text('Messages unavailable'));
 
       expect(find.text('Messages unavailable'), findsOneWidget);
       final callsBeforeRetry = matchRepository.watchMatchCalls;
@@ -1880,11 +1880,9 @@ void main() {
       await pumpFeatureUi(tester);
 
       expect(find.text('This chat is closed.'), findsOneWidget);
-
-      await tester.enterText(find.byType(TextField), 'Should not send');
-      await tester.tap(find.byIcon(CatchIcons.send));
-      await pumpFeatureUi(tester);
-
+      // A closed chat shows why in place of the field, with nothing to send.
+      expect(find.byType(TextField), findsNothing);
+      expect(find.byIcon(CatchIcons.send), findsNothing);
       expect(conversationRepository.sendCalls, isEmpty);
     });
 

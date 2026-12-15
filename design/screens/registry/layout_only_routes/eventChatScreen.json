@@ -7,10 +7,10 @@
       "file": "lib/pages/chat/event_chat_screen.dart",
       "symbol": "_EventChatScreenState",
       "family": "pushed-route",
-      "expression": "CatchRouteScaffold",
+      "expression": "CatchScreen",
       "bodyGeometry": "full-bleed",
       "topEdge": "route-chrome"
     }
   ],
-  "reason": "Shared admitted event conversation with explicit profile review and join, canonical route chrome, and keyboard-aware message composer. Focused widget tests cover light, dark, large text and touch targets."
+  "reason": "An event group chat is a pushed route: a CatchScreen with the tool top bar, Back, the schedule line and the composer dock (RbAppGroupChat). On a wide window the inbox shows it beside the list instead."
 }

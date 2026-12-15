@@ -110,174 +110,177 @@ class _EventProfileScreenState extends ConsumerState<EventProfileScreen>
       canPop: !busy,
       child: AbsorbPointer(
         absorbing: busy,
-        child: CatchRouteScaffold(
-          topBarBuilder: (context, scrolledUnder) => CatchLegacyTopBar.route(
-            title: own
-                ? context.l10n.eventProfileMine
-                : context.l10n.eventProfileTitle,
-            navigation: const CatchTopBarNavigation(
-              mode: CatchTopBarNavigationMode.back,
+        child: CatchRoot(
+          child: CatchScreen(
+            key: const ValueKey('event-profile-screen'),
+            topBar: CatchTopBar(
+              variant: CatchTopBarVariant.tool,
+              title: own
+                  ? context.l10n.eventProfileMine
+                  : context.l10n.eventProfileTitle,
+              back: const CatchTopBarBack(),
+              actions: [
+                CatchIconAction.toolbar(
+                  tooltip: context.l10n.eventChatRefresh,
+                  icon: CatchIcons.refresh,
+                  onPressed: !active || busy
+                      ? null
+                      : () => unawaited(
+                          own
+                              ? ref.read(editor.notifier).refresh()
+                              : ref.read(viewer.notifier).refresh(),
+                        ),
+                ),
+              ],
             ),
-            emphasis: scrolledUnder
-                ? CatchTopBarEmphasis.divided
-                : CatchTopBarEmphasis.plain,
-            actions: [
-              CatchIconAction.toolbar(
-                tooltip: context.l10n.eventChatRefresh,
-                icon: CatchIcons.refresh,
-                onPressed: !active || busy
-                    ? null
-                    : () => unawaited(
-                        own
-                            ? ref.read(editor.notifier).refresh()
-                            : ref.read(viewer.notifier).refresh(),
-                      ),
-              ),
-            ],
-          ),
-          body: CatchRouteBody.standardConstrained(
-            child: !active
-                ? const SizedBox.shrink()
-                : own
-                ? CatchAsyncBoundary<EventProfileEditorState>(
-                    value: editorValue!,
-                    retainDataOn: const {},
-                    onRetry: () =>
-                        unawaited(ref.read(editor.notifier).refresh()),
-                    builder: (context, state) => EventProfileEditorSection(
-                      key: ValueKey(state.uid),
-                      state: state,
-                      photos: {
-                        if (profile != null &&
-                            profile.uid == state.uid &&
-                            uid == state.uid)
-                          for (final photo in profile.profilePhotos)
-                            if (state.settings.photoIds.contains(photo.id))
-                              photo.id: NetworkImage(photo.thumbnailUrl),
-                      },
-                      onSave: (selection) async {
-                        if (selection != null) {
-                          // provider-graph: ownership-widget-async:_EventProfileScreenState.build:await:eventProfileEditorControllerProvider.preview watch CAT156 -- Existing bounded review signal at _EventProfileScreenState.build (await:eventProfileEditorControllerProvider.preview). The method combines local completion publication with an awaited provider seam or declared Future callback. Its mutated fields/caller contract need focused classification: navigation, form/media/animation feedback may be mechanical, while loaded data, authorization, server pending/error or retry identity need a generated owner. This watch disposition does not certify compliance or declare a confirmed violation; inspect the exact responsibility before its CAT156 migration.
-                          final preview = await ref
+            body: CatchPageBody.screen(
+              lane: CatchPageBodySize.reading,
+              child: !active
+                  ? const SizedBox.shrink()
+                  : own
+                  ? CatchAsyncBoundary<EventProfileEditorState>(
+                      value: editorValue!,
+                      retainDataOn: const {},
+                      onRetry: () =>
+                          unawaited(ref.read(editor.notifier).refresh()),
+                      builder: (context, state) => EventProfileEditorSection(
+                        key: ValueKey(state.uid),
+                        state: state,
+                        photos: {
+                          if (profile != null &&
+                              profile.uid == state.uid &&
+                              uid == state.uid)
+                            for (final photo in profile.profilePhotos)
+                              if (state.settings.photoIds.contains(photo.id))
+                                photo.id: NetworkImage(photo.thumbnailUrl),
+                        },
+                        onSave: (selection) async {
+                          if (selection != null) {
+                            // provider-graph: ownership-widget-async:_EventProfileScreenState.build:await:eventProfileEditorControllerProvider.preview watch CAT156 -- Existing bounded review signal at _EventProfileScreenState.build (await:eventProfileEditorControllerProvider.preview). The method combines local completion publication with an awaited provider seam or declared Future callback. Its mutated fields/caller contract need focused classification: navigation, form/media/animation feedback may be mechanical, while loaded data, authorization, server pending/error or retry identity need a generated owner. This watch disposition does not certify compliance or declare a confirmed violation; inspect the exact responsibility before its CAT156 migration.
+                            final preview = await ref
+                                .read(editor.notifier)
+                                .preview(
+                                  selection,
+                                  reviewedUid: state.uid,
+                                  reviewedRevision: state.settings.revision,
+                                );
+                            if (!context.mounted || preview == null) return;
+                            _previewValid.value = true;
+                            setState(() => _ownedPreviewOpen = true);
+                            bool? confirmed;
+                            try {
+                              confirmed = await showDialog<bool>(
+                                context: context,
+                                builder: (dialogContext) =>
+                                    ValueListenableBuilder<bool>(
+                                      valueListenable: _previewValid,
+                                      builder: (dialogContext, valid, _) => Consumer(
+                                        builder: (dialogContext, dialogRef, _) {
+                                          final account =
+                                              catchAsyncStateFromAsyncValue(
+                                                dialogRef.watch(uidProvider),
+                                              );
+                                          if (!valid ||
+                                              !account.isSettledData ||
+                                              account.value != state.uid) {
+                                            WidgetsBinding.instance
+                                                .addPostFrameCallback((_) {
+                                                  if (dialogContext.mounted &&
+                                                      ModalRoute.of(
+                                                            dialogContext,
+                                                          )?.isCurrent ==
+                                                          true) {
+                                                    Navigator.of(
+                                                      dialogContext,
+                                                    ).pop(false);
+                                                  }
+                                                });
+                                            return const SizedBox.shrink();
+                                          }
+                                          return CatchDialog<bool>(
+                                            title: context
+                                                .l10n
+                                                .eventProfilePreview,
+                                            actions: [
+                                              CatchButton(
+                                                label: context
+                                                    .l10n
+                                                    .coreCatchAdaptivePickerTextCancel,
+                                                variant: CatchButtonVariant
+                                                    .secondary,
+                                                onPressed: () => Navigator.of(
+                                                  dialogContext,
+                                                ).pop(false),
+                                              ),
+                                              CatchButton(
+                                                label: context
+                                                    .l10n
+                                                    .eventProfileSave,
+                                                onPressed: () => Navigator.of(
+                                                  dialogContext,
+                                                ).pop(true),
+                                              ),
+                                            ],
+                                            child: Flexible(
+                                              child: CatchScrollView(
+                                                child:
+                                                    EventProfileIdentitySection(
+                                                      profile: preview,
+                                                    ),
+                                              ),
+                                            ),
+                                          );
+                                        },
+                                      ),
+                                    ),
+                              );
+                            } finally {
+                              if (mounted) {
+                                setState(() => _ownedPreviewOpen = false);
+                              }
+                            }
+                            if (confirmed != true || !context.mounted) return;
+                          }
+                          // provider-graph: ownership-widget-async:_EventProfileScreenState.build:await:eventProfileEditorControllerProvider.save watch CAT156 -- Existing bounded review signal at _EventProfileScreenState.build (await:eventProfileEditorControllerProvider.save). The method combines local completion publication with an awaited provider seam or declared Future callback. Its mutated fields/caller contract need focused classification: navigation, form/media/animation feedback may be mechanical, while loaded data, authorization, server pending/error or retry identity need a generated owner. This watch disposition does not certify compliance or declare a confirmed violation; inspect the exact responsibility before its CAT156 migration.
+                          final saved = await ref
                               .read(editor.notifier)
-                              .preview(
+                              .save(
                                 selection,
                                 reviewedUid: state.uid,
                                 reviewedRevision: state.settings.revision,
                               );
-                          if (!context.mounted || preview == null) return;
-                          _previewValid.value = true;
-                          setState(() => _ownedPreviewOpen = true);
-                          bool? confirmed;
-                          try {
-                            confirmed = await showDialog<bool>(
-                              context: context,
-                              builder: (dialogContext) => ValueListenableBuilder<bool>(
-                                valueListenable: _previewValid,
-                                builder: (dialogContext, valid, _) => Consumer(
-                                  builder: (dialogContext, dialogRef, _) {
-                                    final account =
-                                        catchAsyncStateFromAsyncValue(
-                                          dialogRef.watch(uidProvider),
-                                        );
-                                    if (!valid ||
-                                        !account.isSettledData ||
-                                        account.value != state.uid) {
-                                      WidgetsBinding.instance
-                                          .addPostFrameCallback((_) {
-                                            if (dialogContext.mounted &&
-                                                ModalRoute.of(
-                                                      dialogContext,
-                                                    )?.isCurrent ==
-                                                    true) {
-                                              Navigator.of(
-                                                dialogContext,
-                                              ).pop(false);
-                                            }
-                                          });
-                                      return const SizedBox.shrink();
-                                    }
-                                    return CatchDialog<bool>(
-                                      title: context.l10n.eventProfilePreview,
-                                      actions: [
-                                        CatchButton(
-                                          label: context
-                                              .l10n
-                                              .coreCatchAdaptivePickerTextCancel,
-                                          variant: CatchButtonVariant.secondary,
-                                          onPressed: () => Navigator.of(
-                                            dialogContext,
-                                          ).pop(false),
-                                        ),
-                                        CatchButton(
-                                          label: context.l10n.eventProfileSave,
-                                          onPressed: () => Navigator.of(
-                                            dialogContext,
-                                          ).pop(true),
-                                        ),
-                                      ],
-                                      child: SizedBox(
-                                        height:
-                                            MediaQuery.sizeOf(
-                                              dialogContext,
-                                            ).height *
-                                            0.48,
-                                        child: SingleChildScrollView(
-                                          child: EventProfileIdentitySection(
-                                            profile: preview,
-                                          ),
-                                        ),
-                                      ),
-                                    );
-                                  },
-                                ),
-                              ),
+                          if (context.mounted &&
+                              ref.read(uidProvider).asData?.value ==
+                                  state.uid &&
+                              saved) {
+                            showCatchNotice(
+                              context,
+                              context.l10n.eventProfileSaved,
                             );
-                          } finally {
-                            if (mounted) {
-                              setState(() => _ownedPreviewOpen = false);
-                            }
                           }
-                          if (confirmed != true || !context.mounted) return;
-                        }
-                        // provider-graph: ownership-widget-async:_EventProfileScreenState.build:await:eventProfileEditorControllerProvider.save watch CAT156 -- Existing bounded review signal at _EventProfileScreenState.build (await:eventProfileEditorControllerProvider.save). The method combines local completion publication with an awaited provider seam or declared Future callback. Its mutated fields/caller contract need focused classification: navigation, form/media/animation feedback may be mechanical, while loaded data, authorization, server pending/error or retry identity need a generated owner. This watch disposition does not certify compliance or declare a confirmed violation; inspect the exact responsibility before its CAT156 migration.
-                        final saved = await ref
-                            .read(editor.notifier)
-                            .save(
-                              selection,
-                              reviewedUid: state.uid,
-                              reviewedRevision: state.settings.revision,
-                            );
-                        if (context.mounted &&
-                            ref.read(uidProvider).asData?.value == state.uid &&
-                            saved) {
-                          showCatchNotice(
-                            context,
-                            context.l10n.eventProfileSaved,
-                          );
-                        }
-                      },
-                      onChooseCard: (id) => unawaited(
-                        ref
-                            .read(editor.notifier)
-                            .chooseCard(id, reviewedUid: state.uid),
+                        },
+                        onChooseCard: (id) => unawaited(
+                          ref
+                              .read(editor.notifier)
+                              .chooseCard(id, reviewedUid: state.uid),
+                        ),
+                        onLoadMore: () =>
+                            unawaited(ref.read(editor.notifier).loadMore()),
+                        onReload: () =>
+                            unawaited(ref.read(editor.notifier).refresh()),
                       ),
-                      onLoadMore: () =>
-                          unawaited(ref.read(editor.notifier).loadMore()),
-                      onReload: () =>
-                          unawaited(ref.read(editor.notifier).refresh()),
+                    )
+                  : CatchAsyncBoundary<EventParticipantProfile>(
+                      value: ref.watch(viewer),
+                      retainDataOn: const {},
+                      onRetry: () =>
+                          unawaited(ref.read(viewer.notifier).refresh()),
+                      builder: (context, value) => EventProfileIdentitySection(
+                        key: ValueKey(uid),
+                        profile: value,
+                      ),
                     ),
-                  )
-                : CatchAsyncBoundary<EventParticipantProfile>(
-                    value: ref.watch(viewer),
-                    retainDataOn: const {},
-                    onRetry: () =>
-                        unawaited(ref.read(viewer.notifier).refresh()),
-                    builder: (context, value) => EventProfileIdentitySection(
-                      key: ValueKey(uid),
-                      profile: value,
-                    ),
-                  ),
+            ),
           ),
         ),
       ),

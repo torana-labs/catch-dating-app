@@ -18665,7 +18665,7 @@
       "kind": "composite",
       "tier": "T3",
       "aliases": ["ChatInputBar", "MessageInput", "MessageComposer", "ChatComposer"],
-      "summary": "Canonical floating chat composer with a multiline field and matching 44px image/send actions; derives focus and sendability locally and keeps unrelated controls usable during pending operations.",
+      "summary": "The chat thread composer: CatchComposerInput with the add-photo action, upload and send progress, the message contract cap and the reason a closed chat takes no messages.",
       "design": {
         "figma": {
           "status": "unmapped",
@@ -18763,14 +18763,9 @@
           "theme.light.color.primaryInk"
         ],
         "dartRoles": [
-          "CatchField",
-          "CatchIconAction.defaultSize",
-          "CatchLoadingIndicator",
-          "CatchElevation.raised",
-          "CatchElevation.focusRing",
-          "CatchMotion.fast",
-          "CatchSpacing.screenPx",
-          "TextFieldTapRegion"
+          "CatchComposerInput",
+          "CatchIconAction",
+          "CatchLoadingIndicator"
         ],
         "goldens": [],
         "accessibility": {
@@ -24896,7 +24891,7 @@
             "type": "callback",
             "required": false,
             "dartType": "ValueChanged<String>?",
-            "notes": "Gets the trimmed text; the field then clears. Null disables sending."
+            "notes": "Gets the trimmed text; the field then clears unless clearOnSend is false. Null disables sending."
           },
           {
             "name": "controller",
@@ -24918,13 +24913,56 @@
             "required": false,
             "dartType": "String?",
             "notes": "Replaces the field in a closed chat."
+          },
+          {
+            "name": "status",
+            "type": "enum",
+            "required": false,
+            "default": "ready",
+            "dartType": "CatchComposerInputStatus",
+            "values": [
+              "ready",
+              "sending"
+            ],
+            "notes": "Sending is a send in flight: the button shows progress and takes no second tap."
+          },
+          {
+            "name": "clearOnSend",
+            "type": "bool",
+            "required": false,
+            "default": true,
+            "dartType": "bool",
+            "notes": "False keeps the draft for a caller that clears it once the send lands."
+          },
+          {
+            "name": "maxLength",
+            "type": "number",
+            "required": false,
+            "dartType": "int?",
+            "notes": "The message contract's cap; no counter is drawn."
+          },
+          {
+            "name": "maxLines",
+            "type": "number",
+            "required": false,
+            "default": 1,
+            "dartType": "int",
+            "notes": "The field grows to this many lines."
+          },
+          {
+            "name": "autofocus",
+            "type": "bool",
+            "required": false,
+            "default": false,
+            "dartType": "bool"
           }
         ],
         "states": [
           "empty",
           "draft",
           "leading",
-          "closed"
+          "closed",
+          "sending"
         ],
         "slots": [
           {

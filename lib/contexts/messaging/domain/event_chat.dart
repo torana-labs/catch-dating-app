@@ -47,6 +47,7 @@ class EventChatAccess {
     this.notificationsMuted = false,
     this.opensAtMillis,
     this.closesAtMillis,
+    this.eventStartAtMillis,
     required this.profileClaimRequired,
     required this.termsVersion,
   }) : canPostMessages = canPostMessages ?? canReadMessages;
@@ -113,6 +114,7 @@ class EventChatAccess {
       notificationsMuted: member['notificationsMuted'] == true,
       opensAtMillis: opensAt,
       closesAtMillis: closesAt,
+      eventStartAtMillis: (json['eventStartAtMillis'] as num?)?.toInt(),
       profileClaimRequired: !claimed,
       termsVersion: json['termsVersion']! as String,
     );
@@ -121,6 +123,9 @@ class EventChatAccess {
   final String termsVersion;
   final int roomRevision, membershipRevision;
   final int? opensAtMillis, closesAtMillis;
+
+  /// When the event starts, on directory rows; null from the access callable.
+  final int? eventStartAtMillis;
   final bool canManage, canJoin, canReadMessages, canPostMessages;
   final bool notificationsMuted, profileClaimRequired;
   bool get isRoomOpen =>

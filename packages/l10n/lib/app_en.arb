@@ -2319,23 +2319,9 @@
     "x-owner": "product",
     "x-surface": "chats.presentation.chat_screen"
   },
-  "chatsChatEventContextHeaderTitleTheSameEvent": "the same event",
-  "@chatsChatEventContextHeaderTitleTheSameEvent": {
-    "description": "Product copy used by lib/pages/chat/widgets/chat_event_context_header.dart (title).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "chats.presentation.widgets.chat_event_context_header"
-  },
   "chatsChatInputBarMessageSendAnImage": "Send an image",
   "@chatsChatInputBarMessageSendAnImage": {
     "description": "Product copy used by lib/pages/event/widgets/chat_input_bar.dart (message).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "chats.presentation.widgets.chat_input_bar"
-  },
-  "chatsChatInputBarTitleMessage": "Message",
-  "@chatsChatInputBarTitleMessage": {
-    "description": "Product copy used by lib/pages/event/widgets/chat_input_bar.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "chats.presentation.widgets.chat_input_bar"
@@ -6999,17 +6985,6 @@
     "x-owner": "product",
     "x-surface": "hosts.presentation.payments.host_payment_account_card"
   },
-  "chatsChatEventContextHeaderTextTitleDate": "{title} · {date}",
-  "@chatsChatEventContextHeaderTextTitleDate": {
-    "description": "Product copy used by lib/pages/chat/widgets/chat_event_context_header.dart (Text).",
-    "placeholders": {
-      "title": {},
-      "date": {}
-    },
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "chats.presentation.widgets.chat_event_context_header"
-  },
   "organizersOrganizerShareCardLabelAreaCitylabel": "{area}, {cityLabel}",
   "@organizersOrganizerShareCardLabelAreaCitylabel": {
     "description": "Product copy used by lib/pages/organizer/widgets/organizer_share_card.dart (label).",
@@ -7342,16 +7317,6 @@
     "x-audience": "shared",
     "x-owner": "product",
     "x-surface": "core.widgets.catch_step_header"
-  },
-  "coreCatchTopBarLabelViewNameProfile": "View {name} profile",
-  "@coreCatchTopBarLabelViewNameProfile": {
-    "description": "Product copy resolved by packages/platform/lib/l10n/catch_ui_copy.dart for shared identity-header semantics.",
-    "placeholders": {
-      "name": {}
-    },
-    "x-audience": "shared",
-    "x-owner": "product",
-    "x-surface": "core.widgets.catch_top_bar"
   },
   "coreOrderedPhotoPickerLabelPhotoValue1": "Photo {value1}",
   "@coreOrderedPhotoPickerLabelPhotoValue1": {
@@ -22778,27 +22743,6 @@
     "x-owner": "product",
     "x-surface": "chats.presentation.event_chat"
   },
-  "eventChatsTab": "Events",
-  "@eventChatsTab": {
-    "description": "Consumer event conversation directory copy.",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "chats.presentation.event_chat"
-  },
-  "directMessagesTab": "Direct messages",
-  "@directMessagesTab": {
-    "description": "Consumer event conversation directory copy.",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "chats.presentation.event_chat"
-  },
-  "eventChatsEmptyTitle": "Your event conversations",
-  "@eventChatsEmptyTitle": {
-    "description": "Consumer event conversation directory copy.",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "chats.presentation.event_chat"
-  },
   "eventChatsEmptyBody": "Event chats appear here when you are on the attendee list. You can review your profile and choose to join once the host opens the chat.",
   "@eventChatsEmptyBody": {
     "description": "Consumer event conversation directory copy.",
@@ -28357,5 +28301,31 @@
   "eventsSavedFree": "Free",
   "@eventsSavedFree": {"description": "Saved: price of a free event.", "x-audience": "consumer", "x-owner": "product", "x-surface": "events.presentation"},
   "eventsSavedPrivate": "Nobody sees what you save.",
-  "@eventsSavedPrivate": {"description": "Saved: closing line on who can see saves.", "x-audience": "consumer", "x-owner": "product", "x-surface": "events.presentation"}
+  "@eventsSavedPrivate": {"description": "Saved: closing line on who can see saves.", "x-audience": "consumer", "x-owner": "product", "x-surface": "events.presentation"},
+  "chatsProfileAction": "Profile",
+  "@chatsProfileAction": {"description": "Chat thread top bar: opens the other person's profile.", "x-audience": "consumer", "x-owner": "product", "x-surface": "chats.presentation.chat"},
+  "chatsPeopleYouMet": "People you met",
+  "@chatsPeopleYouMet": {"description": "Chats tab: heading over one-to-one conversations with people the guest met at events.", "x-audience": "consumer", "x-owner": "product", "x-surface": "chats.presentation.inbox"},
+  "chatsEventGroups": "Event groups",
+  "@chatsEventGroups": {"description": "Chats tab: heading over the event group conversations the guest is in.", "x-audience": "consumer", "x-owner": "product", "x-surface": "chats.presentation.inbox"},
+  "chatsNewBadge": "New",
+  "@chatsNewBadge": {"description": "Chats tab: badge on a new connection nobody has written to yet.", "x-audience": "consumer", "x-owner": "product", "x-surface": "chats.presentation.inbox"},
+  "chatsPickTitle": "Pick a chat",
+  "@chatsPickTitle": {"description": "Chats tab on a wide window: title beside the list before a conversation is chosen.", "x-audience": "consumer", "x-owner": "product", "x-surface": "chats.presentation.inbox"},
+  "chatsPickBody": "Choose someone you met or an event group to read the conversation here.",
+  "@chatsPickBody": {"description": "Chats tab on a wide window: body beside the list before a conversation is chosen.", "x-audience": "consumer", "x-owner": "product", "x-surface": "chats.presentation.inbox"},
+  "eventChatGroupKicker": "Event group",
+  "@eventChatGroupKicker": {"description": "Event group conversation: kicker over the event title in the pane header.", "x-audience": "consumer", "x-owner": "product", "x-surface": "chats.presentation.event_chat"},
+  "eventChatSeeEvent": "See the event",
+  "@eventChatSeeEvent": {"description": "Event group conversation: button that opens the event page.", "x-audience": "consumer", "x-owner": "product", "x-surface": "chats.presentation.event_chat"},
+  "eventChatReadOnlyKicker": "Read-only",
+  "@eventChatReadOnlyKicker": {"description": "Event group conversation: kicker when the group no longer takes messages.", "x-audience": "consumer", "x-owner": "product", "x-surface": "chats.presentation.event_chat"},
+  "eventChatOpensOn": "Opens {date}",
+  "@eventChatOpensOn": {"description": "Event group conversation: kicker before the group opens; date is a weekday, day and month.", "x-audience": "consumer", "x-owner": "product", "x-surface": "chats.presentation.event_chat", "placeholders": {"date": {"type": "String"}}},
+  "eventChatOpenUntil": "Open until {date}, then read-only",
+  "@eventChatOpenUntil": {"description": "Event group conversation: kicker while the group is open and has a closing date; date is a weekday, day and month.", "x-audience": "consumer", "x-owner": "product", "x-surface": "chats.presentation.event_chat", "placeholders": {"date": {"type": "String"}}},
+  "eventChatReplyQuote": "{name}: {text}",
+  "@eventChatReplyQuote": {"description": "Event group conversation: the quoted message a reply answers, with its author.", "x-audience": "consumer", "x-owner": "product", "x-surface": "chats.presentation.event_chat", "placeholders": {"name": {"type": "String"}, "text": {"type": "String"}}},
+  "eventChatsEmptyTitle": "Your event conversations",
+  "@eventChatsEmptyTitle": {"description": "Chats tab: title of the empty event groups section, before the guest is in any event chat.", "x-audience": "consumer", "x-owner": "product", "x-surface": "chats.presentation.inbox"}
 }

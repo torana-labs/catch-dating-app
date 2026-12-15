@@ -1,11 +1,11 @@
 import 'package:catch_dating_app/contexts/messaging/domain/suvbot_action_item.dart';
 import 'package:catch_dating_app/pages/chat/widgets/suvbot_dock.dart';
 import 'package:catch_platform/app_config.dart';
+import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_test_support/design_fixtures/matches_chat_surface_fixtures.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 
 import '../../preview_layout_contracts.dart';
@@ -28,7 +28,7 @@ Widget suvbotActionBarPrimitiveStates(BuildContext context) {
         WidgetbookPageStateCard(
           label: 'loaded actions',
           child: _SuvbotDockPrimitiveFrame(
-            actions: AsyncData<List<SuvbotActionItem>>(
+            actions: CatchAsyncState<List<SuvbotActionItem>>.data(
               MatchesChatSurfaceFixtures.suvbotActions,
             ),
           ),
@@ -36,7 +36,7 @@ Widget suvbotActionBarPrimitiveStates(BuildContext context) {
         WidgetbookPageStateCard(
           label: 'pending action',
           child: _SuvbotDockPrimitiveFrame(
-            actions: AsyncData<List<SuvbotActionItem>>(
+            actions: CatchAsyncState<List<SuvbotActionItem>>.data(
               MatchesChatSurfaceFixtures.suvbotActions,
             ),
             pending: true,
@@ -45,13 +45,13 @@ Widget suvbotActionBarPrimitiveStates(BuildContext context) {
         const WidgetbookPageStateCard(
           label: 'loading',
           child: _SuvbotDockPrimitiveFrame(
-            actions: AsyncLoading<List<SuvbotActionItem>>(),
+            actions: CatchAsyncState<List<SuvbotActionItem>>.loading(),
           ),
         ),
         WidgetbookPageStateCard(
           label: 'load error',
           child: _SuvbotDockPrimitiveFrame(
-            actions: AsyncError<List<SuvbotActionItem>>(
+            actions: CatchAsyncState<List<SuvbotActionItem>>.error(
               StateError('Suvbot controls unavailable'),
               StackTrace.empty,
             ),
@@ -106,7 +106,7 @@ class _SuvbotDockPrimitiveFrame extends StatelessWidget {
     this.pending = false,
   });
 
-  final AsyncValue<List<SuvbotActionItem>> actions;
+  final CatchAsyncState<List<SuvbotActionItem>> actions;
   final bool pending;
 
   @override

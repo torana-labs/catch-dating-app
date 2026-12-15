@@ -20,14 +20,10 @@ void main() {
       ),
     );
 
-    expect(find.text('MET AT DINNER'), findsOneWidget);
-    expect(find.text('Friday Evening Dinner · Fri 29 May'), findsOneWidget);
-    final contextTitle = tester.widget<Text>(
-      find.text('Friday Evening Dinner · Fri 29 May'),
-    );
-    expect(contextTitle.style!.fontWeight, FontWeight.w500);
-    expect(contextTitle.maxLines, 1);
-    expect(contextTitle.overflow, TextOverflow.ellipsis);
+    expect(find.text('Met at dinner'), findsOneWidget);
+    expect(find.text('Friday Evening Dinner'), findsOneWidget);
+    expect(find.text('Fri'), findsOneWidget);
+    expect(find.text('29'), findsOneWidget);
   });
 
   testWidgets('renders a neutral fallback stamp while event context loads', (
@@ -40,8 +36,7 @@ void main() {
       ),
     );
 
-    expect(find.text('MET THROUGH CATCH'), findsOneWidget);
-    expect(find.text('the same event'), findsOneWidget);
+    expect(find.text('You met at an event'), findsOneWidget);
   });
 
   testWidgets('uses event-question framing for a contacted host', (
@@ -59,8 +54,8 @@ void main() {
       ),
     );
 
-    expect(find.text('EVENT QUESTION'), findsOneWidget);
-    expect(find.text('MET AT DINNER'), findsNothing);
+    expect(find.text('Event question'), findsOneWidget);
+    expect(find.text('Met at dinner'), findsNothing);
   });
 
   test(

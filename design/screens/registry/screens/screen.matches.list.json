@@ -57,10 +57,6 @@
         "symbol": "ChatsListCelebrationController"
       },
       {
-        "file": "lib/pages/inbox/chats_search_header_controller.dart",
-        "symbol": "ChatsSearchHeaderController"
-      },
-      {
         "file": "lib/pages/inbox/chats_list_view_model.dart",
         "symbol": "ChatsListViewModel"
       },
@@ -380,14 +376,13 @@
           "SearchHeader"
         ],
         "flutter": {
-          "file": "lib/pages/inbox/widgets/chats_sliver_header.dart",
-          "symbol": "ChatsBrowseHeader"
+          "file": "lib/chats/presentation/inbox/chat_inbox_screen.dart",
+          "symbol": "ChatsListScreen"
         },
         "currentOwner": "ChatsListScreen",
-        "targetOwner": "provider-free chats list header section",
+        "targetOwner": "CatchTopBar tab-home over a CatchSearchField",
         "dependencies": [
-          "catch.field",
-          "catch.chip.field",
+          "catch.search_field",
           "catch.top_bar"
         ],
         "states": [
@@ -396,7 +391,7 @@
           "long_query",
           "text_scale_2"
         ],
-        "migration": "ChatsListScreenState owns search affordance. ChatsListScreen passes the query value and callback into ChatsSliverHeader, and ChatsSearchHeaderController owns search-open close policy. Add header previews only if future design references require separate header variants.",
+        "migration": "ChatsListScreen draws the tab-home top bar and shows the search field above the lists once there are enough chats to search, or while a query is set; chatSearchQueryProvider holds the query.",
         "previewIds": [
           "ChatsListScreen/Consumer route states"
         ]
@@ -440,20 +435,21 @@
           "ThreadSectionLabel"
         ],
         "flutter": {
-          "file": "lib/pages/inbox/widgets/chats_list_body.dart",
-          "symbol": "ChatsListBody"
+          "file": "lib/pages/inbox/widgets/chat_conversations_list.dart",
+          "symbol": "ChatConversationsList"
         },
-        "currentOwner": "ChatsList",
-        "targetOwner": "provider-free conversation list section",
+        "currentOwner": "ChatConversationsList + EventChatDirectorySection",
+        "targetOwner": "provider-free sections: People you met and Event groups",
         "dependencies": [
-          "catch.surface"
+          "catch.section",
+          "catch.index_row"
         ],
         "states": [
           "consumer_threads",
           "new_matches",
           "unread_threads"
         ],
-        "migration": "Decide whether newMatches should become a separate rail/section or remain row-level emphasis in one list.",
+        "migration": "One page holds People you met and Event groups (RbAppChats); new and unread chats are row-level emphasis. From the medium size class the open chat sits beside the list (RbAppChatsDesktop).",
         "previewIds": [
           "ChatsListScreen/Consumer route states"
         ]
@@ -469,13 +465,13 @@
           "NewMatchMarker"
         ],
         "flutter": {
-          "file": "packages/catch_ui/lib/src/components/catch_field.dart",
-          "symbol": "CatchField"
+          "file": "packages/catch_ui/lib/src/components/catch_index_row.dart",
+          "symbol": "CatchIndexRow"
         },
-        "currentOwner": "CatchField + CatchConversationLayout",
-        "targetOwner": "Section owns the pane perimeter; Field owns row interaction; ConversationLayout owns passive values.",
+        "currentOwner": "CatchIndexRow",
+        "targetOwner": "CatchIndexRow: avatar, last message, time, and an unread count or New badge.",
         "dependencies": [
-          "catch.field",
+          "catch.index_row",
           "catch.section"
         ],
         "states": [

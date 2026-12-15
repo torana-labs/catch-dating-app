@@ -7,10 +7,10 @@
       "file": "lib/pages/chat/event_chat_participants_screen.dart",
       "symbol": "_EventChatParticipantsScreenState",
       "family": "pushed-route",
-      "expression": "CatchRouteScaffold",
+      "expression": "CatchScreen",
       "bodyGeometry": "standard",
       "topEdge": "route-chrome"
     }
   ],
-  "reason": "Current admitted room participants use canonical route chrome, bounded directory rows and the existing protected profile view."
+  "reason": "The people in an event group: a pushed CatchScreen with the tool top bar, Back and Refresh, rows in the reading lane."
 }

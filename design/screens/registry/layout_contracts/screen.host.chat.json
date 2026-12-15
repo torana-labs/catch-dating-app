@@ -7,10 +7,10 @@
       "file": "lib/pages/chat/chat_screen.dart",
       "symbol": "_ChatScreenState",
       "family": "pushed-route",
-      "expression": "CatchRouteScaffold",
+      "expression": "CatchScreen",
       "bodyGeometry": "mixed",
       "topEdge": "route-chrome"
     }
   ],
-  "reason": "Host one-to-one chat reuses the canonical pushed conversation owner."
+  "reason": "Host one-to-one chat reuses the guest conversation: a CatchScreen with the tool top bar and Back."
 }
