@@ -10,15 +10,17 @@ import 'package:catch_dating_app/user_profile/presentation/widgets/form_profile_
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
-import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/schema_contracts/generated/callable_request_dtos.g.dart';
-import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+/// The review of one form sent to an organiser: the guest picks which
+/// answers to use for their Outmore profile and which to keep on that
+/// organiser's private card, confirms, and saves from the dock.
 class FormProfileReviewScreen extends ConsumerWidget {
   const FormProfileReviewScreen({super.key, required this.responseId});
   final String responseId;
@@ -33,56 +35,97 @@ class FormProfileReviewScreen extends ConsumerWidget {
       mutations: [FormProfileClaimController.saveMutation],
       errorContext: AppErrorContext.profile,
     );
+    final value = catchAsyncStateFromAsyncValue(
+      ref.watch(formProfileReviewProvider(responseId)),
+    );
+    void reload() => ref.invalidate(formProfileReviewProvider(responseId));
+    final review = value.isSettledData ? value.value : null;
+    final error = value.retrying ? null : value.error;
+    final Widget screen;
+    if (review == null && error != null) {
+      screen = CatchScreen(
+        topBar: _reviewTopBar(context),
+        body: CatchLocalizedErrorState(
+          error,
+          context: AppErrorContext.profile,
+          onRetry: reload,
+        ),
+      );
+    } else if (review == null) {
+      // A reload shows placeholders again rather than a stale review.
+      screen = CatchScreen(
+        topBar: _reviewTopBar(context),
+        body: const CatchPageBody.screen(
+          variant: CatchPageBodyVariant.fixed,
+          children: [FormProfileReviewSkeleton()],
+        ),
+      );
+    } else {
+      screen = FormProfileReviewPageBody(
+        key: ValueKey(
+          '$uid:${review.responseId}:${review.profileRevision}:${review.intakeRevision}',
+        ),
+        review: review,
+        busy: mutation.isPending,
+        onReload: reload,
+        onSave: (request) {
+          if (uid == null) return;
+          FormProfileClaimController.saveMutation.run(ref, (tx) async {
+            await tx
+                .get(formProfileClaimControllerProvider.notifier)
+                .save(uid, request);
+            if (context.mounted && ref.read(uidProvider).asData?.value == uid) {
+              showCatchNotice(context, context.l10n.formProfileSaved);
+            }
+          });
+        },
+      );
+    }
     return PopScope(
       canPop: !mutation.isPending,
       child: AbsorbPointer(
         absorbing: mutation.isPending,
-        child: CatchRouteScaffold(
-          topBarBuilder: (context, scrolledUnder) => CatchLegacyTopBar.route(
-            title: context.l10n.formProfileReviewTitle,
-            navigation: const CatchTopBarNavigation(
-              mode: CatchTopBarNavigationMode.back,
-            ),
-            emphasis: scrolledUnder
-                ? CatchTopBarEmphasis.divided
-                : CatchTopBarEmphasis.plain,
-          ),
-          body: CatchRouteBody.standardConstrained(
-            child: CatchAsyncBoundary<FormProfileReview>(
-              value: ref.watch(formProfileReviewProvider(responseId)),
-              retainDataOn: const {},
-              errorContext: AppErrorContext.profile,
-              onRetry: () =>
-                  ref.invalidate(formProfileReviewProvider(responseId)),
-              builder: (context, review) => FormProfileReviewPageBody(
-                key: ValueKey(
-                  '$uid:${review.responseId}:${review.profileRevision}:${review.intakeRevision}',
-                ),
-                review: review,
-                busy: mutation.isPending,
-                onReload: () =>
-                    ref.invalidate(formProfileReviewProvider(responseId)),
-                onSave: (request) {
-                  if (uid == null) return;
-                  FormProfileClaimController.saveMutation.run(ref, (tx) async {
-                    await tx
-                        .get(formProfileClaimControllerProvider.notifier)
-                        .save(uid, request);
-                    if (context.mounted &&
-                        ref.read(uidProvider).asData?.value == uid) {
-                      showCatchNotice(context, context.l10n.formProfileSaved);
-                    }
-                  });
-                },
-              ),
-            ),
-          ),
-        ),
+        child: CatchRoot(child: screen),
       ),
     );
   }
 }
 
+CatchTopBar _reviewTopBar(BuildContext context) => CatchTopBar(
+  variant: CatchTopBarVariant.tool,
+  title: context.l10n.formProfileReviewTitle,
+  back: CatchTopBarBack(label: context.l10n.formProfilesBack),
+);
+
+/// A review still loading: the identity rows as placeholders.
+class FormProfileReviewSkeleton extends StatelessWidget {
+  const FormProfileReviewSkeleton({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return CatchSkeleton.content(
+      child: CatchSection(
+        title: l10n.formProfileBasicsTitle,
+        children: [
+          for (final label in [
+            l10n.formProfileDisplayName,
+            l10n.formProfileBirthDate,
+            l10n.formProfileGender,
+          ])
+            CatchIndexRow(
+              title: label,
+              subtitle: label,
+              density: CatchIndexRowSize.regular,
+              onTap: null,
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The review form as a whole screen, so the dock can validate and save it.
 class FormProfileReviewPageBody extends StatefulWidget {
   const FormProfileReviewPageBody({
     super.key,
@@ -136,6 +179,17 @@ class _FormProfileReviewPageBodyState extends State<FormProfileReviewPageBody> {
     }
   });
 
+  void _save() {
+    final valid = _form.currentState!.validate();
+    setState(() => _showErrors = !valid);
+    if (!valid) return;
+    // Retain the key on retry. Any edit starts a new payload-bound request.
+    _requestId ??= base64Url.encode(
+      List.generate(24, (_) => Random.secure().nextInt(256)),
+    );
+    widget.onSave(_draft.request(_requestId!));
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -145,189 +199,181 @@ class _FormProfileReviewPageBodyState extends State<FormProfileReviewPageBody> {
     final card = widget.review.fields.where(
       (f) => f.destination == FormProfileDestination.organizerCard,
     );
-    return Form(
-      key: _form,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          CatchLegacyText(
-            widget.review.organizerName ?? l10n.formProfilesOrganizerFallback,
-            variant: CatchLegacyTextVariant.sectionTitle,
-          ),
-          gapH8,
-          CatchLegacyText(
-            widget.review.formTitle,
-            variant: CatchLegacyTextVariant.bodyM,
-            color: CatchTokens.of(context).ink,
-          ),
-          gapH16,
-          CatchLegacyText(
-            l10n.formProfileReviewDescription,
-            variant: CatchLegacyTextVariant.supporting,
-          ),
-          if (core.isNotEmpty) ...[
-            gapH24,
-            CatchSection.fieldRows(
-              title: l10n.formProfileCoreTitle,
+    return CatchScreen(
+      topBar: _reviewTopBar(context),
+      dock: CatchDock(
+        primary: CatchDockAction(
+          key: const ValueKey<String>('save-form-profile'),
+          label: l10n.formProfileSave,
+          loading: widget.busy,
+          onPressed: !_draft.confirmed || widget.busy ? null : _save,
+        ),
+        secondary: CatchDockAction(
+          label: l10n.formProfileReload,
+          onPressed: widget.busy ? null : widget.onReload,
+        ),
+      ),
+      body: Form(
+        key: _form,
+        child: CatchPageBody.screen(
+          variant: CatchPageBodyVariant.fixed,
+          children: [
+            CatchStack(
+              gap: CatchStackGap.g8,
               children: [
-                for (final field in core) ...[
-                  if (field.isProfilePhoto && _draft.canUse(field))
-                    FormProfilePhotoField(
-                      responseId: widget.review.responseId,
-                      field: field,
-                      selected: _draft.selected.contains(field.questionId),
-                      busy: widget.busy,
-                      onChanged: (value) => _select(field, value),
-                    )
-                  else if (_draft.canUse(field)) ...[
+                CatchText(
+                  widget.review.organizerName ??
+                      l10n.formProfilesOrganizerFallback,
+                  variant: CatchTextVariant.labelKicker,
+                  tone: CatchTextTone.secondary,
+                ),
+                CatchText(
+                  widget.review.formTitle,
+                  variant: CatchTextVariant.displaySm,
+                ),
+                CatchText(
+                  l10n.formProfileReviewDescription,
+                  variant: CatchTextVariant.bodySmall,
+                  tone: CatchTextTone.secondary,
+                ),
+              ],
+            ),
+            if (core.isNotEmpty)
+              CatchSection.fieldRows(
+                title: l10n.formProfileCoreTitle,
+                children: [
+                  for (final field in core) ...[
+                    if (field.isProfilePhoto && _draft.canUse(field))
+                      FormProfilePhotoField(
+                        responseId: widget.review.responseId,
+                        field: field,
+                        selected: _draft.selected.contains(field.questionId),
+                        busy: widget.busy,
+                        onChanged: (value) => _select(field, value),
+                      )
+                    else if (_draft.canUse(field)) ...[
+                      CatchField.toggle(
+                        copy: catchFieldCopy(l10n),
+                        key: ValueKey('use-${field.questionId}'),
+                        title: field.label,
+                        body: _answer(field),
+                        helperText: l10n.formProfileUseAnswer,
+                        titleMaxLines: 3,
+                        bodyMaxLines: 12,
+                        contractExemption:
+                            'Explicit selection is validated against the owned immutable form proposal.',
+                        value: _draft.selected.contains(field.questionId),
+                        onChanged: widget.busy
+                            ? null
+                            : (value) => _select(field, value),
+                      ),
+                      if (_draft.selected.contains(field.questionId) &&
+                          !FormProfileDraft.requiredKeys.contains(
+                            field.definition?.privateProfilePath,
+                          ))
+                        for (final key in [
+                          field.definition?.privateProfilePath ??
+                              field.canonicalFieldId!,
+                        ])
+                          FormProfileValueField(
+                            fieldKey: key,
+                            label: field.label,
+                            draft: _draft,
+                            controller: _controllerFor(key),
+                            onChanged: (value) => _edit(key, value),
+                          ),
+                    ] else
+                      CatchText(
+                        field.isVerifiedPhone
+                            ? l10n.formProfilePhoneAuthority
+                            : l10n.formProfileUnsupported,
+                        variant: CatchTextVariant.bodySmall,
+                        tone: CatchTextTone.secondary,
+                      ),
+                  ],
+                ],
+              ),
+            CatchSection.fieldRows(
+              title: l10n.formProfileBasicsTitle,
+              children: [
+                CatchText(
+                  l10n.formProfileBasicsDescription,
+                  variant: CatchTextVariant.bodySmall,
+                  tone: CatchTextTone.secondary,
+                ),
+                for (final entry in {
+                  'displayName': l10n.formProfileDisplayName,
+                  'dateOfBirth': l10n.formProfileBirthDate,
+                  'gender': l10n.formProfileGender,
+                }.entries)
+                  FormProfileValueField(
+                    fieldKey: entry.key,
+                    label: entry.value,
+                    draft: _draft,
+                    controller: _controllerFor(entry.key),
+                    onChanged: (value) => _edit(entry.key, value),
+                  ),
+              ],
+            ),
+            if (card.isNotEmpty)
+              CatchSection.fieldRows(
+                title: l10n.formProfileCardTitle,
+                children: [
+                  CatchText(
+                    l10n.formProfileCardDescription,
+                    variant: CatchTextVariant.bodySmall,
+                    tone: CatchTextTone.secondary,
+                  ),
+                  for (final field in card)
                     CatchField.toggle(
                       copy: catchFieldCopy(l10n),
-                      key: ValueKey('use-${field.questionId}'),
+                      key: ValueKey('keep-${field.questionId}'),
                       title: field.label,
                       body: _answer(field),
-                      helperText: l10n.formProfileUseAnswer,
+                      helperText: l10n.formProfileKeepAnswer,
                       titleMaxLines: 3,
-                      bodyMaxLines: 12,
+                      bodyMaxLines: 16,
                       contractExemption:
-                          'Explicit selection is validated against the owned immutable form proposal.',
+                          'Card selection is constrained by the source proposal on the server.',
                       value: _draft.selected.contains(field.questionId),
                       onChanged: widget.busy
                           ? null
                           : (value) => _select(field, value),
                     ),
-                    if (_draft.selected.contains(field.questionId) &&
-                        !FormProfileDraft.requiredKeys.contains(
-                          field.definition?.privateProfilePath,
-                        ))
-                      for (final key in [
-                        field.definition?.privateProfilePath ??
-                            field.canonicalFieldId!,
-                      ])
-                        FormProfileValueField(
-                          fieldKey: key,
-                          label: field.label,
-                          draft: _draft,
-                          controller: _controllerFor(key),
-                          onChanged: (value) => _edit(key, value),
-                        ),
-                  ] else
-                    CatchLegacyText(
-                      field.isVerifiedPhone
-                          ? l10n.formProfilePhoneAuthority
-                          : l10n.formProfileUnsupported,
-                      variant: CatchLegacyTextVariant.supporting,
-                    ),
                 ],
-              ],
-            ),
-          ],
-          gapH24,
-          CatchSection.fieldRows(
-            title: l10n.formProfileBasicsTitle,
-            children: [
-              CatchLegacyText(
-                l10n.formProfileBasicsDescription,
-                variant: CatchLegacyTextVariant.supporting,
               ),
-              for (final entry in {
-                'displayName': l10n.formProfileDisplayName,
-                'dateOfBirth': l10n.formProfileBirthDate,
-                'gender': l10n.formProfileGender,
-              }.entries)
-                FormProfileValueField(
-                  fieldKey: entry.key,
-                  label: entry.value,
-                  draft: _draft,
-                  controller: _controllerFor(entry.key),
-                  onChanged: (value) => _edit(entry.key, value),
-                ),
-            ],
-          ),
-          if (card.isNotEmpty) ...[
-            gapH24,
-            CatchSection.fieldRows(
-              title: l10n.formProfileCardTitle,
+            CatchStack(
               children: [
-                CatchLegacyText(
-                  l10n.formProfileCardDescription,
-                  variant: CatchLegacyTextVariant.supporting,
+                CatchText(
+                  l10n.formProfileConfirmationBody,
+                  variant: CatchTextVariant.bodySmall,
+                  tone: CatchTextTone.secondary,
                 ),
-                for (final field in card) ...[
-                  CatchField.toggle(
+                CatchFieldLanes.single(
+                  child: CatchField.toggle(
                     copy: catchFieldCopy(l10n),
-                    key: ValueKey('keep-${field.questionId}'),
-                    title: field.label,
-                    body: _answer(field),
-                    helperText: l10n.formProfileKeepAnswer,
+                    key: const ValueKey('confirm-form-profile'),
+                    title: l10n.formProfileConfirmation,
                     titleMaxLines: 3,
-                    bodyMaxLines: 16,
+                    bodyMaxLines: 12,
                     contractExemption:
-                        'Card selection is constrained by the source proposal on the server.',
-                    value: _draft.selected.contains(field.questionId),
+                        'Review acknowledgement gates an explicit participant claim; not messaging consent.',
+                    value: _draft.confirmed,
                     onChanged: widget.busy
                         ? null
-                        : (value) => _select(field, value),
+                        : (value) => setState(() => _draft.confirmed = value),
                   ),
-                ],
+                ),
               ],
             ),
+            if (_showErrors)
+              CatchNotice.inline(
+                key: const ValueKey<String>('form-profile-invalid'),
+                body: l10n.formProfileInvalid,
+                tone: CatchNoticeTone.danger,
+              ),
           ],
-          gapH24,
-          CatchLegacyText(
-            l10n.formProfileConfirmationBody,
-            variant: CatchLegacyTextVariant.supporting,
-          ),
-          gapH12,
-          CatchFieldLanes.single(
-            child: CatchField.toggle(
-              copy: catchFieldCopy(l10n),
-              key: const ValueKey('confirm-form-profile'),
-              title: l10n.formProfileConfirmation,
-              titleMaxLines: 3,
-              bodyMaxLines: 12,
-              contractExemption:
-                  'Review acknowledgement gates an explicit participant claim; not messaging consent.',
-              value: _draft.confirmed,
-              onChanged: widget.busy
-                  ? null
-                  : (value) => setState(() => _draft.confirmed = value),
-            ),
-          ),
-          if (_showErrors) ...[
-            gapH12,
-            CatchLegacyText(
-              l10n.formProfileInvalid,
-              variant: CatchLegacyTextVariant.supporting,
-              color: CatchTokens.of(context).danger,
-            ),
-          ],
-          gapH24,
-          CatchButton(
-            label: l10n.formProfileSave,
-            fullWidth: true,
-            status: widget.busy
-                ? CatchButtonStatus.loading
-                : CatchButtonStatus.idle,
-            onPressed: !_draft.confirmed || widget.busy
-                ? null
-                : () {
-                    final valid = _form.currentState!.validate();
-                    setState(() => _showErrors = !valid);
-                    if (!valid) return;
-                    // Retain the key on retry. Any edit starts a new payload-bound request.
-                    _requestId ??= base64Url.encode(
-                      List.generate(24, (_) => Random.secure().nextInt(256)),
-                    );
-                    widget.onSave(_draft.request(_requestId!));
-                  },
-          ),
-          gapH12,
-          CatchButton(
-            label: l10n.formProfileReload,
-            variant: CatchButtonVariant.quiet,
-            onPressed: widget.busy ? null : widget.onReload,
-          ),
-        ],
+        ),
       ),
     );
   }
