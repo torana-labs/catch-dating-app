@@ -11,7 +11,7 @@ import 'package:catch_dating_app/event_success/presentation/event_assistance_run
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// A compact event default with group overrides disclosed only on request.
@@ -104,12 +104,13 @@ class EventAssistanceLiveSettingsSection extends ConsumerWidget {
             title: l10n.eventAssistanceLateJoinGroupOverrides,
             contractExemption:
                 'Navigation to a current group; the opened settings review authorizes changes.',
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
+            child: CatchStack(
+              gap: CatchStackGap.g4,
               children: [
-                CatchLegacyText(
+                CatchText(
                   l10n.eventAssistanceLateJoinChooseScope,
-                  variant: CatchLegacyTextVariant.supporting,
+                  variant: CatchTextVariant.bodySmall,
+                  tone: CatchTextTone.secondary,
                 ),
                 for (final group in groups)
                   CatchField.nav(

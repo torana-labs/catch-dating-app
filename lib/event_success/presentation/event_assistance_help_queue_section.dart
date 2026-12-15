@@ -4,7 +4,7 @@ import 'package:catch_dating_app/contexts/live/domain/event_assistance_case_scop
 import 'package:catch_dating_app/event_success/presentation/event_assistance_help_copy.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 
 typedef EventAssistanceHelpItem = ({
   String id,
@@ -55,25 +55,29 @@ class EventAssistanceHelpQueueSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+    return CatchStack(
+      gap: CatchStackGap.g16,
       children: [
-        CatchLegacyText(
-          l10n.eventAssistanceHelpBody,
-          variant: CatchLegacyTextVariant.supporting,
+        CatchStack(
+          gap: CatchStackGap.g8,
+          children: [
+            CatchText(
+              l10n.eventAssistanceHelpBody,
+              variant: CatchTextVariant.bodySmall,
+              tone: CatchTextTone.secondary,
+            ),
+            if (contextMessage != null)
+              CatchText(
+                contextMessage!,
+                variant: CatchTextVariant.bodySmall,
+                tone: CatchTextTone.secondary,
+              ),
+          ],
         ),
-        if (contextMessage != null) ...[
-          gapH8,
-          CatchLegacyText(
-            contextMessage!,
-            variant: CatchLegacyTextVariant.supporting,
-          ),
-        ],
-        gapH12,
-        Wrap(
-          spacing: CatchSpacing.s2,
-          runSpacing: CatchSpacing.s2,
+        CatchStack(
+          direction: CatchStackDirection.row,
+          gap: CatchStackGap.g8,
+          wrap: true,
           children: [
             for (final choice in AssistanceCaseStatus.values)
               Semantics(
@@ -83,6 +87,7 @@ class EventAssistanceHelpQueueSection extends StatelessWidget {
                   label: choice == AssistanceCaseStatus.open
                       ? l10n.eventAssistanceHelpOpen
                       : l10n.eventAssistanceHelpHandled,
+                  size: CatchButtonSize.sm,
                   variant: status == choice
                       ? CatchButtonVariant.primary
                       : CatchButtonVariant.secondary,
@@ -91,70 +96,87 @@ class EventAssistanceHelpQueueSection extends StatelessWidget {
               ),
           ],
         ),
-        gapH12,
-        if (items.isEmpty)
-          CatchLegacyText(
-            status == AssistanceCaseStatus.open
-                ? l10n.eventAssistanceHelpEmptyOpen
-                : l10n.eventAssistanceHelpEmptyHandled,
-            variant: CatchLegacyTextVariant.supporting,
-          ),
-        if (items.isNotEmpty)
-          CatchSection.containedRows(
-            children: [
-              for (final row in items)
-                CatchField.navigate(
-                  key: ValueKey('help.request.${row.id}'),
-                  content: CatchRecordLayout(
-                    icon: CatchIcons.group,
-                    title:
-                        row.displayName ?? l10n.eventAssistanceHelpUnknownGuest,
-                    metadata: helpReceivedLabel(context, row.receivedAt),
-                    facts: [
-                      helpCategoryLabel(l10n, row.category),
-                      if (row.assignment != null)
-                        helpAssignmentLabel(l10n, row.assignment!, options)
-                      else
-                        row.sourceChanged
-                            ? l10n.eventAssistanceHelpSourceChanged
-                            : l10n.eventAssistanceHelpLegacy,
-                      if (row.resolution != null)
-                        row.resolution ==
+        CatchSection(
+          empty: status == AssistanceCaseStatus.open
+              ? l10n.eventAssistanceHelpEmptyOpen
+              : l10n.eventAssistanceHelpEmptyHandled,
+          children: [
+            for (final row in items)
+              CatchIndexRow(
+                key: ValueKey('help.request.${row.id}'),
+                title: row.displayName ?? l10n.eventAssistanceHelpUnknownGuest,
+                subtitle: helpCategoryLabel(l10n, row.category),
+                meta: helpReceivedLabel(context, row.receivedAt),
+                marker: row.resolution == null && row.assignment == null
+                    ? CatchIndexRowTone.warning
+                    : null,
+                footer: CatchStack(
+                  direction: CatchStackDirection.row,
+                  gap: CatchStackGap.g6,
+                  wrap: true,
+                  children: [
+                    CatchBadge(
+                      label: row.assignment != null
+                          ? helpAssignmentLabel(l10n, row.assignment!, options)
+                          : row.sourceChanged
+                          ? l10n.eventAssistanceHelpSourceChanged
+                          : l10n.eventAssistanceHelpLegacy,
+                    ),
+                    if (row.resolution != null)
+                      CatchBadge(
+                        label:
+                            row.resolution ==
                                 AssistanceCaseResolutionOutcome.resolved
                             ? l10n.eventAssistanceHelpResolved
                             : l10n.eventAssistanceHelpDeclined,
-                    ],
-                  ),
-                  onActivate: () => onReview(row.id),
+                        tone:
+                            row.resolution ==
+                                AssistanceCaseResolutionOutcome.resolved
+                            ? CatchBadgeTone.success
+                            : CatchBadgeTone.neutral,
+                      ),
+                  ],
                 ),
-            ],
-          ),
-        gapH12,
-        CatchLegacyText(
-          l10n.eventAssistanceHelpPageBody,
-          variant: CatchLegacyTextVariant.supporting,
+                chevron: true,
+                density: CatchIndexRowSize.regular,
+                onTap: () => onReview(row.id),
+              ),
+          ],
         ),
-        gapH8,
-        Wrap(
-          spacing: CatchSpacing.s2,
-          runSpacing: CatchSpacing.s2,
+        CatchStack(
+          gap: CatchStackGap.g8,
           children: [
-            if (onPrevious != null)
-              CatchButton(
-                label: l10n.eventAssistanceHelpPrevious,
-                variant: CatchButtonVariant.secondary,
-                onPressed: onPrevious,
-              ),
-            if (onNext != null)
-              CatchButton(
-                label: l10n.eventAssistanceHelpNext,
-                variant: CatchButtonVariant.secondary,
-                onPressed: onNext,
-              ),
-            CatchButton(
-              label: l10n.eventAssistanceHelpReload,
-              variant: CatchButtonVariant.quiet,
-              onPressed: onReload,
+            CatchText(
+              l10n.eventAssistanceHelpPageBody,
+              variant: CatchTextVariant.bodySmall,
+              tone: CatchTextTone.secondary,
+            ),
+            CatchStack(
+              direction: CatchStackDirection.row,
+              gap: CatchStackGap.g8,
+              wrap: true,
+              children: [
+                if (onPrevious != null)
+                  CatchButton(
+                    label: l10n.eventAssistanceHelpPrevious,
+                    variant: CatchButtonVariant.secondary,
+                    size: CatchButtonSize.sm,
+                    onPressed: onPrevious,
+                  ),
+                if (onNext != null)
+                  CatchButton(
+                    label: l10n.eventAssistanceHelpNext,
+                    variant: CatchButtonVariant.secondary,
+                    size: CatchButtonSize.sm,
+                    onPressed: onNext,
+                  ),
+                CatchButton(
+                  label: l10n.eventAssistanceHelpReload,
+                  variant: CatchButtonVariant.quiet,
+                  size: CatchButtonSize.sm,
+                  onPressed: onReload,
+                ),
+              ],
             ),
           ],
         ),

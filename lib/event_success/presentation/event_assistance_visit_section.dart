@@ -3,7 +3,7 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 
 /// Presentation phases shared by live visits and synthetic practice visits.
 enum EventAssistanceVisitPhase {
@@ -81,22 +81,25 @@ class EventAssistanceVisitSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final pending = phase == EventAssistanceVisitPhase.submitting;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+    return CatchStack(
+      gap: CatchStackGap.g16,
       children: [
-        CatchLegacyText(
-          l10n.eventAssistanceVisitBody,
-          variant: CatchLegacyTextVariant.supporting,
+        CatchStack(
+          gap: CatchStackGap.g8,
+          children: [
+            CatchText(
+              l10n.eventAssistanceVisitBody,
+              variant: CatchTextVariant.bodySmall,
+              tone: CatchTextTone.secondary,
+            ),
+            if (contextMessage != null)
+              CatchText(
+                contextMessage!,
+                variant: CatchTextVariant.bodySmall,
+                tone: CatchTextTone.secondary,
+              ),
+          ],
         ),
-        if (contextMessage != null) ...[
-          gapH8,
-          CatchLegacyText(
-            contextMessage!,
-            variant: CatchLegacyTextVariant.supporting,
-          ),
-        ],
-        gapH12,
         CatchFieldLanes.single(
           child: CatchField.content(
             copy: catchFieldCopy(l10n),
@@ -104,80 +107,84 @@ class EventAssistanceVisitSection extends StatelessWidget {
             body: assistanceVisitLabel(l10n, disposition),
           ),
         ),
-        if (phase == EventAssistanceVisitPhase.ready) ...[
-          gapH12,
-          for (final choice in AssistanceVisitDisposition.values) ...[
-            CatchButton(
-              key: ValueKey('visit.resolve.${choice.name}'),
-              label: switch (choice) {
-                AssistanceVisitDisposition.returned =>
-                  l10n.eventAssistanceVisitMarkReturned,
-                AssistanceVisitDisposition.departed =>
-                  l10n.eventAssistanceVisitMarkDeparted,
-                AssistanceVisitDisposition.unresolved =>
-                  l10n.eventAssistanceVisitMarkUnresolved,
-              },
-              variant: CatchButtonVariant.secondary,
-              onPressed: onResolve == null ? null : () => onResolve!(choice),
-            ),
-            gapH8,
-          ],
-        ] else ...[
-          gapH12,
-          CatchLegacyText(switch (phase) {
-            EventAssistanceVisitPhase.submitting =>
-              l10n.eventAssistanceVisitSaving,
-            EventAssistanceVisitPhase.retryRequired =>
-              l10n.eventAssistanceVisitUnconfirmed,
-            EventAssistanceVisitPhase.refreshRequired =>
-              l10n.eventAssistanceVisitReviewAgain,
-            EventAssistanceVisitPhase.saved => l10n.eventAssistanceVisitSaved,
-            EventAssistanceVisitPhase.unavailable =>
-              unavailableMessage ?? l10n.eventAssistanceVisitReadOnly,
-            EventAssistanceVisitPhase.ready => '',
-          }, variant: CatchLegacyTextVariant.supporting),
-          if (submittedDisposition != null &&
-              (pending ||
-                  phase == EventAssistanceVisitPhase.retryRequired)) ...[
-            gapH8,
-            CatchLegacyText(
-              l10n.eventAssistanceVisitPendingChoice(
-                status: assistanceVisitLabel(l10n, submittedDisposition!),
-              ),
-              variant: CatchLegacyTextVariant.supporting,
-            ),
-          ],
-        ],
-        if (phase == EventAssistanceVisitPhase.saved &&
-            unavailableMessage != null) ...[
-          gapH8,
-          CatchLegacyText(
-            unavailableMessage!,
-            variant: CatchLegacyTextVariant.supporting,
+        if (phase == EventAssistanceVisitPhase.ready)
+          CatchStack(
+            gap: CatchStackGap.g8,
+            children: [
+              for (final choice in AssistanceVisitDisposition.values)
+                CatchButton(
+                  key: ValueKey('visit.resolve.${choice.name}'),
+                  label: switch (choice) {
+                    AssistanceVisitDisposition.returned =>
+                      l10n.eventAssistanceVisitMarkReturned,
+                    AssistanceVisitDisposition.departed =>
+                      l10n.eventAssistanceVisitMarkDeparted,
+                    AssistanceVisitDisposition.unresolved =>
+                      l10n.eventAssistanceVisitMarkUnresolved,
+                  },
+                  variant: CatchButtonVariant.secondary,
+                  fullWidth: true,
+                  onPressed: onResolve == null
+                      ? null
+                      : () => onResolve!(choice),
+                ),
+            ],
+          )
+        else
+          CatchStack(
+            gap: CatchStackGap.g8,
+            children: [
+              CatchText(switch (phase) {
+                EventAssistanceVisitPhase.submitting =>
+                  l10n.eventAssistanceVisitSaving,
+                EventAssistanceVisitPhase.retryRequired =>
+                  l10n.eventAssistanceVisitUnconfirmed,
+                EventAssistanceVisitPhase.refreshRequired =>
+                  l10n.eventAssistanceVisitReviewAgain,
+                EventAssistanceVisitPhase.saved =>
+                  l10n.eventAssistanceVisitSaved,
+                EventAssistanceVisitPhase.unavailable =>
+                  unavailableMessage ?? l10n.eventAssistanceVisitReadOnly,
+                EventAssistanceVisitPhase.ready => '',
+              }),
+              if (submittedDisposition != null &&
+                  (pending || phase == EventAssistanceVisitPhase.retryRequired))
+                CatchText(
+                  l10n.eventAssistanceVisitPendingChoice(
+                    status: assistanceVisitLabel(l10n, submittedDisposition!),
+                  ),
+                  variant: CatchTextVariant.bodySmall,
+                  tone: CatchTextTone.secondary,
+                ),
+              if (phase == EventAssistanceVisitPhase.saved &&
+                  unavailableMessage != null)
+                CatchText(
+                  unavailableMessage!,
+                  variant: CatchTextVariant.bodySmall,
+                  tone: CatchTextTone.secondary,
+                ),
+            ],
           ),
-        ],
-        if (error != null) ...[gapH12, CatchLocalizedErrorBanner(error!)],
-        if (phase == EventAssistanceVisitPhase.retryRequired) ...[
-          gapH12,
+        if (error != null) CatchLocalizedErrorBanner(error!),
+        if (phase == EventAssistanceVisitPhase.retryRequired)
           CatchButton(
             label: l10n.eventAssistanceVisitRetry,
+            fullWidth: true,
             onPressed: onRetry,
           ),
-        ],
-        if (phase == EventAssistanceVisitPhase.refreshRequired ||
-            phase == EventAssistanceVisitPhase.unavailable) ...[
-          gapH12,
-          if (onReload != null)
-            CatchButton(
-              label: l10n.eventAssistanceVisitReload,
-              onPressed: onReload,
-            ),
-        ],
-        gapH12,
+        if ((phase == EventAssistanceVisitPhase.refreshRequired ||
+                phase == EventAssistanceVisitPhase.unavailable) &&
+            onReload != null)
+          CatchButton(
+            label: l10n.eventAssistanceVisitReload,
+            fullWidth: true,
+            onPressed: onReload,
+          ),
         CatchButton(
           key: const ValueKey('visit.done'),
           label: l10n.eventAssistanceVisitDone,
           variant: CatchButtonVariant.quiet,
+          fullWidth: true,
           status: pending ? CatchButtonStatus.loading : CatchButtonStatus.idle,
           onPressed: pending ? null : onDone,
         ),

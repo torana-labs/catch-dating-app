@@ -43,9 +43,8 @@ class _EventAssistanceCheckpointRosterSectionState
         )
         .toList();
     final page = min(_page, max(0, (matches.length - 1) ~/ 12));
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+    return CatchStack(
+      gap: CatchStackGap.g8,
       children: [
         CatchSearchField.expanded(
           copy: catchSearchFieldCopy(l10n),
@@ -58,13 +57,12 @@ class _EventAssistanceCheckpointRosterSectionState
             _page = 0;
           }),
         ),
-        if (matches.isEmpty) ...[
-          gapH8,
-          CatchLegacyText(
+        if (matches.isEmpty)
+          CatchText(
             l10n.eventAssistanceDepartureNoGuests,
-            variant: CatchLegacyTextVariant.supporting,
+            variant: CatchTextVariant.bodySmall,
+            tone: CatchTextTone.secondary,
           ),
-        ],
         if (matches.isNotEmpty)
           CatchSection.containedRows(
             children: [
@@ -85,7 +83,7 @@ class _EventAssistanceCheckpointRosterSectionState
                   states: widget.selectedIds.contains(member.attendeeId)
                       ? const {WidgetState.selected}
                       : const {},
-                  leading: Icon(
+                  leading: CatchIcon(
                     widget.selectedIds.contains(member.attendeeId)
                         ? CatchIcons.checkCircle
                         : CatchIcons.circle,
@@ -107,9 +105,10 @@ class _EventAssistanceCheckpointRosterSectionState
             ],
           ),
         if (matches.length > 12)
-          Wrap(
-            spacing: CatchSpacing.s2,
-            runSpacing: CatchSpacing.s2,
+          CatchStack(
+            direction: CatchStackDirection.row,
+            gap: CatchStackGap.g8,
+            wrap: true,
             children: [
               CatchButton(
                 label: l10n.eventAssistanceDeparturePreviousPeople,
