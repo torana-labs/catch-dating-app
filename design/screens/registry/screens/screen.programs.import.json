@@ -22,9 +22,9 @@
   },
   "topBar": {
     "role": "compact",
-    "expression": "CatchLegacyTopBar",
-    "owner": "CatchRouteScaffold",
-    "reason": "Pushed scoped workspace routes use canonical compact back chrome."
+    "expression": "CatchTopBar",
+    "owner": "PhoneImportScreen and PhoneImportReviewScreen",
+    "reason": "A tool top bar with back over the phone import review; the demo review has no back (RbHostAudienceEdit)."
   },
   "statePolicy": {
     "requiredStates": [
@@ -104,7 +104,7 @@
     }
   ],
   "composition": {
-    "currentLayout": "ProgramImportScreen composes file mapping and import results. PhoneImportScreen resolves fresh wedding access; PhoneImportReviewScreen composes selected guest review, explicit international phone confirmation, family side and household fields, explicit sharing, saved command recovery and actual import outcomes through CatchRouteScaffold.",
+    "currentLayout": "ProgramImportScreen composes file mapping and import results. PhoneImportScreen resolves fresh wedding access; PhoneImportReviewScreen composes selected guest review, explicit international phone confirmation, family side and household fields, explicit sharing, saved command recovery and actual import outcomes on one CatchScreen.",
     "targetLayout": "Both import variants use importProgramManifest. Phone preview and commit preserve an unchanged operation ID and ordered content for identical retry; selected contact review uses the canonical CRM authority.",
     "sections": [
       {
