@@ -7,9 +7,9 @@
       "file": "lib/hosts/audience/phone_import/presentation/phone_import_screen.dart",
       "symbol": "_PhoneImportScreenState",
       "family": "pushed-route",
-      "expression": "CatchRouteScaffold",
+      "expression": "CatchScreen",
       "bodyGeometry": "standard",
-      "topEdge": "route-chrome"
+      "topEdge": "safe-area"
     },
     {
       "routes": [
@@ -18,10 +18,10 @@
       "file": "lib/hosts/audience/phone_import/presentation/phone_import_review_screen.dart",
       "symbol": "PhoneImportReviewScreen",
       "family": "pushed-route",
-      "expression": "CatchRouteScaffold",
+      "expression": "CatchScreen",
       "bodyGeometry": "standard",
-      "topEdge": "route-chrome"
+      "topEdge": "safe-area"
     }
   ],
-  "reason": "Manifest file and selected phone imports share the canonical pushed-route shell; the phone access/loading owner and review view render separate route states."
+  "reason": "Manifest file and selected phone imports share one CatchScreen pushed-route frame; the phone access/loading owner and review view render separate route states."
 }

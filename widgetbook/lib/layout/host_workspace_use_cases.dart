@@ -1,7 +1,7 @@
 import 'package:catch_dating_app/hosts/forms/offer_settings_screen.dart';
 import 'package:catch_dating_app/routing/host_navigation_workspace.dart';
-import 'package:catch_dating_app/routing/host_router.dart';
 import 'package:catch_dating_app/routing/shell/shell_chrome.dart';
+import 'package:catch_host_app/routing/host_router.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/material.dart';

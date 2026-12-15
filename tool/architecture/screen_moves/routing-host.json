@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "group": "routing-host",
+  "sequence": 1797346492620,
+  "entries": [
+    {
+      "path": "lib/routing/host_legacy_redirects.dart",
+      "moveTo": "apps/host/lib/routing/host_legacy_redirects.dart"
+    },
+    {
+      "path": "lib/routing/host_router.dart",
+      "moveTo": "apps/host/lib/routing/host_router.dart"
+    }
+  ],
+  "moves": {
+    "lib/routing/host_inbox_route.dart": "apps/host/lib/routing/host_inbox_route.dart",
+    "lib/routing/host_legacy_redirects.dart": "apps/host/lib/routing/host_legacy_redirects.dart",
+    "lib/routing/host_response_review_routes.dart": "apps/host/lib/routing/host_response_review_routes.dart",
+    "lib/routing/host_route_extras.dart": "apps/host/lib/routing/host_route_extras.dart",
+    "lib/routing/host_router.dart": "apps/host/lib/routing/host_router.dart",
+    "lib/routing/host_router.g.dart": "apps/host/lib/routing/host_router.g.dart",
+    "lib/routing/host_workspace_destination.dart": "apps/host/lib/routing/host_workspace_destination.dart",
+    "lib/routing/host_workspace_index_screen.dart": "apps/host/lib/routing/host_workspace_index_screen.dart",
+    "test/hosts/people/conversation/conversation_route_test.dart": "apps/host/test/routing/conversation_route_test.dart",
+    "test/routing/host_navigation_workspace_test.dart": "apps/host/test/routing/host_navigation_workspace_test.dart",
+    "test/routing/host_router_widgets_test.dart": "apps/host/test/routing/host_router_widgets_test.dart",
+    "test/routing/host_shell_navigation_test.dart": "apps/host/test/routing/host_shell_navigation_test.dart",
+    "test/routing/host_workspace_review_regression_test.dart": "apps/host/test/routing/host_workspace_review_regression_test.dart",
+    "test/routing/router_host_organizer_routes_test.dart": "apps/host/test/routing/router_host_organizer_routes_test.dart",
+    "test/routing/router_topology_host_test.dart": "apps/host/test/routing/router_topology_host_test.dart"
+  },
+  "folders": {}
+}

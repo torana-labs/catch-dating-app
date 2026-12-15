@@ -9,7 +9,6 @@ import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/time/time_formatters.dart';
-import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -148,31 +147,29 @@ class ProgramOperationReviewSheet extends ConsumerWidget {
     return CatchSheet.standard(
       title: context.l10n.programsOperationsReviewTitle,
       subtitle: context.l10n.programsOperationsReviewBody,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+      child: CatchStack(
         children: [
           if (entries.isEmpty)
-            CatchLegacyText(
+            CatchText(
               context.l10n.programsOperationsReviewEmpty,
-              variant: CatchLegacyTextVariant.bodyL,
-              color: CatchTokens.of(context).ink,
+              variant: CatchTextVariant.bodyLead,
             ),
-          for (final entry in entries) ...[
-            CatchLegacySurface.card(
-              padding: CatchInsets.contentDense,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
+          for (final entry in entries)
+            CatchSurface(
+              padding: CatchSurfacePadding.md,
+              child: CatchStack(
+                gap: CatchStackGap.g4,
                 children: [
-                  CatchLegacyText(
+                  CatchText(
                     _operationLabel(context, entry),
-                    variant: CatchLegacyTextVariant.supportingStrong,
+                    variant: CatchTextVariant.titleRow,
                   ),
-                  CatchLegacyText(
+                  CatchText(
                     AppTimeFormatters.dateTime(entry.createdAt),
-                    variant: CatchLegacyTextVariant.supporting,
+                    variant: CatchTextVariant.bodyMeta,
+                    tone: CatchTextTone.secondary,
                   ),
-                  CatchLegacyText(
+                  CatchText(
                     (entry.kind == ProgramOperationKind.dispatch
                             ? (entry.payload['legIds']! as List).map(
                                 (id) =>
@@ -188,10 +185,7 @@ class ProgramOperationReviewSheet extends ConsumerWidget {
                                         .programsOperationsGuestUnavailable,
                               ])
                         .join(', '),
-                    variant: CatchLegacyTextVariant.bodyL,
-                    color: CatchTokens.of(context).ink,
                   ),
-                  gapH8,
                   CatchButton(
                     label: context.l10n.programsOperationsDismiss,
                     variant: CatchButtonVariant.secondary,
@@ -209,8 +203,6 @@ class ProgramOperationReviewSheet extends ConsumerWidget {
                 ],
               ),
             ),
-            gapH12,
-          ],
           if (operations?.error case final error?)
             CatchBanner.error(
               message: appErrorMessage(error, l10n: context.l10n),

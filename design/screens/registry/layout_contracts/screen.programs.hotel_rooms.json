@@ -7,10 +7,10 @@
       "file": "lib/programs/presentation/program_hotel_rooms_screen.dart",
       "symbol": "ProgramHotelRoomsScreen",
       "family": "pushed-route",
-      "expression": "CatchRouteScaffold",
+      "expression": "CatchScreen",
       "bodyGeometry": "standard",
-      "topEdge": "route-chrome"
+      "topEdge": "safe-area"
     }
   ],
-  "reason": "The screen renders loading, error, and populated route compositions through CatchRouteScaffold."
+  "reason": "One CatchScreen with a tool top bar renders the loading, error and populated room board."
 }

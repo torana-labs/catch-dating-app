@@ -444,7 +444,7 @@ function findFeature(features, id, requireGuide = true) {
 
 function validGuidePath(value) {
   return typeof value === "string" &&
-    /^(lib|functions|contracts|test|tool|design)\//u.test(value) &&
+    /^(apps|lib|packages|functions|contracts|test|tool|design)\//u.test(value) &&
     !value.split("/").some((part) => ["", ".", ".."].includes(part)) &&
     !/[\\\u0000-\u001f]/u.test(value);
 }
