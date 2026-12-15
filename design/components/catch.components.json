@@ -21411,7 +21411,7 @@
           },
           {
             "name": "facts",
-            "type": "array",
+            "type": "list",
             "required": true,
             "dartType": "List<CatchGuestTicketFact>",
             "tsType": "readonly CatchTicketFact[]",
@@ -21475,7 +21475,7 @@
             "required": false,
             "default": "valid",
             "dartType": "CatchGuestTicketStatus",
-            "tsType": "CatchTicketStatus",
+            "tsType": "CatchGuestTicketStatus",
             "values": [
               "valid",
               "used",
@@ -21539,10 +21539,10 @@
         ]
       },
       "governance": {
-        "role": "molecule",
-        "canonicalFamily": "catch.ticket",
+        "role": "composition",
+        "canonicalFamily": "catch.guest_ticket",
         "publicApi": true,
-        "stateOwnership": "stateless",
+        "stateOwnership": "none",
         "asyncOwnership": "none",
         "layoutOwnership": "internal-only",
         "actionOwnership": "none",
