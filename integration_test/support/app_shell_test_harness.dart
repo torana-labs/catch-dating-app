@@ -557,7 +557,6 @@ List<Object> appShellTestOverrides({
     exploreFeedViewModelProvider.overrideWithValue(
       const AsyncData(ExploreFeedViewModel(items: [])),
     ),
-    exploreRecommendationsProvider.overrideWithValue(const AsyncData([])),
     filteredExploreOrganizersProvider.overrideWithValue(
       AsyncData<List<Organizer>>(organizers),
     ),

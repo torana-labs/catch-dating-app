@@ -3,7 +3,7 @@
   "logicalName": "catch-root-screen-composition",
   "routerPaths": [
     "lib/routing/consumer_router.dart",
-    "lib/routing/host_router.dart"
+    "apps/host/lib/routing/host_router.dart"
   ],
   "shells": [
     {
@@ -144,7 +144,7 @@
   ],
   "workspaceOwners": [
     {
-      "path": "lib/routing/host_workspace_index_screen.dart",
+      "path": "apps/host/lib/routing/host_workspace_index_screen.dart",
       "requires": [
         {
           "text": "Routes.hostTodayScreen ||"
@@ -176,7 +176,7 @@
       ]
     },
     {
-      "path": "lib/routing/host_workspace_destination.dart",
+      "path": "apps/host/lib/routing/host_workspace_destination.dart",
       "requires": [
         {
           "text": "final HostWorkspaceRoot root;"

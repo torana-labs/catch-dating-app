@@ -4,7 +4,7 @@ import 'package:catch_dating_app/contexts/events/domain/event.dart';
 import 'package:catch_dating_app/contexts/organizers/domain/organizer.dart';
 import 'package:catch_dating_app/explore/presentation/explore_cross_paths_provider.dart';
 import 'package:catch_dating_app/explore/presentation/explore_feed_view_model.dart';
-import 'package:catch_dating_app/explore/presentation/explore_mixed_feed_state.dart';
+import 'package:catch_dating_app/explore/presentation/explore_state.dart';
 import 'package:catch_test_support/events_test_helpers.dart' as events;
 import 'package:catch_test_support/organizers_test_helpers.dart' as organizers;
 import 'package:flutter_test/flutter_test.dart';
@@ -83,50 +83,6 @@ CrossPathsSuggestion _suggestion({
 });
 
 void main() {
-  test('second organizer stays outside the first eight mixed cards', () {
-    final eventOrganizer = organizers.buildOrganizer(id: 'cadence-event-club');
-    final candidateOrganizers = [
-      organizers.buildOrganizer(
-        id: 'cadence-spotlight',
-        nextEventLabel: 'Friday',
-      ),
-      organizers.buildOrganizer(id: 'cadence-row', nextEventLabel: 'Saturday'),
-    ];
-
-    List<ExploreMixedCard> cardsFor(int eventCount) =>
-        buildExploreMixedFeedCards(
-          viewModel: ExploreFeedViewModel(
-            items: [
-              for (var index = 0; index < eventCount; index += 1)
-                _item(
-                  id: 'cadence-event-$index',
-                  organizer: eventOrganizer,
-                  startTime: DateTime(2026, 7, 2, 10 + index),
-                ),
-            ],
-          ),
-          candidateOrganizers: candidateOrganizers,
-          joinedOrganizerIds: const {},
-        );
-
-    for (final eventCount in [1, 2, 3, 4, 7]) {
-      expect(
-        cardsFor(eventCount).whereType<ExploreMixedOrganizerRowCard>(),
-        isEmpty,
-      );
-    }
-    final eightEventCards = cardsFor(8);
-    expect(
-      eightEventCards.whereType<ExploreMixedOrganizerRowCard>(),
-      hasLength(1),
-    );
-    expect(eightEventCards.last, isA<ExploreMixedOrganizerRowCard>());
-    expect(
-      eightEventCards.take(8).whereType<ExploreMixedOrganizerRowCard>(),
-      isEmpty,
-    );
-  });
-
   test('callable context includes only booked or bookable events', () {
     final organizer = organizers.buildOrganizer(id: 'cross-paths-context-club');
     ExploreEventItem item(String id, ViewerEventAvailabilityStatus status) =>
@@ -175,66 +131,62 @@ void main() {
     );
   });
 
-  test('mixed feed stays event-majority and separates people', () {
-    final eventOrganizer = organizers.buildOrganizer(
-      id: 'cross-paths-event-club',
-    );
-    final candidateOrganizers = [
-      organizers.buildOrganizer(
-        id: 'cross-paths-organizer-1',
-        nextEventLabel: 'Friday',
-      ),
-      organizers.buildOrganizer(
-        id: 'cross-paths-organizer-2',
-        nextEventLabel: 'Saturday',
-      ),
-    ];
-    final starts = [
-      for (var index = 0; index < 8; index += 1)
-        DateTime(2026, 7, 2, 9 + index),
-    ];
-    final cards = buildExploreMixedFeedCards(
-      viewModel: ExploreFeedViewModel(
-        items: [
-          for (var index = 0; index < starts.length; index += 1)
-            _item(
-              id: 'cross-paths-event-$index',
-              organizer: eventOrganizer,
-              startTime: starts[index],
-            ),
-        ],
-      ),
-      candidateOrganizers: candidateOrganizers,
-      joinedOrganizerIds: const {},
-      crossPathsSuggestions: [
+  test(
+    'Explore shows two people at most, one card each, for listed events',
+    () {
+      final organizer = organizers.buildOrganizer(id: 'cross-paths-event-club');
+      final starts = [
+        for (var index = 0; index < 4; index += 1)
+          DateTime(2026, 7, 2, 9 + index),
+      ];
+      final items = [
+        for (var index = 0; index < starts.length; index += 1)
+          _item(
+            id: 'cross-paths-event-$index',
+            organizer: organizer,
+            startTime: starts[index],
+          ),
+      ];
+
+      final people = exploreCrossPathsEntries([
+        // Not in the feed: skipped.
+        _suggestion(
+          uid: 'person-0',
+          eventId: 'unlisted-event',
+          startTime: starts[0],
+        ),
         _suggestion(
           uid: 'person-1',
           eventId: 'cross-paths-event-0',
           startTime: starts[0],
+        ),
+        // The same person again: one card each.
+        _suggestion(
+          uid: 'person-1',
+          eventId: 'cross-paths-event-1',
+          startTime: starts[1],
         ),
         _suggestion(
           uid: 'person-2',
           eventId: 'cross-paths-event-3',
           startTime: starts[3],
         ),
-      ],
-    );
+        _suggestion(
+          uid: 'person-3',
+          eventId: 'cross-paths-event-2',
+          startTime: starts[2],
+        ),
+      ], items);
 
-    final firstEight = cards.take(8).toList(growable: false);
-    expect(firstEight.whereType<ExploreMixedEventRowCard>(), hasLength(5));
-    expect(firstEight.whereType<ExploreMixedPersonCard>(), hasLength(2));
-    expect(
-      firstEight.whereType<ExploreMixedOrganizerSpotlightCard>(),
-      hasLength(1),
-    );
-    for (var index = 0; index < cards.length - 1; index += 1) {
-      final leftIsEvent =
-          cards[index] is ExploreMixedEventRowCard ||
-          cards[index] is ExploreMixedExternalEventRowCard;
-      final rightIsEvent =
-          cards[index + 1] is ExploreMixedEventRowCard ||
-          cards[index + 1] is ExploreMixedExternalEventRowCard;
-      expect(leftIsEvent || rightIsEvent, isTrue);
-    }
-  });
+      expect(people.map((person) => person.suggestion.profile.uid), [
+        'person-1',
+        'person-2',
+      ]);
+      expect(people.map((person) => person.item.event.id), [
+        'cross-paths-event-0',
+        'cross-paths-event-3',
+      ]);
+      expect(people.map((person) => person.position), [0, 1]);
+    },
+  );
 }

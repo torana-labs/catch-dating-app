@@ -19,35 +19,13 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 part 'explore_view_model.freezed.dart';
 part 'explore_view_model.g.dart';
 
-enum ExploreTimeFilter {
-  anytime,
-  tonight,
-  tomorrow,
-  dayTwo,
-  dayThree,
-  dayFour,
-  dayFive,
-  daySix,
+/// The stretch of time Explore lists: tonight, the coming seven days or the
+/// seven after them. Compact windows show the week as Tonight, This weekend
+/// and Coming up; expanded windows offer all three as chips.
+enum ExploreTimeFilter { tonight, thisWeek, nextWeek }
 
-  // Compatibility values retained until the owner-gated W6/catalog pass can
-  // remove the legacy weekly stories and public symbols together.
-  weekend,
-  thisWeek,
-}
-
-const displayedExploreDateFilters = <ExploreTimeFilter>[
-  ExploreTimeFilter.tonight,
-  ExploreTimeFilter.tomorrow,
-  ExploreTimeFilter.dayTwo,
-  ExploreTimeFilter.dayThree,
-  ExploreTimeFilter.dayFour,
-  ExploreTimeFilter.dayFive,
-  ExploreTimeFilter.daySix,
-  ExploreTimeFilter.anytime,
-];
-
-bool isExploreDateStripFilter(ExploreTimeFilter filter) =>
-    displayedExploreDateFilters.contains(filter);
+/// Explore opens on the coming week.
+const ExploreTimeFilter defaultExploreTimeFilter = ExploreTimeFilter.thisWeek;
 
 enum ExploreDistanceFilter { any, oneKm, threeKm, fiveKm, tenKm }
 
@@ -72,13 +50,11 @@ class ExploreTimeWindow {
   }
 }
 
-ExploreTimeWindow? exploreTimeWindowFor(
-  ExploreTimeFilter filter,
-  DateTime now,
-) {
+/// Tonight runs from six in the evening to three the next morning, so a late
+/// night stays tonight's; the weeks are seven days from now and the seven
+/// after them.
+ExploreTimeWindow exploreTimeWindowFor(ExploreTimeFilter filter, DateTime now) {
   switch (filter) {
-    case ExploreTimeFilter.anytime:
-      return null;
     case ExploreTimeFilter.tonight:
       final today = _startOfDay(now);
       final baseDay = now.hour < 3
@@ -88,73 +64,52 @@ ExploreTimeWindow? exploreTimeWindowFor(
         start: baseDay.add(const Duration(hours: 18)),
         end: baseDay.add(const Duration(days: 1, hours: 3)),
       );
-    case ExploreTimeFilter.tomorrow:
-      return _exploreDayWindow(now, 1);
-    case ExploreTimeFilter.dayTwo:
-      return _exploreDayWindow(now, 2);
-    case ExploreTimeFilter.dayThree:
-      return _exploreDayWindow(now, 3);
-    case ExploreTimeFilter.dayFour:
-      return _exploreDayWindow(now, 4);
-    case ExploreTimeFilter.dayFive:
-      return _exploreDayWindow(now, 5);
-    case ExploreTimeFilter.daySix:
-      return _exploreDayWindow(now, 6);
-    case ExploreTimeFilter.weekend:
-      final today = _startOfDay(now);
-      final daysFromFriday = now.weekday - DateTime.friday;
-      final start = now.weekday >= DateTime.friday
-          ? today.subtract(Duration(days: daysFromFriday))
-          : today.add(Duration(days: DateTime.friday - now.weekday));
-      return ExploreTimeWindow(
-        start: start,
-        end: start.add(const Duration(days: 3)),
-      );
     case ExploreTimeFilter.thisWeek:
       return ExploreTimeWindow(
         start: now,
         end: now.add(const Duration(days: 7)),
       );
+    case ExploreTimeFilter.nextWeek:
+      final start = now.add(const Duration(days: 7));
+      return ExploreTimeWindow(
+        start: start,
+        end: start.add(const Duration(days: 7)),
+      );
   }
 }
 
-ExploreTimeWindow _exploreDayWindow(DateTime now, int dayOffset) {
-  final start = _startOfDay(now).add(Duration(days: dayOffset, hours: 3));
-  return ExploreTimeWindow(
-    start: start,
-    end: start.add(const Duration(days: 1)),
-  );
-}
+/// The window Explore reads for [filter]. Tonight falls inside the coming
+/// week, so both read the same window and switching between them filters
+/// what is already loaded.
+ExploreTimeWindow exploreQueryWindowFor(
+  ExploreTimeFilter filter,
+  DateTime now,
+) => exploreTimeWindowFor(
+  filter == ExploreTimeFilter.nextWeek
+      ? ExploreTimeFilter.nextWeek
+      : ExploreTimeFilter.thisWeek,
+  now,
+);
 
-/// One shared query window backs every visible date-strip selection.
-///
-/// Changing days then reuses the same cached discovery page and only changes
-/// the in-memory day predicate. The 03:00 boundary keeps late-night events in
-/// "Tonight" without double-counting them in the following date.
-ExploreTimeWindow exploreDateStripQueryWindow(DateTime now) {
-  return ExploreTimeWindow(start: now, end: _exploreDayWindow(now, 6).end);
-}
-
-/// Highest-intent cold-load scope. The date strip exposes the following six
-/// days and Anytime beside it, so users can widen without opening a sheet.
-const ExploreTimeFilter defaultExploreTimeFilter = ExploreTimeFilter.tonight;
-
+/// What Explore lists: a stretch of time, optionally one format from the
+/// chips above the feed, and the narrower choices of the Filters sheet
+/// (distance, followed organisers, rating, activity tag and area).
+@immutable
 class ExploreFilterSelection {
   const ExploreFilterSelection({
-    ExploreTimeFilter? timeFilter,
-    bool thisWeekOnly = false,
+    this.timeFilter = defaultExploreTimeFilter,
+    this.format,
     this.distanceFilter = ExploreDistanceFilter.any,
     this.highRatedOnly = false,
     this.joinedOnly = false,
     this.activityTag,
     this.area,
-  }) : timeFilter =
-           timeFilter ??
-           (thisWeekOnly
-               ? ExploreTimeFilter.thisWeek
-               : defaultExploreTimeFilter);
+  });
 
   final ExploreTimeFilter timeFilter;
+
+  /// Null lists every format.
+  final CatchFormat? format;
   final ExploreDistanceFilter distanceFilter;
   final bool highRatedOnly;
   final bool joinedOnly;
@@ -163,12 +118,10 @@ class ExploreFilterSelection {
 
   bool get thisWeekOnly => timeFilter == ExploreTimeFilter.thisWeek;
 
-  /// True when the user has narrowed scope vs the cold-load default. Used to
-  /// decide whether to show the "Clear" affordance — the default time filter
-  /// is intentionally pre-selected on first load so the chip row reads as
-  /// active, but that doesn't count as a user-applied filter.
+  /// True when the selection differs from the cold-load default.
   bool get hasActiveFilters =>
       timeFilter != defaultExploreTimeFilter ||
+      format != null ||
       distanceFilter != ExploreDistanceFilter.any ||
       highRatedOnly ||
       joinedOnly ||
@@ -188,20 +141,19 @@ class ExploreFilterSelection {
       area != null;
 
   ExploreFilterSelection copyWith({
-    Object? timeFilter = unsetSentinel,
+    ExploreTimeFilter? timeFilter,
+    Object? format = unsetSentinel,
     Object? distanceFilter = unsetSentinel,
-    bool? thisWeekOnly,
     bool? highRatedOnly,
     bool? joinedOnly,
     Object? activityTag = unsetSentinel,
     Object? area = unsetSentinel,
   }) {
-    final nextTimeFilter = identical(timeFilter, unsetSentinel)
-        ? _copyWithTimeFilter(this.timeFilter, thisWeekOnly)
-        : timeFilter as ExploreTimeFilter;
-
     return ExploreFilterSelection(
-      timeFilter: nextTimeFilter,
+      timeFilter: timeFilter ?? this.timeFilter,
+      format: identical(format, unsetSentinel)
+          ? this.format
+          : format as CatchFormat?,
       distanceFilter: identical(distanceFilter, unsetSentinel)
           ? this.distanceFilter
           : distanceFilter as ExploreDistanceFilter,
@@ -219,6 +171,7 @@ class ExploreFilterSelection {
     return identical(this, other) ||
         other is ExploreFilterSelection &&
             other.timeFilter == timeFilter &&
+            other.format == format &&
             other.distanceFilter == distanceFilter &&
             other.highRatedOnly == highRatedOnly &&
             other.joinedOnly == joinedOnly &&
@@ -229,20 +182,13 @@ class ExploreFilterSelection {
   @override
   int get hashCode => Object.hash(
     timeFilter,
+    format,
     distanceFilter,
     highRatedOnly,
     joinedOnly,
     activityTag,
     area,
   );
-}
-
-ExploreTimeFilter _copyWithTimeFilter(
-  ExploreTimeFilter current,
-  bool? thisWeekOnly,
-) {
-  if (thisWeekOnly == null) return current;
-  return thisWeekOnly ? ExploreTimeFilter.thisWeek : ExploreTimeFilter.anytime;
 }
 
 @freezed
@@ -390,8 +336,8 @@ Future<String> debouncedExploreSearchQuery(Ref ref) async {
   return query;
 }
 
-/// Session lifetime: filters are browse state shared by the Explore list, map
-/// and feed view models, and the next account starts from the defaults.
+/// Session lifetime: filters are browse state shared by the Explore list and
+/// map, and the next account starts from the defaults.
 @riverpod
 class ExploreFilters extends _$ExploreFilters {
   @override
@@ -401,7 +347,14 @@ class ExploreFilters extends _$ExploreFilters {
   }
 
   void setTimeFilter(ExploreTimeFilter filter) {
+    if (state.timeFilter == filter) return;
     state = state.copyWith(timeFilter: filter);
+  }
+
+  /// Picks one format, or every format with null.
+  void setFormat(CatchFormat? format) {
+    if (state.format == format) return;
+    state = state.copyWith(format: format);
   }
 
   void toggleTimeFilter(ExploreTimeFilter filter) {
@@ -736,10 +689,9 @@ bool _organizerMatchesTimeFilter(
   ExploreTimeFilter filter,
   DateTime now,
 ) {
-  if (filter == ExploreTimeFilter.anytime) return true;
   final nextEventAt = organizer.nextEventAt;
   if (nextEventAt == null || nextEventAt.isBefore(now)) return false;
-  return exploreTimeWindowFor(filter, now)?.contains(nextEventAt) ?? true;
+  return exploreTimeWindowFor(filter, now).contains(nextEventAt);
 }
 
 DateTime _startOfDay(DateTime value) {

@@ -15,7 +15,7 @@
     "tool/architecture/check_host_crm_boundaries.test.mjs",
     "functions/src/**",
     "lib/hosts/presentation/**",
-    "lib/routing/host_router.dart",
+    "apps/host/lib/routing/host_router.dart",
     "packages/l10n/lib/app_en.arb",
     "packages/platform/lib/routing/route_contract.dart",
     "contracts/firestore/organizer_manual_send_tasks.schema.json"
@@ -30,7 +30,7 @@
         "lib/hosts/people/**",
         "lib/hosts/people/host_audience_controller.dart",
         "packages/l10n/lib/app_en.arb",
-        "lib/routing/host_router.dart",
+        "apps/host/lib/routing/host_router.dart",
         "packages/platform/lib/routing/route_contract.dart",
         "functions/src/events/eventAttendees.ts",
         "functions/src/organizers/organizerAudienceProjection.ts",

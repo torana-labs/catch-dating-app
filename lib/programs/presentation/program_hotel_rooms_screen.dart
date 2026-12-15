@@ -5,6 +5,7 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_platform/time/time_formatters.dart';
@@ -34,61 +35,38 @@ class ProgramHotelRoomsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final roomsAsync = ref.watch(programHotelRoomsProvider(programId, hotelId));
-    return CatchAsyncBoundary<ProgramHotelRooms>(
-      retainDataOn: const {},
-      value: roomsAsync,
-      onRetry: () =>
-          ref.invalidate(programHotelRoomsProvider(programId, hotelId)),
-      loadingBuilder: (_) => CatchRouteScaffold(
-        topBarBuilder: (context, scrolledUnder) => CatchLegacyTopBar.route(
-          title: context.l10n.programsRoomsTitle,
-          subtitle: context.l10n.programsRoomsSubtitle,
-          emphasis: scrolledUnder
-              ? CatchTopBarEmphasis.divided
-              : CatchTopBarEmphasis.plain,
-          navigation: const CatchTopBarNavigation(
-            mode: CatchTopBarNavigationMode.back,
+    final l10n = context.l10n;
+    final board = catchAsyncStateFromAsyncValue(roomsAsync);
+    return CatchRoot(
+      child: CatchScreen(
+        key: const ValueKey<String>('program-hotel-rooms-screen'),
+        bodyScrolls: false,
+        topBar: CatchTopBar(
+          variant: CatchTopBarVariant.tool,
+          kicker: l10n.programsRoomsSubtitle,
+          title: board.isSettledData
+              ? board.value?.hotelName ?? l10n.programsRoomsTitle
+              : l10n.programsRoomsTitle,
+          back: const CatchTopBarBack(),
+        ),
+        body: CatchAsyncBoundary<ProgramHotelRooms>(
+          retainDataOn: const {},
+          value: roomsAsync,
+          onRetry: () =>
+              ref.invalidate(programHotelRoomsProvider(programId, hotelId)),
+          loadingBuilder: (_) =>
+              const CatchPageBody.screen(child: CatchLoadingIndicator()),
+          errorBuilder: (_, error, _, onBoundaryRetry) => CatchPageBody.screen(
+            child: CatchLocalizedErrorState(
+              error,
+              context: AppErrorContext.event,
+              onRetry: onBoundaryRetry,
+              retryLabel: l10n.programsRoomsRefresh,
+            ),
           ),
-        ),
-        body: const CatchRouteBody.standardViewport(
-          child: CatchStateViewport.loading(accountForBottomOverlay: false),
-        ),
-      ),
-      errorBuilder: (_, error, _, onBoundaryRetry) => CatchRouteScaffold(
-        topBarBuilder: (context, scrolledUnder) => CatchLegacyTopBar.route(
-          title: context.l10n.programsRoomsTitle,
-          subtitle: context.l10n.programsRoomsSubtitle,
-          emphasis: scrolledUnder
-              ? CatchTopBarEmphasis.divided
-              : CatchTopBarEmphasis.plain,
-          navigation: const CatchTopBarNavigation(
-            mode: CatchTopBarNavigationMode.back,
-          ),
-        ),
-        body: CatchRouteBody.standardViewport(
-          child: CatchLocalizedErrorState(
-            error,
-            context: AppErrorContext.event,
-            onRetry: onBoundaryRetry,
-            retryLabel: context.l10n.programsRoomsRefresh,
-          ),
-        ),
-      ),
-      builder: (context, rooms) => CatchRouteScaffold(
-        topBarBuilder: (context, scrolledUnder) => CatchLegacyTopBar.route(
-          title: rooms.hotelName,
-          subtitle: context.l10n.programsRoomsSubtitle,
-          emphasis: scrolledUnder
-              ? CatchTopBarEmphasis.divided
-              : CatchTopBarEmphasis.plain,
-          navigation: const CatchTopBarNavigation(
-            mode: CatchTopBarNavigationMode.back,
-          ),
-        ),
-        body: CatchRouteBody.standardSections(
-          sections: [
-            CatchSectionListItem(
-              child: CatchSection.contained(
+          builder: (context, rooms) => CatchPageBody.screen(
+            children: [
+              CatchSection.contained(
                 title: context.l10n.programsRoomsUnplacedTitle,
                 subtitle: context.l10n.programsRoomsUnplacedSubtitle,
                 child: rooms.unplacedGuests.isEmpty
@@ -109,9 +87,7 @@ class ProgramHotelRoomsScreen extends ConsumerWidget {
                         ],
                       ),
               ),
-            ),
-            CatchSectionListItem(
-              child: CatchSection.contained(
+              CatchSection.contained(
                 title: context.l10n.programsRoomsStaysTitle,
                 subtitle: context.l10n.programsRoomsStaysSubtitle,
                 child: rooms.stays.isEmpty
@@ -132,9 +108,7 @@ class ProgramHotelRoomsScreen extends ConsumerWidget {
                         ],
                       ),
               ),
-            ),
-            CatchSectionListItem(
-              child: CatchSection.contained(
+              CatchSection.contained(
                 title: context.l10n.programsRoomsBlocksTitle,
                 subtitle: context.l10n.programsRoomsBlocksSubtitle,
                 child: rooms.roomBlocks.isEmpty
@@ -153,8 +127,8 @@ class ProgramHotelRoomsScreen extends ConsumerWidget {
                         ],
                       ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -180,14 +154,11 @@ class ProgramUnplacedGuestRow extends StatelessWidget {
         .where((block) => block.roomBlockId == guest.suggestedRoomBlockId)
         .firstOrNull;
     return CatchFieldRow.standard(
-      leading: Icon(CatchIcons.person),
+      leading: CatchIcon(CatchIcons.person),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          CatchLegacyText(
-            guest.displayName,
-            variant: CatchLegacyTextVariant.sectionTitle,
-          ),
+          CatchText(guest.displayName, variant: CatchTextVariant.titleRow),
           CatchMetaRow(
             icon: CatchIcons.key,
             label: suggested != null
@@ -198,7 +169,7 @@ class ProgramUnplacedGuestRow extends StatelessWidget {
           ),
         ],
       ),
-      trailing: Icon(CatchIcons.disclosure),
+      trailing: CatchIcon(CatchIcons.disclosure),
       onTap: () => showCatchBottomSheet<void>(
         context: context,
         builder: (sheetContext) => ProgramStaySheet(
@@ -234,14 +205,11 @@ class ProgramStayRow extends StatelessWidget {
         .where((candidate) => candidate.roomBlockId == stay.roomBlockId)
         .firstOrNull;
     return CatchFieldRow.standard(
-      leading: Icon(CatchIcons.hotel),
+      leading: CatchIcon(CatchIcons.hotel),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          CatchLegacyText(
-            stay.guestDisplayName,
-            variant: CatchLegacyTextVariant.sectionTitle,
-          ),
+          CatchText(stay.guestDisplayName, variant: CatchTextVariant.titleRow),
           CatchMetaRow(
             icon: CatchIcons.key,
             label: stay.roomLabel != null
@@ -296,15 +264,15 @@ class ProgramRoomBlockRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return CatchFieldRow.standard(
-      leading: Icon(CatchIcons.business),
+      leading: CatchIcon(CatchIcons.business),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          CatchLegacyText(
+          CatchText(
             block.roomType != null
                 ? '${block.label} · ${block.roomType}'
                 : block.label,
-            variant: CatchLegacyTextVariant.sectionTitle,
+            variant: CatchTextVariant.titleRow,
           ),
           CatchMetaRow(
             icon: CatchIcons.key,
@@ -472,36 +440,45 @@ class _ProgramStaySheetState extends ConsumerState<ProgramStaySheet> {
         status: _busy ? CatchButtonStatus.loading : CatchButtonStatus.idle,
         onPressed: _save,
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: CatchStack(
+        gap: CatchStackGap.g16,
         children: [
-          CatchLegacyText(
-            context.l10n.programsRoomsBlockLabel,
-            variant: CatchLegacyTextVariant.statusLabel,
+          CatchStack(
+            gap: CatchStackGap.g8,
+            children: [
+              CatchText(
+                context.l10n.programsRoomsBlockLabel,
+                variant: CatchTextVariant.labelKicker,
+                tone: CatchTextTone.secondary,
+              ),
+              CatchStack(
+                gap: CatchStackGap.none,
+                children: [
+                  for (final option in <(String?, String)>[
+                    (null, context.l10n.programsRoomsAdHocBlock),
+                    for (final block in widget.blocks)
+                      if (block.remainingRooms > 0 ||
+                          block.roomBlockId == widget.stay?.roomBlockId)
+                        (block.roomBlockId, block.label),
+                  ])
+                    CatchFieldRow.standard(
+                      leading: CatchIcon(
+                        _roomBlockId == option.$1
+                            ? CatchIcons.selected
+                            : CatchIcons.unselected,
+                      ),
+                      body: CatchText(
+                        option.$2,
+                        variant: CatchTextVariant.titleRow,
+                      ),
+                      onTap: _placementLocked || _busy
+                          ? null
+                          : () => setState(() => _roomBlockId = option.$1),
+                    ),
+                ],
+              ),
+            ],
           ),
-          gapH8,
-          for (final option in <(String?, String)>[
-            (null, context.l10n.programsRoomsAdHocBlock),
-            for (final block in widget.blocks)
-              if (block.remainingRooms > 0 ||
-                  block.roomBlockId == widget.stay?.roomBlockId)
-                (block.roomBlockId, block.label),
-          ])
-            CatchFieldRow.standard(
-              leading: Icon(
-                _roomBlockId == option.$1
-                    ? CatchIcons.selected
-                    : CatchIcons.unselected,
-              ),
-              body: CatchLegacyText(
-                option.$2,
-                variant: CatchLegacyTextVariant.sectionTitle,
-              ),
-              onTap: _placementLocked || _busy
-                  ? null
-                  : () => setState(() => _roomBlockId = option.$1),
-            ),
-          gapH12,
           CatchSection.containedFieldRows(
             children: [
               CatchField.input(
@@ -516,32 +493,37 @@ class _ProgramStaySheetState extends ConsumerState<ProgramStaySheet> {
               ),
             ],
           ),
-          gapH12,
-          CatchLegacyText(
-            context.l10n.programsRoomsStatusLabel,
-            variant: CatchLegacyTextVariant.statusLabel,
-          ),
-          gapH8,
-          Wrap(
-            spacing: CatchSpacing.s2,
-            runSpacing: CatchSpacing.s2,
+          CatchStack(
+            gap: CatchStackGap.g8,
             children: [
-              for (final status in statuses)
-                CatchButton.command(
-                  label: _statusLabel(context, status),
-                  onPressed: _busy || _status == status
-                      ? null
-                      : () => setState(() => _status = status),
-                ),
+              CatchText(
+                context.l10n.programsRoomsStatusLabel,
+                variant: CatchTextVariant.labelKicker,
+                tone: CatchTextTone.secondary,
+              ),
+              CatchStack(
+                direction: CatchStackDirection.row,
+                wrap: true,
+                gap: CatchStackGap.g8,
+                children: [
+                  for (final status in statuses)
+                    CatchButton.command(
+                      label: _statusLabel(context, status),
+                      onPressed: _busy || _status == status
+                          ? null
+                          : () => setState(() => _status = status),
+                    ),
+                ],
+              ),
             ],
           ),
           if (!_isNew &&
               (widget.stay!.roomReadyAt == null ||
-                  widget.stay!.hotelArrivedAt == null)) ...[
-            gapH12,
-            Wrap(
-              spacing: CatchSpacing.s2,
-              runSpacing: CatchSpacing.s2,
+                  widget.stay!.hotelArrivedAt == null))
+            CatchStack(
+              direction: CatchStackDirection.row,
+              wrap: true,
+              gap: CatchStackGap.g8,
               children: [
                 if (widget.stay!.roomReadyAt == null)
                   CatchButton.command(
@@ -555,13 +537,10 @@ class _ProgramStaySheetState extends ConsumerState<ProgramStaySheet> {
                   ),
               ],
             ),
-          ],
-          if (_error != null) ...[
-            gapH12,
+          if (_error != null)
             CatchBanner.error(
               message: appErrorMessage(_error!, l10n: context.l10n),
             ),
-          ],
         ],
       ),
     );

@@ -141,7 +141,7 @@
         "symbol": "HostOrganizerDefaultsSaver"
       },
       {
-        "file": "lib/routing/host_router.dart",
+        "file": "apps/host/lib/routing/host_router.dart",
         "symbol": "hostOrganizerScreenForUri"
       }
     ],

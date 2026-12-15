@@ -136,12 +136,16 @@ class CatchEventCard extends StatelessWidget {
             spacing: CatchSpacing.s4,
             children: [
               if (when != null || formatLabel != null)
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                // A Wrap, not a Row: the badge and kicker keep their own
+                // widths side by side, and a kicker too long to fit drops
+                // to its own line, ellipsised at the card's width.
+                Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   spacing: CatchSpacing.s3,
+                  runSpacing: CatchSpacing.s2,
                   children: [
-                    if (when != null)
-                      Flexible(child: CatchBadge.solid(label: when)),
+                    if (when != null) CatchBadge.solid(label: when),
                     if (formatLabel != null)
                       CatchText(
                         formatLabel,

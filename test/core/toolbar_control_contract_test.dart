@@ -1,5 +1,3 @@
-import 'package:catch_dating_app/explore/presentation/explore_chrome_state.dart';
-import 'package:catch_dating_app/explore/presentation/widgets/explore_city_picker.dart';
 import 'package:catch_kernel/city_data.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/theme/app_theme.dart';
@@ -169,15 +167,7 @@ void main() {
         wrap(
           CatchLegacyTopBar.screen(
             title: 'Explore',
-            leading: ExploreCityPicker(
-              state: ExploreCityPickerState.from(
-                selectedCity: city,
-                cities: [city],
-                cityListLoading: false,
-                cityListError: null,
-              ),
-              onSelected: (_) {},
-            ),
+            leading: _RootSelector(label: city.label),
             actions: [
               CatchIconAction.toolbar(
                 icon: CatchIcons.bookmark,
@@ -196,7 +186,7 @@ void main() {
       );
       final barFinder = find.byType(CatchLegacyTopBar);
       final title = tester.getRect(find.text('Explore'));
-      final selector = tester.getRect(find.byType(ExploreCityPicker));
+      final selector = tester.getRect(find.byType(_RootSelector));
       final search = tester.getRect(find.byType(CatchSearchField));
       final action = tester.getRect(find.byType(CatchIconAction));
       expect(title.width, greaterThan(300));
@@ -372,4 +362,25 @@ void main() {
       }
     });
   }
+}
+
+/// A root selector for the legacy bar's reflow contract: a toolbar selector
+/// button that reports its toolbar size, as root city pickers did.
+class _RootSelector extends StatelessWidget implements CatchToolbarLeading {
+  const _RootSelector({required this.label});
+
+  final String label;
+
+  @override
+  Size toolbarSizeFor(BuildContext context) =>
+      CatchToolbarButton.sizeFor(context, label: label, maxWidth: 132);
+
+  @override
+  Widget build(BuildContext context) => CatchToolbarButton.selector(
+    label: label,
+    semanticLabel: 'City: $label',
+    tooltip: 'Change city',
+    icon: CatchIcons.expand,
+    onPressed: noop,
+  );
 }

@@ -8,6 +8,8 @@ import 'package:catch_dating_app/explore/presentation/explore_feed_providers.dar
 import 'package:catch_dating_app/explore/presentation/explore_feed_view_model.dart';
 import 'package:catch_dating_app/explore/presentation/explore_view_model.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
+import 'package:catch_kernel/city_data.dart';
+import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_kernel/location_coordinate.dart';
 import 'package:catch_platform/device/device_location.dart';
 import 'package:flutter/material.dart';
@@ -29,6 +31,7 @@ class WidgetbookExploreScope extends StatelessWidget {
     this.uid = widgetbookExploreViewerUid,
     this.deviceLocation,
     this.outgoingInvitation,
+    this.city = widgetbookExploreMumbai,
   });
 
   final Widget child;
@@ -39,7 +42,10 @@ class WidgetbookExploreScope extends StatelessWidget {
   final AsyncValue<ExploreFeedViewModel>? feed;
   final String? uid;
   final LocationCoordinate? deviceLocation;
+
+  /// Only the Cross Paths component pages set this.
   final CrossPathsInvitation? outgoingInvitation;
+  final CityData city;
 
   @override
   Widget build(BuildContext context) {
@@ -96,6 +102,7 @@ class WidgetbookExploreScope extends StatelessWidget {
       child: _SeedExploreState(
         searchQuery: searchQuery,
         seedFilters: seedFilters,
+        city: city,
         child: child,
       ),
     );
@@ -107,11 +114,13 @@ class _SeedExploreState extends ConsumerStatefulWidget {
     required this.child,
     this.searchQuery,
     this.seedFilters = const WidgetbookExploreFilterSeed(),
+    this.city = widgetbookExploreMumbai,
   });
 
   final Widget child;
   final String? searchQuery;
   final WidgetbookExploreFilterSeed seedFilters;
+  final CityData city;
 
   @override
   ConsumerState<_SeedExploreState> createState() => _SeedExploreStateState();
@@ -123,9 +132,7 @@ class _SeedExploreStateState extends ConsumerState<_SeedExploreState> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      ref
-          .read(selectedExploreCityProvider.notifier)
-          .setCity(widgetbookExploreMumbai);
+      ref.read(selectedExploreCityProvider.notifier).setCity(widget.city);
       final query = widget.searchQuery;
       if (query != null) {
         ref.read(exploreSearchQueryProvider.notifier).setQuery(query);
@@ -141,6 +148,7 @@ class _SeedExploreStateState extends ConsumerState<_SeedExploreState> {
 class WidgetbookExploreFilterSeed {
   const WidgetbookExploreFilterSeed({
     this.time,
+    this.format,
     this.distance,
     this.activity,
     this.joinedOnly = false,
@@ -148,6 +156,7 @@ class WidgetbookExploreFilterSeed {
   });
 
   final ExploreTimeFilter? time;
+  final CatchFormat? format;
   final ExploreDistanceFilter? distance;
   final ActivityKind? activity;
   final bool joinedOnly;
@@ -156,6 +165,8 @@ class WidgetbookExploreFilterSeed {
   void apply(ExploreFilters notifier) {
     final seedTime = time;
     if (seedTime != null) notifier.setTimeFilter(seedTime);
+    final seedFormat = format;
+    if (seedFormat != null) notifier.setFormat(seedFormat);
     final seedDistance = distance;
     if (seedDistance != null) notifier.setDistanceFilter(seedDistance);
     final seedActivity = activity;

@@ -22,9 +22,9 @@
   },
   "topBar": {
     "role": "compact",
-    "expression": "CatchLegacyTopBar",
-    "owner": "CatchRouteScaffold",
-    "reason": "Pushed scoped workspace routes use canonical compact back chrome."
+    "expression": "CatchTopBar",
+    "owner": "ProgramHotelRoomsScreen",
+    "reason": "A tool top bar with back over the room board, its kicker naming the board (RbHostHotelDesk)."
   },
   "statePolicy": {
     "requiredStates": [

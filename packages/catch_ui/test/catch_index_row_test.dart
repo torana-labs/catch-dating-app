@@ -1,6 +1,7 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 Future<void> _pump(WidgetTester tester, Widget child) => tester.pumpWidget(
@@ -13,6 +14,8 @@ Future<void> _pump(WidgetTester tester, Widget child) => tester.pumpWidget(
 );
 
 void main() {
+  _subtitleTests();
+
   testWidgets('a row action keeps its own button beside the row', (
     tester,
   ) async {
@@ -279,5 +282,43 @@ void main() {
     final title = tester.getTopLeft(find.text('Long Table Supper'));
     final badge = tester.getTopLeft(find.text('Refund needs review'));
     expect(badge.dy, greaterThan(title.dy));
+  });
+}
+
+void _subtitleTests() {
+  const subtitle = 'Lantern Lane · 22 Sep';
+  Widget row() => CatchIndexRow(
+    title: 'Join the Sunday run',
+    subtitle: subtitle,
+    density: CatchIndexRowSize.regular,
+    chevron: true,
+    onTap: () {},
+  );
+
+  testWidgets('a system subtitle keeps one line at 1x', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await _pump(tester, row());
+    expect(tester.widget<Text>(find.text(subtitle)).maxLines, 1);
+  });
+
+  testWidgets('at large text a system subtitle wraps like the title', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await _pump(tester, row());
+    expect(tester.takeException(), isNull);
+    final paragraph = tester.renderObject<RenderParagraph>(
+      find.descendant(of: find.text(subtitle), matching: find.byType(RichText)),
+    );
+    expect(tester.widget<Text>(find.text(subtitle)).maxLines, 2);
+    expect(paragraph.didExceedMaxLines, isFalse);
   });
 }
