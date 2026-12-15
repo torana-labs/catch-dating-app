@@ -96,4 +96,63 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+
+  group('screen gutters and lane', () {
+    const contentKey = ValueKey('screen-body-content');
+
+    Future<Rect> contentRect(
+      WidgetTester tester, {
+      required double width,
+      CatchPageBodySize lane = CatchPageBodySize.full,
+    }) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = Size(width, 800);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.view.resetPhysicalSize);
+      await tester.pumpWidget(
+        MaterialApp(
+          home: CatchRoot(
+            child: CatchPageBody.screen(
+              lane: lane,
+              variant: CatchPageBodyVariant.fixed,
+              child: const SizedBox(key: contentKey, height: 40),
+            ),
+          ),
+        ),
+      );
+      return tester.getRect(find.byKey(contentKey));
+    }
+
+    testWidgets('gutters follow the size class: 20, 32 and 48', (tester) async {
+      expect((await contentRect(tester, width: 375)).left, 20);
+      expect((await contentRect(tester, width: 768)).left, 32);
+      final expanded = await contentRect(tester, width: 1440);
+      expect(expanded.left, 48);
+      expect(expanded.right, 1440 - 48);
+    });
+
+    testWidgets('without a lane the content fills the gutters', (tester) async {
+      final rect = await contentRect(tester, width: 1440);
+      expect(rect.width, 1440 - 2 * 48);
+    });
+
+    testWidgets('the lane caps the content at 600 and centres it', (
+      tester,
+    ) async {
+      final wide = await contentRect(
+        tester,
+        width: 1440,
+        lane: CatchPageBodySize.reading,
+      );
+      expect(wide.width, 600);
+      expect(wide.center.dx, 720);
+      final compact = await contentRect(
+        tester,
+        width: 375,
+        lane: CatchPageBodySize.reading,
+      );
+      expect(compact.left, 20);
+      expect(compact.width, 375 - 2 * 20);
+    });
+  });
 }

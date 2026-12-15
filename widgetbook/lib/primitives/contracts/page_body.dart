@@ -89,6 +89,8 @@ Widget catchPageBodyContractStates(BuildContext context) {
       'standard-slivers',
       'full-bleed-slivers',
       'responsive-sliver-width',
+      'screen-lane',
+      'screen-gutters',
     ],
     children: [
       WidgetbookContractStateCard(
@@ -227,6 +229,35 @@ Widget catchPageBodyContractStates(BuildContext context) {
           ),
         ),
       ),
+      for (final lane in CatchPageBodySize.values)
+        WidgetbookContractStateCard(
+          label: lane == CatchPageBodySize.reading
+              ? 'screen-lane'
+              : 'screen-gutters',
+          description: lane == CatchPageBodySize.reading
+              ? 'The reading lane caps the sections at 600 and centres them '
+                    'on a desktop window.'
+              : 'Without a lane the sections fill the 48 desktop gutters.',
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: WidgetbookViewportFrame.device(
+              size: const Size(
+                WidgetbookPreviewLayout.desktopChromeWidth,
+                WidgetbookPreviewLayout.routeViewportHeight,
+              ),
+              child: CatchRoot(
+                child: CatchPageBody.screen(
+                  lane: lane,
+                  variant: CatchPageBodyVariant.fixed,
+                  children: const [
+                    WidgetbookContractBodySpec(label: 'First section'),
+                    WidgetbookContractBodySpec(label: 'Second section'),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
     ],
   );
 }
