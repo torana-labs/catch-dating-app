@@ -7,8 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../ui_captures/catalog/screen_capture_catalog.dart'
-    show findScreenCapture;
+import '../ui_captures/host/host_capture_catalog.dart' show findScreenCapture;
 
 void main() {
   testWidgets(
