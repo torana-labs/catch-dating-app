@@ -1,8 +1,8 @@
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 
+/// While the countdown runs: no names yet, and the clue that is live.
 class EventSuccessCountdownNoticeRowList extends StatelessWidget {
   const EventSuccessCountdownNoticeRowList({super.key, required this.clue});
 
@@ -10,23 +10,20 @@ class EventSuccessCountdownNoticeRowList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
+    final l10n = context.l10n;
+    return CatchStack(
+      gap: CatchStackGap.g8,
       children: [
         EventSuccessCountdownNotice(
           icon: CatchIcons.hide,
-          title: context
-              .l10n
+          title: l10n
               .eventSuccessEventSuccessLiveRevealWidgetsTitleNoNamesShownYet,
-          body: context
-              .l10n
+          body: l10n
               .eventSuccessEventSuccessLiveRevealWidgetsBodyPartnerDetailsStayLocked,
         ),
-        gapH8,
         EventSuccessCountdownNotice(
           icon: CatchIcons.tip,
-          title: context
-              .l10n
-              .eventSuccessEventSuccessLiveRevealWidgetsTitleClueIsLive,
+          title: l10n.eventSuccessEventSuccessLiveRevealWidgetsTitleClueIsLive,
           body: clue,
         ),
       ],
@@ -34,6 +31,7 @@ class EventSuccessCountdownNoticeRowList extends StatelessWidget {
   }
 }
 
+/// One countdown note: an icon, a title and a line under it.
 class EventSuccessCountdownNotice extends StatelessWidget {
   const EventSuccessCountdownNotice({
     super.key,
@@ -48,43 +46,11 @@ class EventSuccessCountdownNotice extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = CatchTokens.of(context);
-    return CatchLegacySurface(
-      radius: CatchRadius.sm,
-      backgroundColor: t.ink.withValues(alpha: CatchOpacity.revealCueFill),
-      borderSpec: CatchBorder.resolve(
-        t,
-        CatchBorderRole.boundary,
-        color: t.ink.withValues(alpha: CatchOpacity.revealCueBorder),
-      ),
-      padding: CatchInsets.contentDense,
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(icon, color: t.gold, size: CatchIconSize.md),
-          gapW10,
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                CatchLegacyText(
-                  title,
-                  variant: CatchLegacyTextVariant.sectionTitle,
-                  color: t.ink,
-                ),
-                gapH2,
-                CatchLegacyText(
-                  body,
-                  variant: CatchLegacyTextVariant.supporting,
-                  color: t.ink.withValues(
-                    alpha: CatchOpacity.eventSuccessMutedInk,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
+    return CatchNotice.inline(
+      tone: CatchNoticeTone.neutral,
+      icon: icon,
+      title: title,
+      body: body,
     );
   }
 }

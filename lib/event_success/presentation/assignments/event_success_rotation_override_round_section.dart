@@ -26,47 +26,25 @@ class EventSuccessRotationOverrideRoundSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = CatchTokens.of(context);
-    return CatchLegacySurface(
-      tone: CatchSurfaceTone.raised,
-      borderRole: CatchBorderRole.separator,
-      padding: CatchInsets.contentDense,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+    final l10n = context.l10n;
+    return CatchSurface(
+      padding: CatchSurfacePadding.md,
+      child: CatchStack(
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: CatchLegacyText(
-                  context.l10n
-                      .eventSuccessEventSuccessHostOverridesTextRoundValue1(
-                        value1: round.roundIndex + 1,
-                      ),
-                  variant: CatchLegacyTextVariant.sectionTitle,
-                ),
-              ),
-              CatchButton(
-                label: context
-                    .l10n
-                    .eventSuccessEventSuccessHostOverridesLabelAddPair,
-                leading: Icon(CatchIcons.add),
-                size: CatchButtonSize.md,
-                variant: CatchButtonVariant.secondary,
-                onPressed: onAddPair,
-              ),
-            ],
+          CatchText(
+            l10n.eventSuccessEventSuccessHostOverridesTextRoundValue1(
+              value1: round.roundIndex + 1,
+            ),
+            variant: CatchTextVariant.titleBar,
           ),
-          gapH10,
           if (round.pairings.isEmpty)
-            CatchLegacyText(
-              context
-                  .l10n
-                  .eventSuccessEventSuccessHostOverridesTextNoPairsInThis,
-              variant: CatchLegacyTextVariant.supporting,
-              color: t.ink3,
+            CatchText(
+              l10n.eventSuccessEventSuccessHostOverridesTextNoPairsInThis,
+              variant: CatchTextVariant.bodySmall,
+              tone: CatchTextTone.secondary,
             )
           else
-            for (final pair in round.pairings) ...[
+            for (final pair in round.pairings)
               EventSuccessRotationPairFieldLanes(
                 pair: pair,
                 participantUids: participantUids,
@@ -74,8 +52,13 @@ class EventSuccessRotationOverrideRoundSection extends StatelessWidget {
                 onChanged: onChanged,
                 onRemove: () => onRemovePair(pair),
               ),
-              if (pair != round.pairings.last) gapH8,
-            ],
+          CatchButton(
+            label: l10n.eventSuccessEventSuccessHostOverridesLabelAddPair,
+            leading: CatchIcon(CatchIcons.add, size: CatchIconSize.md),
+            size: CatchButtonSize.md,
+            variant: CatchButtonVariant.secondary,
+            onPressed: onAddPair,
+          ),
         ],
       ),
     );
@@ -100,7 +83,10 @@ class EventSuccessRotationPairFieldLanes extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
+    return CatchStack(
+      direction: CatchStackDirection.row,
+      gap: CatchStackGap.g8,
+      align: CatchStackAlign.center,
       children: [
         Expanded(
           child: CatchFieldLanes.single(
@@ -126,7 +112,6 @@ class EventSuccessRotationPairFieldLanes extends StatelessWidget {
             ),
           ),
         ),
-        gapW8,
         Expanded(
           child: CatchFieldLanes.single(
             child: CatchField<String>.select(
@@ -151,17 +136,12 @@ class EventSuccessRotationPairFieldLanes extends StatelessWidget {
             ),
           ),
         ),
-        gapW8,
-        CatchIconAction(
+        CatchIconAction.icon(
           tooltip: context
               .l10n
               .eventSuccessEventSuccessHostOverridesTooltipRemovePair,
+          icon: CatchIcons.delete,
           onPressed: onRemove,
-          child: Icon(
-            CatchIcons.delete,
-            color: CatchTokens.of(context).danger,
-            size: CatchIconSize.md,
-          ),
         ),
       ],
     );

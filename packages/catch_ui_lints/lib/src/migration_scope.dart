@@ -59,6 +59,16 @@ const _newRootPatterns = <String>[
   r'lib/explore/explore\.dart',
   r'lib/explore/presentation/(?!widgets/)',
   r'lib/explore/presentation/widgets/explore_(?:city_picker|filter_rail)\.dart',
+  // Host live mode and rehearsal (P6, #1460): the guest companion, reveal,
+  // overrides and assistance sections live mode composes.
+  r'lib/event_success/presentation/reveal/',
+  r'lib/event_success/presentation/assignments/',
+  r'lib/event_success/presentation/event_success_conversation_cue_card\.dart',
+  r'lib/event_success/presentation/host_setup/',
+  r'lib/event_success/presentation/host_components/',
+  r'lib/event_success/presentation/host_live/',
+  r'lib/event_success/presentation/event_success_setup_body\.dart',
+  r'lib/event_success/presentation/event_success_room_setup_section\.dart',
 ];
 
 final _newRoot = RegExp('^(?:${_newRootPatterns.join('|')})');

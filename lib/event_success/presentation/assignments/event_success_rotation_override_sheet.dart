@@ -54,31 +54,26 @@ class _EventSuccessRotationOverrideSheetState
       subtitle: context
           .l10n
           .eventSuccessEventSuccessHostOverridesSubtitleHostOverride,
-      footer: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+      footer: CatchStack(
+        gap: CatchStackGap.g8,
         children: [
-          if (_saveError != null) ...[
+          if (_saveError != null)
             CatchLocalizedErrorBanner(
               _saveError!,
               context: AppErrorContext.event,
             ),
-            gapH8,
-          ],
-          if (validationError != null) ...[
-            CatchLegacyText(
+          if (validationError != null)
+            CatchText(
               validationError,
-              variant: CatchLegacyTextVariant.supporting,
-              color: CatchTokens.of(context).danger,
+              variant: CatchTextVariant.bodySmall,
+              tone: CatchTextTone.danger,
             ),
-            gapH8,
-          ],
           CatchButton.sheet(
             role: CatchButtonEmphasis.commit,
             label: context
                 .l10n
                 .eventSuccessEventSuccessHostOverridesLabelSaveOverrides,
-            leading: Icon(CatchIcons.check),
+            leading: CatchIcon(CatchIcons.check, size: CatchIconSize.md),
             status: (_isSaving)
                 ? CatchButtonStatus.loading
                 : CatchButtonStatus.idle,
@@ -91,23 +86,19 @@ class _EventSuccessRotationOverrideSheetState
           ),
         ],
       ),
-      child: ListView.separated(
-        physics: const NeverScrollableScrollPhysics(),
-        padding: EdgeInsets.zero,
-        shrinkWrap: true,
-        itemCount: _rounds.length,
-        separatorBuilder: (_, _) => gapH12,
-        itemBuilder: (context, index) {
-          final round = _rounds[index];
-          return EventSuccessRotationOverrideRoundSection(
-            round: round,
-            participantUids: _participantUids,
-            participantLabel: _participantLabel,
-            onChanged: () => setState(() {}),
-            onAddPair: () => setState(() => _addPair(round)),
-            onRemovePair: (pair) => setState(() => round.pairings.remove(pair)),
-          );
-        },
+      child: CatchStack(
+        children: [
+          for (final round in _rounds)
+            EventSuccessRotationOverrideRoundSection(
+              round: round,
+              participantUids: _participantUids,
+              participantLabel: _participantLabel,
+              onChanged: () => setState(() {}),
+              onAddPair: () => setState(() => _addPair(round)),
+              onRemovePair: (pair) =>
+                  setState(() => round.pairings.remove(pair)),
+            ),
+        ],
       ),
     );
   }
