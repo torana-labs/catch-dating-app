@@ -20,8 +20,8 @@
 }
 
 .legend::before {
-  inline-size: var(--catch-space-s2);
-  block-size: var(--catch-space-s2);
+  inline-size: 0.75em;
+  aspect-ratio: 1;
   border: var(--catch-stroke-emphasis) solid var(--catch-accent, var(--catch-theme-accent));
   border-radius: var(--catch-radius-xs);
   content: "";
