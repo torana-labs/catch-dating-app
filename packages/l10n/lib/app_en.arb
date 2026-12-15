@@ -3136,20 +3136,6 @@
     "x-owner": "product",
     "x-surface": "dashboard.presentation.your_plans"
   },
-  "dashboardPlansBookedMark": "●",
-  "@dashboardPlansBookedMark": {
-    "description": "Mark on a Your plans day with a booking.",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "dashboard.presentation.your_plans"
-  },
-  "dashboardPlansSavedMark": "○",
-  "@dashboardPlansSavedMark": {
-    "description": "Mark on a Your plans day with a saved event.",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "dashboard.presentation.your_plans"
-  },
   "dashboardPlansNightsOut": "{count, plural, =1{1 night out since {month}} other{{count} nights out since {month}}}",
   "@dashboardPlansNightsOut": {
     "description": "Your plans tile: how many events the guest went to since their first.",
@@ -3680,48 +3666,6 @@
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "event_success.presentation.event_success_structure_config_editor"
-  },
-  "eventsCalendarScreenLabelCalendarDateHeaderDrag": "Calendar date header. Drag up to collapse the month.",
-  "@eventsCalendarScreenLabelCalendarDateHeaderDrag": {
-    "description": "Product copy used by lib/events/presentation/calendar/calendar_screen.dart (label).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "events.presentation.calendar.calendar_screen"
-  },
-  "eventsCalendarScreenLabelCalendarDateHeaderDrag0f5be6": "Calendar date header. Drag down to expand the month.",
-  "@eventsCalendarScreenLabelCalendarDateHeaderDrag0f5be6": {
-    "description": "Product copy used by lib/events/presentation/calendar/calendar_screen.dart (label).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "events.presentation.calendar.calendar_screen"
-  },
-  "eventsCalendarScreenLabelToday": "Today",
-  "@eventsCalendarScreenLabelToday": {
-    "description": "Product copy used by lib/events/presentation/calendar/calendar_screen.dart (label).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "events.presentation.calendar.calendar_screen"
-  },
-  "eventsCalendarScreenLabelPlanned": "Planned",
-  "@eventsCalendarScreenLabelPlanned": {
-    "description": "Product copy used by lib/events/presentation/calendar/calendar_screen.dart (label).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "events.presentation.calendar.calendar_screen"
-  },
-  "eventsCalendarScreenLabelDistance": "Distance",
-  "@eventsCalendarScreenLabelDistance": {
-    "description": "Product copy used by lib/events/presentation/calendar/calendar_screen.dart (label).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "events.presentation.calendar.calendar_screen"
-  },
-  "eventsCalendarScreenLabelNext": "Next",
-  "@eventsCalendarScreenLabelNext": {
-    "description": "Product copy used by lib/events/presentation/calendar/calendar_screen.dart (label).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "events.presentation.calendar.calendar_screen"
   },
   "eventsEventLocationMapBodyScreenLabelGetDirections": "Get directions",
   "@eventsEventLocationMapBodyScreenLabelGetDirections": {
@@ -12041,41 +11985,6 @@
     "x-owner": "product",
     "x-surface": "hosts.presentation.event_management.create.create_event_policy_state"
   },
-  "eventsCalendarScreenStateTitleNoPlannedEventsYet": "No planned events yet",
-  "@eventsCalendarScreenStateTitleNoPlannedEventsYet": {
-    "description": "Product copy used by lib/events/presentation/calendar/calendar_screen_state.dart (title).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "events.presentation.calendar.calendar_screen_state"
-  },
-  "eventsCalendarScreenStateBodyEventsYouBookOr": "Events you book or save will show up here by day and time.",
-  "@eventsCalendarScreenStateBodyEventsYouBookOr": {
-    "description": "Product copy used by lib/events/presentation/calendar/calendar_screen_state.dart (body).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "events.presentation.calendar.calendar_screen_state"
-  },
-  "eventsCalendarScreenStateBadgelabelCancelled": "CANCELLED",
-  "@eventsCalendarScreenStateBadgelabelCancelled": {
-    "description": "Product copy used by lib/events/presentation/calendar/calendar_screen_state.dart (badgeLabel).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "events.presentation.calendar.calendar_screen_state"
-  },
-  "eventsCalendarScreenStateBadgelabelSaved": "SAVED",
-  "@eventsCalendarScreenStateBadgelabelSaved": {
-    "description": "Product copy used by lib/events/presentation/calendar/calendar_screen_state.dart (badgeLabel).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "events.presentation.calendar.calendar_screen_state"
-  },
-  "eventsCalendarScreenStateBadgelabelJoined": "JOINED",
-  "@eventsCalendarScreenStateBadgelabelJoined": {
-    "description": "Product copy used by lib/events/presentation/calendar/calendar_screen_state.dart (badgeLabel).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "events.presentation.calendar.calendar_screen_state"
-  },
   "hostsHostHomeScreenStateTitleReviewWaitlist": "Review waitlist",
   "@hostsHostHomeScreenStateTitleReviewWaitlist": {
     "description": "Product copy used by lib/hosts/presentation/host_home_screen_state.dart (title).",
@@ -13156,78 +13065,6 @@
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "event_success.presentation.live_reveal_parts.event_success_live_reveal_widgets"
-  },
-  "eventsCalendarScreenVisiblecopyCalendarAgendaDayDatekey": "calendar-agenda-day-{dateKey}",
-  "@eventsCalendarScreenVisiblecopyCalendarAgendaDayDatekey": {
-    "description": "Product copy used by lib/events/presentation/calendar/calendar_screen.dart (visibleCopy).",
-    "placeholders": {
-      "dateKey": {}
-    },
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "events.presentation.calendar.calendar_screen"
-  },
-  "eventsCalendarScreenVisiblecopyLength": "{length}",
-  "@eventsCalendarScreenVisiblecopyLength": {
-    "description": "Product copy used by lib/events/presentation/calendar/calendar_screen.dart (visibleCopy).",
-    "placeholders": {
-      "length": {}
-    },
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "events.presentation.calendar.calendar_screen"
-  },
-  "eventsCalendarScreenVisiblecopyRoundKm": "{round} km",
-  "@eventsCalendarScreenVisiblecopyRoundKm": {
-    "description": "Product copy used by lib/events/presentation/calendar/calendar_screen.dart (visibleCopy).",
-    "placeholders": {
-      "round": {}
-    },
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "events.presentation.calendar.calendar_screen"
-  },
-  "eventsCalendarScreenVisiblecopyNone": "None",
-  "@eventsCalendarScreenVisiblecopyNone": {
-    "description": "Product copy used by lib/events/presentation/calendar/calendar_screen.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "events.presentation.calendar.calendar_screen"
-  },
-  "eventsCalendarScreenVisiblecopyS": "S",
-  "@eventsCalendarScreenVisiblecopyS": {
-    "description": "Product copy used by lib/events/presentation/calendar/calendar_screen.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "events.presentation.calendar.calendar_screen"
-  },
-  "eventsCalendarScreenVisiblecopyM": "M",
-  "@eventsCalendarScreenVisiblecopyM": {
-    "description": "Product copy used by lib/events/presentation/calendar/calendar_screen.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "events.presentation.calendar.calendar_screen"
-  },
-  "eventsCalendarScreenVisiblecopyT": "T",
-  "@eventsCalendarScreenVisiblecopyT": {
-    "description": "Product copy used by lib/events/presentation/calendar/calendar_screen.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "events.presentation.calendar.calendar_screen"
-  },
-  "eventsCalendarScreenVisiblecopyW": "W",
-  "@eventsCalendarScreenVisiblecopyW": {
-    "description": "Product copy used by lib/events/presentation/calendar/calendar_screen.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "events.presentation.calendar.calendar_screen"
-  },
-  "eventsCalendarScreenVisiblecopyF": "F",
-  "@eventsCalendarScreenVisiblecopyF": {
-    "description": "Product copy used by lib/events/presentation/calendar/calendar_screen.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "events.presentation.calendar.calendar_screen"
   },
   "eventsEventDetailScreenVisiblecopyEventidInvitelinkid": "{eventId}:{inviteLinkId}",
   "@eventsEventDetailScreenVisiblecopyEventidInvitelinkid": {
@@ -28430,6 +28267,24 @@
   "@eventsSavedFree": {"description": "Saved: price of a free event.", "x-audience": "consumer", "x-owner": "product", "x-surface": "events.presentation"},
   "eventsSavedPrivate": "Nobody sees what you save.",
   "@eventsSavedPrivate": {"description": "Saved: closing line on who can see saves.", "x-audience": "consumer", "x-owner": "product", "x-surface": "events.presentation"},
+  "dashboardPlansTwoWeeks": "2 weeks",
+  "@dashboardPlansTwoWeeks": {"description": "Your plans: switch option that shows this week and next as the day strip.", "x-audience": "consumer", "x-owner": "product", "x-surface": "dashboard.presentation"},
+  "dashboardPlansMonth": "Month",
+  "@dashboardPlansMonth": {"description": "Your plans: switch option that shows the whole month.", "x-audience": "consumer", "x-owner": "product", "x-surface": "dashboard.presentation"},
+  "dashboardPlansToday": "Today",
+  "@dashboardPlansToday": {"description": "Your plans top bar: action that picks today.", "x-audience": "consumer", "x-owner": "product", "x-surface": "dashboard.presentation"},
+  "dashboardPlansCancelled": "Cancelled",
+  "@dashboardPlansCancelled": {"description": "Your plans: added to a booking's line when the organiser cancelled it.", "x-audience": "consumer", "x-owner": "product", "x-surface": "dashboard.presentation"},
+  "dashboardPlansPlanned": "{count} planned",
+  "@dashboardPlansPlanned": {"description": "Your plans: how many coming plans there are, booked or saved.", "x-audience": "consumer", "x-owner": "product", "x-surface": "dashboard.presentation", "placeholders": {"count": {"type": "int"}}},
+  "dashboardPlansRunKm": "{distance} of running",
+  "@dashboardPlansRunKm": {"description": "Your plans: total distance of the coming runs; distance is already formatted, like 12km.", "x-audience": "consumer", "x-owner": "product", "x-surface": "dashboard.presentation", "placeholders": {"distance": {"type": "String"}}},
+  "dashboardPlansNext": "next {when}",
+  "@dashboardPlansNext": {"description": "Your plans: when the next booking starts, after the planned count; when reads like Sat 6:00 PM.", "x-audience": "consumer", "x-owner": "product", "x-surface": "dashboard.presentation", "placeholders": {"when": {"type": "String"}}},
+  "dashboardPlansPreviousMonth": "Previous month",
+  "@dashboardPlansPreviousMonth": {"description": "Your plans month view: button that shows the month before.", "x-audience": "consumer", "x-owner": "product", "x-surface": "dashboard.presentation"},
+  "dashboardPlansNextMonth": "Next month",
+  "@dashboardPlansNextMonth": {"description": "Your plans month view: button that shows the month after.", "x-audience": "consumer", "x-owner": "product", "x-surface": "dashboard.presentation"},
   "chatsProfileAction": "Profile",
   "@chatsProfileAction": {"description": "Chat thread top bar: opens the other person's profile.", "x-audience": "consumer", "x-owner": "product", "x-surface": "chats.presentation.chat"},
   "chatsPeopleYouMet": "People you met",

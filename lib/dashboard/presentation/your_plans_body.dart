@@ -8,10 +8,11 @@ import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
 
-/// Your plans in board order: the two-week day strip and its key, the
-/// bookings, the saves not booked yet with the way to every save, and the
-/// guest's nights out so far. Picking a day narrows both lists to it;
-/// picking it again shows everything.
+/// Your plans in board order: the two weeks / month switch, the day strip
+/// (or the whole month) and its key, the bookings, the saves not booked yet
+/// with the way to every save, and the guest's nights out so far with what
+/// is planned. Picking a day narrows both lists to it; picking it again
+/// shows everything. A day gone by with a booking on it shows that booking.
 ///
 /// Expanded windows put the strip and the lists on the left and the nights
 /// out on the right.
@@ -24,6 +25,10 @@ class YourPlansBody extends StatelessWidget {
     required this.onAllSaved,
     this.selectedDay,
     this.organizerNames = const <String, String>{},
+    this.monthView = false,
+    this.onMonthViewChanged,
+    this.month,
+    this.onMonthChanged,
   });
 
   final YourPlansState state;
@@ -35,6 +40,19 @@ class YourPlansBody extends StatelessWidget {
   final VoidCallback onAllSaved;
   final Map<String, String> organizerNames;
 
+  /// Whether the whole month shows in place of the two-week strip.
+  final bool monthView;
+
+  /// Switches between the two weeks and the month; null hides the switch.
+  final ValueChanged<bool>? onMonthViewChanged;
+
+  /// The month the month view shows; null opens on the picked day's month,
+  /// else the next booking's, else this month.
+  final DateTime? month;
+
+  /// Steps the month view a month back or on; null hides the arrows.
+  final ValueChanged<DateTime>? onMonthChanged;
+
   @override
   Widget build(BuildContext context) {
     if (state.status == YourPlansStatus.loading) {
@@ -45,18 +63,78 @@ class YourPlansBody extends StatelessWidget {
     final day = selectedDay;
     bool onDay(GuestEventCard event) =>
         day == null || _sameDay(event.localStartTime, day);
-    final booked = state.booked.where(onDay).toList();
+    final today = state.today;
+    final lookingBack = day != null && today != null && day.isBefore(today);
+    final booked = (lookingBack ? state.history : state.booked)
+        .where(onDay)
+        .toList();
     final saved = state.saved.where(onDay).toList();
 
-    // The two weeks as two rows of seven equal days, then the key to the
-    // marks. A booked day carries a filled mark, a saved one a ring; days
-    // gone by cannot be picked.
+    // The two weeks (or the weeks of the picked day's month) as rows of
+    // seven equal days, then the key to the marks. A booked day carries a
+    // filled mark, a saved one a ring; days gone by with nothing booked
+    // cannot be picked.
     final weekday = DateFormat.E(locale);
-    final days = state.days;
+    final focus = month ?? day ?? state.next?.localStartTime ?? today;
+    final onMonthChanged = this.onMonthChanged;
+    final days = monthView && focus != null
+        ? state.monthDays(focus)
+        : state.days;
+    final onMonthViewChanged = this.onMonthViewChanged;
     final dayStrip = CatchStack(
       key: const ValueKey<String>('your-plans-days'),
       gap: CatchStackGap.g8,
       children: [
+        if (onMonthViewChanged != null)
+          CatchChoiceInput<bool>.segmented(
+            key: const ValueKey<String>('your-plans-range'),
+            options: [
+              CatchOption(value: false, label: l10n.dashboardPlansTwoWeeks),
+              CatchOption(value: true, label: l10n.dashboardPlansMonth),
+            ],
+            selected: monthView,
+            contractExemption:
+                'Switches what Your plans shows; nothing is saved.',
+            onChanged: onMonthViewChanged,
+          ),
+        if (monthView && focus != null)
+          CatchStack(
+            direction: CatchStackDirection.row,
+            justify: CatchStackJustify.between,
+            align: CatchStackAlign.center,
+            children: [
+              Flexible(
+                child: CatchText(
+                  DateFormat.yMMMM(locale).format(focus),
+                  key: const ValueKey<String>('your-plans-month'),
+                  variant: CatchTextVariant.titleRow,
+                ),
+              ),
+              if (onMonthChanged != null)
+                CatchStack(
+                  direction: CatchStackDirection.row,
+                  gap: CatchStackGap.g8,
+                  children: [
+                    CatchIconAction(
+                      key: const ValueKey<String>('your-plans-previous-month'),
+                      tooltip: l10n.dashboardPlansPreviousMonth,
+                      size: GeneratedCatchSizeTokens.controlMd,
+                      onPressed: () =>
+                          onMonthChanged(DateTime(focus.year, focus.month - 1)),
+                      child: CatchIcon(CatchIcons.back),
+                    ),
+                    CatchIconAction(
+                      key: const ValueKey<String>('your-plans-next-month'),
+                      tooltip: l10n.dashboardPlansNextMonth,
+                      size: GeneratedCatchSizeTokens.controlMd,
+                      onPressed: () =>
+                          onMonthChanged(DateTime(focus.year, focus.month + 1)),
+                      child: CatchIcon(CatchIcons.forward),
+                    ),
+                  ],
+                ),
+            ],
+          ),
         for (var start = 0; start < days.length; start += 7)
           CatchStack(
             direction: CatchStackDirection.row,
@@ -71,12 +149,15 @@ class YourPlansBody extends StatelessWidget {
                   variant: CatchChoiceTileVariant.day,
                   contractExemption:
                       'Narrows Your plans to one day; nothing is saved.',
-                  title: '${stripDay.date.day}',
-                  subtitle: weekday.format(stripDay.date),
-                  meta: stripDay.booked
-                      ? l10n.dashboardPlansBookedMark
+                  title: weekday.format(stripDay.date),
+                  subtitle: '${stripDay.date.day}',
+                  trailing: stripDay.booked
+                      ? const CatchMarker(size: CatchMarkerSize.sm)
                       : stripDay.saved
-                      ? l10n.dashboardPlansSavedMark
+                      ? const CatchMarker(
+                          variant: CatchMarkerVariant.ring,
+                          size: CatchMarkerSize.sm,
+                        )
                       : null,
                   selected: day != null && _sameDay(day, stripDay.date),
                   onTap: stripDay.past
@@ -127,6 +208,7 @@ class YourPlansBody extends StatelessWidget {
               meta: [
                 EventFormatters.time(event.localStartTime),
                 ?organizerNames[event.organizerId],
+                if (event.isCancelled) l10n.dashboardPlansCancelled,
               ].join(' · '),
               onTap: () => onOpenEvent(event),
             ),
@@ -166,26 +248,47 @@ class YourPlansBody extends StatelessWidget {
       ),
     ];
 
-    // "14 nights out since July", with the formats the guest went to most.
+    // "14 nights out since July", with the formats the guest went to most,
+    // then what is planned: how many, the kilometres of any runs, and when
+    // the next booking starts. Without nights out the plans lead.
     final nightsOut = state.nightsOut;
-    final Widget? insight = nightsOut == null
+    final next = state.next;
+    final planned = [
+      if (state.planned > 0) l10n.dashboardPlansPlanned(count: state.planned),
+      if (state.runKm > 0)
+        l10n.dashboardPlansRunKm(
+          distance: EventFormatters.distanceKm(state.runKm),
+        ),
+      if (next != null)
+        l10n.dashboardPlansNext(
+          when:
+              '${EventFormatters.shortWeekday(next.localStartTime)} '
+              '${EventFormatters.time(next.localStartTime)}',
+        ),
+    ].join(' · ');
+    final Widget? insight = nightsOut == null && planned.isEmpty
         ? null
         : CatchSurface(
             key: const ValueKey<String>('your-plans-nights-out'),
             padding: CatchSurfacePadding.sm,
             child: CatchIndexRow(
               icon: CatchIcons.insights,
-              title: l10n.dashboardPlansNightsOut(
-                count: nightsOut.count,
-                month: DateFormat.MMMM(locale).format(nightsOut.since),
-              ),
-              subtitle: [
-                for (final format in nightsOut.formats.take(3))
-                  l10n.dashboardPlansFormatCount(
-                    format: format.label,
-                    count: format.count,
-                  ),
-              ].join(' · '),
+              title: nightsOut == null
+                  ? planned
+                  : l10n.dashboardPlansNightsOut(
+                      count: nightsOut.count,
+                      month: DateFormat.MMMM(locale).format(nightsOut.since),
+                    ),
+              subtitle: nightsOut == null
+                  ? null
+                  : [
+                      for (final format in nightsOut.formats.take(3))
+                        l10n.dashboardPlansFormatCount(
+                          format: format.label,
+                          count: format.count,
+                        ),
+                    ].join(' · '),
+              meta: nightsOut == null || planned.isEmpty ? null : planned,
               titleMaxLines: 2,
               onTap: null,
             ),
