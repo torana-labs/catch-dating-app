@@ -16,13 +16,12 @@ import 'package:catch_dating_app/hosts/programmes/staff/staff_jobs_state.dart';
 import 'package:catch_dating_app/hosts/programmes/staff/staff_lead_body.dart';
 import 'package:catch_dating_app/hosts/programmes/staff/staff_lead_state.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_test_support/hosts/programmes/staff_fixtures.dart';
+import 'package:catch_test_support/hosts/programmes/staff_live_fixtures.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import 'staff_fixtures.dart';
-import 'staff_live_fixtures.dart';
 
 Future<void> _pump(
   WidgetTester tester,

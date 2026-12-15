@@ -4,10 +4,9 @@ import 'dart:ui' as ui;
 import 'package:catch_dating_app/contexts/profiles/domain/form_profile.dart';
 import 'package:catch_dating_app/contexts/profiles/domain/photo_upload_state.dart';
 import 'package:catch_dating_app/user_profile/presentation/form_profiles_controller.dart';
-import 'package:catch_dating_app/user_profile/presentation/profile_screen.dart';
+import 'package:catch_dating_app/user_profile/presentation/form_profiles_screen.dart';
 import 'package:catch_dating_app/user_profile/presentation/self_profile_screen_state.dart';
 import 'package:catch_dating_app/user_profile/presentation/self_profile_screen_state_provider.dart';
-import 'package:catch_dating_app/user_profile/presentation/widgets/profile_sliver_header.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/catch_test_fonts.dart';
@@ -85,7 +84,7 @@ void main() {
                     ).copyWith(textScaler: TextScaler.linear(scale)),
                     child: child!,
                   ),
-                  home: const ProfileScreen(initialTab: SelfProfileTab.forms),
+                  home: const FormProfilesScreen(),
                 ),
               ),
             ),

@@ -4,8 +4,8 @@ import 'package:catch_dating_app/contexts/organizers/domain/organizer.dart';
 import 'package:catch_dating_app/contexts/organizers/domain/organizer_authority.dart';
 import 'package:catch_dating_app/organizers/presentation/detail/organizer_detail_read_only_preview.dart';
 import 'package:catch_dating_app/pages/organizer/organizer_detail_view_model.dart';
-import 'package:catch_dating_app/pages/organizer/widgets/organizer_detail_body.dart';
-import 'package:catch_dating_app/pages/organizer/widgets/organizer_host_section.dart';
+import 'package:catch_dating_app/pages/organizer/widgets/organizer_identity_section.dart';
+import 'package:catch_dating_app/pages/organizer/widgets/organizer_rail_section.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/organizers_test_helpers.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -25,10 +25,7 @@ void main() {
       viewModel: const AsyncLoading(),
     );
 
-    expect(
-      find.byKey(const ValueKey('club-detail-hero-module')),
-      findsOneWidget,
-    );
+    expect(find.byType(OrganizerIdentitySection), findsOneWidget);
     expect(find.text(organizer.description), findsOneWidget);
     expect(find.byType(SliverIgnorePointer), findsOneWidget);
   });
@@ -49,7 +46,7 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('Reload organizer'), findsOneWidget);
-    expect(find.byKey(const ValueKey('club-detail-hero-module')), findsNothing);
+    expect(find.byType(OrganizerIdentitySection), findsNothing);
   });
 
   testWidgets('missing preview uses the consumer not-found state', (
@@ -64,7 +61,7 @@ void main() {
     );
 
     expect(find.text('Organizer not found'), findsOneWidget);
-    expect(find.byKey(const ValueKey('club-detail-hero-module')), findsNothing);
+    expect(find.byType(OrganizerIdentitySection), findsNothing);
   });
 
   testWidgets('loaded preview renders canonical content behind one boundary', (
@@ -90,27 +87,26 @@ void main() {
       viewModel: AsyncData(viewModel),
     );
 
-    expect(
-      find.byKey(const ValueKey('club-detail-hero-module')),
-      findsOneWidget,
-    );
+    expect(find.byType(OrganizerIdentitySection), findsOneWidget);
     expect(find.text('A consumer-facing club description.'), findsOneWidget);
     expect(find.byType(SliverIgnorePointer), findsOneWidget);
     expect(find.byTooltip('Back'), findsNothing);
-    expect(find.byTooltip('Share club'), findsNothing);
+    expect(find.byTooltip('Share'), findsNothing);
     expect(find.text('HOSTED'), findsNothing);
 
     final semantics = tester.ensureSemantics();
     try {
       final nextRunSemantics = tester.getSemantics(
-        find.byType(OrganizerNextRunBanner),
+        find.byType(OrganizerNextUpSection),
       );
       expect(nextRunSemantics.flagsCollection.isButton, isFalse);
       expect(
         nextRunSemantics.getSemanticsData().hasAction(SemanticsAction.tap),
         isFalse,
       );
-      final hostSemantics = tester.getSemantics(find.byType(OrganizerHostRow));
+      final hostSemantics = tester.getSemantics(
+        find.byKey(const ValueKey<String>('organizer-host-host-1')),
+      );
       expect(hostSemantics.flagsCollection.isButton, isFalse);
       expect(
         hostSemantics.getSemanticsData().hasAction(SemanticsAction.tap),
@@ -155,8 +151,7 @@ void main() {
       );
 
       expect(find.text('Source backed'), findsOneWidget);
-      expect(find.text('Your hosts'), findsNothing);
-      expect(find.byType(OrganizerHostRow), findsNothing);
+      expect(find.text('Who runs it'), findsNothing);
     },
   );
 
@@ -188,7 +183,7 @@ void main() {
       viewModel: AsyncData(viewModel),
     );
 
-    expect(find.text('Owner verified'), findsOneWidget);
+    expect(find.bySemanticsLabel('Verified organiser'), findsOneWidget);
   });
 }
 

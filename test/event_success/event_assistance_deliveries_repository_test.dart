@@ -5,13 +5,13 @@ import 'package:catch_dating_app/contexts/live/domain/event_assistance_delivery.
 import 'package:catch_dating_app/contexts/live/domain/event_assistance_delivery_change.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/errors/app_exception.dart';
+import 'package:catch_test_support/event_success/event_assistance_deliveries_fixtures.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:fake_async/fake_async.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'event_assistance_deliveries_fixtures.dart';
 import 'event_assistance_participation_fixtures.dart';
 
 void main() {

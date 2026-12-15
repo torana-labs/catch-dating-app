@@ -1,8 +1,7 @@
 import 'package:catch_dating_app/hosts/organizer/event_policy_body.dart';
+import 'package:catch_test_support/hosts/organizer/organizer_fixtures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import 'organizer_fixtures.dart';
 
 void main() {
   testWidgets('a manager reads the city, timezone, activity, admission, ages '

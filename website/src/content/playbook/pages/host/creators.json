@@ -30,7 +30,7 @@
         }
       ],
       "aside": {"label": "Hosting for a brand? See {{brand.name}} for brands", "to": {"route": "host_brands"}},
-      "fragments": ["guest-follow-host-followers", "guest-follow-host-follow"],
+      "fragments": ["guest-follow-host-followers"],
       "media": {"kind": "capture", "slot": "guest-follow-host"}
     },
     {

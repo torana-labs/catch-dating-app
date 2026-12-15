@@ -6,11 +6,11 @@
       ],
       "file": "lib/pages/organizer/organizer_detail_screen.dart",
       "symbol": "OrganizerDetailScreen",
-      "family": "media-hero",
-      "expression": "CatchScaffold.workspace",
+      "family": "pushed-route",
+      "expression": "CatchScreen",
       "bodyGeometry": "mixed",
-      "topEdge": "body-owned"
+      "topEdge": "route-chrome"
     }
   ],
-  "reason": "Club Detail owns a collapsing media hero and mixed edge-to-edge content."
+  "reason": "Organiser Detail is a pushed route on CatchScreen: a back-and-Share top bar over the page, which bleeds its cover to the edges on phones."
 }

@@ -81,6 +81,25 @@ test("a test-only group cannot strand an importer, import a root test that stays
   assert.match(messages, /forms_captures\.dart moves to apps\/host\/test\/forms\/forms_captures\.dart but imports test\/support\/pump\.dart, which stays in the root package/u);
 });
 
+test("a helper moving into a shared package cannot import a test file that stays behind", () => {
+  const root = fixtureRepo({
+    "tool/architecture/context_map.json": mapSource([
+      {path: "lib/hosts/", layer: "app"},
+      {path: "test/hosts/forms/forms_captures.dart", layer: "app",
+        moveTo: "packages/catch_test_support/lib/hosts/forms/forms_captures.dart", group: "test-support"},
+    ]),
+    "packages/catch_test_support/pubspec.yaml": "name: catch_test_support\n",
+    "test/hosts/forms/forms_captures.dart": "import 'forms_fixtures.dart';\n",
+    "test/hosts/forms/forms_fixtures.dart": "final formsList = [];\n",
+  });
+  const {plan} = planFor(root, "test-support");
+  assert.deepEqual(plan.errors.map((error) => `${error.kind} ${error.file}`), [
+    "testClosure test/hosts/forms/forms_captures.dart",
+  ]);
+  assert.match(plan.errors[0].message,
+    /moves to packages\/catch_test_support\/lib\/hosts\/forms\/forms_captures\.dart but imports test\/hosts\/forms\/forms_fixtures\.dart, which is a test file a package cannot import/u);
+});
+
 test("a golden test moved by a test-only group takes its baselines along", () => {
   const root = fixtureRepo({
     "tool/architecture/context_map.json": mapSource([

@@ -4783,7 +4783,7 @@ Reference files:
 
 - `packages/catch_ui/lib/src/components/catch_poster.dart`
 - `packages/catch_ui/lib/src/components/catch_polaroid.dart`
-- `lib/pages/organizer/widgets/organizer_hero_top_bar.dart`
+- `lib/explore/presentation/widgets/organizer_card.dart`
 - `lib/swipes/shared/profile_surface/profile_body.dart`
 - `design/components/catch.components.json`
 - `widgetbook/lib/organizers/catalog/poster.dart`
@@ -4796,24 +4796,30 @@ Feature widgets provide typed display copy, media, overlays, and callbacks;
 the canonical material owns shape, layout variants, treatment, and spacing.
 Do not duplicate a poster or polaroid canvas inside a screen.
 
-The Organizer Detail reference composition is:
+The Explore organiser card reference composition is:
 
 ```dart
-child: CatchPoster(
-  media: OrganizerCover(
-    club: club,
-    semanticLabel: context.l10n
-        .organizersOrganizerHeroAppBarSemanticlabelNameCoverPhoto(
-          name: club.name,
+final card = CatchPoster(
+  onTap: onTap,
+  media: OrganizerCover(organizer: organizer),
+  mediaOverlay: Stack(
+    children: [
+      Positioned(
+        top: CatchSpacing.s3,
+        left: CatchSpacing.s3,
+        child: OrganizerAuthorityBadge(
+          state: organizer.organizerAuthority.trustState,
         ),
+      ),
+      // the follower count badge sits top right
+    ],
   ),
-  kicker: kickerLabel,
-  title: club.name,
-  meta: locationLabel,
-  titleMaxLines: 2,
-  showArrow: false,
-),
+  // ...
+);
 ```
+
+The organiser page itself follows the website's page model instead of a
+poster: see `lib/pages/organizer/widgets/organizer_detail_body.dart`.
 
 The shared Profile reference composition is:
 
