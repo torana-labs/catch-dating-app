@@ -11,6 +11,7 @@ import 'package:catch_dating_app/contexts/profiles/profiles.dart'
 import 'package:catch_dating_app/pages/onboarding/onboarding_controller.dart';
 import 'package:catch_dating_app/pages/onboarding/onboarding_profile_draft.dart';
 import 'package:catch_dating_app/pages/onboarding/onboarding_step.dart';
+import 'package:catch_dating_app/pages/onboarding/setup_preferences.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
 import 'package:catch_test_support/onboarding_test_helpers.dart';
@@ -195,7 +196,7 @@ void main() {
         expect(
           container.read(onboardingControllerProvider),
           const OnboardingData(
-            step: OnboardingStep.nameDob,
+            step: OnboardingStep.you,
             phoneVerified: true,
             profileDraft: OnboardingProfileDraft(phoneNumber: '9876543210'),
           ),
@@ -300,7 +301,7 @@ void main() {
           ..currentUserValue = TestUser(uid: 'runner-1');
         final draftRepository = FakeOnboardingDraftRepository()
           ..draft = OnboardingDraft(
-            step: OnboardingStep.genderInterest.index,
+            step: OnboardingStep.about.index,
             firstName: 'Asha',
             lastName: 'Runner',
             dateOfBirth: DateTime(1997, 4, 15),
@@ -336,7 +337,7 @@ void main() {
     );
 
     test(
-      'clamps old social-step drafts to the booking identity flow',
+      'starts setup again when an old draft sat on a completion gate',
       () async {
         final repository = FakeAuthRepository()
           ..currentUserValue = TestUser(
@@ -372,7 +373,7 @@ void main() {
 
         expect(
           container.read(onboardingControllerProvider).step,
-          OnboardingStep.nameDob,
+          OnboardingStep.you,
         );
         expect(container.read(onboardingControllerProvider).firstName, 'Asha');
       },
@@ -421,7 +422,7 @@ void main() {
             gender: Gender.woman,
             interestedInGenders: const [Gender.man],
           )
-          ..goToStep(OnboardingStep.genderInterest);
+          ..goToStep(OnboardingStep.about);
 
         final firstRequest = notifier.saveProfile();
         await flushTestEventQueue();
@@ -430,7 +431,7 @@ void main() {
             gender: Gender.man,
             interestedInGenders: const [Gender.woman],
           )
-          ..goToStep(OnboardingStep.nameDob);
+          ..goToStep(OnboardingStep.you);
         final duplicateRequest = notifier.saveProfile();
 
         expect(identical(firstRequest, duplicateRequest), isTrue);
@@ -441,7 +442,7 @@ void main() {
         );
         expect(
           container.read(onboardingControllerProvider).step,
-          OnboardingStep.genderInterest,
+          OnboardingStep.about,
         );
 
         userProfileRepository.gate.complete();
@@ -527,7 +528,7 @@ void main() {
           gender: Gender.woman,
           interestedInGenders: const [Gender.man],
         );
-        notifier.goToStep(OnboardingStep.genderInterest);
+        notifier.goToStep(OnboardingStep.about);
 
         await notifier.saveProfile();
 
@@ -543,7 +544,7 @@ void main() {
         expect(userProfileRepository.lastSavedUser!.profileComplete, isFalse);
         expect(
           container.read(onboardingControllerProvider).step,
-          OnboardingStep.genderInterest,
+          OnboardingStep.about,
         );
         expect(draftRepository.draft, isNull);
       },
@@ -636,13 +637,13 @@ void main() {
             gender: Gender.woman,
             interestedInGenders: const [Gender.man],
           )
-          ..goToStep(OnboardingStep.genderInterest);
+          ..goToStep(OnboardingStep.about);
 
         await expectLater(notifier.saveProfile(), throwsA(isA<StateError>()));
 
         expect(
           container.read(onboardingControllerProvider).step,
-          OnboardingStep.genderInterest,
+          OnboardingStep.about,
         );
         expect(draftRepository.draft, isNull);
       },
@@ -842,6 +843,148 @@ void main() {
       expect(userProfileRepository.lastSavedUser, isNotNull);
       expect(userProfileRepository.lastSavedUser!.profileComplete, isTrue);
       expect(userProfileRepository.lastSavedUser!.profilePrompts, prompts);
+    });
+  });
+
+  group('setup', () {
+    Future<(ProviderContainer, FakeOnboardingUserProfileRepository)> setup({
+      OnboardingDraft? draft,
+    }) async {
+      final auth = FakeAuthRepository()
+        ..currentUserValue = TestUser(
+          uid: 'runner-1',
+          phoneNumber: '+919876543210',
+        );
+      final profiles = FakeOnboardingUserProfileRepository();
+      final drafts = FakeOnboardingDraftRepository()..draft = draft;
+      final container = createOnboardingTestContainer(
+        overrides: [
+          authRepositoryProvider.overrideWithValue(auth),
+          userProfileRepositoryProvider.overrideWith((ref) => profiles),
+          uidProvider.overrideWith((ref) => Stream.value('runner-1')),
+          watchUserProfileProvider.overrideWith((ref) => Stream.value(null)),
+          onboardingDraftRepositoryProvider.overrideWithValue(drafts),
+        ],
+      );
+      addTearDown(auth.dispose);
+      addTearDown(container.dispose);
+      await primeOnboardingAsyncProviders(container);
+      await container.read(onboardingControllerProvider.notifier).initStep();
+      return (container, profiles);
+    }
+
+    test(
+      'walks the four steps and writes the profile once, at the end',
+      () async {
+        final (container, profiles) = await setup();
+        final notifier = container.read(onboardingControllerProvider.notifier);
+        expect(
+          container.read(onboardingControllerProvider).step,
+          OnboardingStep.you,
+        );
+
+        notifier.advanceToAbout(
+          firstName: 'Asha',
+          lastName: 'Rao',
+          dateOfBirth: DateTime(1997, 4, 15),
+        );
+        expect(
+          container.read(onboardingControllerProvider).step,
+          OnboardingStep.about,
+        );
+        notifier.advanceToLikes(
+          gender: Gender.woman,
+          interestedInGenders: const [Gender.woman, Gender.man],
+          aboutYou: '  Quiz nights and long suppers.  ',
+          instagramHandle: 'asha.example',
+        );
+        expect(
+          container.read(onboardingControllerProvider).step,
+          OnboardingStep.likes,
+        );
+        notifier.advanceToCity(
+          formats: const [SetupFormat.quizzes],
+          freeTimes: const [SetupFreeTime.weekdayEvenings],
+        );
+        final data = container.read(onboardingControllerProvider);
+        expect(data.step, OnboardingStep.city);
+        expect(data.profileDraft.formats, [SetupFormat.quizzes]);
+        expect(profiles.lastSavedUser, isNull);
+
+        notifier
+          ..setCity('in-mh-mumbai')
+          ..setFollowedOrganizerUpdates(true);
+        await notifier.saveProfile();
+
+        final saved = profiles.lastSavedUser!;
+        expect(saved.name, 'Asha Rao');
+        expect(saved.phoneNumber, '+919876543210');
+        expect(saved.dateOfBirth, DateTime(1997, 4, 15));
+        expect(saved.gender, Gender.woman);
+        expect(saved.interestedInGenders, [Gender.woman, Gender.man]);
+        expect(saved.instagramHandle, 'asha.example');
+        expect(
+          saved.profilePrompts.single.answer,
+          'Quiz nights and long suppers.',
+        );
+        expect(
+          saved.profilePrompts.single.promptId,
+          OnboardingController.setupAboutPromptId,
+        );
+        expect(saved.city, 'in-mh-mumbai');
+        expect(saved.prefsEventReminders, isTrue);
+        expect(saved.prefsOrganizerUpdates, isTrue);
+        expect(saved.profileComplete, isFalse);
+      },
+    );
+
+    test('an empty about answer saves no prompt', () async {
+      final (container, _) = await setup();
+      container.read(onboardingControllerProvider.notifier).setAboutYou('   ');
+      expect(
+        container.read(onboardingControllerProvider).profilePrompts,
+        isEmpty,
+      );
+    });
+
+    for (final (stored, expected) in [
+      (1, OnboardingStep.you),
+      (2, OnboardingStep.about),
+      (3, OnboardingStep.about),
+    ]) {
+      test(
+        'a version 2 draft at step $stored resumes at ${expected.name}',
+        () async {
+          final (container, _) = await setup(
+            draft: OnboardingDraft(
+              step: stored,
+              draftVersion: 2,
+              firstName: 'Asha',
+              phoneNumber: '9876543210',
+            ),
+          );
+          expect(container.read(onboardingControllerProvider).step, expected);
+          expect(
+            container.read(onboardingControllerProvider).firstName,
+            'Asha',
+          );
+        },
+      );
+    }
+
+    test('a version 3 draft resumes on the city step', () async {
+      final (container, _) = await setup(
+        draft: OnboardingDraft(
+          step: OnboardingStep.city.index,
+          draftVersion: 3,
+          firstName: 'Asha',
+          phoneNumber: '9876543210',
+        ),
+      );
+      expect(
+        container.read(onboardingControllerProvider).step,
+        OnboardingStep.city,
+      );
     });
   });
 }

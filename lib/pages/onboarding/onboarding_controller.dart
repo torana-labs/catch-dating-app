@@ -12,9 +12,10 @@ import 'package:catch_dating_app/contexts/profiles/domain/profile_validation.dar
 import 'package:catch_dating_app/contexts/profiles/domain/user_profile.dart';
 import 'package:catch_dating_app/contexts/profiles/profiles.dart'
     show UpdateUserProfilePatch;
+import 'package:catch_dating_app/pages/onboarding/onboarding_draft_resume.dart';
 import 'package:catch_dating_app/pages/onboarding/onboarding_profile_draft.dart';
 import 'package:catch_dating_app/pages/onboarding/onboarding_step.dart';
-import 'package:catch_kernel/country_markets.dart';
+import 'package:catch_dating_app/pages/onboarding/setup_preferences.dart';
 import 'package:catch_platform/analytics/app_analytics.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/errors/backend_error_util.dart';
@@ -66,14 +67,19 @@ abstract class OnboardingData with _$OnboardingData {
 @riverpod
 class OnboardingController extends _$OnboardingController {
   static const welcomeStep = OnboardingStep.welcome;
-  static const nameDobStep = OnboardingStep.nameDob;
-  static const genderInterestStep = OnboardingStep.genderInterest;
-  static const instagramStep = OnboardingStep.instagram;
+  static const youStep = OnboardingStep.you;
+  static const aboutStep = OnboardingStep.about;
+  static const likesStep = OnboardingStep.likes;
+  static const cityStep = OnboardingStep.city;
   static const photosStep = OnboardingStep.photos;
   static const promptsStep = OnboardingStep.prompts;
   static const runningPrefsStep = OnboardingStep.runningPrefs;
 
   static final saveProfileMutation = Mutation<void>();
+
+  /// The prompt setup's About step answers.
+  static const setupAboutPromptId = profilePromptPerfectEventId;
+
   static final completeMutation = Mutation<void>();
 
   Future<void>? _saveProfileInFlight;
@@ -126,7 +132,7 @@ class OnboardingController extends _$OnboardingController {
         state.copyWith(
           step: OnboardingStep.runningPrefs,
           phoneVerified: true,
-          profileDraft: _profileDraftFromUserProfile(userProfile),
+          profileDraft: _draftFromProfile(userProfile),
         ),
       );
       return;
@@ -142,7 +148,7 @@ class OnboardingController extends _$OnboardingController {
             eventRequirements: eventRequirements,
           ),
           phoneVerified: true,
-          profileDraft: _profileDraftFromUserProfile(userProfile),
+          profileDraft: _draftFromProfile(userProfile),
         ),
       );
       return;
@@ -158,7 +164,7 @@ class OnboardingController extends _$OnboardingController {
         return;
       }
 
-      final migratedStepIndex = _migrateDraftStep(
+      final migratedStepIndex = migrateOnboardingDraftStep(
         draft.step,
         draft.draftVersion,
       );
@@ -168,11 +174,11 @@ class OnboardingController extends _$OnboardingController {
             ? OnboardingStep.runningPrefs
             : profileCompletionOnly
             ? draftStep
-            : _bookingIdentityStepForDraft(draftStep);
+            : setupStepForDraft(draftStep);
         _setStateIfChanged(
           state.copyWith(
             step: entryStep,
-            phoneVerified: entryStep.index >= OnboardingStep.nameDob.index,
+            phoneVerified: entryStep.index >= OnboardingStep.you.index,
             profileDraft: state.profileDraft.copyWith(
               firstName: draft.firstName,
               lastName: draft.lastName,
@@ -200,17 +206,20 @@ class OnboardingController extends _$OnboardingController {
         return;
       }
 
-      if (state.step.index > OnboardingStep.nameDob.index) {
+      if (state.step.index > OnboardingStep.you.index) {
         return;
       }
 
-      final dialCode = _dialCodeFromPhoneNumber(phoneNumber);
+      final dialCode = dialCodeFromPhoneNumber(
+        phoneNumber,
+        fallback: state.countryCode,
+      );
       _setStateIfChanged(
         state.copyWith(
-          step: OnboardingStep.nameDob,
+          step: OnboardingStep.you,
           phoneVerified: true,
           profileDraft: state.profileDraft.copyWith(
-            phoneNumber: _stripCountryCode(phoneNumber, dialCode),
+            phoneNumber: stripCountryCode(phoneNumber, dialCode),
             countryCode: dialCode,
           ),
         ),
@@ -221,9 +230,9 @@ class OnboardingController extends _$OnboardingController {
     if (!userProfile.hasBookingReadyIdentityOn(today)) {
       _setStateIfChanged(
         state.copyWith(
-          step: OnboardingStep.nameDob,
+          step: OnboardingStep.you,
           phoneVerified: _authPhoneNumber.isNotEmpty,
-          profileDraft: _profileDraftFromUserProfile(userProfile),
+          profileDraft: _draftFromProfile(userProfile),
         ),
       );
     }
@@ -291,34 +300,94 @@ class OnboardingController extends _$OnboardingController {
     );
   }
 
-  void advanceToGenderInterest({
+  /// The one prompt setup asks on its About step; empty clears it.
+  void setAboutYou(String answer) {
+    final trimmed = answer.trim();
+    setProfilePrompts([
+      if (trimmed.isNotEmpty)
+        ProfilePromptAnswer(
+          promptId: setupAboutPromptId,
+          prompt: profilePromptTitle(setupAboutPromptId),
+          answer: trimmed,
+        ),
+    ]);
+  }
+
+  void setLikes({
+    required List<SetupFormat> formats,
+    required List<SetupFreeTime> freeTimes,
+  }) {
+    state = state.copyWith(
+      profileDraft: state.profileDraft.copyWith(
+        formats: formats,
+        freeTimes: freeTimes,
+      ),
+    );
+  }
+
+  void setCity(String? city) {
+    if (_hasPendingOperation) return;
+    state = state.copyWith(
+      profileDraft: state.profileDraft.copyWith(city: city),
+    );
+  }
+
+  void setTicketReminders(bool on) {
+    if (_hasPendingOperation) return;
+    state = state.copyWith(
+      profileDraft: state.profileDraft.copyWith(ticketReminders: on),
+    );
+  }
+
+  void setFollowedOrganizerUpdates(bool on) {
+    if (_hasPendingOperation) return;
+    state = state.copyWith(
+      profileDraft: state.profileDraft.copyWith(followedOrganizerUpdates: on),
+    );
+  }
+
+  /// Setup step 1 → 2: name and birthday are in the draft.
+  void advanceToAbout({
     required String firstName,
     required String lastName,
     required DateTime? dateOfBirth,
-    required String phoneNumber,
-    required String countryCode,
   }) {
+    if (_hasPendingOperation) return;
     setNameDob(
       firstName: firstName,
       lastName: lastName,
       dateOfBirth: dateOfBirth,
-      phoneNumber: phoneNumber,
-      countryCode: countryCode,
+      phoneNumber: state.phoneNumber,
+      countryCode: state.countryCode,
     );
-    state = state.copyWith(step: OnboardingStep.genderInterest);
+    state = state.copyWith(step: OnboardingStep.about);
     _saveDraft();
     ref.read(appAnalyticsProvider).logEvent(AnalyticsEvents.onboardingStarted);
   }
 
-  void advanceToPhotos({String? instagramHandle}) {
+  /// Setup step 2 → 3.
+  void advanceToLikes({
+    required Gender gender,
+    required List<Gender> interestedInGenders,
+    required String aboutYou,
+    required String? instagramHandle,
+  }) {
+    if (_hasPendingOperation) return;
+    setGenderInterest(gender: gender, interestedInGenders: interestedInGenders);
+    setAboutYou(aboutYou);
     setInstagramHandle(instagramHandle);
-    state = state.copyWith(step: OnboardingStep.photos);
+    state = state.copyWith(step: OnboardingStep.likes);
     _saveDraft();
   }
 
-  void advanceToRunningPrefs({required List<ProfilePromptAnswer> prompts}) {
-    setProfilePrompts(prompts);
-    state = state.copyWith(step: OnboardingStep.runningPrefs);
+  /// Setup step 3 → 4. Skip passes no picks.
+  void advanceToCity({
+    List<SetupFormat> formats = const [],
+    List<SetupFreeTime> freeTimes = const [],
+  }) {
+    if (_hasPendingOperation) return;
+    setLikes(formats: formats, freeTimes: freeTimes);
+    state = state.copyWith(step: OnboardingStep.city);
     _saveDraft();
   }
 
@@ -430,10 +499,12 @@ class OnboardingController extends _$OnboardingController {
                 ? null
                 : draft.instagramHandle?.trim(),
             profilePrompts: draft.profilePrompts,
+            city: draft.city,
             profileComplete: false,
             prefsNewCatches: false,
             prefsRunStatusUpdates: false,
-            prefsOrganizerUpdates: false,
+            prefsEventReminders: draft.ticketReminders,
+            prefsOrganizerUpdates: draft.followedOrganizerUpdates,
             prefsShowOnMap: false,
           ),
         );
@@ -554,10 +625,15 @@ class OnboardingController extends _$OnboardingController {
     required bool socialIdentityOnly,
     List<String>? eventRequirements,
   }) {
+    // Setup has no phone field: the verified sign-in number fills a draft
+    // that resumed without one.
+    final draftPhone = state.phoneNumber.trim();
     final draft = state.profileDraft.copyWith(
       firstName: state.firstName.trim(),
       lastName: state.lastName.trim(),
-      phoneNumber: state.phoneNumber.trim(),
+      phoneNumber: draftPhone.isNotEmpty
+          ? draftPhone
+          : stripCountryCode(_authPhoneNumber.trim(), state.countryCode),
     );
     final capability = eventRequirements != null
         ? 'eventBooking'
@@ -612,88 +688,27 @@ class OnboardingController extends _$OnboardingController {
     state = nextState;
   }
 
-  int _migrateDraftStep(int storedStep, int draftVersion) {
-    if (draftVersion >= 2) return storedStep;
-    if (draftVersion == 1) return storedStep;
-    // Legacy draft (version 0) with old 9-step indices:
-    //   welcome(0), phone(1), otp(2), nameDob(3), genderInterest(4),
-    //   instagram(5), photos(6), runningPrefs(7)
-    // Version 1 removed phone/OTP:
-    //   welcome(0), nameDob(1), genderInterest(2), instagram(3),
-    //   photos(4), runningPrefs(5)
-    // Version 2 inserts prompts at index 5. Legacy users who were already at
-    // runningPrefs land on prompts so every new completed profile gets prompts.
-    if (storedStep <= 0) return 0;
-    if (storedStep <= 2) return 0; // phone/otp → welcome (re-enter auth)
-    return storedStep - 2;
-  }
-
-  OnboardingStep _bookingIdentityStepForDraft(OnboardingStep draftStep) {
-    if (draftStep.index > OnboardingStep.nameDob.index) {
-      return OnboardingStep.nameDob;
-    }
-    return draftStep;
-  }
+  OnboardingProfileDraft _draftFromProfile(UserProfile userProfile) =>
+      onboardingDraftFromUserProfile(
+        userProfile,
+        authPhoneNumber: _authPhoneNumber,
+        fallbackCountryCode: state.countryCode,
+      );
 
   OnboardingStep _firstMissingProfileStep(
     UserProfile userProfile, {
     List<String>? eventRequirements,
   }) {
-    final missing = _profileDraftFromUserProfile(userProfile).missingFields(
+    final missing = _draftFromProfile(userProfile).missingFields(
       eventRequirements != null ? 'eventBooking' : 'socialIdentity',
       today: DateTime.now(),
       eventRequirements: eventRequirements ?? const [],
     );
-    if (missing.contains('dateOfBirth')) return OnboardingStep.nameDob;
-    if (missing.isNotEmpty) return OnboardingStep.genderInterest;
-    if (eventRequirements != null) return OnboardingStep.nameDob;
+    if (missing.contains('dateOfBirth')) return OnboardingStep.you;
+    if (missing.isNotEmpty) return OnboardingStep.about;
+    if (eventRequirements != null) return OnboardingStep.you;
     if (!userProfile.hasMinimumSocialPhotos) return OnboardingStep.photos;
     return OnboardingStep.prompts;
-  }
-
-  OnboardingProfileDraft _profileDraftFromUserProfile(UserProfile userProfile) {
-    final phoneNumber = _authPhoneNumber.trim().isNotEmpty
-        ? _authPhoneNumber.trim()
-        : userProfile.phoneNumber.trim();
-    final countryCode = _dialCodeFromPhoneNumber(phoneNumber);
-    final nameParts = userProfile.name.trim().split(RegExp(r'\s+'));
-    final firstName = userProfile.firstName.trim().isNotEmpty
-        ? userProfile.firstName.trim()
-        : nameParts.firstOrNull ?? '';
-    final lastName = userProfile.lastName.trim().isNotEmpty
-        ? userProfile.lastName.trim()
-        : nameParts.length > 1
-        ? nameParts.skip(1).join(' ')
-        : '';
-    return OnboardingProfileDraft(
-      firstName: firstName,
-      lastName: lastName,
-      dateOfBirth: userProfile.dateOfBirth,
-      phoneNumber: _stripCountryCode(phoneNumber, countryCode),
-      countryCode: countryCode,
-      gender: userProfile.gender,
-      interestedInGenders: userProfile.interestedInGenders,
-      instagramHandle: userProfile.instagramHandle,
-      profilePrompts: userProfile.profilePrompts,
-    );
-  }
-
-  String _stripCountryCode(String phoneNumber, String countryCode) {
-    if (phoneNumber.startsWith(countryCode)) {
-      return phoneNumber.substring(countryCode.length);
-    }
-    return phoneNumber;
-  }
-
-  String _dialCodeFromPhoneNumber(String phoneNumber) {
-    final normalized = phoneNumber.trim();
-    final sortedDialCodes =
-        supportedCountryMarkets.map((market) => market.dialCode).toList()
-          ..sort((a, b) => b.length.compareTo(a.length));
-    for (final dialCode in sortedDialCodes) {
-      if (normalized.startsWith(dialCode)) return dialCode;
-    }
-    return state.countryCode;
   }
 
   void _saveDraft() {
@@ -709,7 +724,7 @@ class OnboardingController extends _$OnboardingController {
             uid: uid,
             draft: OnboardingDraft(
               step: state.step.index,
-              draftVersion: 2,
+              draftVersion: onboardingDraftVersion,
               firstName: state.firstName,
               lastName: state.lastName,
               dateOfBirth: state.dateOfBirth,

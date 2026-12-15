@@ -6,6 +6,7 @@ import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 import '../../support/phone_preview.dart';
 import 'fixtures.dart';
 import 'scope.dart';
+import 'setup.dart';
 
 @widgetbook.UseCase(
   name: 'Route states',
@@ -104,7 +105,7 @@ Widget onboardingScreenRouteStates(BuildContext context) {
           child: WidgetbookPhoneMediaOverride(
             disableAnimations: true,
             child: WidgetbookOnboardingScope(
-              mode: WidgetbookOnboardingMode.genderInterest,
+              mode: WidgetbookOnboardingMode.about,
               child: OnboardingScreen(),
             ),
           ),
@@ -123,15 +124,18 @@ Widget onboardingStepBodyStates(BuildContext context) {
   return WidgetbookWrapCatalogFrame(
     title: 'OnboardingStepBody',
     children: [
-      for (final step in [OnboardingStep.nameDob, OnboardingStep.instagram])
+      for (final step in [OnboardingStep.you, OnboardingStep.likes])
         WidgetbookPhoneStateCard(
           label: step.name,
           child: WidgetbookMaterialPhoneFrame(
             child: WidgetbookOnboardingScope(
-              child: OnboardingStepBody(
-                step: step,
-                profileCompletionOnly: false,
-                runPreferencesOnly: false,
+              child: Builder(
+                builder: (context) => OnboardingStepBody(
+                  step: step,
+                  frame: widgetbookSetupFrame(context, step),
+                  profileCompletionOnly: false,
+                  runPreferencesOnly: false,
+                ),
               ),
             ),
           ),

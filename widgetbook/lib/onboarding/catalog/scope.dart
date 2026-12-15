@@ -9,6 +9,7 @@ import 'package:catch_dating_app/contexts/profiles/domain/user_profile.dart';
 import 'package:catch_dating_app/image_uploads/shared/photo_upload_controller.dart';
 import 'package:catch_dating_app/pages/onboarding/onboarding_controller.dart';
 import 'package:catch_dating_app/pages/onboarding/onboarding_step.dart';
+import 'package:catch_dating_app/pages/onboarding/setup_preferences.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_test_support/design_fixtures/profile_surface_fixtures.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -19,11 +20,12 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 
 enum WidgetbookOnboardingMode {
   idle,
-  nameDobPrefilled,
-  genderInterest,
-  genderInterestSelected,
-  instagramFilled,
-  instagramSkipped,
+  youPrefilled,
+  about,
+  aboutSelected,
+  likes,
+  likesPicked,
+  city,
   photos,
   saveProfilePending,
   saveProfileError,
@@ -134,37 +136,43 @@ class _OnboardingPreviewSeederState extends State<_OnboardingPreviewSeeder> {
     switch (widget.mode) {
       case WidgetbookOnboardingMode.idle:
         break;
-      case WidgetbookOnboardingMode.nameDobPrefilled:
+      case WidgetbookOnboardingMode.youPrefilled:
         _seedBookingIdentity(controller);
-        controller.goToStep(OnboardingStep.nameDob);
+        controller.goToStep(OnboardingStep.you);
         break;
-      case WidgetbookOnboardingMode.genderInterest:
+      case WidgetbookOnboardingMode.about:
         _seedBookingIdentity(controller);
-        controller.goToStep(OnboardingStep.genderInterest);
+        controller.goToStep(OnboardingStep.about);
         break;
-      case WidgetbookOnboardingMode.genderInterestSelected:
+      case WidgetbookOnboardingMode.aboutSelected:
         _seedGenderInterest(controller);
         break;
-      case WidgetbookOnboardingMode.instagramFilled:
+      case WidgetbookOnboardingMode.likes:
         _seedGenderInterest(controller);
-        controller.setInstagramHandle('neharuns');
-        controller.goToStep(OnboardingStep.instagram);
+        controller.goToStep(OnboardingStep.likes);
         break;
-      case WidgetbookOnboardingMode.instagramSkipped:
+      case WidgetbookOnboardingMode.likesPicked:
         _seedGenderInterest(controller);
-        controller.setInstagramHandle(null);
-        controller.goToStep(OnboardingStep.instagram);
+        controller
+          ..setLikes(
+            formats: const [SetupFormat.quizzes, SetupFormat.suppers],
+            freeTimes: const [SetupFreeTime.weekdayEvenings],
+          )
+          ..goToStep(OnboardingStep.likes);
+        break;
+      case WidgetbookOnboardingMode.city:
+        _seedCity(controller);
         break;
       case WidgetbookOnboardingMode.photos:
         _seedGenderInterest(controller);
         controller.goToStep(OnboardingStep.photos);
         break;
       case WidgetbookOnboardingMode.saveProfilePending:
-        _seedGenderInterest(controller);
+        _seedCity(controller);
         _runPending(OnboardingController.saveProfileMutation);
         break;
       case WidgetbookOnboardingMode.saveProfileError:
-        _seedGenderInterest(controller);
+        _seedCity(controller);
         _runError(
           OnboardingController.saveProfileMutation,
           const NetworkException(
@@ -207,7 +215,20 @@ class _OnboardingPreviewSeederState extends State<_OnboardingPreviewSeeder> {
         gender: Gender.woman,
         interestedInGenders: const [Gender.man],
       )
-      ..goToStep(OnboardingStep.genderInterest);
+      ..setAboutYou('Quiz team captain, slow runner, long suppers.')
+      ..setInstagramHandle('neha.example')
+      ..goToStep(OnboardingStep.about);
+  }
+
+  void _seedCity(OnboardingController controller) {
+    _seedGenderInterest(controller);
+    controller
+      ..setLikes(
+        formats: const [SetupFormat.quizzes, SetupFormat.suppers],
+        freeTimes: const [SetupFreeTime.weekdayEvenings],
+      )
+      ..setCity('in-mh-mumbai')
+      ..goToStep(OnboardingStep.city);
   }
 
   void _seedBookingIdentity(OnboardingController controller) {
