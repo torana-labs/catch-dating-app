@@ -1,6 +1,6 @@
 import 'package:catch_dating_app/contexts/organizers/domain/organizer.dart';
 import 'package:catch_dating_app/pages/organizer/organizer_host_identity_row.dart';
-import 'package:catch_dating_app/pages/organizer/organizer_placeholder_cover.dart';
+import 'package:catch_dating_app/pages/organizer/widgets/organizer_page_copy.dart';
 import 'package:catch_kernel/city_catalog.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/device/external_share.dart';
@@ -54,23 +54,12 @@ class OrganizerShareCard extends StatelessWidget {
 
     return AspectRatio(
       aspectRatio: CatchLayout.richShareCardAspectRatio,
-      child: CatchLegacySurface(
-        backgroundColor: t.bg,
-        borderRole: CatchBorderRole.boundary,
-        padding: CatchInsets.content,
+      child: CatchSurface(
+        block: CatchSurfaceBlock.floating,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Expanded(
-              flex: 4,
-              child: CatchLegacySurface(
-                duration: Duration.zero,
-                tone: CatchSurfaceTone.transparent,
-                radius: CatchRadius.md,
-                clipBehavior: Clip.antiAlias,
-                child: OrganizerShareCover(organizer: organizer),
-              ),
-            ),
+            Expanded(flex: 4, child: OrganizerShareCover(organizer: organizer)),
             gapH14,
             Expanded(
               flex: 5,
@@ -84,10 +73,9 @@ class OrganizerShareCard extends StatelessWidget {
                     color: t.primary,
                   ),
                   gapH6,
-                  CatchLegacyText(
+                  CatchText(
                     organizer.name,
-                    variant: CatchLegacyTextVariant.displayS,
-                    color: t.ink,
+                    variant: CatchTextVariant.displaySm,
                     maxLines: 2,
                   ),
                   gapH8,
@@ -131,18 +119,13 @@ class OrganizerShareCover extends StatelessWidget {
   final Organizer organizer;
 
   @override
-  Widget build(BuildContext context) {
-    final photoUrl = organizer.primaryOrganizerPhotoUrl;
-    if (photoUrl != null && photoUrl.trim().isNotEmpty) {
-      return CatchHeroImage(
-        imageUrl: photoUrl,
-        semanticLabel: context.l10n
-            .organizersOrganizerShareCardSemanticlabelNameCoverPhoto(
-              name: organizer.name,
-            ),
-        showScrim: false,
-      );
-    }
-    return OrganizerPlaceholderCover(organizer: organizer);
-  }
+  Widget build(BuildContext context) => CatchNetworkImage(
+    organizer.primaryOrganizerPhotoUrl ?? '',
+    corner: CatchNetworkImageSize.md,
+    placeholder: organizerPageCoverColor(organizer),
+    semanticLabel: context.l10n
+        .organizersOrganizerShareCardSemanticlabelNameCoverPhoto(
+          name: organizer.name,
+        ),
+  );
 }

@@ -6,10 +6,10 @@
     "reason": "The host adaptive tab shell owns root scaffold and navigation chrome."
   },
   "topBar": {
-    "role": "media-hero",
-    "expression": "SliverAppBar",
-    "owner": "registered media-hero",
-    "reason": "The registered collapsing media hero owns route chrome."
+    "role": "compact",
+    "expression": "CatchTopBar",
+    "owner": "OrganizerDetailScreen",
+    "reason": "The shared organiser page's back and Share top bar inside CatchScreen."
   },
   "statePolicy": {
     "requiredStates": [
@@ -57,16 +57,12 @@
         "symbol": "OrganizerDetailBody"
       },
       {
-        "file": "lib/pages/organizer/widgets/organizer_hero_top_bar.dart",
-        "symbol": "OrganizerHeroTopBar"
+        "file": "lib/pages/organizer/widgets/organizer_identity_section.dart",
+        "symbol": "OrganizerIdentitySection"
       },
       {
-        "file": "lib/pages/organizer/widgets/organizer_schedule_section.dart",
-        "symbol": "OrganizerScheduleSection"
-      },
-      {
-        "file": "lib/pages/organizer/widgets/organizer_detail_body.dart",
-        "symbol": "CatchMetricSection"
+        "file": "lib/pages/organizer/widgets/organizer_events_section.dart",
+        "symbol": "OrganizerEventsSection"
       },
       {
         "file": "lib/pages/reviews/reviews_section.dart",
@@ -189,7 +185,7 @@
       "id": "loading_without_initial_club",
       "kind": "loading",
       "status": "captured",
-      "source": "HostOrganizerDetailScreenState maps organizerDetailViewModelProvider loading with no route extra to OrganizerDetailLoadingBody with hero, stats, host, about, tag, and upcoming-section skeletons.",
+      "source": "HostOrganizerDetailScreenState maps organizerDetailViewModelProvider loading with no route extra to CatchStateViewport.loading under the tool top bar.",
       "tests": [
         "test/organizers/organizers_controllers_test.dart",
         "test/organizers/organizers_flow_test.dart"
@@ -273,7 +269,7 @@
       "id": "host_schedule_hosted",
       "kind": "populated",
       "status": "captured",
-      "source": "OrganizerDetailBody passes isHost into OrganizerScheduleSection so host route events use HOSTED badge and host event tile status while empty schedules keep public profile copy.",
+      "source": "OrganizerEventsSection draws the same Coming up rows in the host app; host route taps open hostAppEventDetailScreen through eventRouteTarget. The old HOSTED badge went with the schedule redraw.",
       "tests": [
         "test/explore/explore_widgets_test.dart"
       ],
@@ -289,7 +285,7 @@
       "id": "host_schedule_empty",
       "kind": "empty",
       "status": "captured",
-      "source": "OrganizerScheduleSection keeps public empty-schedule copy on the host public-profile route while host-owned rows still use hosted schedule treatment.",
+      "source": "OrganizerEventsSection keeps the public empty line on the host public-profile route.",
       "nextAction": "Keep operational Add event actions in Host Home/Host Clubs unless the Host Club Detail design contract intentionally moves them here.",
       "previewIds": [
         "OrganizerDetailScreen/Public preview states"
@@ -315,7 +311,7 @@
       "id": "membership_dock_suppressed",
       "kind": "permission",
       "status": "captured",
-      "source": "HostOrganizerDetailScreenState passes showMembershipDock=false for host public-preview content, keeping the consumer OrganizerMembershipDock out of the host shell.",
+      "source": "HostOrganizerDetailScreenState passes showFollowActions=false for host public-preview content, so the page shows no Follow in the host shell.",
       "tests": [
         "test/organizers/organizers_controllers_test.dart",
         "test/explore/explore_widgets_test.dart"
@@ -334,7 +330,7 @@
       "id": "host_not_on_team",
       "kind": "permission",
       "status": "captured",
-      "source": "A signed-in host app user who is not hosted on the club currently renders the shared public preview with host app chrome and no membership dock.",
+      "source": "A signed-in host app user who is not hosted on the club renders the shared public page with host app chrome and no Follow.",
       "nextAction": "Decide whether hostOrganizerDetailScreen should keep public preview behavior, show unauthorized copy, or redirect for non-host-team users.",
       "previewIds": [
         "OrganizerDetailScreen/Public preview states"
@@ -347,7 +343,7 @@
       "id": "host_signed_out",
       "kind": "permission",
       "status": "captured",
-      "source": "A signed-out host app user currently renders through the shared public preview branch with host chrome and no consumer membership dock.",
+      "source": "A signed-out host app user renders through the shared public page with host chrome and no Follow.",
       "nextAction": "Define whether the host shell should replace this with a signed-out/access state.",
       "previewIds": [
         "OrganizerDetailScreen/Public preview states"
@@ -387,7 +383,7 @@
       "id": "contact_links",
       "kind": "populated",
       "status": "captured",
-      "source": "OrganizerDetailBody now renders contact rows from typed OrganizerContactAction values; OrganizerDetailScreen owns the ExternalLinkController side effect for Instagram, phone, and email.",
+      "source": "OrganizerSocialsSection renders typed OrganizerContactAction values as icons; OrganizerDetailScreen owns the ExternalLinkController side effect.",
       "nextAction": "Use this typed contact seam for any future contact-row visual parity variants.",
       "previewIds": [
         "OrganizerDetailScreen/Public preview states"
@@ -400,7 +396,7 @@
       "id": "share_action",
       "kind": "populated",
       "status": "captured",
-      "source": "OrganizerHeroTopBar keeps the icon-only share affordance in host public view.",
+      "source": "The CatchTopBar Share action and the Share button beside Follow open the organiser share card.",
       "tests": [
         "test/explore/explore_widgets_test.dart"
       ],
@@ -429,7 +425,7 @@
       "id": "text_scale_2",
       "kind": "accessibility",
       "status": "captured",
-      "source": "Host Club Detail capture applies MediaQuery textScaler 2.0 across hero, stats, host rows, schedule rows, reviews, contact rows, and dock-suppression layout.",
+      "source": "Host Club Detail capture applies MediaQuery textScaler 2.0 across identity, host rows, Coming up rows, reviews and socials.",
       "nextAction": "Use this capture to fix any visual parity issues found during pixel comparison.",
       "previewIds": [
         "OrganizerDetailScreen/Public preview states"
@@ -466,7 +462,7 @@
     }
   ],
   "composition": {
-    "currentLayout": "hostOrganizerDetailScreen routes into the shared OrganizerDetailScreen. OrganizerDetailScreen maps the club detail view model, auth/profile/membership streams, and route fallback data into HostOrganizerDetailScreenState before composing loading, error, not-found, or shared public club body content. Host app mode is currently a public-preview surface: the consumer dock is suppressed, member-to-host messaging is disabled, schedule taps route to host event detail through a screen-owned callback, and operational host controls remain in Host Home and Host Clubs.",
+    "currentLayout": "hostOrganizerDetailScreen routes into the shared OrganizerDetailScreen. OrganizerDetailScreen maps the club detail view model, auth/profile/membership streams, and route fallback data into HostOrganizerDetailScreenState before composing loading, error, not-found, or shared public club body content. Host app mode is currently a public-preview surface: Follow is suppressed, member-to-host messaging is disabled, schedule taps route to host event detail through a screen-owned callback, and operational host controls remain in Host Home and Host Clubs.",
     "targetLayout": "Host Club Detail should continue as a state-owned composition surface: HostOrganizerDetailScreenState handles route/provider/access branches, shared provider-free club sections render the public profile, and typed callbacks own retry, share, contact, host profile/message, schedule navigation, and any future host controls.",
     "sections": [
       {
@@ -531,21 +527,23 @@
       },
       {
         "id": "section.host.club_detail_hero",
-        "name": "Host club detail hero",
+        "name": "Host club detail cover and identity",
         "status": "implemented_local",
         "layer": "section",
         "claudeComponents": [
-          "OrganizerHeroTopBar"
+          "OrganizerPageCover",
+          "OrganizerIdentitySection"
         ],
         "flutter": {
-          "file": "lib/pages/organizer/widgets/organizer_hero_top_bar.dart",
-          "symbol": "OrganizerHeroTopBar"
+          "file": "lib/pages/organizer/widgets/organizer_identity_section.dart",
+          "symbol": "OrganizerIdentitySection"
         },
         "currentOwner": "OrganizerDetailBody",
         "targetOwner": "shared club hero section",
         "dependencies": [
-          "catch.top_bar",
-          "catch.surface"
+          "catch.network_image",
+          "catch.text",
+          "catch.badge"
         ],
         "states": [
           "cover_image",
@@ -560,45 +558,16 @@
         ]
       },
       {
-        "id": "section.host.club_detail_stats",
-        "name": "Host club stats strip",
-        "status": "implemented_local",
-        "layer": "section",
-        "claudeComponents": [
-          "CatchMetricSection"
-        ],
-        "flutter": {
-          "file": "lib/pages/organizer/widgets/organizer_detail_body.dart",
-          "symbol": "CatchMetricSection"
-        },
-        "currentOwner": "OrganizerDetailBody",
-        "targetOwner": "shared club stats section if host references match consumer detail",
-        "dependencies": [
-          "catch.badge"
-        ],
-        "states": [
-          "member_count",
-          "review_count",
-          "upcoming_count",
-          "zero_counts"
-        ],
-        "migration": "Reuse with consumer Club Detail for now; promote only after Host Club Detail references confirm the same stat semantics.",
-        "previewIds": [
-          "OrganizerDetailScreen/Public preview states"
-        ]
-      },
-      {
         "id": "section.host.club_detail_hosts",
         "name": "Host club public host identity section",
         "status": "implemented_local",
         "layer": "section",
         "claudeComponents": [
-          "OrganizerHostSection",
-          "OrganizerHostRow"
+          "OrganizerAboutSection"
         ],
         "flutter": {
-          "file": "lib/pages/organizer/widgets/organizer_detail_body.dart",
-          "symbol": "OrganizerHostSection"
+          "file": "lib/pages/organizer/widgets/organizer_about_section.dart",
+          "symbol": "OrganizerAboutSection"
         },
         "currentOwner": "OrganizerDetailBody",
         "targetOwner": "provider-free public host identity section",
@@ -620,18 +589,18 @@
       },
       {
         "id": "section.host.club_detail_overview",
-        "name": "Host club overview, tags, photos, and contact",
+        "name": "Host club about, formats, photos and socials",
         "status": "implemented_local",
         "layer": "section",
         "claudeComponents": [
-          "OrganizerOverview",
+          "OrganizerAboutSection",
           "OrganizerTagList",
-          "OrganizerPhotoRail",
-          "OrganizerContactSection"
+          "OrganizerMomentsSection",
+          "OrganizerSocialsSection"
         ],
         "flutter": {
-          "file": "lib/pages/organizer/widgets/organizer_detail_body.dart",
-          "symbol": "OrganizerContactSection"
+          "file": "lib/pages/organizer/widgets/organizer_rail_section.dart",
+          "symbol": "OrganizerSocialsSection"
         },
         "currentOwner": "OrganizerDetailBody",
         "targetOwner": "provider-free club overview section group",
@@ -658,12 +627,11 @@
         "status": "implemented_local",
         "layer": "section",
         "claudeComponents": [
-          "OrganizerScheduleSection",
-          "HostScheduleRows"
+          "OrganizerEventsSection"
         ],
         "flutter": {
-          "file": "lib/pages/organizer/widgets/organizer_schedule_section.dart",
-          "symbol": "OrganizerScheduleSection"
+          "file": "lib/pages/organizer/widgets/organizer_events_section.dart",
+          "symbol": "OrganizerEventsSection"
         },
         "currentOwner": "OrganizerDetailBody",
         "targetOwner": "shared schedule section with explicit host/member mode",
