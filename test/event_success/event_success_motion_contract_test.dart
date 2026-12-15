@@ -132,7 +132,7 @@ void main() {
       'lib/event_success/presentation/companion_parts/event_success_companion_shared.dart',
     ).readAsStringSync();
     final reveal = repoFile(
-      'lib/event_success/presentation/companion_parts/event_success_companion_reveal_overlay.dart',
+      'lib/event_success/presentation/event_success_reveal_cinematic_overlay.dart',
     ).readAsStringSync();
     final sources = '$shared\n$reveal';
 
