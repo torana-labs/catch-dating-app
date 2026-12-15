@@ -57,6 +57,8 @@ const _newRootPatterns = <String>[
   r'lib/dashboard/presentation/widgets/activity_section\.dart',
   r'lib/dashboard/presentation/your_plans_body\.dart',
   r'lib/dashboard/presentation/your_plans_screen\.dart',
+  r'lib/user_profile/presentation/form_profiles_screen\.dart',
+  r'lib/user_profile/presentation/form_profile_review_screen\.dart',
   r'lib/chats/presentation/inbox/',
   // Explore, except three old widgets kept until their replacements land:
   // the recommendation card and section (Home's Widgetbook page) and the
@@ -75,6 +77,18 @@ const _newRootPatterns = <String>[
   r'lib/event_success/presentation/event_success_setup_body\.dart',
   r'lib/event_success/presentation/event_success_room_setup_section\.dart',
   r'lib/event_success/presentation/event_assistance_',
+  // Rehearsal widgets that read providers stay off the list until their
+  // reads move to the screens; the provider-free ones join one by one.
+  r'lib/event_rehearsal/presentation/(?!widgets/)',
+  r'lib/event_rehearsal/presentation/widgets/event_rehearsal_choice_tile\.dart',
+  r'lib/event_rehearsal/presentation/widgets/event_rehearsal_customise_sheet\.dart',
+  r'lib/event_rehearsal/presentation/widgets/event_rehearsal_entry_page_body\.dart',
+  r'lib/event_rehearsal/presentation/widgets/event_rehearsal_entry_scaffold\.dart',
+  r'lib/event_rehearsal/presentation/widgets/event_rehearsal_guest_link_section\.dart',
+  r'lib/event_rehearsal/presentation/widgets/event_rehearsal_runtime_preview_section\.dart',
+  r'lib/event_rehearsal/presentation/widgets/event_rehearsal_setup_section\.dart',
+  r'lib/event_rehearsal/presentation/widgets/event_rehearsal_simulator_body\.dart',
+  r'lib/event_rehearsal/presentation/widgets/event_rehearsal_source_sheet\.dart',
 ];
 
 final _newRoot = RegExp('^(?:${_newRootPatterns.join('|')})');

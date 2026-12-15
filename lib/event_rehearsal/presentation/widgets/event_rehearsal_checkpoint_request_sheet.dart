@@ -82,9 +82,10 @@ class EventRehearsalCheckpointRequestSheet extends ConsumerWidget {
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      CatchLegacyText(
+                      CatchText(
                         context.l10n.eventAssistanceDepartureOtherPending,
-                        variant: CatchLegacyTextVariant.supporting,
+                        variant: CatchTextVariant.bodySmall,
+                        tone: CatchTextTone.secondary,
                       ),
                       if (command is RehearsalResolveCheckpointVisit &&
                           command.selectedRevision ==
@@ -131,9 +132,10 @@ class EventRehearsalCheckpointRequestSheet extends ConsumerWidget {
                           form?.result?.movementReview?.checkpoint ??
                           snapshot.checkpoint;
                       if (checkpoint == null) {
-                        return CatchLegacyText(
+                        return CatchText(
                           context.l10n.eventAssistanceCheckpointNoDestination,
-                          variant: CatchLegacyTextVariant.supporting,
+                          variant: CatchTextVariant.bodySmall,
+                          tone: CatchTextTone.secondary,
                         );
                       }
                       final role = snapshot.staffReview;

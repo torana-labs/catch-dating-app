@@ -41,11 +41,7 @@ final memberEventDiscoveryCapture = ScreenCaptureEntry(
       ),
     ),
     exploreFeedViewModelProvider.overrideWithValue(
-      AsyncData(
-        ExploreFeedViewModel(
-          items: memberDiscoveryItems,
-        ),
-      ),
+      AsyncData(ExploreFeedViewModel(items: memberDiscoveryItems)),
     ),
   ],
   builder: (context) => const ExploreScreen(),

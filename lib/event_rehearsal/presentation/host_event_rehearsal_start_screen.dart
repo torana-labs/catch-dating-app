@@ -207,21 +207,23 @@ class _HostEventRehearsalStartScreenState
   }
 }
 
+/// The entry route while its sources load or after they fail: the same top
+/// bar over the loading or error state, centred in the screen.
 class EventRehearsalEntryStateScaffold extends StatelessWidget {
   const EventRehearsalEntryStateScaffold({super.key, required this.child});
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => CatchRouteScaffold(
-    topBarBuilder: (context, scrolled) => CatchLegacyTopBar.route(
+  Widget build(BuildContext context) => CatchScreen(
+    topBar: CatchTopBar(
+      variant: CatchTopBarVariant.tool,
       title: context.l10n.hostEventRehearsalTitle,
-      navigation: const CatchTopBarNavigation(
-        mode: CatchTopBarNavigationMode.back,
-      ),
-      emphasis: scrolled
-          ? CatchTopBarEmphasis.divided
-          : CatchTopBarEmphasis.plain,
+      back: const CatchTopBarBack(),
     ),
-    body: CatchRouteBody.standardViewport(child: child),
+    bodyScrolls: false,
+    body: CatchPageBody.screen(
+      variant: CatchPageBodyVariant.fixed,
+      child: Center(child: child),
+    ),
   );
 }

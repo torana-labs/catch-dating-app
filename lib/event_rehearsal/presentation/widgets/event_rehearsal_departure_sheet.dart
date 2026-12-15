@@ -93,9 +93,10 @@ class EventRehearsalDepartureSheet extends ConsumerWidget {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    CatchLegacyText(
+                    CatchText(
                       context.l10n.eventAssistanceDepartureOtherPending,
-                      variant: CatchLegacyTextVariant.supporting,
+                      variant: CatchTextVariant.bodySmall,
+                      tone: CatchTextTone.secondary,
                     ),
                     if (form!.canRetry)
                       CatchButton(
