@@ -7,10 +7,10 @@
       "file": "lib/reviews/presentation/reviews_history_screen.dart",
       "symbol": "ReviewsHistoryScreen",
       "family": "pushed-route",
-      "expression": "CatchRouteScaffold",
+      "expression": "CatchScreen",
       "bodyGeometry": "standard",
       "topEdge": "route-chrome"
     }
   ],
-  "reason": "Review History is a conventional pushed list route."
+  "reason": "Review history is a pushed route: a CatchScreen with the tool top bar and Back, reached from the You rows."
 }
