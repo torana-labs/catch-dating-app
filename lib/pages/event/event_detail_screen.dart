@@ -611,7 +611,7 @@ class _EventDetailFrame extends StatelessWidget {
     final addToCalendar = onAddToCalendar;
     return CatchRoot(
       child: CatchScreen(
-        key: const ValueKey<String>('event-detail-scroll-view'),
+        key: const ValueKey<String>('event_detail.scroll_view'),
         topBar: CatchTopBar(
           variant: compact
               ? CatchTopBarVariant.subject

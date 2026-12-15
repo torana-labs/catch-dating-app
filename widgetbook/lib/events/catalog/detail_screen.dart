@@ -4,7 +4,6 @@ import 'package:catch_dating_app/contexts/bookings/data/event_participation_repo
 import 'package:catch_dating_app/contexts/bookings/data/event_viewer_state_provider.dart';
 import 'package:catch_dating_app/contexts/bookings/domain/event_participation.dart';
 import 'package:catch_dating_app/contexts/bookings/domain/event_viewer_state.dart';
-import 'package:catch_dating_app/contexts/connections/data/cross_paths_repository.dart';
 import 'package:catch_dating_app/contexts/events/domain/event.dart';
 import 'package:catch_dating_app/contexts/live/data/event_success_repository.dart';
 import 'package:catch_dating_app/contexts/messaging/data/event_chat_repository.dart';
@@ -15,7 +14,6 @@ import 'package:catch_dating_app/contexts/profiles/domain/user_profile.dart';
 import 'package:catch_dating_app/pages/event/event_detail_route_transition.dart';
 import 'package:catch_dating_app/pages/event/event_detail_screen.dart';
 import 'package:catch_dating_app/pages/event/event_detail_view_model.dart';
-import 'package:catch_dating_app/pages/event/widgets/event_hype_avatar_row.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
@@ -215,10 +213,6 @@ class _RouteFrame extends StatelessWidget {
   Widget build(BuildContext context) {
     final model = value.asData?.value;
     final uid = model?.isAuthenticated == true ? model?.userProfile?.uid : null;
-    final avatarQuery = EventHypeAvatarQuery(
-      eventId: widgetbookEvent.id,
-      limit: 7,
-    );
 
     return WidgetbookEventDeviceFrame(
       child: WidgetbookFixtureScope(
@@ -229,11 +223,6 @@ class _RouteFrame extends StatelessWidget {
           eventPaidBookingSupportProvider(
             widgetbookEvent.currency,
           ).overrideWithValue(true),
-          if (uid != null)
-            watchCrossPathsEventConsentProvider(
-              widgetbookEvent.id,
-              uid,
-            ).overrideWith((ref) => Stream.value(null)),
           eventChatAccessProvider(widgetbookEvent.id).overrideWithValue(
             AsyncData(
               EventChatAccess(
@@ -272,9 +261,6 @@ class _RouteFrame extends StatelessWidget {
           watchEventParticipationRosterProvider(
             widgetbookEvent.id,
           ).overrideWith((ref) => Stream.value(widgetbookEventsRoster())),
-          eventHypeAvatarsProvider(
-            avatarQuery,
-          ).overrideWith((ref) async => widgetbookEventsAvatarItems),
           watchEventSuccessPlanProvider(
             widgetbookEvent.id,
           ).overrideWith((ref) => Stream.value(null)),

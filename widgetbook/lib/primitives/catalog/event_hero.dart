@@ -1,19 +1,14 @@
 import 'package:catch_dating_app/contexts/events/parts/event_activity_visuals.dart';
 import 'package:catch_dating_app/contexts/events/parts/event_backdrop_image.dart';
-import 'package:catch_dating_app/pages/event/event_detail_route_transition.dart';
-import 'package:catch_dating_app/pages/event/widgets/event_detail_fact_list.dart';
-import 'package:catch_dating_app/pages/event/widgets/event_detail_hero_top_bar.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 import 'package:widgetbook_workspace/support/catalog_preview.dart';
-import 'package:widgetbook_workspace/support/contract_preview.dart';
 
 import '../../preview_layout_contracts.dart';
 import '../../support/widgetbook_harness.dart';
-import 'event_fixtures.dart';
 
 @widgetbook.UseCase(
   name: 'Catalog states',
@@ -61,138 +56,6 @@ Widget eventTicketSurfaceCatalogStates(BuildContext context) {
                     ),
                   ],
                 ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    ],
-  );
-}
-
-@widgetbook.UseCase(
-  name: 'Catalog states',
-  type: EventDetailHeroTopBar,
-  path: '[Core catalog]/Event detail',
-)
-Widget eventDetailHeroCatalogStates(BuildContext context) {
-  final event = widgetbookCatalogEvent();
-  return WidgetbookCatalogFrame(
-    title: 'EventDetailHeroTopBar',
-    catalogId: 'events.widgets.event_detail_hero_app_bar',
-    children: [
-      WidgetbookCatalogStateCard(
-        label: 'standard / saved / calendar action',
-        child: WidgetbookCatalogPhoneFrame(
-          height: WidgetbookPreviewLayout.tallRouteViewportHeight,
-          child: CustomScrollView(
-            slivers: [
-              EventDetailHeroTopBar(
-                event: event,
-                isSaved: true,
-                savePending: false,
-                showAddToCalendar: true,
-                onBack: widgetbookNoop,
-                onShare: (_) {},
-                onToggleSaved: widgetbookNoop,
-                onAddToCalendar: (_) {},
-              ),
-              const SliverToBoxAdapter(
-                child: SizedBox(
-                  height: WidgetbookPreviewLayout.catalogSliverSpacerHeight,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-      WidgetbookCatalogStateCard(
-        label: 'ticket and spotlight modes',
-        child: WidgetbookContractWrap(
-          crossAxisAlignment: WrapCrossAlignment.start,
-          children: [
-            WidgetbookCatalogPhoneFrame(
-              height: WidgetbookPreviewLayout.startupViewportHeight,
-              child: CustomScrollView(
-                slivers: [
-                  EventDetailHeroTopBar(
-                    event: event,
-                    isSaved: false,
-                    savePending: true,
-                    showAddToCalendar: false,
-                    presentationMode: EventDetailPresentationMode.ticket,
-                    onBack: widgetbookNoop,
-                    onShare: (_) {},
-                    onToggleSaved: widgetbookNoop,
-                    onAddToCalendar: (_) {},
-                  ),
-                  const SliverToBoxAdapter(
-                    child: SizedBox(
-                      height: WidgetbookPreviewLayout.loadingSlotHeight,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            WidgetbookCatalogPhoneFrame(
-              height: WidgetbookPreviewLayout.startupViewportHeight,
-              child: CustomScrollView(
-                slivers: [
-                  EventDetailHeroTopBar(
-                    event: event,
-                    isSaved: false,
-                    savePending: false,
-                    showAddToCalendar: true,
-                    presentationMode: EventDetailPresentationMode.spotlightDark,
-                    onBack: widgetbookNoop,
-                    onShare: (_) {},
-                    onToggleSaved: widgetbookNoop,
-                    onAddToCalendar: (_) {},
-                  ),
-                  const SliverToBoxAdapter(
-                    child: SizedBox(
-                      height: WidgetbookPreviewLayout.loadingSlotHeight,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    ],
-  );
-}
-
-@widgetbook.UseCase(
-  name: 'Catalog states',
-  type: EventDetailTicketStubRow,
-  path: '[Core catalog]/Event detail',
-)
-Widget eventDetailTicketStubCatalogStates(BuildContext context) {
-  final t = CatchTokens.of(context);
-  return WidgetbookCatalogFrame(
-    title: 'EventDetailTicketStubRow',
-    catalogId: 'events.widgets.event_detail_ticket_stub',
-    children: [
-      WidgetbookCatalogStateCard(
-        label: 'band / three cells / dark notch',
-        child: Column(
-          children: [
-            EventDetailTicketStubRow(
-              event: widgetbookCatalogEvent(),
-              notchBackgroundColor: t.bg,
-            ),
-            gapH16,
-            ColoredBox(
-              color: t.ink,
-              child: EventDetailTicketStubRow(
-                event: widgetbookCatalogEvent(
-                  activityKind: ActivityKind.dinner,
-                  title: 'Dinner for six',
-                  priceInPaise: 140000,
-                ),
-                notchBackgroundColor: t.ink,
               ),
             ),
           ],
