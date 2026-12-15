@@ -2,7 +2,7 @@ import {useState} from "react";
 import type {Meta, StoryObj} from "@storybook/react-vite";
 import {PublicPaidRegistrationView} from "../features/events/PublicPaidEventRegistration";
 import type {usePublicCheckoutController} from "../features/events/usePublicCheckoutController";
-import {EventRuntimePanel, EventRuntimeFrame} from "../shared/ui/primitives";
+import {EventBookingFrame} from "../shared/site/EventBookingFrame";
 import {demoEventId, demoEventName, eventTimesMillis, viewerGuest} from "./fixtures/demoWorld";
 const meta = {title: "Marketing Website/Public paid registration"} satisfies Meta;
 export default meta;
@@ -32,11 +32,9 @@ const payment = {paymentId: `pp_${"a".repeat(32)}`, status: "verifying" as const
   refundedAmountPaise: 0, cancellationReason: null, cancellationPolicy: fixture.quote!.cancellationPolicy,
   cancellationQuote: null, expiresAtMillis: refundDeadlineMillis, checkout: null};
 function Preview(props: Partial<typeof fixture>) {
-  return <EventRuntimeFrame brandLabel="Event registration" brandWord="Catch" eventTitle={demoEventName}>
-    <EventRuntimePanel kicker="Open registration" title="Your event registration" body="Book or manage your place with your verified phone number.">
-      <PublicPaidRegistrationView {...fixture} {...props} />
-    </EventRuntimePanel>
-  </EventRuntimeFrame>;
+  return <EventBookingFrame body="Book or manage your place with your verified phone number." kicker="Open registration" title="Your event registration">
+    <PublicPaidRegistrationView {...fixture} {...props} />
+  </EventBookingFrame>;
 }
 export const PublicCheckout: Story = {parameters: {catchComponent: {id: "public_paid_registration",
   routeIds: ["event_detail_canonical"], states: ["phone", "otp", "review", "pending", "cancel-review", "refunded"]}}, render: () => <Preview />};

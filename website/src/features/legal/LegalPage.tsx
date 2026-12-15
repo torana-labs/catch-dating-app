@@ -1,11 +1,10 @@
-import {CatchButton, CatchGroundCard, CatchLinkedText, CatchStack, CatchText, type CatchLinkedTextPart} from "@catch/web-ui";
+import {CatchArticleBody, type CatchArticleBodySection, CatchButton, CatchGroundCard, CatchLinkedText, CatchStack, CatchText, type CatchLinkedTextPart} from "@catch/web-ui";
 import type {PublishedLegalPage, PublishedLegalSection} from "../../content/types";
 import {legalPageCopy, publishedLegalContent} from "../../content/legal";
 import {fallbackPublicContact, renderContactText, type PublicContact} from "../../content/publicContact";
 import {siteFooterCopy, whatsappChatCopy, whatsappChatHref} from "../../content/site";
 import {PublicSiteFooter, PublicSiteHeader, WebsitePageMain} from "../../shared/site";
 import {linkedParts} from "../../shared/text/linkedParts";
-import {LegalDocument, type LegalDocumentSection} from "../../shared/ui/primitives";
 
 const contactPath = "/contact/";
 
@@ -48,7 +47,7 @@ export function LegalPage({page, effectiveDate, contact = fallbackPublicContact}
   contact?: PublicContact;
 }) {
   const {ui} = publishedLegalContent;
-  const sections: LegalDocumentSection[] = page.sections.map((section, index) => ({
+  const sections: CatchArticleBodySection[] = page.sections.map((section, index) => ({
     id: sectionId(section, index),
     title: section.heading,
     paragraphs: section.paragraphs.map((paragraph) => renderContactText(paragraph, contact)),
@@ -60,7 +59,8 @@ export function LegalPage({page, effectiveDate, contact = fallbackPublicContact}
     <>
       <PublicSiteHeader />
       <WebsitePageMain id="top">
-        <LegalDocument
+        <CatchArticleBody
+          kickerTone="success"
           aside={(
             <CatchGroundCard as="aside" ground="mint">
               <CatchStack gap={12}>

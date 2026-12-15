@@ -356,9 +356,9 @@ export const InstantClaimError: Story = {
 function mockAccount(overrides: Record<string, unknown> = {}): InstantClaimController["account"] {
   const noop = () => undefined;
   return {
-    id: "claim-account", uid: "owner-1", account: {displayName: "Rhea Kapoor", phoneNumber: "+919820144718"}, ready: true,
+    id: "claim-account", uid: "owner-1", account: {displayName: "Rhea Kapoor", phoneNumber: "+919000000015"}, ready: true,
     loading: false, pending: false, status: {message: "", tone: "is-idle"}, displayName: "Rhea Kapoor", setDisplayName: noop,
-    phoneNumber: "+91 98201 44718", setPhoneNumber: noop, dateOfBirth: "", setDateOfBirth: noop, code: "", setCode: noop,
+    phoneNumber: "+91 90000 00015", setPhoneNumber: noop, dateOfBirth: "", setDateOfBirth: noop, code: "", setCode: noop,
     stage: "phone", recaptchaId: "claim-recaptcha", verified: false, ageRequired: false, ageIneligible: false,
     handleSubmit: noop, restartVerification: noop, refresh: noop,
     ...overrides,

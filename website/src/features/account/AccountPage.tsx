@@ -4,6 +4,7 @@ import {
   CatchEmptyState,
   CatchField,
   CatchFlowLayout,
+  CatchForm,
   CatchGroundCard,
   CatchIndexRow,
   CatchLoadingIndicator,
@@ -19,7 +20,6 @@ import type {ReactNode} from "react";
 import {interpolateContent as fill} from "@content/interpolate";
 import {accountPageCopy as copy, signInCopy} from "../../content/account";
 import {PublicSiteFooter, PublicSiteHeader, WebsitePageMain} from "../../shared/site";
-import {Form} from "../../shared/ui/primitives";
 import {renderAccountForm} from "./accountForm";
 import {
   accountTabs,
@@ -241,7 +241,7 @@ function DetailsTab({details, phoneStep, signOut}: AccountPageViewProps) {
   }
   return (
     <>
-      <Block><CatchStack gap={16}><Form noValidate onSubmit={details.save}>
+      <Block><CatchStack gap={16}><CatchForm noValidate onSubmit={details.save}>
         <CatchStack gap={12}>
           <CatchText as="h2" variant="title-row">{copy.details.title}</CatchText>
           <CatchField autoComplete="name" maxLength={80} onChanged={details.setName} recipe="input" title={copy.details.name} value={details.name} />
@@ -258,7 +258,7 @@ function DetailsTab({details, phoneStep, signOut}: AccountPageViewProps) {
             {details.status.message}
           </CatchText>
         </CatchStack>
-      </Form>
+      </CatchForm>
       <CatchStack align="start">
         <CatchButton label={copy.details.signOut} onPressed={() => void signOut()} size="md" variant="secondary" />
       </CatchStack></CatchStack></Block>

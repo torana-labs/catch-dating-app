@@ -688,9 +688,9 @@ test("normalizeProgrammeApplication keeps only answered fields", () => {
     functions: 5, hotels: 99, teamSize: 24.5, wants: ["Door", "Door"],
   }), {planningCompany: "Meher Shah Weddings", functions: 5,
     wants: ["Door"]});
-  assert.equal(waitlistSubmissionId("", "+919820144718"),
-    `phone_${Buffer.from("+919820144718").toString("base64url")}`);
-  assert.equal(waitlistSubmissionId("a@example.test", "+919820144718"),
+  assert.equal(waitlistSubmissionId("", "+919000000015"),
+    `phone_${Buffer.from("+919000000015").toString("base64url")}`);
+  assert.equal(waitlistSubmissionId("a@example.test", "+919000000015"),
     Buffer.from("a@example.test").toString("base64url"));
 });
 
@@ -743,19 +743,19 @@ test("a phone-only weddings application becomes a programme intent",
     const body = readFixture(
       "fixtures/valid/join_waitlist_request_weddings.json") as
       Record<string, unknown>;
-    const accepted = await submit({...body, phone: "+91 98201 44718"},
+    const accepted = await submit({...body, phone: "+91 90000 00015"},
       "synthetic-weddings-1");
     assert.equal(accepted.status, 200);
     const waitlistKey =
-      `launchWaitlist/${waitlistSubmissionId("", "+919820144718")}`;
-    assert.equal(records.get(waitlistKey)?.phone, "+919820144718");
+      `launchWaitlist/${waitlistSubmissionId("", "+919000000015")}`;
+    assert.equal(records.get(waitlistKey)?.phone, "+919000000015");
     assert.equal(records.get(waitlistKey)?.email, null);
     assert.equal(records.get(waitlistKey)?.programme, "weddings");
     const [intent] = [...records.entries()]
       .filter(([key]) => key.startsWith("salesInboundIntents/"))
       .map(([, row]) => row);
     assert.equal(intent.programme, "weddings");
-    assert.equal(intent.phone, "+919820144718");
+    assert.equal(intent.phone, "+919000000015");
     assert.equal(intent.email, null);
     assert.deepEqual(intent.programmeApplication,
       body.programmeApplication);
@@ -766,7 +766,7 @@ test("a phone-only weddings application becomes a programme intent",
       JSON.stringify(validateIntent.errors));
     // Without email or phone, there is no way to reply.
     const {phone: _phone, ...noContact} = body;
-    assert.equal(_phone, "+919820144718");
+    assert.equal(_phone, "+919000000015");
     assert.equal((await submit(noContact, "synthetic-weddings-2")).status, 400);
     assert.equal((await submit({...body, phone: "12345"},
       "synthetic-weddings-3")).status, 400);

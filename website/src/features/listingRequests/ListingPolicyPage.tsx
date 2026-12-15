@@ -1,7 +1,6 @@
-import {CatchBand, CatchBanner, CatchButton, CatchGroundCard, CatchRoot, CatchStack, CatchText} from "@catch/web-ui";
+import {CatchArticleBody, type CatchArticleBodySection, CatchBand, CatchBanner, CatchButton, CatchGroundCard, CatchRoot, CatchStack, CatchText} from "@catch/web-ui";
 import {listingPolicyContent, listingPolicyCopy, type ListingPolicyPage as PolicyPage} from "@content/listingPolicies";
 import {PublicSiteFooter, PublicSiteHeader, WebsitePageMain} from "../../shared/site";
-import {LegalDocument, type LegalDocumentSection} from "../../shared/ui/primitives";
 
 export type ListingPolicyKey = keyof typeof listingPolicyContent.pages;
 
@@ -19,7 +18,7 @@ function sectionId(heading: string, index: number) {
 export function ListingPolicyPage({policy}: {policy: ListingPolicyKey}) {
   const page: PolicyPage = listingPolicyContent.pages[policy];
   const draft = listingPolicyContent.status === "draft";
-  const sections: LegalDocumentSection[] = page.sections.map((section, index) => ({
+  const sections: CatchArticleBodySection[] = page.sections.map((section, index) => ({
     id: sectionId(section.heading, index),
     title: section.heading,
     paragraphs: section.paragraphs,
@@ -34,7 +33,8 @@ export function ListingPolicyPage({policy}: {policy: ListingPolicyKey}) {
             <CatchBanner message={listingPolicyContent.banner.body} title={listingPolicyContent.banner.title} tone="warning" />
           </CatchBand>
         ) : null}
-        <LegalDocument
+        <CatchArticleBody
+          kickerTone="success"
           aside={(
             <CatchGroundCard as="aside" ground="mint">
               <CatchStack gap={12}>

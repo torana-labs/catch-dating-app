@@ -61,8 +61,8 @@ class OrganizerContactAction {
   final bool openExternally;
 }
 
-class OrganizerDetailDockState {
-  const OrganizerDetailDockState({
+class OrganizerDetailFollowState {
+  const OrganizerDetailFollowState({
     required this.organizer,
     required this.isMember,
     required this.isAuthenticated,
@@ -99,7 +99,7 @@ class OrganizerDetailBodyState {
     required this.showReviews,
     required this.messageableHostUids,
     required this.eventRouteTarget,
-    required this.dockState,
+    required this.followState,
   });
 
   factory OrganizerDetailBodyState.fromContent(
@@ -135,7 +135,7 @@ class OrganizerDetailBodyState {
       organizerPushNotificationsEnabled: organizerPushNotificationsEnabled,
       isOrganizerPushMutating: isOrganizerPushMutating,
       isMessageHostPending: isMessageHostPending,
-      showMembershipDock: content.showMembershipDock,
+      showFollowActions: content.showFollowActions,
     );
   }
 
@@ -158,7 +158,7 @@ class OrganizerDetailBodyState {
       uid: uid,
       isAuthenticated: isAuthenticated,
       appRole: appRole,
-      showMembershipDock: false,
+      showFollowActions: false,
     );
   }
 
@@ -176,10 +176,10 @@ class OrganizerDetailBodyState {
     bool isAuthenticated = false,
     bool isMessageHostPending = false,
     AppRole appRole = AppRole.consumer,
-    bool? showMembershipDock,
+    bool? showFollowActions,
     DateTime? now,
   }) {
-    final shouldShowDock = showMembershipDock ?? (!appRole.isHost && !isHost);
+    final shouldShowFollow = showFollowActions ?? (!appRole.isHost && !isHost);
     final canMessageHosts =
         isAuthenticated &&
         userProfile?.hasSocialReadyProfileOn(now ?? DateTime.now()) == true &&
@@ -214,8 +214,8 @@ class OrganizerDetailBodyState {
       eventRouteTarget: appRole.isHost
           ? OrganizerDetailEventRouteTarget.hostEventDetail
           : OrganizerDetailEventRouteTarget.consumerEventDetail,
-      dockState: shouldShowDock
-          ? OrganizerDetailDockState(
+      followState: shouldShowFollow
+          ? OrganizerDetailFollowState(
               organizer: organizer,
               isMember: isMember,
               isAuthenticated: isAuthenticated,
@@ -245,7 +245,7 @@ class OrganizerDetailBodyState {
   final bool showReviews;
   final Set<String> messageableHostUids;
   final OrganizerDetailEventRouteTarget eventRouteTarget;
-  final OrganizerDetailDockState? dockState;
+  final OrganizerDetailFollowState? followState;
 
   bool canMessageHost(String hostUid) {
     return messageableHostUids.contains(hostUid) && !isMessageHostPending;
@@ -308,7 +308,7 @@ sealed class HostOrganizerDetailScreenState {
         isAuthenticated: isAuthenticated,
         isInitialFallback: true,
         publicPreviewMode: appRole.isHost,
-        showMembershipDock:
+        showFollowActions:
             !appRole.isHost &&
             !(isAuthenticated && initialOrganizer.isHostedBy(currentUid)),
       );
@@ -354,7 +354,7 @@ final class HostOrganizerDetailContent extends HostOrganizerDetailScreenState {
     required this.isAuthenticated,
     required this.isInitialFallback,
     required this.publicPreviewMode,
-    required this.showMembershipDock,
+    required this.showFollowActions,
   });
 
   factory HostOrganizerDetailContent.fromViewModel(
@@ -372,7 +372,7 @@ final class HostOrganizerDetailContent extends HostOrganizerDetailScreenState {
       isAuthenticated: viewModel.isAuthenticated,
       isInitialFallback: false,
       publicPreviewMode: appRole.isHost,
-      showMembershipDock: !appRole.isHost && !viewModel.isHost,
+      showFollowActions: !appRole.isHost && !viewModel.isHost,
     );
   }
 
@@ -386,7 +386,7 @@ final class HostOrganizerDetailContent extends HostOrganizerDetailScreenState {
   final bool isAuthenticated;
   final bool isInitialFallback;
   final bool publicPreviewMode;
-  final bool showMembershipDock;
+  final bool showFollowActions;
 }
 
 Event? _nextPublishedEvent(List<Event> events) {

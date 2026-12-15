@@ -23,7 +23,7 @@ final guestFollowHostFollowersFragmentCapture = ScreenCaptureEntry(
   providerOverrides: guestFollowHostCapture.providerOverrides,
   builder: guestFollowHostCapture.builder,
   fragment: CaptureFragment(
-    find: () => nearestFragment(find.text('Followers'), CatchMetricTile),
+    find: () => nearestFragment(find.textContaining('followers'), CatchText),
     padding: fragmentCardPadding,
   ),
 );

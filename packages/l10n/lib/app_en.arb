@@ -2515,41 +2515,6 @@
     "x-owner": "product",
     "x-surface": "organizers.presentation.detail.organizer_detail_screen"
   },
-  "organizersOrganizerContactSectionTitleContact": "Contact",
-  "@organizersOrganizerContactSectionTitleContact": {
-    "description": "Product copy used by lib/pages/organizer/widgets/organizer_contact_section.dart (title).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "organizers.presentation.detail.widgets.organizer_contact_section"
-  },
-  "organizersOrganizerDetailBodyTitleAbout": "About",
-  "@organizersOrganizerDetailBodyTitleAbout": {
-    "description": "Product copy used by lib/pages/organizer/widgets/organizer_detail_body.dart (title).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "organizers.presentation.detail.widgets.organizer_detail_body"
-  },
-  "organizersOrganizerDetailBodyTitleWhatWeDo": "What we do",
-  "@organizersOrganizerDetailBodyTitleWhatWeDo": {
-    "description": "Product copy used by lib/pages/organizer/widgets/organizer_detail_body.dart (title).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "organizers.presentation.detail.widgets.organizer_detail_body"
-  },
-  "organizersOrganizerDetailBodyTitleFromTheOrganizer": "From the organizer",
-  "@organizersOrganizerDetailBodyTitleFromTheOrganizer": {
-    "description": "Product copy used by lib/pages/organizer/widgets/organizer_detail_body.dart (title).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "organizers.presentation.detail.widgets.organizer_detail_body"
-  },
-  "organizersOrganizerDetailBodyTitleYourHosts": "Your hosts",
-  "@organizersOrganizerDetailBodyTitleYourHosts": {
-    "description": "Product copy used by lib/pages/organizer/widgets/organizer_detail_body.dart (title).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "organizers.presentation.detail.widgets.organizer_detail_body"
-  },
   "organizersAuthorityBadgeUnclaimed": "Unclaimed listing",
   "@organizersAuthorityBadgeUnclaimed": {
     "description": "Authority badge for a crawled organizer listing that has not been claimed.",
@@ -2599,20 +2564,6 @@
     "x-owner": "product",
     "x-surface": "organizers.presentation.organizer_authority_badge"
   },
-  "organizersOrganizerDetailBodyTitleReviews": "Reviews",
-  "@organizersOrganizerDetailBodyTitleReviews": {
-    "description": "Product copy used by lib/pages/organizer/widgets/organizer_detail_body.dart (title).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "organizers.presentation.detail.widgets.organizer_detail_body"
-  },
-  "organizersOrganizerDetailBodyTitleGetInTouch": "Get in touch",
-  "@organizersOrganizerDetailBodyTitleGetInTouch": {
-    "description": "Product copy used by lib/pages/organizer/widgets/organizer_detail_body.dart (title).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "organizers.presentation.detail.widgets.organizer_detail_body"
-  },
   "organizersOrganizerDetailDockLabelDisableOrganizerPushNotifications": "Disable organizer push notifications",
   "@organizersOrganizerDetailDockLabelDisableOrganizerPushNotifications": {
     "description": "Product copy used by lib/pages/organizer/widgets/organizer_detail_dock.dart (label).",
@@ -2627,47 +2578,12 @@
     "x-owner": "product",
     "x-surface": "organizers.presentation.detail.widgets.organizer_detail_dock"
   },
-  "organizersOrganizerHeroAppBarTooltipBack": "Back",
-  "@organizersOrganizerHeroAppBarTooltipBack": {
-    "description": "Product copy used by lib/pages/organizer/widgets/club_hero_app_bar.dart (tooltip).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "organizers.presentation.detail.widgets.organizer_hero_app_bar"
-  },
   "organizersOrganizerHeroAppBarTooltipShareOrganizer": "Share organizer",
   "@organizersOrganizerHeroAppBarTooltipShareOrganizer": {
     "description": "Product copy used by lib/pages/organizer/widgets/club_hero_app_bar.dart (tooltip).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "organizers.presentation.detail.widgets.organizer_hero_app_bar"
-  },
-  "organizersOrganizerHostSectionMessageMessageHost": "Message host",
-  "@organizersOrganizerHostSectionMessageMessageHost": {
-    "description": "Product copy used by lib/pages/organizer/widgets/organizer_host_section.dart (message).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "organizers.presentation.detail.widgets.organizer_host_section"
-  },
-  "organizersOrganizerPhotoStripTextFromTheOrganizer": "FROM THE ORGANIZER",
-  "@organizersOrganizerPhotoStripTextFromTheOrganizer": {
-    "description": "Product copy used by lib/pages/organizer/widgets/club_photo_strip.dart (Text).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "organizers.presentation.detail.widgets.organizer_photo_strip"
-  },
-  "organizersOrganizerScheduleSectionTitleNoEventsScheduled": "No events scheduled",
-  "@organizersOrganizerScheduleSectionTitleNoEventsScheduled": {
-    "description": "Product copy used by lib/pages/organizer/widgets/organizer_schedule_section.dart (title).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "organizers.presentation.detail.widgets.organizer_schedule_section"
-  },
-  "organizersOrganizerScheduleSectionMessageFutureEventsWillAppear": "Future events will appear here once the host publishes one.",
-  "@organizersOrganizerScheduleSectionMessageFutureEventsWillAppear": {
-    "description": "Product copy used by lib/pages/organizer/widgets/organizer_schedule_section.dart (message).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "organizers.presentation.detail.widgets.organizer_schedule_section"
   },
   "organizersOrganizerAvatarRailTitleYourOrganizers": "Your organizers",
   "@organizersOrganizerAvatarRailTitleYourOrganizers": {
@@ -5514,22 +5430,8 @@
     "x-owner": "product",
     "x-surface": "payments.presentation.payment_history_screen"
   },
-  "paymentsPaymentHistoryScreenTitleEventId": "Event ID",
-  "@paymentsPaymentHistoryScreenTitleEventId": {
-    "description": "Product copy used by lib/payments/presentation/payment_history_screen.dart (title).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "payments.presentation.payment_history_screen"
-  },
   "paymentsPaymentHistoryScreenTitleDate": "Date",
   "@paymentsPaymentHistoryScreenTitleDate": {
-    "description": "Product copy used by lib/payments/presentation/payment_history_screen.dart (title).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "payments.presentation.payment_history_screen"
-  },
-  "paymentsPaymentHistoryScreenTitleStatus": "Status",
-  "@paymentsPaymentHistoryScreenTitleStatus": {
     "description": "Product copy used by lib/payments/presentation/payment_history_screen.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
@@ -6542,27 +6444,6 @@
     "x-owner": "product",
     "x-surface": "user_profile.presentation.widgets.profile_tab_skeleton"
   },
-  "organizersOrganizerHeroAppBarTitleOrganizerDetailCollapsedTitle": "club-detail-collapsed-title",
-  "@organizersOrganizerHeroAppBarTitleOrganizerDetailCollapsedTitle": {
-    "description": "Product copy used by lib/pages/organizer/widgets/club_hero_app_bar.dart (title).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "organizers.presentation.detail.widgets.organizer_hero_app_bar"
-  },
-  "organizersOrganizerHeroAppBarTextOrganizerDetailExpandedTitle": "club-detail-expanded-title",
-  "@organizersOrganizerHeroAppBarTextOrganizerDetailExpandedTitle": {
-    "description": "Product copy used by lib/pages/organizer/widgets/club_hero_app_bar.dart (Text).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "organizers.presentation.detail.widgets.organizer_hero_app_bar"
-  },
-  "organizersOrganizerScheduleSectionTitleSchedule": "Schedule",
-  "@organizersOrganizerScheduleSectionTitleSchedule": {
-    "description": "Product copy used by lib/pages/organizer/widgets/organizer_schedule_section.dart (title).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "organizers.presentation.detail.widgets.organizer_schedule_section"
-  },
   "organizersOrganizerShareCardTextOrganizerOnCatch": "ORGANIZER ON CATCH",
   "@organizersOrganizerShareCardTextOrganizerOnCatch": {
     "description": "Product copy used by lib/pages/organizer/widgets/organizer_share_card.dart (Text).",
@@ -7089,36 +6970,6 @@
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "organizers.presentation.detail.widgets.organizer_detail_dock"
-  },
-  "organizersOrganizerHeroAppBarSemanticlabelNameCoverPhoto": "{name} cover photo",
-  "@organizersOrganizerHeroAppBarSemanticlabelNameCoverPhoto": {
-    "description": "Product copy used by lib/pages/organizer/widgets/club_hero_app_bar.dart (semanticLabel).",
-    "placeholders": {
-      "name": {}
-    },
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "organizers.presentation.detail.widgets.organizer_hero_app_bar"
-  },
-  "organizersOrganizerHostSectionLabelViewDisplaynameProfile": "View {displayName} profile",
-  "@organizersOrganizerHostSectionLabelViewDisplaynameProfile": {
-    "description": "Product copy used by lib/pages/organizer/widgets/organizer_host_section.dart (label).",
-    "placeholders": {
-      "displayName": {}
-    },
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "organizers.presentation.detail.widgets.organizer_host_section"
-  },
-  "organizersOrganizerPhotoStripTextLengthPhotos": "{length} PHOTOS",
-  "@organizersOrganizerPhotoStripTextLengthPhotos": {
-    "description": "Product copy used by lib/pages/organizer/widgets/club_photo_strip.dart (Text).",
-    "placeholders": {
-      "length": {}
-    },
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "organizers.presentation.detail.widgets.organizer_photo_strip"
   },
   "organizersOrganizerShareCardLabelAreaCitylabel": "{area}, {cityLabel}",
   "@organizersOrganizerShareCardLabelAreaCitylabel": {
@@ -7814,13 +7665,6 @@
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "payments.presentation.payment_confirmation_screen"
-  },
-  "paymentsPaymentHistoryScreenTitlePaymentHistory": "Payment history",
-  "@paymentsPaymentHistoryScreenTitlePaymentHistory": {
-    "description": "Product copy used by lib/payments/presentation/payment_history_screen.dart (title).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "payments.presentation.payment_history_screen"
   },
   "paymentsPaymentHistoryScreenLabelPaymentForEventtitle": "Payment for {eventTitle}",
   "@paymentsPaymentHistoryScreenLabelPaymentForEventtitle": {
@@ -12472,34 +12316,6 @@
     "x-owner": "product",
     "x-surface": "hosts.presentation.inbox.host_broadcast_composer_sheet"
   },
-  "organizersOrganizerDetailBodyLabelMembers": "Followers",
-  "@organizersOrganizerDetailBodyLabelMembers": {
-    "description": "Product copy used by lib/pages/organizer/widgets/organizer_detail_body.dart (label).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "organizers.presentation.detail.widgets.organizer_detail_body"
-  },
-  "organizersOrganizerDetailBodyLabelRating": "Rating",
-  "@organizersOrganizerDetailBodyLabelRating": {
-    "description": "Product copy used by lib/pages/organizer/widgets/organizer_detail_body.dart (label).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "organizers.presentation.detail.widgets.organizer_detail_body"
-  },
-  "organizersOrganizerDetailBodyLabelReviews": "Reviews",
-  "@organizersOrganizerDetailBodyLabelReviews": {
-    "description": "Product copy used by lib/pages/organizer/widgets/organizer_detail_body.dart (label).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "organizers.presentation.detail.widgets.organizer_detail_body"
-  },
-  "organizersOrganizerDetailBodyLabelEst": "Established",
-  "@organizersOrganizerDetailBodyLabelEst": {
-    "description": "Product copy used by lib/pages/organizer/widgets/organizer_detail_body.dart (label).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "organizers.presentation.detail.widgets.organizer_detail_body"
-  },
   "eventsEventDetailOverviewSectionTitleAttendanceMatters": "Attendance matters",
   "@eventsEventDetailOverviewSectionTitleAttendanceMatters": {
     "description": "Product copy used by lib/pages/event/widgets/event_detail_overview_section.dart (title).",
@@ -16569,12 +16385,80 @@
   "@organizersOrganizerHostRoleOwner": {"description": "Club owner role label in Host attribution.", "x-audience": "shared", "x-owner": "product", "x-surface": "organizers.presentation.detail.widgets.organizer_host_section"},
   "organizersOrganizerHostRoleHost": "HOST",
   "@organizersOrganizerHostRoleHost": {"description": "Club host role label in Host attribution.", "x-audience": "shared", "x-owner": "product", "x-surface": "organizers.presentation.detail.widgets.organizer_host_section"},
-  "organizersOrganizerHostEstablishedMeta": "{role} · EST. {established}",
-  "@organizersOrganizerHostEstablishedMeta": {"description": "Club host role and established-date metadata.", "placeholders": {"role": {"type": "String"}, "established": {"type": "String"}}, "x-audience": "shared", "x-owner": "product", "x-surface": "organizers.presentation.detail.widgets.organizer_host_section"},
-  "organizersOrganizerScheduleHostedBadge": "HOSTED",
-  "@organizersOrganizerScheduleHostedBadge": {"description": "Badge on club schedule events managed by the current Host.", "x-audience": "host", "x-owner": "product", "x-surface": "organizers.presentation.detail.widgets.organizer_schedule_section"},
-  "organizersOrganizerScheduleViewBadge": "VIEW",
-  "@organizersOrganizerScheduleViewBadge": {"description": "Read-only club schedule event action badge.", "x-audience": "consumer", "x-owner": "product", "x-surface": "organizers.presentation.detail.widgets.organizer_schedule_section"},
+  "organizerPageFollow": "Follow",
+  "@organizerPageFollow": {"description": "Organiser page: the follow button.", "x-audience": "shared", "x-owner": "product", "x-surface": "pages.organizer"},
+  "organizerPageFollowing": "Following",
+  "@organizerPageFollowing": {"description": "Organiser page: the follow button once the guest follows; pressing it unfollows.", "x-audience": "shared", "x-owner": "product", "x-surface": "pages.organizer"},
+  "organizerPageSignInToFollow": "Sign in to follow",
+  "@organizerPageSignInToFollow": {"description": "Organiser page: the follow button for a guest who is not signed in.", "x-audience": "shared", "x-owner": "product", "x-surface": "pages.organizer"},
+  "organizerPageShare": "Share",
+  "@organizerPageShare": {"description": "Organiser page: the share button and the top bar's share action.", "x-audience": "shared", "x-owner": "product", "x-surface": "pages.organizer"},
+  "organizerPageFollowNote": "New dates show in your Home feed.",
+  "@organizerPageFollowNote": {"description": "Organiser page: the note under the follow and share buttons.", "x-audience": "shared", "x-owner": "product", "x-surface": "pages.organizer"},
+  "organizerPageNotifications": "Notify me of new dates",
+  "@organizerPageNotifications": {"description": "Organiser page: the switch row a follower uses to turn organiser notifications on or off.", "x-audience": "shared", "x-owner": "product", "x-surface": "pages.organizer"},
+  "organizerPageVerified": "Verified organiser",
+  "@organizerPageVerified": {"description": "Organiser page: accessible label of the verified seal beside the organiser's name.", "x-audience": "shared", "x-owner": "product", "x-surface": "pages.organizer"},
+  "organizerPageCoverAlt": "A night with {name}",
+  "@organizerPageCoverAlt": {"description": "Organiser page: accessible description of the cover photo.", "placeholders": {"name": {"type": "String"}}, "x-audience": "shared", "x-owner": "product", "x-surface": "pages.organizer"},
+  "organizerPageFollowers": "{count, plural, =1{{count} follower} other{{count} followers}}",
+  "@organizerPageFollowers": {"description": "Organiser page: the follower count in the stats line.", "placeholders": {"count": {"type": "int"}}, "x-audience": "shared", "x-owner": "product", "x-surface": "pages.organizer"},
+  "organizerPageRating": "{rating} out of 5 from {count, plural, =1{{count} review} other{{count} reviews}}",
+  "@organizerPageRating": {"description": "Organiser page: the rating in the stats line.", "placeholders": {"rating": {"type": "String"}, "count": {"type": "int"}}, "x-audience": "shared", "x-owner": "product", "x-surface": "pages.organizer"},
+  "organizerPageNextUp": "Next up · {countdown}",
+  "@organizerPageNextUp": {"description": "Organiser page: kicker of the next-up card; countdown is today, tomorrow or in N days.", "placeholders": {"countdown": {"type": "String"}}, "x-audience": "shared", "x-owner": "product", "x-surface": "pages.organizer"},
+  "organizerPageCountdownToday": "today",
+  "@organizerPageCountdownToday": {"description": "Organiser page: countdown for an event today.", "x-audience": "shared", "x-owner": "product", "x-surface": "pages.organizer"},
+  "organizerPageCountdownTomorrow": "tomorrow",
+  "@organizerPageCountdownTomorrow": {"description": "Organiser page: countdown for an event tomorrow.", "x-audience": "shared", "x-owner": "product", "x-surface": "pages.organizer"},
+  "organizerPageCountdownDays": "in {count} days",
+  "@organizerPageCountdownDays": {"description": "Organiser page: countdown for an event under two weeks away.", "placeholders": {"count": {"type": "int"}}, "x-audience": "shared", "x-owner": "product", "x-surface": "pages.organizer"},
+  "organizerPageCountdownWeeks": "{count, plural, =1{in {count} week} other{in {count} weeks}}",
+  "@organizerPageCountdownWeeks": {"description": "Organiser page: countdown for an event two weeks away or more.", "placeholders": {"count": {"type": "int"}}, "x-audience": "shared", "x-owner": "product", "x-surface": "pages.organizer"},
+  "organizerPageBook": "Book",
+  "@organizerPageBook": {"description": "Organiser page: the action on an event row with places.", "x-audience": "shared", "x-owner": "product", "x-surface": "pages.organizer"},
+  "organizerPageDetails": "Details",
+  "@organizerPageDetails": {"description": "Organiser page: the action on a full event row.", "x-audience": "shared", "x-owner": "product", "x-surface": "pages.organizer"},
+  "organizerPagePlacesLeft": "{count, plural, =1{{count} place left} other{{count} places left}}",
+  "@organizerPagePlacesLeft": {"description": "Organiser page: places left on an event row.", "placeholders": {"count": {"type": "int"}}, "x-audience": "shared", "x-owner": "product", "x-surface": "pages.organizer"},
+  "organizerPageFull": "Full",
+  "@organizerPageFull": {"description": "Organiser page: event row meta when no places are left.", "x-audience": "shared", "x-owner": "product", "x-surface": "pages.organizer"},
+  "organizerPageSocialsLabel": "Ways to reach the organiser",
+  "@organizerPageSocialsLabel": {"description": "Organiser page: accessible label of the row of social and contact icons.", "x-audience": "shared", "x-owner": "product", "x-surface": "pages.organizer"},
+  "organizerPageInstagram": "Instagram",
+  "@organizerPageInstagram": {"description": "Organiser page: tooltip of the Instagram icon.", "x-audience": "shared", "x-owner": "product", "x-surface": "pages.organizer"},
+  "organizerPageCall": "Call",
+  "@organizerPageCall": {"description": "Organiser page: tooltip of the phone icon.", "x-audience": "shared", "x-owner": "product", "x-surface": "pages.organizer"},
+  "organizerPageEmail": "Email",
+  "@organizerPageEmail": {"description": "Organiser page: tooltip of the email icon.", "x-audience": "shared", "x-owner": "product", "x-surface": "pages.organizer"},
+  "organizerPageComingUp": "Coming up",
+  "@organizerPageComingUp": {"description": "Organiser page: title of the upcoming events section.", "x-audience": "shared", "x-owner": "product", "x-surface": "pages.organizer"},
+  "organizerPageComingUpEmpty": "Nothing on the calendar yet. {name} hasn’t published the next plan. Follow to hear when they do.",
+  "@organizerPageComingUpEmpty": {"description": "Organiser page: empty state of the upcoming events section.", "placeholders": {"name": {"type": "String"}}, "x-audience": "shared", "x-owner": "product", "x-surface": "pages.organizer"},
+  "organizerPageMoments": "What it’s like",
+  "@organizerPageMoments": {"description": "Organiser page: title of the photo section.", "x-audience": "shared", "x-owner": "product", "x-surface": "pages.organizer"},
+  "organizerPageMomentAlt": "Photo {index} from {name}",
+  "@organizerPageMomentAlt": {"description": "Organiser page: accessible description of one photo in the photo section.", "placeholders": {"name": {"type": "String"}, "index": {"type": "int"}}, "x-audience": "shared", "x-owner": "product", "x-surface": "pages.organizer"},
+  "organizerPageReviews": "Reviews",
+  "@organizerPageReviews": {"description": "Organiser page: title of the reviews section.", "x-audience": "shared", "x-owner": "product", "x-surface": "pages.organizer"},
+  "organizerPageReviewCount": "{count, plural, =1{from {count} review} other{from {count} reviews}}",
+  "@organizerPageReviewCount": {"description": "Organiser page: beside the big rating number.", "placeholders": {"count": {"type": "int"}}, "x-audience": "shared", "x-owner": "product", "x-surface": "pages.organizer"},
+  "organizerPageStars": "{stars, plural, =1{{stars} star} other{{stars} stars}}",
+  "@organizerPageStars": {"description": "Organiser page: the star label at the start of a rating breakdown row.", "placeholders": {"stars": {"type": "int"}}, "x-audience": "shared", "x-owner": "product", "x-surface": "pages.organizer"},
+  "organizerPageStarsRow": "{stars, plural, =1{{stars} star} other{{stars} stars}}: {count, plural, =1{{count} review} other{{count} reviews}}",
+  "@organizerPageStarsRow": {"description": "Organiser page: accessible label of a rating breakdown row.", "placeholders": {"stars": {"type": "int"}, "count": {"type": "int"}}, "x-audience": "shared", "x-owner": "product", "x-surface": "pages.organizer"},
+  "organizerPageReviewsNote": "Reviews come from people who went.",
+  "@organizerPageReviewsNote": {"description": "Organiser page: the note under the rating breakdown.", "x-audience": "shared", "x-owner": "product", "x-surface": "pages.organizer"},
+  "organizerPageAbout": "About",
+  "@organizerPageAbout": {"description": "Organiser page: title of the about section.", "x-audience": "shared", "x-owner": "product", "x-surface": "pages.organizer"},
+  "organizerPageWhoRunsIt": "Who runs it",
+  "@organizerPageWhoRunsIt": {"description": "Organiser page: kicker over the hosts in the about section.", "x-audience": "shared", "x-owner": "product", "x-surface": "pages.organizer"},
+  "organizerPageHostOwner": "Organiser",
+  "@organizerPageHostOwner": {"description": "Organiser page: role under the owner's name in the hosts list.", "x-audience": "shared", "x-owner": "product", "x-surface": "pages.organizer"},
+  "organizerPageHostHost": "Host",
+  "@organizerPageHostHost": {"description": "Organiser page: role under a co-host's name in the hosts list.", "x-audience": "shared", "x-owner": "product", "x-surface": "pages.organizer"},
+  "organizerPageMessageHost": "Message",
+  "@organizerPageMessageHost": {"description": "Organiser page: the action that opens a chat with a host.", "x-audience": "shared", "x-owner": "product", "x-surface": "pages.organizer"},
   "eventsInviteShareButton": "Share invite",
   "@eventsInviteShareButton": {"description": "Primary action on the event invite share sheet.", "x-audience": "consumer", "x-owner": "product", "x-surface": "events.shared.event_share_card"},
   "eventsInviteShareFootnote": "Shares a visual invite with the event link.",
@@ -16681,6 +16565,38 @@
   "@onboardingRunningPrefsEventTimesLabel": {"description": "Event-time preference label during onboarding.", "x-audience": "consumer", "x-owner": "product", "x-surface": "onboarding.presentation.pages.running_prefs_page_state"},
   "paymentsHistorySupportMessage": "Contact Outmore support and include the payment and order IDs shown on this receipt.",
   "@paymentsHistorySupportMessage": {"description": "Actionable guidance when a payment-history booking needs support.", "x-audience": "consumer", "x-owner": "product", "x-surface": "payments.presentation.payment_history_screen"},
+  "paymentsHistoryTitle": "Payments and refunds",
+  "@paymentsHistoryTitle": {"description": "Payments and refunds top bar title.", "x-audience": "consumer", "x-owner": "product", "x-surface": "payments.presentation.payment_history_screen"},
+  "paymentsHistoryBack": "Back",
+  "@paymentsHistoryBack": {"description": "Payments and refunds back button label.", "x-audience": "consumer", "x-owner": "product", "x-surface": "payments.presentation.payment_history_screen"},
+  "paymentsHistoryPaidTitle": "What you’ve paid",
+  "@paymentsHistoryPaidTitle": {"description": "Payments and refunds section title over every payment.", "x-audience": "consumer", "x-owner": "product", "x-surface": "payments.presentation.payment_history_screen"},
+  "paymentsHistoryRefundOnItsWay": "{amount} refund on its way",
+  "@paymentsHistoryRefundOnItsWay": {"description": "Payments and refunds notice title while one cancellation refund is still being returned.", "placeholders": {"amount": {"type": "String"}}, "x-audience": "consumer", "x-owner": "product", "x-surface": "payments.presentation.payment_history_screen"},
+  "paymentsHistoryRefundOnItsWayBody": "Your {eventTitle} booking was cancelled. The money goes back to the account you paid with, usually within a week.",
+  "@paymentsHistoryRefundOnItsWayBody": {"description": "Payments and refunds notice body for one refund still on its way.", "placeholders": {"eventTitle": {"type": "String"}}, "x-audience": "consumer", "x-owner": "product", "x-surface": "payments.presentation.payment_history_screen"},
+  "paymentsHistoryRefundsOnTheirWay": "{amount} in refunds on their way",
+  "@paymentsHistoryRefundsOnTheirWay": {"description": "Payments and refunds notice title while several cancellation refunds are still being returned.", "placeholders": {"amount": {"type": "String"}}, "x-audience": "consumer", "x-owner": "product", "x-surface": "payments.presentation.payment_history_screen"},
+  "paymentsHistoryRefundsOnTheirWayBody": "Each goes back to the account you paid with, usually within a week.",
+  "@paymentsHistoryRefundsOnTheirWayBody": {"description": "Payments and refunds notice body for several refunds still on their way.", "x-audience": "consumer", "x-owner": "product", "x-surface": "payments.presentation.payment_history_screen"},
+  "paymentsHistoryRefundPolicyNote": "Each organiser sets how late you can cancel for a refund. You see it before you pay.",
+  "@paymentsHistoryRefundPolicyNote": {"description": "Payments and refunds note under the payments about cancellation refunds.", "x-audience": "consumer", "x-owner": "product", "x-surface": "payments.presentation.payment_history_screen"},
+  "paymentsHistoryRowCancelled": "{date} · cancelled",
+  "@paymentsHistoryRowCancelled": {"description": "Payments and refunds row subtitle for a cancelled event: its date.", "placeholders": {"date": {"type": "String"}}, "x-audience": "consumer", "x-owner": "product", "x-surface": "payments.presentation.payment_history_screen"},
+  "paymentsHistoryRetry": "Try again",
+  "@paymentsHistoryRetry": {"description": "Payments and refunds retry action after event names failed to load.", "x-audience": "consumer", "x-owner": "product", "x-surface": "payments.presentation.payment_history_screen"},
+  "paymentsHistoryEventNamesFailed": "Some event names didn’t load.",
+  "@paymentsHistoryEventNamesFailed": {"description": "Payments and refunds notice when the event names behind payments failed to load.", "x-audience": "consumer", "x-owner": "product", "x-surface": "payments.presentation.payment_history_screen"},
+  "reviewsHistoryBack": "Back",
+  "@reviewsHistoryBack": {"description": "Review history back button label.", "x-audience": "consumer", "x-owner": "product", "x-surface": "reviews.presentation.reviews_history_screen"},
+  "reviewsHistoryWrittenTitle": "What you’ve written",
+  "@reviewsHistoryWrittenTitle": {"description": "Review history section title over the guest's own reviews.", "x-audience": "consumer", "x-owner": "product", "x-surface": "reviews.presentation.reviews_history_screen"},
+  "reviewsHistoryRating": "{rating} of 5 stars",
+  "@reviewsHistoryRating": {"description": "Review history row line: the stars the guest gave.", "placeholders": {"rating": {"type": "int"}}, "x-audience": "consumer", "x-owner": "product", "x-surface": "reviews.presentation.reviews_history_screen"},
+  "reviewsHistoryEdit": "Edit",
+  "@reviewsHistoryEdit": {"description": "Review history row action that opens the review to edit it.", "x-audience": "consumer", "x-owner": "product", "x-surface": "reviews.presentation.reviews_history_screen"},
+  "reviewsHistoryHostReplied": "{hostName} replied: {message}",
+  "@reviewsHistoryHostReplied": {"description": "Review history row line quoting the host's reply to the review.", "placeholders": {"hostName": {"type": "String"}, "message": {"type": "String"}}, "x-audience": "consumer", "x-owner": "product", "x-surface": "reviews.presentation.reviews_history_screen"},
   "safetyAccountUnblockedMessage": "Account unblocked.",
   "@safetyAccountUnblockedMessage": {"description": "Confirmation after removing an account block.", "x-audience": "consumer", "x-owner": "product", "x-surface": "safety.presentation.settings_screen"},
   "eventsEventPriceCopyFree": "Free",
@@ -22553,7 +22469,7 @@
   "@hostOrganizerInviteTitle": {"description": "Team section title over the invite.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.organizer"},
   "hostOrganizerInvitePhone": "Their phone number",
   "@hostOrganizerInvitePhone": {"description": "Team invite field: the phone number of the person to add.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.organizer"},
-  "hostOrganizerInvitePhonePlaceholder": "98201 44718",
+  "hostOrganizerInvitePhonePlaceholder": "90000 00015",
   "@hostOrganizerInvitePhonePlaceholder": {"description": "Team invite field placeholder.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.organizer"},
   "hostOrganizerInviteNote": "Hosts create and run events and message guests. They don’t see money.",
   "@hostOrganizerInviteNote": {"description": "Team invite note on what a host can do.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.organizer"},
@@ -25544,6 +25460,8 @@
   "@membershipsPlanYourPlan": {"description": "Marks the member's current plan in the plan list.", "x-audience": "consumer", "x-owner": "product", "x-surface": "host_memberships.presentation"},
   "membershipsScreenTitle": "My memberships",
   "@membershipsScreenTitle": {"description": "Title of the member's memberships screen and its entry row.", "x-audience": "consumer", "x-owner": "product", "x-surface": "host_memberships.presentation"},
+  "membershipsBack": "Back",
+  "@membershipsBack": {"description": "My memberships back button label.", "x-audience": "consumer", "x-owner": "product", "x-surface": "host_memberships.presentation.my_memberships_screen"},
   "membershipsSignInTitle": "Sign in required",
   "@membershipsSignInTitle": {"description": "My memberships when signed out.", "x-audience": "consumer", "x-owner": "product", "x-surface": "host_memberships.presentation"},
   "membershipsSignInBody": "Sign in to see your memberships.",
@@ -25556,8 +25474,6 @@
   "@membershipsTotalSavedTitle": {"description": "Total savings across memberships.", "x-audience": "consumer", "x-owner": "product", "x-surface": "host_memberships.presentation"},
   "membershipsTotalSavedBody": "What you’d have paid at regular prices, minus what you paid.",
   "@membershipsTotalSavedBody": {"description": "Explains how savings are calculated.", "x-audience": "consumer", "x-owner": "product", "x-surface": "host_memberships.presentation"},
-  "membershipsDetailPrice": "Price",
-  "@membershipsDetailPrice": {"description": "Membership price row.", "x-audience": "consumer", "x-owner": "product", "x-surface": "host_memberships.presentation"},
   "membershipsDetailTrialEnds": "Trial ends",
   "@membershipsDetailTrialEnds": {"description": "Membership trial end date row.", "x-audience": "consumer", "x-owner": "product", "x-surface": "host_memberships.presentation"},
   "membershipsDetailEnds": "Ends",

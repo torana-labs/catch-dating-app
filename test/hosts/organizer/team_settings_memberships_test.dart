@@ -44,7 +44,7 @@ void main() {
           organizer: lanternLane(),
           currentUid: organizerOwnerUid,
           dialCode: '+91',
-          phone: '98201 44718',
+          phone: '90000 00015',
         ),
       );
 
@@ -85,10 +85,10 @@ void main() {
         dialCode: '+91',
         phone: phone,
       );
-      expect(state('98201 44718').invitePhone, '+919820144718');
+      expect(state('90000 00015').invitePhone, '+919000000015');
       expect(state('+44 7700 900123').invitePhone, '+447700900123');
       expect(state('123').canInvite, isFalse);
-      expect(state('98201 44718').canInvite, isTrue);
+      expect(state('90000 00015').canInvite, isTrue);
     });
   });
 
@@ -102,7 +102,7 @@ void main() {
         OrganizerSettingsBody(
           state: OrganizerSettingsState(
             name: 'Meher',
-            phone: settingsMaskedPhone('+91 98201 44718'),
+            phone: settingsMaskedPhone('+91 90000 00015'),
             organizerNames: const [
               'Lantern Lane Social',
               'Harbour Quiz League',
@@ -118,7 +118,7 @@ void main() {
       );
 
       expect(find.text('Tell me when'), findsOneWidget);
-      expect(find.text('+91 98201 ·····'), findsOneWidget);
+      expect(find.text('+91 90000 ·····'), findsOneWidget);
       expect(
         find.text('Lantern Lane Social, Harbour Quiz League'),
         findsOneWidget,

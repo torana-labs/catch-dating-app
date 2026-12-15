@@ -39,6 +39,11 @@ const _newRootPatterns = <String>[
   // before: a listed path must already meet every new-root rule.
   r'lib/onboarding/presentation/setup/',
   r'lib/onboarding/shared/setup_step_screen\.dart',
+  r'lib/payments/presentation/payment_history_',
+  r'lib/payments/presentation/payment_receipt_sheet\.dart',
+  r'lib/host_memberships/presentation/my_memberships_',
+  r'lib/host_memberships/presentation/host_membership_section\.dart',
+  r'lib/reviews/presentation/',
 ];
 
 final _newRoot = RegExp('^(?:${_newRootPatterns.join('|')})');

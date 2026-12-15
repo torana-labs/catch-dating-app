@@ -17296,7 +17296,7 @@
       "kind": "composite",
       "tier": "T2",
       "aliases": ["EventTicket", "EventTile", "EventListItem", "EventPreviewCard", "CatchEventPoster", "CatchPreviewCard", "CatchLinkTile", "CatchPlanCard"],
-      "summary": "The system EventCard: the poster variant (a spotlight in the format colour with the when badge, the format kicker, the title and place, two or three counts and the faces coming with +N) drawn from formatted strings and a format. The app's ticket binding EventCard is its ticket member.",
+      "summary": "The system EventCard in four variants drawn from formatted strings and a format: poster (a spotlight in the format colour with the when badge, the format kicker, the title and place, two or three counts and the faces coming with +N), cover (a four-by-three photo, or the title on the format colour, with the time and a flag over it and the title, place, price and faces under it), compact (the same as a square with small badges, for rails and dense grids) and external (a tile for an event hosted elsewhere that links out). The app's ticket binding EventCard is its ticket member.",
       "dart": {
         "symbol": "CatchEventCard",
         "file": "packages/catch_ui/lib/src/components/catch_event_card.dart",
@@ -17351,9 +17351,11 @@
             "dartType": "CatchEventCardVariant",
             "tsType": "CatchEventCardVariant",
             "values": [
-              "poster"
-            ],
-            "notes": "The system also has cover, compact and external; they arrive with their first screens."
+              "poster",
+              "cover",
+              "compact",
+              "external"
+            ]
           },
           {
             "name": "formatLabel",
@@ -17398,6 +17400,61 @@
             "tsType": "number"
           },
           {
+            "name": "flag",
+            "type": "string",
+            "required": false,
+            "dartType": "String?",
+            "tsType": "string",
+            "notes": "Cover and compact: the solid badge at the top right."
+          },
+          {
+            "name": "price",
+            "type": "string",
+            "required": false,
+            "dartType": "String?",
+            "tsType": "string",
+            "notes": "Cover and compact."
+          },
+          {
+            "name": "imageUrl",
+            "type": "string",
+            "required": false,
+            "dartType": "String?",
+            "tsType": "string",
+            "notes": "Cover and compact: null or empty shows the title on the format colour."
+          },
+          {
+            "name": "source",
+            "type": "string",
+            "required": false,
+            "dartType": "String?",
+            "tsType": "string",
+            "notes": "External: Flutter takes the full words, such as On Townhall; React adds the word on."
+          },
+          {
+            "name": "linkLabel",
+            "type": "string",
+            "required": false,
+            "dartType": "String?",
+            "tsType": "string",
+            "notes": "Flutter only: the external link words, such as Tickets, because catch_ui holds no copy. React draws Tickets itself."
+          },
+          {
+            "name": "status",
+            "type": "enum",
+            "required": false,
+            "dartType": "CatchEventCardStatus?",
+            "tsType": "CatchEventCardStatus",
+            "values": [
+              "onSale",
+              "soldOut",
+              "cancelled",
+              "live",
+              "past"
+            ],
+            "notes": "Cancelled and past quieten the cover and compact text."
+          },
+          {
             "name": "onTap",
             "type": "callback",
             "required": false,
@@ -17417,7 +17474,11 @@
           "poster",
           "poster-no-people",
           "poster-no-counts",
-          "poster-night"
+          "poster-night",
+          "cover",
+          "cover-quiet",
+          "compact",
+          "external"
         ],
         "slots": [],
         "tokens": [
@@ -17435,10 +17496,16 @@
           "CatchText",
           "CatchAvatarRow",
           "CatchMetricValue",
-          "CatchPersonAvatarItem"
+          "CatchPersonAvatarItem",
+          "CatchNetworkImage",
+          "CatchMarker",
+          "CatchIcon"
         ],
         "goldens": [
-          "event_card_family"
+          "event_card_family",
+          "event_card_cover",
+          "event_card_compact",
+          "event_card_external"
         ],
         "members": [
           {
@@ -23370,7 +23437,7 @@
       "id": "catch.stack",
       "verification": {
         "vehicle": "widgetbook-contract",
-        "reason": "Gaps, equal shares, wrapping and a collapsing row render in the Widgetbook contract; stack_family goldens pin collapse at 599 and 600 px."
+        "reason": "Gaps, equal shares, wrapping, rails and a collapsing row render in the Widgetbook contract; stack_family goldens pin collapse at 599 and 600 px and every rail width on both sides."
       },
       "name": "CatchStack",
       "status": "active",
@@ -23402,7 +23469,7 @@
             "collapse"
           ]
         },
-        "notes": "React takes gap as pixels (0 to 64) or \"section\", collapseBelow as \"medium\" | \"expanded\", and as for the element, which is web-only."
+        "notes": "React takes gap as pixels (0 to 64) or \"section\", collapseBelow as \"medium\" | \"expanded\", and as for the element, which is web-only. React's CatchStackRailWidth and CatchStackRailSide pair with Dart's CatchStackSize and CatchStackPlacement (railWidth and railSide); stickyRail is web-only."
       },
       "design": {
         "figma": {
@@ -23518,6 +23585,33 @@
             "notes": "Rows only: below this size class the row stacks into a column, drops equal and keeps align only when it is center or end. React takes \"medium\" | \"expanded\"."
           },
           {
+            "name": "railWidth",
+            "type": "enum",
+            "required": false,
+            "dartType": "CatchStackSize?",
+            "tsType": "CatchStackSize | null",
+            "values": [
+              "narrow",
+              "wide",
+              "sidebar",
+              "fit"
+            ],
+            "notes": "Rows of two children: one child keeps 380 (narrow, layout.stackRailNarrow), 420 (wide, layout.stackRailWide), 240 (sidebar, layout.sidebar) or its own width, centred (fit), and the other takes the rest. Pair it with collapseBelow; a collapsed rail row keeps child order. Web pair: React types this prop CatchStackRailWidth (the same four values); the Dart enum is CatchStackSize because the lexicon allows only closed axis names after the owner, and tsType repeats the Dart name (D9). React's stickyRail has no Dart counterpart: the lexicon caps booleans."
+          },
+          {
+            "name": "railSide",
+            "type": "enum",
+            "required": false,
+            "default": "end",
+            "dartType": "CatchStackPlacement",
+            "tsType": "CatchStackPlacement",
+            "values": [
+              "start",
+              "end"
+            ],
+            "notes": "With railWidth: the rail is the last child (end) or the first (start). Web pair: React types this prop CatchStackRailSide (\"start\" | \"end\"); the Dart enum is CatchStackPlacement for the same lexicon reason as railWidth."
+          },
+          {
             "name": "children",
             "type": "list",
             "required": true,
@@ -23529,6 +23623,7 @@
           "gaps",
           "equal",
           "wrap",
+          "rail",
           "collapse"
         ],
         "slots": [
@@ -23553,18 +23648,24 @@
           "space.s12",
           "space.s16",
           "layout.sectionGapCompact",
-          "layout.sectionGapWide"
+          "layout.sectionGapWide",
+          "layout.stackRailNarrow",
+          "layout.stackRailWide",
+          "layout.sidebar"
         ],
         "dartRoles": [
           "CatchStackGap",
           "CatchStackDirection",
           "CatchStackAlign",
           "CatchStackJustify",
+          "CatchStackSize",
+          "CatchStackPlacement",
           "CatchRootScope"
         ],
         "goldens": [
           "stack_family",
-          "stack_family_collapse"
+          "stack_family_collapse",
+          "stack_family_rail"
         ],
         "accessibility": {
           "largeText": {

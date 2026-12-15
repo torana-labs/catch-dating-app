@@ -1,3 +1,4 @@
+import {CatchLoadingIndicator, CatchPageBody, CatchStack} from "@catch/web-ui";
 import {websiteCities} from "@content/markets";
 import {cityPlansFromListings} from "../features/home/cityPlansFromListings";
 import {homeCatalogFromPlans, requestedHomeCity} from "../features/home/homeCatalog";
@@ -12,7 +13,6 @@ import {BrowserRouter, Navigate, Route, Routes, useLocation, useNavigate, usePar
 import {
   cityForPath,
   getPageKey,
-  pageClassFor,
   pageMeta,
   pageMetaForEvent,
   pageMetaForListingRequestsPath,
@@ -25,11 +25,11 @@ import {
   useDocumentMeta,
   useHashScroll,
   useMarketingAnalytics,
-  useRevealAnimations,
 } from "./usePageLifecycle";
 import {isOrganizerSearchPath, marketingRoutePaths} from "./routeRegistry";
 import {MarketingConsentBanner} from "../features/marketing/MarketingConsentBanner";
 import {publishedLegalContent} from "../content/legal";
+import {routeRecoveryCopy} from "../content/routeRecovery";
 import {assistanceCredential} from "../features/eventAssistance/eventAssistanceModel";
 import {householdRsvpCredential} from "../features/householdRsvp/householdRsvpModel";
 import {programmeLinkCredential, type ProgrammeLinkCredential} from "../features/programmes/programmeLinkModel";
@@ -50,7 +50,6 @@ import {matchDiscoveryRoute} from "../features/discovery/discoveryModel";
 import {discoveryPageMeta, discoveryPageStatus} from "../features/discovery/discoveryRoute";
 import {SiteAccountProvider} from "../features/account/SignInSheet";
 import {PendingRequestProvider} from "../shared/pendingRequest";
-import {RouteLoadingState} from "../shared/ui/primitives";
 import {CustomFormDomainGate} from "./CustomFormDomainGate";
 import {marketingCaptures} from "./marketingCaptures";
 import {recoverableLazy, RouteChunkRecovery} from "./RouteChunkRecovery";
@@ -320,7 +319,7 @@ function CanonicalMarketingRouteShell() {
   useDocumentMeta(meta);
 
   return (
-    <PageShell pageClassName={pageClassFor(page)}>
+    <PageShell>
       <RouteChunkRecovery>
       <Suspense fallback={<RouteLoadingState />}>
         <RouteLifecycleEffects
@@ -591,9 +590,17 @@ function RouteLifecycleEffects({
   routeKey: string;
   hash: string;
 }) {
-  useRevealAnimations(page, routeKey);
   useHashScroll(page, hash);
   return null;
 }
 
 export default App;
+
+/** The page's place while its code loads: the system's busy indicator, centred. */
+function RouteLoadingState() {
+  return (
+    <CatchPageBody gutter>
+      <CatchStack align="center"><CatchLoadingIndicator label={routeRecoveryCopy.loading} /></CatchStack>
+    </CatchPageBody>
+  );
+}

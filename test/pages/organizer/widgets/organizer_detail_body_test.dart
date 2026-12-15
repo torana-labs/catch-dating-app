@@ -1,0 +1,233 @@
+import 'package:catch_dating_app/contexts/events/domain/event.dart';
+import 'package:catch_dating_app/contexts/organizers/domain/organizer.dart';
+import 'package:catch_dating_app/pages/organizer/organizer_action_keys.dart';
+import 'package:catch_dating_app/pages/organizer/organizer_detail_screen_state.dart';
+import 'package:catch_dating_app/pages/organizer/widgets/organizer_about_section.dart';
+import 'package:catch_dating_app/pages/organizer/widgets/organizer_detail_body.dart';
+import 'package:catch_dating_app/pages/organizer/widgets/organizer_events_section.dart';
+import 'package:catch_dating_app/pages/organizer/widgets/organizer_identity_section.dart';
+import 'package:catch_dating_app/pages/organizer/widgets/organizer_rail_section.dart';
+import 'package:catch_platform/theme/app_theme.dart';
+import 'package:catch_test_support/organizers_test_helpers.dart';
+import 'package:catch_tokens/catch_tokens.dart';
+import 'package:catch_ui/catch_ui.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+final _now = DateTime(2026, 6, 22, 9);
+
+Organizer _organizer() => buildOrganizer(
+  instagramHandle: '@stridesocial',
+  email: 'hello@example.com',
+  memberCount: 48,
+  rating: 4.6,
+  reviewCount: 12,
+);
+
+List<Event> _events() => [
+  buildEvent(startTime: _now.add(const Duration(days: 3))),
+  buildEvent(id: 'event-2', startTime: _now.add(const Duration(days: 10))),
+];
+
+OrganizerDetailBodyState _state({
+  Organizer? organizer,
+  List<Event>? events,
+  bool isAuthenticated = true,
+  bool isMember = false,
+}) {
+  return OrganizerDetailBodyState.fromDomain(
+    organizer: organizer ?? _organizer(),
+    upcomingEvents: events ?? _events(),
+    uid: isAuthenticated ? 'runner-1' : null,
+    // Memberships read providers; these tests cover the page model only.
+    isHost: true,
+    showFollowActions: true,
+    isMember: isMember,
+    isAuthenticated: isAuthenticated,
+    now: _now,
+  );
+}
+
+Future<void> _pump(
+  WidgetTester tester,
+  OrganizerDetailBodyState state, {
+  Size size = const Size(390, 844),
+  CatchWindowSize sizeClass = CatchWindowSize.compact,
+  OrganizerFollowHandlers handlers = const OrganizerFollowHandlers(),
+}) async {
+  tester.view.physicalSize = size;
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  await tester.pumpWidget(
+    MaterialApp(
+      theme: AppTheme.light,
+      home: CatchRoot(
+        size: sizeClass,
+        child: CatchScreen(
+          body: OrganizerDetailBody(
+            state: state,
+            now: _now,
+            followHandlers: handlers,
+          ),
+        ),
+      ),
+    ),
+  );
+  await tester.pump();
+}
+
+double _top(WidgetTester tester, Type type) =>
+    tester.getTopLeft(find.byType(type)).dy;
+
+void main() {
+  testWidgets('a phone stacks the sections in the website order', (
+    tester,
+  ) async {
+    await _pump(tester, _state());
+
+    final order = [
+      OrganizerPageCover,
+      OrganizerIdentitySection,
+      OrganizerFollowSection,
+      OrganizerNextUpSection,
+      OrganizerSocialsSection,
+      OrganizerEventsSection,
+    ];
+    for (final type in order) {
+      expect(find.byType(type), findsOneWidget, reason: '$type');
+    }
+    for (var i = 1; i < order.length; i++) {
+      expect(
+        _top(tester, order[i]),
+        greaterThan(_top(tester, order[i - 1])),
+        reason: '${order[i]} after ${order[i - 1]}',
+      );
+    }
+
+    await tester.scrollUntilVisible(
+      find.byType(OrganizerAboutSection),
+      300,
+      scrollable: find.descendant(
+        of: find.byType(SingleChildScrollView),
+        matching: find.byType(Scrollable),
+      ),
+    );
+    expect(
+      _top(tester, OrganizerAboutSection),
+      greaterThan(_top(tester, OrganizerRatingSection)),
+    );
+  });
+
+  testWidgets('sections with nothing to show leave no gap', (tester) async {
+    await _pump(
+      tester,
+      _state(
+        organizer: buildOrganizer(description: '', tags: const []),
+        events: const [],
+        isAuthenticated: false,
+      ),
+    );
+
+    expect(find.byType(OrganizerNextUpSection), findsNothing);
+    expect(find.byType(OrganizerSocialsSection), findsNothing);
+    expect(find.byType(OrganizerMomentsSection), findsNothing);
+    expect(find.byType(OrganizerRatingSection), findsNothing);
+    // Coming up always shows, with its empty line.
+    expect(find.text('Coming up'), findsOneWidget);
+    expect(find.textContaining('Nothing on the calendar yet.'), findsOneWidget);
+  });
+
+  testWidgets('the stats line shows followers and a rating only with reviews', (
+    tester,
+  ) async {
+    await _pump(tester, _state());
+    final stats = find.textContaining('48 followers');
+    expect(stats, findsOneWidget);
+    expect(tester.widget<Text>(stats).data, contains('4.6'));
+    expect(tester.widget<Text>(stats).data, contains('from 12 reviews'));
+
+    await _pump(tester, _state(organizer: buildOrganizer(memberCount: 3)));
+    expect(find.text('3 followers'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(OrganizerIdentitySection),
+        matching: find.textContaining('reviews'),
+      ),
+      findsNothing,
+    );
+  });
+
+  testWidgets('signed-out guests are sent to sign in to follow', (
+    tester,
+  ) async {
+    var signIns = 0;
+    await _pump(
+      tester,
+      _state(isAuthenticated: false),
+      handlers: OrganizerFollowHandlers(onSignIn: () => signIns++),
+    );
+
+    await tester.tap(find.text('Sign in to follow'));
+    expect(signIns, 1);
+  });
+
+  testWidgets('a follower sees Following and the notifications switch', (
+    tester,
+  ) async {
+    var unfollows = 0;
+    var toggles = 0;
+    await _pump(
+      tester,
+      _state(isMember: true),
+      handlers: OrganizerFollowHandlers(
+        onUnfollow: () => unfollows++,
+        onToggleNotifications: () => toggles++,
+      ),
+    );
+
+    expect(find.byKey(OrganizerActionKeys.joinButton), findsNothing);
+    await tester.tap(find.byKey(OrganizerActionKeys.leaveButton));
+    expect(unfollows, 1);
+    expect(find.byType(OrganizerNotificationsRow), findsOneWidget);
+    await tester.tap(find.byType(CatchToggleInput));
+    expect(toggles, 1);
+  });
+
+  testWidgets('a tablet keeps every section in one reading lane', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      _state(),
+      size: const Size(768, 1024),
+      sizeClass: CatchWindowSize.medium,
+    );
+
+    final identity = tester.getTopLeft(find.byType(OrganizerIdentitySection));
+    final nextUp = tester.getTopLeft(find.byType(OrganizerNextUpSection));
+    expect(nextUp.dx, identity.dx);
+    expect(nextUp.dy, greaterThan(identity.dy));
+  });
+
+  testWidgets('a desktop keeps the page order in the capped reading lane', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      _state(),
+      size: const Size(1440, 1000),
+      sizeClass: CatchWindowSize.expanded,
+    );
+
+    final identity = tester.getRect(find.byType(OrganizerIdentitySection));
+    final nextUp = tester.getRect(find.byType(OrganizerNextUpSection));
+    final events = tester.getRect(find.byType(OrganizerEventsSection));
+    expect(nextUp.left, identity.left);
+    expect(nextUp.top, greaterThan(identity.top));
+    expect(events.top, greaterThan(nextUp.top));
+    expect(
+      events.width,
+      lessThanOrEqualTo(GeneratedCatchLayoutTokens.paneLane),
+    );
+  });
+}

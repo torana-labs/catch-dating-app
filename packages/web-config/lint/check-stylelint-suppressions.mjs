@@ -25,7 +25,7 @@ const committed = fs.existsSync(committedPath)
 const scratch = fs.mkdtempSync(path.join(os.tmpdir(), "catch-stylelint-"));
 const actualPath = path.join(scratch, "stylelint-suppressions.json");
 try {
-  await stylelint.lint({files: globs, suppressAll: true, suppressLocation: actualPath});
+  await stylelint.lint({allowEmptyInput: true, files: globs, suppressAll: true, suppressLocation: actualPath});
   const actual = fs.existsSync(actualPath)
     ? JSON.parse(fs.readFileSync(actualPath, "utf8"))
     : {};

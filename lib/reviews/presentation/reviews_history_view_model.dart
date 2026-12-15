@@ -52,15 +52,17 @@ ReviewsHistoryState buildReviewsHistoryState({
   final eventsById = events?.value ?? const <String, GuestEventCard>{};
   final rows = [
     for (final review in reviewValues)
-      ReviewsHistoryRow(
-        review: review,
-        contextLabel: reviewHistoryContextLabel(
-          review: review,
-          event: review.eventId == null ? null : eventsById[review.eventId],
-        ),
-        editEventId: review.eventId,
-      ),
+      _row(review, review.eventId == null ? null : eventsById[review.eventId]),
   ];
 
   return ReviewsHistoryContent(user: profile, rows: rows);
+}
+
+ReviewsHistoryRow _row(Review review, GuestEventCard? event) {
+  return ReviewsHistoryRow(
+    review: review,
+    contextLabel: reviewHistoryContextLabel(review: review, event: event),
+    editEventId: review.eventId,
+    eventTitle: event?.title,
+  );
 }

@@ -37,7 +37,7 @@ const referralForm = referPage.sections.flatMap((section) => section.type === "c
 function PlaybookAt({width, page = runClubsPage}: {width: 390 | 1280; page?: typeof runClubsPage}) {
   return (
     <div style={{margin: "0 auto", width}}>
-      <PageShell pageClassName="home-page">
+      <PageShell>
         <PlaybookPage captures={marketingCaptures} page={page} />
       </PageShell>
     </div>

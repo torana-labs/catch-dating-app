@@ -1,0 +1,116 @@
+import 'package:catch_tokens/catch_tokens.dart';
+import 'package:catch_ui/catch_ui.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+const _rail = Key('rail');
+const _page = Key('page');
+
+Future<void> _pump(
+  WidgetTester tester, {
+  required CatchWindowSize size,
+  required CatchStackSize width,
+  CatchStackPlacement side = CatchStackPlacement.end,
+}) async {
+  const rail = SizedBox(key: _rail, height: 40, width: 120);
+  const page = SizedBox(key: _page, height: 80);
+  tester.view.physicalSize = const Size(1200, 600);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  await tester.pumpWidget(
+    Directionality(
+      textDirection: TextDirection.ltr,
+      child: Align(
+        alignment: Alignment.topLeft,
+        child: SizedBox(
+          width: 1200,
+          child: CatchRoot(
+            size: size,
+            child: CatchStack(
+              direction: CatchStackDirection.row,
+              railWidth: width,
+              railSide: side,
+              collapseBelow: CatchWindowSize.expanded,
+              gap: CatchStackGap.g16,
+              children: side == CatchStackPlacement.start
+                  ? const [rail, page]
+                  : const [page, rail],
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+void main() {
+  for (final (width, extent) in [
+    (CatchStackSize.narrow, GeneratedCatchLayoutTokens.stackRailNarrow),
+    (CatchStackSize.wide, GeneratedCatchLayoutTokens.stackRailWide),
+    (CatchStackSize.sidebar, GeneratedCatchLayoutTokens.sidebar),
+  ]) {
+    for (final side in CatchStackPlacement.values) {
+      testWidgets('a ${width.name} rail on the ${side.name} keeps $extent px', (
+        tester,
+      ) async {
+        await _pump(
+          tester,
+          size: CatchWindowSize.expanded,
+          width: width,
+          side: side,
+        );
+
+        final rail = tester.getRect(find.byKey(_rail));
+        final page = tester.getRect(find.byKey(_page));
+        expect(rail.width, extent);
+        expect(page.width, 1200 - extent - 16);
+        expect(rail.top, page.top);
+        if (side == CatchStackPlacement.start) {
+          expect(rail.left, 0);
+          expect(page.left, extent + 16);
+        } else {
+          expect(page.left, 0);
+          expect(rail.left, 1200 - extent);
+        }
+      });
+    }
+  }
+
+  testWidgets('a fit rail keeps its own width and centres the row', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      size: CatchWindowSize.expanded,
+      width: CatchStackSize.fit,
+    );
+
+    final rail = tester.getRect(find.byKey(_rail));
+    final page = tester.getRect(find.byKey(_page));
+    expect(rail.width, 120);
+    expect(page.width, 1200 - 120 - 16);
+    expect(rail.center.dy, page.center.dy);
+  });
+
+  for (final side in CatchStackPlacement.values) {
+    testWidgets('a collapsed ${side.name} rail stacks in child order', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        size: CatchWindowSize.medium,
+        width: CatchStackSize.wide,
+        side: side,
+      );
+
+      final rail = tester.getRect(find.byKey(_rail));
+      final page = tester.getRect(find.byKey(_page));
+      expect(rail.left, page.left);
+      if (side == CatchStackPlacement.start) {
+        expect(page.top, rail.bottom + 16);
+      } else {
+        expect(rail.top, page.bottom + 16);
+      }
+    });
+  }
+}

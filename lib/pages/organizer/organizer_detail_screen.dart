@@ -10,10 +10,10 @@ import 'package:catch_dating_app/pages/organizer/organizer_detail_screen_state.d
 import 'package:catch_dating_app/pages/organizer/organizer_detail_view_model.dart';
 import 'package:catch_dating_app/pages/organizer/organizer_host_contact_controller.dart';
 import 'package:catch_dating_app/pages/organizer/widgets/organizer_detail_body.dart';
-import 'package:catch_dating_app/pages/organizer/widgets/organizer_detail_dock.dart';
 import 'package:catch_dating_app/pages/organizer/widgets/organizer_share_card.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/app_config.dart';
+import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_platform/device/external_links.dart';
 import 'package:catch_platform/device/external_share.dart';
@@ -24,6 +24,7 @@ import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/riverpod_ui/failed_reads.dart';
 import 'package:catch_platform/routing/route_contract.dart';
+import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -156,79 +157,135 @@ class OrganizerDetailScreen extends ConsumerWidget {
           OrganizerHostContactController.startConversationMutation,
         ],
       );
-      return CatchScaffold.workspace(
-        body: OrganizerDetailBody(
-          state: bodyState,
-          onShareOrganizer: (buttonContext, organizer) =>
-              showOrganizerShareCardSheet(
-                buttonContext,
-                organizer: organizer,
-                share: ref.read(externalShareControllerProvider),
+      final organizer = bodyState.organizer;
+      void share(BuildContext buttonContext) => showOrganizerShareCardSheet(
+        buttonContext,
+        organizer: organizer,
+        share: ref.read(externalShareControllerProvider),
+      );
+      final followMutating = bodyState.isMutating;
+      return CatchRoot(
+        child: CatchScreen(
+          // A phone's bar sits over the cover until the page scrolls; wider
+          // windows keep the tool bar.
+          topBar: CatchTopBar(
+            variant:
+                CatchRootScope.sizeClassOf(context) == CatchWindowSize.compact
+                ? CatchTopBarVariant.subject
+                : CatchTopBarVariant.tool,
+            title: organizer.name,
+            back: const CatchTopBarBack(),
+            actions: [
+              Builder(
+                builder: (buttonContext) => CatchIconAction.toolbar(
+                  icon: CatchIcons.share,
+                  tooltip: context.l10n.organizerPageShare,
+                  onPressed: () => share(buttonContext),
+                ),
               ),
-          onEventSelected: (event) => context.pushNamed(
-            _eventDetailRouteName(bodyState.eventRouteTarget),
-            pathParameters: {
-              context.l10n.organizersOrganizerDetailScreenBodyOrganizerid:
-                  bodyState.organizer.id,
-              context.l10n.organizersOrganizerDetailScreenBodyEventid: event.id,
-            },
-            extra: event,
+            ],
           ),
-          onViewHostProfile: (hostUid) => context.pushNamed(
-            Routes.publicProfileScreen.name,
-            pathParameters: {
-              context.l10n.organizersOrganizerDetailScreenBodyUid: hostUid,
-            },
+          body: OrganizerDetailBody(
+            state: bodyState,
+            now: ref.watch(appClockProvider).now(),
+            followHandlers: OrganizerFollowHandlers(
+              onSignIn: () => context.go(
+                Uri(
+                  path: Routes.authScreen.path,
+                  queryParameters: {'from': '/organizers/${organizer.id}'},
+                ).toString(),
+              ),
+              onFollow: followMutating
+                  ? null
+                  : () => OrganizerFollowController.joinMutation.run(
+                      ref,
+                      (tx) async => tx
+                          .get(organizerFollowControllerProvider.notifier)
+                          .join(organizer.id),
+                    ),
+              onUnfollow: followMutating
+                  ? null
+                  : () => OrganizerFollowController.leaveMutation.run(
+                      ref,
+                      (tx) async => tx
+                          .get(organizerFollowControllerProvider.notifier)
+                          .leave(organizer.id),
+                    ),
+              onToggleNotifications: () =>
+                  OrganizerFollowController.pushNotificationsMutation.run(
+                    ref,
+                    (tx) async => tx
+                        .get(organizerFollowControllerProvider.notifier)
+                        .setPushNotifications(
+                          organizerId: organizer.id,
+                          enabled: !bodyState.organizerPushNotificationsEnabled,
+                        ),
+                  ),
+              onShare: () => share(context),
+            ),
+            onEventSelected: (event) => context.pushNamed(
+              _eventDetailRouteName(bodyState.eventRouteTarget),
+              pathParameters: {
+                context.l10n.organizersOrganizerDetailScreenBodyOrganizerid:
+                    organizer.id,
+                context.l10n.organizersOrganizerDetailScreenBodyEventid:
+                    event.id,
+              },
+              extra: event,
+            ),
+            onViewHostProfile: (hostUid) => context.pushNamed(
+              Routes.publicProfileScreen.name,
+              pathParameters: {
+                context.l10n.organizersOrganizerDetailScreenBodyUid: hostUid,
+              },
+            ),
+            onMessageHost: (buttonContext, host) =>
+                messageHost(buttonContext, organizer, host),
+            onContactSelected: openOrganizerContact,
           ),
-          onMessageHost: (buttonContext, host) =>
-              messageHost(buttonContext, bodyState.organizer, host),
-          onContactSelected: openOrganizerContact,
         ),
-        footer: switch (bodyState.dockState) {
-          null => null,
-          final state => OrganizerMembershipDock(
-            organizer: state.organizer,
-            isMember: state.isMember,
-            isAuthenticated: state.isAuthenticated,
-            isMutating: state.isMutating,
-            pushNotificationsEnabled: state.pushNotificationsEnabled,
-            isPushMutating: state.isPushMutating,
-          ),
-        },
       );
     }
 
-    return CatchScaffold.workspace(
-      body: switch (screenState) {
-        HostOrganizerDetailLoading() => const CatchStateViewport.loading(
-          accountForBottomOverlay: false,
+    return CatchRoot(
+      child: CatchScreen(
+        topBar: const CatchTopBar(
+          variant: CatchTopBarVariant.tool,
+          back: CatchTopBarBack(),
         ),
-        HostOrganizerDetailError(:final error, :final retryIntent) =>
-          CatchLocalizedErrorState(
-            error,
-            context: AppErrorContext.organizer,
-            onRetry: () {
-              switch (retryIntent) {
-                case HostOrganizerDetailRetryIntent.reloadDetail:
-                  ref.retryFailedReads(
-                    error,
-                    composition: organizerDetailViewModelProvider(organizerId),
-                  );
-              }
-            },
+        body: switch (screenState) {
+          HostOrganizerDetailLoading() => const CatchStateViewport.loading(
+            accountForBottomOverlay: false,
           ),
-        HostOrganizerDetailNotFound() => CatchErrorState(
-          title: context
-              .l10n
-              .organizersOrganizerDetailScreenTitleOrganizerNotFound,
-          message: context
-              .l10n
-              .organizersOrganizerDetailScreenMessageThisOrganizerIsNo,
-          icon: CatchIcons.people,
-          actions: const [CatchErrorBackButton()],
-        ),
-        HostOrganizerDetailContent() => const SizedBox.shrink(),
-      },
+          HostOrganizerDetailError(:final error, :final retryIntent) =>
+            CatchLocalizedErrorState(
+              error,
+              context: AppErrorContext.organizer,
+              onRetry: () {
+                switch (retryIntent) {
+                  case HostOrganizerDetailRetryIntent.reloadDetail:
+                    ref.retryFailedReads(
+                      error,
+                      composition: organizerDetailViewModelProvider(
+                        organizerId,
+                      ),
+                    );
+                }
+              },
+            ),
+          HostOrganizerDetailNotFound() => CatchErrorState(
+            title: context
+                .l10n
+                .organizersOrganizerDetailScreenTitleOrganizerNotFound,
+            message: context
+                .l10n
+                .organizersOrganizerDetailScreenMessageThisOrganizerIsNo,
+            icon: CatchIcons.people,
+            actions: const [CatchErrorBackButton()],
+          ),
+          HostOrganizerDetailContent() => const SizedBox.shrink(),
+        },
+      ),
     );
   }
 }

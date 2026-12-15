@@ -87,12 +87,10 @@ class OrganizerHostIdentityRow extends StatelessWidget {
             children: [
               CatchKickerText(label: eyebrow, color: t.ink3),
               gapH2,
-              CatchLegacyText(
+              CatchText(
                 hostName,
                 maxLines: 1,
-
-                variant: CatchLegacyTextVariant.statusLabel,
-                color: t.ink,
+                variant: CatchTextVariant.labelAction,
               ),
             ],
           ),

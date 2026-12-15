@@ -105,8 +105,6 @@ const allowedClubCopyKeys = new Set([
   "hostCreateTemplate",
   "hostsOrganizerTypeClub",
   "launchAccessLaunchAccessApplicationScreenBodyUsefulIfYouAlready",
-  "organizersOrganizerHeroAppBarTitleOrganizerDetailCollapsedTitle",
-  "organizersOrganizerHeroAppBarTextOrganizerDetailExpandedTitle",
 ]);
 
 export function checkOrganizerNomenclature({root = fromRepo()} = {}) {

@@ -72,7 +72,7 @@ for (const [surface, relativePath] of Object.entries(surfaceRegistries)) {
   if (knownBadWebsite && surface === "website") {
     document.components.push({
       id: "known_bad_website_adapter",
-      source: "website/src/shared/ui/primitives/feedback.tsx",
+      source: "website/src/shared/site/PageShell.tsx",
       exportName: "__KnownMissingWebsiteSymbol__",
       componentId: "catch.badge",
     });
@@ -80,8 +80,8 @@ for (const [surface, relativePath] of Object.entries(surfaceRegistries)) {
   if (knownBadAdapter && surface === "website") {
     document.components.push({
       id: "known_bad_adapter",
-      source: "website/src/shared/ui/primitives/feedback.tsx",
-      exportName: "BadgeRow",
+      source: "website/src/shared/site/PageShell.tsx",
+      exportName: "PageShell",
       componentId: "catch.distance_ring",
     });
   }
@@ -111,7 +111,6 @@ for (const [surface, relativePath] of Object.entries(surfaceRegistries)) {
 // CatchBadge directly, so no surface adapter may claim catch.badge.
 const semanticDistinctions = [
   ["webui", "UiLabel", "catch.typography"],
-  ["website", "UiLabel", "catch.typography"],
   ["admin", "AdminEyebrow", "catch.typography"],
   ["webui", "CatchBadge", "catch.badge"],
 ];

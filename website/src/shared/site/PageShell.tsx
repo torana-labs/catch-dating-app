@@ -1,22 +1,9 @@
 import type {HTMLAttributes, ReactNode} from "react";
+import {CatchRoot} from "@catch/web-ui";
 
-function classNames(...values: Array<string | false | null | undefined>) {
-  return values.filter(Boolean).join(" ");
-}
-
-export function PageShell({
-  children,
-  pageClassName,
-  ...props
-}: Omit<HTMLAttributes<HTMLDivElement>, "className"> & {
-  children: ReactNode;
-  pageClassName: string;
-}) {
-  return (
-    <div {...props} className={classNames("page-shell", pageClassName)}>
-      {children}
-    </div>
-  );
+/** Every website page sits on the day root: white ground, ink and the body type. */
+export function PageShell({children}: {children: ReactNode}) {
+  return <CatchRoot theme="day">{children}</CatchRoot>;
 }
 
 export function WebsitePageMain({
