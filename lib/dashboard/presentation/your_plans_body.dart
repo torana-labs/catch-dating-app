@@ -151,10 +151,13 @@ class YourPlansBody extends StatelessWidget {
                       'Narrows Your plans to one day; nothing is saved.',
                   title: weekday.format(stripDay.date),
                   subtitle: '${stripDay.date.day}',
-                  meta: stripDay.booked
-                      ? l10n.dashboardPlansBookedMark
+                  trailing: stripDay.booked
+                      ? const CatchMarker(size: CatchMarkerSize.sm)
                       : stripDay.saved
-                      ? l10n.dashboardPlansSavedMark
+                      ? const CatchMarker(
+                          variant: CatchMarkerVariant.ring,
+                          size: CatchMarkerSize.sm,
+                        )
                       : null,
                   selected: day != null && _sameDay(day, stripDay.date),
                   onTap: stripDay.past

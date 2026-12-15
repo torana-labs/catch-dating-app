@@ -3150,20 +3150,6 @@
     "x-owner": "product",
     "x-surface": "dashboard.presentation.your_plans"
   },
-  "dashboardPlansBookedMark": "●",
-  "@dashboardPlansBookedMark": {
-    "description": "Mark on a Your plans day with a booking.",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "dashboard.presentation.your_plans"
-  },
-  "dashboardPlansSavedMark": "○",
-  "@dashboardPlansSavedMark": {
-    "description": "Mark on a Your plans day with a saved event.",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "dashboard.presentation.your_plans"
-  },
   "dashboardPlansNightsOut": "{count, plural, =1{1 night out since {month}} other{{count} nights out since {month}}}",
   "@dashboardPlansNightsOut": {
     "description": "Your plans tile: how many events the guest went to since their first.",

@@ -10754,6 +10754,14 @@
             "tsType": "string"
           },
           {
+            "name": "trailing",
+            "type": "widget",
+            "required": false,
+            "dartType": "Widget?",
+            "tsType": "ReactNode",
+            "notes": "A small mark, such as a CatchMarker: under a day's date, before a row's radio, after meta in a tile's corner. Sized by its content; a filled card hands it the card's foreground as ink."
+          },
+          {
             "name": "emphasis",
             "type": "enum",
             "required": false,
@@ -10776,6 +10784,7 @@
           "row",
           "tile",
           "day",
+          "trailing",
           "add",
           "format",
           "attention",
