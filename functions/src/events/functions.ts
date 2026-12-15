@@ -25,6 +25,7 @@ export {
   disableEventInviteLink,
   getEventInviteLinkToken,
   recordEventInviteLinkOpen,
+  recordEventShareIntent,
   resolveEventInviteLanding,
 } from "./inviteLinks";
 export {onOrganizerContactEventEdgeInviteAttributed} from

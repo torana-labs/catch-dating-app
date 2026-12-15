@@ -75,18 +75,18 @@ class UpdateRequiredBody extends StatelessWidget {
               color: t.primary,
             ),
             gapH32,
-            CatchLegacyText(
+            CatchText(
               context.l10n.forceUpdateUpdateRequiredScreenTextUpdateRequired,
-              variant: CatchLegacyTextVariant.headline,
-              color: CatchTokens.of(context).ink,
-              textAlign: TextAlign.center,
+              variant: CatchTextVariant.displaySm,
+              tone: CatchTextTone.primary,
+              align: TextAlign.center,
             ),
             gapH12,
-            CatchLegacyText(
+            CatchText(
               context.l10n.forceUpdateUpdateRequiredScreenTextANewVersionOf,
-              variant: CatchLegacyTextVariant.bodyLead,
-              color: t.ink2,
-              textAlign: TextAlign.center,
+              variant: CatchTextVariant.bodyLead,
+              tone: CatchTextTone.secondary,
+              align: TextAlign.center,
             ),
             gapH48,
             CatchButton(

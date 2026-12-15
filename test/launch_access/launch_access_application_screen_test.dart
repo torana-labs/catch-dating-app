@@ -28,7 +28,7 @@ void main() {
     );
     await tester.pump();
 
-    expect(find.byType(CatchRouteScaffold), findsOneWidget);
+    expect(find.byType(CatchScreen), findsOneWidget);
     expect(find.byTooltip('Back'), findsOneWidget);
     expect(find.byType(CatchSkeleton), findsWidgets);
     expect(find.text('Join the next city drop'), findsNothing);

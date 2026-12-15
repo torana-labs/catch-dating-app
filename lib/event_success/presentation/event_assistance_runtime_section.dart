@@ -9,7 +9,7 @@ import 'package:catch_dating_app/event_success/presentation/event_assistance_run
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 
 enum EventAssistanceRuntimePhase {
   ready,
@@ -121,33 +121,41 @@ class _EventAssistanceRuntimeSectionState
             _ => _draft,
           };
     final issue = value.issueFor(widget.view, widget.choices);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      mainAxisSize: MainAxisSize.min,
+    final order = [
+      l.eventAssistanceRuntimeFirst,
+      l.eventAssistanceRuntimeSecond,
+      l.eventAssistanceRuntimeThird,
+    ];
+    return CatchStack(
+      gap: CatchStackGap.g16,
       children: [
-        CatchLegacyText(
-          widget.phase == EventAssistanceRuntimePhase.retryRequired
-              ? l.eventAssistanceRuntimePending
-              : busy
-              ? l.eventAssistanceRuntimeSaving
-              : runtimeStatusLabel(l, widget.view.status),
-          variant: CatchLegacyTextVariant.titleL,
+        CatchStack(
+          gap: CatchStackGap.g8,
+          children: [
+            CatchText(
+              widget.phase == EventAssistanceRuntimePhase.retryRequired
+                  ? l.eventAssistanceRuntimePending
+                  : busy
+                  ? l.eventAssistanceRuntimeSaving
+                  : runtimeStatusLabel(l, widget.view.status),
+              variant: CatchTextVariant.titleBar,
+            ),
+            CatchText(
+              l.eventAssistanceRuntimeBody,
+              variant: CatchTextVariant.bodySmall,
+              tone: CatchTextTone.secondary,
+            ),
+          ],
         ),
-        gapH12,
-        CatchLegacyText(
-          l.eventAssistanceRuntimeBody,
-          variant: CatchLegacyTextVariant.supporting,
-        ),
-        if (saved) ...[
-          gapH12,
-          CatchLegacyText(
-            widget.view.runtime?.status == AssistanceRuntimeRecordStatus.paused
+        if (saved)
+          CatchNotice.inline(
+            tone: CatchNoticeTone.success,
+            body:
+                widget.view.runtime?.status ==
+                    AssistanceRuntimeRecordStatus.paused
                 ? l.eventAssistanceRuntimePauseSaved
                 : l.eventAssistanceRuntimeSaved,
-            variant: CatchLegacyTextVariant.supporting,
           ),
-        ],
-        gapH16,
         if (_editable)
           EventAssistanceRuntimeChannelsSection(
             draft: value,
@@ -158,119 +166,126 @@ class _EventAssistanceRuntimeSectionState
             onChanged: _change,
             onMore: widget.onMore,
           ),
-        if (!_editable)
-          for (final entry in value.routes.indexed) ...[
-            CatchLegacyText(
-              [
-                l.eventAssistanceRuntimeFirst,
-                l.eventAssistanceRuntimeSecond,
-                l.eventAssistanceRuntimeThird,
-              ][entry.$1],
-              variant: CatchLegacyTextVariant.sectionTitle,
+        if (!_editable && value.routes.isNotEmpty)
+          CatchSection(
+            children: [
+              for (final entry in value.routes.indexed)
+                CatchIndexRow(
+                  title: order[entry.$1],
+                  subtitle: _senderSummary(entry.$2),
+                  density: CatchIndexRowSize.compact,
+                  onTap: null,
+                ),
+            ],
+          ),
+        CatchStack(
+          gap: CatchStackGap.g4,
+          children: [
+            CatchText(
+              '${l.eventAssistanceRuntimeUntil}: ${lateJoinTimeLabel(context, value.expiresAt)}',
+              variant: CatchTextVariant.bodySmall,
+              tone: CatchTextTone.secondary,
             ),
-            CatchLegacyText(
-              _senderSummary(entry.$2),
-              variant: CatchLegacyTextVariant.supporting,
+            CatchText(
+              value.responseDeadline == null
+                  ? l.eventAssistanceRuntimeNoDeadline
+                  : '${l.eventAssistanceRuntimeDeadline}: ${lateJoinTimeLabel(context, value.responseDeadline!)}',
+              variant: CatchTextVariant.bodySmall,
+              tone: CatchTextTone.secondary,
             ),
-            gapH12,
+            if (value.laterChoices?.isNotEmpty ?? false)
+              CatchText(
+                l.eventAssistanceRuntimeRetainedChoices,
+                variant: CatchTextVariant.bodySmall,
+                tone: CatchTextTone.secondary,
+              ),
+            if (_canConfigure) ...[
+              CatchButton(
+                key: const ValueKey('runtime.customize'),
+                label: _customizing
+                    ? l.eventAssistanceRuntimeHide
+                    : l.eventAssistanceRuntimeCustomize,
+                variant: CatchButtonVariant.quiet,
+                onPressed: () => setState(() => _customizing = !_customizing),
+              ),
+              if (_customizing)
+                EventAssistanceRuntimeLimitsSection(
+                  draft: value,
+                  eventEnd: widget.view.eventEnd,
+                  enabled: _canConfigure,
+                  onChanged: _change,
+                  onChooseTime: _chooseTime,
+                ),
+            ],
           ],
-        gapH12,
-        CatchLegacyText(
-          '${l.eventAssistanceRuntimeUntil}: ${lateJoinTimeLabel(context, value.expiresAt)}',
-          variant: CatchLegacyTextVariant.supporting,
         ),
-        CatchLegacyText(
-          value.responseDeadline == null
-              ? l.eventAssistanceRuntimeNoDeadline
-              : '${l.eventAssistanceRuntimeDeadline}: ${lateJoinTimeLabel(context, value.responseDeadline!)}',
-          variant: CatchLegacyTextVariant.supporting,
-        ),
-        if (value.laterChoices?.isNotEmpty ?? false) ...[
-          gapH8,
-          CatchLegacyText(
-            l.eventAssistanceRuntimeRetainedChoices,
-            variant: CatchLegacyTextVariant.supporting,
+        if (issue != null && _canConfigure)
+          CatchNotice.inline(
+            tone: CatchNoticeTone.warning,
+            body: runtimeIssueLabel(l, issue),
           ),
-        ],
-        if (_canConfigure) ...[
-          CatchButton(
-            key: const ValueKey('runtime.customize'),
-            label: _customizing
-                ? l.eventAssistanceRuntimeHide
-                : l.eventAssistanceRuntimeCustomize,
-            variant: CatchButtonVariant.quiet,
-            onPressed: () => setState(() => _customizing = !_customizing),
+        if (widget.error != null) CatchLocalizedErrorBanner(widget.error!),
+        if (widget.phase == EventAssistanceRuntimePhase.retryRequired)
+          CatchStack(
+            gap: CatchStackGap.g8,
+            children: [
+              CatchText(l.eventAssistanceRuntimeRetryBody),
+              CatchButton(
+                key: const ValueKey('runtime.retry'),
+                label: l.eventAssistanceLateJoinRetry,
+                fullWidth: true,
+                onPressed: widget.onRetry,
+              ),
+            ],
           ),
-          if (_customizing)
-            EventAssistanceRuntimeLimitsSection(
-              draft: value,
-              eventEnd: widget.view.eventEnd,
-              enabled: _canConfigure,
-              onChanged: _change,
-              onChooseTime: _chooseTime,
-            ),
-        ],
-        if (issue != null && _canConfigure) ...[
-          gapH12,
-          CatchLegacyText(
-            runtimeIssueLabel(l, issue),
-            variant: CatchLegacyTextVariant.supporting,
-          ),
-        ],
-        if (widget.error != null) ...[
-          gapH12,
-          CatchLocalizedErrorBanner(widget.error!),
-        ],
-        if (widget.phase == EventAssistanceRuntimePhase.retryRequired) ...[
-          gapH12,
-          CatchLegacyText(
-            l.eventAssistanceRuntimeRetryBody,
-            variant: CatchLegacyTextVariant.supporting,
-          ),
-          CatchButton(
-            key: const ValueKey('runtime.retry'),
-            label: l.eventAssistanceLateJoinRetry,
-            onPressed: widget.onRetry,
-          ),
-        ],
         if (widget.phase == EventAssistanceRuntimePhase.refreshRequired ||
             _editable &&
                 !widget.canChooseSenders &&
-                widget.loadingRoute == null) ...[
-          gapH12,
-          CatchLegacyText(
-            l.eventAssistanceRuntimeReloadBody,
-            variant: CatchLegacyTextVariant.supporting,
+                widget.loadingRoute == null)
+          CatchStack(
+            gap: CatchStackGap.g8,
+            children: [
+              CatchText(l.eventAssistanceRuntimeReloadBody),
+              CatchButton(
+                label: l.eventAssistanceLateJoinReload,
+                fullWidth: true,
+                onPressed: widget.onReload,
+              ),
+            ],
           ),
-          CatchButton(
-            label: l.eventAssistanceLateJoinReload,
-            onPressed: widget.onReload,
-          ),
-        ],
-        if (_editable || busy)
-          CatchButton(
-            key: const ValueKey('runtime.save'),
-            label: l.eventAssistanceRuntimeSave,
-            status: busy ? CatchButtonStatus.loading : CatchButtonStatus.idle,
-            onPressed: _canConfigure && issue == null
-                ? () => widget.onConfigure(_draft)
-                : null,
-          ),
-        if (_editable &&
-            widget.view.runtime?.status ==
-                AssistanceRuntimeRecordStatus.enabled)
-          CatchButton(
-            key: const ValueKey('runtime.pause'),
-            label: l.eventAssistanceRuntimePause,
-            variant: CatchButtonVariant.quiet,
-            onPressed: widget.onPause,
-          ),
-        gapH12,
-        CatchButton(
-          key: const ValueKey('runtime.done'),
-          label: l.eventAssistanceLateJoinDone,
-          variant: CatchButtonVariant.secondary,
-          onPressed: busy ? null : widget.onDone,
+        CatchStack(
+          gap: CatchStackGap.g8,
+          children: [
+            if (_editable || busy)
+              CatchButton(
+                key: const ValueKey('runtime.save'),
+                label: l.eventAssistanceRuntimeSave,
+                fullWidth: true,
+                status: busy
+                    ? CatchButtonStatus.loading
+                    : CatchButtonStatus.idle,
+                onPressed: _canConfigure && issue == null
+                    ? () => widget.onConfigure(_draft)
+                    : null,
+              ),
+            if (_editable &&
+                widget.view.runtime?.status ==
+                    AssistanceRuntimeRecordStatus.enabled)
+              CatchButton(
+                key: const ValueKey('runtime.pause'),
+                label: l.eventAssistanceRuntimePause,
+                variant: CatchButtonVariant.quiet,
+                fullWidth: true,
+                onPressed: widget.onPause,
+              ),
+            CatchButton(
+              key: const ValueKey('runtime.done'),
+              label: l.eventAssistanceLateJoinDone,
+              variant: CatchButtonVariant.secondary,
+              fullWidth: true,
+              onPressed: busy ? null : widget.onDone,
+            ),
+          ],
         ),
       ],
     );

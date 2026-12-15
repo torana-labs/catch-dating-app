@@ -2,7 +2,7 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 
 typedef EventAssistanceGroupGuest = ({String id, String name});
 
@@ -35,48 +35,56 @@ class _EventAssistanceGroupRosterSectionState
         .where((g) => g.id == _selectedId)
         .firstOrNull;
     final l10n = context.l10n;
-    return CatchSection.divided(
+    return CatchSection(
       title: l10n.eventAssistanceGroupRosterTitle,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          CatchLegacyText(
-            l10n.eventAssistanceGroupRosterBody,
-            variant: CatchLegacyTextVariant.supporting,
-          ),
-          gapH12,
-          if (widget.error != null)
-            CatchLocalizedErrorBanner(widget.error!, onRetry: widget.onReload),
-          if (widget.loading)
-            const CatchLoadingIndicator()
-          else if (widget.guests.isEmpty)
-            CatchLegacyText(
-              l10n.eventAssistanceGroupNoGuests,
-              variant: CatchLegacyTextVariant.supporting,
-            )
-          else ...[
-            CatchField<String>.select(
-              copy: catchFieldCopy(l10n),
-              title: l10n.eventAssistanceGroupGuest,
-              contractExemption:
-                  'Local navigation selection. The selected guest scope is verified by the membership review before any write.',
-              values: widget.guests.map((g) => g.id).toList(),
-              value: selected?.id,
-              itemLabelBuilder: (id) =>
-                  widget.guests.firstWhere((g) => g.id == id).name,
-              onChanged: (id) => setState(() => _selectedId = id),
+      dividers: CatchSectionPlacement.none,
+      children: [
+        CatchStack(
+          children: [
+            CatchText(
+              l10n.eventAssistanceGroupRosterBody,
+              variant: CatchTextVariant.bodySmall,
+              tone: CatchTextTone.secondary,
             ),
-            gapH12,
-            CatchButton(
-              label: l10n.eventAssistanceGroupReview,
-              variant: CatchButtonVariant.secondary,
-              onPressed: selected == null || widget.onReview == null
-                  ? null
-                  : () => widget.onReview!(selected.id),
-            ),
+            if (widget.error != null)
+              CatchLocalizedErrorBanner(
+                widget.error!,
+                onRetry: widget.onReload,
+              ),
+            if (widget.loading)
+              const CatchLoadingIndicator()
+            else if (widget.guests.isEmpty)
+              CatchText(
+                l10n.eventAssistanceGroupNoGuests,
+                variant: CatchTextVariant.bodySmall,
+                tone: CatchTextTone.secondary,
+              )
+            else ...[
+              CatchFieldLanes.single(
+                child: CatchField<String>.select(
+                  copy: catchFieldCopy(l10n),
+                  title: l10n.eventAssistanceGroupGuest,
+                  contractExemption:
+                      'Local navigation selection. The selected guest scope is verified by the membership review before any write.',
+                  values: widget.guests.map((g) => g.id).toList(),
+                  value: selected?.id,
+                  itemLabelBuilder: (id) =>
+                      widget.guests.firstWhere((g) => g.id == id).name,
+                  onChanged: (id) => setState(() => _selectedId = id),
+                ),
+              ),
+              CatchButton(
+                label: l10n.eventAssistanceGroupReview,
+                variant: CatchButtonVariant.secondary,
+                fullWidth: true,
+                onPressed: selected == null || widget.onReview == null
+                    ? null
+                    : () => widget.onReview!(selected.id),
+              ),
+            ],
           ],
-        ],
-      ),
+        ),
+      ],
     );
   }
 }

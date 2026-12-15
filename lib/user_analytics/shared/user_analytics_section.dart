@@ -115,9 +115,7 @@ class UserAnalyticsEmptyState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = CatchTokens.of(context);
-    return CatchLegacySurface(
-      padding: CatchInsets.content,
-      borderRole: CatchBorderRole.separator,
+    return CatchSurface(
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -127,16 +125,16 @@ class UserAnalyticsEmptyState extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                CatchLegacyText(
+                CatchText(
                   UserAnalyticsCopy.emptyTitle(context.l10n),
-                  variant: CatchLegacyTextVariant.titleS,
-                  color: t.ink,
+                  variant: CatchTextVariant.titleRow,
+                  tone: CatchTextTone.primary,
                 ),
                 gapH6,
-                CatchLegacyText(
+                CatchText(
                   UserAnalyticsCopy.emptyBody(context.l10n),
-                  variant: CatchLegacyTextVariant.supporting,
-                  color: t.ink2,
+                  variant: CatchTextVariant.bodySmall,
+                  tone: CatchTextTone.secondary,
                 ),
               ],
             ),
@@ -168,9 +166,7 @@ class UserAnalyticsReportSkeleton extends StatelessWidget {
                   for (var index = 0; index < 4; index++)
                     SizedBox(
                       width: itemWidth,
-                      child: CatchLegacySurface(
-                        padding: CatchInsets.content,
-                        borderRole: CatchBorderRole.separator,
+                      child: CatchSurface(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
@@ -211,9 +207,7 @@ class UserAnalyticsReportSkeleton extends StatelessWidget {
         ),
         CatchSection.divided(
           title: UserAnalyticsCopy.trendTitle(context.l10n),
-          child: CatchLegacySurface(
-            padding: CatchInsets.content,
-            borderRole: CatchBorderRole.separator,
+          child: CatchSurface(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -323,9 +317,7 @@ class UserAnalyticsTrendSection extends StatelessWidget {
 
     return CatchSection.divided(
       title: UserAnalyticsCopy.trendTitle(context.l10n),
-      child: CatchLegacySurface(
-        padding: CatchInsets.content,
-        borderRole: CatchBorderRole.separator,
+      child: CatchSurface(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [

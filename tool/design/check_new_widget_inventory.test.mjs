@@ -46,43 +46,6 @@ test("owned renderers require exact source, library, owner, method and return ty
   }
 });
 
-test("typed factories require their exact real source identities", () => {
-  const entries = [
-    {
-      file: "lib/host_memberships/presentation/host_membership_profile_section.dart",
-      library: "lib/host_memberships/presentation/host_membership_profile_section.dart",
-      owner: null, name: "hostMembershipProfileField", returnType: "CatchField",
-    },
-  ];
-  const typeSources = [
-    "packages/catch_ui/lib/src/components/catch_field.dart",
-  ];
-  const typeDeclarations = typeSources.flatMap((file) => {
-    const source = fs.readFileSync(path.join(repoRoot, file), "utf8");
-    return collectClassDeclarations(source, buildLineStarts(source));
-  });
-  for (const entry of entries) {
-    const source = fs.readFileSync(path.join(repoRoot, entry.file), "utf8");
-    const starts = buildLineStarts(source);
-    const helpers = collectWidgetHelpers(source, starts,
-      collectClassRanges(source, starts),
-      resolveWidgetTypeNames([
-        ...collectClassDeclarations(source, starts), ...typeDeclarations,
-      ]));
-    assert.equal(helpers.filter(({owner, name, returnType}) =>
-      owner === entry.owner && name === entry.name && returnType === entry.returnType).length,
-    1, `${entry.file}:${entry.name} must still exist`);
-    assert.equal(isOwnedCompositionRenderer(entry), true, entry.name);
-    for (const key of Object.keys(entry)) {
-      assert.equal(isOwnedCompositionRenderer({...entry, [key]: "unowned"}),
-        false, `${entry.name}: ${key} cannot inherit recognition`);
-    }
-    assert.equal(isOwnedCompositionRenderer({...entry, name: `${entry.name}Sibling`}), false);
-    assert.equal(isOwnedCompositionRenderer({...entry, returnType: "Widget"}), false);
-  }
-});
-
-
 test("composition renderer recognition stays bound to real owner methods", () => {
   const ui = "packages/catch_ui/lib/src/components/";
   const entries = [

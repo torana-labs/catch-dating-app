@@ -86,6 +86,7 @@ export {
   getEventSuccessConversationGraph,
   submitEventSuccessConversationGraph,
   createEventRuntimeAttendeeInviteLink,
+  recordEventRuntimeShareIntent,
   startEventRuntimeFirstHello,
   completeEventRuntimeFirstHello,
   fetchEventRuntimeWingmanCandidates,

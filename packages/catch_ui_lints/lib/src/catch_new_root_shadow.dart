@@ -33,9 +33,6 @@ _CatchUiLayoutVisitor _layoutVisitor(
     isZeroDrawingPath: isZeroDrawingPath,
     // The two screens that predate D24 are carried as their own path.
     keepsFirstScanDebt: carriedFrom != null && newRootPath(carriedFrom),
-    allowRawControlConstructors:
-        rule._isRawChromeExceptionPath(path) ||
-        rule._isRawChromeExceptionPath(shape),
   );
 }
 
