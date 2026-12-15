@@ -17,7 +17,7 @@ import 'package:catch_test_support/organizers_test_helpers.dart'
     as organizer_test;
 import 'package:catch_test_support/repo_file.dart';
 
-import 'demo_world.dart';
+import 'package:catch_test_support/ui_captures/fixtures/demo_world.dart';
 
 final salesDemoSyntheticFixtures = SalesDemoSyntheticFixtures.load();
 final salesDemoHostScenario = SalesDemoHostScenarioFixture.load();

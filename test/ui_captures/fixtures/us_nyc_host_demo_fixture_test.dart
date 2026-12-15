@@ -1,10 +1,9 @@
 import 'package:catch_dating_app/contexts/formats/domain/event_success_defaults.dart';
 import 'package:catch_dating_app/contexts/formats/domain/event_success_playbooks/modules.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
+import 'package:catch_test_support/ui_captures/fixtures/demo_world.dart';
+import 'package:catch_test_support/ui_captures/fixtures/sales_demo_synthetic_fixtures.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import 'demo_world.dart';
-import 'sales_demo_synthetic_fixtures.dart';
 
 void main() {
   final scenario = salesDemoHostScenario;

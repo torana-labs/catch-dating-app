@@ -6,9 +6,9 @@ import 'package:catch_dating_app/contexts/audience/domain/crm/host_event_roster_
 import 'package:catch_dating_app/contexts/events/data/event_repository.dart';
 import 'package:catch_dating_app/contexts/events/domain/event.dart';
 import 'package:catch_dating_app/contexts/reviews/domain/review.dart';
-import '../../fixtures/sales_demo_synthetic_fixtures.dart';
-import 'capture_fixtures.dart';
-import 'marketing_host_report_event.dart';
+import 'package:catch_test_support/ui_captures/fixtures/sales_demo_synthetic_fixtures.dart';
+import 'package:catch_test_support/ui_captures/shared/capture_fixtures.dart';
+import 'package:catch_test_support/ui_captures/shared/marketing_host_report_event.dart';
 
 /// The guests who came, by name, in the order they checked in.
 final _cameNames = [

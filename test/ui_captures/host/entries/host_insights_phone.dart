@@ -4,9 +4,9 @@
 import 'package:catch_dating_app/hosts/insights/host_insights_screen.dart';
 import 'package:catch_test_support/design_fixtures/host_operations_fixtures.dart';
 
-import '../../catalog/screen_capture_entry.dart';
-import '../../catalog/shared/host_shell_capture_overrides.dart';
-import '../../support/capture_device.dart';
+import 'package:catch_test_support/ui_captures/screen_capture_entry.dart';
+import 'package:catch_test_support/ui_captures/shared/host_shell_capture_overrides.dart';
+import 'package:catch_test_support/ui_captures/support/capture_device.dart';
 import '../shared/door_capture.dart';
 import '../shared/host_insights_capture.dart';
 import '../shared/host_routed_shell_capture.dart';

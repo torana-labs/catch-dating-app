@@ -24,14 +24,13 @@ import 'package:catch_dating_app/swipes/presentation/event_recap_screen.dart';
 import 'package:catch_dating_app/swipes/presentation/event_recap_view_model.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
 import 'package:catch_test_support/profile_readiness_fixtures.dart';
+import 'package:catch_test_support/ui_captures/fixtures/sales_demo_synthetic_fixtures.dart';
+import 'package:catch_test_support/ui_captures/screen_capture_entry.dart';
+import 'package:catch_test_support/ui_captures/shared/capture_fixtures.dart';
+import 'package:catch_test_support/ui_captures/shared/marketing_host_organizer.dart';
+import 'package:catch_test_support/ui_captures/shared/marketing_host_report_event.dart';
+import 'package:catch_test_support/ui_captures/support/capture_device.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart' show AsyncData;
-
-import '../../fixtures/sales_demo_synthetic_fixtures.dart';
-import '../../support/capture_device.dart';
-import '../screen_capture_entry.dart';
-import '../shared/capture_fixtures.dart';
-import '../shared/marketing_host_organizer.dart';
-import '../shared/marketing_host_report_event.dart';
 
 final guestAfterEventCapture = ScreenCaptureEntry(
   id: 'guest_after_event',

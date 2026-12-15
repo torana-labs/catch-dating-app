@@ -1,0 +1,112 @@
+{
+  "version": 1,
+  "group": "test-support-captures",
+  "sequence": 1797364496488,
+  "entries": [
+    {
+      "path": "test/ui_captures/catalog/shared/host_shell_capture_overrides.dart",
+      "moveTo": "packages/catch_test_support/lib/ui_captures/shared/host_shell_capture_overrides.dart"
+    },
+    {
+      "path": "test/ui_captures/catalog/shared/marketing_host_report_event.dart",
+      "moveTo": "packages/catch_test_support/lib/ui_captures/shared/marketing_host_report_event.dart"
+    },
+    {
+      "path": "test/ui_captures/catalog/shared/member_discovery_fixtures.dart",
+      "moveTo": "packages/catch_test_support/lib/ui_captures/shared/member_discovery_fixtures.dart"
+    },
+    {
+      "path": "test/ui_captures/catalog/shared/marketing_host_organizer.dart",
+      "moveTo": "packages/catch_test_support/lib/ui_captures/shared/marketing_host_organizer.dart"
+    },
+    {
+      "path": "test/ui_captures/fixtures/host_audience_journey_fixture.dart",
+      "moveTo": "packages/catch_test_support/lib/ui_captures/fixtures/host_audience_journey_fixture.dart"
+    },
+    {
+      "path": "test/ui_captures/fixtures/sales_demo_synthetic_fixtures.dart",
+      "moveTo": "packages/catch_test_support/lib/ui_captures/fixtures/sales_demo_synthetic_fixtures.dart"
+    },
+    {
+      "path": "test/ui_captures/catalog/shared/marketing_guest_story.dart",
+      "moveTo": "packages/catch_test_support/lib/ui_captures/shared/marketing_guest_story.dart"
+    },
+    {
+      "path": "test/ui_captures/catalog/shared/capture_fragments.dart",
+      "moveTo": "packages/catch_test_support/lib/ui_captures/shared/capture_fragments.dart"
+    },
+    {
+      "path": "test/ui_captures/catalog/shared/app_role_capture.dart",
+      "moveTo": "packages/catch_test_support/lib/ui_captures/shared/app_role_capture.dart"
+    },
+    {
+      "path": "test/ui_captures/catalog/shared/capture_fixtures.dart",
+      "moveTo": "packages/catch_test_support/lib/ui_captures/shared/capture_fixtures.dart"
+    },
+    {
+      "path": "test/ui_captures/catalog/shared/capture_viewer.dart",
+      "moveTo": "packages/catch_test_support/lib/ui_captures/shared/capture_viewer.dart"
+    },
+    {
+      "path": "test/host_memberships/host_membership_fixtures.dart",
+      "moveTo": "packages/catch_test_support/lib/host_memberships/host_membership_fixtures.dart"
+    },
+    {
+      "path": "test/ui_captures/catalog/screen_capture_entry.dart",
+      "moveTo": "packages/catch_test_support/lib/ui_captures/screen_capture_entry.dart"
+    },
+    {
+      "path": "test/ui_captures/support/capture_asset_bundle.dart",
+      "moveTo": "packages/catch_test_support/lib/ui_captures/support/capture_asset_bundle.dart"
+    },
+    {
+      "path": "test/platform/cache/cache_lifetime_harness.dart",
+      "moveTo": "packages/catch_test_support/lib/platform/cache/cache_lifetime_harness.dart"
+    },
+    {
+      "path": "test/ui_captures/support/capture_fragment.dart",
+      "moveTo": "packages/catch_test_support/lib/ui_captures/support/capture_fragment.dart"
+    },
+    {
+      "path": "test/ui_captures/support/capture_device.dart",
+      "moveTo": "packages/catch_test_support/lib/ui_captures/support/capture_device.dart"
+    },
+    {
+      "path": "test/ui_captures/support/capture_runner.dart",
+      "moveTo": "packages/catch_test_support/lib/ui_captures/support/capture_runner.dart"
+    },
+    {
+      "path": "test/ui_captures/support/capture_pump.dart",
+      "moveTo": "packages/catch_test_support/lib/ui_captures/support/capture_pump.dart"
+    },
+    {
+      "path": "test/ui_captures/fixtures/demo_world.dart",
+      "moveTo": "packages/catch_test_support/lib/ui_captures/fixtures/demo_world.dart"
+    }
+  ],
+  "moves": {
+    "test/host_memberships/host_membership_fixtures.dart": "packages/catch_test_support/lib/host_memberships/host_membership_fixtures.dart",
+    "test/platform/cache/cache_lifetime_harness.dart": "packages/catch_test_support/lib/platform/cache/cache_lifetime_harness.dart",
+    "test/ui_captures/catalog/screen_capture_entry.dart": "packages/catch_test_support/lib/ui_captures/screen_capture_entry.dart",
+    "test/ui_captures/catalog/shared/app_role_capture.dart": "packages/catch_test_support/lib/ui_captures/shared/app_role_capture.dart",
+    "test/ui_captures/catalog/shared/capture_fixtures.dart": "packages/catch_test_support/lib/ui_captures/shared/capture_fixtures.dart",
+    "test/ui_captures/catalog/shared/capture_fragments.dart": "packages/catch_test_support/lib/ui_captures/shared/capture_fragments.dart",
+    "test/ui_captures/catalog/shared/capture_viewer.dart": "packages/catch_test_support/lib/ui_captures/shared/capture_viewer.dart",
+    "test/ui_captures/catalog/shared/host_shell_capture_overrides.dart": "packages/catch_test_support/lib/ui_captures/shared/host_shell_capture_overrides.dart",
+    "test/ui_captures/catalog/shared/marketing_guest_story.dart": "packages/catch_test_support/lib/ui_captures/shared/marketing_guest_story.dart",
+    "test/ui_captures/catalog/shared/marketing_host_organizer.dart": "packages/catch_test_support/lib/ui_captures/shared/marketing_host_organizer.dart",
+    "test/ui_captures/catalog/shared/marketing_host_report_event.dart": "packages/catch_test_support/lib/ui_captures/shared/marketing_host_report_event.dart",
+    "test/ui_captures/catalog/shared/member_discovery_fixtures.dart": "packages/catch_test_support/lib/ui_captures/shared/member_discovery_fixtures.dart",
+    "test/ui_captures/fixtures/demo_world.dart": "packages/catch_test_support/lib/ui_captures/fixtures/demo_world.dart",
+    "test/ui_captures/fixtures/host_audience_journey_fixture.dart": "packages/catch_test_support/lib/ui_captures/fixtures/host_audience_journey_fixture.dart",
+    "test/ui_captures/fixtures/sales_demo_synthetic_fixtures.dart": "packages/catch_test_support/lib/ui_captures/fixtures/sales_demo_synthetic_fixtures.dart",
+    "test/ui_captures/support/capture_asset_bundle.dart": "packages/catch_test_support/lib/ui_captures/support/capture_asset_bundle.dart",
+    "test/ui_captures/support/capture_device.dart": "packages/catch_test_support/lib/ui_captures/support/capture_device.dart",
+    "test/ui_captures/support/capture_fragment.dart": "packages/catch_test_support/lib/ui_captures/support/capture_fragment.dart",
+    "test/ui_captures/support/capture_pump.dart": "packages/catch_test_support/lib/ui_captures/support/capture_pump.dart",
+    "test/ui_captures/support/capture_runner.dart": "packages/catch_test_support/lib/ui_captures/support/capture_runner.dart"
+  },
+  "folders": {
+    "test/ui_captures/support/": "packages/catch_test_support/lib/ui_captures/support/"
+  }
+}

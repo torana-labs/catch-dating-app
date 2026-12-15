@@ -7,7 +7,7 @@ import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_kernel/city_data.dart';
 import 'package:catch_kernel/location_coordinate.dart';
 import 'package:catch_platform/device/device_location.dart';
-import 'capture_fixtures.dart';
+import 'package:catch_test_support/ui_captures/shared/capture_fixtures.dart';
 
 const memberDiscoveryCities = [
   CityData(

@@ -1,11 +1,10 @@
 import 'dart:io';
 
+import 'package:catch_test_support/ui_captures/screen_capture_entry.dart';
+import 'package:catch_test_support/ui_captures/support/capture_device.dart';
+import 'package:catch_test_support/ui_captures/support/capture_pump.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import '../catalog/screen_capture_entry.dart';
-import 'capture_device.dart';
-import 'capture_pump.dart';
 
 const _captureIdsArg = String.fromEnvironment('CAPTURE_IDS');
 const _outputDirArg = String.fromEnvironment(

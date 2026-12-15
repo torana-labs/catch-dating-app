@@ -3,9 +3,8 @@ import 'package:catch_dating_app/contexts/payments/domain/host_membership_checko
 import 'package:catch_dating_app/contexts/payments/domain/host_membership_event_facts.dart';
 import 'package:catch_dating_app/contexts/payments/domain/host_membership_plan.dart';
 import 'package:catch_dating_app/host_memberships/presentation/my_memberships_state.dart';
+import 'package:catch_test_support/host_memberships/host_membership_fixtures.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import 'host_membership_fixtures.dart';
 
 void main() {
   group('HostMembership', () {

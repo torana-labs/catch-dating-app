@@ -6,13 +6,12 @@ import 'package:catch_dating_app/contexts/messaging/domain/event_chat.dart';
 import 'package:catch_dating_app/pages/chat/event_chat_controller.dart';
 import 'package:catch_dating_app/pages/chat/event_chat_screen.dart';
 import 'package:catch_platform/cache/app_clock.dart';
-
-import '../../fixtures/sales_demo_synthetic_fixtures.dart';
-import '../../support/capture_device.dart';
-import '../screen_capture_entry.dart';
-import '../shared/capture_fixtures.dart';
-import '../shared/marketing_guest_story.dart';
-import '../shared/marketing_host_report_event.dart';
+import 'package:catch_test_support/ui_captures/fixtures/sales_demo_synthetic_fixtures.dart';
+import 'package:catch_test_support/ui_captures/screen_capture_entry.dart';
+import 'package:catch_test_support/ui_captures/shared/capture_fixtures.dart';
+import 'package:catch_test_support/ui_captures/shared/marketing_guest_story.dart';
+import 'package:catch_test_support/ui_captures/shared/marketing_host_report_event.dart';
+import 'package:catch_test_support/ui_captures/support/capture_device.dart';
 
 // Saturday Trivia Social's group chat on the guest's phone the morning
 // after: the host's thank-you, guests making plans for next week.

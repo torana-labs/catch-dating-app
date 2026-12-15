@@ -1,13 +1,13 @@
 import 'dart:io';
 
 import 'package:catch_test_support/test_pump_helpers.dart';
+import 'package:catch_test_support/ui_captures/support/capture_device.dart';
+import 'package:catch_test_support/ui_captures/support/capture_pump.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'host/host_capture_catalog.dart';
-import 'support/capture_device.dart';
-import 'support/capture_pump.dart';
 
 void main() {
   testWidgets('captures response detail configurations', (tester) async {

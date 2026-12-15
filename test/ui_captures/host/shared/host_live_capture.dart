@@ -1,9 +1,10 @@
 // Capture fixtures shared by more than one catalog entry. Only the entries
 // that import this file depend on it.
 
+import 'package:catch_test_support/ui_captures/support/capture_device.dart';
 import 'package:flutter/material.dart';
+
 import '../../../hosts/live/live_captures.dart';
-import '../../support/capture_device.dart';
 
 // The live console is drawn for a tall phone and a landscape tablet.
 const hostLivePhone = CaptureDevice(

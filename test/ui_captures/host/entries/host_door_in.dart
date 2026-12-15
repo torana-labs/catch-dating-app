@@ -3,8 +3,8 @@
 
 import 'package:catch_dating_app/hosts/door/door_state.dart';
 
-import '../../catalog/screen_capture_entry.dart';
-import '../../support/capture_device.dart';
+import 'package:catch_test_support/ui_captures/screen_capture_entry.dart';
+import 'package:catch_test_support/ui_captures/support/capture_device.dart';
 import '../shared/door_capture.dart';
 
 final hostDoorInCapture = ScreenCaptureEntry(

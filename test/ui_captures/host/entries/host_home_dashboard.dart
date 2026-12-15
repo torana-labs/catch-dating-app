@@ -5,14 +5,14 @@ import 'package:catch_dating_app/contexts/events/domain/event.dart';
 import 'package:catch_dating_app/contexts/insights/domain/host_attention_item.dart';
 import 'package:catch_dating_app/hosts/today/host_today_screen.dart';
 import 'package:catch_test_support/design_fixtures/host_operations_fixtures.dart';
+import 'package:catch_test_support/ui_captures/fixtures/sales_demo_synthetic_fixtures.dart';
+import 'package:catch_test_support/ui_captures/screen_capture_entry.dart';
+import 'package:catch_test_support/ui_captures/shared/capture_fixtures.dart';
+import 'package:catch_test_support/ui_captures/shared/host_shell_capture_overrides.dart';
+import 'package:catch_test_support/ui_captures/shared/marketing_host_organizer.dart';
+import 'package:catch_test_support/ui_captures/support/capture_device.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart' show AsyncData;
 
-import '../../catalog/screen_capture_entry.dart';
-import '../../catalog/shared/capture_fixtures.dart';
-import '../../catalog/shared/host_shell_capture_overrides.dart';
-import '../../catalog/shared/marketing_host_organizer.dart';
-import '../../fixtures/sales_demo_synthetic_fixtures.dart';
-import '../../support/capture_device.dart';
 import '../shared/host_routed_shell_capture.dart';
 
 final hostHomeDashboardCapture = ScreenCaptureEntry(

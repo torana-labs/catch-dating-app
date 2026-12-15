@@ -2,12 +2,12 @@
 // capture's inputs to its own imports; see docs/marketing_app_media_pipeline.md.
 
 import 'package:catch_dating_app/hosts/live/live_screen.dart';
+import 'package:catch_test_support/ui_captures/fixtures/sales_demo_synthetic_fixtures.dart';
+import 'package:catch_test_support/ui_captures/screen_capture_entry.dart';
+import 'package:catch_test_support/ui_captures/shared/marketing_host_organizer.dart';
+import 'package:catch_test_support/ui_captures/support/capture_device.dart';
 
-import '../../catalog/screen_capture_entry.dart';
 import '../../catalog/shared/marketing_host_live.dart';
-import '../../catalog/shared/marketing_host_organizer.dart';
-import '../../fixtures/sales_demo_synthetic_fixtures.dart';
-import '../../support/capture_device.dart';
 
 final hostLiveConsoleCapture = ScreenCaptureEntry(
   id: 'host_live_console',

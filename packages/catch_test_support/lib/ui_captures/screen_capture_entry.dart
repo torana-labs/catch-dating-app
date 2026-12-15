@@ -1,8 +1,7 @@
+import 'package:catch_test_support/ui_captures/support/capture_device.dart';
+import 'package:catch_test_support/ui_captures/support/capture_fragment.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import '../support/capture_device.dart';
-import '../support/capture_fragment.dart';
 
 class ScreenCaptureEntry {
   const ScreenCaptureEntry({
