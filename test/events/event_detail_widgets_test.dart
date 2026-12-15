@@ -160,7 +160,7 @@ void main() {
 
       expect(find.text('Wednesday Evening Run'), findsWidgets);
       await tester.scrollUntilVisible(
-        find.text('GOOD TO KNOW'),
+        find.text('Good to know'),
         400,
         scrollable: verticalScroll(const ValueKey('event_detail.scroll_view')),
       );
