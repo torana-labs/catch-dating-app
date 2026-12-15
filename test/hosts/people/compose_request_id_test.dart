@@ -4,13 +4,12 @@ import 'package:catch_dating_app/hosts/people/compose_screen.dart';
 import 'package:catch_dating_app/hosts/people/compose_state.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/theme/app_theme.dart';
+import 'package:catch_test_support/hosts/people/people_captures.dart';
+import 'package:catch_test_support/hosts/people/people_fixtures.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import 'people_captures.dart';
-import 'people_fixtures.dart';
 
 // The compose screen sends an announcement under one request id per draft,
 // so a retry after a failure cannot send it twice (carried over from the old

@@ -6381,20 +6381,6 @@
     "x-owner": "product",
     "x-surface": "swipes.shared.profile_surface.profile_reaction_controls"
   },
-  "userProfileProfileScreenLabelProfileTabs": "Profile tabs",
-  "@userProfileProfileScreenLabelProfileTabs": {
-    "description": "Product copy used by lib/user_profile/presentation/profile_screen.dart (label).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "user_profile.presentation.profile_screen"
-  },
-  "userProfileProfileScreenBodyDragLeftOrRight": "Drag left or right to switch between Edit, Preview, and Insights.",
-  "@userProfileProfileScreenBodyDragLeftOrRight": {
-    "description": "Product copy used by lib/user_profile/presentation/profile_screen.dart (body).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "user_profile.presentation.profile_screen"
-  },
   "userProfileProfileScreenTitleProfileNotAvailable": "Profile not available",
   "@userProfileProfileScreenTitleProfileNotAvailable": {
     "description": "Product copy used by lib/user_profile/presentation/profile_screen.dart (title).",
@@ -7828,13 +7814,6 @@
     "x-owner": "product",
     "x-surface": "swipes.shared.profile_surface.profile_surface"
   },
-  "userProfileProfileScreenTitleYourProfile": "Your profile",
-  "@userProfileProfileScreenTitleYourProfile": {
-    "description": "Product copy used by lib/user_profile/presentation/profile_screen.dart (title).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "user_profile.presentation.profile_screen"
-  },
   "userProfileInlineEditorPromptLabelPromptNumber": "Prompt {number}",
   "@userProfileInlineEditorPromptLabelPromptNumber": {
     "description": "Numbered prompt-question field label in the profile editor.",
@@ -7858,27 +7837,6 @@
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "user_profile.presentation.widgets.inline_editor_prompt"
-  },
-  "userProfileProfileSliverHeaderLabelEdit": "Edit",
-  "@userProfileProfileSliverHeaderLabelEdit": {
-    "description": "Product copy used by lib/user_profile/presentation/widgets/profile_sliver_header.dart (label).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "user_profile.presentation.widgets.profile_sliver_header"
-  },
-  "userProfileProfileSliverHeaderLabelPreview": "Preview",
-  "@userProfileProfileSliverHeaderLabelPreview": {
-    "description": "Product copy used by lib/user_profile/presentation/widgets/profile_sliver_header.dart (label).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "user_profile.presentation.widgets.profile_sliver_header"
-  },
-  "userProfileProfileSliverHeaderLabelInsights": "Insights",
-  "@userProfileProfileSliverHeaderLabelInsights": {
-    "description": "Product copy used by lib/user_profile/presentation/widgets/profile_sliver_header.dart (label).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "user_profile.presentation.widgets.profile_sliver_header"
   },
   "userProfileProfileTabSkeletonTitlePrompts": "Prompts",
   "@userProfileProfileTabSkeletonTitlePrompts": {
@@ -22393,13 +22351,58 @@
   "@eventProfileQuestionAudience": {"description": "Participant per-answer event member sharing choice.", "x-audience": "consumer", "x-owner": "legal", "x-surface": "chats.event_profile"},
   "eventProfilePreview": "Preview what event members can see",
   "@eventProfilePreview": {"description": "Exact event member profile preview action.", "x-audience": "consumer", "x-owner": "legal", "x-surface": "chats.event_profile"},
-  "formProfilesTabLabel": "Forms & cards",
-  "@formProfilesTabLabel": {
-    "description": "Own-profile tab for form submissions and private organizer cards.",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "user_profile.presentation.form_profiles"
-  },
+  "youTitle": "You",
+  "@youTitle": {"description": "The You tab's title.", "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.profile_screen"},
+  "youEdit": "Edit",
+  "@youEdit": {"description": "Link chip on the You tab that opens profile editing.", "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.profile_screen"},
+  "youMeta": "{age} · {gender} · {city}",
+  "@youMeta": {"description": "You tab line under the name: age, gender and city.", "placeholders": {"age": {"type": "int"}, "gender": {"type": "String"}, "city": {"type": "String"}}, "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.profile_screen"},
+  "youMetaNoCity": "{age} · {gender}",
+  "@youMetaNoCity": {"description": "You tab line under the name when no city is set: age and gender.", "placeholders": {"age": {"type": "int"}, "gender": {"type": "String"}}, "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.profile_screen"},
+  "youPrivacyNote": "Your age, gender and Instagram show only to people you stay in touch with, and to hosts.",
+  "@youPrivacyNote": {"description": "You tab note on who sees the guest's age, gender and Instagram.", "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.profile_screen"},
+  "youPrivacyNoteInstagram": "Instagram @{handle} · your age, gender and Instagram show only to people you stay in touch with, and to hosts.",
+  "@youPrivacyNoteInstagram": {"description": "You tab note naming the guest's Instagram and who sees it.", "placeholders": {"handle": {"type": "String"}}, "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.profile_screen"},
+  "youPlansTitle": "Your plans",
+  "@youPlansTitle": {"description": "You tab row to the guest's booked plans.", "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.profile_screen"},
+  "youPlansSubtitle": "{count, plural, =0{Nothing booked yet} =1{1 coming up} other{{count} coming up}}",
+  "@youPlansSubtitle": {"description": "You tab row subtitle: how many booked plans are coming up.", "placeholders": {"count": {"type": "int"}}, "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.profile_screen"},
+  "youSavedTitle": "Saved",
+  "@youSavedTitle": {"description": "You tab row to saved events.", "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.profile_screen"},
+  "youSavedSubtitle": "{count, plural, =0{Nothing saved yet} =1{1 event you’re thinking about} other{{count} events you’re thinking about}}",
+  "@youSavedSubtitle": {"description": "You tab row subtitle: how many events the guest saved.", "placeholders": {"count": {"type": "int"}}, "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.profile_screen"},
+  "youFormsTitle": "Your forms",
+  "@youFormsTitle": {"description": "You tab row to the forms the guest has filled in for organisers.", "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.profile_screen"},
+  "youFormsSubtitle": "What you’ve shared with organisers",
+  "@youFormsSubtitle": {"description": "You tab row subtitle for the forms row.", "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.profile_screen"},
+  "youMembershipsTitle": "Memberships",
+  "@youMembershipsTitle": {"description": "You tab row to the guest's memberships.", "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.profile_screen"},
+  "youMembershipsSubtitle": "Plans you’ve joined with organisers",
+  "@youMembershipsSubtitle": {"description": "You tab row subtitle for the memberships row.", "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.profile_screen"},
+  "youReviewsTitle": "Reviews",
+  "@youReviewsTitle": {"description": "You tab row to the reviews the guest has written.", "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.profile_screen"},
+  "youReviewsSubtitle": "Nights you’ve reviewed",
+  "@youReviewsSubtitle": {"description": "You tab row subtitle for the reviews row.", "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.profile_screen"},
+  "youPaymentsTitle": "Payments and refunds",
+  "@youPaymentsTitle": {"description": "You tab row to payments and refunds.", "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.profile_screen"},
+  "youPaymentsLastPaid": "Last paid {amount} on {date}",
+  "@youPaymentsLastPaid": {"description": "You tab payments row subtitle: the latest payment's amount and date.", "placeholders": {"amount": {"type": "String"}, "date": {"type": "String"}}, "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.profile_screen"},
+  "youPaymentsNone": "No payments yet",
+  "@youPaymentsNone": {"description": "You tab payments row subtitle when the guest has paid for nothing.", "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.profile_screen"},
+  "youSettingsTitle": "Settings",
+  "@youSettingsTitle": {"description": "You tab row to settings.", "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.profile_screen"},
+  "youSettingsSubtitle": "Notifications, WhatsApp updates, privacy",
+  "@youSettingsSubtitle": {"description": "You tab settings row subtitle.", "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.profile_screen"},
+  "youHostTitle": "Host your own nights",
+  "@youHostTitle": {"description": "You tab spotlight row that opens the host app.", "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.profile_screen"},
+  "youHostSubtitle": "Get {hostApp}, free for 30 days",
+  "@youHostSubtitle": {"description": "You tab spotlight subtitle naming the host app.", "placeholders": {"hostApp": {"type": "String"}}, "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.profile_screen"},
+  "youHostOpenFailed": "Couldn’t open the host app. Try again.",
+  "@youHostOpenFailed": {"description": "You tab notice when the host app link failed to open.", "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.profile_screen"},
+  "youProfileTitle": "Your profile",
+  "@youProfileTitle": {"description": "Title of the pushed profile editing screen.", "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.profile_screen"},
+  "youBack": "Back",
+  "@youBack": {"description": "Back button label on screens pushed from the You tab.", "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.profile_screen"},
   "formProfilesTitle": "Forms & private cards",
   "@formProfilesTitle": {
     "description": "Participant form profile review copy.",

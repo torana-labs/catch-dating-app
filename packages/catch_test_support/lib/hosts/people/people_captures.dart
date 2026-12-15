@@ -18,11 +18,10 @@ import 'package:catch_dating_app/hosts/people/saved_group_controller.dart';
 import 'package:catch_dating_app/hosts/people/saved_group_screen.dart';
 import 'package:catch_dating_app/hosts/people/sends/sends_controller.dart';
 import 'package:catch_dating_app/hosts/people/sends/sends_screen.dart';
+import 'package:catch_test_support/hosts/people/people_fixtures.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod/misc.dart' show Override;
-
-import 'people_fixtures.dart';
 
 /// The People tab's capture fixtures: the boards' organizer on Tuesday 27
 /// October, its directory, Rhea Kapoor, tonight's messages, a message to
