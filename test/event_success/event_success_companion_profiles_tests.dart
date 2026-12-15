@@ -62,7 +62,8 @@ void _registerEventSuccessCompanionProfilesTests() {
       await tester.pump();
       final scroll = verticalScroll(EventSuccessCompanionKeys.scrollView);
 
-      expect(find.text('Event companion'), findsOneWidget);
+      // The tool top bar names the event.
+      expect(find.text(event.title), findsOneWidget);
       expect(find.text('Social prompt'), findsNothing);
       expect(find.text('Your recap'), findsOneWidget);
       expect(find.textContaining('not a public share card'), findsOneWidget);

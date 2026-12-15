@@ -75,7 +75,11 @@ export function inspectMarketingValidation({run, jobs, sourceSha}) {
   const producers = records.filter(job => job.conclusion !== "skipped");
   assert.ok(producers.length <= 1, "Both capture producers ran in one attempt.");
   // With no producer run, a skipped record is the capture that did not execute.
-  const capture = producers[0] ?? records[0] ?? null;
+  // The merge queue never renders (owner decision, #2357): a render it planned
+  // and skipped is no capture evidence from that run, not a failed capture.
+  // Main's push run or a full run of main renders the commit instead.
+  const queueSkippedRender = run.event === "merge_group" && producers.length === 0;
+  const capture = producers[0] ?? (queueSkippedRender ? null : records[0] ?? null);
   const captureSkipped = named("capture-freshness");
   assert.ok(!(capture && captureSkipped), "Capture has conflicting executed and skipped job records.");
   if (marketing?.status === "completed") {

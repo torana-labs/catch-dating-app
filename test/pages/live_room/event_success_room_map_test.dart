@@ -36,6 +36,13 @@ void main() {
     expect(find.byType(Draggable<String>), findsNothing);
   });
 
+  testWidgets('the viewer\'s own seat reads You', (tester) async {
+    await _pumpMap(tester, assignments: [_assignment()], viewerUid: 'user-1');
+
+    expect(_unitText('round', 'You'), findsOneWidget);
+    expect(_unitText('round', 'Guest one'), findsNothing);
+  });
+
   testWidgets('a unit counts the attendees the Host confirmed are there', (
     tester,
   ) async {
@@ -243,6 +250,7 @@ Future<void> _pumpMap(
   EventSuccessSpatialReassign? onReassign,
   Future<void> Function(EventSuccessAssignment assignment)? onConfirm,
   Future<void> Function(EventSuccessAssignment assignment)? onRelease,
+  String? viewerUid,
 }) => tester.pumpWidget(
   MaterialApp(
     theme: AppTheme.light,
@@ -255,6 +263,7 @@ Future<void> _pumpMap(
           onReassign: onReassign,
           onConfirmPosition: onConfirm,
           onReleasePinned: onRelease,
+          viewerUid: viewerUid,
         ),
       ),
     ),

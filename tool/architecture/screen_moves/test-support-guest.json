@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "group": "test-support-guest",
+  "sequence": 1797364214828,
+  "entries": [
+    {
+      "path": "test/host_memberships/host_membership_fixtures.dart",
+      "moveTo": "packages/catch_test_support/lib/host_membership_fixtures.dart"
+    }
+  ],
+  "moves": {
+    "test/host_memberships/host_membership_fixtures.dart": "packages/catch_test_support/lib/host_membership_fixtures.dart"
+  },
+  "folders": {}
+}

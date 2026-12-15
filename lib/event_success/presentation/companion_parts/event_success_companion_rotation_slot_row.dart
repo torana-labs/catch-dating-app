@@ -50,47 +50,42 @@ class RotationSlotRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = CatchTokens.of(context);
     final timeRange = context.l10n
         .eventSuccessEventSuccessCompanionLiveCardsVisiblecopyFormatFormat2(
           format: TimeOfDay.fromDateTime(slot.startsAt).format(context),
           format2: TimeOfDay.fromDateTime(slot.endsAt).format(context),
         );
-    return Padding(
-      padding: _companionRotationSlotGap,
-      child: CatchLegacySurface(
-        backgroundColor: t.primarySoft,
-        radius: CatchRadius.sm,
-        padding: CatchInsets.contentDense,
-        child: Row(
-          children: [
-            CatchBadge(
-              label: slot.label,
-              tone: _isStrongRotationSignal(slot.compatibility)
-                  ? CatchBadgeTone.success
-                  : CatchBadgeTone.neutral,
+    return CompanionStageBanner(
+      child: CatchStack(
+        direction: CatchStackDirection.row,
+        gap: CatchStackGap.g8,
+        align: CatchStackAlign.center,
+        children: [
+          CatchBadge(
+            label: slot.label,
+            tone: _isStrongRotationSignal(slot.compatibility)
+                ? CatchBadgeTone.success
+                : CatchBadgeTone.neutral,
+          ),
+          Expanded(
+            child: CatchText(
+              slot.isDoubles && opponentNames.length == 2
+                  ? context.l10n.eventSuccessCompanionDoublesSlot(
+                      timeRange: timeRange,
+                      court: (slot.courtIndex ?? slot.unitIndex ?? 0) + 1,
+                      partner: peerName,
+                      opponentA: opponentNames[0],
+                      opponentB: opponentNames[1],
+                    )
+                  : context.l10n
+                        .eventSuccessEventSuccessCompanionLiveCardsTextTimerangePeername(
+                          timeRange: timeRange,
+                          peerName: peerName,
+                        ),
+              variant: CatchTextVariant.bodySmall,
             ),
-            gapW8,
-            Expanded(
-              child: CatchLegacyText(
-                slot.isDoubles && opponentNames.length == 2
-                    ? context.l10n.eventSuccessCompanionDoublesSlot(
-                        timeRange: timeRange,
-                        court: (slot.courtIndex ?? slot.unitIndex ?? 0) + 1,
-                        partner: peerName,
-                        opponentA: opponentNames[0],
-                        opponentB: opponentNames[1],
-                      )
-                    : context.l10n
-                          .eventSuccessEventSuccessCompanionLiveCardsTextTimerangePeername(
-                            timeRange: timeRange,
-                            peerName: peerName,
-                          ),
-                variant: CatchLegacyTextVariant.supporting,
-              ),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -104,32 +99,25 @@ class BenchSlotRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = CatchTokens.of(context);
     final timeRange = context.l10n
         .eventSuccessEventSuccessCompanionLiveCardsVisiblecopyFormatFormat2(
           format: TimeOfDay.fromDateTime(slot.startsAt).format(context),
           format2: TimeOfDay.fromDateTime(slot.endsAt).format(context),
         );
-    return Padding(
-      padding: _companionRotationSlotGap,
-      child: CatchLegacySurface(
-        backgroundColor: t.surface,
-        radius: CatchRadius.sm,
-        padding: CatchInsets.contentDense,
-        child: Row(
-          children: [
-            CatchBadge(label: slot.label),
-            gapW8,
-            Expanded(
-              child: CatchLegacyText(
-                context.l10n.eventSuccessCompanionBenchSlot(
-                  timeRange: timeRange,
-                ),
-                variant: CatchLegacyTextVariant.supporting,
-              ),
+    return CompanionStageBanner(
+      child: CatchStack(
+        direction: CatchStackDirection.row,
+        gap: CatchStackGap.g8,
+        align: CatchStackAlign.center,
+        children: [
+          CatchBadge(label: slot.label),
+          Expanded(
+            child: CatchText(
+              context.l10n.eventSuccessCompanionBenchSlot(timeRange: timeRange),
+              variant: CatchTextVariant.bodySmall,
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

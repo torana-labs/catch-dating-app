@@ -16,44 +16,32 @@ class PrivateAfterglowRecapCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = CatchTokens.of(context);
     final feedback = this.feedback;
     return CompanionStageSurface(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: CatchStack(
         children: [
-          Wrap(
-            spacing: CatchSpacing.s2,
-            runSpacing: CatchSpacing.s2,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              StageSectionHeader(
-                icon: CatchIcons.magic,
-                label: context
-                    .l10n
-                    .eventSuccessEventSuccessCompanionAfterglowLabelPrivateAfterglow,
-                color: t.primary,
-              ),
-              CatchPrivacyBadge(copy: catchPrivacyBadgeCopy(context.l10n)),
-            ],
+          StageSectionHeader(
+            icon: CatchIcons.magic,
+            label: context
+                .l10n
+                .eventSuccessEventSuccessCompanionAfterglowLabelPrivateAfterglow,
+            trailing: CatchPrivacyBadge(
+              copy: catchPrivacyBadgeCopy(context.l10n),
+            ),
           ),
-          gapH10,
-          CatchLegacyText(
+          CatchText(
             context.l10n
                 .eventSuccessEventSuccessCompanionAfterglowTextYourNightAtTitle(
                   title: event.title,
                 ),
-            variant: CatchLegacyTextVariant.titleL,
+            variant: CatchTextVariant.displaySm,
           ),
-          gapH4,
-          CatchLegacyText(
+          CatchText(
             context
                 .l10n
                 .eventSuccessEventSuccessCompanionAfterglowTextASmallRecapFor,
-            variant: CatchLegacyTextVariant.supporting,
-            color: t.ink2,
+            tone: CatchTextTone.secondary,
           ),
-          gapH14,
           AfterglowBeatGrid._(
             beats: [
               _AfterglowBeat(
@@ -113,28 +101,11 @@ class PrivateAfterglowRecapCard extends StatelessWidget {
               ),
             ],
           ),
-          gapH14,
-          CompanionStageBanner(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Icon(
-                  CatchIcons.locked,
-                  size: CatchIconSize.md,
-                  color: t.primary,
-                ),
-                gapW8,
-                Expanded(
-                  child: CatchLegacyText(
-                    context
-                        .l10n
-                        .eventSuccessEventSuccessCompanionAfterglowTextOnlyYouSeeThis,
-                    variant: CatchLegacyTextVariant.supporting,
-                    color: t.ink,
-                  ),
-                ),
-              ],
-            ),
+          CatchNotice.inline(
+            body: context
+                .l10n
+                .eventSuccessEventSuccessCompanionAfterglowTextOnlyYouSeeThis,
+            icon: CatchIcons.locked,
           ),
         ],
       ),
@@ -178,10 +149,10 @@ class _AfterglowBeatGridState extends State<AfterglowBeatGrid> {
   @override
   Widget build(BuildContext context) {
     final beats = widget._beats;
-    return Column(
+    return CatchStack(
+      gap: CatchStackGap.g8,
       children: [
-        for (var index = 0; index < beats.length; index++) ...[
-          if (index > 0) gapH8,
+        for (var index = 0; index < beats.length; index++)
           AfterglowBeatRow._(
             beat: beats[index],
             // Stagger entry by 1.4s per beat. Tests skip the animation gate
@@ -190,7 +161,6 @@ class _AfterglowBeatGridState extends State<AfterglowBeatGrid> {
                 ? CatchMotion.afterglowBeatDelay(index)
                 : CatchMotion.none,
           ),
-        ],
       ],
     );
   }
@@ -216,6 +186,10 @@ class _AfterglowBeatRowState extends State<AfterglowBeatRow>
     duration: CatchMotion.afterglowCountUp,
     vsync: this,
   );
+  late final CurvedAnimation _entryCurve = CurvedAnimation(
+    parent: _entry,
+    curve: CatchMotion.easeOutCubicCurve,
+  );
 
   @override
   void initState() {
@@ -240,6 +214,7 @@ class _AfterglowBeatRowState extends State<AfterglowBeatRow>
 
   @override
   void dispose() {
+    _entryCurve.dispose();
     _entry.dispose();
     _count.dispose();
     super.dispose();
@@ -247,55 +222,42 @@ class _AfterglowBeatRowState extends State<AfterglowBeatRow>
 
   @override
   Widget build(BuildContext context) {
-    final t = CatchTokens.of(context);
     final beat = widget._beat;
-    return AnimatedBuilder(
-      animation: Listenable.merge([_entry, _count]),
-      builder: (context, _) {
-        final entry = CatchMotion.easeOutCubicCurve.transform(_entry.value);
-        final slide = (1 - entry) * CatchLayout.afterglowBeatSlideOffset;
-        // ignore: catch_ui_lints/catch_no_raw_surface_shell -- D18 drawing debt until this moves onto a library component (CAT-227)
-        return Opacity(
-          opacity: entry,
-          child: Transform.translate(
-            offset: Offset(0, slide),
-            child: CatchLegacySurface(
-              backgroundColor: t.surface,
-              borderRole: CatchBorderRole.separator,
-              radius: CatchRadius.sm,
-              padding: CatchInsets.contentDense,
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Icon(
-                    beat.icon,
-                    size: CatchIconSize.control,
-                    color: t.primary,
-                  ),
-                  gapW10,
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        CatchLegacyText(
-                          beat.label,
-                          variant: CatchLegacyTextVariant.sectionTitle,
-                        ),
-                        gapH2,
-                        CatchLegacyText(
-                          _animatedValueString(beat),
-                          variant: CatchLegacyTextVariant.supporting,
-                          color: t.ink2,
-                        ),
-                      ],
+    final entry = _entryCurve;
+    return FadeTransition(
+      opacity: entry,
+      child: AnimatedBuilder(
+        animation: Listenable.merge([_entry, _count]),
+        builder: (context, child) {
+          final slide =
+              (1 - entry.value) * CatchLayout.afterglowBeatSlideOffset;
+          return Transform.translate(offset: Offset(0, slide), child: child);
+        },
+        child: CompanionStageBanner(
+          child: CatchStack(
+            direction: CatchStackDirection.row,
+            children: [
+              CatchIcon(beat.icon),
+              Expanded(
+                child: CatchStack(
+                  gap: CatchStackGap.g2,
+                  children: [
+                    CatchText(beat.label, variant: CatchTextVariant.titleRow),
+                    AnimatedBuilder(
+                      animation: _count,
+                      builder: (context, _) => CatchText(
+                        _animatedValueString(beat),
+                        variant: CatchTextVariant.bodySmall,
+                        tone: CatchTextTone.secondary,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
+            ],
           ),
-        );
-      },
+        ),
+      ),
     );
   }
 

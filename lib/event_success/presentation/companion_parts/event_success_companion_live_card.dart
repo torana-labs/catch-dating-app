@@ -1,21 +1,5 @@
 part of '../event_success_companion_screen.dart';
 
-const EdgeInsets _companionRotationSlotGap = EdgeInsets.only(
-  bottom: CatchSpacing.s2,
-);
-const EdgeInsets _companionPreviewIconInset = EdgeInsets.only(
-  top: CatchSpacing.micro2,
-);
-const EdgeInsets _companionQrSheetPadding = EdgeInsets.fromLTRB(
-  CatchSpacing.s4,
-  CatchSpacing.s4,
-  CatchSpacing.s4,
-  CatchSpacing.s5,
-);
-const EdgeInsets _companionStageCueGap = EdgeInsets.only(
-  bottom: CatchSpacing.s3,
-);
-
 @immutable
 class AssignmentOptOutActionState {
   const AssignmentOptOutActionState({
@@ -49,7 +33,7 @@ class MicroPodCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = CatchTokens.of(context);
+    final l10n = context.l10n;
     final assigned = assignment;
     final optedOut = actionState.optedOut;
     final groupSlots =
@@ -57,88 +41,58 @@ class MicroPodCard extends StatelessWidget {
     final profilesByUid = {
       for (final profile in peerProfiles) profile.uid: profile,
     };
-    return CompanionStageSurface(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          StageSectionHeader(
-            icon: CatchIcons.groups2Outlined,
-            label: context
-                .l10n
-                .eventSuccessEventSuccessCompanionLiveCardsLabelStarterGroup,
-            color: t.primary,
-          ),
-          gapH10,
-          CatchLegacyText(
-            optedOut
-                ? context
-                      .l10n
-                      .eventSuccessEventSuccessCompanionLiveCardsTextStarterGroupsPausedFor
-                : assigned?.displayTitle ??
-                      context
-                          .l10n
-                          .eventSuccessEventSuccessCompanionLiveCardsTextYourStarterGroupIs,
-            variant: CatchLegacyTextVariant.titleL,
-          ),
-          gapH6,
-          CatchLegacyText(
-            optedOut
-                ? context
-                      .l10n
-                      .eventSuccessEventSuccessCompanionLiveCardsTextYouWonTBe
-                : assigned?.displaySubtitle ??
-                      context
-                          .l10n
-                          .eventSuccessEventSuccessCompanionLiveCardsTextTheHostWillPublish,
-            variant: CatchLegacyTextVariant.supporting,
-            color: t.ink2,
-          ),
-          if (assigned != null) ...[
-            gapH14,
-            if (groupSlots.isNotEmpty)
-              if (peersLoading)
-                CatchBadge(
-                  label: context
-                      .l10n
-                      .eventSuccessEventSuccessCompanionLiveCardsLabelLoadingGroupMembers,
-                  icon: CatchIcons.hourglassEmptyRounded,
-                )
-              else
-                Column(
-                  children: [
-                    for (final slot in groupSlots)
-                      GroupRotationSlotRow(
-                        slot: slot,
-                        profilesByUid: profilesByUid,
-                      ),
-                  ],
-                )
+    return CompanionStageSurface.card(
+      icon: CatchIcons.groups2Outlined,
+      kicker: l10n.eventSuccessEventSuccessCompanionLiveCardsLabelStarterGroup,
+      title: optedOut
+          ? l10n.eventSuccessEventSuccessCompanionLiveCardsTextStarterGroupsPausedFor
+          : assigned?.displayTitle ??
+                l10n.eventSuccessEventSuccessCompanionLiveCardsTextYourStarterGroupIs,
+      body: optedOut
+          ? l10n.eventSuccessEventSuccessCompanionLiveCardsTextYouWonTBe
+          : assigned?.displaySubtitle ??
+                l10n.eventSuccessEventSuccessCompanionLiveCardsTextTheHostWillPublish,
+      children: [
+        if (assigned != null)
+          if (groupSlots.isNotEmpty)
+            if (peersLoading)
+              CatchBadge(
+                label: l10n
+                    .eventSuccessEventSuccessCompanionLiveCardsLabelLoadingGroupMembers,
+                icon: CatchIcons.hourglassEmptyRounded,
+              )
             else
-              PeopleTokenRow(
-                countLabel: context.l10n
-                    .eventSuccessEventSuccessCompanionLiveCardsVisiblecopyValue1People(
-                      value1: assigned.peerUids.length + 1,
+              CatchStack(
+                gap: CatchStackGap.g8,
+                children: [
+                  for (final slot in groupSlots)
+                    GroupRotationSlotRow(
+                      slot: slot,
+                      profilesByUid: profilesByUid,
                     ),
-                loading: peersLoading,
-                loadingLabel: context
-                    .l10n
-                    .eventSuccessEventSuccessCompanionLiveCardsVisiblecopyLoadingGroupMembers,
-                profiles: peerProfiles,
-              ),
-          ],
-          gapH14,
-          CompanionStageActionSection(
-            child: IncludeMeField(
-              label: context
-                  .l10n
-                  .eventSuccessEventSuccessCompanionLiveCardsLabelIncludeMeInStarter,
-              included: actionState.included,
-              busy: actionState.isSaving,
-              onChanged: onIncludeChanged,
+                ],
+              )
+          else
+            PeopleTokenRow(
+              countLabel: l10n
+                  .eventSuccessEventSuccessCompanionLiveCardsVisiblecopyValue1People(
+                    value1: assigned.peerUids.length + 1,
+                  ),
+              loading: peersLoading,
+              loadingLabel: l10n
+                  .eventSuccessEventSuccessCompanionLiveCardsVisiblecopyLoadingGroupMembers,
+              profiles: peerProfiles,
             ),
+        CompanionStageActionSection(
+          child: IncludeMeField(
+            label: l10n
+                .eventSuccessEventSuccessCompanionLiveCardsLabelIncludeMeInStarter,
+            included: actionState.included,
+            busy: actionState.isSaving,
+            onChanged: onIncludeChanged,
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }
@@ -163,97 +117,65 @@ class RotationScheduleCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = CatchTokens.of(context);
+    final l10n = context.l10n;
     final assigned = assignment;
     final optedOut = actionState.optedOut;
     final profilesByUid = {
       for (final profile in peerProfiles) profile.uid: profile,
     };
-    return CompanionStageSurface(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          StageSectionHeader(
-            icon: CatchIcons.syncAltRounded,
-            label: context
-                .l10n
-                .eventSuccessEventSuccessCompanionLiveCardsLabelTimedRotations,
-            color: t.primary,
-          ),
-          gapH10,
-          CatchLegacyText(
-            optedOut
-                ? context
-                      .l10n
-                      .eventSuccessEventSuccessCompanionLiveCardsTextTimedRotationsPausedFor
-                : assigned?.displayTitle ??
-                      context
-                          .l10n
-                          .eventSuccessEventSuccessCompanionLiveCardsTextYourRotationScheduleIs,
-            variant: CatchLegacyTextVariant.titleL,
-          ),
-          gapH6,
-          CatchLegacyText(
-            optedOut
-                ? context
-                      .l10n
-                      .eventSuccessEventSuccessCompanionLiveCardsTextYouWonTBe
-                : assigned?.displaySubtitle ??
-                      context
-                          .l10n
-                          .eventSuccessEventSuccessCompanionLiveCardsTextYourTimedPairingsAppear,
-            variant: CatchLegacyTextVariant.supporting,
-            color: t.ink2,
-          ),
-          if (assigned != null) ...[
-            gapH14,
-            if (peersLoading)
-              CatchBadge(
-                label: context
-                    .l10n
-                    .eventSuccessEventSuccessCompanionLiveCardsLabelLoadingPartnerNames,
-                icon: CatchIcons.hourglassEmptyRounded,
-              )
-            else
-              Column(
-                children: [
-                  for (final entry in rotationScheduleEntries(assigned))
-                    switch (entry) {
-                      RotationScheduleSlot(:final slot) => RotationSlotRow(
-                        slot: slot,
-                        peerName:
-                            profilesByUid[slot.peerUid]?.name ??
-                            context
-                                .l10n
-                                .eventSuccessEventSuccessCompanionLiveCardsVisiblecopyPartner,
-                        opponentNames: [
-                          for (final uid in slot.opponentUids)
-                            profilesByUid[uid]?.name ??
-                                context
-                                    .l10n
-                                    .eventSuccessCompanionDoublesOpponent,
-                        ],
-                      ),
-                      RotationScheduleBench(:final slot) => BenchSlotRow(
-                        slot: slot,
-                      ),
-                    },
-                ],
-              ),
-          ],
-          gapH14,
-          CompanionStageActionSection(
-            child: IncludeMeField(
-              label: context
-                  .l10n
-                  .eventSuccessEventSuccessCompanionLiveCardsLabelIncludeMeInTimed,
-              included: actionState.included,
-              busy: actionState.isSaving,
-              onChanged: onIncludeChanged,
+    return CompanionStageSurface.card(
+      icon: CatchIcons.syncAltRounded,
+      kicker:
+          l10n.eventSuccessEventSuccessCompanionLiveCardsLabelTimedRotations,
+      title: optedOut
+          ? l10n.eventSuccessEventSuccessCompanionLiveCardsTextTimedRotationsPausedFor
+          : assigned?.displayTitle ??
+                l10n.eventSuccessEventSuccessCompanionLiveCardsTextYourRotationScheduleIs,
+      body: optedOut
+          ? l10n.eventSuccessEventSuccessCompanionLiveCardsTextYouWonTBe
+          : assigned?.displaySubtitle ??
+                l10n.eventSuccessEventSuccessCompanionLiveCardsTextYourTimedPairingsAppear,
+      children: [
+        if (assigned != null)
+          if (peersLoading)
+            CatchBadge(
+              label: l10n
+                  .eventSuccessEventSuccessCompanionLiveCardsLabelLoadingPartnerNames,
+              icon: CatchIcons.hourglassEmptyRounded,
+            )
+          else
+            CatchStack(
+              gap: CatchStackGap.g8,
+              children: [
+                for (final entry in rotationScheduleEntries(assigned))
+                  switch (entry) {
+                    RotationScheduleSlot(:final slot) => RotationSlotRow(
+                      slot: slot,
+                      peerName:
+                          profilesByUid[slot.peerUid]?.name ??
+                          l10n.eventSuccessEventSuccessCompanionLiveCardsVisiblecopyPartner,
+                      opponentNames: [
+                        for (final uid in slot.opponentUids)
+                          profilesByUid[uid]?.name ??
+                              l10n.eventSuccessCompanionDoublesOpponent,
+                      ],
+                    ),
+                    RotationScheduleBench(:final slot) => BenchSlotRow(
+                      slot: slot,
+                    ),
+                  },
+              ],
             ),
+        CompanionStageActionSection(
+          child: IncludeMeField(
+            label: l10n
+                .eventSuccessEventSuccessCompanionLiveCardsLabelIncludeMeInTimed,
+            included: actionState.included,
+            busy: actionState.isSaving,
+            onChanged: onIncludeChanged,
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }
@@ -265,41 +187,19 @@ class LiveStepContextCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = CatchTokens.of(context);
+    final l10n = context.l10n;
     final activeStep = step;
-    return CompanionStageSurface(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          StageSectionHeader(
-            icon: CatchIcons.locationOnOutlined,
-            label:
-                activeStep?.stage.label ??
-                context
-                    .l10n
-                    .eventSuccessEventSuccessCompanionLiveCardsLabelLiveCue,
-            color: t.primary,
-          ),
-          gapH10,
-          CatchLegacyText(
-            activeStep == null
-                ? context
-                      .l10n
-                      .eventSuccessEventSuccessCompanionLiveCardsTextEventIsLive
-                : activeStep.title,
-            variant: CatchLegacyTextVariant.titleL,
-          ),
-          gapH6,
-          CatchLegacyText(
-            activeStep?.attendeeExperience ??
-                context
-                    .l10n
-                    .eventSuccessEventSuccessCompanionLiveCardsTextFollowTheHostFor,
-            variant: CatchLegacyTextVariant.supporting,
-            color: t.ink2,
-          ),
-        ],
-      ),
+    return CompanionStageSurface.card(
+      icon: CatchIcons.locationOnOutlined,
+      kicker:
+          activeStep?.stage.label ??
+          l10n.eventSuccessEventSuccessCompanionLiveCardsLabelLiveCue,
+      title: activeStep == null
+          ? l10n.eventSuccessEventSuccessCompanionLiveCardsTextEventIsLive
+          : activeStep.title,
+      body:
+          activeStep?.attendeeExperience ??
+          l10n.eventSuccessEventSuccessCompanionLiveCardsTextFollowTheHostFor,
     );
   }
 }
@@ -324,7 +224,6 @@ class PreCheckInPlanningCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = CatchTokens.of(context);
     final entries = <CompanionPreviewText>[
       if (microPodsEnabled)
         CompanionPreviewText(
@@ -362,40 +261,22 @@ class PreCheckInPlanningCard extends StatelessWidget {
               .eventSuccessEventSuccessCompanionLiveCardsTextYouCanAskThe,
         ),
     ];
-    return CompanionStageSurface(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          StageSectionHeader(
-            icon: CatchIcons.eventAvailableOutlined,
-            label: context
-                .l10n
-                .eventSuccessEventSuccessCompanionLiveCardsLabelPreview,
-            color: t.primary,
-          ),
-          gapH10,
-          CatchLegacyText(
-            context
-                .l10n
-                .eventSuccessEventSuccessCompanionLiveCardsTextWhatWeLlGuide,
-            variant: CatchLegacyTextVariant.titleL,
-          ),
-          gapH6,
-          CatchLegacyText(
-            context
-                .l10n
-                .eventSuccessEventSuccessCompanionLiveCardsTextLivePartnerAndGroup,
-            variant: CatchLegacyTextVariant.supporting,
-            color: t.ink2,
-          ),
-          gapH14,
-          for (final entry in entries) ...[entry, gapH8],
-        ],
-      ),
+    final l10n = context.l10n;
+    return CompanionStageSurface.card(
+      icon: CatchIcons.eventAvailableOutlined,
+      kicker: l10n.eventSuccessEventSuccessCompanionLiveCardsLabelPreview,
+      title: l10n.eventSuccessEventSuccessCompanionLiveCardsTextWhatWeLlGuide,
+      body: l10n
+          .eventSuccessEventSuccessCompanionLiveCardsTextLivePartnerAndGroup,
+      children: [
+        if (entries.isNotEmpty)
+          CatchSection(dividers: CatchSectionPlacement.none, children: entries),
+      ],
     );
   }
 }
 
+/// One thing the host will guide the guest through.
 class CompanionPreviewText extends StatelessWidget {
   const CompanionPreviewText({
     super.key,
@@ -408,22 +289,12 @@ class CompanionPreviewText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = CatchTokens.of(context);
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Padding(
-          padding: _companionPreviewIconInset,
-          child: Icon(icon, size: CatchIconSize.xs, color: t.ink2),
-        ),
-        gapW6,
-        Expanded(
-          child: CatchLegacyText(
-            text,
-            variant: CatchLegacyTextVariant.supporting,
-          ),
-        ),
-      ],
+    return CatchIndexRow(
+      title: text,
+      titleMaxLines: 3,
+      icon: icon,
+      density: CatchIndexRowSize.compact,
+      onTap: null,
     );
   }
 }
@@ -444,16 +315,11 @@ class IncludeMeField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = CatchTokens.of(context);
-    return Row(
+    return CatchStack(
+      direction: CatchStackDirection.row,
+      align: CatchStackAlign.center,
       children: [
-        Expanded(
-          child: CatchLegacyText(
-            label,
-            variant: CatchLegacyTextVariant.titleS,
-            color: t.surface,
-          ),
-        ),
+        Expanded(child: CatchText(label, variant: CatchTextVariant.titleRow)),
         CatchToggleInput(
           contract: CatchContractConstraints
               .mobileFormStateEventSuccessLiveCardIncluded,
@@ -495,66 +361,28 @@ class _SelfCheckInCardState extends State<SelfCheckInCard> {
   @override
   Widget build(BuildContext context) {
     final busy = widget.actionState.isCheckingIn || _checkingIn;
-    final t = CatchTokens.of(context);
-    return CompanionStageSurface(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          StageSectionHeader(
-            icon: CatchIcons.qrCode2Rounded,
-            label: context
-                .l10n
-                .eventSuccessEventSuccessCompanionLiveCardsLabelArrival,
-            color: t.primary,
-          ),
-          gapH10,
-          CatchLegacyText(
-            context
-                .l10n
-                .eventSuccessEventSuccessCompanionLiveCardsTextArrivalCheckIn,
-            variant: CatchLegacyTextVariant.titleL,
-          ),
-          gapH6,
-          CatchLegacyText(
-            context
-                .l10n
-                .eventSuccessEventSuccessCompanionLiveCardsTextConfirmYouAreAt,
-            variant: CatchLegacyTextVariant.supporting,
-            color: t.ink2,
-          ),
-          gapH14,
-          CompanionStageActionSection(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                CatchButton(
-                  label: context
-                      .l10n
-                      .eventSuccessEventSuccessCompanionLiveCardsLabelScanHostQr,
-                  leading: Icon(CatchIcons.qrCodeScannerRounded),
-                  status: (busy)
-                      ? CatchButtonStatus.loading
-                      : CatchButtonStatus.idle,
-                  onPressed: busy ? null : () => _scanHostQr(context),
-                  fullWidth: true,
-                ),
-                gapH8,
-                CatchButton(
-                  label: context
-                      .l10n
-                      .eventSuccessEventSuccessCompanionLiveCardsLabelCheckIn,
-                  variant: CatchButtonVariant.quiet,
-                  status: (busy)
-                      ? CatchButtonStatus.loading
-                      : CatchButtonStatus.idle,
-                  onPressed: busy ? null : () => _scanHostQr(context),
-                  fullWidth: true,
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
+    final l10n = context.l10n;
+    return CompanionStageSurface.card(
+      icon: CatchIcons.qrCode2Rounded,
+      kicker: l10n.eventSuccessEventSuccessCompanionLiveCardsLabelArrival,
+      title: l10n.eventSuccessEventSuccessCompanionLiveCardsTextArrivalCheckIn,
+      body: l10n.eventSuccessEventSuccessCompanionLiveCardsTextConfirmYouAreAt,
+      children: [
+        CatchButton(
+          label: l10n.eventSuccessEventSuccessCompanionLiveCardsLabelScanHostQr,
+          leading: CatchIcon(CatchIcons.qrCodeScannerRounded),
+          status: (busy) ? CatchButtonStatus.loading : CatchButtonStatus.idle,
+          onPressed: busy ? null : () => _scanHostQr(context),
+          fullWidth: true,
+        ),
+        CatchButton(
+          label: l10n.eventSuccessEventSuccessCompanionLiveCardsLabelCheckIn,
+          variant: CatchButtonVariant.quiet,
+          status: (busy) ? CatchButtonStatus.loading : CatchButtonStatus.idle,
+          onPressed: busy ? null : () => _scanHostQr(context),
+          fullWidth: true,
+        ),
+      ],
     );
   }
 

@@ -14193,9 +14193,12 @@
     "x-owner": "product",
     "x-surface": "core.widgets.catch_privacy_badge"
   },
-  "coreCatchPrivacyBadgeLabelCatchPrivate": "Catch private",
+  "coreCatchPrivacyBadgeLabelCatchPrivate": "{brand} private",
   "@coreCatchPrivacyBadgeLabelCatchPrivate": {
-    "description": "Product copy supplied by packages/platform/lib/l10n/catch_ui_copy.dart (label).",
+    "description": "Privacy badge on data only the app itself sees, never the host or other guests. The brand name comes from the brand record.",
+    "placeholders": {
+      "brand": {}
+    },
     "x-audience": "shared",
     "x-owner": "product",
     "x-surface": "core.widgets.catch_privacy_badge"
@@ -16879,6 +16882,10 @@
   "@eventSuccessRoomMapUnitOccupancyConfirmed": {"description": "How full a room-map table is and how many of its attendees the Host has confirmed are there.", "placeholders": {"occupied": {"type": "int"}, "capacity": {"type": "int"}, "confirmed": {"type": "int"}}, "x-audience": "shared", "x-owner": "product", "x-surface": "event_success.presentation.event_success_room_map"},
   "eventSuccessRoomMapUnitOccupantsMore": "{names} +{count}",
   "@eventSuccessRoomMapUnitOccupantsMore": {"description": "The first names at a room-map table and how many more sit there, e.g. Rhea, Dev +2.", "placeholders": {"names": {"type": "String"}, "count": {"type": "int"}}, "x-audience": "shared", "x-owner": "product", "x-surface": "event_success.presentation.event_success_room_map"},
+  "eventSuccessRoomMapOpen": "Open",
+  "@eventSuccessRoomMapOpen": {"description": "Stands in for the names on a room-map table nobody sits at yet.", "x-audience": "shared", "x-owner": "product", "x-surface": "event_success.presentation.event_success_room_map"},
+  "eventSuccessRoomMapYou": "You",
+  "@eventSuccessRoomMapYou": {"description": "Names the viewer's own seat among the people at a room-map table.", "x-audience": "shared", "x-owner": "product", "x-surface": "event_success.presentation.event_success_room_map"},
   "eventSuccessRoomMapNotPlaced": "Not placed",
   "@eventSuccessRoomMapNotPlaced": {"description": "Attendee has no current room unit.", "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation.event_success_room_map"},
   "eventSuccessRoomMapCurrentPosition": "At {unitLabel}",
@@ -28313,6 +28320,7 @@
   "eventChatReplyQuote": "{name}: {text}",
   "@eventChatReplyQuote": {"description": "Event group conversation: the quoted message a reply answers, with its author.", "x-audience": "consumer", "x-owner": "product", "x-surface": "chats.presentation.event_chat", "placeholders": {"name": {"type": "String"}, "text": {"type": "String"}}},
   "eventChatsEmptyTitle": "Your event conversations",
+  "@eventChatsEmptyTitle": {"description": "Chats tab: title of the empty event groups section, before the guest is in any event chat.", "x-audience": "consumer", "x-owner": "product", "x-surface": "chats.presentation.inbox"},
   "@eventChatsEmptyTitle": {"description": "Chats tab: title of the empty event groups section, before the guest is in any event chat.", "x-audience": "consumer", "x-owner": "product", "x-surface": "chats.presentation.inbox"},
   "swipesFiltersScreenKickerAfterEvent": "Who you see after an event",
   "@swipesFiltersScreenKickerAfterEvent": {"description": "Filters top bar: kicker over the Filters title.", "x-audience": "consumer", "x-owner": "product", "x-surface": "swipes.presentation.filters_screen"},

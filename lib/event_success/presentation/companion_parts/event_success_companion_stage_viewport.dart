@@ -1,5 +1,9 @@
 part of '../event_success_companion_screen.dart';
 
+/// The live companion: one night screen with the event in the top bar, the
+/// moment as the screen's one spotlight, and the moment's cards below it in
+/// the reading lane. The reveal cinematic plays behind the page during the
+/// shared reveal.
 class CompanionStageScaffold extends StatelessWidget {
   const CompanionStageScaffold._({
     required this.event,
@@ -30,45 +34,37 @@ class CompanionStageScaffold extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final stageTheme = _stageTheme;
-    return CatchScaffold.workspace(
+    return CompanionScaffold(
       key: const ValueKey('eventSuccessCompanionStage'),
-      backgroundColor: stageTheme.background,
-      body: CatchLegacySurface(
-        duration: CatchMotion.slow,
-        radius: CatchRadius.none,
-        gradient: stageTheme.gradient,
-        child: Stack(
-          children: [
-            Positioned.fill(
-              child: IgnorePointer(
-                child: CompanionStageMotifImage._(
-                  accent: stageTheme.accent,
-                  foreground: stageTheme.foreground,
-                  visualAsset: stageTheme.visualAsset,
-                  idlePulsePeriodMs:
-                      presentation.choreography.idlePulsePeriodMs,
-                ),
-              ),
+      format: catchFormatForActivity(event.activityKind),
+      title: event.title,
+      kicker: context.l10n
+          .eventSuccessEventSuccessCompanionSharedTextTitleLocationname29e462(
+            title: plan.playbook.title,
+            locationName: event.locationName,
+          ),
+      body: Stack(
+        children: [
+          // Renders nothing outside the reveal moment.
+          Positioned.fill(
+            child: RevealCinematicOverlay(
+              eventId: event.id,
+              plan: plan,
+              presentation: presentation.choreography,
+              referenceNow: referenceNow,
+              momentKind: momentKind,
+              accent: stageTheme.accent,
+              foreground: stageTheme.foreground,
+              checkedInCount: event.checkedInCount ?? 0,
+              tickInterval: eventSuccessCeremonyTickInterval,
             ),
-            // Sits between motif background and content. Renders nothing
-            // when not in the reveal moment, so other beats are untouched.
-            Positioned.fill(
-              child: RevealCinematicOverlay._(
-                eventId: event.id,
-                plan: plan,
-                presentation: presentation.choreography,
-                referenceNow: referenceNow,
-                momentKind: momentKind,
-                stageTheme: stageTheme,
-                checkedInCount: event.checkedInCount ?? 0,
-                tickInterval: eventSuccessCeremonyTickInterval,
-              ),
-            ),
-            SafeArea(
-              child: CatchScrollView(
-                scrollViewKey: EventSuccessCompanionKeys.scrollView,
-                maxContentWidth: CatchLayout.maxContentWidth,
-                padding: _companionMomentStagePadding,
+          ),
+          Positioned.fill(
+            child: CatchScrollView(
+              scrollViewKey: EventSuccessCompanionKeys.scrollView,
+              child: CatchPageBody.screen(
+                variant: CatchPageBodyVariant.fixed,
+                lane: CatchPageBodySize.reading,
                 child: CompanionMomentViewport._(
                   event: event,
                   plan: plan,
@@ -83,13 +79,15 @@ class CompanionStageScaffold extends StatelessWidget {
                 ),
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
 }
 
+/// The moment's spotlight and, below it, its cards. The spotlight's words
+/// and the cards change together when the moment changes.
 class CompanionMomentViewport extends StatelessWidget {
   const CompanionMomentViewport._({
     required this.event,
@@ -115,10 +113,10 @@ class CompanionMomentViewport extends StatelessWidget {
   final EventSuccessAttendeeMomentKind momentKind;
   final Widget content;
 
-  /// Co-presence ring is meaningful only while the room is still gathering.
-  /// During the live event itself, the room composition is already known and
-  /// the ring just clutters the stage.
-  bool get _showArrivalRing => switch (momentKind) {
+  /// The arrival count means something only while the room is still
+  /// gathering. During the live event the room is known and the count would
+  /// only clutter the spotlight.
+  bool get _showArrivalCount => switch (momentKind) {
     EventSuccessAttendeeMomentKind.preArrival ||
     EventSuccessAttendeeMomentKind.selfCheckIn ||
     EventSuccessAttendeeMomentKind.firstHelloCheckIn => true,
@@ -127,151 +125,50 @@ class CompanionMomentViewport extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final stageTheme = _stageTheme;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        CompanionStageNavigationRow(foreground: stageTheme.foreground),
-        gapH16,
-        CompanionHeroSection._(
-          event: event,
-          plan: plan,
-          presentation: presentation,
-          stageTheme: stageTheme,
-          attended: attended,
-          showSelfCheckIn: showSelfCheckIn,
-          eventEnded: eventEnded,
-        ),
-        gapH32,
-        if (_showArrivalRing) ...[
-          Center(
-            child: CompanionArrivalProgressIndicator._(
-              checkedInCount: event.checkedInCount ?? 0,
-              stageTheme: stageTheme,
-              idlePulsePeriodMs: presentation.choreography.idlePulsePeriodMs,
+    return AnimatedSwitcher(
+      duration: CatchMotion.slow,
+      switchInCurve: CatchMotion.standardCurve,
+      switchOutCurve: CatchMotion.easeInCubicCurve,
+      transitionBuilder: (child, animation) {
+        final curved = CurvedAnimation(
+          parent: animation,
+          curve: CatchMotion.standardCurve,
+          reverseCurve: CatchMotion.easeInCubicCurve,
+        );
+        final offset = Tween<Offset>(
+          begin: const Offset(0, 0.04),
+          end: Offset.zero,
+        ).animate(curved);
+        return FadeTransition(
+          opacity: curved,
+          child: SlideTransition(position: offset, child: child),
+        );
+      },
+      child: KeyedSubtree(
+        key: ValueKey(momentKey),
+        child: CatchStack(
+          gap: CatchStackGap.g16,
+          children: [
+            CompanionHeroSection._(
+              event: event,
+              plan: plan,
+              presentation: presentation,
+              stageTheme: _stageTheme,
+              attended: attended,
+              showSelfCheckIn: showSelfCheckIn,
+              eventEnded: eventEnded,
+              showArrivalCount: _showArrivalCount,
             ),
-          ),
-          gapH18,
-        ] else ...[
-          CompanionStageImage._(
-            stageTheme: stageTheme,
-            icon: presentation.icon,
-          ),
-          gapH18,
-        ],
-        AnimatedSwitcher(
-          duration: CatchMotion.slow,
-          switchInCurve: CatchMotion.standardCurve,
-          switchOutCurve: CatchMotion.easeInCubicCurve,
-          transitionBuilder: (child, animation) {
-            final curved = CurvedAnimation(
-              parent: animation,
-              curve: CatchMotion.standardCurve,
-              reverseCurve: CatchMotion.easeInCubicCurve,
-            );
-            final offset = Tween<Offset>(
-              begin: const Offset(0, 0.16),
-              end: Offset.zero,
-            ).animate(curved);
-            final scale = Tween<double>(begin: 0.94, end: 1).animate(curved);
-            return FadeTransition(
-              opacity: curved,
-              child: SlideTransition(
-                position: offset,
-                child: ScaleTransition(scale: scale, child: child),
-              ),
-            );
-          },
-          child: KeyedSubtree(
-            key: ValueKey(momentKey),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                CatchLegacyText(
-                  presentation.headline,
-                  variant: CatchLegacyTextVariant.headline,
-                  color: stageTheme.foreground,
-                ),
-                gapH10,
-                CatchLegacyText(
-                  presentation.body,
-                  variant: CatchLegacyTextVariant.bodyL,
-                  color: stageTheme.foreground.withValues(
-                    alpha: CatchOpacity.eventSuccessProminent,
-                  ),
-                ),
-                gapH16,
-                CompanionPrivacyText._(
-                  text: presentation.privacyLine,
-                  stageTheme: stageTheme,
-                ),
-                gapH20,
-                content,
-              ],
-            ),
-          ),
+            content,
+          ],
         ),
-      ],
+      ),
     );
   }
 }
 
-class CompanionStageNavigationRow extends StatelessWidget {
-  const CompanionStageNavigationRow({super.key, required this.foreground});
-
-  final Color foreground;
-
-  @override
-  Widget build(BuildContext context) {
-    final canPop = _companionCanPop(context);
-    return Row(
-      children: [
-        Tooltip(
-          message:
-              context.l10n.eventSuccessEventSuccessCompanionSharedMessageBack,
-          child: CatchIconAction(
-            backgroundColor: foreground.withValues(
-              alpha: CatchOpacity.subtleFill,
-            ),
-            onPressed: canPop ? () => _popCompanion(context) : null,
-            child: Icon(
-              CatchIcons.back,
-              size: CatchIconSize.md,
-              color: canPop
-                  ? foreground
-                  : foreground.withValues(
-                      alpha: CatchOpacity.eventSuccessDisabled,
-                    ),
-            ),
-          ),
-        ),
-        gapW8,
-        Expanded(
-          child: CatchLegacyText(
-            context
-                .l10n
-                .eventSuccessEventSuccessCompanionSharedTextEventCompanion,
-            variant: CatchLegacyTextVariant.titleS,
-            color: foreground.withValues(
-              alpha: CatchOpacity.eventSuccessChrome,
-            ),
-            textAlign: TextAlign.center,
-          ),
-        ),
-        gapW8,
-        SizedBox(
-          width: CatchLayout.eventSuccessStageNavExtent,
-          height: CatchLayout.eventSuccessStageNavExtent,
-          child: Icon(
-            CatchIcons.selected,
-            color: foreground.withValues(alpha: CatchOpacity.eventSuccessMuted),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
+/// The spotlight: where the guest stands, what the moment is, and who can
+/// see it. The moment's motif plays faintly behind the words.
 class CompanionHeroSection extends StatelessWidget {
   const CompanionHeroSection._({
     required this.event,
@@ -281,6 +178,7 @@ class CompanionHeroSection extends StatelessWidget {
     required this.attended,
     required this.showSelfCheckIn,
     required this.eventEnded,
+    required this.showArrivalCount,
   });
 
   final Event event;
@@ -290,118 +188,45 @@ class CompanionHeroSection extends StatelessWidget {
   final bool attended;
   final bool showSelfCheckIn;
   final bool eventEnded;
-
-  @override
-  Widget build(BuildContext context) {
-    final fg = _stageTheme.foreground;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Wrap(
-          spacing: CatchSpacing.s2,
-          runSpacing: CatchSpacing.s2,
-          children: [
-            CatchBadge(
-              label: _heroBadgeLabel(
-                attended: attended,
-                showSelfCheckIn: showSelfCheckIn,
-                eventEnded: eventEnded,
-              ),
-              tone: attended ? CatchBadgeTone.success : CatchBadgeTone.brand,
-              icon: attended ? CatchIcons.check : CatchIcons.qrCode,
-              backgroundColor: fg.withValues(alpha: CatchOpacity.subtleFill),
-              foregroundColor: fg,
-              borderColor: fg.withValues(
-                alpha: CatchOpacity.eventSuccessSubtleBorder,
-              ),
-            ),
-            CatchBadge(
-              label: presentation.badgeLabel,
-              tone: presentation.badgeTone,
-              icon: presentation.icon,
-              backgroundColor: fg.withValues(alpha: CatchOpacity.subtleFill),
-              foregroundColor: fg,
-              borderColor: fg.withValues(
-                alpha: CatchOpacity.eventSuccessSubtleBorder,
-              ),
-            ),
-          ],
-        ),
-        gapH14,
-        CatchLegacyText(
-          event.title,
-          variant: CatchLegacyTextVariant.titleL,
-          color: fg,
-        ),
-        gapH4,
-        CatchLegacyText(
-          context.l10n
-              .eventSuccessEventSuccessCompanionSharedTextTitleLocationname29e462(
-                title: plan.playbook.title,
-                locationName: event.locationName,
-              ),
-          variant: CatchLegacyTextVariant.supporting,
-          color: fg.withValues(alpha: CatchOpacity.eventSuccessMutedInk),
-        ),
-      ],
-    );
-  }
-}
-
-/// Animates a one-shot entry on first build, then breathes the glyph
-/// continuously so the hero element never reads as static between moments.
-
-class CompanionStageImage extends StatefulWidget {
-  const CompanionStageImage._({required this._stageTheme, required this.icon});
-
-  final _CompanionStageTheme _stageTheme;
-  final IconData icon;
-
-  @override
-  State<CompanionStageImage> createState() => _CompanionStageImageState();
-}
-
-class CompanionPrivacyText extends StatelessWidget {
-  const CompanionPrivacyText._({required this.text, required this._stageTheme});
-
-  final String text;
-  final _CompanionStageTheme _stageTheme;
+  final bool showArrivalCount;
 
   @override
   Widget build(BuildContext context) {
     final stageTheme = _stageTheme;
-    return CatchLegacySurface(
-      padding: CatchInsets.contentDense,
-      radius: CatchRadius.sm,
-      backgroundColor: stageTheme.foreground.withValues(
-        alpha: CatchOpacity.organizerCoverHighlightOverlay,
-      ),
-      borderSpec: CatchBorder.resolve(
-        CatchTokens.of(context),
-        CatchBorderRole.boundary,
-        color: stageTheme.foreground.withValues(
-          alpha: CatchOpacity.eventSuccessPrivacyBorder,
-        ),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
+    return CatchSurface(
+      block: CatchSurfaceBlock.spotlight,
+      color: _companionSpotlightColor(event),
+      child: Stack(
         children: [
-          Icon(
-            CatchIcons.locked,
-            size: CatchIconSize.md,
-            color: stageTheme.foreground.withValues(
-              alpha: CatchOpacity.eventSuccessProminent,
-            ),
-          ),
-          gapW8,
-          Expanded(
-            child: CatchLegacyText(
-              text,
-              variant: CatchLegacyTextVariant.supporting,
-              color: stageTheme.foreground.withValues(
-                alpha: CatchOpacity.eventSuccessProminent,
+          Positioned.fill(
+            child: IgnorePointer(
+              child: CompanionStageMotifImage._(
+                accent: stageTheme.accent,
+                foreground: stageTheme.foreground,
+                visualAsset: stageTheme.visualAsset,
+                idlePulsePeriodMs: presentation.choreography.idlePulsePeriodMs,
               ),
             ),
+          ),
+          CatchStack(
+            children: [
+              CompanionStageNavigationRow._(
+                presentation: presentation,
+                attended: attended,
+                showSelfCheckIn: showSelfCheckIn,
+                eventEnded: eventEnded,
+              ),
+              CatchText(
+                presentation.headline,
+                variant: CatchTextVariant.displayLg,
+              ),
+              CatchText(presentation.body),
+              if (showArrivalCount)
+                CompanionArrivalProgressIndicator._(
+                  checkedInCount: event.checkedInCount ?? 0,
+                ),
+              CompanionPrivacyText._(text: presentation.privacyLine),
+            ],
           ),
         ],
       ),
@@ -409,6 +234,78 @@ class CompanionPrivacyText extends StatelessWidget {
   }
 }
 
+/// Where the guest stands, at the head of the spotlight: the moment's
+/// glyph, their booking state and the moment's name.
+class CompanionStageNavigationRow extends StatelessWidget {
+  const CompanionStageNavigationRow._({
+    required this.presentation,
+    required this.attended,
+    required this.showSelfCheckIn,
+    required this.eventEnded,
+  });
+
+  final EventSuccessMomentPresentation presentation;
+  final bool attended;
+  final bool showSelfCheckIn;
+  final bool eventEnded;
+
+  @override
+  Widget build(BuildContext context) {
+    return CatchStack(
+      direction: CatchStackDirection.row,
+      wrap: true,
+      gap: CatchStackGap.g8,
+      align: CatchStackAlign.center,
+      children: [
+        CompanionStageImage._(icon: presentation.icon),
+        CatchBadge(
+          label: _heroBadgeLabel(
+            attended: attended,
+            showSelfCheckIn: showSelfCheckIn,
+            eventEnded: eventEnded,
+          ),
+          tone: attended ? CatchBadgeTone.success : CatchBadgeTone.brand,
+          icon: attended ? CatchIcons.check : CatchIcons.qrCode,
+        ),
+        CatchBadge(
+          label: presentation.badgeLabel,
+          tone: presentation.badgeTone,
+        ),
+      ],
+    );
+  }
+}
+
+/// The moment's glyph.
+class CompanionStageImage extends StatelessWidget {
+  const CompanionStageImage._({required this.icon});
+
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context) => CatchIcon(icon, size: CatchIconSize.lg);
+}
+
+/// Who can see this moment, at the foot of the spotlight.
+class CompanionPrivacyText extends StatelessWidget {
+  const CompanionPrivacyText._({required this.text});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return CatchStack(
+      direction: CatchStackDirection.row,
+      gap: CatchStackGap.g8,
+      children: [
+        CatchIcon(CatchIcons.locked, size: CatchIconSize.xs),
+        Expanded(child: CatchText(text, variant: CatchTextVariant.bodySmall)),
+      ],
+    );
+  }
+}
+
+/// The moment's cards, one above the other.
 class CompanionMomentPageBody extends StatelessWidget {
   const CompanionMomentPageBody({super.key, required this.children});
 
@@ -417,65 +314,78 @@ class CompanionMomentPageBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (children.isEmpty) return const SizedBox.shrink();
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        for (var index = 0; index < children.length; index++) ...[
-          if (index > 0) gapH12,
-          children[index],
+    return CatchStack(gap: CatchStackGap.g16, children: children);
+  }
+}
+
+/// One moment card: a tile.
+class CompanionStageSurface extends StatelessWidget {
+  const CompanionStageSurface({super.key, required Widget this.child})
+    : icon = null,
+      kicker = null,
+      title = null,
+      body = null,
+      children = const <Widget>[];
+
+  /// A moment card in the system order: its kicker, its main line and a
+  /// quiet line under it, then whatever the card holds.
+  const CompanionStageSurface.card({
+    super.key,
+    required IconData this.icon,
+    required String this.kicker,
+    required String this.title,
+    this.body,
+    this.children = const <Widget>[],
+  }) : child = null;
+
+  final Widget? child;
+  final IconData? icon;
+  final String? kicker;
+  final String? title;
+  final String? body;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    final child = this.child;
+    if (child != null) return CatchSurface(child: child);
+    final body = this.body;
+    return CatchSurface(
+      child: CatchStack(
+        children: [
+          CatchStack(
+            gap: CatchStackGap.g6,
+            children: [
+              StageSectionHeader(icon: icon!, label: kicker!),
+              CatchText(title!, variant: CatchTextVariant.displaySm),
+              if (body != null) CatchText(body, tone: CatchTextTone.secondary),
+            ],
+          ),
+          ...children,
         ],
-      ],
+      ),
     );
   }
 }
 
-/// Ambient stage card. The border alpha breathes on a 6s sine so the surface
-/// never reads as static — even when no content is changing.
-
-class CompanionStageSurface extends StatefulWidget {
-  const CompanionStageSurface({super.key, required this.child});
-
-  final Widget child;
-
-  @override
-  State<CompanionStageSurface> createState() => _CompanionStageSurfaceState();
-}
-
+/// A card's actions, below its words.
 class CompanionStageActionSection extends StatelessWidget {
   const CompanionStageActionSection({super.key, required this.child});
 
   final Widget child;
 
   @override
-  Widget build(BuildContext context) {
-    final t = CatchTokens.of(context);
-    return CatchLegacySurface(
-      radius: CatchRadius.sm,
-      backgroundColor: t.ink.withValues(
-        alpha: CatchOpacity.eventSuccessActionDockFill,
-      ),
-      borderSpec: CatchBorder.resolve(
-        t,
-        CatchBorderRole.boundary,
-        color: t.surface.withValues(alpha: CatchOpacity.warningFill),
-      ),
-      child: Padding(padding: CatchInsets.iconChipContent, child: child),
-    );
-  }
+  Widget build(BuildContext context) =>
+      CatchSurface(block: CatchSurfaceBlock.plain, child: child);
 }
 
+/// A callout inside a card: the nested block.
 class CompanionStageBanner extends StatelessWidget {
   const CompanionStageBanner({super.key, required this.child});
 
   final Widget child;
 
   @override
-  Widget build(BuildContext context) {
-    final t = CatchTokens.of(context);
-    return CatchLegacySurface(
-      radius: CatchRadius.sm,
-      backgroundColor: t.primarySoft,
-      child: Padding(padding: CatchInsets.contentDense, child: child),
-    );
-  }
+  Widget build(BuildContext context) =>
+      CatchSurface(padding: CatchSurfacePadding.sm, child: child);
 }
