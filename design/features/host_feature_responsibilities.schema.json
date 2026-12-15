@@ -175,7 +175,7 @@
       "uniqueItems": true,
       "items": {
         "type": "string",
-        "pattern": "^(lib|test|contracts|design)/.+"
+        "pattern": "^(apps/host/(lib|test)|lib|test|contracts|design)/.+"
       }
     },
     "feature": {
