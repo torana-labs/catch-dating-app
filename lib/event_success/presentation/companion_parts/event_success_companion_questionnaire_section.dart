@@ -54,7 +54,6 @@ class _CompatibilityQuestionnaireSectionState
 
   @override
   Widget build(BuildContext context) {
-    final t = CatchTokens.of(context);
     final rankingOn = widget.plan.compatibilityAffectsRanking;
     final questions = EventSuccessCompatibilityQuestionnaire.questionsFor(
       widget.plan.questionnaireConfig,
@@ -67,91 +66,81 @@ class _CompatibilityQuestionnaireSectionState
     final hasAnswers = _answerIds.isNotEmpty;
     final dirty = !_sameAnswers(_answerIds, widget.response?.answerIds);
     final saving = widget.actionState.isSaving || _fixtureSavePending;
+    final l10n = context.l10n;
+    final error = widget.actionState.error;
     return CompanionStageSurface(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: CatchStack(
+        gap: CatchStackGap.g16,
         children: [
-          Wrap(
-            spacing: CatchSpacing.s2,
-            runSpacing: CatchSpacing.s2,
-            crossAxisAlignment: WrapCrossAlignment.center,
+          CatchStack(
+            gap: CatchStackGap.g8,
             children: [
-              CatchLegacyText(
-                context
-                    .l10n
-                    .eventSuccessEventSuccessCompanionQuestionnaireTextAFewQuickQuestions,
-                variant: CatchLegacyTextVariant.sectionTitle,
+              CatchText(
+                l10n.eventSuccessEventSuccessCompanionQuestionnaireTextAFewQuickQuestions,
+                variant: CatchTextVariant.displaySm,
               ),
-              CatchPrivacyBadge(
-                copy: catchPrivacyBadgeCopy(context.l10n),
-                variant: CatchPrivacyBadgeVariant.catchPrivate,
+              CatchStack(
+                direction: CatchStackDirection.row,
+                wrap: true,
+                gap: CatchStackGap.g8,
+                align: CatchStackAlign.center,
+                children: [
+                  CatchPrivacyBadge(
+                    copy: catchPrivacyBadgeCopy(l10n),
+                    variant: CatchPrivacyBadgeVariant.catchPrivate,
+                  ),
+                  CatchBadge(
+                    label: rankingOn
+                        ? l10n.eventSuccessEventSuccessCompanionQuestionnaireLabelCanGuidePairings
+                        : l10n.eventSuccessEventSuccessCompanionQuestionnaireLabelCluesOnly,
+                    tone: rankingOn
+                        ? CatchBadgeTone.success
+                        : CatchBadgeTone.neutral,
+                    icon: rankingOn ? CatchIcons.magic : CatchIcons.tip,
+                  ),
+                  if (widget.response != null)
+                    CatchBadge(
+                      label: l10n
+                          .eventSuccessEventSuccessCompanionQuestionnaireLabelSaved,
+                      tone: CatchBadgeTone.success,
+                      icon: CatchIcons.check,
+                    ),
+                ],
               ),
-              CatchBadge(
-                label: rankingOn
-                    ? context
-                          .l10n
-                          .eventSuccessEventSuccessCompanionQuestionnaireLabelCanGuidePairings
-                    : context
-                          .l10n
-                          .eventSuccessEventSuccessCompanionQuestionnaireLabelCluesOnly,
-                tone: rankingOn
-                    ? CatchBadgeTone.success
-                    : CatchBadgeTone.neutral,
-                icon: rankingOn ? CatchIcons.magic : CatchIcons.tip,
+              CatchText(
+                rankingOn
+                    ? l10n.eventSuccessEventSuccessCompanionQuestionnaireTextYourAnswersCanShape
+                    : l10n.eventSuccessEventSuccessCompanionQuestionnaireTextYourAnswersCanShape025884,
+                tone: CatchTextTone.secondary,
               ),
-              if (widget.response != null)
-                CatchBadge(
-                  label: context
-                      .l10n
-                      .eventSuccessEventSuccessCompanionQuestionnaireLabelSaved,
-                  tone: CatchBadgeTone.success,
-                  icon: CatchIcons.check,
-                ),
             ],
           ),
-          gapH10,
-          CatchLegacyText(
-            rankingOn
-                ? context
-                      .l10n
-                      .eventSuccessEventSuccessCompanionQuestionnaireTextYourAnswersCanShape
-                : context
-                      .l10n
-                      .eventSuccessEventSuccessCompanionQuestionnaireTextYourAnswersCanShape025884,
-            variant: CatchLegacyTextVariant.supporting,
-            color: t.ink2,
-          ),
-          gapH16,
           QuestionProgressRail(
             activeIndex: _activeQuestionIndex,
             answeredCount: answeredQuestionCount,
             questionCount: questions.length,
             onSelect: (index) => setState(() => _activeQuestionIndex = index),
           ),
-          if ((widget.event.checkedInCount ?? 0) > 0) ...[
-            gapH8,
+          if ((widget.event.checkedInCount ?? 0) > 0)
             CompanionOthersInRoomText(
               checkedInCount: widget.event.checkedInCount ?? 0,
             ),
-          ],
-          gapH16,
           AnimatedSwitcher(
             duration: CatchMotion.base,
             switchInCurve: CatchMotion.springCurve,
             switchOutCurve: CatchMotion.easeInCubicCurve,
             child: KeyedSubtree(
               key: ValueKey(activeQuestion.id),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+              child: CatchStack(
                 children: [
-                  CatchLegacyText(
+                  CatchText(
                     activeQuestion.prompt,
-                    variant: CatchLegacyTextVariant.titleL,
+                    variant: CatchTextVariant.titleBar,
                   ),
-                  gapH12,
-                  Wrap(
-                    spacing: CatchSpacing.s2,
-                    runSpacing: CatchSpacing.s2,
+                  CatchStack(
+                    direction: CatchStackDirection.row,
+                    wrap: true,
+                    gap: CatchStackGap.g8,
                     children: [
                       for (final option in activeQuestion.options)
                         CompanionBouncyChip(
@@ -173,47 +162,37 @@ class _CompatibilityQuestionnaireSectionState
               ),
             ),
           ),
-          if (widget.actionState.error != null) ...[
-            gapH14,
-            CatchLegacyText(
+          if (error != null)
+            CatchText(
               appErrorMessage(
-                widget.actionState.error!,
-                l10n: context.l10n,
+                error,
+                l10n: l10n,
                 context: AppErrorContext.event,
               ),
-              variant: CatchLegacyTextVariant.supporting,
-              color: t.danger,
+              variant: CatchTextVariant.bodySmall,
+              tone: CatchTextTone.danger,
             ),
-            gapH10,
-          ],
-          gapH16,
-          CompanionStageActionSection(
-            child: CatchButton(
-              label: widget.response == null
-                  ? context
-                        .l10n
-                        .eventSuccessEventSuccessCompanionQuestionnaireLabelSaveClues
-                  : context
-                        .l10n
-                        .eventSuccessEventSuccessCompanionQuestionnaireLabelUpdateClues,
-              status: (saving)
-                  ? CatchButtonStatus.loading
-                  : CatchButtonStatus.idle,
-              onPressed: !hasAnswers || !dirty || saving
-                  ? null
-                  : () async {
-                      setState(() => _fixtureSavePending = true);
-                      try {
-                        // provider-graph: ownership-widget-async-callback:_CompatibilityQuestionnaireSectionState.build:await:widget.onSaveAnswers watch CAT156 -- Existing bounded review signal at _CompatibilityQuestionnaireSectionState.build (await:widget.onSaveAnswers). The method combines local completion publication with an awaited provider seam or declared Future callback. Its mutated fields/caller contract need focused classification: navigation, form/media/animation feedback may be mechanical, while loaded data, authorization, server pending/error or retry identity need a generated owner. This watch disposition does not certify compliance or declare a confirmed violation; inspect the exact responsibility before its CAT156 migration.
-                        await widget.onSaveAnswers(_answerIds);
-                      } finally {
-                        if (mounted) {
-                          setState(() => _fixtureSavePending = false);
-                        }
+          CatchButton(
+            label: widget.response == null
+                ? l10n.eventSuccessEventSuccessCompanionQuestionnaireLabelSaveClues
+                : l10n.eventSuccessEventSuccessCompanionQuestionnaireLabelUpdateClues,
+            status: (saving)
+                ? CatchButtonStatus.loading
+                : CatchButtonStatus.idle,
+            onPressed: !hasAnswers || !dirty || saving
+                ? null
+                : () async {
+                    setState(() => _fixtureSavePending = true);
+                    try {
+                      // provider-graph: ownership-widget-async-callback:_CompatibilityQuestionnaireSectionState.build:await:widget.onSaveAnswers watch CAT156 -- Existing bounded review signal at _CompatibilityQuestionnaireSectionState.build (await:widget.onSaveAnswers). The method combines local completion publication with an awaited provider seam or declared Future callback. Its mutated fields/caller contract need focused classification: navigation, form/media/animation feedback may be mechanical, while loaded data, authorization, server pending/error or retry identity need a generated owner. This watch disposition does not certify compliance or declare a confirmed violation; inspect the exact responsibility before its CAT156 migration.
+                      await widget.onSaveAnswers(_answerIds);
+                    } finally {
+                      if (mounted) {
+                        setState(() => _fixtureSavePending = false);
                       }
-                    },
-              fullWidth: true,
-            ),
+                    }
+                  },
+            fullWidth: true,
           ),
         ],
       ),
@@ -266,63 +245,45 @@ class QuestionProgressRail extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = CatchTokens.of(context);
-    return Row(
+    final l10n = context.l10n;
+    return CatchStack(
+      gap: CatchStackGap.g8,
       children: [
-        Expanded(
-          child: CatchLegacySurface(
-            duration: Duration.zero,
-            tone: CatchSurfaceTone.transparent,
-            radius: CatchRadius.pill,
-            clipBehavior: Clip.antiAlias,
-            child: LinearProgressIndicator(
-              minHeight: CatchSpacing.s2,
-              value: questionCount == 0 ? 0 : answeredCount / questionCount,
-              backgroundColor: t.line,
-              valueColor: AlwaysStoppedAnimation<Color>(t.primary),
-            ),
-          ),
+        CatchMeter(
+          value: answeredCount.clamp(0, math.max(1, questionCount)),
+          max: math.max(1, questionCount),
+          label: l10n
+              .eventSuccessEventSuccessCompanionQuestionnaireTextAFewQuickQuestions,
+          color: CatchMeterColor.format,
         ),
-        gapW10,
-        for (var index = 0; index < questionCount; index++) ...[
-          Tooltip(
-            message: context.l10n
-                .eventSuccessEventSuccessCompanionQuestionnaireMessageQuestionValue1(
-                  value1: index + 1,
-                ),
-            child: CompanionBouncySurface(
-              // ignore: catch_ui_lints/catch_no_raw_surface_shell -- D18 drawing debt until this moves onto a library component (CAT-227)
-              borderRadius: BorderRadius.circular(CatchRadius.pill),
-              glowColor: t.primary,
-              semanticLabel: context.l10n
-                  .eventSuccessEventSuccessCompanionQuestionnaireSemanticlabelQuestionValue1(
-                    value1: index + 1,
-                  ),
-              selected: index == activeIndex,
-              onTap: () => onSelect(index),
-              child: CatchLegacySurface(
-                width: CatchLayout.questionnaireDotExtent,
-                height: CatchLayout.questionnaireDotExtent,
-                radius: CatchRadius.pill,
-                backgroundColor: index == activeIndex
-                    ? t.primary
-                    : index < answeredCount
-                    ? t.primarySoft
-                    : t.surface,
-                borderRole: CatchBorderRole.separator,
-                child: CatchLegacyText(
-                  context.l10n
+        CatchStack(
+          direction: CatchStackDirection.row,
+          wrap: true,
+          gap: CatchStackGap.g4,
+          children: [
+            for (var index = 0; index < questionCount; index++)
+              CatchTooltip(
+                message: l10n
+                    .eventSuccessEventSuccessCompanionQuestionnaireMessageQuestionValue1(
+                      value1: index + 1,
+                    ),
+                child: CatchChip.choice(
+                  label: l10n
                       .eventSuccessEventSuccessCompanionQuestionnaireTextValue1(
                         value1: index + 1,
                       ),
-                  variant: CatchLegacyTextVariant.statusLabel,
-                  color: index == activeIndex ? t.surface : t.ink2,
+                  selected: index == activeIndex,
+                  mode: CatchChipMode.single,
+                  size: CatchChipSize.sm,
+                  semanticsLabel: l10n
+                      .eventSuccessEventSuccessCompanionQuestionnaireSemanticlabelQuestionValue1(
+                        value1: index + 1,
+                      ),
+                  onPressed: () => onSelect(index),
                 ),
               ),
-            ),
-          ),
-          if (index < questionCount - 1) gapW4,
-        ],
+          ],
+        ),
       ],
     );
   }

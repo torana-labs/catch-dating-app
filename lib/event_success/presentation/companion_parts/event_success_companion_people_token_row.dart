@@ -16,9 +16,10 @@ class PeopleTokenRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Wrap(
-      spacing: CatchSpacing.s2,
-      runSpacing: CatchSpacing.s2,
+    return CatchStack(
+      direction: CatchStackDirection.row,
+      wrap: true,
+      gap: CatchStackGap.g8,
       children: [
         CatchBadge(label: countLabel, icon: CatchIcons.people),
         if (loading)

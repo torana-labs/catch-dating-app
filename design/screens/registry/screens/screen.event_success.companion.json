@@ -7,9 +7,9 @@
   },
   "topBar": {
     "role": "compact",
-    "expression": "CatchLegacyTopBar",
-    "owner": "CatchLegacyTopBar",
-    "reason": "The source owns canonical compact route chrome."
+    "expression": "CatchTopBar",
+    "owner": "CompanionScaffold",
+    "reason": "A night tool top bar names the event and the playbook at the venue over every companion state (RbAppLive)."
   },
   "statePolicy": {
     "requiredStates": [

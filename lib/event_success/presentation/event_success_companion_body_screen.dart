@@ -349,9 +349,12 @@ class _EventSuccessCompanionScreenState
       );
       if (widget.spatialLayout != null && assignment?.layoutUnitId != null) {
         addMomentContent(
-          EventSuccessRoomMap(
-            layout: widget.spatialLayout!,
-            assignments: [assignment!],
+          // A tile publishes the ground the map's header reads on the stage.
+          CompanionStageSurface(
+            child: EventSuccessRoomMap(
+              layout: widget.spatialLayout!,
+              assignments: [assignment!],
+            ),
           ),
           momentKey: screenState.transitionKey('micro-pod-room-map'),
         );
@@ -378,9 +381,12 @@ class _EventSuccessCompanionScreenState
       );
       if (widget.spatialLayout != null && assignment?.layoutUnitId != null) {
         addMomentContent(
-          EventSuccessRoomMap(
-            layout: widget.spatialLayout!,
-            assignments: [assignment!],
+          // A tile publishes the ground the map's header reads on the stage.
+          CompanionStageSurface(
+            child: EventSuccessRoomMap(
+              layout: widget.spatialLayout!,
+              assignments: [assignment!],
+            ),
           ),
           momentKey: screenState.transitionKey('rotation-room-map'),
         );
@@ -438,9 +444,12 @@ class _EventSuccessCompanionScreenState
           : (widget.microPodsOptedOut ? null : widget.assignment);
       if (widget.spatialLayout != null && assignment?.layoutUnitId != null) {
         addMomentContent(
-          EventSuccessRoomMap(
-            layout: widget.spatialLayout!,
-            assignments: [assignment!],
+          // A tile publishes the ground the map's header reads on the stage.
+          CompanionStageSurface(
+            child: EventSuccessRoomMap(
+              layout: widget.spatialLayout!,
+              assignments: [assignment!],
+            ),
           ),
           momentKey: screenState.transitionKey('reveal-room-map'),
         );
