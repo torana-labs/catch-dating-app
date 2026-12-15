@@ -1,3 +1,4 @@
+import 'package:catch_kernel/brand.dart';
 import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/firebase/firebase_options.dart';
 import 'package:catch_platform/firebase/firebase_options_dev.dart';
@@ -58,5 +59,25 @@ void main() {
       DefaultFirebaseOptions.currentPlatform.iosBundleId,
       'com.catchdates.host.dev',
     );
+  });
+
+  test('prod web signs in through the web app host only when served there', () {
+    final appHost = Uri.parse(Brand.webAppOrigin).host;
+    expect(
+      DefaultFirebaseOptionsProd.withServingAuthDomain(
+        DefaultFirebaseOptionsProd.web,
+        appHost,
+      ).authDomain,
+      appHost,
+    );
+    for (final host in ['localhost', 'catchdates-app.web.app', '']) {
+      expect(
+        DefaultFirebaseOptionsProd.withServingAuthDomain(
+          DefaultFirebaseOptionsProd.web,
+          host,
+        ).authDomain,
+        DefaultFirebaseOptionsProd.web.authDomain,
+      );
+    }
   });
 }

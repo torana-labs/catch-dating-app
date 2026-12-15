@@ -1,3 +1,4 @@
+import {brand} from "@catch/brand";
 import {cleanup, fireEvent, render, screen} from "@testing-library/react";
 import {afterEach, describe, expect, it, vi} from "vitest";
 import {sampleManageOrganizerBills} from "../api/moneySamples";
@@ -41,7 +42,7 @@ function renderMonth(status: typeof sample.status, trial: Trial = null, extra: P
 
 /** The smallest part of the page holding the Catch bill row's title and its amount. */
 function catchBillRow(): string {
-  let row: HTMLElement = screen.getByText("Catch bill");
+  let row: HTMLElement = screen.getByText(`${brand.name} bill`);
   while (!row.textContent?.includes("₹") && row.parentElement) row = row.parentElement;
   return row.textContent ?? "";
 }

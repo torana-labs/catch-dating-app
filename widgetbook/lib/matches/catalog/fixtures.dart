@@ -121,13 +121,6 @@ ChatsListViewModel widgetbookMatchesConsumerViewModel() {
   );
 }
 
-ChatsListViewModel widgetbookMatchesHostInboxViewModel() {
-  return widgetbookMatchesViewModelFor(
-    uid: MatchesChatSurfaceFixtures.hostUid,
-    matches: widgetbookMatchesHostMatches,
-  );
-}
-
 ChatsListViewModel widgetbookMatchesEmptySearchViewModel({
   required int totalThreadCount,
 }) {

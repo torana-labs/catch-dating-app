@@ -63,7 +63,7 @@
   place-items: center;
   width: 56px;
   height: 56px;
-  border-radius: var(--catch-radius-pill);
+  border-radius: var(--catch-radius-button);
   background: var(--catch-palette-white);
   color: var(--catch-palette-black);
   transform: translate(-50%, -50%);

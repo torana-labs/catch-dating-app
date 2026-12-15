@@ -17,7 +17,7 @@ export interface CatchSiteHeaderLink {
 
 export interface CatchSiteHeaderProps {
   brandHref: string;
-  /** The wordmark, such as "Catch". */
+  /** The wordmark: the brand name the caller reads from its brand record. */
   brandLabel: string;
   links: readonly CatchSiteHeaderLink[];
   /** The accessible name of the navigation, such as "Main". */

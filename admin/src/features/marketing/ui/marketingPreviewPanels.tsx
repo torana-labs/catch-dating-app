@@ -1,3 +1,4 @@
+import {brand} from "@catch/brand";
 import {useCallback, useState} from "react";
 import {Download, FileWarning} from "lucide-react";
 import {
@@ -139,7 +140,7 @@ function MarketingDraftPreview({
               />
             ) : null}
             <AdminMarketingPreviewBrandNote>
-              Export design: Catch _ logo text, Archivo token headlines, IBM Plex Mono labels, SF body
+              Export design: {brand.name} _ logo text, Archivo token headlines, IBM Plex Mono labels, SF body
             </AdminMarketingPreviewBrandNote>
             <AdminMarketingPreviewCopy>
               <CatchLegacyText as="h4" variant="titleS">{slide.headline}</CatchLegacyText>
@@ -391,7 +392,7 @@ function drawExportHeader(
   ctx.fillStyle = palette.ink;
   ctx.font = canvasFont(760, 48, headlineFontFamily);
   ctx.textBaseline = "alphabetic";
-  ctx.fillText("Catch _", margin, 102);
+  ctx.fillText(`${brand.name} _`, margin, 102);
 
   const weekLabel = formatExportWeek(draft.weekStart);
   const cityLabel = draft.cityId.replaceAll("-", " ").toUpperCase();
@@ -541,7 +542,7 @@ function drawExportFooter(
   ctx.fillStyle = palette.ink;
   const footerText = slide.role === "cta" ?
     "Join the waitlist or submit an event for review." :
-    "More city plans and host submissions on Catch.";
+    `More city plans and host submissions on ${brand.name}.`;
   ctx.fillText(footerText, margin, y + 92);
 }
 

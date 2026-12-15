@@ -1,6 +1,6 @@
 /*
- * Flutter CatchButton (catch_button.dart, CatchButtonTokens): a pill
- * (radius-button, as the design canvas draws every action; D26) with the
+ * Flutter CatchButton (catch_button.dart, CatchButtonTokens): a 10px rectangle
+ * (radius-button, the owner's 14 Dec 2026 call amending D26) with the
  * canvas's 1.5px stroke; lg 48px with s5 sides, md 40px with s4, both with the control
  * role at 600, and sm 32px with s3 and the context role at 600; a label-colour overlay of
  * 8% (filled) or 5% (outline and quiet) on hover and 14% on press; a 0.97 press
@@ -250,7 +250,7 @@
 
 /* Text: an inline or dialog action in the tone's colour. */
 /*
- * Text: a link or quiet action in running text, not a pill. No fill ever; the
+ * Text: a link or quiet action in running text, not a boxed button. No fill ever; the
  * label underlines on hover and dims while pressed, and a label that wraps
  * keeps to the start edge like the text around it.
  */
@@ -286,7 +286,7 @@
   opacity: 1;
 }
 
-/* Floating: a raised pill with value text and a count. */
+/* Floating: a raised button with value text and a count. */
 .button[data-recipe="floating"] {
   --catch-button-bg: color-mix(in srgb, var(--catch-theme-surface) 92%, transparent);
   --catch-button-fg: var(--catch-theme-ink);
@@ -295,7 +295,6 @@
   --catch-button-gap: var(--catch-space-s2);
   min-height: var(--catch-interaction-ios-minimum-extent);
   padding: 0 var(--catch-space-s4);
-  border-radius: var(--catch-radius-pill);
   box-shadow: var(--catch-elevation-raised);
   font-weight: 400;
 }

@@ -13,13 +13,33 @@ bool migrationScope(String relative) =>
 
 // A lint fixture stands for the path under its run folder.
 final _probeRun = RegExp(r'^(tool/catch_ui_lints_probe/[^/]+)/\d+/(?:arch/)?');
-// lib/hosts/today, create, insights, live, onboarding, door, organizer, forms
-// and events (all but its legacy presentation folder, which still holds the
-// routed moments screens) are host destinations redrawn in place until the host router moves into
-// apps/host; they hold the same rules as an app package.
-final _newRoot = RegExp(
-  r'^(?:apps/[^/]+/lib|lib/pages|lib/hosts/(?:today|create|insights|live|onboarding|door|organizer|forms|people|programmes|events(?!/presentation/)))/',
-);
+// The D24 roots: paths that hold the same rules as an app package. One entry
+// per line, each a regex prefix of a repository-relative path (a folder ending
+// in `/`, or a single file), so lanes that redraw in parallel add their own
+// lines and merge cleanly.
+const _newRootPatterns = <String>[
+  r'apps/[^/]+/lib/',
+  r'lib/pages/',
+  // Host destinations redrawn in place until the host router moves into
+  // apps/host. lib/hosts/events keeps its legacy presentation folder, which
+  // still holds the routed moments screens.
+  r'lib/hosts/today/',
+  r'lib/hosts/create/',
+  r'lib/hosts/insights/',
+  r'lib/hosts/live/',
+  r'lib/hosts/onboarding/',
+  r'lib/hosts/door/',
+  r'lib/hosts/organizer/',
+  r'lib/hosts/forms/',
+  r'lib/hosts/people/',
+  r'lib/hosts/programmes/',
+  r'lib/hosts/events/(?!presentation/)',
+  // Consumer screens redrawn in place (P6, #1460) until the consumer router
+  // moves into apps/consumer. Add a line when a screen is redrawn, never
+  // before: a listed path must already meet every new-root rule.
+];
+
+final _newRoot = RegExp('^(?:${_newRootPatterns.join('|')})');
 
 /// The carried list: files under the new roots that still hold the rules of
 /// the legacy path they came from. Only the Phase 4 codemod adds entries, and

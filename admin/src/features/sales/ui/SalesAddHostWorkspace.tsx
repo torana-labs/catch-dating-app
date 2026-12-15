@@ -1,3 +1,4 @@
+import {brand} from "@catch/brand";
 import {CatchButton, CatchCheckboxInput, CatchField, CatchGap, CatchSheet, CatchLegacyText} from "@catch/web-ui";
 import {useState} from "react";
 import {listingFormatLabel, listingFormats, maxListingFormats, type ListingFormat} from "../../../shared/config/listingFormats";
@@ -66,7 +67,7 @@ export function SalesAddHostWorkspace({canAddExisting, onAdded, onClose, onError
         <CatchButton label={c.isSaving ? "Nominating" : "Nominate"} onPressed={!problem && !c.isSaving ? () => void nominate() : null} />}>
       <CatchGap size="related">
         {canAddExisting ? <CatchField recipe="select" title="What are you doing?" value={mode} onChanged={(value) => setMode(value === "nominate" ? "nominate" : "add")}
-          {...selectChoices([{value: "add", label: "Adding an organizer Catch lists"}, {value: "nominate", label: "Nominating one it doesn't"}])} /> : null}
+          {...selectChoices([{value: "add", label: `Adding an organizer ${brand.name} lists`}, {value: "nominate", label: "Nominating one it doesn't"}])} /> : null}
         {mode === "add" ? <>
           <CatchLegacyText as="p" variant="supporting">Adding it to Sales creates a private record. It doesn't publish a listing or approve a claim.</CatchLegacyText>
           <CatchField recipe="input" title="Search organizers" value={c.search} inputHint="Organizer name"
@@ -77,7 +78,7 @@ export function SalesAddHostWorkspace({canAddExisting, onAdded, onClose, onError
             {...selectChoices([{value: "", label: "Choose a match"}, ...c.matches.map((item) => ({value: item.organizerId,
               label: `${item.name} · ${item.cityName || "Location unknown"} · ${(item.publishStatus ?? "unknown").replaceAll("_", " ")}`}))])} /> : null}
         </> : <>
-          <CatchLegacyText as="p" variant="supporting">For an organizer Catch doesn't list yet. Catch reads their links, drafts a listing and finds their
+          <CatchLegacyText as="p" variant="supporting">For an organizer {brand.name} doesn't list yet. {brand.name} reads their links, drafts a listing and finds their
             upcoming events. Staff review the draft in the Inbox, and nothing is published before then.</CatchLegacyText>
           <CatchField recipe="input" title="Organizer name" maxLength={160} value={name} onChanged={setName} />
           <CatchField recipe="input" title="City" maxLength={80} value={city} onChanged={setCity} required />

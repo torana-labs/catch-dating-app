@@ -5,6 +5,7 @@ vi.mock("../api/salesDemoPartnerReview", () => {
   };
   return {salesDemoPartnerReviewApi: api};
 });
+import {brand} from "@catch/brand";
 import {act, cleanup, fireEvent, render, screen, waitFor} from
   "@testing-library/react";
 import {QueryClient, QueryClientProvider} from "@tanstack/react-query";
@@ -154,7 +155,7 @@ it("preserves multiline typing and normalizes lists only on save", async () => {
   expect(sent?.preview.limitations).toEqual(
     ["No real messages", "No charges"]);
   expect(sent?.setupPlan).toEqual({mode: "manual", requirements: [
-    "Review requirements with the Catch team before creating a form."]});
+    `Review requirements with the ${brand.name} team before creating a form.`]});
 });
 
 it("saves a reviewed catalog template without stored revision metadata", async () => {

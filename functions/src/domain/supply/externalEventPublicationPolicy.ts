@@ -8,6 +8,7 @@ import {marketForIdOrAlias} from "../../locations/marketConfig";
 import {
   verifiedOrganizerSupplyCapabilities,
 } from "../../shared/organizerSupplyCapabilities";
+import {BRAND} from "../../shared/generated/brand";
 
 export type ExternalEventPublicationAction =
   ExternalEventPublicationReceiptDocument["action"];
@@ -111,7 +112,7 @@ export function assertExternalEventOrganizerAuthority(
   ) {
     throw new HttpsError(
       "failed-precondition",
-      "External events must remain outbound-only on Catch."
+      `External events must remain outbound-only on ${BRAND.name}.`
     );
   }
 }

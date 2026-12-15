@@ -20,7 +20,7 @@
 
 .host-create-flow__actions strong {
   padding: var(--catch-space-micro10) var(--catch-space-micro14);
-  border-radius: var(--catch-radius-pill);
+  border-radius: var(--catch-radius-button);
   background: var(--website-text);
   color: var(--website-bg);
   font-weight: 600;

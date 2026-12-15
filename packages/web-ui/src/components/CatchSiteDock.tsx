@@ -11,9 +11,9 @@ export interface CatchSiteDockAction {
 export interface CatchSiteDockProps {
   /** The dock's accessible name, such as "Quick actions". */
   label: string;
-  /** The filled pill, in coral (the kit's default) or pink (the homepage). */
+  /** The filled button, in coral (the kit's default) or pink (the homepage). */
   primary: CatchSiteDockAction & {accent?: "coral" | "pink"};
-  /** An outlined pill beside it, such as "See plans". */
+  /** An outlined button beside it, such as "See plans". */
   secondary?: CatchSiteDockAction;
   /** A round WhatsApp button at the end; its label is read, not shown. */
   whatsapp?: CatchSiteDockAction;
@@ -29,7 +29,7 @@ function ChatGlyph() {
 }
 
 /**
- * The website's phone action bar (the playbook kit's .mbar): a dark pill that
+ * The website's phone action bar (the playbook kit's .mbar): a dark bar that
  * stays 8px above the bottom of the screen with the page's main action, an
  * optional second action and an optional WhatsApp button. It shows only on a
  * phone-width page and sits last on the page, so it rides the screen's foot

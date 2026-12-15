@@ -1264,8 +1264,10 @@ their conditions are met.
    title and 10px button corner) wherever the canvas draws otherwise. The hero
    role is the canvas's 80px at −0.03em; the canvas's other website display
    steps (56px section, 44px and 36px on phones) and its giant footer wordmark
-   are `website.*` tokens. Every button in every framework is a pill
-   (`radius-button`, an alias of `radius-pill`) with the canvas's 1.5px stroke.
+   are `website.*` tokens. Every button in every framework takes
+   `radius-button` with the canvas's 1.5px stroke. (D26 made it a pill, an
+   alias of `radius-pill`; the 14 Dec 2026 amendment below makes it a 10px
+   rectangle.)
    The canvas's panel and mat corners (36px and 28px) join the radius scale.
    Website text other than display is Inter, self-hosted, as the canvas sets
    it (`font.family.function`); the apps keep the platform's own families at
@@ -1278,6 +1280,18 @@ their conditions are met.
 
 **Why.** The live site drifted from the canvas because the source pack told
 builders to snap to library defaults the owner never chose for the website.
+
+**Amendment (owner decision, 2026-12-14): buttons are 10px rectangles.**
+Reviewing the Host sign-in redesign, the owner asked for rectangular buttons
+instead of pills and, asked whether that should be global, answered "Yes,
+everywhere": both Flutter apps, the website and Admin. `radius-button` now
+aliases `radius-sm` (10px), the corner the sign-in mockup drew on the phone
+field, the button and the code boxes. It covers every button, icon buttons
+included (CatchIconAction, the stepper's buttons, the website's header menu,
+dock actions and video play button). Chips, badges, avatars, switches and
+segmented items stay on `radius-pill`. The kit's `.b` and `.bar .menu` take
+10px and its phone dock (`.mbar`) takes `radius-md` so its corners nest
+around the buttons. The rest of D26 stands.
 
 **Supersedes.** D22's button corner and its standing rule that pills are for
 chips and filters, not actions; D22's display sizes and its system-sans

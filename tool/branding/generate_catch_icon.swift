@@ -33,7 +33,19 @@ private let splashMarkTracking: CGFloat = -0.03
 private let splashMarkWeight: CGFloat = 760
 private let splashMarkBaselineBelowCenter: CGFloat = 16 * splashMarkScale
 /// The brand name every mark draws; packages/brand/brand.json `name`.
-private let brandName = "Outmore"
+private let brandName: String = {
+  // Read from the brand record, so a rename needs only that and a rerun.
+  let recordURL = root.appendingPathComponent("packages/brand/brand.json")
+  guard
+    let data = try? Data(contentsOf: recordURL),
+    let record = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+    let name = record["name"] as? String,
+    !name.isEmpty
+  else {
+    fatalError("Unable to read the brand name from \(recordURL.path)")
+  }
+  return name
+}()
 /// The host sub-brand drawn beside or under the brand name.
 private let hostSubBrand = "Host"
 /// The widest a mark may run across its canvas, so longer names step down in size.

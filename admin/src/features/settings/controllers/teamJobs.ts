@@ -1,3 +1,4 @@
+import {brand} from "@catch/brand";
 import type {AdminRoleClaim} from "../../../shared/types/adminTypes";
 
 /**
@@ -19,7 +20,7 @@ export const TEAM_JOBS: Array<{job: TeamJob; title: string;
     subtitle: "The inbox (approves listings and events, recommends " +
       "claims), safety, support and people search."},
   {job: "none", title: "No access",
-    subtitle: "Removes every Admin role. Their Catch account stays."},
+    subtitle: `Removes every Admin role. Their ${brand.name} account stays.`},
 ];
 
 export function jobOf(roles: readonly AdminRoleClaim[]): TeamJob {

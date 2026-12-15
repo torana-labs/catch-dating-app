@@ -1,3 +1,4 @@
+import {brand} from "@catch/brand";
 import {CatchField, CatchLoadingIndicator, CatchLegacyText} from "@catch/web-ui";
 import {
   lazy,
@@ -289,8 +290,8 @@ function AdminRouteApp() {
 
   useEffect(() => {
     const nextTitle = mode === "live" && !user ?
-      "Catch Admin" :
-      `${pageTitle} — Catch Admin`;
+      brand.adminName :
+      `${pageTitle} — ${brand.adminName}`;
     document.title = nextTitle;
   }, [mode, pageTitle, user]);
 
@@ -340,7 +341,7 @@ function AdminRouteApp() {
       sessionKey={sessionKey}
       isCurrentSession={session.isCurrent}
     >
-      <Suspense fallback={<AdminFeatureLoadingState label="Loading Catch Admin" />}>
+      <Suspense fallback={<AdminFeatureLoadingState label={`Loading ${brand.adminName}`} />}>
         <AdminShellFrame
           account={{
             userLabel: user?.displayName ?? user?.email ?? user?.phoneNumber ?? user?.uid ?? "Local preview",
@@ -422,7 +423,7 @@ function SignInScreen({
     <AdminSignInScreen>
       <AdminSignInPanel>
         <AdminBrandMark size="large">C</AdminBrandMark>
-        <CatchLegacyText as="h1" variant="headline">Catch Admin</CatchLegacyText>
+        <CatchLegacyText as="h1" variant="headline">{brand.adminName}</CatchLegacyText>
         <CatchLegacyText as="p" variant="supporting">Internal admin access requires Firebase Auth and an admin claim.</CatchLegacyText>
         {error && (
           <StatusBanner
@@ -551,7 +552,7 @@ function UnauthorizedAdminScreen({
         <CatchLegacyText as="h1" variant="headline">Admin claim required</CatchLegacyText>
         <CatchLegacyText as="p" variant="supporting">
           {email} is signed in, but this Firebase session does not include a
-          Catch admin custom claim.
+          {brand.name} admin custom claim.
         </CatchLegacyText>
         <AdminSignInMeta>
           <Lock size={17} strokeWidth={1.9} />

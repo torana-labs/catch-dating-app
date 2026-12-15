@@ -4,7 +4,7 @@ import 'package:catch_tokens/src/semantic/catch_layout.dart';
 /// Shared native/Flutter launch and authentication presentation geometry.
 abstract final class CatchStartupTokens {
   // Host's mark is the transparent 224pt square generate_catch_icon.swift
-  // draws, with "Outmore Host" centred in it: the glyphs start 29pt in and
+  // draws, with the host wordmark centred in it: the glyphs start 29pt in and
   // their caps centre 112pt down. The native launch screen, Flutter startup
   // and sign-in all place that square so the glyphs sit in one brand band at
   // the top of the safe area, left-aligned to the page gutter, and nothing

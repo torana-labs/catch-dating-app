@@ -18,6 +18,23 @@ export const developmentFirebaseConfig: FirebaseConfig = {
   measurementId: "G-TCR62QJVH9",
 };
 
+// Firebase Hosting serves the sign-in helper pages (/__/auth/handler and
+// /__/auth/iframe) on every custom domain. On one of the product's own hosts the
+// page's host becomes authDomain, so the Google popup and the reCAPTCHA show the
+// product's domain and the helper is same-origin. Every other host (localhost,
+// *.web.app, the old domain) keeps the configured authDomain. Each product host
+// must be an authorised redirect URI, https://<host>/__/auth/handler, on the
+// project's Google OAuth web client.
+export function withServingAuthDomain<T extends FirebaseConfig | null>(
+  config: T,
+  servingHost: string | undefined,
+  productOrigins: readonly string[]
+): T {
+  if (!config || !servingHost) return config;
+  const productHosts = productOrigins.map((origin) => new URL(origin).hostname);
+  return productHosts.includes(servingHost) ? {...config, authDomain: servingHost} : config;
+}
+
 // Callers explicitly choose whether development fallback is permitted. Never
 // read import.meta.env here: each deployed surface supplies its own environment.
 export function firebaseConfigFromEnvironment(

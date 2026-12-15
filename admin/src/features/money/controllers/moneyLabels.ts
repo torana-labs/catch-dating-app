@@ -1,3 +1,4 @@
+import {brand} from "@catch/brand";
 import type {Bill, BillsMonth, MoneyIssue} from "../api/moneyRepository";
 import {isOverdue} from "./useBillsController";
 
@@ -71,7 +72,7 @@ export const issueSourceLabels: Record<MoneyIssue["source"], string> = {
   publicEvent: "Website checkout",
   offer: "Offer checkout",
   payments: "App booking",
-  organizerBills: "Catch bill",
+  organizerBills: `${brand.name} bill`,
 };
 
 /** A payment or bill status in words. */

@@ -3,6 +3,7 @@ import {
   requireMillis,
   type ProgramFunctionLike,
 } from "./programTimeline";
+import {BRAND} from "../shared/generated/brand";
 
 export interface IcsFeedFunction extends ProgramFunctionLike {
   venueNotes?: string | null;
@@ -16,7 +17,7 @@ export interface IcsFeedOptions {
   generatedAtMillis: number;
 }
 
-const PRODID = "-//Catch//Program Schedule//EN";
+const PRODID = `-//${BRAND.name}//Program Schedule//EN`;
 const MAX_LINE_OCTETS = 75;
 
 export function buildIcsFeed(options: IcsFeedOptions): string {

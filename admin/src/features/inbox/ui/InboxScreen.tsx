@@ -1,3 +1,4 @@
+import {brand} from "@catch/brand";
 import {
   CatchBadge,
   CatchButton,
@@ -348,7 +349,7 @@ function InboxInspector({controller, detail, uid, onClose, canFillIn}: {
         <CatchGap size="related">
           <CatchSection title="WhatsApp follow-up" dividers="none">
             <CatchIndexRow titleVariant="bodyM" titleMaxLines={4}
-              title="Sends the approved follow-up template from Catch's WhatsApp number: hi by first name, sorry we missed you, would a 15-minute walkthrough help."
+              title={`Sends the approved follow-up template from ${brand.name}'s WhatsApp number: hi by first name, sorry we missed you, would a 15-minute walkthrough help.`}
               subtitle="Only once they haven't written for 24 hours, and at most once a week to a number. It shows in their Support thread." />
           </CatchSection>
           <CatchGap direction="horizontal" size="related" wrap>
@@ -379,7 +380,7 @@ const organizerTypes = [
   {value: "venue", label: "Venue"}, {value: "brand", label: "Brand"}, {value: "individual", label: "Individual"},
 ];
 const checklistItems: Array<[keyof Checklist, string]> = [
-  ["identityReviewed", "This is one real organizer, not one Catch already lists"],
+  ["identityReviewed", `This is one real organizer, not one ${brand.name} already lists`],
   ["surfaceInventoryReviewed", "Every link belongs to this organizer"],
   ["ownerSafeCopyReviewed", "The description is fit to show the organizer"],
   ["marketScopeReviewed", "They run events in the chosen market"],
@@ -434,7 +435,7 @@ function DuplicateCheck({review}: {review: ListingReview}) {
   }
   return (
     <CatchSection title="Possible duplicate organizer" note={`Compared with ${scope}`} dividers="none">
-      <CatchIndexRow title="Catch may already list this organizer" titleVariant="bodyM"
+      <CatchIndexRow title={`${brand.name} may already list this organizer`} titleVariant="bodyM"
         subtitle={`Open each match and approve only if this is a different organizer.${truncated}`}
         trailing={<CatchBadge recipe="status" tone="warning" label="Check" />} />
       {check.candidates.map((candidate) => <CatchIndexRow key={candidate.organizerId} titleVariant="bodyM"
@@ -485,14 +486,14 @@ function ListingApprovalSheet({controller, requestId, review, canApprove, onClos
           ...(chosenFormats.length ? {formats: chosenFormats} : {}),
           ...(programmatic && cohort ? {cohortId: cohort, salesRecords: openSales} : {})}, requestId) : null} /> : undefined}>
       <CatchGap size="section">
-        <CatchSection title="What Catch found" dividers="none">
+        <CatchSection title={`What ${brand.name} found`} dividers="none">
           <CatchMetaRow columns={2} entries={[
             ...(review.listing.description ? [{label: "About", value: review.listing.description, wide: true}] : []),
             {label: "Upcoming events", value: String(review.listing.eventCount)},
             {label: "Pages read", value: `${review.listing.fetchedPageCount} of ${review.listing.pageCount}`},
             ...(review.listing.gaps.length ? [{label: "To check", value: `${review.listing.gaps.join(", ")}.${review.listing.researchNeeded ? " Research is still needed." : ""}`,
               tone: "warning" as const, wide: true}] : []),
-            ...(!review.market.open ? [{label: "Market", value: `Nominated for ${review.market.label ?? review.market.slug}, which Catch has not opened. Choose an open market or wait.`,
+            ...(!review.market.open ? [{label: "Market", value: `Nominated for ${review.market.label ?? review.market.slug}, which ${brand.name} has not opened. Choose an open market or wait.`,
               tone: "warning" as const, wide: true}] : []),
           ]} />
           {review.listing.links.map((link) => <CatchIndexRow key={link.url} title={link.platform} titleVariant="bodyM" subtitle={link.url} href={link.url} />)}
@@ -557,7 +558,7 @@ function FillInSheet({controller, item, onClose}: {
         <CatchField recipe="input" title="City" maxLength={80} value={city} onChanged={setCity} />
         {formatChoices(`What do they run? (at least one, at most ${maxListingFormats})`, formats, setFormats)}
         <CatchField recipe="input" title="Links, one per line" maxLines={4} value={links} onChanged={setLinks}
-          helperText={badLink ? `Links start with https://. Check "${badLink}".` : "Optional. Leave out any page Catch could not read."} />
+          helperText={badLink ? `Links start with https://. Check "${badLink}".` : `Optional. Leave out any page ${brand.name} could not read.`} />
         <CatchField recipe="input" title="What should the reviewer know?" maxLines={3} maxLength={2000} value={notes} onChanged={setNotes} />
       </CatchGap>
     </CatchSheet>
@@ -586,7 +587,7 @@ function EventPublishSheet({controller, intakeRequestId, review, onClose}: {
       footer={blocked ? undefined : <CatchButton label={controller.isPublishingEvent ? "Publishing" : "Publish on the organizer's page"}
         onPressed={request && !controller.isPublishingEvent ? () => void controller.publishEvent(request, title) : null} />}>
       <CatchGap size="section">
-        <CatchSection title="What Catch found" dividers="none">
+        <CatchSection title={`What ${brand.name} found`} dividers="none">
           <CatchMetaRow columns={2} entries={[
             {label: "When", value: eventWhen(event.startAt)},
             {label: "Ends", value: event.endAt ? eventWhen(event.endAt) : "Not stated"},

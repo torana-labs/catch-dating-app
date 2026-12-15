@@ -1,3 +1,4 @@
+import {brand} from "@catch/brand";
 import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
 import {useCallback, useState} from "react";
 import {useAdminPendingOperationGuard} from "../../../shared/pendingOperation";
@@ -135,7 +136,7 @@ export function usePaymentRoutingController({
             "Payment routing could not be saved."});
       } else {
         setEditor({...editor, unconfirmed: payload,
-          error: "The save may not have reached Catch. Retry the same save; " +
+          error: `The save may not have reached ${brand.name}. Retry the same save; ` +
             "it is applied once even if the first one arrived."});
       }
       return false;

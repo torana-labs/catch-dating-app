@@ -1,4 +1,4 @@
-Catch Host is the workspace for people who run events: run clubs, supper clubs, quiz nights, workshops, racket socials and parties. Plan the event, fill the room, run the night and see what it created, all from your phone or tablet.
+Outmore Host is the workspace for people who run events: run clubs, supper clubs, quiz nights, workshops, racket socials and parties. Plan the event, fill the room, run the night and see what it created, all from your phone or tablet.
 
 Plan and publish
 • Build an event in one guided flow: details, date, venue, tickets and the plan for the night.
@@ -32,4 +32,4 @@ Your organizer page
 
 Sign in with your phone number. The tools you see depend on your organizer access and event setup.
 
-Catch Host is for adults aged 18 and over. Catch Host is operated by Torana.
+Outmore Host is for adults aged 18 and over. Outmore Host is operated by Torana.

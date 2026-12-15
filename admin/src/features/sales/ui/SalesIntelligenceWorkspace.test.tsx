@@ -1,3 +1,4 @@
+import {brand} from "@catch/brand";
 import {act, cleanup, fireEvent, render, screen, waitFor} from
   "@testing-library/react";
 import {QueryClient, QueryClientProvider} from "@tanstack/react-query";
@@ -76,7 +77,7 @@ it("selects current approved sources and prepares a real private draft request",
     {target: {value: "opportunity-one"}});
   fireEvent.change(screen.getByLabelText("Host observation"),
     {target: {value: "observation-one"}});
-  fireEvent.change(screen.getByLabelText("Catch capability"),
+  fireEvent.change(screen.getByLabelText(`${brand.name} capability`),
     {target: {value: "capability-one"}});
   fireEvent.change(screen.getByLabelText("Question or next step"),
     {target: {value: "cta-one"}});

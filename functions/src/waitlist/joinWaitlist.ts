@@ -526,7 +526,7 @@ function setCorsHeaders(request: {
 }
 
 /**
- * Stores a waitlist submission for catchdates.com launch access.
+ * Stores a waitlist submission from the website for launch access.
  */
 /**
  * The WhatsApp launch-notice key: one request per number and city, so
@@ -646,7 +646,7 @@ async function joinByWhatsapp(
       fullName: null,
       email: null,
       consents,
-      source: "catchdates.com",
+      source: BRAND.web.domain,
       referrer: normalizeText(request.get("referer")) || null,
       userAgent: normalizeText(request.get("user-agent")) || null,
       marketingAnalytics,
@@ -866,7 +866,7 @@ export function createJoinWaitlistHandler(options: {
           ...(cityAttribution ?? {}),
           role,
           instagram,
-          source: "catchdates.com",
+          source: BRAND.web.domain,
           referrer: referrer || null,
           userAgent: userAgent || null,
           hostApplication,

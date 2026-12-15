@@ -1,3 +1,4 @@
+import {brand} from "@catch/brand";
 import {
   CatchButton,
   CatchDock,
@@ -73,7 +74,7 @@ export function MyNominationsScreen({model, selectedItemId, onSelect, onNominate
           </>} />
         {rows.length ? <CatchTable columns={columns} rows={rows} label="My nominations" rowKey="key" selectedKey={selectedItemId}
           onRowPressed={(row) => onSelect(row.key)} density="compact" /> :
-          <CatchEmptyState title="No nominations here" message="Send a link to Catch on WhatsApp to nominate an organizer." />}
+          <CatchEmptyState title="No nominations here" message={`Send a link to ${brand.name} on WhatsApp to nominate an organizer.`} />}
       </>}
       detail={selectedItemId === null ? <CatchEmptyState title="Pick a nomination" message="Every step it took opens here." /> : detail ? <>
         <CatchWorkspaceHeader title={detail.item.title} kicker="My nominations" back={{label: "Back", onPressed: () => onSelect(null), close: true}} />

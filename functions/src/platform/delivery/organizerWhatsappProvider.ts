@@ -641,6 +641,10 @@ function renderQuickReplies(template: MetaTemplateSnapshot,
   replies: MetaQuickReplyPayload[]): Array<Record<string, unknown>> {
   const slots = template.buttonKinds.flatMap((kind, index) =>
     kind === "QUICK_REPLY" ? [index] : []);
+  // A template without quick-reply buttons has nothing to bind.
+  if (slots.length === 0 && Array.isArray(replies) && replies.length === 0) {
+    return [];
+  }
   if (!Array.isArray(replies) || replies.length < 1 || replies.length > 10 ||
       replies.length !== slots.length ||
       template.buttonLabels?.length !== template.buttonKinds.length ||

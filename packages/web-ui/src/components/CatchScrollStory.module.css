@@ -60,7 +60,7 @@
   margin: 0;
   padding: 0;
   border: var(--catch-stroke-emphasis) solid color-mix(in srgb, currentColor 30%, transparent);
-  border-radius: var(--catch-radius-pill);
+  border-radius: var(--catch-radius-button);
   background: transparent;
   color: var(--catch-theme-ink);
   cursor: pointer;

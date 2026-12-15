@@ -89,9 +89,9 @@ single-task navigation. Messaging campaigns remain intentionally single-lane.
 
 ### HSA-006 · Messaging header behavior depends on global app role — resolved
 
-`ChatsBrowsePresentation` is now required. Host and consumer callers state the
-presentation explicitly, and a regression test proves global role mutation
-cannot alter an explicitly consumer header.
+The Host presentation of `ChatsBrowseHeader` is retired with the legacy Host
+branch of `ChatsListScreen` (#1142): the header is Consumer-only, and a
+regression test proves a Host global role cannot change it.
 
 ### HSA-007 · Customers mixes too many composition layers in one file — resolved
 

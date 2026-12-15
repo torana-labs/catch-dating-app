@@ -15,6 +15,7 @@ import {
   runHostAudienceSync,
 } from "./hostAudience";
 import {META_AD_ACCOUNT_ID, replaceMetaAudience} from "./metaAudience";
+import {BRAND} from "../../shared/generated/brand";
 
 const now = Date.parse("2026-11-19T00:00:00Z");
 const day = 24 * 60 * 60 * 1000;
@@ -144,7 +145,7 @@ test("only real, adult, consenting hosts with a booked event are uploaded, " +
     `POST /v26.0/act_${META_AD_ACCOUNT_ID}/customaudiences`,
     "POST /v26.0/120000000000001/usersreplace",
   ]);
-  assert.deepEqual(calls[1].body, {name: "Catch | Active hosts",
+  assert.deepEqual(calls[1].body, {name: `${BRAND.name} | Active hosts`,
     description: calls[1].body.description, subtype: "CUSTOM",
     customer_file_source: "USER_PROVIDED_ONLY"});
   const replace = calls[2].body as {
@@ -186,7 +187,8 @@ test("an existing audience is found by name; no qualifying host deletes it",
         hashedPhone("+919876543210")!)}`]: {status: "active"},
     });
     const {calls, fetchImpl} = graph((call) => call.method === "GET" ?
-      {body: {data: [{id: "120000000000009", name: "Catch | Active hosts"}]}} :
+      {body: {data: [{id: "120000000000009", name: `${BRAND.name} | Active ` +
+        "hosts"}]}} :
       {body: {success: true}});
     const receipt = await runHostAudienceSync(deps(db, fetchImpl));
     assert.deepEqual(calls.map((call) => call.method), ["GET", "DELETE"]);
