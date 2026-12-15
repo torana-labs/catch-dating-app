@@ -28,22 +28,22 @@
       ],
       "file": "lib/payments/presentation/payment_confirmation_screen.dart",
       "symbol": "PaymentPendingCheckoutBody",
-      "family": "standalone",
-      "expression": "CatchScaffold.standalone",
-      "bodyGeometry": "full-bleed",
-      "topEdge": "body-owned"
+      "family": "pushed-route",
+      "expression": "CatchScreen",
+      "bodyGeometry": "standard",
+      "topEdge": "safe-area"
     },
     {
       "routes": [
         "paymentConfirmationScreen"
       ],
-      "file": "lib/pages/celebration/celebration_screen.dart",
-      "symbol": "_CatchCelebrationScreenState",
-      "family": "standalone",
-      "expression": "CatchScaffold.standalone",
-      "bodyGeometry": "full-bleed",
-      "topEdge": "body-owned"
+      "file": "lib/pages/event/event_joined_celebration_screen.dart",
+      "symbol": "EventJoinedCelebrationScreen",
+      "family": "pushed-route",
+      "expression": "CatchScreen",
+      "bodyGeometry": "standard",
+      "topEdge": "safe-area"
     }
   ],
-  "reason": "Payment confirmation is a route coordinator whose loading, localized error, pending checkout, and completed celebration terminals each have deterministic standalone ownership."
+  "reason": "Payment confirmation is a route coordinator: its loading and localized error terminals are standalone, and its pending checkout and ticket terminals are CatchScreen routes."
 }

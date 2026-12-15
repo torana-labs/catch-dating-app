@@ -5,8 +5,10 @@ import 'package:catch_dating_app/contexts/account/data/auth_repository.dart';
 import 'package:catch_dating_app/contexts/account/data/force_update_provider.dart';
 import 'package:catch_dating_app/contexts/bookings/data/event_check_in_location_service.dart';
 import 'package:catch_dating_app/contexts/bookings/data/event_participation_repository.dart';
+import 'package:catch_dating_app/contexts/bookings/data/event_ticket_code_repository.dart';
 import 'package:catch_dating_app/contexts/bookings/data/event_viewer_state_provider.dart';
 import 'package:catch_dating_app/contexts/bookings/data/guest_event_cards_repository.dart';
+import 'package:catch_dating_app/contexts/bookings/domain/event_check_in_qr_payload.dart';
 import 'package:catch_dating_app/contexts/bookings/domain/event_participation.dart';
 import 'package:catch_dating_app/contexts/bookings/domain/event_viewer_state.dart';
 import 'package:catch_dating_app/contexts/connections/data/match_repository.dart';
@@ -484,6 +486,10 @@ List<Object> appShellTestOverrides({
     ),
     eventSuccessRepositoryProvider.overrideWithValue(
       EventSuccessRepository(FakeFirebaseFirestore()),
+    ),
+    eventTicketCodeProvider.overrideWith(
+      (ref, eventId) =>
+          EventTicketQrPayload(eventId: eventId, ticketCode: 'TK-0001-AA'),
     ),
     if (imageUploadRepository != null)
       imageUploadRepositoryProvider.overrideWithValue(imageUploadRepository),

@@ -3940,6 +3940,47 @@
     "x-owner": "product",
     "x-surface": "pages.event"
   },
+  "eventTicketPaid": "Paid {amount}",
+  "@eventTicketPaid": {
+    "description": "Ticket screen badge after a paid booking, such as Paid 998.",
+    "placeholders": {
+      "amount": {}
+    },
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "pages.event"
+  },
+  "eventTicketCodeHint": "Show this at the door",
+  "@eventTicketCodeHint": {
+    "description": "Ticket screen: the line under the guest's ticket code.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "pages.event"
+  },
+  "eventTicketCodeLabel": "Ticket code",
+  "@eventTicketCodeLabel": {
+    "description": "Ticket screen: what a screen reader calls the ticket's QR code.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "pages.event"
+  },
+  "eventTicketPaymentReference": "Payment reference {reference}",
+  "@eventTicketPaymentReference": {
+    "description": "Ticket screen: the payment's reference under a paid booking, for support.",
+    "placeholders": {
+      "reference": {}
+    },
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "pages.event"
+  },
+  "paymentsPendingCheckoutAmount": "Amount",
+  "@paymentsPendingCheckoutAmount": {
+    "description": "Pending checkout screen: the label for the amount still to pay.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "payments.confirmation"
+  },
   "eventPagePerPlace": "a place",
   "@eventPagePerPlace": {
     "description": "Event page: the note under a paid price, as in 499 a place.",

@@ -1,102 +1,186 @@
+import 'package:catch_dating_app/contexts/bookings/data/event_ticket_code_repository.dart';
 import 'package:catch_dating_app/contexts/events/domain/event.dart';
 import 'package:catch_dating_app/contexts/events/domain/event_formatters.dart';
+import 'package:catch_dating_app/contexts/events/parts/event_catch_format.dart';
 import 'package:catch_dating_app/contexts/payments/domain/payment_confirmation_data.dart';
-import 'package:catch_dating_app/pages/celebration/celebration_effects_controller.dart';
-import 'package:catch_dating_app/pages/celebration/celebration_screen.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-class EventJoinedCelebrationScreen extends StatelessWidget {
+/// Keys the ticket screen exposes to tests.
+abstract final class EventTicketScreenKeys {
+  static const addToCalendar = ValueKey<String>('event_ticket.add_to_calendar');
+  static const directions = ValueKey<String>('event_ticket.directions');
+  static const inviteFriend = ValueKey<String>('event_ticket.invite_friend');
+}
+
+/// The ticket screen after a booking: "You're in", the guest's ticket with
+/// the code the door scans, then the next things to do. A paid booking
+/// also shows what was paid and the payment's reference.
+class EventJoinedCelebrationScreen extends ConsumerWidget {
   const EventJoinedCelebrationScreen({
     super.key,
     required this.event,
     required this.onViewEvent,
     required this.onBackHome,
     this.organizerName,
+    this.guestName,
     this.paymentData,
-    this.supplementalChildren = const [],
+    this.onAddToCalendar,
+    this.onOpenDirections,
+    this.onInviteFriend,
     this.viewEventKey,
     this.backHomeKey,
   });
 
   final Event event;
   final String? organizerName;
+  final String? guestName;
   final PaymentConfirmationData? paymentData;
   final VoidCallback onViewEvent;
   final VoidCallback onBackHome;
-  final List<Widget> supplementalChildren;
+  final VoidCallback? onAddToCalendar;
+  final VoidCallback? onOpenDirections;
+  final VoidCallback? onInviteFriend;
   final Key? viewEventKey;
   final Key? backHomeKey;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final codeAsync = ref.watch(eventTicketCodeProvider(event.id));
+    final ticket = catchAsyncStateFromAsyncValue(codeAsync).value;
     final paymentData = this.paymentData;
-
-    return CelebrationScreen(
-      kind: CelebrationMomentKind.eventJoined,
-      eyebrow: context
-          .l10n
-          .eventsEventJoinedCelebrationScreenEyebrowBookingConfirmed,
-      title: context.l10n.eventsEventJoinedCelebrationScreenTitleYouReIn,
-      message: context.l10n
-          .eventsEventJoinedCelebrationScreenMessageYourSpotIsConfirmed(
-            title: event.title,
-            value2: organizerName == null
-                ? ''
-                : context.l10n
-                      .eventsEventJoinedCelebrationScreenMessageWithOrganizername(
-                        organizerName: organizerName!,
+    final paid = paymentData == null
+        ? null
+        : EventFormatters.priceInPaise(
+            paymentData.amountInPaise,
+            currencyCode: paymentData.currency,
+          );
+    final onAddToCalendar = this.onAddToCalendar;
+    final onOpenDirections = this.onOpenDirections;
+    final onInviteFriend = this.onInviteFriend;
+    return CatchRoot(
+      child: CatchScreen(
+        topBar: CatchTopBar(
+          variant: CatchTopBarVariant.moment,
+          back: CatchTopBarBack(
+            label: l10n.eventsEventJoinedCelebrationScreenLabelBackToHome,
+            onPressed: onBackHome,
+            close: true,
+          ),
+          actions: [
+            if (paid != null)
+              CatchBadge(
+                label: l10n.eventTicketPaid(amount: paid),
+                tone: CatchBadgeTone.success,
+              ),
+          ],
+        ),
+        body: CatchPageBody(
+          child: CatchStack(
+            gap: CatchStackGap.section,
+            children: [
+              CatchText(
+                l10n.eventsEventJoinedCelebrationScreenTitleYouReIn,
+                variant: CatchTextVariant.pageTitle,
+              ),
+              CatchGuestTicket(
+                title: event.title,
+                format: catchFormatForActivity(event.activityKind),
+                organiser: organizerName,
+                formatLabel: event.eventFormat.label,
+                facts: [
+                  CatchGuestTicketFact(
+                    label: l10n.eventsEventJoinedCelebrationScreenLabelWhen,
+                    value:
+                        '${event.shortDateLabel}, '
+                        '${EventFormatters.time(event.localStartTime)}',
+                  ),
+                  CatchGuestTicketFact(
+                    label: l10n.eventsEventJoinedCelebrationScreenLabelWhere,
+                    value: event.locationName,
+                  ),
+                  if (paid != null)
+                    CatchGuestTicketFact(
+                      label: l10n.eventsEventJoinedCelebrationScreenLabelPaid,
+                      value: paid,
+                    ),
+                ],
+                code: ticket?.ticketCode,
+                codeValue: ticket?.encode(),
+                guest: guestName,
+                codeHint: l10n.eventTicketCodeHint,
+                codeLabel: l10n.eventTicketCodeLabel,
+              ),
+              if (onAddToCalendar != null || onOpenDirections != null)
+                CatchStack(
+                  direction: CatchStackDirection.row,
+                  gap: CatchStackGap.g8,
+                  equal: true,
+                  children: [
+                    if (onAddToCalendar != null)
+                      CatchButton(
+                        key: EventTicketScreenKeys.addToCalendar,
+                        label: l10n
+                            .paymentsPaymentConfirmationScreenLabelAddToCalendar,
+                        variant: CatchButtonVariant.secondary,
+                        leading: CatchIcon(CatchIcons.addToCalendar),
+                        fullWidth: true,
+                        onPressed: onAddToCalendar,
                       ),
+                    if (onOpenDirections != null)
+                      CatchButton(
+                        key: EventTicketScreenKeys.directions,
+                        label: l10n
+                            .paymentsPaymentConfirmationScreenLabelGetDirections,
+                        variant: CatchButtonVariant.secondary,
+                        leading: CatchIcon(CatchIcons.directions),
+                        fullWidth: true,
+                        onPressed: onOpenDirections,
+                      ),
+                  ],
+                ),
+              if (onInviteFriend != null)
+                CatchButton.text(
+                  key: EventTicketScreenKeys.inviteFriend,
+                  label:
+                      l10n.paymentsPaymentConfirmationScreenLabelInviteFriend,
+                  onPressed: onInviteFriend,
+                ),
+              CatchText(
+                l10n.eventsEventJoinedCelebrationScreenNoteArriveByTheMeeting,
+                variant: CatchTextVariant.bodySmall,
+                tone: CatchTextTone.secondary,
+                align: TextAlign.center,
+              ),
+              if (paymentData != null)
+                CatchText(
+                  l10n.eventTicketPaymentReference(
+                    reference: paymentData.paymentId,
+                  ),
+                  variant: CatchTextVariant.bodyMeta,
+                  tone: CatchTextTone.tertiary,
+                  align: TextAlign.center,
+                ),
+            ],
           ),
-      details: [
-        CelebrationDetail(
-          icon: CatchIcons.date,
-          label: context.l10n.eventsEventJoinedCelebrationScreenLabelWhen,
-          value: '${event.longDateLabel} · ${event.timeRangeLabel}',
         ),
-        CelebrationDetail(
-          icon: CatchIcons.location,
-          label: context.l10n.eventsEventJoinedCelebrationScreenLabelWhere,
-          value: event.locationName,
-        ),
-        CelebrationDetail(
-          icon: CatchIcons.activity,
-          label: context.l10n.eventsEventJoinedCelebrationScreenLabelEvent,
-          value: event.activitySummaryLabel,
-        ),
-        if (paymentData != null) ...[
-          CelebrationDetail(
-            icon: CatchIcons.payment,
-            label: context.l10n.eventsEventJoinedCelebrationScreenLabelPaid,
-            value: EventFormatters.priceInPaise(
-              paymentData.amountInPaise,
-              currencyCode: paymentData.currency,
-            ),
+        dock: CatchDock(
+          primary: CatchDockAction(
+            key: viewEventKey,
+            label: l10n.eventsEventJoinedCelebrationScreenLabelViewEvent,
+            onPressed: onViewEvent,
           ),
-          CelebrationDetail(
-            icon: CatchIcons.receipt,
-            label:
-                context.l10n.eventsEventJoinedCelebrationScreenLabelPaymentId,
-            value: paymentData.paymentId,
+          secondary: CatchDockAction(
+            key: backHomeKey,
+            label: l10n.eventsEventJoinedCelebrationScreenLabelBackToHome,
+            onPressed: onBackHome,
           ),
-        ],
-      ],
-      note:
-          context.l10n.eventsEventJoinedCelebrationScreenNoteArriveByTheMeeting,
-      supplementalChildren: supplementalChildren,
-      primaryAction: CelebrationAction(
-        key: viewEventKey,
-        label: context.l10n.eventsEventJoinedCelebrationScreenLabelViewEvent,
-        onPressed: onViewEvent,
-        icon: Icon(CatchIcons.activity),
+        ),
       ),
-      secondaryAction: CelebrationAction(
-        key: backHomeKey,
-        label: context.l10n.eventsEventJoinedCelebrationScreenLabelBackToHome,
-        onPressed: onBackHome,
-      ),
-      onClose: onBackHome,
     );
   }
 }

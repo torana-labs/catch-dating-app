@@ -1,7 +1,9 @@
 import 'dart:async';
 
 import 'package:catch_dating_app/contexts/account/data/auth_repository.dart';
+import 'package:catch_dating_app/contexts/bookings/data/event_ticket_code_repository.dart';
 import 'package:catch_dating_app/contexts/bookings/data/event_viewer_state_provider.dart';
+import 'package:catch_dating_app/contexts/bookings/domain/event_check_in_qr_payload.dart';
 import 'package:catch_dating_app/contexts/bookings/domain/event_participation.dart';
 import 'package:catch_dating_app/contexts/bookings/domain/event_viewer_state.dart';
 import 'package:catch_dating_app/contexts/events/data/event_repository.dart';
@@ -21,6 +23,12 @@ import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+// Booking lands on the ticket screen, which asks Functions for the code.
+final _ticketCode = eventTicketCodeProvider.overrideWith(
+  (ref, eventId) =>
+      EventTicketQrPayload(eventId: eventId, ticketCode: 'TK-0001-AA'),
+);
 
 void main() {
   group('EventDetailDock', () {
@@ -354,6 +362,7 @@ void main() {
           eventRepositoryProvider.overrideWith((ref) => fakeEventRepository),
           paymentRepositoryProvider.overrideWithValue(FakePaymentRepository()),
           uidProvider.overrideWith((ref) => Stream.value('runner-9')),
+          _ticketCode,
         ],
       );
       addTearDown(container.dispose);
@@ -431,6 +440,7 @@ void main() {
           eventRepositoryProvider.overrideWith((ref) => fakeEventRepository),
           paymentRepositoryProvider.overrideWithValue(FakePaymentRepository()),
           uidProvider.overrideWith((ref) => Stream.value('runner-9')),
+          _ticketCode,
         ],
       );
       addTearDown(container.dispose);
@@ -503,6 +513,7 @@ void main() {
           ),
           paymentRepositoryProvider.overrideWithValue(fakePaymentRepository),
           uidProvider.overrideWith((ref) => Stream.value('runner-9')),
+          _ticketCode,
         ],
       );
       addTearDown(container.dispose);
