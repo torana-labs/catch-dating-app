@@ -63,7 +63,8 @@ class CatchChoiceTile extends StatefulWidget {
   final CatchFormat? format;
   final IconData? icon;
 
-  /// A small mark, such as "4 of 4": at the end of a row, in a tile's corner.
+  /// A small mark, such as "4 of 4": at the end of a row, in a tile's corner,
+  /// under a day's date (a dot for something booked).
   final String? meta;
 
   /// A system card only: [CatchChoiceTileEmphasis.attention] or
@@ -246,6 +247,15 @@ class _CatchChoiceTileState extends State<CatchChoiceTile> {
                     subtitle,
                     variant: CatchTextVariant.displayXs,
                     numeric: true,
+                    maxLines: 1,
+                  ),
+                ),
+              if (meta != null)
+                Opacity(
+                  opacity: _secondaryOpacity,
+                  child: CatchText(
+                    meta,
+                    variant: CatchTextVariant.labelBadge,
                     maxLines: 1,
                   ),
                 ),

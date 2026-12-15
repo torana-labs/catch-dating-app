@@ -28386,5 +28386,9 @@
   "dashboardPlansRunKm": "{distance} of running",
   "@dashboardPlansRunKm": {"description": "Your plans: total distance of the coming runs; distance is already formatted, like 12km.", "x-audience": "consumer", "x-owner": "product", "x-surface": "dashboard.presentation", "placeholders": {"distance": {"type": "String"}}},
   "dashboardPlansNext": "next {when}",
-  "@dashboardPlansNext": {"description": "Your plans: when the next booking starts, after the planned count; when reads like Sat 6:00 PM.", "x-audience": "consumer", "x-owner": "product", "x-surface": "dashboard.presentation", "placeholders": {"when": {"type": "String"}}}
+  "@dashboardPlansNext": {"description": "Your plans: when the next booking starts, after the planned count; when reads like Sat 6:00 PM.", "x-audience": "consumer", "x-owner": "product", "x-surface": "dashboard.presentation", "placeholders": {"when": {"type": "String"}}},
+  "dashboardPlansPreviousMonth": "Previous month",
+  "@dashboardPlansPreviousMonth": {"description": "Your plans month view: button that shows the month before.", "x-audience": "consumer", "x-owner": "product", "x-surface": "dashboard.presentation"},
+  "dashboardPlansNextMonth": "Next month",
+  "@dashboardPlansNextMonth": {"description": "Your plans month view: button that shows the month after.", "x-audience": "consumer", "x-owner": "product", "x-surface": "dashboard.presentation"}
 }

@@ -60,6 +60,7 @@ const _newRootPatterns = <String>[
   r'lib/explore/presentation/(?!widgets/)',
   r'lib/explore/presentation/widgets/explore_(?:city_picker|filter_rail)\.dart',
   r'lib/events/presentation/saved_events_',
+  r'lib/events/presentation/calendar/',
 ];
 
 final _newRoot = RegExp('^(?:${_newRootPatterns.join('|')})');

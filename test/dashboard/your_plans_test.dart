@@ -174,6 +174,38 @@ void main() {
       expect(find.text('July 2026'), findsNothing);
     });
 
+    testWidgets('steps the month view a month at a time', (tester) async {
+      await _pumpCalendar(
+        tester,
+        child: CalendarScreen(referenceNow: _now, initialExpanded: true),
+      );
+      expect(find.text('July 2026'), findsOneWidget);
+
+      await tester.tap(find.byKey(const ValueKey('your-plans-next-month')));
+      await tester.pump();
+      expect(find.text('August 2026'), findsOneWidget);
+
+      for (var step = 0; step < 2; step++) {
+        await tester.tap(
+          find.byKey(const ValueKey('your-plans-previous-month')),
+        );
+        await tester.pump();
+      }
+      await tester.pump();
+      expect(find.text('June 2026'), findsOneWidget);
+    });
+
+    testWidgets('the month opens on the next booking', (tester) async {
+      final august = buildEvent(id: 'august', startTime: DateTime(2026, 8, 12));
+      await _pumpCalendar(
+        tester,
+        signedUp: [august],
+        child: CalendarScreen(referenceNow: _now, initialExpanded: true),
+      );
+
+      expect(find.text('August 2026'), findsOneWidget);
+    });
+
     testWidgets('opens on the month and day it is given', (tester) async {
       await _pumpCalendar(
         tester,
@@ -234,9 +266,8 @@ void main() {
           GoRoute(
             path: app_router.Routes.calendarEventDetailScreen.path,
             name: app_router.Routes.calendarEventDetailScreen.name,
-            builder: (context, state) => Text(
-              'Calendar event ${state.pathParameters['eventId']}',
-            ),
+            builder: (context, state) =>
+                Text('Calendar event ${state.pathParameters['eventId']}'),
           ),
         ],
       );

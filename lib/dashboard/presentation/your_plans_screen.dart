@@ -59,6 +59,7 @@ class _YourPlansScreenState extends ConsumerState<YourPlansScreen> {
       ? null
       : DateUtils.dateOnly(widget.initialDay!);
   late bool _monthView = widget.initialMonthView;
+  DateTime? _month;
 
   @override
   Widget build(BuildContext context) {
@@ -117,10 +118,13 @@ class _YourPlansScreenState extends ConsumerState<YourPlansScreen> {
               selectedDay: _selectedDay,
               monthView: _monthView,
               onMonthViewChanged: (month) => setState(() => _monthView = month),
+              month: _month,
+              onMonthChanged: (month) => setState(() => _month = month),
               organizerNames: organizerNames ?? const <String, String>{},
-              onSelectDay: (day) => setState(
-                () => _selectedDay = _selectedDay == day ? null : day,
-              ),
+              onSelectDay: (day) => setState(() {
+                _selectedDay = _selectedDay == day ? null : day;
+                _month = null;
+              }),
               onOpenEvent: _openEvent,
               onAllSaved: () =>
                   context.pushNamed(Routes.savedEventsScreen.name),
@@ -140,8 +144,10 @@ class _YourPlansScreenState extends ConsumerState<YourPlansScreen> {
               label: l10n.dashboardPlansToday,
               variant: CatchButtonVariant.quiet,
               size: CatchButtonSize.sm,
-              onPressed: () =>
-                  setState(() => _selectedDay = DateUtils.dateOnly(widget.now)),
+              onPressed: () => setState(() {
+                _selectedDay = DateUtils.dateOnly(widget.now);
+                _month = null;
+              }),
             ),
           ],
         ),
