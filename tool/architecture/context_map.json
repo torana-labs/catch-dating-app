@@ -30,6 +30,8 @@
     {"id": "insights", "owns": "Reports, stats and the alerts that need a host's attention."}
   ],
   "legacy": [
+    {"path": "test/host_memberships/host_membership_fixtures.dart", "layer": "app", "moveTo": "packages/catch_test_support/lib/host_membership_fixtures.dart", "group": "test-support-guest"},
+
     {"path": "lib/dashboard/", "layer": "app"},
 
     {"path": "lib/event_success/event_success_companion_launcher.dart", "layer": "app"},
