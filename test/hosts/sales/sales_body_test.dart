@@ -3,10 +3,9 @@ import 'package:catch_dating_app/hosts/organizer/sale_sheet.dart';
 import 'package:catch_dating_app/hosts/organizer/sales_body.dart';
 import 'package:catch_dating_app/hosts/organizer/sales_state.dart';
 import 'package:catch_kernel/brand.dart';
+import 'package:catch_test_support/hosts/organizer/organizer_fixtures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import '../organizer/organizer_fixtures.dart';
 
 const _december = HostSalesMonth(2026, 12);
 

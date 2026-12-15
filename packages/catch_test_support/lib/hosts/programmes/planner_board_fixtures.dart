@@ -1,7 +1,7 @@
 import 'package:catch_dating_app/contexts/programmes/domain/program_message_models.dart';
 import 'package:catch_dating_app/contexts/programmes/domain/program_models.dart';
 
-import 'planner_fixtures.dart';
+import 'package:catch_test_support/hosts/programmes/planner_fixtures.dart';
 
 Map<String, Object?> _moment(
   String id,

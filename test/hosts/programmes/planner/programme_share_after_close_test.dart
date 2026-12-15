@@ -7,14 +7,13 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/device/external_share.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/catch_test_fonts.dart';
+import 'package:catch_test_support/hosts/programmes/planner_captures.dart';
+import 'package:catch_test_support/hosts/programmes/planner_fixtures.dart';
+import 'package:catch_test_support/hosts/programmes/planner_storage_fixtures.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import 'planner_captures.dart';
-import 'planner_fixtures.dart';
-import 'planner_storage_fixtures.dart';
 
 // The planner's "send to hotels" and "share with family" issue a web link,
 // then open the share sheet. A link that lands after the screen closed opens

@@ -1,8 +1,7 @@
 import 'package:catch_dating_app/contexts/programmes/domain/program_models.dart';
 import 'package:catch_dating_app/hosts/programmes/staff/staff_hotel_desk_state.dart';
+import 'package:catch_test_support/hosts/programmes/staff_fixtures.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import 'staff_fixtures.dart';
 
 void main() {
   ProgramHotelInbound inbound(int expected) {

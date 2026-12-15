@@ -2,7 +2,7 @@ import 'package:catch_dating_app/contexts/programmes/domain/program_bill_models.
 import 'package:catch_dating_app/contexts/programmes/domain/program_id_models.dart';
 import 'package:catch_dating_app/contexts/programmes/domain/program_photo_models.dart';
 
-import 'planner_fixtures.dart';
+import 'package:catch_test_support/hosts/programmes/planner_fixtures.dart';
 
 final _submitted = DateTime(2026, 10, 27, 18, 20).millisecondsSinceEpoch;
 final _viewed = DateTime(2026, 10, 28, 9, 5).millisecondsSinceEpoch;

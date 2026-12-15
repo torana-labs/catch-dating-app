@@ -6,15 +6,14 @@ import 'package:catch_kernel/brand.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/device/external_share.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_overlay.dart';
+import 'package:catch_test_support/hosts/people/people_captures.dart';
+import 'package:catch_test_support/hosts/people/people_fixtures.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:share_plus/share_plus.dart' show ShareParams;
-
-import 'people_captures.dart';
-import 'people_fixtures.dart';
 
 /// Export on People: the old Customers screen's audience export, carried
 /// onto the redesigned People tab.

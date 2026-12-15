@@ -1,7 +1,7 @@
 // Marketing capture `host_person_phone`. One file per marketing capture keeps each
 // capture's inputs to its own imports; see docs/marketing_app_media_pipeline.md.
 
-import '../../../hosts/people/people_captures.dart';
+import 'package:catch_test_support/hosts/people/people_captures.dart';
 import '../../support/capture_device.dart';
 import '../screen_capture_entry.dart';
 
