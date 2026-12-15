@@ -283,21 +283,21 @@ Widget youIdentityStates(BuildContext context) {
 
 @widgetbook.UseCase(
   name: 'Place rows states',
-  type: YouPlaces,
+  type: YouPlaceList,
   path: '[P1 product surfaces]/Profiles/You',
 )
 Widget youPlacesStates(BuildContext context) {
   return WidgetbookProfileProfileCatalog(
-    title: 'YouPlaces',
+    title: 'YouPlaceList',
     contractId: 'screen.profile.self.you_places',
     children: [
       WidgetbookProfileStateCard(
         label: 'counts and last payment',
-        child: YouPlaces(state: _youContent, onOpen: _ignoreDestination),
+        child: YouPlaceList(state: _youContent, onOpen: _ignoreDestination),
       ),
       const WidgetbookProfileStateCard(
         label: 'listeners still loading',
-        child: YouPlaces(
+        child: YouPlaceList(
           state: YouState(status: YouStatus.content),
           onOpen: _ignoreDestination,
         ),

@@ -44,7 +44,7 @@ class YouBody extends StatelessWidget {
             title: l10n.userProfileProfileScreenTitleProfileNotAvailable,
             message: l10n.userProfileProfileScreenMessageFinishOnboardingOrSign,
           ),
-          YouPlaces(state: state, onOpen: onOpen),
+          YouPlaceList(state: state, onOpen: onOpen),
         ],
       ),
       YouStatus.content => CatchPageBody.screen(
@@ -55,7 +55,7 @@ class YouBody extends StatelessWidget {
             age: state.age,
             onEdit: () => onOpen(YouDestination.edit),
           ),
-          YouPlaces(state: state, onOpen: onOpen),
+          YouPlaceList(state: state, onOpen: onOpen),
           CatchSurface(
             key: const ValueKey<String>('you-host-spotlight'),
             block: CatchSurfaceBlock.spotlight,
@@ -167,8 +167,8 @@ class YouIdentity extends StatelessWidget {
 }
 
 /// The places that are the guest's own, each with a line on what is there.
-class YouPlaces extends StatelessWidget {
-  const YouPlaces({super.key, required this.state, required this.onOpen});
+class YouPlaceList extends StatelessWidget {
+  const YouPlaceList({super.key, required this.state, required this.onOpen});
 
   final YouState state;
   final ValueChanged<YouDestination> onOpen;

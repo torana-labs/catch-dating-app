@@ -245,7 +245,7 @@
       "previewIds": [
         "YouBody/You body states",
         "YouIdentity/Identity states",
-        "YouPlaces/Place rows states"
+        "YouPlaceList/Place rows states"
       ],
       "captureIds": [
         "profile_self_you"
@@ -497,7 +497,7 @@
         "currentOwner": "YouBody",
         "targetOwner": "provider-free You identity section",
         "dependencies": [
-          "catch.avatar",
+          "catch.person_avatar",
           "catch.chip",
           "catch.text"
         ],
@@ -519,11 +519,11 @@
         "status": "implemented_local",
         "layer": "section",
         "claudeComponents": [
-          "YouPlaces"
+          "YouPlaceList"
         ],
         "flutter": {
           "file": "lib/user_profile/presentation/you_body.dart",
-          "symbol": "YouPlaces"
+          "symbol": "YouPlaceList"
         },
         "currentOwner": "YouBody",
         "targetOwner": "provider-free You place rows",
@@ -538,7 +538,7 @@
         ],
         "migration": "Counts come from the plans, saved and payments listeners; each stays quiet until its listener answers.",
         "previewIds": [
-          "YouPlaces/Place rows states"
+          "YouPlaceList/Place rows states"
         ]
       },
       {
