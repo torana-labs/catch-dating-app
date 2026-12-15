@@ -37,6 +37,8 @@ const _newRootPatterns = <String>[
   // Consumer screens redrawn in place (P6, #1460) until the consumer router
   // moves into apps/consumer. Add a line when a screen is redrawn, never
   // before: a listed path must already meet every new-root rule.
+  r'lib/onboarding/presentation/setup/',
+  r'lib/onboarding/shared/setup_step_screen\.dart',
 ];
 
 final _newRoot = RegExp('^(?:${_newRootPatterns.join('|')})');
