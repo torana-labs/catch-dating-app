@@ -64,32 +64,29 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
       mutations: [ActivityController.markAllReadMutation],
       errorContext: AppErrorContext.dashboard,
     );
-    return CatchRouteScaffold(
-      topBarBuilder: (context, scrolledUnder) => CatchLegacyTopBar.route(
-        title: context.l10n.dashboardActivityScreenTitleActivity,
-        navigation: const CatchTopBarNavigation(
-          mode: CatchTopBarNavigationMode.back,
+    final markAllRead = state.showMarkAllReadAction
+        ? CatchTopBarAction(
+            label: state.markAllReadLabel(context.l10n),
+            onPressed: state.canMarkAllRead
+                ? () => unawaited(
+                    _markAllRead(
+                      uid: state.uid!,
+                      notifications: state.unreadNotifications,
+                    ),
+                  )
+                : null,
+          )
+        : null;
+    return CatchRoot(
+      child: CatchScreen(
+        key: const ValueKey<String>('activity-scroll-view'),
+        topBar: CatchTopBar(
+          variant: CatchTopBarVariant.tool,
+          title: context.l10n.dashboardActivityScreenTitleActivity,
+          back: const CatchTopBarBack(),
+          action: markAllRead,
         ),
-        emphasis: scrolledUnder
-            ? CatchTopBarEmphasis.divided
-            : CatchTopBarEmphasis.plain,
-        actions: [
-          if (state.showMarkAllReadAction)
-            CatchButton.text(
-              label: state.markAllReadLabel(context.l10n),
-              onPressed: state.canMarkAllRead
-                  ? () => unawaited(
-                      _markAllRead(
-                        uid: state.uid!,
-                        notifications: state.unreadNotifications,
-                      ),
-                    )
-                  : null,
-            ),
-        ],
-      ),
-      body: CatchRouteBody.standard(
-        child: CatchAsyncBoundary<String?>(
+        body: CatchAsyncBoundary<String?>(
           value: uidAsync,
           errorContext: AppErrorContext.auth,
           onRetry: () => ref.invalidate(uidProvider),
@@ -101,12 +98,7 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
           ),
           builder: (context, uid) {
             if (uid == null) {
-              return const CatchSectionList.responsive(
-                emptyStateOmitted: true,
-                items: [
-                  CatchSectionListItem(child: ActivitySignedOutEmptyState()),
-                ],
-              );
+              return const CatchPageBody(child: ActivitySignedOutEmptyState());
             }
             return CatchAsyncBoundary<List<ActivityNotification>>(
               value:
@@ -284,13 +276,12 @@ class ActivityScreenSkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const CatchSectionList.responsive(
-      emptyStateOmitted: true,
-      items: [CatchSectionListItem(child: ActivitySectionSkeleton())],
-    );
+    return const CatchPageBody(child: ActivitySectionSkeleton());
   }
 }
 
+/// Activity's rows: the safety notices from the team first, when there are
+/// any, then the guest's activity by day.
 class ActivityScreenBody extends StatelessWidget {
   const ActivityScreenBody({
     super.key,
@@ -305,7 +296,7 @@ class ActivityScreenBody extends StatelessWidget {
   final VoidCallback? onRetry;
   final ValueChanged<String> onOpenRoute;
 
-  /// Safety notices from Catch, newest first; none hides the section.
+  /// Safety notices from the team, newest first; none hides the section.
   final List<SafetyNotice> notices;
 
   /// Appeals the decision a notice is about; null hides Appeal.
@@ -318,52 +309,46 @@ class ActivityScreenBody extends StatelessWidget {
       Localizations.localeOf(context).toLanguageTag(),
     );
     final appeal = onAppeal;
-    return CatchSectionList.responsive(
-      emptyStateOmitted: true,
-      items: [
-        if (notices.isNotEmpty)
-          CatchSectionListItem(
-            child: CatchSection.divided(
+    return CatchPageBody(
+      child: CatchStack(
+        gap: CatchStackGap.section,
+        children: [
+          if (notices.isNotEmpty)
+            CatchSection(
               key: const ValueKey<String>('activity-safety-notices'),
               title: l10n.dashboardActivityFromCatch,
               children: [
                 for (final notice in notices)
-                  CatchStack(
+                  CatchIndexRow(
                     key: ValueKey<String>(
                       'activity-safety-notice-${notice.id}',
                     ),
-                    gap: CatchStackGap.g4,
-                    align: CatchStackAlign.start,
-                    children: [
-                      CatchIndexRow(
-                        title: notice.title,
-                        titleMaxLines: 2,
-                        body: notice.body,
-                        meta: switch (notice.createdAt) {
-                          final createdAt? => dates.format(createdAt),
-                          null => null,
-                        },
-                        onTap: null,
-                      ),
-                      if (notice.canAppeal && appeal != null)
-                        CatchButton(
-                          label: l10n.dashboardActivityAppeal,
-                          variant: CatchButtonVariant.quiet,
-                          onPressed: () => appeal(notice),
-                        ),
-                    ],
+                    icon: CatchIcons.info,
+                    iconTone: CatchIndexRowTone.warning,
+                    title: notice.title,
+                    titleMaxLines: 2,
+                    body: notice.body,
+                    meta: switch (notice.createdAt) {
+                      final createdAt? => dates.format(createdAt),
+                      null => null,
+                    },
+                    action: notice.canAppeal && appeal != null
+                        ? CatchIndexRowAction(
+                            label: l10n.dashboardActivityAppeal,
+                            onPressed: () => appeal(notice),
+                          )
+                        : null,
+                    onTap: null,
                   ),
               ],
             ),
-          ),
-        CatchSectionListItem(
-          child: ActivitySection.fromState(
+          ActivitySection.fromState(
             state: state,
             onRetry: onRetry,
             onOpenRoute: onOpenRoute,
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

@@ -57,12 +57,14 @@ final class DashboardNowProvider
 
 String _$dashboardNowHash() => r'493043b093160e1d5eeea1c587a86355fdba7532';
 
-/// Combines signed-up and attended events into the live-layer home model.
+/// Combines the guest's bookings, attended events and discovery reads into
+/// the time-axis Home model.
 
 @ProviderFor(dashboardFullViewModel)
 final dashboardFullViewModelProvider = DashboardFullViewModelFamily._();
 
-/// Combines signed-up and attended events into the live-layer home model.
+/// Combines the guest's bookings, attended events and discovery reads into
+/// the time-axis Home model.
 
 final class DashboardFullViewModelProvider
     extends
@@ -72,7 +74,8 @@ final class DashboardFullViewModelProvider
           DashboardFullViewModel
         >
     with $Provider<DashboardFullViewModel> {
-  /// Combines signed-up and attended events into the live-layer home model.
+  /// Combines the guest's bookings, attended events and discovery reads into
+  /// the time-axis Home model.
   DashboardFullViewModelProvider._({
     required DashboardFullViewModelFamily super.from,
     required ({
@@ -146,9 +149,10 @@ final class DashboardFullViewModelProvider
 }
 
 String _$dashboardFullViewModelHash() =>
-    r'bbe47dd33f80f12cb8a3abf76cb68df4ad89b685';
+    r'6217932d91b86be5128201cefff8f7f983609332';
 
-/// Combines signed-up and attended events into the live-layer home model.
+/// Combines the guest's bookings, attended events and discovery reads into
+/// the time-axis Home model.
 
 final class DashboardFullViewModelFamily extends $Family
     with
@@ -170,7 +174,8 @@ final class DashboardFullViewModelFamily extends $Family
         isAutoDispose: true,
       );
 
-  /// Combines signed-up and attended events into the live-layer home model.
+  /// Combines the guest's bookings, attended events and discovery reads into
+  /// the time-axis Home model.
 
   DashboardFullViewModelProvider call({
     required List<GuestEventCard> signedUpEvents,
@@ -193,18 +198,18 @@ final class DashboardFullViewModelFamily extends $Family
 
 /// Builds the route-level state for Dashboard Home.
 ///
-/// The route widget should only switch over this state and compose the selected
-/// sections; provider waves, retry targets, header copy, and empty/full
-/// selection live here.
+/// The route widget only switches over this state and composes the body;
+/// provider waves, retry targets, header copy, and empty/full selection live
+/// here.
 
 @ProviderFor(dashboardHomeScreenState)
 final dashboardHomeScreenStateProvider = DashboardHomeScreenStateProvider._();
 
 /// Builds the route-level state for Dashboard Home.
 ///
-/// The route widget should only switch over this state and compose the selected
-/// sections; provider waves, retry targets, header copy, and empty/full
-/// selection live here.
+/// The route widget only switches over this state and composes the body;
+/// provider waves, retry targets, header copy, and empty/full selection live
+/// here.
 
 final class DashboardHomeScreenStateProvider
     extends
@@ -216,9 +221,9 @@ final class DashboardHomeScreenStateProvider
     with $Provider<DashboardHomeScreenState> {
   /// Builds the route-level state for Dashboard Home.
   ///
-  /// The route widget should only switch over this state and compose the selected
-  /// sections; provider waves, retry targets, header copy, and empty/full
-  /// selection live here.
+  /// The route widget only switches over this state and composes the body;
+  /// provider waves, retry targets, header copy, and empty/full selection live
+  /// here.
   DashboardHomeScreenStateProvider._()
     : super(
         from: null,

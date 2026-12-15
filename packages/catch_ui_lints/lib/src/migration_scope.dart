@@ -47,6 +47,12 @@ const _newRootPatterns = <String>[
   r'lib/user_profile/presentation/profile_screen\.dart',
   r'lib/user_profile/presentation/profile_edit_screen\.dart',
   r'lib/user_profile/presentation/you_',
+  r'lib/dashboard/presentation/activity_screen\.dart',
+  r'lib/dashboard/presentation/dashboard_home_body\.dart',
+  r'lib/dashboard/presentation/dashboard_screen\.dart',
+  r'lib/dashboard/presentation/widgets/activity_section\.dart',
+  r'lib/dashboard/presentation/your_plans_body\.dart',
+  r'lib/dashboard/presentation/your_plans_screen\.dart',
 ];
 
 final _newRoot = RegExp('^(?:${_newRootPatterns.join('|')})');

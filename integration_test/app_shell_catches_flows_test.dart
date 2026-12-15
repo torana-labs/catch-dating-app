@@ -5,6 +5,7 @@ import 'package:catch_test_support/events_test_helpers.dart' as event_helpers;
 import 'package:catch_test_support/organizers_test_helpers.dart'
     as organizer_helpers;
 import 'package:catch_test_support/profile_readiness_fixtures.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'support/app_shell_test_binding.dart';
@@ -38,7 +39,11 @@ void main() {
       ),
     );
 
-    await tester.tap(find.text('See who you met'));
+    final stayInTouch = find.byKey(
+      ValueKey<String>('dashboard-home-window-${attendedRun.id}'),
+    );
+    await tester.ensureVisible(stayInTouch);
+    await tester.tap(stayInTouch);
     await pumpAppShellFrames(tester);
 
     expect(find.text('How was it?'), findsOneWidget);
@@ -80,7 +85,11 @@ void main() {
       ),
     );
 
-    await tester.tap(find.text('See who you met'));
+    final stayInTouch = find.byKey(
+      ValueKey<String>('dashboard-home-window-${attendedRun.id}'),
+    );
+    await tester.ensureVisible(stayInTouch);
+    await tester.tap(stayInTouch);
     await pumpAppShellFrames(tester);
 
     final row = find.byKey(SwipeKeys.afterEventPerson(candidate.uid));
