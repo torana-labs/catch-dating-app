@@ -1,6 +1,9 @@
 {
   "routeId": "formProfileReviewScreen",
-  "status": "planned",
+  "status": "captured",
   "priority": "P2",
-  "reason": "Profile claim has synthetic production-widget review and protected-photo captures; canonical marketing capture registration remains planned."
+  "captureIds": [
+    "form_profile_review"
+  ],
+  "reason": "The review of one form is captured with synthetic answers; photo review stays covered by the widget test."
 }

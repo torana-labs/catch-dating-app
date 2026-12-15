@@ -22228,21 +22228,21 @@
   "@youProfileTitle": {"description": "Title of the pushed profile editing screen.", "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.profile_screen"},
   "youBack": "Back",
   "@youBack": {"description": "Back button label on screens pushed from the You tab.", "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.profile_screen"},
-  "formProfilesTitle": "Forms & private cards",
+  "formProfilesTitle": "Your forms",
   "@formProfilesTitle": {
     "description": "Participant form profile review copy.",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "user_profile.presentation.form_profiles"
   },
-  "formProfilesDescription": "Your form details, grouped by organizer. Review unclaimed submissions and manage the answers saved to each private card. Other organizers cannot see these cards.",
-  "@formProfilesDescription": {
+  "formProfilesPrivacyNote": "Each organiser sees only the answers you sent them. Your private cards stay with you, and other organisers can’t see them.",
+  "@formProfilesPrivacyNote": {
     "description": "Participant form profile review copy.",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "user_profile.presentation.form_profiles"
   },
-  "formProfilesEmptyTitle": "No form profiles yet",
+  "formProfilesEmptyTitle": "No forms yet",
   "@formProfilesEmptyTitle": {
     "description": "Participant form profile review copy.",
     "x-audience": "consumer",
@@ -22270,7 +22270,7 @@
     "x-owner": "product",
     "x-surface": "user_profile.presentation.form_profiles"
   },
-  "formProfileReviewTitle": "Review your profile",
+  "formProfileReviewTitle": "Your answers",
   "@formProfileReviewTitle": {
     "description": "Participant form profile review copy.",
     "x-audience": "consumer",
@@ -23014,14 +23014,29 @@
     "x-surface": "chats.presentation.event_profile",
     "x-audience": "shared"
   },
-  "formProfilesUnclaimed": "Not claimed · Review before using in Outmore",
-  "@formProfilesUnclaimed": {
-    "description": "Participant profile structure and private organizer-card copy.",
+  "formProfilesToReview": "To review",
+  "@formProfilesToReview": {
+    "description": "Your forms list copy.",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "user_profile.presentation.form_profiles"
   },
-  "formProfilesNoCardAnswers": "Reviewed · No answers saved to a private card",
+  "formProfilesRowSubtitle": "{organizer} · sent {date}",
+  "@formProfilesRowSubtitle": {
+    "description": "Your forms list copy.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "user_profile.presentation.form_profiles",
+    "placeholders": {
+      "organizer": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "formProfilesNoCardAnswers": "No answers on your private card",
   "@formProfilesNoCardAnswers": {
     "description": "Participant profile structure and private organizer-card copy.",
     "x-audience": "consumer",
