@@ -320,4 +320,10 @@ class _TestAttendeeEventShareActions implements AttendeeEventShareActions {
     label: label,
     source: 'consumer_app',
   );
+
+  @override
+  Future<void> recordShareIntent({
+    required String eventId,
+    required String inviteLinkId,
+  }) async {}
 }

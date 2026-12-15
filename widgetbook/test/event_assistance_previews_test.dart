@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/event_rehearsal/presentation/widgets/event_rehearsal_staff_edit_section.dart';
+import 'package:catch_dating_app/event_rehearsal/presentation/event_rehearsal_staff_edit_section.dart';
 import 'package:catch_dating_app/event_success/presentation/event_assistance_group_roster_section.dart';
 import 'package:catch_dating_app/event_success/presentation/event_assistance_membership_section.dart';
 import 'package:catch_dating_app/event_success/presentation/event_assistance_visit_section.dart';

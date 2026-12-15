@@ -5,7 +5,7 @@ import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'catalog/screen_capture_catalog.dart';
+import 'host/host_capture_catalog.dart';
 import 'support/capture_device.dart';
 import 'support/capture_pump.dart';
 

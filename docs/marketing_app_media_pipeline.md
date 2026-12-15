@@ -244,7 +244,9 @@ than as a define, so they share one compiled test. It holds:
   and pinned toolchain configuration;
 - every file under `packages/catch_tokens/lib` and `packages/platform/lib/theme`,
   because tokens and the theme style every screen, mostly through constants;
-- the capture's entry file, `test/ui_captures/catalog/entries/<catalog id>.dart`;
+- the capture's entry file, `entries/<catalog id>.dart` in its catalog half
+  (`test/ui_captures/catalog/` for guest and shared-page captures,
+  `test/ui_captures/host/` for Host captures);
 - every Dart file with an executed line in that render, except the catalog
   index. Lines of a `const` constructor declaration (head, asserts,
   initializer list) do not count: the JIT evaluates those when it compiles
@@ -283,7 +285,8 @@ executes and the second is not named by an executed file that imports it (a
 multi-hop const chain), is not in the list, so changing it does not stale the
 capture. The weekly compare-only render reports any drift this causes.
 
-The catalog index, `screen_capture_catalog.dart`, is not an input. It lists
+The catalog index (`screen_capture_catalog.dart`, or `host_capture_catalog.dart`
+for Host captures) is not an input. It lists
 the review-only captures and maps each marketing id to its entry file in
 `marketingScreenCaptures`, which the runner reads lazily, so a marketing
 render never evaluates another capture's fixtures. Because the index is not
@@ -475,13 +478,17 @@ media pipeline, not approval of a product availability claim.
 ## Rendering And Review
 
 The implemented exporter maps manifest fixture keys to production screen builders
-in `test/ui_captures/catalog/entries/` (one file per marketing capture, named by
-catalog id); review-only captures stay in
-`test/ui_captures/catalog/screen_capture_catalog.dart`. To add a marketing
-capture, add its entry file, import it in the index and map its id in
-`marketingScreenCaptures`. The export-only
-`capture_runner_test.dart` renders those widgets using synthetic fixtures; it
-does not compare or update golden baselines.
+in `entries/` (one file per marketing capture, named by catalog id). The
+catalog has two halves: guest and shared-page captures in
+`test/ui_captures/catalog/`, and Host captures in `test/ui_captures/host/`.
+Review-only captures stay in each half's index,
+`screen_capture_catalog.dart` or `host_capture_catalog.dart`. To add a
+marketing capture, add its entry file to the half whose code it renders,
+import it in that half's index and map its id in `marketingScreenCaptures`.
+The export-only runner tests (`capture_runner_test.dart` and
+`host/host_capture_runner_test.dart`) render those widgets using synthetic
+fixtures; they do not compare or update golden baselines. `run_captures.mjs`
+picks the runner whose half declares each id.
 
 ```sh
 node tool/marketing/export_app_screenshots.mjs --list

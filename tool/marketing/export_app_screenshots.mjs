@@ -6,7 +6,7 @@ import {spawnSync} from "node:child_process";
 import {fromRepo, repoRoot} from "../lib/repo_paths.mjs";
 import {extractCallBlocks} from "../lib/dart_call_blocks.mjs";
 import {captureDeviceIds, deviceFrameSpec, isFragmentCaptureDevice, isFramedCaptureDevice} from "./lib/capture_devices.mjs";
-import {captureCatalogIndex, captureEntryPath, readCaptureCatalogFiles} from "../ui_capture/lib/capture_catalog_sources.mjs";
+import {captureCatalogOf, captureEntryPath, readCaptureCatalogFiles} from "../ui_capture/lib/capture_catalog_sources.mjs";
 
 const manifestPath = fromRepo("tool/marketing/capture_manifest.json");
 const designContextPath = fromRepo("tool/marketing/app_screenshots_design_context.json");
@@ -377,10 +377,11 @@ function validateEntryPlacement(capture, entry, catalog) {
   const declared = catalog.filter(other => other.file === expected);
   if (declared.length !== 1) errors.push(`${capture.id}: ${expected} must declare exactly one ScreenCaptureEntry.`);
   const variable = catalog.sources.get(expected).match(/^final\s+([A-Za-z_][A-Za-z0-9_]*)\s*=\s*ScreenCaptureEntry\(/mu)?.[1];
-  const index = catalog.sources.get(captureCatalogIndex);
+  const indexPath = captureCatalogOf(expected).index;
+  const index = catalog.sources.get(indexPath) ?? "";
   const mapping = new RegExp(`^\\s*'${entry.id}':\\s*\\(\\)\\s*=>\\s*${variable}\\s*,`, "mu");
   if (!variable || !mapping.test(index) || !index.includes(`import 'entries/${entry.id}.dart';`)) {
-    errors.push(`${capture.id}: ${captureCatalogIndex} marketingScreenCaptures must map '${entry.id}' to the entry declared in ${expected}.`);
+    errors.push(`${capture.id}: ${indexPath} marketingScreenCaptures must map '${entry.id}' to the entry declared in ${expected}.`);
   }
   return errors;
 }

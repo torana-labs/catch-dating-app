@@ -9,7 +9,7 @@ import 'package:catch_dating_app/event_rehearsal/presentation/event_rehearsal_as
 import 'package:catch_dating_app/event_rehearsal/presentation/event_rehearsal_assistance_view_model.dart';
 import 'package:catch_dating_app/event_rehearsal/presentation/event_rehearsal_movement_view_model.dart';
 import 'package:catch_dating_app/event_rehearsal/presentation/event_rehearsal_settings_controller.dart';
-import 'package:catch_dating_app/event_rehearsal/presentation/widgets/event_rehearsal_settings_sheet.dart';
+import 'package:catch_dating_app/event_rehearsal/presentation/event_rehearsal_settings_sheet.dart';
 import 'package:catch_dating_app/event_success/event_success.dart'
     show chooseRuntimeTime;
 import 'package:catch_dating_app/hosts/events/rehearsal_late_join_form.dart';
