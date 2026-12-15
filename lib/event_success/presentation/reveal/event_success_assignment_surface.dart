@@ -1,7 +1,7 @@
-import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 
+/// An unlocked assignment: its badge above the rows in one tile.
 class EventSuccessAssignmentSurface extends StatelessWidget {
   const EventSuccessAssignmentSurface({
     super.key,
@@ -14,34 +14,19 @@ class EventSuccessAssignmentSurface extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = CatchTokens.of(context);
-    return CatchLegacySurface(
-      padding: CatchInsets.contentDense,
-      radius: CatchRadius.sm,
-      backgroundColor: t.success.withValues(
-        alpha: CatchOpacity.revealGradientStart,
-      ),
-      borderSpec: CatchBorder.resolve(
-        t,
-        CatchBorderRole.boundary,
-        color: t.success.withValues(alpha: CatchOpacity.subtleBorder),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+    return CatchSurface(
+      padding: CatchSurfacePadding.md,
+      child: CatchStack(
+        align: CatchStackAlign.start,
         children: [
           CatchBadge(
             label: title,
             tone: CatchBadgeTone.success,
             icon: CatchIcons.magic,
           ),
-          gapH10,
           child,
         ],
       ),
     );
   }
 }
-
-const EdgeInsets eventSuccessRevealAssignmentRowGap = EdgeInsets.only(
-  bottom: CatchSpacing.s2,
-);

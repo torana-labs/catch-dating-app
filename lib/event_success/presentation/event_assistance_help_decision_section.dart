@@ -8,7 +8,7 @@ import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 
 enum EventAssistanceHelpPhase {
   ready,
@@ -108,168 +108,187 @@ class _EventAssistanceHelpDecisionSectionState
     final currentOwner = row.assignment is AssistanceCaseAssigned
         ? (row.assignment! as AssistanceCaseAssigned).managerUid
         : null;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+    return CatchStack(
+      gap: CatchStackGap.g16,
       children: [
-        CatchLegacyText(
-          row.displayName ?? l10n.eventAssistanceHelpUnknownGuest,
-          variant: CatchLegacyTextVariant.titleL,
-        ),
-        gapH8,
-        CatchLegacyText(
-          helpCategoryLabel(l10n, row.category),
-          variant: CatchLegacyTextVariant.supporting,
-        ),
-        CatchLegacyText(
-          helpReceivedLabel(context, row.receivedAt),
-          variant: CatchLegacyTextVariant.supporting,
-        ),
-        if (row.assignment != null)
-          CatchLegacyText(
-            helpAssignmentLabel(l10n, row.assignment!, options),
-            variant: CatchLegacyTextVariant.supporting,
-          ),
-        if (row.resolution != null)
-          CatchLegacyText(
-            row.resolution == AssistanceCaseResolutionOutcome.resolved
-                ? l10n.eventAssistanceHelpResolved
-                : l10n.eventAssistanceHelpDeclined,
-            variant: CatchLegacyTextVariant.supporting,
-          ),
-        if (widget.contextMessage != null) ...[
-          gapH8,
-          CatchLegacyText(
-            widget.contextMessage!,
-            variant: CatchLegacyTextVariant.supporting,
-          ),
-        ],
-        gapH12,
-        if (ready && _action == null) ...[
-          for (final action in _HelpAction.values)
-            if (action != _HelpAction.take ||
-                currentOwner != widget.actorUid) ...[
-              CatchButton(
-                key: ValueKey('help.choose.${action.name}'),
-                label: label(action),
-                variant: CatchButtonVariant.secondary,
-                onPressed: widget.onDecide == null
-                    ? null
-                    : () => setState(() => _action = action),
-              ),
-              gapH8,
-            ],
-        ] else if (ready) ...[
-          CatchLegacyText(switch (_action!) {
-            _HelpAction.take => l10n.eventAssistanceHelpTakeBody,
-            _HelpAction.transfer => l10n.eventAssistanceHelpTransferBody,
-            _HelpAction.resolve => l10n.eventAssistanceHelpResolveBody,
-            _HelpAction.decline => l10n.eventAssistanceHelpDeclineBody,
-          }, variant: CatchLegacyTextVariant.supporting),
-          if (_action == _HelpAction.transfer) ...[
-            gapH12,
-            if (named.isNotEmpty)
-              CatchFieldLanes.single(
-                child: CatchField<String>.select(
-                  key: const ValueKey('help.manager'),
-                  copy: catchFieldCopy(l10n),
-                  title: l10n.eventAssistanceHelpHost,
-                  contract: CatchContractConstraints
-                      .resolveEventAssistanceCaseCallablePayloadCommandPayloadOwner,
-                  values: named.map((m) => m.uid).toList(),
-                  value: selected?.uid,
-                  itemLabelBuilder: (id) =>
-                      named.singleWhere((m) => m.uid == id).displayName!,
-                  onChanged: (id) => setState(() => _managerUid = id),
-                ),
-              )
-            else
-              CatchLegacyText(
-                l10n.eventAssistanceHelpNoHosts,
-                variant: CatchLegacyTextVariant.supporting,
-              ),
-            if (named.length != candidates.length)
-              CatchLegacyText(
-                l10n.eventAssistanceHelpUnnamedHosts,
-                variant: CatchLegacyTextVariant.supporting,
-              ),
-          ],
-          gapH12,
-          CatchButton(
-            key: const ValueKey('help.confirm'),
-            label: l10n.eventAssistanceHelpConfirm,
-            onPressed: decision == null || widget.onDecide == null
-                ? null
-                : () => widget.onDecide!(decision),
-          ),
-          gapH8,
-          CatchButton(
-            label: l10n.eventAssistanceHelpChooseAgain,
-            variant: CatchButtonVariant.quiet,
-            onPressed: () => setState(_clear),
-          ),
-        ] else ...[
-          CatchLegacyText(switch (widget.phase) {
-            EventAssistanceHelpPhase.submitting =>
-              l10n.eventAssistanceHelpSaving,
-            EventAssistanceHelpPhase.retryRequired =>
-              l10n.eventAssistanceHelpUnconfirmed,
-            EventAssistanceHelpPhase.refreshRequired =>
-              l10n.eventAssistanceHelpChanged,
-            EventAssistanceHelpPhase.saved => l10n.eventAssistanceHelpSaved,
-            EventAssistanceHelpPhase.readOnly =>
-              row.assignment != null
-                  ? row.resolution != null
-                        ? l10n.eventAssistanceHelpHandled
-                        : l10n.eventAssistanceHelpReadOnly
-                  : row.sourceChanged
-                  ? l10n.eventAssistanceHelpSourceChanged
-                  : l10n.eventAssistanceHelpLegacy,
-            EventAssistanceHelpPhase.ready => '',
-          }, variant: CatchLegacyTextVariant.supporting),
-          if (widget.submittedDecision case final choice?) ...[
-            gapH8,
-            CatchLegacyText(
-              l10n.eventAssistanceHelpSelected(
-                action: switch (choice) {
-                  AssistanceCaseResolve() => l10n.eventAssistanceHelpResolve,
-                  AssistanceCaseDecline() => l10n.eventAssistanceHelpDecline,
-                  AssistanceCaseTransfer(:final managerUid) =>
-                    l10n.eventAssistanceHelpTransferValue(
-                      name: managerUid == widget.actorUid
-                          ? l10n.eventAssistanceGroupYou
-                          : helpManagerName(l10n, options, managerUid),
-                    ),
-                },
-              ),
-              variant: CatchLegacyTextVariant.supporting,
+        CatchStack(
+          gap: CatchStackGap.g4,
+          children: [
+            CatchText(
+              row.displayName ?? l10n.eventAssistanceHelpUnknownGuest,
+              variant: CatchTextVariant.titleBar,
             ),
+            CatchText(
+              helpCategoryLabel(l10n, row.category),
+              variant: CatchTextVariant.bodySmall,
+              tone: CatchTextTone.secondary,
+            ),
+            CatchText(
+              helpReceivedLabel(context, row.receivedAt),
+              variant: CatchTextVariant.bodySmall,
+              tone: CatchTextTone.secondary,
+            ),
+            if (row.assignment != null)
+              CatchText(
+                helpAssignmentLabel(l10n, row.assignment!, options),
+                variant: CatchTextVariant.bodySmall,
+                tone: CatchTextTone.secondary,
+              ),
+            if (row.resolution != null)
+              CatchText(
+                row.resolution == AssistanceCaseResolutionOutcome.resolved
+                    ? l10n.eventAssistanceHelpResolved
+                    : l10n.eventAssistanceHelpDeclined,
+                variant: CatchTextVariant.bodySmall,
+                tone: CatchTextTone.secondary,
+              ),
           ],
-        ],
-        if (widget.error != null) ...[
-          gapH12,
-          CatchLocalizedErrorBanner(widget.error!),
-        ],
-        if (widget.phase == EventAssistanceHelpPhase.retryRequired) ...[
-          gapH12,
+        ),
+        if (widget.contextMessage != null)
+          CatchText(
+            widget.contextMessage!,
+            variant: CatchTextVariant.bodySmall,
+            tone: CatchTextTone.secondary,
+          ),
+        if (ready && _action == null)
+          CatchStack(
+            gap: CatchStackGap.g8,
+            children: [
+              for (final action in _HelpAction.values)
+                if (action != _HelpAction.take ||
+                    currentOwner != widget.actorUid)
+                  CatchButton(
+                    key: ValueKey('help.choose.${action.name}'),
+                    label: label(action),
+                    variant: CatchButtonVariant.secondary,
+                    fullWidth: true,
+                    onPressed: widget.onDecide == null
+                        ? null
+                        : () => setState(() => _action = action),
+                  ),
+            ],
+          )
+        else if (ready)
+          CatchStack(
+            children: [
+              CatchText(switch (_action!) {
+                _HelpAction.take => l10n.eventAssistanceHelpTakeBody,
+                _HelpAction.transfer => l10n.eventAssistanceHelpTransferBody,
+                _HelpAction.resolve => l10n.eventAssistanceHelpResolveBody,
+                _HelpAction.decline => l10n.eventAssistanceHelpDeclineBody,
+              }),
+              if (_action == _HelpAction.transfer) ...[
+                if (named.isNotEmpty)
+                  CatchFieldLanes.single(
+                    child: CatchField<String>.select(
+                      key: const ValueKey('help.manager'),
+                      copy: catchFieldCopy(l10n),
+                      title: l10n.eventAssistanceHelpHost,
+                      contract: CatchContractConstraints
+                          .resolveEventAssistanceCaseCallablePayloadCommandPayloadOwner,
+                      values: named.map((m) => m.uid).toList(),
+                      value: selected?.uid,
+                      itemLabelBuilder: (id) =>
+                          named.singleWhere((m) => m.uid == id).displayName!,
+                      onChanged: (id) => setState(() => _managerUid = id),
+                    ),
+                  )
+                else
+                  CatchText(
+                    l10n.eventAssistanceHelpNoHosts,
+                    variant: CatchTextVariant.bodySmall,
+                    tone: CatchTextTone.secondary,
+                  ),
+                if (named.length != candidates.length)
+                  CatchText(
+                    l10n.eventAssistanceHelpUnnamedHosts,
+                    variant: CatchTextVariant.bodySmall,
+                    tone: CatchTextTone.secondary,
+                  ),
+              ],
+              CatchStack(
+                gap: CatchStackGap.g8,
+                children: [
+                  CatchButton(
+                    key: const ValueKey('help.confirm'),
+                    label: l10n.eventAssistanceHelpConfirm,
+                    fullWidth: true,
+                    onPressed: decision == null || widget.onDecide == null
+                        ? null
+                        : () => widget.onDecide!(decision),
+                  ),
+                  CatchButton(
+                    label: l10n.eventAssistanceHelpChooseAgain,
+                    variant: CatchButtonVariant.quiet,
+                    fullWidth: true,
+                    onPressed: () => setState(_clear),
+                  ),
+                ],
+              ),
+            ],
+          )
+        else
+          CatchStack(
+            gap: CatchStackGap.g8,
+            children: [
+              CatchText(switch (widget.phase) {
+                EventAssistanceHelpPhase.submitting =>
+                  l10n.eventAssistanceHelpSaving,
+                EventAssistanceHelpPhase.retryRequired =>
+                  l10n.eventAssistanceHelpUnconfirmed,
+                EventAssistanceHelpPhase.refreshRequired =>
+                  l10n.eventAssistanceHelpChanged,
+                EventAssistanceHelpPhase.saved => l10n.eventAssistanceHelpSaved,
+                EventAssistanceHelpPhase.readOnly =>
+                  row.assignment != null
+                      ? row.resolution != null
+                            ? l10n.eventAssistanceHelpHandled
+                            : l10n.eventAssistanceHelpReadOnly
+                      : row.sourceChanged
+                      ? l10n.eventAssistanceHelpSourceChanged
+                      : l10n.eventAssistanceHelpLegacy,
+                EventAssistanceHelpPhase.ready => '',
+              }),
+              if (widget.submittedDecision case final choice?)
+                CatchText(
+                  l10n.eventAssistanceHelpSelected(
+                    action: switch (choice) {
+                      AssistanceCaseResolve() =>
+                        l10n.eventAssistanceHelpResolve,
+                      AssistanceCaseDecline() =>
+                        l10n.eventAssistanceHelpDecline,
+                      AssistanceCaseTransfer(:final managerUid) =>
+                        l10n.eventAssistanceHelpTransferValue(
+                          name: managerUid == widget.actorUid
+                              ? l10n.eventAssistanceGroupYou
+                              : helpManagerName(l10n, options, managerUid),
+                        ),
+                    },
+                  ),
+                  variant: CatchTextVariant.bodySmall,
+                  tone: CatchTextTone.secondary,
+                ),
+            ],
+          ),
+        if (widget.error != null) CatchLocalizedErrorBanner(widget.error!),
+        if (widget.phase == EventAssistanceHelpPhase.retryRequired)
           CatchButton(
             label: l10n.eventAssistanceHelpRetry,
+            fullWidth: true,
             onPressed: widget.onRetry,
           ),
-        ],
         if (widget.phase == EventAssistanceHelpPhase.refreshRequired ||
-            ready && _action == _HelpAction.transfer && named.isEmpty) ...[
-          gapH12,
+            ready && _action == _HelpAction.transfer && named.isEmpty)
           CatchButton(
             label: l10n.eventAssistanceHelpReload,
             variant: CatchButtonVariant.secondary,
+            fullWidth: true,
             onPressed: widget.onReload,
           ),
-        ],
-        gapH12,
         CatchButton(
           label: l10n.eventAssistanceVisitDone,
           variant: CatchButtonVariant.quiet,
+          fullWidth: true,
           status: busy ? CatchButtonStatus.loading : CatchButtonStatus.idle,
           onPressed: busy ? null : widget.onDone,
         ),

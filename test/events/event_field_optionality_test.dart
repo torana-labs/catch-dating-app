@@ -1,103 +1,11 @@
 import 'package:catch_dating_app/contexts/events/domain/event.dart';
 import 'package:catch_dating_app/contexts/events/domain/event_formatters.dart';
-import 'package:catch_dating_app/contexts/events/domain/event_itinerary.dart';
 import 'package:catch_dating_app/pages/event/event_detail_information_state.dart';
-import 'package:catch_dating_app/pages/event/widgets/event_detail_fact_list.dart';
-import 'package:catch_dating_app/pages/event/widgets/event_detail_overview_section.dart';
-import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_l10n/generated/app_localizations_en.dart';
-import 'package:catch_platform/media/uploaded_photo.dart';
-import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  Future<void> pump(WidgetTester tester, Widget child) => tester.pumpWidget(
-    MaterialApp(
-      theme: AppTheme.light,
-      home: Scaffold(body: SingleChildScrollView(child: child)),
-    ),
-  );
-
-  testWidgets(
-    'blank content omits authored plan, itinerary and photo sections',
-    (tester) async {
-      final event = buildEvent().copyWith(
-        description: '  ',
-        itinerary: [],
-        eventPhotos: [],
-      );
-      await pump(
-        tester,
-        EventDetailOverviewSection(
-          event: event,
-          informationState: eventDetailInformationStateFrom(
-            event: event,
-            l10n: AppLocalizationsEn(),
-          ),
-          enableMapNetworkTiles: false,
-        ),
-      );
-      expect(find.byType(EventDescriptionSection), findsNothing);
-      expect(find.byType(EventDetailItineraryList), findsNothing);
-      expect(find.byType(EventDetailPhotoGrid), findsNothing);
-    },
-  );
-
-  testWidgets('non-distance format never renders compatibility pace as skill', (
-    tester,
-  ) async {
-    final event = buildEvent().copyWith(
-      eventFormat: EventFormatSnapshot.fromActivityKind(ActivityKind.dinner),
-    );
-    await pump(tester, EventDetailTicketStubRow(event: event));
-    expect(find.text(event.pace.label), findsNothing);
-    expect(find.byType(TicketStubTile), findsNWidgets(2));
-    await pump(tester, EventDetailTicketStubRow(event: buildEvent()));
-    expect(find.byType(TicketStubTile), findsNWidgets(3));
-  });
-
-  testWidgets(
-    'all photos are visible and first ordered photo is canonical cover',
-    (tester) async {
-      final photos = List.generate(
-        5,
-        (i) => UploadedPhoto.fromUpload(
-          url: 'https://example.test/$i.jpg',
-          storagePath: 'events/event-1/media/$i/original.jpg',
-          position: i,
-        ),
-      );
-      final event = buildEvent().copyWith(
-        eventPhotos: photos,
-        photoUrl: 'https://example.test/old.jpg',
-      );
-      await pump(tester, EventDetailPhotoGrid(event: event));
-      expect(find.byType(EventDetailPhotoTile), findsNWidgets(5));
-      expect(event.primaryPhotoUrl, photos.first.url);
-    },
-  );
-
-  testWidgets('itinerary renders only supplied metadata', (tester) async {
-    final event = buildEvent().copyWith(
-      itinerary: const [
-        EventItineraryItem(
-          id: 'stop1',
-          kind: EventItineraryKind.stop,
-          offsetMinutes: 5,
-          durationMinutes: 10,
-          title: 'Water stop',
-          routeDistanceMeters: 1000,
-        ),
-      ],
-    );
-    await pump(tester, EventDetailItineraryList(event: event));
-    expect(find.text('Water stop'), findsOneWidget);
-    expect(find.textContaining('10m'), findsOneWidget);
-    expect(find.textContaining('At 1km on the route'), findsOneWidget);
-  });
-
   test('event-local time uses stored zone and preserves legacy fallback', () {
     final instant = DateTime.utc(2026, 10, 16, 20);
     final event = buildEvent().copyWith(

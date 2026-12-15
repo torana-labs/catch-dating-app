@@ -145,15 +145,15 @@ class _EventSuccessRoomMapState extends State<EventSuccessRoomMap> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                CatchLegacyText(
+                CatchText(
                   context.l10n.eventSuccessRoomMapTitle,
-                  variant: CatchLegacyTextVariant.sectionTitle,
+                  variant: CatchTextVariant.titleBar,
                 ),
                 gapH4,
-                CatchLegacyText(
+                CatchText(
                   context.l10n.eventSuccessRoomMapSubtitle,
-                  variant: CatchLegacyTextVariant.supporting,
-                  color: CatchTokens.of(context).ink2,
+                  variant: CatchTextVariant.bodySmall,
+                  tone: CatchTextTone.secondary,
                 ),
               ],
             ),
@@ -236,10 +236,10 @@ class _EventSuccessRoomMapState extends State<EventSuccessRoomMap> {
             ],
           ),
           if (canDrag)
-            CatchLegacyText(
+            CatchText(
               context.l10n.eventSuccessRoomMapDragHint,
-              variant: CatchLegacyTextVariant.supporting,
-              color: CatchTokens.of(context).ink2,
+              variant: CatchTextVariant.bodySmall,
+              tone: CatchTextTone.secondary,
             ),
         ],
       ],
@@ -500,10 +500,10 @@ class _EventSuccessSelectedPlacementCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              CatchLegacyText(
+              CatchText(
                 profile?.name ?? assignment.displayTitle,
-                variant: CatchLegacyTextVariant.titleL,
-                color: t.ink,
+                variant: CatchTextVariant.titleBar,
+                tone: CatchTextTone.primary,
               ),
               gapH4,
               CatchBadge(
@@ -519,12 +519,12 @@ class _EventSuccessSelectedPlacementCard extends StatelessWidget {
                     : CatchBadgeTone.brand,
               ),
               gapH4,
-              CatchLegacyText(
+              CatchText(
                 context.l10n.eventSuccessRoomMapCurrentPosition(
                   unitLabel: currentLabel,
                 ),
-                variant: CatchLegacyTextVariant.supporting,
-                color: t.ink2,
+                variant: CatchTextVariant.bodySmall,
+                tone: CatchTextTone.secondary,
               ),
             ],
           ),
@@ -682,10 +682,10 @@ class _EventSuccessRoomLegendItem extends StatelessWidget {
               : Icon(icon, size: CatchIconSize.micro, color: color),
         ),
         gapW4,
-        CatchLegacyText(
+        CatchText(
           label,
-          variant: CatchLegacyTextVariant.statusLabel,
-          color: t.ink2,
+          variant: CatchTextVariant.bodyMeta,
+          tone: CatchTextTone.secondary,
         ),
       ],
     );
@@ -777,13 +777,14 @@ class _EventSuccessMapUnit extends StatelessWidget {
               Row(
                 children: [
                   Expanded(
-                    child: CatchLegacyText(
+                    child: CatchText(
                       unit.label,
                       maxLines: 1,
-
-                      textAlign: TextAlign.center,
-                      variant: CatchLegacyTextVariant.statusLabel,
-                      color: selectedDestination ? t.success : t.ink,
+                      align: TextAlign.center,
+                      variant: CatchTextVariant.bodyMeta,
+                      tone: selectedDestination
+                          ? CatchTextTone.success
+                          : CatchTextTone.primary,
                     ),
                   ),
                   if (invalid || alert)

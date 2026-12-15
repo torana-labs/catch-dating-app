@@ -44,21 +44,23 @@ class _EventAssistanceCheckpointVisitsSectionState
         )
         .toList();
     final page = min(_page, max(0, (matches.length - 1) ~/ 12));
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      mainAxisSize: MainAxisSize.min,
+    return CatchStack(
       children: [
-        CatchLegacyText(
-          l10n.eventAssistanceCheckpointVisitsTitle,
-          variant: CatchLegacyTextVariant.titleL,
+        CatchStack(
+          gap: CatchStackGap.g8,
+          children: [
+            CatchText(
+              l10n.eventAssistanceCheckpointVisitsTitle,
+              variant: CatchTextVariant.titleBar,
+            ),
+            CatchText(
+              l10n.eventAssistanceCheckpointVisitsBody,
+              variant: CatchTextVariant.bodySmall,
+              tone: CatchTextTone.secondary,
+            ),
+          ],
         ),
-        gapH8,
-        CatchLegacyText(
-          l10n.eventAssistanceCheckpointVisitsBody,
-          variant: CatchLegacyTextVariant.supporting,
-        ),
-        if (unconfirmed.length > 12) ...[
-          gapH8,
+        if (unconfirmed.length > 12)
           CatchSearchField.expanded(
             copy: catchSearchFieldCopy(l10n),
             value: _search,
@@ -70,21 +72,17 @@ class _EventAssistanceCheckpointVisitsSectionState
               _page = 0;
             }),
           ),
-        ],
-        if (matches.isEmpty)
-          CatchLegacyText(
-            l10n.eventAssistanceDepartureNoGuests,
-            variant: CatchLegacyTextVariant.supporting,
-          ),
-        if (matches.isNotEmpty)
-          CatchSection.containedRows(
-            children: matches.skip(page * 12).take(12).map((member) {
-              final content = CatchRecordLayout(
+        CatchSection(
+          empty: l10n.eventAssistanceDepartureNoGuests,
+          children: [
+            for (final member in matches.skip(page * 12).take(12))
+              CatchIndexRow(
+                key: ValueKey('checkpoint.visit.${member.attendeeId}'),
                 icon: CatchIcons.group,
                 title:
                     widget.names[member.attendeeId] ??
                     l10n.eventAssistanceCheckpointUnknownGuest,
-                description: widget.names[member.attendeeId] == null
+                subtitle: widget.names[member.attendeeId] == null
                     ? l10n.eventAssistanceCheckpointUnknownGuestBody
                     : switch (member.disposition) {
                         AssistanceCheckpointResolvedDisposition(
@@ -104,24 +102,25 @@ class _EventAssistanceCheckpointVisitsSectionState
                               ? l10n.eventAssistanceCheckpointVisitBeforeDeparture
                               : l10n.eventAssistanceCheckpointVisitChanged,
                       },
-              );
-              final key = ValueKey('checkpoint.visit.${member.attendeeId}');
-              final reviewable =
-                  widget.onReview != null &&
-                  widget.reviewableGuestIds.contains(member.attendeeId);
-              return reviewable
-                  ? CatchField.navigate(
-                      key: key,
-                      content: content,
-                      onActivate: () => widget.onReview!(member.attendeeId),
-                    )
-                  : CatchField.read(key: key, content: content);
-            }).toList(),
-          ),
+                density: CatchIndexRowSize.regular,
+                // A member opens the visit review when the viewer may
+                // record one.
+                chevron:
+                    widget.onReview != null &&
+                    widget.reviewableGuestIds.contains(member.attendeeId),
+                onTap:
+                    widget.onReview != null &&
+                        widget.reviewableGuestIds.contains(member.attendeeId)
+                    ? () => widget.onReview!(member.attendeeId)
+                    : null,
+              ),
+          ],
+        ),
         if (matches.length > 12)
-          Wrap(
-            spacing: CatchSpacing.s2,
-            runSpacing: CatchSpacing.s2,
+          CatchStack(
+            direction: CatchStackDirection.row,
+            gap: CatchStackGap.g8,
+            wrap: true,
             children: [
               CatchButton(
                 label: l10n.eventAssistanceDeparturePreviousPeople,

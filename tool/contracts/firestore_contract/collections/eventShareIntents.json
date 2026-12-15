@@ -1,0 +1,25 @@
+{
+  "id": "eventShareIntents",
+  "path": "eventShareIntents/{intentId}",
+  "rulesMatch": "/eventShareIntents/{intentId}",
+  "typescriptInterface": "EventShareIntentDocument",
+  "dartModel": null,
+  "rulesTestFile": "functions/test/rules/relationship_documents.rules.test.cjs",
+  "owner": "recordEventShareIntent",
+  "writerContext": "events",
+  "read": "server only; Hosts receive aggregate link counts",
+  "write": "server only",
+  "exportedFunctions": [
+    "recordEventShareIntent"
+  ],
+  "migrationNotes": [
+    "A share intent records only a Catch-owned share action and expires by TTL; it does not assert delivery or recipient identity."
+  ],
+  "newCollectionRationale": {
+    "whyNotAnExistingCollection": "Each share is one row per tap, written by the server with who shared, from which surface and through which channel. eventInviteLinks holds the link and its counters, which Hosts read, so per-person rows there would grow without bound and expose who shared. eventInviteTouches records link opens by visitors, not shares by signed-in people. Keeping shares apart lets account deletion erase one person's rows by actorUid.",
+    "readers": [
+      "recordEventShareIntent",
+      "functions/src/safety/accountDeletionOrganizerRecords.ts"
+    ]
+  }
+}

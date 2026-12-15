@@ -17,19 +17,14 @@ class EventActivityBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return CatchLegacySurface(
-      width: size,
-      height: size,
-      radius: CatchRadius.pill,
+    return CatchIconTile(
+      icon: visual.icon,
+      iconColor: visual.deep,
       backgroundColor: visual.soft.withValues(alpha: CatchOpacity.scrimFill),
-      borderSpec: CatchBorder.resolve(
-        CatchTokens.of(context),
-        CatchBorderRole.boundary,
-        color: visual.accent.withValues(alpha: CatchOpacity.mutedBorder),
-      ),
-      child: Center(
-        child: Icon(visual.icon, size: iconSize, color: visual.deep),
-      ),
+      borderColor: visual.accent.withValues(alpha: CatchOpacity.mutedBorder),
+      size: size,
+      iconSize: iconSize,
+      radius: CatchRadius.pill,
     );
   }
 }

@@ -16,7 +16,6 @@ import 'package:catch_dating_app/contexts/organizers/domain/organizer.dart';
 import 'package:catch_dating_app/contexts/profiles/domain/public_profile.dart';
 import 'package:catch_dating_app/events/shared/attendance_sheet_view_model.dart';
 import 'package:catch_dating_app/hosts/events/event_route_screen.dart';
-import 'package:catch_dating_app/pages/event/widgets/who_is_going_section.dart';
 import 'package:catch_platform/app_config.dart';
 import 'package:catch_test_support/design_fixtures/host_operations_fixtures.dart';
 import 'package:flutter/material.dart';
@@ -60,7 +59,6 @@ class WidgetbookHostManageRouteScope extends StatelessWidget {
     this.organizerValue,
     this.eventValue,
     this.attendanceValue,
-    this.attendeeProfilesValue,
     this.privateAccessValue,
     this.inviteLinksValue,
     this.planValue,
@@ -82,7 +80,6 @@ class WidgetbookHostManageRouteScope extends StatelessWidget {
   final AsyncValue<Organizer?>? organizerValue;
   final AsyncValue<Event?>? eventValue;
   final AsyncValue<AttendanceSheetViewModel?>? attendanceValue;
-  final AsyncValue<Map<String, (String, String?)>>? attendeeProfilesValue;
   final AsyncValue<EventPrivateAccess?>? privateAccessValue;
   final AsyncValue<List<EventInviteLink>>? inviteLinksValue;
   final AsyncValue<EventSuccessPlan?>? planValue;
@@ -121,20 +118,6 @@ class WidgetbookHostManageRouteScope extends StatelessWidget {
             effectiveParticipations,
           ),
         );
-    final profileIds = switch (effectiveAttendanceValue) {
-      AsyncData(:final value) => value?.profileIds ?? const <String>[],
-      _ => const <String>[],
-    };
-    const defaultProfiles = <String, (String, String?)>{
-      HostOperationsFixtures.guestUid: ('Aarav Mehta', null),
-      HostOperationsFixtures.secondGuestUid: ('Rhea Kapoor', null),
-      HostOperationsFixtures.waitlistUid: ('Kabir Jain', null),
-    };
-    final profiles = <String, (String, String?)>{
-      for (final profileId in profileIds)
-        if (defaultProfiles.containsKey(profileId))
-          profileId: defaultProfiles[profileId]!,
-    };
     return WidgetbookAppRoleBoundary(
       role: AppRole.host,
       child: WidgetbookFixtureScope(
@@ -159,10 +142,6 @@ class WidgetbookHostManageRouteScope extends StatelessWidget {
           attendanceSheetViewModelProvider(
             effectiveEvent.id,
           ).overrideWith((ref) => effectiveAttendanceValue),
-          attendeeProfilesProvider(profileIds).overrideWithValue(
-            attendeeProfilesValue ??
-                AsyncData<Map<String, (String, String?)>>(profiles),
-          ),
           watchEventPrivateAccessProvider(effectiveEvent.id).overrideWith(
             (ref) => _streamValue(
               privateAccessValue,

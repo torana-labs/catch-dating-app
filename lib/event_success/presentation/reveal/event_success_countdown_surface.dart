@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:catch_dating_app/contexts/live/domain/event_success_plan.dart';
 import 'package:catch_dating_app/event_success/presentation/reveal/event_success_countdown_indicator.dart';
 import 'package:catch_dating_app/event_success/presentation/reveal/event_success_countdown_notice_row_list.dart';
@@ -7,9 +5,8 @@ import 'package:catch_dating_app/event_success/presentation/reveal/event_success
 import 'package:catch_dating_app/event_success/presentation/reveal/event_success_reveal_assignment_kind.dart';
 import 'package:catch_dating_app/event_success/presentation/reveal/event_success_reveal_copy.dart';
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 
 class EventSuccessCountdownSurface extends StatelessWidget {
   const EventSuccessCountdownSurface({
@@ -27,7 +24,7 @@ class EventSuccessCountdownSurface extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = CatchTokens.of(context);
+    final l10n = context.l10n;
     final seconds = eventSuccessRevealRemainingSeconds(plan, now);
     final progress = plan.revealProgress(now);
     // Reveal pacing is Event Success policy. The reusable rail receives only
@@ -39,15 +36,15 @@ class EventSuccessCountdownSurface extends StatelessWidget {
         : 0;
     final beatItems = [
       (
-        label: context.l10n.eventSuccessEventSuccessLiveRevealWidgetsLabelHold,
+        label: l10n.eventSuccessEventSuccessLiveRevealWidgetsLabelHold,
         icon: CatchIcons.tap,
       ),
       (
-        label: context.l10n.eventSuccessEventSuccessLiveRevealWidgetsLabelWatch,
+        label: l10n.eventSuccessEventSuccessLiveRevealWidgetsLabelWatch,
         icon: CatchIcons.show,
       ),
       (
-        label: context.l10n.eventSuccessEventSuccessLiveRevealWidgetsLabelMove,
+        label: l10n.eventSuccessEventSuccessLiveRevealWidgetsLabelMove,
         icon: CatchIcons.instant,
       ),
     ];
@@ -56,176 +53,57 @@ class EventSuccessCountdownSurface extends StatelessWidget {
         : seconds <= 7
         ? 0.72
         : 0.38;
-    return CatchLegacySurface(
-      tone: CatchSurfaceTone.transparent,
-      radius: CatchRadius.sm,
-      padding: EdgeInsets.zero,
-      clipBehavior: Clip.antiAlias,
-      duration: Duration.zero,
-      // ignore: catch_ui_lints/catch_no_raw_surface_shell -- D18 drawing debt until this moves onto a library component (CAT-227)
-      gradient: LinearGradient(
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-        colors: [
-          Color.alphaBlend(
-            t.primary.withValues(alpha: CatchOpacity.revealGradientStart),
-            t.bg,
-          ),
-          Color.alphaBlend(
-            t.primary.withValues(alpha: CatchOpacity.revealSurfaceBorder),
-            t.bg,
-          ),
-          Color.lerp(t.ink, t.primary, 0.42)!,
-        ],
-      ),
-      borderSpec: CatchBorder.resolve(
-        t,
-        CatchBorderRole.boundary,
-        color: t.gold.withValues(alpha: CatchOpacity.revealGoldBorder),
-      ),
-      boxShadow: CatchElevation.glow(
-        t.primary.withValues(
-          alpha:
-              CatchOpacity.revealGlowBase +
-              urgency * CatchOpacity.revealGlowUrgency,
-        ),
-        blurRadius: 26 + urgency * 18,
-        spreadRadius: 0,
-      ),
-      child: Stack(
+    return CatchSurface(
+      block: CatchSurfaceBlock.spotlight,
+      color: CatchSurfaceColor.ink,
+      child: CatchStack(
+        gap: CatchStackGap.g16,
+        align: CatchStackAlign.stretch,
         children: [
-          Positioned.fill(
-            // ignore: catch_ui_lints/catch_no_raw_surface_shell -- D18 drawing debt until this moves onto a library component (CAT-227)
-            child: CustomPaint(
-              painter: _CountdownAtmospherePainter(
-                progress: progress,
-                intensity: urgency,
-                accent: t.gold,
-                foreground: t.ink,
+          CatchStack(
+            direction: CatchStackDirection.row,
+            gap: CatchStackGap.g8,
+            wrap: true,
+            justify: CatchStackJustify.center,
+            children: [
+              CatchBadge(
+                label:
+                    l10n.eventSuccessEventSuccessLiveRevealWidgetsLabelRoomHold,
+                icon: CatchIcons.lockedUntil,
               ),
-            ),
+              CatchBadge(label: kind.label(l10n), icon: kind.icon),
+            ],
           ),
-          Padding(
-            padding: CatchInsets.content,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Wrap(
-                  spacing: CatchSpacing.s2,
-                  runSpacing: CatchSpacing.s2,
-                  alignment: WrapAlignment.center,
-                  children: [
-                    CatchBadge.onDarkStatus(
-                      label: context
-                          .l10n
-                          .eventSuccessEventSuccessLiveRevealWidgetsLabelRoomHold,
-                      icon: CatchIcons.lockedUntil,
-                    ),
-                    CatchBadge.onDarkStatus(
-                      label: kind.label(context.l10n),
-                      icon: kind.icon,
-                    ),
-                  ],
-                ),
-                gapH18,
-                EventSuccessCountdownIndicator(
-                  seconds: seconds,
-                  progress: progress,
-                  intensity: urgency,
-                ),
-                gapH16,
-                CatchLegacyText(
-                  _countdownStageHeadline(seconds),
-                  variant: CatchLegacyTextVariant.titleL,
-                  color: t.ink,
-                  textAlign: TextAlign.center,
-                ),
-                gapH8,
-                CatchLegacyText(
-                  context.l10n
-                      .eventSuccessEventSuccessLiveRevealWidgetsTextEveryoneGetsThisAssignmentnoun(
-                        assignmentNoun: kind.assignmentNoun,
-                      ),
-                  textAlign: TextAlign.center,
-                  variant: CatchLegacyTextVariant.bodyM,
-                  color: t.ink.withValues(
-                    alpha: CatchOpacity.revealMutedForeground,
-                  ),
-                ),
-                gapH18,
-                EventSuccessCountdownStepper(
-                  items: beatItems,
-                  currentIndex: currentBeatIndex,
-                ),
-                gapH14,
-                EventSuccessCountdownNoticeRowList(clue: clue),
-              ],
-            ),
+          EventSuccessCountdownIndicator(
+            seconds: seconds,
+            progress: progress,
+            intensity: urgency,
           ),
+          CatchStack(
+            gap: CatchStackGap.g8,
+            children: [
+              CatchText(
+                _countdownStageHeadline(seconds),
+                variant: CatchTextVariant.displaySm,
+                align: TextAlign.center,
+              ),
+              CatchText(
+                l10n.eventSuccessEventSuccessLiveRevealWidgetsTextEveryoneGetsThisAssignmentnoun(
+                  assignmentNoun: kind.assignmentNoun,
+                ),
+                align: TextAlign.center,
+              ),
+            ],
+          ),
+          EventSuccessCountdownStepper(
+            items: beatItems,
+            currentIndex: currentBeatIndex,
+          ),
+          EventSuccessCountdownNoticeRowList(clue: clue),
         ],
       ),
     );
   }
-}
-
-// ignore: catch_ui_lints/catch_no_raw_surface_shell -- D18 drawing debt until this moves onto a library component (CAT-227)
-class _CountdownAtmospherePainter extends CustomPainter {
-  const _CountdownAtmospherePainter({
-    required this.progress,
-    required this.intensity,
-    required this.accent,
-    required this.foreground,
-  });
-
-  final double progress;
-  final double intensity;
-  final Color accent;
-  final Color foreground;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final center = Offset(size.width * 0.5, size.height * 0.28);
-    final glowPaint = Paint()
-      ..color = accent.withValues(
-        alpha:
-            CatchOpacity.revealAtmosphereGlowBase +
-            intensity * CatchOpacity.revealAtmosphereGlowUrgency,
-      )
-      ..maskFilter = MaskFilter.blur(BlurStyle.normal, 36 + intensity * 18);
-    canvas.drawCircle(center, size.shortestSide * 0.42, glowPaint);
-
-    final linePaint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.2
-      ..color = foreground.withValues(
-        alpha: CatchOpacity.revealAtmosphereLineBase,
-      );
-    final hotLinePaint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.8
-      ..color = accent.withValues(
-        alpha:
-            CatchOpacity.revealAtmosphereHotLineBase +
-            intensity * CatchOpacity.revealAtmosphereHotLineUrgency,
-      );
-
-    for (var i = 0; i < 9; i++) {
-      final y = size.height * (0.18 + i * 0.075);
-      final offset = math.sin((progress * math.pi * 2) + i) * 22;
-      canvas.drawLine(
-        Offset(size.width * -0.05, y + offset),
-        Offset(size.width * 1.05, y - offset),
-        i.isEven ? hotLinePaint : linePaint,
-      );
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant _CountdownAtmospherePainter oldDelegate) =>
-      oldDelegate.progress != progress ||
-      oldDelegate.intensity != intensity ||
-      oldDelegate.accent != accent ||
-      oldDelegate.foreground != foreground;
 }
 
 String _countdownStageHeadline(int seconds) {

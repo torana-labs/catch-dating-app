@@ -95,48 +95,56 @@ class EventAssistanceRuntimeChannelsSection extends StatelessWidget {
         ),
       );
     }
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+    return CatchStack(
       children: [
-        CatchLegacyText(
-          l.eventAssistanceRuntimeChannels,
-          variant: CatchLegacyTextVariant.sectionTitle,
-        ),
-        gapH8,
-        CatchLegacyText(
-          l.eventAssistanceRuntimeChannelBody,
-          variant: CatchLegacyTextVariant.supporting,
+        CatchStack(
+          gap: CatchStackGap.g4,
+          children: [
+            CatchText(
+              l.eventAssistanceRuntimeChannels,
+              variant: CatchTextVariant.titleRow,
+            ),
+            CatchText(
+              l.eventAssistanceRuntimeChannelBody,
+              variant: CatchTextVariant.bodySmall,
+              tone: CatchTextTone.secondary,
+            ),
+          ],
         ),
         CatchSection.fieldRows(first: true, children: channelFields),
-        if (choices.every((c) => !c.canSelect)) ...[
-          gapH12,
-          CatchLegacyText(
-            l.eventAssistanceRuntimeNoSenders,
-            variant: CatchLegacyTextVariant.supporting,
+        if (choices.every((c) => !c.canSelect))
+          CatchNotice.inline(
+            tone: CatchNoticeTone.warning,
+            body: l.eventAssistanceRuntimeNoSenders,
           ),
-        ],
-        for (final c in choices.where((c) => !c.canSelect)) ...[
-          gapH8,
-          CatchLegacyText(
+        for (final c in choices.where((c) => !c.canSelect))
+          CatchText(
             '${runtimeSenderLabel(l, c)}\n${runtimeSenderIssue(l, c.availability)}',
-            variant: CatchLegacyTextVariant.supporting,
+            variant: CatchTextVariant.bodySmall,
+            tone: CatchTextTone.secondary,
           ),
-        ],
-        for (final route in moreRoutes)
-          CatchButton(
-            key: ValueKey('runtime.more.${route.name}'),
-            label: switch (route) {
-              AssistanceMessageRoute.catchEventSms =>
-                l.eventAssistanceRuntimeMoreSms,
-              AssistanceMessageRoute.catchEventRcs =>
-                l.eventAssistanceRuntimeMoreRcs,
-              AssistanceMessageRoute.organizerEventWhatsapp =>
-                l.eventAssistanceRuntimeMoreWhatsapp,
-            },
-            variant: CatchButtonVariant.quiet,
-            onPressed: enabled && loadingRoute == null
-                ? () => onMore(route)
-                : null,
+        if (moreRoutes.isNotEmpty)
+          CatchStack(
+            gap: CatchStackGap.g4,
+            align: CatchStackAlign.start,
+            children: [
+              for (final route in moreRoutes)
+                CatchButton(
+                  key: ValueKey('runtime.more.${route.name}'),
+                  label: switch (route) {
+                    AssistanceMessageRoute.catchEventSms =>
+                      l.eventAssistanceRuntimeMoreSms,
+                    AssistanceMessageRoute.catchEventRcs =>
+                      l.eventAssistanceRuntimeMoreRcs,
+                    AssistanceMessageRoute.organizerEventWhatsapp =>
+                      l.eventAssistanceRuntimeMoreWhatsapp,
+                  },
+                  variant: CatchButtonVariant.quiet,
+                  onPressed: enabled && loadingRoute == null
+                      ? () => onMore(route)
+                      : null,
+                ),
+            ],
           ),
         if (loadingRoute != null) const CatchLoadingIndicator(),
       ],

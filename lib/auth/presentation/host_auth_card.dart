@@ -10,12 +10,9 @@ class HostAuthCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return CatchLegacySurface.card(
-      borderRole: CatchBorderRole.boundary,
-      boxShadow: CatchElevation.none,
-      padding: CatchInsets.content,
-      child: child,
-    );
+    // The sign-in page sits on the grey ground, so the card floats white
+    // above it rather than taking the grey tile it would vanish into.
+    return CatchSurface(block: CatchSurfaceBlock.floating, child: child);
   }
 }
 
@@ -31,17 +28,20 @@ class HostAuthHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = CatchTokens.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        CatchLegacyText(title, variant: CatchLegacyTextVariant.sectionTitle),
+        CatchText(
+          title,
+          variant: CatchTextVariant.titleBar,
+          tone: CatchTextTone.primary,
+        ),
         gapH4,
-        CatchLegacyText(
+        CatchText(
           subtitle,
-          variant: CatchLegacyTextVariant.supporting,
-          color: t.ink2,
+          variant: CatchTextVariant.bodySmall,
+          tone: CatchTextTone.secondary,
         ),
       ],
     );

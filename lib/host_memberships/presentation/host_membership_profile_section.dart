@@ -3,7 +3,6 @@ import 'package:catch_dating_app/contexts/payments/data/host_membership_reposito
 import 'package:catch_dating_app/contexts/payments/domain/host_membership.dart';
 import 'package:catch_dating_app/host_memberships/presentation/host_membership_badge.dart';
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -26,46 +25,33 @@ class HostMembershipProfileSection extends ConsumerWidget {
                 ref.watch(watchMyHostMembershipsProvider(uid)),
               ).value) ??
         const <HostMembership>[];
-    return hostMembershipProfileField(
-      context,
-      memberships: [
-        for (final membership in memberships)
-          if (membership.isCurrent) membership,
-      ],
-      onOpen: () => context.pushNamed(Routes.myMembershipsScreen.name),
+    final current = [
+      for (final membership in memberships)
+        if (membership.isCurrent) membership,
+    ];
+    final l10n = context.l10n;
+    return CatchIndexRow(
+      key: const ValueKey('profile-my-memberships'),
+      title: l10n.membershipsScreenTitle,
+      value: current.isEmpty
+          ? null
+          : l10n.membershipsProfileCount(count: current.length),
+      footer: current.isEmpty
+          ? null
+          : Wrap(
+              spacing: CatchSpacing.s1,
+              runSpacing: CatchSpacing.s1,
+              children: [
+                for (final membership in current)
+                  HostMembershipBadge(
+                    planName: membership.planName,
+                    status: membership.status,
+                  ),
+              ],
+            ),
+      density: CatchIndexRowSize.regular,
+      chevron: true,
+      onTap: () => context.pushNamed(Routes.myMembershipsScreen.name),
     );
   }
-}
-
-/// Provider-free settings row: one badge per current membership. A typed
-/// factory so the enclosing settings section keeps owning the field row.
-CatchField hostMembershipProfileField(
-  BuildContext context, {
-  required List<HostMembership> memberships,
-  required VoidCallback onOpen,
-}) {
-  final l10n = context.l10n;
-  return CatchField.nav(
-    copy: catchFieldCopy(l10n),
-    key: const ValueKey('profile-my-memberships'),
-    title: l10n.membershipsScreenTitle,
-    valueText: memberships.isEmpty
-        ? null
-        : l10n.membershipsProfileCount(count: memberships.length),
-    icon: CatchIcons.membership,
-    actions: memberships.isEmpty
-        ? null
-        : Wrap(
-            spacing: CatchSpacing.s1,
-            runSpacing: CatchSpacing.s1,
-            children: [
-              for (final membership in memberships)
-                HostMembershipBadge(
-                  planName: membership.planName,
-                  status: membership.status,
-                ),
-            ],
-          ),
-    onTap: onOpen,
-  );
 }

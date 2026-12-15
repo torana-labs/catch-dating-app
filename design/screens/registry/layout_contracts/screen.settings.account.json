@@ -7,10 +7,10 @@
       "file": "lib/safety/presentation/settings_screen.dart",
       "symbol": "_SettingsScreenState",
       "family": "pushed-route",
-      "expression": "CatchRouteScaffold",
+      "expression": "CatchScreen",
       "bodyGeometry": "standard",
       "topEdge": "route-chrome"
     }
   ],
-  "reason": "Account Settings is a conventional pushed settings route."
+  "reason": "Settings is a pushed route: a CatchScreen with the tool top bar and Back, its sections in the reading lane, reached from the You tab."
 }
