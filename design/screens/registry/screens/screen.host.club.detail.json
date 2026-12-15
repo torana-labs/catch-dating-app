@@ -316,7 +316,7 @@
         "test/organizers/organizers_controllers_test.dart",
         "test/pages/organizer/organizer_detail_screen_test.dart"
       ],
-      "nextAction": "Keep provider-backed OrganizerMembershipDock consumer-only unless a host/member dock contract is explicitly designed.",
+      "nextAction": "Keep Follow off the Host preview: the page has no dock, and guests follow from the Follow section the preview hides.",
       "previewIds": [
         "OrganizerDetailScreen/Public preview states"
       ],

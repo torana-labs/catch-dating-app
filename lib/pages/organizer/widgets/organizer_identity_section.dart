@@ -29,9 +29,10 @@ class OrganizerFollowHandlers {
 }
 
 /// The page's cover: a past night's photo, or the organiser's format colour
-/// until there is one. It bleeds to the edges on a phone and sits in the
-/// column, rounded, on wider screens. It keeps the explore card's hero tag,
-/// so the card's picture grows into it.
+/// until there is one. It bleeds to the edges on a phone in the board's
+/// shape. On wider screens it runs rounded across the page at the website's
+/// cover height, lower below the expanded size class. It keeps the explore
+/// card's hero tag, so the card's picture grows into it.
 class OrganizerPageCover extends StatelessWidget {
   const OrganizerPageCover({
     super.key,
@@ -47,15 +48,26 @@ class OrganizerPageCover extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final image = CatchNetworkImage(
+      organizer.primaryOrganizerPhotoUrl ?? '',
+      aspect: bleed ? aspect : null,
+      corner: bleed ? CatchNetworkImageSize.none : CatchNetworkImageSize.lg,
+      placeholder: organizerPageCoverColor(organizer),
+      semanticLabel: context.l10n.organizerPageCoverAlt(name: organizer.name),
+    );
+    final expanded =
+        CatchRootScope.sizeClassOf(context) == CatchWindowSize.expanded;
     return Hero(
       tag: organizerInteractionHeroTag(organizer.id),
-      child: CatchNetworkImage(
-        organizer.primaryOrganizerPhotoUrl ?? '',
-        aspect: aspect,
-        corner: bleed ? CatchNetworkImageSize.none : CatchNetworkImageSize.lg,
-        placeholder: organizerPageCoverColor(organizer),
-        semanticLabel: context.l10n.organizerPageCoverAlt(name: organizer.name),
-      ),
+      child: bleed
+          ? image
+          : SizedBox(
+              width: double.infinity,
+              height: expanded
+                  ? GeneratedCatchWebsiteTokens.profileCoverHeight
+                  : GeneratedCatchWebsiteTokens.profileCompactCoverHeight,
+              child: image,
+            ),
     );
   }
 }

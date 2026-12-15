@@ -27,9 +27,11 @@ enum OrganizerDetailPresentationMode { route, embeddedReadOnlyPreview }
 /// event, their profiles, Coming up, memberships (app only), What it's like,
 /// Reviews and About.
 ///
-/// A phone stacks them under a cover that bleeds to the edges; wider windows
-/// keep them, in the same order, in the reading lane. It draws nothing of its
-/// own and reads no providers.
+/// A phone stacks them under a cover that bleeds to the edges. Wider windows
+/// run the cover and who they are across the page, then the website's two
+/// columns: a wide rail at the start with the next event and their profiles,
+/// and the rest beside it. Below the expanded size class the columns stack
+/// in the same order. It draws nothing of its own and reads no providers.
 class OrganizerDetailBody extends StatelessWidget {
   const OrganizerDetailBody({
     super.key,
@@ -119,10 +121,20 @@ class OrganizerDetailBody extends StatelessWidget {
           )
         : null;
 
-    final head = CatchStack(
-      gap: CatchStackGap.g20,
-      children: [identity, ?follow],
-    );
+    // Wider windows put Follow and Share beside who they are, at the
+    // website's actions width; below expanded they stack under it.
+    final head = follow == null
+        ? identity
+        : compact
+        ? CatchStack(gap: CatchStackGap.g20, children: [identity, follow])
+        : CatchStack(
+            direction: CatchStackDirection.row,
+            gap: CatchStackGap.g40,
+            align: CatchStackAlign.end,
+            collapseBelow: CatchWindowSize.expanded,
+            railWidth: CatchStackSize.wide,
+            children: [identity, follow],
+          );
     final side = [?nextUp, ?socials];
     final main = [events, ?memberships, ?moments, ?reviews, ?about];
 
@@ -141,20 +153,33 @@ class OrganizerDetailBody extends StatelessWidget {
       );
     }
 
+    final mainColumn = CatchStack(gap: CatchStackGap.section, children: main);
     return CatchPageBody(
       child: Align(
         alignment: Alignment.topCenter,
         child: ConstrainedBox(
           constraints: const BoxConstraints(
-            maxWidth: GeneratedCatchLayoutTokens.paneLane,
+            maxWidth: GeneratedCatchWebsiteTokens.profileContentMax,
           ),
           child: CatchStack(
             gap: CatchStackGap.section,
             children: [
               OrganizerPageCover(organizer: organizer, bleed: false),
               head,
-              ...side,
-              ...main,
+              if (side.isEmpty)
+                mainColumn
+              else
+                CatchStack(
+                  direction: CatchStackDirection.row,
+                  gap: CatchStackGap.g48,
+                  collapseBelow: CatchWindowSize.expanded,
+                  railSide: CatchStackPlacement.start,
+                  railWidth: CatchStackSize.wide,
+                  children: [
+                    CatchStack(gap: CatchStackGap.g16, children: side),
+                    mainColumn,
+                  ],
+                ),
             ],
           ),
         ),

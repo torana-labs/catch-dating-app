@@ -24,7 +24,6 @@ abstract final class WidgetbookPreviewLayout {
   static const double phoneChromeWidth = 390;
   static const double tabletChromeWidth = 834;
   static const double desktopChromeWidth = 1180;
-  static const double dockFrameWidth = 430;
   static const double fieldLeadingWidth = CatchSpacing.s12;
   static const double fieldContentClampWidth = 180;
   static const double fieldActionBarWrapWidth = 190;

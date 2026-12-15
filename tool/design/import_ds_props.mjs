@@ -216,7 +216,11 @@ function withFlutterSection(body, records) {
   return body.replace(flutterPlaceholder, () => flutterSection(records));
 }
 
-/** One line per constructor of each record, so the text cannot name a missing one. */
+/**
+ * One line per constructor of each record, so the text cannot name a missing
+ * one, then the record's `dart.notes`: what only Flutter does differently,
+ * kept in the registry so an import never drops it.
+ */
 export function flutterSection(records) {
   const lines = [flutterStart, "## Flutter", ""];
   for (const record of records) {
@@ -228,6 +232,7 @@ export function flutterSection(records) {
     for (const constructor of record.dart.constructors ?? [record.dart.symbol]) {
       lines.push(`- \`${constructor}\``);
     }
+    for (const note of record.dart.notes ?? []) lines.push("", note);
   }
   lines.push(flutterEnd);
   return lines.join("\n");

@@ -1949,7 +1949,6 @@ function buildCandidates() {
       names: [
         "CatchDock",
         "EventBookingDock",
-        "OrganizerMembershipDock",
         "CompanionStageActionSection",
         "GuestAuthCtaBar",
         "CompanionSelfCheckInSection",

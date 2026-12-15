@@ -2564,20 +2564,6 @@
     "x-owner": "product",
     "x-surface": "organizers.presentation.organizer_authority_badge"
   },
-  "organizersOrganizerDetailDockLabelDisableOrganizerPushNotifications": "Disable organizer push notifications",
-  "@organizersOrganizerDetailDockLabelDisableOrganizerPushNotifications": {
-    "description": "Product copy used by lib/pages/organizer/widgets/organizer_detail_dock.dart (label).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "organizers.presentation.detail.widgets.organizer_detail_dock"
-  },
-  "organizersOrganizerDetailDockLabelEnableOrganizerPushNotifications": "Enable organizer push notifications",
-  "@organizersOrganizerDetailDockLabelEnableOrganizerPushNotifications": {
-    "description": "Product copy used by lib/pages/organizer/widgets/organizer_detail_dock.dart (label).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "organizers.presentation.detail.widgets.organizer_detail_dock"
-  },
   "organizersOrganizerHeroAppBarTooltipShareOrganizer": "Share organizer",
   "@organizersOrganizerHeroAppBarTooltipShareOrganizer": {
     "description": "Product copy used by lib/pages/organizer/widgets/club_hero_app_bar.dart (tooltip).",
@@ -7241,16 +7227,6 @@
     "x-owner": "product",
     "x-surface": "chats.presentation.widgets.chat_event_context_header"
   },
-  "organizersOrganizerDetailDockTextMembers": "{members}",
-  "@organizersOrganizerDetailDockTextMembers": {
-    "description": "Product copy used by lib/pages/organizer/widgets/organizer_detail_dock.dart (Text).",
-    "placeholders": {
-      "members": {}
-    },
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "organizers.presentation.detail.widgets.organizer_detail_dock"
-  },
   "organizersOrganizerShareCardLabelAreaCitylabel": "{area}, {cityLabel}",
   "@organizersOrganizerShareCardLabelAreaCitylabel": {
     "description": "Product copy used by lib/pages/organizer/widgets/organizer_share_card.dart (label).",
@@ -11661,20 +11637,6 @@
     "x-owner": "product",
     "x-surface": "events.presentation.widgets.event_detail_design_primitives"
   },
-  "organizersOrganizerDetailDockVisiblecopyFreeToJoinLeave": "FREE TO JOIN · LEAVE ANYTIME",
-  "@organizersOrganizerDetailDockVisiblecopyFreeToJoinLeave": {
-    "description": "Product copy used by lib/pages/organizer/widgets/organizer_detail_dock.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "organizers.presentation.detail.widgets.organizer_detail_dock"
-  },
-  "organizersOrganizerDetailDockVisiblecopyMemberManageAnytime": "MEMBER · MANAGE ANYTIME",
-  "@organizersOrganizerDetailDockVisiblecopyMemberManageAnytime": {
-    "description": "Product copy used by lib/pages/organizer/widgets/organizer_detail_dock.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "organizers.presentation.detail.widgets.organizer_detail_dock"
-  },
   "hostsCreateEventPolicyStateLabelOpen": "OPEN",
   "@hostsCreateEventPolicyStateLabelOpen": {
     "description": "Product copy used by lib/hosts/presentation/event_management/create/create_event_policy_state.dart (label).",
@@ -12225,41 +12187,6 @@
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "dashboard.presentation.widgets.event_focus_rail"
-  },
-  "organizersOrganizerDetailDockLabelSignInToJoin": "Sign in to follow",
-  "@organizersOrganizerDetailDockLabelSignInToJoin": {
-    "description": "Product copy used by lib/pages/organizer/widgets/organizer_detail_dock.dart (label).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "organizers.presentation.detail.widgets.organizer_detail_dock"
-  },
-  "organizersOrganizerDetailDockLabelJoinOrganizer": "Follow organizer",
-  "@organizersOrganizerDetailDockLabelJoinOrganizer": {
-    "description": "Product copy used by lib/pages/organizer/widgets/organizer_detail_dock.dart (label).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "organizers.presentation.detail.widgets.organizer_detail_dock"
-  },
-  "organizersOrganizerDetailDockLabelJoined": "Following",
-  "@organizersOrganizerDetailDockLabelJoined": {
-    "description": "Product copy used by lib/pages/organizer/widgets/organizer_detail_dock.dart (label).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "organizers.presentation.detail.widgets.organizer_detail_dock"
-  },
-  "organizersOrganizerDetailDockLabelManage": "Manage",
-  "@organizersOrganizerDetailDockLabelManage": {
-    "description": "Product copy used by lib/pages/organizer/widgets/organizer_detail_dock.dart (label).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "organizers.presentation.detail.widgets.organizer_detail_dock"
-  },
-  "organizersOrganizerDetailDockLabelNewEvent": "New event",
-  "@organizersOrganizerDetailDockLabelNewEvent": {
-    "description": "Product copy used by lib/pages/organizer/widgets/organizer_detail_dock.dart (label).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "organizers.presentation.detail.widgets.organizer_detail_dock"
   },
   "hostsOrganizerHostDefaultsStepLabelOpen": "OPEN",
   "@hostsOrganizerHostDefaultsStepLabelOpen": {

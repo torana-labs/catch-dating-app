@@ -209,25 +209,51 @@ void main() {
     expect(nextUp.dy, greaterThan(identity.dy));
   });
 
-  testWidgets('a desktop keeps the page order in the capped reading lane', (
+  testWidgets(
+    'a desktop puts Follow beside who they are and a wide rail at the start',
+    (tester) async {
+      await _pump(
+        tester,
+        _state(),
+        size: const Size(1440, 1000),
+        sizeClass: CatchWindowSize.expanded,
+      );
+
+      final identity = tester.getRect(find.byType(OrganizerIdentitySection));
+      final follow = tester.getRect(find.byType(OrganizerFollowSection));
+      final nextUp = tester.getRect(find.byType(OrganizerNextUpSection));
+      final events = tester.getRect(find.byType(OrganizerEventsSection));
+      expect(follow.left, greaterThan(identity.right));
+      expect(follow.width, GeneratedCatchLayoutTokens.stackRailWide);
+      expect(nextUp.left, identity.left);
+      expect(nextUp.top, greaterThan(identity.bottom));
+      expect(nextUp.width, GeneratedCatchLayoutTokens.stackRailWide);
+      expect(events.left, greaterThan(nextUp.right));
+      expect(events.top, nextUp.top);
+      expect(
+        events.right - nextUp.left,
+        lessThanOrEqualTo(GeneratedCatchWebsiteTokens.profileContentMax),
+      );
+    },
+  );
+
+  testWidgets('below expanded the rail stacks above the rest in page order', (
     tester,
   ) async {
     await _pump(
       tester,
       _state(),
-      size: const Size(1440, 1000),
-      sizeClass: CatchWindowSize.expanded,
+      size: const Size(700, 1600),
+      sizeClass: CatchWindowSize.medium,
     );
 
     final identity = tester.getRect(find.byType(OrganizerIdentitySection));
+    final follow = tester.getRect(find.byType(OrganizerFollowSection));
     final nextUp = tester.getRect(find.byType(OrganizerNextUpSection));
     final events = tester.getRect(find.byType(OrganizerEventsSection));
-    expect(nextUp.left, identity.left);
-    expect(nextUp.top, greaterThan(identity.top));
-    expect(events.top, greaterThan(nextUp.top));
-    expect(
-      events.width,
-      lessThanOrEqualTo(GeneratedCatchLayoutTokens.paneLane),
-    );
+    expect(follow.top, greaterThan(identity.bottom));
+    expect(nextUp.left, events.left);
+    expect(nextUp.top, greaterThan(follow.bottom));
+    expect(events.top, greaterThan(nextUp.bottom));
   });
 }
