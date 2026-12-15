@@ -15,6 +15,7 @@ Future<void> _pump(WidgetTester tester, Widget child) => tester.pumpWidget(
 
 void main() {
   _subtitleTests();
+  _leadTests();
 
   testWidgets('a row action keeps its own button beside the row', (
     tester,
@@ -320,5 +321,63 @@ void _subtitleTests() {
     );
     expect(tester.widget<Text>(find.text(subtitle)).maxLines, 2);
     expect(paragraph.didExceedMaxLines, isFalse);
+  });
+}
+
+void _leadTests() {
+  Finder dot() => find.byWidgetPredicate(
+    (widget) =>
+        widget is SizedBox &&
+        widget.key == null &&
+        widget.width == CatchSpacing.micro10 &&
+        widget.height == CatchSpacing.micro10,
+  );
+
+  testWidgets('at large text a marker sits on the title, not the whole copy', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await _pump(
+      tester,
+      CatchIndexRow(
+        title: 'Waitlist',
+        subtitle: 'Lantern Lane · 22 Sep',
+        meta: 'Six people are waiting for a place on Saturday',
+        marker: CatchIndexRowTone.warning,
+        density: CatchIndexRowSize.regular,
+        onTap: () {},
+      ),
+    );
+    expect(tester.takeException(), isNull);
+    final title = tester.getRect(find.text('Waitlist'));
+    final marker = tester.getRect(dot());
+    expect(marker.center.dy, moreOrLessEquals(title.center.dy, epsilon: 1));
+  });
+
+  testWidgets('a one-line row stays centred beside its icon tile', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await _pump(
+      tester,
+      CatchIndexRow(
+        title: 'Sign out',
+        icon: CatchIcons.signOut,
+        iconTone: CatchIndexRowTone.danger,
+        density: CatchIndexRowSize.regular,
+        onTap: () {},
+      ),
+    );
+    final title = tester.getRect(find.text('Sign out'));
+    final tile = tester.getRect(find.byIcon(CatchIcons.signOut));
+    expect(title.center.dy, moreOrLessEquals(tile.center.dy, epsilon: 1));
   });
 }

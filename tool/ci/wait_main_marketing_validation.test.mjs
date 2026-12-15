@@ -236,6 +236,24 @@ test("a merge queue run that did not succeed, or ran no website validation, leav
   assert.deepEqual([result.sourceCiRunId, result.sourceCiEvent], [run.id, "push"]);
 });
 
+test("a render the merge queue planned and skipped is no evidence; main's own run renders the commit", async () => {
+  // The queue never runs the macOS render (#2357), so neither producer runs
+  // there when the commit needs fresh captures, with or without a website change.
+  const plan = queueJob(34, "capture-freshness / Plan canonical iPhone captures");
+  const render = queueJob(35, "capture-freshness / Render and validate canonical iPhone captures", "skipped");
+  const reuse = queueJob(36, "capture-freshness / Reuse validated canonical iPhone captures", "skipped");
+  for (const marketing of [queueJob(30, jobs[0].name), queueJob(32, "marketing", "skipped")]) {
+    const queueResults = [marketing, plan, render, reuse];
+    const pushed = await waitMainMarketingValidation(fixture({queueRuns: [queueRun], queueResults}));
+    assert.deepEqual([pushed.validated, pushed.sourceCiRunId, pushed.sourceCiEvent], [true, run.id, "push"]);
+    const full = await waitMainMarketingValidation(fixture({queueRuns: [queueRun], queueResults, fullRuns: [fullRun]}));
+    assert.deepEqual([full.validated, full.sourceCiRunId], [true, fullRun.id]);
+  }
+  // Outside the queue, a planned capture that never ran still fails closed.
+  const skippedOnMain = [jobs[0], job(24, plan.name), job(25, render.name, "skipped"), job(26, reuse.name, "skipped")];
+  await assert.rejects(() => waitMainMarketingValidation(fixture({results: skippedOnMain})), /Capture validation did not execute/);
+});
+
 for (const head_branch of ["main", "gh-readonly-queue/develop/pr-841-" + "b".repeat(40), "gh-readonly-queue/main/pr-841", "feature"]) {
   test(`a merge group run on ${head_branch} is not main's queue`, async () => {
     const result = await waitMainMarketingValidation(fixture({queueRuns: [{...queueRun, head_branch}]}));

@@ -263,6 +263,25 @@ final _hostMediaCaptureImages = <ImageProvider<Object>>[
   MemoryImage(_profilePortraitBytes),
 ];
 
+// Six round tables in two columns: the room behind
+// `event_success_companion_room_map`.
+final _companionRoomMapLayout = EventSuccessLayout(
+  layoutId: 'companion-room-six-rounds',
+  label: 'Six round tables',
+  units: [
+    for (var index = 0; index < 6; index += 1)
+      EventSuccessLayoutUnit(
+        id: 'round-${index + 1}',
+        label: 'Table ${index + 1}',
+        shape: EventSuccessLayoutShape.round,
+        capacity: 4,
+        gridX: index % 2,
+        gridY: index ~/ 2,
+        order: index + 1,
+      ),
+  ],
+);
+
 final _eventDetailOrganizer = organizer_test.buildOrganizer(
   id: 'club-event-detail-capture',
   name: 'Bandra Dawn Club',
@@ -7778,6 +7797,49 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
       mutationMode:
           EventSuccessCompanionMutationCaptureMode.microPodsOptOutPending,
     ),
+  ),
+  // The guest's read-only room map under their pod: six tables, the guest
+  // placed at Table 3 and nobody else's position shown.
+  ScreenCaptureEntry(
+    id: 'event_success_companion_room_map',
+    routeIds: const <String>['eventSuccessCompanionScreen'],
+    device: CaptureDevice.iphone17Pro,
+    providerOverrides: eventSuccessCompanionProviderOverrides(),
+    // Scrolls the map's title to the top so the tables fill the frame.
+    drive: (tester) async {
+      await tester.ensureVisible(find.text('Room map'));
+      await tester.pump();
+    },
+    builder: (context) {
+      final pod = EventSuccessCompanionFixtures.microPodAssignment;
+      return EventSuccessCompanionScreen(
+        event: EventSuccessCompanionFixtures.socialEvent,
+        plan: EventSuccessCompanionFixtures.basePlan,
+        spatialLayout: _companionRoomMapLayout,
+        userProfile: EventSuccessCompanionFixtures.viewer,
+        participation: EventSuccessCompanionFixtures.attendedParticipation(),
+        wingmanRequestCandidates: const [],
+        assignment: EventSuccessAssignment(
+          id: pod.id,
+          eventId: pod.eventId,
+          organizerId: pod.organizerId,
+          uid: pod.uid,
+          moduleId: pod.moduleId,
+          label: pod.label,
+          displayTitle: pod.displayTitle,
+          displaySubtitle: pod.displaySubtitle,
+          peerUids: pod.peerUids,
+          layoutUnitId: 'round-3',
+          source: pod.source,
+          createdAt: pod.createdAt,
+          updatedAt: pod.updatedAt,
+        ),
+        assignmentPeerProfiles: EventSuccessCompanionFixtures.peers,
+        now: EventSuccessCompanionFixtures.socialStart.subtract(
+          const Duration(hours: 1),
+        ),
+      );
+    },
   ),
   ScreenCaptureEntry(
     id: 'event_success_companion_table_group_rotations',

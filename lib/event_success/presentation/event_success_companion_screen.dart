@@ -10,6 +10,7 @@ import 'package:catch_dating_app/contexts/bookings/domain/event_participation.da
 import 'package:catch_dating_app/contexts/events/data/event_repository.dart';
 import 'package:catch_dating_app/contexts/events/domain/event.dart';
 import 'package:catch_dating_app/contexts/events/domain/event_formatters.dart';
+import 'package:catch_dating_app/contexts/events/parts/event_catch_format.dart';
 import 'package:catch_dating_app/contexts/formats/domain/event_success_compatibility_response.dart';
 import 'package:catch_dating_app/contexts/formats/domain/event_success_models.dart';
 import 'package:catch_dating_app/contexts/formats/domain/event_success_playbooks.dart';
@@ -35,6 +36,7 @@ import 'package:catch_dating_app/event_success/presentation/event_success_compan
 import 'package:catch_dating_app/event_success/presentation/event_success_live_effects_controller.dart';
 import 'package:catch_dating_app/event_success/presentation/event_success_moment_presentation_state.dart';
 import 'package:catch_dating_app/event_success/presentation/event_success_motion_contract.dart';
+import 'package:catch_dating_app/event_success/presentation/event_success_reveal_cinematic_overlay.dart';
 import 'package:catch_dating_app/event_success/presentation/reveal/event_success_attendee_reveal_surface.dart';
 import 'package:catch_dating_app/event_success/presentation/reveal/event_success_reveal_assignment_kind.dart';
 import 'package:catch_dating_app/pages/check_in/event_check_in_qr_scanner.dart';
@@ -47,7 +49,6 @@ import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
-import 'package:catch_platform/schema_contracts/generated/event_success_moment_presentations.g.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_platform/theme/activity_palette.dart';
 import 'package:catch_platform/time/time_formatters.dart';
@@ -71,7 +72,6 @@ part 'companion_parts/event_success_companion_motion_viewport.dart';
 part 'companion_parts/event_success_companion_paper_section.dart';
 part 'companion_parts/event_success_companion_people_token_row.dart';
 part 'companion_parts/event_success_companion_questionnaire_section.dart';
-part 'companion_parts/event_success_companion_reveal_overlay.dart';
 part 'companion_parts/event_success_companion_rotation_slot_row.dart';
 part 'companion_parts/event_success_companion_shared.dart';
 part 'companion_parts/event_success_companion_stage_card.dart';
@@ -92,28 +92,57 @@ void _popCompanion(BuildContext context) {
   Navigator.maybeOf(context)?.maybePop();
 }
 
+/// The companion's frame on every state: a night tool screen whose top bar
+/// names the event (or the companion while it loads) and goes back when
+/// there is somewhere to go back to. The body owns its scrolling.
 class CompanionScaffold extends StatelessWidget {
-  const CompanionScaffold({super.key, required this.body});
+  const CompanionScaffold({
+    super.key,
+    required this.body,
+    this.title,
+    this.kicker,
+    this.dock,
+    this.format,
+  });
 
   final Widget body;
+
+  /// The event's format colour, for the spotlight and meters.
+  final CatchFormat? format;
+
+  /// The event's title; null names the companion itself.
+  final String? title;
+  final String? kicker;
+  final CatchDock? dock;
 
   @override
   Widget build(BuildContext context) {
     final canPop = _companionCanPop(context);
-    return CatchScaffold.workspace(
-      backgroundColor: CatchTokens.of(context).bg,
-      title: CatchLegacyTopBar.route(
-        title: context
-            .l10n
-            .eventSuccessEventSuccessCompanionScreenTitleEventCompanion,
-        emphasis: CatchTopBarEmphasis.divided,
-        leading: CatchIconAction.toolbar(
-          tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-          onPressed: canPop ? () => _popCompanion(context) : null,
-          icon: CatchIcons.back,
+    return CatchRoot(
+      theme: CatchThemeMode.night,
+      format: format,
+      child: CatchScreen(
+        topBar: CatchTopBar(
+          variant: CatchTopBarVariant.tool,
+          title:
+              title ??
+              context
+                  .l10n
+                  .eventSuccessEventSuccessCompanionScreenTitleEventCompanion,
+          kicker: kicker,
+          back: canPop
+              ? CatchTopBarBack(
+                  label: context
+                      .l10n
+                      .eventSuccessEventSuccessCompanionSharedMessageBack,
+                  onPressed: () => _popCompanion(context),
+                )
+              : null,
         ),
+        bodyScrolls: false,
+        dock: dock,
+        body: body,
       ),
-      body: body,
     );
   }
 }
@@ -144,15 +173,12 @@ class CompanionErrorState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return CompanionScaffold(
-      body: Center(
-        child: Padding(
-          padding: CatchInsets.contentRelaxed,
-          child: CatchLocalizedErrorState(
-            error,
-            context: errorContext,
-            onRetry: onRetry,
-            mode: CatchErrorStateMode.inline,
-          ),
+      body: CatchPageBody.screen(
+        child: CatchLocalizedErrorState(
+          error,
+          context: errorContext,
+          onRetry: onRetry,
+          mode: CatchErrorStateMode.inline,
         ),
       ),
     );
@@ -172,14 +198,11 @@ class CompanionEmptyState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return CompanionScaffold(
-      body: Center(
-        child: Padding(
-          padding: CatchInsets.contentRelaxed,
-          child: CatchErrorState(
-            title: title,
-            message: message,
-            mode: CatchErrorStateMode.inline,
-          ),
+      body: CatchPageBody.screen(
+        child: CatchErrorState(
+          title: title,
+          message: message,
+          mode: CatchErrorStateMode.inline,
         ),
       ),
     );

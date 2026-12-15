@@ -12,7 +12,6 @@ class GroupRotationSlotRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = CatchTokens.of(context);
     final timeRange = context.l10n
         .eventSuccessEventSuccessCompanionLiveCardsVisiblecopyFormatFormat2(
           format: TimeOfDay.fromDateTime(slot.startsAt).format(context),
@@ -22,52 +21,47 @@ class GroupRotationSlotRow extends StatelessWidget {
         .map((uid) => profilesByUid[uid]?.name)
         .whereType<String>()
         .toList(growable: false);
-    return Padding(
-      padding: _companionRotationSlotGap,
-      child: CatchLegacySurface(
-        backgroundColor: t.primarySoft,
-        radius: CatchRadius.sm,
-        padding: CatchInsets.contentDense,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Wrap(
-              spacing: CatchSpacing.s2,
-              runSpacing: CatchSpacing.s2,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                CatchBadge(
-                  label: slot.label,
-                  tone: _isStrongRotationSignal(slot.compatibility)
-                      ? CatchBadgeTone.success
-                      : CatchBadgeTone.neutral,
-                ),
-                CatchBadge(label: slot.unitLabel, icon: CatchIcons.dining),
-              ],
-            ),
-            gapH8,
-            CatchLegacyText(
-              timeRange,
-              variant: CatchLegacyTextVariant.supporting,
-            ),
-            gapH8,
-            Wrap(
-              spacing: CatchSpacing.s2,
-              runSpacing: CatchSpacing.s2,
-              children: [
-                CatchBadge(
-                  label: context.l10n
-                      .eventSuccessEventSuccessCompanionLiveCardsLabelValue1People(
-                        value1: slot.peerUids.length + 1,
-                      ),
-                  icon: CatchIcons.people,
-                ),
-                for (final name in peerNames)
-                  CatchBadge(label: name, icon: CatchIcons.person),
-              ],
-            ),
-          ],
-        ),
+    return CompanionStageBanner(
+      child: CatchStack(
+        gap: CatchStackGap.g8,
+        children: [
+          CatchStack(
+            direction: CatchStackDirection.row,
+            wrap: true,
+            gap: CatchStackGap.g8,
+            align: CatchStackAlign.center,
+            children: [
+              CatchBadge(
+                label: slot.label,
+                tone: _isStrongRotationSignal(slot.compatibility)
+                    ? CatchBadgeTone.success
+                    : CatchBadgeTone.neutral,
+              ),
+              CatchBadge(label: slot.unitLabel, icon: CatchIcons.dining),
+            ],
+          ),
+          CatchText(
+            timeRange,
+            variant: CatchTextVariant.bodySmall,
+            numeric: true,
+          ),
+          CatchStack(
+            direction: CatchStackDirection.row,
+            wrap: true,
+            gap: CatchStackGap.g8,
+            children: [
+              CatchBadge(
+                label: context.l10n
+                    .eventSuccessEventSuccessCompanionLiveCardsLabelValue1People(
+                      value1: slot.peerUids.length + 1,
+                    ),
+                icon: CatchIcons.people,
+              ),
+              for (final name in peerNames)
+                CatchBadge(label: name, icon: CatchIcons.person),
+            ],
+          ),
+        ],
       ),
     );
   }

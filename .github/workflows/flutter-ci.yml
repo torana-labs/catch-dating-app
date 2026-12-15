@@ -325,9 +325,6 @@ jobs:
           SHARD_INDEX: ${{ matrix.shard_index }}
           SHARD_TOTAL: ${{ matrix.shard_total }}
           CATCH_EVENT_PARTICIPANTS_CAPTURE_DIR: /tmp/catch-event-participants-review
-          CATCH_HOST_RESPONSE_REVIEW_DIR: /tmp/catch-host-response-review
-          CATCH_RESPONSE_PAYMENT_REVIEW_DIR: /tmp/catch-response-payment-review
-          CATCH_FORM_PAYMENT_CAPTURE_DIR: /tmp/catch-form-payment-review
           CATCH_FORM_PROFILE_CAPTURE_DIR: /tmp/catch-form-profile-review
           CATCH_MESSAGING_CAPTURE_DIR: /tmp/catch-messaging-permissions-review
           CATCH_CHAT_SAFETY_CAPTURE_DIR: /tmp/catch-chat-safety-review
@@ -384,25 +381,16 @@ jobs:
           from pathlib import Path
           import shutil
 
-          sources = {
-              'event-profile': ('/tmp/catch-event-profile-review', 'test/chats/event_profile_widget_test.dart'),
-              'event-chat': ('/tmp/catch-event-chat-review', 'test/chats/event_chat_widget_test.dart'),
-              'event-participants': ('/tmp/catch-event-participants-review', 'test/chats/event_chat_participants_widget_test.dart'),
-              'host-response-review': ('/tmp/catch-host-response-review', 'test/hosts/forms/host_form_response_detail_screen_test.dart'),
-              'response-payment': ('/tmp/catch-response-payment-review', 'test/hosts/forms/host_form_response_detail_screen_test.dart'),
-              'form-payment': ('/tmp/catch-form-payment-review', 'test/hosts/forms/host_form_payments_section_list_test.dart'),
-              'form-profile-question': ('/tmp/catch-form-profile-review', 'test/hosts/forms/host_form_profile_question_section_test.dart'),
-              'messaging-permissions': ('/tmp/catch-messaging-permissions-review', 'test/safety/messaging_permissions_widget_test.dart'),
-              'chat-safety': ('/tmp/catch-chat-safety-review', 'test/chats/event_chat_message_actions_widget_test.dart'),
-              'audience-response-catalog': ('artifacts/response-detail-review/after', 'test/ui_captures/response_detail_preview_test.dart'),
-              'audience-person-catalog': ('artifacts/ui-captures/audience-person-review', 'test/ui_captures/fixtures/host_audience_journey_fixture_test.dart'),
-          }
-          nested_groups = {'audience-response-catalog', 'audience-person-catalog'}
+          # Test paths live in a repository file so a screen move can rewrite them.
+          table = json.loads(Path(os.environ.get('CAPTURE_SOURCES', 'tool/ci/synthetic_capture_sources.json')).read_text())
+          sources = {entry['group']: entry for entry in table['groups']}
           output = Path(os.environ['CAPTURE_OUTPUT_DIR'])
           captures = []
-          for group, (directory, source_test) in sources.items():
-              root = Path(directory)
-              nested = group in nested_groups
+          for group, entry in sources.items():
+              # A relative directory is a repository path: tests write captures
+              # through repoFile(), wherever their package is.
+              root = Path(entry['directory'])
+              nested = entry.get('nested', False)
               if nested and any(part.is_symlink() for part in (root, *root.parents)):
                   raise SystemExit(f'Refusing symlink capture root: {root}')
               if not root.is_dir():
@@ -416,13 +404,11 @@ jobs:
                   target = output / group / image.relative_to(root)
                   target.parent.mkdir(parents=True, exist_ok=True)
                   shutil.copyfile(image, target)
-                  capture_source = source_test
-                  if group == 'event-chat' and image.name.startswith('directory-'):
-                      capture_source = 'test/chats/event_chat_directory_widget_test.dart'
-                  if group == 'host-response-review' and image.name.startswith('filters-'):
-                      capture_source = 'test/hosts/forms/host_form_response_filters_test.dart'
-                  if group == 'form-payment' and image.name.startswith(('unavailable-', 'configure-fee-', 'ready-large-')):
-                      capture_source = 'test/hosts/forms/host_form_payment_settings_test.dart'
+                  capture_source = next(
+                      (rule['sourceTest'] for rule in entry.get('prefixSources', [])
+                       if image.name.startswith(tuple(rule['prefixes']))),
+                      entry['sourceTest'],
+                  )
                   captures.append({
                       'path': str(target.relative_to(output)),
                       'sourceTest': capture_source,

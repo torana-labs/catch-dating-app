@@ -5,8 +5,9 @@ import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
-import '../support/widgetbook_harness.dart';
+
 import '../support/page_preview.dart';
+import '../support/widgetbook_harness.dart';
 import 'preview.dart';
 
 @widgetbook.UseCase(
