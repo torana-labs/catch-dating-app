@@ -1311,17 +1311,6 @@ function buildCandidates() {
   }
 
   add({
-    id: "topbar-vs-club-hero-appbar",
-    title: "TopBar vs OrganizerHeroTopBar",
-    bucket: "unify",
-    reason:
-      "Claude names this concept AppBar/OrganizerHero; repo has CatchTopBar and OrganizerHeroTopBar. Decide whether OrganizerHeroTopBar is a real component or a TopBar variant/section.",
-    recommended: "catch.top_bar + catch.club_hero",
-    left: findFirst(byName, "CatchTopBar"),
-    right: findFirst(byName, "OrganizerHeroTopBar"),
-    tags: ["header", "club"],
-  });
-  add({
     id: "segmented-vs-optiongroup",
     title: "SegmentedControl vs OptionGroup",
     bucket: "unify",
@@ -1474,11 +1463,10 @@ function buildCandidates() {
       id: "app-hero-app-bar-family",
       title: "Hero app bar family",
       reason:
-        "Club and event hero app bars are separate from CatchTopBar, but they still look like one hero-chrome contract with media, title, and scroll states.",
+        "The event hero app bar is separate from CatchTopBar, but they still look like one hero-chrome contract with media, title, and scroll states.",
       recommended: "catch.hero_chrome",
       tags: ["hero", "chrome"],
       names: [
-        "OrganizerHeroTopBar",
         "EventDetailHeroTopBar",
         "CatchHeroImage",
         "CatchHeroViewport",

@@ -1,4 +1,3 @@
-import 'package:catch_dating_app/pages/organizer/widgets/organizer_hero_top_bar.dart';
 import 'package:catch_dating_app/pages/organizer/widgets/organizer_share_card.dart';
 import 'package:catch_platform/device/external_share.dart';
 import 'package:catch_platform/theme/app_theme.dart';
@@ -31,7 +30,7 @@ void main() {
     expect(find.text('CATCH'), findsOneWidget);
   });
 
-  testWidgets('club hero share exports a png with the club link', (
+  testWidgets('the share sheet exports a png with the organiser link', (
     tester,
   ) async {
     ShareParams? sharedParams;
@@ -47,10 +46,16 @@ void main() {
         child: MaterialApp(
           theme: AppTheme.light,
           home: Scaffold(
-            body: CustomScrollView(
-              slivers: [
-                OrganizerHeroTopBar(organizer: organizer, isHost: false),
-              ],
+            body: Consumer(
+              builder: (context, ref, _) => CatchIconAction.toolbar(
+                icon: CatchIcons.share,
+                tooltip: 'Share',
+                onPressed: () => showOrganizerShareCardSheet(
+                  context,
+                  organizer: organizer,
+                  share: ref.read(externalShareControllerProvider),
+                ),
+              ),
             ),
           ),
         ),
@@ -58,7 +63,7 @@ void main() {
     );
     await tester.pump();
 
-    await tester.tap(find.byTooltip('Share organizer'));
+    await tester.tap(find.byTooltip('Share'));
     await pumpFeatureUi(tester);
 
     expect(find.byKey(CatchShareCardSheet.cardPreviewKey), findsOneWidget);
