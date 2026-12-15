@@ -16,7 +16,6 @@ const measuresByGate = {
   "screens.web_page_css_lines": "webPageCssLines",
 };
 const cssGate = "screens.web_page_css_lines";
-const sharedCss = new Set(["website/src/styles/base.css", "website/src/styles/catch-language.css"]);
 const object = (value) => value !== null && typeof value === "object" && !Array.isArray(value);
 const sorted = (values) => [...values].sort();
 const identityPattern = /^(?:website|admin|packages\/web-ui)\/src\/.+\.tsx::[A-Za-z_$][\w$]*$/u;
@@ -48,7 +47,7 @@ export function pageCssBudgets(root) {
       const file = `${relative}/${entry.name}`;
       if (entry.isDirectory()) {
         if (entry.name !== "node_modules") walk(file);
-      } else if (file.endsWith(".css") && !sharedCss.has(file)) {
+      } else if (file.endsWith(".css")) {
         const count = newlines(fs.readFileSync(path.join(root, file), "utf8"));
         if (count > 0) result[file] = count;
       }
@@ -66,7 +65,7 @@ export function mergeBaseCssBudgets(root, base) {
   const git = (args) => execFileSync("git", args, {cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], maxBuffer: 64 * 1024 * 1024});
   const result = {};
   for (const file of git(["ls-tree", "-r", "--name-only", base, "website/src", "admin/src"]).split("\n")) {
-    if (!file.endsWith(".css") || sharedCss.has(file) || file.split("/").includes("node_modules")) continue;
+    if (!file.endsWith(".css") || file.split("/").includes("node_modules")) continue;
     const count = newlines(git(["show", `${base}:${file}`]));
     if (count > 0) result[file] = count;
   }
@@ -107,7 +106,7 @@ export function parseConsolidationBaseline(document) {
   for (const [gate, entries] of Object.entries(document.gates)) {
     if (gate === cssGate) {
       if (!object(entries) || Object.entries(entries).some(([file, lines]) =>
-        !/^(?:website|admin)\/src\/.+\.css$/u.test(file) || file.split("/").includes("..") || sharedCss.has(file) ||
+        !/^(?:website|admin)\/src\/.+\.css$/u.test(file) || file.split("/").includes("..") ||
         !Number.isInteger(lines) || lines <= 0)) throw new Error(`Invalid CSS baseline: ${gate}`);
     } else if (!Array.isArray(entries) || new Set(entries).size !== entries.length || entries.some((id) =>
       typeof id !== "string" || (gate.startsWith("library.") ? !/^catch\.[a-z0-9_.]+$/u.test(id)

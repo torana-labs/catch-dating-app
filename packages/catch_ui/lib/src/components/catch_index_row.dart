@@ -290,21 +290,31 @@ class CatchIndexRow extends StatelessWidget {
           );
     final Widget titleLine;
     if (badge != null) {
-      titleLine = Row(
-        spacing: CatchSpacing.s2,
-        children: [
-          Flexible(child: titleText),
-          CatchBadge(
-            label: badge.label,
-            tone: badge.tone,
-            icon: badge.icon,
-            format: badge.format,
-            emphasis: badge.emphasis,
-            dot: badge.dot,
-          ),
-          if (statusText != null && !largeText) ...[const Spacer(), statusText],
-        ],
+      final badgeChip = CatchBadge(
+        label: badge.label,
+        tone: badge.tone,
+        icon: badge.icon,
+        format: badge.format,
+        emphasis: badge.emphasis,
+        dot: badge.dot,
       );
+      // At large text the badge moves under the title, as a status does,
+      // rather than pushing past the row's end.
+      titleLine = largeText
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              spacing: CatchSpacing.s1,
+              children: [titleText, badgeChip],
+            )
+          : Row(
+              spacing: CatchSpacing.s2,
+              children: [
+                Flexible(child: titleText),
+                badgeChip,
+                if (statusText != null) ...[const Spacer(), statusText],
+              ],
+            );
     } else if (statusText != null && !largeText) {
       titleLine = Row(
         spacing: CatchSpacing.s2,

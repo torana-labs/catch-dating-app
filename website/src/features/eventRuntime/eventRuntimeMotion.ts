@@ -33,21 +33,6 @@ export interface EventRuntimeMarqueeFrame {
   particles: EventRuntimeMarqueeParticle[];
 }
 
-const visualAssetPaths: Record<EventRuntimeVisualAssetId, string> = {
-  theatrical: new URL(
-    "../../../../assets/motion/event_success/theatrical.json",
-    import.meta.url
-  ).href,
-  pulse: new URL(
-    "../../../../assets/motion/event_success/pulse.json",
-    import.meta.url
-  ).href,
-  sunrise: new URL(
-    "../../../../assets/motion/event_success/sunrise.json",
-    import.meta.url
-  ).href,
-};
-
 const motifBindings: Record<string, EventRuntimeVisualAssetId> = {
   path: "theatrical",
   gate: "theatrical",
@@ -58,12 +43,6 @@ const motifBindings: Record<string, EventRuntimeVisualAssetId> = {
   reveal: "pulse",
   afterglow: "sunrise",
 };
-
-export function eventRuntimeVisualAssetPath(
-  assetId: EventRuntimeVisualAssetId
-): string {
-  return visualAssetPaths[assetId];
-}
 
 export function eventRuntimeVisualAssetForMotif(
   motifId: string

@@ -1,8 +1,7 @@
-import {CatchButton, CatchField, CatchGap, CatchLegacyText} from "@catch/web-ui";
+import {CatchButton, CatchField, CatchForm, CatchGap, CatchLegacyText} from "@catch/web-ui";
 import {TermsLine} from "./TermsLine";
 import {optionalAccountFields} from "../../shared/contracts/generated/profileRequirements";
 import {accountCopy} from "../../content/account";
-import {Form} from "../../shared/ui/primitives";
 import type {WebsiteAccountController} from "./useWebsiteAccountController";
 import {SignInButton} from "./SignInSheet";
 import {phoneFieldCopy} from "@content/phoneField";
@@ -19,7 +18,7 @@ const noop = () => undefined;
 export function renderAccountForm(account: WebsiteAccountController, {askBirthDate = true, sendCodeLabel = accountCopy.sendCode}: {askBirthDate?: boolean; sendCodeLabel?: string} = {}) {
   if (account.loading) return <CatchLegacyText as="p" color="ink2" role="status" variant="bodyS">{accountCopy.loading}</CatchLegacyText>;
   if (account.ageIneligible) return <CatchLegacyText as="p" role="status" variant="bodyM">{accountCopy.ageIneligible}</CatchLegacyText>;
-  return <Form noValidate onSubmit={account.handleSubmit} pending={account.pending}>
+  return <CatchForm noValidate onSubmit={account.handleSubmit} pending={account.pending}>
     <CatchGap size="related">
       <CatchField
         recipe="input"
@@ -73,5 +72,5 @@ export function renderAccountForm(account: WebsiteAccountController, {askBirthDa
       </CatchLegacyText>
       <TermsLine />
     </CatchGap>
-  </Form>;
+  </CatchForm>;
 }

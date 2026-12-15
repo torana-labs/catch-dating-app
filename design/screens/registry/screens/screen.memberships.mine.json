@@ -7,9 +7,9 @@
   },
   "topBar": {
     "role": "compact",
-    "expression": "CatchLegacyTopBar",
-    "owner": "CatchRouteScaffold",
-    "reason": "The pushed route uses canonical compact back chrome and a scroll-derived divider."
+    "expression": "CatchTopBar",
+    "owner": "MyMembershipsScreen",
+    "reason": "The tool top bar with Back over My memberships, reached from the You rows."
   },
   "statePolicy": {
     "requiredStates": [

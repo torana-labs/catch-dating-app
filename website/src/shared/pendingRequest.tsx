@@ -1,3 +1,4 @@
+import {CatchFormLockContext} from "@catch/web-ui";
 import {
   createContext,
   type ReactNode,
@@ -50,7 +51,7 @@ export function PendingRequestProvider({children}: {children: ReactNode}) {
 
   return (
     <PendingRequestContext.Provider value={value}>
-      {children}
+      <CatchFormLockContext.Provider value={navigationBlocked}>{children}</CatchFormLockContext.Provider>
     </PendingRequestContext.Provider>
   );
 }

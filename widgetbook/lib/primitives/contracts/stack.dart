@@ -13,7 +13,7 @@ Widget catchStackContractStates(BuildContext context) {
   return WidgetbookContractFrame(
     title: 'CatchStack',
     contractId: 'catch.stack',
-    states: const ['gaps', 'equal', 'wrap', 'collapse'],
+    states: const ['gaps', 'equal', 'wrap', 'rail', 'collapse'],
     children: [
       WidgetbookContractStateCard(
         label: 'gaps',
@@ -70,6 +70,45 @@ Widget catchStackContractStates(BuildContext context) {
               _Cell('the'),
               _Cell('same'),
               _Cell('gap'),
+            ],
+          ),
+        ),
+      ),
+      const WidgetbookContractStateCard(
+        label: 'rail',
+        description:
+            'One child keeps a rail width on its side and the other takes the '
+            'rest; narrow (380) and wide (420) rails sit beside the page from '
+            'expanded widths and stack below them, in child order.',
+        child: CatchRoot(
+          size: CatchWindowSize.expanded,
+          child: CatchStack(
+            gap: CatchStackGap.g8,
+            children: [
+              CatchStack(
+                direction: CatchStackDirection.row,
+                railWidth: CatchStackSize.sidebar,
+                railSide: CatchStackPlacement.start,
+                gap: CatchStackGap.g8,
+                children: [_Cell('sidebar rail'), _Cell('the page')],
+              ),
+              CatchStack(
+                direction: CatchStackDirection.row,
+                railWidth: CatchStackSize.fit,
+                gap: CatchStackGap.g8,
+                children: [_Cell('the page'), _Cell('fit rail')],
+              ),
+              CatchRoot(
+                size: CatchWindowSize.compact,
+                child: CatchStack(
+                  direction: CatchStackDirection.row,
+                  railWidth: CatchStackSize.wide,
+                  railSide: CatchStackPlacement.start,
+                  collapseBelow: CatchWindowSize.expanded,
+                  gap: CatchStackGap.g8,
+                  children: [_Cell('wide rail, collapsed'), _Cell('the page')],
+                ),
+              ),
             ],
           ),
         ),

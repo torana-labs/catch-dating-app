@@ -1,0 +1,83 @@
+/*
+ * The floor plan: a hairline card holding a 4:3 map-ground canvas. Units sit
+ * at their shares of the canvas; the guest's unit takes the accent outline,
+ * and the confirmed one the accent tint.
+ */
+.plan {
+  display: grid;
+  gap: var(--catch-space-s3);
+  padding: var(--catch-space-s3);
+  border: var(--catch-stroke-hairline) solid var(--catch-theme-line);
+  border-radius: var(--catch-radius-md);
+  background: var(--catch-theme-surface);
+  color: var(--catch-theme-ink);
+}
+
+.legend {
+  display: flex;
+  align-items: center;
+  gap: var(--catch-space-s1);
+}
+
+.legend::before {
+  inline-size: 0.75em;
+  aspect-ratio: 1;
+  border: var(--catch-stroke-emphasis) solid var(--catch-accent, var(--catch-theme-accent));
+  border-radius: var(--catch-radius-xs);
+  content: "";
+}
+
+.legend[data-state="confirmed"]::before {
+  background: var(--catch-accent, var(--catch-theme-accent));
+}
+
+.canvas {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  border-radius: var(--catch-radius-interactive-tile);
+  background: var(--catch-theme-map);
+}
+
+.unit {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: var(--catch-space-s1);
+  border: var(--catch-stroke-hairline) solid var(--catch-theme-line2);
+  text-align: center;
+  transform: scale(0.84);
+}
+
+.unit[data-shape="round"] {
+  border-radius: var(--catch-radius-pill);
+}
+
+.unit[data-shape="rect"] {
+  border-radius: var(--catch-radius-sm);
+}
+
+.unit[data-shape="row"] {
+  border-radius: var(--catch-radius-pill);
+  transform: scale(0.9, 0.56);
+}
+
+.unit[data-shape="court"] {
+  border-radius: var(--catch-radius-xs);
+  box-shadow: inset 0 0 0 var(--catch-stroke-emphasis) var(--catch-theme-map), inset 0 0 0 calc(var(--catch-stroke-emphasis) + var(--catch-stroke-hairline)) var(--catch-theme-line2);
+}
+
+.unit[data-shape="zone"] {
+  border-style: dashed;
+  border-radius: var(--catch-radius-lg);
+}
+
+.unit[data-assigned] {
+  border: var(--catch-stroke-selected) solid var(--catch-accent, var(--catch-theme-accent));
+}
+
+.unit[data-confirmed] {
+  background: var(--catch-theme-tint-coral);
+}

@@ -4,11 +4,6 @@
       "count": 2
     }
   },
-  "src/app/RouteChunkRecovery.tsx": {
-    "react/forbid-elements": {
-      "count": 3
-    }
-  },
   "src/features/account/accountForm.tsx": {
     "react/forbid-elements": {
       "count": 1
@@ -16,17 +11,7 @@
   },
   "src/features/claims/DemoContinuationWorkspace.tsx": {
     "react/forbid-elements": {
-      "count": 17
-    }
-  },
-  "src/features/eventMessaging/EventMessageWithdrawalPanel.tsx": {
-    "react/forbid-elements": {
-      "count": 3
-    }
-  },
-  "src/features/eventMessaging/EventSenderPreferencesCard.tsx": {
-    "react/forbid-elements": {
-      "count": 7
+      "count": 2
     }
   },
   "src/features/eventOffers/EventOfferPage.tsx": {
@@ -73,149 +58,8 @@
     }
   },
   "src/shared/site/PageShell.tsx": {
-    "react/forbid-dom-props": {
-      "count": 1
-    },
-    "react/forbid-elements": {
-      "count": 2
-    }
-  },
-  "src/shared/ui/primitives/actionControls.tsx": {
-    "react/forbid-dom-props": {
-      "count": 2
-    },
-    "react/forbid-elements": {
-      "count": 2
-    }
-  },
-  "src/shared/ui/primitives/actions.tsx": {
-    "react/forbid-component-props": {
-      "count": 1
-    },
-    "react/forbid-dom-props": {
-      "count": 1
-    },
     "react/forbid-elements": {
       "count": 1
-    }
-  },
-  "src/shared/ui/primitives/eventRuntime.tsx": {
-    "react/forbid-component-props": {
-      "count": 3
-    },
-    "react/forbid-dom-props": {
-      "count": 29
-    },
-    "react/forbid-elements": {
-      "count": 41
-    }
-  },
-  "src/shared/ui/primitives/feedback.tsx": {
-    "react/forbid-component-props": {
-      "count": 1
-    },
-    "react/forbid-dom-props": {
-      "count": 9
-    },
-    "react/forbid-elements": {
-      "count": 15
-    }
-  },
-  "src/shared/ui/primitives/forms.tsx": {
-    "react/forbid-component-props": {
-      "count": 2
-    },
-    "react/forbid-elements": {
-      "count": 1
-    }
-  },
-  "src/shared/ui/primitives/forms2.tsx": {
-    "react/forbid-component-props": {
-      "count": 2
-    },
-    "react/forbid-dom-props": {
-      "count": 1
-    },
-    "react/forbid-elements": {
-      "count": 4
-    }
-  },
-  "src/shared/ui/primitives/foundation.tsx": {
-    "react/forbid-dom-props": {
-      "count": 1
-    },
-    "react/forbid-elements": {
-      "count": 3
-    }
-  },
-  "src/shared/ui/primitives/host2.tsx": {
-    "react/forbid-dom-props": {
-      "count": 2
-    },
-    "react/forbid-elements": {
-      "count": 4
-    }
-  },
-  "src/shared/ui/primitives/host3.tsx": {
-    "react/forbid-component-props": {
-      "count": 1
-    },
-    "react/forbid-dom-props": {
-      "count": 12
-    },
-    "react/forbid-elements": {
-      "count": 20
-    }
-  },
-  "src/shared/ui/primitives/layout.tsx": {
-    "react/forbid-component-props": {
-      "count": 1
-    },
-    "react/forbid-dom-props": {
-      "count": 1
-    },
-    "react/forbid-elements": {
-      "count": 1
-    }
-  },
-  "src/shared/ui/primitives/layout2.tsx": {
-    "react/forbid-component-props": {
-      "count": 3
-    },
-    "react/forbid-elements": {
-      "count": 2
-    }
-  },
-  "src/shared/ui/primitives/media.tsx": {
-    "react/forbid-dom-props": {
-      "count": 3
-    },
-    "react/forbid-elements": {
-      "count": 6
-    }
-  },
-  "src/shared/ui/primitives/organizer2.tsx": {
-    "react/forbid-dom-props": {
-      "count": 6
-    },
-    "react/forbid-elements": {
-      "count": 7
-    }
-  },
-  "src/shared/ui/primitives/organizer3.tsx": {
-    "react/forbid-dom-props": {
-      "count": 2
-    },
-    "react/forbid-elements": {
-      "count": 2
-    }
-  },
-  "src/shared/ui/primitives/publicForms.tsx": {
-    "react/forbid-dom-props": {
-      "count": 2
-    },
-    "react/forbid-elements": {
-      "count": 12
     }
   }
 }

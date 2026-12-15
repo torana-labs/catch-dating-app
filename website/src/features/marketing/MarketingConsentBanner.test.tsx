@@ -87,9 +87,9 @@ test("once chosen nothing floats over the page, and Privacy choices reopens the 
   render(<Page />);
   fireEvent.click(screen.getByRole("button", {name: "Essential only"}));
   expect(screen.queryByRole("complementary")).toBeNull();
-  expect(document.documentElement.dataset.consentOpen).toBeUndefined();
+  expect(document.documentElement.hasAttribute("data-catch-consent-open")).toBe(false);
   fireEvent.click(screen.getByRole("button", {name: "Privacy choices"}));
   const banner = screen.getByRole("complementary", {name: "Analytics consent"});
   expect(document.activeElement).toBe(banner);
-  expect(document.documentElement.dataset.consentOpen).toBe("");
+  expect(document.documentElement.hasAttribute("data-catch-consent-open")).toBe(true);
 });

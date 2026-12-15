@@ -1,11 +1,10 @@
-import {CatchButton, CatchCheckboxInput, CatchField, CatchGap, CatchLegacyText} from "@catch/web-ui";
+import {CatchButton, CatchCheckboxInput, CatchField, CatchForm, CatchGap, CatchLegacyText} from "@catch/web-ui";
 import {TermsLine} from "../account/TermsLine";
 import {useState} from "react";
 import {offerCodeSent} from "../../content/eventOffer";
 import {approvalNotificationCopy as notificationCopy, eventPageCopy, guestEventCopy as copy} from "../../content/events";
 import type {User} from "../../firebase";
 import {usePendingRequestNavigationBlocked} from "../../shared/pendingRequest";
-import {Form} from "../../shared/ui/primitives";
 import {guestEventAction, type GuestEventState} from "./guestEventAction";
 import {PublicEventRegistration} from "./PublicEventRegistration";
 import {useApprovalNotificationsController} from "./useApprovalNotificationsController";
@@ -80,7 +79,7 @@ function Start({label, note, onStart}: {label: string; note: string; onStart: ()
 
 function PhoneStep({c}: {c: Controller}) {
   return (
-    <Form noValidate onSubmit={c.submit} pending={c.pending}>
+    <CatchForm noValidate onSubmit={c.submit} pending={c.pending}>
       <CatchGap size="related">
         {c.codeSent ? (
           <CatchField
@@ -116,7 +115,7 @@ function PhoneStep({c}: {c: Controller}) {
           variant="quiet" /> : null}
         <TermsLine />
       </CatchGap>
-    </Form>
+    </CatchForm>
   );
 }
 
@@ -144,7 +143,7 @@ function ApprovalNotifications({eventId, user}: {eventId: string; user: User}) {
   const c = useApprovalNotificationsController(eventId, user);
   if (c.loading) return <CatchLegacyText as="p" color="ink2" role="status" variant="bodyS">{notificationCopy.loading}</CatchLegacyText>;
   return (
-    <Form noValidate onSubmit={c.save} pending={c.pending}>
+    <CatchForm noValidate onSubmit={c.save} pending={c.pending}>
       <CatchGap size="related">
         <CatchLegacyText as="h2" variant="titleS">{notificationCopy.title}</CatchLegacyText>
         <CatchLegacyText as="p" color="ink2" variant="bodyS">{notificationCopy.explanation}</CatchLegacyText>
@@ -169,6 +168,6 @@ function ApprovalNotifications({eventId, user}: {eventId: string; user: User}) {
         <CatchButton label={notificationCopy.refresh} onPressed={c.pending ? null : () => void c.refresh()} variant="quiet" />
         <CatchLegacyText as="p" color="ink2" role="status" variant="bodyS">{c.message || (c.error ? notificationCopy.error : "")}</CatchLegacyText>
       </CatchGap>
-    </Form>
+    </CatchForm>
   );
 }

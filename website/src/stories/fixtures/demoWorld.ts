@@ -105,12 +105,6 @@ export function momentMillis(moment: DemoMoment) {
   return civilMillis(world.moments[moment]);
 }
 
-/** "Harbour Room, Bandra West" */
-export function venueLabel(eventId: string) {
-  const venue = requireVenue(requireEvent(eventId));
-  return `${venue.name}, ${venue.area}`;
-}
-
 function activeAttendance(event: DemoWorldEvent, at: string) {
   return event.attendance.filter((record) =>
     record.bookedAt <= at && !(record.cancelledAt && record.cancelledAt <= at));

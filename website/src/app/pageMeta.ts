@@ -174,25 +174,6 @@ export function getPageKey(
   return "not_found";
 }
 
-export function pageClassFor(page: PageKey) {
-  if (page === "host") return "host-page";
-  if (page === "listing") return "listing-page";
-  if (page === "event_detail") return "event-detail-page";
-  if (page === "sales_demo" || page === "event_runtime" || page === "event_rehearsal" ||
-      page === "event_assistance" || page === "event_offer" || page === "event_booking" ||
-      page === "event_invite" ||
-      page === "household_rsvp" ||
-      page === "programme_link" ||
-      page === "public_form") {
-    return "event-runtime-page";
-  }
-  if (page === "organizers") return "organizers-page";
-  if (page === "claim") return "claim-page";
-  if (isLegalPageKey(page)) return "legal-page";
-  if (page === "not_found") return "not-found-page";
-  return "home-page";
-}
-
 /** The market city a city page path names, such as /mumbai/. */
 export function cityForPath(pathname: string): MarketCity | null {
   const slug = /^\/([a-z0-9-]+)\/?$/u.exec(pathname)?.[1];

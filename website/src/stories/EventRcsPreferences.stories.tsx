@@ -4,7 +4,7 @@ import {EventRcsPreferencesCard} from "../features/eventMessaging/EventRcsPrefer
 import {rcsPreferenceFixture, rcsEnabledFixture} from "./fixtures/rcsPreferences";
 import type {RcsPreferenceState} from "../features/eventMessaging/rcsPreferenceModel";
 import {eventRcsMessagingCopy as copy} from "../content/eventMessaging";
-import {EventRuntimeFrame, EventRuntimePanel} from "../shared/ui/primitives";
+import {EventBookingFrame} from "../shared/site/EventBookingFrame";
 import {demoEventName} from "./fixtures/demoWorld";
 
 const meta = {title: "Marketing Website/Event RCS preferences",
@@ -37,9 +37,7 @@ function Preview({initial}: {initial: RcsPreferenceState}) {
   const save = (on: boolean) => setState({...ready, earlier, view: {
     ...(state.kind === "ready" ? state.view : ready.view),
     preference: on ? "enabled" : "disabled", revision: 1}, notice: on ? copy.savedOn : copy.savedOff});
-  return <EventRuntimeFrame brandLabel="Catch events" brandWord="Catch">
-    <EventRuntimePanel kicker={demoEventName} title="You’re registered"
-      body="Your place on the guest list is confirmed.">
+  return <EventBookingFrame kicker={demoEventName} title="You’re registered" body="Your place on the guest list is confirmed." card={false}>
       <EventRcsPreferencesCard state={state} navigation={{earlier,
         showEarlier: !earlier, showCurrent: earlier, showPrevious: false, showNext: false,
         busy: state.kind === "ready" && (state.pending || state.uncertain)}}
@@ -48,6 +46,5 @@ function Preview({initial}: {initial: RcsPreferenceState}) {
         manageEarlier={() => setState({...ready, earlier: true, view: {...enabledView,
           sender: {displayName: "Catch Socials"}}})}
         next={async () => undefined} previous={() => undefined} />
-    </EventRuntimePanel>
-  </EventRuntimeFrame>;
+    </EventBookingFrame>;
 }

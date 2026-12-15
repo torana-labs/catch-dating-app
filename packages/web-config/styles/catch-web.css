@@ -45,3 +45,11 @@ button {
   outline: 2px solid var(--catch-focus-ring-color);
   outline-offset: 3px;
 }
+
+/* CatchConsentBanner docks to the bottom edge under 600px and records its
+ * height here, so the end of the page can scroll clear of it. */
+@media (width < 600px) {
+  html[data-catch-consent-open] body {
+    padding-block-end: var(--catch-consent-banner-height, 0px);
+  }
+}

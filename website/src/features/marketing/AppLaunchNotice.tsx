@@ -1,21 +1,21 @@
 import {useState} from "react";
 import {
   CatchBand,
+  type CatchBandGround,
   CatchBandHeader,
   CatchButton,
   CatchCheckboxInput,
   CatchConsentNote,
   CatchField,
+  CatchForm,
   CatchGroundCard,
   CatchStack,
   CatchText,
-  type CatchBandGround,
 } from "@catch/web-ui";
 import {homePageCopy} from "@content/homePage";
 import {activePhoneCountry, websiteCities} from "@content/markets";
 import {phoneFieldCopy} from "@content/phoneField";
 import type {MarketCity} from "@content/markets/types";
-import {Form} from "../../shared/ui/primitives";
 import {useAppNoticeController} from "./useAppNoticeController";
 
 /** The cities a visitor can ask about: every market city that is not paused, as the city picker lists them. */
@@ -57,7 +57,7 @@ export function AppLaunchNotice({id, ground, kicker, title, lead, labels}: AppLa
         <CatchGroundCard ground={ground === "white" ? "paper" : "white"} padding="spacious">
           <CatchStack gap={12}>
             {notice.joined ? null : (
-              <Form aria-label={title ?? notify.action} noValidate onSubmit={notice.handleSubmit} pending={notice.sending}>
+              <CatchForm aria-label={title ?? notify.action} noValidate onSubmit={notice.handleSubmit} pending={notice.sending}>
                 <CatchStack gap={12}>
                   <CatchField copy={phoneFieldCopy} countryCode={activePhoneCountry} errorText={notice.status.tone === "is-error" ? notice.status.message : null}
                     inputHint={notify.phoneHint} inputMode={notice.sending ? "inactive" : "editable"} onChanged={notice.setPhone}
@@ -70,7 +70,7 @@ export function AppLaunchNotice({id, ground, kicker, title, lead, labels}: AppLa
                   </CatchStack>
                   <CatchConsentNote href="/privacy/" linkLabel={notify.privacy} text={notify.consent} />
                 </CatchStack>
-              </Form>
+              </CatchForm>
             )}
             <CatchText aria-live="polite" as="p" role="status" variant="body">{notice.status.tone === "is-success" ? notice.status.message : ""}</CatchText>
           </CatchStack>

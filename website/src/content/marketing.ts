@@ -6,29 +6,6 @@ export interface ActivityMeta {
   short: string;
 }
 
-export const memberLoop = [
-  {
-    step: "01",
-    title: "Choose the event",
-    body: "Browse events by format, city, host, timing, and social structure.",
-  },
-  {
-    step: "02",
-    title: "Be present",
-    body: "Check in, meet people, and let the host guide the live moment.",
-  },
-  {
-    step: "03",
-    title: `${brand.name} privately`,
-    body: "After the event, express interest without exposing rejection.",
-  },
-  {
-    step: "04",
-    title: "Match with context",
-    body: "If the interest is mutual, chat opens around the event you shared.",
-  },
-];
-
 export const trustItems = [
   {
     title: "Attendance-gated",

@@ -1,18 +1,10 @@
-import {CatchField, CatchFlowLayout} from "@catch/web-ui";
+import {CatchButton, CatchField, CatchFlowLayout, CatchForm, CatchGroundCard, CatchLoadingIndicator, CatchStack, CatchText} from "@catch/web-ui";
+import type {ReactNode} from "react";
 import {continuationCopy} from "../../content/salesDemoContinuation";
 import {claimAccountLinkingErrorMessage} from "../../shared/auth/claimAccountLinking";
 import {useEffect, useRef, useState} from "react";
 import {invokeSalesDemoCallable} from "../../firebase";
-import {PublicSiteFooter, PublicSiteHeader} from "../../shared/site";
-import {
-  Button,
-  ButtonLink,
-  ClaimFlowMain,
-  ClaimRequestForm,
-  FormStatus,
-  EventRuntimeLoading,
-  EventRuntimeModule,
-} from "../../shared/ui/primitives";
+import {PublicSiteFooter, PublicSiteHeader, WebsitePageMain} from "../../shared/site";
 import {claimContactValidationMessage, claimRoleOptions, parseProofUrls,
   type ClaimRole} from "./claimModel";
 import {useClaimRequestMutation} from "./useClaimRequestMutation";
@@ -28,6 +20,30 @@ const continuationApi: SalesDemoContinuationApi = {
   get: (input) => invokeSalesDemoCallable("getSalesDemoContinuation", input),
   prepare: (input) => invokeSalesDemoCallable("prepareSalesDemoContinuationForm", input),
 };
+/** A paragraph of the flow. */
+function Line({children, status = false}: {children: ReactNode; status?: boolean}) {
+  return <CatchText as="p" role={status ? "status" : undefined} variant="body">{children}</CatchText>;
+}
+
+/** A step of the flow in its own outlined card, under its title. */
+function Step({children, title}: {children: ReactNode; title: string}) {
+  return <CatchGroundCard as="section" ground="white" outlined>
+    <CatchStack gap={12}><CatchText as="h2" variant="title-row">{title}</CatchText>{children}</CatchStack>
+  </CatchGroundCard>;
+}
+
+/** The busy indicator beside what the page is checking. */
+function Checking({label}: {label: string}) {
+  return <CatchStack align="center" direction="row" gap={12}>
+    <CatchLoadingIndicator /><CatchText role="status" tone="secondary" variant="body">{label}</CatchText>
+  </CatchStack>;
+}
+
+/** A failure line. */
+function Problem({message}: {message: string}) {
+  return <CatchText aria-live="polite" as="p" role="status" tone="danger" variant="body-small">{message}</CatchText>;
+}
+
 export function DemoContinuationWorkspace({continuationId, api = continuationApi, auth = websiteSalesDemoAuth}: {
   continuationId: string; api?: SalesDemoContinuationApi; auth?: SalesDemoAuth;
 }) {
@@ -62,9 +78,9 @@ function ContinuationWorkspace({continuationId, api, auth}: {
     catch (error) {setAuthError(claimAccountLinkingErrorMessage(error, continuationCopy.signInPrompt));}
     finally {setSigningIn(false);}
   };
-  const verification = <>
-    <Button disabled={signingIn} onClick={() => void signIn()}>
-      {c.viewer ? continuationCopy.verifyGoogle : continuationCopy.continueGoogle}</Button>
+  const verification = <CatchStack gap={12}>
+    <CatchStack align="start"><CatchButton label={c.viewer ? continuationCopy.verifyGoogle : continuationCopy.continueGoogle}
+      onPressed={signingIn ? null : () => void signIn()} /></CatchStack>
     <CatchField
       recipe="phone"
       copy={phoneFieldCopy}
@@ -86,58 +102,66 @@ function ContinuationWorkspace({continuationId, api, auth}: {
       onChanged={(value) => setCode(value)}
       keyboardType="number"
     /> : null}
-    <Button disabled={signingIn || (challenge ? !code.trim() : catchPhoneE164(phone, activePhoneCountry) === null)}
-      onClick={() => void verifyPhone()}>{challenge ? continuationCopy.verifyPhone : continuationCopy.sendCode}</Button>
-    {challenge ? <Button disabled={signingIn} onClick={() => {setChallenge(null); setCode("");}}>
-      {continuationCopy.restartPhone}</Button> : null}
-    {c.viewer && auth.signOut ? <Button disabled={signingIn || c.pending} onClick={async () => {
-      setChallenge(null); setCode(""); setAuthError(""); await auth.signOut?.();
-    }}>{continuationCopy.signOut}</Button> : null}
-  </>;
+    <CatchStack direction="row" gap={8} wrap>
+      <CatchButton label={challenge ? continuationCopy.verifyPhone : continuationCopy.sendCode}
+        onPressed={signingIn || (challenge ? !code.trim() : catchPhoneE164(phone, activePhoneCountry) === null) ?
+          null : () => void verifyPhone()} variant="secondary" />
+      {challenge ? <CatchButton label={continuationCopy.restartPhone}
+        onPressed={signingIn ? null : () => {setChallenge(null); setCode("");}} variant="secondary" /> : null}
+      {c.viewer && auth.signOut ? <CatchButton label={continuationCopy.signOut}
+        onPressed={signingIn || c.pending ? null : () => void (async () => {
+          setChallenge(null); setCode(""); setAuthError(""); await auth.signOut?.();
+        })()} variant="quiet" /> : null}
+    </CatchStack>
+  </CatchStack>;
   // Finishing a demo setup is a one-job flow: the host bar without the footer's help band.
-  return <><PublicSiteHeader variant="host" /><ClaimFlowMain>
+  return <><PublicSiteHeader variant="host" /><WebsitePageMain>
     <CatchFlowLayout kicker={continuationCopy.kicker} lead={continuationCopy.body}
       title={continuationCopy.title}>
-      {!validId ? <p>{continuationCopy.invalidLink}</p> : !c.authReady ?
-        <EventRuntimeLoading label={continuationCopy.checkingAccount} /> : !c.viewer ? <>
-          <p>{continuationCopy.signInPrompt}</p>
+      <CatchStack gap={16}>
+      {!validId ? <Line>{continuationCopy.invalidLink}</Line> : !c.authReady ?
+        <Checking label={continuationCopy.checkingAccount} /> : !c.viewer ? <>
+          <Line>{continuationCopy.signInPrompt}</Line>
           {verification}
         </> : c.query.isError ? <>
-          <p>{continuationCopy.accessChanged}</p>
+          <Line>{continuationCopy.accessChanged}</Line>
           {verification}
-          <Button onClick={() => void c.query.refetch()}>{continuationCopy.checkAccess}</Button>
-        </> : !c.current ? <EventRuntimeLoading label={continuationCopy.checkingSetup} /> : <>
-          <h2>{c.current.organizer.name}</h2>
-          <EventRuntimeModule title={continuationCopy.sameAccount}>
-            <p>{continuationCopy.linkPhone}</p>
+          <CatchStack align="start"><CatchButton label={continuationCopy.checkAccess} onPressed={() => void c.query.refetch()} /></CatchStack>
+        </> : !c.current ? <Checking label={continuationCopy.checkingSetup} /> : <>
+          <CatchText as="h2" variant="section-title">{c.current.organizer.name}</CatchText>
+          <Step title={continuationCopy.sameAccount}>
+            <Line>{continuationCopy.linkPhone}</Line>
             {verification}
-            <ButtonLink href="/download/">{continuationCopy.openCatch}</ButtonLink>
-          </EventRuntimeModule>
-          <p>{continuationCopy.availableUntil(new Date(c.current.expiresAt).toLocaleString())}</p>
+            <CatchStack align="start"><CatchButton href="/download/" label={continuationCopy.openCatch} variant="secondary" /></CatchStack>
+          </Step>
+          <Line>{continuationCopy.availableUntil(new Date(c.current.expiresAt).toLocaleString())}</Line>
           {c.current.setup.status === "claim_required" && c.current.organizer.claimState === "claimPending" ?
-            <p role="status">{continuationCopy.claimPending}</p> : null}
+            <Line status>{continuationCopy.claimPending}</Line> : null}
           {c.current.setup.status === "claim_required" && ["claimed", "verified"].includes(c.current.organizer.claimState) ?
-            <p>{continuationCopy.hasOwner}</p> : null}
+            <Line>{continuationCopy.hasOwner}</Line> : null}
           {c.current.setup.status === "claim_required" && c.current.organizer.claimState === "unclaimed" ?
             <ContinuationClaim key={`${continuationId}:${c.current.organizer.organizerId}:${c.viewer.uid}:${c.authEpoch}`} view={c.current}
               email={c.viewer.email} phone={c.viewer.phoneNumber} /> : null}
-          {c.current.setup.status === "manual_setup" ? <p>{continuationCopy.manualReview}</p> : null}
+          {c.current.setup.status === "manual_setup" ? <Line>{continuationCopy.manualReview}</Line> : null}
           {c.current.setup.status === "ready" ? <>
-            <p>{continuationCopy.prepareGuidance}</p>
-            <ul>{c.current.setup.plan.requirements.map((item, index) => <li key={index}>{item}</li>)}</ul>
-            <Button disabled={c.pending} onClick={() => void c.prepare()}>{continuationCopy.prepareDraft}</Button>
+            <Line>{continuationCopy.prepareGuidance}</Line>
+            <CatchStack as="ul" gap={4}>{c.current.setup.plan.requirements.map((item, index) =>
+              <li key={index}><CatchText variant="body">{item}</CatchText></li>)}</CatchStack>
+            <CatchStack align="start"><CatchButton label={continuationCopy.prepareDraft} onPressed={c.pending ? null : () => void c.prepare()} /></CatchStack>
           </> : null}
           {c.current.setup.status === "prepared" ? <>
-            <p>{continuationCopy.prepared}</p>
-            {salesDemoFormEditorUrl(c.current.setup.editorPath) ? <ButtonLink
-              href={salesDemoFormEditorUrl(c.current.setup.editorPath)!}>{continuationCopy.finishForms}</ButtonLink> :
-              <p>{continuationCopy.openForms}</p>}
+            <Line>{continuationCopy.prepared}</Line>
+            {salesDemoFormEditorUrl(c.current.setup.editorPath) ?
+              <CatchStack align="start"><CatchButton href={salesDemoFormEditorUrl(c.current.setup.editorPath)!} label={continuationCopy.finishForms} /></CatchStack> :
+              <Line>{continuationCopy.openForms}</Line>}
           </> : null}
-          <Button disabled={c.pending} onClick={() => void c.query.refetch()}>{continuationCopy.checkStatus}</Button>
+          <CatchStack align="start"><CatchButton label={continuationCopy.checkStatus}
+            onPressed={c.pending ? null : () => void c.query.refetch()} variant="secondary" /></CatchStack>
         </>}
-      {c.notice || authError ? <FormStatus status={{tone: "is-error", message: c.notice || authError}} /> : null}
+      {c.notice || authError ? <Problem message={c.notice || authError} /> : null}
+      </CatchStack>
     </CatchFlowLayout>
-  </ClaimFlowMain><PublicSiteFooter helpBand={false} variant="host" /></>;
+  </WebsitePageMain><PublicSiteFooter helpBand={false} variant="host" /></>;
 }
 
 function ContinuationClaim({view, email, phone}: {
@@ -153,10 +177,10 @@ function ContinuationClaim({view, email, phone}: {
   const [requestId, setRequestId] = useState<string | null>(null);
   const locked = useRef(false);
   const claim = useClaimRequestMutation(view.organizer.organizerId);
-  return <EventRuntimeModule title={continuationCopy.requestControl}>
-    <p>{continuationCopy.ownershipGuidance}</p>
-    {requestId ? <p role="status">{continuationCopy.awaitingReview(requestId)}</p> :
-      <ClaimRequestForm onSubmit={async (event) => {
+  return <Step title={continuationCopy.requestControl}>
+    <Line>{continuationCopy.ownershipGuidance}</Line>
+    {requestId ? <Line status>{continuationCopy.awaitingReview(requestId)}</Line> :
+      <CatchForm onSubmit={async (event) => {
         event.preventDefault(); if (locked.current) return;
         const proofUrls = parseProofUrls(proof);
         const validation = claimContactValidationMessage({requesterName: name, requesterRole: role,
@@ -171,6 +195,7 @@ function ContinuationClaim({view, email, phone}: {
         } catch (error) {setNotice(error instanceof Error ? error.message : continuationCopy.retryRequest);}
         finally {locked.current = false;}
       }}>
+        <CatchStack gap={12}>
         <CatchField
           recipe="input"
           id="continuation-name"
@@ -232,8 +257,10 @@ function ContinuationClaim({view, email, phone}: {
           onChanged={(value) => setMessage(value)}
           maxLines={null}
         />
-        <Button type="submit" disabled={claim.isPending}>{continuationCopy.submitClaim}</Button>
-      </ClaimRequestForm>}
-    {notice ? <FormStatus status={{tone: "is-error", message: notice}} /> : null}
-  </EventRuntimeModule>;
+        <CatchStack align="start"><CatchButton label={continuationCopy.submitClaim} onPressed={() => undefined}
+          status={claim.isPending ? "loading" : "idle"} type="submit" /></CatchStack>
+        </CatchStack>
+      </CatchForm>}
+    {notice ? <Problem message={notice} /> : null}
+  </Step>;
 }
