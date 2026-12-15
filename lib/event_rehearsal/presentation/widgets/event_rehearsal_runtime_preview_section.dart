@@ -31,9 +31,10 @@ class EventRehearsalRuntimePreviewSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (!showOutcomes) ...[
-          CatchLegacyText(
+          CatchText(
             l.hostEventRehearsalUpdatesChannels,
-            variant: CatchLegacyTextVariant.supporting,
+            variant: CatchTextVariant.bodySmall,
+            tone: CatchTextTone.secondary,
           ),
           CatchSection.fieldRows(
             children: [
@@ -98,14 +99,15 @@ class EventRehearsalRuntimePreviewSection extends StatelessWidget {
           ),
         ],
         if (showOutcomes) ...[
-          CatchLegacyText(
+          CatchText(
             l.hostEventRehearsalUpdatesScript,
-            variant: CatchLegacyTextVariant.sectionTitle,
+            variant: CatchTextVariant.titleRow,
           ),
           gapH8,
-          CatchLegacyText(
+          CatchText(
             l.hostEventRehearsalUpdatesScriptBody,
-            variant: CatchLegacyTextVariant.supporting,
+            variant: CatchTextVariant.bodySmall,
+            tone: CatchTextTone.secondary,
           ),
           CatchSection.fieldRows(
             children: [

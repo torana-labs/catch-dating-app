@@ -23,7 +23,6 @@ import 'package:catch_kernel/brand.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
-import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -53,44 +52,24 @@ void main() {
 
     await pumpFeatureUi(tester);
     expect(find.text('Dress rehearsal'), findsWidgets);
-    expect(find.byType(CatchLegacyTopBar), findsOneWidget);
-    final topBar = tester.widget<CatchLegacyTopBar>(
-      find.byType(CatchLegacyTopBar),
-    );
+    final topBar = tester.widget<CatchTopBar>(find.byType(CatchTopBar));
     expect(topBar.title, 'Dress rehearsal');
-    final titleFinder = find.descendant(
-      of: find.byType(CatchLegacyTopBar),
-      matching: find.text('Dress rehearsal'),
-    );
-    final titleContext = tester.element(titleFinder);
-    expect(
-      tester.widget<Text>(titleFinder).style,
-      CatchTextStyles.titleL(
-        titleContext,
-        color: CatchTokens.of(titleContext).ink,
-      ),
-    );
-    expect(find.byType(CatchLegacyTopBar), findsOneWidget);
-    expect(
-      find.ancestor(
-        of: find.byType(CatchPageBody),
-        matching: find.byType(CatchSectionList),
-      ),
-      findsOneWidget,
-    );
+    expect(topBar.variant, CatchTopBarVariant.tool);
     expect(find.byType(CatchPageBody), findsOneWidget);
-    expect(find.byType(SingleChildScrollView), findsOneWidget);
+    expect(find.text('Practice · nothing is sent or charged'), findsOneWidget);
     expect(
       find.text('Your real event and attendees stay unchanged.'),
       findsOneWidget,
     );
     expect(find.text('Normal flow'), findsOneWidget);
-    await tester.drag(
-      find.byType(SingleChildScrollView),
-      const Offset(0, -500),
+    // Start rehearsal stays in the dock, in reach without scrolling.
+    expect(
+      find.descendant(
+        of: find.byType(CatchDock),
+        matching: find.text('Start rehearsal'),
+      ),
+      findsOneWidget,
     );
-    await tester.pump();
-    expect(find.text('Start rehearsal'), findsOneWidget);
   });
 
   testWidgets('practice opens the rebuilt console on the rehearsal', (

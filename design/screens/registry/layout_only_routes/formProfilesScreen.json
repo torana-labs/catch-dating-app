@@ -7,10 +7,10 @@
       "file": "lib/user_profile/presentation/form_profiles_screen.dart",
       "symbol": "FormProfilesScreen",
       "family": "pushed-route",
-      "expression": "CatchRouteScaffold",
+      "expression": "CatchScreen",
       "bodyGeometry": "standard",
       "topEdge": "route-chrome"
     }
   ],
-  "reason": "Authenticated participant form-profile review uses canonical pushed-route chrome and a single constrained body. Focused review tests cover selection, identity gating and large text."
+  "reason": "Your forms is a system screen: a tool top bar with Back over one list of the forms the guest sent, newest first."
 }

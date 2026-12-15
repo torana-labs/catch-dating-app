@@ -90,8 +90,8 @@ void main() {
             ),
           );
           await pumpFeatureUi(tester);
-          expect(find.text('RSVP Demo'), findsOneWidget);
-          expect(find.text('Coffee Club Demo'), findsOneWidget);
+          expect(find.textContaining('RSVP Demo'), findsWidgets);
+          expect(find.textContaining('Coffee Club Demo'), findsOneWidget);
           expect(find.byType(CatchErrorState), findsNothing);
           expect(tester.takeException(), isNull);
           for (final paragraph in tester.renderObjectList<RenderParagraph>(

@@ -27,7 +27,7 @@
   },
   "topBar": {
     "role": "compact",
-    "expression": "CatchLegacyTopBar",
+    "expression": "CatchTopBar",
     "owner": "HostEventRehearsalStartScreen, HostRehearsalScreen and HostRehearsalPracticeScreen",
     "reason": "Setup and the live console are focused Host workspaces with explicit back navigation and persistent practice identity in page content."
   },
