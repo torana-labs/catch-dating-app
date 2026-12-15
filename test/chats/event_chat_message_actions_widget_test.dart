@@ -139,8 +139,8 @@ void main() {
         await pumpFeatureUi(tester);
         expect(find.text('Report message'), findsOneWidget);
         expect(find.text('Remove message'), findsOneWidget);
-        // A host bans from the people screen; their menu keeps to five.
-        expect(find.text('Block sender'), findsNothing);
+        // Block is a safety action, so a host keeps it beside Remove.
+        expect(find.text('Block sender'), findsOneWidget);
         await capture(tester, 'menu-${dark ? 'dark' : 'light'}-$scale');
         final report = find.text('Report message');
         await tester.ensureVisible(report);
