@@ -219,6 +219,7 @@ import 'package:catch_dating_app/user_profile/presentation/widgets/profile_slive
 import 'package:catch_dating_app/user_profile/presentation/widgets/profile_tab_body.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_kernel/brand.dart';
+import 'package:catch_kernel/city_data.dart';
 import 'package:catch_kernel/location_coordinate.dart';
 import 'package:catch_l10n/generated/app_localizations_en.dart';
 import 'package:catch_platform/app_config.dart';
@@ -781,37 +782,6 @@ final _eventDetailWaitlistOfferParticipation =
     );
 final _eventDetailAttendedParticipation =
     _buildEventDetailAttendedParticipation(_eventDetailAttendedEvent);
-final _exploreCrossPathsSuggestion = CrossPathsSuggestion(
-  profile:
-      buildPublicProfile(
-        uid: 'capture-cross-paths-rhea',
-        name: 'Rhea Kapoor',
-        age: 29,
-        gender: Gender.woman,
-        bio: 'Sunset walks, small tables, and conversations worth staying for.',
-      ).copyWith(
-        relationshipGoal: RelationshipGoal.relationship,
-        activityPreferences: const ActivityPreferences(),
-      ),
-  event: CrossPathsSuggestionEvent(
-    eventId: memberDiscoveryEvents[2].id,
-    organizerId: memberDiscoveryEvents[2].organizerId,
-    startTime: memberDiscoveryEvents[2].startTime,
-    endTime: memberDiscoveryEvents[2].endTime,
-    meetingPoint: memberDiscoveryEvents[2].meetingPoint,
-    activityKind: memberDiscoveryEvents[2].activityKind,
-    photoUrl: null,
-    viewerBookingStatus: CrossPathsViewerBookingStatus.canBookNow,
-  ),
-  reasonCodes: const [
-    CrossPathsSuggestionReason.attendingEvent,
-    CrossPathsSuggestionReason.bookingAvailable,
-    CrossPathsSuggestionReason.mutualPreferences,
-    CrossPathsSuggestionReason.showcaseReady,
-  ],
-  suggestionToken: 'capture-cross-paths-token-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx',
-  tokenExpiresAt: DateTime(2031),
-);
 final _unclaimedDiscoveryOrganizer = captureFixtures
     .captureOrganizer(
       id: 'club-discovery-unclaimed',
@@ -855,6 +825,38 @@ final _unclaimedDiscoveryItems = [
   ),
 ];
 
+final _exploreCrossPathsSuggestion = CrossPathsSuggestion(
+  profile:
+      buildPublicProfile(
+        uid: 'capture-cross-paths-rhea',
+        name: 'Rhea Kapoor',
+        age: 29,
+        gender: Gender.woman,
+        bio: 'Sunset walks, small tables, and conversations worth staying for.',
+      ).copyWith(
+        relationshipGoal: RelationshipGoal.relationship,
+        activityPreferences: const ActivityPreferences(),
+      ),
+  event: CrossPathsSuggestionEvent(
+    eventId: memberDiscoveryEvents[2].id,
+    organizerId: memberDiscoveryEvents[2].organizerId,
+    startTime: memberDiscoveryEvents[2].startTime,
+    endTime: memberDiscoveryEvents[2].endTime,
+    meetingPoint: memberDiscoveryEvents[2].meetingPoint,
+    activityKind: memberDiscoveryEvents[2].activityKind,
+    photoUrl: null,
+    viewerBookingStatus: CrossPathsViewerBookingStatus.canBookNow,
+  ),
+  reasonCodes: const [
+    CrossPathsSuggestionReason.attendingEvent,
+    CrossPathsSuggestionReason.bookingAvailable,
+    CrossPathsSuggestionReason.mutualPreferences,
+    CrossPathsSuggestionReason.showcaseReady,
+  ],
+  suggestionToken: 'capture-cross-paths-token-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx',
+  tokenExpiresAt: DateTime(2031),
+);
+
 List<Object> _exploreProviderOverrides({
   AsyncValue<List<Organizer>>? sourceOrganizers,
   AsyncValue<ExploreViewModel>? viewModel,
@@ -875,13 +877,7 @@ List<Object> _exploreProviderOverrides({
         ),
       );
   final effectiveFeed =
-      feed ??
-      AsyncData(
-        ExploreFeedViewModel(
-          items: memberDiscoveryItems,
-          featuredEventId: memberDiscoveryItems.first.event.id,
-        ),
-      );
+      feed ?? AsyncData(ExploreFeedViewModel(items: memberDiscoveryItems));
 
   return [
     cityListProvider.overrideWith((ref) async => memberDiscoveryCities),
@@ -918,28 +914,30 @@ Future<void> _driveExploreToCrossPaths(WidgetTester tester) async {
     find.byKey(const ValueKey('cross-paths-card-capture-cross-paths-rhea')),
     420,
     scrollable: findVerticalScrollable(
-      within: find.byKey(ExploreScreenKeys.scrollView),
+      within: find.byKey(const ValueKey<String>('explore-screen')),
     ),
   );
   await pumpFeatureUi(tester);
-}
-
-Widget _exploreCapture({
-  String? searchQuery,
-  _ExploreCaptureFilterSeed seedFilters = const _ExploreCaptureFilterSeed(),
-  Widget child = const ExploreScreen(),
-}) {
-  return _ExploreCaptureStateSeed(
-    searchQuery: searchQuery,
-    seedFilters: seedFilters,
-    child: child,
-  );
 }
 
 class _CaptureBandraDeviceLocation extends DeviceLocation {
   @override
   Future<LocationCoordinate?> build() async =>
       const LocationCoordinate(19.064, 72.835);
+}
+
+Widget _exploreCapture({
+  String? searchQuery,
+  _ExploreCaptureFilterSeed seedFilters = const _ExploreCaptureFilterSeed(),
+  CityData? city,
+  Widget child = const ExploreScreen(),
+}) {
+  return _ExploreCaptureStateSeed(
+    searchQuery: searchQuery,
+    seedFilters: seedFilters,
+    city: city,
+    child: child,
+  );
 }
 
 class _NoopCelebrationEffectsController extends CelebrationEffectsController {
@@ -10118,7 +10116,8 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     ),
     builder: (context) => _exploreCapture(
       seedFilters: const _ExploreCaptureFilterSeed(
-        time: ExploreTimeFilter.weekend,
+        time: ExploreTimeFilter.nextWeek,
+        format: CatchFormat.courts,
         distance: ExploreDistanceFilter.tenKm,
         activity: ActivityKind.padel,
       ),
@@ -10158,7 +10157,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     providerOverrides: _exploreProviderOverrides(),
     builder: (context) => _exploreCapture(
       seedFilters: const _ExploreCaptureFilterSeed(
-        time: ExploreTimeFilter.weekend,
+        time: ExploreTimeFilter.nextWeek,
         distance: ExploreDistanceFilter.threeKm,
         activity: ActivityKind.pickleball,
         highRatedOnly: true,
@@ -10198,6 +10197,47 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     disableAnimations: true,
     providerOverrides: _exploreProviderOverrides(),
     builder: (context) => _exploreCapture(),
+  ),
+  ScreenCaptureEntry(
+    id: 'explore_medium',
+    routeIds: const <String>['exploreScreen'],
+    device: CaptureDevice.auditMedium,
+    providerOverrides: _exploreProviderOverrides(),
+    builder: (context) => _exploreCapture(),
+  ),
+  ScreenCaptureEntry(
+    id: 'explore_expanded',
+    routeIds: const <String>['exploreScreen'],
+    device: CaptureDevice.auditDesktop,
+    providerOverrides: _exploreProviderOverrides(),
+    builder: (context) => _exploreCapture(),
+  ),
+  ScreenCaptureEntry(
+    id: 'explore_launching_city',
+    routeIds: const <String>['exploreScreen'],
+    device: CaptureDevice.reviewTall,
+    providerOverrides: _exploreProviderOverrides(),
+    builder: (context) => _exploreCapture(
+      city: const CityData(
+        name: 'pune',
+        label: 'Pune',
+        latitude: 18.5204,
+        longitude: 73.8567,
+        lifecycle: 'waitlist',
+      ),
+    ),
+  ),
+  ScreenCaptureEntry(
+    id: 'explore_map_expanded',
+    routeIds: const <String>['exploreMapScreen'],
+    device: CaptureDevice.auditDesktop,
+    providerOverrides: _exploreProviderOverrides(),
+    builder: (context) => _exploreCapture(
+      child: ExploreMapScreen(
+        enableNetworkTiles: false,
+        initialSelectedEventId: memberDiscoveryEvents.first.id,
+      ),
+    ),
   ),
   ScreenCaptureEntry(
     id: 'explore_map',
@@ -13316,11 +13356,13 @@ class _ExploreCaptureStateSeed extends ConsumerStatefulWidget {
     required this.child,
     this.searchQuery,
     this.seedFilters = const _ExploreCaptureFilterSeed(),
+    this.city,
   });
 
   final Widget child;
   final String? searchQuery;
   final _ExploreCaptureFilterSeed seedFilters;
+  final CityData? city;
 
   @override
   ConsumerState<_ExploreCaptureStateSeed> createState() =>
@@ -13336,7 +13378,7 @@ class _ExploreCaptureStateSeedState
       if (!mounted) return;
       ref
           .read(selectedExploreCityProvider.notifier)
-          .setCity(memberDiscoveryCities.first);
+          .setCity(widget.city ?? memberDiscoveryCities.first);
       final query = widget.searchQuery;
       if (query != null) {
         ref.read(exploreSearchQueryProvider.notifier).setQuery(query);
@@ -13352,12 +13394,14 @@ class _ExploreCaptureStateSeedState
 class _ExploreCaptureFilterSeed {
   const _ExploreCaptureFilterSeed({
     this.time,
+    this.format,
     this.distance,
     this.activity,
     this.highRatedOnly = false,
   });
 
   final ExploreTimeFilter? time;
+  final CatchFormat? format;
   final ExploreDistanceFilter? distance;
   final ActivityKind? activity;
   final bool highRatedOnly;
@@ -13365,6 +13409,8 @@ class _ExploreCaptureFilterSeed {
   void apply(ExploreFilters notifier) {
     final timeValue = time;
     if (timeValue != null) notifier.setTimeFilter(timeValue);
+    final formatValue = format;
+    if (formatValue != null) notifier.setFormat(formatValue);
     final distanceValue = distance;
     if (distanceValue != null) notifier.setDistanceFilter(distanceValue);
     final activityValue = activity;

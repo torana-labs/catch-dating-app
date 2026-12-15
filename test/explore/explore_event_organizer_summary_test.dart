@@ -44,7 +44,7 @@ void main() {
     addTearDown(container.dispose);
     container
         .read(exploreFiltersProvider.notifier)
-        .setTimeFilter(ExploreTimeFilter.anytime);
+        .setTimeFilter(ExploreTimeFilter.thisWeek);
     configure?.call(container);
     final subscription = container.listen(
       exploreFeedViewModelProvider,

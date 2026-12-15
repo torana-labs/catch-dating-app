@@ -37,6 +37,11 @@ const _newRootPatterns = <String>[
   // Consumer screens redrawn in place (P6, #1460) until the consumer router
   // moves into apps/consumer. Add a line when a screen is redrawn, never
   // before: a listed path must already meet every new-root rule.
+  // Explore keeps three old widgets until their replacements land: the
+  // recommendation card and section (Home's Widgetbook page) and the cover
+  // story poster (catch.cover_story, retired with the event card cover).
+  r'lib/explore/(?!presentation/widgets/(?:recommend_card|'
+      r'explore_recommendations_section|featured_event_poster)\.dart)',
 ];
 
 final _newRoot = RegExp('^(?:${_newRootPatterns.join('|')})');
