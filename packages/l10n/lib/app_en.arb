@@ -3892,6 +3892,54 @@
     "x-owner": "product",
     "x-surface": "pages.event"
   },
+  "eventBookSheetTitle": "Book {title}",
+  "@eventBookSheetTitle": {
+    "description": "Book sheet title, such as Book Tuesday Trivia.",
+    "placeholders": {
+      "title": {}
+    },
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "pages.event"
+  },
+  "eventBookSheetPlace": "Your place",
+  "@eventBookSheetPlace": {
+    "description": "Book sheet: the row for the one place the guest is booking.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "pages.event"
+  },
+  "eventBookSheetFree": "Free",
+  "@eventBookSheetFree": {
+    "description": "Book sheet: the price of a free place.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "pages.event"
+  },
+  "eventBookSheetNumber": "Your number",
+  "@eventBookSheetNumber": {
+    "description": "Book sheet: the row showing the guest's own phone number.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "pages.event"
+  },
+  "eventBookSheetConfirmFree": "Book my place",
+  "@eventBookSheetConfirmFree": {
+    "description": "Book sheet action for a free place.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "pages.event"
+  },
+  "eventBookSheetPay": "Pay {price}",
+  "@eventBookSheetPay": {
+    "description": "Book sheet action for a paid place, such as Pay 499.",
+    "placeholders": {
+      "price": {}
+    },
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "pages.event"
+  },
   "eventPagePerPlace": "a place",
   "@eventPagePerPlace": {
     "description": "Event page: the note under a paid price, as in 499 a place.",
