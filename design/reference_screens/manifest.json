@@ -154,40 +154,6 @@
       "notes": "Canonical public-profile Claude template reference for advisory comparison against public_profile_member light captures rendered on the claude-phone-390x812 device. 2026-07-03 reference refresh: regenerated from the current Profile · other handoff panel with tool/design/export_reference_screen.mjs; the capture route now exercises a poppable route so top chrome matches the handoff. Remaining measured divergence is profile-insight copy, confidence badge rhythm, and below-fold profile sections."
     },
     {
-      "id": "screen.profile.self.preview_tab_default",
-      "screenId": "screen.profile.self",
-      "stateId": "preview_tab_default",
-      "captureId": "profile_self_preview_tab",
-      "theme": "light",
-      "textScale": 1,
-      "device": {
-        "id": "claude-phone-390x812",
-        "width": 390,
-        "height": 812,
-        "pixelRatio": 1
-      },
-      "referencePath": "design/reference_screens/screen.profile.self/preview_tab.png",
-      "maskPath": "design/reference_screens/screen.profile.self/masks.json",
-      "source": {
-        "kind": "claude",
-        "id": "claude.profile-self",
-        "path": "/Users/suvratgarg/Downloads/Catch Design System (2)/templates/catch-profile/Profile.dc.html",
-        "exportedAt": "2026-07-03",
-        "exportTool": "tool/design/export_reference_screen.mjs",
-        "label": "Profile · self (preview)",
-        "viewport": {
-          "width": 1320,
-          "height": 920
-        }
-      },
-      "thresholds": {
-        "perChannelDelta": 16,
-        "maxMismatchRatio": 0.18,
-        "maxMeanDelta": 18
-      },
-      "notes": "Canonical self-profile preview Claude template reference for advisory comparison against profile_self_preview_tab light captures rendered on the claude-phone-390x812 device. 2026-07-03 reference refresh: regenerated from the current Profile · self (preview) handoff panel with tool/design/export_reference_screen.mjs and aligned the capture fixture to the handoff identity/photo content. The compare remains blocked because the current handoff models a two-tab header while production ProfileScreen intentionally renders Edit, Preview, and Insights; refreshed comparison is above advisory threshold at 26.84% mismatch / 46.15 meanDelta, maxDelta 237, masked 219570."
-    },
-    {
       "id": "screen.profile.self.edit_tab_default",
       "screenId": "screen.profile.self",
       "stateId": "edit_tab_default",

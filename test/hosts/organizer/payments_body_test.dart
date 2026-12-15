@@ -3,10 +3,9 @@ import 'package:catch_dating_app/contexts/payments/domain/host_organizer_billing
 import 'package:catch_dating_app/hosts/organizer/payments_body.dart';
 import 'package:catch_dating_app/hosts/organizer/payments_state.dart';
 import 'package:catch_kernel/brand.dart';
+import 'package:catch_test_support/hosts/organizer/organizer_fixtures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import 'organizer_fixtures.dart';
 
 class _Calls {
   final actions = <OrganizerPaymentsAction>[];

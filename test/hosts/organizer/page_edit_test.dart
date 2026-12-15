@@ -5,11 +5,10 @@ import 'package:catch_dating_app/hosts/organizer/page_edit_state.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_kernel/brand.dart';
 import 'package:catch_platform/media/uploaded_photo.dart';
+import 'package:catch_test_support/hosts/organizer/organizer_fixtures.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import 'organizer_fixtures.dart';
 
 void main() {
   group('PageEditDraft', () {

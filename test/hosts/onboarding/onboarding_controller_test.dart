@@ -4,10 +4,9 @@ import 'package:catch_dating_app/hosts/onboarding/onboarding_controller.dart';
 import 'package:catch_dating_app/hosts/onboarding/setup_state.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_platform/cache/app_clock.dart';
+import 'package:catch_test_support/hosts/onboarding/onboarding_fixtures.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import 'onboarding_fixtures.dart';
 
 ProviderContainer _container() {
   final container = ProviderContainer(

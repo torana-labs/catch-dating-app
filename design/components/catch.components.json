@@ -23295,7 +23295,7 @@
             "collapse"
           ]
         },
-        "notes": "React takes gap as pixels (0 to 64) or \"section\", collapseBelow as \"medium\" | \"expanded\", and as for the element, which is web-only. React's CatchStackRailWidth and CatchStackRailSide pair with Dart's CatchStackSize and CatchStackPlacement (railWidth and railSide); stickyRail is web-only."
+        "notes": "React takes gap as pixels (0 to 64) or \"section\", collapseBelow as \"medium\" | \"expanded\", and as for the element, which is web-only. stickyRail is web-only."
       },
       "design": {
         "figma": {
@@ -23422,7 +23422,7 @@
               "sidebar",
               "fit"
             ],
-            "notes": "Rows of two children: one child keeps 380 (narrow, layout.stackRailNarrow), 420 (wide, layout.stackRailWide), 240 (sidebar, layout.sidebar) or its own width, centred (fit), and the other takes the rest. Pair it with collapseBelow; a collapsed rail row keeps child order. Web pair: React types this prop CatchStackRailWidth (the same four values); the Dart enum is CatchStackSize because the lexicon allows only closed axis names after the owner, and tsType repeats the Dart name (D9). React's stickyRail has no Dart counterpart: the lexicon caps booleans."
+            "notes": "Rows of two children: one child keeps 380 (narrow, layout.stackRailNarrow), 420 (wide, layout.stackRailWide), 240 (sidebar, layout.sidebar) or its own width, centred (fit), and the other takes the rest. Pair it with collapseBelow; a collapsed rail row keeps child order. React's stickyRail has no Dart counterpart: the lexicon caps booleans."
           },
           {
             "name": "railSide",
@@ -23435,7 +23435,7 @@
               "start",
               "end"
             ],
-            "notes": "With railWidth: the rail is the last child (end) or the first (start). Web pair: React types this prop CatchStackRailSide (\"start\" | \"end\"); the Dart enum is CatchStackPlacement for the same lexicon reason as railWidth."
+            "notes": "With railWidth: the rail is the last child (end) or the first (start)."
           },
           {
             "name": "children",

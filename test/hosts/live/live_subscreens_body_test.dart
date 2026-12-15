@@ -5,12 +5,11 @@ import 'package:catch_dating_app/hosts/live/live_scores_body.dart';
 import 'package:catch_dating_app/hosts/live/live_scores_state.dart';
 import 'package:catch_dating_app/hosts/live/live_state.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_test_support/hosts/live/live_fixtures.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import 'live_fixtures.dart';
 
 Future<void> _pump(
   WidgetTester tester,

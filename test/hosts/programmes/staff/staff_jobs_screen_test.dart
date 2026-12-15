@@ -7,13 +7,12 @@ import 'package:catch_dating_app/hosts/programmes/staff/staff_jobs_state.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_platform/theme/app_theme.dart';
+import 'package:catch_test_support/hosts/programmes/staff_fixtures.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
-
-import 'staff_fixtures.dart';
 
 /// The fixture wedding with only [duties] granted.
 ProgramWorkAccess _accessWith(List<ProgramStaffDuty> duties) {

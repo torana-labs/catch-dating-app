@@ -30,15 +30,14 @@ import 'package:catch_dating_app/hosts/programmes/planner/programmes_home_screen
 import 'package:catch_dating_app/programs/presentation/program_create_controller.dart';
 import 'package:catch_dating_app/programs/presentation/program_create_state.dart';
 import 'package:catch_platform/cache/app_clock.dart';
+import 'package:catch_test_support/hosts/programmes/planner_board_fixtures.dart';
+import 'package:catch_test_support/hosts/programmes/planner_fixtures.dart';
+import 'package:catch_test_support/hosts/programmes/planner_storage_fixtures.dart';
+import 'package:catch_test_support/hosts/programmes/planner_whatsapp_fixtures.dart';
+import 'package:catch_test_support/hosts/programmes/staff_live_fixtures.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod/misc.dart' show Override;
-
-import '../staff/staff_live_fixtures.dart';
-import 'planner_board_fixtures.dart';
-import 'planner_fixtures.dart';
-import 'planner_storage_fixtures.dart';
-import 'planner_whatsapp_fixtures.dart';
 
 /// The window the desktop boards are drawn for.
 const plannerDesktopSize = Size(1440, 900);

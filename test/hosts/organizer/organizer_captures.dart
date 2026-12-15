@@ -19,11 +19,10 @@ import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_kernel/brand.dart';
 import 'package:catch_platform/media/uploaded_photo.dart';
 import 'package:catch_test_support/design_fixtures/host_operations_fixtures.dart';
+import 'package:catch_test_support/hosts/organizer/organizer_fixtures.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod/misc.dart' show Override;
-
-import 'organizer_fixtures.dart';
 
 /// The Organiser tab capture fixtures: Sea Face Social, live on the web,
 /// with October's bill, two photos and a Razorpay account connected.

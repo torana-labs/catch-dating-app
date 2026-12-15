@@ -13,12 +13,11 @@ import 'package:catch_dating_app/hosts/live/formats/formats_sweep_state.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
+import 'package:catch_test_support/hosts/live/formats_fixtures.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import 'formats_fixtures.dart';
 
 /// Sunday 6:30 AM social run.
 final _runStart = DateTime(2026, 11, 8, 6, 30);

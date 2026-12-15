@@ -5,6 +5,7 @@ import 'package:catch_dating_app/contexts/programmes/data/program_work_repositor
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/catch_test_fonts.dart';
+import 'package:catch_test_support/hosts/programmes/planner_captures.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:cloud_functions/cloud_functions.dart';
@@ -12,8 +13,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-
-import '../planner_captures.dart';
 
 // The composer clears itself as it hands a reply over. A reply that lands
 // while the host is typing the next one must leave that text alone, and a

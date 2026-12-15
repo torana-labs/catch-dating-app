@@ -1,7 +1,6 @@
 import 'package:catch_dating_app/hosts/programmes/planner/programme_state.dart';
+import 'package:catch_test_support/hosts/programmes/planner_fixtures.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import 'planner_fixtures.dart';
 
 void main() {
   group('HostProgrammeState', () {

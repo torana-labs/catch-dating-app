@@ -2,11 +2,10 @@ import 'package:catch_dating_app/contexts/forms/domain/forms/host_event_offer.da
 import 'package:catch_dating_app/hosts/forms/offer_body.dart';
 import 'package:catch_dating_app/hosts/forms/offer_state.dart';
 import 'package:catch_kernel/brand.dart';
+import 'package:catch_test_support/hosts/forms/forms_fixtures.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import 'forms_fixtures.dart';
 
 final _events = [
   HostOfferEvent(

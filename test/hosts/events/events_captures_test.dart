@@ -16,13 +16,13 @@ import 'package:catch_dating_app/hosts/events/rehearsal_controller.dart';
 import 'package:catch_dating_app/hosts/events/rehearsal_screen.dart';
 import 'package:catch_test_support/catch_test_fonts.dart';
 import 'package:catch_test_support/design_fixtures/host_operations_fixtures.dart';
+import 'package:catch_test_support/hosts/events/events_fixtures.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../ui_captures/support/capture_device.dart';
 import '../../ui_captures/support/capture_pump.dart';
-import 'events_fixtures.dart';
 
 /// Phone captures of the events screens for review. They run only with
 /// EVENTS_CAPTURE_DIRECTORY set; each screen is answered by its fixture.
