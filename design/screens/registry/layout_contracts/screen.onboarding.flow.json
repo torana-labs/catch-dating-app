@@ -10,7 +10,18 @@
       "expression": "CatchScaffold.stepFlow",
       "bodyGeometry": "intrinsic",
       "topEdge": "body-owned"
+    },
+    {
+      "routes": [
+        "onboardingScreen"
+      ],
+      "file": "lib/onboarding/shared/setup_step_screen.dart",
+      "symbol": "SetupStepScreen",
+      "family": "step-flow",
+      "expression": "CatchScreen",
+      "bodyGeometry": "intrinsic",
+      "topEdge": "body-owned"
     }
   ],
-  "reason": "Onboarding is a route-level multi-step flow with its own step chrome."
+  "reason": "Onboarding is a route-level multi-step flow. Welcome and the completion gates keep the step-flow scaffold; the four setup steps draw the system CatchScreen frame through SetupStepScreen."
 }

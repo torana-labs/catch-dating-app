@@ -114,11 +114,11 @@ class OnboardingPhotosStep extends StatelessWidget {
           ),
           if (state.continueHint(context.l10n) case final continueHint?) ...[
             gapH12,
-            CatchLegacyText(
+            CatchText(
               continueHint,
-              variant: CatchLegacyTextVariant.supporting,
-              color: t.ink2,
-              textAlign: TextAlign.center,
+              variant: CatchTextVariant.bodySmall,
+              tone: CatchTextTone.secondary,
+              align: TextAlign.center,
             ),
           ],
         ],
@@ -150,10 +150,10 @@ class OnboardingPhotosStep extends StatelessWidget {
                   ),
                   gapW8,
                   Expanded(
-                    child: CatchLegacyText(
+                    child: CatchText(
                       state.supportingCopy(context.l10n),
-                      variant: CatchLegacyTextVariant.supporting,
-                      color: t.ink2,
+                      variant: CatchTextVariant.bodySmall,
+                      tone: CatchTextTone.secondary,
                     ),
                   ),
                 ],

@@ -4,17 +4,18 @@ import 'package:catch_platform/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:widgetbook_workspace/onboarding/catalog/identity.dart';
 import 'package:widgetbook_workspace/onboarding/catalog/photos.dart';
 import 'package:widgetbook_workspace/onboarding/catalog/preferences.dart';
 import 'package:widgetbook_workspace/onboarding/catalog/prompts.dart';
 import 'package:widgetbook_workspace/onboarding/catalog/scope.dart';
+import 'package:widgetbook_workspace/onboarding/catalog/setup.dart';
 
 void main() {
   for (final (name, builder) in <(String, WidgetBuilder)>[
-    ('identity', nameDobPageStates),
-    ('gender', genderInterestPageStates),
-    ('instagram', instagramPageStates),
+    ('setup you', setupYouStepStates),
+    ('setup about', setupAboutStepStates),
+    ('setup likes', setupLikesStepStates),
+    ('setup city', setupCityStepStates),
     ('photos', photosPageStates),
     ('prompts', profilePromptsPageStates),
     ('preferences', runningPrefsPageStates),
@@ -89,17 +90,16 @@ void main() {
       hasLength(WidgetbookOnboardingMode.values.length),
     );
     expect(firstReads[WidgetbookOnboardingMode.idle], const OnboardingData());
-    final identity = firstReads[WidgetbookOnboardingMode.nameDobPrefilled]!;
+    final identity = firstReads[WidgetbookOnboardingMode.youPrefilled]!;
     expect(identity.firstName, 'Neha');
-    expect(identity.step, OnboardingStep.nameDob);
+    expect(identity.step, OnboardingStep.you);
     expect(
-      firstReads[WidgetbookOnboardingMode.instagramFilled]!.instagramHandle,
-      'neharuns',
+      firstReads[WidgetbookOnboardingMode.aboutSelected]!.instagramHandle,
+      'neha.example',
     );
-    expect(
-      firstReads[WidgetbookOnboardingMode.instagramSkipped]!.instagramHandle,
-      isNull,
-    );
+    final city = firstReads[WidgetbookOnboardingMode.city]!;
+    expect(city.step, OnboardingStep.city);
+    expect(city.profileDraft.city, 'in-mh-mumbai');
     for (final entry in containers.entries) {
       final save = entry.value.read(OnboardingController.saveProfileMutation);
       final complete = entry.value.read(OnboardingController.completeMutation);
@@ -156,7 +156,7 @@ void main() {
       await tester.pump();
       expect(find.text(':true'), findsOneWidget);
       final pendingContainer = previous;
-      mode.value = WidgetbookOnboardingMode.nameDobPrefilled;
+      mode.value = WidgetbookOnboardingMode.youPrefilled;
       await tester.pump();
       await tester.pump();
       expect(tester.takeException(), isNull);

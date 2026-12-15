@@ -4,13 +4,19 @@
   "priority": "P2",
   "captureIds": [
     "onboarding_welcome",
-    "onboarding_name_dob",
-    "onboarding_name_dob_validation_error",
-    "onboarding_gender_interest",
-    "onboarding_gender_interest_validation_error",
-    "onboarding_instagram",
-    "onboarding_instagram_filled",
-    "onboarding_instagram_skipped",
+    "onboarding_setup_you",
+    "onboarding_setup_you_validation_error",
+    "onboarding_setup_you_expanded",
+    "onboarding_setup_about",
+    "onboarding_setup_about_filled",
+    "onboarding_setup_about_medium",
+    "onboarding_setup_likes",
+    "onboarding_setup_likes_picked",
+    "onboarding_setup_likes_medium",
+    "onboarding_setup_likes_expanded",
+    "onboarding_setup_city",
+    "onboarding_setup_city_launching_soon",
+    "onboarding_setup_city_expanded",
     "onboarding_photos_gate",
     "onboarding_photos_one_photo_disabled",
     "onboarding_photos_count_met",
@@ -26,11 +32,12 @@
     "onboarding_complete_run_prefs_pending",
     "onboarding_complete_run_prefs_error",
     "onboarding_saved_draft",
-    "onboarding_name_dob_text_scale_2",
+    "onboarding_setup_you_text_scale_2",
+    "onboarding_setup_likes_text_scale_2",
     "onboarding_photos_text_scale_2",
     "onboarding_prompts_text_scale_2",
     "onboarding_running_prefs_text_scale_2",
-    "onboarding_gender_interest_reduced_motion"
+    "onboarding_setup_about_reduced_motion"
   ],
-  "reason": "Onboarding captures cover welcome, name/DOB, name/DOB validation, gender/interest, gender/interest validation, Instagram default/filled/skipped, empty/one-photo/count-met photo gates, upload pending/failure, empty/partial/complete/long-answer prompts, run-preferences entry, save-profile pending/error, complete-run-preferences pending/error, saved-draft resume, name/DOB/photos/prompts/running-prefs text scale 2.0, and gender/interest reduced motion. State-specific design references remain open."
+  "reason": "Onboarding captures cover welcome; the four setup steps (you, about, likes, city) at phone width with validation, filled, picked and launching-soon states, plus medium and expanded widths; the photo, prompt and run-preference completion gates; save-profile pending/error on the city step; complete-run-preferences pending/error; saved-draft resume at likes; text scale 2.0 for you, likes, photos, prompts and running preferences; and reduced motion on about. State-specific design references remain open."
 }

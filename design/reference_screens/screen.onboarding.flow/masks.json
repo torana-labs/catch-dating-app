@@ -7,9 +7,6 @@
       "id": "status_bar",
       "stateIds": [
         "welcome_entry",
-        "name_dob_step",
-        "gender_interest_step",
-        "instagram_step",
         "photos_photo_gate",
         "prompts_step",
         "running_prefs_step"
@@ -26,9 +23,6 @@
       "id": "bottom_safe_area",
       "stateIds": [
         "welcome_entry",
-        "name_dob_step",
-        "gender_interest_step",
-        "instagram_step",
         "photos_photo_gate",
         "prompts_step",
         "running_prefs_step"

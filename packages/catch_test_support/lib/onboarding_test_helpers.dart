@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:catch_dating_app/contexts/account/data/auth_repository.dart';
+import 'package:catch_dating_app/contexts/discovery/data/city_repository.dart';
 import 'package:catch_dating_app/contexts/profiles/data/onboarding_draft_repository.dart';
 import 'package:catch_dating_app/contexts/profiles/data/user_profile_repository.dart';
 import 'package:catch_dating_app/contexts/profiles/domain/onboarding_draft.dart';
@@ -9,6 +10,7 @@ import 'package:catch_dating_app/contexts/profiles/domain/user_profile.dart';
 import 'package:catch_dating_app/contexts/profiles/profiles.dart'
     show UpdateUserProfilePatch;
 import 'package:catch_dating_app/pages/onboarding/onboarding_controller.dart';
+import 'package:catch_kernel/city_catalog.dart';
 import 'package:catch_platform/analytics/app_analytics.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/errors/backend_error_util.dart';
@@ -230,6 +232,8 @@ ProviderContainer createOnboardingTestContainer({
             shouldCollect: false,
           ),
     ),
+    // The city step reads the configured city list; tests use the catalog.
+    cityListProvider.overrideWith((ref) async => launchedDefaultCityData),
     ...overrides,
   ];
   final container = ProviderContainer(overrides: effectiveOverrides.cast());

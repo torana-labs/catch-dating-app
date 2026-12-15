@@ -237,8 +237,6 @@
     ],
     "onboardingDraftDocument": [
       "firstName",
-      "gender",
-      "interestedInGenders",
       "lastName",
       "phoneNumber"
     ],

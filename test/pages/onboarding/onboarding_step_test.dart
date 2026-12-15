@@ -6,33 +6,40 @@ void main() {
   final l10n = AppLocalizationsEn();
 
   group('OnboardingStepX', () {
+    test('setup is four steps, in order', () {
+      expect(OnboardingStep.setupSteps, [
+        OnboardingStep.you,
+        OnboardingStep.about,
+        OnboardingStep.likes,
+        OnboardingStep.city,
+      ]);
+      expect(OnboardingStep.you.setupPosition, 1);
+      expect(OnboardingStep.city.setupPosition, 4);
+      expect(OnboardingStep.photos.setupPosition, isNull);
+      expect(OnboardingStep.photos.isSetupStep, isFalse);
+    });
+
     test('shows progress for every step after welcome', () {
       expect(OnboardingStep.welcome.showsProgress, isFalse);
-      expect(OnboardingStep.nameDob.showsProgress, isTrue);
+      expect(OnboardingStep.you.showsProgress, isTrue);
       expect(OnboardingStep.runningPrefs.showsProgress, isTrue);
     });
 
-    test('locks back navigation to name step once profile steps begin', () {
+    test('locks back navigation to the first setup step', () {
       expect(OnboardingStep.welcome.minimumBackStep, OnboardingStep.welcome);
-      expect(OnboardingStep.nameDob.minimumBackStep, OnboardingStep.nameDob);
-      expect(
-        OnboardingStep.runningPrefs.minimumBackStep,
-        OnboardingStep.nameDob,
-      );
+      expect(OnboardingStep.you.minimumBackStep, OnboardingStep.you);
+      expect(OnboardingStep.city.minimumBackStep, OnboardingStep.you);
     });
 
     test('returns the previous step only when still above the minimum', () {
       expect(
-        OnboardingStep.genderInterest.previousWithin(OnboardingStep.welcome),
-        OnboardingStep.nameDob,
+        OnboardingStep.about.previousWithin(OnboardingStep.welcome),
+        OnboardingStep.you,
       );
+      expect(OnboardingStep.you.previousWithin(OnboardingStep.you), isNull);
       expect(
-        OnboardingStep.nameDob.previousWithin(OnboardingStep.nameDob),
-        isNull,
-      );
-      expect(
-        OnboardingStep.photos.previousWithin(OnboardingStep.nameDob),
-        OnboardingStep.instagram,
+        OnboardingStep.city.previousWithin(OnboardingStep.you),
+        OnboardingStep.likes,
       );
     });
   });
@@ -48,15 +55,16 @@ void main() {
       runPreferencesOnly: runPreferencesOnly,
     );
 
-    test('surfaces the question and supporting line per step', () {
-      expect(copy(OnboardingStep.nameDob).title, "What's your name?");
+    test('asks one question per setup step', () {
+      expect(copy(OnboardingStep.you).title, 'What should people call you?');
       expect(
-        copy(OnboardingStep.nameDob).subtitle,
-        'Last name stays private until you message someone.',
+        copy(OnboardingStep.you, profileCompletionOnly: true).title,
+        "When's your birthday?",
       );
-      expect(copy(OnboardingStep.genderInterest).title, 'How do you identify?');
-      expect(copy(OnboardingStep.genderInterest).subtitle, isNull);
-      expect(copy(OnboardingStep.instagram).title, 'Your Instagram');
+      expect(copy(OnboardingStep.about).title, 'A bit about you');
+      expect(copy(OnboardingStep.likes).title, 'What would you go to?');
+      expect(copy(OnboardingStep.likes).subtitle, isNotNull);
+      expect(copy(OnboardingStep.city).title, 'Where are you?');
     });
 
     test('photos/prompts switch copy in profile-completion mode', () {

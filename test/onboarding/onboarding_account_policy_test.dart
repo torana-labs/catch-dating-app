@@ -4,8 +4,12 @@ import 'package:catch_dating_app/contexts/account/data/auth_repository.dart';
 import 'package:catch_dating_app/contexts/profiles/data/onboarding_draft_repository.dart';
 import 'package:catch_dating_app/contexts/profiles/data/user_profile_repository.dart';
 import 'package:catch_dating_app/contexts/profiles/domain/user_profile.dart';
-import 'package:catch_dating_app/onboarding/presentation/pages/onboarding_name_dob_step.dart';
-import 'package:catch_dating_app/onboarding/presentation/pages/onboarding_name_dob_step_state.dart';
+import 'package:catch_dating_app/onboarding/presentation/onboarding_flow_state.dart';
+import 'package:catch_dating_app/onboarding/presentation/onboarding_form_keys.dart';
+import 'package:catch_dating_app/onboarding/presentation/setup/setup_city_step.dart';
+import 'package:catch_dating_app/onboarding/presentation/setup/setup_you_step.dart';
+import 'package:catch_dating_app/onboarding/presentation/setup/setup_you_step_state.dart';
+import 'package:catch_dating_app/onboarding/shared/setup_step_screen.dart';
 import 'package:catch_dating_app/pages/onboarding/onboarding_controller.dart';
 import 'package:catch_dating_app/pages/onboarding/onboarding_step.dart';
 import 'package:catch_dating_app/routing/router_frame.dart';
@@ -44,6 +48,19 @@ Future<ProviderContainer> accountContainer(
   await primeOnboardingAsyncProviders(container);
   return container;
 }
+
+/// A setup step's frame outside the onboarding screen.
+SetupStepFrame testFrame(OnboardingStep step) => SetupStepFrame(
+  topBar: OnboardingTopBarState(
+    step: step,
+    title: 'Setup',
+    subtitle: null,
+    stepNumber: 1,
+    stepTotal: 4,
+    canGoBack: false,
+  ),
+  onBack: null,
+);
 
 void main() {
   for (final birthday in <DateTime?>[
@@ -121,7 +138,7 @@ void main() {
         .initStep(profileCompletionOnly: true);
     expect(
       container.read(onboardingControllerProvider).step,
-      OnboardingStep.nameDob,
+      OnboardingStep.you,
     );
   });
 
@@ -140,7 +157,7 @@ void main() {
     await controller.initStep(profileCompletionOnly: true);
     expect(
       container.read(onboardingControllerProvider).step,
-      OnboardingStep.genderInterest,
+      OnboardingStep.about,
     );
     controller.setGenderInterest(
       gender: Gender.woman,
@@ -181,64 +198,73 @@ void main() {
   });
 
   test('birthday form policy follows the requested capability', () {
-    OnboardingNameDobState state({required bool social, DateTime? birthday}) =>
-        OnboardingNameDobState.fromDraft(
-          l10n: AppLocalizationsEn(),
-          firstName: 'Asha',
-          lastName: '',
-          phoneNumber: '9876543210',
-          countryCode: '+91',
-          dateOfBirth: birthday,
-          step: OnboardingStep.nameDob,
-          today: DateTime(2026, 10, 19),
-          profileCompletionOnly: social,
-        );
-    expect(state(social: false).validateDateOfBirth(), isNull);
-    expect(state(social: false).validateLastName(''), isNull);
+    SetupYouState state({
+      required bool completion,
+      List<String>? requirements,
+      DateTime? birthday,
+    }) => SetupYouState.fromDraft(
+      l10n: AppLocalizationsEn(),
+      completionOnly: completion,
+      eventRequirements: requirements,
+      isSaving: false,
+      saveErrorMessage: null,
+      dateOfBirth: birthday,
+      today: DateTime(2026, 10, 19),
+    );
+    // Setup asks every new account for a birthday, at any age.
+    expect(state(completion: false).validateDateOfBirth(), isNotNull);
     expect(
-      state(social: false, birthday: DateTime(2014)).validateDateOfBirth(),
+      state(completion: false, birthday: DateTime(2014)).validateDateOfBirth(),
       isNull,
     );
-    expect(state(social: true).validateDateOfBirth(), isNotNull);
     expect(
-      state(social: true, birthday: DateTime(2014)).validateDateOfBirth(),
+      state(completion: false, birthday: DateTime(2027)).validateDateOfBirth(),
       isNotNull,
     );
+    // The social profile keeps its minimum age.
+    expect(state(completion: true).validateDateOfBirth(), isNotNull);
     expect(
-      state(social: false, birthday: DateTime(2027)).validateDateOfBirth(),
+      state(completion: true, birthday: DateTime(2014)).validateDateOfBirth(),
       isNotNull,
+    );
+    // A cohort-only booking never asks for a birthday.
+    expect(
+      state(
+        completion: true,
+        requirements: ['cohortRestricted'],
+      ).validateDateOfBirth(),
+      isNull,
     );
   });
 
-  testWidgets(
-    'name-only form creates account without asking social questions',
-    (tester) async {
-      final profiles = FakeOnboardingUserProfileRepository();
-      final container = (await tester.runAsync(
-        () => accountContainer(profiles),
-      ))!;
-      final controller = container.read(onboardingControllerProvider.notifier);
-      await controller.initStep();
-      controller.setNameDob(
-        firstName: 'Asha',
-        lastName: '',
-        dateOfBirth: null,
-        phoneNumber: '9876543210',
-        countryCode: '+91',
-      );
-      await pumpOnboardingPage(
-        tester,
-        container: container,
-        child: const OnboardingNameDobBody(),
-      );
-      await tester.tap(find.widgetWithText(CatchButton, 'Continue'));
-      await pumpOnboardingUi(tester);
-      expect(profiles.lastSavedUser?.name, 'Asha');
-      expect(profiles.lastSavedUser?.dateOfBirth, isNull);
-      expect(find.text('Please select your date of birth'), findsNothing);
-      expect(find.text('How do you identify?'), findsNothing);
-    },
-  );
+  testWidgets('setup creates the account from the city step', (tester) async {
+    final profiles = FakeOnboardingUserProfileRepository();
+    final container = (await tester.runAsync(
+      () => accountContainer(profiles),
+    ))!;
+    final controller = container.read(onboardingControllerProvider.notifier);
+    await controller.initStep();
+    controller.setNameDob(
+      firstName: 'Asha',
+      lastName: '',
+      dateOfBirth: DateTime(1998, 2, 3),
+      phoneNumber: '9876543210',
+      countryCode: '+91',
+    );
+    await pumpOnboardingPage(
+      tester,
+      container: container,
+      child: SetupCityStepBody(frame: testFrame(OnboardingStep.city)),
+    );
+    await tester.tap(find.byKey(OnboardingFormKeys.skip));
+    await pumpOnboardingUi(tester);
+    final saved = profiles.lastSavedUser!;
+    expect(saved.name, 'Asha');
+    expect(saved.dateOfBirth, DateTime(1998, 2, 3));
+    expect(saved.city, isNull);
+    expect(saved.prefsEventReminders, isTrue);
+    expect(saved.prefsOrganizerUpdates, isFalse);
+  });
 
   test(
     'event birthday completion preserves a minimal profile without social questions',
@@ -261,7 +287,7 @@ void main() {
       );
       expect(
         container.read(onboardingControllerProvider).step,
-        OnboardingStep.nameDob,
+        OnboardingStep.you,
       );
       final draft = container.read(onboardingControllerProvider);
       final birthday = DateTime(DateTime.now().year - 14);
@@ -306,7 +332,7 @@ void main() {
       );
       expect(
         container.read(onboardingControllerProvider).step,
-        OnboardingStep.genderInterest,
+        OnboardingStep.about,
       );
       controller.setGenderInterest(
         gender: Gender.woman,
@@ -408,12 +434,13 @@ void main() {
       await pumpOnboardingPage(
         tester,
         container: container,
-        child: const OnboardingNameDobBody(
-          profileCompletionOnly: true,
-          eventRequirements: ['ageRestricted'],
+        child: SetupYouStepBody(
+          frame: testFrame(OnboardingStep.you),
+          completionOnly: true,
+          eventRequirements: const ['ageRestricted'],
         ),
       );
-      await tester.tap(find.widgetWithText(CatchButton, 'Continue'));
+      await tester.tap(find.byKey(OnboardingFormKeys.next));
       await pumpOnboardingUi(tester);
       expect(profiles.lastPatch!.keys, ['dateOfBirth']);
       expect(find.text('Please select your gender'), findsNothing);
@@ -440,13 +467,13 @@ void main() {
     await pumpOnboardingPage(
       tester,
       container: container,
-      child: const OnboardingNameDobBody(),
+      child: SetupCityStepBody(frame: testFrame(OnboardingStep.city)),
     );
-    await tester.tap(find.widgetWithText(CatchButton, 'Continue'));
+    await tester.tap(find.byKey(OnboardingFormKeys.skip));
     await pumpOnboardingUi(tester);
     expect(profiles.calls, 1);
     expect(
-      tester.widget<CatchButton>(find.byType(CatchButton)).onPressed,
+      tester.widget<CatchButton>(find.byKey(OnboardingFormKeys.skip)).onPressed,
       isNull,
     );
     controller.setNameDob(
@@ -461,7 +488,7 @@ void main() {
     await pumpOnboardingUi(tester);
     expect(find.byType(CatchBanner), findsOneWidget);
     expect(
-      tester.widget<CatchButton>(find.byType(CatchButton)).onPressed,
+      tester.widget<CatchButton>(find.byKey(OnboardingFormKeys.skip)).onPressed,
       isNotNull,
     );
   });
