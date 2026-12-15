@@ -308,6 +308,14 @@
                 "minLength": 1
               },
               "uniqueItems": true
+            },
+            "notes": {
+              "description": "Paragraphs on what only Flutter does differently; the design-system import prints them in the guideline's Flutter section.",
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
             }
           }
         },

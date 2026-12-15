@@ -195,7 +195,6 @@ import 'package:catch_dating_app/pages/organizer/organizer_detail_screen.dart';
 import 'package:catch_dating_app/pages/organizer/organizer_detail_screen_state.dart';
 import 'package:catch_dating_app/pages/organizer/organizer_detail_view_model.dart';
 import 'package:catch_dating_app/pages/organizer/widgets/organizer_detail_body.dart';
-import 'package:catch_dating_app/pages/organizer/widgets/organizer_detail_dock.dart';
 import 'package:catch_dating_app/pages/sign_in/auth_controller.dart';
 import 'package:catch_dating_app/pages/start/onboarding_welcome_body.dart';
 import 'package:catch_dating_app/pages/startup/splash_screen.dart';
@@ -224,6 +223,7 @@ import 'package:catch_kernel/brand.dart';
 import 'package:catch_kernel/location_coordinate.dart';
 import 'package:catch_l10n/generated/app_localizations_en.dart';
 import 'package:catch_platform/app_config.dart';
+import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/device/connectivity_service.dart';
 import 'package:catch_platform/device/device_location.dart';
 import 'package:catch_platform/device/external_links.dart';
@@ -237,8 +237,8 @@ import 'package:catch_platform/media/uploaded_photo.dart';
 import 'package:catch_platform/persistence/command_journal_provider.dart';
 import 'package:catch_platform/persistence/memory_command_journal_storage.dart';
 import 'package:catch_platform/riverpod_ui/catch_external_share_sheet.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
+import 'package:catch_platform/riverpod_ui/catch_notice_overlay.dart';
 import 'package:catch_test_support/design_fixtures/event_success_companion_fixtures.dart';
 import 'package:catch_test_support/design_fixtures/host_operations_fixtures.dart';
 import 'package:catch_test_support/design_fixtures/matches_chat_surface_fixtures.dart';
@@ -274,6 +274,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart'
         AsyncError,
         AsyncLoading,
         AsyncValue,
+        Consumer,
         ConsumerState,
         ConsumerStatefulWidget,
         ProviderContainer,
@@ -2145,55 +2146,87 @@ Widget _organizerDetailMutationCapture({
   bool isMutating = false,
   Object? mutationError,
 }) {
-  final dockState = !isAuthenticated
-      ? OrganizerDetailDockRole.guest
-      : isMember
-      ? OrganizerDetailDockRole.member
-      : OrganizerDetailDockRole.visitor;
-  final footnote = switch (dockState) {
-    OrganizerDetailDockRole.visitor => 'FREE TO JOIN · LEAVE ANYTIME',
-    OrganizerDetailDockRole.member => 'MEMBER · MANAGE ANYTIME',
-    _ => null,
-  };
-
-  return Scaffold(
-    body: Column(
-      children: [
-        if (mutationError != null)
-          CatchLocalizedErrorBanner(
-            mutationError,
-            context: AppErrorContext.organizer,
-            onRetry: () {},
+  // The page as the route draws it: the Follow section shows the pending
+  // follow, and a failed one raises the route's danger notice.
+  // The app mounts the notice overlay above every route.
+  return CatchNoticeOverlay(
+    child: CatchRoot(
+      child: Consumer(
+        builder: (context, ref, _) => CatchScreen(
+          topBar: CatchTopBar(
+            variant:
+                CatchRootScope.sizeClassOf(context) == CatchWindowSize.compact
+                ? CatchTopBarVariant.subject
+                : CatchTopBarVariant.tool,
+            title: _organizerDetailOrganizer.name,
+            back: const CatchTopBarBack(),
           ),
-        Expanded(
-          child: OrganizerDetailBody(
-            state: OrganizerDetailBodyState.fromDomain(
-              organizer: _organizerDetailOrganizer,
-              upcomingEvents: _organizerDetailEvents,
-              reviews: _organizerDetailReviews,
-              userProfile: isAuthenticated ? captureViewer : null,
-              uid: isAuthenticated ? captureViewerUid : null,
-              isMember: isMember,
-              isMutating: isMutating,
-              organizerPushNotificationsEnabled: isMember,
-              isAuthenticated: isAuthenticated,
+          body: _OrganizerFollowErrorNotice(
+            error: mutationError,
+            child: OrganizerDetailBody(
+              state: OrganizerDetailBodyState.fromDomain(
+                organizer: _organizerDetailOrganizer,
+                upcomingEvents: _organizerDetailEvents,
+                reviews: _organizerDetailReviews,
+                userProfile: isAuthenticated ? captureViewer : null,
+                uid: isAuthenticated ? captureViewerUid : null,
+                isMember: isMember,
+                isMutating: isMutating,
+                organizerPushNotificationsEnabled: isMember,
+                isAuthenticated: isAuthenticated,
+              ),
+              now: ref.watch(appClockProvider).now(),
+              // The route disables Follow while one is pending; the rest
+              // stays live.
+              followHandlers: OrganizerFollowHandlers(
+                onFollow: isMutating ? null : () {},
+                onUnfollow: isMutating ? null : () {},
+                onSignIn: () {},
+                onToggleNotifications: () {},
+                onShare: () {},
+              ),
+              onEventSelected: (_) {},
             ),
           ),
         ),
-      ],
-    ),
-    bottomNavigationBar: OrganizerDetailDock(
-      state: dockState,
-      activityKind: _organizerDetailOrganizer.hostDefaults.primaryActivityKind,
-      members: _organizerDetailOrganizer.memberCount,
-      footnote: footnote,
-      isJoinLoading: isMutating,
-      onSignIn: () {},
-      onJoin: () {},
-      onManage: () {},
-      onBell: () {},
+      ),
     ),
   );
+}
+
+/// A failed follow as the route reports it: the danger notice the screen's
+/// mutation listener raises, with its retry.
+class _OrganizerFollowErrorNotice extends StatefulWidget {
+  const _OrganizerFollowErrorNotice({required this.error, required this.child});
+
+  final Object? error;
+  final Widget child;
+
+  @override
+  State<_OrganizerFollowErrorNotice> createState() =>
+      _OrganizerFollowErrorNoticeState();
+}
+
+class _OrganizerFollowErrorNoticeState
+    extends State<_OrganizerFollowErrorNotice> {
+  @override
+  void initState() {
+    super.initState();
+    final error = widget.error;
+    if (error == null) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      showCatchNoticeError(
+        context,
+        error,
+        errorContext: AppErrorContext.organizer,
+        onRetry: () {},
+      );
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }
 
 // Today on the system: tonight, what needs the host, the week and the last
