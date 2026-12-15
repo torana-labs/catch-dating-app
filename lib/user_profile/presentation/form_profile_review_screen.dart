@@ -19,7 +19,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// The review of one form sent to an organiser: the guest picks which
-/// answers to use for their Outmore profile and which to keep on that
+/// answers to use for their own profile and which to keep on that
 /// organiser's private card, confirms, and saves from the dock.
 class FormProfileReviewScreen extends ConsumerWidget {
   const FormProfileReviewScreen({super.key, required this.responseId});
