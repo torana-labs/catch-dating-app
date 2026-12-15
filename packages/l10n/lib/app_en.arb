@@ -10299,7 +10299,7 @@
     "x-owner": "product",
     "x-surface": "onboarding.presentation.setup.setup_about_step"
   },
-  "onboardingSetupAboutLabelInterest": "Who you''d like to meet",
+  "onboardingSetupAboutLabelInterest": "Who you''d like at your events",
   "@onboardingSetupAboutLabelInterest": {
     "description": "Label of the private group that balances events planned around who comes.",
     "x-audience": "consumer",
@@ -10348,7 +10348,7 @@
     "x-owner": "product",
     "x-surface": "onboarding.presentation.setup.setup_about_step"
   },
-  "onboardingSetupAboutActionPickInterest": "Pick who you''d like to meet to go on",
+  "onboardingSetupAboutActionPickInterest": "Pick who you''d like at your events to go on",
   "@onboardingSetupAboutActionPickInterest": {
     "description": "Disabled next action while who they would like to meet is missing.",
     "x-audience": "consumer",
@@ -16184,7 +16184,7 @@
     "x-owner": "product",
     "x-surface": "core.app_error_message"
   },
-  "coreAppErrorMessageVisiblecopyPleaseChooseYourDating": "Please choose who you’d like to meet before continuing.",
+  "coreAppErrorMessageVisiblecopyPleaseChooseYourDating": "Please choose who you’d like at your events before continuing.",
   "@coreAppErrorMessageVisiblecopyPleaseChooseYourDating": {
     "description": "Product copy used by packages/platform/lib/errors/app_error_message.dart (visibleCopy).",
     "x-audience": "shared",
