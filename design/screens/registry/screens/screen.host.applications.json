@@ -91,7 +91,7 @@
       "source": "Atomic accept-to-People with response/person links and inaccessible-source denial",
       "nextAction": "Capture the accepted application during the deferred visual pass.",
       "tests": [
-        "test/hosts/applications/host_application_intake_test.dart"
+        "apps/host/test/hosts/applications/host_application_intake_test.dart"
       ]
     },
     {

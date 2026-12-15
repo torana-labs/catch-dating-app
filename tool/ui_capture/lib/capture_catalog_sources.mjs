@@ -17,9 +17,9 @@ export const captureCatalogs = [
   },
   {
     id: "host",
-    index: "test/ui_captures/host/host_capture_catalog.dart",
-    entriesDir: "test/ui_captures/host/entries",
-    runner: "test/ui_captures/host/host_capture_runner_test.dart",
+    index: "apps/host/test/ui_captures/host_capture_catalog.dart",
+    entriesDir: "apps/host/test/ui_captures/entries",
+    runner: "apps/host/test/ui_captures/host_capture_runner_test.dart",
     testConfig: "test/ui_captures/flutter_test_config.dart",
   },
 ];

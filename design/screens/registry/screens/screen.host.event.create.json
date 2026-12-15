@@ -95,21 +95,21 @@
       "id": "repo.host-create-event-tests",
       "kind": "repo",
       "status": "available",
-      "path": "test/hosts/create/create_route_screen_test.dart",
+      "path": "apps/host/test/hosts/create/create_route_screen_test.dart",
       "notes": "Create event tests cover initial club-extra route hydration, missing-basics validation, full wizard submit, event policy validation, map picker, custom activity, Event Success guide, create failure banner, draft save/delete/restore, unsaved-changes Save draft feedback, and success navigation."
     },
     {
       "id": "repo.host-create-event-state-tests",
       "kind": "repo",
       "status": "available",
-      "path": "test/hosts/host_create_event_state_test.dart",
+      "path": "apps/host/test/hosts/host_create_event_state_test.dart",
       "notes": "Plain state tests cover createRouteStatus initial/fetch branches and CreateEventWizardState step/footer/mutation/success display mapping."
     },
     {
       "id": "repo.host-create-event-controller-tests",
       "kind": "repo",
       "status": "available",
-      "path": "test/hosts/host_create_event_controller_test.dart",
+      "path": "apps/host/test/hosts/host_create_event_controller_test.dart",
       "notes": "Controller tests cover submit validation, repository writes, invite-only policy, event photos, upload cleanup, and signed-in upload requirements."
     },
     {
@@ -213,7 +213,7 @@
       "status": "captured",
       "source": "CreateRouteScreen immediately renders CreateEventScreen when navigation supplies a Club extra.",
       "tests": [
-        "test/hosts/create/create_route_screen_test.dart"
+        "apps/host/test/hosts/create/create_route_screen_test.dart"
       ],
       "nextAction": "Captured by host_create_initial_club_extra with fetchOrganizerProvider held loading; remaining work is source-route-specific assertions only if Host Home or Host Clubs route construction changes.",
       "previewIds": [
@@ -294,7 +294,7 @@
       "status": "tested",
       "source": "Draft picker and submit cleanup delete drafts through CreateEventDraftController.deleteDraftMutation.",
       "tests": [
-        "test/hosts/create/create_route_screen_test.dart"
+        "apps/host/test/hosts/create/create_route_screen_test.dart"
       ],
       "nextAction": "The draft picker's delete confirmation capture retired with the legacy Create screens (#1599); capture the system Create draft delete if design requires it.",
       "previewIds": [
@@ -307,8 +307,8 @@
       "status": "tested",
       "source": "createRouteStatus watches uid state and returns forbidden when the signed-in user is missing or is not on the club host team, before CreateEventScreen is built.",
       "tests": [
-        "test/hosts/host_create_event_state_test.dart",
-        "test/hosts/create/create_route_screen_test.dart"
+        "apps/host/test/hosts/host_create_event_state_test.dart",
+        "apps/host/test/hosts/create/create_route_screen_test.dart"
       ],
       "nextAction": "Host-access route state is implemented, tested, and captured; add a dedicated design reference only if design exports an unauthorized-state variant.",
       "previewIds": [

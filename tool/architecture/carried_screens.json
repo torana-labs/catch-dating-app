@@ -9,7 +9,6 @@
 
     {"path": "lib/pages/check_in/event_check_in_qr_scanner.dart", "from": "lib/events/shared/event_check_in_qr_scanner.dart"},
 
-
     {"path": "lib/pages/event/event_share_card.dart", "from": "lib/events/shared/event_share_card.dart"},
 
     {"path": "lib/pages/event/location/google_maps_coordinate_adapter.dart", "from": "lib/locations/shared/google_maps_coordinate_adapter.dart"},

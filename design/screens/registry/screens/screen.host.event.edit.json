@@ -91,7 +91,7 @@
       "id": "repo.edit-hosted-event-tests",
       "kind": "repo",
       "status": "available",
-      "path": "test/hosts/create/edit_event_screen_test.dart",
+      "path": "apps/host/test/hosts/create/edit_event_screen_test.dart",
       "notes": "Edit hosted event tests cover saving editable fields through updateHostedEvent and schedule locking when event activity exists."
     },
     {
@@ -276,7 +276,7 @@
         "edit_hosted_event"
       ],
       "tests": [
-        "test/hosts/create/edit_event_screen_test.dart"
+        "apps/host/test/hosts/create/edit_event_screen_test.dart"
       ],
       "nextAction": "Host Edit Event prefilled state now has a manifest-registered design reference and deterministic capture that compares within threshold at 9.25% mismatch / 10.93 meanDelta. Private access, submit mutation, validation, selected-location, and offline states are captured; add state-specific pixel-reference variants before promoting beyond captured."
     },
@@ -302,7 +302,7 @@
         "EditEventRouteScreen/Route and section states"
       ],
       "tests": [
-        "test/hosts/create/edit_event_screen_test.dart"
+        "apps/host/test/hosts/create/edit_event_screen_test.dart"
       ],
       "nextAction": "Add locked schedule capture and compare copy against design.",
       "captureIds": [
@@ -361,7 +361,7 @@
         "edit_hosted_event_validation_error"
       ],
       "tests": [
-        "test/hosts/create/edit_event_screen_test.dart"
+        "apps/host/test/hosts/create/edit_event_screen_test.dart"
       ]
     },
     {
@@ -390,8 +390,8 @@
         "edit_hosted_event_submit_pending"
       ],
       "tests": [
-        "test/hosts/host_event_booking_controller_test.dart",
-        "test/hosts/create/edit_event_screen_test.dart"
+        "apps/host/test/hosts/host_event_booking_controller_test.dart",
+        "apps/host/test/hosts/create/edit_event_screen_test.dart"
       ]
     },
     {
@@ -416,7 +416,7 @@
         "EditEventRouteScreen/Route and section states"
       ],
       "tests": [
-        "test/hosts/create/edit_event_screen_test.dart"
+        "apps/host/test/hosts/create/edit_event_screen_test.dart"
       ],
       "nextAction": "Add route test for return to Host Manage."
     },

@@ -96,10 +96,10 @@ Typed handoffs:
 
 ## Focused tests
 
-- `test/hosts/people/conversation/messages_scope_test.dart`
-- `test/hosts/people/sends/sends_body_test.dart`
-- `test/hosts/people/compose_request_id_test.dart`
-- `test/hosts/people/conversation/conversation_people_test.dart`
+- `apps/host/test/hosts/people/conversation/messages_scope_test.dart`
+- `apps/host/test/hosts/people/sends/sends_body_test.dart`
+- `apps/host/test/hosts/people/compose_request_id_test.dart`
+- `apps/host/test/hosts/people/conversation/conversation_people_test.dart`
 
 ## Maintenance
 

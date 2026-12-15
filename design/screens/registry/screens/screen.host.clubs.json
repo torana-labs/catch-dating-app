@@ -174,14 +174,14 @@
       "id": "repo.host-clubs-tests",
       "kind": "repo",
       "status": "available",
-      "path": "test/hosts/organizer/organizer_screen_test.dart",
+      "path": "apps/host/test/hosts/organizer/organizer_screen_test.dart",
       "notes": "Organiser tab tests cover the page, the last thirty days, the organizer switcher and the rows into the page editor, Settings, team, payments, memberships, audience, live guide and tracking; page_edit, settings_screen, team_settings_memberships, payments_body and event_policy tests cover each screen."
     },
     {
       "id": "repo.host-team-tests",
       "kind": "repo",
       "status": "available",
-      "path": "test/hosts/organizer/team_screen_test.dart",
+      "path": "apps/host/test/hosts/organizer/team_screen_test.dart",
       "notes": "Team screen tests cover adding a host by phone, the confirmed remove and make-owner flows, cancel, and each change's notice."
     },
     {
