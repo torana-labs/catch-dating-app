@@ -1,18 +1,19 @@
 import 'package:catch_dating_app/contexts/account/data/auth_repository.dart';
 import 'package:catch_dating_app/contexts/bookings/bookings.dart'
-    show watchSavedEventCardsProvider, watchSignedUpEventCardsProvider;
+    show
+        watchAttendedEventCardsProvider,
+        watchSavedEventCardsProvider,
+        watchSignedUpEventCardsProvider;
 import 'package:catch_dating_app/contexts/events/domain/event.dart';
 import 'package:catch_dating_app/contexts/events/domain/guest_event_card.dart';
 import 'package:catch_dating_app/contexts/organizers/data/organizer_name_lookup.dart';
 import 'package:catch_dating_app/events/presentation/calendar/calendar_screen.dart';
-import 'package:catch_dating_app/events/presentation/calendar/calendar_screen_state.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/design_fixtures/utility_surface_fixtures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 
-import '../support/contract_preview.dart';
 import '../support/page_preview.dart';
 import '../support/widgetbook_harness.dart';
 import 'fixtures.dart';
@@ -65,16 +66,6 @@ final _calendarSavedEvents = <Event>[
     priceInPaise: 120000,
   ),
 ];
-
-final _calendarSummary = CalendarEventSummary.from(
-  signedUpEvents: guestEventCardsOf(_calendarJoinedEvents),
-  savedEvents: guestEventCardsOf(_calendarSavedEvents),
-  now: widgetbookUtilityCalendarNow,
-);
-
-const _calendarWeekHeaderPreviewHeight = 92.0;
-
-const _calendarMonthHeaderPreviewHeight = 320.0;
 
 const _calendarOrganizerNames = {'design-club': 'Sea Face Social'};
 
@@ -167,6 +158,34 @@ Widget calendarScreenStates(BuildContext context) {
         ),
       ),
       WidgetbookPageStateCard(
+        label: 'month',
+        child: WidgetbookUtilityDeviceFrame(
+          child: _CalendarScope(
+            child: CalendarScreen(
+              referenceNow: widgetbookUtilityCalendarNow,
+              initialExpanded: true,
+            ),
+          ),
+        ),
+      ),
+      WidgetbookPageStateCard(
+        label: 'picked day gone by',
+        child: WidgetbookUtilityDeviceFrame(
+          child: _CalendarScope(
+            child: CalendarScreen(
+              referenceNow: widgetbookUtilityCalendarNow,
+              initialSelectedDate: _calendarJoinedEvents
+                  .firstWhere(
+                    (event) =>
+                        event.startTime.isBefore(widgetbookUtilityCalendarNow),
+                  )
+                  .startTime,
+              initialExpanded: true,
+            ),
+          ),
+        ),
+      ),
+      WidgetbookPageStateCard(
         label: 'text scale 2.0',
         child: WidgetbookUtilityDeviceFrame(
           child: WidgetbookMediaOverride(
@@ -198,312 +217,6 @@ Widget calendarScreenStates(BuildContext context) {
             ),
           ),
         ),
-      ),
-    ],
-  );
-}
-
-@widgetbook.UseCase(
-  name: 'Loading state',
-  type: CalendarLoadingScreen,
-  path: '[P3 utility surfaces]/Calendar/Components',
-)
-Widget calendarLoadingScreenStates(BuildContext context) {
-  return const WidgetbookUtilityDeviceFrame(
-    child: Scaffold(body: CalendarLoadingScreen()),
-  );
-}
-
-@widgetbook.UseCase(
-  name: 'Agenda section states',
-  type: CalendarAgendaSliverSection,
-  path: '[P3 utility surfaces]/Calendar/Components',
-)
-Widget calendarAgendaSliverSectionStates(BuildContext context) {
-  final readyState = CalendarAgendaSectionState.from(
-    summary: _calendarSummary,
-    organizerNames: const CalendarOrganizerNameLookupState.ready(
-      _calendarOrganizerNames,
-    ),
-  );
-  final emptyState = CalendarAgendaSectionState.from(
-    summary: CalendarEventSummary.from(
-      signedUpEvents: const <GuestEventCard>[],
-      savedEvents: const <GuestEventCard>[],
-      now: widgetbookUtilityCalendarNow,
-    ),
-    organizerNames: const CalendarOrganizerNameLookupState.ready(
-      _calendarOrganizerNames,
-    ),
-  );
-
-  Key dayKey(DateTime date) {
-    return ValueKey<String>(
-      'widgetbook-calendar-agenda-${date.toIso8601String()}',
-    );
-  }
-
-  return WidgetbookPageCatalogFrame(
-    title: 'CalendarAgendaSliverSection',
-    contractId: 'component.calendar.agenda_section',
-    children: [
-      WidgetbookPageStateCard(
-        label: 'ready rows',
-        child: SizedBox(
-          height: widgetbookUtilitySheetFrameHeight,
-          child: CustomScrollView(
-            slivers: [
-              CalendarAgendaSliverSection(
-                state: readyState,
-                dayKeyBuilder: dayKey,
-                onEventSelected: (_) {},
-                onRetryOrganizerNames: widgetbookNoop,
-              ),
-            ],
-          ),
-        ),
-      ),
-      WidgetbookPageStateCard(
-        label: 'club names loading',
-        child: SizedBox(
-          height: widgetbookUtilityDialogFrameHeight,
-          child: CustomScrollView(
-            slivers: [
-              CalendarAgendaSliverSection(
-                state: const CalendarAgendaOrganizerNamesLoadingState(),
-                dayKeyBuilder: dayKey,
-                onEventSelected: (_) {},
-                onRetryOrganizerNames: widgetbookNoop,
-              ),
-            ],
-          ),
-        ),
-      ),
-      WidgetbookPageStateCard(
-        label: 'club names error',
-        child: SizedBox(
-          height: widgetbookUtilityDialogFrameHeight,
-          child: CustomScrollView(
-            slivers: [
-              CalendarAgendaSliverSection(
-                state: CalendarAgendaOrganizerNamesErrorState(
-                  StateError('Club names failed'),
-                ),
-                dayKeyBuilder: dayKey,
-                onEventSelected: (_) {},
-                onRetryOrganizerNames: widgetbookNoop,
-              ),
-            ],
-          ),
-        ),
-      ),
-      WidgetbookPageStateCard(
-        label: 'empty',
-        child: SizedBox(
-          height: widgetbookUtilityDialogFrameHeight,
-          child: CustomScrollView(
-            slivers: [
-              CalendarAgendaSliverSection(
-                state: emptyState,
-                dayKeyBuilder: dayKey,
-                onEventSelected: (_) {},
-                onRetryOrganizerNames: widgetbookNoop,
-              ),
-            ],
-          ),
-        ),
-      ),
-    ],
-  );
-}
-
-@widgetbook.UseCase(
-  name: 'Header states',
-  type: CalendarDateHeader,
-  path: '[P3 utility surfaces]/Calendar/Components',
-)
-Widget calendarDateHeaderStates(BuildContext context) {
-  return WidgetbookPageCatalogFrame(
-    title: 'CalendarDateHeader',
-    contractId: 'component.calendar.date_header',
-    children: [
-      WidgetbookPageStateCard(
-        label: 'week strip',
-        child: SizedBox(
-          height: _calendarWeekHeaderPreviewHeight,
-          child: CalendarDateHeader(
-            summary: _calendarSummary,
-            selectedDate: _calendarSummary.anchorDate,
-            expanded: false,
-            onDateSelected: (_) {},
-            onVerticalDragDelta: (_) {},
-          ),
-        ),
-      ),
-      WidgetbookPageStateCard(
-        label: 'month grid',
-        child: SizedBox(
-          height: _calendarMonthHeaderPreviewHeight,
-          child: CalendarDateHeader(
-            summary: _calendarSummary,
-            selectedDate: _calendarSummary.anchorDate,
-            expanded: true,
-            onDateSelected: (_) {},
-            onVerticalDragDelta: (_) {},
-          ),
-        ),
-      ),
-    ],
-  );
-}
-
-@widgetbook.UseCase(
-  name: 'Skeleton state',
-  type: CalendarDateHeaderSkeleton,
-  path: '[P3 utility surfaces]/Calendar/Components',
-)
-Widget calendarDateHeaderSkeletonStates(BuildContext context) {
-  return WidgetbookPageCatalogFrame(
-    title: 'CalendarDateHeaderSkeleton',
-    contractId: 'component.calendar.date_header_skeleton',
-    children: const [
-      WidgetbookPageStateCard(
-        label: 'loading',
-        child: CalendarDateHeaderSkeleton(),
-      ),
-    ],
-  );
-}
-
-@widgetbook.UseCase(
-  name: 'Skeleton state',
-  type: CalendarWeekRowSkeleton,
-  path: '[P3 utility surfaces]/Calendar/Components',
-)
-Widget calendarWeekStripSkeletonStates(BuildContext context) {
-  return WidgetbookPageCatalogFrame(
-    title: 'CalendarWeekRowSkeleton',
-    contractId: 'component.calendar.week_strip_skeleton',
-    children: const [
-      WidgetbookPageStateCard(
-        label: 'loading',
-        child: CalendarWeekRowSkeleton(),
-      ),
-    ],
-  );
-}
-
-@widgetbook.UseCase(
-  name: 'Stats state',
-  type: CalendarStatsHeader,
-  path: '[P3 utility surfaces]/Calendar/Components',
-)
-Widget calendarStatsHeaderStates(BuildContext context) {
-  return WidgetbookPageCatalogFrame(
-    title: 'CalendarStatsHeader',
-    contractId: 'component.calendar.stats_header',
-    children: [
-      WidgetbookPageStateCard(
-        label: 'joined saved cancelled',
-        child: CalendarStatsHeader(summary: _calendarSummary),
-      ),
-    ],
-  );
-}
-
-@widgetbook.UseCase(
-  name: 'Skeleton state',
-  type: CalendarStatsHeaderSkeleton,
-  path: '[P3 utility surfaces]/Calendar/Components',
-)
-Widget calendarStatsHeaderSkeletonStates(BuildContext context) {
-  return WidgetbookPageCatalogFrame(
-    title: 'CalendarStatsHeaderSkeleton',
-    contractId: 'component.calendar.stats_header_skeleton',
-    children: const [
-      WidgetbookPageStateCard(
-        label: 'loading',
-        child: CalendarStatsHeaderSkeleton(),
-      ),
-    ],
-  );
-}
-
-@widgetbook.UseCase(
-  name: 'Skeleton state',
-  type: CalendarStatSkeleton,
-  path: '[P3 utility surfaces]/Calendar/Components',
-)
-Widget calendarStatSkeletonStates(BuildContext context) {
-  return WidgetbookPageCatalogFrame(
-    title: 'CalendarStatSkeleton',
-    contractId: 'component.calendar.stat_skeleton',
-    children: const [
-      WidgetbookPageStateCard(
-        label: 'single stat',
-        child: CalendarStatSkeleton(),
-      ),
-    ],
-  );
-}
-
-@widgetbook.UseCase(
-  name: 'Week strip state',
-  type: CalendarWeekRow,
-  path: '[P3 utility surfaces]/Calendar/Components',
-)
-Widget calendarWeekStripStates(BuildContext context) {
-  return WidgetbookPageCatalogFrame(
-    title: 'CalendarWeekRow',
-    contractId: 'component.calendar.week_strip',
-    children: [
-      WidgetbookPageStateCard(
-        label: 'event markers',
-        child: CalendarWeekRow(
-          summary: _calendarSummary,
-          selectedDate: _calendarSummary.anchorDate,
-          onDateSelected: (_) {},
-        ),
-      ),
-    ],
-  );
-}
-
-@widgetbook.UseCase(
-  name: 'Month grid state',
-  type: CalendarMonthGrid,
-  path: '[P3 utility surfaces]/Calendar/Components',
-)
-Widget calendarMonthGridStates(BuildContext context) {
-  return WidgetbookPageCatalogFrame(
-    title: 'CalendarMonthGrid',
-    contractId: 'component.calendar.month_grid',
-    children: [
-      WidgetbookPageStateCard(
-        label: 'event markers',
-        child: CalendarMonthGrid(
-          summary: _calendarSummary,
-          selectedDate: _calendarSummary.anchorDate,
-          onDateSelected: (_) {},
-        ),
-      ),
-    ],
-  );
-}
-
-@widgetbook.UseCase(
-  name: 'Divider state',
-  type: CalendarStatDivider,
-  path: '[P3 utility surfaces]/Calendar/Components',
-)
-Widget calendarStatDividerStates(BuildContext context) {
-  return WidgetbookPageCatalogFrame(
-    title: 'CalendarStatDivider',
-    contractId: 'component.calendar.stat_divider',
-    children: const [
-      WidgetbookPageStateCard(
-        label: 'vertical rule',
-        child: Center(child: CalendarStatDivider()),
       ),
     ],
   );
@@ -549,6 +262,9 @@ class _CalendarScope extends StatelessWidget {
         watchSavedEventCardsProvider(
           widgetbookUtilityViewerUid,
         ).overrideWithValue(_cardsAsync(savedEvents)),
+        watchAttendedEventCardsProvider(
+          widgetbookUtilityViewerUid,
+        ).overrideWithValue(const AsyncData(<GuestEventCard>[])),
         if (organizerQuery.organizerIds.isNotEmpty)
           organizerNameLookupProvider(organizerQuery).overrideWithValue(
             organizerNamesValue ??
