@@ -1465,13 +1465,16 @@ GitHub environment variables for `dev` and `prod`. `Deploy backend` writes
 validated values into the disposable Functions `.env.<project-id>` before
 Firebase discovers its parameters. Missing or invalid IDs fail deployment.
 
-The deploy materializer also writes `EVENT_ASSISTANCE_RCS_ENABLED`,
-`EVENT_ASSISTANCE_RCS_WEBHOOK_ENABLED`, and
-`EVENT_ASSISTANCE_SMS_REPORTS_ENABLED` from the selected GitHub environment's
-variables, defaulting each to `false`. Source `default: false` declarations do
-not satisfy non-interactive Firebase parameter discovery. These values neither
-activate dormant exports nor establish messaging consent, sender authority, or
-provider readiness. Enabling a channel remains a separate reviewed operation.
+The deploy materializer also writes each boolean feature flag (the WhatsApp,
+Instagram-claim, supply-nomination and programme-assistant flags) from the
+selected GitHub environment's variables, defaulting each to `false`. Source
+`default: false` declarations do not satisfy non-interactive Firebase parameter
+discovery. These values neither activate dormant exports nor establish
+messaging consent, sender authority, or provider readiness. Enabling a channel
+remains a separate reviewed operation. The RCS and SMS event-message flags
+retired with those channels (#1060); the materializer never writes them, so the
+`EVENT_ASSISTANCE_RCS_*` and `EVENT_ASSISTANCE_SMS_REPORTS_ENABLED` GitHub
+environment variables can be deleted.
 
 `firebase:params-coverage` parses every authored non-secret Functions parameter
 and rejects declarations missing from the materializer. Functions CI runs this

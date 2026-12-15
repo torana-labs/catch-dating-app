@@ -607,165 +607,33 @@ original operation revision while returning the current projection. The handoff
 stops new dispatch authority without closing replies or inventing nondelivery.
 Receipt lookup/finality and verified retry remain unimplemented integrations.
 
-### Event Assistance RCS Configuration
+### Event Assistance Message Preferences
 
-`contracts/operations/event_assistance_rcs_config.schema.json` references the
-canonical Google RBM sender shape in `event_assistance_rcs.schema.json`.
-Generated TypeScript validators and Dart schema metadata share its agent,
-region, credential-version, purpose, approval, quote and queue-limit fields.
-The messaging provider union permits `googleRbm` only for `catchEventRcs`.
-The sender display name is now required and `eventAssistanceRcsSenders`
-references the same canonical configuration as a private Firestore collection.
-No public provisioning endpoint or live sender is created by this contract.
-It grants no recipient, spending or dispatch authority. See
-`docs/event_success.md` for rendering and integration boundaries.
+WhatsApp (`organizerEventWhatsapp`) is the one event-service message channel.
+RCS and SMS event messages retired in #1060: their sender, dispatch, callback,
+subscription and callback-identity collections, contracts, webhooks and
+triggers are gone. Released app and web builds may still call the shared
+preference callables with channel `sms` or `rcs`: `listEventMessagePreferences`
+returns an empty sender page and every other preference or withdrawal action
+refuses with `failed-precondition`. Existing documents in the retired
+collections, and `sms`/`rcs` rows in the shared consent collections below, are
+left in place for a separate owner-run deletion; no reader uses them.
 
-`event_assistance_rcs_consent.schema.json` owns independent RCS permission,
-exact consent receipts and preference views. The two App-Check-protected
-`getEventMessagePreference` / `setEventMessagePreference` (channel `rcs`) callables require the roster's
-linked UID; a grant additionally verifies its signed phone claim. The reviewed
-hash binds sender identity, event name and captured window, subject and phone,
-attendee and Firestore source generations, and latest STOP. Caller-selected
-provider IDs, phone numbers or evidence timestamps are rejected.
-
-The `list_event_rcs_preferences` request/response contracts expose bounded,
-participant-only sender discovery. Requests name only event, attendee and a
-nullable permission cursor; identity comes from Firebase Auth. Responses retain
-configured sender selection separately from previous sender IDs and pagination.
-The configured sender uses the canonical runtime source binding, including
-paused configurations. Historical discovery uses a composite index over live
-context, attendee, subject UID and document ID; source/phone mismatches are
-filtered after a bounded read. It never supplies consent or sender readiness.
-The existing reviewed preference callables remain the only grant/write path.
-
-The `list_event_whatsapp_preferences` request/response contracts provide the
-corresponding bounded discovery for `organizerEventWhatsapp`. They use a distinct
-`wa-permission` cursor and index prior verified subject evidence via
+The `list_event_whatsapp_preferences` request/response contracts provide
+bounded, participant-only sender discovery for `organizerEventWhatsapp`. They
+use a `wa-permission` cursor and index prior verified subject evidence via
 `evidence.subjectUid`; an initial revocation without that evidence is excluded.
 The shared source reader checks current participant ownership and the saved
-runtime binding before either channel's private history query. Channel-specific
-permission decoders retain their own consent and identity rules. These read
-contracts add no grant, connection, provider or financial authority.
+runtime binding before the private history query. The permission decoder keeps
+its own consent and identity rules. These read contracts add no grant,
+connection, provider or financial authority.
 
-Event-day messaging consent and spend use one collection per record type for
-every channel: `eventAssistancePermissions`, `eventAssistanceConsentReceipts`,
+Event-day messaging consent and spend use one collection per record type:
+`eventAssistancePermissions`, `eventAssistanceConsentReceipts`,
 `eventAssistanceWithdrawalGrants` and `eventAssistanceBudgets`. Each document
-carries `channel` (`sms`, `rcs` or `whatsapp`) and matches exactly that
-channel's shape. Document ids carry a channel prefix (a withdrawal grant's id
-is `{channel}:{linkId}`), and every query filters on `channel` first, so one
-channel never reads another's consent or spend.
-
-Private `eventAssistancePermissions` (channel `rcs`) and `eventAssistanceConsentReceipts` (channel `rcs`)
-commit together. Granted and revoked records are a closed union; a grant
-requires explicit evidence and a matching immutable receipt, while initial
-withdrawal has null evidence. Exact request retries cannot reverse later
-decisions. Withdrawal preserves the original binding after phone, source or
-sender changes. Consent expires at the captured event end plus 24 hours, with
-the current event window rechecked by the shared transactional permission
-reader. STOP review hashes exclude START and unrelated observation revisions;
-a new STOP requires fresh review. No SMS/WhatsApp permission is reused or
-mutated. Direct client collection access remains denied.
-
-RCS permission records require a derived `subscriptionId` matching the canonical
-agent plus phone hash. The whole record remains covered by its immutable consent
-receipt. A composite index over `subscriptionId`, `expiresAt` and document ID
-supports bounded conversation STOP discovery without storing raw phones in work
-payloads or scanning every recipient of an agent. Do not retrofit an indexed
-field onto a previously receipted grant: changing that record invalidates its
-proof. These pre-activation contracts require state verification and fresh
-review for any older records before live activation; no data backfill or consent
-migration is performed by this source change.
-
-The same canonical contract now owns `WithdrawalGrant`, `WithdrawalView` and a
-closed `messageLink` revoke-only receipt variant with a null actor. Private
-`eventAssistanceWithdrawalGrants` (channel `rcs`) binds the original source generations,
-subject, endpoint and agent. Transactional preparation verifies the persisted
-guest grant and exact permission/receipt before staging immutable issuance. The
-App-Check-protected bearer callables `getEventMessageWithdrawal` / `withdrawEventMessage` (channel `rcs`)
-expose only recorded preference and lifetime; revision checks and immutable
-receipts fence old requests. Withdrawal works after instructions expire without
-restoring read/reply access, and does not depend on current event/roster/sender
-records. Retain its referenced guest grant through the independent withdrawal
-lifetime. The RCS dispatch store now stages this binding with the outbox claim
-and two approved budget charges. The guest update page now reads and withdraws
-RCS independently from SMS and WhatsApp, even when instructions are unavailable.
-Its shared controller validates the closed response before caching, scopes each
-channel and credential separately, and preserves an uncertain request for exact
-retry. Bearer controls cannot opt in. Verified guest opt-in controls and live
-activation remain open.
-
-The RCS canonical contract also owns `Budget`, `CapabilityObservation` and
-`Dispatch`. Private `eventAssistanceBudgets` (channel `rcs`) binds each approved event or UTC
-sender-day limit to an agent and currency. Both pessimistic charges commit with
-one outbox claim. `eventAssistanceRcsDispatches` stores the corresponding
-before/after budget revisions and charges, original scope, permission and
-capability hashes, deterministic provider message ID, frozen body hash and
-absolute delivery expiry. No phone, bearer secret or message body is persisted
-in that record. Capability is an in-memory, at-most-60-second observation tied
-to the exact sender and consent; its snapshot is retained in dispatch evidence.
-It grants no spending or message permission. The shared channel selector can
-use RCS through the production factory for an explicit sender when its default-off
-flag is enabled. The credential loader validates an exact sender/agent/region
-secret envelope and uses the Google OAuth library with the RCS messaging scope.
-The HTTP export resolves independent, pinned webhook endpoint bindings and
-commits verified callbacks to the durable inbox. These secret formats and
-configuration flags are owned in `docs/event_success.md`; they create no new
-client-visible contract or consent. Deployment, authenticated ingress activation
-and approved provisioning remain required for live use.
-
-### Event Assistance RCS Callback Evidence
-
-`contracts/shared/event_assistance_rcs_callbacks.schema.json` owns the closed
-delivery, expiry, suggestion, subscription and unstructured-message observation
-union. Firestore schemas reference its callback, identity and consumer receipt
-records;
-generated TypeScript validators and Dart metadata share those exact shapes.
-Authenticated ingress owns both server-only collections, with all direct client
-reads and writes denied:
-
-- `eventAssistanceRcsCallbacks/{callbackId}` stores immutable normalized evidence.
-  The ID hashes the scoped receipt key and signed payload hash, so conflicting
-  payloads retain separate records without storing the raw provider payload.
-- `eventAssistanceRcsCallbackIdentities/{receiptKey}` binds the first callback and
-  storage time to the agent, endpoint, event family and provider event identity.
-  Its nullable conflict time prevents later consumers from using contradictory
-  evidence as an ordinary delivery or guest response.
-
-The inbox writes both records transactionally and preserves first-receipt times
-on exact duplicates. Consumers must read the identity in their effect transaction;
-acceptance grants no delivery, guest or permission effect. Evidence excludes raw
-phone numbers, message text, file URLs, locations, signatures and tokens. Missing
-provider time remains null. No automatic retention deletion is configured until
-pending-consumer and retry requirements have an implemented lifecycle. See
-`docs/event_success.md` for consumer behavior and remaining activation work.
-
-The consumer's `eventAssistanceRcsCallback` command receipt (see Command
-Receipts; trigger retention, keyed by the callback digest) stores the closed
-outcome (delivery, reply, ignored or rejected) under the complete immutable
-callback hash as its request hash. The inbox conflict identity, outbox
-transition, typed guest action and receipt share one transaction; failed commits
-leave no partial effect and exact retries return the saved outcome. Missing or
-conflicted inbox evidence cannot create a consumer receipt or domain effect.
-
-Dispatch records now include immutable intent and attempt-scope hashes plus a
-nullable native reply binding. It freezes only rendered choice indices/IDs, the
-guest revision, episode, attendee/event source generations, subject UID and reply
-expiry. Reply expiry is independent of provider queue TTL. An authenticated tap
-can prove delivery after queue expiry, but its domain action still requires the
-current guest identity, instructions and event window. Original replies remain
-usable after outbound opt-out without restoring any message permission.
-
-`event_assistance_rcs_subscriptions.schema.json` adds the server-only
-`eventAssistanceRcsSubscriptions/{subscriptionId}` projection, keyed by agent
-and hashed endpoint across events. It retains independent latest stop and
-subscribe-request callback references and their first storage times. At least
-one observation is required; neither state grants event consent. The inbox
-commits the projection with its callback and identity, including a restriction
-from a conflicting signed STOP. Exact retries can repair missing older
-projections without moving observation times or overwriting newer evidence.
-Readers verify both shape and original callback binding transactionally.
-No direct client access or automatic retention deletion is enabled. Event
-permission, dispatch, SMS and WhatsApp records are not mutated by this owner.
+carries `channel` (`whatsapp`) and matches that channel's shape. Document ids
+carry a channel prefix (a withdrawal grant's id is `{channel}:{linkId}`), and
+every query filters on `channel` first.
 
 ### Host Today Attention Contract
 
@@ -913,7 +781,7 @@ closed-transaction read failures. Commit uncertainty is not translated or
 blindly retried; immutable request receipts remain the replay authority.
 Changed event/roster generations, guest re-entry and changed group setup require
 fresh review. Membership checks also gate group-specific joining instructions at
-publication, guest interactions and SMS/WhatsApp dispatch. Both collections deny
+publication, guest interactions and WhatsApp dispatch. Both collections deny
 all direct client access. Host controls, bulk/queue projections, responsibility
 reassignment, rehearsal adapters and terminal retention remain integration work.
 
@@ -1062,7 +930,7 @@ owns signing-key configuration and the channel bridge. Private grant/dispatch
 records retain their existing hashes and bindings; credentials are never copied
 into delivery-work payloads.
 
-`event_assistance_source_work.schema.json` also accepts event-specific SMS and
+`event_assistance_source_work.schema.json` also accepts event-specific
 WhatsApp permission and scoped staff sources. Its bounded cursor/failure set can
 reference canonical guest, delivery or checkpoint work ids; scope and immutable record validation
 remain mandatory before each wake. Source payloads retain identifiers rather
@@ -1394,7 +1262,7 @@ publication authority and idempotency only; they do not prove provider
 submission or delivery.
 
 The plan-change and post-event follow-up policy configurations own an explicit
-ordered delivery selection: one sender per SMS, RCS or WhatsApp route and the
+ordered delivery selection: one sender per WhatsApp route and the
 bounded retry policy. An execution-authorized setting is accepted only while
 every selected sender is currently eligible for that message purpose. The
 publisher derives its message and automation bindings from the saved selection;
@@ -1457,7 +1325,7 @@ No browser or mobile client can read or write this collection directly, even
 with an admin claim. Guest responses use the separate scoped grant and atomic
 mutation boundary described below; this outbox does not grant full runtime
 access or turn self-reported intention into attendance. Scheduling, provider
-activation and terminal cleanup remain delivery work. RCS permission readers
+activation and terminal cleanup remain delivery work. WhatsApp permission readers
 are implemented in the shared authority boundary.
 The collection currently has no TTL; executable or reconcilable deduplication state
 must not be deleted merely because the message's instruction has expired.
@@ -1508,7 +1376,7 @@ binds each supported message purpose to a template document, stable snapshot
 hash, complete variable sources, exact native action/label/slot mappings,
 maximum template age, recipient-prefix quote and bounded activation window.
 Native action selectors distinguish joining intent, acknowledgement and all
-four help categories. The template-purpose unions for SMS, WhatsApp and message
+four help categories. The template-purpose unions for WhatsApp and message
 intents are checked for exact equality by TypeScript.
 
 `renderEventWhatsapp` requires current matching metadata, a scoped guest grant,
@@ -2101,9 +1969,7 @@ decision to keep them: each receipt was read only by its own command's retry.
 `eventAssistanceMembershipReceipts` (`eventAssistanceMembership`),
 `eventAssistanceParticipationReceipts` (`eventAssistanceParticipation`),
 `eventAssistanceProgressReceipts` (split into `eventAssistanceDeparture` and
-`eventAssistanceRoute`), `eventAssistanceRcsCallbackReceipts`
-(`eventAssistanceRcsCallback`, trigger retention, keyed by the callback digest
-with the callback's content hash as `requestHash`),
+`eventAssistanceRoute`),
 `eventAssistanceRuntimeConfigReceipts` (`eventAssistanceRuntimeConfig`),
 `eventAssistanceSettingReceipts` (`eventAssistanceSetting`) and
 `eventAssistanceStaffReceipts` (`eventAssistanceStaff`). The id is the
@@ -4828,21 +4694,22 @@ marketing-only one.
 Event-day consent (issue #2494) is the guest's event document,
 `users/{uid}/contactPermissions/event_{eventId}` (`senderKind: event`,
 `senderId` the event id, plus `organizerId`). Its grants are
-`sms:eventService`, `rcs:eventService` and `whatsapp:eventService`, one per
-channel per event, each bound to one roster row (`attendeeId`,
+`whatsapp:eventService`, one per event (the `sms:eventService` and
+`rcs:eventService` grants retired in #1060 and are no longer read), each
+bound to one roster row (`attendeeId`,
 `attendeeGeneration`, `recipientBinding`), one sender (`senderId`,
 `senderIdentityHash`; a new sender replaces the grant, so the guest is asked
 again) and one number until `expiresAt`, with its `revision` and the opt-in
 `evidence` a withdrawal keeps; and `phone:bookingUpdates` and
 `email:bookingUpdates`, the approval-notification choices for the verified
 account phone and email. The document's `expiresAt` is the latest channel
-expiry and the field its TTL policy deletes it by. The three preference
-stores, the three withdrawal links and `manageEventApprovalNotifications`
+expiry and the field its TTL policy deletes it by. The WhatsApp preference
+store, its withdrawal link and `manageEventApprovalNotifications`
 write it and its `contactPermissionReceipts` entries (event receipts keep the
 old event receipt ids and fields under `event`; each approval revision writes
 a phone and an email receipt) in the transaction that still writes
 `eventAssistancePermissions` and `eventApprovalNotificationPreferences`. The
-SMS, RCS and WhatsApp send gates read only the event document of the roster
+WhatsApp send gate reads only the event document of the roster
 row's `linkedUid`, so an unlinked row has no consent, and the approval gate
 reads only its two bookingUpdates grants. A guest linked to two roster rows in
 one event cannot opt in until the host merges them.
@@ -7522,8 +7389,8 @@ state before grant review validation and never reapply an old grant. Revision
 conflicts cannot reverse a later withdrawal. The shared
 preference transaction adapter maps only the exact closed-transaction callback
 RPC error into the SDK's bounded ABORTED retry path. It does not catch commit
-uncertainty or reclassify other validation errors. SMS preference and link
-withdrawal use this same boundary; paired withdrawal reads are batched. A first
+uncertainty or reclassify other validation errors. Link withdrawal uses
+this same boundary; paired withdrawal reads are batched. A first
 opt-out creates a revoked tombstone without invented grant evidence. Withdrawal
 preserves the old recipient/sender evidence even after either changes, requires
 the current permission revision but no grant review hash, and
@@ -7550,8 +7417,7 @@ An expired instruction never regains read/reply authority. Revoked links and
 replacement recipients, subjects or provider identities cannot act. Withdrawal
 writes a revocation-only immutable receipt and permission revision atomically;
 replaying an old request returns the current state without undoing later consent.
-A new stop requires the currently displayed revision. It leaves SMS permission,
-registration, check-in and organizer announcement preferences untouched. Retain
+A new stop requires the currently displayed revision. It leaves registration, check-in and organizer announcement preferences untouched. Retain
 the guest grant, withdrawal grant and request receipts through this lifetime.
 
 ### Event Service WhatsApp Dispatch Contract
@@ -7633,7 +7499,7 @@ provider event ID and ingress payload hash. Shared outbox merging preserves
 conflicting success/restriction evidence and prevents duplicate state changes.
 Technical failure permits the existing delivery evaluator to reconsider an
 independently authorized route after backoff; it does not send or refund a
-provider debit. A later conflict before the SMS claim withholds that claim.
+provider debit.
 It cannot recall provider I/O already claimed. The configured Meta API version's
 callback echo and terminal-failure behavior still require controlled account
 verification before activation. No provider is activated by these changes.
@@ -7696,12 +7562,11 @@ hash. Request closeout and wake handling for these facts remain subsequent work.
 ### Event Assistance Channel Selection Contract
 
 `EventMessageWorker` uses one immutable intent and one bounded outbox history
-for all permitted channels. It composes the SMS, WhatsApp and RCS workers;
+for all permitted channels. It composes the WhatsApp worker;
 it is a trusted port, not a callable, scheduler or registered live executor.
 Only explicitly permitted routes can prepare credentials. Each channel loads
 its pinned secret before reservation; a changed sender snapshot makes that
-prepared channel ineligible. The production factory now supplies the RCS worker
-for an explicit sender when its default-off enablement flag is set. Missing
+prepared channel ineligible. Missing
 workers or credentials remain unavailable; enablement grants no send authority.
 A malformed source or inconsistent channel gate fails the whole evaluation.
 
@@ -7730,50 +7595,9 @@ a new bounded attempt and fresh authority, never repurposes the old id. Durable
 reconciliation and live Operations integration have their own boundaries above;
 their source wiring does not establish deployed scheduling or activation.
 
-### Event Assistance SMS Delivery Contract
+### Event Assistance Message Recipient and Budget Contract
 
-The canonical `event_assistance_sms.schema.json` vocabulary supplies private
-sender, permission, budget and dispatch documents. `eventAssistanceSmsSenders`
-records explicit use-case/header approval, the exact numbered credential
-reference, approved template parts and a bounded INR rate quote. It contains
-no provider password. Missing, inactive, paused or expired configuration never
-implies readiness.
-
-`eventAssistancePermissions` (channel `sms`) binds Catch event-service SMS to an event,
-attendee creation generation, verified subject, phone endpoint and sender.
-The exact consent-copy version, receipt, timestamps, expiry and withdrawal
-state are required. Organizer marketing preference records are not permission
-for this route. The App-Check-protected preference callables require the roster's
-linked Firebase UID. A grant additionally requires the signed phone claim to
-match the roster phone and an admitted guest in an eligible event. Client input
-contains event/attendee scope, optional sender ID, decision, copy version,
-expected revision, expected review hash and request ID. Sender approval, number
-and evidence timestamps come from the server. An omitted sender ID retains
-`catch-event-sms`; every response explicitly names the resolved sender ID. The required `reviewHash` in each view binds
-the verified recipient, exact SDK source generations, event title/window,
-current permission and receipt, consent copy and effective availability. New
-decisions must echo it as `expectedReviewHash`; changes return current state
-as a conflict even at the same permission revision. Ordinary time passage and
-registered-to-checked-in progress preserve an otherwise identical review.
-Revocation can proceed after fresh review without a ready sender or current
-phone claim. The required hash must roll out with the web client; old tabs
-must reload. Missing or malformed hashes fail callable validation.
-
-`eventAssistanceConsentReceipts` (channel `sms`) records each exact decision atomically with
-its permission revision. Grant receipts pin the displayed copy hash and the
-hash of the complete resulting permission; dispatch requires that matching
-receipt. Receipt timestamps record when the signed phone claim was checked,
-not when a new OTP was sent. Revision conflicts return current state; replaying
-an earlier grant cannot reverse a later withdrawal. An exact receipt replay is
-resolved before checking the current review hash and never repeats the write;
-changing the hash while reusing its request ID is not an exact replay.
-An initial opt-out writes a revoked tombstone with no fabricated consent
-evidence. Changed attendee creation stamps invalidate existing consent.
-Responses reveal only the participant's masked number,
-status, availability and consent text; there is no client collection access.
-Sender approval and activation remain separate trusted provisioning steps.
-
-Event-service SMS, WhatsApp and RCS permission documents may now carry the
+Event-service WhatsApp permission documents may carry the
 closed shared `recipientBinding` from
 `contracts/shared/event_assistance_message_recipient.schema.json`. New grants
 record `rosterPhone` or `privateVerifiedPhone`, the linked UID and exact source
@@ -7787,8 +7611,7 @@ and grants for a replaced sender identity, permit fresh review of a changed
 signed number with that number's own STOP state. Withdrawal preserves the
 original recipient and may return `notSet` for a corrected current recipient.
 
-The same binding is frozen into WhatsApp native-reply records and RCS dispatch
-reply bindings. Planning, final dispatch, saved-sender discovery and callback
+The same binding is frozen into WhatsApp native-reply records. Planning, final dispatch, saved-sender discovery and callback
 consumption compare the source generation, linked UID and recipient origin.
 Permission collections remain inaccessible to browser/mobile clients and Hosts;
 the operational roster remains unchanged. Deploy the updated shared readers and
@@ -7810,55 +7633,10 @@ index must be deployed with this callable. Native strict readers and an explicit
 account-bound refresh owner reject foreign identities and stale responses,
 including sign-out followed by re-entry with the same UID.
 
-Native `EventSmsPreferenceView` and `EventSmsPreferenceChange` model the closed
-review and explicit grant/revoke payloads without Firebase types. The read uses
-the generated callable DTO; the nested write decision is an immutable authored
-adapter whose output is checked against the canonical generated schema. Native
-response parsing rejects foreign scopes, unknown/private fields, unsupported
-consent versions and contradictory preference/expiry state. The repository
-preserves unavailable, permission and malformed-response failures. The
-controller binds actions to the displayed review and uninterrupted account,
-keeps uncertain writes frozen and displays current replay/conflict state.
-The native Event messages sheet mounts the shared per-channel sender controller
-through verified attendee identity. Deployed enrollment remains unverified.
-
-`listEventMessagePreferences` (channel `sms`) selects the saved `catchEventSms` runtime route and
-returns participant-owned historical sender IDs from the private permission
-collection. The composite index binds live mode, organizer, event, attendee,
-consent subject UID and document-ID order. Each page scans at most 51 rows and
-returns at most 50; its opaque permission cursor remains valid after that row
-is deleted. Generation, linked UID and recipient provenance must still match.
-Revoked prior grants remain visible, while never-granted tombstones do not.
-Discovery neither grants consent nor proves sender activation. Native and web
-use the configured sender for new consent and expose earlier senders only for
-withdrawal. Non-default sender receipts include sender ID in their key; legacy
-default-sender receipt keys and exact omitted-sender payload hashes are preserved.
-The new response field, generated outputs and strict client readers require a
-coordinated rollout with this callable and index.
-
-`eventAssistanceBudgets` (channel `sms`) bounds both event spend and sender-day spend in
-Asia/Kolkata. A trusted worker atomically charges both ceilings with the
-outbox claim. `eventAssistanceSmsDispatches` keeps one immutable attempt debit,
-rendered-material hash and sender/template/permission/quote references. It
-also binds the original sender mask and the hash of a random 192-bit reporting
-credential. Only the worker receives the plaintext credential, submitted in
-Gupshup's `extra` field; decoded delivery reports must prove this credential
-and match the dispatch scope before updating the private outbox. The credential
-does not authorize a send, opt-in or budget release. Retain the immutable
-dispatch and outbox through the provider reconciliation window, independently
-of guest-link or event expiry. Cleanup remains unimplemented.
-The dispatch stores neither message content, reporting credential nor the guest
-URL secret. Conservative debits
-remain charged across uncertain outcomes and provider rejections until an
-explicit reconciliation implementation accounts for them. They are spending
-reservations, not billing receipts. Firestore clients, including admins, cannot
-read or write any of these six collections.
-
 `eventMessagingBudgetDecisions` is the server-only, revisioned finance review
 record for a proposed messaging ceiling. `adminReviewEventMessagingBudget`
 performs the bounded Finance read of one exact runtime, sender, channel budget
-pair and current deterministic decision. It returns no credential, private RCS
-agent id or guest roster and grants no spending or dispatch authority.
+pair and current deterministic decision. It returns no credential or guest roster and grants no spending or dispatch authority.
 `adminDecideEventMessagingBudget`
 reads the event runtime, selected sender and both channel budget scopes in the
 same transaction as the decision revision, then binds the result to the exact
@@ -7875,8 +7653,7 @@ after a newer scope decision.
 revision. It transactionally revalidates the live runtime, eligible sender,
 budget-source hash and both prior budget revisions, review hashes and charges.
 It writes the event and channel-specific sender-day budget together, preserves
-each conservative charge, increments existing revisions, and binds RCS budgets
-to the current private agent id. Both records remain `paused`. The immutable
+each conservative charge and increments existing revisions. Both records remain `paused`. The immutable
 `eventMessagingBudgetApplicationReceipts` record stores the resulting budget
 paths, revisions, limits, charges, windows and hashes plus the decision hash and
 admin actor. It is the request-replay and audit companion, not an outbox or
@@ -7886,40 +7663,6 @@ dispatch record. It fixes `stagesSpendingCeilings: true` while
 required to change both ceilings to `active`. Direct client access to the
 decision and both receipt collections remains denied, including for Admin
 clients.
-
-The dormant `eventAssistanceSmsDeliveryWebhook` accepts a bounded, strictly
-decoded GET report and delegates credential/scope validation to the reporting
-store. Duplicate parameters, bodies, unknown fields and partial string matches
-are rejected before database access. The HTTP response exposes no internal
-identifiers or report contents, waits for completed processing, and returns a
-retryable service error on infrastructure failure. Delivery reporting grants
-no write authority over attendance, consent or budgets. The handler logs no
-request material or thrown error, but GET callback secrets also require verified
-platform request-log redaction/exclusion before activation. No new persisted
-document or client grant is introduced; existing outbox evidence owns duplicate
-and contradictory delivery reports.
-
-`eventAssistanceWithdrawalGrants` (channel `sms`) is created in the same transaction as a
-live SMS dispatch claim. It binds the original guest-link hash to one permission,
-attendee generation, subject, sender and phone endpoint. Its separate lifetime
-ends with the permission captured at dispatch. An expired instruction does not
-expire this narrowly scoped ability to withdraw; it grants no event read/reply
-access. A revoked guest grant invalidates both uses. Reusing a link for a new
-recipient or a longer consent lifetime requires a fresh grant before dispatch.
-
-`getEventMessageWithdrawal` and `withdrawEventMessage` (channel `sms`) require that
-bearer capability, App Check and network/credential rate limits. They need no
-current event, roster or sender status, so cancellation cannot obstruct opt-out.
-They expose only text status, revision and validity, with no name, phone or event
-identifier. Changing the permission's attendee generation, subject or endpoint
-invalidates the old capability. Only an explicit mutation withdraws permission;
-link reads and previews never do. Its immutable consent receipt uses
-`source: messageLink`, the link id and `actorUid: null`; authenticated preference
-receipts use `source: verifiedParticipant` and their verified UID. A bearer
-receipt can never grant consent. Replayed withdrawals return current state,
-including later verified opt-in, and stale revisions require a new explicit
-choice. Retention must keep the guest grant, withdrawal binding and deduplication
-receipts through this capability's lifetime and provider reconciliation window.
 
 ### Event Assistance Guest Response Contract
 

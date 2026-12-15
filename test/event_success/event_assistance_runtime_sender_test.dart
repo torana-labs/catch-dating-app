@@ -7,7 +7,6 @@ import 'package:catch_dating_app/contexts/live/domain/event_assistance_runtime_r
 import 'package:catch_dating_app/contexts/live/domain/event_assistance_runtime_scope.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_assistance_runtime_sender.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_assistance_runtime_setting.dart';
-import 'package:catch_kernel/brand.dart';
 import 'package:catch_test_support/contract_schemas.dart';
 import 'package:catch_test_support/repo_file.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
@@ -51,9 +50,7 @@ void main() {
       final f = fixture();
       final view = readFixture(f);
       expect(view.senderSetup!.choices.map((c) => c.displayName), [
-        Brand.name,
         'Fixture organizer',
-        '${Brand.name} event updates',
       ]);
       expect(view.senderSetup!.choices.every((c) => c.canSelect), isTrue);
       final change = view.prepareChange(
@@ -106,7 +103,7 @@ void main() {
               'routeId': 'marketingSms',
             };
           case 'cursor':
-            setup['nextCursors'] = {'catchEventRcs': 'invalid/path'};
+            setup['nextCursors'] = {'organizerEventWhatsapp': 'invalid/path'};
           case 'null':
             view['senderSetup'] = null;
         }
@@ -185,15 +182,15 @@ void main() {
         functions,
         FakeFirebaseFirestore(),
       );
-      final cursors = {AssistanceMessageRoute.catchEventRcs: 'page-1'};
+      final cursors = {AssistanceMessageRoute.organizerEventWhatsapp: 'page-1'};
       await repository.fetchSenderPage(fixtureScope(f), cursors: cursors);
       expect(functions.calls.single.input, {
         'context': fixtureScope(f).context,
-        'senderCursors': {'catchEventRcs': 'page-1'},
+        'senderCursors': {'organizerEventWhatsapp': 'page-1'},
       });
       final setup = AssistanceRuntimeSenderSetup.fromJson({
         'choices': [],
-        'nextCursors': {'catchEventRcs': 'page-1'},
+        'nextCursors': {'organizerEventWhatsapp': 'page-1'},
       }, fixtureScope(f));
       expect(() => setup.requireAdvancing(cursors), throwsFormatException);
       expect(() => setup.nextCursors.clear(), throwsUnsupportedError);

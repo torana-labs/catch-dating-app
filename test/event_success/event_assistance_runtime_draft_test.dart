@@ -36,11 +36,16 @@ void main() {
           expectedScope: runtimeUiScope(),
         );
         final draft = AssistanceRuntimeDraft.fromView(view);
-        final next = draft.withRoute(0, null);
-        final output = next.configurationFor(view, view.senderSetup!.choices);
+        final choices = view.senderSetup!.choices;
+        expect(
+          draft.withRoute(0, null).issueFor(view, choices),
+          AssistanceRuntimeDraftIssue.noChannels,
+        );
+        final next = draft.withRoute(0, choices.first);
+        final output = next.configurationFor(view, choices);
         expect(
           output.routes.map((r) => r.route),
-          draft.routes.skip(1).map((r) => r.route),
+          draft.routes.map((r) => r.route),
         );
         expect(output.deliveryPolicy.toJson(), draft.deliveryPolicy.toJson());
         expect(output.maxEvaluations, 137);

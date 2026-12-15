@@ -21,7 +21,6 @@ export type AssistanceReceiptCommand =
   | "eventAssistanceParticipation"
   | "eventAssistanceDeparture"
   | "eventAssistanceRoute"
-  | "eventAssistanceRcsCallback"
   | "eventAssistanceRuntimeConfig"
   | "eventAssistanceSetting"
   | "eventAssistanceStaff";

@@ -36,8 +36,6 @@ const sourceOptions: Array<{label: string; value: OrganizerEntitlementSource}> =
   {label: "Promotion", value: "promo"},
 ];
 const routeOptions: Array<{label: string; value: MessagingBudgetRoute}> = [
-  {label: `${brand.name} SMS`, value: "catchEventSms"},
-  {label: `${brand.name} RCS`, value: "catchEventRcs"},
   {label: "Organizer WhatsApp", value: "organizerEventWhatsapp"},
 ];
 const purposeOptions: Array<{label: string; value: MessagingBudgetPurpose}> = [

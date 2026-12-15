@@ -990,12 +990,8 @@ service cloud.firestore {
 
     // Durable business-workflow state. Trusted operations workers use the
     // Admin SDK; browser and mobile clients never access these records directly.
-    match /eventAssistanceSmsSenders/{senderId} {
-      allow read, write: if false;
-    }
-
-    // Event-day messaging consent and spend for every channel (sms, rcs,
-    // whatsapp), one collection per record type; server only.
+    // Event-day messaging consent and spend (WhatsApp, the one event-service
+    // channel), one collection per record type; server only.
     match /eventAssistancePermissions/{permissionId} {
       allow read, write: if false;
     }
@@ -1009,10 +1005,6 @@ service cloud.firestore {
     }
 
     match /eventAssistanceBudgets/{budgetId} {
-      allow read, write: if false;
-    }
-
-    match /eventAssistanceSmsDispatches/{attemptId} {
       allow read, write: if false;
     }
 
@@ -1057,26 +1049,6 @@ service cloud.firestore {
     }
 
     match /eventAssistanceDeliveryRepairs/{receiptId} {
-      allow read, write: if false;
-    }
-
-    match /eventAssistanceRcsCallbacks/{callbackId} {
-      allow read, write: if false;
-    }
-
-    match /eventAssistanceRcsSubscriptions/{subscriptionId} {
-      allow read, write: if false;
-    }
-
-    match /eventAssistanceRcsSenders/{senderId} {
-      allow read, write: if false;
-    }
-
-    match /eventAssistanceRcsDispatches/{attemptId} {
-      allow read, write: if false;
-    }
-
-    match /eventAssistanceRcsCallbackIdentities/{receiptKey} {
       allow read, write: if false;
     }
 
