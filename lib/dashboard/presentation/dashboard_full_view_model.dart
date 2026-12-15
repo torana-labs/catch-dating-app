@@ -1,14 +1,16 @@
 import 'package:catch_dating_app/contexts/bookings/data/guest_event_cards_repository.dart';
 import 'package:catch_dating_app/contexts/bookings/domain/event_arrival_action.dart';
 import 'package:catch_dating_app/contexts/connections/domain/swipe_window.dart';
+import 'package:catch_dating_app/contexts/discovery/data/event_discovery_repository.dart';
+import 'package:catch_dating_app/contexts/discovery/data/explore_recommendations_repository.dart';
+import 'package:catch_dating_app/contexts/events/domain/event.dart';
 import 'package:catch_dating_app/contexts/events/domain/guest_event_card.dart';
-import 'package:catch_dating_app/contexts/messaging/data/activity_notification_repository.dart';
-import 'package:catch_dating_app/contexts/messaging/domain/activity_notification.dart';
 import 'package:catch_dating_app/contexts/organizers/data/organizer_follow_repository.dart';
 import 'package:catch_dating_app/contexts/profiles/data/user_profile_repository.dart';
 import 'package:catch_dating_app/contexts/profiles/domain/user_profile.dart';
 import 'package:catch_dating_app/contexts/reviews/data/reviews_repository.dart';
 import 'package:catch_dating_app/contexts/reviews/domain/review.dart';
+import 'package:catch_kernel/city_catalog.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
@@ -18,6 +20,14 @@ part 'dashboard_full_view_model.g.dart';
 
 const dashboardHomeClockTick = swipeWindowClockTick;
 
+/// How many days Home's week reaches, today included.
+const dashboardHomeWeekDays = 7;
+
+/// The most events the "near you" rail and the followed organisers' list
+/// show; Explore has the rest.
+const dashboardHomeNearYouLimit = 6;
+const dashboardHomeFollowingLimit = 3;
+
 /// Deprecated alias of `appClockProvider`; 1.3b moves the callers and deletes
 /// it. Not annotated `@Deprecated`, which would flag Widgetbook's callers.
 @riverpod
@@ -25,39 +35,39 @@ DateTime dashboardNow(Ref ref) => ref.watch(appClockProvider).now();
 
 enum DashboardSectionStatus { loading, error, data }
 
+/// One of Home's independent reads: the screen shows while a section loads
+/// or fails, and the section says so on its own.
 class DashboardSectionModel<T> {
-  const DashboardSectionModel._({
-    required this.status,
-    this.message,
-    this.data,
-    this.error,
-  });
+  const DashboardSectionModel._({required this.status, this.data, this.error});
 
-  const DashboardSectionModel.loading(String message)
-    : this._(status: DashboardSectionStatus.loading, message: message);
+  const DashboardSectionModel.loading()
+    : this._(status: DashboardSectionStatus.loading);
 
-  const DashboardSectionModel.error(String message, {Object? error})
-    : this._(
-        status: DashboardSectionStatus.error,
-        message: message,
-        error: error,
-      );
+  const DashboardSectionModel.error(Object error)
+    : this._(status: DashboardSectionStatus.error, error: error);
 
   const DashboardSectionModel.data(T data)
     : this._(status: DashboardSectionStatus.data, data: data);
 
+  factory DashboardSectionModel.from(AsyncValue<T> value) {
+    final state = catchAsyncStateFromAsyncValue(value);
+    if (state.hasError) return DashboardSectionModel.error(state.error!);
+    if (state.isLoading) return const DashboardSectionModel.loading();
+    return DashboardSectionModel.data(state.value as T);
+  }
+
   final DashboardSectionStatus status;
-  final String? message;
   final T? data;
 
-  /// The original error for error-status sections, so the UI can render mapped
-  /// copy + retry via the canonical error primitives instead of a fixed string.
+  /// The original error, so the UI maps it to copy and a retry.
   final Object? error;
 
   bool get isLoading => status == DashboardSectionStatus.loading;
   bool get hasError => status == DashboardSectionStatus.error;
 }
 
+/// Home's time axis: what is next for the guest, the rest of their week,
+/// what is on near them and what the organisers they follow have coming.
 class DashboardFullViewModel {
   const DashboardFullViewModel({
     required this.upcomingEvents,
@@ -65,21 +75,36 @@ class DashboardFullViewModel {
     required this.arrivalAction,
     required this.windowedEvents,
     required this.pendingReviewEvent,
-    this.organizerPostNotifications = const <ActivityNotification>[],
     required this.attendedEventsSection,
+    this.weekEvents = const <GuestEventCard>[],
+    this.nearYou = const DashboardSectionModel<List<Event>>.data(<Event>[]),
+    this.following = const DashboardSectionModel<List<Event>>.data(<Event>[]),
   });
 
+  /// Every booked event still to start, soonest first.
   final List<GuestEventCard> upcomingEvents;
+
+  /// The booked event Home features: the first of [upcomingEvents].
   final GuestEventCard? nextEvent;
+
+  /// The booked event whose check-in is open now, if any.
   final EventArrivalAction? arrivalAction;
   final List<DashboardCatchWindow> windowedEvents;
   final GuestEventCard? pendingReviewEvent;
-  final List<ActivityNotification> organizerPostNotifications;
   final DashboardSectionModel<List<GuestEventCard>> attendedEventsSection;
+
+  /// The guest's other bookings this week, after [nextEvent].
+  final List<GuestEventCard> weekEvents;
+
+  /// Events this week in the guest's city that they have not booked.
+  final DashboardSectionModel<List<Event>> nearYou;
+
+  /// Coming events from organisers the guest follows, not booked yet.
+  final DashboardSectionModel<List<Event>> following;
 }
 
-/// The Home presentation of an attended event with an open Catch window.
-/// The card carries no live counts, so the window shows no attendance tally.
+/// An attended event whose stay-in-touch window is still open. The card
+/// carries no live counts, so the window shows no attendance tally.
 class DashboardCatchWindow {
   const DashboardCatchWindow({
     required this.event,
@@ -138,19 +163,27 @@ class DashboardHomeLoadError {
   final String? uid;
 }
 
+/// The top bar's copy: a greeting with the guest's first name, and the
+/// date with their city over it.
 class DashboardHomeHeaderModel {
-  const DashboardHomeHeaderModel._({this.userName, this.now});
+  const DashboardHomeHeaderModel._({this.userName, this.now, this.city});
 
   final String? userName;
   final DateTime? now;
+
+  /// The city the guest set up, as the catalog labels it.
+  final String? city;
 
   const factory DashboardHomeHeaderModel.empty() = DashboardHomeHeaderModel._;
 
   factory DashboardHomeHeaderModel.full({
     required UserProfile user,
     required DateTime now,
-  }) =>
-      DashboardHomeHeaderModel._(userName: user.greetingDisplayName, now: now);
+  }) => DashboardHomeHeaderModel._(
+    userName: user.greetingDisplayName,
+    now: now,
+    city: cityOptionByName(user.city)?.label ?? _trimmed(user.city),
+  );
 
   String title(AppLocalizations l10n) {
     final name = userName;
@@ -163,6 +196,11 @@ class DashboardHomeHeaderModel {
       name: name,
     );
   }
+}
+
+String? _trimmed(String? value) {
+  final trimmed = value?.trim();
+  return trimmed == null || trimmed.isEmpty ? null : trimmed;
 }
 
 class DashboardHomeScreenState {
@@ -253,6 +291,7 @@ DashboardHomeLiveState dashboardHomeLiveStateFor(
   return DashboardHomeLiveState.idle;
 }
 
+/// The Home modules on screen, by their analytics names.
 List<String> dashboardHomeModuleImpressionsFor(DashboardHomeScreenState state) {
   if (state.status == DashboardHomeScreenStatus.loading ||
       state.status == DashboardHomeScreenStatus.error) {
@@ -271,37 +310,52 @@ List<String> dashboardHomeModuleImpressionsFor(DashboardHomeScreenState state) {
       viewModel.pendingReviewEvent != null) {
     modules.add('focus_rail');
   }
-  final hasLiveModule = modules.isNotEmpty;
-  if (!hasLiveModule) {
+  if (modules.isEmpty) {
     modules.add('idle_cta');
   }
-  if (viewModel.organizerPostNotifications.isNotEmpty) {
-    modules.add('club_posts');
+  if (viewModel.nearYou.data?.isNotEmpty ?? false) {
+    modules.add('near_you');
+  }
+  if (viewModel.following.data?.isNotEmpty ?? false) {
+    modules.add('following');
   }
   return List.unmodifiable(modules);
 }
 
-List<ActivityNotification> organizerPostNotificationsFromActivity(
-  Iterable<ActivityNotification> notifications,
-) {
-  final posts =
-      notifications
-          .where(
-            (notification) =>
-                notification.isUnread &&
-                (notification.type ==
-                        ActivityNotificationType.organizerUpdate ||
-                    notification.type ==
-                        ActivityNotificationType.organizerUpdate) &&
-                notification.postId != null,
-          )
-          .toList()
-        ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
-  return posts.take(3).toList(growable: false);
-}
-
 bool _isSameLocalDay(DateTime a, DateTime b) {
   return a.year == b.year && a.month == b.month && a.day == b.day;
+}
+
+DateTime _startOfDay(DateTime value) =>
+    DateTime(value.year, value.month, value.day);
+
+/// The end of Home's week: midnight after the seventh day from [now].
+DateTime dashboardHomeWeekEnd(DateTime now) =>
+    _startOfDay(now).add(const Duration(days: dashboardHomeWeekDays));
+
+/// Events still to start, not booked and not cancelled, soonest first.
+List<Event> _openEvents(
+  Iterable<Event> events, {
+  required Set<String> bookedEventIds,
+  required DateTime now,
+  required int limit,
+  Set<String> excludedEventIds = const <String>{},
+}) {
+  final open =
+      events
+          .where(
+            (event) =>
+                event.startTime.isAfter(now) &&
+                !event.isCancelled &&
+                !bookedEventIds.contains(event.id) &&
+                !excludedEventIds.contains(event.id),
+          )
+          .toList()
+        ..sort((a, b) {
+          final start = a.startTime.compareTo(b.startTime);
+          return start != 0 ? start : a.id.compareTo(b.id);
+        });
+  return List.unmodifiable(open.take(limit));
 }
 
 DashboardFullViewModel buildDashboardFullViewModel({
@@ -311,8 +365,8 @@ DashboardFullViewModel buildDashboardFullViewModel({
   AsyncValue<List<Review>> reviewsByUserAsync = const AsyncData<List<Review>>(
     [],
   ),
-  List<ActivityNotification> organizerPostNotifications =
-      const <ActivityNotification>[],
+  AsyncValue<List<Event>> nearYouAsync = const AsyncData<List<Event>>([]),
+  AsyncValue<List<Event>> followingAsync = const AsyncData<List<Event>>([]),
   DateTime? now,
 }) {
   final effectiveNow = now ?? DateTime.now();
@@ -325,18 +379,14 @@ DashboardFullViewModel buildDashboardFullViewModel({
         ..sort((a, b) => a.startTime.compareTo(b.startTime));
 
   final nextEvent = upcomingEvents.firstOrNull;
+  final weekEnd = dashboardHomeWeekEnd(effectiveNow);
+  final weekEvents = [
+    for (final event in upcomingEvents.skip(1))
+      if (event.startTime.isBefore(weekEnd)) event,
+  ];
 
-  final attendedEventsSection = attendedEventsAsync.when(
-    loading: () => const DashboardSectionModel<List<GuestEventCard>>.loading(
-      'Loading your recent events...',
-    ),
-    error: (error, stackTrace) =>
-        DashboardSectionModel<List<GuestEventCard>>.error(
-          'Unable to load your recent events.',
-          error: error,
-        ),
-    data: DashboardSectionModel<List<GuestEventCard>>.data,
-  );
+  final attendedEventsSection =
+      DashboardSectionModel<List<GuestEventCard>>.from(attendedEventsAsync);
   final windowedEvents = attendedEventsSection.data == null
       ? const <DashboardCatchWindow>[]
       : dashboardCatchWindowsFromEvents(
@@ -362,14 +412,44 @@ DashboardFullViewModel buildDashboardFullViewModel({
           now: effectiveNow,
         );
 
+  final bookedEventIds = {for (final event in signedUpEvents) event.eventId};
+  final following = DashboardSectionModel<List<Event>>.from(followingAsync);
+  final followingEvents = following.data == null
+      ? null
+      : _openEvents(
+          following.data!,
+          bookedEventIds: bookedEventIds,
+          now: effectiveNow,
+          limit: dashboardHomeFollowingLimit,
+        );
+  final nearYou = DashboardSectionModel<List<Event>>.from(nearYouAsync);
+  final nearYouEvents = nearYou.data == null
+      ? null
+      : _openEvents(
+          nearYou.data!.where((event) => event.startTime.isBefore(weekEnd)),
+          bookedEventIds: bookedEventIds,
+          now: effectiveNow,
+          limit: dashboardHomeNearYouLimit,
+          // An event the followed list already shows is not repeated.
+          excludedEventIds: {
+            for (final event in followingEvents ?? const <Event>[]) event.id,
+          },
+        );
+
   return DashboardFullViewModel(
     upcomingEvents: upcomingEvents,
     nextEvent: nextEvent,
     arrivalAction: arrivalAction,
     windowedEvents: windowedEvents,
     pendingReviewEvent: pendingReviewEvent,
-    organizerPostNotifications: organizerPostNotifications,
     attendedEventsSection: attendedEventsSection,
+    weekEvents: List.unmodifiable(weekEvents),
+    nearYou: nearYouEvents == null
+        ? nearYou
+        : DashboardSectionModel.data(nearYouEvents),
+    following: followingEvents == null
+        ? following
+        : DashboardSectionModel.data(followingEvents),
   );
 }
 
@@ -388,7 +468,22 @@ GuestEventCard? _latestUnreviewedAttendedEvent(
   return unreviewedEvents.firstOrNull;
 }
 
-/// Combines signed-up and attended events into the live-layer home model.
+/// The discovery read behind "This week near you": the guest's city from
+/// today to the end of Home's week. It starts at midnight so the query, and
+/// its cache, stay the same all day; Home drops what has already started.
+EventDiscoveryQuery? dashboardNearYouQuery(UserProfile user, DateTime now) {
+  final city = cityOptionByName(user.city);
+  if (city == null) return null;
+  return EventDiscoveryQuery.forCity(
+    marketId: city.effectiveMarketId,
+    startAt: _startOfDay(now),
+    endBefore: dashboardHomeWeekEnd(now),
+    limit: dashboardHomeNearYouLimit * 2,
+  );
+}
+
+/// Combines the guest's bookings, attended events and discovery reads into
+/// the time-axis Home model.
 @riverpod
 DashboardFullViewModel dashboardFullViewModel(
   Ref ref, {
@@ -397,27 +492,41 @@ DashboardFullViewModel dashboardFullViewModel(
   required String uid,
   required List<String> followedOrganizerIds,
 }) {
-  final notificationsAsync = ref.watch(watchActivityNotificationsProvider(uid));
-  final organizerPostNotifications = organizerPostNotificationsFromActivity(
-    catchAsyncStateFromAsyncValue(notificationsAsync).value ??
-        const <ActivityNotification>[],
-  );
-
+  final now = ref.watch(dashboardNowProvider);
+  final nearYouQuery = dashboardNearYouQuery(user, now);
   return buildDashboardFullViewModel(
     signedUpEvents: signedUpEvents,
     uid: uid,
     attendedEventsAsync: ref.watch(watchAttendedEventCardsProvider(uid)),
     reviewsByUserAsync: ref.watch(watchReviewsByUserProvider(uid)),
-    organizerPostNotifications: organizerPostNotifications,
-    now: ref.watch(dashboardNowProvider),
+    nearYouAsync: nearYouQuery == null
+        ? const AsyncData<List<Event>>([])
+        : ref.watch(discoverableEventsProvider(nearYouQuery)),
+    followingAsync: followedOrganizerIds.isEmpty
+        ? const AsyncData<List<Event>>([])
+        : ref
+              .watch(
+                exploreRecommendedEventsProvider(
+                  ExploreRecommendationsQuery(
+                    userId: uid,
+                    followedOrganizerIds: followedOrganizerIds,
+                  ),
+                ),
+              )
+              .whenData(
+                (candidates) => [
+                  for (final candidate in candidates) candidate.event,
+                ],
+              ),
+    now: now,
   );
 }
 
 /// Builds the route-level state for Dashboard Home.
 ///
-/// The route widget should only switch over this state and compose the selected
-/// sections; provider waves, retry targets, header copy, and empty/full
-/// selection live here.
+/// The route widget only switches over this state and composes the body;
+/// provider waves, retry targets, header copy, and empty/full selection live
+/// here.
 @riverpod
 DashboardHomeScreenState dashboardHomeScreenState(Ref ref) {
   final now = ref.watch(dashboardNowProvider);
