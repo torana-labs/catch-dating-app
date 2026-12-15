@@ -328,7 +328,11 @@ class _CatchChoiceTileState extends State<CatchChoiceTile> {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         spacing: CatchSpacing.s1,
-                        children: [?metaText, ?trailing],
+                        // Long meta wraps inside the card, as it does alone.
+                        children: [
+                          if (metaText != null) Flexible(child: metaText),
+                          ?trailing,
+                        ],
                       ),
                     ),
                   copy,
