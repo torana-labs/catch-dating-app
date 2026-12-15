@@ -701,7 +701,7 @@ Future<void> pumpHostAppShell(
 }) async {
   AppConfig.configureEntrypointRole(AppRole.host);
   addTearDown(AppConfig.resetEntrypointRoleOverrideForTesting);
-  await pumpCatchAppShell(
+  await pumpAppShell(
     tester,
     initialRoute: initialRoute,
     routerProvider: hostGoRouterProvider,

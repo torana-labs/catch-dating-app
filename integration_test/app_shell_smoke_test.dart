@@ -13,8 +13,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'support/app_shell_test_binding.dart';
-import 'support/app_shell_test_harness.dart';
 import 'support/app_shell_workflow_steps.dart';
+import 'support/consumer_app_shell.dart';
 
 void main() {
   ensureAppShellTestBinding();

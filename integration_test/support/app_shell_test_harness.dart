@@ -54,9 +54,7 @@ import 'package:catch_dating_app/explore/explore.dart';
 import 'package:catch_dating_app/pages/celebration/celebration_effects_controller.dart';
 import 'package:catch_dating_app/pages/frame/app.dart';
 import 'package:catch_dating_app/pages/inbox/chats_list_view_model.dart';
-import 'package:catch_dating_app/routing/consumer_router.dart';
 import 'package:catch_dating_app/routing/router_frame.dart';
-import 'package:catch_dating_app/routing/shell/app_shell.dart';
 import 'package:catch_dating_app/routing/shell/app_shell_keys.dart';
 import 'package:catch_kernel/city_data.dart';
 import 'package:catch_kernel/location_coordinate.dart';
@@ -95,14 +93,15 @@ const testShellCity = CityData(
 const _appShellTestFrame = Duration(milliseconds: 100);
 const _mutationPresentationInterval = Duration(milliseconds: 350);
 
-/// Pumps the installable app root. Host journeys pass the Host entrypoint's
-/// `hostGoRouterProvider`; consumer journeys default to the guest app's
-/// [consumerGoRouterProvider].
-Future<void> pumpCatchAppShell(
+/// Pumps the installable app root with the router of the app under test:
+/// Host journeys pass the Host entrypoint's `hostGoRouterProvider`, and the
+/// guest suites pass the guest router through `pumpCatchAppShell`. The shared
+/// harness names neither app, so it can sit below both of them.
+Future<void> pumpAppShell(
   WidgetTester tester, {
   String initialRoute = '/',
   required List<Object> overrides,
-  ProviderListenable<GoRouter>? routerProvider,
+  required ProviderListenable<GoRouter> routerProvider,
 }) async {
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = const Size(390, 844);
@@ -116,7 +115,7 @@ Future<void> pumpCatchAppShell(
         initialAppLocationProvider.overrideWithValue(initialRoute),
         ...overrides.cast(),
       ],
-      child: MyApp(routerProvider: routerProvider ?? consumerGoRouterProvider),
+      child: MyApp(routerProvider: routerProvider),
     ),
   );
   await pumpAppShellFrames(tester);
@@ -278,15 +277,10 @@ Future<void> openRetiredSwipeDeckRoute(WidgetTester tester, Event event) async {
 }
 
 GoRouter _routerFor(WidgetTester tester) {
-  final shell = find.byType(AppShell);
-  if (shell.evaluate().isNotEmpty) {
-    return GoRouter.of(tester.element(shell));
-  }
-
   // App-shell child routes are presented on the root navigator, so the shell
-  // itself is intentionally absent while one is visible. The navigator still
-  // inherits the same GoRouter and is the stable routing context in both
-  // states.
+  // itself is absent while one is visible. The root navigator inherits the
+  // same GoRouter whether or not the shell is showing, so it is the stable
+  // routing context in both states and in either app.
   final navigator = find.byType(Navigator);
   expect(navigator, findsWidgets);
   return GoRouter.of(tester.element(navigator.first));
