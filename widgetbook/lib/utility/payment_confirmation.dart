@@ -90,26 +90,6 @@ Widget paymentConfirmationLoadingScreenStates(BuildContext context) {
 }
 
 @widgetbook.UseCase(
-  name: 'Backdrop states',
-  type: PaymentCheckoutHeader,
-  path: '[P3 utility surfaces]/Payment confirmation',
-)
-Widget paymentCheckoutEventBackdropStates(BuildContext context) {
-  return WidgetbookPageCatalogFrame(
-    title: 'PaymentCheckoutHeader',
-    contractId: 'screen.payments.confirmation.checkout_backdrop',
-    children: [
-      WidgetbookPageStateCard(
-        label: 'event summary',
-        child: WidgetbookUtilityDeviceFrame(
-          child: PaymentCheckoutHeader(event: widgetbookUtilityEvent),
-        ),
-      ),
-    ],
-  );
-}
-
-@widgetbook.UseCase(
   name: 'Provider states',
   type: PaymentPendingBody,
   path: '[P3 utility surfaces]/Payment confirmation',
@@ -253,108 +233,10 @@ Widget paymentConfirmationBodyStates(BuildContext context) {
               onAddToCalendar: widgetbookNoop,
               onOpenDirections: widgetbookNoop,
               onInviteFriend: widgetbookNoop,
-              onReferralShare: widgetbookNoop,
               onViewEvent: widgetbookNoop,
               onBackHome: widgetbookNoop,
             ),
           ),
-        ),
-      ),
-    ],
-  );
-}
-
-@widgetbook.UseCase(
-  name: 'Checkout sheet states',
-  type: PaymentCheckoutSheet,
-  path: '[P3 utility surfaces]/Payment confirmation',
-)
-Widget paymentCheckoutSheetStates(BuildContext context) {
-  final pendingPayment = widgetbookUtilityPayments.firstWhere(
-    (payment) => payment.status == PaymentStatus.pending,
-  );
-  final failedPayment = widgetbookUtilityPayments.firstWhere(
-    (payment) => payment.status == PaymentStatus.refundFailed,
-  );
-  return WidgetbookPageCatalogFrame(
-    title: 'PaymentCheckoutSheet',
-    contractId: 'screen.payments.confirmation.checkout_sheet',
-    children: [
-      WidgetbookPageStateCard(
-        label: 'pending checkout',
-        child: WidgetbookUtilitySheetFrame(
-          child: PaymentCheckoutSheet(
-            data: _confirmationData(
-              pendingPayment,
-              checkoutUrl: Uri.parse('https://checkout.example/pay'),
-            ),
-            event: widgetbookUtilityEvent,
-            failed: false,
-            providerLabel: 'Stripe',
-            onViewPaymentHistory: widgetbookNoop,
-            onBackToEvent: widgetbookNoop,
-          ),
-        ),
-      ),
-      WidgetbookPageStateCard(
-        label: 'failed checkout',
-        child: WidgetbookUtilitySheetFrame(
-          child: PaymentCheckoutSheet(
-            data: _confirmationData(
-              failedPayment,
-              checkoutUrl: Uri.parse('https://checkout.example/retry'),
-            ),
-            event: widgetbookUtilityEvent,
-            failed: true,
-            providerLabel: 'Stripe',
-            onOpenCheckout: widgetbookNoop,
-            onViewPaymentHistory: widgetbookNoop,
-            onBackToEvent: widgetbookNoop,
-          ),
-        ),
-      ),
-    ],
-  );
-}
-
-@widgetbook.UseCase(
-  name: 'Info surfaces',
-  type: PaymentConfirmationNotice,
-  path: '[P3 utility surfaces]/Payment confirmation',
-)
-Widget paymentConfirmationInfoStates(BuildContext context) {
-  return WidgetbookPageCatalogFrame(
-    title: 'Payment confirmation info',
-    contractId: 'screen.payments.confirmation.info',
-    children: [
-      const WidgetbookPageStateCard(
-        label: 'heads up',
-        child: PaymentConfirmationNotice(),
-      ),
-      WidgetbookPageStateCard(
-        label: 'referral banner',
-        child: IgnorePointer(
-          child: PaymentReferralBanner(onShare: widgetbookNoop),
-        ),
-      ),
-    ],
-  );
-}
-
-@widgetbook.UseCase(
-  name: 'Referral banner',
-  type: PaymentReferralBanner,
-  path: '[P3 utility surfaces]/Payment confirmation',
-)
-Widget paymentReferralBannerStates(BuildContext context) {
-  return WidgetbookPageCatalogFrame(
-    title: 'PaymentReferralBanner',
-    contractId: 'component.payments.referral_banner',
-    children: [
-      WidgetbookPageStateCard(
-        label: 'event referral prompt',
-        child: IgnorePointer(
-          child: PaymentReferralBanner(onShare: widgetbookNoop),
         ),
       ),
     ],

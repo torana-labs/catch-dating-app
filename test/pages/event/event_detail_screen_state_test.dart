@@ -252,11 +252,10 @@ void main() {
         supportsPaidBookings: true,
       );
 
-      expect(gated.label, 'Set run preferences');
-      expect(
-        gated.primaryAction,
-        EventDetailBookingDockAction.openRunPreferences,
-      );
+      expect(gated.label, startsWith('Join event'));
+      expect(gated.primaryAction, EventDetailBookingDockAction.book);
+      expect(gated.asksRunQuestions, isTrue);
+      expect(request.asksRunQuestions, isFalse);
     });
 
     test('derives waitlist offer accept and decline state', () {

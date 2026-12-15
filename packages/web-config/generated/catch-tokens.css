@@ -328,6 +328,7 @@
   --catch-layout-activity-map-pin-native-canvas-padding: 4px;
   --catch-layout-activity-map-pin-shadow-blur: 3px;
   --catch-layout-activity-map-pin-shadow-dy: 2px;
+  --catch-layout-guest-ticket-qr-extent: 104px;
   --catch-layout-record-avatar-extent: 40px;
   --catch-layout-record-leading-gap: 12px;
   --catch-layout-record-vertical-padding: 8px;
@@ -364,6 +365,7 @@
   --catch-opacity-on-colour: 0.55;
   --catch-opacity-badge-pigment-ink: 0.75;
   --catch-opacity-activity-map-pin-shadow: 0.3;
+  --catch-opacity-guest-ticket-spent-code: 0.35;
   --catch-opacity-activity-artwork-pattern: 0.22;
   --catch-opacity-activity-artwork-glyph: 0.2;
   --catch-opacity-ground-card-outline: 0.12;
