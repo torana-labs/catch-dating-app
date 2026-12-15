@@ -72,10 +72,10 @@ test("phone and programme join the hash only when present", () => {
     programme: null, programmeApplication: null})!.requestHash,
   legacy.requestHash);
   const weddings = prepareHostSalesIntent({...input, email: null,
-    phone: "+919820144718", programme: "weddings",
+    phone: "+919000000015", programme: "weddings",
     programmeApplication: {planningCompany: "Example Weddings"}})!;
   assert.notEqual(weddings.requestHash, legacy.requestHash);
-  assert.equal(weddings.phone, "+919820144718");
+  assert.equal(weddings.phone, "+919000000015");
   assert.equal(weddings.programme, "weddings");
   assert.deepEqual(weddings.programmeApplication,
     {planningCompany: "Example Weddings"});

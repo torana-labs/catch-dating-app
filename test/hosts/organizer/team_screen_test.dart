@@ -58,14 +58,14 @@ void main() {
         of: find.byKey(const ValueKey('team-invite-phone-0')),
         matching: find.byType(TextField),
       ),
-      '98201 44718',
+      '90000 00015',
     );
     await pumpFeatureUi(tester);
     await tester.tap(find.byKey(const ValueKey('team-invite-send')));
     await pumpFeatureUi(tester);
 
     expect(repository.addedHostOrganizerId, lanternLane().id);
-    expect(repository.addedHostPhoneNumber, '+919820144718');
+    expect(repository.addedHostPhoneNumber, '+919000000015');
     expect(find.text('Added to your team'), findsOneWidget);
   });
 

@@ -34,7 +34,7 @@ void main() {
       Uri? privacyUri,
     }) async {
       final calls = <String>[];
-      final phone = TextEditingController(text: '9820144718');
+      final phone = TextEditingController(text: '9000000015');
       final code = TextEditingController(text: '4819');
       addTearDown(phone.dispose);
       addTearDown(code.dispose);
@@ -62,7 +62,7 @@ void main() {
                 privacyUri: privacyUri,
                 onOpenLink: (uri) => calls.add('open:$uri'),
                 codeSent: codeSent,
-                displayPhoneNumber: '+91 98201 44718',
+                displayPhoneNumber: '+91 90000 00015',
                 codeController: code,
                 secondsUntilResend: seconds,
                 canResend: seconds == 0,
@@ -96,8 +96,8 @@ void main() {
 
       await tester.tap(find.text('Text me a code'));
       await tester.tap(find.text('Get ${Brand.name}'));
-      await tester.enterText(find.byKey(HostSignInBody.phoneKey), '98201');
-      expect(calls, ['send', 'catch', 'phone:98201']);
+      await tester.enterText(find.byKey(HostSignInBody.phoneKey), '90000');
+      expect(calls, ['send', 'catch', 'phone:90000']);
     });
 
     testWidgets('a number that cannot be sent keeps Text me a code off', (
@@ -141,7 +141,7 @@ void main() {
       final calls = await pump(tester, codeSent: true);
 
       expect(find.text('Code sent to'), findsOneWidget);
-      expect(find.text('+91 98201 44718'), findsOneWidget);
+      expect(find.text('+91 90000 00015'), findsOneWidget);
       expect(find.text('6-digit code'), findsOneWidget);
       expect(find.text('Send again in 0:24'), findsOneWidget);
       expect(find.text('Send again'), findsNothing);
