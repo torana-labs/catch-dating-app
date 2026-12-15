@@ -12332,6 +12332,19 @@
             "tsType": "ReactNode"
           },
           {
+            "name": "lane",
+            "type": "enum",
+            "required": false,
+            "default": "full",
+            "values": [
+              "full",
+              "reading"
+            ],
+            "dartType": "CatchPageBodySize",
+            "tsType": "CatchPageBodySize",
+            "notes": "Screen recipe. The system ScreenBody lane: reading caps the content at the 600 reading lane (layout.paneLane) and centres it on wider windows; full fills the gutters. The gutters follow the size class: 20, 32 and 48."
+          },
+          {
             "name": "gutter",
             "type": "bool",
             "required": false,
@@ -12431,6 +12444,8 @@
           "standard-slivers",
           "full-bleed-slivers",
           "responsive-sliver-width",
+          "screen-lane",
+          "screen-gutters",
           "screen-gap-section",
           "screen-gap-tight"
         ],
@@ -12468,7 +12483,9 @@
           "CatchPageBody.formStep",
           "CatchSectionList.page"
         ],
-        "goldens": [],
+        "goldens": [
+          "screen_body_lane"
+        ],
         "members": [
           {
             "id": "catch.screen_body.screen_scaffold",
