@@ -36,21 +36,17 @@ Widget formProfileReviewScreenPreview(BuildContext context) =>
     );
 
 @widgetbook.UseCase(
-  name: 'Separate core fields and organizer answers',
+  name: 'Review form with profile and private card answers',
   type: FormProfileReviewPageBody,
   path: '[P3 utility surfaces]/Form profiles',
 )
 Widget formProfileReviewBodyPreview(BuildContext context) =>
     WidgetbookUtilityDeviceFrame(
-      child: CatchRouteScaffold(
-        topBarBuilder: (_, _) =>
-            const CatchLegacyTopBar.route(title: 'Review profile'),
-        body: CatchRouteBody.standardConstrained(
-          child: FormProfileReviewPageBody(
-            review: _review(photo: false),
-            onSave: (_) {},
-            onReload: () {},
-          ),
+      child: CatchRoot(
+        child: FormProfileReviewPageBody(
+          review: _review(photo: false),
+          onSave: (_) {},
+          onReload: () {},
         ),
       ),
     );
@@ -78,16 +74,24 @@ Widget formProfilePhotoFieldPreview(BuildContext context) =>
             'asset',
           ).overrideWith((_) => _photo()),
         ],
-        child: CatchRouteScaffold(
-          topBarBuilder: (_, _) =>
-              const CatchLegacyTopBar.route(title: 'Review photo'),
-          body: CatchRouteBody.standardConstrained(
-            child: FormProfilePhotoField(
-              responseId: 'response',
-              field: _photoField(),
-              selected: false,
-              busy: false,
-              onChanged: (_) {},
+        child: CatchRoot(
+          child: CatchScreen(
+            topBar: const CatchTopBar(
+              variant: CatchTopBarVariant.tool,
+              title: 'Your answers',
+              back: CatchTopBarBack(label: 'Back'),
+            ),
+            body: CatchPageBody.screen(
+              variant: CatchPageBodyVariant.fixed,
+              children: [
+                FormProfilePhotoField(
+                  responseId: 'response',
+                  field: _photoField(),
+                  selected: false,
+                  busy: false,
+                  onChanged: (_) {},
+                ),
+              ],
             ),
           ),
         ),
@@ -101,6 +105,21 @@ Widget formProfilePhotoFieldPreview(BuildContext context) =>
 )
 Widget formProfilePhotoSelectionPreview(BuildContext context) =>
     formProfilePhotoFieldPreview(context);
+
+@widgetbook.UseCase(
+  name: 'Loading placeholders',
+  type: FormProfileReviewSkeleton,
+  path: '[P3 utility surfaces]/Form profiles',
+)
+Widget formProfileReviewSkeletonPreview(BuildContext context) =>
+    const WidgetbookUtilityDeviceFrame(
+      child: CatchRoot(
+        child: CatchPageBody.screen(
+          variant: CatchPageBodyVariant.fixed,
+          children: [FormProfileReviewSkeleton()],
+        ),
+      ),
+    );
 
 Future<FormProfilePhotoPreview> _photo() async {
   final bytes = await rootBundle.load('assets/fixtures/club_hero_portrait.jpg');

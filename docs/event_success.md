@@ -3879,10 +3879,12 @@ Flutter and the React guest runtime prove their render normalization against
 the same `contracts/catalogs/event_success_layout.json` fixture.
 
 Non-`wholeGroup` assignments carry an assigned `layoutUnitId` and a separate
-nullable `confirmedLayoutUnitId`. An outline means assigned; only explicit Host
-confirmation fills the position. The Host can tap an attendee and then any
-valid destination on every device. Invalid destinations remain visible with a
-capacity, safety, or declared-constraint reason. Drag is an additive large-
+nullable `confirmedLayoutUnitId`. The Flutter map draws each unit as a tile in
+room reading order, with how full it is and how many of its attendees the Host
+has confirmed are there; only explicit Host confirmation counts. The Host can
+tap an attendee and then any valid destination on every device: while placing,
+the units become choice tiles. Invalid destinations remain visible, faded, with
+a capacity, safety, or declared-constraint reason as text. Drag is an additive large-
 surface affordance selected by
 `ComponentBreakpoints.eventSuccessSpatialDragBreakpoint`; it is never the only
 path. The companion and no-download guest runtime are read-only and receive no

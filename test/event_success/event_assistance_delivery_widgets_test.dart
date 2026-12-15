@@ -5,7 +5,7 @@ import 'dart:ui' as ui;
 import 'package:catch_dating_app/contexts/account/data/auth_repository.dart';
 import 'package:catch_dating_app/contexts/live/data/event_assistance_deliveries_repository.dart';
 import 'package:catch_dating_app/contexts/live/data/event_rehearsal_repository.dart';
-import 'package:catch_dating_app/event_rehearsal/presentation/widgets/event_rehearsal_delivery_section.dart';
+import 'package:catch_dating_app/event_rehearsal/presentation/event_rehearsal_delivery_section.dart';
 import 'package:catch_dating_app/event_success/presentation/event_assistance_delivery_decision_section.dart';
 import 'package:catch_dating_app/event_success/presentation/event_assistance_live_delivery_section.dart';
 import 'package:catch_l10n/l10n.dart';

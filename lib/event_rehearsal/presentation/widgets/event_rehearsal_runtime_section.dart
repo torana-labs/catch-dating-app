@@ -102,7 +102,7 @@ class _EventRehearsalRuntimeSectionState
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        CatchLegacyText(
+        CatchText(
           widget.phase == RehearsalSettingsPhase.retryRequired
               ? l.eventAssistanceRuntimePending
               : busy
@@ -114,18 +114,20 @@ class _EventRehearsalRuntimeSectionState
               : view.runtime!.status == RehearsalAutomationStatus.paused
               ? l.eventAssistanceRuntimePaused
               : l.eventAssistanceRuntimeConfigured,
-          variant: CatchLegacyTextVariant.titleL,
+          variant: CatchTextVariant.titleBar,
         ),
         gapH12,
-        CatchLegacyText(
+        CatchText(
           l.hostEventRehearsalUpdatesBody,
-          variant: CatchLegacyTextVariant.supporting,
+          variant: CatchTextVariant.bodySmall,
+          tone: CatchTextTone.secondary,
         ),
         if (saved) ...[
           gapH12,
-          CatchLegacyText(
+          CatchText(
             l.hostEventRehearsalUpdatesSaved,
-            variant: CatchLegacyTextVariant.supporting,
+            variant: CatchTextVariant.bodySmall,
+            tone: CatchTextTone.secondary,
           ),
         ],
         gapH16,
@@ -137,15 +139,17 @@ class _EventRehearsalRuntimeSectionState
           showOutcomes: false,
         ),
         gapH12,
-        CatchLegacyText(
+        CatchText(
           '${l.hostEventRehearsalUpdatesScript}: ${value.outcomes.map((o) => rehearsalOutcomeLabel(l, o)).join(' → ')}',
-          variant: CatchLegacyTextVariant.supporting,
+          variant: CatchTextVariant.bodySmall,
+          tone: CatchTextTone.secondary,
         ),
         if (value.laterChoices?.isNotEmpty ?? false) ...[
           gapH8,
-          CatchLegacyText(
+          CatchText(
             l.eventAssistanceRuntimeRetainedChoices,
-            variant: CatchLegacyTextVariant.supporting,
+            variant: CatchTextVariant.bodySmall,
+            tone: CatchTextTone.secondary,
           ),
         ],
         CatchButton(
@@ -180,9 +184,10 @@ class _EventRehearsalRuntimeSectionState
         ],
         if (!valid && _editable) ...[
           gapH12,
-          CatchLegacyText(
+          CatchText(
             l.hostEventRehearsalUpdatesIssue,
-            variant: CatchLegacyTextVariant.supporting,
+            variant: CatchTextVariant.bodySmall,
+            tone: CatchTextTone.secondary,
           ),
         ],
         if (widget.error != null) ...[
@@ -191,9 +196,10 @@ class _EventRehearsalRuntimeSectionState
         ],
         if (widget.phase == RehearsalSettingsPhase.retryRequired) ...[
           gapH12,
-          CatchLegacyText(
+          CatchText(
             l.eventAssistanceRuntimeRetryBody,
-            variant: CatchLegacyTextVariant.supporting,
+            variant: CatchTextVariant.bodySmall,
+            tone: CatchTextTone.secondary,
           ),
           CatchButton(
             key: const ValueKey('practice.retry'),
@@ -203,9 +209,10 @@ class _EventRehearsalRuntimeSectionState
         ],
         if (widget.phase == RehearsalSettingsPhase.refreshRequired) ...[
           gapH12,
-          CatchLegacyText(
+          CatchText(
             l.eventAssistanceRuntimeReloadBody,
-            variant: CatchLegacyTextVariant.supporting,
+            variant: CatchTextVariant.bodySmall,
+            tone: CatchTextTone.secondary,
           ),
           CatchButton(
             label: l.eventAssistanceLateJoinReload,

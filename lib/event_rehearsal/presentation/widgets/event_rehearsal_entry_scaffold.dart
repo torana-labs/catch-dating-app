@@ -1,12 +1,15 @@
 import 'package:catch_dating_app/contexts/live/domain/event_rehearsal_configuration.dart';
 import 'package:catch_dating_app/event_rehearsal/presentation/widgets/event_rehearsal_entry_page_body.dart';
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 
 /// The rehearsal entry view, with a single start action and optional editors.
 /// The route controller supplies source loading, persistence and navigation.
+///
+/// The practice badge, the title and the three choices (source, scenario,
+/// customise) read in the reading lane; Start rehearsal sits in the dock with
+/// the safety line above it, so it stays in reach at every width.
 class EventRehearsalEntryScaffold extends StatelessWidget {
   const EventRehearsalEntryScaffold({
     super.key,
@@ -26,76 +29,46 @@ class EventRehearsalEntryScaffold extends StatelessWidget {
   final bool isPending;
 
   @override
-  Widget build(BuildContext context) => PopScope(
-    canPop: !isPending,
-    child: CatchRouteScaffold(
-      topBarBuilder: (context, scrolled) => CatchLegacyTopBar.route(
-        title: context.l10n.hostEventRehearsalTitle,
-        navigation: const CatchTopBarNavigation(
-          mode: CatchTopBarNavigationMode.back,
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return PopScope(
+      canPop: !isPending,
+      child: CatchScreen(
+        topBar: CatchTopBar(
+          variant: CatchTopBarVariant.tool,
+          title: l10n.hostEventRehearsalTitle,
+          back: const CatchTopBarBack(),
         ),
-        emphasis: scrolled
-            ? CatchTopBarEmphasis.divided
-            : CatchTopBarEmphasis.plain,
-      ),
-      // The action overlay owns the edge-to-edge plane. Its body delegates the
-      // ordinary content gutter, responsive width and scroll to the page owner.
-      body: CatchRouteBody.fullBleed(
-        child: CatchBottomActionOverlay(
-          body: CatchSectionList.page(
-            emptyStateOmitted: true,
-            terminalExtra: CatchLayout.bottomActionScrimHeight,
-            items: [
-              CatchSectionListItem(
-                child: CatchSection.plain(
-                  padding: EdgeInsets.zero,
-                  child: EventRehearsalEntryPageBody(
-                    configuration: configuration,
-                    onChooseSource: isPending ? null : onChooseSource,
-                    onChooseScenario: isPending ? null : onChooseScenario,
-                    onCustomise: isPending ? null : onCustomise,
-                  ),
-                ),
-              ),
-            ],
+        bodyScrolls: false,
+        body: CatchPageBody.screen(
+          lane: CatchPageBodySize.reading,
+          child: EventRehearsalEntryPageBody(
+            configuration: configuration,
+            onChooseSource: isPending ? null : onChooseSource,
+            onChooseScenario: isPending ? null : onChooseScenario,
+            onCustomise: isPending ? null : onCustomise,
           ),
-          meta: CatchLegacySurface(
-            duration: Duration.zero,
-            radius: CatchRadius.none,
-            backgroundColor: CatchTokens.of(context).bg,
-            child: Padding(
-              padding: CatchInsets.content,
-              child: CatchLegacyText(
-                context.l10n.hostRehearsalSafety,
-                textAlign: TextAlign.center,
-                variant: CatchLegacyTextVariant.bodyS,
-                color: CatchTokens.of(context).ink2,
-              ),
-            ),
+        ),
+        dock: CatchDock(
+          header: CatchText(
+            l10n.hostRehearsalSafety,
+            variant: CatchTextVariant.bodySmall,
+            tone: CatchTextTone.secondary,
+            align: TextAlign.center,
           ),
-          actions: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(
-                maxWidth: CatchLayout.maxContentWidth,
-              ),
-              child: CatchButton(
-                label: context.l10n.hostRehearsalStart,
-                fullWidth: true,
-                status: isPending
-                    ? CatchButtonStatus.loading
-                    : CatchButtonStatus.idle,
-                onPressed:
-                    isPending ||
-                        configuration.actorCount < 2 ||
-                        configuration.actorCount > 50 ||
-                        !configuration.hasValidDuration
-                    ? null
-                    : onStart,
-              ),
-            ),
+          primary: CatchDockAction(
+            label: l10n.hostRehearsalStart,
+            loading: isPending,
+            onPressed:
+                isPending ||
+                    configuration.actorCount < 2 ||
+                    configuration.actorCount > 50 ||
+                    !configuration.hasValidDuration
+                ? null
+                : onStart,
           ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }

@@ -2,24 +2,50 @@ import 'package:catch_dating_app/contexts/live/domain/event_success_assignment.d
 import 'package:catch_dating_app/contexts/live/domain/event_success_layout.dart';
 import 'package:catch_dating_app/pages/live_room/event_success_room_map.dart';
 import 'package:catch_platform/theme/app_theme.dart';
+import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  testWidgets('attendee map is read-only and keeps assigned distinct', (
+  testWidgets('attendee map is read-only and lists each unit as a tile', (
     tester,
   ) async {
     await _pumpMap(tester, assignments: [_assignment()]);
 
     expect(find.text('Room map'), findsOneWidget);
-    expect(find.text('Assigned'), findsOneWidget);
-    expect(find.text('Confirmed'), findsOneWidget);
+    // Each unit is a plain tile at full strength: label, occupants and
+    // fill. Nothing is a choice on the read-only map, so nothing fades.
+    for (final unitId in ['round', 'rect', 'row', 'court', 'zone']) {
+      expect(tester.widget(_unit(unitId)), isA<CatchSurface>());
+    }
+    expect(find.byType(CatchChoiceTile), findsNothing);
+    expect(_unitText('round', 'Guest one'), findsOneWidget);
+    expect(_unitText('round', '1 of 4'), findsOneWidget);
+    expect(_unitText('zone', '0 of 4'), findsOneWidget);
+    expect(
+      tester
+          .widgetList<CatchSurface>(find.byType(CatchSurface))
+          .every((surface) => surface.onPress == null),
+      isTrue,
+    );
     expect(
       find.text('Select an attendee, then choose a destination.'),
       findsNothing,
     );
     expect(find.text('Confirm position'), findsNothing);
     expect(find.byType(Draggable<String>), findsNothing);
+  });
+
+  testWidgets('a unit counts the attendees the Host confirmed are there', (
+    tester,
+  ) async {
+    await _pumpMap(
+      tester,
+      assignments: [_assignment(confirmedLayoutUnitId: 'round')],
+    );
+
+    expect(_unitText('round', '1 of 4 · 1 confirmed'), findsOneWidget);
+    expect(_unitText('zone', '0 of 4'), findsOneWidget);
   });
 
   testWidgets('tap placement exposes every outcome without precision drag', (
@@ -77,14 +103,23 @@ void main() {
       onRelease: (_) async => released = true,
     );
 
-    await tester.tap(find.text('Guest one'));
+    await tester.tap(_attendeeRow('Guest one'));
     await tester.pump();
 
-    expect(find.byTooltip('This unit is at capacity.'), findsOneWidget);
+    // Invalid destinations say why as text on the tile, without hover, and
+    // take no tap.
+    expect(find.byTooltip('This unit is at capacity.'), findsNothing);
+    expect(_unitText('rect', 'This unit is at capacity.'), findsOneWidget);
     expect(
-      find.byTooltip('A safety separation keeps this destination unavailable.'),
+      _unitText(
+        'row',
+        'A safety separation keeps this destination unavailable.',
+      ),
       findsOneWidget,
     );
+    expect(_unitTile(tester, 'rect').onTap, isNull);
+    expect(_unitTile(tester, 'zone').onTap, isNotNull);
+    expect(_unitTile(tester, 'zone').selected, isTrue);
     expect(find.byType(Draggable<String>), findsNothing);
 
     await tester.tap(find.byTooltip('More'));
@@ -98,7 +133,7 @@ void main() {
     expect(confirmed, isTrue);
     expect(released, isTrue);
 
-    await tester.tap(find.text('5'));
+    await tester.tap(_unitText('zone', '5'));
     await tester.pump();
     expect(reassignedUnitId, isNull);
     expect(find.text('Move to 5'), findsOneWidget);
@@ -130,11 +165,15 @@ void main() {
       ],
       onReassign: (_, _, _) async {},
     );
-    await tester.tap(find.text('Guest one'));
+    await tester.tap(_attendeeRow('Guest one'));
     await tester.pump();
 
     expect(find.byType(Draggable<String>), findsOneWidget);
-    expect(find.text('5'), findsOneWidget);
+    expect(_unitText('zone', '5'), findsOneWidget);
+    // Wide: the units run four to a row, so the fifth starts the next one.
+    final first = tester.getTopLeft(_unit('round'));
+    expect(tester.getTopLeft(_unit('court')).dy, first.dy);
+    expect(tester.getTopLeft(_unit('zone')).dy, greaterThan(first.dy));
     expect(
       find.text(
         'On larger screens, drag is also available. Tap controls always work.',
@@ -142,7 +181,60 @@ void main() {
       findsOneWidget,
     );
   });
+
+  testWidgets('a phone at twice the text size lays the tiles out two a row', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(390, 2400);
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+
+    await _pumpMap(
+      tester,
+      assignments: [_assignment()],
+      onPreview: (_) async => const [
+        EventSuccessSpatialDestination(
+          unitId: 'row',
+          valid: false,
+          reason: EventSuccessSpatialDestinationReason.safetyKeepApart,
+          recommendedScope: null,
+        ),
+      ],
+      onReassign: (_, _, _) async {},
+    );
+    await tester.tap(_attendeeRow('Guest one'));
+    await tester.pump();
+
+    expect(tester.takeException(), isNull);
+    expect(
+      _unitText(
+        'row',
+        'A safety separation keeps this destination unavailable.',
+      ),
+      findsOneWidget,
+    );
+    final first = tester.getTopLeft(_unit('round'));
+    expect(tester.getTopLeft(_unit('rect')).dy, first.dy);
+    expect(tester.getTopLeft(_unit('row')).dy, greaterThan(first.dy));
+  });
 }
+
+Finder _unit(String unitId) =>
+    find.byKey(ValueKey<String>('event_success.room.unit.$unitId'));
+
+Finder _unitText(String unitId, String text) =>
+    find.descendant(of: _unit(unitId), matching: find.text(text));
+
+CatchChoiceTile _unitTile(WidgetTester tester, String unitId) =>
+    tester.widget<CatchChoiceTile>(_unit(unitId));
+
+Finder _attendeeRow(String name) => find.descendant(
+  of: find.byType(EventSuccessAttendeeSpatialRow),
+  matching: find.text(name),
+);
 
 Future<void> _pumpMap(
   WidgetTester tester, {
@@ -221,19 +313,21 @@ const _layout = EventSuccessLayout(
   ],
 );
 
-EventSuccessAssignment _assignment() => EventSuccessAssignment(
-  id: 'event-1_micro_pods_user-1',
-  eventId: 'event-1',
-  organizerId: 'club-1',
-  uid: 'user-1',
-  moduleId: 'micro_pods',
-  label: 'Pod A',
-  displayTitle: 'Guest one',
-  peerUids: const [],
-  unitKind: 'pods',
-  unitIndex: 0,
-  layoutUnitId: 'round',
-  source: 'server_v1',
-  createdAt: DateTime(2026),
-  updatedAt: DateTime(2026),
-);
+EventSuccessAssignment _assignment({String? confirmedLayoutUnitId}) =>
+    EventSuccessAssignment(
+      id: 'event-1_micro_pods_user-1',
+      eventId: 'event-1',
+      organizerId: 'club-1',
+      uid: 'user-1',
+      moduleId: 'micro_pods',
+      label: 'Pod A',
+      displayTitle: 'Guest one',
+      peerUids: const [],
+      unitKind: 'pods',
+      unitIndex: 0,
+      layoutUnitId: 'round',
+      confirmedLayoutUnitId: confirmedLayoutUnitId,
+      source: 'server_v1',
+      createdAt: DateTime(2026),
+      updatedAt: DateTime(2026),
+    );
