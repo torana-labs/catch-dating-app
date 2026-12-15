@@ -419,7 +419,7 @@ export type {
   CatchSplitRatio,
 } from "./components/CatchSplit";
 export {CatchStack} from "./components/CatchStack";
-export type {CatchStackElement, CatchStackProps, CatchStackRailWidth} from "./components/CatchStack";
+export type {CatchStackElement, CatchStackPlacement, CatchStackProps, CatchStackSize} from "./components/CatchStack";
 export {CatchStarInput} from "./components/CatchStarInput";
 export type {CatchStarInputProps} from "./components/CatchStarInput";
 export {CatchStarRating} from "./components/CatchStarRating";
