@@ -214,6 +214,7 @@ export 'src/patterns/catch_navigation_viewport.dart';
 export 'src/patterns/catch_page_body.dart';
 export 'src/patterns/catch_page_body_gap.dart';
 export 'src/patterns/catch_page_body_mode.dart';
+export 'src/patterns/catch_page_body_size.dart';
 export 'src/patterns/catch_page_body_variant.dart';
 export 'src/patterns/catch_pane_header.dart';
 export 'src/patterns/catch_pane_layout.dart';
