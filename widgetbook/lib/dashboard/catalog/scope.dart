@@ -1,5 +1,7 @@
 import 'package:catch_dating_app/contexts/account/data/auth_repository.dart';
 import 'package:catch_dating_app/contexts/bookings/data/guest_event_cards_repository.dart';
+import 'package:catch_dating_app/contexts/discovery/data/event_discovery_repository.dart';
+import 'package:catch_dating_app/contexts/discovery/data/explore_recommendations_repository.dart';
 import 'package:catch_dating_app/contexts/events/data/event_calendar_links.dart';
 import 'package:catch_dating_app/contexts/events/domain/event.dart';
 import 'package:catch_dating_app/contexts/events/domain/guest_event_card.dart';
@@ -112,6 +114,29 @@ class WidgetbookDashboardScope extends StatelessWidget {
         ),
         watchOrganizerProvider(widgetbookDashboardOrganizer.id).overrideWith(
           (ref) => Stream<Organizer?>.value(widgetbookDashboardOrganizer),
+        ),
+        discoverableEventsProvider(
+          dashboardNearYouQuery(
+            widgetbookDashboardViewer,
+            DashboardSurfaceFixtures.now,
+          )!,
+        ).overrideWith(
+          (ref) async => [DashboardSurfaceFixtures.recommendationEvent],
+        ),
+        exploreRecommendedEventsProvider(
+          ExploreRecommendationsQuery(
+            userId: widgetbookDashboardViewer.uid,
+            followedOrganizerIds: [
+              for (final follow in effectiveMemberships) follow.organizerId,
+            ],
+          ),
+        ).overrideWith(
+          (ref) async => [
+            ExploreEventRecommendationCandidate(
+              event: DashboardSurfaceFixtures.recommendationEvent,
+              organizerName: widgetbookDashboardOrganizer.name,
+            ),
+          ],
         ),
         externalUrlLauncherProvider.overrideWithValue(_noopLauncher),
         nativeCalendarLauncherProvider.overrideWithValue(_noopCalendarLauncher),

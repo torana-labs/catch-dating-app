@@ -214,14 +214,12 @@ class _NextUp extends StatelessWidget {
             CatchEventCard(
               title: event.title,
               format: catchFormatForActivity(event.activityKind),
-              formatLabel: [
-                event.eventFormat.label,
-                ?organizerName,
-              ].join(' · '),
+              // The kicker stays one short word: a poster cannot shrink it.
+              formatLabel: event.eventFormat.label,
               when: _withinWeek(start)
                   ? event.timeRangeLabel
                   : '${event.longDateLabel} · ${event.timeRangeLabel}',
-              place: event.locationName,
+              place: [event.locationName, ?organizerName].join(' · '),
               onTap: () => actions.onOpenBooking(event),
             ),
           ],

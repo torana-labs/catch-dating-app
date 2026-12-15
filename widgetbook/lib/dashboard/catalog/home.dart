@@ -1,196 +1,124 @@
 import 'package:catch_dating_app/contexts/events/domain/guest_event_card.dart';
 import 'package:catch_dating_app/dashboard/presentation/dashboard_full_view_model.dart';
-import 'package:catch_dating_app/dashboard/presentation/dashboard_screen.dart';
-import 'package:catch_dating_app/dashboard/presentation/widgets/dashboard_empty_sliver_body.dart';
-import 'package:catch_dating_app/dashboard/presentation/widgets/dashboard_full.dart';
+import 'package:catch_dating_app/dashboard/presentation/dashboard_home_body.dart';
+import 'package:catch_dating_app/dashboard/presentation/your_plans_body.dart';
+import 'package:catch_dating_app/dashboard/presentation/your_plans_state.dart';
 import 'package:catch_test_support/design_fixtures/dashboard_surface_fixtures.dart';
-import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 
-import '../../support/contract_preview.dart';
 import '../../support/page_preview.dart';
 import 'fixtures.dart';
 import 'preview.dart';
 import 'scope.dart';
 
-@widgetbook.UseCase(
-  name: 'Empty home sliver',
-  type: DashboardEmptySliverBody,
-  path: '[P1 product surfaces]/Dashboard home',
-)
-Widget dashboardEmptySliverBodyReview(BuildContext context) {
-  return const WidgetbookPageCatalogFrame(
-    title: 'DashboardEmptySliverBody',
-    contractId: 'dashboard.home.empty_sliver',
-    children: [
-      WidgetbookPageStateCard(
-        label: 'first event education',
-        child: WidgetbookDashboardDeviceFrame(
-          child: CustomScrollView(slivers: [DashboardEmptySliverBody()]),
-        ),
-      ),
-    ],
+final _now = DashboardSurfaceFixtures.now;
+
+final _organizerNames = <String, String>{
+  widgetbookDashboardOrganizer.id: widgetbookDashboardOrganizer.name,
+};
+
+void _ignore(Object? _) {}
+
+final _actions = DashboardHomeActions(
+  onOpenBooking: _ignore,
+  onCheckIn: _ignore,
+  onDirections: _ignore,
+  onGroupChat: _ignore,
+  onStayInTouch: _ignore,
+  onReview: _ignore,
+  onOpenEvent: _ignore,
+  onOpenPlans: () {},
+  onExplore: () {},
+  onRetryNearYou: () {},
+  onRetryFollowing: () {},
+  onResetCheckInError: () {},
+);
+
+DashboardFullViewModel _viewModel({bool booked = true}) {
+  return buildDashboardFullViewModel(
+    signedUpEvents: booked
+        ? guestEventCardsOf([widgetbookDashboardNextEvent])
+        : const <GuestEventCard>[],
+    uid: widgetbookDashboardViewer.uid,
+    attendedEventsAsync: AsyncData(
+      guestEventCardsOf([DashboardSurfaceFixtures.attendedEvent]),
+    ),
+    nearYouAsync: AsyncData([DashboardSurfaceFixtures.recommendationEvent]),
+    now: _now,
   );
 }
 
 @widgetbook.UseCase(
-  name: 'Idle explainer',
-  type: HowCatchWorksSection,
+  name: 'Home body states',
+  type: DashboardHomeBody,
   path: '[P1 product surfaces]/Dashboard home',
 )
-Widget dashboardHowCatchWorksSectionReview(BuildContext context) {
-  return const WidgetbookPageCatalogFrame(
-    title: 'HowCatchWorksSection',
-    contractId: 'dashboard.home.how_catch_works',
-    children: [
-      WidgetbookPageStateCard(
-        label: 'signed-in idle explainer',
-        child: WidgetbookDashboardPrimitiveFrame(child: HowCatchWorksSection()),
-      ),
-    ],
-  );
-}
-
-@widgetbook.UseCase(
-  name: 'Full home',
-  type: DashboardHomeScreen,
-  path: '[P1 product surfaces]/Dashboard home',
-)
-Widget dashboardFullReview(BuildContext context) {
+Widget dashboardHomeBodyReview(BuildContext context) {
   return WidgetbookPageCatalogFrame(
-    title: 'DashboardHomeScreen',
-    contractId: 'dashboard.home.full',
+    title: 'DashboardHomeBody',
+    contractId: 'dashboard.home.body',
     children: [
-      WidgetbookPageStateCard(
-        label: 'booked event with recommendations',
-        child: WidgetbookDashboardDeviceFrame(
-          child: WidgetbookDashboardScope(
-            child: DashboardHomeScreen(
-              header: DashboardHomeHeaderModel.full(
-                user: widgetbookDashboardViewer,
-                now: DashboardSurfaceFixtures.now,
-              ),
-              dashboardSliver: DashboardFullSliverBody(
-                viewModel: _dashboardFullViewModel(),
-                user: widgetbookDashboardViewer,
-              ),
-              actions: [
-                CatchIconAction.counted(
-                  icon: CatchIcons.notifications,
-                  count: widgetbookDashboardNotifications
-                      .where((notification) => notification.isUnread)
-                      .length,
-                  size: CatchIconAction.navSize,
-                  tooltip: 'Notifications',
-                  onPressed: widgetbookNoop,
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    ],
-  );
-}
-
-@widgetbook.UseCase(
-  name: 'Full sliver body',
-  type: DashboardFullSliverBody,
-  path: '[P1 product surfaces]/Dashboard home',
-)
-Widget dashboardFullSliverBodyReview(BuildContext context) {
-  return WidgetbookPageCatalogFrame(
-    title: 'DashboardFullSliverBody',
-    contractId: 'dashboard.home.full_sliver_body',
-    children: [
-      WidgetbookPageStateCard(
-        label: 'body content',
-        child: WidgetbookDashboardDeviceFrame(
-          child: WidgetbookDashboardScope(
-            child: CustomScrollView(
-              slivers: [
-                CatchPageBody.slivers(
-                  mode: CatchPageBodyMode.standard,
-                  children: [
-                    DashboardFullSliverBody(
-                      viewModel: _dashboardFullViewModel(),
-                      user: widgetbookDashboardViewer,
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-      for (final count in [1, 2])
+      for (final (label, booked) in [
+        ('next event, the week and near you', true),
+        ('nothing booked yet', false),
+      ])
         WidgetbookPageStateCard(
-          label: '$count open Catch ${count == 1 ? 'window' : 'windows'}',
+          label: label,
           child: WidgetbookDashboardDeviceFrame(
             child: WidgetbookDashboardScope(
-              child: CustomScrollView(
-                slivers: [
-                  CatchPageBody.slivers(
-                    mode: CatchPageBodyMode.standard,
-                    children: [
-                      DashboardFullSliverBody(
-                        viewModel: _dashboardWindowedViewModel(count),
-                        user: widgetbookDashboardViewer,
-                      ),
-                    ],
-                  ),
-                ],
+              child: SingleChildScrollView(
+                child: DashboardHomeBody(
+                  viewModel: _viewModel(booked: booked),
+                  now: _now,
+                  actions: _actions,
+                  organizerNames: _organizerNames,
+                ),
               ),
             ),
           ),
         ),
+      const WidgetbookPageStateCard(
+        label: 'loading',
+        child: WidgetbookDashboardDeviceFrame(child: DashboardHomeLoading()),
+      ),
     ],
   );
 }
 
-DashboardFullViewModel _dashboardFullViewModel() {
-  return DashboardFullViewModel(
-    upcomingEvents: [GuestEventCard.fromEvent(widgetbookDashboardNextEvent)],
-    nextEvent: GuestEventCard.fromEvent(widgetbookDashboardNextEvent),
-    arrivalAction: null,
-    windowedEvents: const [],
-    pendingReviewEvent: null,
-    attendedEventsSection: DashboardSectionModel.data([
-      GuestEventCard.fromEvent(DashboardSurfaceFixtures.attendedEvent),
+@widgetbook.UseCase(
+  name: 'Your plans states',
+  type: YourPlansBody,
+  path: '[P1 product surfaces]/Dashboard home',
+)
+Widget yourPlansBodyReview(BuildContext context) {
+  final state = buildYourPlansState(
+    signedUp: guestEventCardsOf([widgetbookDashboardNextEvent]),
+    savedCards: guestEventCardsOf([
+      DashboardSurfaceFixtures.recommendationEvent,
     ]),
+    attended: guestEventCardsOf([DashboardSurfaceFixtures.attendedEvent]),
+    now: _now,
   );
-}
-
-DashboardFullViewModel _dashboardWindowedViewModel(int count) {
-  final windows = [
-    for (var index = 0; index < count; index++)
-      DashboardCatchWindow(
-        event: GuestEventCard.fromEvent(
-          DashboardSurfaceFixtures.attendedEvent.copyWith(
-            id: 'dashboard-preview-window-$index',
-            name: 'Catch after ${index == 0 ? 'Sunday Social' : 'Coffee Run'}',
-            startTime: DashboardSurfaceFixtures.now.subtract(
-              Duration(hours: index == 0 ? 5 : 3),
-            ),
-            endTime: DashboardSurfaceFixtures.now.subtract(
-              Duration(hours: index == 0 ? 4 : 2),
+  return WidgetbookPageCatalogFrame(
+    title: 'YourPlansBody',
+    contractId: 'dashboard.plans.body',
+    children: [
+      WidgetbookPageStateCard(
+        label: 'booked, saved and nights out',
+        child: WidgetbookDashboardDeviceFrame(
+          child: SingleChildScrollView(
+            child: YourPlansBody(
+              state: state,
+              onSelectDay: _ignore,
+              onOpenEvent: _ignore,
+              onAllSaved: () {},
+              organizerNames: _organizerNames,
             ),
           ),
         ),
-        windowClosesAt: DashboardSurfaceFixtures.now.add(
-          Duration(hours: index == 0 ? 20 : 22),
-        ),
       ),
-  ];
-  return DashboardFullViewModel(
-    upcomingEvents: [GuestEventCard.fromEvent(widgetbookDashboardNextEvent)],
-    nextEvent: GuestEventCard.fromEvent(widgetbookDashboardNextEvent),
-    arrivalAction: null,
-    windowedEvents: windows,
-    pendingReviewEvent: null,
-    attendedEventsSection: DashboardSectionModel.data(
-      windows.map((window) => window.event).toList(),
-    ),
+    ],
   );
 }

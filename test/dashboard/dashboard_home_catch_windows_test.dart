@@ -96,7 +96,9 @@ void main() {
         ),
       );
 
-      await tester.tap(find.text('See who you met'));
+      await tester.tap(
+        find.byKey(ValueKey<String>('dashboard-home-window-${attended.id}')),
+      );
       await pumpFeatureUi(tester);
       expect(find.text('After home-window'), findsOneWidget);
       expect(
@@ -146,13 +148,28 @@ void main() {
         ),
       );
       await pumpFeatureUi(tester);
-      expect(find.text('See who you met'), findsOneWidget);
+      expect(
+        find.byKey(
+          const ValueKey<String>('dashboard-home-window-closing-window'),
+        ),
+        findsOneWidget,
+      );
 
       now = now.add(const Duration(hours: 2));
       await pumpFeatureUiFor(tester, dashboardHomeClockTick);
       await tester.pump();
-      expect(find.text('See who you met'), findsNothing);
-      expect(find.text('Write review'), findsOneWidget);
+      expect(
+        find.byKey(
+          const ValueKey<String>('dashboard-home-window-closing-window'),
+        ),
+        findsNothing,
+      );
+      expect(
+        find.byKey(
+          const ValueKey<String>('dashboard-home-review-closing-window'),
+        ),
+        findsOneWidget,
+      );
     });
   });
 }

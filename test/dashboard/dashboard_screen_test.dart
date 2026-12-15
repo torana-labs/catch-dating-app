@@ -3,10 +3,8 @@ import 'dart:async';
 import 'package:catch_dating_app/contexts/account/data/auth_repository.dart';
 import 'package:catch_dating_app/contexts/bookings/data/event_check_in_location_service.dart';
 import 'package:catch_dating_app/contexts/bookings/data/guest_event_cards_repository.dart';
-import 'package:catch_dating_app/contexts/bookings/data/health_activity_repository.dart';
-import 'package:catch_dating_app/contexts/bookings/domain/weekly_activity_summary.dart';
+import 'package:catch_dating_app/contexts/discovery/data/event_discovery_repository.dart';
 import 'package:catch_dating_app/contexts/discovery/data/explore_recommendations_repository.dart';
-import 'package:catch_dating_app/contexts/events/data/event_calendar_links.dart';
 import 'package:catch_dating_app/contexts/events/data/event_repository.dart';
 import 'package:catch_dating_app/contexts/events/domain/event.dart';
 import 'package:catch_dating_app/contexts/events/domain/guest_event_card.dart';
@@ -17,20 +15,16 @@ import 'package:catch_dating_app/contexts/messaging/domain/activity_notification
 import 'package:catch_dating_app/contexts/organizers/data/organizers_repository.dart';
 import 'package:catch_dating_app/contexts/organizers/domain/organizer.dart';
 import 'package:catch_dating_app/contexts/profiles/data/user_profile_repository.dart';
-import 'package:catch_dating_app/contexts/profiles/domain/profile_photo.dart';
 import 'package:catch_dating_app/contexts/profiles/domain/user_profile.dart';
 import 'package:catch_dating_app/contexts/reviews/data/reviews_repository.dart';
 import 'package:catch_dating_app/contexts/reviews/domain/review.dart';
 import 'package:catch_dating_app/dashboard/presentation/activity_screen.dart';
 import 'package:catch_dating_app/dashboard/presentation/dashboard_full_view_model.dart';
+import 'package:catch_dating_app/dashboard/presentation/dashboard_home_body.dart';
 import 'package:catch_dating_app/dashboard/presentation/dashboard_screen.dart';
 import 'package:catch_dating_app/dashboard/presentation/notifications_list_state.dart';
 import 'package:catch_dating_app/dashboard/presentation/notifications_list_view_model.dart';
 import 'package:catch_dating_app/dashboard/presentation/widgets/activity_section.dart';
-import 'package:catch_dating_app/dashboard/presentation/widgets/dashboard_empty_sliver_body.dart';
-import 'package:catch_dating_app/dashboard/presentation/widgets/dashboard_full.dart';
-import 'package:catch_dating_app/dashboard/presentation/widgets/event_focus_list.dart';
-import 'package:catch_dating_app/dashboard/presentation/widgets/organizer_posts_home_section.dart';
 import 'package:catch_dating_app/pages/check_in/event_check_in_qr_scanner.dart';
 import 'package:catch_l10n/generated/app_localizations_en.dart';
 import 'package:catch_platform/analytics/app_analytics.dart';
@@ -45,10 +39,10 @@ import 'package:catch_test_support/events_test_helpers.dart';
 import 'package:catch_test_support/organizers_test_helpers.dart'
     as organizer_test;
 import 'package:catch_test_support/test_pump_helpers.dart';
-import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -123,35 +117,69 @@ void main() {
   });
 
   group('DashboardScreen', () {
-    testWidgets(
-      'notification action uses the counted icon app-bar contract directly',
-      (tester) async {
-        final user = buildUser();
-        final notifications = [
-          _activityNotification(id: 'unread-1', uid: user.uid),
-          _activityNotification(id: 'unread-2', uid: user.uid),
-        ];
+    testWidgets('the Activity bell counts unread rows and opens Activity', (
+      tester,
+    ) async {
+      final user = buildUser();
+      final reporter = RecordingAnalyticsReporter();
 
-        await tester.pumpWidget(
-          ProviderScope(
-            overrides: [activityNotificationsOverride(user, notifications)],
-            child: MaterialApp(
-              theme: AppTheme.light,
-              home: Scaffold(body: NotificationsAction(uid: user.uid)),
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            _analyticsOverride(reporter),
+            ..._homeOverrides(
+              user,
+              notifications: [
+                _activityNotification(id: 'unread-1', uid: user.uid),
+                _activityNotification(id: 'unread-2', uid: user.uid),
+                _activityNotification(
+                  id: 'read',
+                  uid: user.uid,
+                  readAt: DateTime(2026, 5, 16),
+                ),
+              ],
             ),
+          ],
+          child: MaterialApp.router(
+            theme: AppTheme.light,
+            routerConfig: _homeRouter(),
           ),
-        );
-        await tester.pump();
+        ),
+      );
+      await _pumpDashboardUi(tester);
 
-        final button = tester.widget<CatchIconAction>(
-          find.byType(CatchIconAction),
-        );
-        expect(button.size, CatchIconAction.navSize);
-        expect(find.byIcon(CatchIcons.notifications), findsOneWidget);
-        expect(find.text('2'), findsOneWidget);
-        expect(find.byTooltip('Notifications'), findsOneWidget);
-      },
-    );
+      final bell = find.byKey(
+        const ValueKey<String>('dashboard-home-activity'),
+      );
+      expect(bell, findsOneWidget);
+      expect(tester.widget(bell), isA<CatchIconAction>());
+      expect(
+        find.descendant(
+          of: bell,
+          matching: find.byIcon(CatchIcons.notifications),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: bell, matching: find.text('2')),
+        findsOneWidget,
+      );
+      expect(find.byTooltip('Activity, 2 new'), findsOneWidget);
+
+      await tester.tap(bell);
+      await _pumpDashboardUi(tester);
+
+      expect(find.text('route: notifications'), findsOneWidget);
+      expect(
+        reporter.events,
+        contains(
+          const AnalyticsEventCall(AnalyticsEvents.homeActionTap, {
+            AnalyticsParameters.homeModule: 'header',
+            AnalyticsParameters.homeAction: 'notifications',
+          }),
+        ),
+      );
+    });
 
     testWidgets('shows a loading state while booked events are loading', (
       tester,
@@ -182,9 +210,10 @@ void main() {
 
       await tester.pump();
 
+      expect(find.byType(DashboardHomeLoading), findsOneWidget);
       expect(find.byType(CatchSkeleton), findsWidgets);
       expect(find.byType(CircularProgressIndicator), findsNothing);
-      expect(find.text("Let's find your first event"), findsNothing);
+      expect(find.text('Nothing booked yet'), findsNothing);
     });
 
     testWidgets('shows an error when booked events fail to load', (
@@ -223,7 +252,7 @@ void main() {
         findsOneWidget,
       );
       expect(find.text('Try again'), findsOneWidget);
-      expect(find.text("Let's find your first event"), findsNothing);
+      expect(find.text('Nothing booked yet'), findsNothing);
     });
 
     testWidgets('uses shared offline copy for typed dashboard load failures', (
@@ -262,27 +291,52 @@ void main() {
       expect(find.text('Try again'), findsOneWidget);
     });
 
-    testWidgets('shows the in-body idle CTA when there are no live modules', (
+    testWidgets('shows nothing booked with the find-event action', (
       tester,
     ) async {
       final user = buildUser();
 
       await tester.pumpWidget(
         ProviderScope(
+          overrides: _homeOverrides(user),
+          child: MaterialApp(
+            theme: AppTheme.light,
+            home: const DashboardScreen(),
+          ),
+        ),
+      );
+
+      await _pumpDashboardUi(tester);
+
+      final empty = find.byKey(
+        const ValueKey<String>('dashboard-home-nothing-booked'),
+      );
+      expect(empty, findsOneWidget);
+      expect(tester.widget(empty), isA<CatchEmptyState>());
+      expect(find.text('Nothing booked yet'), findsOneWidget);
+      expect(
+        find.text(
+          'Book something and it shows up here, with the rest of your week.',
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(DashboardHomeBody.actionKey('findEvent')),
+        findsOneWidget,
+      );
+      expect(find.text('Find something to do'), findsOneWidget);
+      // The way into Your plans stays even with nothing booked.
+      expect(find.byKey(DashboardHomeBody.actionKey('plans')), findsOneWidget);
+    });
+
+    testWidgets('signed-out Home offers the find-event action', (tester) async {
+      await tester.pumpWidget(
+        ProviderScope(
           overrides: [
-            watchUserProfileProvider.overrideWith((ref) => Stream.value(user)),
-            membershipsOverride(user, const []),
-            activityNotificationsOverride(user),
-            watchSignedUpEventCardsProvider(
-              user.uid,
-            ).overrideWithValue(const AsyncData(<GuestEventCard>[])),
-            watchAttendedEventCardsProvider(
-              user.uid,
-            ).overrideWithValue(const AsyncData(<GuestEventCard>[])),
-            watchReviewsByUserProvider(
-              user.uid,
-            ).overrideWithValue(const AsyncData<List<Review>>([])),
-            uidProvider.overrideWithValue(AsyncData<String?>(user.uid)),
+            watchUserProfileProvider.overrideWith(
+              (ref) => Stream<UserProfile?>.value(null),
+            ),
+            uidProvider.overrideWithValue(const AsyncData<String?>(null)),
           ],
           child: MaterialApp(
             theme: AppTheme.light,
@@ -293,16 +347,13 @@ void main() {
 
       await _pumpDashboardUi(tester);
 
-      final rootScaffold = tester.widget<CatchRootScreenScaffold>(
-        find.byType(CatchRootScreenScaffold),
-      );
-      expect(rootScaffold.bodyLayout, CatchPageBodyMode.standard);
+      expect(find.byType(CatchEmptyState), findsOneWidget);
+      expect(find.text("Let's find your first event"), findsWidgets);
+      expect(find.text('Find something to do'), findsOneWidget);
       expect(
-        find.text('The people you meet\nshow up after your first event.'),
-        findsOneWidget,
+        find.byKey(const ValueKey<String>('dashboard-home-activity')),
+        findsNothing,
       );
-      expect(find.byType(HowCatchWorksSection), findsOneWidget);
-      expect(find.byType(DashboardFullSliverBody), findsOneWidget);
     });
 
     testWidgets('logs idle home open, module impression, and CTA tap', (
@@ -310,43 +361,13 @@ void main() {
     ) async {
       final user = buildUser();
       final reporter = RecordingAnalyticsReporter();
-      final router = GoRouter(
-        initialLocation: Routes.dashboardScreen.path,
-        routes: [
-          GoRoute(
-            path: Routes.dashboardScreen.path,
-            builder: (_, _) => const DashboardScreen(),
-          ),
-          GoRoute(
-            path: Routes.exploreScreen.path,
-            builder: (_, _) => const Scaffold(body: Text('Explore screen')),
-          ),
-        ],
-      );
 
       await tester.pumpWidget(
         ProviderScope(
-          overrides: [
-            appAnalyticsProvider.overrideWithValue(
-              AppAnalytics(reporter: reporter, shouldCollect: true),
-            ),
-            watchUserProfileProvider.overrideWith((ref) => Stream.value(user)),
-            membershipsOverride(user, const []),
-            activityNotificationsOverride(user),
-            watchSignedUpEventCardsProvider(
-              user.uid,
-            ).overrideWithValue(const AsyncData(<GuestEventCard>[])),
-            watchAttendedEventCardsProvider(
-              user.uid,
-            ).overrideWithValue(const AsyncData(<GuestEventCard>[])),
-            watchReviewsByUserProvider(
-              user.uid,
-            ).overrideWithValue(const AsyncData<List<Review>>([])),
-            uidProvider.overrideWithValue(AsyncData<String?>(user.uid)),
-          ],
+          overrides: [_analyticsOverride(reporter), ..._homeOverrides(user)],
           child: MaterialApp.router(
             theme: AppTheme.light,
-            routerConfig: router,
+            routerConfig: _homeRouter(),
           ),
         ),
       );
@@ -370,16 +391,146 @@ void main() {
         ),
       );
 
-      await tester.tap(find.text('Find an event near me'));
+      await tester.tap(find.byKey(DashboardHomeBody.actionKey('findEvent')));
       await _pumpDashboardUi(tester);
 
-      expect(find.text('Explore screen'), findsOneWidget);
+      expect(find.text('route: explore'), findsOneWidget);
       expect(
         reporter.events,
         contains(
           const AnalyticsEventCall(AnalyticsEvents.homeActionTap, {
             AnalyticsParameters.homeModule: 'idle_cta',
             AnalyticsParameters.homeAction: 'find_event',
+          }),
+        ),
+      );
+    });
+
+    testWidgets('logs booked, window, near-you and following modules once', (
+      tester,
+    ) async {
+      final now = DateTime(2026, 5, 13, 8);
+      final user = buildUser().copyWith(city: 'mumbai');
+      final reporter = RecordingAnalyticsReporter();
+      final booked = buildEvent(
+        id: 'booked-event',
+        name: 'Lantern quiz night',
+        bookedCount: 1,
+        startTime: DateTime(2026, 5, 13, 19),
+      );
+      final attended = buildEvent(
+        id: 'attended-event',
+        name: 'Harbour supper club',
+        checkedInCount: 3,
+        startTime: now.subtract(const Duration(hours: 4)),
+        endTime: now.subtract(const Duration(hours: 2)),
+      );
+      final nearEvent = buildEvent(
+        id: 'near-event',
+        organizerId: 'club-2',
+        name: 'Rooftop sketch walk',
+        startTime: DateTime(2026, 5, 15, 18),
+      );
+      final followedEvent = buildEvent(
+        id: 'followed-event',
+        name: 'Courtyard board games',
+        startTime: DateTime(2026, 5, 22, 18),
+      );
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            _analyticsOverride(reporter),
+            dashboardNowProvider.overrideWithValue(now),
+            ..._homeOverrides(
+              user,
+              signedUp: [booked],
+              attended: AsyncData(guestEventCardsOf([attended])),
+              followedOrganizerIds: const ['club-1'],
+              recommendations: AsyncData([
+                recommendationCandidate(
+                  followedEvent,
+                  organizerName: 'Lantern Lane Social',
+                ),
+              ]),
+            ),
+            discoverableEventsProvider(
+              dashboardNearYouQuery(user, now)!,
+            ).overrideWithValue(AsyncData<List<Event>>([nearEvent])),
+          ],
+          child: MaterialApp.router(
+            theme: AppTheme.light,
+            routerConfig: _homeRouter(),
+          ),
+        ),
+      );
+
+      await _pumpDashboardUi(tester);
+
+      expect(
+        reporter.events,
+        contains(
+          const AnalyticsEventCall(AnalyticsEvents.homeOpened, {
+            AnalyticsParameters.homeState: 'window_open',
+          }),
+        ),
+      );
+      final impressions = [
+        for (final call in reporter.events)
+          if (call.name == AnalyticsEvents.homeModuleImpression)
+            call.parameters?[AnalyticsParameters.homeModule],
+      ];
+      expect(impressions, [
+        'catch_window',
+        'focus_rail',
+        'near_you',
+        'following',
+      ]);
+      expect(
+        reporter.events,
+        contains(
+          AnalyticsEventCall(AnalyticsEvents.catchWindowImpression, {
+            AnalyticsParameters.surface: 'home',
+            AnalyticsParameters.eventId: attended.id,
+          }),
+        ),
+      );
+
+      // A rebuild with the same modules logs nothing new.
+      final logged = reporter.events.length;
+      await tester.pump(const Duration(seconds: 1));
+      expect(reporter.events, hasLength(logged));
+
+      final nearCard = find.byKey(
+        const ValueKey<String>('dashboard-home-near-you-near-event'),
+      );
+      await tester.scrollUntilVisible(nearCard, 200);
+      expect(
+        find.descendant(of: nearCard, matching: find.text(nearEvent.title)),
+        findsOneWidget,
+      );
+      final followedRow = find.byKey(
+        const ValueKey<String>('dashboard-home-following-followed-event'),
+      );
+      await tester.scrollUntilVisible(followedRow, 200);
+      expect(
+        find.descendant(
+          of: followedRow,
+          matching: find.text(followedEvent.title),
+        ),
+        findsOneWidget,
+      );
+
+      await tester.tap(followedRow);
+      await _pumpDashboardUi(tester);
+
+      expect(find.text('route: event followed-event'), findsOneWidget);
+      expect(
+        reporter.events,
+        contains(
+          const AnalyticsEventCall(AnalyticsEvents.homeActionTap, {
+            AnalyticsParameters.homeModule: 'discover',
+            AnalyticsParameters.homeAction: 'view_event',
           }),
         ),
       );
@@ -400,23 +551,8 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
-            watchUserProfileProvider.overrideWith((ref) => Stream.value(user)),
-            membershipsOverride(user, const []),
-            activityNotificationsOverride(user),
-            watchSignedUpEventCardsProvider(
-              user.uid,
-            ).overrideWithValue(const AsyncData(<GuestEventCard>[])),
-            watchAttendedEventCardsProvider(
-              user.uid,
-            ).overrideWithValue(const AsyncData(<GuestEventCard>[])),
-            watchReviewsByUserProvider(
-              user.uid,
-            ).overrideWithValue(const AsyncData<List<Review>>([])),
-            exploreRecommendedEventsProvider(
-              recommendationsQueryFor(user.uid, const []),
-            ).overrideWithValue(noRecommendationCandidates),
+            ..._homeOverrides(user),
             eventRepositoryProvider.overrideWithValue(FakeEventRepository()),
-            uidProvider.overrideWithValue(AsyncData<String?>(user.uid)),
             eventCheckInLocationServiceProvider.overrideWithValue(
               const _FakeEventCheckInLocationService(),
             ),
@@ -431,11 +567,9 @@ void main() {
 
       await _pumpDashboardUi(tester);
 
-      expect(
-        find.text('The people you meet\nshow up after your first event.'),
-        findsOneWidget,
-      );
-      expect(find.byType(DashboardFullSliverBody), findsOneWidget);
+      expect(find.text('Nothing booked yet'), findsOneWidget);
+      expect(find.byType(DashboardHomeBody), findsOneWidget);
+      expect(find.text(hostedRun.title), findsNothing);
       expect(find.text('Host event'), findsNothing);
       expect(find.text('Attendance open'), findsNothing);
       expect(find.text('Take attendance'), findsNothing);
@@ -444,173 +578,71 @@ void main() {
     testWidgets('shows the full dashboard when booked events exist', (
       tester,
     ) async {
-      final joinedOrganizerIds = ['club-1'];
-      final user = buildUser(name: 'Manan Sethi', displayName: 'Subrath');
-      final joinedOrganizer = buildOrganizer(name: 'Home Run Club');
+      final now = DateTime(2026, 5, 13, 8);
+      final user = buildUser(name: 'Tara Mehra', displayName: 'Tee');
       final nextEvent = buildEvent(
+        id: 'next-event',
+        name: 'Lantern quiz night',
         bookedCount: 1,
-        startTime: DateTime.now().add(const Duration(hours: 3)),
+        startTime: now.add(const Duration(hours: 3)),
       );
+      final reporter = RecordingAnalyticsReporter();
 
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
-            watchUserProfileProvider.overrideWith((ref) => Stream.value(user)),
-            watchSignedUpEventCardsProvider(
-              user.uid,
-            ).overrideWithValue(AsyncData(guestEventCardsOf([nextEvent]))),
-            watchAttendedEventCardsProvider(
-              user.uid,
-            ).overrideWithValue(const AsyncData(<GuestEventCard>[])),
-            exploreRecommendedEventsProvider(
-              recommendationsQueryFor(user.uid, joinedOrganizerIds),
-            ).overrideWithValue(noRecommendationCandidates),
-            watchOrganizersByIdsProvider(
-              OrganizersByIdQuery(joinedOrganizerIds),
-            ).overrideWith((ref) => Stream.value([joinedOrganizer])),
-            membershipsOverride(user, joinedOrganizerIds),
-            activityNotificationsOverride(user),
-            eventRepositoryProvider.overrideWithValue(FakeEventRepository()),
-            uidProvider.overrideWithValue(AsyncData<String?>(user.uid)),
-            eventCheckInLocationServiceProvider.overrideWithValue(
-              const _FakeEventCheckInLocationService(),
-            ),
-            ..._dashboardHostOverrides(user),
+            _analyticsOverride(reporter),
+            dashboardNowProvider.overrideWithValue(now),
+            ..._homeOverrides(user, signedUp: [nextEvent]),
           ],
-          child: MaterialApp(
+          child: MaterialApp.router(
             theme: AppTheme.light,
-            home: const DashboardScreen(),
+            routerConfig: _homeRouter(),
           ),
         ),
       );
 
       await _pumpDashboardUi(tester);
 
-      expect(find.byType(DashboardFullSliverBody), findsOneWidget);
-      expect(find.textContaining('Next event'), findsOneWidget);
-      expect(find.text('Stride Social'), findsOneWidget);
+      final nextCard = find.byKey(
+        const ValueKey<String>('dashboard-home-next'),
+      );
+      expect(nextCard, findsOneWidget);
       expect(
-        find.text('${dashboardGreeting(_l10n, DateTime.now())}, Subrath'),
+        find.descendant(of: nextCard, matching: find.text('Today')),
         findsOneWidget,
       );
       expect(
-        find.text('${dashboardGreeting(_l10n, DateTime.now())}, Manan'),
-        findsNothing,
+        find.descendant(of: nextCard, matching: find.text(nextEvent.title)),
+        findsOneWidget,
       );
+      // The organizer name joins the format label once it loads.
+      expect(
+        find.descendant(
+          of: nextCard,
+          matching: find.textContaining('Stride Social'),
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('Morning, Tee'), findsOneWidget);
+      expect(find.text('Morning, Tara'), findsNothing);
       expect(find.byType(TabBar), findsNothing);
-      expect(find.byTooltip('Notifications'), findsOneWidget);
-    });
+      expect(find.byTooltip('Activity'), findsOneWidget);
+      expect(find.byKey(DashboardHomeBody.actionKey('checkIn')), findsNothing);
 
-    testWidgets('dashboard body omits the legacy followed clubs rail', (
-      tester,
-    ) async {
-      final joinedOrganizer = buildOrganizer(name: 'Home Run Club');
-      final user = buildUser();
-      final viewModel = buildDashboardFullViewModel(
-        signedUpEvents: const [],
-        uid: user.uid,
-        attendedEventsAsync: const AsyncData(<GuestEventCard>[]),
-        now: DateTime(2026, 5, 13),
-      );
-
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            watchOrganizersByIdsProvider(
-              OrganizersByIdQuery([joinedOrganizer.id]),
-            ).overrideWith((ref) => Stream.value([joinedOrganizer])),
-          ],
-          child: MaterialApp(
-            theme: AppTheme.light,
-            home: Scaffold(
-              body: CustomScrollView(
-                slivers: [
-                  DashboardFullSliverBody(viewModel: viewModel, user: user),
-                ],
-              ),
-            ),
-          ),
-        ),
-      );
+      await tester.tap(find.byKey(DashboardHomeBody.actionKey('viewEvent')));
       await _pumpDashboardUi(tester);
 
-      expect(find.text('Your clubs'), findsNothing);
-      expect(find.text('Home Run Club'), findsNothing);
+      expect(find.text('route: booking club-1/next-event'), findsOneWidget);
       expect(
-        find.text('The people you meet\nshow up after your first event.'),
-        findsOneWidget,
-      );
-    });
-
-    testWidgets('club posts home section renders unread post cards', (
-      tester,
-    ) async {
-      final joinedOrganizer = organizer_test.buildOrganizer(
-        name: 'Race Course Road Runners',
-      );
-      final user = buildUser();
-      final notifications = [
-        _activityNotification(
-          id: 'club-post-1',
-          uid: user.uid,
-          type: ActivityNotificationType.organizerUpdate,
-          title: 'New update from Race Course Road Runners',
-          body: 'Meet ten minutes early at the main gate.',
-          organizerId: joinedOrganizer.id,
-          postId: 'post-1',
-          eventId: 'event-1',
-        ),
-        _activityNotification(
-          id: 'organizer-post-1',
-          uid: user.uid,
-          type: ActivityNotificationType.organizerUpdate,
-          title: 'New organizer update',
-          body: 'The organizer-only update is visible at home.',
-          organizerId: joinedOrganizer.id,
-          postId: 'post-2',
-        ),
-      ];
-      var opened = false;
-
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            watchOrganizersByIdsProvider(
-              OrganizersByIdQuery([joinedOrganizer.id]),
-            ).overrideWith((ref) => Stream.value([joinedOrganizer])),
-          ],
-          child: MaterialApp(
-            theme: AppTheme.light,
-            home: Scaffold(
-              body: OrganizerPostsHomeSection(
-                notifications: notifications,
-                onOpenPost: (_) => opened = true,
-              ),
-            ),
-          ),
+        reporter.events,
+        contains(
+          const AnalyticsEventCall(AnalyticsEvents.homeActionTap, {
+            AnalyticsParameters.homeModule: 'focus_rail',
+            AnalyticsParameters.homeAction: 'view_event',
+          }),
         ),
       );
-      await _pumpDashboardUi(tester);
-
-      expect(
-        find.text('ORGANIZER UPDATES', findRichText: true),
-        findsOneWidget,
-      );
-      expect(find.text('RACE COURSE ROAD RUNNERS'), findsNWidgets(2));
-      expect(
-        find.text('Meet ten minutes early at the main gate.'),
-        findsOneWidget,
-      );
-      expect(
-        find.text('The organizer-only update is visible at home.'),
-        findsOneWidget,
-      );
-      expect(find.text('Linked event'), findsOneWidget);
-
-      await tester.tap(find.text('Meet ten minutes early at the main gate.'));
-      await _pumpDashboardUi(tester);
-
-      expect(opened, isTrue);
     });
 
     testWidgets('keeps signed-in idle free of old tab chrome', (tester) async {
@@ -618,11 +650,9 @@ void main() {
 
       await tester.pumpWidget(
         ProviderScope(
-          overrides: [
-            watchUserProfileProvider.overrideWith((ref) => Stream.value(user)),
-            membershipsOverride(user, const []),
-            uidProvider.overrideWithValue(AsyncData<String?>(user.uid)),
-            activityNotificationsOverride(user, [
+          overrides: _homeOverrides(
+            user,
+            notifications: [
               _activityNotification(id: 'unread-1', uid: user.uid),
               _activityNotification(id: 'unread-2', uid: user.uid),
               _activityNotification(
@@ -630,11 +660,8 @@ void main() {
                 uid: user.uid,
                 readAt: DateTime(2026, 5, 16),
               ),
-            ]),
-            watchSignedUpEventCardsProvider(
-              user.uid,
-            ).overrideWithValue(const AsyncData(<GuestEventCard>[])),
-          ],
+            ],
+          ),
           child: MaterialApp(
             theme: AppTheme.light,
             home: const DashboardScreen(),
@@ -647,15 +674,12 @@ void main() {
       expect(find.byType(TabBar), findsNothing);
       expect(find.text('Dashboard'), findsNothing);
       expect(find.text('Activity'), findsNothing);
-      expect(find.byTooltip('Notifications'), findsOneWidget);
+      expect(find.byTooltip('Activity, 2 new'), findsOneWidget);
       expect(find.text('2'), findsOneWidget);
-      expect(
-        find.text('The people you meet\nshow up after your first event.'),
-        findsOneWidget,
-      );
+      expect(find.text('Nothing booked yet'), findsOneWidget);
     });
 
-    testWidgets('notifications screen opens with a manual read action', (
+    testWidgets('Activity marks all read from the top bar action', (
       tester,
     ) async {
       final notifications = [
@@ -689,19 +713,74 @@ void main() {
       await _pumpDashboardUi(tester);
       await _pumpDashboardUi(tester);
 
-      expect(find.byType(CatchRouteScaffold), findsOneWidget);
+      expect(find.byType(CatchScreen), findsOneWidget);
       expect(find.text('Activity'), findsOneWidget);
       expect(find.text('You picked each other'), findsNWidgets(2));
-      expect(find.text('Mark all read'), findsOneWidget);
+      final markAllRead = find.descendant(
+        of: find.byType(CatchTopBar),
+        matching: find.text('Mark all read'),
+      );
+      expect(markAllRead, findsOneWidget);
+      expect(
+        tester.widget<CatchTopBar>(find.byType(CatchTopBar)).action?.label,
+        'Mark all read',
+      );
       expect(repository.markReadCalls, isEmpty);
 
-      await tester.tap(find.text('Mark all read'));
+      await tester.tap(markAllRead);
       await _pumpDashboardUi(tester);
 
       expect(repository.markReadCalls, hasLength(1));
       expect(repository.markReadCalls.single.map((item) => item.id), [
         'unread',
       ]);
+    });
+
+    testWidgets('Activity row taps open the notification route', (
+      tester,
+    ) async {
+      final router = GoRouter(
+        initialLocation: Routes.notificationsScreen.path,
+        routes: [
+          GoRoute(
+            path: Routes.notificationsScreen.path,
+            builder: (_, _) => const ActivityScreen(),
+          ),
+          GoRoute(
+            path: Routes.chatScreen.path,
+            builder: (_, state) =>
+                Scaffold(body: Text('chat ${state.pathParameters['matchId']}')),
+          ),
+        ],
+      );
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            uidProvider.overrideWithValue(const AsyncData<String?>('runner-1')),
+            activityNotificationRepositoryProvider.overrideWithValue(
+              _FakeActivityNotificationRepository([
+                _activityNotification(
+                  id: 'match',
+                  uid: 'runner-1',
+                  title: 'Match catch',
+                ),
+              ]),
+            ),
+          ],
+          child: MaterialApp.router(
+            theme: AppTheme.light,
+            routerConfig: router,
+          ),
+        ),
+      );
+      await _pumpDashboardUi(tester);
+      await _pumpDashboardUi(tester);
+
+      await tester.tap(find.text('Match catch'));
+      await _pumpDashboardUi(tester);
+
+      expect(find.text('chat match-1'), findsOneWidget);
     });
 
     testWidgets('notifications identity failure is not shown as signed out', (
@@ -729,6 +808,7 @@ void main() {
       expect(find.text('Sign in problem'), findsOneWidget);
       expect(find.text('Try again'), findsOneWidget);
       expect(find.text('No activity yet'), findsNothing);
+      expect(find.text('Mark all read'), findsNothing);
     });
 
     testWidgets('notification row navigation failures show branded feedback', (
@@ -772,9 +852,7 @@ void main() {
       );
     });
 
-    testWidgets('notification rows compose the CatchField primitive', (
-      tester,
-    ) async {
+    testWidgets('notification rows are CatchIndexRow rows', (tester) async {
       var tapped = false;
 
       await tester.pumpWidget(
@@ -784,7 +862,7 @@ void main() {
             body: NotificationRow(
               title: 'Event starts tomorrow',
               time: '2h',
-              body: 'Sundowner 5K meets at Carter Road Jetty.',
+              body: 'Sundowner 5K meets at the harbour steps.',
               unread: true,
               onTap: () => tapped = true,
             ),
@@ -792,28 +870,49 @@ void main() {
         ),
       );
 
-      final field = tester.widget<CatchField>(find.byType(CatchField));
-      expect(field.title, 'Event starts tomorrow');
-      expect(field.body, 'Sundowner 5K meets at Carter Road Jetty.');
-      expect(field.emphasis, CatchFieldEmphasis.title);
-      expect(field.onTap, isNotNull);
-      expect(find.byIcon(CatchIcons.disclosure), findsNothing);
-
-      expect(find.text('2H'), findsOneWidget);
-      final titleRect = tester.getRect(find.text('Event starts tomorrow'));
-      final bodyRect = tester.getRect(
-        find.text('Sundowner 5K meets at Carter Road Jetty.'),
-      );
-      final timeRect = tester.getRect(find.text('2H'));
+      final row = tester.widget<CatchIndexRow>(find.byType(CatchIndexRow));
+      expect(row.title, 'Event starts tomorrow');
+      expect(row.body, 'Sundowner 5K meets at the harbour steps.');
+      expect(row.value, '2h');
+      expect(row.icon, CatchIcons.notifications);
+      expect(row.iconTone, CatchIndexRowTone.neutral);
+      expect(row.emphasis, CatchIndexRowEmphasis.unread);
+      expect(row.onTap, isNotNull);
+      expect(find.byType(CatchField), findsNothing);
+      expect(find.text('Event starts tomorrow'), findsOneWidget);
       expect(
-        timeRect.center.dy,
-        closeTo((titleRect.top + bodyRect.bottom) / 2, 0.5),
+        find.text('Sundowner 5K meets at the harbour steps.'),
+        findsOneWidget,
       );
 
-      await tester.tap(find.text('2H'));
+      await tester.tap(find.text('Event starts tomorrow'));
       await tester.pump();
 
       expect(tapped, isTrue);
+    });
+
+    testWidgets('read rows without a body stay regular and drop the body', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light,
+          home: const Scaffold(
+            body: NotificationRow(
+              type: ActivityNotificationType.eventCancelled,
+              title: 'Event cancelled',
+              body: '  ',
+            ),
+          ),
+        ),
+      );
+
+      final row = tester.widget<CatchIndexRow>(find.byType(CatchIndexRow));
+      expect(row.body, isNull);
+      expect(row.value, isNull);
+      expect(row.emphasis, CatchIndexRowEmphasis.regular);
+      expect(row.iconTone, CatchIndexRowTone.danger);
+      expect(row.onTap, isNull);
     });
 
     testWidgets('notifications screen renders grouped notification rows', (
@@ -825,7 +924,7 @@ void main() {
         id: 'today',
         uid: 'runner-1',
         title: 'Booked: Doubles ladder + drinks',
-        body: 'Sun 22 Jun · 9:00 AM · Versova Padel, Court 2.',
+        body: 'Sun 22 Jun · 9:00 AM · Lantern Lane courts, Court 2.',
         createdAt: now,
       );
       final yesterday = _activityNotification(
@@ -872,86 +971,142 @@ void main() {
       await _pumpDashboardUi(tester);
 
       expect(find.text('Activity'), findsOneWidget);
-      expect(find.text('TODAY', findRichText: true), findsOneWidget);
+      expect(_sectionTitle('Today'), findsOneWidget);
       expect(find.text(today.title), findsOneWidget);
       expect(find.text(today.body), findsOneWidget);
 
-      await tester.scrollUntilVisible(
-        find.text('YESTERDAY', findRichText: true),
-        120,
-      );
-      expect(find.text('YESTERDAY', findRichText: true), findsOneWidget);
+      await tester.scrollUntilVisible(find.text(yesterday.title), 120);
+      expect(_sectionTitle('Yesterday'), findsOneWidget);
       expect(find.text(yesterday.title), findsOneWidget);
 
-      await tester.scrollUntilVisible(
-        find.text('THIS WEEK', findRichText: true),
-        120,
-      );
-      expect(find.text('THIS WEEK', findRichText: true), findsOneWidget);
+      await tester.scrollUntilVisible(find.text(thisWeek.title), 120);
+      expect(_sectionTitle('This week'), findsOneWidget);
       expect(find.text(thisWeek.title), findsOneWidget);
-      expect(find.byType(NotificationRow), findsWidgets);
+      expect(find.byType(NotificationRow), findsNWidgets(3));
       expect(find.text('Upcoming events'), findsNothing);
       expect(find.text('Recent updates'), findsNothing);
       expect(find.text('Catch'), findsNothing);
 
-      final todayField = find
-          .ancestor(
-            of: find.text(today.title),
-            matching: find.byType(CatchField),
-          )
-          .first;
-      final fieldRect = tester.getRect(todayField);
-      final leadingIcon = find
-          .descendant(of: todayField, matching: find.byType(Icon))
-          .first;
-      final viewWidth =
-          tester.view.physicalSize.width / tester.view.devicePixelRatio;
-      final availableWidth = viewWidth - CatchSpacing.screenPx * 2;
-      final laneWidth = availableWidth < CatchLayout.maxContentWidth
-          ? availableWidth
-          : CatchLayout.maxContentWidth;
-      final laneInset =
-          CatchSpacing.screenPx + (availableWidth - laneWidth) / 2;
-      expect(fieldRect.left, laneInset);
-      expect(fieldRect.right, viewWidth - laneInset);
-      expect(tester.getRect(leadingIcon).left, fieldRect.left);
+      final rows = tester
+          .widgetList<NotificationRow>(find.byType(NotificationRow))
+          .toList();
+      expect(rows.map((row) => row.title), [
+        today.title,
+        yesterday.title,
+        thisWeek.title,
+      ]);
+      expect(rows.map((row) => row.unread), [true, false, false]);
+      expect(rows.map((row) => row.type), [
+        ActivityNotificationType.match,
+        ActivityNotificationType.waitlistPromotion,
+        ActivityNotificationType.eventUpdated,
+      ]);
     });
   });
 
   _dashboardFullHomeShellTests();
 }
 
-class _DashboardFullTestShell extends ConsumerWidget {
-  const _DashboardFullTestShell({
-    required this.user,
-    required this.signedUpEvents,
-    required this.followedOrganizerIds,
-  });
+/// A section title, whether the section sets it in capitals or not.
+Finder _sectionTitle(String title) => find.byWidgetPredicate((widget) {
+  final text = switch (widget) {
+    Text(:final data?) => data,
+    Text(:final textSpan?) => textSpan.toPlainText(),
+    _ => null,
+  };
+  return text != null && text.toLowerCase() == title.toLowerCase();
+});
 
-  final UserProfile user;
-  final List<Event> signedUpEvents;
-  final List<String> followedOrganizerIds;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final now = ref.watch(dashboardNowProvider);
-    final viewModel = ref.watch(
-      dashboardFullViewModelProvider(
-        signedUpEvents: guestEventCardsOf(signedUpEvents),
-        user: user,
-        uid: user.uid,
-        followedOrganizerIds: followedOrganizerIds,
-      ),
+Override _analyticsOverride(RecordingAnalyticsReporter reporter) =>
+    appAnalyticsProvider.overrideWithValue(
+      AppAnalytics(reporter: reporter, shouldCollect: true),
     );
 
-    return DashboardHomeScreen(
-      header: DashboardHomeHeaderModel.full(user: user, now: now),
-      dashboardSliver: DashboardFullSliverBody(
-        viewModel: viewModel,
-        user: user,
+/// Everything a signed-in Home reads, with [signedUp] booked and nothing
+/// else unless given.
+List<Override> _homeOverrides(
+  UserProfile user, {
+  List<Event> signedUp = const [],
+  AsyncValue<List<GuestEventCard>> attended = const AsyncData(
+    <GuestEventCard>[],
+  ),
+  AsyncValue<List<Review>> reviews = const AsyncData<List<Review>>([]),
+  List<String> followedOrganizerIds = const [],
+  AsyncValue<List<ExploreEventRecommendationCandidate>> recommendations =
+      noRecommendationCandidates,
+  List<ActivityNotification> notifications = const [],
+}) {
+  return [
+    watchUserProfileProvider.overrideWith((ref) => Stream.value(user)),
+    uidProvider.overrideWithValue(AsyncData<String?>(user.uid)),
+    membershipsOverride(user, followedOrganizerIds) as Override,
+    activityNotificationsOverride(user, notifications) as Override,
+    watchSignedUpEventCardsProvider(
+      user.uid,
+    ).overrideWithValue(AsyncData(guestEventCardsOf(signedUp))),
+    watchAttendedEventCardsProvider(user.uid).overrideWithValue(attended),
+    watchReviewsByUserProvider(user.uid).overrideWithValue(reviews),
+    if (followedOrganizerIds.isNotEmpty)
+      exploreRecommendedEventsProvider(
+        recommendationsQueryFor(user.uid, [...followedOrganizerIds]..sort()),
+      ).overrideWithValue(recommendations),
+    organizersRepositoryProvider.overrideWith(
+      (ref) =>
+          organizer_test.FakeOrganizersRepository()
+            ..organizersById['club-1'] = buildOrganizer(),
+    ),
+  ];
+}
+
+/// Home with stand-in screens for everywhere it navigates to.
+GoRouter _homeRouter() {
+  Widget stub(String label) => Scaffold(body: Text('route: $label'));
+  return GoRouter(
+    initialLocation: Routes.dashboardScreen.path,
+    routes: [
+      GoRoute(
+        path: Routes.dashboardScreen.path,
+        name: Routes.dashboardScreen.name,
+        builder: (_, _) => const DashboardScreen(),
       ),
-    );
-  }
+      GoRoute(
+        path: Routes.exploreScreen.path,
+        builder: (_, _) => stub('explore'),
+      ),
+      GoRoute(
+        path: Routes.notificationsScreen.path,
+        name: Routes.notificationsScreen.name,
+        builder: (_, _) => stub('notifications'),
+      ),
+      GoRoute(
+        path: Routes.profileScreen.path,
+        builder: (_, _) => stub('profile'),
+      ),
+      GoRoute(
+        path: Routes.dashboardEventDetailScreen.path,
+        name: Routes.dashboardEventDetailScreen.name,
+        builder: (_, state) => stub(
+          'booking ${state.pathParameters['organizerId']}/'
+          '${state.pathParameters['eventId']}',
+        ),
+      ),
+      GoRoute(
+        path: Routes.eventDetailScreen.path,
+        name: Routes.eventDetailScreen.name,
+        builder: (_, state) => stub('event ${state.pathParameters['eventId']}'),
+      ),
+      GoRoute(
+        path: Routes.eventChatScreen.path,
+        name: Routes.eventChatScreen.name,
+        builder: (_, state) => stub('chat ${state.pathParameters['eventId']}'),
+      ),
+      GoRoute(
+        path: Routes.eventRecapScreen.path,
+        name: Routes.eventRecapScreen.name,
+        builder: (_, state) => stub('recap ${state.pathParameters['eventId']}'),
+      ),
+    ],
+  );
 }
 
 class _FakeEventCheckInLocationService implements EventCheckInLocationService {
@@ -1022,43 +1177,24 @@ Future<void> _pumpDashboardUi(WidgetTester tester) async {
   await pumpFeatureUi(tester);
 }
 
-Finder _runFocusCardSurface(String title) {
-  return find.ancestor(
-    of: find.text(title),
-    matching: find.byType(CatchLegacySurface),
-  );
-}
-
-List _dashboardHostOverrides(
+/// Hosted organizers and events, so a test can prove Home leaves host tools
+/// out even when the guest hosts.
+List<Override> _dashboardHostOverrides(
   UserProfile user, {
   String hostedOrganizerId = 'club-host',
   List<Event> hostedEvents = const [],
-  bool includeWeeklyActivity = true,
-  AsyncValue<WeeklyActivitySnapshot>? weeklyActivity,
 }) {
   final hostedOrganizers = hostedEvents.isEmpty
       ? const <Organizer>[]
       : [buildOrganizer(id: hostedOrganizerId, hostUserId: user.uid)];
 
   return [
-    organizersRepositoryProvider.overrideWith(
-      (ref) => organizer_test.FakeOrganizersRepository()
-        ..organizersById['club-1'] = buildOrganizer()
-        ..organizersById[hostedOrganizerId] = buildOrganizer(
-          id: hostedOrganizerId,
-          hostUserId: user.uid,
-        ),
-    ),
     watchOrganizersHostedByProvider(
       user.uid,
     ).overrideWithValue(AsyncData(hostedOrganizers)),
     watchOrganizersOwnedByProvider(
       user.uid,
     ).overrideWithValue(const AsyncData<List<Organizer>>([])),
-    if (includeWeeklyActivity)
-      weeklyActivityProvider.overrideWithValue(
-        weeklyActivity ?? emptyWeeklyActivitySnapshot(),
-      ),
     if (hostedEvents.isNotEmpty)
       watchEventsForOrganizerProvider(
         hostedOrganizerId,

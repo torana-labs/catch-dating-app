@@ -107,32 +107,6 @@ Widget dashboardActivitySectionSkeletonReview(BuildContext context) {
   );
 }
 
-@widgetbook.UseCase(
-  name: 'Row skeleton states',
-  type: NotificationRowSkeleton,
-  path: '[P1 product surfaces]/Dashboard activity',
-)
-Widget dashboardNotificationRowSkeletonReview(BuildContext context) {
-  return const WidgetbookPageCatalogFrame(
-    title: 'NotificationRowSkeleton',
-    contractId: 'dashboard.activity.notification_row_skeleton',
-    children: [
-      WidgetbookPageStateCard(
-        label: 'first row',
-        child: WidgetbookDashboardPrimitiveFrame(
-          child: NotificationRowSkeleton(divider: false),
-        ),
-      ),
-      WidgetbookPageStateCard(
-        label: 'divided row',
-        child: WidgetbookDashboardPrimitiveFrame(
-          child: NotificationRowSkeleton(divider: true),
-        ),
-      ),
-    ],
-  );
-}
-
 List<NotificationDayGroup> _notificationDayGroups() {
   return [
     NotificationDayGroup(
@@ -188,7 +162,7 @@ Widget activityScreenSkeletonStates(BuildContext context) {
     children: [
       WidgetbookPageStateCard(
         label: 'route loading',
-        child: SizedBox(height: 520, child: ActivityScreenSkeleton()),
+        child: WidgetbookDashboardDeviceFrame(child: ActivityScreenSkeleton()),
       ),
     ],
   );
