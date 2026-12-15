@@ -380,6 +380,7 @@ import 'entries/host_staff_departures_phone.dart';
 import 'entries/host_staff_door_phone.dart';
 import 'entries/match_chat_context.dart';
 import 'entries/member_event_discovery.dart';
+import 'entries/you_forms.dart';
 import 'screen_capture_entry.dart';
 import 'shared/app_role_capture.dart';
 import 'shared/capture_fixtures.dart';
@@ -6757,6 +6758,7 @@ final marketingScreenCaptures = <String, ScreenCaptureEntry Function()>{
 };
 
 final screenCaptureCatalog = <ScreenCaptureEntry>[
+  ...youFormsCaptures,
   ScreenCaptureEntry(
     id: 'host_programme_phone',
     routeIds: const <String>['hostProgramWorkspaceScreen'],
