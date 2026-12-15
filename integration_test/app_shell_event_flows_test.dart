@@ -57,7 +57,7 @@ void main() {
 
     expect(paymentRepository.bookFreeEventCalled, isTrue);
     expect(paymentRepository.bookedFreeEventId, run.id);
-    expect(find.text('BOOKING CONFIRMED'), findsOneWidget);
+    expect(find.text('Booking confirmed'), findsOneWidget);
     expect(find.text("You're in."), findsOneWidget);
   });
 
@@ -124,7 +124,7 @@ void main() {
       expect(paymentRepository.processPaymentCalled, isTrue);
       expect(paymentRepository.lastProcessPaymentCall?.eventId, run.id);
       expect(paymentRepository.lastProcessPaymentCall?.currencyCode, 'USD');
-      expect(find.text('BOOKING CONFIRMED'), findsOneWidget);
+      expect(find.text('Booking confirmed'), findsOneWidget);
       expect(find.text('Payment ID'), findsOneWidget);
       expect(find.text('pay_integration_123'), findsOneWidget);
       expect(find.byKey(PaymentConfirmationKeys.backHome), findsOneWidget);
