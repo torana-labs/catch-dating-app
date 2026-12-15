@@ -45,7 +45,6 @@ function captureLabelFixture(t, {table} = {}) {
     ? repositorySnapshot.readText(captureSourcesPath, {required: true})
       .replaceAll("/tmp/catch-", `${root}/legacy/catch-`)
     : JSON.stringify(table));
-  assert.match(step.run, /Path\(os\.environ\['CAPTURE_SOURCES'\]\)/u);
   const command = step.run;
   const output = path.join(root, "output");
   const write = (relative, bytes = "synthetic pixels") => {
@@ -85,13 +84,19 @@ test("synthetic capture retention preserves nested themes and existing flat sour
     "event-chat/directory-loaded.png",
     "form-profile-question/account-forms-light-1.0.png",
   ]);
+  // The labels come from the table, which screen moves rewrite; this test
+  // names groups and file prefixes, never test paths.
+  const table = JSON.parse(repositorySnapshot.readText(captureSourcesPath, {required: true}));
+  const group = (id) => table.groups.find((candidate) => candidate.group === id);
+  const prefixed = (id, prefix) => group(id).prefixSources
+    .find((rule) => rule.prefixes.includes(prefix)).sourceTest;
+  const expected = {
+    "audience-response-catalog": group("audience-response-catalog").sourceTest,
+    "event-chat": prefixed("event-chat", "directory-"),
+    "form-profile-question": prefixed("form-profile-question", "account-"),
+  };
   for (const entry of manifest.captures) {
-    const expectedSource = entry.path.startsWith("audience-response-")
-      ? "test/ui_captures/response_detail_preview_test.dart"
-      : entry.path.startsWith("form-profile-")
-        ? "test/user_profile/form_profile_account_widget_test.dart"
-        : "test/chats/event_chat_directory_widget_test.dart";
-    assert.equal(entry.sourceTest, expectedSource);
+    assert.equal(entry.sourceTest, expected[entry.path.split("/")[0]]);
     assert.equal(entry.sha256, createHash("sha256")
       .update(fs.readFileSync(path.join(fixture.output, entry.path))).digest("hex"));
   }
@@ -102,7 +107,8 @@ test("the capture labeler reads its source table from the repository file", () =
     .flatMap((job) => job.steps ?? [])
     .filter((entry) => entry.name === "Label synthetic RSVP widget captures");
   assert.equal(steps.length, 1);
-  assert.equal(steps[0].env.CAPTURE_SOURCES, captureSourcesPath);
+  assert.equal(steps[0].env.CAPTURE_SOURCES, undefined);
+  assert.ok(steps[0].run.includes(`os.environ.get('CAPTURE_SOURCES', '${captureSourcesPath}')`));
   const table = JSON.parse(repositorySnapshot.readText(captureSourcesPath, {required: true}));
   for (const entry of table.groups) {
     assert.ok(repositorySnapshot.readText(entry.sourceTest), `${entry.group}: ${entry.sourceTest} is not tracked`);

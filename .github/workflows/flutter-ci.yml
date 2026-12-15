@@ -373,7 +373,6 @@ jobs:
         env:
           CAPTURE_OUTPUT_DIR: ${{ runner.temp }}/rsvp-widget-captures
           CAPTURE_SHARD_INDEX: ${{ matrix.shard_index }}
-          CAPTURE_SOURCES: tool/ci/synthetic_capture_sources.json
         run: |
           python3 - <<'PY'
           import hashlib
@@ -383,7 +382,7 @@ jobs:
           import shutil
 
           # Test paths live in a repository file so a screen move can rewrite them.
-          table = json.loads(Path(os.environ['CAPTURE_SOURCES']).read_text())
+          table = json.loads(Path(os.environ.get('CAPTURE_SOURCES', 'tool/ci/synthetic_capture_sources.json')).read_text())
           sources = {entry['group']: entry for entry in table['groups']}
           output = Path(os.environ['CAPTURE_OUTPUT_DIR'])
           captures = []
