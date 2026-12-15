@@ -73,6 +73,7 @@ const _newRootPatterns = <String>[
   r'lib/event_success/presentation/host_live/',
   r'lib/event_success/presentation/event_success_setup_body\.dart',
   r'lib/event_success/presentation/event_success_room_setup_section\.dart',
+  r'lib/event_success/presentation/event_assistance_',
 ];
 
 final _newRoot = RegExp('^(?:${_newRootPatterns.join('|')})');

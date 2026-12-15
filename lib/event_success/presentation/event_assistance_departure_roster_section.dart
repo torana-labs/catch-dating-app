@@ -35,22 +35,21 @@ class _EventAssistanceDepartureRosterSectionState
         )
         .toList();
     final page = min(_page, max(0, (matches.length - 1) ~/ 12));
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      mainAxisSize: MainAxisSize.min,
+    return CatchStack(
+      gap: CatchStackGap.g8,
       children: [
-        CatchLegacyText(
+        CatchText(
           l10n.eventAssistanceDepartureRosterBody,
-          variant: CatchLegacyTextVariant.supporting,
+          variant: CatchTextVariant.bodySmall,
+          tone: CatchTextTone.secondary,
         ),
-        gapH8,
-        CatchLegacyText(
+        CatchText(
           l10n.eventAssistanceDepartureSelected(
             count: widget.selectedIds.length,
           ),
-          variant: CatchLegacyTextVariant.supporting,
+          variant: CatchTextVariant.titleRow,
+          numeric: true,
         ),
-        gapH8,
         CatchSearchField.expanded(
           copy: catchSearchFieldCopy(l10n),
           value: _search,
@@ -62,13 +61,12 @@ class _EventAssistanceDepartureRosterSectionState
             _page = 0;
           }),
         ),
-        if (matches.isEmpty) ...[
-          gapH8,
-          CatchLegacyText(
+        if (matches.isEmpty)
+          CatchText(
             l10n.eventAssistanceDepartureNoGuests,
-            variant: CatchLegacyTextVariant.supporting,
+            variant: CatchTextVariant.bodySmall,
+            tone: CatchTextTone.secondary,
           ),
-        ],
         if (matches.isNotEmpty)
           CatchSection.containedRows(
             children: [
@@ -80,7 +78,7 @@ class _EventAssistanceDepartureRosterSectionState
                   states: widget.selectedIds.contains(guest.id)
                       ? const {WidgetState.selected}
                       : const {},
-                  leading: Icon(
+                  leading: CatchIcon(
                     widget.selectedIds.contains(guest.id)
                         ? CatchIcons.checkCircle
                         : CatchIcons.circle,
@@ -95,9 +93,10 @@ class _EventAssistanceDepartureRosterSectionState
             ],
           ),
         if (matches.length > 12)
-          Wrap(
-            spacing: CatchSpacing.s2,
-            runSpacing: CatchSpacing.s2,
+          CatchStack(
+            direction: CatchStackDirection.row,
+            gap: CatchStackGap.g8,
+            wrap: true,
             children: [
               CatchButton(
                 label: l10n.eventAssistanceDeparturePreviousPeople,

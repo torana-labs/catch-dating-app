@@ -5,7 +5,6 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
-import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/material.dart';
 
@@ -139,53 +138,58 @@ class _EventAssistanceCheckpointSectionState
           (m) => m.accountedFor && !selected.contains(m.attendeeId),
         ) ??
         false;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+    return CatchStack(
+      gap: CatchStackGap.g16,
       children: [
-        CatchLegacyText(
-          widget.contextMessage,
-          variant: CatchLegacyTextVariant.supporting,
-        ),
-        gapH8,
-        CatchLegacyText(
-          l10n.eventAssistanceCheckpointDeparture(
-            number: widget.progressRevision,
-          ),
-          variant: CatchLegacyTextVariant.supporting,
+        CatchStack(
+          gap: CatchStackGap.g8,
+          children: [
+            CatchText(
+              widget.contextMessage,
+              variant: CatchTextVariant.bodySmall,
+              tone: CatchTextTone.secondary,
+            ),
+            CatchText(
+              l10n.eventAssistanceCheckpointDeparture(
+                number: widget.progressRevision,
+              ),
+              variant: CatchTextVariant.bodySmall,
+              tone: CatchTextTone.secondary,
+            ),
+          ],
         ),
         if (roster != null) ...[
-          gapH12,
-          CatchLegacyText(roster.label, variant: CatchLegacyTextVariant.titleL),
-          gapH8,
-          CatchLegacyText(
-            l10n.eventAssistanceCheckpointBody,
-            variant: CatchLegacyTextVariant.supporting,
+          CatchStack(
+            gap: CatchStackGap.g8,
+            children: [
+              CatchText(roster.label, variant: CatchTextVariant.titleBar),
+              CatchText(
+                l10n.eventAssistanceCheckpointBody,
+                variant: CatchTextVariant.bodySmall,
+                tone: CatchTextTone.secondary,
+              ),
+              CatchText(
+                l10n.eventAssistanceCheckpointSelected(
+                  count: selected.length,
+                  total: roster.members.length,
+                ),
+                variant: CatchTextVariant.titleRow,
+                numeric: true,
+              ),
+              if (roster.members.isEmpty)
+                CatchText(
+                  l10n.eventAssistanceCheckpointEmptyRoster,
+                  variant: CatchTextVariant.bodySmall,
+                  tone: CatchTextTone.secondary,
+                ),
+              if (widget.requestMessage case final message?)
+                CatchText(
+                  message,
+                  variant: CatchTextVariant.bodySmall,
+                  tone: CatchTextTone.secondary,
+                ),
+            ],
           ),
-          gapH12,
-          CatchLegacyText(
-            l10n.eventAssistanceCheckpointSelected(
-              count: selected.length,
-              total: roster.members.length,
-            ),
-            variant: CatchLegacyTextVariant.titleS,
-            color: CatchTokens.of(context).ink,
-          ),
-          if (roster.members.isEmpty) ...[
-            gapH8,
-            CatchLegacyText(
-              l10n.eventAssistanceCheckpointEmptyRoster,
-              variant: CatchLegacyTextVariant.supporting,
-            ),
-          ],
-          if (widget.requestMessage case final message?) ...[
-            gapH8,
-            CatchLegacyText(
-              message,
-              variant: CatchLegacyTextVariant.supporting,
-            ),
-          ],
-          gapH12,
           if (roster.members.isNotEmpty)
             EventAssistanceCheckpointRosterSection(
               members: roster.members,
@@ -194,123 +198,134 @@ class _EventAssistanceCheckpointSectionState
               enabled: ready,
               onChanged: (next) => setState(() => _selected = next),
             ),
-          if (correction && ready) ...[
-            gapH12,
-            CatchFieldLanes.single(
-              child: CatchField.input(
-                key: const ValueKey('checkpoint.correction'),
-                copy: catchFieldCopy(l10n),
-                title: l10n.eventAssistanceCheckpointCorrection,
-                contract: CatchContractConstraints
-                    .recordEventAssistanceCheckpointCallablePayloadCommandPayloadCorrectionReason,
-                controller: _reason,
-                minLines: 2,
-                maxLines: 4,
-                onChanged: (_) => setState(() {}),
-              ),
-            ),
-            gapH8,
-            CatchLegacyText(
-              l10n.eventAssistanceCheckpointCorrectionBody,
-              variant: CatchLegacyTextVariant.supporting,
-            ),
-          ] else if (widget.phase != EventAssistanceCheckpointPhase.saved &&
-              widget.submittedObservation?.correctionReason != null) ...[
-            gapH8,
-            CatchLegacyText(
+          if (correction && ready)
+            CatchStack(
+              gap: CatchStackGap.g8,
+              children: [
+                CatchFieldLanes.single(
+                  child: CatchField.input(
+                    key: const ValueKey('checkpoint.correction'),
+                    copy: catchFieldCopy(l10n),
+                    title: l10n.eventAssistanceCheckpointCorrection,
+                    contract: CatchContractConstraints
+                        .recordEventAssistanceCheckpointCallablePayloadCommandPayloadCorrectionReason,
+                    controller: _reason,
+                    minLines: 2,
+                    maxLines: 4,
+                    onChanged: (_) => setState(() {}),
+                  ),
+                ),
+                CatchText(
+                  l10n.eventAssistanceCheckpointCorrectionBody,
+                  variant: CatchTextVariant.bodySmall,
+                  tone: CatchTextTone.secondary,
+                ),
+              ],
+            )
+          else if (widget.phase != EventAssistanceCheckpointPhase.saved &&
+              widget.submittedObservation?.correctionReason != null)
+            CatchText(
               widget.submittedObservation!.correctionReason!,
-              variant: CatchLegacyTextVariant.supporting,
+              variant: CatchTextVariant.bodySmall,
+              tone: CatchTextTone.secondary,
+            ),
+        ] else if (available is AssistanceCheckpointUnavailable)
+          CatchNotice.inline(
+            tone: CatchNoticeTone.neutral,
+            body: switch (available.reason) {
+              AssistanceCheckpointUnavailableReason.rosterNotRecorded =>
+                l10n.eventAssistanceCheckpointNoRoster,
+              AssistanceCheckpointUnavailableReason.destinationNotRecorded =>
+                l10n.eventAssistanceCheckpointNoDestination,
+              AssistanceCheckpointUnavailableReason.notCheckpoint =>
+                l10n.eventAssistanceCheckpointNotApplicable,
+              AssistanceCheckpointUnavailableReason.differentCheckpoint ||
+              AssistanceCheckpointUnavailableReason.setupChanged =>
+                l10n.eventAssistanceCheckpointSetupChanged,
+            },
+          ),
+        if (widget.phase != EventAssistanceCheckpointPhase.ready)
+          CatchNotice.inline(
+            tone: switch (widget.phase) {
+              EventAssistanceCheckpointPhase.saved => CatchNoticeTone.success,
+              EventAssistanceCheckpointPhase.retryRequired ||
+              EventAssistanceCheckpointPhase.refreshRequired =>
+                CatchNoticeTone.warning,
+              EventAssistanceCheckpointPhase.unavailable =>
+                CatchNoticeTone.neutral,
+              EventAssistanceCheckpointPhase.submitting ||
+              EventAssistanceCheckpointPhase.ready => CatchNoticeTone.status,
+            },
+            body: switch (widget.phase) {
+              EventAssistanceCheckpointPhase.submitting =>
+                l10n.eventAssistanceCheckpointSaving,
+              EventAssistanceCheckpointPhase.retryRequired =>
+                l10n.eventAssistanceCheckpointUnconfirmed,
+              EventAssistanceCheckpointPhase.refreshRequired =>
+                l10n.eventAssistanceCheckpointChanged,
+              EventAssistanceCheckpointPhase.saved =>
+                l10n.eventAssistanceCheckpointSaved,
+              EventAssistanceCheckpointPhase.unavailable =>
+                l10n.eventAssistanceCheckpointReadOnly,
+              EventAssistanceCheckpointPhase.ready => '',
+            },
+          ),
+        if (widget.error != null) CatchLocalizedErrorBanner(widget.error!),
+        CatchStack(
+          gap: CatchStackGap.g8,
+          children: [
+            if (ready)
+              CatchButton(
+                key: const ValueKey('checkpoint.confirm'),
+                label: l10n.eventAssistanceCheckpointSave,
+                fullWidth: true,
+                onPressed:
+                    correction &&
+                        (_reason.text.trim().isEmpty ||
+                            _reason.text.trim().length > 500)
+                    ? null
+                    : () => widget.onConfirm(
+                        AssistanceCheckpointObservation(
+                          _selected,
+                          correctionReason: correction ? _reason.text : null,
+                        ),
+                      ),
+              ),
+            if (widget.phase == EventAssistanceCheckpointPhase.retryRequired)
+              CatchButton(
+                label: l10n.eventAssistanceCheckpointRetry,
+                fullWidth: true,
+                onPressed: widget.onRetry,
+              ),
+            if (widget.phase ==
+                    EventAssistanceCheckpointPhase.refreshRequired ||
+                widget.phase == EventAssistanceCheckpointPhase.unavailable ||
+                widget.phase == EventAssistanceCheckpointPhase.ready)
+              CatchButton(
+                label: l10n.eventAssistanceCheckpointReload,
+                variant: CatchButtonVariant.quiet,
+                onPressed: widget.onReload,
+              ),
+            if (widget.requestMessage != null &&
+                widget.onManageRequest != null &&
+                (widget.phase == EventAssistanceCheckpointPhase.ready ||
+                    widget.phase == EventAssistanceCheckpointPhase.saved ||
+                    widget.phase ==
+                        EventAssistanceCheckpointPhase.refreshRequired))
+              CatchButton(
+                key: const ValueKey('checkpoint.manageRequest'),
+                label: l10n.eventAssistanceCheckpointRequestManage,
+                variant: CatchButtonVariant.secondary,
+                fullWidth: true,
+                onPressed: widget.onManageRequest,
+              ),
+            CatchButton(
+              label: l10n.eventAssistanceVisitDone,
+              variant: CatchButtonVariant.quiet,
+              status: busy ? CatchButtonStatus.loading : CatchButtonStatus.idle,
+              onPressed: busy ? null : widget.onDone,
             ),
           ],
-        ] else if (available is AssistanceCheckpointUnavailable) ...[
-          gapH12,
-          CatchLegacyText(switch (available.reason) {
-            AssistanceCheckpointUnavailableReason.rosterNotRecorded =>
-              l10n.eventAssistanceCheckpointNoRoster,
-            AssistanceCheckpointUnavailableReason.destinationNotRecorded =>
-              l10n.eventAssistanceCheckpointNoDestination,
-            AssistanceCheckpointUnavailableReason.notCheckpoint =>
-              l10n.eventAssistanceCheckpointNotApplicable,
-            AssistanceCheckpointUnavailableReason.differentCheckpoint ||
-            AssistanceCheckpointUnavailableReason.setupChanged =>
-              l10n.eventAssistanceCheckpointSetupChanged,
-          }, variant: CatchLegacyTextVariant.supporting),
-        ],
-        if (widget.phase != EventAssistanceCheckpointPhase.ready) ...[
-          gapH12,
-          CatchLegacyText(switch (widget.phase) {
-            EventAssistanceCheckpointPhase.submitting =>
-              l10n.eventAssistanceCheckpointSaving,
-            EventAssistanceCheckpointPhase.retryRequired =>
-              l10n.eventAssistanceCheckpointUnconfirmed,
-            EventAssistanceCheckpointPhase.refreshRequired =>
-              l10n.eventAssistanceCheckpointChanged,
-            EventAssistanceCheckpointPhase.saved =>
-              l10n.eventAssistanceCheckpointSaved,
-            EventAssistanceCheckpointPhase.unavailable =>
-              l10n.eventAssistanceCheckpointReadOnly,
-            EventAssistanceCheckpointPhase.ready => '',
-          }, variant: CatchLegacyTextVariant.supporting),
-        ],
-        if (widget.error != null) ...[
-          gapH12,
-          CatchLocalizedErrorBanner(widget.error!),
-        ],
-        if (ready) ...[
-          gapH16,
-          CatchButton(
-            key: const ValueKey('checkpoint.confirm'),
-            label: l10n.eventAssistanceCheckpointSave,
-            onPressed:
-                correction &&
-                    (_reason.text.trim().isEmpty ||
-                        _reason.text.trim().length > 500)
-                ? null
-                : () => widget.onConfirm(
-                    AssistanceCheckpointObservation(
-                      _selected,
-                      correctionReason: correction ? _reason.text : null,
-                    ),
-                  ),
-          ),
-        ],
-        if (widget.phase == EventAssistanceCheckpointPhase.retryRequired) ...[
-          gapH12,
-          CatchButton(
-            label: l10n.eventAssistanceCheckpointRetry,
-            onPressed: widget.onRetry,
-          ),
-        ],
-        if (widget.phase == EventAssistanceCheckpointPhase.refreshRequired ||
-            widget.phase == EventAssistanceCheckpointPhase.unavailable ||
-            widget.phase == EventAssistanceCheckpointPhase.ready) ...[
-          gapH8,
-          CatchButton(
-            label: l10n.eventAssistanceCheckpointReload,
-            variant: CatchButtonVariant.quiet,
-            onPressed: widget.onReload,
-          ),
-        ],
-        if (widget.requestMessage != null &&
-            widget.onManageRequest != null &&
-            (widget.phase == EventAssistanceCheckpointPhase.ready ||
-                widget.phase == EventAssistanceCheckpointPhase.saved ||
-                widget.phase ==
-                    EventAssistanceCheckpointPhase.refreshRequired)) ...[
-          gapH8,
-          CatchButton(
-            key: const ValueKey('checkpoint.manageRequest'),
-            label: l10n.eventAssistanceCheckpointRequestManage,
-            variant: CatchButtonVariant.secondary,
-            onPressed: widget.onManageRequest,
-          ),
-        ],
-        gapH8,
-        CatchButton(
-          label: l10n.eventAssistanceVisitDone,
-          variant: CatchButtonVariant.quiet,
-          status: busy ? CatchButtonStatus.loading : CatchButtonStatus.idle,
-          onPressed: busy ? null : widget.onDone,
         ),
       ],
     );
