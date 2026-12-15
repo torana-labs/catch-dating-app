@@ -36,26 +36,30 @@ class MapPreview extends StatelessWidget {
   Widget build(BuildContext context) {
     final coordinate = this.coordinate;
     if (coordinate == null || !enableNetworkTiles) {
-      // Without tiles (offline, previews, captures) the viewport keeps its
-      // shape and names the place instead.
-      return CatchSurface(
-        padding: CatchSurfacePadding.md,
-        semanticLabel: fallbackLabel,
+      final t = CatchTokens.of(context);
+      return CatchLegacySurface(
+        duration: Duration.zero,
+        radius: CatchRadius.none,
+        backgroundColor: t.bg,
         child: Center(
-          child: CatchStack(
-            gap: CatchStackGap.g6,
-            align: CatchStackAlign.center,
-            children: [
-              CatchIcon(CatchIcons.map, size: CatchIconSize.lg),
-              if (fallbackLabel.trim().isNotEmpty)
-                CatchText(
-                  fallbackLabel,
-                  variant: CatchTextVariant.bodySmall,
-                  tone: CatchTextTone.tertiary,
-                  align: TextAlign.center,
-                  maxLines: 2,
-                ),
-            ],
+          child: Padding(
+            padding: CatchInsets.content,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(CatchIcons.map, color: t.ink3, size: CatchIconSize.lg),
+                if (fallbackLabel.trim().isNotEmpty) ...[
+                  gapH6,
+                  CatchLegacyText(
+                    fallbackLabel,
+                    maxLines: 2,
+                    textAlign: TextAlign.center,
+                    variant: CatchLegacyTextVariant.supporting,
+                    color: t.ink3,
+                  ),
+                ],
+              ],
+            ),
           ),
         ),
       );

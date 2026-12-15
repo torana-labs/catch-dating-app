@@ -2,6 +2,7 @@ import 'package:catch_dating_app/contexts/events/domain/event.dart';
 import 'package:catch_dating_app/contexts/reviews/domain/review.dart';
 import 'package:catch_dating_app/pages/event/event_page_state.dart';
 import 'package:catch_dating_app/pages/event/location/map_preview.dart';
+import 'package:catch_dating_app/pages/reviews/review_keys.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -24,7 +25,8 @@ class EventHeroImage extends StatelessWidget {
       final poster = CatchEventCard(
         title: state.title,
         format: state.format,
-        formatLabel: state.kicker,
+        // The intro under the hero carries the kicker; a poster cannot
+        // shrink a long one.
         when: state.when.note,
         place: state.where.value,
       );
@@ -421,6 +423,7 @@ class EventPageReviewsSection extends StatelessWidget {
         ),
         if (writeLabel != null)
           CatchButton(
+            key: ReviewKeys.writeReviewButton,
             label: writeLabel,
             variant: CatchButtonVariant.secondary,
             fullWidth: true,

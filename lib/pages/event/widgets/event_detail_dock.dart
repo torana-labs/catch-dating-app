@@ -695,7 +695,13 @@ class EventDockStatusText extends StatelessWidget {
       align: CatchStackAlign.center,
       children: [
         CatchIcon(icon, size: CatchIconSize.md),
-        CatchText(label, variant: CatchTextVariant.titleRow),
+        Flexible(
+          child: CatchText(
+            label,
+            variant: CatchTextVariant.titleRow,
+            maxLines: 2,
+          ),
+        ),
       ],
     );
   }

@@ -191,10 +191,13 @@ void main() {
     await tester.scrollUntilVisible(
       find.byKey(ReviewKeys.writeReviewButton),
       300,
-      scrollable: find.descendant(
-        of: find.byKey(const ValueKey('event_detail.scroll_view')),
-        matching: find.byType(Scrollable),
-      ),
+      // The page's own scroll view; the strips inside it scroll sideways.
+      scrollable: find
+          .descendant(
+            of: find.byKey(const ValueKey('event_detail.scroll_view')),
+            matching: find.byType(Scrollable),
+          )
+          .first,
     );
     await pumpAppShellFrames(tester);
     await tester.tap(find.byKey(ReviewKeys.writeReviewButton));
