@@ -3226,6 +3226,10 @@ service cloud.firestore {
       allow read, write: if false;
     }
 
+    match /eventShareIntents/{intentId} {
+      allow read, write: if false;
+    }
+
     match /eventInviteAttributions/{attributionId} {
       allow read, write: if false;
     }

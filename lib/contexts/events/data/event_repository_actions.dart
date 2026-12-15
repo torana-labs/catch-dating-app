@@ -284,6 +284,31 @@ mixin EventRepositoryActions {
     ),
   );
 
+  Future<void> recordShareIntent({
+    required String eventId,
+    required String inviteLinkId,
+    required String surface,
+    String? creativeId,
+    String? channelHint,
+  }) => withBackendErrorContext(
+    () => _functions
+        .httpsCallable('recordEventShareIntent')
+        .call(
+          RecordEventShareIntentCallableRequest(
+            eventId: eventId,
+            inviteLinkId: inviteLinkId,
+            surface: surface,
+            creativeId: creativeId,
+            channelHint: channelHint,
+          ).toJson(),
+        ),
+    context: const BackendErrorContext(
+      service: BackendService.functions,
+      action: 'record event share intent',
+      resource: 'eventShareIntents',
+    ),
+  );
+
   Future<void> disableInviteLink({
     required String eventId,
     required String inviteLinkId,
