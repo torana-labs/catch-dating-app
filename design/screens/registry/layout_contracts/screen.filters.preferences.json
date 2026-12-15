@@ -7,10 +7,10 @@
       "file": "lib/swipes/presentation/filters_screen.dart",
       "symbol": "_FiltersScreenState",
       "family": "pushed-route",
-      "expression": "CatchRouteScaffold",
+      "expression": "CatchScreen",
       "bodyGeometry": "standard",
       "topEdge": "route-chrome"
     }
   ],
-  "reason": "Catches filters are a conventional pushed settings route."
+  "reason": "Filters is a pushed settings route drawn as a CatchScreen with a tool top bar and a Cancel and Apply dock."
 }

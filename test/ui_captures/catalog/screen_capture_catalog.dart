@@ -216,7 +216,6 @@ import 'package:catch_dating_app/swipes/presentation/event_recap_screen.dart';
 import 'package:catch_dating_app/swipes/presentation/event_recap_view_model.dart';
 import 'package:catch_dating_app/swipes/presentation/filters_controller.dart';
 import 'package:catch_dating_app/swipes/presentation/filters_screen.dart';
-import 'package:catch_dating_app/swipes/presentation/swipe_keys.dart';
 import 'package:catch_dating_app/swipes/shared/profile_surface/profile_body.dart';
 import 'package:catch_dating_app/swipes/shared/profile_surface/profile_view.dart';
 import 'package:catch_dating_app/user_profile/presentation/profile_edit_screen.dart';
@@ -1056,31 +1055,36 @@ class _FiltersBodyCapture extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = CatchTokens.of(context);
-    return Scaffold(
-      backgroundColor: t.bg,
-      appBar: CatchLegacyTopBar.route(
-        title: 'Filters',
-        leading: CatchIconAction.toolbar(
-          icon: CatchIcons.close,
-          tooltip: 'Close filters',
-          onPressed: _noopFiltersTap,
-        ),
-        actions: [
-          CatchButton.text(
-            key: SwipeKeys.resetFiltersButton,
+    return CatchRoot(
+      child: CatchScreen(
+        topBar: CatchTopBar(
+          variant: CatchTopBarVariant.tool,
+          kicker: 'Who you see after an event',
+          title: 'Filters',
+          back: const CatchTopBarBack(close: true, label: 'Close filters'),
+          action: CatchTopBarAction(
             label: 'Reset',
             onPressed: saving ? null : _noopFiltersTap,
           ),
-        ],
-      ),
-      body: FiltersBody(
-        ageRange: ageRange,
-        interestedIn: interestedIn,
-        saving: saving,
-        onAgeRangeChanged: _ignoreFiltersRange,
-        onGenderToggled: _ignoreFiltersGender,
-        onApply: saving ? null : _noopFiltersTap,
+        ),
+        dock: CatchDock(
+          secondary: CatchDockAction(
+            label: 'Cancel',
+            onPressed: saving ? null : _noopFiltersTap,
+          ),
+          primary: CatchDockAction(
+            label: 'Apply filters',
+            onPressed: saving ? null : _noopFiltersTap,
+            loading: saving,
+          ),
+        ),
+        body: FiltersBody(
+          ageRange: ageRange,
+          interestedIn: interestedIn,
+          saving: saving,
+          onAgeRangeChanged: _ignoreFiltersRange,
+          onGenderToggled: _ignoreFiltersGender,
+        ),
       ),
     );
   }

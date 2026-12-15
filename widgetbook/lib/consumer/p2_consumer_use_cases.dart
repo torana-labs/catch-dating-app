@@ -263,22 +263,36 @@ class _FiltersBodyFrame extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = CatchTokens.of(context);
-    return Scaffold(
-      backgroundColor: t.bg,
-      appBar: CatchLegacyTopBar.route(
-        title: 'Filters',
-        actions: [
-          CatchButton.text(label: 'Reset', onPressed: saving ? null : _noopTap),
-        ],
-      ),
-      body: FiltersBody(
-        ageRange: ageRange,
-        interestedIn: interestedIn,
-        saving: saving,
-        onAgeRangeChanged: _ignoreRange,
-        onGenderToggled: _ignoreGender,
-        onApply: _noopTap,
+    return CatchRoot(
+      child: CatchScreen(
+        topBar: CatchTopBar(
+          variant: CatchTopBarVariant.tool,
+          kicker: 'Who you see after an event',
+          title: 'Filters',
+          back: const CatchTopBarBack(close: true, label: 'Close filters'),
+          action: CatchTopBarAction(
+            label: 'Reset',
+            onPressed: saving ? null : _noopTap,
+          ),
+        ),
+        dock: CatchDock(
+          secondary: CatchDockAction(
+            label: 'Cancel',
+            onPressed: saving ? null : _noopTap,
+          ),
+          primary: CatchDockAction(
+            label: 'Apply filters',
+            onPressed: saving ? null : _noopTap,
+            loading: saving,
+          ),
+        ),
+        body: FiltersBody(
+          ageRange: ageRange,
+          interestedIn: interestedIn,
+          saving: saving,
+          onAgeRangeChanged: _ignoreRange,
+          onGenderToggled: _ignoreGender,
+        ),
       ),
     );
   }
