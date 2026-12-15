@@ -233,17 +233,13 @@ class CatchIndexRow extends StatelessWidget {
     return MediaQuery.textScalerOf(context).scale(size) * (style.height ?? 1);
   }
 
-  /// The height of a lead the row knows the size of: an avatar, the date or
-  /// icon tile, or the marker dot. Null for a time, a rank or any other
-  /// leading widget.
-  double? _leadExtent(BuildContext context) {
+  /// The height of a lead of known size (an avatar or a tile), or null.
+  double? _leadExtent() {
     final leading = this.leading;
     if (leading != null) return leading is CatchAvatar ? leading.size : null;
     if (time != null) return null;
     if (date != null) return CatchSpacing.s16;
-    if (icon != null) return GeneratedCatchSizeTokens.avatarMd;
-    if (marker != null) return CatchSpacing.micro10;
-    return null;
+    return icon != null ? GeneratedCatchSizeTokens.avatarMd : null;
   }
 
   @override
@@ -447,15 +443,12 @@ class CatchIndexRow extends StatelessWidget {
             children: [timeText, main],
           )
         : timeText ?? main;
-    // The lead sits on the title's first line, however many lines the copy
-    // takes: a lead shorter than that line centres on it, a taller one (an
-    // avatar or a tile) meets the title's top. On a timeline this also keeps
-    // every step's line meeting its marker.
+    // The lead sits on the title's first line: a shorter lead centres on it,
+    // a taller one meets the title's top, so a timeline meets its markers.
     final joinsNext = CatchTimelineStepScope.joinsNextOf(context);
     final onTimeline = joinsNext != null;
     final titleLineHeight = _titleLineHeight(context);
-    // A rank is display text a little taller than the title, on rows of one
-    // line: it centres against the copy as it always has.
+    // A rank, display text on rows of one line, centres against the copy.
     final rankLead =
         leading == null &&
         time == null &&
@@ -474,10 +467,8 @@ class CatchIndexRow extends StatelessWidget {
               child: markerLead,
             ),
           );
-    // Copy shorter than a lead the row knows the height of centres against
-    // it, so a one-line row beside an avatar, a tile or a rank reads as
-    // before.
-    final leadExtent = _leadExtent(context);
+    // Copy shorter than a lead of known height centres against it.
+    final leadExtent = _leadExtent();
     final leadCopy = leadExtent == null || leadExtent <= titleLineHeight
         ? copy
         : ConstrainedBox(
