@@ -30,6 +30,46 @@
     {"id": "insights", "owns": "Reports, stats and the alerts that need a host's attention."}
   ],
   "legacy": [
+    {"path": "test/hosts/forms/forms_fixtures.dart", "layer": "app", "moveTo": "packages/catch_test_support/lib/hosts/forms/forms_fixtures.dart", "group": "test-support-r2b"},
+
+    {"path": "test/hosts/live/formats/formats_fixtures.dart", "layer": "app", "moveTo": "packages/catch_test_support/lib/hosts/live/formats_fixtures.dart", "group": "test-support-r2b"},
+
+    {"path": "test/event_success/event_assistance_deliveries_fixtures.dart", "layer": "app", "moveTo": "packages/catch_test_support/lib/event_success/event_assistance_deliveries_fixtures.dart", "group": "test-support-r2b"},
+
+    {"path": "test/hosts/programmes/planner/planner_board_fixtures.dart", "layer": "app", "moveTo": "packages/catch_test_support/lib/hosts/programmes/planner_board_fixtures.dart", "group": "test-support-r2b"},
+
+    {"path": "test/hosts/programmes/planner/planner_fixtures.dart", "layer": "app", "moveTo": "packages/catch_test_support/lib/hosts/programmes/planner_fixtures.dart", "group": "test-support-r2b"},
+
+    {"path": "test/hosts/programmes/planner/planner_storage_fixtures.dart", "layer": "app", "moveTo": "packages/catch_test_support/lib/hosts/programmes/planner_storage_fixtures.dart", "group": "test-support-r2b"},
+
+    {"path": "test/hosts/programmes/planner/planner_whatsapp_fixtures.dart", "layer": "app", "moveTo": "packages/catch_test_support/lib/hosts/programmes/planner_whatsapp_fixtures.dart", "group": "test-support-r2b"},
+
+    {"path": "test/hosts/programmes/staff/staff_fixtures.dart", "layer": "app", "moveTo": "packages/catch_test_support/lib/hosts/programmes/staff_fixtures.dart", "group": "test-support-r2b"},
+
+    {"path": "test/hosts/programmes/staff/staff_live_fixtures.dart", "layer": "app", "moveTo": "packages/catch_test_support/lib/hosts/programmes/staff_live_fixtures.dart", "group": "test-support-r2b"},
+
+    {"path": "test/hosts/events/events_fixtures.dart", "layer": "app", "moveTo": "packages/catch_test_support/lib/hosts/events/events_fixtures.dart", "group": "test-support-r2b"},
+
+    {"path": "test/hosts/forms/forms_captures.dart", "layer": "app", "moveTo": "packages/catch_test_support/lib/hosts/forms/forms_captures.dart", "group": "test-support-r2b"},
+
+    {"path": "test/hosts/live/formats/formats_captures.dart", "layer": "app", "moveTo": "packages/catch_test_support/lib/hosts/live/formats_captures.dart", "group": "test-support-r2b"},
+
+    {"path": "test/hosts/live/live_fixtures.dart", "layer": "app", "moveTo": "packages/catch_test_support/lib/hosts/live/live_fixtures.dart", "group": "test-support-r2b"},
+
+    {"path": "test/hosts/organizer/organizer_fixtures.dart", "layer": "app", "moveTo": "packages/catch_test_support/lib/hosts/organizer/organizer_fixtures.dart", "group": "test-support-r2b"},
+
+    {"path": "test/hosts/onboarding/onboarding_fixtures.dart", "layer": "app", "moveTo": "packages/catch_test_support/lib/hosts/onboarding/onboarding_fixtures.dart", "group": "test-support-r2b"},
+
+    {"path": "test/hosts/people/people_captures.dart", "layer": "app", "moveTo": "packages/catch_test_support/lib/hosts/people/people_captures.dart", "group": "test-support-r2b"},
+
+    {"path": "test/hosts/people/people_fixtures.dart", "layer": "app", "moveTo": "packages/catch_test_support/lib/hosts/people/people_fixtures.dart", "group": "test-support-r2b"},
+
+    {"path": "test/hosts/programmes/planner/planner_captures.dart", "layer": "app", "moveTo": "packages/catch_test_support/lib/hosts/programmes/planner_captures.dart", "group": "test-support-r2b"},
+
+    {"path": "test/hosts/programmes/staff/staff_captures.dart", "layer": "app", "moveTo": "packages/catch_test_support/lib/hosts/programmes/staff_captures.dart", "group": "test-support-r2b"},
+
+    {"path": "test/event_success/event_assistance_cases_fixtures.dart", "layer": "app", "moveTo": "packages/catch_test_support/lib/event_success/event_assistance_cases_fixtures.dart", "group": "test-support-r2b"},
+
     {"path": "lib/dashboard/", "layer": "app"},
 
     {"path": "lib/event_success/event_success_companion_launcher.dart", "layer": "app"},
