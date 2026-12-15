@@ -1,7 +1,6 @@
 import 'package:catch_dating_app/event_success/presentation/event_success_progress_status.dart';
 import 'package:catch_dating_app/event_success/presentation/reveal/event_success_countdown_stepper.dart';
 import 'package:catch_platform/theme/app_theme.dart';
-import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -50,11 +49,11 @@ void main() {
     expect(find.byIcon(CatchIcons.success), findsOneWidget);
     expect(find.byIcon(Icons.pan_tool_alt_outlined), findsNothing);
 
-    final icons = tester.widgetList<Icon>(find.byType(Icon)).toList();
-    expect(icons.map((icon) => icon.color), [
-      CatchTokens.light.success,
-      CatchTokens.light.gold,
-      CatchTokens.light.ink3,
+    final badges = tester.widgetList<CatchBadge>(find.byType(CatchBadge));
+    expect(badges.map((badge) => (badge.tone, badge.emphasis)), [
+      (CatchBadgeTone.success, CatchBadgeEmphasis.soft),
+      (CatchBadgeTone.gold, CatchBadgeEmphasis.solid),
+      (CatchBadgeTone.neutral, CatchBadgeEmphasis.outline),
     ]);
   });
 }

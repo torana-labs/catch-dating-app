@@ -45,7 +45,7 @@ test("a host channel link stores the link and its secret with every counter at z
     tokenHash: inviteLinkTokenHash(created.inviteToken), contractVersion: 2, linkKind: "hostChannel",
     ownerContactId: null, ownerUid: null, intendedRecipientContactId: null, campaignId: "launch-week",
     issuanceChannel: "hostApp", destinationKind: "catchEvent", tokenVersion: 2, attributionWindowEndsAt: null,
-    openCount: 0, likelyHumanOpenCount: 0, verifiedRegistrationCount: 0,
+    openCount: 0, likelyHumanOpenCount: 0, shareIntentCount: 0, verifiedRegistrationCount: 0,
     referredRegistrationCount: 0, referredCheckedInCount: 0, requestCount: 0, confirmedCount: 0, paidCount: 0,
     checkedInCount: 0, disabledAt: null,
     createdAt: SERVER_TIME, updatedAt: SERVER_TIME,

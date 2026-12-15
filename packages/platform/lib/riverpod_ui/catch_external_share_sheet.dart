@@ -13,7 +13,7 @@ import 'package:flutter/rendering.dart';
 
 /// UI adapter for the app's Riverpod-backed external share controller.
 ///
-/// Owns PNG capture, platform sharing and localized errors.
+/// Owns PNG capture, platform sharing, attribution and localized errors.
 class CatchExternalShareSheet extends StatefulWidget {
   const CatchExternalShareSheet({
     super.key,
@@ -24,6 +24,7 @@ class CatchExternalShareSheet extends StatefulWidget {
     required this.footnote,
     this.subject,
     this.text,
+    this.onShareIntent,
     this.maxWidth = CatchLayout.richShareCardWidth,
     this.pixelRatio = CatchLayout.richShareCardPixelRatio,
   });
@@ -35,6 +36,7 @@ class CatchExternalShareSheet extends StatefulWidget {
   final String footnote;
   final String? subject;
   final String? text;
+  final Future<void> Function()? onShareIntent;
   final double maxWidth;
   final double pixelRatio;
 
@@ -64,6 +66,9 @@ class _CatchExternalShareSheetState extends State<CatchExternalShareSheet> {
         key: _captureKey,
         pixelRatio: widget.pixelRatio,
       );
+      if (widget.onShareIntent case final onShareIntent?) {
+        unawaited(_recordShareIntent(onShareIntent));
+      }
       await widget.share.sharePngFile(
         pngBytes: bytes,
         fileName: widget.fileName,
@@ -79,6 +84,14 @@ class _CatchExternalShareSheetState extends State<CatchExternalShareSheet> {
       );
     } finally {
       if (mounted) setState(() => _sharing = false);
+    }
+  }
+
+  Future<void> _recordShareIntent(Future<void> Function() callback) async {
+    try {
+      await callback();
+    } on Object {
+      // Attribution telemetry must never delay or prevent platform sharing.
     }
   }
 

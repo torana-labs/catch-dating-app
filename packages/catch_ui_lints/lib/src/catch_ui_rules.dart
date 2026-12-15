@@ -24,7 +24,6 @@ part 'catch_ui_text_rules.dart';
 
 const _eventDetailPathFragments = <String>[
   '/lib/events/presentation/widgets/event_detail_',
-  '/lib/pages/event/widgets/event_photo_header.dart',
 ];
 
 // Shared test support (pump helpers, golden support, design fixtures) is test
@@ -710,12 +709,6 @@ class CatchUiLayoutRules extends MultiAnalysisRule {
         path.contains('/lib/routing/shell/') ||
         path.contains('/presentation/');
   }
-
-  bool _isRawChromeExceptionPath(String path) {
-    return path.endsWith(
-      '/lib/pages/event/widgets/event_detail_hero_top_bar.dart',
-    );
-  }
 }
 
 class _CatchUiLayoutVisitor extends SimpleAstVisitor<void> {
@@ -732,7 +725,6 @@ class _CatchUiLayoutVisitor extends SimpleAstVisitor<void> {
     required this.isUiSystemScannerPath,
     required this.isZeroDrawingPath,
     required this.keepsFirstScanDebt,
-    required this.allowRawControlConstructors,
   }) : _lineStarts = _computeLineStarts(source);
 
   final CatchUiLayoutRules rule;
@@ -747,7 +739,6 @@ class _CatchUiLayoutVisitor extends SimpleAstVisitor<void> {
   final bool isUiSystemScannerPath;
   final bool isZeroDrawingPath;
   final bool keepsFirstScanDebt;
-  final bool allowRawControlConstructors;
   final List<int> _lineStarts;
   Set<String> _locallyShadowedTokenNames = const <String>{};
   final Set<String> _watchedProviderVariables = <String>{};
@@ -789,8 +780,7 @@ class _CatchUiLayoutVisitor extends SimpleAstVisitor<void> {
         // Keep one boundary diagnostic where an existing rule already fires.
         // Share their resolved names so aliases receive the same delegation.
         final typeName = _constructorTypeName(drawing);
-        if (!allowRawControlConstructors &&
-            catchRawControlConstructors.contains(typeName)) {
+        if (catchRawControlConstructors.contains(typeName)) {
           continue;
         }
         if (typeName == 'Image' &&
@@ -1065,8 +1055,7 @@ class _CatchUiLayoutVisitor extends SimpleAstVisitor<void> {
       );
     }
 
-    if (!allowRawControlConstructors &&
-        catchRawControlConstructors.contains(typeName)) {
+    if (catchRawControlConstructors.contains(typeName)) {
       _reportAtNode(
         node,
         CatchUiLayoutRules.noRawMaterialControl,

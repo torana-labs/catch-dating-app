@@ -12,6 +12,7 @@ import 'package:catch_dating_app/pages/account/settings_controller.dart';
 import 'package:catch_dating_app/safety/presentation/settings_account_state.dart';
 import 'package:catch_dating_app/safety/presentation/settings_screen.dart';
 import 'package:catch_platform/device/external_links.dart';
+import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_test_support/design_fixtures/utility_surface_fixtures.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -27,11 +28,11 @@ import 'fixtures.dart';
 import 'preview.dart';
 
 @widgetbook.UseCase(
-  name: 'Contained people with unblock actions',
-  type: BlockedAccountsSection,
+  name: 'Privacy rows and blocked accounts',
+  type: SettingsPrivacySection,
   path: '[P3 utility surfaces]/Settings',
 )
-Widget blockedAccountsSectionStates(BuildContext context) =>
+Widget settingsPrivacySectionStates(BuildContext context) =>
     settingsScreenStates(context);
 
 @widgetbook.UseCase(
@@ -52,12 +53,12 @@ Widget settingsProfileAnswersSectionStates(BuildContext context) =>
 
 @widgetbook.UseCase(
   name: 'Account profile states',
-  type: AccountProfileSection,
+  type: SettingsAccountSection,
   path: '[P3 utility surfaces]/Settings',
 )
-Widget accountProfileSectionStates(BuildContext context) {
+Widget settingsAccountSectionStates(BuildContext context) {
   return WidgetbookPageCatalogFrame(
-    title: 'AccountProfileSection',
+    title: 'SettingsAccountSection',
     contractId: 'screen.settings.account_profile',
     children: [
       for (final (label, profile) in [
@@ -97,15 +98,97 @@ Widget accountProfileSectionStates(BuildContext context) {
       ])
         WidgetbookPageStateCard(
           label: label,
-          child: AccountProfileSection(
-            profile: profile,
-            onRetry: () {},
-            onReviewForms: () {},
+          child: CatchRoot(
+            child: SettingsAccountSection(
+              profile: profile,
+              onRetryProfile: () {},
+              onReviewForms: () {},
+              onPayments: () {},
+              onReviews: () {},
+              onLaunchAccess: () {},
+              onHostApp: () {},
+            ),
           ),
         ),
     ],
   );
 }
+
+@widgetbook.UseCase(
+  name: 'Help, sign out and delete',
+  type: SettingsHelpSection,
+  path: '[P3 utility surfaces]/Settings',
+)
+Widget settingsHelpSectionStates(BuildContext context) {
+  return WidgetbookPageCatalogFrame(
+    title: 'SettingsHelpSection',
+    contractId: 'screen.settings.account',
+    children: [
+      for (final (label, signingOut, termsPending) in [
+        ('rest', false, false),
+        ('opening terms', false, true),
+        ('signing out', true, false),
+      ])
+        WidgetbookPageStateCard(
+          label: label,
+          child: CatchRoot(
+            child: SettingsHelpSection(
+              onHelp: () {},
+              onTerms: () {},
+              onPrivacyPolicy: () {},
+              onSignOut: signingOut ? null : () {},
+              onDeleteAccount: signingOut ? null : () {},
+              signingOut: signingOut,
+              termsPending: termsPending,
+            ),
+          ),
+        ),
+    ],
+  );
+}
+
+@widgetbook.UseCase(
+  name: 'On, off and locked',
+  type: SettingsSwitchRow,
+  path: '[P3 utility surfaces]/Settings',
+)
+Widget settingsSwitchRowStates(BuildContext context) {
+  return WidgetbookPageCatalogFrame(
+    title: 'SettingsSwitchRow',
+    contractId: 'screen.settings.account',
+    children: [
+      for (final (label, value, locked, note) in [
+        ('on', true, false, null),
+        ('off with a note', false, false, 'Who sees you and where'),
+        ('locked while saving', true, true, null),
+      ])
+        WidgetbookPageStateCard(
+          label: label,
+          child: CatchRoot(
+            child: SettingsSwitchRow(
+              switchKey: ValueKey<String>('switch-$label'),
+              contract: CatchContractConstraints
+                  .updateUserProfilePatchPrefsWeeklyDigest,
+              title: 'Email updates',
+              note: note,
+              value: value,
+              onChanged: locked ? null : (_) {},
+            ),
+          ),
+        ),
+    ],
+  );
+}
+
+@widgetbook.UseCase(
+  name: 'Blocked accounts loading',
+  type: BlockedAccountsSkeleton,
+  path: '[P3 utility surfaces]/Settings',
+)
+Widget blockedAccountsSkeletonPreview(BuildContext context) =>
+    const WidgetbookContentFrame(
+      child: CatchRoot(child: BlockedAccountsSkeleton()),
+    );
 
 @widgetbook.UseCase(
   name: 'Screen states',

@@ -15,7 +15,6 @@ import 'package:catch_dating_app/contexts/profiles/domain/user_profile.dart';
 import 'package:catch_dating_app/pages/event/event_detail_route_transition.dart';
 import 'package:catch_dating_app/pages/event/event_detail_screen.dart';
 import 'package:catch_dating_app/pages/event/event_detail_view_model.dart';
-import 'package:catch_dating_app/pages/event/widgets/event_hype_avatar_row.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
@@ -215,10 +214,6 @@ class _RouteFrame extends StatelessWidget {
   Widget build(BuildContext context) {
     final model = value.asData?.value;
     final uid = model?.isAuthenticated == true ? model?.userProfile?.uid : null;
-    final avatarQuery = EventHypeAvatarQuery(
-      eventId: widgetbookEvent.id,
-      limit: 7,
-    );
 
     return WidgetbookEventDeviceFrame(
       child: WidgetbookFixtureScope(
@@ -272,9 +267,6 @@ class _RouteFrame extends StatelessWidget {
           watchEventParticipationRosterProvider(
             widgetbookEvent.id,
           ).overrideWith((ref) => Stream.value(widgetbookEventsRoster())),
-          eventHypeAvatarsProvider(
-            avatarQuery,
-          ).overrideWith((ref) async => widgetbookEventsAvatarItems),
           watchEventSuccessPlanProvider(
             widgetbookEvent.id,
           ).overrideWith((ref) => Stream.value(null)),

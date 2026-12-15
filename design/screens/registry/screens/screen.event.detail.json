@@ -6,10 +6,10 @@
     "reason": "The host adaptive tab shell owns root scaffold and navigation chrome."
   },
   "topBar": {
-    "role": "media-hero",
-    "expression": "SliverAppBar",
-    "owner": "registered media-hero",
-    "reason": "The registered collapsing media hero owns route chrome."
+    "role": "compact",
+    "expression": "CatchTopBar",
+    "owner": "EventDetailScreen",
+    "reason": "A subject top bar over the bleed photo on phones and a tool bar from medium, with back, save, add to calendar and share (RbAppEvent, RbAppEventDesktop)."
   },
   "statePolicy": {
     "requiredStates": [
@@ -66,7 +66,7 @@
         "symbol": "eventDetailViewModel"
       },
       {
-        "file": "lib/pages/event/widgets/event_detail_body.dart",
+        "file": "lib/pages/event/event_detail_body.dart",
         "symbol": "EventDetailBody"
       },
       {
@@ -258,7 +258,7 @@
       "id": "loading",
       "kind": "loading",
       "status": "captured",
-      "source": "AsyncLoading from eventDetailViewModelProvider renders _EventDetailLoadingScreen, a content-shaped event-detail skeleton; credible initialEvent fallback data renders EventDetailBody instead.",
+      "source": "AsyncLoading from eventDetailViewModelProvider renders EventDetailLoadingBody, a content-shaped skeleton inside the same CatchScreen; credible initialEvent fallback data renders EventDetailBody instead.",
       "tests": [
         "test/events/event_detail_widgets_test.dart"
       ],
@@ -328,8 +328,7 @@
         "event_detail_member_ticket"
       ],
       "previewIds": [
-        "EventDetailHeroTopBar/Catalog states",
-        "EventDetailTicketStubRow/Catalog states",
+        "EventDetailBody/Full page",
         "EventDetailScreen/Screen states"
       ],
       "tests": [
@@ -346,7 +345,7 @@
         "event_detail_member_spotlight"
       ],
       "previewIds": [
-        "EventDetailHeroTopBar/Catalog states",
+        "EventDetailBody/Full page",
         "EventDetailScreen/Screen states"
       ],
       "tests": [
@@ -360,7 +359,7 @@
       "status": "captured",
       "source": "Unauthenticated users see event body with guest booking CTA and locked who-is-going context.",
       "previewIds": [
-        "EventDetailSocialSection/Social states",
+        "EventDetailBody/Full page",
         "EventBookingDock/BookingDock states",
         "EventDetailScreen/Screen states"
       ],
@@ -529,335 +528,258 @@
           "EventHero"
         ],
         "flutter": {
-          "file": "lib/pages/event/widgets/event_detail_hero_top_bar.dart",
-          "symbol": "EventDetailHeroTopBar"
+          "file": "lib/pages/event/widgets/event_page_section.dart",
+          "symbol": "EventHeroImage"
         },
         "currentOwner": "EventDetailBody",
-        "targetOwner": "registered Event Detail hero section with view data and user intents",
+        "targetOwner": "EventDetailBody",
         "dependencies": [
-          "catch.icon_button",
-          "catch.surface"
+          "catch.network_image"
         ],
         "states": [
-          "default",
-          "saved",
-          "save_pending",
-          "calendar_available",
-          "ticket",
-          "spotlight_dark"
+          "photo",
+          "no_photo",
+          "framed"
         ],
         "previewIds": [
-          "EventDetailHeroTopBar/Catalog states"
+          "EventDetailBody/Full page"
         ],
-        "migration": "Register the hero section/component contract, move save/calendar visibility into an adapter view model, keep saved/calendar fallback feedback on the shared Catch snackbar helper, and add Widgetbook states for saved, pending, ticket, and dark variants."
+        "migration": "The event photo, full bleed on compact and framed in the reading lane from medium up."
       },
       {
-        "id": "section.event.ticket_stub",
-        "name": "Ticket fact band",
+        "id": "section.event.intro",
+        "name": "Title and facts",
         "status": "implemented_local",
-        "layer": "compound",
+        "layer": "section",
         "claudeComponents": [
           "TicketStub"
         ],
         "flutter": {
-          "file": "lib/pages/event/widgets/event_detail_fact_list.dart",
-          "symbol": "EventDetailTicketStubRow"
+          "file": "lib/pages/event/widgets/event_page_section.dart",
+          "symbol": "EventIntroSection"
         },
         "currentOwner": "EventDetailBody",
-        "targetOwner": "registered ticket-stub compound",
+        "targetOwner": "EventDetailBody",
         "dependencies": [
-          "catch.surface"
+          "catch.text",
+          "catch.surface",
+          "catch.stack"
         ],
         "states": [
-          "band",
-          "card",
-          "two_cells",
-          "three_cells",
-          "long_location"
+          "default",
+          "long_location",
+          "collapsed"
         ],
         "previewIds": [
-          "EventDetailTicketStubRow/Catalog states"
+          "EventDetailBody/Full page"
         ],
-        "migration": "Convert the component to accept explicit cells, keep the Event adapter responsible for deriving when/where/pace copy, and add Widgetbook coverage."
+        "migration": "Kicker, title and the website fact tiles: When, Where and Price, in a row from medium up and stacked below."
+      },
+      {
+        "id": "section.event.your_place",
+        "name": "Your place",
+        "status": "implemented_local",
+        "layer": "section",
+        "claudeComponents": [],
+        "flutter": {
+          "file": "lib/pages/event/widgets/event_page_section.dart",
+          "symbol": "EventYourPlaceSection"
+        },
+        "currentOwner": "EventDetailBody",
+        "targetOwner": "EventDetailBody",
+        "dependencies": [
+          "catch.section",
+          "catch.field"
+        ],
+        "states": [
+          "companion",
+          "invite",
+          "messages",
+          "empty"
+        ],
+        "previewIds": [
+          "EventDetailBody/Full page"
+        ],
+        "migration": "Shown only when the viewer has something to do here: the companion, the invite and the event messages; empty disappears."
       },
       {
         "id": "section.event.plan",
         "name": "The plan",
         "status": "implemented_local",
         "layer": "section",
-        "claudeComponents": [
-          "Section"
-        ],
+        "claudeComponents": [],
         "flutter": {
-          "file": "lib/pages/event/widgets/event_detail_overview_section.dart",
-          "symbol": "EventDetailOverviewSection"
+          "file": "lib/pages/event/widgets/event_page_section.dart",
+          "symbol": "EventPlanSection"
         },
-        "currentOwner": "EventDetailOverviewSection",
-        "targetOwner": "registered event plan section",
+        "currentOwner": "EventDetailBody",
+        "targetOwner": "EventDetailBody",
         "dependencies": [
-          "catch.surface"
+          "catch.section",
+          "catch.text"
         ],
         "states": [
-          "custom_description",
-          "fallback_description",
-          "long_description"
-        ],
-        "previewIds": [
-          "EventDetailOverviewSection/Overview states"
-        ],
-        "migration": "Split plan copy into a small section adapter so the section renders text roles and lower-level layout only."
-      },
-      {
-        "id": "section.event.click_hints",
-        "name": "Why you might click",
-        "status": "implemented_local",
-        "layer": "compound",
-        "claudeComponents": [
-          "HintList"
-        ],
-        "flutter": {
-          "file": "lib/pages/event/widgets/event_detail_fact_list.dart",
-          "symbol": "EventDetailHintList"
-        },
-        "currentOwner": "EventDetailOverviewSection",
-        "targetOwner": "registered hint-list compound plus event section wrapper",
-        "dependencies": [
-          "catch.surface"
-        ],
-        "states": [
-          "two_hints",
-          "long_hint",
+          "description",
+          "itinerary",
           "empty"
         ],
         "previewIds": [
-          "EventDetailHintList/Catalog states"
+          "EventDetailBody/Full page"
         ],
-        "migration": "Move event-derived hint copy into adapter data and let HintList accept rows plus activity tone."
+        "migration": "The description and the itinerary as one plan section, as on the website; empty disappears."
       },
       {
-        "id": "section.event.itinerary",
-        "name": "Itinerary",
-        "status": "implemented_local",
-        "layer": "compound",
-        "claudeComponents": [
-          "Itinerary"
-        ],
-        "flutter": {
-          "file": "lib/pages/event/widgets/event_detail_fact_list.dart",
-          "symbol": "EventDetailItineraryList"
-        },
-        "currentOwner": "EventDetailOverviewSection",
-        "targetOwner": "registered itinerary compound",
-        "dependencies": [
-          "catch.surface"
-        ],
-        "states": [
-          "standard",
-          "single_step",
-          "long_detail"
-        ],
-        "previewIds": [
-          "EventDetailItineraryList/Catalog states"
-        ],
-        "migration": "Convert to explicit step input, then keep event-derived default itinerary generation outside the visual component."
-      },
-      {
-        "id": "section.event.photo_proof",
-        "name": "Photo proof strip",
-        "status": "implemented_local",
-        "layer": "compound",
-        "claudeComponents": [
-          "PhotoStrip"
-        ],
-        "flutter": {
-          "file": "lib/pages/event/widgets/event_detail_fact_list.dart",
-          "symbol": "EventDetailPhotoGrid"
-        },
-        "currentOwner": "EventDetailOverviewSection",
-        "targetOwner": "registered photo-strip compound",
-        "dependencies": [
-          "catch.surface"
-        ],
-        "states": [
-          "three_photos",
-          "partial_photos",
-          "empty_hidden"
-        ],
-        "previewIds": [
-          "EventDetailPhotoGrid/Catalog states"
-        ],
-        "migration": "Accept explicit cells, caption, and data copy so the same strip can serve event, website, and social proof templates."
-      },
-      {
-        "id": "section.event.map",
+        "id": "section.event.where",
         "name": "Where",
         "status": "implemented_local",
-        "layer": "compound",
-        "claudeComponents": [
-          "MapCard"
-        ],
+        "layer": "section",
+        "claudeComponents": [],
         "flutter": {
-          "file": "lib/pages/event/widgets/event_detail_fact_list.dart",
-          "symbol": "EventDetailMapCard"
+          "file": "lib/pages/event/widgets/event_page_section.dart",
+          "symbol": "EventWhereSection"
         },
-        "currentOwner": "EventDetailOverviewSection",
-        "targetOwner": "registered map-card compound",
+        "currentOwner": "EventDetailBody",
+        "targetOwner": "EventDetailBody",
         "dependencies": [
+          "catch.section",
           "catch.surface"
         ],
         "states": [
-          "pin_ready",
-          "pin_drops_morning_of",
-          "tap_enabled",
-          "tap_disabled"
+          "map",
+          "no_coordinate",
+          "offline"
         ],
         "previewIds": [
-          "EventDetailMapCard/Catalog states"
+          "EventDetailBody/Full page"
         ],
-        "migration": "Split visual map card props from event location derivation and declare masking rules for pixel comparison."
-      },
-      {
-        "id": "section.event.mechanics",
-        "name": "How sign-ups work",
-        "status": "implemented_local",
-        "layer": "compound",
-        "claudeComponents": [
-          "MechanismList"
-        ],
-        "flutter": {
-          "file": "lib/pages/event/widgets/event_detail_fact_list.dart",
-          "symbol": "EventDetailMechanismList"
-        },
-        "currentOwner": "EventDetailOverviewSection",
-        "targetOwner": "registered mechanism-list compound",
-        "dependencies": [
-          "catch.surface"
-        ],
-        "states": [
-          "open_signup",
-          "approval",
-          "waitlist",
-          "demand_pricing"
-        ],
-        "previewIds": [
-          "EventDetailMechanismList/Catalog states"
-        ],
-        "migration": "Move mechanism row construction out of the visual list and use explicit row data plus activity tone."
+        "migration": "The meeting point, its details and the map preview; empty disappears."
       },
       {
         "id": "section.event.good_to_know",
         "name": "Good to know",
         "status": "implemented_local",
         "layer": "section",
-        "claudeComponents": [
-          "Section"
-        ],
+        "claudeComponents": [],
         "flutter": {
-          "file": "lib/pages/event/widgets/event_detail_fact_list.dart",
-          "symbol": "EventDetailGoodToKnowList"
-        },
-        "currentOwner": "EventDetailOverviewSection",
-        "targetOwner": "registered good-to-know fact-list section",
-        "dependencies": [
-          "catch.surface"
-        ],
-        "states": [
-          "requirements",
-          "expectations",
-          "booking_policy",
-          "no_requirements"
-        ],
-        "previewIds": [
-          "EventDetailOverviewSection/Overview states"
-        ],
-        "migration": "Implemented through EventDetailInformationState row data and the provider-free EventDetailGoodToKnowList."
-      },
-      {
-        "id": "section.event.hosts",
-        "name": "Your hosts",
-        "status": "implemented_local",
-        "layer": "section",
-        "claudeComponents": [
-          "HostCard"
-        ],
-        "flutter": {
-          "file": "lib/pages/event/widgets/event_detail_body.dart",
-          "symbol": "EventDetailHostsSection"
+          "file": "lib/pages/event/widgets/event_page_section.dart",
+          "symbol": "EventGoodToKnowSection"
         },
         "currentOwner": "EventDetailBody",
-        "targetOwner": "EventDetailHostsSection with CatchPersonRow.contact",
+        "targetOwner": "EventDetailBody",
         "dependencies": [
-          "catch.button",
-          "catch.surface"
+          "catch.section",
+          "catch.field"
         ],
         "states": [
-          "loaded",
-          "missing_club",
-          "message_enabled",
-          "message_disabled",
-          "verified",
-          "unverified"
+          "default",
+          "empty"
         ],
         "previewIds": [
-          "CatchPersonLayout/Contact states"
+          "EventDetailBody/Full page"
         ],
-        "migration": "Club lookup remains route-owned. The Hosted by Section contains a Field with PersonLayout identity, verified status and typed secondary actions."
+        "migration": "The policy and practical notes, as rows; empty disappears."
       },
       {
         "id": "section.event.who_is_going",
-        "name": "Who's going",
+        "name": "Who is going",
         "status": "implemented_local",
         "layer": "section",
-        "claudeComponents": [
-          "AvatarStack"
-        ],
+        "claudeComponents": [],
         "flutter": {
-          "file": "lib/pages/event/widgets/event_detail_social_section.dart",
-          "symbol": "EventDetailSocialSection"
+          "file": "lib/pages/event/widgets/event_page_section.dart",
+          "symbol": "EventGoingSection"
         },
-        "currentOwner": "EventDetailSocialSection",
-        "targetOwner": "registered attendance/social-proof section",
+        "currentOwner": "EventDetailBody",
+        "targetOwner": "EventDetailBody",
         "dependencies": [
-          "catch.surface"
+          "catch.section",
+          "catch.text"
         ],
         "states": [
-          "guest_locked",
-          "member_visible",
-          "empty",
-          "long_names"
+          "counts",
+          "people_you_know",
+          "empty"
         ],
         "previewIds": [
-          "EventDetailSocialSection/Social states"
+          "EventDetailBody/Full page"
         ],
-        "migration": "Split guest lock copy, avatar stack, and member context into explicit section states."
+        "migration": "Counts for everyone; in the app it names only people the viewer knows (#2773 tracks the source)."
+      },
+      {
+        "id": "section.event.hosts",
+        "name": "Organiser",
+        "status": "implemented_local",
+        "layer": "section",
+        "claudeComponents": [],
+        "flutter": {
+          "file": "lib/pages/event/widgets/event_page_section.dart",
+          "symbol": "EventOrganizerCard"
+        },
+        "currentOwner": "EventDetailBody",
+        "targetOwner": "EventDetailBody",
+        "dependencies": [
+          "catch.surface",
+          "catch.person_avatar"
+        ],
+        "states": [
+          "default",
+          "rated",
+          "no_photo"
+        ],
+        "previewIds": [
+          "EventDetailBody/Full page"
+        ],
+        "migration": "The organiser card with rating, linking to the organiser page."
       },
       {
         "id": "section.event.reviews",
         "name": "Reviews",
         "status": "implemented_local",
         "layer": "section",
-        "claudeComponents": [
-          "Section"
-        ],
+        "claudeComponents": [],
         "flutter": {
-          "file": "lib/pages/event/widgets/event_detail_social_section.dart",
-          "symbol": "EventDetailSocialSection"
+          "file": "lib/pages/event/widgets/event_page_section.dart",
+          "symbol": "EventPageReviewsSection"
         },
-        "currentOwner": "EventDetailSocialSection",
-        "targetOwner": "registered reviews section adapter",
+        "currentOwner": "EventDetailBody",
+        "targetOwner": "EventDetailBody",
         "dependencies": [
-          "catch.surface"
+          "catch.section"
         ],
         "states": [
-          "hidden_guest",
-          "member_before_event",
-          "attended_can_review",
-          "host"
+          "reviews",
+          "owner_response",
+          "empty"
         ],
         "previewIds": [
-          "EventReviewsSection/Review states"
+          "EventDetailBody/Full page"
         ],
-        "migration": "Make review access an explicit adapter field and avoid having the section recompute attendance rules."
+        "migration": "Recent reviews with responses; empty disappears."
+      },
+      {
+        "id": "section.event.more",
+        "name": "More from the organiser",
+        "status": "implemented_local",
+        "layer": "section",
+        "claudeComponents": [],
+        "flutter": {
+          "file": "lib/pages/event/widgets/event_page_section.dart",
+          "symbol": "EventMoreSection"
+        },
+        "currentOwner": "EventDetailBody",
+        "targetOwner": "EventDetailBody",
+        "dependencies": [
+          "catch.event_card",
+          "catch.section"
+        ],
+        "states": [
+          "events",
+          "empty"
+        ],
+        "previewIds": [
+          "EventDetailBody/Full page"
+        ],
+        "migration": "Compact event cards in a horizontal strip with a see-all link under them; empty disappears."
       },
       {
         "id": "section.event.cross_paths_consent",
@@ -892,34 +814,6 @@
         "migration": "Implemented behind a default-off flag. EventDetailScreen resolves effective local visibility, owns the caller-scoped provider and callable mutation, and passes explicit state/callbacks to the provider-free section."
       },
       {
-        "id": "section.event.companion_invite",
-        "name": "Companion and invite prompts",
-        "status": "implemented_local",
-        "layer": "section",
-        "claudeComponents": [
-          "Section"
-        ],
-        "flutter": {
-          "file": "lib/pages/event/widgets/event_detail_body.dart",
-          "symbol": "EventCompanionCard"
-        },
-        "currentOwner": "EventDetailBody",
-        "targetOwner": "registered post-booking prompt section",
-        "dependencies": [
-          "catch.button",
-          "catch.surface"
-        ],
-        "states": [
-          "hidden",
-          "companion_available",
-          "invite_loop_available"
-        ],
-        "previewIds": [
-          "EventDetailBody/Prompt states"
-        ],
-        "migration": "Event-success plan lookup and companion availability are route-owned and mapped through EventDetailCompanionState; remaining work is formal prompt-section registration and invite-loop state hardening."
-      },
-      {
         "id": "section.event.booking_dock",
         "name": "Booking dock",
         "status": "implemented_local",
@@ -949,7 +843,7 @@
           "host_hidden"
         ],
         "previewIds": [
-          "EventBookingDock/BookingDock states"
+          "EventDetailBody/Full page"
         ],
         "migration": "EventDetailDock now maps provider and mutation output through provider-free EventDetailBookingDockState, then renders the result through EventBookingDock while keeping mutation execution at the route/widget edge."
       }

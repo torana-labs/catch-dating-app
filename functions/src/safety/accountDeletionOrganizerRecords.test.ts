@@ -213,3 +213,14 @@ test("deletion erases the account's invite touches", async () => {
   assert.ok(deletes(harness, "eventInviteTouches/touch-1"));
   assert.ok(!deletes(harness, "eventInviteTouches/touch-2"));
 });
+
+test("deletion erases the account's share intents", async () => {
+  const harness = await deleteRunnerOne({
+    "eventShareIntents/intent-1": {inviteLinkId: "link-1",
+      actorUid: "runner-1"},
+    "eventShareIntents/intent-2": {inviteLinkId: "link-1",
+      actorUid: "runner-2"},
+  });
+  assert.ok(deletes(harness, "eventShareIntents/intent-1"));
+  assert.ok(!deletes(harness, "eventShareIntents/intent-2"));
+});

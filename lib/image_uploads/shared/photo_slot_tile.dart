@@ -68,18 +68,13 @@ class PhotoSlotTile extends StatelessWidget {
           url!,
           width: double.infinity,
           height: double.infinity,
-          errorBuilder: (context, error, stackTrace) => CatchLegacySurface(
-            duration: Duration.zero,
-            radius: CatchRadius.none,
-            backgroundColor: t.raised,
-            child: Center(
-              child: Icon(
-                CatchIcons.imageError,
-                size: CatchIconSize.tile,
-                color: t.ink2,
+          errorBuilder: (context, error, stackTrace) =>
+              CatchImageFallbackSurface(
+                backgroundColor: t.raised,
+                icon: CatchIcons.imageError,
+                iconColor: t.ink2,
+                iconSize: CatchIconSize.tile,
               ),
-            ),
-          ),
         ),
       );
     } else if (isPendingPhoto) {
@@ -113,130 +108,123 @@ class PhotoSlotTile extends StatelessWidget {
       child: Tooltip(
         message: label,
         excludeFromSemantics: true,
-        child: CatchLegacySurface(
+        // ignore: catch_ui_lints/catch_no_raw_surface_shell -- D18 drawing debt until this moves onto a library component (CAT-227)
+        child: ClipRRect(
           borderRadius: borderRadius,
-          tone: CatchSurfaceTone.raised,
-          clipBehavior: Clip.antiAlias,
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              content,
-              if (isLoading)
-                CatchLegacySurface(
-                  duration: Duration.zero,
-                  radius: CatchRadius.none,
-                  backgroundColor: CatchTokens.editorialBlack.withValues(
-                    alpha: CatchOpacity.photoUploadLoadingScrim,
-                  ),
-                  child: const Center(
-                    child: CatchLoadingIndicator(
-                      color: CatchTokens.editorialWhite,
+          // ignore: catch_ui_lints/catch_no_raw_surface_shell -- D18 drawing debt until this moves onto a library component (CAT-227)
+          child: ColoredBox(
+            color: t.raised,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                content,
+                if (isLoading)
+                  // ignore: catch_ui_lints/catch_no_raw_surface_shell -- D18 drawing debt until this moves onto a library component (CAT-227)
+                  ColoredBox(
+                    color: CatchTokens.editorialBlack.withValues(
+                      alpha: CatchOpacity.photoUploadLoadingScrim,
+                    ),
+                    child: const Center(
+                      child: CatchLoadingIndicator(
+                        color: CatchTokens.editorialWhite,
+                      ),
                     ),
                   ),
-                ),
-              if (showMainBadge)
-                Positioned(
-                  top: CatchSpacing.s2,
-                  left: CatchSpacing.s2,
-                  child: ExcludeSemantics(
-                    child: CatchBadge.functional(
-                      label: mainBadgeLabel,
-                      backgroundColor: t.ink,
-                      foregroundColor: t.bg,
+                if (showMainBadge)
+                  Positioned(
+                    top: CatchSpacing.s2,
+                    left: CatchSpacing.s2,
+                    child: ExcludeSemantics(
+                      child: CatchBadge.functional(
+                        label: mainBadgeLabel,
+                        backgroundColor: t.ink,
+                        foregroundColor: t.bg,
+                        borderColor: Colors.transparent,
+                      ),
+                    ),
+                  ),
+                if (!isLoading && url != null)
+                  Positioned(
+                    bottom: CatchSpacing.micro6,
+                    right: CatchSpacing.micro6,
+                    child: CatchIconTile(
+                      icon: CatchIcons.edit,
+                      iconColor: t.ink,
+                      backgroundColor: t.surface.withValues(
+                        alpha: CatchOpacity.photoSlotEditChrome,
+                      ),
+                      borderColor: t.surface.withValues(
+                        alpha: CatchOpacity.photoSlotEditChrome,
+                      ),
+                      size: CatchIconSize.row,
+                      iconSize: CatchIconSize.sm,
+                      radius: CatchRadius.pill,
+                    ),
+                  ),
+                if (!isLoading &&
+                    hasPhoto &&
+                    promptLabel != null &&
+                    promptLabel.isNotEmpty)
+                  Positioned(
+                    left: CatchSpacing.micro6,
+                    right: CatchLayout.photoSlotDeleteControlInset,
+                    bottom: CatchSpacing.micro6,
+                    child: CatchBadge(
+                      label: prompt!.displayPrompt,
+                      backgroundColor: CatchTokens.editorialBlack.withValues(
+                        alpha: CatchOpacity.photoPromptScrim,
+                      ),
+                      foregroundColor: CatchTokens.editorialWhite,
                       borderColor: Colors.transparent,
                     ),
                   ),
+                CatchSurface(
+                  block: CatchSurfaceBlock.plain,
+                  onPress: isActive && !isLoading ? onTap : null,
+                  child: const SizedBox.expand(),
                 ),
-              if (!isLoading && url != null)
-                Positioned(
-                  bottom: CatchSpacing.micro6,
-                  right: CatchSpacing.micro6,
-                  child: CatchIconTile(
-                    icon: CatchIcons.edit,
-                    iconColor: t.ink,
-                    backgroundColor: t.surface.withValues(
-                      alpha: CatchOpacity.photoSlotEditChrome,
-                    ),
-                    borderColor: t.surface.withValues(
-                      alpha: CatchOpacity.photoSlotEditChrome,
-                    ),
-                    size: CatchIconSize.row,
-                    iconSize: CatchIconSize.sm,
-                    radius: CatchRadius.pill,
-                  ),
-                ),
-              if (!isLoading &&
-                  hasPhoto &&
-                  promptLabel != null &&
-                  promptLabel.isNotEmpty)
-                Positioned(
-                  left: CatchSpacing.micro6,
-                  right: CatchLayout.photoSlotDeleteControlInset,
-                  bottom: CatchSpacing.micro6,
-                  child: CatchLegacySurface(
-                    radius: CatchRadius.sm,
-                    backgroundColor: CatchTokens.editorialBlack.withValues(
-                      alpha: CatchOpacity.photoPromptScrim,
-                    ),
-                    padding: CatchInsets.infoTileContent,
-                    child: CatchLegacyText(
-                      prompt!.displayPrompt,
-                      variant: CatchLegacyTextVariant.statusLabel,
-                      color: CatchTokens.editorialWhite,
-                      maxLines: 1,
-                    ),
-                  ),
-                ),
-              CatchLegacySurface(
-                tone: CatchSurfaceTone.transparent,
-                radius: CatchRadius.none,
-                borderRadius: borderRadius,
-                clipBehavior: Clip.antiAlias,
-                onTap: isActive && !isLoading ? onTap : null,
-                duration: Duration.zero,
-                child: const SizedBox.expand(),
-              ),
-              if (!isLoading && onDelete != null)
-                Positioned(
-                  top: CatchSpacing.s1,
-                  right: CatchSpacing.s1,
-                  child: Tooltip(
-                    message: context.l10n
-                        .imageUploadsPhotoSlotMessageDeletePhotoValue1(
-                          value1: index + 1,
+                if (!isLoading && onDelete != null)
+                  Positioned(
+                    top: CatchSpacing.s1,
+                    right: CatchSpacing.s1,
+                    child: Tooltip(
+                      message: context.l10n
+                          .imageUploadsPhotoSlotMessageDeletePhotoValue1(
+                            value1: index + 1,
+                          ),
+                      child: CatchIconAction(
+                        key: PhotoGridKeys.delete(index),
+                        variant: CatchIconActionVariant.plain,
+                        size: CatchLayout.photoSlotDeleteExtent,
+                        backgroundColor: t.surface.withValues(
+                          alpha: CatchOpacity.photoSlotDeleteChrome,
                         ),
-                    child: CatchIconAction(
-                      key: PhotoGridKeys.delete(index),
-                      variant: CatchIconActionVariant.plain,
-                      size: CatchLayout.photoSlotDeleteExtent,
-                      backgroundColor: t.surface.withValues(
-                        alpha: CatchOpacity.photoSlotDeleteChrome,
-                      ),
-                      onPressed: onDelete,
-                      child: Icon(
-                        CatchIcons.close,
-                        size: CatchIconSize.sm,
-                        color: t.ink,
+                        onPressed: onDelete,
+                        child: Icon(
+                          CatchIcons.close,
+                          size: CatchIconSize.sm,
+                          color: t.ink,
+                        ),
                       ),
                     ),
                   ),
-                ),
-              IgnorePointer(
-                // ignore: catch_ui_lints/catch_no_raw_surface_shell -- D18 drawing debt until this moves onto a library component (CAT-227)
-                child: CustomPaint(
-                  painter: _PhotoSlotBorderPainter(
-                    borderRadius: borderRadius,
-                    color: isReorderTarget ? t.primary : t.line2,
-                    width: isReorderTarget
-                        ? CatchStroke.selection - 1
-                        : hasPhoto || isPendingPhoto
-                        ? CatchStroke.hairline
-                        : CatchStroke.underline,
-                    dashed: !hasPhoto && !isPendingPhoto,
+                IgnorePointer(
+                  // ignore: catch_ui_lints/catch_no_raw_surface_shell -- D18 drawing debt until this moves onto a library component (CAT-227)
+                  child: CustomPaint(
+                    painter: _PhotoSlotBorderPainter(
+                      borderRadius: borderRadius,
+                      color: isReorderTarget ? t.primary : t.line2,
+                      width: isReorderTarget
+                          ? CatchStroke.selection - 1
+                          : hasPhoto || isPendingPhoto
+                          ? CatchStroke.hairline
+                          : CatchStroke.underline,
+                      dashed: !hasPhoto && !isPendingPhoto,
+                    ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

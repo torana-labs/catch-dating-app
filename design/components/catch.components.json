@@ -18116,11 +18116,15 @@
       "status": "active",
       "kind": "screen-contract",
       "tier": "T2",
-      "aliases": ["EventDetailScreenBody", "EventDetailContent", "EventDetailsBody"],
-      "summary": "Event Detail screen-section contract that groups the event-specific hero, ticket facts, overview primitives, host/social sections, consent-safe Cross Paths control, companion prompt, and booking dock under one Catch-owned handoff boundary.",
+      "aliases": [
+        "EventDetailScreenBody",
+        "EventDetailContent",
+        "EventDetailsBody"
+      ],
+      "summary": "Event Detail screen contract: the shared event page model (EventPageState) drawn in the website's section order (hero, intro with facts, your place, plan, where, good to know, who's going, organiser, reviews, more from them); empty sections disappear and the platform changes only the frame. The consent-safe Cross Paths control sits with your place. The booking dock fills the screen's dock slot.",
       "dart": {
         "symbol": "EventDetailBody",
-        "file": "lib/pages/event/widgets/event_detail_body.dart",
+        "file": "lib/pages/event/event_detail_body.dart",
         "constructors": [
           "EventDetailBody"
         ]
@@ -18144,70 +18148,54 @@
       "contract": {
         "props": [
           {
-            "name": "event",
+            "name": "state",
             "type": "object",
             "required": true,
-            "dartType": "Event"
+            "dartType": "EventPageState",
+            "notes": "Provider-free page model built by eventPageStateFrom; null sections are not drawn."
           },
           {
-            "name": "companionState",
-            "type": "object",
-            "required": true,
-            "dartType": "EventDetailCompanionState"
-          },
-          {
-            "name": "hostState",
-            "type": "object",
-            "required": true,
-            "dartType": "EventDetailHostState"
-          },
-          {
-            "name": "crossPathsConsentState",
-            "type": "object",
+            "name": "heroTag",
+            "type": "string",
             "required": false,
-            "dartType": "CrossPathsEventConsentSectionState",
-            "notes": "Route-resolved, fail-closed consent display state. Hidden by default."
+            "dartType": "Object?"
           },
           {
-            "name": "presentationMode",
-            "type": "enum",
+            "name": "enableMapNetworkTiles",
+            "type": "bool",
             "required": false,
-            "default": "standard",
-            "dartType": "EventDetailPresentationMode",
-            "values": [
-              "standard",
-              "ticket",
-              "spotlightDark"
-            ]
+            "default": true,
+            "dartType": "bool"
+          },
+          {
+            "name": "messages",
+            "type": "widget",
+            "required": false,
+            "dartType": "Widget?",
+            "notes": "Event chat, the consent-safe Cross Paths control and message choices under your place, for signed-in guests."
           },
           {
             "name": "callbacks",
             "type": "object",
             "required": true,
-            "notes": "Route-owned save/share/calendar/location/club/message/companion/retry/Cross Paths consent callbacks."
+            "notes": "Route-owned organiser/map/event/companion/invite/review/respond/message callbacks."
           }
         ],
         "states": [
-          "standard",
-          "ticket",
-          "spotlight-dark",
+          "full",
+          "empty-sections",
+          "loading",
           "guest",
+          "booked",
           "host-app",
-          "companion-hidden",
-          "companion-loading",
-          "companion-available",
-          "host-hidden",
-          "host-loading",
-          "host-content",
+          "no-photo",
+          "reviews",
+          "more-from-organiser",
           "cross-paths-hidden",
           "cross-paths-loading",
           "cross-paths-off",
           "cross-paths-on",
-          "cross-paths-unavailable",
-          "booking-eligible",
-          "booking-waitlist",
-          "booking-booked",
-          "booking-disabled"
+          "cross-paths-unavailable"
         ],
         "slots": [
           {
@@ -18215,24 +18203,19 @@
             "kind": "event-detail-section",
             "allowedComponents": [
               "catch.detail_media",
-              "catch.icon_button"
+              "catch.event_card"
             ]
           },
           {
-            "name": "overview",
+            "name": "sections",
             "kind": "event-detail-section-stack",
             "allowedComponents": [
               "catch.section",
-              "catch.surface"
-            ]
-          },
-          {
-            "name": "social",
-            "kind": "event-detail-social-sections",
-            "allowedComponents": [
+              "catch.surface",
+              "catch.field",
+              "catch.button",
               "catch.person_avatar",
-              "catch.section",
-              "catch.surface"
+              "catch.event_card"
             ]
           },
           {
@@ -18268,26 +18251,40 @@
           "theme.light.color.primary"
         ],
         "dartRoles": [
+          "EventPageState",
+          "EventPageFact",
+          "EventPageYourPlace",
+          "EventDockContent",
           "EventDetailPresentationMode",
-          "EventDetailSurfaceStyle",
-          "EventDetailCompanionState",
-          "EventDetailHostState",
-          "EventDetailBookingDockState",
-          "EventDetailScreenState"
+          "CrossPathsEventConsentSectionState"
         ],
         "goldens": [],
         "members": [
           {
             "id": "catch.event_detail_sections.hero",
-            "symbol": "EventDetailHeroTopBar",
-            "file": "lib/pages/event/widgets/event_detail_hero_top_bar.dart",
-            "summary": "Event detail hero section with standard, ticket, and spotlight-dark media treatments plus route-owned top actions.",
+            "symbol": "EventHeroImage",
+            "file": "lib/pages/event/widgets/event_page_section.dart",
+            "summary": "The event photo, bleed on phones and framed from medium; the format poster when there is no photo.",
+            "states": [
+              "photo",
+              "poster",
+              "framed"
+            ],
+            "governance": {
+              "conceptRole": "screen",
+              "decisionRef": "contract-kind:screen-contract"
+            }
+          },
+          {
+            "id": "catch.event_detail_sections.intro",
+            "symbol": "EventIntroSection",
+            "file": "lib/pages/event/widgets/event_page_section.dart",
+            "summary": "Kicker, title, host line and the when, where and price fact tiles, then the description.",
             "states": [
               "standard",
-              "ticket",
-              "spotlight-dark",
-              "saved",
-              "calendar-available"
+              "verified-host",
+              "rated-host",
+              "no-description"
             ],
             "governance": {
               "conceptRole": "screen",
@@ -18295,142 +18292,14 @@
             }
           },
           {
-            "id": "catch.event_detail_sections.ticket_stub",
-            "symbol": "EventDetailTicketStubRow",
-            "file": "lib/pages/event/widgets/event_detail_fact_list.dart",
-            "summary": "Flush ticket fact band for when, where, pace, and activity facts below the hero.",
+            "id": "catch.event_detail_sections.your_place",
+            "symbol": "EventYourPlaceSection",
+            "file": "lib/pages/event/widgets/event_page_section.dart",
+            "summary": "The booked guest's companion and invite rows, then the event chat and message choices.",
             "states": [
-              "band",
-              "two-cells",
-              "three-cells",
-              "long-location"
-            ],
-            "governance": {
-              "conceptRole": "screen",
-              "decisionRef": "contract-kind:screen-contract"
-            }
-          },
-          {
-            "id": "catch.event_detail_sections.hint_list",
-            "symbol": "EventDetailHintList",
-            "file": "lib/pages/event/widgets/event_detail_fact_list.dart",
-            "summary": "Why-you-might-click hint list derived from event format and activity context.",
-            "states": [
-              "two-hints",
-              "long-hint",
-              "empty"
-            ],
-            "governance": {
-              "conceptRole": "screen",
-              "decisionRef": "contract-kind:screen-contract"
-            }
-          },
-          {
-            "id": "catch.event_detail_sections.itinerary",
-            "symbol": "EventDetailItineraryList",
-            "file": "lib/pages/event/widgets/event_detail_fact_list.dart",
-            "summary": "Timed event itinerary rail for route plan, meet, run, and post-event moments.",
-            "states": [
-              "standard",
-              "single-step",
-              "long-detail"
-            ],
-            "governance": {
-              "conceptRole": "screen",
-              "decisionRef": "contract-kind:screen-contract"
-            }
-          },
-          {
-            "id": "catch.event_detail_sections.photo_strip",
-            "symbol": "EventDetailPhotoGrid",
-            "file": "lib/pages/event/widgets/event_detail_fact_list.dart",
-            "summary": "Canonical event-detail photo proof strip with uploaded photos and activity-soft placeholders.",
-            "states": [
-              "three-photos",
-              "partial-photos",
-              "hidden"
-            ],
-            "governance": {
-              "conceptRole": "screen",
-              "decisionRef": "contract-kind:screen-contract"
-            }
-          },
-          {
-            "id": "catch.event_detail_sections.map_card",
-            "symbol": "EventDetailMapCard",
-            "file": "lib/pages/event/widgets/event_detail_fact_list.dart",
-            "summary": "Event detail map preview card with exact or morning-of pin states and optional route-owned tap action.",
-            "states": [
-              "pin-ready",
-              "pin-drops-morning-of",
-              "tap-enabled",
-              "tap-disabled"
-            ],
-            "governance": {
-              "conceptRole": "screen",
-              "decisionRef": "contract-kind:screen-contract"
-            }
-          },
-          {
-            "id": "catch.event_detail_sections.mechanism_list",
-            "symbol": "EventDetailMechanismList",
-            "file": "lib/pages/event/widgets/event_detail_fact_list.dart",
-            "summary": "How-sign-ups-work list for open signup, approval, waitlist, and demand-pricing mechanics.",
-            "states": [
-              "open-signup",
-              "approval",
-              "waitlist",
-              "demand-pricing"
-            ],
-            "governance": {
-              "conceptRole": "screen",
-              "decisionRef": "contract-kind:screen-contract"
-            }
-          },
-          {
-            "id": "catch.event_detail_sections.good_to_know",
-            "symbol": "EventDetailGoodToKnowList",
-            "file": "lib/pages/event/widgets/event_detail_fact_list.dart",
-            "summary": "Good-to-know list for requirements, expectations, booking, cancellation, and settlement rows.",
-            "states": [
-              "requirements",
-              "expectations",
-              "booking-policy",
-              "no-requirements"
-            ],
-            "governance": {
-              "conceptRole": "screen",
-              "decisionRef": "contract-kind:screen-contract"
-            }
-          },
-          {
-            "id": "catch.event_detail_sections.hosts",
-            "symbol": "EventDetailHostsSection",
-            "file": "lib/pages/event/widgets/event_detail_body.dart",
-            "summary": "Provider-free host section adapter for hidden, loading, error, and host-card content states.",
-            "states": [
-              "hidden",
-              "loading",
-              "error",
-              "content",
-              "message-enabled"
-            ],
-            "governance": {
-              "conceptRole": "screen",
-              "decisionRef": "contract-kind:screen-contract"
-            }
-          },
-          {
-            "id": "catch.event_detail_sections.social",
-            "symbol": "EventDetailSocialSection",
-            "file": "lib/pages/event/widgets/event_detail_social_section.dart",
-            "summary": "Who's-going and reviews section composition for guest lock, member roster, review visibility, and attended review action states.",
-            "states": [
-              "guest-locked",
-              "member-visible",
-              "reviews-hidden",
-              "reviews-visible",
-              "can-review"
+              "companion",
+              "invite",
+              "messages"
             ],
             "governance": {
               "conceptRole": "screen",
@@ -18457,15 +18326,96 @@
             }
           },
           {
-            "id": "catch.event_detail_sections.companion_entry",
-            "symbol": "EventCompanionCard",
-            "file": "lib/pages/event/widgets/event_detail_body.dart",
-            "summary": "Provider-free companion prompt adapter for hidden, loading, error, and available Event Success plan states.",
+            "id": "catch.event_detail_sections.plan",
+            "symbol": "EventPlanSection",
+            "file": "lib/pages/event/widgets/event_page_section.dart",
+            "summary": "The organiser's itinerary when it is visible to guests.",
             "states": [
-              "hidden",
-              "loading",
-              "error",
-              "available"
+              "parts"
+            ],
+            "governance": {
+              "conceptRole": "screen",
+              "decisionRef": "contract-kind:screen-contract"
+            }
+          },
+          {
+            "id": "catch.event_detail_sections.where",
+            "symbol": "EventWhereSection",
+            "file": "lib/pages/event/widgets/event_page_section.dart",
+            "summary": "Meeting point, map preview and open-map action.",
+            "states": [
+              "map",
+              "no-map-tiles"
+            ],
+            "governance": {
+              "conceptRole": "screen",
+              "decisionRef": "contract-kind:screen-contract"
+            }
+          },
+          {
+            "id": "catch.event_detail_sections.good_to_know",
+            "symbol": "EventGoodToKnowSection",
+            "file": "lib/pages/event/widgets/event_page_section.dart",
+            "summary": "What's included, what to bring, getting in and cancelling notes.",
+            "states": [
+              "notes"
+            ],
+            "governance": {
+              "conceptRole": "screen",
+              "decisionRef": "contract-kind:screen-contract"
+            }
+          },
+          {
+            "id": "catch.event_detail_sections.going",
+            "symbol": "EventGoingSection",
+            "file": "lib/pages/event/widgets/event_page_section.dart",
+            "summary": "Going and places-left counts; only people you know are named, and only in the app.",
+            "states": [
+              "open",
+              "full"
+            ],
+            "governance": {
+              "conceptRole": "screen",
+              "decisionRef": "contract-kind:screen-contract"
+            }
+          },
+          {
+            "id": "catch.event_detail_sections.organizer",
+            "symbol": "EventOrganizerCard",
+            "file": "lib/pages/event/widgets/event_page_section.dart",
+            "summary": "The organiser card with their page link and, when allowed, message host.",
+            "states": [
+              "standard",
+              "message-host"
+            ],
+            "governance": {
+              "conceptRole": "screen",
+              "decisionRef": "contract-kind:screen-contract"
+            }
+          },
+          {
+            "id": "catch.event_detail_sections.reviews",
+            "symbol": "EventPageReviewsSection",
+            "file": "lib/pages/event/widgets/event_page_section.dart",
+            "summary": "Average and recent reviews with write and respond actions.",
+            "states": [
+              "reviews",
+              "write",
+              "edit",
+              "respond"
+            ],
+            "governance": {
+              "conceptRole": "screen",
+              "decisionRef": "contract-kind:screen-contract"
+            }
+          },
+          {
+            "id": "catch.event_detail_sections.more",
+            "symbol": "EventMoreSection",
+            "file": "lib/pages/event/widgets/event_page_section.dart",
+            "summary": "A rail of the organiser's other upcoming events.",
+            "states": [
+              "rail"
             ],
             "governance": {
               "conceptRole": "screen",
@@ -18487,22 +18437,6 @@
               "past",
               "pending",
               "error"
-            ],
-            "governance": {
-              "conceptRole": "screen",
-              "decisionRef": "contract-kind:screen-contract"
-            }
-          },
-          {
-            "id": "catch.event_detail_sections.avatar_stack",
-            "symbol": "EventHypeAvatarRow",
-            "file": "lib/pages/event/widgets/event_hype_avatar_row.dart",
-            "summary": "Event-detail attendee-hype avatar stack that composes the shared Catch person-avatar stack for hidden and revealed roster states.",
-            "states": [
-              "obscured",
-              "revealed",
-              "empty",
-              "overflow"
             ],
             "governance": {
               "conceptRole": "screen",

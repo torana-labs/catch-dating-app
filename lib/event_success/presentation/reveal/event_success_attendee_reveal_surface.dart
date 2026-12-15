@@ -14,7 +14,6 @@ import 'package:catch_dating_app/event_success/presentation/reveal/event_success
 import 'package:catch_dating_app/event_success/presentation/reveal/event_success_rotation_row_list.dart';
 import 'package:catch_dating_app/event_success/presentation/reveal/event_success_standings_section.dart';
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/material.dart';
 
@@ -62,7 +61,6 @@ class _EventSuccessAttendeeRevealSurfaceState
   Widget build(BuildContext context) {
     final tickNow = revealClockNow;
     final referenceNow = widget.now ?? tickNow;
-    final t = CatchTokens.of(context);
     final assigned = widget.assignment;
     final isStandings =
         widget.kind == EventSuccessRevealAssignmentKind.standings;
@@ -126,138 +124,106 @@ class _EventSuccessAttendeeRevealSurfaceState
     final profilesByUid = {
       for (final profile in widget.peerProfiles) profile.uid: profile,
     };
-    final revealColor = showAssignment ? t.success : t.primary;
-    return CatchLegacySurface(
-      backgroundColor: t.surface.withValues(
-        alpha: CatchOpacity.revealAttendeePanelFill,
-      ),
-      radius: CatchRadius.sm,
-      borderSpec: CatchBorder.resolve(
-        t,
-        CatchBorderRole.boundary,
-        color: revealColor.withValues(alpha: CatchOpacity.revealAttendeeBorder),
-      ),
-      padding: CatchInsets.content,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Wrap(
-            spacing: CatchSpacing.s2,
-            runSpacing: CatchSpacing.s2,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              CatchBadge.live(label: widget.kind.label(context.l10n)),
-              if (hasPayload)
-                CatchBadge(
-                  label: isCountingDown
-                      ? context
-                            .l10n
-                            .eventSuccessEventSuccessLiveRevealAttendeeLabelUnlocking
-                      : showAssignment
-                      ? context
-                            .l10n
-                            .eventSuccessEventSuccessLiveRevealAttendeeLabelRevealed
-                      : context
-                            .l10n
-                            .eventSuccessEventSuccessLiveRevealAttendeeLabelWaiting,
-                  tone: showAssignment
-                      ? CatchBadgeTone.success
-                      : isCountingDown
-                      ? CatchBadgeTone.warning
-                      : CatchBadgeTone.neutral,
-                ),
-            ],
-          ),
-          gapH12,
-          CatchLegacyText(title, variant: CatchLegacyTextVariant.titleL),
-          gapH6,
-          CatchLegacyText(
-            _attendeeSubtitle(
-              assigned: assigned,
-              standings: widget.standings,
-              showAssignment: showAssignment,
-              isCountingDown: isCountingDown,
+    final l10n = context.l10n;
+    final payload = hasPayload && !widget.optedOut
+        ? (isCountingDown
+              ? EventSuccessCountdownSurface(
+                  plan: widget.plan,
+                  now: referenceNow,
+                  kind: widget.kind,
+                  clue: isStandings
+                      ? 'Clue: the table unlocks for everyone together.'
+                      : _attendeeClue(assigned!, activeRound),
+                )
+              : !showAssignment
+              ? EventSuccessRevealWaitingNotice(kind: widget.kind)
+              : isStandings
+              ? EventSuccessStandingsSection(
+                  entries: standingRound!.entries,
+                  unitOutcome: widget.standings!.unitOutcome,
+                )
+              : widget.kind == EventSuccessRevealAssignmentKind.rotations
+              ? EventSuccessRotationRowList(
+                  slots: visibleSlots,
+                  profilesByUid: profilesByUid,
+                  peersLoading: widget.peersLoading,
+                )
+              : groupSlots.isNotEmpty
+              ? EventSuccessGroupRotationRowList(
+                  slots: visibleGroupSlots,
+                  profilesByUid: profilesByUid,
+                  peersLoading: widget.peersLoading,
+                )
+              : EventSuccessPodAssignmentSection(
+                  assignment: assigned!,
+                  peerProfiles: widget.peerProfiles,
+                  peersLoading: widget.peersLoading,
+                ))
+        : null;
+    return CatchStack(
+      gap: CatchStackGap.g16,
+      children: [
+        CatchStack(
+          gap: CatchStackGap.g8,
+          children: [
+            CatchStack(
+              direction: CatchStackDirection.row,
+              gap: CatchStackGap.g8,
+              wrap: true,
+              align: CatchStackAlign.center,
+              children: [
+                CatchBadge.live(label: widget.kind.label(l10n)),
+                if (hasPayload)
+                  CatchBadge(
+                    label: isCountingDown
+                        ? l10n.eventSuccessEventSuccessLiveRevealAttendeeLabelUnlocking
+                        : showAssignment
+                        ? l10n.eventSuccessEventSuccessLiveRevealAttendeeLabelRevealed
+                        : l10n.eventSuccessEventSuccessLiveRevealAttendeeLabelWaiting,
+                    tone: showAssignment
+                        ? CatchBadgeTone.success
+                        : isCountingDown
+                        ? CatchBadgeTone.warning
+                        : CatchBadgeTone.neutral,
+                  ),
+              ],
             ),
-            variant: CatchLegacyTextVariant.supporting,
-            color: t.ink2,
-          ),
-          if (hasPayload && !widget.optedOut) ...[
-            gapH16,
-            if (isCountingDown)
-              EventSuccessCountdownSurface(
-                plan: widget.plan,
-                now: referenceNow,
-                kind: widget.kind,
-                clue: isStandings
-                    ? 'Clue: the table unlocks for everyone together.'
-                    : _attendeeClue(assigned!, activeRound),
-              )
-            else if (!showAssignment)
-              EventSuccessRevealWaitingNotice(kind: widget.kind)
-            else if (isStandings)
-              EventSuccessStandingsSection(
-                entries: standingRound!.entries,
-                unitOutcome: widget.standings!.unitOutcome,
-              )
-            else if (widget.kind == EventSuccessRevealAssignmentKind.rotations)
-              EventSuccessRotationRowList(
-                slots: visibleSlots,
-                profilesByUid: profilesByUid,
-                peersLoading: widget.peersLoading,
-              )
-            else if (groupSlots.isNotEmpty)
-              EventSuccessGroupRotationRowList(
-                slots: visibleGroupSlots,
-                profilesByUid: profilesByUid,
-                peersLoading: widget.peersLoading,
-              )
-            else
-              EventSuccessPodAssignmentSection(
-                assignment: assigned!,
-                peerProfiles: widget.peerProfiles,
-                peersLoading: widget.peersLoading,
+            CatchText(title, variant: CatchTextVariant.displaySm),
+            CatchText(
+              _attendeeSubtitle(
+                assigned: assigned,
+                standings: widget.standings,
+                showAssignment: showAssignment,
+                isCountingDown: isCountingDown,
               ),
-            if (roundCount > 1) ...[
-              gapH12,
-              EventSuccessRevealRoundStepper(
-                roundCount: roundCount,
-                activeRoundIndex: activeRound,
-                revealedThrough: revealedThrough,
-                foreground: t.ink,
-              ),
-            ],
-          ],
-          if (!isStandings) ...[
-            gapH14,
-            CatchLegacySurface(
-              duration: Duration.zero,
-              radius: CatchRadius.none,
-              backgroundColor: t.ink.withValues(
-                alpha: CatchOpacity.revealAttendeeActionDock,
-              ),
-              child: Padding(
-                padding: CatchInsets.iconChipContent,
-                child: CatchButton(
-                  label: widget.optedOut
-                      ? eventSuccessRevealJoinLabel(widget.kind)
-                      : eventSuccessRevealSkipLabel(widget.kind),
-                  variant: widget.optedOut
-                      ? CatchButtonVariant.primary
-                      : CatchButtonVariant.secondary,
-                  status: (widget.isSavingOptOut)
-                      ? CatchButtonStatus.loading
-                      : CatchButtonStatus.idle,
-                  onPressed:
-                      widget.isSavingOptOut || widget.onIncludeChanged == null
-                      ? null
-                      : () => widget.onIncludeChanged!(widget.optedOut),
-                  fullWidth: true,
-                ),
-              ),
+              tone: CatchTextTone.secondary,
             ),
           ],
-        ],
-      ),
+        ),
+        ?payload,
+        if (payload != null && roundCount > 1)
+          EventSuccessRevealRoundStepper(
+            roundCount: roundCount,
+            activeRoundIndex: activeRound,
+            revealedThrough: revealedThrough,
+          ),
+        if (!isStandings)
+          CatchButton(
+            label: widget.optedOut
+                ? eventSuccessRevealJoinLabel(widget.kind)
+                : eventSuccessRevealSkipLabel(widget.kind),
+            variant: widget.optedOut
+                ? CatchButtonVariant.primary
+                : CatchButtonVariant.secondary,
+            status: widget.isSavingOptOut
+                ? CatchButtonStatus.loading
+                : CatchButtonStatus.idle,
+            onPressed: widget.isSavingOptOut || widget.onIncludeChanged == null
+                ? null
+                : () => widget.onIncludeChanged!(widget.optedOut),
+            fullWidth: true,
+          ),
+      ],
     );
   }
 

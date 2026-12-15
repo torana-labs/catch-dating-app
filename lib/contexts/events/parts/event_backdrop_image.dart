@@ -2,7 +2,6 @@ import 'dart:math' as math;
 
 import 'package:catch_dating_app/contexts/events/parts/event_activity_visuals.dart';
 import 'package:catch_tokens/catch_tokens.dart';
-import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/material.dart';
 
 /// Activity-pigment backdrop art for event media: duotone ground, pattern and glyph.
@@ -29,18 +28,20 @@ class EventBackdropImage extends StatelessWidget {
     return Stack(
       fit: StackFit.expand,
       children: [
-        CatchLegacySurface(
-          duration: Duration.zero,
-          radius: CatchRadius.none,
+        // ignore: catch_ui_lints/catch_no_raw_surface_shell -- D18 drawing debt until this moves onto a library component (CAT-227)
+        DecoratedBox(
           // ignore: catch_ui_lints/catch_no_raw_surface_shell -- D18 drawing debt until this moves onto a library component (CAT-227)
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            // Confident mid-tone duotone (pigment → deep), not a pastel sweep.
-            colors: dense
-                ? [visual.accent, visual.deep, visual.accent]
-                : [visual.accent, visual.deep],
-            stops: dense ? const [0, 0.6, 1] : null,
+          decoration: BoxDecoration(
+            // ignore: catch_ui_lints/catch_no_raw_surface_shell -- D18 drawing debt until this moves onto a library component (CAT-227)
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              // Confident mid-tone duotone (pigment → deep), not a pastel sweep.
+              colors: dense
+                  ? [visual.accent, visual.deep, visual.accent]
+                  : [visual.accent, visual.deep],
+              stops: dense ? const [0, 0.6, 1] : null,
+            ),
           ),
           child: const SizedBox.expand(),
         ),

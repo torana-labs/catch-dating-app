@@ -15,6 +15,7 @@ import type {GetEventRuntimeBootstrapCallablePayload} from "../../../../function
 import type {GetEventRuntimeBootstrapCallableResponse} from "../../../../functions/src/shared/generated/getEventRuntimeBootstrapCallableResponse";
 import type {GetEventSuccessConversationGraphCallableResponse} from "../../../../functions/src/shared/generated/getEventSuccessConversationGraphCallableResponse";
 import type {HeartbeatEventSuccessPresenceCallableResponse} from "../../../../functions/src/shared/generated/heartbeatEventSuccessPresenceCallableResponse";
+import type {RecordEventShareIntentCallablePayload} from "../../../../functions/src/shared/generated/recordEventShareIntentCallablePayload";
 import type {RequestEventRuntimeHostHelpCallablePayload} from "../../../../functions/src/shared/generated/requestEventRuntimeHostHelpCallablePayload";
 import type {RequestEventRuntimeHostHelpCallableResponse} from "../../../../functions/src/shared/generated/requestEventRuntimeHostHelpCallableResponse";
 import type {StartEventSuccessFirstHelloMissionCallablePayload} from "../../../../functions/src/shared/generated/startEventSuccessFirstHelloMissionCallablePayload";
@@ -206,6 +207,19 @@ export async function createEventRuntimeAttendeeInviteLink(
   return invokeWebsiteCallable(
     "createAttendeeInviteLink",
     payload,
+    eventRuntimeFirebaseConfigured
+  );
+}
+
+export async function recordEventRuntimeShareIntent(
+  payload: Pick<
+    RecordEventShareIntentCallablePayload,
+    "eventId" | "inviteLinkId" | "channelHint"
+  >
+): Promise<{recorded: boolean}> {
+  return invokeWebsiteCallable(
+    "recordEventShareIntent",
+    {...payload, surface: "runtimeWeb"},
     eventRuntimeFirebaseConfigured
   );
 }

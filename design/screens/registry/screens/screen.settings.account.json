@@ -7,9 +7,9 @@
   },
   "topBar": {
     "role": "compact",
-    "expression": "CatchLegacyTopBar",
-    "owner": "CatchRouteScaffold",
-    "reason": "The pushed route uses canonical compact back chrome and a scroll-derived divider."
+    "expression": "CatchTopBar",
+    "owner": "SettingsScreen",
+    "reason": "The tool top bar with Back over Settings, the guest's name as its kicker (RbAppSettings)."
   },
   "statePolicy": {
     "requiredStates": [
@@ -83,7 +83,7 @@
         "symbol": "ExternalLinkController"
       }
     ],
-    "notes": "SettingsScreen reads provider/controller state at the route edge, seeds optimistic preference draft values from watchUserProfileProvider, delegates preference/deletion/unblock writes to SettingsController, owns sign-out through AuthSessionController, opens host app/support/legal external links through ExternalLinkController, and composes provider-free Account, Notifications, Privacy & safety, About, and Log out sections from SettingsAccountState display data."
+    "notes": "SettingsScreen reads provider/controller state at the route edge, seeds optimistic preference draft values from watchUserProfileProvider, delegates preference/deletion/unblock writes to SettingsController, owns sign-out through AuthSessionController, opens host app/support/legal external links through ExternalLinkController, and composes provider-free WhatsApp and notifications, Privacy & safety, Profile answers, Account and Help sections (RbAppSettings) in the reading lane from SettingsAccountState display data."
   },
   "designRefs": [
     {
@@ -599,10 +599,10 @@
           "SettingsAccountSection"
         ],
         "flutter": {
-          "file": "packages/catch_ui/lib/src/components/catch_section.dart",
-          "symbol": "CatchSection"
+          "file": "lib/safety/presentation/settings_screen.dart",
+          "symbol": "SettingsAccountSection"
         },
-        "currentOwner": "_SettingsSection + CatchSettingsRow",
+        "currentOwner": "SettingsAccountSection: CatchSection of CatchIndexRow",
         "targetOwner": "provider-free settings account section",
         "dependencies": [
           "catch.surface"
@@ -626,10 +626,10 @@
           "SettingsNotificationPreferences"
         ],
         "flutter": {
-          "file": "packages/catch_ui/lib/src/components/catch_section.dart",
-          "symbol": "CatchSection"
+          "file": "lib/safety/presentation/settings_preference_section.dart",
+          "symbol": "SettingsNotificationsSection"
         },
-        "currentOwner": "_SettingsSection + CatchToggleInput",
+        "currentOwner": "SettingsNotificationsSection: CatchSection of SettingsSwitchRow",
         "targetOwner": "provider-free settings notification preferences section",
         "dependencies": [
           "catch.surface"
@@ -653,10 +653,10 @@
           "SettingsPrivacySafetySection"
         ],
         "flutter": {
-          "file": "packages/catch_ui/lib/src/components/catch_section.dart",
-          "symbol": "CatchSection"
+          "file": "lib/safety/presentation/blocked_account_tile.dart",
+          "symbol": "SettingsPrivacySection"
         },
-        "currentOwner": "_SettingsSection + SettingsController",
+        "currentOwner": "SettingsPrivacySection: CatchSection of CatchIndexRow and SettingsSwitchRow",
         "targetOwner": "provider-free settings privacy and safety section",
         "dependencies": [
           "catch.surface"
@@ -685,10 +685,10 @@
           "BlockedAccountsSection"
         ],
         "flutter": {
-          "file": "lib/safety/presentation/settings_screen.dart",
-          "symbol": "BlockedAccountsSection"
+          "file": "lib/safety/presentation/blocked_account_tile.dart",
+          "symbol": "SettingsPrivacySection"
         },
-        "currentOwner": "_BlockedAccountsSection + publicProfilesByIdsProvider",
+        "currentOwner": "SettingsPrivacySection blocked rows + BlockedAccountsSkeleton",
         "targetOwner": "provider-free blocked accounts footer",
         "dependencies": [
           "catch.button",
@@ -716,10 +716,10 @@
           "SettingsSignOutSection"
         ],
         "flutter": {
-          "file": "packages/catch_ui/lib/src/components/catch_section.dart",
-          "symbol": "CatchSection"
+          "file": "lib/safety/presentation/settings_screen.dart",
+          "symbol": "SettingsHelpSection"
         },
-        "currentOwner": "_SettingsSection + AuthSessionController",
+        "currentOwner": "SettingsHelpSection: CatchSection of CatchIndexRow",
         "targetOwner": "provider-free settings about and sign-out sections",
         "dependencies": [
           "catch.surface"
