@@ -1,48 +1,12 @@
-import 'package:catch_dating_app/contexts/account/data/auth_repository.dart';
-import 'package:catch_dating_app/contexts/profiles/data/user_profile_repository.dart';
-import 'package:catch_dating_app/routing/consumer_router.dart';
-import 'package:catch_dating_app/routing/host_router.dart';
-import 'package:catch_platform/analytics/app_analytics.dart';
-import 'package:catch_platform/firebase/firebase_providers.dart';
-import 'package:catch_test_support/analytics_test_helpers.dart';
 import 'package:catch_test_support/router_topology.dart';
-import 'package:firebase_auth_mocks/firebase_auth_mocks.dart';
 import 'package:flutter/widgets.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
-// The behaviour gate for the Phase 4 router split (issue #2373): both routers'
-// routes, flattened, against committed snapshots. Splitting or moving the
-// router files must leave both snapshots byte for byte as they are.
+// How the router topology snapshots flatten a route tree. The per-app
+// snapshots are router_topology_consumer_test.dart and
+// router_topology_host_test.dart.
 void main() {
-  for (final (app, provider) in [
-    ('host', hostGoRouterProvider),
-    ('consumer', consumerGoRouterProvider),
-  ]) {
-    testWidgets('the $app router keeps its route topology', (tester) async {
-      final container = ProviderContainer(
-        overrides: [
-          firebaseAuthProvider.overrideWithValue(MockFirebaseAuth()),
-          appAnalyticsProvider.overrideWithValue(
-            AppAnalytics(
-              reporter: RecordingAnalyticsReporter(),
-              shouldCollect: false,
-            ),
-          ),
-          uidProvider.overrideWithValue(const AsyncData(null)),
-          watchUserProfileProvider.overrideWith((ref) => Stream.value(null)),
-        ],
-      );
-      addTearDown(container.dispose);
-
-      expectRouterTopology(
-        container.read(provider),
-        'test/routing/router_topology_$app.json',
-      );
-    });
-  }
-
   test('the topology names each route, its full path, its parent and the '
       'shell branch that holds it', () {
     Widget page(BuildContext context, GoRouterState state) =>
