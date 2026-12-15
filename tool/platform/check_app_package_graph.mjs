@@ -47,7 +47,9 @@ export const packageGraphPolicy = Object.freeze({
   catch_ui: {
     projectRoot: "packages/catch_ui",
     requiredPackages: ["flutter", "catch_tokens", "skeletonizer"],
-    allowedPackages: ["flutter", "catch_tokens", "skeletonizer"],
+    // Pure drawing packages only: skeletonizer paints loading states and
+    // qr_flutter paints a ticket's code. Neither does I/O or adds a plugin.
+    allowedPackages: ["flutter", "catch_tokens", "skeletonizer", "qr_flutter"],
     requiredVersions: {skeletonizer: "2.1.3"},
     forbiddenPackages: [],
     requiredPlugins: [],

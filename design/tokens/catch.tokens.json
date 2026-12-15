@@ -4998,6 +4998,13 @@
         "unit": "px"
       }
     },
+    "guestTicketQrExtent": {
+      "$description": "Side of the QR code on the guest ticket.",
+      "$value": {
+        "value": 104,
+        "unit": "px"
+      }
+    },
     "recordAvatarExtent": {
       "$type": "dimension",
       "$value": {
@@ -5214,6 +5221,10 @@
     },
     "activityMapPinShadow": {
       "$value": 0.3
+    },
+    "guestTicketSpentCode": {
+      "$description": "A used or refunded ticket's code fades to this.",
+      "$value": 0.35
     },
     "controlOverlayHover": {
       "$description": "Deprecated alias of opacity.hover; P7 deletes it.",

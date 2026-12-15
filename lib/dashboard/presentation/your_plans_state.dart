@@ -41,16 +41,19 @@ class YourPlansNightsOut {
   final List<({String label, int count})> formats;
 }
 
-/// Your plans: the next two weeks as a day strip, every coming booking,
-/// what the guest saved but has not booked, and their nights out so far.
+/// Your plans: the next two weeks as a day strip (or a whole month), every
+/// coming booking, what the guest saved but has not booked, the bookings
+/// gone by, and their nights out so far.
 @immutable
 class YourPlansState {
   const YourPlansState._({
     required this.status,
     this.error,
+    this.today,
     this.days = const <YourPlansDay>[],
     this.booked = const <GuestEventCard>[],
     this.saved = const <GuestEventCard>[],
+    this.history = const <GuestEventCard>[],
     this.nightsOut,
   });
 
@@ -60,20 +63,27 @@ class YourPlansState {
     : this._(status: YourPlansStatus.error, error: error);
 
   const YourPlansState.ready({
+    required DateTime today,
     required List<YourPlansDay> days,
     required List<GuestEventCard> booked,
     required List<GuestEventCard> saved,
+    List<GuestEventCard> history = const <GuestEventCard>[],
     YourPlansNightsOut? nightsOut,
   }) : this._(
          status: YourPlansStatus.ready,
+         today: today,
          days: days,
          booked: booked,
          saved: saved,
+         history: history,
          nightsOut: nightsOut,
        );
 
   final YourPlansStatus status;
   final Object? error;
+
+  /// The day the plans are read on; null until they are ready.
+  final DateTime? today;
   final List<YourPlansDay> days;
 
   /// Every booking still to start, soonest first.
@@ -82,14 +92,72 @@ class YourPlansState {
   /// Saved events still to start that are not booked, soonest first.
   final List<GuestEventCard> saved;
 
+  /// Bookings that have already started, latest first: what a day gone by
+  /// shows when it is picked.
+  final List<GuestEventCard> history;
+
   /// Null until the guest has been to something, or while that read fails.
   final YourPlansNightsOut? nightsOut;
 
-  /// The organizers behind the coming plans, for their names.
+  /// The organizers behind the plans, for their names.
   Set<String> get organizerIds => {
     for (final event in booked) event.organizerId,
     for (final event in saved) event.organizerId,
+    for (final event in history) event.organizerId,
   };
+
+  /// How many coming plans there are: bookings not cancelled, and saves.
+  int get planned =>
+      booked.where((event) => !event.isCancelled).length + saved.length;
+
+  /// The kilometres of the coming runs, booked or saved; zero without one.
+  double get runKm => [
+    ...booked.where((event) => !event.isCancelled),
+    ...saved,
+  ].fold(0, (sum, event) => sum + (event.distanceKm ?? 0));
+
+  /// The soonest booking that still goes ahead.
+  GuestEventCard? get next {
+    for (final event in booked) {
+      if (!event.isCancelled) return event;
+    }
+    return null;
+  }
+
+  /// [date] as a day of the strip or the month: its marks, and whether it
+  /// has gone by with nothing to look back on.
+  YourPlansDay dayFor(DateTime date) {
+    final day = _day(date);
+    final gone = today != null && day.isBefore(today!);
+    final looksBack = history.any(
+      (event) => _sameDay(event.localStartTime, day),
+    );
+    return YourPlansDay(
+      date: day,
+      past: gone && !looksBack,
+      booked:
+          looksBack ||
+          booked.any((event) => _sameDay(event.localStartTime, day)),
+      saved: saved.any((event) => _sameDay(event.localStartTime, day)),
+    );
+  }
+
+  /// Every day of the weeks that hold [month], Monday first, so the grid
+  /// starts and ends on whole weeks.
+  List<YourPlansDay> monthDays(DateTime month) {
+    final first = DateTime(month.year, month.month);
+    final last = DateTime(month.year, month.month + 1, 0);
+    final start = first.subtract(Duration(days: first.weekday - 1));
+    final end = last.add(Duration(days: DateTime.sunday - last.weekday));
+    return [
+      for (
+        var date = start;
+        !date.isAfter(end);
+        date = DateTime(date.year, date.month, date.day + 1)
+      )
+        dayFor(date),
+    ];
+  }
 }
 
 DateTime _day(DateTime value) => DateTime(value.year, value.month, value.day);
@@ -117,25 +185,29 @@ YourPlansState buildYourPlansState({
     savedCards.where((event) => !bookedIds.contains(event.eventId)),
     now,
   );
+  final history =
+      signedUp.where((event) => !event.startTime.isAfter(now)).toList()
+        ..sort((a, b) => b.startTime.compareTo(a.startTime));
   final today = _day(now);
   final monday = today.subtract(Duration(days: today.weekday - 1));
-  final days = [
-    for (var offset = 0; offset < yourPlansStripDays; offset += 1)
-      () {
-        final date = DateTime(monday.year, monday.month, monday.day + offset);
-        return YourPlansDay(
-          date: date,
-          past: date.isBefore(today),
-          booked: booked.any((event) => _sameDay(event.localStartTime, date)),
-          saved: saved.any((event) => _sameDay(event.localStartTime, date)),
-        );
-      }(),
-  ];
-  return YourPlansState.ready(
-    days: List.unmodifiable(days),
+  final plans = YourPlansState.ready(
+    today: today,
+    days: const <YourPlansDay>[],
     booked: List.unmodifiable(booked),
     saved: List.unmodifiable(saved),
+    history: List.unmodifiable(history),
     nightsOut: attended == null ? null : _nightsOut(attended),
+  );
+  return YourPlansState.ready(
+    today: today,
+    days: List.unmodifiable([
+      for (var offset = 0; offset < yourPlansStripDays; offset += 1)
+        plans.dayFor(DateTime(monday.year, monday.month, monday.day + offset)),
+    ]),
+    booked: plans.booked,
+    saved: plans.saved,
+    history: plans.history,
+    nightsOut: plans.nightsOut,
   );
 }
 

@@ -4,13 +4,13 @@
       "routes": [
         "calendarScreen"
       ],
-      "file": "lib/events/presentation/calendar/calendar_screen.dart",
-      "symbol": "_CalendarScreenState",
+      "file": "lib/dashboard/presentation/your_plans_screen.dart",
+      "symbol": "_YourPlansScreenState",
       "family": "pushed-route",
-      "expression": "CatchRouteScaffold",
-      "bodyGeometry": "mixed",
-      "topEdge": "route-chrome"
+      "expression": "CatchScreen",
+      "bodyGeometry": "standard",
+      "topEdge": "safe-area"
     }
   ],
-  "reason": "Calendar is a pushed agenda route with canonical chrome and mixed sliver geometry."
+  "reason": "The calendar route shows Your plans, a pushed CatchScreen with the tool top bar, Back and Today."
 }

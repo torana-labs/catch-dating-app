@@ -91,6 +91,7 @@ export 'src/components/catch_field_variant.dart';
 export 'src/components/catch_field_visibility_scope.dart';
 export 'src/components/catch_form_validation_copy.dart';
 export 'src/components/catch_framework_error_state.dart';
+export 'src/components/catch_guest_ticket.dart';
 export 'src/components/catch_hero_image.dart';
 export 'src/components/catch_horizontal_scroll_view.dart';
 export 'src/components/catch_icon_action.dart';

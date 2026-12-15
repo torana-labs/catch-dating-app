@@ -34,9 +34,10 @@ class OrganizerPaymentMethodSheet extends StatelessWidget {
           // copy:allow-inline(Joins two governed payment-page sentences)
           : '${l10n.paymentMethodSheetSeller} '
                 '${l10n.paymentMethodSheetRefundBy(deadline: AppTimeFormatters.dateTime(deadline))}',
-      footer: CatchLegacyText(
+      footer: CatchText(
         l10n.paymentMethodSheetSecureNote,
-        variant: CatchLegacyTextVariant.supporting,
+        variant: CatchTextVariant.bodyMeta,
+        tone: CatchTextTone.secondary,
       ),
       child: CatchSection.containedFieldGroups(
         groups: [
