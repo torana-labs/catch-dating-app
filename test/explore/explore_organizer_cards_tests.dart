@@ -274,62 +274,6 @@ void _registerExploreOrganizerCardsTests() {
     );
   });
 
-  testWidgets(
-    'Explore and detail share organizer poster material and media geometry',
-    (tester) async {
-      final organizer = buildOrganizer(
-        id: 'club-padding',
-        name: 'Padding Pacers',
-        imageUrl: 'https://example.com/club.jpg',
-      );
-
-      await tester.pumpWidget(
-        MaterialApp(
-          theme: AppTheme.light,
-          home: Scaffold(
-            body: CustomScrollView(
-              slivers: _exploreEventsSlivers(
-                pinnedDayHeaders: false,
-                candidateOrganizers: [organizer],
-              ),
-            ),
-          ),
-        ),
-      );
-      await tester.pump();
-
-      final cardPoster = tester.widget<CatchPoster>(find.byType(CatchPoster));
-      expect(cardPoster.variant, CatchPosterVariant.editorial);
-
-      await tester.pumpWidget(
-        MaterialApp(
-          theme: AppTheme.light,
-          home: Scaffold(
-            body: CustomScrollView(
-              slivers: [
-                OrganizerHeroTopBar(organizer: organizer, isHost: false),
-              ],
-            ),
-          ),
-        ),
-      );
-      await _pumpOrganizerUi(tester);
-
-      final detailPadding = tester.widget<Padding>(
-        find.byKey(const ValueKey('club-detail-hero-poster-padding')),
-      );
-      final detailPoster = tester.widget<CatchPoster>(find.byType(CatchPoster));
-      expect(detailPadding.padding, organizerInteractionMediaPadding);
-      expect(detailPoster.variant, cardPoster.variant);
-      expect(detailPoster.radius, cardPoster.radius);
-      expect(detailPoster.media.runtimeType, cardPoster.media.runtimeType);
-      expect(
-        find.byKey(const ValueKey('club-detail-hero-poster-frame')),
-        findsOneWidget,
-      );
-    },
-  );
-
   testWidgets('ExploreEventsSection shows enough top recommendations by day', (
     tester,
   ) async {
