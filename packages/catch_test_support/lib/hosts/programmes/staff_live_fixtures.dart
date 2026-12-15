@@ -1,7 +1,7 @@
 import 'package:catch_dating_app/contexts/programmes/domain/program_departures_models.dart';
 import 'package:catch_dating_app/contexts/programmes/domain/program_live_models.dart';
 
-import 'staff_fixtures.dart';
+import 'package:catch_test_support/hosts/programmes/staff_fixtures.dart';
 
 Map<String, Object?> _alert(
   String id,

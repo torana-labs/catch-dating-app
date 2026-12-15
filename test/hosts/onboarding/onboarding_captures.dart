@@ -9,10 +9,9 @@ import 'package:catch_dating_app/hosts/onboarding/setup_state.dart';
 import 'package:catch_dating_app/hosts/onboarding/sign_in_screen.dart';
 import 'package:catch_dating_app/pages/sign_in/auth_controller.dart';
 import 'package:catch_test_support/design_fixtures/host_operations_fixtures.dart';
+import 'package:catch_test_support/hosts/onboarding/onboarding_fixtures.dart';
 import 'package:flutter/widgets.dart';
 import 'package:riverpod/misc.dart' show Override;
-
-import 'onboarding_fixtures.dart';
 
 /// Sign-in and organiser setup capture fixtures: Lantern Lane Social, a
 /// Bandra quiz and supper club, signing in on +91 and starting its page.

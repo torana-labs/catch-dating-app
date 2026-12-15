@@ -7,13 +7,12 @@ import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_test_support/catch_test_fonts.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
+import 'package:catch_test_support/hosts/live/formats_fixtures.dart';
+import 'package:catch_test_support/hosts/live/live_fixtures.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import 'formats/formats_fixtures.dart';
-import 'live_fixtures.dart';
 
 Future<void> _pump(WidgetTester tester, Widget body) async {
   tester.view.physicalSize = const Size(390, 2400);

@@ -5,10 +5,10 @@ import 'package:catch_dating_app/hosts/programmes/planner/programme_photos_body.
 import 'package:catch_dating_app/hosts/programmes/planner/programme_reconcile_body.dart';
 import 'package:catch_dating_app/hosts/programmes/planner/programme_state.dart';
 import 'package:catch_test_support/catch_test_fonts.dart';
+import 'package:catch_test_support/hosts/programmes/planner_storage_fixtures.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'planner_storage_fixtures.dart';
 import 'planner_test_pump.dart';
 
 void main() {

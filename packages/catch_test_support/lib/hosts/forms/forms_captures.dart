@@ -21,10 +21,9 @@ import 'package:catch_dating_app/hosts/forms/responses_body.dart';
 import 'package:catch_dating_app/hosts/forms/responses_state.dart';
 import 'package:catch_kernel/brand.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_test_support/hosts/forms/forms_fixtures.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
-
-import 'forms_fixtures.dart';
 
 /// The forms capture fixtures: each screen body in its screen chrome with
 /// the board copy as fixture state (Lantern Lane, the Sunday run).

@@ -1,6 +1,6 @@
 import 'package:catch_dating_app/contexts/programmes/domain/program_whatsapp_models.dart';
 
-import 'planner_fixtures.dart';
+import 'package:catch_test_support/hosts/programmes/planner_fixtures.dart';
 
 // The boards' guest inbox and assistant (RbProgInbox, RbProgAssistant),
 // parsed from callable-shaped maps so the fixtures exercise the parsers.

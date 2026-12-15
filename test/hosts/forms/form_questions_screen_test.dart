@@ -9,13 +9,12 @@ import 'package:catch_dating_app/hosts/forms/form_section_sheet.dart';
 import 'package:catch_dating_app/hosts/forms/host_forms_controller.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_test_support/catch_test_fonts.dart';
+import 'package:catch_test_support/hosts/forms/forms_fixtures.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import 'forms_fixtures.dart';
 
 /// Records every draft command the question sheet sends.
 class _Editor extends Fake implements HostFormEditorController {
