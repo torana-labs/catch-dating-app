@@ -52,9 +52,9 @@ declare("lib/host_memberships/presentation/host_membership_profile_section.dart"
 // screens by its view), add no UI of their own, and sit beside the GoRoutes
 // that call them; the Phase 4 router split (#2373) moved them out of
 // go_router.dart.
-declare("lib/routing/host_router.dart", "lib/routing/host_router.dart", null,
+declare("apps/host/lib/routing/host_router.dart", "apps/host/lib/routing/host_router.dart", null,
   ["hostFormScreenForUri", "hostAudienceScreenForUri", "hostOrganizerScreenForUri"], ["Widget"]);
-declare("lib/routing/host_router.dart", "lib/routing/host_router.dart", null,
+declare("apps/host/lib/routing/host_router.dart", "apps/host/lib/routing/host_router.dart", null,
   ["_eventDetailScreen"], ["EventDetailScreen"]);
 declare("lib/routing/detail_route_pages.dart", "lib/routing/consumer_router.dart", null,
   ["_eventDetailScreen"], ["EventDetailScreen"]);

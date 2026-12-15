@@ -7,9 +7,9 @@
       "file": "lib/hosts/events/presentation/moments/organizer_moments_screen.dart",
       "symbol": "_OrganizerMomentsScreenState",
       "family": "pushed-route",
-      "expression": "CatchRouteScaffold",
+      "expression": "CatchScreen",
       "bodyGeometry": "standard",
-      "topEdge": "route-chrome"
+      "topEdge": "safe-area"
     },
     {
       "routes": [
@@ -18,10 +18,10 @@
       "file": "lib/hosts/events/presentation/moments/organizer_moment_edit_screen.dart",
       "symbol": "_OrganizerMomentEditScreenState",
       "family": "pushed-route",
-      "expression": "CatchRouteScaffold",
+      "expression": "CatchScreen",
       "bodyGeometry": "standard",
-      "topEdge": "route-chrome"
+      "topEdge": "safe-area"
     }
   ],
-  "reason": "The moments list and its create/edit surface are canonical pushed routes with shared compact back chrome."
+  "reason": "The moments list and its create/edit surface are canonical pushed routes with a CatchScreen tool top bar with back."
 }

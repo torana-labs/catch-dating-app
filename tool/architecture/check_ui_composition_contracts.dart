@@ -26,10 +26,10 @@ const screenLayoutConstructorVocabularyCode =
 /// its inventory row comes from the first graph.
 const canonicalRouterFiles = <String>[
   'lib/routing/consumer_router.dart',
-  'lib/routing/host_router.dart',
+  'apps/host/lib/routing/host_router.dart',
 ];
 const _hostWorkspaceDestinationLibrary =
-    'package:catch_dating_app/routing/host_router.dart';
+    'package:catch_host_app/routing/host_router.dart';
 const _screenCoveragePath = 'design/screens/screen_coverage.json';
 const _routeInventoryScript = 'tool/ui_capture/check_route_inventory.mjs';
 const _registryScript = 'tool/design/lib/screen_registries.mjs';

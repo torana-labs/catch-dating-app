@@ -194,24 +194,24 @@ class _PhoneImportScreenState extends ConsumerState<PhoneImportScreen>
         onReloadSaved: _reload,
       );
     }
-    return CatchRouteScaffold(
-      topBarBuilder: (context, scrolledUnder) => CatchLegacyTopBar.route(
-        title: context.l10n.phoneImportTitle,
-        emphasis: scrolledUnder
-            ? CatchTopBarEmphasis.divided
-            : CatchTopBarEmphasis.plain,
-        navigation: const CatchTopBarNavigation(
-          mode: CatchTopBarNavigationMode.back,
+    return CatchRoot(
+      child: CatchScreen(
+        key: const ValueKey<String>('phone-import-screen'),
+        bodyScrolls: false,
+        topBar: CatchTopBar(
+          variant: CatchTopBarVariant.tool,
+          title: context.l10n.phoneImportTitle,
+          back: const CatchTopBarBack(),
         ),
-      ),
-      body: CatchRouteBody.standardViewport(
-        child: _loading
-            ? const CatchStateViewport.loading(accountForBottomOverlay: false)
-            : CatchLocalizedErrorState(
-                _error!,
-                context: AppErrorContext.event,
-                onRetry: _reload,
-              ),
+        body: CatchPageBody.screen(
+          child: _loading
+              ? const CatchLoadingIndicator()
+              : CatchLocalizedErrorState(
+                  _error!,
+                  context: AppErrorContext.event,
+                  onRetry: _reload,
+                ),
+        ),
       ),
     );
   }

@@ -439,7 +439,7 @@ is navigation only and reads nothing.
 - **`lib/dashboard`.** It has no host pieces. Its route sits in the consumer branch
   of `lib/routing/go_router.dart`, and no host file imports it.
 - **`lib/routing/shell/adaptive_tab_scaffold.dart`,
-  `lib/routing/host_workspace_destination.dart`,
+  `apps/host/lib/routing/host_workspace_destination.dart`,
   `apps/host/lib/host_platform_app.dart`.** No backend reads.
 
 **Not measured:**
@@ -482,9 +482,9 @@ through their bodies. Every result was then read by hand.
 
 ```text
 Shell:  lib/routing/shell/host_app_shell.dart, lib/routing/shell/adaptive_tab_scaffold.dart,
-        lib/routing/shell/app_shell.dart, lib/routing/host_workspace_destination.dart,
-        lib/routing/host_navigation_workspace.dart, lib/routing/host_workspace_index_screen.dart,
-        lib/routing/host_route_extras.dart, apps/host/lib/host_platform_app.dart, lib/pages/frame/app.dart,
+        lib/routing/shell/app_shell.dart, apps/host/lib/routing/host_workspace_destination.dart,
+        lib/routing/host_navigation_workspace.dart, apps/host/lib/routing/host_workspace_index_screen.dart,
+        apps/host/lib/routing/host_route_extras.dart, apps/host/lib/host_platform_app.dart, lib/pages/frame/app.dart,
         lib/contexts/profiles/data/profile_location_initializer.dart
 Today:  lib/hosts/today/**
 Create: lib/hosts/presentation/event_management/**

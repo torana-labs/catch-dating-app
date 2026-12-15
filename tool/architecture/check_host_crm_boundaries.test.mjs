@@ -282,10 +282,10 @@ test("shared workspace keeps application routes in the Audience branch", () => {
   const routeContractSource = fs.readFileSync(
     new URL("../../packages/platform/lib/routing/route_contract.dart", import.meta.url), "utf8");
   const routerSource = fs.readFileSync(
-    new URL("../../lib/routing/host_router.dart", import.meta.url), "utf8");
+    new URL("../../apps/host/lib/routing/host_router.dart", import.meta.url), "utf8");
   const scan = (source) => applicationRouteOwnershipFindings({
     routeContractPath: "packages/platform/lib/routing/route_contract.dart", routeContractSource,
-    routerPath: "lib/routing/host_router.dart", routerSource: source,
+    routerPath: "apps/host/lib/routing/host_router.dart", routerSource: source,
   });
   assert.deepEqual(scan(routerSource), []);
   for (const name of ["hostApplicationsScreen", "hostApplicationDetailScreen"]) {

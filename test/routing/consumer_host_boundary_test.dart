@@ -11,13 +11,15 @@ void main() {
     expect(
       router,
       isNot(
-        contains("import 'package:catch_dating_app/routing/host_router.dart'"),
+        contains("import 'package:catch_host_app/routing/host_router.dart'"),
       ),
     );
   });
 
   test('host router does not import host management form implementations', () {
-    final router = repoFile('lib/routing/host_router.dart').readAsStringSync();
+    final router = repoFile(
+      'apps/host/lib/routing/host_router.dart',
+    ).readAsStringSync();
 
     expect(router, isNot(contains('organizers/presentation/create/')));
     expect(

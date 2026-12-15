@@ -12,6 +12,37 @@ Widget _host(Widget child) => MaterialApp(
 );
 
 void main() {
+  testWidgets(
+    'a poster drops a long kicker under the badge, ellipsised, instead of overflowing',
+    (tester) async {
+      const kicker = 'Social run · Harbour Runners Collective and friends';
+      await tester.pumpWidget(
+        _host(
+          const CatchEventCard(
+            format: CatchFormat.run,
+            formatLabel: kicker,
+            when: '6:30 AM – 7:40 AM',
+            title: 'Thursday Morning Run',
+          ),
+        ),
+      );
+      expect(tester.takeException(), isNull);
+      final label = tester.widget<Text>(
+        find.descendant(
+          of: find.byType(CatchText),
+          matching: find.text(kicker),
+        ),
+      );
+      expect(label.maxLines, 1);
+      expect(label.overflow, TextOverflow.ellipsis);
+      final card = tester.getRect(find.byType(CatchEventCard));
+      expect(
+        tester.getRect(find.text(kicker)).right,
+        lessThanOrEqualTo(card.right),
+      );
+    },
+  );
+
   testWidgets('a cover without a photo puts the title on the format colour', (
     tester,
   ) async {

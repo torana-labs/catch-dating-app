@@ -7,20 +7,18 @@ import 'package:catch_dating_app/pages/chat/event_chat_participants_controller.d
 import 'package:catch_dating_app/pages/chat/event_chat_participants_screen.dart';
 import 'package:catch_dating_app/pages/chat/event_chat_screen.dart';
 import 'package:catch_dating_app/routing/host_navigation_workspace.dart';
-import 'package:catch_dating_app/routing/host_router.dart';
+import 'package:catch_host_app/routing/host_router.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/analytics/app_analytics.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_platform/theme/app_theme.dart';
+import 'package:catch_test_support/chats/event_chat_fixtures.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
-
-import '../chats/event_chat_participants_widget_test.dart'
-    show FixtureController, RoomFixtureController;
 
 void main() {
   testWidgets('expanded Manage can open Guests twice and retain both drafts', (
