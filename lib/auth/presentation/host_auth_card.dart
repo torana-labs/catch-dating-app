@@ -10,7 +10,9 @@ class HostAuthCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return CatchSurface(child: child);
+    // The sign-in page sits on the grey ground, so the card floats white
+    // above it rather than taking the grey tile it would vanish into.
+    return CatchSurface(block: CatchSurfaceBlock.floating, child: child);
   }
 }
 
