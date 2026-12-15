@@ -75,6 +75,53 @@ Widget formProfilesBodyStates(BuildContext context) =>
       ],
     );
 
+@widgetbook.UseCase(
+  name: 'Row states',
+  type: FormProfileRowTile,
+  path: '[P3 utility surfaces]/Form profiles',
+)
+Widget formProfileRowStates(BuildContext context) => WidgetbookPageCatalogFrame(
+  title: 'FormProfileRowTile',
+  contractId: 'route.form_profiles',
+  children: [
+    for (final row in [
+      ..._state().page.items,
+      FormProfileSummary(
+        responseId: 'unnamed',
+        organizerId: 'hidden',
+        formTitle: 'A form from an organiser who has left',
+        organizerName: null,
+        submittedAt: DateTime(2025, 12, 1),
+        claimedAt: null,
+        cardFieldCount: 0,
+      ),
+    ])
+      WidgetbookPageStateCard(
+        label: row.claimedAt == null ? 'to review' : 'reviewed',
+        child: CatchRoot(
+          child: CatchSection(
+            children: [FormProfileRowTile(row: row, onTap: () {})],
+          ),
+        ),
+      ),
+  ],
+);
+
+@widgetbook.UseCase(
+  name: 'Loading placeholders',
+  type: FormProfilesSkeleton,
+  path: '[P3 utility surfaces]/Form profiles',
+)
+Widget formProfilesSkeletonPreview(BuildContext context) =>
+    const WidgetbookUtilityDeviceFrame(
+      child: CatchRoot(
+        child: CatchPageBody.screen(
+          variant: CatchPageBodyVariant.fixed,
+          children: [FormProfilesSkeleton()],
+        ),
+      ),
+    );
+
 class _Forms extends FormProfilesController {
   @override
   Future<FormProfilesState> build() async => _state();

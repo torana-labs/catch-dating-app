@@ -35,6 +35,11 @@ class FormProfileReviewScreen extends ConsumerWidget {
       mutations: [FormProfileClaimController.saveMutation],
       errorContext: AppErrorContext.profile,
     );
+    final topBar = CatchTopBar(
+      variant: CatchTopBarVariant.tool,
+      title: context.l10n.formProfileReviewTitle,
+      back: CatchTopBarBack(label: context.l10n.youBack),
+    );
     final value = catchAsyncStateFromAsyncValue(
       ref.watch(formProfileReviewProvider(responseId)),
     );
@@ -44,7 +49,7 @@ class FormProfileReviewScreen extends ConsumerWidget {
     final Widget screen;
     if (review == null && error != null) {
       screen = CatchScreen(
-        topBar: _reviewTopBar(context),
+        topBar: topBar,
         body: CatchLocalizedErrorState(
           error,
           context: AppErrorContext.profile,
@@ -54,7 +59,7 @@ class FormProfileReviewScreen extends ConsumerWidget {
     } else if (review == null) {
       // A reload shows placeholders again rather than a stale review.
       screen = CatchScreen(
-        topBar: _reviewTopBar(context),
+        topBar: topBar,
         body: const CatchPageBody.screen(
           variant: CatchPageBodyVariant.fixed,
           children: [FormProfileReviewSkeleton()],
@@ -90,12 +95,6 @@ class FormProfileReviewScreen extends ConsumerWidget {
     );
   }
 }
-
-CatchTopBar _reviewTopBar(BuildContext context) => CatchTopBar(
-  variant: CatchTopBarVariant.tool,
-  title: context.l10n.formProfileReviewTitle,
-  back: CatchTopBarBack(label: context.l10n.youBack),
-);
 
 /// A review still loading: the identity rows as placeholders.
 class FormProfileReviewSkeleton extends StatelessWidget {
@@ -200,7 +199,11 @@ class _FormProfileReviewPageBodyState extends State<FormProfileReviewPageBody> {
       (f) => f.destination == FormProfileDestination.organizerCard,
     );
     return CatchScreen(
-      topBar: _reviewTopBar(context),
+      topBar: CatchTopBar(
+        variant: CatchTopBarVariant.tool,
+        title: l10n.formProfileReviewTitle,
+        back: CatchTopBarBack(label: l10n.youBack),
+      ),
       dock: CatchDock(
         primary: CatchDockAction(
           key: const ValueKey<String>('save-form-profile'),
