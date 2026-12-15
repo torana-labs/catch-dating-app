@@ -1,6 +1,7 @@
 import 'package:catch_dating_app/onboarding/presentation/onboarding_flow_state.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
+import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/material.dart';
 
@@ -66,11 +67,7 @@ class SetupStepScreen extends StatelessWidget {
                 align: CatchStackAlign.stretch,
                 children: [
                   if (subtitle != null)
-                    CatchText(
-                      subtitle,
-                      variant: CatchTextVariant.body,
-                      tone: CatchTextTone.secondary,
-                    ),
+                    CatchText(subtitle, tone: CatchTextTone.secondary),
                   ...children,
                 ],
               ),
@@ -101,7 +98,6 @@ class SetupStepSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return CatchStack(
-      gap: CatchStackGap.g12,
       align: CatchStackAlign.stretch,
       children: [
         Semantics(

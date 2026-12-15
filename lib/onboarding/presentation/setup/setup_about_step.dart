@@ -8,8 +8,10 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
+import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Setup step 2: a bit about you.
@@ -180,7 +182,7 @@ class _SetupAboutStepBodyState extends ConsumerState<SetupAboutStepBody> {
             gap: CatchStackGap.g6,
             align: CatchStackAlign.center,
             children: [
-              const CatchIcon(CatchIcons.locked, size: CatchIconSize.xs),
+              CatchIcon(CatchIcons.locked, size: CatchIconSize.xs),
               Flexible(
                 child: CatchText(
                   l10n.onboardingSetupAboutHelpInterest,
