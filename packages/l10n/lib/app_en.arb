@@ -5936,7 +5936,7 @@
     "x-owner": "product",
     "x-surface": "safety.presentation.settings_screen"
   },
-  "safetySettingsScreenTitlePaymentHistory": "Payment history",
+  "safetySettingsScreenTitlePaymentHistory": "Payments and refunds",
   "@safetySettingsScreenTitlePaymentHistory": {
     "description": "Product copy used by lib/safety/presentation/settings_screen.dart (title).",
     "x-audience": "consumer",
@@ -5960,13 +5960,6 @@
   "safetySettingsScreenBodyManageEventsAndOrganizers": "Manage events and organizers",
   "@safetySettingsScreenBodyManageEventsAndOrganizers": {
     "description": "Product copy used by lib/safety/presentation/settings_screen.dart (body).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "safety.presentation.settings_screen"
-  },
-  "safetySettingsScreenTitleNotifications": "Notifications",
-  "@safetySettingsScreenTitleNotifications": {
-    "description": "Product copy used by lib/safety/presentation/settings_screen.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "safety.presentation.settings_screen"
@@ -6366,23 +6359,9 @@
     "x-owner": "product",
     "x-surface": "safety.presentation.settings_screen"
   },
-  "safetySettingsScreenTitleAbout": "About",
-  "@safetySettingsScreenTitleAbout": {
-    "description": "Product copy used by lib/safety/presentation/settings_screen.dart (title).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "safety.presentation.settings_screen"
-  },
   "safetySettingsScreenTitleHelpSupport": "Help & support",
   "@safetySettingsScreenTitleHelpSupport": {
     "description": "Product copy used by lib/safety/presentation/settings_screen.dart (title).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "safety.presentation.settings_screen"
-  },
-  "safetySettingsScreenBodyContactUs": "Contact us",
-  "@safetySettingsScreenBodyContactUs": {
-    "description": "Product copy used by lib/safety/presentation/settings_screen.dart (body).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "safety.presentation.settings_screen"
@@ -6401,23 +6380,44 @@
     "x-owner": "product",
     "x-surface": "safety.presentation.settings_screen"
   },
-  "safetySettingsScreenBodyLegal": "Legal",
-  "@safetySettingsScreenBodyLegal": {
-    "description": "Product copy used by lib/safety/presentation/settings_screen.dart (body).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "safety.presentation.settings_screen"
-  },
-  "safetySettingsScreenTitleVersion": "Version",
-  "@safetySettingsScreenTitleVersion": {
-    "description": "Product copy used by lib/safety/presentation/settings_screen.dart (title).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "safety.presentation.settings_screen"
-  },
-  "safetySettingsScreenTitleLogOut": "Log out",
+  "safetySettingsScreenTitleLogOut": "Sign out",
   "@safetySettingsScreenTitleLogOut": {
     "description": "Product copy used by lib/safety/presentation/settings_screen.dart (title).",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "safety.presentation.settings_screen"
+  },
+  "settingsNotificationsTitle": "WhatsApp and notifications",
+  "@settingsNotificationsTitle": {
+    "description": "Settings section title: WhatsApp permissions and the notification switches.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "safety.presentation.settings_screen"
+  },
+  "settingsHelpTitle": "Help",
+  "@settingsHelpTitle": {
+    "description": "Settings section title: help, legal pages, sign out and account deletion.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "safety.presentation.settings_screen"
+  },
+  "settingsFiltersTitle": "Filters after events",
+  "@settingsFiltersTitle": {
+    "description": "Settings row that opens the filters for who appears after an event.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "safety.presentation.settings_screen"
+  },
+  "settingsFiltersSubtitle": "Who appears in your list after an event",
+  "@settingsFiltersSubtitle": {
+    "description": "Settings filters row: what the filters decide.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "safety.presentation.settings_screen"
+  },
+  "settingsBlockedNone": "None",
+  "@settingsBlockedNone": {
+    "description": "Settings blocked accounts row value when nobody is blocked.",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "safety.presentation.settings_screen"
@@ -6431,20 +6431,6 @@
     "placeholders": {
       "version": {"type": "String"}
     }
-  },
-  "safetySettingsScreenTitleNoBlockedAccounts": "No blocked accounts",
-  "@safetySettingsScreenTitleNoBlockedAccounts": {
-    "description": "Product copy used by lib/safety/presentation/settings_screen.dart (title).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "safety.presentation.settings_screen"
-  },
-  "safetySettingsScreenMessagePeopleYouBlockWill": "People you block will appear here.",
-  "@safetySettingsScreenMessagePeopleYouBlockWill": {
-    "description": "Product copy used by lib/safety/presentation/settings_screen.dart (message).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "safety.presentation.settings_screen"
   },
   "safetySettingsScreenLabelUnblock": "Unblock",
   "@safetySettingsScreenLabelUnblock": {
