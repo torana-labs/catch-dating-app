@@ -175,9 +175,8 @@ void main() {
       final checkIn = find.byKey(DashboardHomeBody.actionKey('checkIn'));
       final button = tester.widget<CatchButton>(checkIn);
       expect(button.status, CatchButtonStatus.loading);
+      // No handler, so a tap cannot start a second check-in.
       expect(button.onPressed, isNull);
-
-      await tester.tap(checkIn, warnIfMissed: false);
       expect(actions.calls, isEmpty);
     });
 

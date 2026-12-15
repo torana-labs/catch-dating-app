@@ -36,6 +36,7 @@ class WidgetbookDashboardScope extends StatelessWidget {
     this.signedUpEventsStream,
     this.memberships,
     this.signedUpEvents,
+    this.savedEvents,
     this.notificationsValue,
     this.child = const DashboardScreen(),
   });
@@ -45,6 +46,9 @@ class WidgetbookDashboardScope extends StatelessWidget {
   final Stream<List<Event>>? signedUpEventsStream;
   final List<OrganizerFollow>? memberships;
   final List<Event>? signedUpEvents;
+
+  /// The guest's saves, for Your plans; defaults to one saved event.
+  final List<Event>? savedEvents;
   final AsyncValue<List<ActivityNotification>>? notificationsValue;
   final Widget child;
 
@@ -88,6 +92,15 @@ class WidgetbookDashboardScope extends StatelessWidget {
               (signedUpEventsStream ??
                       Stream<List<Event>>.value(effectiveSignedUpEvents))
                   .map(guestEventCardsOf),
+        ),
+        watchSavedEventCardsProvider(
+          widgetbookDashboardViewer.uid,
+        ).overrideWithValue(
+          AsyncData<List<GuestEventCard>>(
+            guestEventCardsOf(
+              savedEvents ?? [DashboardSurfaceFixtures.recommendationEvent],
+            ),
+          ),
         ),
         watchActivityNotificationsProvider(
           widgetbookDashboardViewer.uid,

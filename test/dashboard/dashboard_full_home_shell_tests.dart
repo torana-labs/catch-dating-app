@@ -213,6 +213,12 @@ void _dashboardFullHomeShellTests() {
     });
 
     testWidgets('uses the display name in the greeting header', (tester) async {
+      // A common phone width: the next-up card must fit it.
+      tester.view.devicePixelRatio = 1.0;
+      tester.view.physicalSize = const Size(390, 560);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.view.resetPhysicalSize);
+
       final now = DateTime(2026, 5, 13, 8);
       final user = buildUser(name: 'Tara Mehra', displayName: 'Tee');
       final nextEvent = buildEvent(

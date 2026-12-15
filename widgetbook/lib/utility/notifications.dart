@@ -2,9 +2,12 @@ import 'package:catch_dating_app/contexts/account/data/auth_repository.dart';
 import 'package:catch_dating_app/contexts/messaging/data/activity_notification_repository.dart';
 import 'package:catch_dating_app/contexts/messaging/domain/activity_notification.dart';
 import 'package:catch_dating_app/dashboard/presentation/activity_screen.dart';
+import 'package:catch_dating_app/dashboard/presentation/notifications_list_view_model.dart';
 import 'package:catch_dating_app/dashboard/presentation/widgets/activity_section.dart';
+import 'package:catch_l10n/l10n.dart';
 import 'package:catch_test_support/design_fixtures/utility_surface_fixtures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 
 import '../support/contract_preview.dart';
@@ -89,40 +92,38 @@ Widget activitySectionStates(BuildContext context) {
     title: 'ActivitySection',
     contractId: 'screen.notifications.list.activity_body',
     children: [
-      WidgetbookPageStateCard(
-        label: 'loading',
-        child: _ActivitySectionScope(
-          notificationsStream:
-              widgetbookUtilityLoadingStream<List<ActivityNotification>>(),
-          child: const ActivitySection(uid: widgetbookUtilityViewerUid),
-        ),
-      ),
-      WidgetbookPageStateCard(
-        label: 'empty',
-        child: _ActivitySectionScope(
-          notificationsStream: Stream.value(const <ActivityNotification>[]),
-          child: const ActivitySection(uid: widgetbookUtilityViewerUid),
-        ),
-      ),
-      WidgetbookPageStateCard(
-        label: 'error',
-        child: _ActivitySectionScope(
-          notificationsStream: widgetbookUtilityErrorStream(
-            'Activity unavailable',
+      for (final (label, notifications) in [
+        ('loading', const AsyncLoading<List<ActivityNotification>>()),
+        ('empty', const AsyncData(<ActivityNotification>[])),
+        (
+          'error',
+          AsyncError<List<ActivityNotification>>(
+            StateError('Activity unavailable'),
+            StackTrace.empty,
           ),
-          child: const ActivitySection(uid: widgetbookUtilityViewerUid),
         ),
-      ),
-      WidgetbookPageStateCard(
-        label: 'grouped read and unread',
-        child: _ActivitySectionScope(
-          notificationsStream: Stream.value(_notifications),
-          child: const ActivitySection(uid: widgetbookUtilityViewerUid),
+        ('grouped read and unread', AsyncData(_notifications)),
+      ])
+        WidgetbookPageStateCard(
+          label: label,
+          child: Builder(
+            builder: (context) => ActivitySection.fromState(
+              state: buildNotificationsListState(
+                l10n: context.l10n,
+                uid: const AsyncData<String?>(widgetbookUtilityViewerUid),
+                notifications: notifications,
+                now: DateTime.now(),
+              ),
+              onRetry: widgetbookNoop,
+              onOpenRoute: _ignoreRoute,
+            ),
+          ),
         ),
-      ),
     ],
   );
 }
+
+void _ignoreRoute(String _) {}
 
 Widget notificationRowStates(BuildContext context) {
   return WidgetbookPageCatalogFrame(
@@ -135,7 +136,7 @@ Widget notificationRowStates(BuildContext context) {
           type: ActivityNotificationType.eventReminder,
           title: 'Event starts tomorrow',
           time: '2h',
-          body: 'Sundowner 5K meets at Carter Road Jetty.',
+          body: 'Sundowner 5K meets at the harbour steps.',
           unread: true,
           onTap: widgetbookNoop,
         ),
@@ -154,7 +155,8 @@ Widget notificationRowStates(BuildContext context) {
         label: 'long copy',
         child: const NotificationRow(
           type: ActivityNotificationType.organizerUpdate,
-          title: 'Sea Face Social added a new slower return-to-running loop',
+          title:
+              'Lantern Lane Social added a new slower return-to-running loop',
           time: 'yesterday',
           body:
               'The host posted pacing notes, regroup points, and cafe timing for members returning after a break.',
@@ -194,28 +196,6 @@ class _ActivityScreenScope extends StatelessWidget {
           (ref) =>
               uidStream ?? Stream<String?>.value(widgetbookUtilityViewerUid),
         ),
-        watchActivityNotificationsProvider(
-          widgetbookUtilityViewerUid,
-        ).overrideWith((ref) => notificationsStream),
-      ],
-      child: child,
-    );
-  }
-}
-
-class _ActivitySectionScope extends StatelessWidget {
-  const _ActivitySectionScope({
-    required this.notificationsStream,
-    required this.child,
-  });
-
-  final Stream<List<ActivityNotification>> notificationsStream;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    return WidgetbookFixtureScope(
-      overrides: [
         watchActivityNotificationsProvider(
           widgetbookUtilityViewerUid,
         ).overrideWith((ref) => notificationsStream),

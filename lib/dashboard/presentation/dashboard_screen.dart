@@ -75,8 +75,29 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     final user = state.user;
     final uid = state.notificationUid;
 
+    // The Activity bell with the unread count.
+    final notifications = uid == null
+        ? null
+        : catchAsyncStateFromAsyncValue(
+            ref.watch(watchActivityNotificationsProvider(uid)),
+          ).value;
+    final unread =
+        notifications?.where((notification) => notification.isUnread).length ??
+        0;
+    final Widget? activityBell = uid == null
+        ? null
+        : CatchIconAction.counted(
+            key: const ValueKey<String>('dashboard-home-activity'),
+            icon: CatchIcons.notifications,
+            count: unread,
+            tooltip: unread == 0
+                ? l10n.dashboardActivityScreenTitleActivity
+                : l10n.dashboardHomeActivityUnread(count: unread),
+            onPressed: _openActivity,
+          );
+
     final Widget body = switch (state.status) {
-      DashboardHomeScreenStatus.loading => const DashboardHomeLoading(),
+      DashboardHomeScreenStatus.loading => const DashboardHomeSkeleton(),
       DashboardHomeScreenStatus.error => CatchLocalizedErrorState(
         state.error!.error,
         context: AppErrorContext.dashboard,
@@ -95,12 +116,12 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
           ],
         ),
       ),
-      DashboardHomeScreenStatus.full => _HomeContent(
+      DashboardHomeScreenStatus.full => DashboardHomeBody(
         viewModel: state.viewModel!,
-        user: user!,
-        followedOrganizerIds: state.followedOrganizerIds,
         now: now,
         actions: _actions(state),
+        organizerNames: _organizerNames(state.viewModel!),
+        checkIn: _checkInState(),
       ),
     };
 
@@ -112,7 +133,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
           variant: CatchTopBarVariant.tabHome,
           kicker: _kicker(context, now, header.city),
           title: header.title(l10n),
-          actions: [if (uid != null) _ActivityBell(uid: uid)],
+          actions: [?activityBell],
           identity: user == null
               ? null
               : CatchTopBarIdentity(
@@ -230,6 +251,38 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
       onResetCheckInError: () =>
           DashboardEventFocusController(ref: ref).resetSelfCheckInError(),
     );
+  }
+
+  /// The bookings' organizer names, once the lookup has them.
+  Map<String, String> _organizerNames(DashboardFullViewModel viewModel) {
+    final organizerIds = {
+      for (final event in viewModel.upcomingEvents) event.organizerId,
+    };
+    if (organizerIds.isEmpty) return const <String, String>{};
+    return catchAsyncStateFromAsyncValue(
+          ref.watch(
+            organizerNameLookupProvider(OrganizerNameLookupQuery(organizerIds)),
+          ),
+        ).value ??
+        const <String, String>{};
+  }
+
+  /// Whether the check-in command is running or failed.
+  DashboardCheckInState _checkInState() {
+    final checkInMutation = ref.watch(
+      DashboardEventFocusController.selfCheckInMutation,
+    );
+    return DashboardCheckInState(
+      isPending: checkInMutation.isPending,
+      error: checkInMutation.hasError
+          ? (checkInMutation as MutationError).error
+          : null,
+    );
+  }
+
+  void _openActivity() {
+    _logAction('header', 'notifications');
+    context.pushNamed(Routes.notificationsScreen.name);
   }
 
   void _openExplore() {
@@ -357,93 +410,6 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
           },
         ),
       ),
-    );
-  }
-}
-
-/// The full body with the reads only it needs: the bookings' organizer
-/// names and the check-in command's state.
-class _HomeContent extends ConsumerWidget {
-  const _HomeContent({
-    required this.viewModel,
-    required this.user,
-    required this.followedOrganizerIds,
-    required this.now,
-    required this.actions,
-  });
-
-  final DashboardFullViewModel viewModel;
-  final UserProfile user;
-  final List<String> followedOrganizerIds;
-  final DateTime now;
-  final DashboardHomeActions actions;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final organizerIds = {
-      for (final event in viewModel.upcomingEvents) event.organizerId,
-    };
-    final organizerNames = organizerIds.isEmpty
-        ? null
-        : catchAsyncStateFromAsyncValue(
-            ref.watch(
-              organizerNameLookupProvider(
-                OrganizerNameLookupQuery(organizerIds),
-              ),
-            ),
-          ).value;
-    final checkInMutation = ref.watch(
-      DashboardEventFocusController.selfCheckInMutation,
-    );
-    return DashboardHomeBody(
-      viewModel: viewModel,
-      now: now,
-      actions: actions,
-      organizerNames: organizerNames ?? const <String, String>{},
-      checkIn: DashboardCheckInState(
-        isPending: checkInMutation.isPending,
-        error: checkInMutation.hasError
-            ? (checkInMutation as MutationError).error
-            : null,
-      ),
-    );
-  }
-}
-
-/// The Activity bell with the unread count.
-class _ActivityBell extends ConsumerWidget {
-  const _ActivityBell({required this.uid});
-
-  final String uid;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = context.l10n;
-    final notifications = catchAsyncStateFromAsyncValue(
-      ref.watch(watchActivityNotificationsProvider(uid)),
-    ).value;
-    final unread =
-        notifications?.where((notification) => notification.isUnread).length ??
-        0;
-    return CatchIconAction.counted(
-      key: const ValueKey<String>('dashboard-home-activity'),
-      icon: CatchIcons.notifications,
-      count: unread,
-      tooltip: unread == 0
-          ? l10n.dashboardActivityScreenTitleActivity
-          : l10n.dashboardHomeActivityUnread(count: unread),
-      onPressed: () {
-        ref
-            .read(appAnalyticsProvider)
-            .logEvent(
-              AnalyticsEvents.homeActionTap,
-              parameters: {
-                AnalyticsParameters.homeModule: 'header',
-                AnalyticsParameters.homeAction: 'notifications',
-              },
-            );
-        context.pushNamed(Routes.notificationsScreen.name);
-      },
     );
   }
 }

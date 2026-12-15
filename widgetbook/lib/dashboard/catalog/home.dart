@@ -1,7 +1,9 @@
+import 'package:catch_dating_app/contexts/events/domain/event.dart';
 import 'package:catch_dating_app/contexts/events/domain/guest_event_card.dart';
 import 'package:catch_dating_app/dashboard/presentation/dashboard_full_view_model.dart';
 import 'package:catch_dating_app/dashboard/presentation/dashboard_home_body.dart';
 import 'package:catch_dating_app/dashboard/presentation/your_plans_body.dart';
+import 'package:catch_dating_app/dashboard/presentation/your_plans_screen.dart';
 import 'package:catch_dating_app/dashboard/presentation/your_plans_state.dart';
 import 'package:catch_test_support/design_fixtures/dashboard_surface_fixtures.dart';
 import 'package:flutter/material.dart';
@@ -79,9 +81,23 @@ Widget dashboardHomeBodyReview(BuildContext context) {
             ),
           ),
         ),
-      const WidgetbookPageStateCard(
+    ],
+  );
+}
+
+@widgetbook.UseCase(
+  name: 'Home loading',
+  type: DashboardHomeSkeleton,
+  path: '[P1 product surfaces]/Dashboard home',
+)
+Widget dashboardHomeSkeletonReview(BuildContext context) {
+  return const WidgetbookPageCatalogFrame(
+    title: 'DashboardHomeSkeleton',
+    contractId: 'dashboard.home.skeleton',
+    children: [
+      WidgetbookPageStateCard(
         label: 'loading',
-        child: WidgetbookDashboardDeviceFrame(child: DashboardHomeLoading()),
+        child: WidgetbookDashboardDeviceFrame(child: DashboardHomeSkeleton()),
       ),
     ],
   );
@@ -119,6 +135,51 @@ Widget yourPlansBodyReview(BuildContext context) {
           ),
         ),
       ),
+    ],
+  );
+}
+
+@widgetbook.UseCase(
+  name: 'Your plans loading',
+  type: YourPlansSkeleton,
+  path: '[P1 product surfaces]/Dashboard home',
+)
+Widget yourPlansSkeletonReview(BuildContext context) {
+  return const WidgetbookPageCatalogFrame(
+    title: 'YourPlansSkeleton',
+    contractId: 'dashboard.plans.skeleton',
+    children: [
+      WidgetbookPageStateCard(
+        label: 'loading',
+        child: WidgetbookDashboardDeviceFrame(child: YourPlansSkeleton()),
+      ),
+    ],
+  );
+}
+
+@widgetbook.UseCase(
+  name: 'Your plans screen',
+  type: YourPlansScreen,
+  path: '[P1 product surfaces]/Dashboard home',
+)
+Widget yourPlansScreenReview(BuildContext context) {
+  return WidgetbookPageCatalogFrame(
+    title: 'YourPlansScreen',
+    contractId: 'dashboard.plans.screen',
+    children: [
+      for (final (label, saved) in [
+        ('booked and saved', [DashboardSurfaceFixtures.recommendationEvent]),
+        ('booked, nothing saved', const <Event>[]),
+      ])
+        WidgetbookPageStateCard(
+          label: label,
+          child: WidgetbookDashboardDeviceFrame(
+            child: WidgetbookDashboardScope(
+              savedEvents: saved,
+              child: YourPlansScreen(now: _now),
+            ),
+          ),
+        ),
     ],
   );
 }

@@ -38,110 +38,22 @@ class YourPlansBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (state.status == YourPlansStatus.loading) {
-      return const CatchPageBody(child: _YourPlansLoading());
+      return const CatchPageBody(child: YourPlansSkeleton());
     }
     final l10n = context.l10n;
+    final locale = Localizations.localeOf(context).toLanguageTag();
     final day = selectedDay;
     bool onDay(GuestEventCard event) =>
         day == null || _sameDay(event.localStartTime, day);
     final booked = state.booked.where(onDay).toList();
     final saved = state.saved.where(onDay).toList();
 
-    final plans = <Widget>[
-      _DayStrip(days: state.days, selectedDay: day, onSelectDay: onSelectDay),
-      CatchSection(
-        key: const ValueKey<String>('your-plans-booked'),
-        title: l10n.dashboardPlansBookedTitle,
-        empty: day == null
-            ? l10n.dashboardPlansBookedEmpty
-            : l10n.dashboardPlansNothingThatDay,
-        children: [
-          for (final event in booked)
-            _PlanRow(
-              event: event,
-              organizerName: organizerNames[event.organizerId],
-              onTap: () => onOpenEvent(event),
-            ),
-        ],
-      ),
-      CatchStack(
-        gap: CatchStackGap.g12,
-        align: CatchStackAlign.start,
-        children: [
-          CatchSection(
-            key: const ValueKey<String>('your-plans-saved'),
-            title: l10n.dashboardPlansSavedTitle,
-            empty: day == null
-                ? l10n.dashboardPlansSavedEmpty
-                : l10n.dashboardPlansNothingThatDay,
-            children: [
-              for (final event in saved)
-                _PlanRow(
-                  event: event,
-                  organizerName: organizerNames[event.organizerId],
-                  onTap: () => onOpenEvent(event),
-                ),
-            ],
-          ),
-          CatchButton(
-            key: const ValueKey<String>('your-plans-all-saved'),
-            label: l10n.dashboardPlansAllSaved,
-            variant: CatchButtonVariant.quiet,
-            size: CatchButtonSize.sm,
-            trailing: CatchIcon(CatchIcons.forward),
-            onPressed: onAllSaved,
-          ),
-        ],
-      ),
-    ];
-    final nightsOut = state.nightsOut;
-    final insight = nightsOut == null ? null : _NightsOut(nightsOut);
-
-    if (CatchRootScope.sizeClassOf(context) == CatchWindowSize.expanded) {
-      return CatchPageBody(
-        child: CatchPaneLayout(
-          pattern: CatchPaneLayoutMode.feed,
-          children: [
-            CatchStack(gap: CatchStackGap.g28, children: plans),
-            CatchStack(gap: CatchStackGap.g28, children: [?insight]),
-          ],
-        ),
-      );
-    }
-    return CatchPageBody(
-      child: CatchStack(
-        gap: CatchStackGap.section,
-        children: [...plans, ?insight],
-      ),
-    );
-  }
-}
-
-bool _sameDay(DateTime a, DateTime b) =>
-    a.year == b.year && a.month == b.month && a.day == b.day;
-
-/// The two weeks as two rows of seven equal days, then the key to the
-/// marks. A booked day carries a filled mark, a saved one a ring; days
-/// gone by cannot be picked.
-class _DayStrip extends StatelessWidget {
-  const _DayStrip({
-    required this.days,
-    required this.selectedDay,
-    required this.onSelectDay,
-  });
-
-  final List<YourPlansDay> days;
-  final DateTime? selectedDay;
-  final ValueChanged<DateTime> onSelectDay;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final weekday = DateFormat.E(
-      Localizations.localeOf(context).toLanguageTag(),
-    );
-    final selected = selectedDay;
-    return CatchStack(
+    // The two weeks as two rows of seven equal days, then the key to the
+    // marks. A booked day carries a filled mark, a saved one a ring; days
+    // gone by cannot be picked.
+    final weekday = DateFormat.E(locale);
+    final days = state.days;
+    final dayStrip = CatchStack(
       key: const ValueKey<String>('your-plans-days'),
       gap: CatchStackGap.g8,
       children: [
@@ -151,23 +63,25 @@ class _DayStrip extends StatelessWidget {
             gap: CatchStackGap.g4,
             equal: true,
             children: [
-              for (final day in days.skip(start).take(7))
+              for (final stripDay in days.skip(start).take(7))
                 CatchChoiceTile(
                   key: ValueKey<String>(
-                    'your-plans-day-${day.date.month}-${day.date.day}',
+                    'your-plans-day-${stripDay.date.month}-${stripDay.date.day}',
                   ),
                   variant: CatchChoiceTileVariant.day,
                   contractExemption:
                       'Narrows Your plans to one day; nothing is saved.',
-                  title: '${day.date.day}',
-                  subtitle: weekday.format(day.date),
-                  meta: day.booked
+                  title: '${stripDay.date.day}',
+                  subtitle: weekday.format(stripDay.date),
+                  meta: stripDay.booked
                       ? l10n.dashboardPlansBookedMark
-                      : day.saved
+                      : stripDay.saved
                       ? l10n.dashboardPlansSavedMark
                       : null,
-                  selected: selected != null && _sameDay(selected, day.date),
-                  onTap: day.past ? null : () => onSelectDay(day.date),
+                  selected: day != null && _sameDay(day, stripDay.date),
+                  onTap: stripDay.past
+                      ? null
+                      : () => onSelectDay(stripDay.date),
                 ),
             ],
           ),
@@ -195,78 +109,115 @@ class _DayStrip extends StatelessWidget {
         ),
       ],
     );
-  }
-}
 
-/// A booked or saved event: the date tile, the title, then the time and
-/// the organizer.
-class _PlanRow extends StatelessWidget {
-  const _PlanRow({
-    required this.event,
-    required this.organizerName,
-    required this.onTap,
-  });
-
-  final GuestEventCard event;
-  final String? organizerName;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final start = event.localStartTime;
-    return CatchIndexRow(
-      key: ValueKey<String>('your-plans-event-${event.eventId}'),
-      date: CatchIndexRowDate(
-        day: EventFormatters.shortWeekday(start),
-        date: '${start.day}',
-        format: catchFormatForActivity(event.activityKind),
-      ),
-      title: event.title,
-      meta: [EventFormatters.time(start), ?organizerName].join(' · '),
-      onTap: onTap,
-    );
-  }
-}
-
-/// "14 nights out since July", with the formats the guest went to most.
-class _NightsOut extends StatelessWidget {
-  const _NightsOut(this.nightsOut);
-
-  final YourPlansNightsOut nightsOut;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final month = DateFormat.MMMM(
-      Localizations.localeOf(context).toLanguageTag(),
-    ).format(nightsOut.since);
-    return CatchSurface(
-      key: const ValueKey<String>('your-plans-nights-out'),
-      padding: CatchSurfacePadding.sm,
-      child: CatchIndexRow(
-        icon: CatchIcons.insights,
-        title: l10n.dashboardPlansNightsOut(
-          count: nightsOut.count,
-          month: month,
-        ),
-        subtitle: [
-          for (final format in nightsOut.formats.take(3))
-            l10n.dashboardPlansFormatCount(
-              format: format.label,
-              count: format.count,
+    // A booked or saved event: the date tile, the title, then the time and
+    // the organizer.
+    final rows = <List<Widget>>[
+      for (final events in [booked, saved])
+        [
+          for (final event in events)
+            CatchIndexRow(
+              key: ValueKey<String>('your-plans-event-${event.eventId}'),
+              date: CatchIndexRowDate(
+                day: EventFormatters.shortWeekday(event.localStartTime),
+                date: '${event.localStartTime.day}',
+                format: catchFormatForActivity(event.activityKind),
+              ),
+              title: event.title,
+              meta: [
+                EventFormatters.time(event.localStartTime),
+                ?organizerNames[event.organizerId],
+              ].join(' · '),
+              onTap: () => onOpenEvent(event),
             ),
-        ].join(' · '),
-        titleMaxLines: 2,
-        onTap: null,
+        ],
+    ];
+
+    final plans = <Widget>[
+      dayStrip,
+      CatchSection(
+        key: const ValueKey<String>('your-plans-booked'),
+        title: l10n.dashboardPlansBookedTitle,
+        empty: day == null
+            ? l10n.dashboardPlansBookedEmpty
+            : l10n.dashboardPlansNothingThatDay,
+        children: rows[0],
+      ),
+      CatchStack(
+        align: CatchStackAlign.start,
+        children: [
+          CatchSection(
+            key: const ValueKey<String>('your-plans-saved'),
+            title: l10n.dashboardPlansSavedTitle,
+            empty: day == null
+                ? l10n.dashboardPlansSavedEmpty
+                : l10n.dashboardPlansNothingThatDay,
+            children: rows[1],
+          ),
+          CatchButton(
+            key: const ValueKey<String>('your-plans-all-saved'),
+            label: l10n.dashboardPlansAllSaved,
+            variant: CatchButtonVariant.quiet,
+            size: CatchButtonSize.sm,
+            trailing: CatchIcon(CatchIcons.forward),
+            onPressed: onAllSaved,
+          ),
+        ],
+      ),
+    ];
+
+    // "14 nights out since July", with the formats the guest went to most.
+    final nightsOut = state.nightsOut;
+    final Widget? insight = nightsOut == null
+        ? null
+        : CatchSurface(
+            key: const ValueKey<String>('your-plans-nights-out'),
+            padding: CatchSurfacePadding.sm,
+            child: CatchIndexRow(
+              icon: CatchIcons.insights,
+              title: l10n.dashboardPlansNightsOut(
+                count: nightsOut.count,
+                month: DateFormat.MMMM(locale).format(nightsOut.since),
+              ),
+              subtitle: [
+                for (final format in nightsOut.formats.take(3))
+                  l10n.dashboardPlansFormatCount(
+                    format: format.label,
+                    count: format.count,
+                  ),
+              ].join(' · '),
+              titleMaxLines: 2,
+              onTap: null,
+            ),
+          );
+
+    if (CatchRootScope.sizeClassOf(context) == CatchWindowSize.expanded) {
+      return CatchPageBody(
+        child: CatchPaneLayout(
+          pattern: CatchPaneLayoutMode.feed,
+          children: [
+            CatchStack(gap: CatchStackGap.g28, children: plans),
+            CatchStack(gap: CatchStackGap.g28, children: [?insight]),
+          ],
+        ),
+      );
+    }
+    return CatchPageBody(
+      child: CatchStack(
+        gap: CatchStackGap.section,
+        children: [...plans, ?insight],
       ),
     );
   }
 }
 
-/// The loading shape: the strip's rows and two plan rows, from the real
-/// components.
-class _YourPlansLoading extends StatelessWidget {
-  const _YourPlansLoading();
+bool _sameDay(DateTime a, DateTime b) =>
+    a.year == b.year && a.month == b.month && a.day == b.day;
+
+/// Your plans' loading shape: the strip's rows and two plan rows, from the
+/// real components.
+class YourPlansSkeleton extends StatelessWidget {
+  const YourPlansSkeleton({super.key});
 
   @override
   Widget build(BuildContext context) {

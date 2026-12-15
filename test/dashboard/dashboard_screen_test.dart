@@ -210,7 +210,7 @@ void main() {
 
       await tester.pump();
 
-      expect(find.byType(DashboardHomeLoading), findsOneWidget);
+      expect(find.byType(DashboardHomeSkeleton), findsOneWidget);
       expect(find.byType(CatchSkeleton), findsWidgets);
       expect(find.byType(CircularProgressIndicator), findsNothing);
       expect(find.text('Nothing booked yet'), findsNothing);
@@ -498,7 +498,7 @@ void main() {
 
       // A rebuild with the same modules logs nothing new.
       final logged = reporter.events.length;
-      await tester.pump(const Duration(seconds: 1));
+      await tester.pump();
       expect(reporter.events, hasLength(logged));
 
       final nearCard = find.byKey(

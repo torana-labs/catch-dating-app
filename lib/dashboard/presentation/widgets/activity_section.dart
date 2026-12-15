@@ -1,14 +1,11 @@
-import 'package:catch_dating_app/contexts/messaging/data/activity_notification_repository.dart';
 import 'package:catch_dating_app/contexts/messaging/domain/activity_notification.dart';
 import 'package:catch_dating_app/dashboard/presentation/notification_route_util.dart';
 import 'package:catch_dating_app/dashboard/presentation/notifications_list_state.dart';
-import 'package:catch_dating_app/dashboard/presentation/notifications_list_view_model.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Activity for a guest who is not signed in.
 class ActivitySignedOutEmptyState extends StatelessWidget {
@@ -26,49 +23,24 @@ class ActivitySignedOutEmptyState extends StatelessWidget {
 
 /// The Activity list in whatever state it is in: rows grouped by day,
 /// the empty state, the loading rows or the error with a retry.
-class ActivitySection extends ConsumerWidget {
-  const ActivitySection({
-    super.key,
-    required this.uid,
-    this.state,
-    this.showEmptyState = true,
-    this.onRetry,
-    this.onOpenRoute,
-  });
-
+class ActivitySection extends StatelessWidget {
   const ActivitySection.fromState({
     super.key,
     required this.state,
     this.showEmptyState = true,
     this.onRetry,
     this.onOpenRoute,
-  }) : uid = null;
+  });
 
-  final String? uid;
-  final NotificationsListState? state;
+  final NotificationsListState state;
   final bool showEmptyState;
   final VoidCallback? onRetry;
   final ValueChanged<String>? onOpenRoute;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final uid = this.uid;
-    final sectionState =
-        state ??
-        buildNotificationsListState(
-          l10n: l10n,
-          uid: AsyncData(uid!),
-          notifications: ref.watch(watchActivityNotificationsProvider(uid)),
-          now: DateTime.now(),
-        );
-    final retry =
-        onRetry ??
-        (uid == null
-            ? null
-            : () => ref.invalidate(watchActivityNotificationsProvider(uid)));
-
-    return switch (sectionState) {
+    return switch (state) {
       NotificationsActivityLoading() ||
       NotificationsAccessLoading() => const ActivitySectionSkeleton(count: 2),
       NotificationsAccessError(:final error) => CatchLocalizedErrorState(
@@ -81,14 +53,14 @@ class ActivitySection extends ConsumerWidget {
         error,
         context: AppErrorContext.dashboard,
         mode: CatchErrorStateMode.compact,
-        onRetry: retry,
+        onRetry: onRetry,
       ),
       NotificationsActivityError() => CatchErrorState(
         retryLabel: l10n.sharedActionTryAgain,
         title: l10n.dashboardActivitySectionTitleActivityUnavailable,
         message: l10n.dashboardActivitySectionMessageCouldNotLoadActivity,
         mode: CatchErrorStateMode.compact,
-        onRetry: retry,
+        onRetry: onRetry,
       ),
       NotificationsEmpty() || NotificationsSignedOut() =>
         showEmptyState
