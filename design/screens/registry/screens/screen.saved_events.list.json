@@ -7,9 +7,9 @@
   },
   "topBar": {
     "role": "compact",
-    "expression": "CatchLegacyTopBar",
-    "owner": "CatchLegacyTopBar",
-    "reason": "The source owns canonical compact route chrome."
+    "expression": "CatchTopBar",
+    "owner": "SavedEventsScreen",
+    "reason": "The tool top bar with Back, the Saved title and a count of saves still to come (RbAppSaved)."
   },
   "statePolicy": {
     "requiredStates": [
@@ -54,6 +54,10 @@
       {
         "file": "lib/contexts/organizers/data/organizer_name_lookup.dart",
         "symbol": "OrganizerNameLookupQuery"
+      },
+      {
+        "file": "lib/events/presentation/saved_events_body.dart",
+        "symbol": "SavedEventsBody"
       }
     ],
     "mutationOwners": [
@@ -62,7 +66,7 @@
         "symbol": "SavedEventRepository"
       }
     ],
-    "notes": "SavedEventsScreen watches the current uid, streams saved event details, owns CatchRouteScaffold chrome, retry invalidation, club-name lookup, and saved-event detail navigation. SavedEventsListState owns event ordering, saved/past badge labels, tile statuses, today, and club-id lookup input. SavedEventsAgendaList, SavedEventsLoading, SavedEventsError, SavedEventsOrganizerNamesErrorState, and SavedEventsMessage own provider-free agenda, loading, error, lookup-error, and empty surfaces; the duplicate body headline was removed."
+    "notes": "SavedEventsScreen watches the current uid, the saved event cards and the organizer names behind them, and opens a tapped card's event page. SavedEventsListState splits saves into the next one, the rest still to come and the ones gone by. SavedEventsBody is provider-free and composes the cards; a failed name lookup leaves cards on their places."
   },
   "designRefs": [
     {
@@ -75,8 +79,9 @@
     {
       "id": "claude.saved-events-list",
       "kind": "claude",
-      "status": "blocked",
-      "notes": "Blocked on canonical Saved Events screen source/export. The local Claude bundle exposes dashboard quick-action entry points but no standalone Saved Events List screen template."
+      "status": "available",
+      "notes": "RbAppSaved: tool top bar with a count, a cover card, a rail of compact cards and the line on who sees saves.",
+      "path": "catch-directions/project/RbAppSaved.dc.html"
     }
   ],
   "captures": [
@@ -263,16 +268,16 @@
     }
   ],
   "composition": {
-    "currentLayout": "SavedEventsScreen owns uid/provider orchestration, CatchRouteScaffold chrome, club-name lookup, retry invalidation, and event-detail navigation, then resolves SavedEventsListState before passing typed data into provider-free SavedEventsAgendaList, SavedEventsLoading, SavedEventsError, SavedEventsOrganizerNamesErrorState, and SavedEventsMessage sections.",
-    "targetLayout": "Saved Events should keep providers at the route boundary, one compact route title in CatchRouteScaffold, SavedEventsListState as the ordered-row adapter, and public section widgets as the owner of agenda, loading/error, lookup-error, and empty surfaces.",
+    "currentLayout": "SavedEventsScreen composes CatchScreen with the tool top bar over SavedEventsBody: the next save as a cover card, the rest still to come as a rail of compact cards, saves gone by as a second rail, then the line on who sees saves. Phones scroll each rail sideways; wider windows wrap it into rows.",
+    "targetLayout": "RbAppSaved. The board's nearly-full notice and Filling up section wait on live place counts on saved event cards and a nearly-full notification, neither of which exists yet.",
     "sections": [
       {
         "id": "section.saved_events.list_adapter",
-        "name": "Saved events route state adapter",
+        "name": "Saved route state adapter",
         "status": "implemented_local",
         "layer": "screen-adapter",
         "claudeComponents": [
-          "SavedEventsListState"
+          "RbAppSaved"
         ],
         "flutter": {
           "file": "lib/events/presentation/saved_events_screen.dart",
@@ -281,7 +286,8 @@
         "currentOwner": "SavedEventsScreen + SavedEventsListState",
         "targetOwner": "SavedEventsScreen + SavedEventsListState",
         "dependencies": [
-          "catch.surface"
+          "catch.screen",
+          "catch.top_bar"
         ],
         "states": [
           "uid_missing",
@@ -289,57 +295,63 @@
           "saved_events_error",
           "populated_saved_events"
         ],
-        "migration": "SavedEventsListState now owns event ordering, saved/past badge labels, tile statuses, today, and club-id lookup input; route-owned provider waves, retry intents, club-name lookup, and navigation callbacks stay at the screen boundary."
+        "migration": "The route watches uid, saves and organizer names and hands SavedEventsBody plain data; errors use the localized error state."
       },
       {
-        "id": "section.saved_events.agenda",
-        "name": "Saved events agenda list",
+        "id": "section.saved_events.cards",
+        "name": "Saved cards",
         "status": "implemented_local",
         "layer": "section",
         "claudeComponents": [
-          "SavedEventsAgenda"
+          "RbAppSaved"
         ],
         "flutter": {
-          "file": "lib/events/presentation/saved_events_screen.dart",
-          "symbol": "SavedEventsAgendaList"
+          "file": "lib/events/presentation/saved_events_body.dart",
+          "symbol": "SavedEventsBody"
         },
-        "currentOwner": "SavedEventsAgendaList + SavedEventsListState",
-        "targetOwner": "SavedEventsAgendaList + SavedEventsListState",
+        "currentOwner": "SavedEventsBody",
+        "targetOwner": "SavedEventsBody",
         "dependencies": [
-          "catch.badge",
-          "catch.surface"
+          "catch.section",
+          "catch.event_card",
+          "catch.rail",
+          "catch.text"
         ],
         "states": [
           "populated_saved_events",
+          "past_only",
           "club_names_loading_error",
           "detail_navigation"
         ],
-        "migration": "SavedEventsAgendaList reuses EventAgendaSliverList while SavedEventsListState supplies ordering, badge labels, tile statuses, and today; the route supplies club names and navigation callbacks."
+        "previewIds": [
+          "SavedEventsScreen/Saved states",
+          "SavedEventsBody/Body states"
+        ],
+        "migration": "Next as a cover card, Later and Gone by as rails of compact cards; cancelled and past saves carry a badge and quiet text."
       },
       {
         "id": "section.saved_events.empty_error",
-        "name": "Saved events empty and error states",
+        "name": "Saved empty and loading states",
         "status": "implemented_local",
         "layer": "section",
         "claudeComponents": [
-          "SavedEventsStateSurfaces"
+          "RbAppSaved"
         ],
         "flutter": {
           "file": "packages/catch_ui/lib/src/components/catch_empty_state.dart",
           "symbol": "CatchEmptyState"
         },
-        "currentOwner": "SavedEventsLoading + SavedEventsError + SavedEventsOrganizerNamesErrorState + SavedEventsMessage",
-        "targetOwner": "SavedEventsLoading + SavedEventsError + SavedEventsOrganizerNamesErrorState + SavedEventsMessage",
+        "currentOwner": "SavedEventsBody",
+        "targetOwner": "SavedEventsBody",
         "dependencies": [
-          "catch.surface"
+          "catch.empty_state",
+          "catch.skeleton"
         ],
         "states": [
           "empty_saved_events",
-          "saved_events_loading",
-          "saved_events_error",
-          "club_names_loading_error"
+          "saved_events_loading"
         ],
-        "migration": "Saved Events route state surfaces are named provider-free widgets; the screen only supplies retry callbacks and provider values."
+        "migration": "The empty state and a skeleton of the real cards."
       }
     ]
   },
@@ -357,12 +369,12 @@
     {
       "id": "DS-SAVED-EVENTS-003",
       "status": "closed",
-      "nextAction": "Closed by one CatchRouteScaffold title plus SavedEventsAgendaList, SavedEventsLoading, SavedEventsError, SavedEventsOrganizerNamesErrorState, SavedEventsMessage, and SavedEventsListState provider-free section boundaries."
+      "nextAction": "Closed by SavedEventsScreen over the provider-free SavedEventsBody and SavedEventsListState."
     },
     {
       "id": "DS-SAVED-EVENTS-004",
-      "status": "blocked",
-      "nextAction": "Canonical Saved Events List reference export is blocked until design provides a standalone Saved Events screen source; the current Claude bundle only exposes dashboard entry points."
+      "status": "closed",
+      "nextAction": "Closed by RbAppSaved."
     }
   ]
 }

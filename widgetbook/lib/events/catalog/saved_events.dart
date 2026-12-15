@@ -4,16 +4,16 @@ import 'package:catch_dating_app/contexts/bookings/bookings.dart'
 import 'package:catch_dating_app/contexts/events/domain/event.dart';
 import 'package:catch_dating_app/contexts/events/domain/guest_event_card.dart';
 import 'package:catch_dating_app/contexts/organizers/data/organizer_name_lookup.dart';
+import 'package:catch_dating_app/events/presentation/saved_events_body.dart';
 import 'package:catch_dating_app/events/presentation/saved_events_screen.dart';
 import 'package:catch_dating_app/events/presentation/saved_events_state.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_platform/theme/app_theme.dart';
+import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 
-import '../../preview_layout_contracts.dart';
-import '../../support/contract_preview.dart';
 import '../../support/page_preview.dart';
 import '../../support/widgetbook_harness.dart';
 import 'fixtures.dart';
@@ -122,48 +122,46 @@ Widget savedEventsScreenStates(BuildContext context) {
 }
 
 @widgetbook.UseCase(
-  name: 'Agenda sliver states',
-  type: SavedEventsAgendaList,
+  name: 'Body states',
+  type: SavedEventsBody,
   path: '[Events]/Sections',
 )
-Widget savedEventsAgendaSliverStates(BuildContext context) {
+Widget savedEventsBodyStates(BuildContext context) {
   final events = widgetbookEventsAgendaEvents();
-  return SizedBox(
-    height: WidgetbookPreviewLayout.exploreRoutePreviewHeight,
-    child: CustomScrollView(
-      slivers: [
-        SavedEventsAgendaList(
-          state: SavedEventsListState.from(
-            guestEventCardsOf(events),
-            now: widgetbookEventsNow,
-          ),
-          organizerNames: {
-            for (final event in events)
-              event.organizerId: widgetbookEventsOrganizer.name,
-          },
-          onEventSelected: (_) {},
+  final names = {
+    for (final event in events)
+      event.organizerId: widgetbookEventsOrganizer.name,
+  };
+  SavedEventsListState state(List<Event> saves) => SavedEventsListState.from(
+    guestEventCardsOf(saves),
+    now: widgetbookEventsNow,
+  );
+  Widget body(SavedEventsListState? saves) => WidgetbookEventDeviceFrame(
+    child: CatchRoot(
+      child: CatchScreen(
+        body: SavedEventsBody(
+          state: saves,
+          organizerNames: names,
+          onOpenEvent: (_) {},
         ),
-      ],
+      ),
     ),
   );
-}
-
-@widgetbook.UseCase(
-  name: 'Club names error sliver',
-  type: SavedEventsOrganizerNamesErrorState,
-  path: '[Events]/Sections',
-)
-Widget savedEventsOrganizerNamesErrorSliverState(BuildContext context) {
-  return SizedBox(
-    height: WidgetbookPreviewLayout.profileSectionPreviewHeight,
-    child: CustomScrollView(
-      slivers: [
-        SavedEventsOrganizerNamesErrorState(
-          error: StateError('Club names failed'),
-          onRetry: widgetbookNoop,
-        ),
-      ],
-    ),
+  return WidgetbookScrollCatalogFrame(
+    title: 'SavedEventsBody',
+    catalogId: 'section.events.saved_body',
+    children: [
+      WidgetbookPageStateCard(
+        label: 'next and later',
+        child: body(state(events)),
+      ),
+      WidgetbookPageStateCard(
+        label: 'gone by',
+        child: body(state([widgetbookEventsPastEvent])),
+      ),
+      WidgetbookPageStateCard(label: 'loading', child: body(null)),
+      WidgetbookPageStateCard(label: 'empty', child: body(state(const []))),
+    ],
   );
 }
 

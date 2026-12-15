@@ -7,7 +7,6 @@ import 'package:catch_dating_app/contexts/organizers/data/organizer_name_lookup.
 import 'package:catch_dating_app/contexts/organizers/data/organizers_repository.dart';
 import 'package:catch_dating_app/events/presentation/saved_events_screen.dart';
 import 'package:catch_dating_app/events/presentation/saved_events_state.dart';
-import 'package:catch_dating_app/pages/event/tiles/event_tile_data.dart';
 import 'package:catch_platform/routing/route_contract.dart' as app_router;
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
@@ -55,12 +54,16 @@ void main() {
         nextUpcoming,
       ], now: now);
 
-      expect(state.orderedEvents.map((event) => event.eventId), [
+      expect(state.upcoming.map((event) => event.eventId), [
         'next-upcoming',
         'later-upcoming',
+      ]);
+      expect(state.past.map((event) => event.eventId), [
         'recent-past',
         'older-past',
       ]);
+      expect(state.next?.eventId, 'next-upcoming');
+      expect(state.later.map((event) => event.eventId), ['later-upcoming']);
       expect(state.today, DateUtils.dateOnly(now));
       expect(state.organizerIds, [
         nextUpcoming.organizerId,
@@ -68,10 +71,6 @@ void main() {
         recentPast.organizerId,
         olderPast.organizerId,
       ]);
-      expect(state.badgeLabelFor(nextUpcoming), 'SAVED');
-      expect(state.badgeLabelFor(recentPast), 'PAST');
-      expect(state.statusFor(nextUpcoming), EventTileStatus.saved);
-      expect(state.statusFor(recentPast), EventTileStatus.past);
     });
   });
 
@@ -143,11 +142,12 @@ void main() {
       );
       await tester.pump();
 
-      expect(find.text('Saved events'), findsOneWidget);
-      expect(find.text('Events you saved'), findsNothing);
-      expect(find.text('STRIDE SOCIAL'), findsAtLeastNWidgets(1));
-      expect(find.textContaining('SAVED', findRichText: true), findsOneWidget);
-      expect(find.textContaining('PAST', findRichText: true), findsOneWidget);
+      expect(find.text('Saved'), findsOneWidget);
+      expect(find.text('1 event'), findsOneWidget);
+      expect(find.text('Next'), findsOneWidget);
+      expect(find.text('Gone by'), findsAtLeastNWidgets(1));
+      expect(find.textContaining('Stride Social'), findsNWidgets(2));
+      expect(find.text('Nobody sees what you save.'), findsOneWidget);
       expect(
         tester.getTopLeft(find.textContaining('Future Park')).dy,
         lessThan(tester.getTopLeft(find.textContaining('Past Park')).dy),
@@ -185,6 +185,8 @@ void main() {
         child: MaterialApp.router(theme: AppTheme.light, routerConfig: router),
       );
 
+      await tester.ensureVisible(find.textContaining('Future Park'));
+      await tester.pump();
       await tester.tap(find.textContaining('Future Park'));
       await tester.pump();
       await tester.pump();
