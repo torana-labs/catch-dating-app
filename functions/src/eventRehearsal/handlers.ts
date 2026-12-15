@@ -25,6 +25,8 @@ import {CallableRequest, HttpsError, onCall} from
 import {onSchedule} from "firebase-functions/v2/scheduler";
 import {adminRolesFromToken} from "../platform/adminAuth";
 import {requireAuth} from "../shared/auth";
+import {withoutRetiredMessageRoutes} from
+  "../eventSuccess/operations/retiredMessageRoutes";
 import {requireScheduledEvent} from "../events/configuredEvent";
 import {
   appCheckCallableOptions,
@@ -352,7 +354,9 @@ export async function controlEventRehearsalHandler(
   const uid = requireAuth(request);
   const data = validateCallableWithAjv<ControlEventRehearsalCallablePayload>(
     request,
-    validateControlEventRehearsalCallablePayload
+    validateControlEventRehearsalCallablePayload,
+    // Released Host builds still offer SMS in a practice plan (#1060).
+    withoutRetiredMessageRoutes
   );
   await checkRateLimit(db, uid, "controlEventRehearsal", {
     maxRequests: 120, windowMs: 60 * 1000,
