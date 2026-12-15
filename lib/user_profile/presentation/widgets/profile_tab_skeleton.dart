@@ -6,45 +6,42 @@ import 'package:catch_tokens/catch_tokens.dart'
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/material.dart';
 
-class ProfileTabSkeletonSliverBody extends StatelessWidget {
-  const ProfileTabSkeletonSliverBody({super.key});
+/// Profile editing while the profile loads.
+class ProfileTabSkeleton extends StatelessWidget {
+  const ProfileTabSkeleton({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return SliverToBoxAdapter(
-      child: SizedBox(
-        width: double.infinity,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            CatchSectionList(
-              emptyStateOmitted: true,
-              gap: 0,
-              children: [
-                const ProfilePhotosSkeletonSection(),
-                ProfileInfoSkeletonSection(
-                  title: context.l10n.userProfileProfileTabSkeletonTitlePrompts,
-                  rows: maxProfilePromptAnswers,
-                ),
-                ProfileInfoSkeletonSection(
-                  title:
-                      context.l10n.userProfileProfileTabSkeletonTitleAboutYou,
-                  rows: 5,
-                ),
-                ProfileInfoSkeletonSection(
-                  title:
-                      context.l10n.userProfileProfileTabSkeletonTitleLifestyle,
-                  rows: 4,
-                ),
-                ProfileInfoSkeletonSection(
-                  title: context.l10n.profileActivityPreferencesTitle,
-                  rows: 1,
-                ),
-              ],
-            ),
-            gapH32,
-          ],
-        ),
+    return SizedBox(
+      width: double.infinity,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          CatchSectionList(
+            emptyStateOmitted: true,
+            gap: 0,
+            children: [
+              const ProfilePhotosSkeletonSection(),
+              ProfileInfoSkeletonSection(
+                title: context.l10n.userProfileProfileTabSkeletonTitlePrompts,
+                rows: maxProfilePromptAnswers,
+              ),
+              ProfileInfoSkeletonSection(
+                title: context.l10n.userProfileProfileTabSkeletonTitleAboutYou,
+                rows: 5,
+              ),
+              ProfileInfoSkeletonSection(
+                title: context.l10n.userProfileProfileTabSkeletonTitleLifestyle,
+                rows: 4,
+              ),
+              ProfileInfoSkeletonSection(
+                title: context.l10n.profileActivityPreferencesTitle,
+                rows: 1,
+              ),
+            ],
+          ),
+          gapH32,
+        ],
       ),
     );
   }

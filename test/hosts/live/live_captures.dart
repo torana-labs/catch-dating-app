@@ -5,10 +5,9 @@ import 'package:catch_dating_app/hosts/live/live_scores_state.dart';
 import 'package:catch_dating_app/hosts/live/live_screen.dart';
 import 'package:catch_dating_app/hosts/live/live_state.dart';
 import 'package:catch_test_support/design_fixtures/host_operations_fixtures.dart';
+import 'package:catch_test_support/hosts/live/live_fixtures.dart';
 import 'package:flutter/widgets.dart';
 import 'package:riverpod/misc.dart' show Override;
-
-import 'live_fixtures.dart';
 
 /// The live console's capture fixtures: Tuesday Trivia Night in round two,
 /// four minutes into the step, with two guests needing the host.

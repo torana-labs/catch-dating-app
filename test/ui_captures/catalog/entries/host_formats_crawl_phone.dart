@@ -4,7 +4,7 @@
 import 'package:catch_platform/app_config.dart';
 import 'package:catch_test_support/design_fixtures/host_operations_fixtures.dart';
 
-import '../../../hosts/live/formats/formats_captures.dart';
+import 'package:catch_test_support/hosts/live/formats_captures.dart';
 import '../screen_capture_entry.dart';
 import '../shared/app_role_capture.dart';
 import '../shared/host_live_capture.dart';

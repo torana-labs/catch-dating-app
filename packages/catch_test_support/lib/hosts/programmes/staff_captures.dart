@@ -7,15 +7,23 @@ import 'package:catch_dating_app/contexts/programmes/data/program_work_repositor
 import 'package:catch_dating_app/contexts/programmes/domain/program_lodging_hotel_board.dart';
 import 'package:catch_dating_app/contexts/programmes/domain/program_models.dart';
 import 'package:catch_dating_app/contexts/programmes/domain/program_operations.dart';
-import 'package:catch_dating_app/hosts/programmes/staff/staff.dart';
+import 'package:catch_dating_app/hosts/programmes/staff/staff_alerts_screen.dart';
+import 'package:catch_dating_app/hosts/programmes/staff/staff_arrivals_screen.dart';
+import 'package:catch_dating_app/hosts/programmes/staff/staff_assignments_screen.dart';
+import 'package:catch_dating_app/hosts/programmes/staff/staff_departures_screen.dart';
+import 'package:catch_dating_app/hosts/programmes/staff/staff_dispatch_screen.dart';
+import 'package:catch_dating_app/hosts/programmes/staff/staff_door_screen.dart';
+import 'package:catch_dating_app/hosts/programmes/staff/staff_hotel_desk_screen.dart';
+import 'package:catch_dating_app/hosts/programmes/staff/staff_hotel_room_list_screen.dart';
+import 'package:catch_dating_app/hosts/programmes/staff/staff_jobs_screen.dart';
+import 'package:catch_dating_app/hosts/programmes/staff/staff_lead_screen.dart';
 import 'package:catch_dating_app/programs/presentation/program_operations_controller.dart';
 import 'package:catch_platform/device/connectivity_service.dart';
+import 'package:catch_test_support/hosts/programmes/staff_fixtures.dart';
+import 'package:catch_test_support/hosts/programmes/staff_live_fixtures.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod/misc.dart' show Override;
-
-import 'staff_fixtures.dart';
-import 'staff_live_fixtures.dart';
 
 /// The staff capture fixtures: every read the staff screens make answered
 /// with the boards' wedding weekend, an empty outbox and the phone online.

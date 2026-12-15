@@ -32,11 +32,10 @@ import 'package:catch_dating_app/hosts/people/saved_group_state.dart';
 import 'package:catch_dating_app/pages/inbox/chats_list_view_model.dart';
 import 'package:catch_platform/firebase/live_pages.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
+import 'package:catch_test_support/hosts/people/people_fixtures.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import 'people_fixtures.dart';
 
 const _org = 'organizer-1';
 

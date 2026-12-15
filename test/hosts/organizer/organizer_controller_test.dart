@@ -3,10 +3,9 @@ import 'package:catch_dating_app/contexts/payments/data/host_organizer_bills_rep
 import 'package:catch_dating_app/contexts/profiles/data/user_profile_repository.dart';
 import 'package:catch_dating_app/hosts/organizer/organizer_controller.dart';
 import 'package:catch_dating_app/hosts/organizer/organizer_state.dart';
+import 'package:catch_test_support/hosts/organizer/organizer_fixtures.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import 'organizer_fixtures.dart';
 
 void main() {
   ProviderContainer container({required List<String> billReads}) {

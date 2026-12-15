@@ -1,12 +1,12 @@
 import 'dart:io';
 
 import 'package:catch_test_support/catch_test_fonts.dart';
+import 'package:catch_test_support/hosts/people/people_captures.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../ui_captures/support/capture_device.dart';
 import '../../ui_captures/support/capture_pump.dart';
-import 'people_captures.dart';
 
 /// Renders the People capture fixtures to PNGs when PEOPLE_CAPTURE_DIR is
 /// set (`flutter test --dart-define=PEOPLE_CAPTURE_DIR=<dir>`); otherwise it

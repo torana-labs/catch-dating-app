@@ -2,10 +2,9 @@ import 'package:catch_dating_app/contexts/organizers/domain/host_profile.dart';
 import 'package:catch_dating_app/hosts/organizer/profile_preview_sheet.dart';
 import 'package:catch_dating_app/hosts/organizer/settings_body.dart';
 import 'package:catch_dating_app/hosts/organizer/settings_state.dart';
+import 'package:catch_test_support/hosts/organizer/organizer_fixtures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import 'organizer_fixtures.dart';
 
 void main() {
   testWidgets('the preview shows the profile as guests see it and the '

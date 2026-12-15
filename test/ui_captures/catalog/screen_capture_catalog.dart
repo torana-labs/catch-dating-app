@@ -29,6 +29,8 @@ import 'package:catch_dating_app/contexts/connections/domain/match.dart';
 import 'package:catch_dating_app/contexts/connections/domain/swipe.dart';
 import 'package:catch_dating_app/contexts/discovery/data/city_repository.dart';
 import 'package:catch_dating_app/contexts/discovery/data/explore_recommendations_repository.dart';
+import 'package:catch_dating_app/contexts/discovery/data/saved_event_repository.dart';
+import 'package:catch_dating_app/contexts/discovery/domain/saved_event.dart';
 import 'package:catch_dating_app/contexts/events/data/event_draft_repository.dart';
 import 'package:catch_dating_app/contexts/events/data/event_host_photos_repository.dart';
 import 'package:catch_dating_app/contexts/events/data/event_repository.dart';
@@ -217,8 +219,8 @@ import 'package:catch_dating_app/swipes/presentation/filters_screen.dart';
 import 'package:catch_dating_app/swipes/presentation/swipe_keys.dart';
 import 'package:catch_dating_app/swipes/shared/profile_surface/profile_body.dart';
 import 'package:catch_dating_app/swipes/shared/profile_surface/profile_view.dart';
+import 'package:catch_dating_app/user_profile/presentation/profile_edit_screen.dart';
 import 'package:catch_dating_app/user_profile/presentation/profile_screen.dart';
-import 'package:catch_dating_app/user_profile/presentation/widgets/profile_sliver_header.dart';
 import 'package:catch_dating_app/user_profile/presentation/widgets/profile_tab_body.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_kernel/brand.dart';
@@ -247,6 +249,15 @@ import 'package:catch_test_support/design_fixtures/matches_chat_surface_fixtures
 import 'package:catch_test_support/design_fixtures/profile_surface_fixtures.dart';
 import 'package:catch_test_support/design_fixtures/utility_surface_fixtures.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
+import 'package:catch_test_support/hosts/events/events_fixtures.dart'
+    as events_fixtures;
+import 'package:catch_test_support/hosts/forms/forms_captures.dart';
+import 'package:catch_test_support/hosts/live/formats_captures.dart';
+import 'package:catch_test_support/hosts/organizer/organizer_fixtures.dart';
+import 'package:catch_test_support/hosts/people/people_captures.dart';
+import 'package:catch_test_support/hosts/people/people_fixtures.dart';
+import 'package:catch_test_support/hosts/programmes/planner_captures.dart';
+import 'package:catch_test_support/hosts/programmes/staff_captures.dart';
 import 'package:catch_test_support/organizers_test_helpers.dart'
     as organizer_test;
 import 'package:catch_test_support/profile_readiness_fixtures.dart';
@@ -275,17 +286,9 @@ import 'package:flutter_test/flutter_test.dart'
     show Fake, Finder, WidgetTester, expect, find, findsOneWidget;
 import 'package:image_picker/image_picker.dart';
 
-import '../../hosts/events/events_fixtures.dart' as events_fixtures;
-import '../../hosts/forms/forms_captures.dart';
-import '../../hosts/live/formats/formats_captures.dart';
 import '../../hosts/live/live_captures.dart';
 import '../../hosts/onboarding/onboarding_captures.dart';
 import '../../hosts/organizer/organizer_captures.dart';
-import '../../hosts/organizer/organizer_fixtures.dart';
-import '../../hosts/people/people_captures.dart';
-import '../../hosts/people/people_fixtures.dart';
-import '../../hosts/programmes/planner/planner_captures.dart';
-import '../../hosts/programmes/staff/staff_captures.dart';
 import '../fixtures/host_audience_journey_fixture.dart';
 import '../fixtures/sales_demo_synthetic_fixtures.dart';
 import '../support/capture_device.dart';
@@ -1355,6 +1358,15 @@ List<Object> _selfProfileProviderOverrides({
         report: ProfileSurfaceFixtures.analyticsReport,
       ),
     ),
+    watchEventParticipationsForUserProvider(
+      ProfileSurfaceFixtures.viewerUid,
+    ).overrideWith((ref) => Stream.value(const <EventParticipation>[])),
+    watchSavedEventsForUserProvider(
+      ProfileSurfaceFixtures.viewerUid,
+    ).overrideWith((ref) => Stream.value(const <SavedEvent>[])),
+    watchPaymentsForUserProvider(
+      ProfileSurfaceFixtures.viewerUid,
+    ).overrideWith((ref) => Stream.value(UtilitySurfaceFixtures.payments)),
   ];
 }
 
@@ -1573,8 +1585,9 @@ List<Object> _publicProfileProviderOverrides({
   ];
 }
 
-Widget _selfProfileCapture({SelfProfileTab initialTab = SelfProfileTab.edit}) =>
-    ProfileScreen(initialTab: initialTab);
+Widget _selfProfileCapture() => const ProfileScreen();
+
+Widget _selfProfileEditCapture() => const ProfileEditScreen();
 
 Widget _editableSelfProfileCapture() => ProfileTabBody(
   user: ProfileSurfaceFixtures.viewer,
@@ -1620,7 +1633,7 @@ class _SelfProfileUploadFailureCaptureState
   }
 
   @override
-  Widget build(BuildContext context) => _selfProfileCapture();
+  Widget build(BuildContext context) => _selfProfileEditCapture();
 }
 
 Widget _publicProfileCapture({
@@ -6936,7 +6949,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     builder: (context) => _selfProfileCapture(),
   ),
   ScreenCaptureEntry(
-    id: 'profile_self_edit_tab',
+    id: 'profile_self_you',
     routeIds: const <String>['profileScreen'],
     device: CaptureDevice.reviewTall,
     precache: const <ImageProvider<Object>>[_profilePortraitAssetImage],
@@ -6946,23 +6959,14 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     builder: (context) => _selfProfileCapture(),
   ),
   ScreenCaptureEntry(
-    id: 'profile_self_preview_tab',
+    id: 'profile_self_edit_tab',
     routeIds: const <String>['profileScreen'],
     device: CaptureDevice.reviewTall,
     precache: const <ImageProvider<Object>>[_profilePortraitAssetImage],
     providerOverrides: _selfProfileProviderOverrides(
       profile: _profileSelfReferenceProfile,
     ),
-    builder: (context) =>
-        _selfProfileCapture(initialTab: SelfProfileTab.preview),
-  ),
-  ScreenCaptureEntry(
-    id: 'profile_self_insights_tab',
-    routeIds: const <String>['profileScreen'],
-    device: CaptureDevice.reviewTall,
-    providerOverrides: _selfProfileProviderOverrides(),
-    builder: (context) =>
-        _selfProfileCapture(initialTab: SelfProfileTab.insights),
+    builder: (context) => _selfProfileEditCapture(),
   ),
   ScreenCaptureEntry(
     id: 'profile_self_photo_upload_pending',
@@ -6971,7 +6975,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     providerOverrides: _selfProfileProviderOverrides(
       uploadLoadingIndices: const <int>{1},
     ),
-    builder: (context) => _selfProfileCapture(),
+    builder: (context) => _selfProfileEditCapture(),
   ),
   ScreenCaptureEntry(
     id: 'profile_self_photo_upload_error',
