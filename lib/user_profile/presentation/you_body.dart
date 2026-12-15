@@ -93,9 +93,10 @@ class YouIdentity extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final photo = user.profilePhotos.isEmpty
+    final first = user.effectiveProfilePhotos.firstOrNull;
+    final photo = first == null
         ? null
-        : user.profilePhotos.first.thumbnailUrl;
+        : (first.thumbnailUrl.isEmpty ? first.url : first.thumbnailUrl);
     final gender = user.gender?.label;
     final city = user.city?.trim();
     final meta = switch ((age, gender)) {
