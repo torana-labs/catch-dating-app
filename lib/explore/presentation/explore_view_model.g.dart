@@ -340,7 +340,7 @@ final class ExploreFiltersProvider
   }
 }
 
-String _$exploreFiltersHash() => r'c6563a3fa220bb0ad73aca2e3a88e045731e5818';
+String _$exploreFiltersHash() => r'e04d1d77a7174eb2c94c3a7dfc2e05513f96f235';
 
 /// Session lifetime: filters are browse state shared by the Explore list and
 /// map, and the next account starts from the defaults.
