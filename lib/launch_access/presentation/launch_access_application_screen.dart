@@ -21,68 +21,67 @@ class LaunchAccessApplicationScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final uidAsync = ref.watch(uidProvider);
 
-    return CatchRouteScaffold(
-      topBarBuilder: (context, scrolledUnder) => CatchLegacyTopBar.route(
-        title: context
-            .l10n
-            .launchAccessLaunchAccessApplicationScreenTitleApplyForAccess,
-        navigation: const CatchTopBarNavigation(
-          mode: CatchTopBarNavigationMode.back,
+    return CatchRoot(
+      child: CatchScreen(
+        topBar: CatchTopBar(
+          variant: CatchTopBarVariant.tool,
+          title: context
+              .l10n
+              .launchAccessLaunchAccessApplicationScreenTitleApplyForAccess,
+          back: const CatchTopBarBack(),
         ),
-        emphasis: scrolledUnder
-            ? CatchTopBarEmphasis.divided
-            : CatchTopBarEmphasis.plain,
-      ),
-      body: CatchRouteBody.standard(
-        child: CatchAsyncBoundary<String?>(
-          value: uidAsync,
-          builder: (context, uid) {
-            if (uid == null || uid.isEmpty) {
-              return Center(
-                child: CatchEmptyState(
-                  icon: CatchIcons.mobile,
-                  title: context
-                      .l10n
-                      .launchAccessLaunchAccessApplicationScreenTitleVerifyYourPhone,
-                  message: context
-                      .l10n
-                      .launchAccessLaunchAccessApplicationScreenMessagePhoneVerificationIsRequired,
-                ),
+        body: CatchPageBody.screen(
+          variant: CatchPageBodyVariant.fixed,
+          child: CatchAsyncBoundary<String?>(
+            value: uidAsync,
+            builder: (context, uid) {
+              if (uid == null || uid.isEmpty) {
+                return Center(
+                  child: CatchEmptyState(
+                    icon: CatchIcons.mobile,
+                    title: context
+                        .l10n
+                        .launchAccessLaunchAccessApplicationScreenTitleVerifyYourPhone,
+                    message: context
+                        .l10n
+                        .launchAccessLaunchAccessApplicationScreenMessagePhoneVerificationIsRequired,
+                  ),
+                );
+              }
+              final applicationAsync = ref.watch(
+                watchLaunchAccessApplicationProvider(uid),
               );
-            }
-            final applicationAsync = ref.watch(
-              watchLaunchAccessApplicationProvider(uid),
-            );
-            return CatchAsyncBoundary<LaunchAccessApplication?>(
-              value: applicationAsync,
-              loadingBuilder: (_) => const LaunchAccessLoadingBody(),
-              errorContext: AppErrorContext.auth,
-              onRetry: () =>
-                  ref.invalidate(watchLaunchAccessApplicationProvider(uid)),
-              builder: (context, application) {
-                if (application != null &&
-                    !application.status.canEditApplication) {
-                  return Center(
-                    child: CatchEmptyState(
-                      icon: application.status.unlocksProfileCreation
-                          ? CatchIcons.success
-                          : CatchIcons.pending,
-                      title: application.status.label,
-                      message: application.status.unlocksProfileCreation
-                          ? context
-                                .l10n
-                                .launchAccessLaunchAccessApplicationScreenMessageAccessIsApprovedProfile
-                          : context
-                                .l10n
-                                .launchAccessLaunchAccessApplicationScreenMessageYourApplicationIsSaved,
-                    ),
-                  );
-                }
-                return LaunchAccessApplicationForm(application: application);
-              },
-            );
-          },
-          onRetry: () => ref.invalidate(uidProvider),
+              return CatchAsyncBoundary<LaunchAccessApplication?>(
+                value: applicationAsync,
+                loadingBuilder: (_) => const LaunchAccessLoadingBody(),
+                errorContext: AppErrorContext.auth,
+                onRetry: () =>
+                    ref.invalidate(watchLaunchAccessApplicationProvider(uid)),
+                builder: (context, application) {
+                  if (application != null &&
+                      !application.status.canEditApplication) {
+                    return Center(
+                      child: CatchEmptyState(
+                        icon: application.status.unlocksProfileCreation
+                            ? CatchIcons.success
+                            : CatchIcons.pending,
+                        title: application.status.label,
+                        message: application.status.unlocksProfileCreation
+                            ? context
+                                  .l10n
+                                  .launchAccessLaunchAccessApplicationScreenMessageAccessIsApprovedProfile
+                            : context
+                                  .l10n
+                                  .launchAccessLaunchAccessApplicationScreenMessageYourApplicationIsSaved,
+                      ),
+                    );
+                  }
+                  return LaunchAccessApplicationForm(application: application);
+                },
+              );
+            },
+            onRetry: () => ref.invalidate(uidProvider),
+          ),
         ),
       ),
     );
@@ -235,7 +234,6 @@ class _LaunchAccessApplicationFormState
   Widget build(BuildContext context) {
     final draft = ref.watch(launchAccessControllerProvider);
     final mutation = ref.watch(LaunchAccessController.submitMutation);
-    final t = CatchTokens.of(context);
     final selectableCities = defaultCityOptions
         .where((city) => city.profileSelectable)
         .toList(growable: false);
@@ -249,20 +247,20 @@ class _LaunchAccessApplicationFormState
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            CatchLegacyText(
+            CatchText(
               context
                   .l10n
                   .launchAccessLaunchAccessApplicationScreenTextJoinTheNextCity,
-              variant: CatchLegacyTextVariant.displayXs,
-              color: t.ink,
+              variant: CatchTextVariant.displaySm,
+              tone: CatchTextTone.primary,
             ),
             gapH8,
-            CatchLegacyText(
+            CatchText(
               context
                   .l10n
                   .launchAccessLaunchAccessApplicationScreenTextTellUsWhereYou,
-              variant: CatchLegacyTextVariant.bodyLead,
-              color: t.ink2,
+              variant: CatchTextVariant.bodyLead,
+              tone: CatchTextTone.secondary,
             ),
             gapH24,
             CatchField<CityOption>.select(

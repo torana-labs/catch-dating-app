@@ -7,10 +7,10 @@
       "file": "lib/launch_access/presentation/launch_access_application_screen.dart",
       "symbol": "LaunchAccessApplicationScreen",
       "family": "pushed-route",
-      "expression": "CatchRouteScaffold",
+      "expression": "CatchScreen",
       "bodyGeometry": "standard",
-      "topEdge": "route-chrome"
+      "topEdge": "safe-area"
     }
   ],
-  "reason": "Launch Access is a canonical pushed application route."
+  "reason": "Launch Access is a pushed application route that draws its own tool top bar in CatchScreen."
 }

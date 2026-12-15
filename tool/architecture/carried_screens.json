@@ -77,8 +77,6 @@
 
     {"path": "lib/pages/live_room/event_success_room_map.dart", "from": "lib/event_success/presentation/event_success_room_map.dart"},
 
-    {"path": "lib/pages/memberships/host_membership_plan_sheet.dart", "from": "lib/host_memberships/presentation/host_membership_plan_sheet.dart"},
-
     {"path": "lib/pages/organizer/organizer_placeholder_cover.dart", "from": "lib/organizers/shared/organizer_placeholder_cover.dart"},
 
     {"path": "lib/pages/organizer/widgets/organizer_share_card.dart", "from": "lib/organizers/presentation/detail/widgets/organizer_share_card.dart"},
