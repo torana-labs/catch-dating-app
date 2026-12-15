@@ -12,12 +12,11 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/device/external_share.dart';
 import 'package:catch_platform/errors/error_logger.dart';
 import 'package:catch_platform/theme/app_theme.dart';
+import 'package:catch_test_support/hosts/programmes/planner_fixtures.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import 'planner_fixtures.dart';
 
 // A planner write that finishes after its screen is gone must not touch the
 // screen's WidgetRef (Riverpod throws once its ConsumerState is disposed),

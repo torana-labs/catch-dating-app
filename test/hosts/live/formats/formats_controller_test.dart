@@ -11,9 +11,8 @@ import 'package:catch_dating_app/hosts/live/formats/formats_mix_controller.dart'
 import 'package:catch_dating_app/hosts/live/formats/formats_rules_controller.dart';
 import 'package:catch_dating_app/hosts/live/live_controller.dart';
 import 'package:catch_dating_app/hosts/live/live_state.dart';
+import 'package:catch_test_support/hosts/live/formats_fixtures.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import 'formats_fixtures.dart';
 
 void main() {
   group('court board', () {

@@ -7,11 +7,10 @@ import 'package:catch_dating_app/hosts/forms/form_share_body.dart';
 import 'package:catch_dating_app/hosts/forms/forms_body.dart';
 import 'package:catch_dating_app/hosts/forms/forms_state.dart';
 import 'package:catch_kernel/brand.dart';
+import 'package:catch_test_support/hosts/forms/forms_fixtures.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import 'forms_fixtures.dart';
 
 HostFormTemplateSummary _template(
   String id,

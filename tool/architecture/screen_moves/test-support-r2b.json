@@ -1,0 +1,110 @@
+{
+  "version": 1,
+  "group": "test-support-r2b",
+  "sequence": 1797329382781,
+  "entries": [
+    {
+      "path": "test/event_success/event_assistance_deliveries_fixtures.dart",
+      "moveTo": "packages/catch_test_support/lib/event_success/event_assistance_deliveries_fixtures.dart"
+    },
+    {
+      "path": "test/hosts/programmes/planner/planner_whatsapp_fixtures.dart",
+      "moveTo": "packages/catch_test_support/lib/hosts/programmes/planner_whatsapp_fixtures.dart"
+    },
+    {
+      "path": "test/hosts/programmes/planner/planner_storage_fixtures.dart",
+      "moveTo": "packages/catch_test_support/lib/hosts/programmes/planner_storage_fixtures.dart"
+    },
+    {
+      "path": "test/hosts/programmes/planner/planner_board_fixtures.dart",
+      "moveTo": "packages/catch_test_support/lib/hosts/programmes/planner_board_fixtures.dart"
+    },
+    {
+      "path": "test/event_success/event_assistance_cases_fixtures.dart",
+      "moveTo": "packages/catch_test_support/lib/event_success/event_assistance_cases_fixtures.dart"
+    },
+    {
+      "path": "test/hosts/programmes/staff/staff_live_fixtures.dart",
+      "moveTo": "packages/catch_test_support/lib/hosts/programmes/staff_live_fixtures.dart"
+    },
+    {
+      "path": "test/hosts/programmes/planner/planner_fixtures.dart",
+      "moveTo": "packages/catch_test_support/lib/hosts/programmes/planner_fixtures.dart"
+    },
+    {
+      "path": "test/hosts/programmes/planner/planner_captures.dart",
+      "moveTo": "packages/catch_test_support/lib/hosts/programmes/planner_captures.dart"
+    },
+    {
+      "path": "test/hosts/programmes/staff/staff_fixtures.dart",
+      "moveTo": "packages/catch_test_support/lib/hosts/programmes/staff_fixtures.dart"
+    },
+    {
+      "path": "test/hosts/programmes/staff/staff_captures.dart",
+      "moveTo": "packages/catch_test_support/lib/hosts/programmes/staff_captures.dart"
+    },
+    {
+      "path": "test/hosts/onboarding/onboarding_fixtures.dart",
+      "moveTo": "packages/catch_test_support/lib/hosts/onboarding/onboarding_fixtures.dart"
+    },
+    {
+      "path": "test/hosts/live/formats/formats_fixtures.dart",
+      "moveTo": "packages/catch_test_support/lib/hosts/live/formats_fixtures.dart"
+    },
+    {
+      "path": "test/hosts/live/formats/formats_captures.dart",
+      "moveTo": "packages/catch_test_support/lib/hosts/live/formats_captures.dart"
+    },
+    {
+      "path": "test/hosts/organizer/organizer_fixtures.dart",
+      "moveTo": "packages/catch_test_support/lib/hosts/organizer/organizer_fixtures.dart"
+    },
+    {
+      "path": "test/hosts/events/events_fixtures.dart",
+      "moveTo": "packages/catch_test_support/lib/hosts/events/events_fixtures.dart"
+    },
+    {
+      "path": "test/hosts/people/people_captures.dart",
+      "moveTo": "packages/catch_test_support/lib/hosts/people/people_captures.dart"
+    },
+    {
+      "path": "test/hosts/people/people_fixtures.dart",
+      "moveTo": "packages/catch_test_support/lib/hosts/people/people_fixtures.dart"
+    },
+    {
+      "path": "test/hosts/forms/forms_fixtures.dart",
+      "moveTo": "packages/catch_test_support/lib/hosts/forms/forms_fixtures.dart"
+    },
+    {
+      "path": "test/hosts/forms/forms_captures.dart",
+      "moveTo": "packages/catch_test_support/lib/hosts/forms/forms_captures.dart"
+    },
+    {
+      "path": "test/hosts/live/live_fixtures.dart",
+      "moveTo": "packages/catch_test_support/lib/hosts/live/live_fixtures.dart"
+    }
+  ],
+  "moves": {
+    "test/event_success/event_assistance_cases_fixtures.dart": "packages/catch_test_support/lib/event_success/event_assistance_cases_fixtures.dart",
+    "test/event_success/event_assistance_deliveries_fixtures.dart": "packages/catch_test_support/lib/event_success/event_assistance_deliveries_fixtures.dart",
+    "test/hosts/events/events_fixtures.dart": "packages/catch_test_support/lib/hosts/events/events_fixtures.dart",
+    "test/hosts/forms/forms_captures.dart": "packages/catch_test_support/lib/hosts/forms/forms_captures.dart",
+    "test/hosts/forms/forms_fixtures.dart": "packages/catch_test_support/lib/hosts/forms/forms_fixtures.dart",
+    "test/hosts/live/formats/formats_captures.dart": "packages/catch_test_support/lib/hosts/live/formats_captures.dart",
+    "test/hosts/live/formats/formats_fixtures.dart": "packages/catch_test_support/lib/hosts/live/formats_fixtures.dart",
+    "test/hosts/live/live_fixtures.dart": "packages/catch_test_support/lib/hosts/live/live_fixtures.dart",
+    "test/hosts/onboarding/onboarding_fixtures.dart": "packages/catch_test_support/lib/hosts/onboarding/onboarding_fixtures.dart",
+    "test/hosts/organizer/organizer_fixtures.dart": "packages/catch_test_support/lib/hosts/organizer/organizer_fixtures.dart",
+    "test/hosts/people/people_captures.dart": "packages/catch_test_support/lib/hosts/people/people_captures.dart",
+    "test/hosts/people/people_fixtures.dart": "packages/catch_test_support/lib/hosts/people/people_fixtures.dart",
+    "test/hosts/programmes/planner/planner_board_fixtures.dart": "packages/catch_test_support/lib/hosts/programmes/planner_board_fixtures.dart",
+    "test/hosts/programmes/planner/planner_captures.dart": "packages/catch_test_support/lib/hosts/programmes/planner_captures.dart",
+    "test/hosts/programmes/planner/planner_fixtures.dart": "packages/catch_test_support/lib/hosts/programmes/planner_fixtures.dart",
+    "test/hosts/programmes/planner/planner_storage_fixtures.dart": "packages/catch_test_support/lib/hosts/programmes/planner_storage_fixtures.dart",
+    "test/hosts/programmes/planner/planner_whatsapp_fixtures.dart": "packages/catch_test_support/lib/hosts/programmes/planner_whatsapp_fixtures.dart",
+    "test/hosts/programmes/staff/staff_captures.dart": "packages/catch_test_support/lib/hosts/programmes/staff_captures.dart",
+    "test/hosts/programmes/staff/staff_fixtures.dart": "packages/catch_test_support/lib/hosts/programmes/staff_fixtures.dart",
+    "test/hosts/programmes/staff/staff_live_fixtures.dart": "packages/catch_test_support/lib/hosts/programmes/staff_live_fixtures.dart"
+  },
+  "folders": {}
+}

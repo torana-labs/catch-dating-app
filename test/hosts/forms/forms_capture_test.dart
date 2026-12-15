@@ -1,11 +1,11 @@
 import 'dart:io';
 
 import 'package:catch_test_support/catch_test_fonts.dart';
+import 'package:catch_test_support/hosts/forms/forms_captures.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../ui_captures/support/capture_device.dart';
 import '../../ui_captures/support/capture_pump.dart';
-import 'forms_captures.dart';
 
 /// Writes the forms phone captures when FORMS_CAPTURE_OUTPUT names a folder;
 /// otherwise each capture still renders without an exception.

@@ -1,12 +1,12 @@
 import 'dart:io';
 
 import 'package:catch_test_support/catch_test_fonts.dart';
+import 'package:catch_test_support/hosts/programmes/staff_captures.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../ui_captures/support/capture_device.dart';
 import '../../../ui_captures/support/capture_pump.dart';
-import 'staff_captures.dart';
 
 /// Renders the staff capture fixtures to PNGs when STAFF_CAPTURE_DIR is set
 /// (`flutter test --dart-define=STAFF_CAPTURE_DIR=<dir>`); otherwise it only
