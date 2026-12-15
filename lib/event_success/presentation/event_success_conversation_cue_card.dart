@@ -1,19 +1,11 @@
 import 'package:catch_dating_app/contexts/live/domain/event_success_conversation_cue.dart';
 import 'package:catch_dating_app/pages/live_room/event_success_conversation_cue_copy.dart';
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 
-part 'event_success_conversation_cue_row.dart';
-
-const EdgeInsets _conversationCueRowGap = EdgeInsets.only(
-  bottom: CatchSpacing.s2,
-);
-const EdgeInsets _conversationCueIconInset = EdgeInsets.only(
-  top: CatchSpacing.micro3,
-);
-
+/// Conversation cues for the room: the title and moment above, then the
+/// first three cues as rows, each with its context badge.
 class EventSuccessConversationCueCard extends StatelessWidget {
   const EventSuccessConversationCueCard({
     super.key,
@@ -29,65 +21,67 @@ class EventSuccessConversationCueCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (cues.isEmpty) return const SizedBox.shrink();
-
-    final t = CatchTokens.of(context);
     final moment = cues.first.moment;
-    final icon = switch (moment) {
-      EventSuccessConversationCueMoment.live => CatchIcons.conversations,
-      EventSuccessConversationCueMoment.postEvent => CatchIcons.chat,
-    };
-
-    return CatchLegacySurface(
-      tone: CatchSurfaceTone.raised,
-      radius: CatchRadius.sm,
-      borderRole: CatchBorderRole.separator,
-      padding: CatchInsets.contentDense,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+    return CatchSurface(
+      padding: CatchSurfacePadding.md,
+      child: CatchStack(
         children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          CatchStack(
+            gap: CatchStackGap.g4,
             children: [
-              Icon(icon, color: t.primary),
-              const SizedBox(width: CatchSpacing.s3),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Wrap(
-                      spacing: CatchSpacing.s2,
-                      runSpacing: CatchSpacing.s2,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        CatchLegacyText(
-                          title,
-                          variant: CatchLegacyTextVariant.sectionTitle,
-                        ),
-                        CatchBadge(
-                          label: moment.label(context.l10n),
-                          tone: moment == EventSuccessConversationCueMoment.live
-                              ? CatchBadgeTone.brand
-                              : CatchBadgeTone.brand,
-                        ),
-                      ],
-                    ),
-                    if (subtitle != null) ...[
-                      const SizedBox(height: CatchSpacing.s1),
-                      CatchLegacyText(
-                        subtitle!,
-                        variant: CatchLegacyTextVariant.supporting,
-                        color: t.ink2,
-                      ),
-                    ],
-                  ],
-                ),
+              CatchStack(
+                direction: CatchStackDirection.row,
+                gap: CatchStackGap.g8,
+                wrap: true,
+                align: CatchStackAlign.center,
+                children: [
+                  CatchText(title, variant: CatchTextVariant.titleBar),
+                  CatchBadge(
+                    label: moment.label(context.l10n),
+                    tone: CatchBadgeTone.brand,
+                    icon: switch (moment) {
+                      EventSuccessConversationCueMoment.live =>
+                        CatchIcons.conversations,
+                      EventSuccessConversationCueMoment.postEvent =>
+                        CatchIcons.chat,
+                    },
+                  ),
+                ],
               ),
+              if (subtitle case final subtitle?)
+                CatchText(
+                  subtitle,
+                  variant: CatchTextVariant.bodySmall,
+                  tone: CatchTextTone.secondary,
+                ),
             ],
           ),
-          const SizedBox(height: CatchSpacing.s3),
-          for (final cue in cues.take(3)) ConversationCueRow(cue: cue),
+          CatchSection(
+            children: [
+              for (final cue in cues.take(3)) ConversationCueRow(cue: cue),
+            ],
+          ),
         ],
       ),
+    );
+  }
+}
+
+/// One cue: its title and context, and what to say under them.
+class ConversationCueRow extends StatelessWidget {
+  const ConversationCueRow({super.key, required this.cue});
+
+  final EventSuccessConversationCue cue;
+
+  @override
+  Widget build(BuildContext context) {
+    return CatchIndexRow(
+      title: cue.title,
+      titleMaxLines: 2,
+      subtitle: cue.body,
+      badge: CatchIndexRowBadge(label: cue.contextLabel),
+      density: CatchIndexRowSize.regular,
+      onTap: null,
     );
   }
 }

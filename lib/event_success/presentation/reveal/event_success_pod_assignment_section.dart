@@ -23,9 +23,10 @@ class EventSuccessPodAssignmentSection extends StatelessWidget {
       title: context
           .l10n
           .eventSuccessEventSuccessLiveRevealWidgetsTitleUnlockedTogether,
-      child: Wrap(
-        spacing: CatchSpacing.s2,
-        runSpacing: CatchSpacing.s2,
+      child: CatchStack(
+        direction: CatchStackDirection.row,
+        gap: CatchStackGap.g8,
+        wrap: true,
         children: [
           CatchBadge(
             label: context.l10n
