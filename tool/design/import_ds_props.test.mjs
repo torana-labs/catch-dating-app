@@ -116,10 +116,11 @@ test("states come from a README list, prose and the preview's part titles", () =
 test("the Flutter section names constructors and says when there is no symbol", () => {
   const text = flutterSection([
     {id: "catch.foo", dart: {symbol: "CatchFoo", constructors: ["CatchFoo", "CatchFoo.big"]}},
-    {id: "catch.foo_two", dart: {symbol: "CatchFooTwo"}},
+    {id: "catch.foo_two", dart: {symbol: "CatchFooTwo", notes: ["Only Flutter pads the foo."]}},
     {id: "catch.bar", status: "planned"},
   ]);
   assert.match(text, /- `CatchFoo\.big`/u);
+  assert.match(text, /- `CatchFooTwo`\n\nOnly Flutter pads the foo\./u);
   assert.match(text, /- `CatchFooTwo`/u);
   assert.match(text, /`catch\.bar`: No Flutter symbol yet\./u);
   assert.equal(section(guidelineBody(readme), "Replaces"), "Old foos.");

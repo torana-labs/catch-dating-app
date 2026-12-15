@@ -2564,20 +2564,6 @@
     "x-owner": "product",
     "x-surface": "organizers.presentation.organizer_authority_badge"
   },
-  "organizersOrganizerDetailDockLabelDisableOrganizerPushNotifications": "Disable organizer push notifications",
-  "@organizersOrganizerDetailDockLabelDisableOrganizerPushNotifications": {
-    "description": "Product copy used by lib/pages/organizer/widgets/organizer_detail_dock.dart (label).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "organizers.presentation.detail.widgets.organizer_detail_dock"
-  },
-  "organizersOrganizerDetailDockLabelEnableOrganizerPushNotifications": "Enable organizer push notifications",
-  "@organizersOrganizerDetailDockLabelEnableOrganizerPushNotifications": {
-    "description": "Product copy used by lib/pages/organizer/widgets/organizer_detail_dock.dart (label).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "organizers.presentation.detail.widgets.organizer_detail_dock"
-  },
   "organizersOrganizerHeroAppBarTooltipShareOrganizer": "Share organizer",
   "@organizersOrganizerHeroAppBarTooltipShareOrganizer": {
     "description": "Product copy used by lib/pages/organizer/widgets/club_hero_app_bar.dart (tooltip).",
@@ -5140,118 +5126,6 @@
     "x-owner": "product",
     "x-surface": "matches.shared.match_celebration_dialog"
   },
-  "onboardingGenderInterestPageLabelContinue": "Continue",
-  "@onboardingGenderInterestPageLabelContinue": {
-    "description": "Product copy used by lib/onboarding/presentation/pages/gender_interest_page.dart (label).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "onboarding.presentation.pages.gender_interest_page"
-  },
-  "onboardingGenderInterestPageLabelIAmA": "I AM A",
-  "@onboardingGenderInterestPageLabelIAmA": {
-    "description": "Product copy used by lib/onboarding/presentation/pages/gender_interest_page.dart (label).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "onboarding.presentation.pages.gender_interest_page"
-  },
-  "onboardingGenderInterestPageLabelShowMe": "SHOW ME",
-  "@onboardingGenderInterestPageLabelShowMe": {
-    "description": "Product copy used by lib/onboarding/presentation/pages/gender_interest_page.dart (label).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "onboarding.presentation.pages.gender_interest_page"
-  },
-  "onboardingInstagramPageLabelContinue": "Continue",
-  "@onboardingInstagramPageLabelContinue": {
-    "description": "Product copy used by lib/onboarding/presentation/pages/instagram_page.dart (label).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "onboarding.presentation.pages.instagram_page"
-  },
-  "onboardingInstagramPageLabelSkipForNow": "Skip for now",
-  "@onboardingInstagramPageLabelSkipForNow": {
-    "description": "Product copy used by lib/onboarding/presentation/pages/instagram_page.dart (label).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "onboarding.presentation.pages.instagram_page"
-  },
-  "onboardingInstagramPageTitleHandle": "Handle",
-  "@onboardingInstagramPageTitleHandle": {
-    "description": "Product copy used by lib/onboarding/presentation/pages/instagram_page.dart (title).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "onboarding.presentation.pages.instagram_page"
-  },
-  "onboardingInstagramPagePlaceholderYourhandle": "yourhandle",
-  "@onboardingInstagramPagePlaceholderYourhandle": {
-    "description": "Product copy used by lib/onboarding/presentation/pages/instagram_page.dart (placeholder).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "onboarding.presentation.pages.instagram_page"
-  },
-  "onboardingNameDobPageLabelContinue": "Continue",
-  "@onboardingNameDobPageLabelContinue": {
-    "description": "Product copy used by lib/onboarding/presentation/pages/name_dob_page.dart (label).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "onboarding.presentation.pages.name_dob_page"
-  },
-  "onboardingNameDobPageTitleFirstName": "FIRST NAME",
-  "@onboardingNameDobPageTitleFirstName": {
-    "description": "Product copy used by lib/onboarding/presentation/pages/name_dob_page.dart (title).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "onboarding.presentation.pages.name_dob_page"
-  },
-  "onboardingNameDobPageHelpertextDisplayedOnYourProfile": "Displayed on your profile.",
-  "@onboardingNameDobPageHelpertextDisplayedOnYourProfile": {
-    "description": "Product copy used by lib/onboarding/presentation/pages/name_dob_page.dart (helperText).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "onboarding.presentation.pages.name_dob_page"
-  },
-  "onboardingNameDobPageTitleLastName": "LAST NAME",
-  "@onboardingNameDobPageTitleLastName": {
-    "description": "Product copy used by lib/onboarding/presentation/pages/name_dob_page.dart (title).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "onboarding.presentation.pages.name_dob_page"
-  },
-  "onboardingNameDobPageHelpertextPrivateWeNeverShow": "Private. We never show this on your public profile.",
-  "@onboardingNameDobPageHelpertextPrivateWeNeverShow": {
-    "description": "Product copy used by lib/onboarding/presentation/pages/name_dob_page.dart (helperText).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "onboarding.presentation.pages.name_dob_page"
-  },
-  "onboardingNameDobPageTitleDateOfBirth": "DATE OF BIRTH",
-  "@onboardingNameDobPageTitleDateOfBirth": {
-    "description": "Product copy used by lib/onboarding/presentation/pages/name_dob_page.dart (title).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "onboarding.presentation.pages.name_dob_page"
-  },
-  "onboardingNameDobPageHelpertextWeNeverShowYour": "We never show your birth year.",
-  "@onboardingNameDobPageHelpertextWeNeverShowYour": {
-    "description": "Product copy used by lib/onboarding/presentation/pages/name_dob_page.dart (helperText).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "onboarding.presentation.pages.name_dob_page"
-  },
-  "onboardingNameDobPageTitlePhone": "PHONE",
-  "@onboardingNameDobPageTitlePhone": {
-    "description": "Product copy used by lib/onboarding/presentation/pages/name_dob_page.dart (title).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "onboarding.presentation.pages.name_dob_page"
-  },
-  "onboardingNameDobPageHelpertextVerifiedViaOtp": "Verified via OTP.",
-  "@onboardingNameDobPageHelpertextVerifiedViaOtp": {
-    "description": "Product copy used by lib/onboarding/presentation/pages/name_dob_page.dart (helperText).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "onboarding.presentation.pages.name_dob_page"
-  },
   "onboardingPhotosPageLabelContinue": "Continue",
   "@onboardingPhotosPageLabelContinue": {
     "description": "Product copy used by lib/onboarding/presentation/pages/photos_page.dart (label).",
@@ -6967,16 +6841,6 @@
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "chats.presentation.widgets.chat_event_context_header"
-  },
-  "organizersOrganizerDetailDockTextMembers": "{members}",
-  "@organizersOrganizerDetailDockTextMembers": {
-    "description": "Product copy used by lib/pages/organizer/widgets/organizer_detail_dock.dart (Text).",
-    "placeholders": {
-      "members": {}
-    },
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "organizers.presentation.detail.widgets.organizer_detail_dock"
   },
   "organizersOrganizerShareCardLabelAreaCitylabel": "{area}, {cityLabel}",
   "@organizersOrganizerShareCardLabelAreaCitylabel": {
@@ -9908,40 +9772,395 @@
     "x-owner": "product",
     "x-surface": "onboarding.presentation.onboarding_step"
   },
-  "onboardingOnboardingStepTitleWhatSYourName": "What''s your name?",
-  "@onboardingOnboardingStepTitleWhatSYourName": {
-    "description": "Product copy used by lib/pages/onboarding/onboarding_step.dart (title).",
+  "onboardingSetupActionNext": "Next",
+  "@onboardingSetupActionNext": {
+    "description": "The action that moves setup to its next step.",
     "x-audience": "consumer",
     "x-owner": "product",
-    "x-surface": "onboarding.presentation.onboarding_step"
+    "x-surface": "onboarding.presentation.setup.setup_steps"
   },
-  "onboardingOnboardingStepSubtitleLastNameStaysPrivate": "Last name stays private until you message someone.",
-  "@onboardingOnboardingStepSubtitleLastNameStaysPrivate": {
-    "description": "Product copy used by lib/pages/onboarding/onboarding_step.dart (subtitle).",
+  "onboardingSetupActionSave": "Save",
+  "@onboardingSetupActionSave": {
+    "description": "The action that saves a completion visit to a setup step.",
     "x-audience": "consumer",
     "x-owner": "product",
-    "x-surface": "onboarding.presentation.onboarding_step"
+    "x-surface": "onboarding.presentation.setup.setup_steps"
   },
-  "onboardingOnboardingStepTitleHowDoYouIdentify": "How do you identify?",
-  "@onboardingOnboardingStepTitleHowDoYouIdentify": {
-    "description": "Product copy used by lib/pages/onboarding/onboarding_step.dart (title).",
+  "onboardingSetupActionSkip": "Skip",
+  "@onboardingSetupActionSkip": {
+    "description": "The secondary action that skips an optional setup step.",
     "x-audience": "consumer",
     "x-owner": "product",
-    "x-surface": "onboarding.presentation.onboarding_step"
+    "x-surface": "onboarding.presentation.setup.setup_steps"
   },
-  "onboardingOnboardingStepTitleYourInstagram": "Your Instagram",
-  "@onboardingOnboardingStepTitleYourInstagram": {
-    "description": "Product copy used by lib/pages/onboarding/onboarding_step.dart (title).",
+  "onboardingSetupYouTitle": "What should people call you?",
+  "@onboardingSetupYouTitle": {
+    "description": "Setup step 1 title.",
     "x-audience": "consumer",
     "x-owner": "product",
-    "x-surface": "onboarding.presentation.onboarding_step"
+    "x-surface": "onboarding.presentation.setup.setup_you_step"
   },
-  "onboardingOnboardingStepSubtitleHelpsUsVerifyYou": "Helps us verify you for early access. Your handle is never shown to other users.",
-  "@onboardingOnboardingStepSubtitleHelpsUsVerifyYou": {
-    "description": "Product copy used by lib/pages/onboarding/onboarding_step.dart (subtitle).",
+  "onboardingSetupYouTitleBirthday": "When''s your birthday?",
+  "@onboardingSetupYouTitleBirthday": {
+    "description": "Setup step 1 title when a booking or profile only needs the birthday.",
     "x-audience": "consumer",
     "x-owner": "product",
-    "x-surface": "onboarding.presentation.onboarding_step"
+    "x-surface": "onboarding.presentation.setup.setup_you_step"
+  },
+  "onboardingSetupYouLabelFirstName": "First name",
+  "@onboardingSetupYouLabelFirstName": {
+    "description": "First name field label.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "onboarding.presentation.setup.setup_you_step"
+  },
+  "onboardingSetupYouHelpFirstName": "Everyone at an event sees this.",
+  "@onboardingSetupYouHelpFirstName": {
+    "description": "Who sees the first name.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "onboarding.presentation.setup.setup_you_step"
+  },
+  "onboardingSetupYouLabelLastName": "Last name",
+  "@onboardingSetupYouLabelLastName": {
+    "description": "Last name field label.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "onboarding.presentation.setup.setup_you_step"
+  },
+  "onboardingSetupYouHelpLastName": "Only hosts and people you stay in touch with see this.",
+  "@onboardingSetupYouHelpLastName": {
+    "description": "Who sees the last name.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "onboarding.presentation.setup.setup_you_step"
+  },
+  "onboardingSetupYouLabelBirthday": "Date of birth",
+  "@onboardingSetupYouLabelBirthday": {
+    "description": "Birthday field label and date picker title.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "onboarding.presentation.setup.setup_you_step"
+  },
+  "onboardingSetupYouHelpBirthday": "Only your age shows, to people you stay in touch with and to hosts. Some events are 18+.",
+  "@onboardingSetupYouHelpBirthday": {
+    "description": "Who sees the age, and why it is asked.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "onboarding.presentation.setup.setup_you_step"
+  },
+  "onboardingSetupYouValidationBirthday": "Add your date of birth to go on",
+  "@onboardingSetupYouValidationBirthday": {
+    "description": "Error when the birthday is missing.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "onboarding.presentation.setup.setup_you_step"
+  },
+  "onboardingSetupYouAge": "Age {age}",
+  "@onboardingSetupYouAge": {
+    "description": "The age worked out from the picked birthday, after the field.",
+    "placeholders": {
+      "age": {
+        "type": "int",
+        "example": "27"
+      }
+    },
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "onboarding.presentation.setup.setup_you_step"
+  },
+  "onboardingSetupAboutTitle": "A bit about you",
+  "@onboardingSetupAboutTitle": {
+    "description": "Setup step 2 title.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "onboarding.presentation.setup.setup_about_step"
+  },
+  "onboardingSetupAboutLabelGender": "Gender",
+  "@onboardingSetupAboutLabelGender": {
+    "description": "Gender choice group label.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "onboarding.presentation.setup.setup_about_step"
+  },
+  "onboardingSetupAboutHelpGender": "Shown with your age to people you stay in touch with, and to hosts.",
+  "@onboardingSetupAboutHelpGender": {
+    "description": "Who sees the gender.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "onboarding.presentation.setup.setup_about_step"
+  },
+  "onboardingSetupAboutGenderWoman": "Woman",
+  "@onboardingSetupAboutGenderWoman": {
+    "description": "Gender choice.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "onboarding.presentation.setup.setup_about_step"
+  },
+  "onboardingSetupAboutGenderMan": "Man",
+  "@onboardingSetupAboutGenderMan": {
+    "description": "Gender choice.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "onboarding.presentation.setup.setup_about_step"
+  },
+  "onboardingSetupAboutGenderNonBinary": "Non-binary",
+  "@onboardingSetupAboutGenderNonBinary": {
+    "description": "Gender choice.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "onboarding.presentation.setup.setup_about_step"
+  },
+  "onboardingSetupAboutGenderAnother": "Another gender",
+  "@onboardingSetupAboutGenderAnother": {
+    "description": "Gender choice.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "onboarding.presentation.setup.setup_about_step"
+  },
+  "onboardingSetupAboutLabelInterest": "Who you''d like at your events",
+  "@onboardingSetupAboutLabelInterest": {
+    "description": "Label of the private group that balances events planned around who comes.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "onboarding.presentation.setup.setup_about_step"
+  },
+  "onboardingSetupAboutHelpInterest": "Private. Nobody sees this, not even hosts. It only helps balance events planned around who comes.",
+  "@onboardingSetupAboutHelpInterest": {
+    "description": "Privacy note under who they would like to meet.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "onboarding.presentation.setup.setup_about_step"
+  },
+  "onboardingSetupAboutInterestWomen": "Women",
+  "@onboardingSetupAboutInterestWomen": {
+    "description": "Who they would like to meet.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "onboarding.presentation.setup.setup_about_step"
+  },
+  "onboardingSetupAboutInterestMen": "Men",
+  "@onboardingSetupAboutInterestMen": {
+    "description": "Who they would like to meet.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "onboarding.presentation.setup.setup_about_step"
+  },
+  "onboardingSetupAboutInterestNonBinary": "Non-binary people",
+  "@onboardingSetupAboutInterestNonBinary": {
+    "description": "Who they would like to meet.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "onboarding.presentation.setup.setup_about_step"
+  },
+  "onboardingSetupAboutInterestAnother": "People of another gender",
+  "@onboardingSetupAboutInterestAnother": {
+    "description": "Who they would like to meet.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "onboarding.presentation.setup.setup_about_step"
+  },
+  "onboardingSetupAboutActionPickGender": "Pick your gender to go on",
+  "@onboardingSetupAboutActionPickGender": {
+    "description": "Disabled next action while gender is missing.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "onboarding.presentation.setup.setup_about_step"
+  },
+  "onboardingSetupAboutActionPickInterest": "Pick who you''d like at your events to go on",
+  "@onboardingSetupAboutActionPickInterest": {
+    "description": "Disabled next action while who they would like to meet is missing.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "onboarding.presentation.setup.setup_about_step"
+  },
+  "onboardingSetupAboutLabelInstagram": "Instagram",
+  "@onboardingSetupAboutLabelInstagram": {
+    "description": "Optional Instagram handle field label.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "onboarding.presentation.setup.setup_about_step"
+  },
+  "onboardingSetupLikesTitle": "What would you go to?",
+  "@onboardingSetupLikesTitle": {
+    "description": "Setup step 3 title.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "onboarding.presentation.setup.setup_likes_step"
+  },
+  "onboardingSetupLikesSubtitle": "Pick as many as you like. We show these first; you''ll still see everything.",
+  "@onboardingSetupLikesSubtitle": {
+    "description": "Line under the setup step 3 title.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "onboarding.presentation.setup.setup_likes_step"
+  },
+  "onboardingSetupLikesFormatQuizzes": "Quizzes",
+  "@onboardingSetupLikesFormatQuizzes": {
+    "description": "Format tile.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "onboarding.presentation.setup.setup_likes_step"
+  },
+  "onboardingSetupLikesFormatSocialRuns": "Social runs",
+  "@onboardingSetupLikesFormatSocialRuns": {
+    "description": "Format tile.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "onboarding.presentation.setup.setup_likes_step"
+  },
+  "onboardingSetupLikesFormatSuppers": "Suppers",
+  "@onboardingSetupLikesFormatSuppers": {
+    "description": "Format tile.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "onboarding.presentation.setup.setup_likes_step"
+  },
+  "onboardingSetupLikesFormatRacketSports": "Racket sports",
+  "@onboardingSetupLikesFormatRacketSports": {
+    "description": "Format tile.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "onboarding.presentation.setup.setup_likes_step"
+  },
+  "onboardingSetupLikesFormatParties": "Parties",
+  "@onboardingSetupLikesFormatParties": {
+    "description": "Format tile.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "onboarding.presentation.setup.setup_likes_step"
+  },
+  "onboardingSetupLikesFormatWorkshops": "Workshops",
+  "@onboardingSetupLikesFormatWorkshops": {
+    "description": "Format tile.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "onboarding.presentation.setup.setup_likes_step"
+  },
+  "onboardingSetupLikesLabelFree": "When are you usually free?",
+  "@onboardingSetupLikesLabelFree": {
+    "description": "Free-time chip group label.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "onboarding.presentation.setup.setup_likes_step"
+  },
+  "onboardingSetupLikesFreeWeekdayEvenings": "Weekday evenings",
+  "@onboardingSetupLikesFreeWeekdayEvenings": {
+    "description": "Free-time chip.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "onboarding.presentation.setup.setup_likes_step"
+  },
+  "onboardingSetupLikesFreeWeekendMornings": "Weekend mornings",
+  "@onboardingSetupLikesFreeWeekendMornings": {
+    "description": "Free-time chip.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "onboarding.presentation.setup.setup_likes_step"
+  },
+  "onboardingSetupLikesFreeWeekendNights": "Weekend nights",
+  "@onboardingSetupLikesFreeWeekendNights": {
+    "description": "Free-time chip.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "onboarding.presentation.setup.setup_likes_step"
+  },
+  "onboardingSetupLikesFreeWhenever": "Whenever",
+  "@onboardingSetupLikesFreeWhenever": {
+    "description": "Free-time chip.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "onboarding.presentation.setup.setup_likes_step"
+  },
+  "onboardingSetupLikesActionNextPicked": "Next · {count} picked",
+  "@onboardingSetupLikesActionNextPicked": {
+    "description": "Next action with how many formats are picked.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    },
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "onboarding.presentation.setup.setup_likes_step"
+  },
+  "onboardingSetupCityTitle": "Where are you?",
+  "@onboardingSetupCityTitle": {
+    "description": "Setup step 4 title.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "onboarding.presentation.setup.setup_city_step"
+  },
+  "onboardingSetupCityLaunchingSoon": "Launching soon",
+  "@onboardingSetupCityLaunchingSoon": {
+    "description": "Note under a city that has not launched.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "onboarding.presentation.setup.setup_city_step"
+  },
+  "onboardingSetupCitySomewhereElse": "Somewhere else",
+  "@onboardingSetupCitySomewhereElse": {
+    "description": "City choice for anywhere not listed.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "onboarding.presentation.setup.setup_city_step"
+  },
+  "onboardingSetupCitySomewhereElseNote": "We''ll tell you when we get there",
+  "@onboardingSetupCitySomewhereElseNote": {
+    "description": "Note under somewhere else.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "onboarding.presentation.setup.setup_city_step"
+  },
+  "onboardingSetupCityActionPick": "Pick a city to go on",
+  "@onboardingSetupCityActionPick": {
+    "description": "Disabled finishing action while no city is picked.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "onboarding.presentation.setup.setup_city_step"
+  },
+  "onboardingSetupCityActionShowWhatsOn": "Show me what''s on",
+  "@onboardingSetupCityActionShowWhatsOn": {
+    "description": "Finishing action for a live city.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "onboarding.presentation.setup.setup_city_step"
+  },
+  "onboardingSetupCityActionTellMe": "Tell me when you launch",
+  "@onboardingSetupCityActionTellMe": {
+    "description": "Finishing action for a city that has not launched, or somewhere else.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "onboarding.presentation.setup.setup_city_step"
+  },
+  "onboardingSetupCityRemindersTitle": "Tickets and reminders",
+  "@onboardingSetupCityRemindersTitle": {
+    "description": "Ticket and reminder messages switch.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "onboarding.presentation.setup.setup_city_step"
+  },
+  "onboardingSetupCityRemindersBody": "Your ticket, the day before, and any changes",
+  "@onboardingSetupCityRemindersBody": {
+    "description": "What ticket and reminder messages cover.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "onboarding.presentation.setup.setup_city_step"
+  },
+  "onboardingSetupCityFollowTitle": "New plans from hosts you follow",
+  "@onboardingSetupCityFollowTitle": {
+    "description": "Followed host updates switch.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "onboarding.presentation.setup.setup_city_step"
+  },
+  "onboardingSetupCityFollowBody": "When a host you follow announces something",
+  "@onboardingSetupCityFollowBody": {
+    "description": "What followed host updates cover.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "onboarding.presentation.setup.setup_city_step"
   },
   "onboardingOnboardingStepTitleCompleteYourProfileFor": "Complete your profile to stay in touch",
   "@onboardingOnboardingStepTitleCompleteYourProfileFor": {
@@ -11161,20 +11380,6 @@
     "x-owner": "product",
     "x-surface": "events.presentation.widgets.event_detail_design_primitives"
   },
-  "organizersOrganizerDetailDockVisiblecopyFreeToJoinLeave": "FREE TO JOIN · LEAVE ANYTIME",
-  "@organizersOrganizerDetailDockVisiblecopyFreeToJoinLeave": {
-    "description": "Product copy used by lib/pages/organizer/widgets/organizer_detail_dock.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "organizers.presentation.detail.widgets.organizer_detail_dock"
-  },
-  "organizersOrganizerDetailDockVisiblecopyMemberManageAnytime": "MEMBER · MANAGE ANYTIME",
-  "@organizersOrganizerDetailDockVisiblecopyMemberManageAnytime": {
-    "description": "Product copy used by lib/pages/organizer/widgets/organizer_detail_dock.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "organizers.presentation.detail.widgets.organizer_detail_dock"
-  },
   "dashboardEventFocusRailVisiblecopy1Event": "1 event",
   "@dashboardEventFocusRailVisiblecopy1Event": {
     "description": "Product copy used by lib/dashboard/presentation/widgets/event_focus_list.dart (visibleCopy).",
@@ -11494,22 +11699,8 @@
     "x-owner": "product",
     "x-surface": "dashboard.presentation.notifications_list_state"
   },
-  "onboardingNameDobPageStateVisiblecopyDateOfBirth": "Date of birth",
-  "@onboardingNameDobPageStateVisiblecopyDateOfBirth": {
-    "description": "Product copy used by lib/onboarding/presentation/pages/name_dob_page_state.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "onboarding.presentation.pages.name_dob_page_state"
-  },
   "onboardingNameDobPageStateVisiblecopyFirstName": "First name",
   "@onboardingNameDobPageStateVisiblecopyFirstName": {
-    "description": "Product copy used by lib/onboarding/presentation/pages/name_dob_page_state.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "onboarding.presentation.pages.name_dob_page_state"
-  },
-  "onboardingNameDobPageStateVisiblecopyLastName": "Last name",
-  "@onboardingNameDobPageStateVisiblecopyLastName": {
     "description": "Product copy used by lib/onboarding/presentation/pages/name_dob_page_state.dart (visibleCopy).",
     "x-audience": "consumer",
     "x-owner": "product",
@@ -11808,41 +11999,6 @@
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "dashboard.presentation.widgets.event_focus_rail"
-  },
-  "organizersOrganizerDetailDockLabelSignInToJoin": "Sign in to follow",
-  "@organizersOrganizerDetailDockLabelSignInToJoin": {
-    "description": "Product copy used by lib/pages/organizer/widgets/organizer_detail_dock.dart (label).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "organizers.presentation.detail.widgets.organizer_detail_dock"
-  },
-  "organizersOrganizerDetailDockLabelJoinOrganizer": "Follow organizer",
-  "@organizersOrganizerDetailDockLabelJoinOrganizer": {
-    "description": "Product copy used by lib/pages/organizer/widgets/organizer_detail_dock.dart (label).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "organizers.presentation.detail.widgets.organizer_detail_dock"
-  },
-  "organizersOrganizerDetailDockLabelJoined": "Following",
-  "@organizersOrganizerDetailDockLabelJoined": {
-    "description": "Product copy used by lib/pages/organizer/widgets/organizer_detail_dock.dart (label).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "organizers.presentation.detail.widgets.organizer_detail_dock"
-  },
-  "organizersOrganizerDetailDockLabelManage": "Manage",
-  "@organizersOrganizerDetailDockLabelManage": {
-    "description": "Product copy used by lib/pages/organizer/widgets/organizer_detail_dock.dart (label).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "organizers.presentation.detail.widgets.organizer_detail_dock"
-  },
-  "organizersOrganizerDetailDockLabelNewEvent": "New event",
-  "@organizersOrganizerDetailDockLabelNewEvent": {
-    "description": "Product copy used by lib/pages/organizer/widgets/organizer_detail_dock.dart (label).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "organizers.presentation.detail.widgets.organizer_detail_dock"
   },
   "hostsOrganizerHostDefaultsStepLabelOpen": "OPEN",
   "@hostsOrganizerHostDefaultsStepLabelOpen": {
@@ -13544,55 +13700,6 @@
     "x-owner": "product",
     "x-surface": "image_uploads.shared.profile_photo_editor_screen"
   },
-  "onboardingOnboardingStepVisiblecopyWelcome": "Welcome",
-  "@onboardingOnboardingStepVisiblecopyWelcome": {
-    "description": "Product copy used by lib/pages/onboarding/onboarding_step.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "onboarding.presentation.onboarding_step"
-  },
-  "onboardingOnboardingStepVisiblecopyYourName": "Your name",
-  "@onboardingOnboardingStepVisiblecopyYourName": {
-    "description": "Product copy used by lib/pages/onboarding/onboarding_step.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "onboarding.presentation.onboarding_step"
-  },
-  "onboardingOnboardingStepVisiblecopyGender": "Gender",
-  "@onboardingOnboardingStepVisiblecopyGender": {
-    "description": "Product copy used by lib/pages/onboarding/onboarding_step.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "onboarding.presentation.onboarding_step"
-  },
-  "onboardingOnboardingStepVisiblecopyInstagram": "Instagram",
-  "@onboardingOnboardingStepVisiblecopyInstagram": {
-    "description": "Product copy used by lib/pages/onboarding/onboarding_step.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "onboarding.presentation.onboarding_step"
-  },
-  "onboardingOnboardingStepVisiblecopyPhotos": "Photos",
-  "@onboardingOnboardingStepVisiblecopyPhotos": {
-    "description": "Product copy used by lib/pages/onboarding/onboarding_step.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "onboarding.presentation.onboarding_step"
-  },
-  "onboardingOnboardingStepVisiblecopyPrompts": "Prompts",
-  "@onboardingOnboardingStepVisiblecopyPrompts": {
-    "description": "Product copy used by lib/pages/onboarding/onboarding_step.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "onboarding.presentation.onboarding_step"
-  },
-  "onboardingOnboardingStepVisiblecopyRunningStyle": "Running style",
-  "@onboardingOnboardingStepVisiblecopyRunningStyle": {
-    "description": "Product copy used by lib/pages/onboarding/onboarding_step.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "onboarding.presentation.onboarding_step"
-  },
   "onboardingPhotosPageVisiblecopyUploadFailedPleaseTry": "Upload failed. Please try again.",
   "@onboardingPhotosPageVisiblecopyUploadFailedPleaseTry": {
     "description": "Product copy used by lib/onboarding/presentation/pages/photos_page.dart (visibleCopy).",
@@ -15119,7 +15226,7 @@
     "x-owner": "product",
     "x-surface": "core.app_error_message"
   },
-  "coreAppErrorMessageVisiblecopyPleaseChooseYourDating": "Please choose who you’d like to meet before continuing.",
+  "coreAppErrorMessageVisiblecopyPleaseChooseYourDating": "Please choose who you’d like at your events before continuing.",
   "@coreAppErrorMessageVisiblecopyPleaseChooseYourDating": {
     "description": "Product copy used by packages/platform/lib/errors/app_error_message.dart (visibleCopy).",
     "x-audience": "shared",
@@ -15682,10 +15789,6 @@
   "@onboardingRunningPrefsRunTimesLabel": {"description": "Run-time preference label during booking.", "x-audience": "consumer", "x-owner": "product", "x-surface": "onboarding.presentation.pages.running_prefs_page_state"},
   "onboardingRunningPrefsEventTimesLabel": "FAVOURITE EVENT TIMES",
   "@onboardingRunningPrefsEventTimesLabel": {"description": "Event-time preference label during onboarding.", "x-audience": "consumer", "x-owner": "product", "x-surface": "onboarding.presentation.pages.running_prefs_page_state"},
-  "onboardingGenderValidationSelectGender": "Please select your gender",
-  "@onboardingGenderValidationSelectGender": {"description": "Validation message when onboarding gender is missing.", "x-audience": "consumer", "x-owner": "product", "x-surface": "onboarding.presentation.pages.gender_interest_page_state"},
-  "onboardingGenderValidationSelectInterest": "Please select who you want to see",
-  "@onboardingGenderValidationSelectInterest": {"description": "Validation message when onboarding match interests are missing.", "x-audience": "consumer", "x-owner": "product", "x-surface": "onboarding.presentation.pages.gender_interest_page_state"},
   "paymentsHistorySupportMessage": "Contact Outmore support and include the payment and order IDs shown on this receipt.",
   "@paymentsHistorySupportMessage": {"description": "Actionable guidance when a payment-history booking needs support.", "x-audience": "consumer", "x-owner": "product", "x-surface": "payments.presentation.payment_history_screen"},
   "paymentsHistoryTitle": "Payments and refunds",

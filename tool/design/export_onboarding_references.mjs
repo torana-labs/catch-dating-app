@@ -15,9 +15,6 @@ const outputDir = fromRepo("design/reference_screens/screen.onboarding.flow");
 const viewport = {width: 900, height: 940};
 const clip = {x: 255, y: 37, width: 390, height: 812, scale: 1};
 const references = [
-  {id: "name_dob_step", step: 4, label: "04 Name + DOB"},
-  {id: "gender_interest_step", step: 5, label: "05 Gender"},
-  {id: "instagram_step", step: 6, label: "06 Instagram"},
   {id: "photos_count_met", step: 7, label: "07 Photos"},
   {id: "prompts_partial", step: 8, label: "08 Prompts"},
   {id: "running_prefs_step", step: 9, label: "09 Running prefs"},
@@ -30,7 +27,7 @@ const check = args.includes("--check");
 if (args.includes("--help") || args.includes("-h")) {
   console.log(`Usage: node tool/design/export_onboarding_references.mjs [--check|--write]
 
-Exports onboarding Claude reference PNGs for steps 4-9 into:
+Exports onboarding Claude reference PNGs for steps 7-9 into:
   design/reference_screens/screen.onboarding.flow/
 
 --check validates the repo-owned generated PNG outputs without launching Chrome.

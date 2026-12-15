@@ -174,8 +174,10 @@ import 'package:catch_dating_app/hosts/today/host_today_screen.dart';
 import 'package:catch_dating_app/image_uploads/shared/photo_upload_controller.dart';
 import 'package:catch_dating_app/launch_access/presentation/launch_access_application_screen.dart';
 import 'package:catch_dating_app/launch_access/presentation/launch_access_controller.dart';
+import 'package:catch_dating_app/onboarding/presentation/onboarding_form_keys.dart';
 import 'package:catch_dating_app/onboarding/presentation/onboarding_screen.dart';
 import 'package:catch_dating_app/onboarding/shared/onboarding_step_layout.dart';
+import 'package:catch_dating_app/onboarding/shared/setup_step_screen.dart';
 import 'package:catch_dating_app/pages/account/auth_session_controller.dart';
 import 'package:catch_dating_app/pages/account/settings_controller.dart';
 import 'package:catch_dating_app/pages/celebration/celebration_effects_controller.dart';
@@ -191,11 +193,11 @@ import 'package:catch_dating_app/pages/inbox/match_celebration_dialog.dart';
 import 'package:catch_dating_app/pages/inbox/widgets/chats_sliver_header.dart';
 import 'package:catch_dating_app/pages/onboarding/onboarding_controller.dart';
 import 'package:catch_dating_app/pages/onboarding/onboarding_step.dart';
+import 'package:catch_dating_app/pages/onboarding/setup_preferences.dart';
 import 'package:catch_dating_app/pages/organizer/organizer_detail_screen.dart';
 import 'package:catch_dating_app/pages/organizer/organizer_detail_screen_state.dart';
 import 'package:catch_dating_app/pages/organizer/organizer_detail_view_model.dart';
 import 'package:catch_dating_app/pages/organizer/widgets/organizer_detail_body.dart';
-import 'package:catch_dating_app/pages/organizer/widgets/organizer_detail_dock.dart';
 import 'package:catch_dating_app/pages/sign_in/auth_controller.dart';
 import 'package:catch_dating_app/pages/start/onboarding_welcome_body.dart';
 import 'package:catch_dating_app/pages/startup/splash_screen.dart';
@@ -221,10 +223,12 @@ import 'package:catch_dating_app/user_profile/presentation/profile_screen.dart';
 import 'package:catch_dating_app/user_profile/presentation/widgets/profile_tab_body.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_kernel/brand.dart';
+import 'package:catch_kernel/city_catalog.dart';
 import 'package:catch_kernel/city_data.dart';
 import 'package:catch_kernel/location_coordinate.dart';
 import 'package:catch_l10n/generated/app_localizations_en.dart';
 import 'package:catch_platform/app_config.dart';
+import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/device/connectivity_service.dart';
 import 'package:catch_platform/device/device_location.dart';
 import 'package:catch_platform/device/external_links.dart';
@@ -238,8 +242,8 @@ import 'package:catch_platform/media/uploaded_photo.dart';
 import 'package:catch_platform/persistence/command_journal_provider.dart';
 import 'package:catch_platform/persistence/memory_command_journal_storage.dart';
 import 'package:catch_platform/riverpod_ui/catch_external_share_sheet.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
+import 'package:catch_platform/riverpod_ui/catch_notice_overlay.dart';
 import 'package:catch_test_support/design_fixtures/event_success_companion_fixtures.dart';
 import 'package:catch_test_support/design_fixtures/host_operations_fixtures.dart';
 import 'package:catch_test_support/design_fixtures/matches_chat_surface_fixtures.dart';
@@ -275,6 +279,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart'
         AsyncError,
         AsyncLoading,
         AsyncValue,
+        Consumer,
         ConsumerState,
         ConsumerStatefulWidget,
         ProviderContainer,
@@ -2143,55 +2148,87 @@ Widget _organizerDetailMutationCapture({
   bool isMutating = false,
   Object? mutationError,
 }) {
-  final dockState = !isAuthenticated
-      ? OrganizerDetailDockRole.guest
-      : isMember
-      ? OrganizerDetailDockRole.member
-      : OrganizerDetailDockRole.visitor;
-  final footnote = switch (dockState) {
-    OrganizerDetailDockRole.visitor => 'FREE TO JOIN · LEAVE ANYTIME',
-    OrganizerDetailDockRole.member => 'MEMBER · MANAGE ANYTIME',
-    _ => null,
-  };
-
-  return Scaffold(
-    body: Column(
-      children: [
-        if (mutationError != null)
-          CatchLocalizedErrorBanner(
-            mutationError,
-            context: AppErrorContext.organizer,
-            onRetry: () {},
+  // The page as the route draws it: the Follow section shows the pending
+  // follow, and a failed one raises the route's danger notice.
+  // The app mounts the notice overlay above every route.
+  return CatchNoticeOverlay(
+    child: CatchRoot(
+      child: Consumer(
+        builder: (context, ref, _) => CatchScreen(
+          topBar: CatchTopBar(
+            variant:
+                CatchRootScope.sizeClassOf(context) == CatchWindowSize.compact
+                ? CatchTopBarVariant.subject
+                : CatchTopBarVariant.tool,
+            title: _organizerDetailOrganizer.name,
+            back: const CatchTopBarBack(),
           ),
-        Expanded(
-          child: OrganizerDetailBody(
-            state: OrganizerDetailBodyState.fromDomain(
-              organizer: _organizerDetailOrganizer,
-              upcomingEvents: _organizerDetailEvents,
-              reviews: _organizerDetailReviews,
-              userProfile: isAuthenticated ? captureViewer : null,
-              uid: isAuthenticated ? captureViewerUid : null,
-              isMember: isMember,
-              isMutating: isMutating,
-              organizerPushNotificationsEnabled: isMember,
-              isAuthenticated: isAuthenticated,
+          body: _OrganizerFollowErrorNotice(
+            error: mutationError,
+            child: OrganizerDetailBody(
+              state: OrganizerDetailBodyState.fromDomain(
+                organizer: _organizerDetailOrganizer,
+                upcomingEvents: _organizerDetailEvents,
+                reviews: _organizerDetailReviews,
+                userProfile: isAuthenticated ? captureViewer : null,
+                uid: isAuthenticated ? captureViewerUid : null,
+                isMember: isMember,
+                isMutating: isMutating,
+                organizerPushNotificationsEnabled: isMember,
+                isAuthenticated: isAuthenticated,
+              ),
+              now: ref.watch(appClockProvider).now(),
+              // The route disables Follow while one is pending; the rest
+              // stays live.
+              followHandlers: OrganizerFollowHandlers(
+                onFollow: isMutating ? null : () {},
+                onUnfollow: isMutating ? null : () {},
+                onSignIn: () {},
+                onToggleNotifications: () {},
+                onShare: () {},
+              ),
+              onEventSelected: (_) {},
             ),
           ),
         ),
-      ],
-    ),
-    bottomNavigationBar: OrganizerDetailDock(
-      state: dockState,
-      activityKind: _organizerDetailOrganizer.hostDefaults.primaryActivityKind,
-      members: _organizerDetailOrganizer.memberCount,
-      footnote: footnote,
-      isJoinLoading: isMutating,
-      onSignIn: () {},
-      onJoin: () {},
-      onManage: () {},
-      onBell: () {},
+      ),
     ),
   );
+}
+
+/// A failed follow as the route reports it: the danger notice the screen's
+/// mutation listener raises, with its retry.
+class _OrganizerFollowErrorNotice extends StatefulWidget {
+  const _OrganizerFollowErrorNotice({required this.error, required this.child});
+
+  final Object? error;
+  final Widget child;
+
+  @override
+  State<_OrganizerFollowErrorNotice> createState() =>
+      _OrganizerFollowErrorNoticeState();
+}
+
+class _OrganizerFollowErrorNoticeState
+    extends State<_OrganizerFollowErrorNotice> {
+  @override
+  void initState() {
+    super.initState();
+    final error = widget.error;
+    if (error == null) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      showCatchNoticeError(
+        context,
+        error,
+        errorContext: AppErrorContext.organizer,
+        onRetry: () {},
+      );
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }
 
 // Today on the system: tonight, what needs the host, the week and the last
@@ -5894,8 +5931,8 @@ final _onboardingCaptureProfileLongPrompts = ProfileSurfaceFixtures.viewer.copyW
   ),
 );
 final _onboardingCaptureDraft = OnboardingDraft(
-  step: OnboardingStep.genderInterest.index,
-  draftVersion: 2,
+  step: OnboardingStep.likes.index,
+  draftVersion: 3,
   firstName: ProfileSurfaceFixtures.viewer.firstName,
   lastName: ProfileSurfaceFixtures.viewer.lastName,
   dateOfBirth: ProfileSurfaceFixtures.viewer.dateOfBirth,
@@ -5923,10 +5960,13 @@ List<ProfilePromptAnswer> _onboardingPromptAnswers(
 
 enum _OnboardingCaptureMode {
   routeDefault,
-  genderInterest,
-  instagram,
-  instagramFilled,
-  instagramSkipped,
+  savedDraft,
+  about,
+  aboutFilled,
+  likes,
+  likesPicked,
+  city,
+  cityLaunchingSoon,
   photos,
   photosUploadFailure,
   saveProfilePending,
@@ -5985,6 +6025,7 @@ List<Object> _onboardingProviderOverrides({
     onboardingDraftRepositoryProvider.overrideWithValue(
       _CaptureOnboardingDraftRepository(draft),
     ),
+    cityListProvider.overrideWith((ref) async => launchedDefaultCityData),
     if (!useRealPhotoUploadController)
       photoUploadControllerProvider.overrideWithValue(
         PhotoUploadState.fromLegacy(loadingIndices: uploadLoadingIndices),
@@ -6038,36 +6079,42 @@ class _OnboardingCaptureSeederState
     final controller = ref.read(onboardingControllerProvider.notifier);
     switch (widget.mode) {
       case _OnboardingCaptureMode.routeDefault:
+        // The fixture profile stream does not resolve under the capture
+        // runner, so the screen's own entry sync stops before setup; seed
+        // the step it lands on for a verified phone with no profile.
+        controller.goToStep(OnboardingStep.you);
         break;
-      case _OnboardingCaptureMode.genderInterest:
-        _seedBookingIdentity(controller);
-        controller.goToStep(OnboardingStep.genderInterest);
+      case _OnboardingCaptureMode.savedDraft:
+        // Draft resume is covered by the controller tests; this shows the
+        // likes step a version-3 draft resumes at.
+        _seedLikes(controller);
+        controller.goToStep(OnboardingStep.likes);
         break;
-      case _OnboardingCaptureMode.instagram:
+      case _OnboardingCaptureMode.about:
         _seedBookingIdentity(controller);
-        controller.setGenderInterest(
-          gender: Gender.woman,
-          interestedInGenders: const [Gender.man],
-        );
-        controller.goToStep(OnboardingStep.instagram);
+        controller.goToStep(OnboardingStep.about);
         break;
-      case _OnboardingCaptureMode.instagramFilled:
-        _seedBookingIdentity(controller);
-        controller.setGenderInterest(
-          gender: Gender.woman,
-          interestedInGenders: const [Gender.man],
-        );
-        controller.setInstagramHandle('neharuns');
-        controller.goToStep(OnboardingStep.instagram);
+      case _OnboardingCaptureMode.aboutFilled:
+        _seedAbout(controller);
+        controller.goToStep(OnboardingStep.about);
         break;
-      case _OnboardingCaptureMode.instagramSkipped:
-        _seedBookingIdentity(controller);
-        controller.setGenderInterest(
-          gender: Gender.woman,
-          interestedInGenders: const [Gender.man],
-        );
-        controller.setInstagramHandle(null);
-        controller.goToStep(OnboardingStep.instagram);
+      case _OnboardingCaptureMode.likes:
+        _seedAbout(controller);
+        controller.goToStep(OnboardingStep.likes);
+        break;
+      case _OnboardingCaptureMode.likesPicked:
+        _seedLikes(controller);
+        controller.goToStep(OnboardingStep.likes);
+        break;
+      case _OnboardingCaptureMode.city:
+        _seedLikes(controller);
+        controller.goToStep(OnboardingStep.city);
+        break;
+      case _OnboardingCaptureMode.cityLaunchingSoon:
+        _seedLikes(controller);
+        controller
+          ..setCity('in-ka-bengaluru')
+          ..goToStep(OnboardingStep.city);
         break;
       case _OnboardingCaptureMode.photos:
         _seedBookingIdentity(controller);
@@ -6087,23 +6134,19 @@ class _OnboardingCaptureSeederState
         _runAfterNextFrame(_runPhotoUploadFailure);
         break;
       case _OnboardingCaptureMode.saveProfilePending:
-        _seedBookingIdentity(controller);
-        controller.setGenderInterest(
-          gender: Gender.woman,
-          interestedInGenders: const [Gender.man],
-        );
-        controller.goToStep(OnboardingStep.genderInterest);
+        _seedLikes(controller);
+        controller
+          ..setCity('in-mh-mumbai')
+          ..goToStep(OnboardingStep.city);
         _runAfterNextFrame(
           () => _runPending(OnboardingController.saveProfileMutation),
         );
         break;
       case _OnboardingCaptureMode.saveProfileError:
-        _seedBookingIdentity(controller);
-        controller.setGenderInterest(
-          gender: Gender.woman,
-          interestedInGenders: const [Gender.man],
-        );
-        controller.goToStep(OnboardingStep.genderInterest);
+        _seedLikes(controller);
+        controller
+          ..setCity('in-mh-mumbai')
+          ..goToStep(OnboardingStep.city);
         _runAfterNextFrame(
           () => _runError(
             OnboardingController.saveProfileMutation,
@@ -6143,6 +6186,25 @@ class _OnboardingCaptureSeederState
         );
         break;
     }
+  }
+
+  void _seedAbout(OnboardingController controller) {
+    _seedBookingIdentity(controller);
+    controller
+      ..setGenderInterest(
+        gender: Gender.woman,
+        interestedInGenders: const [Gender.man],
+      )
+      ..setAboutYou('Quiz team captain, slow runner, long suppers.')
+      ..setInstagramHandle('neha.example');
+  }
+
+  void _seedLikes(OnboardingController controller) {
+    _seedAbout(controller);
+    controller.setLikes(
+      formats: const [SetupFormat.quizzes, SetupFormat.suppers],
+      freeTimes: const [SetupFreeTime.weekdayEvenings],
+    );
   }
 
   void _seedBookingIdentity(OnboardingController controller) {
@@ -6187,8 +6249,17 @@ class _OnboardingCaptureSeederState
 }
 
 Future<void> _driveOnboardingContinueValidation(WidgetTester tester) async {
-  await tester.tap(find.widgetWithText(CatchButton, 'Continue'));
+  await tester.tap(find.byKey(OnboardingFormKeys.next));
   await tester.pump();
+}
+
+Future<void> _driveOnboardingSetupError(WidgetTester tester) async {
+  await tester.dragUntilVisible(
+    find.byType(CatchBanner),
+    find.byKey(SetupStepScreen.bodyKey),
+    const Offset(0, -240),
+  );
+  await pumpFeatureUi(tester);
 }
 
 Future<void> _driveOnboardingRevealError(WidgetTester tester) async {
@@ -7260,14 +7331,14 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     builder: (context) => const OnboardingScreen(),
   ),
   ScreenCaptureEntry(
-    id: 'onboarding_name_dob',
+    id: 'onboarding_setup_you',
     routeIds: const <String>['onboardingScreen'],
     device: CaptureDevice.reviewPhone,
     providerOverrides: _onboardingProviderOverrides(),
     builder: (context) => const _OnboardingCapture(),
   ),
   ScreenCaptureEntry(
-    id: 'onboarding_name_dob_validation_error',
+    id: 'onboarding_setup_you_validation_error',
     routeIds: const <String>['onboardingScreen'],
     device: CaptureDevice.reviewPhone,
     providerOverrides: _onboardingProviderOverrides(),
@@ -7275,45 +7346,92 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     drive: _driveOnboardingContinueValidation,
   ),
   ScreenCaptureEntry(
-    id: 'onboarding_gender_interest',
+    id: 'onboarding_setup_you_expanded',
     routeIds: const <String>['onboardingScreen'],
-    device: CaptureDevice.reviewPhone,
+    device: CaptureDevice.auditDesktop,
     providerOverrides: _onboardingProviderOverrides(),
-    builder: (context) =>
-        const _OnboardingCapture(mode: _OnboardingCaptureMode.genderInterest),
+    builder: (context) => const _OnboardingCapture(),
   ),
   ScreenCaptureEntry(
-    id: 'onboarding_gender_interest_validation_error',
+    id: 'onboarding_setup_about',
     routeIds: const <String>['onboardingScreen'],
     device: CaptureDevice.reviewPhone,
     providerOverrides: _onboardingProviderOverrides(),
     builder: (context) =>
-        const _OnboardingCapture(mode: _OnboardingCaptureMode.genderInterest),
-    drive: _driveOnboardingContinueValidation,
+        const _OnboardingCapture(mode: _OnboardingCaptureMode.about),
   ),
   ScreenCaptureEntry(
-    id: 'onboarding_instagram',
+    id: 'onboarding_setup_about_filled',
     routeIds: const <String>['onboardingScreen'],
     device: CaptureDevice.reviewPhone,
     providerOverrides: _onboardingProviderOverrides(),
     builder: (context) =>
-        const _OnboardingCapture(mode: _OnboardingCaptureMode.instagram),
+        const _OnboardingCapture(mode: _OnboardingCaptureMode.aboutFilled),
   ),
   ScreenCaptureEntry(
-    id: 'onboarding_instagram_filled',
+    id: 'onboarding_setup_about_medium',
     routeIds: const <String>['onboardingScreen'],
-    device: CaptureDevice.reviewPhone,
+    device: CaptureDevice.auditMedium,
     providerOverrides: _onboardingProviderOverrides(),
     builder: (context) =>
-        const _OnboardingCapture(mode: _OnboardingCaptureMode.instagramFilled),
+        const _OnboardingCapture(mode: _OnboardingCaptureMode.aboutFilled),
   ),
   ScreenCaptureEntry(
-    id: 'onboarding_instagram_skipped',
+    id: 'onboarding_setup_likes',
     routeIds: const <String>['onboardingScreen'],
     device: CaptureDevice.reviewPhone,
     providerOverrides: _onboardingProviderOverrides(),
     builder: (context) =>
-        const _OnboardingCapture(mode: _OnboardingCaptureMode.instagramSkipped),
+        const _OnboardingCapture(mode: _OnboardingCaptureMode.likes),
+  ),
+  ScreenCaptureEntry(
+    id: 'onboarding_setup_likes_picked',
+    routeIds: const <String>['onboardingScreen'],
+    device: CaptureDevice.reviewPhone,
+    providerOverrides: _onboardingProviderOverrides(),
+    builder: (context) =>
+        const _OnboardingCapture(mode: _OnboardingCaptureMode.likesPicked),
+  ),
+  ScreenCaptureEntry(
+    id: 'onboarding_setup_likes_medium',
+    routeIds: const <String>['onboardingScreen'],
+    device: CaptureDevice.auditMedium,
+    providerOverrides: _onboardingProviderOverrides(),
+    builder: (context) =>
+        const _OnboardingCapture(mode: _OnboardingCaptureMode.likesPicked),
+  ),
+  ScreenCaptureEntry(
+    id: 'onboarding_setup_likes_expanded',
+    routeIds: const <String>['onboardingScreen'],
+    device: CaptureDevice.auditDesktop,
+    providerOverrides: _onboardingProviderOverrides(),
+    builder: (context) =>
+        const _OnboardingCapture(mode: _OnboardingCaptureMode.likesPicked),
+  ),
+  ScreenCaptureEntry(
+    id: 'onboarding_setup_city',
+    routeIds: const <String>['onboardingScreen'],
+    device: CaptureDevice.reviewPhone,
+    providerOverrides: _onboardingProviderOverrides(),
+    builder: (context) =>
+        const _OnboardingCapture(mode: _OnboardingCaptureMode.city),
+  ),
+  ScreenCaptureEntry(
+    id: 'onboarding_setup_city_launching_soon',
+    routeIds: const <String>['onboardingScreen'],
+    device: CaptureDevice.reviewPhone,
+    providerOverrides: _onboardingProviderOverrides(),
+    builder: (context) => const _OnboardingCapture(
+      mode: _OnboardingCaptureMode.cityLaunchingSoon,
+    ),
+  ),
+  ScreenCaptureEntry(
+    id: 'onboarding_setup_city_expanded',
+    routeIds: const <String>['onboardingScreen'],
+    device: CaptureDevice.auditDesktop,
+    providerOverrides: _onboardingProviderOverrides(),
+    builder: (context) =>
+        const _OnboardingCapture(mode: _OnboardingCaptureMode.city),
   ),
   ScreenCaptureEntry(
     id: 'onboarding_photos_gate',
@@ -7432,7 +7550,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     providerOverrides: _onboardingProviderOverrides(),
     builder: (context) =>
         const _OnboardingCapture(mode: _OnboardingCaptureMode.saveProfileError),
-    drive: _driveOnboardingRevealError,
+    drive: _driveOnboardingSetupError,
   ),
   ScreenCaptureEntry(
     id: 'onboarding_complete_run_prefs_pending',
@@ -7466,15 +7584,25 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     providerOverrides: _onboardingProviderOverrides(
       draft: _onboardingCaptureDraft,
     ),
-    builder: (context) => const _OnboardingCapture(),
+    builder: (context) =>
+        const _OnboardingCapture(mode: _OnboardingCaptureMode.savedDraft),
   ),
   ScreenCaptureEntry(
-    id: 'onboarding_name_dob_text_scale_2',
+    id: 'onboarding_setup_you_text_scale_2',
     routeIds: const <String>['onboardingScreen'],
     device: CaptureDevice.reviewPhone,
     textScale: 2,
     providerOverrides: _onboardingProviderOverrides(),
     builder: (context) => const _OnboardingCapture(),
+  ),
+  ScreenCaptureEntry(
+    id: 'onboarding_setup_likes_text_scale_2',
+    routeIds: const <String>['onboardingScreen'],
+    device: CaptureDevice.reviewPhone,
+    textScale: 2,
+    providerOverrides: _onboardingProviderOverrides(),
+    builder: (context) =>
+        const _OnboardingCapture(mode: _OnboardingCaptureMode.likesPicked),
   ),
   ScreenCaptureEntry(
     id: 'onboarding_photos_text_scale_2',
@@ -7510,13 +7638,13 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     builder: (context) => const _OnboardingCapture(runPreferencesOnly: true),
   ),
   ScreenCaptureEntry(
-    id: 'onboarding_gender_interest_reduced_motion',
+    id: 'onboarding_setup_about_reduced_motion',
     routeIds: const <String>['onboardingScreen'],
     device: CaptureDevice.reviewPhone,
     disableAnimations: true,
     providerOverrides: _onboardingProviderOverrides(),
     builder: (context) =>
-        const _OnboardingCapture(mode: _OnboardingCaptureMode.genderInterest),
+        const _OnboardingCapture(mode: _OnboardingCaptureMode.aboutFilled),
   ),
   ScreenCaptureEntry(
     id: 'event_detail_member',

@@ -24,21 +24,32 @@ void main() {
       expect(state.topBar, isNull);
     });
 
-    test('standard account setup has one identity step', () {
-      final state = OnboardingFlowState.from(
+    test('standard setup counts four steps and starts without back', () {
+      final first = OnboardingFlowState.from(
         l10n: l10n,
-        data: const OnboardingData(step: OnboardingStep.nameDob),
+        data: const OnboardingData(step: OnboardingStep.you),
         profileCompletionOnly: false,
         runPreferencesOnly: false,
       );
 
-      expect(state.entryMode, OnboardingEntryMode.standard);
-      expect(state.previousStep, isNull);
-      expect(state.showsProgressShell, true);
-      expect(state.topBar?.title, "What's your name?");
-      expect(state.topBar?.stepNumber, 1);
-      expect(state.topBar?.stepTotal, 1);
-      expect(state.topBar?.canGoBack, false);
+      expect(first.entryMode, OnboardingEntryMode.standard);
+      expect(first.previousStep, isNull);
+      expect(first.showsProgressShell, true);
+      expect(first.topBar?.title, 'What should people call you?');
+      expect(first.topBar?.stepNumber, 1);
+      expect(first.topBar?.stepTotal, 4);
+      expect(first.topBar?.canGoBack, false);
+
+      final last = OnboardingFlowState.from(
+        l10n: l10n,
+        data: const OnboardingData(step: OnboardingStep.city),
+        profileCompletionOnly: false,
+        runPreferencesOnly: false,
+      );
+      expect(last.previousStep, OnboardingStep.likes);
+      expect(last.topBar?.stepNumber, 4);
+      expect(last.topBar?.stepTotal, 4);
+      expect(last.topBar?.canGoBack, true);
     });
 
     test('locks profile-completion back target to the photos step', () {

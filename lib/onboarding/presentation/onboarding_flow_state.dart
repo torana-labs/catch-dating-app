@@ -121,24 +121,31 @@ class OnboardingTopBarState {
   }) {
     final profileCompletionOnly = entryMode.profileCompletionOnly;
     final runPreferencesOnly = entryMode.runPreferencesOnly;
+    // Setup counts its four steps. A booking counts the questions its event
+    // needs; the social profile counts birthday, about, photos and prompts;
+    // run preferences is one step.
     final progressIndex = eventRequirements != null
         ? (eventRequirements.contains('ageRestricted') &&
-                  step == OnboardingStep.genderInterest
+                  step == OnboardingStep.about
               ? 1
               : 0)
         : profileCompletionOnly
         ? switch (step) {
-            OnboardingStep.genderInterest => 1,
+            OnboardingStep.about => 1,
             OnboardingStep.photos => 2,
             OnboardingStep.prompts => 3,
             _ => 0,
           }
-        : 0;
+        : runPreferencesOnly
+        ? 0
+        : (step.setupPosition ?? 1) - 1;
     final progressTotal = eventRequirements != null
         ? (eventRequirements.length > 1 ? 2 : 1)
-        : runPreferencesOnly || !profileCompletionOnly
+        : runPreferencesOnly
         ? 1
-        : 4;
+        : profileCompletionOnly
+        ? 4
+        : OnboardingStep.setupSteps.length;
     final copy = step.headerCopy(
       l10n: l10n,
       profileCompletionOnly: profileCompletionOnly,
@@ -147,12 +154,8 @@ class OnboardingTopBarState {
 
     return OnboardingTopBarState(
       step: step,
-      title: profileCompletionOnly && step == OnboardingStep.nameDob
-          ? l10n.onboardingNameDobPageStateVisiblecopyDateOfBirth
-          : copy.title,
-      subtitle: profileCompletionOnly && step == OnboardingStep.nameDob
-          ? null
-          : copy.subtitle,
+      title: copy.title,
+      subtitle: copy.subtitle,
       stepNumber: progressTotal == 1 ? 1 : progressIndex + 1,
       stepTotal: progressTotal,
       canGoBack: canGoBack,

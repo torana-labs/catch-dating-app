@@ -1,7 +1,9 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_field_interaction_plane_scope.dart';
+import 'package:catch_ui/src/foundations/catch_root.dart';
 import 'package:catch_ui/src/patterns/catch_page_body_gap.dart';
 import 'package:catch_ui/src/patterns/catch_page_body_mode.dart';
+import 'package:catch_ui/src/patterns/catch_page_body_size.dart';
 import 'package:catch_ui/src/patterns/catch_page_body_variant.dart';
 import 'package:catch_ui/src/patterns/catch_scroll_view.dart';
 import 'package:catch_ui/src/patterns/catch_viewport.dart';
@@ -58,11 +60,17 @@ class CatchPageBody extends StatelessWidget {
   /// [children] and the body spaces them by [gap]: the system's rhythm,
   /// section (28 on compact, 40 wider), tight (16) or none. A single [child]
   /// owns its own spacing, so [gap] applies only to [children].
+  ///
+  /// The gutters follow the size class of the root: 20 on compact, 32 on
+  /// medium and 48 on expanded. Set [lane] to [CatchPageBodySize.reading] for
+  /// reading and forms: the content is capped at the 600 reading lane and
+  /// centred once the window is wider.
   const CatchPageBody.screen({
     super.key,
     Widget? child,
     List<Widget>? children,
     CatchPageBodyGap gap = CatchPageBodyGap.section,
+    CatchPageBodySize lane = CatchPageBodySize.full,
     bool gutter = true,
     double? pt,
     double? pb,
@@ -84,6 +92,7 @@ class CatchPageBody extends StatelessWidget {
          child: child,
          children: children,
          gap: gap,
+         lane: lane,
          gutter: gutter,
          pt: pt,
          pb: pb,
@@ -108,6 +117,7 @@ class CatchPageBody extends StatelessWidget {
     Widget? child,
     List<Widget>? children,
     CatchPageBodyGap gap,
+    CatchPageBodySize lane,
     bool gutter,
     double? pt,
     double? pb,
@@ -126,7 +136,7 @@ class CatchPageBody extends StatelessWidget {
     final screen = _screen;
     if (screen != null) {
       final horizontal = screen.gutter
-          ? CatchSpacing.screenPx
+          ? _gutter(CatchRootScope.sizeClassOf(context))
           : CatchSpacing.s0;
       final padding =
           screen.padding ??
@@ -136,24 +146,37 @@ class CatchPageBody extends StatelessWidget {
             horizontal,
             screen.pb ?? CatchSpacing.screenPb,
           );
+      Widget content = SizedBox(
+        width: double.infinity,
+        child:
+            screen.child ??
+            CatchStack(
+              gap: switch (screen.gap) {
+                CatchPageBodyGap.section => CatchStackGap.section,
+                CatchPageBodyGap.tight => CatchStackGap.g16,
+                CatchPageBodyGap.none => CatchStackGap.none,
+              },
+              children: screen.children!,
+            ),
+      );
+      if (screen.lane == CatchPageBodySize.reading) {
+        content = Align(
+          alignment: AlignmentDirectional.topCenter,
+          heightFactor: 1,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(
+              maxWidth: GeneratedCatchLayoutTokens.paneLane,
+            ),
+            child: content,
+          ),
+        );
+      }
       final body = Padding(
         padding: padding,
         child: CatchFieldInteractionPlaneScope.fromPadding(
           context: context,
           padding: padding,
-          child: SizedBox(
-            width: double.infinity,
-            child:
-                screen.child ??
-                CatchStack(
-                  gap: switch (screen.gap) {
-                    CatchPageBodyGap.section => CatchStackGap.section,
-                    CatchPageBodyGap.tight => CatchStackGap.g16,
-                    CatchPageBodyGap.none => CatchStackGap.none,
-                  },
-                  children: screen.children!,
-                ),
-          ),
+          child: content,
         ),
       );
       if (screen.variant == CatchPageBodyVariant.fixed) return body;
@@ -202,4 +225,11 @@ class CatchPageBody extends StatelessWidget {
         ? SliverPadding(padding: inset.padding, sliver: body)
         : Padding(padding: inset.padding, child: body);
   }
+
+  /// The system gutter for a size class, as the top bar and dock use it.
+  static double _gutter(CatchWindowSize sizeClass) => switch (sizeClass) {
+    CatchWindowSize.compact => GeneratedCatchLayoutTokens.gutterCompact,
+    CatchWindowSize.medium => GeneratedCatchLayoutTokens.gutterMedium,
+    CatchWindowSize.expanded => GeneratedCatchLayoutTokens.gutterExpanded,
+  };
 }

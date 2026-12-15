@@ -1,10 +1,22 @@
 import 'package:catch_l10n/l10n.dart';
 
+/// Where someone is in the app's first run.
+///
+/// Setup is four steps after sign-in: [you] (name and birthday), [about]
+/// (gender, who they'd like to meet, one prompt and Instagram), [likes] (the
+/// formats they'd go to) and [city]. The profile document is written once, at
+/// the end of [city].
+///
+/// [photos], [prompts] and [runningPrefs] are not part of setup. They are
+/// completion gates other surfaces open through an onboarding intent: the
+/// social profile an after-event pick needs, and the run preferences some run
+/// events ask for before booking.
 enum OnboardingStep {
   welcome,
-  nameDob,
-  genderInterest,
-  instagram,
+  you,
+  about,
+  likes,
+  city,
   photos,
   prompts,
   runningPrefs;
@@ -13,15 +25,28 @@ enum OnboardingStep {
     if (index < 0 || index >= OnboardingStep.values.length) return null;
     return OnboardingStep.values[index];
   }
+
+  /// The four steps of setup, in order.
+  static const setupSteps = [you, about, likes, city];
 }
 
 extension OnboardingStepX on OnboardingStep {
   bool get showsProgress => this != OnboardingStep.welcome;
 
-  /// The step's question + supporting line, surfaced in the flow header (the DS
-  /// pattern: the header carries the question, the page carries only the form).
-  /// Conditional copy mirrors the `profileCompletionOnly` / `runPreferencesOnly`
-  /// entry modes the onboarding screen drives.
+  /// Whether this step is one of the four setup screens, which own their frame.
+  bool get isSetupStep => OnboardingStep.setupSteps.contains(this);
+
+  /// One-based position in setup, or null outside it.
+  int? get setupPosition {
+    final index = OnboardingStep.setupSteps.indexOf(this);
+    return index < 0 ? null : index + 1;
+  }
+
+  /// The step's title, and the line under it where the step has one.
+  ///
+  /// Setup steps ask the same question in every entry mode, except that a
+  /// completion visit to [OnboardingStep.you] asks only for the birthday. The
+  /// completion gates keep their conditional copy.
   ({String title, String? subtitle}) headerCopy({
     required AppLocalizations l10n,
     required bool profileCompletionOnly,
@@ -32,17 +57,23 @@ extension OnboardingStepX on OnboardingStep {
         title: l10n.onboardingOnboardingStepTitleWelcome,
         subtitle: null,
       ),
-      OnboardingStep.nameDob => (
-        title: l10n.onboardingOnboardingStepTitleWhatSYourName,
-        subtitle: l10n.onboardingOnboardingStepSubtitleLastNameStaysPrivate,
-      ),
-      OnboardingStep.genderInterest => (
-        title: l10n.onboardingOnboardingStepTitleHowDoYouIdentify,
+      OnboardingStep.you => (
+        title: profileCompletionOnly
+            ? l10n.onboardingSetupYouTitleBirthday
+            : l10n.onboardingSetupYouTitle,
         subtitle: null,
       ),
-      OnboardingStep.instagram => (
-        title: l10n.onboardingOnboardingStepTitleYourInstagram,
-        subtitle: l10n.onboardingOnboardingStepSubtitleHelpsUsVerifyYou,
+      OnboardingStep.about => (
+        title: l10n.onboardingSetupAboutTitle,
+        subtitle: null,
+      ),
+      OnboardingStep.likes => (
+        title: l10n.onboardingSetupLikesTitle,
+        subtitle: l10n.onboardingSetupLikesSubtitle,
+      ),
+      OnboardingStep.city => (
+        title: l10n.onboardingSetupCityTitle,
+        subtitle: null,
       ),
       OnboardingStep.photos =>
         profileCompletionOnly
@@ -87,25 +118,9 @@ extension OnboardingStepX on OnboardingStep {
     };
   }
 
-  String appBarTitle(AppLocalizations l10n) {
-    return switch (this) {
-      OnboardingStep.welcome => l10n.onboardingOnboardingStepVisiblecopyWelcome,
-      OnboardingStep.nameDob =>
-        l10n.onboardingOnboardingStepVisiblecopyYourName,
-      OnboardingStep.genderInterest =>
-        l10n.onboardingOnboardingStepVisiblecopyGender,
-      OnboardingStep.instagram =>
-        l10n.onboardingOnboardingStepVisiblecopyInstagram,
-      OnboardingStep.photos => l10n.onboardingOnboardingStepVisiblecopyPhotos,
-      OnboardingStep.prompts => l10n.onboardingOnboardingStepVisiblecopyPrompts,
-      OnboardingStep.runningPrefs =>
-        l10n.onboardingOnboardingStepVisiblecopyRunningStyle,
-    };
-  }
-
   OnboardingStep get minimumBackStep {
-    if (index >= OnboardingStep.nameDob.index) {
-      return OnboardingStep.nameDob;
+    if (index >= OnboardingStep.you.index) {
+      return OnboardingStep.you;
     }
     return OnboardingStep.welcome;
   }
