@@ -65,6 +65,7 @@ const _newRootPatterns = <String>[
   r'lib/explore/explore\.dart',
   r'lib/explore/presentation/(?!widgets/)',
   r'lib/explore/presentation/widgets/explore_(?:city_picker|filter_rail)\.dart',
+  r'lib/events/presentation/saved_events_',
   // Host live mode and rehearsal (P6, #1460): the guest companion, reveal,
   // overrides and assistance sections live mode composes.
   r'lib/event_success/presentation/reveal/',

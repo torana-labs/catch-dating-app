@@ -1,9 +1,14 @@
 import 'package:catch_dating_app/contexts/events/domain/guest_event_card.dart';
-import 'package:catch_dating_app/pages/event/tiles/event_tile_data.dart';
 import 'package:flutter/material.dart';
 
+/// The guest's saves, split the way Saved shows them: the next one to come,
+/// the rest still to come, and the ones that have gone by.
 class SavedEventsListState {
-  const SavedEventsListState({required this.orderedEvents, required this.now});
+  const SavedEventsListState({
+    required this.upcoming,
+    required this.past,
+    required this.now,
+  });
 
   factory SavedEventsListState.from(
     List<GuestEventCard> events, {
@@ -23,24 +28,31 @@ class SavedEventsListState {
     past.sort((a, b) => b.startTime.compareTo(a.startTime));
 
     return SavedEventsListState(
-      orderedEvents: List.unmodifiable([...upcoming, ...past]),
+      upcoming: List.unmodifiable(upcoming),
+      past: List.unmodifiable(past),
       now: now,
     );
   }
 
-  final List<GuestEventCard> orderedEvents;
+  /// Saves still to come, soonest first.
+  final List<GuestEventCard> upcoming;
+
+  /// Saves that have started or gone by, latest first.
+  final List<GuestEventCard> past;
   final DateTime now;
 
   DateTime get today => DateUtils.dateOnly(now);
-  bool get isEmpty => orderedEvents.isEmpty;
+  bool get isEmpty => upcoming.isEmpty && past.isEmpty;
+
+  /// The soonest save still to come, shown first and large.
+  GuestEventCard? get next => upcoming.isEmpty ? null : upcoming.first;
+
+  /// Every save still to come after [next].
+  List<GuestEventCard> get later => upcoming.skip(1).toList();
+
+  /// Every save, upcoming then past.
+  List<GuestEventCard> get orderedEvents => [...upcoming, ...past];
+
   Iterable<String> get organizerIds =>
       orderedEvents.map((event) => event.organizerId);
-
-  String badgeLabelFor(GuestEventCard event) =>
-      _isPast(event) ? 'PAST' : 'SAVED';
-
-  EventTileStatus statusFor(GuestEventCard event) =>
-      _isPast(event) ? EventTileStatus.past : EventTileStatus.saved;
-
-  bool _isPast(GuestEventCard event) => event.startTime.isBefore(now);
 }

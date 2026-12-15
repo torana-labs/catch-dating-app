@@ -6628,7 +6628,7 @@
     "x-owner": "product",
     "x-surface": "events.presentation.event_location_map_screen"
   },
-  "eventsSavedEventsScreenTitleSavedEvents": "Saved events",
+  "eventsSavedEventsScreenTitleSavedEvents": "Saved",
   "@eventsSavedEventsScreenTitleSavedEvents": {
     "description": "Product copy used by lib/events/presentation/saved_events_screen.dart (title).",
     "x-audience": "consumer",
@@ -28336,5 +28336,19 @@
   "exploreMapPlacesLeft": "{count, plural, =1{1 place left} other{{count} places left}}",
   "@exploreMapPlacesLeft": {"description": "Explore map sheet: places left for the picked event.", "x-audience": "consumer", "x-owner": "product", "x-surface": "explore.presentation", "placeholders": {"count": {"type": "int"}}},
   "exploreMapOpenSource": "Open on {platform}",
-  "@exploreMapOpenSource": {"description": "Explore map sheet: opens an event listed on another site.", "x-audience": "consumer", "x-owner": "product", "x-surface": "explore.presentation", "placeholders": {"platform": {"type": "String"}}}
+  "@exploreMapOpenSource": {"description": "Explore map sheet: opens an event listed on another site.", "x-audience": "consumer", "x-owner": "product", "x-surface": "explore.presentation", "placeholders": {"platform": {"type": "String"}}},
+  "eventsSavedCount": "{count, plural, =1{1 event} other{{count} events}}",
+  "@eventsSavedCount": {"description": "Saved top bar kicker: how many saves are still to come.", "x-audience": "consumer", "x-owner": "product", "x-surface": "events.presentation", "placeholders": {"count": {"type": "int"}}},
+  "eventsSavedNext": "Next",
+  "@eventsSavedNext": {"description": "Saved: section title over the soonest save still to come.", "x-audience": "consumer", "x-owner": "product", "x-surface": "events.presentation"},
+  "eventsSavedLater": "Later",
+  "@eventsSavedLater": {"description": "Saved: section title over the other saves still to come.", "x-audience": "consumer", "x-owner": "product", "x-surface": "events.presentation"},
+  "eventsSavedGoneBy": "Gone by",
+  "@eventsSavedGoneBy": {"description": "Saved: section title over saves that have started or ended.", "x-audience": "consumer", "x-owner": "product", "x-surface": "events.presentation"},
+  "eventsSavedCancelled": "Cancelled",
+  "@eventsSavedCancelled": {"description": "Saved: badge on a saved event the organiser cancelled.", "x-audience": "consumer", "x-owner": "product", "x-surface": "events.presentation"},
+  "eventsSavedFree": "Free",
+  "@eventsSavedFree": {"description": "Saved: price of a free event.", "x-audience": "consumer", "x-owner": "product", "x-surface": "events.presentation"},
+  "eventsSavedPrivate": "Nobody sees what you save.",
+  "@eventsSavedPrivate": {"description": "Saved: closing line on who can see saves.", "x-audience": "consumer", "x-owner": "product", "x-surface": "events.presentation"}
 }
