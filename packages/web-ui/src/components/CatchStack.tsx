@@ -45,9 +45,9 @@ export interface CatchStackProps extends HTMLAttributes<HTMLElement> {
    * the row), and the
    * other takes the rest. Pair it with `collapseBelow` so the two stack on a phone.
    */
-  railWidth?: CatchStackRailWidth;
+  railWidth?: CatchStackSize;
   /** With `railWidth`: the child that is the rail. Defaults to end (the last child). */
-  railSide?: "start" | "end";
+  railSide?: CatchStackPlacement;
   /** With `railWidth`: the rail sticks below the top of the window while the other child scrolls past. */
   stickyRail?: boolean;
   /**
@@ -58,7 +58,11 @@ export interface CatchStackProps extends HTMLAttributes<HTMLElement> {
   as?: CatchStackElement;
 }
 
-export type CatchStackRailWidth = "narrow" | "wide" | "sidebar" | "fit";
+/** The rail widths, named as the Dart enum names them. */
+export type CatchStackSize = "narrow" | "wide" | "sidebar" | "fit";
+
+/** Which child is the rail, named as the Dart enum names it. */
+export type CatchStackPlacement = "start" | "end";
 
 /**
  * catch.stack: lays children out in a column or a row with a token gap. Use

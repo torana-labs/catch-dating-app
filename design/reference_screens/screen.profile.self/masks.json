@@ -6,8 +6,7 @@
     {
       "id": "status_bar",
       "stateIds": [
-        "edit_tab_default",
-        "preview_tab_default"
+        "edit_tab_default"
       ],
       "rect": {
         "x": 0,
@@ -16,19 +15,6 @@
         "height": 44
       },
       "reason": "The Claude template includes drawn phone chrome while Flutter route captures use the design-phone safe area contract."
-    },
-    {
-      "id": "preview_hero_photo",
-      "stateIds": [
-        "preview_tab_default"
-      ],
-      "rect": {
-        "x": 0,
-        "y": 137,
-        "width": 390,
-        "height": 487
-      },
-      "reason": "Profile photos are dynamic user media and should not dominate advisory diffs."
     },
     {
       "id": "edit_photo_grid",
@@ -46,8 +32,7 @@
     {
       "id": "bottom_safe_area",
       "stateIds": [
-        "edit_tab_default",
-        "preview_tab_default"
+        "edit_tab_default"
       ],
       "rect": {
         "x": 0,

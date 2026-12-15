@@ -11,9 +11,9 @@ import 'package:catch_dating_app/pages/organizer/organizer_detail_screen.dart';
 import 'package:catch_dating_app/pages/organizer/organizer_detail_screen_state.dart';
 import 'package:catch_dating_app/pages/organizer/organizer_detail_view_model.dart';
 import 'package:catch_dating_app/pages/organizer/widgets/organizer_detail_body.dart';
-import 'package:catch_dating_app/pages/organizer/widgets/organizer_detail_dock.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
+import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -91,19 +91,9 @@ class WidgetbookOrganizerOrganizerComposedPreview extends StatelessWidget {
     final previewOrganizer = organizer ?? widgetbookOrganizerOrganizer;
     final previewEvents = events ?? widgetbookOrganizerEvents;
     final previewReviews = reviews ?? widgetbookOrganizerReviews;
-    final state = !isAuthenticated
-        ? OrganizerDetailDockRole.guest
-        : isMember
-        ? OrganizerDetailDockRole.member
-        : OrganizerDetailDockRole.visitor;
-    final footnote = switch (state) {
-      OrganizerDetailDockRole.visitor => 'FREE TO JOIN · LEAVE ANYTIME',
-      OrganizerDetailDockRole.member => 'MEMBER · MANAGE ANYTIME',
-      _ => null,
-    };
-
-    return Scaffold(
-      body: Column(
+    return CatchScreen(
+      body: CatchStack(
+        gap: CatchStackGap.none,
         children: [
           if (mutationError != null)
             CatchLocalizedErrorBanner(
@@ -111,36 +101,28 @@ class WidgetbookOrganizerOrganizerComposedPreview extends StatelessWidget {
               context: AppErrorContext.organizer,
               onRetry: widgetbookNoop,
             ),
-          Expanded(
-            child: OrganizerDetailBody(
-              state: OrganizerDetailBodyState.fromDomain(
-                organizer: previewOrganizer,
-                upcomingEvents: previewEvents,
-                reviews: previewReviews,
-                userProfile: isAuthenticated ? widgetbookOrganizerViewer : null,
-                uid: isAuthenticated ? widgetbookOrganizerViewerUid : null,
-                isMember: isMember,
-                isMutating: isMutating,
-                organizerPushNotificationsEnabled: isMember,
-                isAuthenticated: isAuthenticated,
-              ),
+          OrganizerDetailBody(
+            state: OrganizerDetailBodyState.fromDomain(
+              organizer: previewOrganizer,
+              upcomingEvents: previewEvents,
+              reviews: previewReviews,
+              userProfile: isAuthenticated ? widgetbookOrganizerViewer : null,
+              uid: isAuthenticated ? widgetbookOrganizerViewerUid : null,
+              isMember: isMember,
+              isMutating: isMutating,
+              organizerPushNotificationsEnabled: isMember,
+              isAuthenticated: isAuthenticated,
+            ),
+            now: widgetbookOrganizerNow,
+            followHandlers: const OrganizerFollowHandlers(
+              onFollow: widgetbookNoop,
+              onUnfollow: widgetbookNoop,
+              onSignIn: widgetbookNoop,
+              onToggleNotifications: widgetbookNoop,
+              onShare: widgetbookNoop,
             ),
           ),
         ],
-      ),
-      bottomNavigationBar: OrganizerDetailDock(
-        state: state,
-        activityKind: previewOrganizer.hostDefaults.primaryActivityKind,
-        members: state == OrganizerDetailDockRole.owner
-            ? null
-            : previewOrganizer.memberCount,
-        notificationsEnabled: true,
-        footnote: footnote,
-        isJoinLoading: isMutating,
-        onSignIn: widgetbookNoop,
-        onJoin: widgetbookNoop,
-        onManage: widgetbookNoop,
-        onBell: widgetbookNoop,
       ),
     );
   }

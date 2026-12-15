@@ -6,11 +6,11 @@
       ],
       "file": "lib/pages/organizer/organizer_detail_screen.dart",
       "symbol": "OrganizerDetailScreen",
-      "family": "media-hero",
-      "expression": "CatchScaffold.workspace",
+      "family": "pushed-route",
+      "expression": "CatchScreen",
       "bodyGeometry": "mixed",
-      "topEdge": "body-owned"
+      "topEdge": "route-chrome"
     }
   ],
-  "reason": "The Host club-detail alias reuses the governed Club Detail media-hero owner."
+  "reason": "The Host organiser-detail alias reuses the Organiser Detail pushed-route owner."
 }

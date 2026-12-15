@@ -1,0 +1,13 @@
+{
+  "owners": [
+    {
+      "file": "lib/user_profile/presentation/profile_edit_screen.dart",
+      "symbol": "ProfileEditScreen",
+      "family": "pushed-route",
+      "expression": "CatchScreen",
+      "bodyGeometry": "standard",
+      "topEdge": "safe-area"
+    }
+  ],
+  "reason": "The profile editor is a system screen pushed from the You tab's Edit chip, with a tool top bar and Back."
+}

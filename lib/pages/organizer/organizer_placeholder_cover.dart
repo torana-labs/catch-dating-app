@@ -22,14 +22,16 @@ class OrganizerPlaceholderCover extends StatelessWidget {
       organizer,
     );
 
-    return CatchLegacySurface(
-      duration: Duration.zero,
-      radius: CatchRadius.none,
+    // ignore: catch_ui_lints/catch_no_raw_surface_shell -- D18 drawing debt until this moves onto a library component (CAT-227)
+    return DecoratedBox(
       // ignore: catch_ui_lints/catch_no_raw_surface_shell -- D18 drawing debt until this moves onto a library component (CAT-227)
-      gradient: LinearGradient(
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-        colors: [palette.start, palette.end],
+      decoration: BoxDecoration(
+        // ignore: catch_ui_lints/catch_no_raw_surface_shell -- D18 drawing debt until this moves onto a library component (CAT-227)
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [palette.start, palette.end],
+        ),
       ),
       child: Stack(
         fit: StackFit.expand,
@@ -47,21 +49,23 @@ class OrganizerPlaceholderCover extends StatelessWidget {
               radius: compact ? 16 : 22,
             ),
           ),
-          CatchLegacySurface(
-            duration: Duration.zero,
-            radius: CatchRadius.none,
+          // ignore: catch_ui_lints/catch_no_raw_surface_shell -- D18 drawing debt until this moves onto a library component (CAT-227)
+          DecoratedBox(
             // ignore: catch_ui_lints/catch_no_raw_surface_shell -- D18 drawing debt until this moves onto a library component (CAT-227)
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [
-                CatchTokens.editorialWhite.withValues(
-                  alpha: CatchOpacity.organizerCoverHighlightOverlay,
-                ),
-                CatchTokens.editorialBlack.withValues(
-                  alpha: CatchOpacity.organizerCoverLowScrim,
-                ),
-              ],
+            decoration: BoxDecoration(
+              // ignore: catch_ui_lints/catch_no_raw_surface_shell -- D18 drawing debt until this moves onto a library component (CAT-227)
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  CatchTokens.editorialWhite.withValues(
+                    alpha: CatchOpacity.organizerCoverHighlightOverlay,
+                  ),
+                  CatchTokens.editorialBlack.withValues(
+                    alpha: CatchOpacity.organizerCoverLowScrim,
+                  ),
+                ],
+              ),
             ),
             child: const SizedBox.expand(),
           ),

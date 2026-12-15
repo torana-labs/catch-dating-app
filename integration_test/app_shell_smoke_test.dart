@@ -171,6 +171,6 @@ void main() {
     expect(find.text('No messages yet'), findsOneWidget);
 
     await openAppTab(tester, 'You');
-    expect(find.text('Your profile'), findsOneWidget);
+    expect(find.text('Your plans'), findsOneWidget);
   });
 }

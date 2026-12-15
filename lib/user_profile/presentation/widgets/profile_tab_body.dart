@@ -23,34 +23,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 export 'package:catch_dating_app/user_profile/presentation/widgets/profile_tab_skeleton.dart';
 
-class ProfileTabSliverBody extends ConsumerWidget {
-  const ProfileTabSliverBody({
-    super.key,
-    required this.user,
-    required this.uploadState,
-  });
-
-  final UserProfile user;
-  final PhotoUploadState uploadState;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    return ProfileTabBody(
-      user: user,
-      uploadState: uploadState,
-      builder: (context, children) => SliverToBoxAdapter(
-        child: SizedBox(
-          width: double.infinity,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: children,
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 typedef ProfileTabBodyBuilder =
     Widget Function(BuildContext context, List<Widget> children);
 
@@ -148,9 +120,10 @@ class _ProfileTabBodyState extends ConsumerState<ProfileTabBody> {
             padding: CatchInsets.pageHorizontal,
             child: CatchSection.content(
               title: context.l10n.profileCoreDetailsTitle,
-              child: CatchLegacyText(
+              child: CatchText(
                 context.l10n.profileCoreDetailsBody,
-                variant: CatchLegacyTextVariant.supporting,
+                variant: CatchTextVariant.bodySmall,
+                tone: CatchTextTone.secondary,
               ),
             ),
           ),
