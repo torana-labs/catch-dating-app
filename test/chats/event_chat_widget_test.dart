@@ -3,9 +3,9 @@ import 'dart:ui' as ui;
 
 import 'package:catch_dating_app/contexts/messaging/domain/event_chat.dart';
 import 'package:catch_dating_app/pages/chat/event_chat_controller.dart';
-import 'package:catch_dating_app/pages/chat/event_chat_screen.dart';
 import 'package:catch_dating_app/pages/chat/widgets/chat_input.dart';
 import 'package:catch_dating_app/pages/chat/widgets/event_chat_message_tile.dart';
+import 'package:catch_dating_app/pages/chat/widgets/event_chat_page_body.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/catch_test_fonts.dart';
@@ -138,7 +138,7 @@ void main() {
             await tester.tap(button);
             await pumpFeatureUi(tester);
             expect(find.text('Reply'), findsOneWidget);
-            expect(find.text('React'), findsOneWidget);
+            expect(find.byTooltip('React'), findsWidgets);
           }
           expect(tester.takeException(), isNull);
         });
@@ -184,9 +184,13 @@ void main() {
       );
       await pumpRoom(tester, state, draft, scroll);
       expect(tester.takeException(), isNull);
+      // A paused or announcements-only room keeps the composer, closed, with
+      // the reason in place of the field.
       expect(
         find.byType(ChatInput),
-        room == 'muted' ? findsOneWidget : findsNothing,
+        const {'muted', 'paused', 'announcementsOnly'}.contains(room)
+            ? findsOneWidget
+            : findsNothing,
       );
       if (room == 'paused') {
         expect(find.textContaining('Posting is paused'), findsOneWidget);
@@ -303,7 +307,10 @@ void main() {
     );
     await pumpFeatureUi(tester);
     for (final reaction in EventChatReaction.values) {
-      final button = find.widgetWithText(CatchButton, reaction.emoji);
+      final button = find.ancestor(
+        of: find.text(reaction.emoji),
+        matching: find.byType(CatchChip),
+      );
       expect(tester.getSize(button).height, greaterThanOrEqualTo(44));
       await tester.tap(button);
     }

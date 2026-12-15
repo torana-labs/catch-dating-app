@@ -164,9 +164,8 @@ void main() {
     expect(find.text('Explore'), findsWidgets);
 
     await openAppTab(tester, 'Chats');
+    // People you met and event groups share one page.
     expect(find.text('Your event conversations'), findsOneWidget);
-    await tester.tap(find.text('Direct messages'));
-    await pumpAppShellFrames(tester);
     expect(find.text('Chats'), findsWidgets);
     expect(find.text('No messages yet'), findsOneWidget);
 

@@ -2,24 +2,20 @@ import 'dart:async';
 
 import 'package:catch_dating_app/contexts/messaging/domain/suvbot_action_item.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 typedef SuvbotActionCallback = Future<void> Function(SuvbotActionItem action);
 typedef SuvbotTextActionCallback =
     Future<void> Function(SuvbotActionItem action, String text);
 
-const EdgeInsets _demoActionSheetPadding = EdgeInsets.fromLTRB(
-  CatchSpacing.s3,
-  0,
-  CatchSpacing.s3,
-  CatchSpacing.s4,
-);
-
+/// Suvbot's demo controls, docked under its chat: check and refresh the
+/// demo, seed a test state, pair a tester by phone, and reset. Every control
+/// waits while one runs. Public for Widgetbook.
 class SuvbotDock extends StatelessWidget {
   const SuvbotDock({
     super.key,
@@ -30,7 +26,7 @@ class SuvbotDock extends StatelessWidget {
     required this.onRetry,
   });
 
-  final AsyncValue<List<SuvbotActionItem>> actions;
+  final CatchAsyncState<List<SuvbotActionItem>> actions;
   final bool pending;
   final SuvbotActionCallback onAction;
   final SuvbotTextActionCallback onTextAction;
@@ -38,248 +34,174 @@ class SuvbotDock extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return CatchDock.custom(
-      child: actions.when(
-        data: (items) {
-          final t = CatchTokens.of(context);
-          final colors = Theme.of(context).colorScheme;
+      child: switch (actions.status) {
+        CatchAsyncStatus.data => () {
+          final items = actions.value ?? const <SuvbotActionItem>[];
           final byId = {for (final action in items) action.id: action};
           final warmActions = [
-            byId[context.l10n.chatsSuvbotActionBarVisiblecopyWarmsignupstate],
-            byId[context
-                .l10n
-                .chatsSuvbotActionBarVisiblecopyWarmposteventstate],
-            byId[context.l10n.chatsSuvbotActionBarVisiblecopyWarmchatstate],
-            byId[context.l10n.chatsSuvbotActionBarVisiblecopyWarmpaymentstate],
+            byId[l10n.chatsSuvbotActionBarVisiblecopyWarmsignupstate],
+            byId[l10n.chatsSuvbotActionBarVisiblecopyWarmposteventstate],
+            byId[l10n.chatsSuvbotActionBarVisiblecopyWarmchatstate],
+            byId[l10n.chatsSuvbotActionBarVisiblecopyWarmpaymentstate],
           ].whereType<SuvbotActionItem>().toList(growable: false);
           final resetActions = [
-            byId[context.l10n.chatsSuvbotActionBarVisiblecopyResetchats],
-            byId[context.l10n.chatsSuvbotActionBarVisiblecopyResetbookings],
-            byId[context
-                .l10n
-                .chatsSuvbotActionBarVisiblecopyResetnotifications],
-            byId[context.l10n.chatsSuvbotActionBarVisiblecopyCleardemostate],
+            byId[l10n.chatsSuvbotActionBarVisiblecopyResetchats],
+            byId[l10n.chatsSuvbotActionBarVisiblecopyResetbookings],
+            byId[l10n.chatsSuvbotActionBarVisiblecopyResetnotifications],
+            byId[l10n.chatsSuvbotActionBarVisiblecopyCleardemostate],
           ].whereType<SuvbotActionItem>().toList(growable: false);
           final checkAction =
-              byId[context.l10n.chatsSuvbotActionBarVisiblecopyCheckdemostate];
+              byId[l10n.chatsSuvbotActionBarVisiblecopyCheckdemostate];
           final refreshAction =
-              byId[context
-                  .l10n
-                  .chatsSuvbotActionBarVisiblecopyRefreshdemostate];
-          final helpAction =
-              byId[context.l10n.chatsSuvbotActionBarVisiblecopyHelp];
+              byId[l10n.chatsSuvbotActionBarVisiblecopyRefreshdemostate];
+          final helpAction = byId[l10n.chatsSuvbotActionBarVisiblecopyHelp];
           final matchAction =
-              byId[context
-                  .l10n
-                  .chatsSuvbotActionBarVisiblecopyMatchtesterbyphone];
+              byId[l10n.chatsSuvbotActionBarVisiblecopyMatchtesterbyphone];
+          final status = pending
+              ? CatchButtonStatus.loading
+              : CatchButtonStatus.idle;
 
-          return Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+          return CatchStack(
+            gap: CatchStackGap.g8,
             children: [
-              Row(
+              CatchStack(
+                gap: CatchStackGap.g2,
                 children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        CatchLegacyText(
-                          context.l10n.chatsSuvbotActionBarTextSuvbotControls,
-                          variant: CatchLegacyTextVariant.sectionTitle,
-                          color: t.ink,
-                        ),
-                        gapH2,
-                        CatchLegacyText(
-                          context.l10n.chatsSuvbotActionBarTextNoTypingNeeded,
-                          variant: CatchLegacyTextVariant.statusLabel,
-                          color: t.ink2,
-                        ),
-                      ],
-                    ),
+                  CatchText(
+                    l10n.chatsSuvbotActionBarTextSuvbotControls,
+                    variant: CatchTextVariant.titleRow,
                   ),
-                  if (helpAction != null)
-                    Semantics(
-                      label: helpAction.label,
-                      button: true,
-                      child: Tooltip(
-                        message: helpAction.label,
-                        child: CatchIconAction(
-                          size: CatchLayout.suvbotCircleActionExtent,
-                          backgroundColor: t.surface,
-                          status: (pending)
-                              ? CatchIconActionStatus.disabled
-                              : CatchIconActionStatus.enabled,
-                          onPressed: pending
-                              ? null
-                              : () => unawaited(onAction(helpAction)),
-                          child: Icon(
-                            CatchIcons.help,
-                            size: CatchIconSize.md,
-                            color: pending ? t.ink3 : t.ink2,
-                          ),
-                        ),
-                      ),
-                    ),
+                  CatchText(
+                    l10n.chatsSuvbotActionBarTextNoTypingNeeded,
+                    variant: CatchTextVariant.bodyMeta,
+                    tone: CatchTextTone.secondary,
+                  ),
                 ],
               ),
-              const SizedBox(height: CatchSpacing.s2),
-              Row(
+              CatchStack(
+                direction: CatchStackDirection.row,
+                gap: CatchStackGap.g8,
+                equal: true,
                 children: [
                   if (checkAction != null)
-                    Expanded(
-                      child: CatchButton(
-                        label: checkAction.label,
-                        onPressed: pending
-                            ? null
-                            : () => unawaited(onAction(checkAction)),
-                        variant: CatchButtonVariant.secondary,
-                        size: CatchButtonSize.md,
-                        fullWidth: true,
-                        status: (pending)
-                            ? CatchButtonStatus.loading
-                            : CatchButtonStatus.idle,
-                        leading: Icon(_iconFor(checkAction.icon)),
-                        foregroundColor: t.accent,
-                        backgroundColor: t.accent.withValues(
-                          alpha: CatchOpacity.subtleFill,
-                        ),
-                        borderColor: t.line,
-                      ),
+                    CatchButton(
+                      label: checkAction.label,
+                      onPressed: pending
+                          ? null
+                          : () => unawaited(onAction(checkAction)),
+                      variant: CatchButtonVariant.secondary,
+                      size: CatchButtonSize.md,
+                      fullWidth: true,
+                      status: status,
+                      leading: CatchIcon(_iconFor(checkAction.icon)),
                     ),
-                  if (checkAction != null && refreshAction != null)
-                    const SizedBox(width: CatchSpacing.s2),
                   if (refreshAction != null)
-                    Expanded(
-                      child: CatchButton(
-                        label: context.l10n.chatsSuvbotActionBarLabelRefreshAll,
-                        onPressed: pending
-                            ? null
-                            : () => unawaited(onAction(refreshAction)),
-                        variant: CatchButtonVariant.danger,
-                        size: CatchButtonSize.md,
-                        fullWidth: true,
-                        status: (pending)
-                            ? CatchButtonStatus.loading
-                            : CatchButtonStatus.idle,
-                        leading: Icon(_iconFor(refreshAction.icon)),
-                        foregroundColor: colors.error,
-                        backgroundColor: colors.errorContainer.withValues(
-                          alpha: CatchOpacity.suvbotDestructiveFill,
-                        ),
-                        borderColor: t.line,
-                      ),
+                    CatchButton(
+                      label: l10n.chatsSuvbotActionBarLabelRefreshAll,
+                      onPressed: pending
+                          ? null
+                          : () => unawaited(onAction(refreshAction)),
+                      variant: CatchButtonVariant.danger,
+                      size: CatchButtonSize.md,
+                      fullWidth: true,
+                      status: status,
+                      leading: CatchIcon(_iconFor(refreshAction.icon)),
                     ),
                 ],
               ),
               if (warmActions.isNotEmpty) ...[
-                const SizedBox(height: CatchSpacing.s3),
-                CatchKickerText(
-                  label: context.l10n.chatsSuvbotActionBarTextCreateATestState,
-                  maxLines: null,
+                CatchText(
+                  l10n.chatsSuvbotActionBarTextCreateATestState,
+                  variant: CatchTextVariant.labelKicker,
+                  tone: CatchTextTone.secondary,
                 ),
-                const SizedBox(height: CatchSpacing.s1),
-                Row(
+                CatchStack(
+                  direction: CatchStackDirection.row,
+                  gap: CatchStackGap.g6,
+                  wrap: true,
                   children: [
-                    for (final (index, action) in warmActions.indexed) ...[
-                      if (index > 0) const SizedBox(width: CatchSpacing.s1),
-                      Expanded(
-                        child: CatchButton(
-                          label: _shortWarmLabel(action),
-                          onPressed: pending
-                              ? null
-                              : () => unawaited(onAction(action)),
-                          variant: CatchButtonVariant.secondary,
-                          size: CatchButtonSize.md,
-                          fullWidth: true,
-                          leading: Icon(_iconFor(action.icon)),
-                          foregroundColor: t.ink,
-                          backgroundColor: t.surface,
-                          borderColor: t.line,
+                    for (final action in warmActions)
+                      CatchButton(
+                        label: _shortWarmLabel(action),
+                        onPressed: pending
+                            ? null
+                            : () => unawaited(onAction(action)),
+                        variant: CatchButtonVariant.secondary,
+                        size: CatchButtonSize.sm,
+                        leading: CatchIcon(
+                          _iconFor(action.icon),
+                          size: CatchIconSize.xs,
                         ),
                       ),
-                    ],
                   ],
                 ),
               ],
-              const SizedBox(height: CatchSpacing.s2),
-              Row(
+              CatchStack(
+                direction: CatchStackDirection.row,
+                gap: CatchStackGap.g8,
+                equal: true,
                 children: [
                   if (matchAction != null)
-                    Expanded(
-                      child: CatchButton(
-                        label: matchAction.label,
-                        onPressed: pending
-                            ? null
-                            : () => _showMatchTesterSheet(
-                                context,
-                                action: matchAction,
-                                pending: pending,
-                                onTextAction: onTextAction,
-                              ),
-                        variant: CatchButtonVariant.secondary,
-                        size: CatchButtonSize.md,
-                        fullWidth: true,
-                        status: (pending)
-                            ? CatchButtonStatus.loading
-                            : CatchButtonStatus.idle,
-                        leading: Icon(_iconFor(matchAction.icon)),
-                        foregroundColor: t.ink,
-                        backgroundColor: t.surface,
-                        borderColor: t.line,
-                      ),
+                    CatchButton(
+                      label: matchAction.label,
+                      onPressed: pending
+                          ? null
+                          : () => _showMatchTesterSheet(
+                              context,
+                              action: matchAction,
+                              pending: pending,
+                              onTextAction: onTextAction,
+                            ),
+                      variant: CatchButtonVariant.secondary,
+                      size: CatchButtonSize.md,
+                      fullWidth: true,
+                      status: status,
+                      leading: CatchIcon(_iconFor(matchAction.icon)),
                     ),
-                  if (matchAction != null && resetActions.isNotEmpty)
-                    const SizedBox(width: CatchSpacing.s2),
                   if (resetActions.isNotEmpty)
-                    Expanded(
-                      child: CatchButton(
-                        label: context.l10n.chatsSuvbotActionBarLabelReset,
-                        onPressed: pending
-                            ? null
-                            : () => _showResetSheet(
-                                context,
-                                actions: resetActions,
-                                pending: pending,
-                                onAction: onAction,
-                              ),
-                        variant: CatchButtonVariant.danger,
-                        size: CatchButtonSize.md,
-                        fullWidth: true,
-                        status: (pending)
-                            ? CatchButtonStatus.loading
-                            : CatchButtonStatus.idle,
-                        leading: Icon(CatchIcons.cleanup),
-                        foregroundColor: colors.error,
-                        backgroundColor: colors.errorContainer.withValues(
-                          alpha: CatchOpacity.suvbotDestructiveFill,
-                        ),
-                        borderColor: t.line,
-                      ),
+                    CatchButton(
+                      label: l10n.chatsSuvbotActionBarLabelReset,
+                      onPressed: pending
+                          ? null
+                          : () => _showResetSheet(
+                              context,
+                              actions: resetActions,
+                              pending: pending,
+                              onAction: onAction,
+                            ),
+                      variant: CatchButtonVariant.danger,
+                      size: CatchButtonSize.md,
+                      fullWidth: true,
+                      status: status,
+                      leading: CatchIcon(CatchIcons.cleanup),
                     ),
                 ],
               ),
+              if (helpAction != null)
+                CatchButton(
+                  label: helpAction.label,
+                  onPressed: pending
+                      ? null
+                      : () => unawaited(onAction(helpAction)),
+                  variant: CatchButtonVariant.quiet,
+                  size: CatchButtonSize.sm,
+                  leading: CatchIcon(CatchIcons.help, size: CatchIconSize.xs),
+                ),
             ],
           );
-        },
-        loading: () => const SizedBox(
-          height: CatchLayout.suvbotLoadingControlsHeight,
-          child: Center(child: CatchLoadingIndicator()),
+        }(),
+        CatchAsyncStatus.loading => const CatchLoadingIndicator(),
+        CatchAsyncStatus.error => CatchButton(
+          label: l10n.chatsSuvbotActionBarLabelReloadControls,
+          onPressed: onRetry,
+          variant: CatchButtonVariant.secondary,
+          size: CatchButtonSize.md,
+          fullWidth: true,
+          leading: CatchIcon(CatchIcons.sync),
         ),
-        error: (_, _) {
-          final t = CatchTokens.of(context);
-          return CatchButton(
-            label: context.l10n.chatsSuvbotActionBarLabelReloadControls,
-            onPressed: onRetry,
-            variant: CatchButtonVariant.secondary,
-            size: CatchButtonSize.md,
-            fullWidth: true,
-            leading: Icon(CatchIcons.sync),
-            foregroundColor: t.ink,
-            backgroundColor: t.surface,
-            borderColor: t.line,
-          );
-        },
-      ),
+      },
     );
   }
 }
@@ -292,40 +214,28 @@ Future<void> _showResetSheet(
 }) {
   return showCatchBottomSheet<void>(
     context: context,
-    builder: (context) => SafeArea(
-      child: SingleChildScrollView(
-        child: CatchSheet(
-          title: context.l10n.chatsSuvbotActionBarTitleResetDemoState,
-          subtitle:
-              context.l10n.chatsSuvbotActionBarSubtitleTheseActionsOnlyTouch,
-          child: Builder(
-            builder: (context) {
-              return Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  for (final (index, action) in actions.indexed) ...[
-                    SuvbotResetActionRow(
-                      action: action,
-                      pending: pending,
-                      onTap: () {
-                        Navigator.of(context).pop();
-                        unawaited(onAction(action));
-                      },
-                    ),
-                    if (index != actions.length - 1)
-                      const CatchDivider.fieldRow(indent: 0),
-                  ],
-                ],
-              );
-            },
-          ),
-        ),
+    builder: (context) => CatchSheet(
+      title: context.l10n.chatsSuvbotActionBarTitleResetDemoState,
+      subtitle: context.l10n.chatsSuvbotActionBarSubtitleTheseActionsOnlyTouch,
+      child: CatchSection(
+        children: [
+          for (final action in actions)
+            SuvbotResetActionRow(
+              action: action,
+              pending: pending,
+              onTap: () {
+                Navigator.of(context).pop();
+                unawaited(onAction(action));
+              },
+            ),
+        ],
       ),
     ),
   );
 }
 
-// Public for Widgetbook.
+/// One reset in the reset sheet: what it clears and why, in the danger tone
+/// when it cannot be undone. Public for Widgetbook.
 class SuvbotResetActionRow extends StatelessWidget {
   const SuvbotResetActionRow({
     super.key,
@@ -339,60 +249,18 @@ class SuvbotResetActionRow extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) {
-    final t = CatchTokens.of(context);
-    final tone = action.destructive ? t.danger : t.ink;
-    return AnimatedOpacity(
-      opacity: pending ? CatchOpacity.disabledControl : 1,
-      duration: CatchMotion.fast,
-      curve: CatchMotion.standardCurve,
-      child: CatchLegacySurface(
-        tone: CatchSurfaceTone.transparent,
-        radius: 0,
-        onTap: pending ? null : onTap,
-        padding: CatchInsets.suvbotActionRow,
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Padding(
-              padding: CatchInsets.inlineIconTopTight,
-              child: Icon(
-                _iconFor(action.icon),
-                color: tone,
-                size: CatchIconSize.row,
-              ),
-            ),
-            gapW12,
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  CatchLegacyText(
-                    action.label,
-                    variant: CatchLegacyTextVariant.bodyLead,
-                    color: tone,
-                  ),
-                  gapH4,
-                  CatchLegacyText(
-                    action.description,
-                    variant: CatchLegacyTextVariant.supporting,
-                    color: t.ink2,
-                  ),
-                ],
-              ),
-            ),
-            gapW12,
-            Icon(
-              CatchIcons.disclosure,
-              color: action.destructive ? t.danger : t.ink3,
-              size: CatchIconSize.sm,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => CatchIndexRow(
+    icon: _iconFor(action.icon),
+    iconTone: action.destructive
+        ? CatchIndexRowTone.danger
+        : CatchIndexRowTone.neutral,
+    title: action.label,
+    subtitle: action.description,
+    titleMaxLines: 2,
+    density: CatchIndexRowSize.regular,
+    chevron: true,
+    onTap: pending ? null : onTap,
+  );
 }
 
 Future<void> _showMatchTesterSheet(
@@ -412,7 +280,8 @@ Future<void> _showMatchTesterSheet(
   );
 }
 
-// Public for Widgetbook.
+/// Pairs the signed-in tester with an allowlisted beta tester by phone.
+/// Public for Widgetbook.
 class MatchTesterSheet extends StatefulWidget {
   const MatchTesterSheet({
     super.key,
@@ -446,28 +315,17 @@ class _MatchTesterSheetState extends State<MatchTesterSheet> {
 
   @override
   Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      padding: _demoActionSheetPadding.copyWith(
-        bottom: MediaQuery.viewInsetsOf(context).bottom + CatchSpacing.s4,
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+    final l10n = context.l10n;
+    return CatchSheet(
+      title: l10n.chatsSuvbotActionBarTextMatchTester,
+      subtitle: l10n.chatsSuvbotActionBarTextEnterAnAllowlistedBeta,
+      keyboardSafe: true,
+      child: CatchStack(
         children: [
-          CatchLegacyText(
-            context.l10n.chatsSuvbotActionBarTextMatchTester,
-            variant: CatchLegacyTextVariant.titleL,
-          ),
-          const SizedBox(height: CatchSpacing.s1),
-          CatchLegacyText(
-            context.l10n.chatsSuvbotActionBarTextEnterAnAllowlistedBeta,
-            variant: CatchLegacyTextVariant.supporting,
-          ),
-          const SizedBox(height: CatchSpacing.s3),
           CatchFieldLanes.single(
             child: CatchField.input(
-              copy: catchFieldCopy(context.l10n),
-              title: context.l10n.chatsSuvbotActionBarTitlePhoneNumber,
+              copy: catchFieldCopy(l10n),
+              title: l10n.chatsSuvbotActionBarTitlePhoneNumber,
               contract: CatchContractConstraints
                   .mobileFormStateSuvbotTesterPhoneNumber,
               controller: _controller,
@@ -476,11 +334,10 @@ class _MatchTesterSheetState extends State<MatchTesterSheet> {
               placeholder: '+919999999999',
             ),
           ),
-          const SizedBox(height: CatchSpacing.s3),
           CatchButton(
             onPressed: widget.pending ? null : _submit,
-            leading: Icon(CatchIcons.addPerson),
-            label: context.l10n.chatsSuvbotActionBarLabelCreateMatch,
+            leading: CatchIcon(CatchIcons.addPerson),
+            label: l10n.chatsSuvbotActionBarLabelCreateMatch,
             fullWidth: true,
           ),
         ],

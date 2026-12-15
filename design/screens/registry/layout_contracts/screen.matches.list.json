@@ -7,10 +7,10 @@
       "file": "lib/chats/presentation/inbox/chat_inbox_screen.dart",
       "symbol": "_ChatsListScreenState",
       "family": "root",
-      "expression": "CatchRootScreenScaffold.fullBleed",
-      "bodyGeometry": "full-bleed",
+      "expression": "CatchScreen",
+      "bodyGeometry": "standard",
       "topEdge": "safe-area"
     }
   ],
-  "reason": "Consumer Chats is a root list using the universal 20-point horizontal gutter."
+  "reason": "Chats is a tab root: a CatchScreen with the tab-home top bar, the people you met and your event groups. From the medium size class the open chat sits beside the list (RbAppChats, RbAppChatsDesktop)."
 }

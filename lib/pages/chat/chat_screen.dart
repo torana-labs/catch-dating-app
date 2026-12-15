@@ -1,8 +1,10 @@
 import 'dart:async';
 
 import 'package:catch_dating_app/contexts/account/data/auth_repository.dart';
+import 'package:catch_dating_app/contexts/events/domain/event.dart';
 import 'package:catch_dating_app/contexts/messaging/data/conversation_repository.dart';
 import 'package:catch_dating_app/contexts/messaging/data/suvbot_repository.dart';
+import 'package:catch_dating_app/contexts/messaging/domain/chat_message.dart';
 import 'package:catch_dating_app/contexts/messaging/domain/suvbot_action_item.dart';
 import 'package:catch_dating_app/contexts/profiles/domain/public_profile.dart';
 import 'package:catch_dating_app/contexts/safety/parts/block_user_dialog.dart';
@@ -16,7 +18,6 @@ import 'package:catch_dating_app/pages/chat/chat_scroll_coordinator.dart';
 import 'package:catch_dating_app/pages/chat/chat_thread_action_controller.dart';
 import 'package:catch_dating_app/pages/chat/host_chat_screen_state.dart';
 import 'package:catch_dating_app/pages/chat/suvbot_controller.dart';
-import 'package:catch_dating_app/pages/chat/widgets/chat_event_context_header.dart';
 import 'package:catch_dating_app/pages/chat/widgets/chat_input.dart';
 import 'package:catch_dating_app/pages/chat/widgets/chat_message_list.dart';
 import 'package:catch_dating_app/pages/chat/widgets/chat_share_card.dart';
@@ -25,6 +26,7 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/routing/route_contract.dart';
@@ -47,6 +49,9 @@ class ChatScreen extends ConsumerStatefulWidget {
   final PublicProfile? otherProfile;
   final String? initialDraftText;
   final ValueChanged<String>? onDraftChanged;
+
+  /// Drawn as the detail pane beside the Chats list: a pane header in place
+  /// of the top bar, and no screen of its own.
   final bool embedded;
 
   @override
@@ -218,7 +223,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       ChatThreadAction.shareCard => CatchActionMenuItem(
         value: ChatThreadAction.shareCard,
         label: context.l10n.chatsChatScreenLabelShareCard,
-        icon: CatchIcons.platformShare(platform: Theme.of(context).platform),
+        icon: CatchIcons.platformShare(),
       ),
       ChatThreadAction.report => CatchActionMenuItem(
         value: ChatThreadAction.report,
@@ -299,116 +304,147 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       ],
       errorContext: AppErrorContext.chat,
     );
-    return CatchRouteScaffold(
-      topBarBuilder: (context, scrolledUnder) => CatchLegacyTopBar.identity(
-        identitySemanticLabel: context.l10n.coreCatchTopBarLabelViewNameProfile(
-          name: chatState.name,
-        ),
-        identityName: chatState.name,
-        identityPhotoUrl: chatState.photoUrl,
-        onIdentityTap: chatState.profileNavigationEnabled
-            ? () => _openOtherProfile(chatState)
-            : null,
-        navigation: CatchTopBarNavigation(
-          mode: widget.embedded
-              ? CatchTopBarNavigationMode.none
-              : CatchTopBarNavigationMode.back,
-        ),
-        emphasis: scrolledUnder
-            ? CatchTopBarEmphasis.divided
-            : CatchTopBarEmphasis.plain,
-        actions: [
-          if (availableThreadActions.isNotEmpty)
-            CatchActionMenu<ChatThreadAction>(
-              tooltip: context.l10n.chatsChatScreenTooltipChatActions,
-              onSelected: (action) => unawaited(
-                _threadActionController.runThreadAction(
-                  action: action,
-                  chatState: chatState,
-                  messages: routeState.messages,
-                  uid: routeState.uid,
-                  event: routeState.event,
-                  share: routeState.share,
-                  ui: _threadActionUi(),
-                ),
-              ),
-              items: availableThreadActions
-                  .map((action) => _threadActionMenuItem(context, action))
-                  .toList(),
-            ),
-        ],
-      ),
-      body: CatchRouteBody.fullBleed(
-        child: Column(
-          children: [
-            if (routeState.showEventContextHeader)
-              ChatEventContextHeader(
+    final l10n = context.l10n;
+    final menu = availableThreadActions.isEmpty
+        ? null
+        : CatchActionMenu<ChatThreadAction>(
+            tooltip: l10n.chatsChatScreenTooltipChatActions,
+            onSelected: (action) => unawaited(
+              _threadActionController.runThreadAction(
+                action: action,
+                chatState: chatState,
+                messages: routeState.messages,
+                uid: routeState.uid,
                 event: routeState.event,
-                conversationContext: conversationContext,
+                share: routeState.share,
+                ui: _threadActionUi(),
               ),
-            Expanded(
-              child: authError != null
-                  ? CatchLocalizedErrorState(
-                      authError,
-                      context: AppErrorContext.auth,
-                      onRetry: () => ref.invalidate(uidProvider),
-                    )
-                  : routeError == null
-                  ? ChatMessageList(
-                      messagesAsync: _asyncValue(
-                        routeState.displayMessagesAsync,
-                      ),
-                      currentUid: routeState.uid,
-                      event: routeState.event,
-                      otherName: chatState.messageOtherName,
-                      conversationContext: conversationContext,
-                      scrollController: _scrollCoordinator.scrollController,
-                      onRetry: chatState.messagesRetryIntent == null
-                          ? null
-                          : () => _retryController.retry(
-                              chatState.messagesRetryIntent!,
-                            ),
-                    )
-                  : CatchErrorState(
-                      title:
-                          context.l10n.chatsChatScreenTitleMessagesUnavailable,
-                      message: appErrorMessage(
-                        routeError.error,
-                        l10n: context.l10n,
-                        context: AppErrorContext.chat,
-                      ),
-                      icon: CatchIcons.chat,
-                      onRetry: () =>
-                          _retryController.retry(routeError.retryIntent),
-                      retryLabel: context
-                          .l10n
-                          .chatsChatScreenCatcherrorstateReloadMessages,
-                    ),
             ),
-            if (routeState.showSuvbotActionBar)
-              SuvbotDock(
-                actions: _asyncValue(routeState.suvbotActionsAsync),
-                pending: routeState.suvbotPending,
-                onAction: _runSuvbotAction,
-                onTextAction: _runSuvbotTextAction,
-                onRetry: () => _retryController.retry(
-                  chatState.suvbotActionsRetryIntent ??
-                      HostChatRetryIntent.reloadSuvbotActions,
+            items: availableThreadActions
+                .map((action) => _threadActionMenuItem(context, action))
+                .toList(),
+          );
+    final profileAction = chatState.profileNavigationEnabled
+        ? CatchTopBarAction(
+            label: l10n.chatsProfileAction,
+            onPressed: () => _openOtherProfile(chatState),
+          )
+        : null;
+    final kicker = routeState.event?.title;
+
+    final body = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (widget.embedded)
+          CatchPageBody(
+            child: CatchPaneHeader(
+              key: const ValueKey<String>('chat-pane-header'),
+              title: chatState.name,
+              kicker: kicker,
+              trailing: CatchStack(
+                direction: CatchStackDirection.row,
+                gap: CatchStackGap.g8,
+                align: CatchStackAlign.center,
+                children: [
+                  if (profileAction != null)
+                    CatchButton(
+                      label: profileAction.label,
+                      variant: CatchButtonVariant.secondary,
+                      size: CatchButtonSize.sm,
+                      onPressed: profileAction.onPressed,
+                    ),
+                  ?menu,
+                ],
+              ),
+            ),
+          ),
+        Expanded(
+          child: authError != null
+              ? CatchLocalizedErrorState(
+                  authError,
+                  context: AppErrorContext.auth,
+                  onRetry: () => ref.invalidate(uidProvider),
+                )
+              : routeError == null
+              ? CatchAsyncBoundary<List<ChatMessage>>(
+                  value: _asyncValue(routeState.displayMessagesAsync),
+                  onRetry: chatState.messagesRetryIntent == null
+                      ? null
+                      : () => _retryController.retry(
+                          chatState.messagesRetryIntent!,
+                        ),
+                  loadingBuilder: (_) => const ChatMessageSkeleton(),
+                  errorBuilder: (_, _, _, onRetry) =>
+                      ChatMessageErrorState(onRetry: onRetry),
+                  builder: (context, messages) => ChatMessageList(
+                    messages: messages,
+                    currentUid: routeState.uid,
+                    event: routeState.event,
+                    otherName: chatState.messageOtherName,
+                    otherPhotoUrl: chatState.photoUrl,
+                    conversationContext: conversationContext,
+                    showEventContext: routeState.showEventContextHeader,
+                    scrollController: _scrollCoordinator.scrollController,
+                  ),
+                )
+              : CatchErrorState(
+                  title: l10n.chatsChatScreenTitleMessagesUnavailable,
+                  message: appErrorMessage(
+                    routeError.error,
+                    l10n: l10n,
+                    context: AppErrorContext.chat,
+                  ),
+                  icon: CatchIcons.chat,
+                  onRetry: () => _retryController.retry(routeError.retryIntent),
+                  retryLabel: l10n.chatsChatScreenCatcherrorstateReloadMessages,
                 ),
-              ),
-            if (routeState.showComposer)
-              ChatInput(
-                controller: _textController,
-                sending: routeState.sendMessagePending,
-                onSend: chatState.composerDisabledReason == null ? _send : null,
-                onSendImage: chatState.composerDisabledReason == null
-                    ? _sendImage
-                    : null,
-                disabledReason: chatState.composerDisabledReason,
-                sendingImage: routeState.sendImagePending,
-              ),
-          ],
         ),
+        if (routeState.showSuvbotActionBar)
+          SuvbotDock(
+            actions: routeState.suvbotActionsAsync,
+            pending: routeState.suvbotPending,
+            onAction: _runSuvbotAction,
+            onTextAction: _runSuvbotTextAction,
+            onRetry: () => _retryController.retry(
+              chatState.suvbotActionsRetryIntent ??
+                  HostChatRetryIntent.reloadSuvbotActions,
+            ),
+          ),
+        if (routeState.showComposer)
+          ChatInput(
+            controller: _textController,
+            sending: routeState.sendMessagePending,
+            onSend: chatState.composerDisabledReason == null ? _send : null,
+            onSendImage: chatState.composerDisabledReason == null
+                ? _sendImage
+                : null,
+            disabledReason: chatState.composerDisabledReason,
+            sendingImage: routeState.sendImagePending,
+          ),
+      ],
+    );
+    // Beside the inbox the pane header stands in for the top bar.
+    if (widget.embedded) {
+      return CatchScreen(
+        key: const ValueKey<String>('chat-pane'),
+        bodyScrolls: false,
+        body: body,
+      );
+    }
+
+    return CatchRoot(
+      child: CatchScreen(
+        key: const ValueKey<String>('chat-screen'),
+        bodyScrolls: false,
+        topBar: CatchTopBar(
+          variant: CatchTopBarVariant.tool,
+          title: chatState.name,
+          kicker: kicker,
+          back: const CatchTopBarBack(),
+          action: profileAction,
+          actions: [?menu],
+        ),
+        body: body,
       ),
     );
   }

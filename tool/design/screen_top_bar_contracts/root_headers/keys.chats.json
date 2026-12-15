@@ -3,9 +3,9 @@
   "routeName": "Routes.matchesListScreen.name",
   "surfaces": [
     {
-      "path": "lib/pages/inbox/widgets/chats_sliver_header.dart",
-      "symbol": "ChatsBrowseHeader",
-      "owner": "CatchLegacyTopBar.primaryRail"
+      "path": "lib/chats/presentation/inbox/chat_inbox_screen.dart",
+      "symbol": "_ChatsListScreenState",
+      "owner": "CatchTopBar"
     }
   ]
 }

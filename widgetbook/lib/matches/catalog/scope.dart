@@ -1,4 +1,5 @@
 import 'package:catch_dating_app/chats/presentation/inbox/chat_inbox_screen.dart';
+import 'package:catch_dating_app/chats/presentation/inbox/event_chat_directory_controller.dart';
 import 'package:catch_dating_app/contexts/account/data/auth_repository.dart';
 import 'package:catch_dating_app/contexts/connections/data/match_repository.dart';
 import 'package:catch_dating_app/contexts/connections/domain/match.dart';
@@ -7,13 +8,13 @@ import 'package:catch_dating_app/contexts/events/domain/event.dart';
 import 'package:catch_dating_app/contexts/messaging/data/conversation_repository.dart';
 import 'package:catch_dating_app/contexts/messaging/data/suvbot_repository.dart';
 import 'package:catch_dating_app/contexts/messaging/domain/chat_message.dart';
+import 'package:catch_dating_app/contexts/messaging/domain/event_chat.dart';
 import 'package:catch_dating_app/contexts/organizers/data/organizers_repository.dart';
 import 'package:catch_dating_app/contexts/profiles/data/public_profile_repository.dart';
 import 'package:catch_dating_app/contexts/profiles/domain/public_profile.dart';
 import 'package:catch_dating_app/contexts/safety/data/safety_repository.dart';
 import 'package:catch_dating_app/pages/chat/chat_screen.dart';
 import 'package:catch_dating_app/pages/inbox/chats_list_view_model.dart';
-import 'package:catch_dating_app/pages/inbox/widgets/chats_sliver_header.dart';
 import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/device/external_share.dart';
 import 'package:catch_platform/routing/route_contract.dart';
@@ -63,6 +64,9 @@ class WidgetbookMatchesMatchesListRouteScope extends StatelessWidget {
         ),
         uidProvider.overrideWithValue(AsyncData<String?>(effectiveUid)),
         chatsListViewModelProvider.overrideWithValue(viewModel),
+        eventChatDirectoryProvider.overrideWith(
+          (ref) => Stream.value(widgetbookMatchesEventGroups),
+        ),
         matchRepositoryProvider.overrideWithValue(matchRepository),
         conversationRepositoryProvider.overrideWithValue(
           MatchesChatFixtureConversationRepository(
@@ -204,8 +208,7 @@ class _MatchesListRouter extends StatelessWidget {
         GoRoute(
           path: Routes.matchesListScreen.path,
           name: Routes.matchesListScreen.name,
-          builder: (_, _) =>
-              const ChatsListScreen(initialScope: ConsumerChatScope.messages),
+          builder: (_, _) => const ChatsListScreen(),
           routes: [
             GoRoute(
               path: ':matchId',
@@ -220,8 +223,7 @@ class _MatchesListRouter extends StatelessWidget {
         GoRoute(
           path: Routes.hostInboxScreen.path,
           name: Routes.hostInboxScreen.name,
-          builder: (_, _) =>
-              const ChatsListScreen(initialScope: ConsumerChatScope.messages),
+          builder: (_, _) => const ChatsListScreen(),
           routes: [
             GoRoute(
               path: ':matchId',
@@ -363,3 +365,37 @@ List<Override> get _publicProfileOverrides {
       ),
   ];
 }
+
+/// Two event groups for the Chats previews: one joined, one not open yet.
+final widgetbookMatchesEventGroups = <EventChatAccess>[
+  EventChatAccess(
+    eventId: 'preview-river-run',
+    title: 'Sunday river run',
+    organizerId: 'preview-club',
+    roomStatus: 'open',
+    roomRevision: 1,
+    membershipStatus: 'joined',
+    membershipRevision: 1,
+    canManage: false,
+    canJoin: true,
+    canReadMessages: true,
+    profileClaimRequired: false,
+    termsVersion: 'event-chat-v1',
+    eventStartAtMillis: DateTime(2026, 12, 13, 7).millisecondsSinceEpoch,
+  ),
+  EventChatAccess(
+    eventId: 'preview-supper-club',
+    title: 'Long-table supper',
+    organizerId: 'preview-club',
+    roomStatus: 'scheduled',
+    roomRevision: 1,
+    membershipStatus: 'notJoined',
+    membershipRevision: 0,
+    canManage: false,
+    canJoin: false,
+    canReadMessages: false,
+    profileClaimRequired: false,
+    termsVersion: 'event-chat-v1',
+    eventStartAtMillis: DateTime(2026, 12, 19, 20).millisecondsSinceEpoch,
+  ),
+];

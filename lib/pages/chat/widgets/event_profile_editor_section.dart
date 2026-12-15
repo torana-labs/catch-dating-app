@@ -6,7 +6,6 @@ import 'package:catch_dating_app/pages/chat/widgets/event_profile_photo_field.da
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
-import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/material.dart';
 
@@ -92,28 +91,30 @@ class _EventProfileEditorSectionState extends State<EventProfileEditorSection> {
     if (current.card case final card?) {
       choices[card.responseId] = card.formTitle;
     }
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+    return CatchStack(
+      gap: CatchStackGap.section,
       children: [
-        CatchLegacyText(
-          l.eventProfileDisclosure,
-          variant: CatchLegacyTextVariant.bodyL,
-          color: CatchTokens.of(context).ink,
+        CatchStack(
+          gap: CatchStackGap.g8,
+          children: [
+            CatchText(
+              l.eventProfileDisclosure,
+              variant: CatchTextVariant.bodyLead,
+            ),
+            CatchText(
+              l.eventProfileReviewAgain,
+              variant: CatchTextVariant.bodyMeta,
+              tone: CatchTextTone.secondary,
+            ),
+          ],
         ),
-        gapH16,
-        CatchLegacyText(
-          l.eventProfileReviewAgain,
-          variant: CatchLegacyTextVariant.supporting,
-        ),
-        if (!current.settings.canShare) ...[
-          gapH24,
-          CatchLegacyText(
-            l.eventProfileCannotShare,
-            variant: CatchLegacyTextVariant.bodyL,
-            color: CatchTokens.of(context).ink,
-          ),
-        ] else ...[
-          gapH24,
+        if (!current.settings.canShare)
+          CatchNotice.inline(
+            key: const ValueKey('event-profile-cannot-share'),
+            body: l.eventProfileCannotShare,
+            tone: CatchNoticeTone.neutral,
+          )
+        else ...[
           CatchSection.fieldRows(
             title: l.eventProfilePersonalize,
             children: [
@@ -153,7 +154,6 @@ class _EventProfileEditorSectionState extends State<EventProfileEditorSection> {
               ),
             ],
           ),
-          gapH24,
           CatchSection.fieldRows(
             title: l.eventProfileCore,
             children: [
@@ -174,14 +174,14 @@ class _EventProfileEditorSectionState extends State<EventProfileEditorSection> {
                 ),
             ],
           ),
-          gapH24,
           CatchSection.fieldRows(
             title: l.eventProfilePhoto,
             children: [
               if (current.settings.photoIds.isEmpty)
-                CatchLegacyText(
+                CatchText(
                   l.eventProfileNoPhoto,
-                  variant: CatchLegacyTextVariant.supporting,
+                  variant: CatchTextVariant.bodyMeta,
+                  tone: CatchTextTone.secondary,
                 ),
               for (final (index, id) in current.settings.photoIds.indexed)
                 if (widget.photos[id] case final image?)
@@ -197,19 +197,20 @@ class _EventProfileEditorSectionState extends State<EventProfileEditorSection> {
                           ),
                   )
                 else
-                  CatchLegacyText(
+                  CatchText(
                     l.eventProfilePhotoUnavailable,
-                    variant: CatchLegacyTextVariant.supporting,
+                    variant: CatchTextVariant.bodyMeta,
+                    tone: CatchTextTone.secondary,
                   ),
             ],
           ),
-          gapH24,
           CatchSection.fieldRows(
             title: l.eventProfileCard,
             children: [
-              CatchLegacyText(
+              CatchText(
                 l.eventProfileCardDisclosure,
-                variant: CatchLegacyTextVariant.supporting,
+                variant: CatchTextVariant.bodyMeta,
+                tone: CatchTextTone.secondary,
               ),
               if (choices.isNotEmpty)
                 CatchField<String>.select(
@@ -228,13 +229,14 @@ class _EventProfileEditorSectionState extends State<EventProfileEditorSection> {
               if (choices.isEmpty &&
                   current.nextCursor == null &&
                   current.cardError == null)
-                CatchLegacyText(
+                CatchText(
                   l.eventProfileNoCards,
-                  variant: CatchLegacyTextVariant.supporting,
+                  variant: CatchTextVariant.bodyMeta,
+                  tone: CatchTextTone.secondary,
                 ),
               for (final field in fields)
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                CatchStack(
+                  gap: CatchStackGap.none,
                   children: [
                     EventProfileAnswerField.share(
                       label: field.label,
@@ -255,9 +257,10 @@ class _EventProfileEditorSectionState extends State<EventProfileEditorSection> {
                               }
                             }),
                     ),
-                    CatchLegacyText(
+                    CatchText(
                       l.eventProfileQuestionAudience,
-                      variant: CatchLegacyTextVariant.supporting,
+                      variant: CatchTextVariant.bodyMeta,
+                      tone: CatchTextTone.secondary,
                     ),
                   ],
                 ),
@@ -265,40 +268,39 @@ class _EventProfileEditorSectionState extends State<EventProfileEditorSection> {
           ),
           if (current.cardError case final error?)
             CatchLocalizedErrorState(error, onRetry: widget.onReload),
-          if (current.nextCursor != null) ...[
-            gapH16,
+          if (current.nextCursor != null)
             CatchButton(
               label: l.eventProfileMoreCards,
               variant: CatchButtonVariant.secondary,
               onPressed: disabled ? null : widget.onLoadMore,
             ),
-          ],
-          gapH24,
-          CatchButton(
-            label: l.eventProfilePreview,
-            fullWidth: true,
-            status: current.busy
-                ? CatchButtonStatus.loading
-                : CatchButtonStatus.idle,
-            onPressed: disabled
-                ? null
-                : () => widget.onSave(_draft.selection()),
-          ),
-          gapH12,
-          CatchLegacyText(
-            l.eventProfileEditAgain,
-            variant: CatchLegacyTextVariant.supporting,
+          CatchStack(
+            children: [
+              CatchButton(
+                label: l.eventProfilePreview,
+                fullWidth: true,
+                status: current.busy
+                    ? CatchButtonStatus.loading
+                    : CatchButtonStatus.idle,
+                onPressed: disabled
+                    ? null
+                    : () => widget.onSave(_draft.selection()),
+              ),
+              CatchText(
+                l.eventProfileEditAgain,
+                variant: CatchTextVariant.bodyMeta,
+                tone: CatchTextTone.secondary,
+              ),
+            ],
           ),
         ],
-        if (current.settings.selection != null) ...[
-          gapH24,
+        if (current.settings.selection != null)
           CatchButton(
             label: l.eventProfileStop,
             fullWidth: true,
             variant: CatchButtonVariant.secondary,
             onPressed: current.busy ? null : () => widget.onSave(null),
           ),
-        ],
       ],
     );
   }

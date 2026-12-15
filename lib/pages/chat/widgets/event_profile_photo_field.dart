@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'package:catch_dating_app/pages/chat/widgets/event_profile_answer_field.dart';
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/material.dart';
 
@@ -54,11 +53,14 @@ class _EventProfilePhotoFieldState extends State<EventProfilePhotoField> {
   }
 
   @override
-  Widget build(BuildContext context) => Row(
+  Widget build(BuildContext context) => CatchStack(
+    direction: CatchStackDirection.row,
+    align: CatchStackAlign.center,
+    gap: CatchStackGap.g16,
     children: [
       SizedBox.square(
-        dimension: CatchLayout.avatarIdentityExtent,
-        // ignore: catch_ui_lints/catch_no_raw_surface_shell -- D18 drawing debt until this moves onto a library component (CAT-227)
+        dimension: CatchAvatarSize.xl.extent,
+        // ignore: catch_ui_lints/catch_no_raw_surface_shell -- D18 drawing debt: an owned photo must report its decode before it can be shared, and no library image component exposes that yet (CAT-227)
         child: Image(
           image: widget.image,
           fit: BoxFit.contain,
@@ -73,7 +75,6 @@ class _EventProfilePhotoFieldState extends State<EventProfilePhotoField> {
           },
         ),
       ),
-      gapW16,
       Expanded(
         child: EventProfileAnswerField.share(
           label: widget.label,

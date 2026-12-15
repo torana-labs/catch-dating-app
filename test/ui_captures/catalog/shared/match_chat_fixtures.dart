@@ -1,10 +1,11 @@
-// C// Cap// Cap// Capture f// Capture fix// Capture fixtures shared by more than one catalog entry. Only the entries
+// Capture fixtures shared by more than one catalog entry. Only the entries
 // that import this file depend on it.
 
 import 'dart:async';
 
 import 'package:catch_dating_app/contexts/connections/data/match_repository.dart';
 import 'package:catch_dating_app/contexts/connections/domain/match.dart';
+import 'package:catch_dating_app/contexts/messaging/domain/event_chat.dart';
 import 'package:catch_dating_app/contexts/profiles/domain/public_profile.dart';
 import 'package:catch_dating_app/contexts/profiles/domain/user_profile.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
@@ -112,3 +113,38 @@ class ReferenceChromeSafeArea extends StatelessWidget {
     );
   }
 }
+
+/// The event groups beside the people in the Chats captures: one joined
+/// group and one that has not opened yet.
+final captureEventGroups = <EventChatAccess>[
+  EventChatAccess(
+    eventId: 'capture-river-run',
+    title: 'Sunday river run',
+    organizerId: 'capture-club',
+    roomStatus: 'open',
+    roomRevision: 1,
+    membershipStatus: 'joined',
+    membershipRevision: 1,
+    canManage: false,
+    canJoin: true,
+    canReadMessages: true,
+    profileClaimRequired: false,
+    termsVersion: 'event-chat-v1',
+    eventStartAtMillis: DateTime(2026, 6, 21, 7).millisecondsSinceEpoch,
+  ),
+  EventChatAccess(
+    eventId: 'capture-supper',
+    title: 'Long-table supper',
+    organizerId: 'capture-club',
+    roomStatus: 'scheduled',
+    roomRevision: 1,
+    membershipStatus: 'notJoined',
+    membershipRevision: 0,
+    canManage: false,
+    canJoin: false,
+    canReadMessages: false,
+    profileClaimRequired: false,
+    termsVersion: 'event-chat-v1',
+    eventStartAtMillis: DateTime(2026, 6, 27, 20).millisecondsSinceEpoch,
+  ),
+];
