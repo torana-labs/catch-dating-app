@@ -8,20 +8,11 @@ import 'package:catch_dating_app/chats/presentation/inbox/chat_inbox_screen.dart
 import 'package:catch_dating_app/contexts/account/data/auth_repository.dart';
 import 'package:catch_dating_app/contexts/account/data/launch_access_repository.dart';
 import 'package:catch_dating_app/contexts/account/domain/launch_access_application.dart';
-import 'package:catch_dating_app/contexts/audience/data/crm/host_contacts_repository.dart';
-import 'package:catch_dating_app/contexts/audience/data/crm/host_saved_audience_repository.dart';
-import 'package:catch_dating_app/contexts/audience/domain/crm/host_event_roster_insights.dart';
-import 'package:catch_dating_app/contexts/audience/domain/crm/host_saved_audience_filter_options.dart';
-import 'package:catch_dating_app/contexts/audience/parts/host_door_guest_row.dart';
 import 'package:catch_dating_app/contexts/bookings/actions/event_booking_controller.dart';
-import 'package:catch_dating_app/contexts/bookings/data/event_attendee_repository.dart';
 import 'package:catch_dating_app/contexts/bookings/data/event_participation_repository.dart';
 import 'package:catch_dating_app/contexts/bookings/data/guest_event_cards_repository.dart';
 import 'package:catch_dating_app/contexts/bookings/data/health_activity_repository.dart';
-import 'package:catch_dating_app/contexts/bookings/data/host_attendance_outbox.dart';
-import 'package:catch_dating_app/contexts/bookings/domain/event_attendee.dart';
 import 'package:catch_dating_app/contexts/bookings/domain/event_participation.dart';
-import 'package:catch_dating_app/contexts/bookings/domain/event_participation_roster.dart';
 import 'package:catch_dating_app/contexts/bookings/domain/weekly_activity_summary.dart';
 import 'package:catch_dating_app/contexts/connections/data/match_repository.dart';
 import 'package:catch_dating_app/contexts/connections/domain/cross_paths_suggestion.dart';
@@ -39,31 +30,15 @@ import 'package:catch_dating_app/contexts/events/data/organizer_event_venue_repo
 import 'package:catch_dating_app/contexts/events/domain/event.dart';
 import 'package:catch_dating_app/contexts/events/domain/event_draft.dart';
 import 'package:catch_dating_app/contexts/events/domain/event_host_photos.dart';
-import 'package:catch_dating_app/contexts/events/domain/event_invite_link.dart';
-import 'package:catch_dating_app/contexts/events/domain/event_policy.dart';
-import 'package:catch_dating_app/contexts/events/domain/event_private_access.dart';
 import 'package:catch_dating_app/contexts/events/domain/guest_event_card.dart';
 import 'package:catch_dating_app/contexts/events/domain/organizer_event_venue.dart';
-import 'package:catch_dating_app/contexts/events/domain/organizer_moment.dart';
 import 'package:catch_dating_app/contexts/formats/domain/event_success_playbooks/modules.dart';
-import 'package:catch_dating_app/contexts/forms/data/host_application_repository.dart';
-import 'package:catch_dating_app/contexts/forms/domain/forms/host_form_automation.dart';
-import 'package:catch_dating_app/contexts/forms/domain/forms/host_form_configuration.dart';
-import 'package:catch_dating_app/contexts/forms/domain/forms/host_form_definition.dart';
-import 'package:catch_dating_app/contexts/forms/domain/forms/host_form_editor.dart';
-import 'package:catch_dating_app/contexts/forms/domain/forms/host_form_response.dart';
-import 'package:catch_dating_app/contexts/forms/domain/forms/host_form_summary.dart';
 import 'package:catch_dating_app/contexts/insights/data/user_analytics_repository.dart';
-import 'package:catch_dating_app/contexts/insights/domain/host_attention_item.dart';
-import 'package:catch_dating_app/contexts/live/data/event_rehearsal_repository.dart';
 import 'package:catch_dating_app/contexts/live/data/event_success_companion_clock.dart';
 import 'package:catch_dating_app/contexts/live/data/event_success_repository.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_rehearsal.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_success_assignment.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_success_layout.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_success_plan.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_success_preference.dart';
-import 'package:catch_dating_app/contexts/live/domain/event_success_wingman_request.dart';
 import 'package:catch_dating_app/contexts/messaging/data/activity_notification_repository.dart';
 import 'package:catch_dating_app/contexts/messaging/data/conversation_repository.dart';
 import 'package:catch_dating_app/contexts/messaging/data/event_chat_repository.dart';
@@ -74,7 +49,6 @@ import 'package:catch_dating_app/contexts/messaging/domain/event_chat.dart';
 import 'package:catch_dating_app/contexts/organizers/data/organizer_follow_repository.dart';
 import 'package:catch_dating_app/contexts/organizers/data/organizer_name_lookup.dart';
 import 'package:catch_dating_app/contexts/organizers/data/organizers_repository.dart';
-import 'package:catch_dating_app/contexts/organizers/domain/host_profile.dart';
 import 'package:catch_dating_app/contexts/organizers/domain/organizer.dart';
 import 'package:catch_dating_app/contexts/organizers/domain/organizer_follow.dart';
 import 'package:catch_dating_app/contexts/organizers/domain/organizer_host_defaults.dart';
@@ -110,7 +84,6 @@ import 'package:catch_dating_app/events/presentation/calendar/calendar_screen.da
 import 'package:catch_dating_app/events/presentation/event_location_map_screen.dart';
 import 'package:catch_dating_app/events/presentation/location_picker_screen.dart';
 import 'package:catch_dating_app/events/presentation/saved_events_screen.dart';
-import 'package:catch_dating_app/events/shared/attendance_sheet_view_model.dart';
 import 'package:catch_dating_app/explore/presentation/explore_cross_paths_provider.dart';
 import 'package:catch_dating_app/explore/presentation/explore_feed_providers.dart';
 import 'package:catch_dating_app/explore/presentation/explore_feed_view_model.dart';
@@ -118,60 +91,6 @@ import 'package:catch_dating_app/explore/presentation/explore_map_screen.dart';
 import 'package:catch_dating_app/explore/presentation/explore_screen.dart';
 import 'package:catch_dating_app/explore/presentation/explore_view_model.dart';
 import 'package:catch_dating_app/explore/presentation/widgets/featured_event_poster.dart';
-import 'package:catch_dating_app/hosts/create/create_basics_screen.dart';
-import 'package:catch_dating_app/hosts/create/create_editor_screen.dart';
-import 'package:catch_dating_app/hosts/create/create_event_draft_controller.dart';
-import 'package:catch_dating_app/hosts/create/create_flow_state.dart';
-import 'package:catch_dating_app/hosts/create/create_handlers.dart';
-import 'package:catch_dating_app/hosts/create/create_plan_body.dart';
-import 'package:catch_dating_app/hosts/create/create_plan_screen.dart';
-import 'package:catch_dating_app/hosts/create/create_policy_handlers.dart';
-import 'package:catch_dating_app/hosts/create/create_route_screen.dart';
-import 'package:catch_dating_app/hosts/create/create_share_screen.dart';
-import 'package:catch_dating_app/hosts/create/create_tickets_screen.dart';
-import 'package:catch_dating_app/hosts/create/create_when_screen.dart';
-import 'package:catch_dating_app/hosts/create/edit_event_screen.dart';
-import 'package:catch_dating_app/hosts/create/widgets/create_calendar_sheet.dart';
-import 'package:catch_dating_app/hosts/door/door_scan_screen.dart';
-import 'package:catch_dating_app/hosts/door/door_state.dart';
-import 'package:catch_dating_app/hosts/events/event_route_screen.dart';
-import 'package:catch_dating_app/hosts/events/events_controller.dart'
-    show HostEventsRequest, hostEventsControllerProvider;
-import 'package:catch_dating_app/hosts/events/events_screen.dart'
-    show HostEventsTabScreen;
-import 'package:catch_dating_app/hosts/events/host_event_booking_controller.dart';
-import 'package:catch_dating_app/hosts/events/host_event_manage_controller.dart';
-import 'package:catch_dating_app/hosts/events/presentation/moments/organizer_moments_screen.dart';
-import 'package:catch_dating_app/hosts/events/rehearsal_practice_screen.dart';
-import 'package:catch_dating_app/hosts/events/rehearsal_practice_tools_screen.dart';
-import 'package:catch_dating_app/hosts/forms/form_automations_screen.dart';
-import 'package:catch_dating_app/hosts/forms/form_preview_screen.dart';
-import 'package:catch_dating_app/hosts/forms/form_questions_screen.dart';
-import 'package:catch_dating_app/hosts/forms/form_screen.dart';
-import 'package:catch_dating_app/hosts/forms/form_settings_screen.dart';
-import 'package:catch_dating_app/hosts/forms/host_form_operations_controller.dart';
-import 'package:catch_dating_app/hosts/forms/host_form_payment_controller.dart';
-import 'package:catch_dating_app/hosts/forms/host_forms_controller.dart';
-import 'package:catch_dating_app/hosts/insights/host_event_photos_controller.dart';
-import 'package:catch_dating_app/hosts/insights/host_event_photos_state.dart';
-import 'package:catch_dating_app/hosts/insights/host_event_report_screen.dart';
-import 'package:catch_dating_app/hosts/insights/host_insights_controller.dart';
-import 'package:catch_dating_app/hosts/insights/host_insights_screen.dart';
-import 'package:catch_dating_app/hosts/insights/host_insights_state.dart';
-import 'package:catch_dating_app/hosts/live/live_screen.dart';
-import 'package:catch_dating_app/hosts/onboarding/create_organizer_controller.dart';
-import 'package:catch_dating_app/hosts/onboarding/create_organizer_draft_controller.dart';
-import 'package:catch_dating_app/hosts/onboarding/setup_state.dart';
-import 'package:catch_dating_app/hosts/organizer/edit/host_organizer_edit_controller.dart';
-import 'package:catch_dating_app/hosts/organizer/host_profile_controller.dart';
-import 'package:catch_dating_app/hosts/organizer/organizer_screen.dart';
-import 'package:catch_dating_app/hosts/organizer/team/host_team_management_controller.dart';
-import 'package:catch_dating_app/hosts/people/add_person_screen.dart';
-import 'package:catch_dating_app/hosts/people/conversation/conversation_people.dart';
-import 'package:catch_dating_app/hosts/people/messages_state.dart';
-import 'package:catch_dating_app/hosts/people/people_state.dart';
-import 'package:catch_dating_app/hosts/presentation/event_management/create/create_event_controller.dart';
-import 'package:catch_dating_app/hosts/today/host_today_screen.dart';
 import 'package:catch_dating_app/image_uploads/shared/photo_upload_controller.dart';
 import 'package:catch_dating_app/launch_access/presentation/launch_access_application_screen.dart';
 import 'package:catch_dating_app/launch_access/presentation/launch_access_controller.dart';
@@ -188,7 +107,6 @@ import 'package:catch_dating_app/pages/chat/widgets/chat_share_card.dart';
 import 'package:catch_dating_app/pages/event/event_detail_route_transition.dart';
 import 'package:catch_dating_app/pages/event/event_detail_screen.dart';
 import 'package:catch_dating_app/pages/event/event_detail_view_model.dart';
-import 'package:catch_dating_app/pages/event/widgets/who_is_going_section.dart';
 import 'package:catch_dating_app/pages/inbox/chats_list_view_model.dart';
 import 'package:catch_dating_app/pages/inbox/match_celebration_dialog.dart';
 import 'package:catch_dating_app/pages/inbox/widgets/chats_sliver_header.dart';
@@ -223,11 +141,9 @@ import 'package:catch_dating_app/user_profile/presentation/profile_edit_screen.d
 import 'package:catch_dating_app/user_profile/presentation/profile_screen.dart';
 import 'package:catch_dating_app/user_profile/presentation/widgets/profile_tab_body.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
-import 'package:catch_kernel/brand.dart';
 import 'package:catch_kernel/city_catalog.dart';
 import 'package:catch_kernel/city_data.dart';
 import 'package:catch_kernel/location_coordinate.dart';
-import 'package:catch_l10n/generated/app_localizations_en.dart';
 import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/device/connectivity_service.dart';
@@ -237,7 +153,6 @@ import 'package:catch_platform/device/external_share.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/errors/error_logger.dart';
-import 'package:catch_platform/firebase/firebase_providers.dart';
 import 'package:catch_platform/media/ordered_photo_picker.dart';
 import 'package:catch_platform/media/uploaded_photo.dart';
 import 'package:catch_platform/persistence/command_journal_provider.dart';
@@ -251,15 +166,6 @@ import 'package:catch_test_support/design_fixtures/matches_chat_surface_fixtures
 import 'package:catch_test_support/design_fixtures/profile_surface_fixtures.dart';
 import 'package:catch_test_support/design_fixtures/utility_surface_fixtures.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
-import 'package:catch_test_support/hosts/events/events_fixtures.dart'
-    as events_fixtures;
-import 'package:catch_test_support/hosts/forms/forms_captures.dart';
-import 'package:catch_test_support/hosts/live/formats_captures.dart';
-import 'package:catch_test_support/hosts/organizer/organizer_fixtures.dart';
-import 'package:catch_test_support/hosts/people/people_captures.dart';
-import 'package:catch_test_support/hosts/people/people_fixtures.dart';
-import 'package:catch_test_support/hosts/programmes/planner_captures.dart';
-import 'package:catch_test_support/hosts/programmes/staff_captures.dart';
 import 'package:catch_test_support/organizers_test_helpers.dart'
     as organizer_test;
 import 'package:catch_test_support/profile_readiness_fixtures.dart';
@@ -267,10 +173,6 @@ import 'package:catch_test_support/repo_file.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:cloud_firestore/cloud_firestore.dart' show Timestamp;
-import 'package:cloud_functions/cloud_functions.dart';
-import 'package:connectivity_plus/connectivity_plus.dart';
-import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/experimental/mutation.dart';
@@ -289,11 +191,6 @@ import 'package:flutter_test/flutter_test.dart'
     show Fake, Finder, WidgetTester, expect, find, findsOneWidget;
 import 'package:image_picker/image_picker.dart';
 
-import '../../hosts/live/live_captures.dart';
-import '../../hosts/onboarding/onboarding_captures.dart';
-import '../../hosts/organizer/organizer_captures.dart';
-import '../fixtures/host_audience_journey_fixture.dart';
-import '../fixtures/sales_demo_synthetic_fixtures.dart';
 import '../support/capture_device.dart';
 import 'entries/event_success_companion_first_hello_assigned.dart';
 import 'entries/event_success_companion_micro_pod_assignment.dart';
@@ -304,109 +201,32 @@ import 'entries/guest_follow_host_follow_fragment.dart';
 import 'entries/guest_follow_host_followers_fragment.dart';
 import 'entries/guest_group_chat.dart';
 import 'entries/guest_reminder.dart';
-import 'entries/host_application_detail.dart';
-import 'entries/host_automations_phone.dart';
-import 'entries/host_create_colleges.dart';
-import 'entries/host_create_communities.dart';
-import 'entries/host_create_first_event.dart';
-import 'entries/host_create_nightlife.dart';
-import 'entries/host_create_racket_sports.dart';
-import 'entries/host_create_runs.dart';
-import 'entries/host_create_studios.dart';
-import 'entries/host_create_suppers.dart';
-import 'entries/host_create_teams.dart';
-import 'entries/host_create_venues.dart';
-import 'entries/host_door_arriving.dart';
-import 'entries/host_door_arriving_new_guest_fragment.dart';
-import 'entries/host_door_arriving_regular_fragment.dart';
-import 'entries/host_door_in.dart';
-import 'entries/host_event_share_links.dart';
-import 'entries/host_event_share_links_whatsapp_fragment.dart';
-import 'entries/host_form_responses_new_fragment.dart';
-import 'entries/host_formats_courts_court_fragment.dart';
-import 'entries/host_formats_courts_phone.dart';
-import 'entries/host_formats_courts_setup_phone.dart';
-import 'entries/host_formats_courts_sitting_out_fragment.dart';
-import 'entries/host_formats_crawl_move_map_fragment.dart';
-import 'entries/host_formats_crawl_move_message_fragment.dart';
-import 'entries/host_formats_crawl_move_phone.dart';
-import 'entries/host_formats_crawl_phone.dart';
-import 'entries/host_formats_mix_phone.dart';
-import 'entries/host_formats_pods_chatty_fragment.dart';
-import 'entries/host_formats_pods_needs_pod_fragment.dart';
-import 'entries/host_formats_pods_phone.dart';
-import 'entries/host_formats_rules_consent_fragment.dart';
-import 'entries/host_formats_rules_first_time_fragment.dart';
-import 'entries/host_formats_rules_phone.dart';
-import 'entries/host_home_dashboard.dart';
-import 'entries/host_insights_phone.dart';
-import 'entries/host_live_console.dart';
-import 'entries/host_live_needs_phone.dart';
-import 'entries/host_live_now_tablet.dart';
-import 'entries/host_live_scores_phone.dart';
-import 'entries/host_live_scores_standings_fragment.dart';
-import 'entries/host_live_scores_team_fragment.dart';
-import 'entries/host_live_scores_third_team_fragment.dart';
-import 'entries/host_live_tablet_colleges.dart';
-import 'entries/host_live_tablet_communities.dart';
-import 'entries/host_live_tablet_creators.dart';
-import 'entries/host_live_tablet_facilities.dart';
-import 'entries/host_live_tablet_outdoors.dart';
-import 'entries/host_live_tablet_racket_sports.dart';
-import 'entries/host_live_tablet_runs.dart';
-import 'entries/host_live_tablet_studios.dart';
-import 'entries/host_live_tablet_suppers.dart';
-import 'entries/host_live_tablet_teams.dart';
-import 'entries/host_live_tablet_venues.dart';
-import 'entries/host_live_tablet_workshops.dart';
-import 'entries/host_organizer_memberships.dart';
-import 'entries/host_organizer_payments_phone.dart';
-import 'entries/host_organizer_team_phone.dart';
-import 'entries/host_people_drifting_fragment.dart';
-import 'entries/host_people_phone.dart';
-import 'entries/host_people_regular_fragment.dart';
-import 'entries/host_person_phone.dart';
-import 'entries/host_post_event_report.dart';
-import 'entries/host_post_event_report_more.dart';
-import 'entries/host_programme_guests_desktop.dart';
-import 'entries/host_programme_inbox_phone.dart';
-import 'entries/host_programme_live_board_desktop.dart';
-import 'entries/host_programme_message_phone.dart';
-import 'entries/host_programme_reconcile_desktop.dart';
-import 'entries/host_programme_rooms_desktop.dart';
-import 'entries/host_response_phone.dart';
-import 'entries/host_responses_phone.dart';
-import 'entries/host_staff_arrivals_phone.dart';
-import 'entries/host_staff_departures_phone.dart';
-import 'entries/host_staff_door_phone.dart';
 import 'entries/match_chat_context.dart';
 import 'entries/member_event_discovery.dart';
 import 'screen_capture_entry.dart';
 import 'shared/app_role_capture.dart';
 import 'shared/capture_fixtures.dart';
 import 'shared/capture_viewer.dart';
-import 'shared/door_capture.dart';
 import 'shared/event_success_companion_capture.dart';
-import 'shared/host_insights_capture.dart';
-import 'shared/host_live_capture.dart';
-import 'shared/host_routed_shell_capture.dart';
 import 'shared/host_shell_capture_overrides.dart';
 import 'shared/match_chat_fixtures.dart';
 import 'shared/member_discovery_fixtures.dart';
 
 export 'screen_capture_entry.dart';
 
-part 'host_audience_capture_fixtures.dart';
-
 final _profileHeroImage = FileImage(
   repoFile('test/goldens/fixtures/portrait.jpg'),
 );
+
 const _organizerHeroPortraitAssetPath =
     'assets/fixtures/club_hero_portrait.jpg';
+
 const _organizerHeroPortraitAssetImage = AssetImage(
   _organizerHeroPortraitAssetPath,
 );
+
 const _profilePortraitAssetPath = 'assets/fixtures/profile_portrait.jpg';
+
 const _profilePortraitAssetImage = AssetImage(_profilePortraitAssetPath);
 
 /// Event scenes (a social run, a rooftop social, a long dinner table, a
@@ -417,28 +237,34 @@ const _eventScenePhotoAssetPaths = [
   'assets/fixtures/event_dinner_table.jpg',
   'assets/fixtures/event_pickleball.jpg',
 ];
+
 const _eventScenePhotoAssetImages = [
   AssetImage('assets/fixtures/event_social_run.jpg'),
   AssetImage('assets/fixtures/event_rooftop_social.jpg'),
   AssetImage('assets/fixtures/event_dinner_table.jpg'),
   AssetImage('assets/fixtures/event_pickleball.jpg'),
 ];
+
 const _eventScenePhotoSizes = [
   (1200, 675),
   (1200, 668),
   (1200, 900),
   (1200, 900),
 ];
+
 final _organizerHeroPortraitBytes = repoFile(
   _organizerHeroPortraitAssetPath,
 ).readAsBytesSync();
+
 final _profilePortraitBytes = repoFile(
   _profilePortraitAssetPath,
 ).readAsBytesSync();
+
 final _hostMediaCaptureImages = <ImageProvider<Object>>[
   MemoryImage(_organizerHeroPortraitBytes),
   MemoryImage(_profilePortraitBytes),
 ];
+
 final _eventDetailOrganizer = organizer_test.buildOrganizer(
   id: 'club-event-detail-capture',
   name: 'Bandra Dawn Club',
@@ -450,6 +276,7 @@ final _eventDetailOrganizer = organizer_test.buildOrganizer(
   rating: 4.8,
   reviewCount: 42,
 );
+
 final _eventDetailEvent = buildEvent(
   id: 'event-detail-member',
   organizerId: _eventDetailOrganizer.id,
@@ -466,51 +293,62 @@ final _eventDetailEvent = buildEvent(
   description:
       'A conversational coastal loop with regroup points, coffee after, and a host who keeps the pace social.',
 );
+
 final _eventDetailNoCoordinateEvent = _eventDetailEvent.copyWith(
   id: 'event-detail-no-coordinate',
   meetingLocation: null,
   startingPointLat: null,
   startingPointLng: null,
 );
+
 final _eventDetailUser = buildUser(
   name: 'Aanya Shah',
   email: 'aanya@example.com',
   phoneNumber: '+919870000001',
 );
+
 final _eventDetailHostUser = buildUser(
   uid: 'host-mira',
   name: 'Mira Shah',
   email: 'mira@example.com',
   phoneNumber: '+919870000002',
 );
+
 final _eventDetailOrganizersRepository =
     organizer_test.FakeOrganizersRepository()
       ..organizersById[_eventDetailOrganizer.id] = _eventDetailOrganizer;
+
 final _eventDetailFullEvent = _eventDetailEvent.copyWith(
   id: 'event-detail-full',
   bookedCount: _eventDetailEvent.capacityLimit,
   waitlistedCount: 4,
 );
+
 final _eventDetailWaitlistEvent = _eventDetailFullEvent.copyWith(
   id: 'event-detail-waitlist',
 );
+
 final _eventDetailWaitlistOfferEvent = _eventDetailFullEvent.copyWith(
   id: 'event-detail-waitlist-offer',
 );
+
 final _eventDetailPastEvent = _eventDetailEvent.copyWith(
   id: 'event-detail-past',
   startTime: DateTime(2026, 6, 1, 7),
   endTime: DateTime(2026, 6, 1, 8, 15),
 );
+
 final _eventDetailAttendedEvent = _eventDetailPastEvent.copyWith(
   id: 'event-detail-attended',
 );
+
 final _eventDetailCancelledEvent = _eventDetailEvent.copyWith(
   id: 'event-detail-cancelled',
   status: EventLifecycleStatus.cancelled,
   cancelledAt: DateTime(2030, 6, 1, 10),
   cancellationReason: 'Host cancelled this event.',
 );
+
 List<EventParticipation> _eventDetailParticipationsFor(
   Event event, {
   EventParticipation? viewerParticipation,
@@ -727,6 +565,7 @@ enum _EventDetailBookingMutationCaptureMode {
 }
 
 Completer<void>? _eventDetailBookingMutationPendingCompleter;
+
 ProviderContainer? _eventDetailBookingMutationResetContainer;
 
 Future<void> _cleanupEventDetailBookingMutationPending(
@@ -782,15 +621,19 @@ EventParticipation _buildEventDetailAttendedParticipation(Event event) =>
 
 final _eventDetailSignedUpParticipation =
     _buildEventDetailSignedUpParticipation(_eventDetailEvent);
+
 final _eventDetailWaitlistedParticipation =
     _buildEventDetailWaitlistedParticipation(_eventDetailWaitlistEvent);
+
 final _eventDetailWaitlistOfferParticipation =
     _buildEventDetailWaitlistedParticipation(
       _eventDetailWaitlistOfferEvent,
       activeOffer: true,
     );
+
 final _eventDetailAttendedParticipation =
     _buildEventDetailAttendedParticipation(_eventDetailAttendedEvent);
+
 final _unclaimedDiscoveryOrganizer = captureFixtures
     .captureOrganizer(
       id: 'club-discovery-unclaimed',
@@ -811,6 +654,7 @@ final _unclaimedDiscoveryOrganizer = captureFixtures
       hostUserIds: const <String>[],
       hostProfiles: const <OrganizerHostProfile>[],
     );
+
 final _unclaimedDiscoveryEvent = captureFixtures.captureEvent(
   id: 'event-discovery-unclaimed-supper',
   organizer: _unclaimedDiscoveryOrganizer,
@@ -826,6 +670,7 @@ final _unclaimedDiscoveryEvent = captureFixtures.captureEvent(
   description:
       'A rotating host keeps the table moving without a claimed organizer account.',
 );
+
 final _unclaimedDiscoveryItems = [
   ExploreEventItem(
     event: _unclaimedDiscoveryEvent,
@@ -966,6 +811,7 @@ const _matchChatEmptyOtherProfile = PublicProfile(
   occupation: 'Producer',
   company: 'Saffron Table',
 );
+
 final _matchChatEmptyEvent = buildEvent(
   id: 'event-match-chat-empty',
   organizerId: 'club-match-chat-empty',
@@ -985,6 +831,7 @@ final _matchChatEmptyEvent = buildEvent(
   capacityLimit: 24,
   description: 'A relaxed evening 5K around Bandra with an easy social finish.',
 );
+
 final _matchChatEmptyMatch = Match(
   id: 'match-chat-empty-reference',
   user1Id: matchChatViewerUid,
@@ -994,6 +841,7 @@ final _matchChatEmptyMatch = Match(
 );
 
 final _captureNow = DateTime(2026, 5, 31, 9);
+
 final _filtersCaptureProfile = captureViewer.copyWith(
   interestedInGenders: const [Gender.man],
   minAgePreference: 24,
@@ -1116,7 +964,9 @@ final _dashboardJoinedOrganizer = captureFixtures.captureOrganizer(
   nextEventAt: DateTime(2026, 6, 4, 6, 30),
   nextEventLabel: 'Thu 6:30 AM',
 );
+
 final _dashboardHostOrganizer = captureFixtures.hostDemoOrganizer();
+
 final _dashboardSignedUpEvent = captureFixtures.captureEvent(
   id: 'event-dashboard-next',
   organizer: _dashboardJoinedOrganizer,
@@ -1127,6 +977,7 @@ final _dashboardSignedUpEvent = captureFixtures.captureEvent(
   capacityLimit: 24,
   description: 'A conversational dawn loop with coffee after.',
 );
+
 final _dashboardCheckInEvent = captureFixtures.captureEvent(
   id: 'event-dashboard-check-in',
   organizer: _dashboardJoinedOrganizer,
@@ -1137,68 +988,12 @@ final _dashboardCheckInEvent = captureFixtures.captureEvent(
   capacityLimit: 24,
   description: 'A conversational dawn loop with coffee after.',
 );
+
 final _dashboardHostEvent = captureFixtures.hostDemoEvent(
   role: 'hostEventSetup',
   organizer: _dashboardHostOrganizer,
 );
-final _dashboardEditableHostEvent = _dashboardHostEvent.copyWith(
-  id: 'event-host-editable',
-  startTime: DateTime(2030, 7, 2, 18, 30),
-  endTime: DateTime(2030, 7, 2, 20),
-  bookedCount: 0,
-  waitlistedCount: 0,
-  checkedInCount: 0,
-);
-final _dashboardScheduleLockedHostEvent = _dashboardHostEvent.copyWith(
-  id: 'event-host-schedule-locked',
-  bookedCount: 1,
-);
-final _dashboardPrivateAccessHostEvent = _dashboardEditableHostEvent.copyWith(
-  id: 'event-host-private-access',
-  capacityLimit: 12,
-  priceInPaise: 0,
-  eventPolicy: EventPolicyBundle.inviteOnlyEvent(
-    capacityLimit: 12,
-    basePriceInPaise: 0,
-    inviteCodeHint: 'SEAFACE',
-  ),
-);
-final _dashboardValidationHostEvent = _dashboardEditableHostEvent.copyWith(
-  id: 'event-host-validation',
-  meetingPoint: '',
-  meetingLocation: const EventMeetingLocation(
-    name: '',
-    address: 'Carter Road, Bandra West',
-    placeId: 'capture-carter-road-empty-label',
-    latitude: 19.0706,
-    longitude: 72.8223,
-    notes: 'Meet by the sea-facing steps',
-  ),
-  startingPointLat: 19.0706,
-  startingPointLng: 72.8223,
-  distanceKm: 0,
-);
-final _dashboardPinnedLocationHostEvent = _dashboardEditableHostEvent.copyWith(
-  id: 'event-host-pinned-location',
-  meetingPoint: 'Carter Road Amphitheatre',
-  meetingLocation: const EventMeetingLocation(
-    name: 'Carter Road Amphitheatre',
-    address: 'Carter Road, Bandra West',
-    placeId: 'capture-carter-road',
-    latitude: 19.0706,
-    longitude: 72.8223,
-    notes: 'Meet by the sea-facing steps',
-  ),
-  startingPointLat: 19.0706,
-  startingPointLng: 72.8223,
-  locationDetails: 'Meet by the sea-facing steps',
-);
-final _dashboardCancelledHostEvent = _dashboardEditableHostEvent.copyWith(
-  id: 'event-host-cancelled',
-  status: EventLifecycleStatus.cancelled,
-  cancelledAt: _captureNow.subtract(const Duration(hours: 2)),
-  cancellationReason: 'Capture cancellation.',
-);
+
 final _dashboardRecommendedEvent = captureFixtures.captureEvent(
   id: 'event-dashboard-recommended',
   organizer: memberDiscoveryOrganizers[2],
@@ -1211,9 +1006,11 @@ final _dashboardRecommendedEvent = captureFixtures.captureEvent(
   priceInPaise: 60000,
   description: 'Rotating doubles with a host who balances teams.',
 );
+
 final _dashboardSignedUpEvents = [_dashboardSignedUpEvent];
 // This week near the viewer: not followed and not booked, so Home's near-you
 // rail shows them.
+
 final _dashboardNearYouEvents = [
   memberDiscoveryEvents[1].copyWith(
     id: 'event-dashboard-near-you-dinner',
@@ -1226,11 +1023,13 @@ final _dashboardNearYouEvents = [
     endTime: DateTime(2026, 6, 5, 21),
   ),
 ];
+
 final _dashboardSavedEvents = [
   _dashboardRecommendedEvent,
   memberDiscoveryEvents[1],
   memberDiscoveryEvents[2],
 ];
+
 final _savedEventsPastOnlyEvents = [
   _dashboardRecommendedEvent.copyWith(
     id: 'event-saved-past-pickleball',
@@ -1243,6 +1042,7 @@ final _savedEventsPastOnlyEvents = [
     endTime: DateTime(2026, 5, 25, 22),
   ),
 ];
+
 final _dashboardAttendedEvents = [
   captureFixtures.captureEvent(
     id: 'event-dashboard-attended',
@@ -1256,6 +1056,7 @@ final _dashboardAttendedEvents = [
     description: 'Easy miles and a coffee line that did not feel awkward.',
   ),
 ];
+
 final _dashboardAfterEventFocusEvent = captureFixtures.captureEvent(
   id: 'event-dashboard-after-focus',
   organizer: _dashboardJoinedOrganizer,
@@ -1267,6 +1068,7 @@ final _dashboardAfterEventFocusEvent = captureFixtures.captureEvent(
   capacityLimit: 24,
   description: 'Easy miles and a coffee line that did not feel awkward.',
 );
+
 final _dashboardNotifications = [
   ActivityNotification(
     id: 'notification-dashboard-match',
@@ -1277,6 +1079,7 @@ final _dashboardNotifications = [
     createdAt: DateTime(2026, 5, 31, 8, 40),
   ),
 ];
+
 Stream<T> _captureLoadingStream<T>() => Stream<T>.empty();
 
 Stream<T> _captureErrorStream<T>(String message) =>
@@ -1285,8 +1088,10 @@ Stream<T> _captureErrorStream<T>(String message) =>
 final _profileCaptureTargetNoNetwork = ProfileSurfaceFixtures
     .targetPublicProfile
     .copyWith(profilePhotos: const []);
+
 final _profileCaptureOwnNoNetwork = ProfileSurfaceFixtures.ownPublicProfile
     .copyWith(profilePhotos: const []);
+
 final _profileSelfReferenceProfile = ProfileSurfaceFixtures.viewer.copyWith(
   name: 'Aanya',
   firstName: 'Aanya',
@@ -1322,6 +1127,7 @@ final _profileSelfReferenceProfile = ProfileSurfaceFixtures.viewer.copyWith(
     ),
   ),
 );
+
 final _publicProfileReferenceProfile = ProfileSurfaceFixtures
     .targetPublicProfile
     .copyWith(
@@ -1335,13 +1141,16 @@ final _publicProfileReferenceProfile = ProfileSurfaceFixtures
           photo.copyWith(url: _profilePortraitAssetPath),
       ],
     );
+
 final _profileInlineSavePendingRepository = _CaptureEditableProfileRepository(
   profile: ProfileSurfaceFixtures.viewer,
 );
+
 final _profileInlineSaveErrorRepository = _CaptureEditableProfileRepository(
   profile: ProfileSurfaceFixtures.viewer,
   updateError: StateError('Save failed'),
 );
+
 final _profilePerfectRunPromptTitle = profilePromptDefinition(
   profilePromptPerfectEventId,
 ).title;
@@ -2080,6 +1889,7 @@ final _organizerDetailOrganizer = captureFixtures.captureOrganizer(
   nextEventAt: DateTime(2026, 6, 2, 6, 45),
   nextEventLabel: 'Tue 6:45 AM',
 );
+
 final _organizerDetailEvents = [
   captureFixtures.captureEvent(
     id: 'event-club-detail-sunrise',
@@ -2103,6 +1913,7 @@ final _organizerDetailEvents = [
     description: 'A social weekend walk for new members.',
   ),
 ];
+
 final _organizerDetailReviews = [
   buildReview(
     id: 'review-club-detail-1',
@@ -2257,641 +2068,6 @@ class _OrganizerFollowErrorNoticeState
   Widget build(BuildContext context) => widget.child;
 }
 
-// Today on the system: tonight, what needs the host, the week and the last
-// thirty days, on a Tuesday evening before doors.
-final _hostTodayNow = DateTime(2026, 10, 27, 17, 40);
-final _hostTodayWeek = [
-  HostOperationsFixtures.event(
-    id: 'design-today-run',
-    organizer: hostTodayOrganizer,
-    start: DateTime(2026, 11, 1, 6, 30),
-    bookedCount: 32,
-    capacityLimit: 40,
-    meetingPoint: 'Carter Road Promenade',
-  ).copyWith(name: 'Salt Air Social Run'),
-  HostOperationsFixtures.event(
-    id: 'design-today-supper',
-    organizer: hostTodayOrganizer,
-    start: DateTime(2026, 10, 29, 20),
-    bookedCount: 14,
-    capacityLimit: 14,
-    activityKind: ActivityKind.dinner,
-    meetingPoint: 'The Long Table, Khar',
-  ).copyWith(name: 'Long Table Supper'),
-  HostOperationsFixtures.event(
-    id: 'design-today-ladder',
-    organizer: hostTodayOrganizer,
-    start: DateTime(2026, 11, 2, 7),
-    bookedCount: 9,
-    capacityLimit: 16,
-    activityKind: ActivityKind.pickleball,
-    meetingPoint: 'Otters Club Courts',
-  ).copyWith(name: 'Pickleball Ladder'),
-];
-
-HostAttentionItem _hostTodayAttention(
-  String id,
-  HostAttentionKind kind,
-  HostAttentionUrgency urgency, {
-  required int count,
-  required DateTime dueAt,
-}) => HostAttentionItem(
-  id: 'design-today-$id',
-  kind: kind,
-  scope: HostAttentionScope.event,
-  sourceOwner: HostAttentionSourceOwner.events,
-  sourceId: hostTodayTonight.id,
-  sourceRevision: 'capture-$id',
-  eventId: hostTodayTonight.id,
-  status: HostAttentionStatus.open,
-  consequence: HostAttentionConsequence.risksGuestExperience,
-  blocking: false,
-  urgency: urgency,
-  destination: HostAttentionDestination(
-    route: HostAttentionDestinationRoute.hostEventManage,
-    section: 'guests',
-    eventId: hostTodayTonight.id,
-  ),
-  context: HostAttentionContext(
-    eventName: hostTodayTonight.title,
-    count: count,
-  ),
-  dedupeKey: '${kind.name}:${hostTodayTonight.id}',
-  policyVersion: 1,
-  resolutionVersion: 1,
-  assignedHostUid: null,
-  openedAt: _hostTodayNow.subtract(const Duration(hours: 2)),
-  dueAt: dueAt,
-  expiresAt: hostTodayTonight.endTime,
-);
-
-final _hostTodayAttentionItems = [
-  _hostTodayAttention(
-    'join',
-    HostAttentionKind.eventJoinRequestReview,
-    HostAttentionUrgency.immediate,
-    count: 2,
-    dueAt: DateTime(2026, 10, 27, 18),
-  ),
-  _hostTodayAttention(
-    'waitlist',
-    HostAttentionKind.eventWaitlistReview,
-    HostAttentionUrgency.soon,
-    count: 4,
-    dueAt: DateTime(2026, 10, 27, 18, 30),
-  ),
-  _hostTodayAttention(
-    'delivery',
-    HostAttentionKind.eventAssistanceDeliveryReview,
-    HostAttentionUrgency.upcoming,
-    count: 26,
-    dueAt: DateTime(2026, 10, 27, 19),
-  ),
-];
-
-final _hostTodayAttendees = [
-  for (final (index, name) in const [
-    'Aanya Mehta',
-    'Ishaan Sen',
-    'Kabir Rao',
-  ].indexed)
-    EventAttendee(
-      id: 'design-today-attendee-$index',
-      eventId: hostTodayTonight.id,
-      organizerId: hostTodayOrganizer.id,
-      displayName: name,
-      searchName: name.toLowerCase(),
-      source: EventAttendeeSource.catchBooking,
-      status: EventAttendeeStatus.registered,
-      createdAt: _hostTodayNow.subtract(const Duration(days: 3)),
-      updatedAt: _hostTodayNow.subtract(const Duration(days: 3)),
-    ),
-];
-
-final _hostTodayRoster = HostEventRosterInsights(
-  eventId: hostTodayTonight.id,
-  organizerId: hostTodayOrganizer.id,
-  cutoffAt: hostTodayTonight.startTime,
-  sourceCoverage: HostRosterInsightCoverage.exact,
-  spendCoverage: HostRosterSpendCoverage.catchPaymentsOnly,
-  rows: [
-    for (var index = 0; index < 26; index++)
-      HostEventRosterInsight(
-        attendeeId: 'design-today-roster-$index',
-        contactId: null,
-        availability: HostRosterInsightAvailability.ready,
-        signals: {
-          index < 9
-              ? HostRosterInsightSignal.firstTime
-              : HostRosterInsightSignal.returning,
-        },
-        priorAttendedEventCount: index < 9 ? 0 : 2,
-        priorExpectedEventCount: index < 9 ? 0 : 2,
-        priorNoShowCount: 0,
-        lastAttendedAt: null,
-        attendanceRate: null,
-        catchSpend: const [],
-      ),
-  ],
-  computedAt: _hostTodayNow,
-);
-
-List<Object> _hostTodayCaptureOverrides() => [
-  ...hostShellCaptureOverrides(HostOperationsFixtures.hostUid),
-  ...hostOperationsProviderOverrides(
-    hostedOrganizers: [hostTodayOrganizer],
-    ownedOrganizers: [hostTodayOrganizer],
-    organizerEvents: {
-      hostTodayOrganizer.id: AsyncData<List<Event>>([
-        hostTodayTonight,
-        ..._hostTodayWeek,
-      ]),
-    },
-    attentionByOrganizer: {hostTodayOrganizer.id: _hostTodayAttentionItems},
-  ),
-  watchEventAttendeesProvider(
-    hostTodayTonight.id,
-  ).overrideWith((ref) => Stream.value(_hostTodayAttendees)),
-  hostEventRosterInsightsProvider(
-    hostTodayTonight.id,
-  ).overrideWith((ref) => Stream.value(_hostTodayRoster)),
-];
-
-// The create flow boards: each step screen with the trivia night from the
-// boards, filled as far as that step, and the desktop editor on the basics.
-final _createToday = DateTime(2026, 10, 27);
-final _createDraft = EventDraft(
-  id: 'capture-create-draft',
-  organizerId: hostTodayOrganizer.id,
-  savedAt: _createToday,
-  name: 'Tuesday Trivia Night',
-  activityKind: 'pubQuiz',
-  interactionModel: 'teamRotations',
-  description:
-      'Six rounds, teams of four made up on the night. Come alone or bring '
-      'friends.',
-  eventLocalDate: '2026-10-27',
-  eventLocalStartTime: '19:30',
-  durationMinutes: 150,
-  meetingPoint: 'Harbour Room',
-  meetingLocationAddress: 'Chimbai Road, Bandra West',
-  locationDetails: 'First floor, ask for Lantern Lane',
-  startingPointLat: 19.0596,
-  startingPointLng: 72.8295,
-  price: '499',
-  capacity: '30',
-  itinerary: createPlanTemplate(AppLocalizationsEn(), CreateFormat.quiz, 150),
-);
-
-CreateFlowState _createState(CreateStep step, {EventDraft? draft}) =>
-    CreateFlowState(
-      organizer: hostTodayOrganizer,
-      draft: draft ?? _createDraft,
-      step: step,
-      eventId: step.index >= CreateStep.tickets.index ? 'capture-event' : null,
-      published: step == CreateStep.share,
-    );
-
-void _ignore(Object? _) {}
-
-void _ignoreAges(int _, int _) {}
-
-final _createHandlers = CreateHandlers(
-  onBack: () {},
-  onNext: () {},
-  onSaveDraft: () {},
-  onStep: _ignore,
-  onName: _ignore,
-  onFormat: _ignore,
-  onDescription: _ignore,
-  onDistance: _ignore,
-  onPace: _ignore,
-  onAddPhoto: () {},
-  onDate: _ignore,
-  onPickDate: () {},
-  onStart: () {},
-  onEnd: () {},
-  onPlace: () {},
-  onDirections: _ignore,
-  onSellElsewhere: _ignore,
-  onPrice: _ignore,
-  onPlaces: _ignore,
-  policy: const CreatePolicyHandlers(
-    onAdmission: _ignore,
-    onInviteCode: _ignore,
-    onCohortCaps: _ignore,
-    onMaxMen: _ignore,
-    onMaxWomen: _ignore,
-    onDemandPricing: _ignore,
-    onDemandStep: _ignore,
-    onDemandMax: _ignore,
-    onAgeRange: _ignoreAges,
-    onCancellationPolicy: _ignore,
-  ),
-  onIncluded: _ignore,
-  onAccessibility: _ignore,
-  onTemplate: () {},
-  onBlank: () {},
-  onEditStep: _ignore,
-  onAddStep: () {},
-  onCopyLink: () {},
-  onPrint: () {},
-  onShareStory: () {},
-  onShareWhatsApp: () {},
-  onDone: () {},
-);
-
-Widget _createCapture(Widget screen) => CatchRoot(child: screen);
-
-// The organiser tab, Your page, Payments, Team and Settings on the fixture
-// organizer, live on the web with a bill and Razorpay connected.
-List<Object> _organizerCaptureOverrides() => [
-  ...hostShellCaptureOverrides(HostOperationsFixtures.hostUid),
-  ...hostOperationsProviderOverrides(
-    hostedOrganizers: [organizerCaptureOrganizer],
-    ownedOrganizers: [organizerCaptureOrganizer],
-  ),
-  ...organizerCaptureOverrides(),
-];
-
-Widget _hostTodayCapture() => HostRoutedShellCapture(
-  initialLocation: '/host/today',
-  activeIndex: 0,
-  child: HostTodayScreen(
-    initialOrganizerId: hostTodayOrganizer.id,
-    now: _hostTodayNow,
-  ),
-);
-
-// The Events tab the afternoon before Tuesday trivia: tonight and three more
-// coming nights, a draft, last Sunday's run and a wedding programme, through
-// the real Host shell with Events selected.
-final _hostEventsOrganizer = HostOperationsFixtures.primaryOrganizer;
-
-List<Object> _hostEventsCaptureOverrides() => [
-  ...hostShellCaptureOverrides(HostOperationsFixtures.hostUid),
-  ...hostOperationsProviderOverrides(
-    hostedOrganizers: [_hostEventsOrganizer],
-    ownedOrganizers: [_hostEventsOrganizer],
-  ),
-  hostEventsControllerProvider(
-    HostEventsRequest(
-      organizerId: _hostEventsOrganizer.id,
-      now: events_fixtures.eventsNow,
-    ),
-  ).overrideWithValue(events_fixtures.eventsReady()),
-];
-
-Widget _hostEventsCapture() => HostRoutedShellCapture(
-  initialLocation: '/host/events',
-  activeIndex: 1,
-  child: HostEventsTabScreen(
-    initialOrganizerId: _hostEventsOrganizer.id,
-    now: events_fixtures.eventsNow,
-  ),
-);
-
-// The camera stands in as a plain night tile; the sheet is the scan that
-// just checked Dev Patel in.
-Widget _doorScanCapture() => DoorScanScreen(
-  eventId: doorEvent.id,
-  checkedIn: 20,
-  expected: 26,
-  camera: const ColoredBox(color: Colors.black),
-  onClose: () {},
-  onNext: () {},
-  onUndo: () {},
-  result: const HostDoorGuest(
-    attendeeId: 'design-door-dp',
-    name: 'Dev Patel',
-    status: HostDoorGuestStatus.checkedIn,
-    firstTime: true,
-    paidMinor: 99800,
-    paidCurrency: 'INR',
-  ),
-);
-
-// Insights on the system: the last thirty days of a busy organizer, with
-// this week still filling.
-// The event report the night of a trivia event: who came, what guests said
-// and the next Tuesday to bring them back to.
-final _hostReportNow = DateTime(2026, 10, 27, 23, 10);
-final _hostReportEvent =
-    HostOperationsFixtures.event(
-      id: 'design-report-trivia',
-      organizer: hostTodayOrganizer,
-      start: DateTime(2026, 10, 27, 19, 30),
-      bookedCount: 24,
-      capacityLimit: 30,
-      activityKind: ActivityKind.pubQuiz,
-      meetingPoint: 'Harbour Room, Bandra West',
-    ).copyWith(
-      name: 'Tuesday Trivia Night',
-      endTime: DateTime(2026, 10, 27, 22, 5),
-    );
-final _hostReportNext = HostOperationsFixtures.event(
-  id: 'design-report-next',
-  organizer: hostTodayOrganizer,
-  start: DateTime(2026, 11, 3, 19, 30),
-  bookedCount: 0,
-  capacityLimit: 30,
-  activityKind: ActivityKind.pubQuiz,
-  meetingPoint: 'Harbour Room, Bandra West',
-).copyWith(name: 'Tuesday Trivia Night');
-
-final _hostReportReviews = [
-  for (final (index, (name, rating, comment)) in const [
-    (
-      'Rhea K.',
-      5,
-      'Came alone, left with a team for next week. The food round was '
-          'brilliant.',
-    ),
-    (
-      'Sameer S.',
-      4,
-      'Great host and a good crowd. It got loud by round two, but that '
-          'was half the fun.',
-    ),
-    ('Ana D.', 5, 'Best quiz night in Bandra.'),
-    ('Kabir R.', 5, 'Will be back.'),
-    ('Ishaan S.', 4, 'Fun rounds.'),
-    ('Zoya M.', 5, 'Loved the music round.'),
-    ('Aanya M.', 5, 'Great host.'),
-    ('Dev P.', 5, 'So much fun.'),
-    ('Meera N.', 4, 'Good crowd.'),
-    ('Arjun T.', 5, 'Brilliant.'),
-    ('Tara B.', 5, 'Lovely evening.'),
-    ('Nikhil G.', 5, 'Already booked the next one.'),
-    ('Sana Q.', 5, 'Perfect Tuesday.'),
-    ('Vikram L.', 5, 'Ten out of ten.'),
-  ].indexed)
-    Review(
-      id: 'design-report-review-$index',
-      organizerId: hostTodayOrganizer.id,
-      eventId: _hostReportEvent.id,
-      reviewerName: name,
-      rating: rating,
-      comment: comment,
-      createdAt: _hostReportNow.subtract(Duration(minutes: index)),
-    ),
-];
-
-List<Object> _hostReportCaptureOverrides() => [
-  ...hostShellCaptureOverrides(HostOperationsFixtures.hostUid),
-  ...hostOperationsProviderOverrides(
-    hostedOrganizers: [hostTodayOrganizer],
-    ownedOrganizers: [hostTodayOrganizer],
-    analyticsRepository: HostFixtureAnalyticsRepository(
-      report: hostInsightsReport(
-        topEvents: [
-          hostInsightsNight(
-            _hostReportEvent.id,
-            'Tuesday Trivia Night',
-            _hostReportEvent.startTime,
-            booked: 24,
-            fillRate: 80,
-            rating: 4.8,
-            revenue: 1297400,
-            payments: 24,
-            matches: 11,
-          ),
-        ],
-      ),
-    ),
-  ),
-  watchEventParticipationRosterProvider(_hostReportEvent.id).overrideWith(
-    (ref) => Stream.value(
-      EventParticipationRoster(
-        bookedIds: [for (var index = 0; index < 24; index++) 'booked-$index'],
-        checkedInIds: [for (var index = 0; index < 26; index++) 'came-$index'],
-        waitlistedIds: const [],
-      ),
-    ),
-  ),
-  hostEventRosterInsightsProvider(_hostReportEvent.id).overrideWith(
-    (ref) => Stream.value(
-      HostEventRosterInsights(
-        eventId: _hostReportEvent.id,
-        organizerId: hostTodayOrganizer.id,
-        cutoffAt: _hostReportEvent.startTime,
-        sourceCoverage: HostRosterInsightCoverage.exact,
-        spendCoverage: HostRosterSpendCoverage.catchPaymentsOnly,
-        rows: [
-          for (var index = 0; index < 26; index++)
-            HostEventRosterInsight(
-              attendeeId: 'design-report-roster-$index',
-              contactId: null,
-              availability: HostRosterInsightAvailability.ready,
-              signals: {
-                index < 9
-                    ? HostRosterInsightSignal.firstTime
-                    : HostRosterInsightSignal.returning,
-              },
-              priorAttendedEventCount: index < 9 ? 0 : 2,
-              priorExpectedEventCount: index < 9 ? 0 : 2,
-              priorNoShowCount: 0,
-              lastAttendedAt: null,
-              attendanceRate: null,
-              catchSpend: const [],
-            ),
-        ],
-        computedAt: _hostReportNow,
-      ),
-    ),
-  ),
-  watchEventAttendeesProvider(_hostReportEvent.id).overrideWith(
-    (ref) => Stream.value([
-      for (final (index, name) in const [
-        'Rhea Kapoor',
-        'Kabir Rao',
-        'Ana Dsouza',
-      ].indexed)
-        EventAttendee(
-          id: 'design-report-attendee-$index',
-          eventId: _hostReportEvent.id,
-          organizerId: hostTodayOrganizer.id,
-          displayName: name,
-          searchName: name.toLowerCase(),
-          source: EventAttendeeSource.catchBooking,
-          status: EventAttendeeStatus.registered,
-          createdAt: _hostReportNow,
-          updatedAt: _hostReportNow,
-        ),
-    ]),
-  ),
-  watchReviewsForEventProvider(
-    _hostReportEvent.id,
-  ).overrideWith((ref) => Stream.value(_hostReportReviews)),
-  watchActiveEventsForOrganizerProvider(
-    ActiveOrganizerEventsQuery(
-      organizerId: hostTodayOrganizer.id,
-      day: _hostReportNow,
-    ),
-  ).overrideWith((ref) => Stream.value([_hostReportNext])),
-  eventHostPhotoAlbumProvider(
-    _hostReportEvent.id,
-  ).overrideWith((ref) async => _hostReportPhotoAlbum),
-];
-
-/// Three shared photos, drawn from the capture fixture portraits.
-final _hostReportPhotoAlbum = EventHostPhotoAlbum(
-  eventId: _hostReportEvent.id,
-  organizerName: hostTodayOrganizer.name,
-  access: EventHostPhotoAccess.host,
-  maxPhotos: 100,
-  photos: [
-    for (final (index, path) in _eventScenePhotoAssetPaths.take(3).indexed)
-      EventHostPhoto(
-        photoId: 'capture-host-photo-$index',
-        thumbnailUrl: path,
-        displayUrl: path,
-        width: _eventScenePhotoSizes[index].$1,
-        height: _eventScenePhotoSizes[index].$2,
-        uploadedByUid: HostOperationsFixtures.hostUid,
-        createdAt: _hostReportNow.subtract(Duration(minutes: index)),
-      ),
-  ],
-  urlsExpireAt: _hostReportNow.add(const Duration(minutes: 15)),
-);
-
-/// The report's photos while one picked photo uploads and one failed.
-class _HostReportUploadingPhotosController extends HostEventPhotosController {
-  @override
-  Future<HostEventPhotosState> build(String eventId) async =>
-      HostEventPhotosState(
-        album: _hostReportPhotoAlbum,
-        uploads: const [
-          HostEventPhotoUpload(
-            photoId: 'capture-upload-1',
-            stage: HostEventPhotoUploadStage.uploading,
-            progress: 0.64,
-          ),
-          HostEventPhotoUpload(
-            photoId: 'capture-upload-2',
-            stage: HostEventPhotoUploadStage.failed,
-          ),
-        ],
-      );
-}
-
-Future<void> _driveHostReportToPhotos(WidgetTester tester) async {
-  await tester.scrollUntilVisible(
-    find.byKey(const ValueKey('host-event-photos')),
-    320,
-    scrollable: findVerticalScrollable(
-      within: find.byKey(const ValueKey('host-event-report-scroll-view')),
-    ),
-  );
-  await pumpFeatureUi(tester);
-}
-
-Widget _hostReportCapture() => AppRoleCapture(
-  role: AppRole.host,
-  child: HostEventReportScreen(
-    organizer: hostTodayOrganizer,
-    event: _hostReportEvent,
-    now: _hostReportNow,
-  ),
-);
-
-enum _HostOrganizersMutationCaptureMode {
-  inlinePending,
-  inlineError,
-  inlineOffline,
-  teamPending,
-  teamError,
-  teamOffline,
-}
-
-class _HostOrganizersMutationCapture extends ConsumerStatefulWidget {
-  const _HostOrganizersMutationCapture({
-    required this.mode,
-    required this.child,
-  });
-
-  final _HostOrganizersMutationCaptureMode mode;
-  final Widget child;
-
-  @override
-  ConsumerState<_HostOrganizersMutationCapture> createState() =>
-      _HostOrganizersMutationCaptureState();
-}
-
-class _HostOrganizersMutationCaptureState
-    extends ConsumerState<_HostOrganizersMutationCapture> {
-  bool _started = false;
-
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || _started) return;
-      _started = true;
-      _resetMutations();
-      _seed();
-    });
-  }
-
-  void _resetMutations() {
-    HostOrganizerEditController.updateOrganizerMutation.reset(ref);
-    HostTeamManagementController.addHostMutation.reset(ref);
-    HostTeamManagementController.removeHostMutation.reset(ref);
-    HostTeamManagementController.transferOwnershipMutation.reset(ref);
-  }
-
-  void _seed() {
-    switch (widget.mode) {
-      case _HostOrganizersMutationCaptureMode.inlinePending:
-        _runPending(HostOrganizerEditController.updateOrganizerMutation);
-        break;
-      case _HostOrganizersMutationCaptureMode.inlineError:
-        _runError(
-          HostOrganizerEditController.updateOrganizerMutation,
-          StateError('Capture club update failed'),
-        );
-        break;
-      case _HostOrganizersMutationCaptureMode.inlineOffline:
-        _runError(
-          HostOrganizerEditController.updateOrganizerMutation,
-          obviousOfflineException(),
-        );
-        break;
-      case _HostOrganizersMutationCaptureMode.teamPending:
-        _runPending(HostTeamManagementController.removeHostMutation);
-        break;
-      case _HostOrganizersMutationCaptureMode.teamError:
-        _runError(
-          HostTeamManagementController.removeHostMutation,
-          StateError('Capture host team update failed'),
-        );
-        break;
-      case _HostOrganizersMutationCaptureMode.teamOffline:
-        _runError(
-          HostTeamManagementController.removeHostMutation,
-          obviousOfflineException(),
-        );
-        break;
-    }
-  }
-
-  void _runPending(Mutation<void> mutation) {
-    final completer = Completer<void>();
-    unawaited(mutation.run(ref, (_) => completer.future));
-  }
-
-  void _runError(Mutation<void> mutation, Object error) {
-    unawaited(
-      mutation
-          .run(ref, (_) async => throw error)
-          .then<void>((_) {}, onError: (_) {}),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) => widget.child;
-}
-
 List<OrderedPhotoPreview> _createHostMediaManagerPhotos() {
   return [
     for (var index = 0; index < 24; index++)
@@ -2912,173 +2088,6 @@ Uint8List _createOrganizerPngBytes() {
     'iVBORw0KGgoAAAANSUhEUgAAAAwAAAAMCAYAAABWdVznAAAAFkl'
     'EQVR42mO4Y+DwnxTMMKphVAN2DAApmUpA0AfJaAAAAABJRU5ErkJggg==',
   );
-}
-
-enum _HostCreateOrganizerMutationCaptureMode {
-  saveDraftPending,
-  saveDraftError,
-  submitPending,
-  submitError,
-  submitOffline,
-}
-
-class _HostCreateOrganizerMutationCapture extends ConsumerStatefulWidget {
-  const _HostCreateOrganizerMutationCapture({
-    required this.mode,
-    required this.child,
-  });
-
-  final _HostCreateOrganizerMutationCaptureMode mode;
-  final Widget child;
-
-  @override
-  ConsumerState<_HostCreateOrganizerMutationCapture> createState() =>
-      _HostCreateOrganizerMutationCaptureState();
-}
-
-class _HostCreateOrganizerMutationCaptureState
-    extends ConsumerState<_HostCreateOrganizerMutationCapture> {
-  bool _started = false;
-
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || _started) return;
-      _started = true;
-      CreateOrganizerController.submitMutation.reset(ref);
-      CreateOrganizerDraftController.saveDraftMutation.reset(ref);
-      switch (widget.mode) {
-        case _HostCreateOrganizerMutationCaptureMode.saveDraftPending:
-          _runPending(CreateOrganizerDraftController.saveDraftMutation);
-          break;
-        case _HostCreateOrganizerMutationCaptureMode.saveDraftError:
-          _runError(
-            CreateOrganizerDraftController.saveDraftMutation,
-            StateError('Capture club draft save failed'),
-          );
-          break;
-        case _HostCreateOrganizerMutationCaptureMode.submitPending:
-          _runPending(CreateOrganizerController.submitMutation);
-          break;
-        case _HostCreateOrganizerMutationCaptureMode.submitError:
-          _runError(
-            CreateOrganizerController.submitMutation,
-            StateError('Capture club submit failed'),
-          );
-          break;
-        case _HostCreateOrganizerMutationCaptureMode.submitOffline:
-          _runError(
-            CreateOrganizerController.submitMutation,
-            obviousOfflineException(),
-          );
-          break;
-      }
-    });
-  }
-
-  void _runPending<T>(Mutation<T> mutation) {
-    final completer = Completer<T>();
-    unawaited(mutation.run(ref, (_) => completer.future));
-  }
-
-  void _runError<T>(Mutation<T> mutation, Object error) {
-    unawaited(
-      mutation
-          .run(ref, (_) async => throw error)
-          .then<void>((_) {}, onError: (_) {}),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) => widget.child;
-}
-
-enum _HostCreateEventMutationCaptureMode {
-  saveDraftPending,
-  saveDraftError,
-  saveDraftOffline,
-  submitPending,
-  submitError,
-  submitOffline,
-}
-
-class _HostCreateEventMutationCapture extends ConsumerStatefulWidget {
-  const _HostCreateEventMutationCapture({
-    required this.mode,
-    required this.child,
-  });
-
-  final _HostCreateEventMutationCaptureMode mode;
-  final Widget child;
-
-  @override
-  ConsumerState<_HostCreateEventMutationCapture> createState() =>
-      _HostCreateEventMutationCaptureState();
-}
-
-class _HostCreateEventMutationCaptureState
-    extends ConsumerState<_HostCreateEventMutationCapture> {
-  bool _started = false;
-
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || _started) return;
-      _started = true;
-      CreateEventController.submitMutation.reset(ref);
-      CreateEventDraftController.saveDraftMutation.reset(ref);
-      switch (widget.mode) {
-        case _HostCreateEventMutationCaptureMode.saveDraftPending:
-          _runPending(CreateEventDraftController.saveDraftMutation);
-          break;
-        case _HostCreateEventMutationCaptureMode.saveDraftError:
-          _runError(
-            CreateEventDraftController.saveDraftMutation,
-            StateError('Capture event draft save failed'),
-          );
-          break;
-        case _HostCreateEventMutationCaptureMode.saveDraftOffline:
-          _runError(
-            CreateEventDraftController.saveDraftMutation,
-            obviousOfflineException(),
-          );
-          break;
-        case _HostCreateEventMutationCaptureMode.submitPending:
-          _runPending(CreateEventController.submitMutation);
-          break;
-        case _HostCreateEventMutationCaptureMode.submitError:
-          _runError(
-            CreateEventController.submitMutation,
-            StateError('Capture event submit failed'),
-          );
-          break;
-        case _HostCreateEventMutationCaptureMode.submitOffline:
-          _runError(
-            CreateEventController.submitMutation,
-            obviousOfflineException(),
-          );
-          break;
-      }
-    });
-  }
-
-  void _runPending<T>(Mutation<T> mutation) {
-    final completer = Completer<T>();
-    unawaited(mutation.run(ref, (_) => completer.future));
-  }
-
-  void _runError<T>(Mutation<T> mutation, Object error) {
-    unawaited(
-      mutation
-          .run(ref, (_) async => throw error)
-          .then<void>((_) {}, onError: (_) {}),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) => widget.child;
 }
 
 List<Object> _hostCreateEventProviderOverrides({
@@ -3115,201 +2124,6 @@ List<Object> _hostCreateEventProviderOverrides({
       return () async => storage;
     }),
   ];
-}
-
-List<Object> _hostEditEventProviderOverrides({
-  String? uid,
-  AsyncValue<Organizer?>? organizerValue,
-  AsyncValue<Event?>? eventValue,
-  AsyncValue<EventPrivateAccess?>? privateAccessValue,
-  Event? event,
-}) {
-  final effectiveEvent = event ?? _dashboardEditableHostEvent;
-  final effectiveUid =
-      uid ??
-      _dashboardHostOrganizer.ownerOrPrimaryHostUserId ??
-      HostOperationsFixtures.hostUid;
-  return [
-    uidProvider.overrideWithValue(AsyncData<String?>(effectiveUid)),
-    watchUserProfileProvider.overrideWith(
-      (ref) => Stream.value(
-        effectiveUid == HostOperationsFixtures.hostUid
-            ? HostOperationsFixtures.owner
-            : captureViewer,
-      ),
-    ),
-    fetchOrganizerProvider(_dashboardHostOrganizer.id).overrideWithValue(
-      organizerValue ?? AsyncData<Organizer?>(_dashboardHostOrganizer),
-    ),
-    watchOrganizerProvider(_dashboardHostOrganizer.id).overrideWithValue(
-      organizerValue ?? AsyncData<Organizer?>(_dashboardHostOrganizer),
-    ),
-    watchEventProvider(
-      effectiveEvent.id,
-    ).overrideWithValue(eventValue ?? AsyncData<Event?>(effectiveEvent)),
-    watchEventPrivateAccessProvider(effectiveEvent.id).overrideWithValue(
-      privateAccessValue ?? const AsyncData<EventPrivateAccess?>(null),
-    ),
-    deviceLocationProvider.overrideWith(CaptureDeviceLocation.new),
-    eventRepositoryProvider.overrideWith((ref) => FakeEventRepository()),
-  ];
-}
-
-enum _HostProfileMutationCaptureMode {
-  createPending,
-  createError,
-  createOffline,
-  savePending,
-  saveError,
-  saveOffline,
-  signOutError,
-  signOutOffline,
-}
-
-class _HostProfileMutationCapture extends ConsumerStatefulWidget {
-  const _HostProfileMutationCapture({required this.mode, required this.child});
-
-  final _HostProfileMutationCaptureMode mode;
-  final Widget child;
-
-  @override
-  ConsumerState<_HostProfileMutationCapture> createState() =>
-      _HostProfileMutationCaptureState();
-}
-
-class _HostProfileMutationCaptureState
-    extends ConsumerState<_HostProfileMutationCapture> {
-  bool _started = false;
-
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || _started) return;
-      _started = true;
-      _resetMutations();
-      _seed();
-    });
-  }
-
-  void _resetMutations() {
-    HostProfileController.ensureProfileMutation.reset(ref);
-    HostProfileController.saveProfileMutation.reset(ref);
-    AuthSessionController.signOutMutation.reset(ref);
-  }
-
-  void _seed() {
-    switch (widget.mode) {
-      case _HostProfileMutationCaptureMode.createPending:
-        _runPending(HostProfileController.ensureProfileMutation);
-        break;
-      case _HostProfileMutationCaptureMode.createError:
-        _runError(
-          HostProfileController.ensureProfileMutation,
-          StateError('Capture host profile create failed'),
-        );
-        break;
-      case _HostProfileMutationCaptureMode.createOffline:
-        _runError(
-          HostProfileController.ensureProfileMutation,
-          obviousOfflineException(),
-        );
-        break;
-      case _HostProfileMutationCaptureMode.savePending:
-        _runPending(HostProfileController.saveProfileMutation);
-        break;
-      case _HostProfileMutationCaptureMode.saveError:
-        _runError(
-          HostProfileController.saveProfileMutation,
-          StateError('Capture host profile save failed'),
-        );
-        break;
-      case _HostProfileMutationCaptureMode.saveOffline:
-        _runError(
-          HostProfileController.saveProfileMutation,
-          obviousOfflineException(),
-        );
-        break;
-      case _HostProfileMutationCaptureMode.signOutError:
-        _runError(
-          AuthSessionController.signOutMutation,
-          StateError('Capture host sign out failed'),
-        );
-        break;
-      case _HostProfileMutationCaptureMode.signOutOffline:
-        _runError(
-          AuthSessionController.signOutMutation,
-          obviousOfflineException(),
-        );
-        break;
-    }
-  }
-
-  void _runPending(Mutation<void> mutation) {
-    final completer = Completer<void>();
-    unawaited(mutation.run(ref, (_) => completer.future));
-  }
-
-  void _runError(Mutation<void> mutation, Object error) {
-    unawaited(mutation.run(ref, (_) async => throw error).catchError((_) {}));
-  }
-
-  @override
-  Widget build(BuildContext context) => widget.child;
-}
-
-enum _HostEditEventMutationCaptureMode { submitPending, submitError }
-
-class _HostEditEventMutationCapture extends ConsumerStatefulWidget {
-  const _HostEditEventMutationCapture({
-    required this.mode,
-    required this.child,
-  });
-
-  final _HostEditEventMutationCaptureMode mode;
-  final Widget child;
-
-  @override
-  ConsumerState<_HostEditEventMutationCapture> createState() =>
-      _HostEditEventMutationCaptureState();
-}
-
-class _HostEditEventMutationCaptureState
-    extends ConsumerState<_HostEditEventMutationCapture> {
-  bool _started = false;
-
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || _started) return;
-      _started = true;
-      HostEventBookingController.updateHostedEventMutation.reset(ref);
-      switch (widget.mode) {
-        case _HostEditEventMutationCaptureMode.submitPending:
-          _runPending(HostEventBookingController.updateHostedEventMutation);
-          break;
-        case _HostEditEventMutationCaptureMode.submitError:
-          _runError(
-            HostEventBookingController.updateHostedEventMutation,
-            StateError('Capture host event update failed'),
-          );
-          break;
-      }
-    });
-  }
-
-  void _runPending(Mutation<void> mutation) {
-    final completer = Completer<void>();
-    unawaited(mutation.run(ref, (_) => completer.future));
-  }
-
-  void _runError(Mutation<void> mutation, Object error) {
-    unawaited(mutation.run(ref, (_) async => throw error).catchError((_) {}));
-  }
-
-  @override
-  Widget build(BuildContext context) => widget.child;
 }
 
 List<Object> _hostOrganizerDetailProviderOverrides({
@@ -3369,185 +2183,6 @@ OrganizerDetailViewModel _hostOrganizerDetailViewModel({
   );
 }
 
-List<Object> _hostManageRouteProviderOverrides({
-  String? uid,
-  Organizer? organizer,
-  Event? event,
-  AsyncValue<Organizer?>? organizerValue,
-  AsyncValue<Event?>? eventValue,
-  AsyncValue<AttendanceSheetViewModel?>? attendanceValue,
-  AsyncValue<Map<String, (String, String?)>>? attendeeProfilesValue,
-  AsyncValue<EventPrivateAccess?>? privateAccessValue,
-  AsyncValue<List<EventInviteLink>>? inviteLinksValue,
-  AsyncValue<EventSuccessPlan?>? planValue,
-  List<EventSuccessAssignment> assignments = const <EventSuccessAssignment>[],
-  List<EventSuccessAssignment> rotationAssignments =
-      const <EventSuccessAssignment>[],
-  List<EventSuccessPreference> preferences = const <EventSuccessPreference>[],
-  List<EventSuccessWingmanRequest> wingmanRequests =
-      const <EventSuccessWingmanRequest>[],
-  List<PublicProfile> assignmentPeerProfiles = const <PublicProfile>[],
-  List<PublicProfile> rotationPeerProfiles = const <PublicProfile>[],
-  List<PublicProfile> wingmanProfiles = const <PublicProfile>[],
-  List<EventParticipation>? participations,
-}) {
-  final effectiveOrganizer =
-      organizer ?? HostOperationsFixtures.primaryOrganizer;
-  final effectiveUid =
-      uid ??
-      effectiveOrganizer.ownerOrPrimaryHostUserId ??
-      HostOperationsFixtures.hostUid;
-  final effectiveEvent = event ?? HostOperationsFixtures.privateEvent;
-  final effectiveParticipations =
-      participations ?? HostOperationsFixtures.participations;
-  final roster = EventParticipationRoster.fromParticipations(
-    effectiveParticipations,
-  );
-  final effectiveAttendanceValue =
-      attendanceValue ??
-      buildAttendanceSheetViewModel(
-        eventAsync: AsyncData<Event?>(effectiveEvent),
-        participationsAsync: AsyncData<List<EventParticipation>>(
-          effectiveParticipations,
-        ),
-      );
-  final profileIds = switch (effectiveAttendanceValue) {
-    AsyncData(:final value) => value?.profileIds ?? const <String>[],
-    _ => const <String>[],
-  };
-  const defaultProfiles = <String, (String, String?)>{
-    HostOperationsFixtures.guestUid: ('Aarav Mehta', null),
-    HostOperationsFixtures.secondGuestUid: ('Rhea Kapoor', null),
-    HostOperationsFixtures.waitlistUid: ('Kabir Jain', null),
-  };
-  final profiles = <String, (String, String?)>{
-    for (final profileId in profileIds)
-      if (defaultProfiles.containsKey(profileId))
-        profileId: defaultProfiles[profileId]!,
-  };
-  final firestore = FakeFirebaseFirestore();
-  // Roster labels listen to the view the server writes ahead of time.
-  unawaited(
-    firestore
-        .collection('hostEventRosterInsightViews')
-        .doc(effectiveEvent.id)
-        .set({
-          'schemaVersion': 1,
-          'eventId': effectiveEvent.id,
-          'organizerId': effectiveOrganizer.id,
-          'cutoffAtMillis': effectiveEvent.startTime.millisecondsSinceEpoch,
-          'revision': 1,
-          'evaluatedAt': Timestamp.fromDate(_captureNow),
-          'sourceCoverage': 'exact',
-          'incompleteSource': null,
-          'rows': const <Object?>[],
-        }),
-  );
-  final functions = _CaptureFirebaseFunctions(const {});
-  return [
-    uidProvider.overrideWithValue(AsyncData<String?>(effectiveUid)),
-    firebaseFirestoreProvider.overrideWithValue(firestore),
-    firebaseFunctionsProvider.overrideWithValue(functions),
-    appConnectivityProvider.overrideWith(
-      (ref) =>
-          Stream.value(const <ConnectivityResult>[ConnectivityResult.wifi]),
-    ),
-    hostAttendanceOutboxStoreProvider.overrideWithValue(
-      CaptureHostAttendanceOutboxStore(),
-    ),
-    fetchOrganizerProvider(effectiveOrganizer.id).overrideWithValue(
-      organizerValue ?? AsyncData<Organizer?>(effectiveOrganizer),
-    ),
-    watchOrganizerProvider(effectiveOrganizer.id).overrideWithValue(
-      organizerValue ?? AsyncData<Organizer?>(effectiveOrganizer),
-    ),
-    watchEventProvider(
-      effectiveEvent.id,
-    ).overrideWithValue(eventValue ?? AsyncData<Event?>(effectiveEvent)),
-    watchEventParticipationRosterProvider(
-      effectiveEvent.id,
-    ).overrideWith((ref) => Stream.value(roster)),
-    watchEventParticipationsForEventProvider(
-      effectiveEvent.id,
-    ).overrideWith((ref) => Stream.value(effectiveParticipations)),
-    attendanceSheetViewModelProvider(
-      effectiveEvent.id,
-    ).overrideWithValue(effectiveAttendanceValue),
-    attendeeProfilesProvider(profileIds).overrideWithValue(
-      attendeeProfilesValue ??
-          AsyncData<Map<String, (String, String?)>>(profiles),
-    ),
-    watchEventPrivateAccessProvider(effectiveEvent.id).overrideWithValue(
-      privateAccessValue ??
-          AsyncData<EventPrivateAccess?>(HostOperationsFixtures.privateAccess),
-    ),
-    watchEventInviteLinksProvider(effectiveEvent.id).overrideWithValue(
-      inviteLinksValue ??
-          AsyncData<List<EventInviteLink>>(HostOperationsFixtures.inviteLinks),
-    ),
-    watchEventSuccessPlanProvider(
-      effectiveEvent.id,
-    ).overrideWithValue(planValue ?? const AsyncData<EventSuccessPlan?>(null)),
-    watchEventSuccessAssignmentsProvider(
-      effectiveEvent.id,
-    ).overrideWith((ref) => Stream.value(assignments)),
-    watchEventSuccessRotationAssignmentsProvider(
-      effectiveEvent.id,
-    ).overrideWith((ref) => Stream.value(rotationAssignments)),
-    watchEventSuccessPreferencesProvider(
-      effectiveEvent.id,
-    ).overrideWith((ref) => Stream.value(preferences)),
-    watchEventSuccessWingmanRequestsProvider(
-      effectiveEvent.id,
-    ).overrideWith((ref) => Stream.value(wingmanRequests)),
-    if (assignments.isNotEmpty)
-      eventSuccessAssignmentPeerProfilesProvider(
-        eventSuccessPeerUidsKey(
-          _hostManageAssignmentParticipantUids(assignments),
-        ),
-      ).overrideWith((ref) async => assignmentPeerProfiles),
-    if (rotationAssignments.isNotEmpty)
-      eventSuccessAssignmentPeerProfilesProvider(
-        eventSuccessPeerUidsKey(
-          _hostManageAssignmentParticipantUids(rotationAssignments),
-        ),
-      ).overrideWith((ref) async => rotationPeerProfiles),
-    if (wingmanRequests.isNotEmpty)
-      eventSuccessAssignmentPeerProfilesProvider(
-        eventSuccessPeerUidsKey(_hostManageWingmanProfileUids(wingmanRequests)),
-      ).overrideWith((ref) async => wingmanProfiles),
-  ];
-}
-
-final class _CaptureFirebaseFunctions extends Fake
-    implements FirebaseFunctions {
-  _CaptureFirebaseFunctions(this.responses);
-
-  final Map<String, Object?> responses;
-
-  @override
-  HttpsCallable httpsCallable(String name, {HttpsCallableOptions? options}) =>
-      _CaptureHttpsCallable(responses[name]);
-}
-
-final class _CaptureHttpsCallable extends Fake implements HttpsCallable {
-  _CaptureHttpsCallable(this.response);
-
-  final Object? response;
-
-  @override
-  Future<HttpsCallableResult<T>> call<T>([dynamic parameters]) async =>
-      _CaptureHttpsCallableResult<T>(response as T);
-}
-
-final class _CaptureHttpsCallableResult<T> extends Fake
-    implements HttpsCallableResult<T> {
-  _CaptureHttpsCallableResult(this.data);
-
-  @override
-  final T data;
-}
-
 EventSuccessAssignment _hostManageAssignment({
   required Event event,
   required String uid,
@@ -3579,360 +2214,8 @@ EventSuccessAssignment _hostManageAssignment({
   );
 }
 
-List<String> _hostManageAssignmentParticipantUids(
-  List<EventSuccessAssignment> assignments,
-) {
-  final uids = <String>{
-    for (final assignment in assignments) ...[
-      assignment.uid,
-      ...assignment.allPeerUids,
-    ],
-  }.toList()..sort();
-  return uids;
-}
-
-List<String> _hostManageWingmanProfileUids(
-  List<EventSuccessWingmanRequest> requests,
-) {
-  final uids = <String>{
-    for (final request in requests) ...[
-      request.requesterUid,
-      request.targetUid,
-    ],
-  }.toList()..sort();
-  return uids;
-}
-
-/// The event route on its live section, which reads the event itself: the
-/// route-owned loading, error, not-found and access states.
-Widget _hostManageRouteCapture({
-  Organizer? organizer,
-  Event? event,
-  bool includeInitialEvent = true,
-  HostEventManageSection initialSection = HostEventManageSection.live,
-}) {
-  final effectiveOrganizer =
-      organizer ?? HostOperationsFixtures.primaryOrganizer;
-  final effectiveEvent = event ?? HostOperationsFixtures.privateEvent;
-  final referenceNow = switch (initialSection) {
-    HostEventManageSection.setup || HostEventManageSection.guests =>
-      effectiveEvent.startTime.subtract(const Duration(hours: 1)),
-    HostEventManageSection.live => effectiveEvent.startTime,
-    HostEventManageSection.report => effectiveEvent.endTime.add(
-      const Duration(minutes: 1),
-    ),
-  };
-  return AppRoleCapture(
-    role: AppRole.host,
-    child: HostEventManageRouteScreen(
-      organizerId: effectiveOrganizer.id,
-      eventId: effectiveEvent.id,
-      initialEvent: includeInitialEvent ? effectiveEvent : null,
-      initialSection: initialSection,
-      referenceNow: referenceNow,
-    ),
-  );
-}
-
-Future<void> _verifyScheduleLockedCapture(WidgetTester tester) async {
-  expect(find.text('Schedule locked', skipOffstage: false), findsOneWidget);
-  expect(
-    find.byKey(const ValueKey('create-locked-schedule'), skipOffstage: false),
-    findsOneWidget,
-  );
-}
-
-/// Taps Save changes so the edit shows what it cannot be saved without.
-Future<void> _driveEditValidationCapture(WidgetTester tester) async {
-  await tester.tap(find.text('Save changes'));
-  await tester.pump();
-}
-
-enum _HostManageInviteLinkMutationCaptureMode { pending, error }
-
-class _HostManageInviteLinkMutationCapture extends ConsumerStatefulWidget {
-  const _HostManageInviteLinkMutationCapture({
-    required this.mode,
-    required this.child,
-  });
-
-  final _HostManageInviteLinkMutationCaptureMode mode;
-  final Widget child;
-
-  @override
-  ConsumerState<_HostManageInviteLinkMutationCapture> createState() =>
-      _HostManageInviteLinkMutationCaptureState();
-}
-
-class _HostManageInviteLinkMutationCaptureState
-    extends ConsumerState<_HostManageInviteLinkMutationCapture> {
-  bool _started = false;
-
-  @override
-  void initState() {
-    super.initState();
-    unawaited(
-      Future<void>(() {
-        if (mounted) _start();
-      }),
-    );
-  }
-
-  void _start() {
-    if (_started) return;
-    _started = true;
-    _resetMutations();
-    switch (widget.mode) {
-      case _HostManageInviteLinkMutationCaptureMode.pending:
-        _runPending(HostEventManageController.createInviteLinkMutation);
-        break;
-      case _HostManageInviteLinkMutationCaptureMode.error:
-        _runError(
-          HostEventManageController.disableInviteLinkMutation,
-          StateError('Capture Host Manage invite link mutation failed'),
-        );
-        break;
-    }
-  }
-
-  void _resetMutations() {
-    HostEventManageController.createInviteLinkMutation.reset(ref);
-    HostEventManageController.copyInviteLinkMutation.reset(ref);
-    HostEventManageController.disableInviteLinkMutation.reset(ref);
-    HostEventManageController.sharePrivateLinkMutation.reset(ref);
-  }
-
-  void _runPending<T>(Mutation<T> mutation) {
-    final completer = Completer<T>();
-    unawaited(mutation.run(ref, (_) => completer.future));
-  }
-
-  void _runError<T>(Mutation<T> mutation, Object error) {
-    unawaited(
-      mutation
-          .run(ref, (_) async => throw error)
-          .then<void>((_) {}, onError: (_) {}),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) => widget.child;
-}
-
-enum _HostManagePrivateLinkShareMutationCaptureMode { pending, error }
-
-class _HostManagePrivateLinkShareMutationCapture
-    extends ConsumerStatefulWidget {
-  const _HostManagePrivateLinkShareMutationCapture({
-    required this.mode,
-    required this.child,
-  });
-
-  final _HostManagePrivateLinkShareMutationCaptureMode mode;
-  final Widget child;
-
-  @override
-  ConsumerState<_HostManagePrivateLinkShareMutationCapture> createState() =>
-      _HostManagePrivateLinkShareMutationCaptureState();
-}
-
-class _HostManagePrivateLinkShareMutationCaptureState
-    extends ConsumerState<_HostManagePrivateLinkShareMutationCapture> {
-  bool _started = false;
-
-  @override
-  void initState() {
-    super.initState();
-    unawaited(
-      Future<void>(() {
-        if (mounted) _start();
-      }),
-    );
-  }
-
-  void _start() {
-    if (_started) return;
-    _started = true;
-    HostEventManageController.sharePrivateLinkMutation.reset(ref);
-    switch (widget.mode) {
-      case _HostManagePrivateLinkShareMutationCaptureMode.pending:
-        _runPending(HostEventManageController.sharePrivateLinkMutation);
-        break;
-      case _HostManagePrivateLinkShareMutationCaptureMode.error:
-        _runError(
-          HostEventManageController.sharePrivateLinkMutation,
-          StateError('Capture Host Manage private link share failed'),
-        );
-        break;
-    }
-  }
-
-  void _runPending<T>(Mutation<T> mutation) {
-    final completer = Completer<T>();
-    unawaited(mutation.run(ref, (_) => completer.future));
-  }
-
-  void _runError<T>(Mutation<T> mutation, Object error) {
-    unawaited(
-      mutation
-          .run(ref, (_) async => throw error)
-          .then<void>((_) {}, onError: (_) {}),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) => widget.child;
-}
-
-enum _HostManageReportExportMutationCaptureMode { pending, error }
-
-class _HostManageReportExportMutationCapture extends ConsumerStatefulWidget {
-  const _HostManageReportExportMutationCapture({
-    required this.mode,
-    required this.child,
-  });
-
-  final _HostManageReportExportMutationCaptureMode mode;
-  final Widget child;
-
-  @override
-  ConsumerState<_HostManageReportExportMutationCapture> createState() =>
-      _HostManageReportExportMutationCaptureState();
-}
-
-class _HostManageReportExportMutationCaptureState
-    extends ConsumerState<_HostManageReportExportMutationCapture> {
-  bool _started = false;
-
-  @override
-  void initState() {
-    super.initState();
-    unawaited(
-      Future<void>(() {
-        if (mounted) _start();
-      }),
-    );
-  }
-
-  void _start() {
-    if (_started) return;
-    _started = true;
-    HostEventManageController.shareOpsReportMutation.reset(ref);
-    HostEventManageController.shareRevenueReportMutation.reset(ref);
-    switch (widget.mode) {
-      case _HostManageReportExportMutationCaptureMode.pending:
-        _runPending(HostEventManageController.shareRevenueReportMutation);
-        break;
-      case _HostManageReportExportMutationCaptureMode.error:
-        _runError(
-          HostEventManageController.shareOpsReportMutation,
-          StateError('Capture Host Manage report export failed'),
-        );
-        break;
-    }
-  }
-
-  void _runPending<T>(Mutation<T> mutation) {
-    final completer = Completer<T>();
-    unawaited(mutation.run(ref, (_) => completer.future));
-  }
-
-  void _runError<T>(Mutation<T> mutation, Object error) {
-    unawaited(
-      mutation
-          .run(ref, (_) async => throw error)
-          .then<void>((_) {}, onError: (_) {}),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) => widget.child;
-}
-
-enum _HostManageActionMutationCaptureMode {
-  cancelPending,
-  cancelError,
-  deletePending,
-  deleteError,
-}
-
-class _HostManageActionMutationCapture extends ConsumerStatefulWidget {
-  const _HostManageActionMutationCapture({
-    required this.mode,
-    required this.child,
-  });
-
-  final _HostManageActionMutationCaptureMode mode;
-  final Widget child;
-
-  @override
-  ConsumerState<_HostManageActionMutationCapture> createState() =>
-      _HostManageActionMutationCaptureState();
-}
-
-class _HostManageActionMutationCaptureState
-    extends ConsumerState<_HostManageActionMutationCapture> {
-  bool _started = false;
-
-  @override
-  void initState() {
-    super.initState();
-    unawaited(
-      Future<void>(() {
-        if (mounted) _start();
-      }),
-    );
-  }
-
-  void _start() {
-    if (_started) return;
-    _started = true;
-    _resetMutations();
-    switch (widget.mode) {
-      case _HostManageActionMutationCaptureMode.cancelPending:
-        _runPending(HostEventBookingController.hostCancelEventMutation);
-        break;
-      case _HostManageActionMutationCaptureMode.cancelError:
-        _runError(
-          HostEventBookingController.hostCancelEventMutation,
-          StateError('Capture Host Manage cancel event failed'),
-        );
-        break;
-      case _HostManageActionMutationCaptureMode.deletePending:
-        _runPending(HostEventBookingController.deleteEventMutation);
-        break;
-      case _HostManageActionMutationCaptureMode.deleteError:
-        _runError(
-          HostEventBookingController.deleteEventMutation,
-          StateError('Capture Host Manage delete event failed'),
-        );
-        break;
-    }
-  }
-
-  void _resetMutations() {
-    HostEventBookingController.hostCancelEventMutation.reset(ref);
-    HostEventBookingController.deleteEventMutation.reset(ref);
-  }
-
-  void _runPending<T>(Mutation<T> mutation) {
-    final completer = Completer<T>();
-    unawaited(mutation.run(ref, (_) => completer.future));
-  }
-
-  void _runError<T>(Mutation<T> mutation, Object error) {
-    unawaited(
-      mutation
-          .run(ref, (_) async => throw error)
-          .then<void>((_) {}, onError: (_) {}),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) => widget.child;
-}
-
 final _hostInquiryMatch = MatchesChatSurfaceFixtures.hostInquiryMatches.first;
+
 final _hostInquiryMessages = <ChatMessage>[
   MatchesChatSurfaceFixtures.message(
     id: 'host-inquiry-message-1',
@@ -3951,6 +2234,7 @@ final _hostInquiryMessages = <ChatMessage>[
     ),
   ),
 ];
+
 final _hostInquiryImageDayMessages = <ChatMessage>[
   MatchesChatSurfaceFixtures.message(
     id: 'host-inquiry-yesterday-1',
@@ -3984,162 +2268,6 @@ final _hostInquiryImageDayMessages = <ChatMessage>[
     ),
   ),
 ];
-
-// Expanded deterministic data for the explicitly requested before/after preview.
-// The canonical capture remains unchanged unless AUDIENCE_VALUES_FIXTURE is set.
-class _CaptureHostFormEditorController extends HostFormEditorController {
-  @override
-  bool editorBoundTo(String? accountId) => true;
-
-  @override
-  Future<HostFormEditorState> build(String organizerId, String formId) async =>
-      HostFormEditorState(
-        editor: HostFormEditor(
-          form: _hostFormBuilderAuditSummary(organizerId, formId),
-          definition: HostFormDefinition.fromMap(
-            _hostFormBuilderAuditDefinition(),
-          ),
-          validationIssues: const [],
-        ),
-        canUndo: true,
-      );
-}
-
-HostFormSummary _hostFormBuilderAuditSummary(
-  String organizerId,
-  String formId,
-) => HostFormSummary(
-  organizerId: organizerId,
-  formId: formId,
-  title: 'Saturday Social application',
-  description: 'A concise application for the next Saturday Social.',
-  purpose: HostFormPurpose.application,
-  status: HostFormLifecycleStatus.draft,
-  templateId: 'event_application',
-  publicFormId: 'public-$formId',
-  defaultTargetKind: HostFormTargetKind.organizer,
-  defaultTargetId: organizerId,
-  activeVersionId: null,
-  draftRevision: 4,
-  publishedVersion: 0,
-  submittedResponseCount: 0,
-  consequences: const HostFormConsequences(
-    coverage: HostFormConsequenceCoverage.exact,
-    identityPolicy: HostFormIdentityPolicy.emailOrPhoneVerified,
-    enabledAutomationActionKinds: {
-      HostFormAutomationActionKind.createCrmContact,
-    },
-  ),
-  updatedAt: DateTime(2026, 8, 31, 8, 45),
-  publishedAt: null,
-  lastResponseAt: null,
-);
-
-Map<String, Object?> _hostFormBuilderAuditDefinition() => {
-  'schemaVersion': 1,
-  'title': 'Saturday Social application',
-  'description': 'A concise application for the next Saturday Social.',
-  'purpose': 'application',
-  'identityPolicy': 'emailOrPhoneVerified',
-  'sections': [
-    {
-      'sectionId': 'about_you',
-      'title': 'About you',
-      'description': 'The essentials we need to review your application.',
-      'pageBreak': false,
-      'questions': [
-        _hostFormBuilderAuditQuestion(
-          id: 'full_name',
-          label: 'Full name',
-          kind: 'shortText',
-          canonicalFieldId: 'fullName',
-        ),
-        _hostFormBuilderAuditQuestion(
-          id: 'phone_number',
-          label: 'Phone number',
-          kind: 'phone',
-          canonicalFieldId: 'phoneNumber',
-        ),
-      ],
-    },
-    {
-      'sectionId': 'intent',
-      'title': 'What brings you here?',
-      'description': null,
-      'pageBreak': false,
-      'questions': [
-        _hostFormBuilderAuditQuestion(
-          id: 'looking_for',
-          label: 'What are you hoping to find?',
-          kind: 'longText',
-          required: false,
-        ),
-      ],
-    },
-  ],
-  'logicRules': <Object?>[],
-  'appearance': {
-    'preset': 'editorial',
-    'logoAssetId': null,
-    'coverAssetId': null,
-    'activityKind': null,
-  },
-  'availability': {
-    'opensAt': null,
-    'closesAt': null,
-    'responseLimit': null,
-    'closedMessage': null,
-  },
-  'consent': {
-    'consentCopy':
-        'I consent to this information being used for this application.',
-    'consentVersion': 'v1',
-    'retentionCopy':
-        'Responses are retained for the application review period.',
-  },
-  'completion': {
-    'title': 'Application received',
-    'message': 'We will be in touch after the review.',
-    'actionKind': 'none',
-    'actionLabel': null,
-    'actionUrl': null,
-  },
-};
-
-Map<String, Object?> _hostFormBuilderAuditQuestion({
-  required String id,
-  required String label,
-  required String kind,
-  String? canonicalFieldId,
-  bool required = true,
-}) => {
-  'questionId': id,
-  'key': id,
-  'label': label,
-  'helpText': null,
-  'kind': kind,
-  'required': required,
-  'options': <Object?>[],
-  'canonicalFieldId': canonicalFieldId,
-  'privacyClass': canonicalFieldId == null ? 'organizerCustom' : 'contact',
-  'prefillPolicy': 'never',
-  'hostPresentation': 'detailOnly',
-  'validation': {
-    'minLength': null,
-    'maxLength': null,
-    'minNumber': null,
-    'maxNumber': null,
-    'earliestDate': null,
-    'latestDate': null,
-    'minSelections': null,
-    'maxSelections': null,
-    'maxFileCount': null,
-    'maxFileSizeBytes': null,
-    'allowedMimeTypes': <Object?>[],
-    'patternPreset': null,
-    'customError': null,
-  },
-};
 
 List<Object> _hostChatProviderOverrides({
   String? uid = MatchesChatSurfaceFixtures.hostUid,
@@ -4357,6 +2485,7 @@ class _HostChatSafetyPendingMenuCapture extends StatelessWidget {
 
 final _matchesCaptureConsumerMatches =
     MatchesChatSurfaceFixtures.populatedMatches;
+
 final _matchesCaptureDuplicateMatches = <Match>[
   MatchesChatSurfaceFixtures.activeConversationMatch(
     id: 'design-match-taylor-older',
@@ -4884,26 +3013,6 @@ final _hostEvent = captureFixtures.hostDemoEvent(
   organizer: _dashboardHostOrganizer,
 );
 
-final _hostHomeLongNameOwnerOrganizer = HostOperationsFixtures.primaryOrganizer
-    .copyWith(
-      id: 'host-home-long-owner-club',
-      name: 'Bandra Sea Face Morning Run Club for New Members',
-      area: 'Bandra West Promenade',
-    );
-final _hostHomeLongNameCoHostedOrganizer = HostOperationsFixtures
-    .coHostedOrganizer
-    .copyWith(
-      id: 'host-home-long-cohost-club',
-      name: 'South Mumbai Rooftop Dinner Collective With Guest Hosts',
-      area: 'Fort and Kala Ghoda',
-    );
-final _hostHomeLongNameEvent = HostOperationsFixtures.upcomingEvent.copyWith(
-  id: 'host-home-long-name-event',
-  organizerId: _hostHomeLongNameOwnerOrganizer.id,
-  meetingPoint: 'Bandra West Promenade amphitheatre',
-  meetingLocation: HostOperationsFixtures.upcomingEvent.meetingLocation!
-      .copyWith(name: 'Bandra West Promenade amphitheatre'),
-);
 final _hostOrganizerDetailReferenceOrganizer = HostOperationsFixtures
     .primaryOrganizer
     .copyWith(
@@ -4948,6 +3057,7 @@ final _hostOrganizerDetailReferenceOrganizer = HostOperationsFixtures
         supportedActivityKinds: [ActivityKind.running, ActivityKind.walking],
       ),
     );
+
 final _hostOrganizerDetailReferenceEvents = [
   _hostEvent.copyWith(
     id: 'host-club-detail-run-14',
@@ -5034,6 +3144,7 @@ final _matchesListProfiles = [
   captureFixtures.publicProfile('nyc_sofia_martinez_003'),
   captureFixtures.publicProfile('nyc_priya_desai_007'),
 ];
+
 final _matchesListMatches = [
   matchChatMatch,
   Match(
@@ -5056,6 +3167,7 @@ final _matchesListMatches = [
     unreadCounts: const {matchChatViewerUid: 2},
   ),
 ];
+
 final _matchesListMatchRepository = CaptureMatchRepository(
   matches: _matchesListMatches,
 );
@@ -5072,10 +3184,12 @@ final _eventSuccessCompanionEvent = buildEvent(
   description:
       'A live event guide for arrivals, prompts, and post-run openers.',
 );
+
 final _eventSuccessCompanionPlan = EventSuccessPlan.defaultForEvent(
   _eventSuccessCompanionEvent,
   now: _captureNow,
 );
+
 final _eventSuccessCompanionParticipation = buildEventParticipation(
   event: _eventSuccessCompanionEvent,
   uid: captureViewerUid,
@@ -5121,6 +3235,7 @@ List<Object> _eventSuccessCompanionRouteProviderOverrides({
 final _eventSuccessMotionParityAnchor = DateTime.fromMillisecondsSinceEpoch(
   1786703400000,
 );
+
 final _eventSuccessMotionParityEvent = EventSuccessCompanionFixtures.racketEvent
     .copyWith(
       id: 'event-parity-2026',
@@ -5130,6 +3245,7 @@ final _eventSuccessMotionParityEvent = EventSuccessCompanionFixtures.racketEvent
       ),
       endTime: _eventSuccessMotionParityAnchor.add(const Duration(hours: 1)),
     );
+
 final _eventSuccessMotionParityPlan = EventSuccessCompanionFixtures
     .revealCountingDownPlan
     .copyWith(
@@ -5190,12 +3306,14 @@ final _reviewHistoryEvents = [
     description: 'A low-pressure walk with a coffee handoff after.',
   ),
 ];
+
 final _reviewHistoryReviews = captureFixtures.reviewsByViewer(
   events: _reviewHistoryEvents,
   reviewerUserId: captureViewerUid,
   reviewerName: captureViewer.name,
   firstCreatedAt: DateTime(2026, 5, 25),
 );
+
 final _reviewHistoryMissingContextReviews = [
   Review(
     id: 'review-history-missing-event',
@@ -5276,6 +3394,7 @@ final _eventRecapEvent = captureFixtures.captureEvent(
   capacityLimit: 18,
   description: 'A completed run with enough remembered people for recap.',
 );
+
 final _eventRecapProfiles = [
   ..._matchesListProfiles,
   ...captureFixtures.publicProfiles(const [
@@ -5283,6 +3402,7 @@ final _eventRecapProfiles = [
     'nyc_marcus_chen_008',
   ]),
 ];
+
 final _eventRecapParticipations = [
   buildEventParticipation(
     event: _eventRecapEvent,
@@ -5298,6 +3418,7 @@ final _eventRecapParticipations = [
       createdAt: DateTime(2026, 5, 30, 7, 5),
     ),
 ];
+
 EventRecapViewModel _eventRecapViewModel({
   List<String>? attendeeIds,
   int? checkedInCount,
@@ -5551,6 +3672,7 @@ class _ActivityDeepLinkErrorCaptureState
 }
 
 final _paymentHistoryPayments = UtilitySurfaceFixtures.payments;
+
 final _paymentHistoryEvents = [
   for (var index = 0; index < _paymentHistoryPayments.length; index += 1)
     _paymentHistoryEventFor(_paymentHistoryPayments[index], index),
@@ -5912,6 +4034,7 @@ const _authHostBrandImages = <ImageProvider<Object>>[
 
 final _onboardingCaptureProfileNoPhotos = ProfileSurfaceFixtures.viewer
     .copyWith(profileComplete: false, profilePhotos: const []);
+
 final _onboardingCaptureProfileOnePhoto = ProfileSurfaceFixtures.viewer
     .copyWith(
       profileComplete: false,
@@ -5919,6 +4042,7 @@ final _onboardingCaptureProfileOnePhoto = ProfileSurfaceFixtures.viewer
           .take(1)
           .toList(growable: false),
     );
+
 final _onboardingCaptureProfileReadyPhotos = ProfileSurfaceFixtures.viewer
     .copyWith(
       profileComplete: false,
@@ -5926,8 +4050,10 @@ final _onboardingCaptureProfileReadyPhotos = ProfileSurfaceFixtures.viewer
           .take(2)
           .toList(growable: false),
     );
+
 final _onboardingCaptureProfileNoPrompts = ProfileSurfaceFixtures.viewer
     .copyWith(profileComplete: false, profilePrompts: const []);
+
 final _onboardingCaptureProfilePartialPrompts = ProfileSurfaceFixtures.viewer
     .copyWith(
       profileComplete: false,
@@ -5935,6 +4061,7 @@ final _onboardingCaptureProfilePartialPrompts = ProfileSurfaceFixtures.viewer
         'A low-pressure loop that ends with a table everyone can hear.',
       ),
     );
+
 final _onboardingCaptureProfileCompletePrompts = ProfileSurfaceFixtures.viewer
     .copyWith(
       profileComplete: false,
@@ -5944,6 +4071,7 @@ final _onboardingCaptureProfileCompletePrompts = ProfileSurfaceFixtures.viewer
         'Tell me your favourite route and I will remember the coffee stop.',
       ),
     );
+
 final _onboardingCaptureProfileLongPrompts = ProfileSurfaceFixtures.viewer.copyWith(
   profileComplete: false,
   profilePrompts: _onboardingPromptAnswers(
@@ -5956,6 +4084,7 @@ final _onboardingCaptureProfileLongPrompts = ProfileSurfaceFixtures.viewer.copyW
         'specific, calm, and worth showing up for.',
   ),
 );
+
 final _onboardingCaptureDraft = OnboardingDraft(
   step: OnboardingStep.likes.index,
   draftVersion: 3,
@@ -6535,211 +4664,13 @@ class _LaunchAccessSubmitPendingCaptureState
   Widget build(BuildContext context) => widget.child;
 }
 
-EventRehearsalBootstrap _eventRehearsalRuntimeCaptureBootstrap() {
-  const names = <String>[
-    'Jordan Ellis',
-    'Sofia Martinez',
-    'Ethan Brooks',
-    'Aisha Williams',
-    'Daniel Kim',
-    'Priya Nair',
-    'Noah Wilson',
-    'Zara Khan',
-    'Lucas Chen',
-    'Emma Davis',
-    'Arjun Mehta',
-    'Olivia Moore',
-    'Liam Brown',
-    'Ananya Rao',
-    'Mateo Garcia',
-    'Isla Taylor',
-    'Kabir Singh',
-    'Ava Johnson',
-    'Leo Martin',
-    'Mia Thompson',
-    'Maya Shah',
-    'Aarav Patel',
-    'Nina Clark',
-    'Sam Rivera',
-  ];
-  final virtualNow = DateTime(2026, 8, 21, 19, 42);
-  return EventRehearsalBootstrap(
-    session: EventRehearsalSession(
-      id: 'capture-rehearsal',
-      organizerId: 'capture-club',
-      sourceEventId: 'capture-source-event',
-      scenario: EventRehearsalScenario.lateAndNoShow,
-      seed: 42,
-      actorCount: names.length,
-      actionCount: 3,
-      status: EventRehearsalStatus.running,
-      setup: const EventRehearsalSetup(
-        title: 'Sunday Morning Singles Mixer',
-        locationName: 'Courtyard Room',
-        durationMinutes: 120,
-        hostGoal: 'Learn the real Host runtime before event day',
-        attendeePrompt: 'Meet someone new at your table',
-        modules: [
-          EventRehearsalModule.arrival,
-          EventRehearsalModule.firstHello,
-          EventRehearsalModule.pods,
-          EventRehearsalModule.rotations,
-          EventRehearsalModule.conversationCues,
-          EventRehearsalModule.reveal,
-        ],
-      ),
-      setupRevision: 2,
-      runtimeRevision: 4,
-      activeStepIndex: 1,
-      virtualNow: virtualNow,
-      fault: EventRehearsalFault.none,
-      expiresAt: virtualNow.add(const Duration(hours: 20)),
-    ),
-    actors: [
-      for (final indexed in names.indexed)
-        EventRehearsalActor(
-          actorId: 'capture-actor-${indexed.$1 + 1}',
-          displayName: indexed.$2,
-          persona: indexed.$1 == 20 ? 'placementPractice' : 'socialRegular',
-          status: switch (indexed.$1) {
-            <= 20 => EventRehearsalActorStatus.present,
-            21 || 22 => EventRehearsalActorStatus.expected,
-            _ => EventRehearsalActorStatus.noShow,
-          },
-          guestMoment: EventRehearsalGuestMoment.assignment,
-          optedOut: false,
-          keepApartActorIds: const [],
-          helpRequested: false,
-          promptCompleted: indexed.$1 < 16,
-          layoutUnitId: switch (indexed.$1) {
-            12 => 'table-6',
-            15 => 'table-5',
-            19 => 'table-6',
-            20 => 'table-1',
-            < 23 => 'table-${(indexed.$1 ~/ 4) + 1}',
-            _ => null,
-          },
-          confirmedLayoutUnitId: indexed.$1 < 20
-              ? switch (indexed.$1) {
-                  12 => 'table-6',
-                  15 => 'table-5',
-                  19 => 'table-6',
-                  _ => 'table-${(indexed.$1 ~/ 4) + 1}',
-                }
-              : null,
-        ),
-    ],
-    actions: [
-      EventRehearsalActionRecord(
-        clientActionId: 'capture-action-1',
-        actorId: 'capture-actor-21',
-        kind: 'behavior',
-        name: 'placementAssigned',
-        runtimeRevision: 4,
-        virtualNow: virtualNow,
-      ),
-    ],
-    guestUrl: '${Brand.webOrigin}/rehearse/capture-companion',
-    canUseInternalFaults: true,
-  );
-}
-
 /// Marketing captures by catalog id. Each is built only when requested, so a
 /// marketing render never evaluates another capture's fixtures.
 final marketingScreenCaptures = <String, ScreenCaptureEntry Function()>{
-  'host_programme_guests_desktop': () => hostProgrammeGuestsDesktopCapture,
-  'host_programme_rooms_desktop': () => hostProgrammeRoomsDesktopCapture,
-  'host_programme_message_phone': () => hostProgrammeMessagePhoneCapture,
-  'host_programme_live_board_desktop': () =>
-      hostProgrammeLiveBoardDesktopCapture,
-  'host_programme_reconcile_desktop': () =>
-      hostProgrammeReconcileDesktopCapture,
-  'host_programme_inbox_phone': () => hostProgrammeInboxPhoneCapture,
-  'host_staff_door_phone': () => hostStaffDoorPhoneCapture,
-  'host_staff_departures_phone': () => hostStaffDeparturesPhoneCapture,
-  'host_home_dashboard': () => hostHomeDashboardCapture,
-  'host_door_arriving': () => hostDoorArrivingCapture,
-  'host_door_arriving_new_guest_fragment': () =>
-      hostDoorArrivingNewGuestFragmentCapture,
-  'host_door_arriving_regular_fragment': () =>
-      hostDoorArrivingRegularFragmentCapture,
-  'host_door_in': () => hostDoorInCapture,
-  'host_live_now_tablet': () => hostLiveNowTabletCapture,
-  'host_live_needs_phone': () => hostLiveNeedsPhoneCapture,
-  'host_live_scores_phone': () => hostLiveScoresPhoneCapture,
-  'host_live_scores_team_fragment': () => hostLiveScoresTeamFragmentCapture,
-  'host_live_scores_standings_fragment': () =>
-      hostLiveScoresStandingsFragmentCapture,
-  'host_live_scores_third_team_fragment': () =>
-      hostLiveScoresThirdTeamFragmentCapture,
-  'host_formats_courts_setup_phone': () => hostFormatsCourtsSetupPhoneCapture,
-  'host_formats_courts_phone': () => hostFormatsCourtsPhoneCapture,
-  'host_formats_courts_court_fragment': () =>
-      hostFormatsCourtsCourtFragmentCapture,
-  'host_formats_courts_sitting_out_fragment': () =>
-      hostFormatsCourtsSittingOutFragmentCapture,
-  'host_formats_mix_phone': () => hostFormatsMixPhoneCapture,
-  'host_formats_crawl_phone': () => hostFormatsCrawlPhoneCapture,
-  'host_formats_crawl_move_phone': () => hostFormatsCrawlMovePhoneCapture,
-  'host_formats_crawl_move_message_fragment': () =>
-      hostFormatsCrawlMoveMessageFragmentCapture,
-  'host_formats_crawl_move_map_fragment': () =>
-      hostFormatsCrawlMoveMapFragmentCapture,
-  'host_formats_pods_phone': () => hostFormatsPodsPhoneCapture,
-  'host_formats_pods_chatty_fragment': () =>
-      hostFormatsPodsChattyFragmentCapture,
-  'host_formats_pods_needs_pod_fragment': () =>
-      hostFormatsPodsNeedsPodFragmentCapture,
-  'host_formats_rules_phone': () => hostFormatsRulesPhoneCapture,
-  'host_formats_rules_consent_fragment': () =>
-      hostFormatsRulesConsentFragmentCapture,
-  'host_formats_rules_first_time_fragment': () =>
-      hostFormatsRulesFirstTimeFragmentCapture,
   'member_event_discovery': () => memberEventDiscoveryCapture,
-  'host_live_console': () => hostLiveConsoleCapture,
-  'host_post_event_report': () => hostPostEventReportCapture,
-  'host_live_tablet_colleges': () => hostLiveTabletCollegesCapture,
-  'host_live_tablet_communities': () => hostLiveTabletCommunitiesCapture,
-  'host_live_tablet_creators': () => hostLiveTabletCreatorsCapture,
-  'host_live_tablet_facilities': () => hostLiveTabletFacilitiesCapture,
-  'host_live_tablet_outdoors': () => hostLiveTabletOutdoorsCapture,
-  'host_live_tablet_racket_sports': () => hostLiveTabletRacketSportsCapture,
-  'host_live_tablet_runs': () => hostLiveTabletRunsCapture,
-  'host_live_tablet_studios': () => hostLiveTabletStudiosCapture,
-  'host_live_tablet_suppers': () => hostLiveTabletSuppersCapture,
-  'host_live_tablet_teams': () => hostLiveTabletTeamsCapture,
-  'host_live_tablet_venues': () => hostLiveTabletVenuesCapture,
-  'host_live_tablet_workshops': () => hostLiveTabletWorkshopsCapture,
-  'host_create_colleges': () => hostCreateCollegesCapture,
-  'host_create_communities': () => hostCreateCommunitiesCapture,
-  'host_create_nightlife': () => hostCreateNightlifeCapture,
-  'host_create_racket_sports': () => hostCreateRacketSportsCapture,
-  'host_create_runs': () => hostCreateRunsCapture,
-  'host_create_studios': () => hostCreateStudiosCapture,
-  'host_create_suppers': () => hostCreateSuppersCapture,
-  'host_create_teams': () => hostCreateTeamsCapture,
-  'host_create_venues': () => hostCreateVenuesCapture,
-  'host_post_event_report_more': () => hostPostEventReportMoreCapture,
   'guest_after_event': () => guestAfterEventCapture,
-  'host_insights_phone': () => hostInsightsPhoneCapture,
-  'host_application_detail': () => hostApplicationDetailCapture,
-  'host_organizer_memberships': () => hostOrganizerMembershipsCapture,
-  'host_event_share_links': () => hostEventShareLinksCapture,
-  'host_event_share_links_whatsapp_fragment': () =>
-      hostEventShareLinksWhatsappFragmentCapture,
   'event_success_companion_first_hello_assigned': () =>
       eventSuccessCompanionFirstHelloAssignedCapture,
-  'host_organizer_payments_phone': () => hostOrganizerPaymentsPhoneCapture,
-  'host_organizer_team_phone': () => hostOrganizerTeamPhoneCapture,
-  'host_staff_arrivals_phone': () => hostStaffArrivalsPhoneCapture,
-  'host_automations_phone': () => hostAutomationsPhoneCapture,
-  'host_person_phone': () => hostPersonPhoneCapture,
-  'host_people_phone': () => hostPeoplePhoneCapture,
-  'host_people_regular_fragment': () => hostPeopleRegularFragmentCapture,
-  'host_people_drifting_fragment': () => hostPeopleDriftingFragmentCapture,
-  'host_response_phone': () => hostResponsePhoneCapture,
-  'host_responses_phone': () => hostResponsesPhoneCapture,
-  'host_form_responses_new_fragment': () => hostFormResponsesNewFragmentCapture,
   'guest_book_sheet': () => guestBookSheetCapture,
   'guest_follow_host': () => guestFollowHostCapture,
   'guest_follow_host_followers_fragment': () =>
@@ -6748,214 +4679,12 @@ final marketingScreenCaptures = <String, ScreenCaptureEntry Function()>{
       guestFollowHostFollowFragmentCapture,
   'guest_group_chat': () => guestGroupChatCapture,
   'guest_reminder': () => guestReminderCapture,
-  'host_create_first_event': () => hostCreateFirstEventCapture,
   'event_success_companion_micro_pod_assignment': () =>
       eventSuccessCompanionMicroPodAssignmentCapture,
   'match_chat_context': () => matchChatContextCapture,
 };
 
 final screenCaptureCatalog = <ScreenCaptureEntry>[
-  ScreenCaptureEntry(
-    id: 'host_programme_phone',
-    routeIds: const <String>['hostProgramWorkspaceScreen'],
-    device: CaptureDevice.claudePhone390,
-    providerOverrides: plannerCaptureOverrides(),
-    builder: (context) => plannerProgrammeCapture(),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_programme_function_phone',
-    routeIds: const <String>['hostProgramWorkspaceScreen'],
-    device: CaptureDevice.claudePhone390,
-    providerOverrides: plannerCaptureOverrides(),
-    builder: (context) => plannerFunctionCapture(),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_programme_guests_phone',
-    routeIds: const <String>['hostProgramGuestsScreen'],
-    device: CaptureDevice.claudePhone390,
-    providerOverrides: plannerCaptureOverrides(),
-    builder: (context) => plannerGuestsCapture(),
-  ),
-  hostProgrammeGuestsDesktopCapture,
-  ScreenCaptureEntry(
-    id: 'host_programme_household_phone',
-    routeIds: const <String>['hostProgramWorkspaceScreen'],
-    device: CaptureDevice.claudePhone390,
-    providerOverrides: plannerCaptureOverrides(),
-    builder: (context) => plannerHouseholdCapture(),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_programme_travel_phone',
-    routeIds: const <String>['hostProgramWorkspaceScreen'],
-    device: CaptureDevice.claudePhone390,
-    providerOverrides: plannerCaptureOverrides(),
-    builder: (context) => plannerTravelCapture(),
-  ),
-  hostProgrammeRoomsDesktopCapture,
-  ScreenCaptureEntry(
-    id: 'host_programme_trips_desktop',
-    routeIds: const <String>['hostWorkTripsScreen'],
-    device: CaptureDevice.auditDesktop,
-    providerOverrides: plannerCaptureOverrides(),
-    builder: (context) => plannerTripsCapture(),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_programme_create_phone',
-    routeIds: const <String>['hostCreateProgramScreen'],
-    device: CaptureDevice.claudePhone390,
-    providerOverrides: plannerCaptureOverrides(),
-    builder: (context) => plannerCreateCapture(),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_programme_messages_phone',
-    routeIds: const <String>['hostProgramWorkspaceScreen'],
-    device: CaptureDevice.claudePhone390,
-    providerOverrides: plannerCaptureOverrides(),
-    builder: (context) => plannerMessagesCapture(),
-  ),
-  hostProgrammeMessagePhoneCapture,
-  ScreenCaptureEntry(
-    id: 'host_programme_live_board_phone',
-    routeIds: const <String>['hostProgramWorkspaceScreen'],
-    device: CaptureDevice.claudePhone390,
-    providerOverrides: plannerCaptureOverrides(),
-    builder: (context) => plannerLiveBoardCapture(),
-  ),
-  hostProgrammeLiveBoardDesktopCapture,
-  ScreenCaptureEntry(
-    id: 'host_programme_branding_phone',
-    routeIds: const <String>['hostProgramWorkspaceScreen'],
-    device: CaptureDevice.claudePhone390,
-    providerOverrides: plannerCaptureOverrides(),
-    builder: (context) => plannerBrandingCapture(),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_programme_id_tracker_desktop',
-    routeIds: const <String>['hostProgramWorkspaceScreen'],
-    device: CaptureDevice.auditDesktop,
-    providerOverrides: plannerCaptureOverrides(),
-    builder: (context) => plannerIdTrackerCapture(),
-  ),
-  hostProgrammeReconcileDesktopCapture,
-  ScreenCaptureEntry(
-    id: 'host_programme_photos_phone',
-    routeIds: const <String>['hostProgramWorkspaceScreen'],
-    device: CaptureDevice.claudePhone390,
-    providerOverrides: plannerCaptureOverrides(),
-    builder: (context) => plannerPhotosCapture(),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_programme_inbox_desktop',
-    routeIds: const <String>['hostProgramWorkspaceScreen'],
-    device: CaptureDevice.auditDesktop,
-    providerOverrides: plannerCaptureOverrides(),
-    builder: (context) => plannerInboxCapture(),
-  ),
-  hostProgrammeInboxPhoneCapture,
-  ScreenCaptureEntry(
-    id: 'host_programme_assistant_phone',
-    routeIds: const <String>['hostProgramWorkspaceScreen'],
-    device: CaptureDevice.claudePhone390,
-    providerOverrides: plannerCaptureOverrides(),
-    builder: (context) => plannerAssistantCapture(),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_programmes_home_phone',
-    routeIds: const <String>['hostProgramsScreen'],
-    device: CaptureDevice.claudePhone390,
-    providerOverrides: plannerCaptureOverrides(),
-    builder: (context) => plannerHomeCapture(),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_programmes_home_desktop',
-    routeIds: const <String>['hostProgramsScreen'],
-    device: CaptureDevice.auditDesktop,
-    providerOverrides: plannerCaptureOverrides(),
-    builder: (context) => plannerHomeCapture(),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_staff_work_phone',
-    routeIds: const <String>['hostWorkScreen'],
-    device: CaptureDevice.claudePhone390,
-    providerOverrides: hostStaffCaptureOverrides(),
-    builder: (context) => hostStaffWorkCapture(),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_staff_jobs_phone',
-    routeIds: const <String>['hostWorkProgramScreen'],
-    device: CaptureDevice.claudePhone390,
-    providerOverrides: hostStaffCaptureOverrides(),
-    builder: (context) => hostStaffJobsCapture(),
-  ),
-  hostStaffArrivalsPhoneCapture,
-  ScreenCaptureEntry(
-    id: 'host_staff_dispatch_phone',
-    routeIds: const <String>['hostWorkDispatchScreen'],
-    device: CaptureDevice.claudePhone390,
-    providerOverrides: hostStaffCaptureOverrides(),
-    builder: (context) => hostStaffDispatchCapture(),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_staff_dispatch_sheet_phone',
-    routeIds: const <String>['hostWorkDispatchScreen'],
-    device: CaptureDevice.claudePhone390,
-    providerOverrides: hostStaffCaptureOverrides(),
-    builder: (context) => hostStaffDispatchCapture(sheet: true),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_staff_hotel_desk_phone',
-    routeIds: const <String>['hostWorkHotelScreen'],
-    device: CaptureDevice.claudePhone390,
-    providerOverrides: hostStaffCaptureOverrides(),
-    builder: (context) => hostStaffHotelDeskCapture(),
-  ),
-  hostStaffDoorPhoneCapture,
-  ScreenCaptureEntry(
-    id: 'host_staff_lead_phone',
-    routeIds: const <String>['hostWorkNowScreen'],
-    device: CaptureDevice.claudePhone390,
-    providerOverrides: hostStaffCaptureOverrides(),
-    builder: (context) => hostStaffLeadCapture(),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_staff_alerts_phone',
-    routeIds: const <String>['hostWorkAttentionScreen'],
-    device: CaptureDevice.claudePhone390,
-    providerOverrides: hostStaffCaptureOverrides(),
-    builder: (context) => hostStaffAlertsCapture(),
-  ),
-  hostStaffDeparturesPhoneCapture,
-  hostPeoplePhoneCapture,
-  ScreenCaptureEntry(
-    id: 'host_people_desktop',
-    routeIds: const <String>['hostAudienceScreen'],
-    device: CaptureDevice.auditDesktop,
-    providerOverrides: hostPeopleCaptureOverrides(),
-    builder: (context) => hostPeopleDesktopCapture(),
-  ),
-  hostPersonPhoneCapture,
-  ScreenCaptureEntry(
-    id: 'host_messages_phone',
-    routeIds: const <String>['hostInboxScreen'],
-    device: CaptureDevice.claudePhone390,
-    providerOverrides: hostPeopleCaptureOverrides(),
-    builder: (context) => hostMessagesCapture(),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_compose_phone',
-    routeIds: const <String>['hostNewMessageScreen'],
-    device: CaptureDevice.claudePhone390,
-    providerOverrides: hostPeopleCaptureOverrides(),
-    builder: (context) => hostComposeCapture(),
-  ),
-  hostAutomationsPhoneCapture,
-  ScreenCaptureEntry(
-    id: 'host_saved_group_phone',
-    routeIds: const <String>['hostSavedAudienceDetailScreen'],
-    device: CaptureDevice.claudePhone390,
-    providerOverrides: hostPeopleCaptureOverrides(),
-    builder: (context) => hostSavedGroupCapture(),
-  ),
   ScreenCaptureEntry(
     id: 'profile_self',
     routeIds: const <String>['profileScreen'],
@@ -8157,714 +5886,6 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     providerOverrides: _dashboardProviderOverrides(),
     builder: (context) => const DashboardScreen(),
   ),
-  hostHomeDashboardCapture,
-  ScreenCaptureEntry(
-    id: 'host_create_step_basics',
-    routeIds: const <String>['hostCreateEventScreen'],
-    device: CaptureDevice.claudePhone390,
-    builder: (context) => _createCapture(
-      CreateBasicsScreen(
-        state: _createState(CreateStep.basics),
-        handlers: _createHandlers,
-      ),
-    ),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_create_step_when',
-    routeIds: const <String>['hostCreateEventScreen'],
-    device: CaptureDevice.claudePhone390,
-    builder: (context) => _createCapture(
-      CreateWhenScreen(
-        state: _createState(CreateStep.when),
-        handlers: _createHandlers,
-        today: _createToday,
-        enableNetworkTiles: false,
-      ),
-    ),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_create_step_when_calendar',
-    routeIds: const <String>['hostCreateEventScreen'],
-    device: CaptureDevice.claudePhone390,
-    builder: (context) => _createCapture(
-      CreateWhenScreen(
-        state: _createState(CreateStep.when),
-        handlers: _createHandlers,
-        today: _createToday,
-        enableNetworkTiles: false,
-        calendarSheet: CreateCalendarSheet(
-          today: _createToday,
-          value: DateTime(2026, 11, 3),
-          marked: [
-            DateTime(2026, 11),
-            DateTime(2026, 11, 4),
-            DateTime(2026, 11, 7),
-          ],
-          onChanged: _ignore,
-          onUse: () {},
-        ),
-      ),
-    ),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_create_step_tickets',
-    routeIds: const <String>['hostCreateEventScreen'],
-    device: CaptureDevice.claudePhone390,
-    builder: (context) => _createCapture(
-      CreateTicketsScreen(
-        state: _createState(CreateStep.tickets),
-        handlers: _createHandlers,
-      ),
-    ),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_create_step_plan',
-    routeIds: const <String>['hostCreateEventScreen'],
-    device: CaptureDevice.claudePhone390,
-    builder: (context) => _createCapture(
-      CreatePlanScreen(
-        state: _createState(CreateStep.plan),
-        handlers: _createHandlers,
-      ),
-    ),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_create_step_share',
-    routeIds: const <String>['hostCreateEventScreen'],
-    device: CaptureDevice.claudePhone390,
-    builder: (context) => _createCapture(
-      CreateShareScreen(
-        state: _createState(CreateStep.share),
-        handlers: _createHandlers,
-        link: '${Brand.webOrigin}/lantern-lane/trivia',
-      ),
-    ),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_create_editor_desktop',
-    routeIds: const <String>['hostCreateEventScreen'],
-    device: CaptureDevice.auditDesktop,
-    builder: (context) => _createCapture(
-      CreateEditorScreen(
-        state: _createState(CreateStep.basics),
-        handlers: _createHandlers,
-        today: _createToday,
-        stillToSet: const ['Date and place', 'Tickets', 'The plan'],
-      ),
-    ),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_today_phone',
-    routeIds: const <String>['hostTodayScreen'],
-    device: CaptureDevice.claudePhone390,
-    providerOverrides: _hostTodayCaptureOverrides(),
-    builder: (context) => _hostTodayCapture(),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_today_medium',
-    routeIds: const <String>['hostTodayScreen'],
-    device: CaptureDevice.auditMedium,
-    providerOverrides: _hostTodayCaptureOverrides(),
-    builder: (context) => _hostTodayCapture(),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_today_desktop',
-    routeIds: const <String>['hostTodayScreen'],
-    device: CaptureDevice.auditDesktop,
-    providerOverrides: _hostTodayCaptureOverrides(),
-    builder: (context) => _hostTodayCapture(),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_today_tablet',
-    routeIds: const <String>['hostTodayScreen'],
-    device: CaptureDevice.auditTablet,
-    providerOverrides: _hostTodayCaptureOverrides(),
-    builder: (context) => _hostTodayCapture(),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_home_events_list',
-    routeIds: const <String>['hostEventsScreen'],
-    device: CaptureDevice.claudePhone390,
-    providerOverrides: _hostEventsCaptureOverrides(),
-    builder: (context) => _hostEventsCapture(),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_events_medium',
-    routeIds: const <String>['hostEventsScreen'],
-    device: CaptureDevice.auditMedium,
-    providerOverrides: _hostEventsCaptureOverrides(),
-    builder: (context) => _hostEventsCapture(),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_events_tablet',
-    routeIds: const <String>['hostEventsScreen'],
-    device: CaptureDevice.auditTablet,
-    providerOverrides: _hostEventsCaptureOverrides(),
-    builder: (context) => _hostEventsCapture(),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_events_desktop',
-    routeIds: const <String>['hostEventsScreen'],
-    device: CaptureDevice.auditDesktop,
-    providerOverrides: _hostEventsCaptureOverrides(),
-    builder: (context) => _hostEventsCapture(),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_forms_phone',
-    routeIds: const <String>['hostAudienceScreen'],
-    device: CaptureDevice.claudePhone390,
-    builder: (_) => hostFormsCaptures['host_forms_phone']!(),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_form_new_phone',
-    routeIds: const <String>['hostFormTemplatesScreen'],
-    device: CaptureDevice.claudePhone390,
-    builder: (_) => hostFormsCaptures['host_form_new_phone']!(),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_form_phone',
-    routeIds: const <String>['hostFormBuilderScreen'],
-    device: CaptureDevice.claudePhone390,
-    builder: (_) => hostFormsCaptures['host_form_phone']!(),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_form_builder_phone',
-    routeIds: const <String>['hostFormBuilderScreen'],
-    device: CaptureDevice.claudePhone390,
-    builder: (_) => hostFormsCaptures['host_form_builder_phone']!(),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_form_share_phone',
-    routeIds: const <String>['hostFormShareScreen'],
-    device: CaptureDevice.claudePhone390,
-    builder: (_) => hostFormsCaptures['host_form_share_phone']!(),
-  ),
-  hostResponsesPhoneCapture,
-  hostResponsePhoneCapture,
-  ScreenCaptureEntry(
-    id: 'host_offer_phone',
-    routeIds: const <String>['hostResponseOfferScreen'],
-    device: CaptureDevice.claudePhone390,
-    builder: (_) => hostFormsCaptures['host_offer_phone']!(),
-  ),
-  hostDoorArrivingCapture,
-  hostDoorInCapture,
-  ScreenCaptureEntry(
-    id: 'host_door_asked',
-    routeIds: const <String>['hostEventRosterScreen'],
-    device: CaptureDevice.claudePhone390,
-    providerOverrides: doorCaptureOverrides(),
-    builder: (context) => doorCapture(filter: DoorFilter.asked),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_door_scan_checked_in',
-    routeIds: const <String>['hostEventRosterScreen'],
-    device: CaptureDevice.claudePhone390,
-    providerOverrides: doorCaptureOverrides(),
-    builder: (context) => _doorScanCapture(),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_door_tablet_landscape',
-    routeIds: const <String>['hostEventRosterScreen'],
-    device: CaptureDevice.auditTabletLandscape,
-    providerOverrides: doorCaptureOverrides(),
-    builder: (context) => doorCapture(),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_live_now_phone',
-    routeIds: const <String>['hostAppEventManageScreen'],
-    device: hostLivePhone,
-    providerOverrides: [
-      ...hostShellCaptureOverrides(HostOperationsFixtures.hostUid),
-      ...hostLiveCaptureOverrides(),
-    ],
-    builder: (context) =>
-        AppRoleCapture(role: AppRole.host, child: hostLiveNowCapture()),
-  ),
-  hostLiveNowTabletCapture,
-  hostLiveNeedsPhoneCapture,
-  ScreenCaptureEntry(
-    id: 'host_live_needs_tablet',
-    routeIds: const <String>['hostAppEventManageScreen'],
-    device: hostLiveTablet,
-    providerOverrides: [
-      ...hostShellCaptureOverrides(HostOperationsFixtures.hostUid),
-      ...hostLiveCaptureOverrides(),
-    ],
-    builder: (context) =>
-        AppRoleCapture(role: AppRole.host, child: hostLiveNeedsCapture()),
-  ),
-  hostLiveScoresPhoneCapture,
-  ScreenCaptureEntry(
-    id: 'host_live_scores_tablet',
-    routeIds: const <String>['hostAppEventManageScreen'],
-    device: hostLiveTablet,
-    providerOverrides: [
-      ...hostShellCaptureOverrides(HostOperationsFixtures.hostUid),
-      ...hostLiveCaptureOverrides(),
-    ],
-    builder: (context) =>
-        AppRoleCapture(role: AppRole.host, child: hostLiveScoresCapture()),
-  ),
-  hostFormatsCourtsSetupPhoneCapture,
-  hostFormatsCourtsPhoneCapture,
-  ScreenCaptureEntry(
-    id: 'host_formats_courts_tablet',
-    routeIds: const <String>['hostAppEventManageScreen'],
-    device: hostLiveTablet,
-    providerOverrides: [
-      ...hostShellCaptureOverrides(HostOperationsFixtures.hostUid),
-      ...hostFormatsCaptureOverrides(),
-    ],
-    builder: (context) =>
-        AppRoleCapture(role: AppRole.host, child: hostFormatsCourtsCapture()),
-  ),
-  hostFormatsMixPhoneCapture,
-  hostFormatsCrawlPhoneCapture,
-  hostFormatsCrawlMovePhoneCapture,
-  hostFormatsPodsPhoneCapture,
-  hostFormatsRulesPhoneCapture,
-  hostInsightsPhoneCapture,
-  ScreenCaptureEntry(
-    id: 'host_event_report_phone',
-    routeIds: const <String>['hostAppEventManageScreen'],
-    device: CaptureDevice.claudePhone390,
-    precache: _eventScenePhotoAssetImages,
-    providerOverrides: _hostReportCaptureOverrides(),
-    builder: (context) => _hostReportCapture(),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_event_report_photos_phone',
-    routeIds: const <String>['hostAppEventManageScreen'],
-    device: CaptureDevice.claudePhone390,
-    precache: _eventScenePhotoAssetImages,
-    providerOverrides: [
-      ..._hostReportCaptureOverrides(),
-      hostEventPhotosControllerProvider.overrideWith2(
-        (_) => _HostReportUploadingPhotosController(),
-      ),
-    ],
-    builder: (context) => _hostReportCapture(),
-    drive: _driveHostReportToPhotos,
-  ),
-  ScreenCaptureEntry(
-    id: 'host_organizer_tab_phone',
-    routeIds: const <String>['hostOrganizerScreen'],
-    device: CaptureDevice.claudePhone390,
-    providerOverrides: _organizerCaptureOverrides(),
-    builder: (context) => HostRoutedShellCapture(
-      initialLocation: '/host/organizer',
-      activeIndex: 4,
-      child: organizerTabCapture(),
-    ),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_organizer_page_phone',
-    routeIds: const <String>['hostOrganizerScreen'],
-    device: CaptureDevice.claudePhone390,
-    providerOverrides: _organizerCaptureOverrides(),
-    builder: (context) => organizerPageEditCapture(),
-  ),
-  hostOrganizerPaymentsPhoneCapture,
-  hostOrganizerTeamPhoneCapture,
-  ScreenCaptureEntry(
-    id: 'host_organizer_settings_phone',
-    routeIds: const <String>['hostOrganizerScreen'],
-    device: CaptureDevice.claudePhone390,
-    providerOverrides: _organizerCaptureOverrides(),
-    builder: (context) => organizerSettingsCapture(),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_home_switcher_cohost',
-    routeIds: const <String>['hostHomeScreen'],
-    device: CaptureDevice.reviewTall,
-    providerOverrides: hostOperationsProviderOverrides(
-      hostedOrganizers: HostOperationsFixtures.organizers,
-      ownedOrganizers: [
-        HostOperationsFixtures.primaryOrganizer,
-        HostOperationsFixtures.dinnerOrganizer,
-      ],
-    ),
-    builder: (context) => const AppRoleCapture(
-      role: AppRole.host,
-      child: HostTodayScreen(initialOrganizerId: 'design-host-cohost-club'),
-    ),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_home_long_club_names',
-    routeIds: const <String>['hostHomeScreen'],
-    device: CaptureDevice.reviewTall,
-    providerOverrides: hostOperationsProviderOverrides(
-      hostedOrganizers: [
-        _hostHomeLongNameOwnerOrganizer,
-        _hostHomeLongNameCoHostedOrganizer,
-      ],
-      ownedOrganizers: [_hostHomeLongNameOwnerOrganizer],
-      organizerEvents: {
-        _hostHomeLongNameOwnerOrganizer.id: AsyncData<List<Event>>([
-          _hostHomeLongNameEvent,
-        ]),
-        _hostHomeLongNameCoHostedOrganizer.id: const AsyncData<List<Event>>([]),
-      },
-    ),
-    builder: (context) => AppRoleCapture(
-      role: AppRole.host,
-      child: HostTodayScreen(
-        initialOrganizerId: _hostHomeLongNameOwnerOrganizer.id,
-      ),
-    ),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_home_signed_out',
-    routeIds: const <String>['hostHomeScreen'],
-    device: CaptureDevice.reviewTall,
-    providerOverrides: [
-      uidProvider.overrideWithValue(const AsyncData<String?>(null)),
-    ],
-    builder: (context) =>
-        const AppRoleCapture(role: AppRole.host, child: HostTodayScreen()),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_home_clubs_loading',
-    routeIds: const <String>['hostHomeScreen'],
-    device: CaptureDevice.reviewTall,
-    providerOverrides: hostOperationsProviderOverrides(
-      hostedOrganizersAsync: const AsyncLoading<List<Organizer>>(),
-      ownedOrganizersAsync: const AsyncLoading<List<Organizer>>(),
-    ),
-    builder: (context) =>
-        const AppRoleCapture(role: AppRole.host, child: HostTodayScreen()),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_home_clubs_error',
-    routeIds: const <String>['hostHomeScreen'],
-    device: CaptureDevice.reviewTall,
-    providerOverrides: hostOperationsProviderOverrides(
-      hostedOrganizersAsync: AsyncError<List<Organizer>>(
-        StateError('Capture host home clubs failed'),
-        StackTrace.empty,
-      ),
-    ),
-    builder: (context) =>
-        const AppRoleCapture(role: AppRole.host, child: HostTodayScreen()),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_home_clubs_offline',
-    routeIds: const <String>['hostHomeScreen'],
-    device: CaptureDevice.reviewTall,
-    providerOverrides: hostOperationsProviderOverrides(
-      hostedOrganizersAsync: AsyncError<List<Organizer>>(
-        obviousOfflineException(),
-        StackTrace.empty,
-      ),
-    ),
-    builder: (context) =>
-        const AppRoleCapture(role: AppRole.host, child: HostTodayScreen()),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_home_empty_clubs',
-    routeIds: const <String>['hostHomeScreen'],
-    device: CaptureDevice.reviewTall,
-    providerOverrides: hostOperationsProviderOverrides(
-      hostedOrganizers: const <Organizer>[],
-      ownedOrganizers: const <Organizer>[],
-    ),
-    builder: (context) =>
-        const AppRoleCapture(role: AppRole.host, child: HostTodayScreen()),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_home_events_loading',
-    routeIds: const <String>['hostHomeScreen'],
-    device: CaptureDevice.reviewTall,
-    providerOverrides: hostOperationsProviderOverrides(
-      organizerEvents: {
-        HostOperationsFixtures.primaryOrganizer.id:
-            const AsyncLoading<List<Event>>(),
-      },
-    ),
-    builder: (context) =>
-        const AppRoleCapture(role: AppRole.host, child: HostTodayScreen()),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_home_events_error',
-    routeIds: const <String>['hostHomeScreen'],
-    device: CaptureDevice.reviewTall,
-    providerOverrides: hostOperationsProviderOverrides(
-      organizerEvents: {
-        HostOperationsFixtures.primaryOrganizer.id: AsyncError<List<Event>>(
-          StateError('Capture host home events failed'),
-          StackTrace.empty,
-        ),
-      },
-    ),
-    builder: (context) =>
-        const AppRoleCapture(role: AppRole.host, child: HostTodayScreen()),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_home_events_offline',
-    routeIds: const <String>['hostHomeScreen'],
-    device: CaptureDevice.reviewTall,
-    providerOverrides: hostOperationsProviderOverrides(
-      organizerEvents: {
-        HostOperationsFixtures.dinnerOrganizer.id: AsyncError<List<Event>>(
-          obviousOfflineException(),
-          StackTrace.empty,
-        ),
-      },
-    ),
-    builder: (context) => const AppRoleCapture(
-      role: AppRole.host,
-      child: HostTodayScreen(initialOrganizerId: 'design-host-table-club'),
-    ),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_home_cohost_empty_events',
-    routeIds: const <String>['hostHomeScreen'],
-    device: CaptureDevice.reviewTall,
-    providerOverrides: hostOperationsProviderOverrides(
-      hostedOrganizers: [HostOperationsFixtures.coHostedOrganizer],
-      ownedOrganizers: const <Organizer>[],
-    ),
-    builder: (context) => const AppRoleCapture(
-      role: AppRole.host,
-      child: HostTodayScreen(initialOrganizerId: 'design-host-cohost-club'),
-    ),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_home_text_scale_2',
-    routeIds: const <String>['hostHomeScreen'],
-    device: CaptureDevice.reviewTall,
-    textScale: 2,
-    providerOverrides: hostOperationsProviderOverrides(),
-    builder: (context) =>
-        const AppRoleCapture(role: AppRole.host, child: HostTodayScreen()),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_home_reduced_motion',
-    routeIds: const <String>['hostHomeScreen'],
-    device: CaptureDevice.reviewTall,
-    disableAnimations: true,
-    providerOverrides: hostOperationsProviderOverrides(),
-    builder: (context) =>
-        const AppRoleCapture(role: AppRole.host, child: HostTodayScreen()),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_home_light_dark',
-    routeIds: const <String>['hostHomeScreen'],
-    device: CaptureDevice.reviewTall,
-    providerOverrides: hostOperationsProviderOverrides(),
-    builder: (context) =>
-        const AppRoleCapture(role: AppRole.host, child: HostTodayScreen()),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_clubs_management',
-    routeIds: const <String>['hostOrganizerScreen'],
-    device: CaptureDevice.claudePhone390,
-    providerOverrides: _organizerCaptureOverrides(),
-    builder: (context) => HostRoutedShellCapture(
-      initialLocation: '/host/organizer',
-      activeIndex: 4,
-      child: organizerTabCapture(),
-    ),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_organizer_media_summary',
-    routeIds: const <String>['hostOrganizerScreen'],
-    device: CaptureDevice.claudePhone390,
-    providerOverrides: _organizerCaptureOverrides(),
-    builder: (context) =>
-        AppRoleCapture(role: AppRole.host, child: organizerPageEditCapture()),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_clubs_signed_out',
-    routeIds: const <String>['hostOrganizersScreen'],
-    device: CaptureDevice.reviewTall,
-    providerOverrides: [
-      uidProvider.overrideWithValue(const AsyncData<String?>(null)),
-      ...organizerCaptureOverrides(),
-    ],
-    builder: (context) =>
-        const AppRoleCapture(role: AppRole.host, child: OrganizerScreen()),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_clubs_loading',
-    routeIds: const <String>['hostOrganizersScreen'],
-    device: CaptureDevice.reviewTall,
-    providerOverrides: [
-      ...hostOperationsProviderOverrides(
-        hostedOrganizersAsync: const AsyncLoading<List<Organizer>>(),
-        ownedOrganizersAsync: const AsyncLoading<List<Organizer>>(),
-      ),
-      ...organizerCaptureOverrides(),
-    ],
-    builder: (context) =>
-        const AppRoleCapture(role: AppRole.host, child: OrganizerScreen()),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_clubs_error',
-    routeIds: const <String>['hostOrganizersScreen'],
-    device: CaptureDevice.reviewTall,
-    providerOverrides: [
-      ...hostOperationsProviderOverrides(
-        ownedOrganizersAsync: AsyncError<List<Organizer>>(
-          StateError('Capture host clubs failed'),
-          StackTrace.empty,
-        ),
-      ),
-      ...organizerCaptureOverrides(),
-    ],
-    builder: (context) =>
-        const AppRoleCapture(role: AppRole.host, child: OrganizerScreen()),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_clubs_offline',
-    routeIds: const <String>['hostOrganizersScreen'],
-    device: CaptureDevice.reviewTall,
-    providerOverrides: [
-      ...hostOperationsProviderOverrides(
-        ownedOrganizersAsync: AsyncError<List<Organizer>>(
-          obviousOfflineException(),
-          StackTrace.empty,
-        ),
-      ),
-      ...organizerCaptureOverrides(),
-    ],
-    builder: (context) =>
-        const AppRoleCapture(role: AppRole.host, child: OrganizerScreen()),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_clubs_empty',
-    routeIds: const <String>['hostOrganizersScreen'],
-    device: CaptureDevice.reviewTall,
-    providerOverrides: [
-      ...hostOperationsProviderOverrides(
-        hostedOrganizers: const <Organizer>[],
-        ownedOrganizers: const <Organizer>[],
-      ),
-      ...organizerCaptureOverrides(),
-    ],
-    builder: (context) =>
-        const AppRoleCapture(role: AppRole.host, child: OrganizerScreen()),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_clubs_cohost_edit',
-    routeIds: const <String>['hostOrganizersScreen'],
-    device: CaptureDevice.reviewTall,
-    providerOverrides: [
-      ...hostOperationsProviderOverrides(
-        hostedOrganizers: [HostOperationsFixtures.coHostedOrganizer],
-        ownedOrganizers: const <Organizer>[],
-      ),
-      ...organizerCaptureOverrides(),
-    ],
-    builder: (context) => AppRoleCapture(
-      role: AppRole.host,
-      child: organizerManagerPageEditCapture(),
-    ),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_clubs_inline_edit_pending',
-    routeIds: const <String>['hostOrganizersScreen'],
-    device: CaptureDevice.reviewTall,
-    providerOverrides: _organizerCaptureOverrides(),
-    builder: (context) => _HostOrganizersMutationCapture(
-      mode: _HostOrganizersMutationCaptureMode.inlinePending,
-      child: AppRoleCapture(
-        role: AppRole.host,
-        child: organizerPageEditCapture(),
-      ),
-    ),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_clubs_inline_edit_error',
-    routeIds: const <String>['hostOrganizersScreen'],
-    device: CaptureDevice.reviewTall,
-    providerOverrides: _organizerCaptureOverrides(),
-    builder: (context) => _HostOrganizersMutationCapture(
-      mode: _HostOrganizersMutationCaptureMode.inlineError,
-      child: AppRoleCapture(
-        role: AppRole.host,
-        child: organizerPageEditCapture(),
-      ),
-    ),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_clubs_inline_edit_offline',
-    routeIds: const <String>['hostOrganizersScreen'],
-    device: CaptureDevice.reviewTall,
-    providerOverrides: _organizerCaptureOverrides(),
-    builder: (context) => _HostOrganizersMutationCapture(
-      mode: _HostOrganizersMutationCaptureMode.inlineOffline,
-      child: AppRoleCapture(
-        role: AppRole.host,
-        child: organizerPageEditCapture(),
-      ),
-    ),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_clubs_insights_report',
-    routeIds: const <String>['hostOrganizersScreen'],
-    device: CaptureDevice.reviewTall,
-    providerOverrides: [
-      ...hostOperationsProviderOverrides(),
-      ...organizerCaptureOverrides(),
-    ],
-    builder: (context) => const AppRoleCapture(
-      role: AppRole.host,
-      child: HostInsightsScreen(initialOrganizerId: 'design-host-sea-face'),
-    ),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_clubs_insights_loading',
-    routeIds: const <String>['hostOrganizersScreen'],
-    device: CaptureDevice.reviewTall,
-    providerOverrides: [
-      ...hostOperationsProviderOverrides(),
-      ...organizerCaptureOverrides(),
-      // The report never answers; the controller is held loading directly.
-      hostInsightsControllerProvider.overrideWith(
-        (ref, request) => HostInsightsState.loading(request.range),
-      ),
-    ],
-    builder: (context) => const AppRoleCapture(
-      role: AppRole.host,
-      child: HostInsightsScreen(initialOrganizerId: 'design-host-sea-face'),
-    ),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_clubs_insights_error',
-    routeIds: const <String>['hostOrganizersScreen'],
-    device: CaptureDevice.reviewTall,
-    providerOverrides: [
-      ...hostOperationsProviderOverrides(
-        analyticsRepository: HostFixtureAnalyticsRepository(
-          error: StateError('Capture host analytics failed'),
-        ),
-      ),
-      ...organizerCaptureOverrides(),
-    ],
-    builder: (context) => const AppRoleCapture(
-      role: AppRole.host,
-      child: HostInsightsScreen(initialOrganizerId: 'design-host-sea-face'),
-    ),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_clubs_insights_offline',
-    routeIds: const <String>['hostOrganizersScreen'],
-    device: CaptureDevice.reviewTall,
-    providerOverrides: [
-      ...hostOperationsProviderOverrides(
-        analyticsRepository: HostFixtureAnalyticsRepository(
-          error: obviousOfflineException(),
-        ),
-      ),
-      ...organizerCaptureOverrides(),
-    ],
-    builder: (context) => const AppRoleCapture(
-      role: AppRole.host,
-      child: HostInsightsScreen(initialOrganizerId: 'design-host-sea-face'),
-    ),
-  ),
   ScreenCaptureEntry(
     id: 'host_clubs_preview_tab',
     routeIds: const <String>['hostOrganizersScreen'],
@@ -8885,447 +5906,6 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     builder: (context) => AppRoleCapture(
       role: AppRole.host,
       child: _organizerDetailScreenCapture(),
-    ),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_clubs_payout_loading',
-    routeIds: const <String>['hostOrganizerPaymentsScreen'],
-    device: CaptureDevice.iphone17Pro,
-    providerOverrides: [
-      ...hostShellCaptureOverrides(HostOperationsFixtures.hostUid),
-      ...hostOperationsProviderOverrides(
-        hostedOrganizers: [organizerCaptureOrganizer],
-        ownedOrganizers: [organizerCaptureOrganizer],
-      ),
-      ...organizerCaptureOverrides(
-        payment: const AsyncLoading<HostFormPaymentSetupState>(),
-      ),
-    ],
-    builder: (context) =>
-        AppRoleCapture(role: AppRole.host, child: organizerPaymentsCapture()),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_clubs_payout_ready',
-    routeIds: const <String>['hostOrganizerPaymentsScreen'],
-    device: CaptureDevice.iphone17Pro,
-    providerOverrides: [
-      ...hostShellCaptureOverrides(HostOperationsFixtures.hostUid),
-      ...hostOperationsProviderOverrides(
-        hostedOrganizers: [organizerCaptureOrganizer],
-        ownedOrganizers: [organizerCaptureOrganizer],
-      ),
-      ...organizerCaptureOverrides(payment: organizerCapturePaymentReady),
-    ],
-    builder: (context) =>
-        AppRoleCapture(role: AppRole.host, child: organizerPaymentsCapture()),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_clubs_payout_restricted',
-    routeIds: const <String>['hostOrganizerPaymentsScreen'],
-    device: CaptureDevice.iphone17Pro,
-    providerOverrides: [
-      ...hostShellCaptureOverrides(HostOperationsFixtures.hostUid),
-      ...hostOperationsProviderOverrides(
-        hostedOrganizers: [organizerCaptureOrganizer],
-        ownedOrganizers: [organizerCaptureOrganizer],
-      ),
-      ...organizerCaptureOverrides(
-        payment: AsyncData(
-          HostFormPaymentSetupState(
-            setup: razorpaySetup(
-              ready: false,
-              lastErrorCode: 'account_restricted',
-            ),
-          ),
-        ),
-      ),
-    ],
-    builder: (context) =>
-        AppRoleCapture(role: AppRole.host, child: organizerPaymentsCapture()),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_clubs_payout_error',
-    routeIds: const <String>['hostOrganizerPaymentsScreen'],
-    device: CaptureDevice.iphone17Pro,
-    providerOverrides: [
-      ...hostShellCaptureOverrides(HostOperationsFixtures.hostUid),
-      ...hostOperationsProviderOverrides(
-        hostedOrganizers: [organizerCaptureOrganizer],
-        ownedOrganizers: [organizerCaptureOrganizer],
-      ),
-      ...organizerCaptureOverrides(
-        payment: AsyncError<HostFormPaymentSetupState>(
-          StateError('Capture payout status failed'),
-          StackTrace.empty,
-        ),
-      ),
-    ],
-    builder: (context) =>
-        AppRoleCapture(role: AppRole.host, child: organizerPaymentsCapture()),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_clubs_payout_offline',
-    routeIds: const <String>['hostOrganizerPaymentsScreen'],
-    device: CaptureDevice.iphone17Pro,
-    providerOverrides: [
-      ...hostShellCaptureOverrides(HostOperationsFixtures.hostUid),
-      ...hostOperationsProviderOverrides(
-        hostedOrganizers: [organizerCaptureOrganizer],
-        ownedOrganizers: [organizerCaptureOrganizer],
-      ),
-      ...organizerCaptureOverrides(
-        payment: AsyncError<HostFormPaymentSetupState>(
-          obviousOfflineException(),
-          StackTrace.empty,
-        ),
-      ),
-    ],
-    builder: (context) =>
-        AppRoleCapture(role: AppRole.host, child: organizerPaymentsCapture()),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_clubs_payout_setup_pending',
-    routeIds: const <String>['hostOrganizerPaymentsScreen'],
-    device: CaptureDevice.iphone17Pro,
-    providerOverrides: [
-      ...hostShellCaptureOverrides(HostOperationsFixtures.hostUid),
-      ...hostOperationsProviderOverrides(
-        hostedOrganizers: [organizerCaptureOrganizer],
-        ownedOrganizers: [organizerCaptureOrganizer],
-      ),
-      ...organizerCaptureOverrides(
-        payment: AsyncData(
-          HostFormPaymentSetupState(
-            setup: razorpaySetup(connected: false),
-            pending: true,
-          ),
-        ),
-      ),
-    ],
-    builder: (context) =>
-        AppRoleCapture(role: AppRole.host, child: organizerPaymentsCapture()),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_clubs_payout_setup_error',
-    routeIds: const <String>['hostOrganizerPaymentsScreen'],
-    device: CaptureDevice.iphone17Pro,
-    providerOverrides: [
-      ...hostShellCaptureOverrides(HostOperationsFixtures.hostUid),
-      ...hostOperationsProviderOverrides(
-        hostedOrganizers: [organizerCaptureOrganizer],
-        ownedOrganizers: [organizerCaptureOrganizer],
-      ),
-      ...organizerCaptureOverrides(
-        payment: AsyncData(
-          HostFormPaymentSetupState(
-            setup: razorpaySetup(connected: false),
-            error: StateError('Capture payout setup failed'),
-          ),
-        ),
-      ),
-    ],
-    builder: (context) =>
-        AppRoleCapture(role: AppRole.host, child: organizerPaymentsCapture()),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_clubs_payout_setup_offline',
-    routeIds: const <String>['hostOrganizerPaymentsScreen'],
-    device: CaptureDevice.iphone17Pro,
-    providerOverrides: [
-      ...hostShellCaptureOverrides(HostOperationsFixtures.hostUid),
-      ...hostOperationsProviderOverrides(
-        hostedOrganizers: [organizerCaptureOrganizer],
-        ownedOrganizers: [organizerCaptureOrganizer],
-      ),
-      ...organizerCaptureOverrides(
-        payment: AsyncData(
-          HostFormPaymentSetupState(
-            setup: razorpaySetup(connected: false),
-            error: obviousOfflineException(),
-          ),
-        ),
-      ),
-    ],
-    builder: (context) =>
-        AppRoleCapture(role: AppRole.host, child: organizerPaymentsCapture()),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_clubs_payout_refresh_pending',
-    routeIds: const <String>['hostOrganizerPaymentsScreen'],
-    device: CaptureDevice.iphone17Pro,
-    providerOverrides: [
-      ...hostShellCaptureOverrides(HostOperationsFixtures.hostUid),
-      ...hostOperationsProviderOverrides(
-        hostedOrganizers: [organizerCaptureOrganizer],
-        ownedOrganizers: [organizerCaptureOrganizer],
-      ),
-      ...organizerCaptureOverrides(
-        payment: AsyncData(
-          HostFormPaymentSetupState(setup: razorpaySetup(), pending: true),
-        ),
-      ),
-    ],
-    builder: (context) =>
-        AppRoleCapture(role: AppRole.host, child: organizerPaymentsCapture()),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_clubs_payout_refresh_error',
-    routeIds: const <String>['hostOrganizerPaymentsScreen'],
-    device: CaptureDevice.iphone17Pro,
-    providerOverrides: [
-      ...hostShellCaptureOverrides(HostOperationsFixtures.hostUid),
-      ...hostOperationsProviderOverrides(
-        hostedOrganizers: [organizerCaptureOrganizer],
-        ownedOrganizers: [organizerCaptureOrganizer],
-      ),
-      ...organizerCaptureOverrides(
-        payment: AsyncData(
-          HostFormPaymentSetupState(
-            setup: razorpaySetup(),
-            error: StateError('Capture payout refresh failed'),
-          ),
-        ),
-      ),
-    ],
-    builder: (context) =>
-        AppRoleCapture(role: AppRole.host, child: organizerPaymentsCapture()),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_clubs_payout_refresh_offline',
-    routeIds: const <String>['hostOrganizerPaymentsScreen'],
-    device: CaptureDevice.iphone17Pro,
-    providerOverrides: [
-      ...hostShellCaptureOverrides(HostOperationsFixtures.hostUid),
-      ...hostOperationsProviderOverrides(
-        hostedOrganizers: [organizerCaptureOrganizer],
-        ownedOrganizers: [organizerCaptureOrganizer],
-      ),
-      ...organizerCaptureOverrides(
-        payment: AsyncData(
-          HostFormPaymentSetupState(
-            setup: razorpaySetup(),
-            error: obviousOfflineException(),
-          ),
-        ),
-      ),
-    ],
-    builder: (context) =>
-        AppRoleCapture(role: AppRole.host, child: organizerPaymentsCapture()),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_clubs_team_pending',
-    routeIds: const <String>['hostOrganizerTeamScreen'],
-    device: CaptureDevice.iphone17Pro,
-    providerOverrides: _organizerCaptureOverrides(),
-    builder: (context) => _HostOrganizersMutationCapture(
-      mode: _HostOrganizersMutationCaptureMode.teamPending,
-      child: AppRoleCapture(role: AppRole.host, child: organizerTeamCapture()),
-    ),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_clubs_team_error',
-    routeIds: const <String>['hostOrganizerTeamScreen'],
-    device: CaptureDevice.iphone17Pro,
-    providerOverrides: _organizerCaptureOverrides(),
-    builder: (context) => _HostOrganizersMutationCapture(
-      mode: _HostOrganizersMutationCaptureMode.teamError,
-      child: AppRoleCapture(role: AppRole.host, child: organizerTeamCapture()),
-    ),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_clubs_team_offline',
-    routeIds: const <String>['hostOrganizerTeamScreen'],
-    device: CaptureDevice.iphone17Pro,
-    providerOverrides: _organizerCaptureOverrides(),
-    builder: (context) => _HostOrganizersMutationCapture(
-      mode: _HostOrganizersMutationCaptureMode.teamOffline,
-      child: AppRoleCapture(role: AppRole.host, child: organizerTeamCapture()),
-    ),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_clubs_text_scale_2',
-    routeIds: const <String>['hostOrganizersScreen'],
-    device: CaptureDevice.reviewTall,
-    textScale: 2,
-    providerOverrides: _organizerCaptureOverrides(),
-    builder: (context) =>
-        AppRoleCapture(role: AppRole.host, child: organizerTabCapture()),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_clubs_reduced_motion',
-    routeIds: const <String>['hostOrganizersScreen'],
-    device: CaptureDevice.reviewTall,
-    disableAnimations: true,
-    providerOverrides: _organizerCaptureOverrides(),
-    builder: (context) =>
-        AppRoleCapture(role: AppRole.host, child: organizerTabCapture()),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_clubs_light_dark',
-    routeIds: const <String>['hostOrganizersScreen'],
-    device: CaptureDevice.reviewTall,
-    providerOverrides: _organizerCaptureOverrides(),
-    builder: (context) =>
-        AppRoleCapture(role: AppRole.host, child: organizerTabCapture()),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_team_active_profile',
-    routeIds: const <String>['hostOrganizerTeamScreen'],
-    device: CaptureDevice.reviewTall,
-    providerOverrides: _organizerCaptureOverrides(),
-    builder: (context) =>
-        AppRoleCapture(role: AppRole.host, child: organizerSettingsCapture()),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_team_text_scale_2',
-    routeIds: const <String>['hostOrganizerTeamScreen'],
-    device: CaptureDevice.reviewTall,
-    textScale: 2,
-    providerOverrides: _organizerCaptureOverrides(),
-    builder: (context) =>
-        AppRoleCapture(role: AppRole.host, child: organizerSettingsCapture()),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_team_reduced_motion',
-    routeIds: const <String>['hostOrganizerTeamScreen'],
-    device: CaptureDevice.reviewTall,
-    disableAnimations: true,
-    providerOverrides: _organizerCaptureOverrides(),
-    builder: (context) =>
-        AppRoleCapture(role: AppRole.host, child: organizerSettingsCapture()),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_team_fallback_profile',
-    routeIds: const <String>['hostOrganizerTeamScreen'],
-    device: CaptureDevice.reviewTall,
-    providerOverrides: [
-      ...hostOperationsProviderOverrides(
-        hostedOrganizers: [organizerCaptureOrganizer],
-        ownedOrganizers: [organizerCaptureOrganizer],
-        hostProfile: const AsyncData<HostProfile?>(null),
-      ),
-      ...organizerCaptureOverrides(),
-    ],
-    builder: (context) =>
-        AppRoleCapture(role: AppRole.host, child: organizerSettingsCapture()),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_team_clubs_loading',
-    routeIds: const <String>['hostOrganizerTeamScreen'],
-    device: CaptureDevice.reviewTall,
-    providerOverrides: [
-      ...hostOperationsProviderOverrides(
-        hostedOrganizersAsync: const AsyncLoading<List<Organizer>>(),
-        ownedOrganizersAsync: const AsyncLoading<List<Organizer>>(),
-      ),
-      ...organizerCaptureOverrides(),
-    ],
-    builder: (context) =>
-        AppRoleCapture(role: AppRole.host, child: organizerSettingsCapture()),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_team_clubs_error',
-    routeIds: const <String>['hostOrganizerTeamScreen'],
-    device: CaptureDevice.reviewTall,
-    providerOverrides: [
-      ...hostOperationsProviderOverrides(
-        hostedOrganizersAsync: AsyncError<List<Organizer>>(
-          StateError('Capture hosted clubs failed'),
-          StackTrace.empty,
-        ),
-      ),
-      ...organizerCaptureOverrides(),
-    ],
-    builder: (context) =>
-        AppRoleCapture(role: AppRole.host, child: organizerSettingsCapture()),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_team_clubs_offline',
-    routeIds: const <String>['hostOrganizerTeamScreen'],
-    device: CaptureDevice.reviewTall,
-    providerOverrides: [
-      ...hostOperationsProviderOverrides(
-        hostedOrganizersAsync: AsyncError<List<Organizer>>(
-          obviousOfflineException(),
-          StackTrace.empty,
-        ),
-      ),
-      ...organizerCaptureOverrides(),
-    ],
-    builder: (context) =>
-        AppRoleCapture(role: AppRole.host, child: organizerSettingsCapture()),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_team_inline_profile_edit',
-    routeIds: const <String>['hostOrganizerTeamScreen'],
-    device: CaptureDevice.reviewTall,
-    providerOverrides: _organizerCaptureOverrides(),
-    builder: (context) =>
-        AppRoleCapture(role: AppRole.host, child: organizerSettingsCapture()),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_team_save_profile_pending',
-    routeIds: const <String>['hostOrganizerTeamScreen'],
-    device: CaptureDevice.reviewTall,
-    providerOverrides: _organizerCaptureOverrides(),
-    builder: (context) => _HostProfileMutationCapture(
-      mode: _HostProfileMutationCaptureMode.savePending,
-      child: AppRoleCapture(
-        role: AppRole.host,
-        child: organizerSettingsCapture(),
-      ),
-    ),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_team_save_profile_error',
-    routeIds: const <String>['hostOrganizerTeamScreen'],
-    device: CaptureDevice.reviewTall,
-    providerOverrides: _organizerCaptureOverrides(),
-    builder: (context) => _HostProfileMutationCapture(
-      mode: _HostProfileMutationCaptureMode.saveError,
-      child: AppRoleCapture(
-        role: AppRole.host,
-        child: organizerSettingsCapture(),
-      ),
-    ),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_team_save_profile_offline',
-    routeIds: const <String>['hostOrganizerTeamScreen'],
-    device: CaptureDevice.reviewTall,
-    providerOverrides: _organizerCaptureOverrides(),
-    builder: (context) => _HostProfileMutationCapture(
-      mode: _HostProfileMutationCaptureMode.saveOffline,
-      child: AppRoleCapture(
-        role: AppRole.host,
-        child: organizerSettingsCapture(),
-      ),
-    ),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_team_sign_out_error',
-    routeIds: const <String>['hostOrganizerTeamScreen'],
-    device: CaptureDevice.reviewTall,
-    providerOverrides: _organizerCaptureOverrides(),
-    builder: (context) => _HostProfileMutationCapture(
-      mode: _HostProfileMutationCaptureMode.signOutError,
-      child: AppRoleCapture(
-        role: AppRole.host,
-        child: organizerSettingsCapture(),
-      ),
-    ),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_team_sign_out_offline',
-    routeIds: const <String>['hostOrganizerTeamScreen'],
-    device: CaptureDevice.reviewTall,
-    providerOverrides: _organizerCaptureOverrides(),
-    builder: (context) => _HostProfileMutationCapture(
-      mode: _HostProfileMutationCaptureMode.signOutOffline,
-      child: AppRoleCapture(
-        role: AppRole.host,
-        child: organizerSettingsCapture(),
-      ),
     ),
   ),
   ScreenCaptureEntry(
@@ -10132,16 +6712,6 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     ),
   ),
   ScreenCaptureEntry(
-    id: 'host_event_moment_new',
-    routeIds: const <String>['hostAppEventMomentsScreen'],
-    device: CaptureDevice.iphone17Pro,
-    builder: (context) => OrganizerMomentEditScreen(
-      scope: const OrganizerMomentScope.event('event-capture'),
-      onSaved: () {},
-      onCancel: () {},
-    ),
-  ),
-  ScreenCaptureEntry(
     id: 'explore_cover_contrast_floor',
     routeIds: const <String>['exploreScreen'],
     device: CaptureDevice.reviewPhone,
@@ -10461,50 +7031,6 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     ),
   ),
   ScreenCaptureEntry(
-    id: 'host_onboarding_sign_in',
-    routeIds: const <String>['authScreen'],
-    device: CaptureDevice.claudePhone390,
-    precache: _authHostBrandImages,
-    providerOverrides: hostOnboardingSignInOverrides(),
-    builder: (context) => hostOnboardingSignInCapture(),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_onboarding_code',
-    routeIds: const <String>['authScreen'],
-    device: CaptureDevice.claudePhone390,
-    precache: _authHostBrandImages,
-    providerOverrides: hostOnboardingCodeOverrides(),
-    builder: (context) => hostOnboardingCodeCapture(),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_onboarding_start_page',
-    routeIds: const <String>['hostCreateOrganizerScreen'],
-    device: CaptureDevice.claudePhone390,
-    providerOverrides: hostOnboardingSetupOverrides(HostSetupStep.start),
-    builder: (context) => hostOnboardingSetupCapture(),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_onboarding_details',
-    routeIds: const <String>['hostCreateOrganizerScreen'],
-    device: CaptureDevice.claudePhone390,
-    providerOverrides: hostOnboardingSetupOverrides(HostSetupStep.details),
-    builder: (context) => hostOnboardingSetupCapture(),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_onboarding_payments',
-    routeIds: const <String>['hostCreateOrganizerScreen'],
-    device: CaptureDevice.claudePhone390,
-    providerOverrides: hostOnboardingSetupOverrides(HostSetupStep.payments),
-    builder: (context) => hostOnboardingSetupCapture(),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_onboarding_done',
-    routeIds: const <String>['hostCreateOrganizerScreen'],
-    device: CaptureDevice.claudePhone390,
-    providerOverrides: hostOnboardingSetupOverrides(HostSetupStep.done),
-    builder: (context) => hostOnboardingSetupCapture(),
-  ),
-  ScreenCaptureEntry(
     id: 'host_media_gallery_manager',
     routeIds: const <String>[
       'hostCreateOrganizerScreen',
@@ -10522,83 +7048,6 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     ),
   ),
   ScreenCaptureEntry(
-    id: 'host_create_route_loading',
-    routeIds: const <String>['hostCreateEventScreen'],
-    device: CaptureDevice.iphone17Pro,
-    providerOverrides: _hostCreateEventProviderOverrides(
-      organizerValue: const AsyncLoading<Organizer?>(),
-    ),
-    builder: (context) =>
-        CreateRouteScreen(organizerId: _dashboardHostOrganizer.id),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_create_route_error',
-    routeIds: const <String>['hostCreateEventScreen'],
-    device: CaptureDevice.iphone17Pro,
-    providerOverrides: _hostCreateEventProviderOverrides(
-      organizerValue: AsyncError<Organizer?>(
-        StateError('Capture Host Create Event club failed'),
-        StackTrace.empty,
-      ),
-    ),
-    builder: (context) =>
-        CreateRouteScreen(organizerId: _dashboardHostOrganizer.id),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_create_route_offline',
-    routeIds: const <String>['hostCreateEventScreen'],
-    device: CaptureDevice.iphone17Pro,
-    providerOverrides: _hostCreateEventProviderOverrides(
-      organizerValue: AsyncError<Organizer?>(
-        obviousOfflineException(),
-        StackTrace.empty,
-      ),
-    ),
-    builder: (context) =>
-        CreateRouteScreen(organizerId: _dashboardHostOrganizer.id),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_create_not_found',
-    routeIds: const <String>['hostCreateEventScreen'],
-    device: CaptureDevice.iphone17Pro,
-    providerOverrides: _hostCreateEventProviderOverrides(
-      organizerValue: const AsyncData<Organizer?>(null),
-    ),
-    builder: (context) =>
-        CreateRouteScreen(organizerId: _dashboardHostOrganizer.id),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_create_unauthorized',
-    routeIds: const <String>['hostCreateEventScreen'],
-    device: CaptureDevice.iphone17Pro,
-    providerOverrides: _hostCreateEventProviderOverrides(
-      uid: HostOperationsFixtures.guestUid,
-    ),
-    builder: (context) => CreateRouteScreen(
-      organizerId: _dashboardHostOrganizer.id,
-      arguments: HostCreateEventRouteArguments(
-        initialOrganizer: _dashboardHostOrganizer,
-      ),
-    ),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_create_initial_club_extra',
-    routeIds: const <String>['hostCreateEventScreen'],
-    device: CaptureDevice.iphone17Pro,
-    providerOverrides: _hostCreateEventProviderOverrides(
-      uid:
-          _dashboardHostOrganizer.ownerOrPrimaryHostUserId ??
-          HostOperationsFixtures.hostUid,
-      organizerValue: const AsyncLoading<Organizer?>(),
-    ),
-    builder: (context) => CreateRouteScreen(
-      organizerId: _dashboardHostOrganizer.id,
-      arguments: HostCreateEventRouteArguments(
-        initialOrganizer: _dashboardHostOrganizer,
-      ),
-    ),
-  ),
-  ScreenCaptureEntry(
     id: 'host_create_map_picker_offline',
     routeIds: const <String>['hostCreateEventScreen'],
     device: CaptureDevice.iphone17Pro,
@@ -10612,415 +7061,6 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
       loadMapTiles: false,
     ),
   ),
-  ScreenCaptureEntry(
-    id: 'edit_hosted_event',
-    routeIds: const <String>['hostAppEditEventScreen'],
-    device: CaptureDevice.iphone17Pro,
-    providerOverrides: _hostEditEventProviderOverrides(
-      event: _dashboardHostEvent,
-    ),
-    builder: (context) => EditEventScreen(
-      organizer: _dashboardHostOrganizer,
-      event: _dashboardHostEvent,
-      enableNetworkTiles: false,
-      now: () => _captureNow,
-    ),
-  ),
-  ScreenCaptureEntry(
-    id: 'edit_hosted_event_route_loading',
-    routeIds: const <String>['hostAppEditEventScreen'],
-    device: CaptureDevice.iphone17Pro,
-    providerOverrides: _hostEditEventProviderOverrides(
-      organizerValue: const AsyncLoading<Organizer?>(),
-      eventValue: const AsyncLoading<Event?>(),
-    ),
-    builder: (context) => EditEventRouteScreen(
-      organizerId: _dashboardHostOrganizer.id,
-      eventId: _dashboardEditableHostEvent.id,
-    ),
-  ),
-  ScreenCaptureEntry(
-    id: 'edit_hosted_event_route_error',
-    routeIds: const <String>['hostAppEditEventScreen'],
-    device: CaptureDevice.iphone17Pro,
-    providerOverrides: _hostEditEventProviderOverrides(
-      organizerValue: AsyncError<Organizer?>(
-        StateError('Capture Host Edit Event club failed'),
-        StackTrace.empty,
-      ),
-    ),
-    builder: (context) => EditEventRouteScreen(
-      organizerId: _dashboardHostOrganizer.id,
-      eventId: _dashboardEditableHostEvent.id,
-    ),
-  ),
-  ScreenCaptureEntry(
-    id: 'edit_hosted_event_offline',
-    routeIds: const <String>['hostAppEditEventScreen'],
-    device: CaptureDevice.iphone17Pro,
-    providerOverrides: _hostEditEventProviderOverrides(
-      organizerValue: AsyncError<Organizer?>(
-        obviousOfflineException(),
-        StackTrace.empty,
-      ),
-    ),
-    builder: (context) => EditEventRouteScreen(
-      organizerId: _dashboardHostOrganizer.id,
-      eventId: _dashboardEditableHostEvent.id,
-    ),
-  ),
-  ScreenCaptureEntry(
-    id: 'edit_hosted_event_not_found',
-    routeIds: const <String>['hostAppEditEventScreen'],
-    device: CaptureDevice.iphone17Pro,
-    providerOverrides: _hostEditEventProviderOverrides(
-      eventValue: const AsyncData<Event?>(null),
-    ),
-    builder: (context) => EditEventRouteScreen(
-      organizerId: _dashboardHostOrganizer.id,
-      eventId: _dashboardEditableHostEvent.id,
-    ),
-  ),
-  ScreenCaptureEntry(
-    id: 'edit_hosted_event_unauthorized',
-    routeIds: const <String>['hostAppEditEventScreen'],
-    device: CaptureDevice.iphone17Pro,
-    providerOverrides: _hostEditEventProviderOverrides(
-      uid: HostOperationsFixtures.guestUid,
-    ),
-    builder: (context) => EditEventRouteScreen(
-      organizerId: _dashboardHostOrganizer.id,
-      eventId: _dashboardEditableHostEvent.id,
-    ),
-  ),
-  ScreenCaptureEntry(
-    id: 'edit_hosted_event_schedule_locked',
-    routeIds: const <String>['hostAppEditEventScreen'],
-    device: CaptureDevice.iphone17Pro,
-    providerOverrides: _hostEditEventProviderOverrides(
-      event: _dashboardScheduleLockedHostEvent,
-    ),
-    builder: (context) => EditEventScreen(
-      organizer: _dashboardHostOrganizer,
-      event: _dashboardScheduleLockedHostEvent,
-      enableNetworkTiles: false,
-      now: () => _captureNow,
-    ),
-    drive: _verifyScheduleLockedCapture,
-  ),
-  ScreenCaptureEntry(
-    id: 'edit_hosted_event_cancelled',
-    routeIds: const <String>['hostAppEditEventScreen'],
-    device: CaptureDevice.iphone17Pro,
-    providerOverrides: _hostEditEventProviderOverrides(
-      event: _dashboardCancelledHostEvent,
-    ),
-    builder: (context) => EditEventScreen(
-      organizer: _dashboardHostOrganizer,
-      event: _dashboardCancelledHostEvent,
-      enableNetworkTiles: false,
-      now: () => _captureNow,
-    ),
-  ),
-  ScreenCaptureEntry(
-    id: 'edit_hosted_event_private_access_loading',
-    routeIds: const <String>['hostAppEditEventScreen'],
-    device: CaptureDevice.reviewTall,
-    providerOverrides: _hostEditEventProviderOverrides(
-      event: _dashboardPrivateAccessHostEvent,
-      privateAccessValue: const AsyncLoading<EventPrivateAccess?>(),
-    ),
-    builder: (context) => EditEventScreen(
-      organizer: _dashboardHostOrganizer,
-      event: _dashboardPrivateAccessHostEvent,
-      enableNetworkTiles: false,
-      now: () => _captureNow,
-    ),
-  ),
-  ScreenCaptureEntry(
-    id: 'edit_hosted_event_validation_error',
-    routeIds: const <String>['hostAppEditEventScreen'],
-    device: CaptureDevice.reviewTall,
-    providerOverrides: _hostEditEventProviderOverrides(
-      event: _dashboardValidationHostEvent,
-    ),
-    builder: (context) => EditEventScreen(
-      organizer: _dashboardHostOrganizer,
-      event: _dashboardValidationHostEvent,
-      enableNetworkTiles: false,
-      now: () => _captureNow,
-    ),
-    drive: _driveEditValidationCapture,
-  ),
-  ScreenCaptureEntry(
-    id: 'edit_hosted_event_location_selected',
-    routeIds: const <String>['hostAppEditEventScreen'],
-    device: CaptureDevice.iphone17Pro,
-    providerOverrides: _hostEditEventProviderOverrides(
-      event: _dashboardPinnedLocationHostEvent,
-    ),
-    builder: (context) => EditEventScreen(
-      organizer: _dashboardHostOrganizer,
-      event: _dashboardPinnedLocationHostEvent,
-      enableNetworkTiles: false,
-      now: () => _captureNow,
-    ),
-  ),
-  ScreenCaptureEntry(
-    id: 'edit_hosted_event_submit_pending',
-    routeIds: const <String>['hostAppEditEventScreen'],
-    device: CaptureDevice.iphone17Pro,
-    providerOverrides: _hostEditEventProviderOverrides(
-      event: _dashboardEditableHostEvent,
-    ),
-    builder: (context) => _HostEditEventMutationCapture(
-      mode: _HostEditEventMutationCaptureMode.submitPending,
-      child: EditEventScreen(
-        organizer: _dashboardHostOrganizer,
-        event: _dashboardEditableHostEvent,
-        enableNetworkTiles: false,
-        now: () => _captureNow,
-      ),
-    ),
-  ),
-  ScreenCaptureEntry(
-    id: 'edit_hosted_event_submit_error',
-    routeIds: const <String>['hostAppEditEventScreen'],
-    device: CaptureDevice.iphone17Pro,
-    providerOverrides: _hostEditEventProviderOverrides(
-      event: _dashboardEditableHostEvent,
-    ),
-    builder: (context) => _HostEditEventMutationCapture(
-      mode: _HostEditEventMutationCaptureMode.submitError,
-      child: EditEventScreen(
-        organizer: _dashboardHostOrganizer,
-        event: _dashboardEditableHostEvent,
-        enableNetworkTiles: false,
-        now: () => _captureNow,
-      ),
-    ),
-  ),
-  ScreenCaptureEntry(
-    id: 'edit_hosted_event_text_scale_2',
-    routeIds: const <String>['hostAppEditEventScreen'],
-    device: CaptureDevice.iphone17Pro,
-    textScale: 2,
-    providerOverrides: _hostEditEventProviderOverrides(
-      event: _dashboardEditableHostEvent,
-    ),
-    builder: (context) => EditEventScreen(
-      organizer: _dashboardHostOrganizer,
-      event: _dashboardEditableHostEvent,
-      enableNetworkTiles: false,
-      now: () => _captureNow,
-    ),
-  ),
-  ScreenCaptureEntry(
-    id: 'edit_hosted_event_reduced_motion',
-    routeIds: const <String>['hostAppEditEventScreen'],
-    device: CaptureDevice.iphone17Pro,
-    disableAnimations: true,
-    providerOverrides: _hostEditEventProviderOverrides(
-      event: _dashboardEditableHostEvent,
-    ),
-    builder: (context) => EditEventScreen(
-      organizer: _dashboardHostOrganizer,
-      event: _dashboardEditableHostEvent,
-      enableNetworkTiles: false,
-      now: () => _captureNow,
-    ),
-  ),
-  ScreenCaptureEntry(
-    id: 'edit_hosted_event_light_dark',
-    routeIds: const <String>['hostAppEditEventScreen'],
-    device: CaptureDevice.iphone17Pro,
-    providerOverrides: _hostEditEventProviderOverrides(
-      event: _dashboardEditableHostEvent,
-    ),
-    builder: (context) => EditEventScreen(
-      organizer: _dashboardHostOrganizer,
-      event: _dashboardEditableHostEvent,
-      enableNetworkTiles: false,
-      now: () => _captureNow,
-    ),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_event_rehearsal_practice_console',
-    routeIds: const <String>['hostEventRehearsalScreen'],
-    device: CaptureDevice.iphone17Pro,
-    disableAnimations: true,
-    providerOverrides: [
-      eventRehearsalProvider('capture-rehearsal').overrideWith(
-        (ref) => Stream.value(_eventRehearsalRuntimeCaptureBootstrap()),
-      ),
-    ],
-    builder: (context) => const HostRehearsalPracticeScreen(
-      organizerId: 'capture-club',
-      sessionId: 'capture-rehearsal',
-    ),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_event_rehearsal_practice_tools',
-    routeIds: const <String>['hostEventRehearsalScreen'],
-    device: CaptureDevice.iphone17Pro,
-    disableAnimations: true,
-    providerOverrides: [
-      eventRehearsalProvider('capture-rehearsal').overrideWith(
-        (ref) => Stream.value(_eventRehearsalRuntimeCaptureBootstrap()),
-      ),
-    ],
-    builder: (context) => const HostRehearsalPracticeToolsScreen(
-      organizerId: 'capture-club',
-      sessionId: 'capture-rehearsal',
-    ),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_manage_route_loading',
-    routeIds: const <String>['hostAppEventManageScreen'],
-    device: CaptureDevice.iphone17Pro,
-    providerOverrides: _hostManageRouteProviderOverrides(
-      organizerValue: const AsyncLoading<Organizer?>(),
-      eventValue: const AsyncLoading<Event?>(),
-    ),
-    builder: (context) => _hostManageRouteCapture(includeInitialEvent: false),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_manage_route_error',
-    routeIds: const <String>['hostAppEventManageScreen'],
-    device: CaptureDevice.iphone17Pro,
-    providerOverrides: _hostManageRouteProviderOverrides(
-      organizerValue: AsyncError<Organizer?>(
-        StateError('Capture Host Manage club failed'),
-        StackTrace.empty,
-      ),
-    ),
-    builder: (context) => _hostManageRouteCapture(includeInitialEvent: false),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_manage_route_offline',
-    routeIds: const <String>['hostAppEventManageScreen'],
-    device: CaptureDevice.iphone17Pro,
-    providerOverrides: _hostManageRouteProviderOverrides(
-      organizerValue: AsyncError<Organizer?>(
-        obviousOfflineException(),
-        StackTrace.empty,
-      ),
-    ),
-    builder: (context) => _hostManageRouteCapture(includeInitialEvent: false),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_manage_not_found',
-    routeIds: const <String>['hostAppEventManageScreen'],
-    device: CaptureDevice.iphone17Pro,
-    providerOverrides: _hostManageRouteProviderOverrides(
-      eventValue: const AsyncData<Event?>(null),
-    ),
-    builder: (context) => _hostManageRouteCapture(includeInitialEvent: false),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_manage_unauthorized',
-    routeIds: const <String>['hostAppEventManageScreen'],
-    device: CaptureDevice.iphone17Pro,
-    providerOverrides: _hostManageRouteProviderOverrides(
-      uid: HostOperationsFixtures.guestUid,
-    ),
-    builder: (context) => _hostManageRouteCapture(),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_live_room_workspace',
-    routeIds: const <String>['hostAppEventManageScreen'],
-    device: CaptureDevice.iphone17Pro,
-    // Room is pushed over the console, so the capture includes overlays
-    // and holds animations still.
-    disableAnimations: true,
-    includeOverlays: true,
-    providerOverrides: [
-      uidProvider.overrideWith((ref) => Stream.value(captureViewerUid)),
-      watchUserProfileProvider.overrideWith(
-        (ref) => Stream.value(captureViewer),
-      ),
-      watchEventProvider(
-        _hostLiveRoomReferenceEvent.id,
-      ).overrideWith((ref) => Stream.value(_hostLiveRoomReferenceEvent)),
-      eventParticipationRepositoryProvider.overrideWithValue(
-        _hostLiveReferenceParticipationRepository,
-      ),
-      watchEventAttendeesProvider(_hostLiveRoomReferenceEvent.id).overrideWith(
-        (ref) => Stream.value(_hostLiveReferenceOperationalAttendees),
-      ),
-      publicProfileRepositoryProvider.overrideWithValue(
-        _hostLiveReferencePublicProfileRepository,
-      ),
-      watchEventSuccessPlanProvider(
-        _hostLiveRoomReferenceEvent.id,
-      ).overrideWith((ref) => Stream.value(_hostLiveRoomReferencePlan)),
-      watchEventSuccessSelectedLayoutProvider(
-        organizerId: _hostLiveRoomReferenceEvent.organizerId,
-        layoutId: _hostLiveRoomReferenceLayout.layoutId,
-      ).overrideWith((ref) => Stream.value(_hostLiveRoomReferenceLayout)),
-      watchEventParticipationRosterProvider(
-        _hostLiveRoomReferenceEvent.id,
-      ).overrideWith((ref) => Stream.value(_hostLiveRoomRoster)),
-      watchEventSuccessAssignmentsProvider(
-        _hostLiveRoomReferenceEvent.id,
-      ).overrideWith((ref) => Stream.value(_hostLiveRoomAssignments)),
-      watchEventSuccessRotationAssignmentsProvider(
-        _hostLiveRoomReferenceEvent.id,
-      ).overrideWith((ref) => Stream.value(const <EventSuccessAssignment>[])),
-      watchEventSuccessPreferencesProvider(
-        _hostLiveRoomReferenceEvent.id,
-      ).overrideWith((ref) => Stream.value(const <EventSuccessPreference>[])),
-      watchEventSuccessWingmanRequestsProvider(
-        _hostLiveRoomReferenceEvent.id,
-      ).overrideWith(
-        (ref) => Stream.value(const <EventSuccessWingmanRequest>[]),
-      ),
-      attendanceSheetViewModelProvider(
-        _hostLiveRoomReferenceEvent.id,
-      ).overrideWithValue(AsyncData(_hostAttendanceViewModel)),
-      attendeeProfilesProvider(
-        _hostProfileIds,
-      ).overrideWith((ref) async => _hostProfileRows),
-    ],
-    builder: (context) => HostLiveScreen(
-      organizer: _hostLiveReferenceOrganizer,
-      event: _hostLiveRoomReferenceEvent,
-      onBack: () {},
-      onOpenGuests: () {},
-      now: _hostLiveRoomReferenceEvent.startTime.add(
-        const Duration(minutes: 55),
-      ),
-    ),
-    drive: (tester) async {
-      await tester.tap(find.text('Room'));
-      await pumpFeatureUi(tester);
-    },
-  ),
-  hostLiveConsoleCapture,
-  hostPostEventReportCapture,
-  hostLiveTabletCollegesCapture,
-  hostLiveTabletCommunitiesCapture,
-  hostLiveTabletCreatorsCapture,
-  hostLiveTabletFacilitiesCapture,
-  hostLiveTabletOutdoorsCapture,
-  hostLiveTabletRacketSportsCapture,
-  hostLiveTabletRunsCapture,
-  hostLiveTabletStudiosCapture,
-  hostLiveTabletSuppersCapture,
-  hostLiveTabletTeamsCapture,
-  hostLiveTabletVenuesCapture,
-  hostLiveTabletWorkshopsCapture,
-  hostCreateCollegesCapture,
-  hostCreateCommunitiesCapture,
-  hostCreateNightlifeCapture,
-  hostCreateRacketSportsCapture,
-  hostCreateRunsCapture,
-  hostCreateStudiosCapture,
-  hostCreateSuppersCapture,
-  hostCreateTeamsCapture,
-  hostCreateVenuesCapture,
-  hostPostEventReportMoreCapture,
-
   ScreenCaptureEntry(
     id: 'notifications_activity',
     routeIds: const <String>['notificationsScreen'],
@@ -12298,270 +8338,8 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     builder: (context) =>
         const ChatsListScreen(initialScope: ConsumerChatScope.messages),
   ),
-  ScreenCaptureEntry(
-    id: 'host_form_overview',
-    routeIds: const <String>['hostFormBuilderScreen'],
-    device: CaptureDevice.iphone17Pro,
-    builder: (_) => HostFormScreen(
-      organizerId: HostOperationsFixtures.primaryOrganizer.id,
-      formId: 'saturday-social-application',
-    ),
-    providerOverrides: _audienceCaptureFormOverrides(published: true),
-    includeOverlays: true,
-  ),
-  ScreenCaptureEntry(
-    id: 'host_form_questions_phone',
-    routeIds: const <String>['hostFormBuilderScreen'],
-    device: CaptureDevice.iphone17Pro,
-    builder: (_) => HostFormQuestionsScreen(
-      organizerId: HostOperationsFixtures.primaryOrganizer.id,
-      formId: 'saturday-social-application',
-    ),
-    providerOverrides: _audienceCaptureFormOverrides(),
-    includeOverlays: true,
-  ),
-  ScreenCaptureEntry(
-    id: 'host_form_settings',
-    routeIds: const <String>['hostFormBuilderScreen'],
-    device: CaptureDevice.iphone17Pro,
-    builder: (_) => HostFormSettingsScreen(
-      organizerId: HostOperationsFixtures.primaryOrganizer.id,
-      formId: 'saturday-social-application',
-    ),
-    providerOverrides: _audienceCaptureFormOverrides(),
-    includeOverlays: true,
-  ),
-  ScreenCaptureEntry(
-    id: 'host_form_preview',
-    routeIds: const <String>['hostFormPreviewScreen'],
-    device: CaptureDevice.iphone17Pro,
-    builder: (_) => HostFormPreviewScreen(
-      organizerId: HostOperationsFixtures.primaryOrganizer.id,
-      formId: 'saturday-social-application',
-    ),
-    providerOverrides: _audienceCaptureFormOverrides(),
-    includeOverlays: true,
-  ),
-  ScreenCaptureEntry(
-    id: 'host_form_automations',
-    routeIds: const <String>['hostFormAutomationsScreen'],
-    device: CaptureDevice.iphone17Pro,
-    builder: (_) =>
-        const HostFormAutomationsScreen(organizerId: 'org_1', formId: 'form_1'),
-    providerOverrides: _audienceCaptureAutomationOverrides(),
-    includeOverlays: true,
-  ),
-  ScreenCaptureEntry(
-    id: 'host_audience_automations',
-    routeIds: const <String>['hostAudienceAutomationsScreen'],
-    device: CaptureDevice.iphone17Pro,
-    builder: (_) => const HostFormAutomationsScreen(organizerId: 'org_1'),
-    providerOverrides: _audienceCaptureAutomationOverrides(),
-    includeOverlays: true,
-  ),
-  ScreenCaptureEntry(
-    id: 'host_automation_editor',
-    routeIds: const <String>['hostFormAutomationsScreen'],
-    device: CaptureDevice.iphone17Pro,
-    builder: (_) =>
-        const HostFormAutomationsScreen(organizerId: 'org_1', formId: 'form_1'),
-    providerOverrides: _audienceCaptureAutomationOverrides(),
-    includeOverlays: true,
-    drive: (tester) async {
-      await tester.tap(find.byKey(const ValueKey('automation-create')));
-      await pumpFeatureUi(tester);
-    },
-  ),
-  hostApplicationDetailCapture,
-  ScreenCaptureEntry(
-    id: 'host_customer_add',
-    routeIds: const <String>['hostAddCustomerScreen'],
-    device: CaptureDevice.claudePhone390,
-    providerOverrides: hostShellCaptureOverrides(
-      HostOperationsFixtures.hostUid,
-    ),
-    builder: (context) => HostAddPersonScreen(
-      organizerId: HostOperationsFixtures.primaryOrganizer.id,
-    ),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_add_person',
-    routeIds: const <String>['hostAddCustomerScreen'],
-    device: CaptureDevice.iphone17Pro,
-    builder: (_) => const HostAddPersonScreen(organizerId: 'org_1'),
-    includeOverlays: true,
-  ),
-  ScreenCaptureEntry(
-    id: 'host_form_builder_draft',
-    routeIds: const <String>['hostFormBuilderScreen'],
-    device: CaptureDevice.auditDesktop,
-    providerOverrides: [
-      hostFormEditorControllerProvider(
-        HostOperationsFixtures.primaryOrganizer.id,
-        'saturday-social-application',
-      ).overrideWith(() => _CaptureHostFormEditorController()),
-    ],
-    builder: (context) => HostFormQuestionsScreen(
-      organizerId: HostOperationsFixtures.primaryOrganizer.id,
-      formId: 'saturday-social-application',
-    ),
-  ),
   // Host Messages and Sends (the redesigned inbox): the people capture
   // fixtures with Messages in each state.
-  ScreenCaptureEntry(
-    id: 'host_inbox_queries',
-    routeIds: const <String>['hostInboxScreen'],
-    device: CaptureDevice.claudePhone390,
-    providerOverrides: [
-      ...hostShellCaptureOverrides(
-        HostOperationsFixtures.hostUid,
-        unreadCount: 1,
-      ),
-      ...hostPeopleCaptureOverrides(
-        messages: messagesEventState(),
-        messagesScope: messagesEventScope,
-      ),
-    ],
-    builder: (context) => HostRoutedShellCapture(
-      initialLocation: '/host/inbox',
-      activeIndex: 3,
-      child: hostMessagesCapture(scope: messagesEventScope),
-    ),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_messaging_campaigns',
-    routeIds: const <String>['hostInboxScreen'],
-    device: CaptureDevice.claudePhone390,
-    providerOverrides: hostPeopleCaptureOverrides(),
-    builder: (context) => hostSendsCapture(),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_inbox_uid_loading',
-    routeIds: const <String>['hostInboxScreen'],
-    device: CaptureDevice.iphone17Pro,
-    providerOverrides: hostPeopleCaptureOverrides(
-      organizer: const HostPeopleOrganizer(scope: HostPeopleScope.loading),
-    ),
-    builder: (context) => hostMessagesCapture(),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_inbox_loading',
-    routeIds: const <String>['hostInboxScreen'],
-    device: CaptureDevice.iphone17Pro,
-    providerOverrides: hostPeopleCaptureOverrides(
-      messages: const HostMessagesState.loading(),
-    ),
-    builder: (context) => hostMessagesCapture(),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_inbox_error',
-    routeIds: const <String>['hostInboxScreen'],
-    device: CaptureDevice.iphone17Pro,
-    providerOverrides: hostPeopleCaptureOverrides(
-      messages: messagesErrorState(StateError('Capture host inbox failed')),
-    ),
-    builder: (context) => hostMessagesCapture(),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_inbox_offline',
-    routeIds: const <String>['hostInboxScreen'],
-    device: CaptureDevice.iphone17Pro,
-    providerOverrides: hostPeopleCaptureOverrides(
-      messages: messagesErrorState(
-        _matchesOfflineException(action: 'load host inbox'),
-      ),
-    ),
-    builder: (context) => hostMessagesCapture(),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_inbox_empty',
-    routeIds: const <String>['hostInboxScreen'],
-    device: CaptureDevice.iphone17Pro,
-    providerOverrides: hostPeopleCaptureOverrides(messages: messagesEmptyState),
-    builder: (context) => hostMessagesCapture(),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_inbox_prospective',
-    routeIds: const <String>['hostInboxScreen'],
-    device: CaptureDevice.iphone17Pro,
-    providerOverrides: hostPeopleCaptureOverrides(
-      messages: messagesEventState(
-        segment: HostInboxAudienceSegment.prospective,
-      ),
-      messagesScope: messagesEventScope,
-      messagesSegment: HostInboxAudienceSegment.prospective,
-    ),
-    builder: (context) => hostMessagesCapture(
-      scope: messagesEventScope,
-      segment: HostInboxAudienceSegment.prospective,
-    ),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_inbox_general',
-    routeIds: const <String>['hostInboxScreen'],
-    device: CaptureDevice.iphone17Pro,
-    providerOverrides: hostPeopleCaptureOverrides(
-      messages: messagesGeneralState(),
-      messagesScope: const HostInboxScope.general(),
-    ),
-    builder: (context) =>
-        hostMessagesCapture(scope: const HostInboxScope.general()),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_inbox_roster_no_threads',
-    routeIds: const <String>['hostInboxScreen'],
-    device: CaptureDevice.iphone17Pro,
-    providerOverrides: hostPeopleCaptureOverrides(
-      messages: messagesEventState(withThreads: false),
-      messagesScope: messagesEventScope,
-    ),
-    builder: (context) => hostMessagesCapture(scope: messagesEventScope),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_inbox_broadcast_composer',
-    routeIds: const <String>['hostInboxScreen'],
-    device: CaptureDevice.iphone17Pro,
-    providerOverrides: hostPeopleCaptureOverrides(),
-    builder: (context) => hostComposeCapture(),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_inbox_broadcast_pending',
-    routeIds: const <String>['hostInboxScreen'],
-    device: CaptureDevice.iphone17Pro,
-    providerOverrides: hostPeopleCaptureOverrides(),
-    builder: (context) =>
-        hostComposeSendCapture(HostComposeCaptureSend.pending),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_inbox_broadcast_error',
-    routeIds: const <String>['hostInboxScreen'],
-    device: CaptureDevice.iphone17Pro,
-    providerOverrides: hostPeopleCaptureOverrides(),
-    builder: (context) => hostComposeSendCapture(HostComposeCaptureSend.failed),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_inbox_text_scale_2',
-    routeIds: const <String>['hostInboxScreen'],
-    device: CaptureDevice.iphone17Pro,
-    textScale: 2,
-    providerOverrides: hostPeopleCaptureOverrides(),
-    builder: (context) => hostMessagesCapture(),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_inbox_reduced_motion',
-    routeIds: const <String>['hostInboxScreen'],
-    device: CaptureDevice.iphone17Pro,
-    disableAnimations: true,
-    providerOverrides: hostPeopleCaptureOverrides(),
-    builder: (context) => hostMessagesCapture(),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_inbox_light_dark',
-    routeIds: const <String>['hostInboxScreen'],
-    device: CaptureDevice.reviewTall,
-    providerOverrides: hostPeopleCaptureOverrides(),
-    builder: (context) => hostMessagesCapture(),
-  ),
   ScreenCaptureEntry(
     id: 'host_chat_inquiry',
     routeIds: const <String>['hostChatScreen'],
@@ -13672,219 +9450,3 @@ AsyncValue<List<GuestEventCard>> _captureCardsAsync(
   AsyncError(:final error, :final stackTrace) => AsyncError(error, stackTrace),
   _ => const AsyncLoading(),
 };
-
-// The seated night behind `host_live_room_workspace`: a saved room layout,
-// its assignments and roster, opened on the rebuilt live console.
-final _hostAttendanceViewModel = AttendanceSheetViewModel(
-  event: _hostEvent,
-  attendeeIds: _hostAttendeeIds,
-  attendedIds: {
-    for (final participation in _hostParticipations)
-      if (participation.status == EventParticipationStatus.attended)
-        participation.uid,
-  },
-  waitlistedIds: _hostWaitlistedIds,
-  profileIds: _hostProfileIds,
-  participationsByUid: {
-    for (final participation in _hostParticipations)
-      participation.uid: participation,
-  },
-);
-
-final _hostLiveReferenceOperationalAttendees = List<EventAttendee>.generate(
-  24,
-  (index) => EventAttendee(
-    id: 'host-live-attendee-$index',
-    eventId: _hostLiveReferenceEvent.id,
-    organizerId: _hostLiveReferenceEvent.organizerId,
-    displayName: 'Guest ${index + 1}',
-    searchName: 'guest ${index + 1}',
-    source: EventAttendeeSource.hostImport,
-    status: index < 18
-        ? EventAttendeeStatus.checkedIn
-        : EventAttendeeStatus.registered,
-    createdAt: DateTime(2026, 6, 9, 18),
-    updatedAt: DateTime(2026, 6, 9, 19),
-    checkedInAt: index < 18 ? DateTime(2026, 6, 9, 19) : null,
-  ),
-);
-
-final _hostLiveReferenceOrganizer = _dashboardHostOrganizer.copyWith(
-  name: 'Harbour Line Social',
-);
-
-final _hostLiveReferenceParticipationRepository =
-    FakeEventParticipationRepository()
-      ..eventParticipations[_hostLiveReferenceEvent.id] = const [];
-
-final _hostLiveReferencePublicProfileRepository = FakePublicProfileRepository()
-  ..profiles = _hostLiveReferenceProfiles;
-
-final _hostLiveRoomAssignments = <EventSuccessAssignment>[
-  for (final indexed in _hostLiveReferenceProfiles.take(20).indexed)
-    EventSuccessAssignment(
-      id: '${_hostLiveRoomReferenceEvent.id}_micro_pods_${indexed.$2.uid}',
-      eventId: _hostLiveRoomReferenceEvent.id,
-      organizerId: _hostLiveRoomReferenceEvent.organizerId,
-      uid: indexed.$2.uid,
-      moduleId: EventSuccessModuleCatalog.microPods.id,
-      label:
-          'Table ${(_hostLiveRoomAssignmentUnitIds[indexed.$1].split('-').last)}',
-      displayTitle: indexed.$2.name,
-      displaySubtitle: indexed.$1 == 0 ? 'Late arrival' : null,
-      peerUids: indexed.$1 == 0
-          ? const []
-          : [
-              _hostLiveReferenceProfiles[indexed.$1 == 19 ? 1 : indexed.$1 + 1]
-                  .uid,
-            ],
-      unitKind: 'pods',
-      unitIndex: indexed.$1,
-      unitLabel:
-          'Table ${_hostLiveRoomAssignmentUnitIds[indexed.$1].split('-').last}',
-      layoutUnitId: _hostLiveRoomAssignmentUnitIds[indexed.$1],
-      confirmedLayoutUnitId:
-          _hostLiveRoomUnconfirmedIndexes.contains(indexed.$1)
-          ? null
-          : _hostLiveRoomAssignmentUnitIds[indexed.$1],
-      source: 'capture_room_runtime_v1',
-      createdAt: _hostLiveRoomReferenceEvent.startTime,
-      updatedAt: _hostLiveRoomReferenceEvent.startTime,
-    ),
-];
-
-final _hostLiveRoomReferenceEvent = _hostLiveReferenceEvent.copyWith(
-  eventFormat: EventFormatSnapshot.custom(
-    label: 'Singles table mixer',
-    interactionModel: EventInteractionModel.pairedRotations,
-  ),
-);
-
-final _hostLiveRoomReferenceLayout = EventSuccessLayout(
-  layoutId: 'host-live-room-six-rounds',
-  label: 'Six round tables',
-  units: [
-    for (var index = 0; index < 6; index += 1)
-      EventSuccessLayoutUnit(
-        id: 'round-${index + 1}',
-        label: 'Table ${index + 1}',
-        shape: EventSuccessLayoutShape.round,
-        capacity: 4,
-        gridX: index % 2,
-        gridY: index ~/ 2,
-        order: index + 1,
-      ),
-  ],
-);
-
-final _hostLiveRoomReferencePlan =
-    EventSuccessPlan.defaultForEvent(
-      _hostLiveRoomReferenceEvent,
-      now: _captureNow,
-    ).copyWith(
-      activeStepIndex: 1,
-      status: EventSuccessPlanStatus.live,
-      frozenAt: _captureNow,
-      layoutId: _hostLiveRoomReferenceLayout.layoutId,
-    );
-
-final _hostLiveRoomRoster = EventParticipationRoster(
-  bookedIds: [for (final profile in _hostLiveReferenceProfiles) profile.uid],
-  checkedInIds: [
-    for (final profile in _hostLiveReferenceProfiles.take(20)) profile.uid,
-  ],
-  waitlistedIds: const [],
-  checkedInAtByUid: {
-    for (final profile in _hostLiveReferenceProfiles.take(20))
-      profile.uid: _hostLiveRoomReferenceEvent.startTime,
-  },
-);
-
-final _hostProfileIds = [
-  for (final participation in _hostParticipations) participation.uid,
-];
-
-final _hostProfileRows = <String, (String, String?)>{
-  for (final profile in _hostGuestProfiles)
-    profile.uid: (profile.name, profile.primaryPhotoThumbnailUrl),
-};
-
-final _hostAttendeeIds = [
-  for (final participation in _hostParticipations)
-    if (participation.status != EventParticipationStatus.waitlisted)
-      participation.uid,
-];
-
-final _hostGuestProfiles = captureFixtures.rosterProfiles(
-  count: (_hostEvent.bookedCount ?? 0) + (_hostEvent.waitlistedCount ?? 0),
-);
-
-final _hostLiveReferenceEvent = _hostEvent.copyWith(
-  startTime: DateTime(2026, 6, 9, 20),
-  endTime: DateTime(2026, 6, 9, 22),
-  meetingPoint: 'The Salt Air Bar',
-  meetingLocation: const EventMeetingLocation(
-    name: 'The Salt Air Bar',
-    address: 'Bandra West, Mumbai',
-    latitude: 19.0607,
-    longitude: 72.8362,
-  ),
-  startingPointLat: 19.0607,
-  startingPointLng: 72.8362,
-  locationDetails: 'The Salt Air Bar',
-  eventFormat: const EventFormatSnapshot(
-    activityKind: ActivityKind.pubQuiz,
-    interactionModel: EventInteractionModel.hostLedProgram,
-    customActivityLabel: 'trivia night',
-    defaultPlaybookId: 'host_led_social',
-  ),
-  distanceKm: 0,
-  bookedCount: 24,
-  checkedInCount: 18,
-  waitlistedCount: 0,
-  capacityLimit: 30,
-);
-
-final _hostLiveReferenceProfiles = captureFixtures.rosterProfiles(count: 24);
-
-const _hostLiveRoomAssignmentUnitIds = <String>[
-  'round-1',
-  'round-1',
-  'round-1',
-  'round-1',
-  'round-2',
-  'round-2',
-  'round-2',
-  'round-2',
-  'round-3',
-  'round-3',
-  'round-3',
-  'round-3',
-  'round-4',
-  'round-4',
-  'round-4',
-  'round-5',
-  'round-5',
-  'round-5',
-  'round-6',
-  'round-6',
-];
-
-const _hostLiveRoomUnconfirmedIndexes = <int>{0, 8, 15};
-
-final _hostParticipations = captureFixtures.participationsForProfiles(
-  event: _hostEvent,
-  profiles: _hostGuestProfiles,
-  attendedCount:
-      _hostEvent.checkedInCount ?? salesDemoHostScenario.defaultCheckedInCount,
-  waitlistedCount:
-      _hostEvent.waitlistedCount ??
-      salesDemoHostScenario.defaultWaitlistedCount,
-  createdAt: DateTime(2026, 5, 28, 10),
-);
-
-final _hostWaitlistedIds = [
-  for (final participation in _hostParticipations)
-    if (participation.status == EventParticipationStatus.waitlisted)
-      participation.uid,
-];
