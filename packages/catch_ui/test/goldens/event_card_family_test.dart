@@ -74,4 +74,139 @@ void main() {
       ),
     );
   });
+
+  testWidgets('cover: the title on the format colour, with badges and price', (
+    tester,
+  ) async {
+    await matchCatchGolden(
+      tester,
+      'event_card_cover',
+      size: const Size(390, 820),
+      builder: (context) => CatchRoot(
+        theme: _themeOf(context),
+        size: CatchWindowSize.compact,
+        child: const Padding(
+          padding: EdgeInsets.all(CatchSpacing.s5),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: CatchSpacing.s5,
+            children: [
+              CatchEventCard(
+                variant: CatchEventCardVariant.cover,
+                format: CatchFormat.dinner,
+                formatLabel: 'Supper club',
+                when: 'Sat 8:00 PM',
+                flag: 'Sold out',
+                title: 'Long Table Supper',
+                place: 'The Pantry, Kala Ghoda',
+                price: '₹1,200',
+                people: _people,
+                peopleTotal: 18,
+                status: CatchEventCardStatus.soldOut,
+              ),
+              CatchEventCard(
+                variant: CatchEventCardVariant.cover,
+                format: CatchFormat.run,
+                formatLabel: 'Social run',
+                when: 'Sun 6:30 AM',
+                title: 'Salt Air Social Run',
+                place: 'Carter Road promenade',
+                price: 'Free',
+                status: CatchEventCardStatus.past,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  });
+
+  testWidgets('compact: square covers side by side, as in a rail', (
+    tester,
+  ) async {
+    await matchCatchGolden(
+      tester,
+      'event_card_compact',
+      size: const Size(390, 420),
+      builder: (context) => CatchRoot(
+        theme: _themeOf(context),
+        size: CatchWindowSize.compact,
+        child: const Padding(
+          padding: EdgeInsets.all(CatchSpacing.s5),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: CatchSpacing.s3,
+            children: [
+              Expanded(
+                child: CatchEventCard(
+                  variant: CatchEventCardVariant.compact,
+                  format: CatchFormat.games,
+                  formatLabel: 'Trivia',
+                  when: 'Tue 7:30 PM',
+                  title: 'Tuesday Trivia Night',
+                  place: 'Harbour Room',
+                  price: '₹500',
+                  people: _people,
+                  peopleTotal: 26,
+                ),
+              ),
+              Expanded(
+                child: CatchEventCard(
+                  variant: CatchEventCardVariant.compact,
+                  format: CatchFormat.courts,
+                  formatLabel: 'Pickleball',
+                  when: 'Sat 7:00 AM',
+                  flag: 'Live now',
+                  title: 'Pickleball Ladder',
+                  place: 'Khar Gymkhana courts',
+                  price: '₹400',
+                  status: CatchEventCardStatus.live,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  });
+
+  testWidgets('external: an outside event that links out', (tester) async {
+    await matchCatchGolden(
+      tester,
+      'event_card_external',
+      size: const Size(390, 420),
+      builder: (context) => CatchRoot(
+        theme: _themeOf(context),
+        size: CatchWindowSize.compact,
+        child: const Padding(
+          padding: EdgeInsets.all(CatchSpacing.s5),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: CatchSpacing.s5,
+            children: [
+              CatchEventCard(
+                variant: CatchEventCardVariant.external,
+                format: CatchFormat.nightsOut,
+                formatLabel: 'Comedy',
+                source: 'On Townhall',
+                title: 'Open Mic at the Lantern',
+                when: 'Fri 9:00 PM',
+                place: 'Lantern Hall, Bandra',
+                linkLabel: 'Tickets',
+              ),
+              CatchEventCard(
+                variant: CatchEventCardVariant.external,
+                format: CatchFormat.run,
+                formatLabel: 'Social run',
+                title:
+                    'Sea Link Sunrise Run, a long title that wraps to two lines',
+                when: 'Sun 5:45 AM',
+                linkLabel: 'Tickets',
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  });
 }
