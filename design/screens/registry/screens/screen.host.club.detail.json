@@ -86,7 +86,7 @@
       "id": "repo.club-detail-tests",
       "kind": "repo",
       "status": "available",
-      "path": "test/explore/explore_widgets_test.dart",
+      "path": "test/pages/organizer/organizer_detail_screen_test.dart",
       "notes": "Club detail widget tests cover the host view as a public club profile, membership dock suppression, public-host identity copy, and hosted schedule badge behavior."
     },
     {
@@ -205,7 +205,7 @@
       "source": "HostOrganizerDetailScreenState maps loading plus initialOrganizer to public-preview content so host navigation keeps credible club content while live data loads.",
       "tests": [
         "test/organizers/organizers_controllers_test.dart",
-        "test/explore/explore_widgets_test.dart"
+        "test/pages/organizer/organizer_detail_screen_test.dart"
       ],
       "nextAction": "Decide whether this fallback needs a visible refreshing indicator before pixel comparison.",
       "previewIds": [
@@ -222,7 +222,7 @@
       "source": "HostOrganizerDetailScreenState maps load failures to HostOrganizerDetailError with HostOrganizerDetailRetryIntent.reloadDetail before OrganizerDetailScreen renders CatchLocalizedErrorState with AppErrorContext.club and executes the typed retry target.",
       "tests": [
         "test/organizers/organizers_controllers_test.dart",
-        "test/explore/explore_widgets_test.dart"
+        "test/pages/organizer/organizer_detail_screen_test.dart"
       ],
       "nextAction": "Keep generic and offline error copy aligned with the shared CatchErrorState policy.",
       "previewIds": [
@@ -239,7 +239,7 @@
       "source": "HostOrganizerDetailScreenState maps AsyncData(null) to Club not found copy with groups icon.",
       "tests": [
         "test/organizers/organizers_controllers_test.dart",
-        "test/explore/explore_widgets_test.dart"
+        "test/pages/organizer/organizer_detail_screen_test.dart"
       ],
       "nextAction": "Decide whether missing/deleted host clubs should use host-specific access copy.",
       "previewIds": [
@@ -255,7 +255,7 @@
       "status": "captured",
       "source": "Host app role plus hosted club renders the shared public club profile shell, public host identity copy, share affordance, no host tools panel, and no consumer membership dock.",
       "tests": [
-        "test/explore/explore_widgets_test.dart"
+        "test/pages/organizer/organizer_detail_screen_test.dart"
       ],
       "nextAction": "Host Club Detail owner/public view now has a manifest-registered design reference and deterministic capture using the Claude-aligned fixture. The 2026-06-25 passes improved advisory comparison to 17.87% mismatch / 19.52 meanDelta, then the hero-edge mask calibration moved the registered comparison within threshold at 15.82% mismatch / 15.22 meanDelta. Continue only state-specific hosted schedule/share/contact/review references if design requires them.",
       "previewIds": [
@@ -271,7 +271,7 @@
       "status": "captured",
       "source": "OrganizerEventsSection draws the same Coming up rows in the host app; host route taps open hostAppEventDetailScreen through eventRouteTarget. The old HOSTED badge went with the schedule redraw.",
       "tests": [
-        "test/explore/explore_widgets_test.dart"
+        "test/organizers/organizers_flow_test.dart"
       ],
       "nextAction": "Add additional schedule-row captures only if long titles, live/past states, or event tap routing become visually distinct.",
       "previewIds": [
@@ -314,7 +314,7 @@
       "source": "HostOrganizerDetailScreenState passes showFollowActions=false for host public-preview content, so the page shows no Follow in the host shell.",
       "tests": [
         "test/organizers/organizers_controllers_test.dart",
-        "test/explore/explore_widgets_test.dart"
+        "test/pages/organizer/organizer_detail_screen_test.dart"
       ],
       "nextAction": "Keep provider-backed OrganizerMembershipDock consumer-only unless a host/member dock contract is explicitly designed.",
       "previewIds": [
@@ -398,7 +398,7 @@
       "status": "captured",
       "source": "The CatchTopBar Share action and the Share button beside Follow open the organiser share card.",
       "tests": [
-        "test/explore/explore_widgets_test.dart"
+        "test/pages/organizer/organizer_detail_screen_test.dart"
       ],
       "nextAction": "OrganizerDetailScreen now supplies the share callback and owns the ExternalShareController side effect; mask platform-specific share icon differences during pixel comparison.",
       "previewIds": [

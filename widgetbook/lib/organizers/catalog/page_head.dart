@@ -1,3 +1,4 @@
+import 'package:catch_dating_app/contexts/events/domain/event_extensions.dart';
 import 'package:catch_dating_app/pages/organizer/organizer_detail_screen_state.dart';
 import 'package:catch_dating_app/pages/organizer/widgets/organizer_identity_section.dart';
 import 'package:catch_dating_app/pages/organizer/widgets/organizer_rail_section.dart';
@@ -44,12 +45,16 @@ Widget organizerPageCoverStates(BuildContext context) {
     children: [
       WidgetbookPageStateCard(
         label: 'photo cover',
-        child: OrganizerPageCover(organizer: widgetbookOrganizerOrganizer),
+        child: OrganizerPageCover(
+          organizer: widgetbookOrganizerOrganizer,
+          bleed: false,
+        ),
       ),
       WidgetbookPageStateCard(
         label: 'format colour, no photo',
         child: OrganizerPageCover(
           organizer: widgetbookOrganizerMinimalOrganizer,
+          bleed: false,
         ),
       ),
     ],
