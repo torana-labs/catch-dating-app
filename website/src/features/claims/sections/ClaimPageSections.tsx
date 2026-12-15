@@ -10,6 +10,7 @@ import type {ClaimUrlState} from "../claimRouting";
 import {claimWhileYouWaitItems} from "../claimModel";
 import type {ClaimFlowController} from "../useClaimFlowController";
 import {ClaimHead, ClaimPageCard} from "./ClaimParts";
+import {brand} from "../../../content/brand";
 
 interface StatusAction {
   href: string;
@@ -177,8 +178,8 @@ export function ClaimUrlStateSection({
           {href: "/claim/", label: websiteCopy["claimpagesections_0082"]},
         ]}
         body={requestId ?
-          `Request ${requestId} is pending. Catch will verify ownership before attaching host tools.` :
-          "Catch will verify ownership before attaching host tools, review responses, event publishing, or analytics."}
+          `Request ${requestId} is pending. ${brand.name} will verify ownership before attaching host tools.` :
+          `${brand.name} will verify ownership before attaching host tools, review responses, event publishing, or analytics.`}
         items={claimWhileYouWaitItems(listing)}
         kicker={websiteCopy["claimpagesections_0045"]}
         title={listing ? `${listing.name} is already in owner review.` : "This claim is in owner review."}

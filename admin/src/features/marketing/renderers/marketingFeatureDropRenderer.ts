@@ -1,3 +1,4 @@
+import {brand} from "@catch/brand";
 export type MarketingFeatureDropAudience = "members" | "hosts";
 export type MarketingFeatureDropRegister = "dark" | "light" | "system";
 export type MarketingFeatureDropAccent =
@@ -91,26 +92,26 @@ const memberDefaults: MarketingFeatureDropConfig = {
   coverMeta: "EST. BANDRA · 2026",
   monthLabel: "JUN 2026",
   coverHeadline: "Four things you won’t find in a swipe app.",
-  coverBody: "A short tour of what actually makes Catch different — no swiping required.",
-  outroLine: "Update Catch to try them.",
+  coverBody: `A short tour of what actually makes ${brand.name} different — no swiping required.`,
+  outroLine: `Update ${brand.name} to try them.`,
   outroMeta: "OUT NOW · iOS & ANDROID",
   showWordmark: true,
   features: [
     {
       id: "why-click",
       title: "Why you\nmight click",
-      body: "Catch tells you why someone is in your orbit — the runs you both show up to, the clubs you share, the rhythm you keep. Not a vague 95%. The actual places your paths cross.",
+      body: `${brand.name} tells you why someone is in your orbit — the runs you both show up to, the clubs you share, the rhythm you keep. Not a vague 95%. The actual places your paths cross.`,
       captureId: "match-chat-context",
     },
     {
       id: "activity-colour",
       title: "Colour =\nthe activity",
-      body: "The app is black and white on purpose. The only colour is meaning: coral is a run, teal a padel match, plum a yoga class. You learn to read Catch by hue.",
+      body: `The app is black and white on purpose. The only colour is meaning: coral is a run, teal a padel match, plum a yoga class. You learn to read ${brand.name} by hue.`,
       captureId: "member-event-discovery",
     },
     {
       id: "catch-window",
-      title: "The Catch\nwindow",
+      title: `The ${brand.name}\nwindow`,
       body: "After an event, a 24-hour window opens with the people you actually met. You choose who to catch before it closes. No endless feed — a real moment, then it’s gone.",
       captureId: "post-run-catch-window",
     },
@@ -132,7 +133,7 @@ const hostDefaults: MarketingFeatureDropConfig = {
   monthLabel: "JUN 2026",
   coverHeadline: "Four ways to run a room you couldn’t before.",
   coverBody: "A short tour of the controls hosts can use before, during, and after an event.",
-  outroLine: "Update Catch Hosts to try them.",
+  outroLine: `Update ${brand.stores.hostAppName} to try them.`,
   outroMeta: "OUT NOW · iOS & ANDROID",
   showWordmark: true,
   features: [
@@ -145,7 +146,7 @@ const hostDefaults: MarketingFeatureDropConfig = {
     {
       id: "guided-flow",
       title: "Guided\nrotations",
-      body: "Choose the live guide before the night starts. Catch keeps the operational flow visible so hosts are not improvising from a spreadsheet.",
+      body: `Choose the live guide before the night starts. ${brand.name} keeps the operational flow visible so hosts are not improvising from a spreadsheet.`,
       captureId: "host-create-guide",
     },
     {
@@ -607,8 +608,8 @@ function drawWordmark(
   ctx.scale(0.78, 1);
   ctx.font = canvasFont(700, size, headlineFontFamily);
   ctx.fillStyle = palette.ink;
-  ctx.fillText("Catch", 0, 0);
-  const width = ctx.measureText("Catch").width;
+  ctx.fillText(brand.name, 0, 0);
+  const width = ctx.measureText(brand.name).width;
   ctx.fillStyle = palette.accent;
   ctx.fillText(dot, width + (dot === "_" ? 16 : 0), 0);
   ctx.restore();

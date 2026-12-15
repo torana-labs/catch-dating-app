@@ -1,3 +1,4 @@
+import {brand} from "@catch/brand";
 import {
   CatchButton,
   CatchChoiceTile,
@@ -57,7 +58,7 @@ export function TeamSettingsWorkspace({
         <CatchGap size="related">
           <CatchLegacyText as="h2" variant="sectionTitle">Invite someone</CatchLegacyText>
           <CatchField
-            helperText="Their Catch user id. They sign in with their own phone."
+            helperText={`Their ${brand.name} user id. They sign in with their own phone.`}
             onChanged={setInviteUid}
             recipe="input"
             title="User id"

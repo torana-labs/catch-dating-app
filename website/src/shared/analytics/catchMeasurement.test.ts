@@ -82,7 +82,7 @@ describe("Catch acquisition boundary", () => {
     {...context(), campaign: {utm_campaign: "launch_2026", utm_source: "private_name", utm_content: "private@example.test",
       utm_term: "singles", gclid: "private-click-id", page_location: "https://private.test?email=secret"}})!;
     expect(event.parameters).toEqual({contract_version: 1, page_path: "/host/", page_location: `${brand.web.origin}/host/`,
-      page_title: "Catch", page_name: "host", audience: "organizer", utm_campaign: "launch_2026",
+      page_title: brand.name, page_name: "host", audience: "organizer", utm_campaign: "launch_2026",
       event_id: id(), form: "host_application"});
     expect(JSON.stringify(event)).not.toMatch(/private|singles|Person/u);
     expect(safeAcquisitionEvent({...lead, eventId: "host_lead_Person"}, context())).toBeNull();

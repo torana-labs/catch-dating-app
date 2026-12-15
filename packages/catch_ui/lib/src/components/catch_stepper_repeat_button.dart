@@ -14,7 +14,7 @@ class CatchStepperRepeatButton extends StatefulWidget {
     CatchFieldTokens.stepperHitExtent,
   ).minHeight;
 
-  /// Keep the same visual text-to-circle gap as the hit target grows.
+  /// Keep the same visual text-to-button gap as the hit target grows.
   static double get layoutGap =>
       CatchFieldTokens.stepperGap -
       (hitExtent - CatchFieldTokens.stepperVisualExtent) / 2;
@@ -137,7 +137,7 @@ class _CatchStepperRepeatButtonState extends State<CatchStepperRepeatButton> {
         key: ValueKey('catch-field-stepper-${widget.semanticLabel}-visual'),
         decoration: BoxDecoration(
           color: t.surface,
-          shape: BoxShape.circle,
+          borderRadius: BorderRadius.circular(CatchRadius.button),
           border: border.all,
         ),
         child: SizedBox.square(
@@ -195,7 +195,7 @@ class _CatchStepperRepeatButtonState extends State<CatchStepperRepeatButton> {
                   states: _showFocusHighlight
                       ? const {WidgetState.focused}
                       : const {},
-                  borderRadius: BorderRadius.circular(CatchRadius.pill),
+                  borderRadius: BorderRadius.circular(CatchRadius.button),
                   child: SizedBox.square(
                     dimension: CatchStepperRepeatButton.hitExtent,
                     child: Align(

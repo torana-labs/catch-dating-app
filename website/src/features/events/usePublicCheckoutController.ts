@@ -39,6 +39,7 @@ import {
 } from "./checkoutPlaces";
 import {catchPhoneE164} from "@catch/web-ui/phone";
 import {activePhoneCountry} from "@content/markets";
+import {brand} from "../../content/brand";
 
 type Attempt = Extract<Command, { action: "prepare" }>;
 type Phase = "loading" | "phone" | "otp" | "ready" | "unavailable";
@@ -416,7 +417,7 @@ export function usePublicCheckoutController(
       checkout.current = new AbortController();
       const callback = await openRazorpayCheckout(
         ready.checkout!,
-        "Catch",
+        brand.name,
         checkout.current.signal,
       );
       if (!current(epoch)) return;

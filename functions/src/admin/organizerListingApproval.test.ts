@@ -22,6 +22,7 @@ import type {OrganizerIntakeReviewDecisionDocument} from
 import {schemaErrorMessages} from "../shared/generated/schemaValidationRuntime";
 import {discoveryFormatsForText} from "../domain/discovery/discoveryFormats";
 import {contractValidator} from "../shared/contractTestValidators";
+import {BRAND} from "../shared/generated/brand";
 
 const validateAdminApproveOrganizerListingCallableResponse =
   contractValidator<AdminApproveOrganizerListingCallableResponse>(
@@ -297,7 +298,7 @@ test("an organizer's own submission is outside the programme: no pause, no forma
   const h = await harness({submittedBy: {role: "organizer", uid: "organizer-1", partnerId: null}});
   h.db.write("listingProgramSettings/platform", PAUSED);
   const {formats: _formats, ...payload} = h.payload(); // eslint-disable-line @typescript-eslint/no-unused-vars
-  await assert.rejects(h.call({...payload, cohortId: "pilot-indore-1"}), /only for a listing Catch sourced/);
+  await assert.rejects(h.call({...payload, cohortId: "pilot-indore-1"}), new RegExp(`only for a listing ${BRAND.name} sourced`));
   const response = await h.call(payload);
   const organizer = h.db.read(`organizers/${response.organizerId}`)!;
   assert.deepEqual([organizer.listingProgram, organizer.publicCategoryLabel], [undefined, null]);

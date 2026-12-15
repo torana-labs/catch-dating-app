@@ -10,6 +10,7 @@ import {validateCallableWithAjv} from "../shared/validation";
 import {checkRateLimit as defaultCheckRateLimit} from "../shared/rateLimit";
 import {requireAdminRole} from "../platform/adminAuth";
 import {decisionIdForPolicyGap} from "./organizerPolicyGap";
+import {BRAND} from "../shared/generated/brand";
 
 // The Supply Intake capabilities that stay off until the owner records a
 // decision, what each would let Catch do, and where it is switched on. A
@@ -43,7 +44,7 @@ interface PackagedPolicies {
 const policyText: Record<string, {label: string; enables: string; configPath: string}> = {
   on_demand_page_fetch_policy: {
     label: "Read the pages a nomination names",
-    enables: "When someone nominates an organizer, Catch fetches the public pages they gave (a Luma calendar, an " +
+    enables: `When someone nominates an organizer, ${BRAND.name} fetches the public pages they gave (a Luma calendar, an ` +
       "Instagram profile) to build the listing and find upcoming events. Without it a nominated listing has no " +
       "events and every link is left for research.",
     configPath: "operations/src/workflows/supply-intake/config/acquisition_policy.json (pageFetch)",
@@ -55,7 +56,7 @@ const policyText: Record<string, {label: string; enables: string; configPath: st
   },
   batch_web_search_policy: {
     label: "Find organizers' own pages through web search",
-    enables: "When a nomination gives only an Instagram, Linktree or Beacons link, Catch searches the handle once " +
+    enables: `When a nomination gives only an Instagram, Linktree or Beacons link, ${BRAND.name} searches the handle once ` +
       "(SerpApi, at most 240 searches a month) and reads the calendar pages that name it. Listings found this way " +
       "always wait for a person to approve them.",
     configPath: "operations/src/workflows/supply-intake/config/acquisition_policy.json (webSearch)",

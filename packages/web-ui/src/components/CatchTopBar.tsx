@@ -127,7 +127,7 @@ export function CatchTopBar({variant = "tool", title, kicker, back, action, acti
       <header className={styles.bar} data-variant="site">
         <span className={styles.siteRow}>
           <span className={styles.site}>
-            <CatchWordmark href={homeHref ?? "/"} subBrand={subBrand}>{title ?? "Catch"}</CatchWordmark>
+            <CatchWordmark href={homeHref ?? "/"} subBrand={subBrand}>{title}</CatchWordmark>
             {links && links.length > 0 ? (
               <nav aria-label={linksLabel} className={styles.links}>
                 {links.map((link) => link.menu != null

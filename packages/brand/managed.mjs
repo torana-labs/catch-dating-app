@@ -43,7 +43,9 @@ export function rewriteText(text, changes) {
     .filter(([from], index, all) => all.findIndex(([other]) => other === from) === index)
     .sort(([a], [b]) => b.length - a.length);
   const byValue = new Map(variants);
-  const pattern = new RegExp(`(?<![\\w-])(?:${variants.map(([from]) => escape(from)).join("|")})(?![\\w-])`, "gu");
+  // A trailing hyphen still ends the name ("Catch-generated"); a leading one
+  // belongs to an identifier or header ("X-Catch-Id") and is left alone.
+  const pattern = new RegExp(`(?<![\\w-])(?:${variants.map(([from]) => escape(from)).join("|")})(?!\\w)`, "gu");
   return text.replace(pattern, (match) => byValue.get(match));
 }
 

@@ -1,3 +1,4 @@
+import {brand} from "@catch/brand";
 import {
   CatchButton,
   CatchCheckboxInput,
@@ -251,7 +252,7 @@ function CollectionSheet({model, record, evidence, hasMoreEvidence, moreEvidence
       onUseLatest={() => setRevision(quote.revision)} saveLabel={model.isSaving ? "Saving" : "Record payment"}
       onSave={ready && !model.isSaving ? () => void submit() : null}>
       <CatchLegacyText as="p" variant="bodyM">
-        Exactly {moneyLabel(terms.amountMinor, terms.currency)}, received outside Catch. This doesn't charge anything, confirm it with a provider or count guest bookings.
+        Exactly {moneyLabel(terms.amountMinor, terms.currency)}, received outside {brand.name}. This doesn't charge anything, confirm it with a provider or count guest bookings.
       </CatchLegacyText>
       <CatchField recipe="input" title="Received on" keyboardType="datetime" value={receivedAt} onChanged={setReceivedAt} />
       <CatchField recipe="select" title="How" value={method} values={keysOf(settlementMethodLabels)}

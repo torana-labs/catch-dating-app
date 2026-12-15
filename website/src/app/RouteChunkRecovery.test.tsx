@@ -1,3 +1,4 @@
+import {brand} from "@catch/brand";
 import {CatchField} from "@catch/web-ui";
 import {act, cleanup, fireEvent, render, screen, waitFor} from "@testing-library/react";
 import {Component, Suspense, useEffect, useState, type ReactNode} from "react";
@@ -50,7 +51,7 @@ describe("route chunk recovery", () => {
     fireEvent.click(await screen.findByRole("button", {name: "Try again"}));
     await screen.findByText("This page is still unavailable. Please try again later.");
     expect(screen.queryByRole("button", {name: "Try again"})).toBeNull();
-    expect(screen.getByRole("button", {name: "Return to Outmore"})).not.toBeNull();
+    expect(screen.getByRole("button", {name: `Return to ${brand.name}`})).not.toBeNull();
     expect(load).toHaveBeenCalledTimes(1);
     expect(recover).toHaveBeenCalledTimes(1);
   });
@@ -61,7 +62,7 @@ describe("route chunk recovery", () => {
       () => Promise.reject(new Error("offline")), recover);
     harness(<Page />, true);
     const retry = await screen.findByRole("button", {name: "Try again"});
-    const home = screen.getByRole("button", {name: "Return to Outmore"});
+    const home = screen.getByRole("button", {name: `Return to ${brand.name}`});
     expect((retry as HTMLButtonElement).disabled).toBe(true);
     expect((home as HTMLButtonElement).disabled).toBe(true);
     fireEvent.click(retry);
@@ -112,7 +113,7 @@ describe("route chunk recovery", () => {
     await screen.findByText("Existing runtime error policy");
     expect(screen.queryByRole("alert")).toBeNull();
     expect(screen.queryByRole("button", {name: "Try again"})).toBeNull();
-    expect(screen.queryByRole("button", {name: "Return to Outmore"})).toBeNull();
+    expect(screen.queryByRole("button", {name: `Return to ${brand.name}`})).toBeNull();
     await act(async () => undefined);
     expect(recover).not.toHaveBeenCalled();
     expect(mounted).toHaveBeenCalledTimes(1);

@@ -1,3 +1,4 @@
+import {brand} from "@catch/brand";
 import {
   CatchBadge,
   type CatchBadgeTone,
@@ -42,7 +43,7 @@ type Role = "associate" | "partner";
 type Channel = "whatsapp" | "instagram";
 
 const checklistItems: Array<[string, string]> = [
-  ["requiredInputsReviewed", "I have read what this lets Catch do and its limits"],
+  ["requiredInputsReviewed", `I have read what this lets ${brand.name} do and its limits`],
   ["costAndSafetyReviewed", "The cost and safety limits are acceptable"],
   ["implementationOwnerReviewed", "An engineer will switch it on in a reviewed change"],
   ["behaviorStillDisabledAcknowledged", "Nothing turns on until that change ships"],
@@ -127,7 +128,7 @@ function PauseDialog({model, onClose}: {model: IntakeListingProgramModel; onClos
       onClose={onClose}
       title={pausing ? "Pause programmatic listings" : "Resume programmatic listings"}
       message={pausing ?
-        "Nominations are refused, and so is approving any listing Catch sourced (a nomination or discovery). Pages already live stay up. Organizers' own submissions are unaffected." :
+        `Nominations are refused, and so is approving any listing ${brand.name} sourced (a nomination or discovery). Pages already live stay up. Organizers' own submissions are unaffected.` :
         "Nominations and their approvals work again. Only the owner can resume."}
       confirm={{label: pausing ? "Pause" : "Resume", onPressed: ready ? () => void flip() : null}}
       cancel={{label: "Cancel", onPressed: onClose}}
@@ -145,8 +146,8 @@ function ListingProgramSection({model, onFlip}: {model: IntakeListingProgramMode
   return (
     <CatchSection title="Programmatic listings" container="tile" note={note}>
       {program ? <CatchIndexRow title={program.paused ? "Paused" : "Running"} titleVariant="bodyM"
-        subtitle={program.paused ? `Nominations and approvals of listings Catch sourced are refused.${program.reason ? ` Reason: ${program.reason}` : ""}` :
-          `Nominations and approvals of listings Catch sourced go through. Approvals suggest the ${program.defaultCohortId} cohort.`}
+        subtitle={program.paused ? `Nominations and approvals of listings ${brand.name} sourced are refused.${program.reason ? ` Reason: ${program.reason}` : ""}` :
+          `Nominations and approvals of listings ${brand.name} sourced go through. Approvals suggest the ${program.defaultCohortId} cohort.`}
         footer={<CatchBadge recipe="status" tone={program.paused ? "danger" : "success"} label={program.paused ? "Paused" : "Running"} />}
         trailing={<CatchButton label={program.paused ? "Resume" : "Pause"} variant="secondary" size="sm" onPressed={onFlip} />} /> : null}
       <CatchIndexRow title="Live organizers without a format" titleVariant="bodyM"
@@ -188,7 +189,7 @@ function NominatorSheet({model, onClose}: {model: IntakeNominatorsModel; onClose
     <CatchSheet recipe="standard" open onClose={onClose} title="Add someone who can nominate" subtitle="Intake settings"
       footer={<CatchButton label={model.isSaving ? "Saving" : "Save"} onPressed={ready && !model.isSaving ? () => void submit() : null} />}>
       <CatchGap size="related">
-        <CatchField recipe="select" title="They message Catch on" value={channel}
+        <CatchField recipe="select" title={`They message ${brand.name} on`} value={channel}
           values={channels.map((entry) => entry.value)}
           itemLabelBuilder={(value) => channels.find((entry) => entry.value === value)?.label ?? value}
           onChanged={(value) => setChannel((value ?? "whatsapp") as Channel)} />
@@ -204,7 +205,7 @@ function NominatorSheet({model, onClose}: {model: IntakeNominatorsModel; onClose
         <CatchField recipe="select" title="City their nominations default to" value={city} values={cities.map((entry) => entry.value)}
           itemLabelBuilder={(value) => cities.find((entry) => entry.value === value)?.label ?? value}
           onChanged={(value) => setCity(value ?? "")} />
-        <CatchField recipe="input" title="Catch account id" maxLength={128} value={uid} onChanged={setUid}
+        <CatchField recipe="input" title={`${brand.name} account id`} maxLength={128} value={uid} onChanged={setUid}
           helperText="The staff or partner account their nominations are credited to." />
         {model.myUid ? <CatchButton label="Use my account" variant="secondary" size="sm"
           onPressed={() => setUid(model.myUid ?? "")} /> : null}

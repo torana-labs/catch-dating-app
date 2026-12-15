@@ -1,3 +1,4 @@
+import {brand} from "@catch/brand";
 import {httpsCallable} from "firebase/functions";
 import type {AdminListInboxItemsCallablePayload} from
   "../../../generated/contracts/adminListInboxItemsCallablePayload";
@@ -222,7 +223,7 @@ export async function sendLeadFollowUp(input: LeadFollowUpInput): Promise<CatchR
   if (item) {
     sampleUpdates.set(item.itemId, [...(sampleUpdates.get(item.itemId) ?? []), {stepId: `whatsapp-${input.clientRequestId}`,
       occurredAt: new Date().toISOString(), title: "Sent the follow-up on WhatsApp",
-      detail: "From Catch's number; replies land in Support", actorUid: "sample-owner", tone: "success"}]);
+      detail: `From ${brand.name}'s number; replies land in Support`, actorUid: "sample-owner", tone: "success"}]);
   }
   const operationId = `cwfollowup_${"0".repeat(64)}`;
   return {operationId, providerMessageId: "sample", deliveryStatus: "accepted", replayed: false,

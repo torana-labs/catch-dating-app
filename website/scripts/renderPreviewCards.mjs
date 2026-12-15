@@ -78,9 +78,9 @@ export function cardContent(card, meta = readJson(metaPath)) {
   const [before, after] = route.title.split(" | ");
   const headline = card.headline === "after" ? after : before;
   if (!headline) throw new Error(`Preview card ${card.id} expects "${card.route}" title to read "<before> | <after>".`);
-  const brand = card.mark === "host" ? "Catch Host" : "Catch";
+  const markName = card.mark === "host" ? brand.stores.hostAppName : brand.name;
   const chips = card.chips ? chipSources[card.chips]() : [];
-  return {headline, body: route[card.body], chips, alt: `${brand}: ${headline}`};
+  return {headline, body: route[card.body], chips, alt: `${markName}: ${headline}`};
 }
 
 export function readTokens(css = readText(tokensPath)) {

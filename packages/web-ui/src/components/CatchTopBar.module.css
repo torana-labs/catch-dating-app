@@ -120,7 +120,7 @@
   height: 40px;
   padding: 0;
   border: var(--catch-stroke-hairline) solid var(--catch-theme-line2);
-  border-radius: var(--catch-radius-pill);
+  border-radius: var(--catch-radius-button);
   background: transparent;
   color: var(--catch-theme-ink);
   cursor: pointer;
@@ -304,7 +304,7 @@
   margin: 0;
   padding: 0;
   border: var(--catch-stroke-control) solid var(--catch-palette-ink);
-  border-radius: var(--catch-radius-pill);
+  border-radius: var(--catch-radius-button);
   background: var(--catch-palette-white);
   color: var(--catch-palette-ink);
   cursor: pointer;

@@ -110,7 +110,7 @@
 }
 
 .event-runtime .button {
-  border-radius: var(--catch-radius-pill);
+  border-radius: var(--catch-radius-button);
   min-height: 52px;
 }
 

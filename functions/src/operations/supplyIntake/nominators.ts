@@ -25,6 +25,7 @@ import {
 } from "../../platform/callables/callable";
 import {adminRoles} from "../../platform/callables/policies";
 import type {AdminContext} from "../../platform/adminAuth";
+import {BRAND} from "../../shared/generated/brand";
 
 // Who may nominate organizers by messaging Catch. Staff register a person's
 // WhatsApp number or Instagram username against their Catch account. The
@@ -174,7 +175,7 @@ async function adminSetSupplyNominatorWork(
   const market = data.defaultMarket === null ? null : intakeMarket(data.defaultMarket);
   const defaultMarket = market === "unassigned" ? null : market;
   if (data.defaultMarket !== null && defaultMarket === null) {
-    throw new HttpsError("invalid-argument", "The default city is not a market Catch knows.");
+    throw new HttpsError("invalid-argument", `The default city is not a market ${BRAND.name} knows.`);
   }
   const now = deps.now();
   return db.runTransaction(async (tx) => {

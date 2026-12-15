@@ -1,17 +1,19 @@
 #!/usr/bin/env node
 
-const defaultBaseUrl = "https://joinoutmore.com";
+import {brand} from "../src/content/brand.ts";
+
+const defaultBaseUrl = brand.web.origin;
 
 export const productionProbeContracts = [
   {
     path: "/",
-    title: "Outmore | Find something worth showing up for",
+    title: `${brand.name} | Find something worth showing up for`,
     canonicalPath: "/",
     markers: ["Discover runs, dinners, games"],
   },
   {
     path: "/explore/",
-    title: "Find events, clubs and communities | Outmore",
+    title: `Find events, clubs and communities | ${brand.name}`,
     canonicalPath: "/explore/",
     markers: ["Find runs, dinners, games and nights out in your city"],
   },
@@ -29,25 +31,25 @@ export const productionProbeContracts = [
   },
   {
     path: "/f/__catch_public_form_route_probe__/",
-    title: "Organizer form | Outmore",
+    title: `Organizer form | ${brand.name}`,
     canonicalPath: "/f/",
     markers: [],
   },
   {
     path: "/privacy/",
-    title: "Privacy policy | Outmore",
+    title: `Privacy policy | ${brand.name}`,
     canonicalPath: "/privacy/",
     markers: ["Privacy policy"],
   },
   {
     path: "/terms/",
-    title: "Terms of use | Outmore",
+    title: `Terms of use | ${brand.name}`,
     canonicalPath: "/terms/",
     markers: ["Terms of use"],
   },
   {
     path: "/help/",
-    title: "Help and safety | Outmore",
+    title: `Help and safety | ${brand.name}`,
     canonicalPath: "/help/",
     markers: ["Help and safety"],
   },

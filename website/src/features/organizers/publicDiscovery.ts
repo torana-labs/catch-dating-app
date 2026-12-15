@@ -15,6 +15,7 @@ import {eventDetailCopy} from "../../content/events";
 import {eventDetailPath} from "../events/eventDetailModel";
 import type {HostListing, HostListingCatchEvent, HostListingExternalEvent} from "./types";
 import type {MarketCityStatus} from "../../content/markets/types";
+import {brand} from "../../content/brand";
 
 export function buildPublicEventSummaries(
   listings: HostListing[],
@@ -206,7 +207,7 @@ export function eventActionCardForListing(
 
   return {
     id: eventAnchorId(event),
-    eyebrow: isFuture ? "Upcoming Catch event" : "Past Catch event",
+    eyebrow: isFuture ? `Upcoming ${brand.name} event` : `Past ${brand.name} event`,
     title: event.title,
     body: event.summary,
     activityToken: activity.token,

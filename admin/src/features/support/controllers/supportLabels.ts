@@ -1,3 +1,4 @@
+import {brand} from "@catch/brand";
 import type {
   SupportMessage,
   SupportReplyState,
@@ -40,7 +41,7 @@ export function supportMessageAuthor(message: Pick<SupportMessage,
   "direction" | "authorUid">, name: string): string {
   if (message.direction === "inbound") return name;
   if (message.direction === "note") return "Note for the team";
-  return message.authorUid === null ? "Catch, automatic" : "Reply";
+  return message.authorUid === null ? `${brand.name}, automatic` : "Reply";
 }
 
 /** What happened to a reply sent from Catch's WhatsApp number. */
@@ -71,22 +72,22 @@ export function supportReplyHelp(
 ): string {
   if (!state || state.mode === "record") {
     return state?.blockedReason === "switchedOff" ?
-      "Sending from Catch's WhatsApp number is off. Record a reply you " +
+      `Sending from ${brand.name}'s WhatsApp number is off. Record a reply you ` +
         "sent another way." :
       `Send it from ${channel}, then record it here.`;
   }
   switch (state.blockedReason) {
   case "stopped":
-    return "They sent STOP, so Catch can't message them on WhatsApp.";
+    return `They sent STOP, so ${brand.name} can't message them on WhatsApp.`;
   case "noInboundMessage":
-    return "WhatsApp only allows a reply after they message Catch.";
+    return `WhatsApp only allows a reply after they message ${brand.name}.`;
   case "windowClosed":
     return "WhatsApp only allows a reply within 24 hours of their last " +
-      "message. Catch can reply here once they write again.";
+      `message. ${brand.name} can reply here once they write again.`;
   default:
     return state.windowClosesAtMillis === null ?
-      "Sends from Catch's WhatsApp number." :
-      "Sends from Catch's WhatsApp number. You can reply until " +
+      `Sends from ${brand.name}'s WhatsApp number.` :
+      `Sends from ${brand.name}'s WhatsApp number. You can reply until ` +
         `${timeLabel(state.windowClosesAtMillis)}.`;
   }
 }

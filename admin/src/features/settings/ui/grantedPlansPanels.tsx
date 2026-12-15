@@ -1,3 +1,4 @@
+import {brand} from "@catch/brand";
 import {
   CatchButton,
   CatchField,
@@ -35,8 +36,8 @@ const sourceOptions: Array<{label: string; value: OrganizerEntitlementSource}> =
   {label: "Promotion", value: "promo"},
 ];
 const routeOptions: Array<{label: string; value: MessagingBudgetRoute}> = [
-  {label: "Catch SMS", value: "catchEventSms"},
-  {label: "Catch RCS", value: "catchEventRcs"},
+  {label: `${brand.name} SMS`, value: "catchEventSms"},
+  {label: `${brand.name} RCS`, value: "catchEventRcs"},
   {label: "Organizer WhatsApp", value: "organizerEventWhatsapp"},
 ];
 const purposeOptions: Array<{label: string; value: MessagingBudgetPurpose}> = [
@@ -154,7 +155,7 @@ function PlansEditor({controller, onDone}: {controller: OrganizerEntitlementCont
         {revoking || controller.pendingRevoke ? (
           <CatchSection title={revoking ? `Revoke ${revoking.skuLabel}` : "Finish a revocation"}>
             {controller.pendingRevoke ? (
-              <Warning>{`Catch did not confirm the revocation of ${controller.pendingRevoke.grantId}. Retrying sends the same request with operation ${controller.pendingRevoke.operationId}; load the ledger to check it.`}</Warning>
+              <Warning>{`${brand.name} did not confirm the revocation of ${controller.pendingRevoke.grantId}. Retrying sends the same request with operation ${controller.pendingRevoke.operationId}; load the ledger to check it.`}</Warning>
             ) : null}
             <CatchField maxLines={2} onChanged={controller.setRevokeReason} recipe="input" title="Why" value={controller.revokeReason} />
             {controller.revokeDisabledReason ? <Warning>{controller.revokeDisabledReason}</Warning> : null}
@@ -170,7 +171,7 @@ function PlansEditor({controller, onDone}: {controller: OrganizerEntitlementCont
         ) : null}
         <CatchSection title="Grant a plan">
           {controller.pendingGrant ? (
-            <Warning>{`Catch did not confirm the ${controller.pendingGrant.sku} grant for ${controller.pendingGrant.organizerId}. Retrying sends the same request with operation ${controller.pendingGrant.operationId}; the form can't change until it is confirmed.`}</Warning>
+            <Warning>{`${brand.name} did not confirm the ${controller.pendingGrant.sku} grant for ${controller.pendingGrant.organizerId}. Retrying sends the same request with operation ${controller.pendingGrant.operationId}; the form can't change until it is confirmed.`}</Warning>
           ) : null}
           <Select
             onChanged={(value) => controller.setGrantField("sku", value)}

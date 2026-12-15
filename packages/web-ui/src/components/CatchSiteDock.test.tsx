@@ -15,7 +15,7 @@ describe("CatchSiteDock", () => {
     expect(links[0].getAttribute("href")).toBe("#app");
   });
 
-  it("defaults the main pill to coral, and names the WhatsApp button, which opens a new tab", () => {
+  it("defaults the main button to coral, and names the WhatsApp button, which opens a new tab", () => {
     render(<CatchSiteDock label="Quick actions" primary={{label: "Book", href: "/book"}} whatsapp={{label: "Chat on WhatsApp", href: "https://wa.me/1"}} />);
     expect(screen.getByRole("link", {name: "Book"}).dataset.accent).toBe("coral");
     const chat = screen.getByRole("link", {name: "Chat on WhatsApp"});

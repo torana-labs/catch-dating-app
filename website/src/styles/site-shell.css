@@ -1,6 +1,6 @@
 /*
  * Site shell: buttons, brand, header, and navigation.
- * One button system (pill, ink/paper), one label role (tracked mono kicker),
+ * One button system (10px corners, ink/paper), one label role (tracked mono kicker),
  * one header that themes over light and dark hero surfaces.
  */
 
@@ -11,7 +11,7 @@
   justify-content: center;
   padding: 0 var(--catch-space-s6);
   border: var(--catch-stroke-hairline) solid transparent;
-  border-radius: var(--catch-radius-pill);
+  border-radius: var(--catch-radius-button);
   background: var(--website-accent);
   color: var(--website-bg);
   font-size: 15px;

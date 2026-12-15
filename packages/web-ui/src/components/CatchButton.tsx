@@ -13,7 +13,7 @@ import styles from "./CatchButton.module.css";
 export type CatchButtonVariant = "primary" | "secondary" | "ghost" | "quiet" | "accent" | "danger" | "light";
 /** Flutter `CatchButtonSize`, the D20 sizes: sm 32px, md 40px, lg 48px (the default). */
 export type CatchButtonSize = "sm" | "md" | "lg";
-/** Flutter `CatchButtonMode`, retiring: both draw the one pill (radius-button, D26). */
+/** Flutter `CatchButtonMode`, retiring: both draw the one 10px rectangle (radius-button). */
 export type CatchButtonMode = "pill" | "rounded";
 export type CatchButtonStatus = "idle" | "loading";
 /** The text recipe's label colour. */

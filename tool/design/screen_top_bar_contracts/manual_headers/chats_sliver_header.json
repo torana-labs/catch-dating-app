@@ -3,5 +3,5 @@
   "symbol": "ChatsBrowseHeader",
   "role": "screen",
   "owner": "CatchLegacyTopBar.primaryRail",
-  "reason": "The Host inbox is an index route under People, no longer a tab root; it keeps its legacy primary-rail top bar until its wave rewrites it."
+  "reason": "Consumer Chats keeps its legacy primary-rail top bar until its redesign wave rewrites it; the Host inbox moved to the Messages screen."
 }

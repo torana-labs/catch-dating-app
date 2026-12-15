@@ -27,6 +27,7 @@ import {organizerCommunicationPreferenceId} from
 import {seatIdentityAliasId, seatIdentityValueHash} from
   "./seatIdentityAuthority";
 import {withEventSeatLedgers} from "./seatAuthority/eventSeatLedgerTestSupport";
+import {BRAND} from "../shared/generated/brand";
 
 type FakeData = Record<string, unknown>;
 
@@ -603,7 +604,7 @@ test("host import cannot replace a Catch booking's roster facts", async () => {
   await assert.rejects(importEventAttendeesForHost({hostUid: "host-1",
     payload}, {firestore: () => firestore as never,
     checkRateLimit: async () => undefined, timestamp: () => now}),
-  /Catch booking needs separate review/u);
+  new RegExp(`${BRAND.name} booking needs separate review`, "u"));
   assert.equal(firestore.get(path)?.displayName, "Booked Guest");
   assert.equal(firestore.get(path)?.status, "registered");
   assert.equal(firestore.get(path)?.revenueAmountMinor, 50000);

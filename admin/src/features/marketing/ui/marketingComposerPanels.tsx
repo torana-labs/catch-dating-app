@@ -1,3 +1,4 @@
+import {brand} from "@catch/brand";
 import {
   CatchAdminCommandRow,
   CatchAdminCommandStack,
@@ -118,7 +119,7 @@ function MarketingActionBoundaryPanel({
         />
         <AdminStateRow
           label="Manual output"
-          value="PNG export and Instagram upload outside Catch"
+          value={`PNG export and Instagram upload outside ${brand.name}`}
         />
         <AdminStateRow
           label="Blocked here"
@@ -670,7 +671,7 @@ function MarketingComplianceStep({
         <ComplianceChecklist draftType={draftType} />
         <CheckboxField
           checked={rightsConfirmed}
-          label="I verified that every image and media asset in this draft has appropriate usage rights or is an approved Catch-owned capture."
+          label={`I verified that every image and media asset in this draft has appropriate usage rights or is an approved ${brand.name}-owned capture.`}
           onChange={onRightsConfirmedChange}
         />
       </AdminPanel>
@@ -755,7 +756,7 @@ function ComplianceChecklist({
   const checks = draftType === "event_highlights" ? [
     "Source verified",
     "Dates, venue, and price confirmed",
-    "No Catch-host implication",
+    `No ${brand.name}-host implication`,
     "No singles-only claim unless source says it",
     "Image rights cleared",
   ] : [

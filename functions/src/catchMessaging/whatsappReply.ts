@@ -34,6 +34,7 @@ import type {CatchWhatsappReplyOperationDocument as CatchReplyOperation}
   from "../shared/generated/catchWhatsappReplyOperationDocument";
 import {validateAdminSendCatchWhatsappReplyCallablePayload} from
   "../shared/generated/validators/adminSendCatchWhatsappReplyInput";
+import {BRAND} from "../shared/generated/brand";
 export interface CatchAuthUser {
   disabled: boolean;
   phoneNumber?: string;
@@ -67,7 +68,8 @@ export const validHash = (value: unknown): value is string =>
 
 export function assertCatchReplyEnabled(config: CatchReplyConfig): void {
   if (config.enabled !== true || config.atomicStopIngressReady !== true) {
-    throw new HttpsError("failed-precondition", "Catch replies are disabled.");
+    throw new HttpsError("failed-precondition", `${BRAND.name} replies are ` +
+      "disabled.");
   }
   if (!/^[0-9]{1,32}$/u.test(config.wabaId) ||
       !/^[0-9]{1,32}$/u.test(config.phoneNumberId) ||

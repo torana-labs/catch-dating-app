@@ -1552,7 +1552,7 @@ export function rehearsalSetupFromEvent(event: EventDocument): RehearsalSetup {
 
 function sampleSetup(): RehearsalSetup {
   return {
-    title: "Catch social mixer dress rehearsal",
+    title: `${BRAND.name} social mixer dress rehearsal`,
     locationName: "Practice venue",
     durationMinutes: 120,
     hostGoal: "Learn the whole Host flow before guests arrive.",

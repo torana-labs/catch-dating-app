@@ -1,6 +1,7 @@
 import {SALES_ACTION_SCHEMAS, SALES_READ_SCHEMAS} from
   "../admin/sales/schemas";
 import {ASSISTANT_ACTIONS, READ_ACTIONS} from "./actions";
+import {BRAND} from "../shared/generated/brand";
 
 const actionPaths = Object.fromEntries(ASSISTANT_ACTIONS.map((action) => {
   const read = READ_ACTIONS.includes(action as typeof READ_ACTIONS[number]);
@@ -34,7 +35,7 @@ const actionPaths = Object.fromEntries(ASSISTANT_ACTIONS.map((action) => {
 /** Public protocol shape; authorization still gates every business call. */
 export const SALES_ASSISTANT_OPENAPI = {
   openapi: "3.1.0",
-  info: {title: "Catch Sales Assistant API", version: "1.0.0",
+  info: {title: `${BRAND.name} Sales Assistant API`, version: "1.0.0",
     description: "Bounded sales actions for approved delegated assistants. " +
       "Client vendor connectivity requires separate verification. Client " +
       "Firebase ID tokens must be renewed before expiry. The employee token " +

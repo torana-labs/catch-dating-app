@@ -1,3 +1,4 @@
+import {brand} from "@catch/brand";
 import {cleanup, fireEvent, render, screen} from "@testing-library/react";
 import {afterEach, describe, expect, it, vi} from "vitest";
 import type {DiscoverySettingsController} from
@@ -40,10 +41,10 @@ describe("DiscoverySettingsWorkspace", () => {
     render(<DiscoverySettingsWorkspace currentUserUid="owner-1"
       settings={controller()} />);
     expect(screen.getByRole("switch",
-      {name: "Homepage organisers band: on catch"}).getAttribute("aria-checked"))
+      {name: `Homepage organisers band: on ${brand.name.toLowerCase()}`}).getAttribute("aria-checked"))
       .toBe("true");
     expect(screen.getByRole("switch",
-      {name: "Homepage organisers band: not on catch yet"})
+      {name: `Homepage organisers band: not on ${brand.name.toLowerCase()} yet`})
       .getAttribute("aria-checked")).toBe("false");
     // Four rules, two audiences, and the claim button.
     expect(screen.getAllByRole("switch")).toHaveLength(9);

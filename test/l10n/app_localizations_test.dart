@@ -16,9 +16,9 @@ void main() {
     );
   });
 
-  test('uses ICU plural rules for host unread counts', () {
-    expect(l10n.hostInboxUnreadCount(count: 0), 'Unread');
-    expect(l10n.hostInboxUnreadCount(count: 1), 'Unread · 1');
-    expect(l10n.hostInboxUnreadCount(count: 4), 'Unread · 4');
+  test('uses ICU plural rules for counts', () {
+    expect(l10n.coreCatchCountCopyEvents(count: 0), 'No events');
+    expect(l10n.coreCatchCountCopyEvents(count: 1), '1 event');
+    expect(l10n.coreCatchCountCopyEvents(count: 4), '4 events');
   });
 }

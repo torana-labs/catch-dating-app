@@ -21,7 +21,7 @@ export const AUTO_PUBLISH_MODE = "auto_publish_approved_organizers";
 // The receipt actor for events published under the policy rather than by a person.
 export const AUTO_PUBLISH_ACTOR = "supply-intake-auto-publish";
 
-// Outmore's public pages never frame an event as a way to find a partner, so
+// Our public pages never frame an event as a way to find a partner, so
 // an organizer's own copy that sells one that way waits for a person.
 // "Single" alone is ordinary English (a single ticket, single-origin), so
 // only the plural and phrases about single people count.

@@ -309,7 +309,7 @@ test("assigning and snoozing keep across source writes, are audited and join the
   const update = (data: Record<string, unknown>) => adminUpdateInboxItemHandler(h.request({itemId: "supply-req-1",
     assigneeUid: null, snoozedUntil: null, note: null, ...data}), h.deps);
   await update({action: "assign", assigneeUid: "karan"});
-  await assert.rejects(update({action: "assign", assigneeUid: "stranger"}), /Catch staff/);
+  await assert.rejects(update({action: "assign", assigneeUid: "stranger"}), new RegExp(`${BRAND.name} staff`));
   await assert.rejects(update({action: "snooze", snoozedUntil: "2026-10-30T00:00:00.000Z"}), /next 30 days/);
   const snoozed = await update({action: "snooze", snoozedUntil: "2026-11-02T12:00:00.000Z", note: "Waiting on Riya"});
   assert.equal(snoozed.item.status, "snoozed");

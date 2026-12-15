@@ -1,3 +1,4 @@
+import {brand} from "@catch/brand";
 import {
   AdminActionExecutionRecord,
   AdminOrganizerDetails,
@@ -500,7 +501,7 @@ export function sampleUserAnalyticsReport(
     scope: {userId},
     summaryCards: [
       metric("profileViews", "Profile views", 42, "count", "ready",
-        "Post-event profile views captured by Catch."),
+        `Post-event profile views captured by ${brand.name}.`),
       metric("caughtYou", "Caught you", 18, "count", "ready",
         "People who showed interest after an event."),
       metric("mutualCatches", "Mutual catches", 7, "count", "ready"),
@@ -1037,9 +1038,9 @@ function sampleOrganizer(config: {
       robots: config.indexStatus === "indexed" ?
         "index, follow" :
         "noindex, follow",
-      seoTitle: `${config.name} organizer profile | Catch`,
+      seoTitle: `${config.name} organizer profile | ${brand.name}`,
       seoDescription:
-        `Unclaimed Catch organizer profile for ${config.name} in ` +
+        `Unclaimed ${brand.name} organizer profile for ${config.name} in ` +
         `${config.cityName}.`,
     },
     provenance: {
