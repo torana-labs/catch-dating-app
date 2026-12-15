@@ -28475,5 +28475,7 @@
   "eventChatOpenUntil": "Open until {date}, then read-only",
   "@eventChatOpenUntil": {"description": "Event group conversation: kicker while the group is open and has a closing date; date is a weekday, day and month.", "x-audience": "consumer", "x-owner": "product", "x-surface": "chats.presentation.event_chat", "placeholders": {"date": {"type": "String"}}},
   "eventChatReplyQuote": "{name}: {text}",
-  "@eventChatReplyQuote": {"description": "Event group conversation: the quoted message a reply answers, with its author.", "x-audience": "consumer", "x-owner": "product", "x-surface": "chats.presentation.event_chat", "placeholders": {"name": {"type": "String"}, "text": {"type": "String"}}}
+  "@eventChatReplyQuote": {"description": "Event group conversation: the quoted message a reply answers, with its author.", "x-audience": "consumer", "x-owner": "product", "x-surface": "chats.presentation.event_chat", "placeholders": {"name": {"type": "String"}, "text": {"type": "String"}}},
+  "eventChatsEmptyTitle": "Your event conversations",
+  "@eventChatsEmptyTitle": {"description": "Chats tab: title of the empty event groups section, before the guest is in any event chat.", "x-audience": "consumer", "x-owner": "product", "x-surface": "chats.presentation.inbox"}
 }

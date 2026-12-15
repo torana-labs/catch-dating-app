@@ -354,35 +354,38 @@ class _EventChatScreenState extends ConsumerState<EventChatScreen>
       }
     });
     final l = context.l10n;
-    final menu = current == null
+    final memberActions = current == null
+        ? const <EventChatAction>[]
+        : _memberActions(current.access);
+    final menu = current == null || memberActions.isEmpty
         ? null
-        : CatchActionMenu<_EventChatMenuItem>(
+        : CatchActionMenu<EventChatAction>(
             key: const ValueKey<String>('event-chat-menu'),
             tooltip: l.eventChatMemberActions,
             enabled: !current.busy,
             items: [
-              CatchActionMenuItem(
-                value: const _EventChatMenuItem.profile(),
-                label: l.eventProfileMine,
-              ),
-              for (final action in _memberActions(current.access))
+              for (final action in memberActions)
                 CatchActionMenuItem(
-                  value: _EventChatMenuItem.access(action),
+                  value: action,
                   label: _accessActionLabel(l, current.access, action),
                 ),
             ],
-            onSelected: (item) {
-              final action = item.action;
-              if (action == null) {
-                context.pushNamed(
-                  Routes.eventProfileSharingScreen.name,
-                  pathParameters: {'eventId': widget.eventId},
-                  queryParameters: _routeQuery(context),
-                );
-              } else {
-                unawaited(_handleAccessAction(action, current.uid));
-              }
-            },
+            onSelected: (action) =>
+                unawaited(_handleAccessAction(action, current.uid)),
+          );
+    final profile = current == null
+        ? null
+        : CatchIconAction.toolbar(
+            key: const ValueKey<String>('event-chat-profile'),
+            tooltip: l.eventProfileMine,
+            icon: CatchIcons.person,
+            onPressed: current.busy
+                ? null
+                : () => context.pushNamed(
+                    Routes.eventProfileSharingScreen.name,
+                    pathParameters: {'eventId': widget.eventId},
+                    queryParameters: _routeQuery(context),
+                  ),
           );
     final manageActions = current == null
         ? const <EventChatAction>[]
@@ -498,6 +501,7 @@ class _EventChatScreenState extends ConsumerState<EventChatScreen>
                         ),
                       ),
                     ?people,
+                    ?profile,
                     ?manage,
                     ?menu,
                   ],
@@ -519,29 +523,12 @@ class _EventChatScreenState extends ConsumerState<EventChatScreen>
           title: title,
           kicker: kicker,
           back: const CatchTopBarBack(),
-          actions: [?people, ?manage, ?menu],
+          actions: [?people, ?profile, ?manage, ?menu],
         ),
         body: body,
       ),
     );
   }
-}
-
-/// One entry in the group chat's menu: the viewer's event profile, or a
-/// change to the room or to their membership.
-@immutable
-class _EventChatMenuItem {
-  const _EventChatMenuItem.profile() : action = null;
-  const _EventChatMenuItem.access(EventChatAction this.action);
-
-  final EventChatAction? action;
-
-  @override
-  bool operator ==(Object other) =>
-      other is _EventChatMenuItem && other.action == action;
-
-  @override
-  int get hashCode => action.hashCode;
 }
 
 /// The member's own moves: leave, and mute or unmute.

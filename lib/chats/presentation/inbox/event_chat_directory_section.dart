@@ -55,8 +55,15 @@ class EventChatDirectoryRowList extends StatelessWidget {
     return CatchSection(
       key: const ValueKey<String>('chats-event-groups'),
       title: l.chatsEventGroups,
-      empty: l.eventChatsEmptyBody,
       children: [
+        if (rooms.isEmpty)
+          CatchNotice.inline(
+            key: const ValueKey<String>('chats-event-groups-empty'),
+            tone: CatchNoticeTone.neutral,
+            icon: CatchIcons.people,
+            title: l.eventChatsEmptyTitle,
+            body: l.eventChatsEmptyBody,
+          ),
         for (final room in rooms)
           CatchIndexRow(
             key: ValueKey<String>('event-chat-${room.eventId}'),
