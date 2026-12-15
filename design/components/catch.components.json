@@ -18121,7 +18121,7 @@
         "EventDetailContent",
         "EventDetailsBody"
       ],
-      "summary": "Event Detail screen contract: the shared event page model (EventPageState) drawn in the website's section order (hero, intro with facts, your place, plan, where, good to know, who's going, organiser, reviews, more from them); empty sections disappear and the platform changes only the frame. The booking dock fills the screen's dock slot.",
+      "summary": "Event Detail screen contract: the shared event page model (EventPageState) drawn in the website's section order (hero, intro with facts, your place, plan, where, good to know, who's going, organiser, reviews, more from them); empty sections disappear and the platform changes only the frame. The consent-safe Cross Paths control sits with your place. The booking dock fills the screen's dock slot.",
       "dart": {
         "symbol": "EventDetailBody",
         "file": "lib/pages/event/event_detail_body.dart",
@@ -18172,7 +18172,7 @@
             "type": "slot",
             "required": false,
             "dartType": "Widget?",
-            "notes": "Event chat and message choices under your place, for signed-in guests."
+            "notes": "Event chat, the consent-safe Cross Paths control and message choices under your place, for signed-in guests."
           },
           {
             "name": "callbacks",
@@ -18190,7 +18190,12 @@
           "host-app",
           "no-photo",
           "reviews",
-          "more-from-organiser"
+          "more-from-organiser",
+          "cross-paths-hidden",
+          "cross-paths-loading",
+          "cross-paths-off",
+          "cross-paths-on",
+          "cross-paths-unavailable"
         ],
         "slots": [
           {
@@ -18211,6 +18216,14 @@
               "catch.button",
               "catch.person_avatar",
               "catch.event_card"
+            ]
+          },
+          {
+            "name": "crossPathsConsent",
+            "kind": "event-detail-consent-section",
+            "allowedComponents": [
+              "catch.field",
+              "catch.section"
             ]
           },
           {
@@ -18242,7 +18255,8 @@
           "EventPageFact",
           "EventPageYourPlace",
           "EventDockContent",
-          "EventDetailPresentationMode"
+          "EventDetailPresentationMode",
+          "CrossPathsEventConsentSectionState"
         ],
         "goldens": [],
         "members": [
@@ -18286,6 +18300,25 @@
               "companion",
               "invite",
               "messages"
+            ],
+            "governance": {
+              "conceptRole": "screen",
+              "decisionRef": "contract-kind:screen-contract"
+            }
+          },
+          {
+            "id": "catch.event_detail_sections.cross_paths_consent",
+            "symbol": "CrossPathsEventConsentSection",
+            "file": "lib/pages/event/cross_paths_event_consent_section.dart",
+            "summary": "Provider-free Event Detail renderer for hidden, loading, enabled, disabled, pending, and unavailable event-consent states resolved by the route.",
+            "states": [
+              "hidden",
+              "loading",
+              "off",
+              "on",
+              "pending",
+              "unavailable",
+              "text-scale-2"
             ],
             "governance": {
               "conceptRole": "screen",

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:catch_dating_app/contexts/account/data/auth_repository.dart';
 import 'package:catch_dating_app/contexts/bookings/actions/event_booking_controller.dart';
 import 'package:catch_dating_app/contexts/bookings/domain/event_participation.dart';
+import 'package:catch_dating_app/contexts/connections/data/cross_paths_repository.dart';
 import 'package:catch_dating_app/contexts/events/data/event_calendar_links.dart';
 import 'package:catch_dating_app/contexts/events/data/event_repository.dart';
 import 'package:catch_dating_app/contexts/events/domain/event.dart';
@@ -12,6 +13,9 @@ import 'package:catch_dating_app/contexts/profiles/domain/profile_readiness.dart
 import 'package:catch_dating_app/contexts/profiles/domain/user_profile.dart';
 import 'package:catch_dating_app/contexts/reviews/domain/review.dart';
 import 'package:catch_dating_app/pages/event/attendee_event_share_controller.dart';
+import 'package:catch_dating_app/pages/event/cross_paths_event_consent_controller.dart';
+import 'package:catch_dating_app/pages/event/cross_paths_event_consent_section.dart';
+import 'package:catch_dating_app/pages/event/cross_paths_event_consent_state.dart';
 import 'package:catch_dating_app/pages/event/event_detail_body.dart';
 import 'package:catch_dating_app/pages/event/event_detail_controller.dart';
 import 'package:catch_dating_app/pages/event/event_detail_display_state.dart';
@@ -187,6 +191,31 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
       final saveMutation = ref.watch(
         EventDetailController.toggleSavedEventMutation,
       );
+      final crossPathsConsentMutation = ref.watch(
+        CrossPathsEventConsentController.setConsentMutation,
+      );
+      final crossPathsConsentAsync = vm.userProfile == null
+          ? null
+          : catchAsyncStateFromAsyncValue(
+              ref.watch(
+                watchCrossPathsEventConsentProvider(
+                  event.id,
+                  vm.userProfile!.uid,
+                ),
+              ),
+            );
+      final crossPathsConsentState = crossPathsEventConsentSectionStateFrom(
+        eligibleToEnable: crossPathsEventConsentEligible(
+          event: event,
+          participation: vm.participation,
+          userProfile: vm.userProfile,
+          now: now,
+        ),
+        loaded: crossPathsConsentAsync?.hasData == true,
+        enabled: crossPathsConsentAsync?.value?.enabled == true,
+        pending: crossPathsConsentMutation.isPending,
+        unavailable: crossPathsConsentAsync?.hasError == true,
+      );
       final share = ref.watch(externalShareControllerProvider);
       final calendar = ref.watch(eventCalendarControllerProvider);
       final canOpenCompanion = eventDetailCanOpenCompanion(
@@ -241,7 +270,10 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
       listenToCatchMutationErrors(
         context,
         ref,
-        mutations: [EventDetailController.toggleSavedEventMutation],
+        mutations: [
+          EventDetailController.toggleSavedEventMutation,
+          CrossPathsEventConsentController.setConsentMutation,
+        ],
         errorContext: AppErrorContext.event,
       );
 
@@ -329,6 +361,19 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
             ? CatchStack(
                 children: [
                   EventChatEntrySection(eventId: event.id),
+                  CrossPathsEventConsentSection(
+                    state: crossPathsConsentState,
+                    onChanged: (enabled) =>
+                        CrossPathsEventConsentController.setConsentMutation.run(
+                          ref,
+                          (tx) => tx
+                              .get(
+                                crossPathsEventConsentControllerProvider
+                                    .notifier,
+                              )
+                              .setConsent(eventId: event.id, enabled: enabled),
+                        ),
+                  ),
                   if (vm.participation != null)
                     EventMessagePreferencesNavigationSection(eventId: event.id),
                 ],
