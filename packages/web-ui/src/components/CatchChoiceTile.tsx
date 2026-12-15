@@ -39,6 +39,12 @@ export interface CatchChoiceTileProps {
   icon?: ReactNode;
   /** A small mark, such as "4 of 4": at the end of a row, in a tile's corner. */
   meta?: string;
+  /**
+   * A small mark, such as a CatchMarker for something booked: under a day's
+   * date, at the end of a row before its radio, after meta in a tile's corner.
+   * It sizes to its content; a filled card hands it the card's ink.
+   */
+  trailing?: ReactNode;
   /** A system card only: attention or vacant at rest. The selected outline and focus ring win. */
   emphasis?: CatchChoiceTileEmphasis;
 }
@@ -67,7 +73,7 @@ function LegacyTile({title, subtitle, selected = false, onTap}: CatchChoiceTileP
   </button>;
 }
 
-function SystemCard({title, subtitle, selected: selectedProp = false, onTap, variant, format, icon, meta, emphasis = "regular"}:
+function SystemCard({title, subtitle, selected: selectedProp = false, onTap, variant, format, icon, meta, trailing, emphasis = "regular"}:
   CatchChoiceTileProps & {variant: CatchChoiceTileVariant}) {
   const id = useId();
   const {ground} = useCatch();
@@ -88,22 +94,25 @@ function SystemCard({title, subtitle, selected: selectedProp = false, onTap, var
   const labelledBy = day ? [titleId, subtitleId].filter(Boolean).join(" ") : titleId;
   const describedBy = (day ? [metaId] : [subtitleId, metaId]).filter(Boolean).join(" ") || undefined;
 
+  const trailingMark = trailing ? <span className={styles.trailing}>{trailing}</span> : null;
   const copy = day
     ? <span className={styles.systemCopy}>
       <CatchText id={titleId} variant="label-badge" className={styles.dayText}>{title}</CatchText>
       {hasSubtitle ? <CatchText id={subtitleId} variant="display-xs" numeric className={styles.dayText}>{subtitle}</CatchText> : null}
+      {trailingMark}
     </span>
     : <span className={styles.systemCopy}>
       <CatchText id={titleId} variant="title-row">{title}</CatchText>
       {hasSubtitle ? <CatchText id={subtitleId} variant="body-small" className={styles.secondary}>{subtitle}</CatchText> : null}
     </span>;
   const metaText = meta ? <CatchText id={metaId} variant="label-action" className={`${styles.secondary} ${styles.meta}`}>{meta}</CatchText> : null;
+  const corner = metaText || trailingMark ? <span className={styles.corner}>{metaText}{trailingMark}</span> : null;
   const leading = icon ? <span className={styles.leading} aria-hidden="true">{icon}</span> : null;
 
   const content = variant === "row"
-    ? <>{leading}{copy}{metaText}<span className={styles.radio} aria-hidden="true" /></>
+    ? <>{leading}{copy}{metaText}{trailingMark}<span className={styles.radio} aria-hidden="true" /></>
     : variant === "tile"
-      ? <>{leading}{metaText}{copy}{selected ? <span className={styles.tick} aria-hidden="true"><CatchIcon name="check" size={16} /></span> : null}</>
+      ? <>{leading}{corner}{copy}{selected ? <span className={styles.tick} aria-hidden="true"><CatchIcon name="check" size={16} /></span> : null}</>
       : day
         ? copy
         : <>
