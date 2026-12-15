@@ -17,8 +17,8 @@
       ],
       "file": "lib/payments/presentation/payment_confirmation_loading_screen.dart",
       "symbol": "PaymentConfirmationLoadingScreen",
-      "family": "standalone",
-      "expression": "CatchScaffold.standalone",
+      "family": "pushed-route",
+      "expression": "CatchScreen",
       "bodyGeometry": "standard",
       "topEdge": "safe-area"
     },
@@ -45,5 +45,5 @@
       "topEdge": "safe-area"
     }
   ],
-  "reason": "Payment confirmation is a route coordinator: its loading and localized error terminals are standalone, and its pending checkout and ticket terminals are CatchScreen routes."
+  "reason": "Payment confirmation is a route coordinator: its localized error terminal is standalone, and its loading, pending checkout and ticket terminals are CatchScreen routes."
 }

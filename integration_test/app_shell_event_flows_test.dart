@@ -1,6 +1,6 @@
 import 'package:catch_dating_app/contexts/payments/domain/payment_confirmation_data.dart';
 import 'package:catch_dating_app/pages/event/event_action_keys.dart';
-import 'package:catch_dating_app/pages/event/widgets/event_book_sheet.dart';
+import 'package:catch_dating_app/pages/event/event_book_sheet.dart';
 import 'package:catch_dating_app/payments/presentation/payment_confirmation_keys.dart';
 import 'package:catch_test_support/event_viewer_state_fixtures.dart';
 import 'package:catch_test_support/events_test_helpers.dart' as event_helpers;
@@ -134,10 +134,8 @@ void main() {
       expect(paymentRepository.lastProcessPaymentCall?.currencyCode, 'USD');
       expect(find.text("You're in."), findsOneWidget);
       expect(find.text('TK-0001-AA'), findsOneWidget);
-      expect(
-        find.text('Payment reference pay_integration_123'),
-        findsOneWidget,
-      );
+      expect(find.text('Payment ID'), findsOneWidget);
+      expect(find.text('pay_integration_123'), findsOneWidget);
       expect(find.byKey(PaymentConfirmationKeys.backHome), findsOneWidget);
     },
   );

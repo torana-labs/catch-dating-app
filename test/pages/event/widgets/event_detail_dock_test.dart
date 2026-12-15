@@ -11,7 +11,7 @@ import 'package:catch_dating_app/contexts/events/domain/event_constraints.dart';
 import 'package:catch_dating_app/contexts/events/domain/event_policy.dart';
 import 'package:catch_dating_app/contexts/organizers/data/organizers_repository.dart';
 import 'package:catch_dating_app/contexts/payments/data/payment_repository.dart';
-import 'package:catch_dating_app/pages/event/widgets/event_book_sheet.dart';
+import 'package:catch_dating_app/pages/event/event_book_sheet.dart';
 import 'package:catch_dating_app/pages/event/widgets/event_detail_dock.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/event_viewer_state_fixtures.dart';
@@ -69,7 +69,7 @@ void main() {
       expect(fakePaymentRepository.bookedFreeEventId, 'event-1');
     });
 
-    testWidgets('gates run-event booking behind run preferences', (
+    testWidgets('asks a run\'s questions in the Book sheet before booking', (
       tester,
     ) async {
       final fakePaymentRepository = FakePaymentRepository();
@@ -95,11 +95,12 @@ void main() {
         ],
       );
 
-      expect(find.text('Set run preferences'), findsOneWidget);
-      expect(find.text('Join event — 18 spots left'), findsNothing);
-      await tester.tap(find.text('Set run preferences'));
-      await tester.pump();
+      // The dock keeps its booking label; the Book sheet asks the run's
+      // questions before the place, so nothing books from the tap alone.
+      await tester.tap(find.text('Join event — 18 spots left'));
+      await pumpFeatureUi(tester);
 
+      expect(find.text('Two quick questions'), findsOneWidget);
       expect(fakePaymentRepository.bookFreeEventCalled, isFalse);
     });
 

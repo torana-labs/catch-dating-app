@@ -1,13 +1,13 @@
 {
   "owners": [
     {
-      "file": "lib/pages/celebration/celebration_screen.dart",
-      "symbol": "_CatchCelebrationScreenState",
-      "family": "standalone",
-      "expression": "CatchScaffold.standalone",
-      "bodyGeometry": "full-bleed",
-      "topEdge": "body-owned"
+      "file": "lib/pages/event/event_joined_celebration_screen.dart",
+      "symbol": "EventJoinedCelebrationScreen",
+      "family": "pushed-route",
+      "expression": "CatchScreen",
+      "bodyGeometry": "standard",
+      "topEdge": "safe-area"
     }
   ],
-  "reason": "The no-payment join completion pushes the canonical standalone celebration surface."
+  "reason": "The no-payment join completion pushes the ticket screen, a CatchScreen with the guest's ticket."
 }

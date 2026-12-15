@@ -3964,22 +3964,117 @@
     "x-owner": "product",
     "x-surface": "pages.event"
   },
-  "eventTicketPaymentReference": "Payment reference {reference}",
-  "@eventTicketPaymentReference": {
-    "description": "Ticket screen: the payment's reference under a paid booking, for support.",
-    "placeholders": {
-      "reference": {}
-    },
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "pages.event"
-  },
   "paymentsPendingCheckoutAmount": "Amount",
   "@paymentsPendingCheckoutAmount": {
     "description": "Pending checkout screen: the label for the amount still to pay.",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "payments.confirmation"
+  },
+  "eventRunQuestionsTitle": "Two quick questions",
+  "@eventRunQuestionsTitle": {
+    "description": "Book sheet, a run's first booking: the title over the running questions.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "pages.event"
+  },
+  "eventRunQuestionsSubtitle": "Before your first run",
+  "@eventRunQuestionsSubtitle": {
+    "description": "Book sheet: the line under the running questions' title.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "pages.event"
+  },
+  "eventRunQuestionsPace": "Your easy pace",
+  "@eventRunQuestionsPace": {
+    "description": "Book sheet: the pace question.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "pages.event"
+  },
+  "eventRunPaceChatty": "Chatty",
+  "@eventRunPaceChatty": {
+    "description": "Book sheet pace band: the easiest pace.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "pages.event"
+  },
+  "eventRunPaceChattyRange": "Over 7:00 a km",
+  "@eventRunPaceChattyRange": {
+    "description": "Book sheet pace band: the chatty pace in minutes per kilometre.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "pages.event"
+  },
+  "eventRunPaceSteady": "Steady",
+  "@eventRunPaceSteady": {
+    "description": "Book sheet pace band.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "pages.event"
+  },
+  "eventRunPaceSteadyRange": "6:00 to 7:00 a km",
+  "@eventRunPaceSteadyRange": {
+    "description": "Book sheet pace band: the steady pace in minutes per kilometre.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "pages.event"
+  },
+  "eventRunPaceBrisk": "Brisk",
+  "@eventRunPaceBrisk": {
+    "description": "Book sheet pace band.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "pages.event"
+  },
+  "eventRunPaceBriskRange": "5:00 to 6:00 a km",
+  "@eventRunPaceBriskRange": {
+    "description": "Book sheet pace band: the brisk pace in minutes per kilometre.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "pages.event"
+  },
+  "eventRunPaceQuick": "Quick",
+  "@eventRunPaceQuick": {
+    "description": "Book sheet pace band: the fastest pace.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "pages.event"
+  },
+  "eventRunPaceQuickRange": "Under 5:00 a km",
+  "@eventRunPaceQuickRange": {
+    "description": "Book sheet pace band: the quick pace in minutes per kilometre.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "pages.event"
+  },
+  "eventRunQuestionsDistance": "How far do you usually go?",
+  "@eventRunQuestionsDistance": {
+    "description": "Book sheet: the distance question.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "pages.event"
+  },
+  "eventRunQuestionsNote": "Hosts of runs you book use this to make pace groups. Next time you book a run, it''s already filled in.",
+  "@eventRunQuestionsNote": {
+    "description": "Book sheet: why the running questions are asked and where the answers go.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "pages.event"
+  },
+  "eventRunQuestionsContinueToBooking": "Continue to booking",
+  "@eventRunQuestionsContinueToBooking": {
+    "description": "Book sheet: saves the running answers and moves to the place.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "pages.event"
+  },
+  "eventRunQuestionsContinue": "Continue",
+  "@eventRunQuestionsContinue": {
+    "description": "Book sheet: saves the running answers before a waitlist or a request.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "pages.event"
   },
   "eventPagePerPlace": "a place",
   "@eventPagePerPlace": {
@@ -4374,13 +4469,6 @@
   },
   "eventsEventJoinedCelebrationScreenLabelWhere": "Where",
   "@eventsEventJoinedCelebrationScreenLabelWhere": {
-    "description": "Product copy used by lib/pages/event/event_joined_celebration_screen.dart (label).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "events.shared.event_joined_celebration_screen"
-  },
-  "eventsEventJoinedCelebrationScreenLabelEvent": "Event",
-  "@eventsEventJoinedCelebrationScreenLabelEvent": {
     "description": "Product copy used by lib/pages/event/event_joined_celebration_screen.dart (label).",
     "x-audience": "consumer",
     "x-owner": "product",
@@ -5570,7 +5658,7 @@
     "x-owner": "product",
     "x-surface": "payments.presentation.payment_confirmation_screen"
   },
-  "paymentsPaymentConfirmationScreenTextHeadsUp": "HEADS UP",
+  "paymentsPaymentConfirmationScreenTextHeadsUp": "Heads up",
   "@paymentsPaymentConfirmationScreenTextHeadsUp": {
     "description": "Product copy used by lib/payments/presentation/payment_confirmation_screen.dart (Text).",
     "x-audience": "consumer",
@@ -5586,13 +5674,6 @@
   },
   "paymentsPaymentConfirmationScreenTextTheBestInvitesHappen": "The best invites happen while the plan still feels fresh.",
   "@paymentsPaymentConfirmationScreenTextTheBestInvitesHappen": {
-    "description": "Product copy used by lib/payments/presentation/payment_confirmation_screen.dart (Text).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "payments.presentation.payment_confirmation_screen"
-  },
-  "paymentsPaymentConfirmationScreenTextShare": "Share",
-  "@paymentsPaymentConfirmationScreenTextShare": {
     "description": "Product copy used by lib/payments/presentation/payment_confirmation_screen.dart (Text).",
     "x-audience": "consumer",
     "x-owner": "product",
@@ -7472,17 +7553,6 @@
     "x-owner": "product",
     "x-surface": "core.widgets.ordered_photo_picker"
   },
-  "eventsEventJoinedCelebrationScreenMessageYourSpotIsConfirmed": "Your spot is confirmed for {title}{value2}.",
-  "@eventsEventJoinedCelebrationScreenMessageYourSpotIsConfirmed": {
-    "description": "Product copy used by lib/pages/event/event_joined_celebration_screen.dart (message).",
-    "placeholders": {
-      "title": {},
-      "value2": {}
-    },
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "events.shared.event_joined_celebration_screen"
-  },
   "eventsEventDateMarkerLabelDayDay2": "{day} {day2}",
   "@eventsEventDateMarkerLabelDayDay2": {
     "description": "Product copy used by lib/events/shared/event_tiles/event_date_marker.dart (label).",
@@ -9261,16 +9331,6 @@
     "x-owner": "product",
     "x-surface": "event_success.presentation.live_reveal_parts.event_success_live_reveal_widgets"
   },
-  "eventsEventJoinedCelebrationScreenMessageWithOrganizername": "with {organizerName}",
-  "@eventsEventJoinedCelebrationScreenMessageWithOrganizername": {
-    "description": "Product copy used by lib/pages/event/event_joined_celebration_screen.dart (message).",
-    "placeholders": {
-      "organizerName": {}
-    },
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "events.shared.event_joined_celebration_screen"
-  },
   "hostsEditHostedEventRouteScreenTitleEventNotFound": "Event not found",
   "@hostsEditHostedEventRouteScreenTitleEventNotFound": {
     "description": "Product copy used by lib/hosts/presentation/edit_hosted_event_route_screen.dart (title).",
@@ -9913,20 +9973,6 @@
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "onboarding.presentation.pages.welcome_page"
-  },
-  "paymentsPaymentConfirmationScreenTextLongdatelabelTimerangelabelLocationnamePriceinpaise": "{longDateLabel} · {timeRangeLabel} · {locationName}. {priceInPaise} · {capacityLimit} spots.",
-  "@paymentsPaymentConfirmationScreenTextLongdatelabelTimerangelabelLocationnamePriceinpaise": {
-    "description": "Product copy used by lib/payments/presentation/payment_confirmation_screen.dart (Text).",
-    "placeholders": {
-      "longDateLabel": {},
-      "timeRangeLabel": {},
-      "locationName": {},
-      "priceInPaise": {},
-      "capacityLimit": {}
-    },
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "payments.presentation.payment_confirmation_screen"
   },
   "paymentsPaymentConfirmationScreenMessageProviderlabelDidNotComplete": "{providerLabel} did not complete this booking. If money moved, it stays visible in payment history while support resolves it.",
   "@paymentsPaymentConfirmationScreenMessageProviderlabelDidNotComplete": {
@@ -10655,13 +10701,6 @@
   },
   "eventsEventDetailScreenStateLabelAcceptSpotAndPay": "Accept spot and pay",
   "@eventsEventDetailScreenStateLabelAcceptSpotAndPay": {
-    "description": "Product copy used by lib/pages/event/event_detail_screen_state.dart (label).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "events.presentation.event_detail_screen_state"
-  },
-  "eventsEventDetailScreenStateLabelSetRunPreferences": "Set run preferences",
-  "@eventsEventDetailScreenStateLabelSetRunPreferences": {
     "description": "Product copy used by lib/pages/event/event_detail_screen_state.dart (label).",
     "x-audience": "consumer",
     "x-owner": "product",

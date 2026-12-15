@@ -9,10 +9,10 @@ import 'package:catch_dating_app/contexts/events/domain/event_formatters.dart';
 import 'package:catch_dating_app/contexts/payments/data/organizer_event_checkout.dart';
 import 'package:catch_dating_app/contexts/profiles/domain/user_profile.dart';
 import 'package:catch_dating_app/pages/event/event_action_keys.dart';
+import 'package:catch_dating_app/pages/event/event_book_sheet.dart';
 import 'package:catch_dating_app/pages/event/event_detail_screen_state.dart';
 import 'package:catch_dating_app/pages/event/event_joined_celebration_screen.dart';
 import 'package:catch_dating_app/pages/event/organizer_event_checkout_controller.dart';
-import 'package:catch_dating_app/pages/event/widgets/event_book_sheet.dart';
 import 'package:catch_dating_app/pages/event/widgets/organizer_payment_method_sheet.dart';
 import 'package:catch_dating_app/pages/memberships/host_membership_plan_sheet.dart';
 import 'package:catch_dating_app/pages/memberships/host_membership_upsell_banner.dart';
@@ -24,7 +24,6 @@ import 'package:catch_platform/device/external_links.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/failed_reads.dart';
-import 'package:catch_platform/routing/onboarding_completion_location.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_platform/theme/activity_palette.dart';
 import 'package:catch_tokens/catch_tokens.dart';
@@ -338,6 +337,7 @@ mixin EventBookingDockResolver<W extends ConsumerStatefulWidget>
         price: eventBookSheetPrice(event, priceInPaise),
         placesNote: dockState.priceNote,
         phoneNumber: userProfile.phoneNumber,
+        runQuestionsFor: dockState.asksRunQuestions ? userProfile : null,
       );
       if (!confirmed || !navigator.mounted) return;
       unawaited(
@@ -425,15 +425,38 @@ mixin EventBookingDockResolver<W extends ConsumerStatefulWidget>
       });
     }
 
+    Future<void> runJoinWaitlistAction(BuildContext context) async {
+      // A run asks its questions before a waitlist or a request, too: the
+      // host makes pace groups from everyone they might admit.
+      if (dockState.asksRunQuestions) {
+        final navigator = Navigator.of(context, rootNavigator: true);
+        final saved = await showEventRunQuestionsSheet(
+          context,
+          event: event,
+          userProfile: userProfile,
+        );
+        if (!saved || !navigator.mounted) return;
+      }
+      unawaited(
+        EventBookingController.joinWaitlistMutation.run(
+          ref,
+          (tx) => tx
+              .get(eventBookingControllerProvider.notifier)
+              .joinWaitlist(
+                event: event,
+                inviteCode: inviteCode,
+                inviteLinkId: inviteLinkId,
+              ),
+        ),
+      );
+    }
+
     void runBookingDockAction(
       BuildContext context,
       EventDetailBookingDockAction action,
     ) {
       switch (action) {
         case EventDetailBookingDockAction.none:
-          return;
-        case EventDetailBookingDockAction.openRunPreferences:
-          _openRunPreferencesGate(context);
           return;
         case EventDetailBookingDockAction.book:
           unawaited(runBookAction(context));
@@ -453,16 +476,7 @@ mixin EventBookingDockResolver<W extends ConsumerStatefulWidget>
           );
           return;
         case EventDetailBookingDockAction.joinWaitlist:
-          EventBookingController.joinWaitlistMutation.run(
-            ref,
-            (tx) => tx
-                .get(eventBookingControllerProvider.notifier)
-                .joinWaitlist(
-                  event: event,
-                  inviteCode: inviteCode,
-                  inviteLinkId: inviteLinkId,
-                ),
-          );
+          unawaited(runJoinWaitlistAction(context));
           return;
         case EventDetailBookingDockAction.leaveWaitlist:
           EventBookingController.leaveWaitlistMutation.run(
@@ -605,16 +619,6 @@ mixin EventBookingDockResolver<W extends ConsumerStatefulWidget>
       ),
     );
   }
-}
-
-void _openRunPreferencesGate(BuildContext context) {
-  final router = GoRouter.maybeOf(context);
-  if (router == null) return;
-  router.push(
-    runPreferencesCompletionLocation(
-      from: GoRouterState.of(context).uri.toString(),
-    ),
-  );
 }
 
 class EventPriceText extends StatelessWidget {
