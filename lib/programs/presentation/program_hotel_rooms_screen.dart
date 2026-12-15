@@ -5,6 +5,7 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_platform/time/time_formatters.dart';
@@ -35,6 +36,7 @@ class ProgramHotelRoomsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final roomsAsync = ref.watch(programHotelRoomsProvider(programId, hotelId));
     final l10n = context.l10n;
+    final board = catchAsyncStateFromAsyncValue(roomsAsync);
     return CatchRoot(
       child: CatchScreen(
         key: const ValueKey<String>('program-hotel-rooms-screen'),
@@ -42,9 +44,9 @@ class ProgramHotelRoomsScreen extends ConsumerWidget {
         topBar: CatchTopBar(
           variant: CatchTopBarVariant.tool,
           kicker: l10n.programsRoomsSubtitle,
-          title: roomsAsync.hasError
-              ? l10n.programsRoomsTitle
-              : roomsAsync.value?.hotelName ?? l10n.programsRoomsTitle,
+          title: board.isSettledData
+              ? board.value?.hotelName ?? l10n.programsRoomsTitle
+              : l10n.programsRoomsTitle,
           back: const CatchTopBarBack(),
         ),
         body: CatchAsyncBoundary<ProgramHotelRooms>(
