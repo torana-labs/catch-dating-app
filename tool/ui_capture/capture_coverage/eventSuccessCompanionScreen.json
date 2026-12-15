@@ -39,6 +39,7 @@
     "event_success_companion_rotation_loading_peers",
     "event_success_companion_rotation_opted_out",
     "event_success_companion_rotation_opt_out_pending",
+    "event_success_companion_room_map",
     "event_success_companion_live_reveal_countdown",
     "event_success_companion_motion_parity",
     "event_success_companion_live_reveal_unlocked",
