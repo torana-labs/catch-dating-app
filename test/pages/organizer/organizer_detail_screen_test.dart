@@ -434,7 +434,9 @@ void main() {
       ),
     );
 
-    final row = find.byKey(const ValueKey<String>('organizer-event-event-42'));
+    final row = find.byKey(
+      const ValueKey<String>('club-schedule-event-event-42'),
+    );
     await tester.scrollUntilVisible(row, 300);
     await tester.tap(row);
     await pumpFeatureUi(tester);

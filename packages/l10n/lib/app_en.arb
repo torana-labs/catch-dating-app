@@ -2585,13 +2585,6 @@
     "x-owner": "product",
     "x-surface": "organizers.presentation.detail.widgets.organizer_hero_app_bar"
   },
-  "organizersOrganizerPhotoStripTextFromTheOrganizer": "FROM THE ORGANIZER",
-  "@organizersOrganizerPhotoStripTextFromTheOrganizer": {
-    "description": "Product copy used by lib/pages/organizer/widgets/club_photo_strip.dart (Text).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "organizers.presentation.detail.widgets.organizer_photo_strip"
-  },
   "organizersOrganizerAvatarRailTitleYourOrganizers": "Your organizers",
   "@organizersOrganizerAvatarRailTitleYourOrganizers": {
     "description": "Product copy used by lib/organizers/presentation/discovery/widgets/organizer_avatar_rail.dart (title).",
@@ -7103,16 +7096,6 @@
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "organizers.presentation.detail.widgets.organizer_detail_dock"
-  },
-  "organizersOrganizerPhotoStripTextLengthPhotos": "{length} PHOTOS",
-  "@organizersOrganizerPhotoStripTextLengthPhotos": {
-    "description": "Product copy used by lib/pages/organizer/widgets/club_photo_strip.dart (Text).",
-    "placeholders": {
-      "length": {}
-    },
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "organizers.presentation.detail.widgets.organizer_photo_strip"
   },
   "organizersOrganizerShareCardLabelAreaCitylabel": "{area}, {cityLabel}",
   "@organizersOrganizerShareCardLabelAreaCitylabel": {

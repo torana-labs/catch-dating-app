@@ -315,7 +315,7 @@ void main() {
       await _pumpOrganizerFlow(tester);
 
       final eventRow = find.byKey(
-        ValueKey<String>('organizer-event-${event.id}'),
+        ValueKey<String>('club-schedule-event-${event.id}'),
       );
       await tester.scrollUntilVisible(eventRow, 500);
       // Centre the row so the top bar over the page doesn't take the tap.

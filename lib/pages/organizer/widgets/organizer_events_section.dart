@@ -38,7 +38,7 @@ class OrganizerEventsSection extends StatelessWidget {
       children: [
         for (final event in events)
           CatchIndexRow(
-            key: ValueKey<String>('organizer-event-${event.id}'),
+            key: ValueKey<String>('club-schedule-event-${event.id}'),
             title: event.title,
             density: CatchIndexRowSize.roomy,
             date: CatchIndexRowDate(
