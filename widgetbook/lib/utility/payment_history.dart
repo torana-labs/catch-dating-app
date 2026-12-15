@@ -1,7 +1,10 @@
 import 'package:catch_dating_app/contexts/events/domain/event.dart';
+import 'package:catch_dating_app/contexts/events/domain/guest_event_card.dart';
 import 'package:catch_dating_app/contexts/payments/domain/payment.dart';
+import 'package:catch_dating_app/payments/presentation/payment_history_body.dart';
 import 'package:catch_dating_app/payments/presentation/payment_history_screen.dart';
 import 'package:catch_dating_app/payments/presentation/payment_history_state.dart';
+import 'package:catch_dating_app/payments/presentation/payment_receipt_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 
@@ -135,98 +138,50 @@ Widget paymentHistoryScreenStates(BuildContext context) {
 }
 
 @widgetbook.UseCase(
-  name: 'Provider states',
+  name: 'Body states',
   type: PaymentHistoryBody,
   path: '[P3 utility surfaces]/Payment history',
 )
-Widget paymentHistoryListControllerStates(BuildContext context) {
+Widget paymentHistoryBodyStates(BuildContext context) {
   return WidgetbookPageCatalogFrame(
     title: 'PaymentHistoryBody',
-    contractId: 'screen.payments.history.provider-list',
+    contractId: 'screen.payments.history.body',
     children: [
-      WidgetbookPageStateCard(
-        label: 'loaded',
-        child: WidgetbookUtilityDeviceFrame(
-          child: WidgetbookPaymentScope(
-            paymentsStream: Stream.value(widgetbookUtilityPayments),
-            child: const PaymentHistoryBody(userId: widgetbookUtilityViewerUid),
-          ),
-        ),
-      ),
-      WidgetbookPageStateCard(
-        label: 'payments loading',
-        child: WidgetbookUtilityDeviceFrame(
-          child: WidgetbookPaymentScope(
-            paymentsStream: widgetbookUtilityLoadingStream<List<Payment>>(),
-            child: const PaymentHistoryBody(userId: widgetbookUtilityViewerUid),
-          ),
-        ),
-      ),
-    ],
-  );
-}
-
-@widgetbook.UseCase(
-  name: 'List states',
-  type: PaymentHistoryList,
-  path: '[P3 utility surfaces]/Payment history',
-)
-Widget paymentHistoryListStates(BuildContext context) {
-  return WidgetbookPageCatalogFrame(
-    title: 'PaymentHistoryList',
-    contractId: 'screen.payments.history.list',
-    children: [
-      WidgetbookPageStateCard(
-        label: 'empty',
-        child: const WidgetbookUtilityDeviceFrame(
-          child: PaymentHistoryList(
-            paymentHistory: PaymentHistoryViewModel(rows: []),
-          ),
-        ),
-      ),
       WidgetbookPageStateCard(
         label: 'status variants',
         child: WidgetbookUtilityDeviceFrame(
-          child: PaymentHistoryList(
-            paymentHistory: _paymentHistoryViewModel(widgetbookUtilityPayments),
+          child: PaymentHistoryBody(
+            state: PaymentHistoryState(
+              status: PaymentHistoryStatus.content,
+              history: _paymentHistoryViewModel(widgetbookUtilityPayments),
+            ),
+            onOpen: (_) {},
+            onRetry: (_) {},
           ),
         ),
       ),
-    ],
-  );
-}
-
-@widgetbook.UseCase(
-  name: 'Loading states',
-  type: PaymentHistorySkeleton,
-  path: '[P3 utility surfaces]/Payment history',
-)
-Widget paymentHistorySkeletonStates(BuildContext context) {
-  return const WidgetbookPageCatalogFrame(
-    title: 'PaymentHistorySkeleton',
-    contractId: 'screen.payments.history.skeleton',
-    children: [
       WidgetbookPageStateCard(
-        label: 'loading list',
-        child: WidgetbookUtilityDeviceFrame(child: PaymentHistorySkeleton()),
+        label: 'empty',
+        child: WidgetbookUtilityDeviceFrame(
+          child: PaymentHistoryBody(
+            state: const PaymentHistoryState(
+              status: PaymentHistoryStatus.content,
+              history: PaymentHistoryViewModel(rows: []),
+            ),
+            onOpen: (_) {},
+            onRetry: (_) {},
+          ),
+        ),
       ),
-    ],
-  );
-}
-
-@widgetbook.UseCase(
-  name: 'Row skeleton states',
-  type: PaymentHistoryTileSkeleton,
-  path: '[P3 utility surfaces]/Payment history',
-)
-Widget paymentHistoryTileSkeletonStates(BuildContext context) {
-  return const WidgetbookPageCatalogFrame(
-    title: 'PaymentHistoryTileSkeleton',
-    contractId: 'screen.payments.history.row_skeleton',
-    children: [
       WidgetbookPageStateCard(
-        label: 'loading row',
-        child: PaymentHistoryTileSkeleton(),
+        label: 'loading',
+        child: WidgetbookUtilityDeviceFrame(
+          child: PaymentHistoryBody(
+            state: const PaymentHistoryState.loading(),
+            onOpen: (_) {},
+            onRetry: (_) {},
+          ),
+        ),
       ),
     ],
   );
@@ -234,57 +189,23 @@ Widget paymentHistoryTileSkeletonStates(BuildContext context) {
 
 @widgetbook.UseCase(
   name: 'Row states',
-  type: PaymentHistoryTile,
+  type: PaymentHistoryRowTile,
   path: '[P3 utility surfaces]/Payment history',
 )
-Widget paymentHistoryTileStates(BuildContext context) {
-  final paidPayment = widgetbookUtilityPayments.firstWhere(
-    (payment) => payment.status == PaymentStatus.completed,
-  );
-  final pendingPayment = widgetbookUtilityPayments.firstWhere(
-    (payment) => payment.status == PaymentStatus.pending,
-  );
-  final failedPayment = widgetbookUtilityPayments.firstWhere(
-    (payment) => payment.status == PaymentStatus.refundFailed,
-  );
-
+Widget paymentHistoryRowStates(BuildContext context) {
   return WidgetbookPageCatalogFrame(
-    title: 'PaymentHistoryTile',
+    title: 'PaymentHistoryRowTile',
     contractId: 'screen.payments.history.row',
     children: [
-      WidgetbookPageStateCard(
-        label: 'paid',
-        child: WidgetbookUtilityDeviceFrame(
-          child: PaymentHistoryTile(
-            row: PaymentHistoryRow(
-              payment: paidPayment,
-              eventTitle: widgetbookUtilityEventTitleForPayment(paidPayment),
-            ),
+      for (final row in _paymentHistoryViewModel(
+        widgetbookUtilityPayments,
+      ).rows)
+        WidgetbookPageStateCard(
+          label: row.payment.status.name,
+          child: WidgetbookUtilityDeviceFrame(
+            child: PaymentHistoryRowTile(row: row, onTap: widgetbookNoop),
           ),
         ),
-      ),
-      WidgetbookPageStateCard(
-        label: 'pending',
-        child: WidgetbookUtilityDeviceFrame(
-          child: PaymentHistoryTile(
-            row: PaymentHistoryRow(
-              payment: pendingPayment,
-              eventTitle: widgetbookUtilityEventTitleForPayment(pendingPayment),
-            ),
-          ),
-        ),
-      ),
-      WidgetbookPageStateCard(
-        label: 'refund attention',
-        child: WidgetbookUtilityDeviceFrame(
-          child: PaymentHistoryTile(
-            row: PaymentHistoryRow(
-              payment: failedPayment,
-              eventTitle: widgetbookUtilityEventTitleForPayment(failedPayment),
-            ),
-          ),
-        ),
-      ),
     ],
   );
 }
@@ -295,8 +216,9 @@ Widget paymentHistoryTileStates(BuildContext context) {
   path: '[P3 utility surfaces]/Payment history',
 )
 Widget paymentReceiptSheetStates(BuildContext context) {
-  final failedPayment = widgetbookUtilityPayments.firstWhere(
-    (payment) => payment.status == PaymentStatus.refundFailed,
+  final rows = _paymentHistoryViewModel(widgetbookUtilityPayments).rows;
+  final failed = rows.firstWhere(
+    (row) => row.payment.status == PaymentStatus.refundFailed,
   );
   return WidgetbookPageCatalogFrame(
     title: 'PaymentReceiptSheet',
@@ -305,20 +227,13 @@ Widget paymentReceiptSheetStates(BuildContext context) {
       WidgetbookPageStateCard(
         label: 'paid receipt',
         child: WidgetbookUtilitySheetFrame(
-          child: PaymentReceiptSheet(
-            payment: widgetbookUtilityPayments.first,
-            eventTitle: 'Sundowner 5K receipt',
-          ),
+          child: PaymentReceiptSheet(row: rows.first),
         ),
       ),
       WidgetbookPageStateCard(
-        label: 'failed signup help',
+        label: 'refund needs attention',
         child: WidgetbookUtilitySheetFrame(
-          child: PaymentReceiptSheet(
-            payment: failedPayment,
-            eventTitle: 'Refund needs attention',
-            onHelp: widgetbookNoop,
-          ),
+          child: PaymentReceiptSheet(row: failed, onHelp: widgetbookNoop),
         ),
       ),
     ],
@@ -331,7 +246,15 @@ PaymentHistoryViewModel _paymentHistoryViewModel(Iterable<Payment> payments) {
       for (final payment in payments)
         PaymentHistoryRow(
           payment: payment,
-          eventTitle: widgetbookUtilityEventTitleForPayment(payment),
+          card: GuestEventCard.fromEvent(
+            widgetbookUtilityEventFixture(
+              id: payment.eventId,
+              meetingPoint: widgetbookUtilityEventTitleForPayment(payment),
+              notes: null,
+              latitude: 19.0676,
+              longitude: 72.8227,
+            ),
+          ),
         ),
     ],
   );

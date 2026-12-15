@@ -7,14 +7,14 @@ import 'package:catch_dating_app/contexts/events/events.dart'
     show GuestEventCard;
 import 'package:catch_dating_app/contexts/payments/data/payment_history_repository.dart';
 import 'package:catch_dating_app/contexts/payments/domain/payment.dart';
+import 'package:catch_dating_app/payments/presentation/payment_history_body.dart';
 import 'package:catch_dating_app/payments/presentation/payment_history_keys.dart';
 import 'package:catch_dating_app/payments/presentation/payment_history_screen.dart';
+import 'package:catch_dating_app/payments/presentation/payment_receipt_sheet.dart';
 import 'package:catch_kernel/brand.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
-import 'package:catch_tokens/catch_tokens.dart';
-import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -107,7 +107,7 @@ void main() {
         events: {'event-1': buildEvent()},
       );
 
-      expect(_topBarMaterial(tester).color, CatchTokens.editorialLight.bg);
+      expect(find.text('Payments and refunds'), findsOneWidget);
       expect(find.text('Booking failed'), findsOneWidget);
       expect(
         find.text('No spot was reserved. Refund may still be pending.'),
@@ -337,24 +337,44 @@ void main() {
       );
 
       expect(find.text('Event unavailable'), findsOneWidget);
-      expect(find.text('Reload event'), findsOneWidget);
+      expect(find.text('Some event names didn’t load.'), findsOneWidget);
+      expect(find.text('Try again'), findsOneWidget);
       expect(
         find.byKey(PaymentHistoryKeys.paymentTile('pay-error')),
-        findsNothing,
+        findsOneWidget,
       );
     });
-  });
-}
 
-Material _topBarMaterial(WidgetTester tester) {
-  return tester.widget<Material>(
-    find
-        .descendant(
-          of: find.byType(CatchLegacyTopBar),
-          matching: find.byType(Material),
-        )
-        .first,
-  );
+    testWidgets('names a refund still on its way above the payments', (
+      tester,
+    ) async {
+      final payment =
+          _payment(
+            id: 'pay-refunding',
+            orderId: 'order-refunding',
+            eventId: 'event-refunding',
+            status: PaymentStatus.completed,
+            createdAt: DateTime(2025, 4, 8),
+          ).copyWith(
+            cancellationRefund: const PaymentCancellationRefund(
+              state: PaymentCancellationRefundState.pending,
+              targetAmountMinor: 120000,
+              confirmedAmountMinor: 0,
+            ),
+          );
+      await _pumpPaymentHistory(
+        tester,
+        payments: [payment],
+        events: {'event-refunding': buildEvent(id: 'event-refunding')},
+      );
+
+      expect(
+        find.byKey(const ValueKey<String>('payment-history-refunds')),
+        findsOneWidget,
+      );
+      expect(find.textContaining('refund on its way'), findsOneWidget);
+    });
+  });
 }
 
 Future<void> _pumpPaymentSheet(WidgetTester tester) async {

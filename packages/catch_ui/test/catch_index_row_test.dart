@@ -253,4 +253,31 @@ void main() {
     expect(find.text('1'), findsOneWidget);
     expect(find.text('41'), findsOneWidget);
   });
+
+  testWidgets('at large text a badge moves under the title', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await _pump(
+      tester,
+      CatchIndexRow(
+        title: 'Long Table Supper',
+        subtitle: 'Sat 31 Oct',
+        badge: const CatchIndexRowBadge(
+          label: 'Refund needs review',
+          tone: CatchBadgeTone.danger,
+        ),
+        value: '₹1,800',
+        density: CatchIndexRowSize.regular,
+        onTap: () {},
+      ),
+    );
+    expect(tester.takeException(), isNull);
+    final title = tester.getTopLeft(find.text('Long Table Supper'));
+    final badge = tester.getTopLeft(find.text('Refund needs review'));
+    expect(badge.dy, greaterThan(title.dy));
+  });
 }

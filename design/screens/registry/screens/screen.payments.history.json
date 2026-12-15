@@ -7,9 +7,9 @@
   },
   "topBar": {
     "role": "compact",
-    "expression": "CatchLegacyTopBar",
-    "owner": "CatchRouteScaffold",
-    "reason": "The pushed route uses canonical compact back chrome and a scroll-derived divider."
+    "expression": "CatchTopBar",
+    "owner": "PaymentHistoryScreen",
+    "reason": "The tool top bar with Back over Payments and refunds (RbAppPayments)."
   },
   "statePolicy": {
     "requiredStates": [
@@ -23,7 +23,7 @@
     ],
     "owner": "registered screen state controller and Catch state surfaces"
   },
-  "name": "Payment History",
+  "name": "Payments and refunds",
   "owner": "payments",
   "priority": "P3",
   "status": "in_progress",
@@ -46,6 +46,10 @@
         "symbol": "PaymentHistoryScreen"
       },
       {
+        "file": "lib/payments/presentation/payment_history_body.dart",
+        "symbol": "PaymentHistoryBody"
+      },
+      {
         "file": "lib/contexts/payments/data/payment_history_repository.dart",
         "symbol": "watchPaymentsForUser"
       },
@@ -63,7 +67,7 @@
       }
     ],
     "mutationOwners": [],
-    "notes": "PaymentHistoryScreen resolves current uid, delegates payment stream and batched event-title display rows to paymentHistoryViewModelProvider, renders empty/loading/error surfaces, and opens a provider-free PaymentReceiptSheet with status-specific recovery copy. Remaining adapter work is capture-facing access/error/offline display states and explicit support-action routing."
+    "notes": "PaymentHistoryScreen resolves the current uid and watches paymentHistoryViewModelProvider (the payments listener and the guest's own cards for those events), builds PaymentHistoryState and hands it to the provider-free PaymentHistoryBody: a notice for refunds still on their way, every payment as a system row, and a PaymentReceiptSheet per payment with support guidance when the booking failed or its refund needs review."
   },
   "designRefs": [
     {
@@ -76,8 +80,8 @@
     {
       "id": "claude.payment-history",
       "kind": "claude",
-      "status": "blocked",
-      "notes": "Blocked on canonical Payment History screen source/export. The local Claude bundle includes Booking payment/confirmation moments, but no standalone Payment History list or receipt-history screen template."
+      "status": "available",
+      "notes": "RbAppPayments board in catch-design-source/catch-directions."
     }
   ],
   "captures": [
