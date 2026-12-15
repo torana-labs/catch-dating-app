@@ -22,9 +22,9 @@
   },
   "topBar": {
     "role": "compact",
-    "expression": "CatchLegacyTopBar",
-    "owner": "CatchRouteScaffold",
-    "reason": "Pushed scoped workspace routes use canonical compact back chrome."
+    "expression": "CatchTopBar",
+    "owner": "OrganizerMomentsScreen and OrganizerMomentEditScreen",
+    "reason": "A tool top bar with back, the scope as kicker and New moment as an icon action; the editor saves from the dock."
   },
   "statePolicy": {
     "requiredStates": [
