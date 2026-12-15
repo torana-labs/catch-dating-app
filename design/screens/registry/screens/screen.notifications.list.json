@@ -7,9 +7,9 @@
   },
   "topBar": {
     "role": "compact",
-    "expression": "CatchLegacyTopBar",
-    "owner": "CatchLegacyTopBar",
-    "reason": "The pushed Activity route owns canonical compact route chrome."
+    "expression": "CatchTopBar",
+    "owner": "CatchTopBar",
+    "reason": "The pushed Activity route draws the tool top bar with a back control."
   },
   "statePolicy": {
     "requiredStates": [
