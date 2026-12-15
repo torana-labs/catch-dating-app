@@ -454,29 +454,16 @@ class EventMoreSection extends StatelessWidget {
       ),
       itemBuilder: (context, index) {
         final event = more.events[index];
-        return CatchSurface(
-          onPress: () => onOpenEvent(event.event),
+        return CatchEventCard(
+          variant: CatchEventCardVariant.compact,
+          title: event.title,
+          format: event.format,
+          formatLabel: event.formatLabel,
+          when: event.when,
+          price: event.price,
+          imageUrl: event.photoUrl,
+          onTap: () => onOpenEvent(event.event),
           semanticLabel: '${event.title}, ${event.when}',
-          child: CatchStack(
-            gap: CatchStackGap.g4,
-            children: [
-              CatchText(
-                event.when,
-                variant: CatchTextVariant.labelKicker,
-                tone: CatchTextTone.secondary,
-              ),
-              CatchText(
-                event.title,
-                variant: CatchTextVariant.titleRow,
-                maxLines: 2,
-              ),
-              CatchText(
-                event.price,
-                variant: CatchTextVariant.bodySmall,
-                tone: CatchTextTone.secondary,
-              ),
-            ],
-          ),
         );
       },
     );

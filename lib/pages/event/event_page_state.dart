@@ -236,12 +236,18 @@ class EventPageMoreEvent {
     required this.when,
     required this.title,
     required this.price,
+    required this.format,
+    required this.formatLabel,
+    this.photoUrl,
   });
 
   final Event event;
   final String when;
   final String title;
   final String price;
+  final CatchFormat format;
+  final String formatLabel;
+  final String? photoUrl;
 }
 
 /// The booked guest's own rows: the companion and bringing someone. Each is
@@ -512,6 +518,9 @@ EventPageMore? _moreFor(
               '${EventFormatters.time(other.localStartTime)}',
           title: other.title,
           price: eventPriceLabel(l10n, other),
+          format: catchFormatForActivity(other.activityKind),
+          formatLabel: other.eventFormat.label,
+          photoUrl: other.photoUrl,
         ),
     ],
   );
