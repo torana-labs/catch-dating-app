@@ -26,7 +26,7 @@ void main() {
     name: 'Asha Rao',
     gender: Gender.woman,
     bio: 'Quiz team captain and slow runner.',
-  ).copyWith(city: 'Bandra', instagramHandle: '@asha.rao');
+  ).copyWith(city: 'Bandra', instagramHandle: '@asha.runs');
   final event = buildEvent();
 
   Payment payment(String id, int amount, DateTime at, PaymentStatus status) =>
@@ -115,7 +115,7 @@ void main() {
     expect(find.text('Asha Rao'), findsOneWidget);
     expect(find.textContaining('Woman · Bandra'), findsOneWidget);
     expect(find.text('Quiz team captain and slow runner.'), findsOneWidget);
-    expect(find.textContaining('Instagram @asha.rao · your age'), findsOne);
+    expect(find.textContaining('Instagram @asha.runs · your age'), findsOne);
     expect(find.byKey(const ValueKey('you-host-spotlight')), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
