@@ -95,7 +95,7 @@ class OrganizerRatingSection extends StatelessWidget {
   }
 }
 
-/// "5★", the bar and the count for one star rating.
+/// "5 stars", the bar and the count for one star rating.
 class OrganizerStarsRow extends StatelessWidget {
   const OrganizerStarsRow({
     super.key,
