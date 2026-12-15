@@ -247,8 +247,9 @@ class CatchIndexRow extends StatelessWidget {
     final progress = this.progress;
     final action = this.action;
     final badge = this.badge;
-    // At large text the title may take a second line and a status moves
-    // under it, rather than the status squeezing the title to an ellipsis.
+    // At large text the title and a system subtitle may take a second line
+    // and a status moves under the title, rather than squeezing it to an
+    // ellipsis.
     final largeText = MediaQuery.textScalerOf(context).scale(1) >= 1.6;
     final titleLines = largeText && titleMaxLines < 2 ? 2 : titleMaxLines;
     final Widget titleText;
@@ -353,7 +354,8 @@ class CatchIndexRow extends StatelessWidget {
                     subtitleText,
                     variant: CatchTextVariant.bodyMeta,
                     tone: CatchTextTone.secondary,
-                    maxLines: 1,
+                    // One line, or two at large text, as the title takes.
+                    maxLines: largeText ? 2 : 1,
                   )
                 else
                   Text(
