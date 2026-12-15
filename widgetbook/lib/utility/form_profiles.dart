@@ -99,9 +99,7 @@ Widget formProfileRowStates(BuildContext context) => WidgetbookPageCatalogFrame(
       WidgetbookPageStateCard(
         label: row.claimedAt == null ? 'to review' : 'reviewed',
         child: CatchRoot(
-          child: CatchSection(
-            children: [FormProfileRowTile(row: row, onTap: () {})],
-          ),
+          child: FormProfileRowTile(row: row, onTap: () {}),
         ),
       ),
   ],

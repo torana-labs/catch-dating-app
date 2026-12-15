@@ -61,6 +61,7 @@ class FormProfileReviewScreen extends ConsumerWidget {
       screen = CatchScreen(
         topBar: topBar,
         body: const CatchPageBody.screen(
+          lane: CatchPageBodySize.reading,
           variant: CatchPageBodyVariant.fixed,
           children: [FormProfileReviewSkeleton()],
         ),
@@ -219,6 +220,7 @@ class _FormProfileReviewPageBodyState extends State<FormProfileReviewPageBody> {
       body: Form(
         key: _form,
         child: CatchPageBody.screen(
+          lane: CatchPageBodySize.reading,
           variant: CatchPageBodyVariant.fixed,
           children: [
             CatchStack(

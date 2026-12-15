@@ -77,6 +77,7 @@ class FormProfilesBody extends StatelessWidget {
     // A reload shows placeholders again rather than stale rows.
     if (state == null) {
       return const CatchPageBody.screen(
+        lane: CatchPageBodySize.reading,
         variant: CatchPageBodyVariant.fixed,
         children: [FormProfilesSkeleton()],
       );
@@ -84,6 +85,7 @@ class FormProfilesBody extends StatelessWidget {
     final page = state.page;
     if (page.items.isEmpty && page.nextCursor == null) {
       return CatchPageBody.screen(
+        lane: CatchPageBodySize.reading,
         variant: CatchPageBodyVariant.fixed,
         children: [
           CatchEmptyState(
@@ -97,6 +99,7 @@ class FormProfilesBody extends StatelessWidget {
     final rows = [...page.items]
       ..sort((a, b) => b.submittedAt.compareTo(a.submittedAt));
     return CatchPageBody.screen(
+      lane: CatchPageBodySize.reading,
       variant: CatchPageBodyVariant.fixed,
       children: [
         if (rows.isNotEmpty)
@@ -153,15 +156,21 @@ class FormProfileRowTile extends StatelessWidget {
       key: ValueKey<String>('form-profile-${row.responseId}'),
       title: row.formTitle,
       titleMaxLines: 2,
-      subtitle: l10n.formProfilesRowSubtitle(
+      // The organiser and date sit in the meta line, which wraps at large
+      // text where a subtitle would cut off.
+      meta: l10n.formProfilesRowSubtitle(
         organizer: row.organizerName ?? l10n.formProfilesOrganizerFallback,
         date: DateFormat(pattern, locale).format(sent),
       ),
-      meta: !reviewed
+      footer: !reviewed
           ? null
-          : row.cardFieldCount > 0
-          ? l10n.formProfilesSavedAnswers(count: row.cardFieldCount)
-          : l10n.formProfilesNoCardAnswers,
+          : CatchText(
+              row.cardFieldCount > 0
+                  ? l10n.formProfilesSavedAnswers(count: row.cardFieldCount)
+                  : l10n.formProfilesNoCardAnswers,
+              variant: CatchTextVariant.bodyMeta,
+              tone: CatchTextTone.secondary,
+            ),
       badge: reviewed
           ? null
           : CatchIndexRowBadge(
