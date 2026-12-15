@@ -45,6 +45,7 @@ class CatchChoiceTile extends StatefulWidget {
     this.format,
     this.icon,
     this.meta,
+    this.trailing,
     this.emphasis = CatchChoiceTileEmphasis.regular,
   });
 
@@ -65,6 +66,11 @@ class CatchChoiceTile extends StatefulWidget {
 
   /// A small mark, such as "4 of 4": at the end of a row, in a tile's corner.
   final String? meta;
+
+  /// A small mark, such as a CatchMarker for something booked: under a day's
+  /// date, at the end of a row before its radio, after [meta] in a tile's
+  /// corner. It sizes to its content.
+  final Widget? trailing;
 
   /// A system card only: [CatchChoiceTileEmphasis.attention] or
   /// [CatchChoiceTileEmphasis.vacant] at rest.
@@ -219,6 +225,21 @@ class _CatchChoiceTileState extends State<CatchChoiceTile> {
     final subtitle = widget.subtitle;
     final hasSubtitle = subtitle != null && subtitle.isNotEmpty;
     final meta = widget.meta;
+    // A filled card (a picked day, a format fill) hands its mark the card's
+    // own foreground as ink, so an ink marker stays visible on the fill.
+    final theme = Theme.of(context);
+    final trailing = widget.trailing == null || !(formatFill || dayFill)
+        ? widget.trailing
+        : Theme(
+            data: theme.copyWith(
+              extensions: [
+                for (final extension in theme.extensions.values)
+                  if (extension is! CatchTokens) extension,
+                t.copyWith(ink: foreground),
+              ],
+            ),
+            child: widget.trailing!,
+          );
     final icon = widget.icon;
     final copy = Column(
       crossAxisAlignment: variant == CatchChoiceTileVariant.day
@@ -249,6 +270,7 @@ class _CatchChoiceTileState extends State<CatchChoiceTile> {
                     maxLines: 1,
                   ),
                 ),
+              ?trailing,
             ]
           : [
               CatchText(title, variant: CatchTextVariant.titleRow),
@@ -282,6 +304,7 @@ class _CatchChoiceTileState extends State<CatchChoiceTile> {
               if (icon != null) Icon(icon, size: CatchIconSize.control),
               Expanded(child: copy),
               ?metaText,
+              ?trailing,
               _RadioMark(selected: selected, t: t),
             ],
           ),
@@ -299,10 +322,14 @@ class _CatchChoiceTileState extends State<CatchChoiceTile> {
                 spacing: CatchSpacing.s2,
                 children: [
                   if (icon != null) Icon(icon, size: CatchIconSize.control),
-                  if (metaText != null)
+                  if (metaText != null || trailing != null)
                     Align(
                       alignment: AlignmentDirectional.centerEnd,
-                      child: metaText,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        spacing: CatchSpacing.s1,
+                        children: [?metaText, ?trailing],
+                      ),
                     ),
                   copy,
                 ],
