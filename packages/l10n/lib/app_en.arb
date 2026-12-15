@@ -28321,7 +28321,6 @@
   "@eventChatReplyQuote": {"description": "Event group conversation: the quoted message a reply answers, with its author.", "x-audience": "consumer", "x-owner": "product", "x-surface": "chats.presentation.event_chat", "placeholders": {"name": {"type": "String"}, "text": {"type": "String"}}},
   "eventChatsEmptyTitle": "Your event conversations",
   "@eventChatsEmptyTitle": {"description": "Chats tab: title of the empty event groups section, before the guest is in any event chat.", "x-audience": "consumer", "x-owner": "product", "x-surface": "chats.presentation.inbox"},
-  "@eventChatsEmptyTitle": {"description": "Chats tab: title of the empty event groups section, before the guest is in any event chat.", "x-audience": "consumer", "x-owner": "product", "x-surface": "chats.presentation.inbox"},
   "swipesFiltersScreenKickerAfterEvent": "Who you see after an event",
   "@swipesFiltersScreenKickerAfterEvent": {"description": "Filters top bar: kicker over the Filters title.", "x-audience": "consumer", "x-owner": "product", "x-surface": "swipes.presentation.filters_screen"},
   "swipesFiltersScreenTitleShowMe": "Show me",
