@@ -72,7 +72,7 @@ const formsPage = livePlaybookPage(applyBrand(validatedPlaybookPage(forms)));
 function PlaybookAt({width, page = runClubsPage}: {width: 390 | 1280; page?: PlaybookPageDocument}) {
   return (
     <div style={{margin: "0 auto", width}}>
-      <PageShell pageClassName="home-page">
+      <PageShell>
         <PlaybookPage captures={marketingCaptures} page={page} />
       </PageShell>
     </div>
@@ -480,7 +480,7 @@ export const StoriesShelvedWithFixtures: Story = {
           <CatchCardGrid columns={3} id="stories" items={hostStoryCards(fixtureHostStories, playbookCopy.storyFigure)} kicker={band?.kicker}
             kind="story" lead={band?.lead} level={2} title={band?.title} />
         </CatchRoot>
-        <PageShell pageClassName="home-page">
+        <PageShell>
           <PlaybookPage captures={marketingCaptures} page={{...storiesPage, sections: storiesPage.sections.filter((section) => section.type !== "cards")}} />
         </PageShell>
       </div>

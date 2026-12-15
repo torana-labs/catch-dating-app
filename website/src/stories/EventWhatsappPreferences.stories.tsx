@@ -5,7 +5,7 @@ import {EventWhatsappPreferencesCard} from "../features/eventMessaging/EventWhat
 import {whatsappPreferenceFixture, whatsappEnabledFixture} from "./fixtures/whatsappPreferences";
 import type {WhatsappPreferenceState} from "../features/eventMessaging/whatsappPreferenceModel";
 import {eventWhatsappMessagingCopy as copy} from "../content/eventMessaging";
-import {EventRuntimeFrame, EventRuntimePanel} from "../shared/ui/primitives";
+import {EventBookingFrame} from "../shared/site/EventBookingFrame";
 import {demoEventName, demoOrganizerName} from "./fixtures/demoWorld";
 
 const meta = {title: "Marketing Website/Event WhatsApp preferences",
@@ -48,17 +48,14 @@ function Preview({initial, shared = false}: {initial: WhatsappPreferenceState; s
     ...(state.kind === "ready" ? state.view : ready.view),
     preference: on ? "enabled" : "disabled", revision: 1}, notice: on ? copy.savedOn : copy.savedOff});
   const Card = shared ? EventSenderPreferencesCard : EventWhatsappPreferencesCard;
-  return <EventRuntimeFrame brandLabel="Catch events" brandWord="Catch">
-    <EventRuntimePanel kicker={demoEventName} title="You’re registered"
-      body="Your place on the guest list is confirmed.">
-      <Card copy={copy} unavailableText={copy.unavailable} state={state} navigation={{earlier,
-        showEarlier: !earlier, showCurrent: earlier, showPrevious: false, showNext: false,
-        busy: state.kind === "ready" && (state.pending || state.uncertain)}}
-        enable={() => save(true)} disable={() => save(false)} retry={() => save(true)}
-        refresh={() => setState(ready)} current={() => setState(ready)}
-        manageEarlier={() => setState({...ready, earlier: true, view: {...enabledView,
-          sender: {...organizerSender, displayName: "Catch Socials", displayPhoneNumber: "+91 77777 77777"}}})}
-        next={async () => undefined} previous={() => undefined} />
-    </EventRuntimePanel>
-  </EventRuntimeFrame>;
+  return <EventBookingFrame body="Your place on the guest list is confirmed." card={false} kicker={demoEventName} title="You’re registered">
+    <Card copy={copy} unavailableText={copy.unavailable} state={state} navigation={{earlier,
+      showEarlier: !earlier, showCurrent: earlier, showPrevious: false, showNext: false,
+      busy: state.kind === "ready" && (state.pending || state.uncertain)}}
+      enable={() => save(true)} disable={() => save(false)} retry={() => save(true)}
+      refresh={() => setState(ready)} current={() => setState(ready)}
+      manageEarlier={() => setState({...ready, earlier: true, view: {...enabledView,
+        sender: {...organizerSender, displayName: "Catch Socials", displayPhoneNumber: "+91 77777 77777"}}})}
+      next={async () => undefined} previous={() => undefined} />
+  </EventBookingFrame>;
 }

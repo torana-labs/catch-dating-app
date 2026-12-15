@@ -639,10 +639,12 @@ modules import the generated callable types.
   contract and postbuild output remain the public SEO source of truth.
 - `website/src/content/meta.json` is the validated static metadata source read
   by both `website/src/app/pageMeta.ts` and `website/scripts/postbuild.mjs`.
-- `website/src/shared/ui/**`, `website/src/shared/site/**`, and
-  `admin/src/shared/ui/**` are the React shared primitive owners. Feature,
-  app, and story code must compose these primitives rather than hand-rolling
-  native interactive controls.
+- `@catch/web-ui` (`packages/web-ui`) is the React primitive owner for both
+  apps; `website/src/shared/site/**` holds website chrome composed from it and
+  `admin/src/shared/ui/**` holds admin primitives awaiting their move. Feature,
+  app, and story code compose these rather than hand-rolling native
+  interactive controls. The website has no local kit and no stylesheets
+  (#1466).
 - `design/components/catch.components.json` is the one file that assigns
   component identity. Each contract's `react` record names its `@catch/web-ui`
   symbol, file, `api` (`headless-control` until Phase 7e ships the styled
@@ -1293,29 +1295,10 @@ remediation table above.
 
 9. The website has repeated hand-rolled primitives.
 
-   This finding is being closed through the React component-governance loop. The
-   legacy `website/src/components/site.tsx` barrel has been retired: neutral site
-   chrome belongs in `website/src/shared/site/**`, governed visual primitives
-   belong in `website/src/shared/ui/primitives/`, and organizer/claim/host
-   domain adapters belong in their feature folders. The component-governance
-   scanner now blocks recreating or importing the retired barrel.
-
-   Shared primitive families now include:
-
-   - `Button`
-   - `Field`
-   - `SelectField`
-   - `TextAreaField`
-   - `FormStatus`
-   - `StepRail`
-   - `ChoiceChip`
-   - `ChoiceCard`
-   - `MetricCard`
-   - `StatusBadge`
-   - `SectionHeader`
-   - `PageShell`
-   - `WebsitePageMain`
-   - `AuthStatusRow`
+   Closed in #1466. The retired `website/src/components/site.tsx` barrel was
+   followed by the `website/src/shared/ui` kit and every website stylesheet:
+   the website now draws only from `@catch/web-ui`, with neutral site chrome in
+   `website/src/shared/site/**` and domain adapters in their feature folders.
 
 10. Controller seams are missing for complex flows.
 
@@ -1423,21 +1406,10 @@ React website components, generated public projections, and existing Firebase
 callable boundaries. Prototype-only globals, fabricated organizer data, hash
 routing, and image-slot editing utilities must not be imported.
 
-Current canonical component layer under `website/src/components/` includes:
-
-- site shell: `SiteHeader`, `SiteFooter`;
-- shared display primitives: `StatusBadge`, `SectionHeader`;
-- shared identity display primitives: `ActivityMark` and `ProfileStrength`
-  under `website/src/shared/ui/primitives/`;
-- shared process status panel primitive: `ProcessStatusPanel` under
-  `website/src/shared/ui/primitives/`;
-- shared app-capture primitive: `CaptureCard` under
-  `website/src/shared/ui/primitives/`;
-- public discovery primitives: `PublicSearchBar`, `PublicEventCard`;
-- host/product blocks including `ProductModuleGrid`, listing event blocks
-  including `EventActionCard`, and listing/claim/review
-  primitives owned by the website
-  feature folders.
+The website's component layer is `@catch/web-ui`: site chrome (`PublicSiteHeader`,
+`PublicSiteFooter`) in `website/src/shared/site/`, and public discovery,
+listing, claim and review parts drawn from web-ui components inside their
+feature folders.
 
 Implemented website behavior:
 

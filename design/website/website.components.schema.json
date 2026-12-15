@@ -103,7 +103,7 @@
           "type": "array",
           "items": {"type": "string"},
           "uniqueItems": true,
-          "description": "Owned stylesheets. Empty only for an unstyled supporting component; the registry checker requires one for routes, sections and flows."
+          "description": "Owned stylesheets: a web-ui component lists its CSS modules. Website components draw from @catch/web-ui and own none."
         },
         "notes": {"type": "string"},
         "storybook": {

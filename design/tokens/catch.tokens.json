@@ -657,6 +657,14 @@
             "token": "layout.sidebar"
           },
           {
+            "name": "stack-rail-narrow",
+            "token": "layout.stackRailNarrow"
+          },
+          {
+            "name": "stack-rail-wide",
+            "token": "layout.stackRailWide"
+          },
+          {
             "name": "pane-list",
             "token": "layout.paneList"
           },
@@ -5079,6 +5087,22 @@
       "$description": "Navigation sidebar.",
       "$value": {
         "value": 240,
+        "unit": "px"
+      }
+    },
+    "stackRailNarrow": {
+      "$type": "dimension",
+      "$description": "CatchStack's narrow rail: a booking card beside the page.",
+      "$value": {
+        "value": 380,
+        "unit": "px"
+      }
+    },
+    "stackRailWide": {
+      "$type": "dimension",
+      "$description": "CatchStack's wide rail: an organiser's rail beside the page.",
+      "$value": {
+        "value": 420,
         "unit": "px"
       }
     },

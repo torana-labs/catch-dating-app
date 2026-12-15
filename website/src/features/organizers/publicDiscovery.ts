@@ -1,11 +1,6 @@
 import {activityKindFromValue, type CatchActivityKind} from "@catch/web-ui/artwork";
 import {websiteCopy} from "@content/generated";
 import {organizerListingCopy} from "@content/organizer";
-import type {
-  EventActionCardModel,
-  PublicEventCardModel,
-  PublicSearchSuggestion,
-} from "../../shared/ui/primitives";
 import {activityMeta, type ActivityMeta} from "@content/marketing";
 import {eligibleHomeCatchEvents} from "./homeEventEligibility";
 import {isFutureCatchEvent} from "./selectors";
@@ -16,6 +11,56 @@ import {eventDetailPath} from "../events/eventDetailModel";
 import type {HostListing, HostListingCatchEvent, HostListingExternalEvent} from "./types";
 import type {MarketCityStatus} from "../../content/markets/types";
 import {brand} from "../../content/brand";
+
+export interface PublicEventCardModel {
+  activityLabel: string;
+  activityToken: string;
+  bookedCount?: number;
+  capacityLimit?: number;
+  city: string;
+  date: string;
+  externalLinkCount?: number;
+  hostName: string;
+  href: string;
+  id: string;
+  location: string;
+  priceLabel: string;
+  readOnlyLabel?: string;
+  sourceLabel?: string;
+  summary: string;
+  title: string;
+  waitlistedCount?: number;
+}
+
+export interface PublicSearchSuggestion {
+  id: string;
+  href: string;
+  label: string;
+  meta: string;
+  type: "organizer" | "event" | "format";
+  activityToken?: string;
+}
+
+export interface EventActionCardAction {
+  href: string;
+  label: string;
+  onClick?: () => void;
+  rel?: string;
+  target?: string;
+  trackingLabel?: string;
+  variant?: "primary" | "secondary";
+}
+
+export interface EventActionCardModel {
+  actions: EventActionCardAction[];
+  activityToken: string;
+  body: string;
+  counts: Array<{label: string; value: number | string}>;
+  eyebrow: string;
+  id: string;
+  meta: Array<{label: string; value: string}>;
+  title: string;
+}
 
 export function buildPublicEventSummaries(
   listings: HostListing[],

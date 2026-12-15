@@ -41,7 +41,7 @@ void main() {
       );
       await pumpFeatureUi(tester);
 
-      expect(find.text('SUNDAY RUNNERS'), findsOneWidget);
+      expect(find.text('Sunday Runners'), findsOneWidget);
       expect(find.text('Active'), findsOneWidget);
       expect(find.text('Saved so far'), findsOneWidget);
       expect(find.textContaining('500'), findsWidgets);

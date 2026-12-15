@@ -59,6 +59,49 @@ class _Collapsing extends StatelessWidget {
   );
 }
 
+/// Every rail width on [side], in an expanded root, then the same row
+/// collapsed in a compact one.
+class _Rails extends StatelessWidget {
+  const _Rails({required this.side});
+
+  final CatchStackPlacement side;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget row(CatchStackSize width) => CatchStack(
+      direction: CatchStackDirection.row,
+      railWidth: width,
+      railSide: side,
+      collapseBelow: CatchWindowSize.expanded,
+      gap: CatchStackGap.g16,
+      children: side == CatchStackPlacement.start
+          ? [_Cell('${width.name} rail'), const _Cell('the page')]
+          : [const _Cell('the page'), _Cell('${width.name} rail')],
+    );
+    return CatchStack(
+      gap: CatchStackGap.g12,
+      children: [
+        CatchText(
+          'railSide ${side.name}',
+          variant: CatchTextVariant.labelBadge,
+        ),
+        CatchRoot(
+          theme: _themeOf(context),
+          size: CatchWindowSize.expanded,
+          child: CatchStack(
+            children: [for (final width in CatchStackSize.values) row(width)],
+          ),
+        ),
+        CatchRoot(
+          theme: _themeOf(context),
+          size: CatchWindowSize.compact,
+          child: row(CatchStackSize.wide),
+        ),
+      ],
+    );
+  }
+}
+
 void main() {
   testWidgets('gaps, equal shares and wrapping', (tester) async {
     await matchCatchGolden(
@@ -133,6 +176,28 @@ void main() {
           crossAxisAlignment: CrossAxisAlignment.start,
           spacing: 24,
           children: [_Collapsing(width: 599), _Collapsing(width: 600)],
+        ),
+      ),
+    );
+  }, tags: const ['golden']);
+  testWidgets('a rail keeps its width on either side and collapses in order', (
+    tester,
+  ) async {
+    await matchCatchGolden(
+      tester,
+      'stack_family_rail',
+      size: const Size(960, 740),
+      builder: (context) => CatchRoot(
+        theme: _themeOf(context),
+        child: const Padding(
+          padding: EdgeInsets.all(16),
+          child: CatchStack(
+            gap: CatchStackGap.g24,
+            children: [
+              _Rails(side: CatchStackPlacement.start),
+              _Rails(side: CatchStackPlacement.end),
+            ],
+          ),
         ),
       ),
     );

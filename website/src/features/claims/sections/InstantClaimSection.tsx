@@ -2,22 +2,22 @@ import {
   CatchButton,
   CatchChoiceTile,
   CatchField,
+  CatchForm,
   CatchIcon,
   CatchIndexRow,
   CatchNotice,
+  type CatchNoticeTone,
   CatchPaneLayout,
   CatchSection,
   CatchStack,
   CatchSurface,
   CatchText,
-  type CatchNoticeTone,
 } from "@catch/web-ui";
 import type {ReactNode} from "react";
 import {claimFlowCopy as flow} from "@content/claimFlow";
 import {claimGuidance} from "@content/claimGuidance";
 import {claimVerificationCopy as copy} from "@content/claimVerification";
 import {interpolateContent as fill} from "@content/interpolate";
-import {Form} from "../../../shared/ui/primitives";
 import {renderAccountForm} from "../../account/accountForm";
 import type {HostListing} from "../../organizers/types";
 import type {InstantClaimController} from "../useInstantClaimController";
@@ -223,7 +223,7 @@ function Steps({steps}: {steps: readonly string[]}) {
 function renderReview(controller: Controller) {
   const canGoBack = controller.methods.length > 0;
   return (
-    <Form noValidate onSubmit={controller.requestReview} pending={controller.requesting}>
+    <CatchForm noValidate onSubmit={controller.requestReview} pending={controller.requesting}>
       <CatchStack gap={12}>
         <CatchField helperText={copy.proofLinksHint} id="claim-proof-links" maxLines={3} onChanged={(value) => controller.setProofLinks(value)}
           recipe="input" required title={copy.proofLinks} value={controller.proofLinks} />
@@ -233,7 +233,7 @@ function renderReview(controller: Controller) {
         {canGoBack ? <CatchButton fill label={copy.useCode} onPressed={controller.chooseAgain} variant="quiet" /> : null}
         <CatchText tone="secondary" variant="body-small">{flow.reviewFootnote}</CatchText>
       </CatchStack>
-    </Form>
+    </CatchForm>
   );
 }
 

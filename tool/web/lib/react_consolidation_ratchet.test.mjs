@@ -50,7 +50,7 @@ const probes = [
       const document = empty(); document.gates[library] = entries; malformed.push(document);
     }
     for (const entries of [{"admin/src/a.css": -1}, {"admin/src/a.css": 1.5},
-      {"admin/src/a.css": 0}, {"admin/src/../a.css": 1}, {"website/src/styles/base.css": 1}]) {
+      {"admin/src/a.css": 0}, {"admin/src/../a.css": 1}, {"website/src/../a.css": 1}]) {
       const document = empty(); document.gates[css] = entries; malformed.push(document);
     }
     for (const document of malformed) assert.throws(() => parseConsolidationBaseline(document));
@@ -120,10 +120,10 @@ const probes = [
     measures.webAdapters.bySurface.admin = 1; measures.webAdapters.value = 2;
     assert.throws(() => consolidationSnapshot(source), /disagree with scorecard/u);
   }],
-  ["page CSS uses the scorecard's newline scope and excludes only the two shared layers", () => {
+  ["page CSS uses the scorecard's newline scope across both surfaces", () => {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), "catch-css-ratchet-"));
     try {
-      for (const file of ["website/src/styles/base.css", "website/src/styles/catch-language.css", "website/src/a.css", "admin/src/a.css"]) {
+      for (const file of ["website/src/a.css", "admin/src/a.css"]) {
         fs.mkdirSync(path.dirname(path.join(root, file)), {recursive: true});
         fs.writeFileSync(path.join(root, file), "a{}\nb{}");
       }
@@ -141,9 +141,9 @@ const probes = [
     const measured = () => ({gates: {[css]: pageCssBudgets(root)}});
     try {
       git(["init", "-q"]); git(["config", "user.email", "probe@example.invalid"]); git(["config", "user.name", "Ratchet probe"]);
-      write("admin/src/page.css", 10); write("website/src/styles/base.css", 500);
+      write("admin/src/page.css", 10); write("website/src/node_modules/vendor.css", 500);
       const first = commit();
-      assert.deepEqual(mergeBaseCssBudgets(root, first), {"admin/src/page.css": 10}, "shared layers stay out of scope");
+      assert.deepEqual(mergeBaseCssBudgets(root, first), {"admin/src/page.css": 10}, "vendored stylesheets stay out of scope");
 
       write("admin/src/page.css", 8);
       assert.deepEqual(consolidationDifferences(measured(), {gates: {[css]: mergeBaseCssBudgets(root, first)}}), [],

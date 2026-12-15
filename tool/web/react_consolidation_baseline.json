@@ -47,17 +47,7 @@
       "admin/src/shared/ui/AdminPrimitives/overview.tsx::AdminButton",
       "admin/src/shared/ui/AdminPrimitives/shell.tsx::AdminEyebrow",
       "admin/src/shared/ui/AdminPrimitives/shell.tsx::AdminSignInPanel",
-      "admin/src/shared/ui/AdminPrimitives/workbench.tsx::EmptyState",
-      "website/src/shared/ui/primitives/actions.tsx::Button",
-      "website/src/shared/ui/primitives/eventRuntime.tsx::EventRuntimeLoading",
-      "website/src/shared/ui/primitives/feedback.tsx::EmptyState",
-      "website/src/shared/ui/primitives/feedback.tsx::ProcessStatusPanel",
-      "website/src/shared/ui/primitives/forms2.tsx::StepRail",
-      "website/src/shared/ui/primitives/layout.tsx::UiLabel",
-      "website/src/shared/ui/primitives/layout2.tsx::ChoiceCard",
-      "website/src/shared/ui/primitives/layout2.tsx::ChoiceChip",
-      "website/src/shared/ui/primitives/layout2.tsx::ChoiceChipGrid",
-      "website/src/shared/ui/primitives/media.tsx::MarketingLoopList"
+      "admin/src/shared/ui/AdminPrimitives/workbench.tsx::EmptyState"
     ],
     "screens.web_single_use_shared": [
       "admin/src/shared/feedback/AdminFeedbackContext.tsx::AdminFeedbackProvider",
@@ -155,20 +145,10 @@
       "admin/src/shared/ui/AdminPrimitives/workbench.tsx::AdminEventSupplyEmptyState",
       "website/src/shared/pendingRequest.tsx::PendingRequestProvider",
       "website/src/shared/query/queryClient.tsx::WebsiteQueryProvider",
-      "website/src/shared/site/PageShell.tsx::PageShell",
-      "website/src/shared/ui/primitives/eventRuntime.tsx::EventRuntimeRoomMap",
-      "website/src/shared/ui/primitives/feedback.tsx::MarketingConsentBannerShell",
-      "website/src/shared/ui/primitives/feedback.tsx::RouteLoadingState",
-      "website/src/shared/ui/primitives/forms.tsx::ClaimRequestForm",
-      "website/src/shared/ui/primitives/media.tsx::ActivityMark",
-      "website/src/shared/ui/primitives/organizer3.tsx::ClaimFlowMain",
-      "website/src/shared/ui/primitives/publicForms.tsx::PublicFormFileInput",
-      "website/src/shared/ui/primitives/publicForms.tsx::PublicFormSignatureInput"
+      "website/src/shared/site/PageShell.tsx::PageShell"
     ]
   },
   "strandedByRetirement": {
-    "screens.web_single_use_shared": {
-      "website/src/shared/ui/primitives/forms.tsx::ClaimRequestForm": "CAT-256"
-    }
+    "screens.web_single_use_shared": {}
   }
 }

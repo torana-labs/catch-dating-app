@@ -3,6 +3,7 @@ import {
   CatchButton,
   CatchField,
   CatchFilePickerButton,
+  CatchForm,
   CatchGrid,
   CatchGroundCard,
   CatchIndexRow,
@@ -18,7 +19,6 @@ import {activeMarket} from "@content/markets";
 import {pastSalesTryItCopy as copy} from "@content/pastSalesTryIt";
 import {tryItCopy} from "@content/tryIt";
 import type {PlaybookLeadForm} from "../../content/playbook/playbookContract";
-import {Form} from "../../shared/ui/primitives";
 import {SignInSheetView} from "../account/SignInSheet";
 import {useSignInSheetController} from "../account/useSignInSheetController";
 import {useAppDownloadCtas} from "../marketing/useAppDownloadCtas";
@@ -72,7 +72,7 @@ function StartStep({controller, form}: {controller: PastSalesToolController; for
   }) as const;
   return (
     <CatchStack gap={12}>
-      <Form aria-label={copy.title} noValidate onSubmit={controller.submit} pending={state.busy}>
+      <CatchForm aria-label={copy.title} noValidate onSubmit={controller.submit} pending={state.busy}>
         <CatchStack gap={16}>
           <CatchStack aria-labelledby={fileLabelId} gap={8} role="group">
             <CatchText as="p" id={fileLabelId} variant="title-row">{form.label}</CatchText>
@@ -96,7 +96,7 @@ function StartStep({controller, form}: {controller: PastSalesToolController; for
             <CatchButton label={form.submitLabel} onPressed={noop} status={state.busy ? "loading" : "idle"} type="submit" />
           </CatchStack>
         </CatchStack>
-      </Form>
+      </CatchForm>
       <CatchText as="p" tone="secondary" variant="body-meta">{form.note ?? copy.private}</CatchText>
     </CatchStack>
   );
@@ -114,7 +114,7 @@ function AccountStep({controller}: {controller: PastSalesToolController}) {
     <CatchButton label={verified ? account.continue : account.continueWithPhone} onPressed={noop} status={state.busy ? "loading" : "idle"} type="submit" />
   );
   return (
-    <Form aria-label={account.title} noValidate onSubmit={controller.continueAccount} pending={state.busy}>
+    <CatchForm aria-label={account.title} noValidate onSubmit={controller.continueAccount} pending={state.busy}>
       <CatchStack gap={12}>
         <CatchText as="h3" variant="display-xs">{account.title}</CatchText>
         <CatchText as="p" tone="secondary" variant="body">{verified ? account.signedInLead : account.lead}</CatchText>
@@ -129,7 +129,7 @@ function AccountStep({controller}: {controller: PastSalesToolController}) {
         </CatchStack>
         <CatchText as="p" tone="secondary" variant="body-meta">{copy.private}</CatchText>
       </CatchStack>
-    </Form>
+    </CatchForm>
   );
 }
 
@@ -138,7 +138,7 @@ function MappingStep({controller, headers, shapes}: {controller: PastSalesToolCo
   const mapping = copy.mapping;
   const problem = Object.values(state.mappingProblems)[0];
   return (
-    <Form aria-label={mapping.title} noValidate onSubmit={controller.submitMapping} pending={state.busy}>
+    <CatchForm aria-label={mapping.title} noValidate onSubmit={controller.submitMapping} pending={state.busy}>
       <CatchStack gap={12}>
         <CatchStack aria-live="polite" gap={4} role="status">
           <CatchText as="h3" variant="display-xs">{mapping.title}</CatchText>
@@ -164,7 +164,7 @@ function MappingStep({controller, headers, shapes}: {controller: PastSalesToolCo
           <CatchButton label={copy.review.back} onPressed={state.busy ? null : flow.startOver} variant="quiet" />
         </CatchStack>
       </CatchStack>
-    </Form>
+    </CatchForm>
   );
 }
 

@@ -37,6 +37,11 @@ const _newRootPatterns = <String>[
   // Consumer screens redrawn in place (P6, #1460) until the consumer router
   // moves into apps/consumer. Add a line when a screen is redrawn, never
   // before: a listed path must already meet every new-root rule.
+  r'lib/payments/presentation/payment_history_',
+  r'lib/payments/presentation/payment_receipt_sheet\.dart',
+  r'lib/host_memberships/presentation/my_memberships_',
+  r'lib/host_memberships/presentation/host_membership_section\.dart',
+  r'lib/reviews/presentation/',
   // Explore, except three old widgets kept until their replacements land:
   // the recommendation card and section (Home's Widgetbook page) and the
   // cover story poster (catch.cover_story, retired with the event card cover).

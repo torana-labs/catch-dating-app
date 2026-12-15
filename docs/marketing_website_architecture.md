@@ -632,48 +632,16 @@ The website is already split out of the old monolithic shell:
   list and a no-download attendee runtime; Catch-native booking, member
   profiles, chats, and network effects stay below the explicit coming-later
   boundary.
-- The remaining legacy-named `HostPreviewSection`, `HostPreviewSectionHead`
-  and `HostPreviewFaqList` primitives serve the claim page;
-  no preview route or preview feature owner remains. New public concepts use
-  Host or Playbook names and must not recreate the retired route boundary.
-- Shared Host Application flow shells remain in
-  `website/src/shared/ui/primitives/` as `HostApplication*` and
-  `OperationalNote`, covered by their RouteShellPrimitives story; no route
-  renders them since `/host/apply/` retired.
-- Shared app capture card shells live in
-  `website/src/shared/ui/primitives/` as `CaptureCard`.
-  Home and Host sections pass capture manifests and fallback labels to that
-  primitive instead of rendering raw `capture-card` figure shells.
-- Shared product module grid shells live in
-  `website/src/shared/ui/primitives/` as `ProductModuleGrid`. Host fill-room
-  sections pass module content into that primitive instead of rendering raw
-  `product-module-grid` or `product-module-card` shells.
-- Shared listing event action cards live in
-  `website/src/shared/ui/primitives/` as `EventActionCard`. Organizer
-  listing event sections own the event-card content and analytics callback, but
-  configure the shared card instead of rendering raw `event-action-card` shells.
-- Shared organizer identity display shells use `ActivityMark` and
-  `StatusBadge`. The listing-strength heuristic remains available only for
-  internal ordering; public organizer cards, directory results, and listing
-  diagnostics must not render it as a percentage or quality score. The shared
-  `ProfileStrength` meter remains a host-application completeness primitive,
-  not an organizer reputation signal.
-- Shared process status panels live in
-  `website/src/shared/ui/primitives/` as `ProcessStatusPanel`. Claim route
-  sections own state-specific copy and CTA analytics callbacks, but configure
-  the shared panel instead of rendering raw `process-status-panel` shells.
+- The listing-strength heuristic remains available only for internal
+  ordering; public organizer cards, directory results, and listing diagnostics
+  must not render it as a percentage or quality score.
 - `website/src/features/home/HomePage.tsx` is now a thin home route shell.
   Visible Home route sections live in
   `website/src/features/home/sections/consumerHomeSections.tsx`, with route and
   section Storybook coverage registered in `design/website/components.json`.
-- Shared marketing shells live in `website/src/shared/ui/primitives/` as
-  `MarketingLoopList`; feature sections configure it with item arrays and
-  route-specific copy.
-- Shared marketing consent banner presentation lives in
-  `website/src/shared/ui/primitives/` as `MarketingConsentBannerShell`.
+- The analytics consent banner is `CatchConsentBanner` from `@catch/web-ui`.
   `website/src/features/marketing/MarketingConsentBanner.tsx` owns consent
-  state and analytics choices, but configures the shared shell instead of
-  rendering raw `consent-banner` markup.
+  state, copy and analytics choices and passes them to the banner.
 - App-download CTAs and store buttons were retired in CAT-218 (Linear
   CAT-224). `web:react-component-governance` still blocks raw
   `app-download-ctas` and `store-button` markup, so a rebuild goes through
@@ -681,12 +649,6 @@ The website is already split out of the old monolithic shell:
 - The consumer waitlist form was retired in CAT-218 (Linear CAT-224). The
   `joinWaitlist` contract and `/api/join-waitlist` route stay, because the
   host application flow submits through them.
-- Shared UI label shells live in `website/src/shared/ui/primitives/` as
-  `UiLabel`, with the base `.ui-label` style owned by `site-shell.css`.
-  Route sections and legacy website display components configure `UiLabel`
-  instead of rendering raw uppercase label spans directly. `UiLabel` maps to
-  `catch.ui_label` for hierarchy; status-oriented `StatusBadge` remains mapped
-  to `catch.badge`.
 - `website/src/features/organizers/OrganizerSearchPage.tsx` now composes
   organizer-owned search sections from
   `website/src/features/organizers/sections/OrganizerSearchSections.tsx`; the
@@ -717,30 +679,11 @@ The website is already split out of the old monolithic shell:
   `@catch/web-ui`, including the organiser's reply. The old listing review
   shells (`ReviewSignalLane`, `ReviewSignalCard` and the `ListingReview*`
   wrappers) were retired with those pages (CAT-251, CAT-252).
-- Claim request forms use `ClaimRequestForm` from
-  `website/src/shared/ui/primitives/`.
-- Shared organizer search result shells live in
-  `website/src/shared/ui/primitives/` as `OrganizerResultCard*` and
-  `OrganizerEventHighlights`. Organizer search sections configure those
-  primitives; they do not render raw result-card, topline, highlight, or footer
-  shells directly.
-- Shared organizer search section shells live in
-  `website/src/shared/ui/primitives/` as `OrganizerSearchSection`,
-  `OrganizerSearchStats`, `OrganizerResultSummary`, and
-  `DirectoryClaimPressure*`. Organizer search sections own controller-driven
-  filters, result mapping, and claim links, but configure shared section shells
-  instead of rendering raw `organizer-search-*`, `organizer-result-summary`,
-  `directory-claim-pressure*`, or `organizer-results` markup.
 - The claim flow is drawn from `@catch/web-ui` on the RbWebClaim boards
   (P4.4): `ClaimPageSections.tsx`, `InstantClaimSection.tsx` and the shared
   claim parts in `ClaimParts.tsx` (`ClaimHead`, `ClaimPageCard`, `ClaimSteps`,
-  `ClaimGuidance`, `SplitOnly`/`UnsplitOnly`) render no page CSS. The only
-  claim shell left in `website/src/shared/ui/primitives/` is `ClaimFlowMain`
-  (plus `AuthStatusRow` variants), kept for the demo continuation
-  (`?continuation=`); its `.claim-flow` rules stay in `flows.css`. The other
-  claim-flow primitives and their `flows.css` rules are deleted. Feature code
-  must not render raw `claim-flow`, `claim-flow__*`, or `claim-auth-row*`
-  shells.
+  `ClaimGuidance`, `SplitOnly`/`UnsplitOnly`). The demo continuation
+  (`?continuation=`) is drawn the same way in `DemoContinuationWorkspace.tsx`.
 - `website/src/features/claims/ClaimPage.tsx` now keeps route shell and
   controller selection only. Claim URL parsing lives in
   `website/src/features/claims/claimRouting.ts` and is injected from the React
@@ -751,19 +694,22 @@ The website is already split out of the old monolithic shell:
   section Storybook coverage registered in `design/website/components.json`.
 - `website/src/shared/site/**` owns neutral site shell/display primitives:
   the public chrome in `PublicSiteChrome.tsx` and `SectionHeader`.
-- The legacy `website/src/components/site.tsx` barrel is retired. New website
-  code must import neutral site primitives from `website/src/shared/site/**`,
-  governed visual primitives from `website/src/shared/ui/primitives/`, and
-  domain adapters from their owning feature folder.
+- The website draws every visual part from `@catch/web-ui`
+  (`packages/web-ui`). It has no local UI kit (`website/src/shared/ui` was
+  deleted in #1466) and no page stylesheets: `PageShell` places each page on
+  the day `CatchRoot`, and the entry points import only
+  `packages/web-config/styles/catch-web.css`. A part the website needs that
+  web-ui lacks is added to web-ui as a registered component with its story.
+  Neutral site chrome composed from web-ui lives in `website/src/shared/site/**`;
+  domain adapters live in their owning feature folder.
 - `website/.storybook/**`, `website/src/stories/MarketingRoutes.stories.tsx`,
   `website/src/stories/HostSections.stories.tsx`, and
   `website/src/stories/ClaimSections.stories.tsx`,
   `website/src/stories/OrganizerSearchSections.stories.tsx`, and
   `website/src/stories/OrganizerPage.stories.tsx` provide the first
   component-first workbench for route-linked and section-linked review.
-- Website CSS is split from the former `shared-core.css` aggregate into
-  ordered ownership files under `website/src/styles/**`. `responsive.css`
-  remains a mixed responsive layer until the next finer-grained CSS pass.
+- Website CSS ceilings come from the merge base (`screens.web_page_css_lines`),
+  and the merge base has none, so a new website stylesheet fails the gate.
 - TanStack Query is installed in both React apps. `website/src/shared/query/**`
   and `admin/src/shared/query/**` own query providers and query-key factories.
   Admin Data Quality is the first admin reference migration from manual loading
@@ -833,32 +779,20 @@ The website is already split out of the old monolithic shell:
   and closed events retain booking recovery. The route
   retains authorized `/join/` entry rather than recreating the live runtime;
   shared Catch tokens own its type, color, spacing, radius, and activity accent.
-- `website/src/styles/catch-language.css` is the single design-language layer,
-  imported in `styles.css` immediately after `base.css`. It owns the motion
-  duration/easing tokens, the Archivo `font-stretch: 78%` voice axis, the
-  `.catch-kicker`/`.catch-data` helpers, the `.catch-dark` dark-surface
-  variable remap (including derived `color-mix` values and focus ring), the
-  `[data-activity]` pigment map, and the warm matte photo grade. Route
-  stylesheets consume the generated `--catch-*` tokens and these helpers rather
-  than re-declaring design values. The former `organizer-public.css` aggregate
-  was folded into `home.css`, `organizers.css`, and `flows.css` and deleted.
 - The public header is the system's site top bar (`CatchTopBar variant="site"`)
   through `PublicSiteHeader`; under 600px its links move into a `CatchMenu`.
   Its labels come from `content/site.ts`, which only `PublicSiteChrome.tsx`
   may read, so shared chrome never imports route-specific content.
 
-The next refactor should focus on page and style decomposition, not another
-top-level framework rewrite. The largest current files are page or style
-aggregation points:
+The next refactor should focus on page decomposition, not another top-level
+framework rewrite. The largest current files are page assembly points:
 
 | File | Current role | Refactor pressure |
 |---|---|---|
-| `website/src/features/home/HomePage.tsx` | Thin home route shell that wires site chrome to `consumerHomeSections` | Keep route assembly here; move future Home section edits into `features/home/sections/` and only promote neutral, repeated shells to shared UI. |
+| `website/src/features/home/HomePage.tsx` | Thin home route shell that wires site chrome to `consumerHomeSections` | Keep route assembly here; move future Home section edits into `features/home/sections/` and promote repeated visual parts to `@catch/web-ui`. |
 | `website/src/features/organizers/HostListingPage.tsx` | Thin organiser page shell that wires `useOrganizerPageController` to `HostListingSections`, between the site header and footer (`PublicSiteHeader`, `PublicSiteFooter`) on every organiser page | Keep page sections under `features/organizers/sections/organizerPage/`; new visual parts go into `@catch/web-ui`, not feature code. |
 | `website/src/features/host/HostPage.tsx` | Canonical host assembly with core, supporting, and Playbook section imports | Keep the route file as a table of contents; section bodies stay under `features/host/sections/`. |
 | `website/src/features/claims/ClaimPage.tsx` | Thin claim route shell using injected `ClaimRouteState`, `useClaimFlowController`, and `ClaimPageSections` | Keep route URL parsing in `features/claims/claimRouting.ts` and the React Router shell; keep auth/submission behavior in the controller; keep visible route sections in `features/claims/sections/`. |
-| `website/src/shared/ui/primitives/` | Family-split governed visual primitives used by website feature sections | Keep repeated shell markup in the relevant family module; state, analytics, and domain mapping stay in feature controllers/adapters. |
-| `website/src/styles/responsive.css` | Mixed responsive selectors preserved from the former aggregate stylesheet | Split by feature only when visual output can be checked route-by-route. |
 
 ## Architecture Rules
 
@@ -965,8 +899,8 @@ aggregation points:
 
    Website and admin code must not hand-roll governed component shells in
    feature, app, or Storybook code. Feature code also must not pass `className`
-   directly; class ownership belongs in `website/src/shared/ui`,
-   `website/src/shared/site`, or `admin/src/shared/ui`. The class-name gate is:
+   directly; class ownership belongs in `@catch/web-ui` CSS modules or, for
+   admin, `admin/src/shared/ui`. The class-name gate is:
 
    ```sh
    node tool/run.mjs check web:react-ui-lint
@@ -1167,26 +1101,10 @@ website/src/
     forms/
     lib/
     site/
+      PageShell.tsx
       PublicSiteChrome.tsx
-    ui/
-      Button.tsx
-      Field.tsx
-      FormStatus.tsx
-      primitives.ts
   generated/
     hostListings.json
-  styles/
-    base.css
-    catch-language.css
-    site-shell.css
-    site-footer.css
-    home.css
-    host-foundation.css
-    host.css
-    organizers.css
-    flows.css
-    reveal.css
-    responsive.css
 ```
 
 ### Import Boundaries
@@ -1285,12 +1203,11 @@ website/src/
    the retired `website/src/components/site.tsx` barrel; import from the
    canonical shared or feature owner directly.
 
-5. Keep CSS split by ownership.
+5. Keep styling in web-ui.
 
-   The former `shared-core.css` aggregate has been split into ordered files
-   imported from `styles.css`. Keep class names stable so visual diffs point to
-   ownership mistakes, not naming churn. Treat `responsive.css` as the next
-   temporary aggregate to reduce.
+   The website has no stylesheets. Layout and type come from `@catch/web-ui`
+   components and tokens; a missing part is added to web-ui with its CSS
+   module, registry entry and story, never as website CSS.
 
 6. Keep `ClaimPage` decomposed.
 

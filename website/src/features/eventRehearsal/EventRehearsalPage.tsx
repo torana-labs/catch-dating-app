@@ -6,6 +6,7 @@ import {
   CatchIndexRow,
   CatchLoadingIndicator,
   CatchNotice,
+  CatchRouteTrace,
   CatchSection,
   CatchStack,
   CatchSurface,
@@ -20,7 +21,6 @@ import type {
   EventRehearsalGuestBootstrap,
 } from "../../firebase";
 import {EventBookingFrame} from "../../shared/site/EventBookingFrame";
-import {EventRuntimeRouteMap} from "../../shared/ui/primitives";
 import {availableEventRehearsalGuestActions, canReplyToRehearsal,
   pendingRehearsalRequiredData, type RehearsalReply,
   type RehearsalReplyState, type RehearsalRequiredField} from "./eventRehearsalModel";
@@ -383,7 +383,7 @@ function EventRehearsalMovementPreview({
             {position ? (
               <CatchText variant="label-action">{eventRehearsalCopy.trackerRole(position.role)}</CatchText>
             ) : null}
-            <EventRuntimeRouteMap
+            <CatchRouteTrace
               ariaLabel={eventRehearsalCopy.routeMapLabel}
               help={eventRehearsalCopy.routeMapHelp}
               marker={position}

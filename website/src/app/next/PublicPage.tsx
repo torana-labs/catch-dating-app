@@ -7,7 +7,7 @@ import {useEffect} from "react";
 import {retiredMarketingDestination} from "../retiredMarketingRoutes";
 import {useLocation, useNavigate} from "react-router";
 import {PageShell} from "../../shared/site";
-import {isLegalPageKey, pageClassFor, type PageKey} from "../pageMeta";
+import {isLegalPageKey, type PageKey} from "../pageMeta";
 import {useHashScroll, useMarketingAnalytics} from "../usePageLifecycle";
 import {usePublicHostListings} from "../../features/organizers/usePublicEventListingsController";
 import {getHostListingRouteForPath} from "../../features/organizers/routing";
@@ -96,5 +96,5 @@ export function PublicPage({page, readAt, contact, home, discovery}: {
   } else if (isLegalPageKey(page)) {
     content = <Legal page={publishedLegalContent.pages[page]} effectiveDate={publishedLegalContent.effectiveDate} contact={contact} />;
   } else content = <Missing />;
-  return <PageShell pageClassName={pageClassFor(page)}>{structured !== null && <script type="application/ld+json" dangerouslySetInnerHTML={{__html: publicJsonLd(structured)}} />}{content}<MarketingConsentBanner serverRendered /></PageShell>;
+  return <PageShell>{structured !== null && <script type="application/ld+json" dangerouslySetInnerHTML={{__html: publicJsonLd(structured)}} />}{content}<MarketingConsentBanner serverRendered /></PageShell>;
 }
