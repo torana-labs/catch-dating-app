@@ -31,7 +31,7 @@ void main() {
 
     expectRouterTopology(
       container.read(hostGoRouterProvider),
-      'test/routing/router_topology_host.json',
+      'apps/host/test/routing/router_topology_host.json',
     );
   });
 }
