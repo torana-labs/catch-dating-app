@@ -1,17 +1,4 @@
 {
-  "src/styles/base.css": {
-    "declaration-property-unit-allowed-list": {
-      "count": 5
-    }
-  },
-  "src/styles/catch-language.css": {
-    "declaration-property-unit-allowed-list": {
-      "count": 4
-    },
-    "declaration-property-value-allowed-list": {
-      "count": 3
-    }
-  },
   "src/styles/consumer-home.css": {
     "declaration-property-unit-allowed-list": {
       "count": 26
@@ -34,39 +21,6 @@
       "count": 1
     }
   },
-  "src/styles/flows.css": {
-    "declaration-property-unit-allowed-list": {
-      "count": 81
-    },
-    "declaration-property-value-allowed-list": {
-      "count": 15
-    },
-    "media-feature-name-value-allowed-list": {
-      "count": 3
-    }
-  },
-  "src/styles/home.css": {
-    "declaration-property-unit-allowed-list": {
-      "count": 37
-    },
-    "declaration-property-value-allowed-list": {
-      "count": 12
-    },
-    "declaration-property-value-disallowed-list": {
-      "count": 4
-    },
-    "media-feature-name-value-allowed-list": {
-      "count": 5
-    }
-  },
-  "src/styles/host-foundation.css": {
-    "declaration-property-unit-allowed-list": {
-      "count": 7
-    },
-    "declaration-property-value-allowed-list": {
-      "count": 3
-    }
-  },
   "src/styles/host.css": {
     "declaration-property-unit-allowed-list": {
       "count": 20
@@ -84,24 +38,6 @@
     },
     "declaration-property-value-allowed-list": {
       "count": 20
-    }
-  },
-  "src/styles/public-forms.css": {
-    "declaration-property-unit-allowed-list": {
-      "count": 10
-    }
-  },
-  "src/styles/responsive.css": {
-    "declaration-property-unit-allowed-list": {
-      "count": 2
-    },
-    "media-feature-name-value-allowed-list": {
-      "count": 4
-    }
-  },
-  "src/styles/reveal.css": {
-    "declaration-property-unit-allowed-list": {
-      "count": 1
     }
   },
   "src/styles/site-shell.css": {
