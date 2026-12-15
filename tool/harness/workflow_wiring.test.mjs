@@ -118,13 +118,13 @@ test("the capture labeler reads its source table from the repository file", () =
   }
 });
 
-test("a relative capture root resolves inside the source test's app package", (t) => {
+test("a relative capture root stays a repository path after its test moves into an app", (t) => {
   const fixture = captureLabelFixture(t, {table: {groups: [{
     group: "moved", directory: "artifacts/moved-review", nested: true,
     sourceTest: "apps/host/test/moved_preview_test.dart",
   }]}});
-  fixture.write("apps/host/artifacts/moved-review/screen/light.png", "moved light");
-  fixture.write("artifacts/moved-review/screen/stale.png", "root copy is ignored");
+  fixture.write("artifacts/moved-review/screen/light.png", "moved light");
+  fixture.write("apps/host/artifacts/moved-review/screen/stale.png", "package copy is ignored");
   const result = fixture.run();
   assert.equal(result.status, 0, result.stderr);
   const manifest = JSON.parse(fs.readFileSync(path.join(fixture.output, "manifest.json"), "utf8"));

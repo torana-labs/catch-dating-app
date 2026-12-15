@@ -387,10 +387,9 @@ jobs:
           output = Path(os.environ['CAPTURE_OUTPUT_DIR'])
           captures = []
           for group, entry in sources.items():
-              # A relative directory is relative to the package the test runs in.
-              source = Path(entry['sourceTest'])
-              package = Path(*source.parts[:2]) if source.parts[0] in ('apps', 'packages') else Path('.')
-              root = package / entry['directory']
+              # A relative directory is a repository path: tests write captures
+              # through repoFile(), wherever their package is.
+              root = Path(entry['directory'])
               nested = entry.get('nested', False)
               if nested and any(part.is_symlink() for part in (root, *root.parents)):
                   raise SystemExit(f'Refusing symlink capture root: {root}')
