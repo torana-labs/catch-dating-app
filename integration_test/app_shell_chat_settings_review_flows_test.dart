@@ -360,7 +360,12 @@ void main() {
 
       await tester.scrollUntilVisible(find.text('Riya'), 240);
       await pumpAppShellFrames(tester);
-      await tester.tap(find.byKey(SettingsKeys.unblockButton('blocked-1')));
+      await tester.tap(
+        find.descendant(
+          of: find.byKey(SettingsKeys.unblockButton('blocked-1')),
+          matching: find.text('Unblock'),
+        ),
+      );
       await flushAppShellCallbacks(tester);
       await pumpAppShellFrames(tester);
 
