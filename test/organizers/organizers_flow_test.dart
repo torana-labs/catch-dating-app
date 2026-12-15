@@ -15,8 +15,10 @@ import 'package:catch_dating_app/explore/presentation/explore_feed_providers.dar
 import 'package:catch_dating_app/explore/presentation/explore_feed_view_model.dart';
 import 'package:catch_dating_app/explore/presentation/explore_screen.dart';
 import 'package:catch_dating_app/organizers/presentation/discovery/widgets/organizer_discover_list.dart';
+import 'package:catch_dating_app/pages/organizer/organizer_action_keys.dart';
 import 'package:catch_dating_app/pages/organizer/organizer_detail_screen.dart';
 import 'package:catch_dating_app/pages/organizer/organizer_detail_view_model.dart';
+import 'package:catch_dating_app/pages/organizer/widgets/organizer_identity_section.dart';
 import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_platform/theme/app_theme.dart';
@@ -169,6 +171,8 @@ void main() {
       await _pumpOrganizerFlow(tester);
 
       expect(find.text('Sign in to follow'), findsOneWidget);
+      await tester.ensureVisible(find.text('Sign in to follow'));
+      await _pumpOrganizerFlow(tester);
       await tester.tap(find.text('Sign in to follow'));
       await _pumpOrganizerFlow(tester);
 
@@ -233,7 +237,13 @@ void main() {
         );
         await _pumpOrganizerFlow(tester);
 
-        expect(find.text(organizer.name), findsOneWidget);
+        expect(
+          find.descendant(
+            of: find.byType(OrganizerIdentitySection),
+            matching: find.text(organizer.name),
+          ),
+          findsOneWidget,
+        );
         expect(find.text('Club not found.'), findsNothing);
       },
     );
@@ -304,9 +314,14 @@ void main() {
       );
       await _pumpOrganizerFlow(tester);
 
-      await tester.scrollUntilVisible(find.text(event.eventFormat.label), 500);
+      final eventRow = find.byKey(
+        ValueKey<String>('organizer-event-${event.id}'),
+      );
+      await tester.scrollUntilVisible(eventRow, 500);
+      // Centre the row so the top bar over the page doesn't take the tap.
+      await Scrollable.ensureVisible(tester.element(eventRow), alignment: 0.5);
       await _pumpOrganizerFlow(tester);
-      await tester.tap(find.text(event.eventFormat.label));
+      await tester.tap(eventRow);
       await _pumpOrganizerFlow(tester);
 
       expect(
@@ -361,17 +376,17 @@ void main() {
         membershipController.add(null);
         await _pumpOrganizerFlow(tester);
 
-        expect(find.text('Follow organizer'), findsOneWidget);
-        expect(find.text('Following'), findsNothing);
+        expect(find.byKey(OrganizerActionKeys.joinButton), findsOneWidget);
+        expect(find.byKey(OrganizerActionKeys.leaveButton), findsNothing);
 
         membershipController.add(
           _membership(organizerId: organizer.id, uid: 'runner-2'),
         );
         await _pumpOrganizerFlow(tester);
 
-        expect(find.text('Follow organizer'), findsNothing);
-        // The follower dock renders the quiet "Following" control.
-        expect(find.text('Following'), findsOneWidget);
+        expect(find.byKey(OrganizerActionKeys.joinButton), findsNothing);
+        // A follower sees the quiet "Following" control.
+        expect(find.byKey(OrganizerActionKeys.leaveButton), findsOneWidget);
       },
     );
   });

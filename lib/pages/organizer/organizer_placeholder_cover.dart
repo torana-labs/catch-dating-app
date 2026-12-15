@@ -22,6 +22,7 @@ class OrganizerPlaceholderCover extends StatelessWidget {
       organizer,
     );
 
+    // ignore: catch_ui_lints/catch_no_raw_surface_shell -- D18 drawing debt until this moves onto a library component (CAT-227)
     return DecoratedBox(
       // ignore: catch_ui_lints/catch_no_raw_surface_shell -- D18 drawing debt until this moves onto a library component (CAT-227)
       decoration: BoxDecoration(
@@ -48,6 +49,7 @@ class OrganizerPlaceholderCover extends StatelessWidget {
               radius: compact ? 16 : 22,
             ),
           ),
+          // ignore: catch_ui_lints/catch_no_raw_surface_shell -- D18 drawing debt until this moves onto a library component (CAT-227)
           DecoratedBox(
             // ignore: catch_ui_lints/catch_no_raw_surface_shell -- D18 drawing debt until this moves onto a library component (CAT-227)
             decoration: BoxDecoration(
