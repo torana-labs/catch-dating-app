@@ -90,7 +90,7 @@ class EventDetailBody extends StatelessWidget {
         onMessage: onMessageHost,
       ),
       if (state.reviews case final reviews?)
-        EventReviewsSection(
+        EventPageReviewsSection(
           reviews: reviews,
           onWrite: onWriteReview,
           onRespond: onRespondToReview,

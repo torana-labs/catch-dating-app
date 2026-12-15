@@ -380,8 +380,8 @@ class EventOrganizerCard extends StatelessWidget {
   }
 }
 
-class EventReviewsSection extends StatelessWidget {
-  const EventReviewsSection({
+class EventPageReviewsSection extends StatelessWidget {
+  const EventPageReviewsSection({
     super.key,
     required this.reviews,
     required this.onWrite,
