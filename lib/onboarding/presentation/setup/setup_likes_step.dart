@@ -79,7 +79,49 @@ class _SetupLikesStepBodyState extends ConsumerState<SetupLikesStepBody> {
         ),
       ),
       children: [
-        _FormatGrid(selected: _formats, onToggle: _toggleFormat),
+        // Reads the shell's size class below the screen's own root: two
+        // tiles a row on a compact window, three wider.
+        Builder(
+          builder: (context) {
+            final columns =
+                CatchRootScope.sizeClassOf(context) == CatchWindowSize.compact
+                ? 2
+                : 3;
+            final formatRows = <List<SetupFormat>>[
+              for (var i = 0; i < SetupFormat.values.length; i += columns)
+                SetupFormat.values.skip(i).take(columns).toList(),
+            ];
+            return CatchStack(
+              key: OnboardingFormKeys.formats,
+              gap: CatchStackGap.g8,
+              align: CatchStackAlign.stretch,
+              children: [
+                for (final row in formatRows)
+                  CatchStack(
+                    direction: CatchStackDirection.row,
+                    gap: CatchStackGap.g8,
+                    equal: true,
+                    children: [
+                      for (final format in row)
+                        CatchChoiceTile(
+                          variant: CatchChoiceTileVariant.tile,
+                          title: _formatLabel(l10n, format),
+                          format: _formatColour(format),
+                          contractExemption:
+                              'Formats stay in the setup draft until a profile '
+                              'field holds them.',
+                          selected: _formats.contains(format),
+                          onTap: () => _toggleFormat(format),
+                        ),
+                      // Empty shares keep a short last row at full width.
+                      for (var gap = row.length; gap < columns; gap++)
+                        const SizedBox.shrink(),
+                    ],
+                  ),
+              ],
+            );
+          },
+        ),
         SetupStepSection(
           label: l10n.onboardingSetupLikesLabelFree,
           child: CatchStack(
@@ -132,51 +174,3 @@ String _freeTimeLabel(
   SetupFreeTime.weekendNights => l10n.onboardingSetupLikesFreeWeekendNights,
   SetupFreeTime.whenever => l10n.onboardingSetupLikesFreeWhenever,
 };
-
-/// The format tiles: two a row on a compact window, three wider.
-class _FormatGrid extends StatelessWidget {
-  const _FormatGrid({required this.selected, required this.onToggle});
-
-  final Set<SetupFormat> selected;
-  final ValueChanged<SetupFormat> onToggle;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final columns =
-        CatchRootScope.sizeClassOf(context) == CatchWindowSize.compact ? 2 : 3;
-    final formatRows = <List<SetupFormat>>[
-      for (var i = 0; i < SetupFormat.values.length; i += columns)
-        SetupFormat.values.skip(i).take(columns).toList(),
-    ];
-    return CatchStack(
-      key: OnboardingFormKeys.formats,
-      gap: CatchStackGap.g8,
-      align: CatchStackAlign.stretch,
-      children: [
-        for (final row in formatRows)
-          CatchStack(
-            direction: CatchStackDirection.row,
-            gap: CatchStackGap.g8,
-            equal: true,
-            children: [
-              for (final format in row)
-                CatchChoiceTile(
-                  variant: CatchChoiceTileVariant.tile,
-                  title: _formatLabel(l10n, format),
-                  format: _formatColour(format),
-                  contractExemption:
-                      'Formats stay in the setup draft until a profile '
-                      'field holds them.',
-                  selected: selected.contains(format),
-                  onTap: () => onToggle(format),
-                ),
-              // An empty share keeps the last row's tiles the grid's width.
-              for (var gap = row.length; gap < columns; gap++)
-                const SizedBox.shrink(),
-            ],
-          ),
-      ],
-    );
-  }
-}

@@ -166,7 +166,8 @@ const _familyExpressions = <String, Set<String>>{
     ..._rootScrollExpressions,
   },
   'standalone': <String>{'CatchScaffold.standalone', _systemScreenExpression},
-  'step-flow': <String>{'CatchScaffold.stepFlow'},
+  // Redrawn step flows draw the system CatchScreen frame with a step top bar.
+  'step-flow': <String>{'CatchScaffold.stepFlow', _systemScreenExpression},
 };
 
 Future<void> main(List<String> arguments) async {

@@ -94,21 +94,24 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         : () => ref
               .read(onboardingControllerProvider.notifier)
               .goToStep(flowState.previousStep!);
+    final topBar = flowState.topBar;
+    final frame = topBar == null
+        ? null
+        : SetupStepFrame(
+            topBar: topBar,
+            onBack: topBar.canGoBack ? onBack : null,
+          );
     final currentStep = KeyedSubtree(
       key: ValueKey(flowState.step),
       child: OnboardingStepBody(
         step: flowState.step,
-        frame: flowState.topBar == null
-            ? null
-            : SetupStepFrame(
-                topBar: flowState.topBar!,
-                onBack: flowState.topBar!.canGoBack ? onBack : null,
-              ),
+        frame: frame,
         profileCompletionOnly: widget.profileCompletionOnly,
         runPreferencesOnly: widget.runPreferencesOnly,
         eventRequirements: widget.eventRequirements,
       ),
     );
+    final stepKey = ValueKey(flowState.step);
 
     return PopScope(
       canPop: false,
@@ -123,24 +126,44 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       },
       // Setup steps own their frame; welcome and the completion gates share
       // the step-flow scaffold.
-      child: flowState.step.isSetupStep
-          ? currentStep
-          : CatchScaffold.stepFlow(
-              safeArea: flowState.showsWelcome
-                  ? CatchScaffoldPlacement.none
-                  : CatchScaffoldPlacement.all,
-              body: flowState.showsWelcome
-                  ? currentStep
-                  : Column(
-                      children: [
-                        if (flowState.topBar case final topBarState?) ...[
-                          OnboardingTopBar(state: topBarState, onBack: onBack),
-                          gapH8,
-                        ],
-                        Expanded(child: currentStep),
-                      ],
-                    ),
-            ),
+      child: switch (flowState.step) {
+        OnboardingStep.you when frame != null => SetupYouStepBody(
+          key: stepKey,
+          frame: frame,
+          completionOnly: widget.profileCompletionOnly,
+          eventRequirements: widget.eventRequirements,
+        ),
+        OnboardingStep.about when frame != null => SetupAboutStepBody(
+          key: stepKey,
+          frame: frame,
+          completionOnly: widget.profileCompletionOnly,
+          eventRequirements: widget.eventRequirements,
+        ),
+        OnboardingStep.likes when frame != null => SetupLikesStepBody(
+          key: stepKey,
+          frame: frame,
+        ),
+        OnboardingStep.city when frame != null => SetupCityStepBody(
+          key: stepKey,
+          frame: frame,
+        ),
+        _ => CatchScaffold.stepFlow(
+          safeArea: flowState.showsWelcome
+              ? CatchScaffoldPlacement.none
+              : CatchScaffoldPlacement.all,
+          body: flowState.showsWelcome
+              ? currentStep
+              : Column(
+                  children: [
+                    if (topBar != null) ...[
+                      OnboardingTopBar(state: topBar, onBack: onBack),
+                      gapH8,
+                    ],
+                    Expanded(child: currentStep),
+                  ],
+                ),
+        ),
+      },
     );
   }
 }
