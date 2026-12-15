@@ -46,6 +46,34 @@ enum CatchStackGap {
           : GeneratedCatchLayoutTokens.sectionGapWide);
 }
 
+/// A row's fixed rail width ([CatchStack.railWidth]): the rail child keeps it
+/// and the other child takes the rest of the row. `@catch/web-ui` takes the
+/// same names.
+enum CatchStackSize {
+  /// 380 px, a booking card beside the page.
+  narrow,
+
+  /// 420 px, an organiser's rail beside the page.
+  wide,
+
+  /// 240 px, the layout sidebar: a rating beside its reviews.
+  sidebar,
+
+  /// The rail's own width, centred on the row: a field's submit button.
+  fit;
+
+  /// The rail's width in pixels; null for [fit], which keeps its own.
+  double? get extent => switch (this) {
+    narrow => GeneratedCatchLayoutTokens.stackRailNarrow,
+    wide => GeneratedCatchLayoutTokens.stackRailWide,
+    sidebar => GeneratedCatchLayoutTokens.sidebar,
+    fit => null,
+  };
+}
+
+/// Which child of a railed row is the rail ([CatchStack.railSide]).
+enum CatchStackPlacement { start, end }
+
 /// Lays children out in a column or a row with a token gap.
 ///
 /// [equal] (rows only) gives the children equal shares of the width.
@@ -53,7 +81,13 @@ enum CatchStackGap {
 /// column below that size class, read from the nearest [CatchRootScope] (compact
 /// outside a root); a collapsed row drops [equal] and keeps [align] only when
 /// it is center or end. [wrap] flows the children onto new runs with the gap
-/// between runs too. Framework `Column` and `Row` stay legal for arrangement;
+/// between runs too.
+///
+/// [railWidth] (rows only, two children) keeps one child at a fixed rail
+/// width, the child on [railSide] (the end by default), while the other takes
+/// the rest; pair it with [collapseBelow] so the two stack on a phone, where
+/// they keep their order. A railed row top-aligns its children unless [align]
+/// says otherwise; a [CatchStackSize.fit] rail centres them. Framework `Column` and `Row` stay legal for arrangement;
 /// this is what a body uses when it wants a token gap.
 class CatchStack extends StatelessWidget {
   const CatchStack({
@@ -65,10 +99,17 @@ class CatchStack extends StatelessWidget {
     this.wrap = false,
     this.equal = false,
     this.collapseBelow,
+    this.railWidth,
+    this.railSide = CatchStackPlacement.end,
     required this.children,
   }) : assert(
          collapseBelow != CatchWindowSize.compact,
          'collapseBelow is medium or expanded.',
+       ),
+       assert(
+         railWidth == null ||
+             (direction == CatchStackDirection.row && !wrap && !equal),
+         'A rail is a row, without wrap or equal.',
        );
 
   final CatchStackDirection direction;
@@ -78,6 +119,8 @@ class CatchStack extends StatelessWidget {
   final bool wrap;
   final bool equal;
   final CatchWindowSize? collapseBelow;
+  final CatchStackSize? railWidth;
+  final CatchStackPlacement railSide;
   final List<Widget> children;
 
   @override
@@ -98,6 +141,33 @@ class CatchStack extends StatelessWidget {
     }
     final spacing = gap.resolve(sizeClass);
     final axis = isRow ? Axis.horizontal : Axis.vertical;
+
+    final rail = railWidth;
+    if (rail != null && isRow) {
+      assert(children.length == 2, 'A rail row has two children.');
+      final railFirst = railSide == CatchStackPlacement.start;
+      final extent = rail.extent;
+      final railChild = railFirst ? children.first : children.last;
+      final mainChild = Expanded(
+        child: railFirst ? children.last : children.first,
+      );
+      final sizedRail = extent == null
+          ? railChild
+          : SizedBox(width: extent, child: railChild);
+      return Row(
+        spacing: spacing,
+        crossAxisAlignment: switch (crossAlign) {
+          null when rail == CatchStackSize.fit => CrossAxisAlignment.center,
+          null ||
+          CatchStackAlign.start ||
+          CatchStackAlign.baseline => CrossAxisAlignment.start,
+          CatchStackAlign.center => CrossAxisAlignment.center,
+          CatchStackAlign.end => CrossAxisAlignment.end,
+          CatchStackAlign.stretch => CrossAxisAlignment.stretch,
+        },
+        children: railFirst ? [sizedRail, mainChild] : [mainChild, sizedRail],
+      );
+    }
 
     if (wrap) {
       return Wrap(
