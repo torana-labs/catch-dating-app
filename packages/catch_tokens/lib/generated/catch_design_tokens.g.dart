@@ -805,6 +805,8 @@ abstract final class GeneratedCatchLayoutTokens {
   static const double pageBodyEnd = 20.0;
   static const double rail = 96.0;
   static const double sidebar = 240.0;
+  static const double stackRailNarrow = 380.0;
+  static const double stackRailWide = 420.0;
   static const double paneList = 360.0;
   static const double paneLane = 600.0;
   static const double panePreview = 320.0;

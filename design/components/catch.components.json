@@ -23370,7 +23370,7 @@
       "id": "catch.stack",
       "verification": {
         "vehicle": "widgetbook-contract",
-        "reason": "Gaps, equal shares, wrapping and a collapsing row render in the Widgetbook contract; stack_family goldens pin collapse at 599 and 600 px."
+        "reason": "Gaps, equal shares, wrapping, rails and a collapsing row render in the Widgetbook contract; stack_family goldens pin collapse at 599 and 600 px and every rail width on both sides."
       },
       "name": "CatchStack",
       "status": "active",
@@ -23518,6 +23518,33 @@
             "notes": "Rows only: below this size class the row stacks into a column, drops equal and keeps align only when it is center or end. React takes \"medium\" | \"expanded\"."
           },
           {
+            "name": "railWidth",
+            "type": "enum",
+            "required": false,
+            "dartType": "CatchStackSize?",
+            "tsType": "CatchStackSize | null",
+            "values": [
+              "narrow",
+              "wide",
+              "sidebar",
+              "fit"
+            ],
+            "notes": "Rows of two children: one child keeps 380 (narrow, layout.stackRailNarrow), 420 (wide, layout.stackRailWide), 240 (sidebar, layout.sidebar) or its own width, centred (fit), and the other takes the rest. Pair it with collapseBelow; a collapsed rail row keeps child order. React's stickyRail has no Dart counterpart: the lexicon caps booleans."
+          },
+          {
+            "name": "railSide",
+            "type": "enum",
+            "required": false,
+            "default": "end",
+            "dartType": "CatchStackPlacement",
+            "tsType": "CatchStackPlacement",
+            "values": [
+              "start",
+              "end"
+            ],
+            "notes": "With railWidth: the rail is the last child (end) or the first (start)."
+          },
+          {
             "name": "children",
             "type": "list",
             "required": true,
@@ -23529,6 +23556,7 @@
           "gaps",
           "equal",
           "wrap",
+          "rail",
           "collapse"
         ],
         "slots": [
@@ -23553,18 +23581,24 @@
           "space.s12",
           "space.s16",
           "layout.sectionGapCompact",
-          "layout.sectionGapWide"
+          "layout.sectionGapWide",
+          "layout.stackRailNarrow",
+          "layout.stackRailWide",
+          "layout.sidebar"
         ],
         "dartRoles": [
           "CatchStackGap",
           "CatchStackDirection",
           "CatchStackAlign",
           "CatchStackJustify",
+          "CatchStackSize",
+          "CatchStackPlacement",
           "CatchRootScope"
         ],
         "goldens": [
           "stack_family",
-          "stack_family_collapse"
+          "stack_family_collapse",
+          "stack_family_rail"
         ],
         "accessibility": {
           "largeText": {
