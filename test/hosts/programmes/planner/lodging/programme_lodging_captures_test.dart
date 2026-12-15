@@ -7,14 +7,14 @@ import 'package:catch_dating_app/hosts/programmes/planner/lodging/programme_lodg
 import 'package:catch_test_support/catch_test_fonts.dart';
 import 'package:catch_test_support/programmes/program_operations_fixture.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
+import 'package:catch_test_support/ui_captures/support/capture_device.dart';
+import 'package:catch_test_support/ui_captures/support/capture_pump.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:riverpod/misc.dart' show Override;
 
 import '../../../../programs/program_lodging_test_fixtures.dart';
-import '../../../../ui_captures/support/capture_device.dart';
-import '../../../../ui_captures/support/capture_pump.dart';
 
 /// Renders the stay planner to PNGs when LODGING_CAPTURE_DIR is set
 /// (`flutter test --dart-define=LODGING_CAPTURE_DIR=<dir>`); otherwise it

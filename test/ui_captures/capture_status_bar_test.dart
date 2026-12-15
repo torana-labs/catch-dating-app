@@ -1,11 +1,10 @@
 import 'dart:io';
 
+import 'package:catch_test_support/ui_captures/support/capture_device.dart';
+import 'package:catch_test_support/ui_captures/support/capture_pump.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import 'support/capture_device.dart';
-import 'support/capture_pump.dart';
 
 void main() {
   late Directory output;

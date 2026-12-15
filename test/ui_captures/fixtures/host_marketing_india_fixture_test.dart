@@ -5,9 +5,8 @@ import 'package:catch_dating_app/contexts/events/domain/event_policy.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_kernel/city_catalog.dart';
 import 'package:catch_test_support/repo_file.dart';
+import 'package:catch_test_support/ui_captures/fixtures/sales_demo_synthetic_fixtures.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import 'sales_demo_synthetic_fixtures.dart';
 
 void main() {
   final story = hostMarketingIndiaScenario;

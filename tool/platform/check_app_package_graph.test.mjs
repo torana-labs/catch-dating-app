@@ -146,7 +146,7 @@ test("kernel package rejects Flutter, the root package and anything it does not 
 });
 
 test("UI package rejects app, state, backend and unrelated dependencies", () => {
-  const allowed = ["flutter", "catch_tokens", "skeletonizer"];
+  const allowed = ["flutter", "catch_tokens", "skeletonizer", "qr_flutter"];
   const declaredVersions = new Map([["skeletonizer", "2.1.3"]]);
   assert.deepEqual(validateRoleGraph({role: "catch_ui", declaredPackages: new Set(allowed), declaredVersions, pluginPackages: new Set()}), []);
   // Icon families are vendored as a font beside the role catalog, never a package.

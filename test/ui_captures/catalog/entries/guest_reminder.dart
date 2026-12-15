@@ -16,13 +16,13 @@ import 'package:catch_dating_app/contexts/reviews/data/reviews_repository.dart';
 import 'package:catch_dating_app/contexts/reviews/domain/review.dart';
 import 'package:catch_dating_app/dashboard/presentation/dashboard_screen.dart';
 import 'package:catch_platform/cache/app_clock.dart';
+import 'package:catch_test_support/ui_captures/fixtures/sales_demo_synthetic_fixtures.dart';
+import 'package:catch_test_support/ui_captures/screen_capture_entry.dart';
+import 'package:catch_test_support/ui_captures/shared/marketing_guest_story.dart';
+import 'package:catch_test_support/ui_captures/shared/marketing_host_organizer.dart';
+import 'package:catch_test_support/ui_captures/shared/marketing_host_report_event.dart';
+import 'package:catch_test_support/ui_captures/support/capture_device.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart' show AsyncData;
-import '../../fixtures/sales_demo_synthetic_fixtures.dart';
-import '../../support/capture_device.dart';
-import '../screen_capture_entry.dart';
-import '../shared/marketing_guest_story.dart';
-import '../shared/marketing_host_organizer.dart';
-import '../shared/marketing_host_report_event.dart';
 
 // The guest's home the evening before Saturday Trivia Social: tomorrow's
 // plan first, with where to meet and directions.

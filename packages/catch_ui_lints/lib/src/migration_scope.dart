@@ -39,6 +39,7 @@ const _newRootPatterns = <String>[
   // before: a listed path must already meet every new-root rule.
   r'lib/onboarding/presentation/setup/',
   r'lib/onboarding/shared/setup_step_screen\.dart',
+  r'lib/payments/presentation/payment_confirmation_',
   r'lib/payments/presentation/payment_history_',
   r'lib/payments/presentation/payment_receipt_sheet\.dart',
   r'lib/host_memberships/presentation/my_memberships_',
@@ -69,6 +70,7 @@ const _newRootPatterns = <String>[
   r'lib/explore/presentation/(?!widgets/)',
   r'lib/explore/presentation/widgets/explore_(?:city_picker|filter_rail)\.dart',
   r'lib/events/presentation/saved_events_',
+  r'lib/events/presentation/calendar/',
   // Host live mode and rehearsal (P6, #1460): the guest companion, reveal,
   // overrides and assistance sections live mode composes.
   r'lib/event_success/presentation/reveal/',

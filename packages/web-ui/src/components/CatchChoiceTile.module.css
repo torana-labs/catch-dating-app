@@ -102,6 +102,10 @@
 .secondary { opacity: var(--catch-option-card-secondary-opacity); }
 .leading, .addIcon { display: inline-flex; flex: none; }
 .system[data-variant="tile"] .meta { align-self: flex-end; }
+/* A trailing mark sizes to its content; on a filled card it takes the card's ink. */
+.trailing { display: inline-flex; flex: none; align-items: center; }
+.system[data-day-fill] .trailing, .system[data-format] .trailing { --catch-theme-ink: var(--catch-option-card-ink); }
+.corner { display: inline-flex; align-items: center; align-self: flex-end; gap: var(--catch-space-s1); }
 
 /* The row's radio: a hollow 22px ring in the field line, or an ink ring 7px thick once selected. */
 .radio {

@@ -1,13 +1,12 @@
-import 'dart:io';
-
+import 'package:catch_test_support/repo_file.dart';
+import 'package:catch_test_support/ui_captures/support/capture_device.dart';
+import 'package:catch_test_support/ui_captures/support/capture_pump.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'host/host_capture_catalog.dart';
-import 'support/capture_device.dart';
-import 'support/capture_pump.dart';
 
 /// Production screen captures, complementing the package-level geometry tests.
 /// Assets remain ignored run output; reviewed pixels are not a generated ledger.
@@ -37,7 +36,9 @@ void main() {
           textScale: configuration.scale,
           disableAnimations: true,
           themes: const [CaptureTheme.dark],
-          outputDirectory: Directory('artifacts/ui-captures/host-composition'),
+          outputDirectory: repoDirectory(
+            'artifacts/ui-captures/host-composition',
+          ),
           cleanup: entry.cleanup,
           drive: (tester) async {
             await entry.drive?.call(tester);

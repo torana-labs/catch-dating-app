@@ -3,8 +3,8 @@
 
 import 'package:catch_test_support/hosts/programmes/planner_captures.dart';
 
-import '../../catalog/screen_capture_entry.dart';
-import '../../support/capture_device.dart';
+import 'package:catch_test_support/ui_captures/screen_capture_entry.dart';
+import 'package:catch_test_support/ui_captures/support/capture_device.dart';
 
 final hostProgrammeInboxPhoneCapture = ScreenCaptureEntry(
   id: 'host_programme_inbox_phone',

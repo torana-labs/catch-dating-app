@@ -1,5 +1,6 @@
 import 'package:catch_dating_app/contexts/payments/domain/payment_confirmation_data.dart';
 import 'package:catch_dating_app/pages/event/event_action_keys.dart';
+import 'package:catch_dating_app/pages/event/event_book_sheet.dart';
 import 'package:catch_dating_app/payments/presentation/payment_confirmation_keys.dart';
 import 'package:catch_test_support/event_viewer_state_fixtures.dart';
 import 'package:catch_test_support/events_test_helpers.dart' as event_helpers;
@@ -52,12 +53,16 @@ void main() {
 
     await pumpUntilFound(tester, find.byKey(EventActionKeys.bookButton));
     await tester.tap(find.byKey(EventActionKeys.bookButton));
+    await pumpUntilFound(tester, find.byKey(EventBookSheetKeys.confirm));
+    await pumpRoute(tester);
+    await tester.tap(find.byKey(EventBookSheetKeys.confirm));
     await flushAppShellCallbacks(tester);
     await pumpMutationUi(tester);
 
     expect(paymentRepository.bookFreeEventCalled, isTrue);
     expect(paymentRepository.bookedFreeEventId, run.id);
-    expect(find.text('Booking confirmed'), findsOneWidget);
+    expect(find.text("You're in."), findsOneWidget);
+    expect(find.text('TK-0001-AA'), findsOneWidget);
     expect(find.text("You're in."), findsOneWidget);
   });
 
@@ -118,13 +123,17 @@ void main() {
 
       await pumpUntilFound(tester, find.byKey(EventActionKeys.bookButton));
       await tester.tap(find.byKey(EventActionKeys.bookButton));
+      await pumpUntilFound(tester, find.byKey(EventBookSheetKeys.confirm));
+      await pumpRoute(tester);
+      await tester.tap(find.byKey(EventBookSheetKeys.confirm));
       await flushAppShellCallbacks(tester);
       await pumpMutationUi(tester);
 
       expect(paymentRepository.processPaymentCalled, isTrue);
       expect(paymentRepository.lastProcessPaymentCall?.eventId, run.id);
       expect(paymentRepository.lastProcessPaymentCall?.currencyCode, 'USD');
-      expect(find.text('Booking confirmed'), findsOneWidget);
+      expect(find.text("You're in."), findsOneWidget);
+      expect(find.text('TK-0001-AA'), findsOneWidget);
       expect(find.text('Payment ID'), findsOneWidget);
       expect(find.text('pay_integration_123'), findsOneWidget);
       expect(find.byKey(PaymentConfirmationKeys.backHome), findsOneWidget);

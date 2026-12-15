@@ -2,10 +2,9 @@ import 'package:catch_dating_app/contexts/account/data/authenticated_session.dar
 import 'package:catch_platform/cache/cache_policy.dart';
 import 'package:catch_platform/cache/cache_tags.dart';
 import 'package:catch_platform/cache/callable_read.dart';
+import 'package:catch_test_support/platform/cache/cache_lifetime_harness.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import 'cache_lifetime_harness.dart';
 
 void main() {
   cacheLifetimeHarness(

@@ -28,7 +28,6 @@ bool eventDetailHasBookingReadyProfile(
 
 enum EventDetailBookingDockAction {
   none,
-  openRunPreferences,
   book,
   cancelBooking,
   joinWaitlist,
@@ -69,6 +68,7 @@ class EventDetailBookingDockState {
     this.error,
     this.membershipNote,
     this.membershipOffer,
+    this.asksRunQuestions = false,
   });
 
   const EventDetailBookingDockState.hidden()
@@ -99,6 +99,7 @@ class EventDetailBookingDockState {
     bool isSecondaryLoading = false,
     String? catchLine,
     Object? error,
+    bool asksRunQuestions = false,
   }) : this._(
          visible: true,
          label: label,
@@ -115,6 +116,7 @@ class EventDetailBookingDockState {
          isSecondaryLoading: isSecondaryLoading,
          catchLine: catchLine,
          error: error,
+         asksRunQuestions: asksRunQuestions,
        );
 
   final bool visible;
@@ -139,6 +141,10 @@ class EventDetailBookingDockState {
   /// A membership that would make this event cheaper, free or bookable.
   final HostMembershipEventOffer? membershipOffer;
 
+  /// A run that needs the guest's pace first: the primary action asks the
+  /// running questions before it books, waitlists or requests.
+  final bool asksRunQuestions;
+
   EventDetailBookingDockState _withMembership({
     String? label,
     String? priceNote,
@@ -162,6 +168,7 @@ class EventDetailBookingDockState {
     error: error,
     membershipNote: membershipNote ?? this.membershipNote,
     membershipOffer: membershipOffer ?? this.membershipOffer,
+    asksRunQuestions: asksRunQuestions,
   );
 
   bool get isPrimaryActionEnabled =>
@@ -445,15 +452,12 @@ EventDetailBookingDockState _baseBookingDockState({
 
   if (canRequestHostApproval) {
     return EventDetailBookingDockState(
-      label: needsRunPreferences
-          ? l10n.eventsEventDetailScreenStateLabelSetRunPreferences
-          : l10n.eventsEventDetailScreenStateLabelRequestToJoin,
-      primaryAction: needsRunPreferences
-          ? EventDetailBookingDockAction.openRunPreferences
-          : EventDetailBookingDockAction.joinWaitlist,
+      label: l10n.eventsEventDetailScreenStateLabelRequestToJoin,
+      primaryAction: EventDetailBookingDockAction.joinWaitlist,
       buttonKey: EventDetailBookingDockButtonKey.joinWaitlist,
       isLoading: mutationState.joinWaitlistPending,
       useAccent: true,
+      asksRunQuestions: needsRunPreferences,
       error: mutationState.error,
     );
   }
@@ -482,16 +486,13 @@ EventDetailBookingDockState _baseBookingDockState({
     EventSignUpStatus.full =>
       waitlistEnabled
           ? EventDetailBookingDockState(
-              label: needsRunPreferences
-                  ? l10n.eventsEventDetailScreenStateLabelSetRunPreferences
-                  : requiresHostApproval
+              label: requiresHostApproval
                   ? l10n.eventsEventDetailScreenStateLabelRequestToJoin
                   : l10n.eventsEventDetailScreenStateLabelJoinWaitlist,
-              primaryAction: needsRunPreferences
-                  ? EventDetailBookingDockAction.openRunPreferences
-                  : EventDetailBookingDockAction.joinWaitlist,
+              primaryAction: EventDetailBookingDockAction.joinWaitlist,
               buttonKey: EventDetailBookingDockButtonKey.joinWaitlist,
               isLoading: mutationState.joinWaitlistPending,
+              asksRunQuestions: needsRunPreferences,
               error: mutationState.error,
             )
           : EventDetailBookingDockState(
@@ -561,8 +562,6 @@ EventDetailBookingDockState _eligibleBookingDockState({
   return EventDetailBookingDockState(
     label: paidUnsupported
         ? l10n.eventsEventDetailScreenStateLabelPaidBookingUnavailable
-        : needsRunPreferences
-        ? l10n.eventsEventDetailScreenStateLabelSetRunPreferences
         : hasApprovedJoinRequest
         ? isFreeForViewer
               ? l10n.eventsEventDetailScreenStateLabelJoinApprovedEvent
@@ -574,10 +573,9 @@ EventDetailBookingDockState _eligibleBookingDockState({
         : l10n.eventsEventDetailScreenStateLabelBookEvent,
     primaryAction: paidUnsupported
         ? EventDetailBookingDockAction.none
-        : needsRunPreferences
-        ? EventDetailBookingDockAction.openRunPreferences
         : EventDetailBookingDockAction.book,
     buttonKey: EventDetailBookingDockButtonKey.book,
+    asksRunQuestions: needsRunPreferences,
     leadingKind: isFreeForViewer
         ? EventDetailBookingDockLeadingKind.none
         : EventDetailBookingDockLeadingKind.price,

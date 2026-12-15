@@ -15,17 +15,34 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-/// Your plans, opened from Home: what the guest booked and saved over the
-/// next two weeks, and their nights out so far.
+/// Your plans: what the guest booked and saved over the next two weeks or
+/// the month, the bookings gone by, and their nights out so far.
 ///
-/// Home pushes it in place until the consumer router owns a route for it.
-/// It resolves who is signed in, watches [yourPlansStateProvider], keeps
-/// the picked day and turns the body's callbacks into navigation.
+/// Home pushes it in place, and the calendar route shows it through
+/// CalendarScreen. It resolves who is signed in, watches
+/// [yourPlansStateProvider], keeps the picked day and the two weeks / month
+/// switch, and turns the body's callbacks into navigation.
 class YourPlansScreen extends ConsumerStatefulWidget {
-  const YourPlansScreen({super.key, required this.now});
+  const YourPlansScreen({
+    super.key,
+    required this.now,
+    this.initialDay,
+    this.initialMonthView = false,
+    this.eventRoute = Routes.dashboardEventDetailScreen,
+  });
 
   /// The moment the plans are read as of: Home's clock when it opened them.
   final DateTime now;
+
+  /// The day picked when the screen opens; null shows every plan.
+  final DateTime? initialDay;
+
+  /// Whether the screen opens on the whole month.
+  final bool initialMonthView;
+
+  /// The route a tapped plan opens, so each entry point keeps its own
+  /// back stack.
+  final Routes eventRoute;
 
   /// Pushes Your plans over Home.
   static Future<void> open(BuildContext context, {required DateTime now}) =>
@@ -38,7 +55,11 @@ class YourPlansScreen extends ConsumerStatefulWidget {
 }
 
 class _YourPlansScreenState extends ConsumerState<YourPlansScreen> {
-  DateTime? _selectedDay;
+  late DateTime? _selectedDay = widget.initialDay == null
+      ? null
+      : DateUtils.dateOnly(widget.initialDay!);
+  late bool _monthView = widget.initialMonthView;
+  DateTime? _month;
 
   @override
   Widget build(BuildContext context) {
@@ -54,8 +75,17 @@ class _YourPlansScreenState extends ConsumerState<YourPlansScreen> {
         onRetry: () => ref.invalidate(uidProvider),
       );
     } else if (uid == null) {
+      // Signed out there is nothing to read: the auth read is still going,
+      // or the plans are empty.
       body = YourPlansBody(
-        state: const YourPlansState.loading(),
+        state: uidState.isLoading
+            ? const YourPlansState.loading()
+            : buildYourPlansState(
+                signedUp: const <GuestEventCard>[],
+                savedCards: const <GuestEventCard>[],
+                attended: null,
+                now: widget.now,
+              ),
         onSelectDay: (_) {},
         onOpenEvent: (_) {},
         onAllSaved: () {},
@@ -86,10 +116,15 @@ class _YourPlansScreenState extends ConsumerState<YourPlansScreen> {
           : YourPlansBody(
               state: state,
               selectedDay: _selectedDay,
+              monthView: _monthView,
+              onMonthViewChanged: (month) => setState(() => _monthView = month),
+              month: _month,
+              onMonthChanged: (month) => setState(() => _month = month),
               organizerNames: organizerNames ?? const <String, String>{},
-              onSelectDay: (day) => setState(
-                () => _selectedDay = _selectedDay == day ? null : day,
-              ),
+              onSelectDay: (day) => setState(() {
+                _selectedDay = _selectedDay == day ? null : day;
+                _month = null;
+              }),
               onOpenEvent: _openEvent,
               onAllSaved: () =>
                   context.pushNamed(Routes.savedEventsScreen.name),
@@ -103,6 +138,18 @@ class _YourPlansScreenState extends ConsumerState<YourPlansScreen> {
           variant: CatchTopBarVariant.tool,
           title: l10n.dashboardHomeYourPlans,
           back: const CatchTopBarBack(),
+          actions: [
+            CatchButton(
+              key: const ValueKey<String>('your-plans-today'),
+              label: l10n.dashboardPlansToday,
+              variant: CatchButtonVariant.quiet,
+              size: CatchButtonSize.sm,
+              onPressed: () => setState(() {
+                _selectedDay = DateUtils.dateOnly(widget.now);
+                _month = null;
+              }),
+            ),
+          ],
         ),
         body: body,
       ),
@@ -111,7 +158,7 @@ class _YourPlansScreenState extends ConsumerState<YourPlansScreen> {
 
   void _openEvent(GuestEventCard event) {
     context.pushNamed(
-      Routes.dashboardEventDetailScreen.name,
+      widget.eventRoute.name,
       pathParameters: {
         'organizerId': event.organizerId,
         'eventId': event.eventId,

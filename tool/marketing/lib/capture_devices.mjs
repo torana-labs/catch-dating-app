@@ -1,7 +1,7 @@
 // The devices marketing captures render on and the frame the exporter draws
 // around each, in points. tool/marketing/frame_device_capture.dart draws the
 // same frames (its test pins the framed sizes below), and
-// test/ui_captures/support/capture_device.dart holds the same screens and
+// packages/catch_test_support/lib/ui_captures/support/capture_device.dart holds the same screens and
 // safe areas for the Flutter render.
 //
 // generic-phone is the default (owner decision, 8 Nov 2026): the iPhone 17

@@ -5,9 +5,9 @@ import 'package:catch_platform/app_config.dart';
 import 'package:catch_test_support/design_fixtures/host_operations_fixtures.dart';
 import 'package:catch_test_support/hosts/live/formats_captures.dart';
 
-import '../../catalog/screen_capture_entry.dart';
-import '../../catalog/shared/app_role_capture.dart';
-import '../../catalog/shared/host_shell_capture_overrides.dart';
+import 'package:catch_test_support/ui_captures/screen_capture_entry.dart';
+import 'package:catch_test_support/ui_captures/shared/app_role_capture.dart';
+import 'package:catch_test_support/ui_captures/shared/host_shell_capture_overrides.dart';
 import '../shared/host_live_capture.dart';
 
 final hostFormatsRulesPhoneCapture = ScreenCaptureEntry(

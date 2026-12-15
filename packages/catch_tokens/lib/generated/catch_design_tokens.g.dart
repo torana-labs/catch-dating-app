@@ -791,6 +791,7 @@ abstract final class GeneratedCatchLayoutTokens {
   static const double activityMapPinNativeCanvasPadding = 4.0;
   static const double activityMapPinShadowBlur = 3.0;
   static const double activityMapPinShadowDy = 2.0;
+  static const double guestTicketQrExtent = 104.0;
   static const double recordAvatarExtent = 40.0;
   static const double recordLeadingGap = 12.0;
   static const double recordVerticalPadding = 8.0;
@@ -923,6 +924,7 @@ abstract final class GeneratedCatchOpacityTokens {
   static const double onColour = 0.55;
   static const double badgePigmentInk = 0.75;
   static const double activityMapPinShadow = 0.3;
+  static const double guestTicketSpentCode = 0.35;
   @Deprecated('Alias of opacity.hover; P7 deletes it.')
   static const double controlOverlayHover = 0.04;
   static const double activityArtworkPattern = 0.22;

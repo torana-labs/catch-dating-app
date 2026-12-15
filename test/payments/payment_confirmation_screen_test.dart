@@ -1,3 +1,5 @@
+import 'package:catch_dating_app/contexts/bookings/data/event_ticket_code_repository.dart';
+import 'package:catch_dating_app/contexts/bookings/domain/event_check_in_qr_payload.dart';
 import 'package:catch_dating_app/contexts/events/data/event_callable_responses.dart';
 import 'package:catch_dating_app/contexts/events/data/event_repository.dart';
 import 'package:catch_dating_app/contexts/events/domain/event.dart';
@@ -7,6 +9,7 @@ import 'package:catch_dating_app/contexts/payments/data/payment_history_reposito
 import 'package:catch_dating_app/contexts/payments/domain/payment.dart';
 import 'package:catch_dating_app/contexts/payments/domain/payment_confirmation_data.dart';
 import 'package:catch_dating_app/pages/event/attendee_event_share_controller.dart';
+import 'package:catch_dating_app/pages/event/event_joined_celebration_screen.dart';
 import 'package:catch_dating_app/pages/event/event_share_card.dart';
 import 'package:catch_dating_app/payments/presentation/payment_confirmation_keys.dart';
 import 'package:catch_dating_app/payments/presentation/payment_confirmation_screen.dart';
@@ -43,6 +46,7 @@ void main() {
 
       expect(find.text("You're in."), findsOneWidget);
       expect(find.text('Booking confirmed'), findsOneWidget);
+      expect(find.text('TK-0001-AA'), findsOneWidget);
       expect(find.text('Payment ID'), findsOneWidget);
       expect(find.text('pay_ABC123'), findsOneWidget);
       expect(find.textContaining(event.title), findsAtLeastNWidgets(1));
@@ -67,8 +71,8 @@ void main() {
       expect(find.text('Where'), findsOneWidget);
       expect(find.text('Carter Road Promenade'), findsOneWidget);
       expect(find.text('When'), findsOneWidget);
-      expect(find.text('Event'), findsOneWidget);
       expect(find.text('Paid'), findsOneWidget);
+      expect(find.text('Paid ₹299'), findsOneWidget);
     });
 
     testWidgets('renders quick actions, heads up, and referral', (
@@ -91,12 +95,20 @@ void main() {
       expect(find.byKey(PaymentConfirmationKeys.inviteFriend), findsOneWidget);
       expect(find.text('Invite friend'), findsOneWidget);
 
-      expect(find.text('HEADS UP'), findsOneWidget);
+      expect(find.byKey(EventTicketScreenKeys.headsUp), findsOneWidget);
+      expect(find.text('Heads up'), findsOneWidget);
       expect(find.textContaining('Bring a water bottle'), findsOneWidget);
 
       expect(find.byKey(PaymentConfirmationKeys.referralShare), findsOneWidget);
       expect(
         find.text('Bring someone you actually want there'),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: find.byKey(PaymentConfirmationKeys.referralShare),
+          matching: find.byKey(PaymentConfirmationKeys.inviteFriend),
+        ),
         findsOneWidget,
       );
     });
@@ -130,7 +142,7 @@ void main() {
       expect(find.text('Pending'), findsOneWidget);
       expect(find.text('Open Stripe checkout'), findsOneWidget);
       expect(find.text('View payment history'), findsOneWidget);
-      expect(find.text('Back to event'), findsOneWidget);
+      expect(find.byTooltip('Back to event'), findsOneWidget);
       expect(find.text(event.title), findsWidgets);
       expect(find.text('₹600'), findsOneWidget);
     });
@@ -202,10 +214,14 @@ void main() {
       Navigator.of(tester.element(find.byType(EventShareCard))).pop();
       await pumpFeatureUi(tester);
 
-      await tester.ensureVisible(
-        find.byKey(PaymentConfirmationKeys.referralShare),
+      // The referral prompt's own action is the invite.
+      final referralInvite = find.descendant(
+        of: find.byKey(PaymentConfirmationKeys.referralShare),
+        matching: find.byKey(PaymentConfirmationKeys.inviteFriend),
       );
-      await tester.tap(find.byKey(PaymentConfirmationKeys.referralShare));
+      await tester.ensureVisible(referralInvite);
+      await pumpFeatureUi(tester);
+      await tester.tap(referralInvite);
       await pumpFeatureUi(tester);
 
       expect(find.byKey(CatchShareCardSheet.cardPreviewKey), findsOneWidget);
@@ -289,6 +305,10 @@ Future<void> _pumpPaymentConfirmation(
         ).overrideWith((ref) => Stream.value(organizer)),
         attendeeEventShareActionsProvider.overrideWithValue(
           const _TestAttendeeEventShareActions(),
+        ),
+        eventTicketCodeProvider.overrideWith(
+          (ref, eventId) =>
+              EventTicketQrPayload(eventId: eventId, ticketCode: 'TK-0001-AA'),
         ),
         if (data.isPendingExternalCheckout)
           watchPaymentProvider(

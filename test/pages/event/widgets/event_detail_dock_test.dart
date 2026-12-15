@@ -1,7 +1,9 @@
 import 'dart:async';
 
 import 'package:catch_dating_app/contexts/account/data/auth_repository.dart';
+import 'package:catch_dating_app/contexts/bookings/data/event_ticket_code_repository.dart';
 import 'package:catch_dating_app/contexts/bookings/data/event_viewer_state_provider.dart';
+import 'package:catch_dating_app/contexts/bookings/domain/event_check_in_qr_payload.dart';
 import 'package:catch_dating_app/contexts/bookings/domain/event_participation.dart';
 import 'package:catch_dating_app/contexts/bookings/domain/event_viewer_state.dart';
 import 'package:catch_dating_app/contexts/events/data/event_repository.dart';
@@ -9,16 +11,24 @@ import 'package:catch_dating_app/contexts/events/domain/event_constraints.dart';
 import 'package:catch_dating_app/contexts/events/domain/event_policy.dart';
 import 'package:catch_dating_app/contexts/organizers/data/organizers_repository.dart';
 import 'package:catch_dating_app/contexts/payments/data/payment_repository.dart';
+import 'package:catch_dating_app/pages/event/event_book_sheet.dart';
 import 'package:catch_dating_app/pages/event/widgets/event_detail_dock.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/event_viewer_state_fixtures.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
 import 'package:catch_test_support/organizers_test_helpers.dart'
     show FakeOrganizersRepository;
+import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+// Booking lands on the ticket screen, which asks Functions for the code.
+final _ticketCode = eventTicketCodeProvider.overrideWith(
+  (ref, eventId) =>
+      EventTicketQrPayload(eventId: eventId, ticketCode: 'TK-0001-AA'),
+);
 
 void main() {
   group('EventDetailDock', () {
@@ -52,13 +62,14 @@ void main() {
       expect(button.accentColor, isNotNull);
 
       await tester.tap(find.text('Join event — 18 spots left'));
+      await confirmBookSheet(tester);
       await tester.pump();
 
       expect(fakePaymentRepository.bookFreeEventCalled, isTrue);
       expect(fakePaymentRepository.bookedFreeEventId, 'event-1');
     });
 
-    testWidgets('gates run-event booking behind run preferences', (
+    testWidgets('asks a run\'s questions in the Book sheet before booking', (
       tester,
     ) async {
       final fakePaymentRepository = FakePaymentRepository();
@@ -84,11 +95,12 @@ void main() {
         ],
       );
 
-      expect(find.text('Set run preferences'), findsOneWidget);
-      expect(find.text('Join event — 18 spots left'), findsNothing);
-      await tester.tap(find.text('Set run preferences'));
-      await tester.pump();
+      // The dock keeps its booking label; the Book sheet asks the run's
+      // questions before the place, so nothing books from the tap alone.
+      await tester.tap(find.text('Join event — 18 spots left'));
+      await pumpFeatureUi(tester);
 
+      expect(find.text('Two quick questions'), findsOneWidget);
       expect(fakePaymentRepository.bookFreeEventCalled, isFalse);
     });
 
@@ -128,6 +140,7 @@ void main() {
       );
 
       await tester.tap(find.text('Join event — 18 spots left'));
+      await confirmBookSheet(tester);
       await tester.pump();
 
       expect(fakePaymentRepository.bookedFreeEventInviteCode, 'CATCH-DELHI');
@@ -200,6 +213,7 @@ void main() {
       await runZonedGuarded(
         () async {
           await tester.tap(find.text('Join event — 20 spots left'));
+          await confirmBookSheet(tester);
           await tester.pump();
         },
         (error, stackTrace) {
@@ -349,6 +363,7 @@ void main() {
           eventRepositoryProvider.overrideWith((ref) => fakeEventRepository),
           paymentRepositoryProvider.overrideWithValue(FakePaymentRepository()),
           uidProvider.overrideWith((ref) => Stream.value('runner-9')),
+          _ticketCode,
         ],
       );
       addTearDown(container.dispose);
@@ -426,6 +441,7 @@ void main() {
           eventRepositoryProvider.overrideWith((ref) => fakeEventRepository),
           paymentRepositoryProvider.overrideWithValue(FakePaymentRepository()),
           uidProvider.overrideWith((ref) => Stream.value('runner-9')),
+          _ticketCode,
         ],
       );
       addTearDown(container.dispose);
@@ -498,6 +514,7 @@ void main() {
           ),
           paymentRepositoryProvider.overrideWithValue(fakePaymentRepository),
           uidProvider.overrideWith((ref) => Stream.value('runner-9')),
+          _ticketCode,
         ],
       );
       addTearDown(container.dispose);
@@ -578,6 +595,7 @@ void main() {
       expect(fakeEventRepository.joinedWaitlistEventId, 'event-1');
 
       await tester.tap(find.text('Join approved event'));
+      await confirmBookSheet(tester);
       await tester.pump();
 
       expect(fakePaymentRepository.bookFreeEventCalled, isTrue);
@@ -797,3 +815,9 @@ Widget _withCurrentViewer(
   ],
   child: child,
 );
+
+/// Confirms the Book sheet the dock opens before it books.
+Future<void> confirmBookSheet(WidgetTester tester) async {
+  await pumpFeatureUi(tester);
+  await tester.tap(find.byKey(EventBookSheetKeys.confirm));
+}

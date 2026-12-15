@@ -7,11 +7,10 @@ import 'package:catch_dating_app/contexts/insights/domain/insights_tags.dart';
 import 'package:catch_platform/cache/cache_policy.dart';
 import 'package:catch_platform/cache/cache_tags.dart';
 import 'package:catch_platform/cache/callable_read.dart';
+import 'package:catch_test_support/platform/cache/cache_lifetime_harness.dart';
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import '../platform/cache/cache_lifetime_harness.dart';
 
 void main() {
   test('HostAnalyticsQuery serializes custom event-scoped ranges', () {

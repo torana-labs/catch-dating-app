@@ -3,16 +3,16 @@
 
 import 'package:catch_dating_app/hosts/insights/host_event_report_screen.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
+import 'package:catch_test_support/ui_captures/fixtures/sales_demo_synthetic_fixtures.dart';
+import 'package:catch_test_support/ui_captures/screen_capture_entry.dart';
+import 'package:catch_test_support/ui_captures/shared/marketing_host_organizer.dart';
+import 'package:catch_test_support/ui_captures/shared/marketing_host_report_event.dart';
+import 'package:catch_test_support/ui_captures/support/capture_device.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../../catalog/screen_capture_entry.dart';
 import '../../catalog/shared/marketing_host_live.dart';
-import '../../catalog/shared/marketing_host_organizer.dart';
 import '../../catalog/shared/marketing_host_report_data.dart';
-import '../../catalog/shared/marketing_host_report_event.dart';
-import '../../fixtures/sales_demo_synthetic_fixtures.dart';
-import '../../support/capture_device.dart';
 
 /// The same report as `host_post_event_report`, scrolled to what guests said
 /// and the offer to bring this crowd back to the next event, so a page that
