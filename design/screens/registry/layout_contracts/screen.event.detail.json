@@ -10,26 +10,11 @@
       ],
       "file": "lib/pages/event/event_detail_screen.dart",
       "symbol": "_EventDetailScreenState",
-      "family": "media-hero",
-      "expression": "CatchScaffold.workspace",
+      "family": "pushed-route",
+      "expression": "CatchScreen",
       "bodyGeometry": "mixed",
-      "topEdge": "body-owned"
-    },
-    {
-      "routes": [
-        "eventDetailScreen",
-        "calendarEventDetailScreen",
-        "savedEventDetailScreen",
-        "dashboardEventDetailScreen",
-        "hostAppEventDetailScreen"
-      ],
-      "file": "lib/pages/event/widgets/event_detail_loading_skeleton.dart",
-      "symbol": "EventDetailLoadingScreen",
-      "family": "media-hero",
-      "expression": "CatchScaffold.workspace",
-      "bodyGeometry": "full-bleed",
-      "topEdge": "body-owned"
+      "topEdge": "safe-area"
     }
   ],
-  "reason": "Every Event Detail route and loading state uses the registered media-hero workspace owner."
+  "reason": "Every Event Detail route, loading state included, is one CatchScreen: a subject top bar over the bleed photo on phones, a tool bar from medium, and the booking dock in its dock slot."
 }

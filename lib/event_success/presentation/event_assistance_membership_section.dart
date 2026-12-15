@@ -9,7 +9,7 @@ import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
 
 enum EventAssistanceMembershipPhase {
@@ -137,233 +137,265 @@ class _EventAssistanceMembershipSectionState
             AssistanceMembershipAction.leave => const AssistanceLeaveGroup(),
           };
     final transfer = assistanceMembershipTransferCopy(l10n, facts);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      mainAxisSize: MainAxisSize.min,
+    String time(int at) => DateFormat.jm(
+      Localizations.localeOf(context).toLanguageTag(),
+    ).format(DateTime.fromMillisecondsSinceEpoch(at));
+    return CatchStack(
+      gap: CatchStackGap.g16,
       children: [
-        CatchLegacyText(
-          l10n.eventAssistanceGroupBody,
-          variant: CatchLegacyTextVariant.supporting,
-        ),
-        if (widget.contextMessage != null) ...[
-          gapH8,
-          CatchLegacyText(
-            widget.contextMessage!,
-            variant: CatchLegacyTextVariant.supporting,
-          ),
-        ],
-        gapH12,
-        CatchFieldLanes.single(
-          child: CatchField.content(
-            copy: catchFieldCopy(l10n),
-            title: l10n.eventAssistanceGroupCurrent,
-            body: assistanceMembershipGroupLabel(
-              l10n,
-              facts,
-              facts.accepted?.groupId,
+        CatchStack(
+          gap: CatchStackGap.g8,
+          children: [
+            CatchText(
+              l10n.eventAssistanceGroupBody,
+              variant: CatchTextVariant.bodySmall,
+              tone: CatchTextTone.secondary,
             ),
-          ),
-        ),
-        if (facts.membership is AssistanceChangedMembership) ...[
-          gapH8,
-          CatchLegacyText(
-            l10n.eventAssistanceGroupPrevious,
-            variant: CatchLegacyTextVariant.supporting,
-          ),
-        ],
-        if (transfer != null) ...[
-          gapH8,
-          CatchLegacyText(transfer, variant: CatchLegacyTextVariant.supporting),
-        ],
-        gapH12,
-        if (ready && action == null) ...[
-          if (facts.actions.isEmpty)
-            CatchLegacyText(
-              widget.unavailableMessage ?? l10n.eventAssistanceGroupNoActions,
-              variant: CatchLegacyTextVariant.supporting,
-            ),
-          for (final choice in facts.actions) ...[
-            CatchButton(
-              key: ValueKey('membership.choose.${choice.name}'),
-              label: assistanceMembershipActionLabel(l10n, choice),
-              variant: CatchButtonVariant.secondary,
-              onPressed:
-                  widget.onDecide == null ||
-                      choice == AssistanceMembershipAction.propose &&
-                          widget.handoverReview == null
-                  ? null
-                  : () => setState(() => _action = choice),
-            ),
-            gapH8,
+            if (widget.contextMessage != null)
+              CatchText(
+                widget.contextMessage!,
+                variant: CatchTextVariant.bodySmall,
+                tone: CatchTextTone.secondary,
+              ),
           ],
-          if (facts.actions.contains(AssistanceMembershipAction.propose) &&
-              widget.handoverReview == null)
-            CatchLegacyText(
-              l10n.eventAssistanceGroupNoReceivers,
-              variant: CatchLegacyTextVariant.supporting,
-            ),
-        ] else if (ready && action != null) ...[
-          CatchLegacyText(
-            assistanceMembershipActionBody(l10n, action),
-            variant: CatchLegacyTextVariant.supporting,
-          ),
-          gapH12,
-          if (placement || proposal)
-            CatchFieldLanes.divided(
-              children: [
-                CatchField<String>.select(
-                  copy: catchFieldCopy(l10n),
-                  title: l10n.eventAssistanceGroupChoose,
-                  contract: placement
-                      ? CatchContractConstraints
-                            .transferEventAssistanceGroupCallablePayloadCommandPayloadDecisionGroupId
-                      : CatchContractConstraints
-                            .transferEventAssistanceGroupCallablePayloadCommandPayloadDecisionTo,
-                  values: groups.map((g) => g.groupId).toList(),
-                  value: _groupId,
-                  itemLabelBuilder: (id) =>
-                      assistanceMembershipGroupLabel(l10n, facts, id),
-                  onChanged: (id) => setState(() {
-                    _groupId = id;
-                    _receiverId = null;
-                    _expiresAt = null;
-                  }),
+        ),
+        CatchStack(
+          gap: CatchStackGap.g8,
+          children: [
+            CatchFieldLanes.single(
+              child: CatchField.content(
+                copy: catchFieldCopy(l10n),
+                title: l10n.eventAssistanceGroupCurrent,
+                body: assistanceMembershipGroupLabel(
+                  l10n,
+                  facts,
+                  facts.accepted?.groupId,
                 ),
-                if (proposal && _groupId != null) ...[
-                  if (receivers.isNotEmpty)
+              ),
+            ),
+            if (facts.membership is AssistanceChangedMembership)
+              CatchText(
+                l10n.eventAssistanceGroupPrevious,
+                variant: CatchTextVariant.bodySmall,
+                tone: CatchTextTone.secondary,
+              ),
+            if (transfer != null)
+              CatchText(
+                transfer,
+                variant: CatchTextVariant.bodySmall,
+                tone: CatchTextTone.secondary,
+              ),
+          ],
+        ),
+        if (ready && action == null)
+          CatchStack(
+            gap: CatchStackGap.g8,
+            children: [
+              if (facts.actions.isEmpty)
+                CatchText(
+                  widget.unavailableMessage ??
+                      l10n.eventAssistanceGroupNoActions,
+                ),
+              for (final choice in facts.actions)
+                CatchButton(
+                  key: ValueKey('membership.choose.${choice.name}'),
+                  label: assistanceMembershipActionLabel(l10n, choice),
+                  variant: CatchButtonVariant.secondary,
+                  fullWidth: true,
+                  onPressed:
+                      widget.onDecide == null ||
+                          choice == AssistanceMembershipAction.propose &&
+                              widget.handoverReview == null
+                      ? null
+                      : () => setState(() => _action = choice),
+                ),
+              if (facts.actions.contains(AssistanceMembershipAction.propose) &&
+                  widget.handoverReview == null)
+                CatchText(
+                  l10n.eventAssistanceGroupNoReceivers,
+                  variant: CatchTextVariant.bodySmall,
+                  tone: CatchTextTone.secondary,
+                ),
+            ],
+          )
+        else if (ready && action != null)
+          CatchStack(
+            children: [
+              CatchText(assistanceMembershipActionBody(l10n, action)),
+              if (placement || proposal)
+                CatchFieldLanes.divided(
+                  children: [
                     CatchField<String>.select(
                       copy: catchFieldCopy(l10n),
-                      title: l10n.eventAssistanceGroupReceiver,
-                      contract: CatchContractConstraints
-                          .transferEventAssistanceGroupCallablePayloadCommandPayloadDecisionReceivingOperatorId,
-                      values: receivers.map((r) => r.operatorId).toList(),
-                      value: _receiverId,
-                      itemLabelBuilder: (id) => id == widget.actorUid
-                          ? l10n.eventAssistanceGroupYou
-                          : receivers
-                                    .firstWhere((r) => r.operatorId == id)
-                                    .displayName ??
-                                l10n.eventAssistanceGroupUnnamedHost,
+                      title: l10n.eventAssistanceGroupChoose,
+                      contract: placement
+                          ? CatchContractConstraints
+                                .transferEventAssistanceGroupCallablePayloadCommandPayloadDecisionGroupId
+                          : CatchContractConstraints
+                                .transferEventAssistanceGroupCallablePayloadCommandPayloadDecisionTo,
+                      values: groups.map((g) => g.groupId).toList(),
+                      value: _groupId,
+                      itemLabelBuilder: (id) =>
+                          assistanceMembershipGroupLabel(l10n, facts, id),
                       onChanged: (id) => setState(() {
-                        _receiverId = id;
+                        _groupId = id;
+                        _receiverId = null;
                         _expiresAt = null;
                       }),
                     ),
-                  if (unnamedReceivers)
-                    CatchLegacyText(
-                      l10n.eventAssistanceGroupMissingName,
-                      variant: CatchLegacyTextVariant.supporting,
-                    ),
-                  if (receivers.isEmpty && !unnamedReceivers)
-                    CatchLegacyText(
-                      l10n.eventAssistanceGroupNoReceivers,
-                      variant: CatchLegacyTextVariant.supporting,
-                    ),
-                  if (expiry != null)
-                    CatchField<int>.select(
-                      copy: catchFieldCopy(l10n),
-                      title: l10n.eventAssistanceGroupDeadline,
-                      contract: CatchContractConstraints
-                          .transferEventAssistanceGroupCallablePayloadCommandPayloadDecisionExpiresAtMillis,
-                      values: expiries,
-                      value: expiry,
-                      itemLabelBuilder: (at) => DateFormat.jm(
-                        Localizations.localeOf(context).toLanguageTag(),
-                      ).format(DateTime.fromMillisecondsSinceEpoch(at)),
-                      onChanged: (at) => setState(() => _expiresAt = at),
-                    ),
+                    if (proposal && _groupId != null) ...[
+                      if (receivers.isNotEmpty)
+                        CatchField<String>.select(
+                          copy: catchFieldCopy(l10n),
+                          title: l10n.eventAssistanceGroupReceiver,
+                          contract: CatchContractConstraints
+                              .transferEventAssistanceGroupCallablePayloadCommandPayloadDecisionReceivingOperatorId,
+                          values: receivers.map((r) => r.operatorId).toList(),
+                          value: _receiverId,
+                          itemLabelBuilder: (id) => id == widget.actorUid
+                              ? l10n.eventAssistanceGroupYou
+                              : receivers
+                                        .firstWhere((r) => r.operatorId == id)
+                                        .displayName ??
+                                    l10n.eventAssistanceGroupUnnamedHost,
+                          onChanged: (id) => setState(() {
+                            _receiverId = id;
+                            _expiresAt = null;
+                          }),
+                        ),
+                      if (unnamedReceivers)
+                        CatchText(
+                          l10n.eventAssistanceGroupMissingName,
+                          variant: CatchTextVariant.bodySmall,
+                          tone: CatchTextTone.secondary,
+                        ),
+                      if (receivers.isEmpty && !unnamedReceivers)
+                        CatchText(
+                          l10n.eventAssistanceGroupNoReceivers,
+                          variant: CatchTextVariant.bodySmall,
+                          tone: CatchTextTone.secondary,
+                        ),
+                      if (expiry != null)
+                        CatchField<int>.select(
+                          copy: catchFieldCopy(l10n),
+                          title: l10n.eventAssistanceGroupDeadline,
+                          contract: CatchContractConstraints
+                              .transferEventAssistanceGroupCallablePayloadCommandPayloadDecisionExpiresAtMillis,
+                          values: expiries,
+                          value: expiry,
+                          itemLabelBuilder: time,
+                          onChanged: (at) => setState(() => _expiresAt = at),
+                        ),
+                    ],
+                  ],
+                ),
+              CatchStack(
+                gap: CatchStackGap.g8,
+                children: [
+                  CatchButton(
+                    label: l10n.eventAssistanceGroupConfirm,
+                    fullWidth: true,
+                    onPressed: decision == null || widget.onDecide == null
+                        ? null
+                        : () => widget.onDecide!(decision),
+                  ),
+                  CatchButton(
+                    label: l10n.eventAssistanceGroupChooseAgain,
+                    variant: CatchButtonVariant.quiet,
+                    fullWidth: true,
+                    onPressed: () => setState(_clear),
+                  ),
                 ],
-              ],
-            ),
-          gapH12,
-          CatchButton(
-            label: l10n.eventAssistanceGroupConfirm,
-            onPressed: decision == null || widget.onDecide == null
-                ? null
-                : () => widget.onDecide!(decision),
-          ),
-          gapH8,
-          CatchButton(
-            label: l10n.eventAssistanceGroupChooseAgain,
-            variant: CatchButtonVariant.quiet,
-            onPressed: () => setState(_clear),
-          ),
-        ] else ...[
-          CatchLegacyText(switch (widget.phase) {
-            EventAssistanceMembershipPhase.submitting =>
-              l10n.eventAssistanceGroupSaving,
-            EventAssistanceMembershipPhase.retryRequired =>
-              l10n.eventAssistanceGroupUnconfirmed,
-            EventAssistanceMembershipPhase.refreshRequired =>
-              l10n.eventAssistanceGroupChanged,
-            EventAssistanceMembershipPhase.saved =>
-              l10n.eventAssistanceGroupSaved,
-            EventAssistanceMembershipPhase.unavailable =>
-              widget.unavailableMessage ?? l10n.eventAssistanceGroupNoActions,
-            EventAssistanceMembershipPhase.ready => '',
-          }, variant: CatchLegacyTextVariant.supporting),
-          if ((busy ||
-                  widget.phase ==
-                      EventAssistanceMembershipPhase.retryRequired) &&
-              widget.submittedDecision != null) ...[
-            gapH8,
-            CatchLegacyText(
-              l10n.eventAssistanceGroupSelected(
-                action: assistanceMembershipActionLabel(
-                  l10n,
-                  widget.submittedDecision!.action,
-                ),
-              ),
-              variant: CatchLegacyTextVariant.supporting,
-            ),
-            if (widget.submittedDecision case AssistancePlaceGroup(
-              :final groupId,
-            ))
-              CatchLegacyText(
-                assistanceMembershipGroupLabel(l10n, facts, groupId),
-                variant: CatchLegacyTextVariant.supporting,
-              ),
-            if (widget.submittedDecision case AssistanceProposeGroup(
-              :final groupId,
-              :final receivingOperatorId,
-              :final expiresAt,
-            )) ...[
-              CatchLegacyText(
-                assistanceMembershipGroupLabel(l10n, facts, groupId),
-                variant: CatchLegacyTextVariant.supporting,
-              ),
-              CatchLegacyText(
-                l10n.eventAssistanceGroupReceiverValue(
-                  name: receivingOperatorId == widget.actorUid
-                      ? l10n.eventAssistanceGroupYou
-                      : widget.handoverReview?.receivers
-                                .where(
-                                  (r) => r.operatorId == receivingOperatorId,
-                                )
-                                .firstOrNull
-                                ?.displayName ??
-                            l10n.eventAssistanceGroupUnnamedHost,
-                ),
-                variant: CatchLegacyTextVariant.supporting,
-              ),
-              CatchLegacyText(
-                '${l10n.eventAssistanceGroupDeadline} ${DateFormat.jm(Localizations.localeOf(context).toLanguageTag()).format(DateTime.fromMillisecondsSinceEpoch(expiresAt))}',
-                variant: CatchLegacyTextVariant.supporting,
               ),
             ],
-          ],
-        ],
-        if (widget.error != null) ...[
-          gapH12,
-          CatchLocalizedErrorBanner(widget.error!),
-        ],
-        if (widget.phase == EventAssistanceMembershipPhase.retryRequired) ...[
-          gapH12,
+          )
+        else
+          CatchStack(
+            gap: CatchStackGap.g8,
+            children: [
+              CatchText(switch (widget.phase) {
+                EventAssistanceMembershipPhase.submitting =>
+                  l10n.eventAssistanceGroupSaving,
+                EventAssistanceMembershipPhase.retryRequired =>
+                  l10n.eventAssistanceGroupUnconfirmed,
+                EventAssistanceMembershipPhase.refreshRequired =>
+                  l10n.eventAssistanceGroupChanged,
+                EventAssistanceMembershipPhase.saved =>
+                  l10n.eventAssistanceGroupSaved,
+                EventAssistanceMembershipPhase.unavailable =>
+                  widget.unavailableMessage ??
+                      l10n.eventAssistanceGroupNoActions,
+                EventAssistanceMembershipPhase.ready => '',
+              }),
+              if ((busy ||
+                      widget.phase ==
+                          EventAssistanceMembershipPhase.retryRequired) &&
+                  widget.submittedDecision != null)
+                CatchStack(
+                  gap: CatchStackGap.g4,
+                  children: [
+                    CatchText(
+                      l10n.eventAssistanceGroupSelected(
+                        action: assistanceMembershipActionLabel(
+                          l10n,
+                          widget.submittedDecision!.action,
+                        ),
+                      ),
+                      variant: CatchTextVariant.bodySmall,
+                      tone: CatchTextTone.secondary,
+                    ),
+                    if (widget.submittedDecision case AssistancePlaceGroup(
+                      :final groupId,
+                    ))
+                      CatchText(
+                        assistanceMembershipGroupLabel(l10n, facts, groupId),
+                        variant: CatchTextVariant.bodySmall,
+                        tone: CatchTextTone.secondary,
+                      ),
+                    if (widget.submittedDecision case AssistanceProposeGroup(
+                      :final groupId,
+                      :final receivingOperatorId,
+                      :final expiresAt,
+                    )) ...[
+                      CatchText(
+                        assistanceMembershipGroupLabel(l10n, facts, groupId),
+                        variant: CatchTextVariant.bodySmall,
+                        tone: CatchTextTone.secondary,
+                      ),
+                      CatchText(
+                        l10n.eventAssistanceGroupReceiverValue(
+                          name: receivingOperatorId == widget.actorUid
+                              ? l10n.eventAssistanceGroupYou
+                              : widget.handoverReview?.receivers
+                                        .where(
+                                          (r) =>
+                                              r.operatorId ==
+                                              receivingOperatorId,
+                                        )
+                                        .firstOrNull
+                                        ?.displayName ??
+                                    l10n.eventAssistanceGroupUnnamedHost,
+                        ),
+                        variant: CatchTextVariant.bodySmall,
+                        tone: CatchTextTone.secondary,
+                      ),
+                      CatchText(
+                        '${l10n.eventAssistanceGroupDeadline} ${time(expiresAt)}',
+                        variant: CatchTextVariant.bodySmall,
+                        tone: CatchTextTone.secondary,
+                      ),
+                    ],
+                  ],
+                ),
+            ],
+          ),
+        if (widget.error != null) CatchLocalizedErrorBanner(widget.error!),
+        if (widget.phase == EventAssistanceMembershipPhase.retryRequired)
           CatchButton(
             label: l10n.eventAssistanceGroupRetry,
+            fullWidth: true,
             onPressed: widget.onRetry,
           ),
-        ],
         if (widget.phase == EventAssistanceMembershipPhase.refreshRequired ||
             widget.phase == EventAssistanceMembershipPhase.unavailable ||
             ready &&
@@ -371,18 +403,17 @@ class _EventAssistanceMembershipSectionState
                     widget.handoverReview == null &&
                         facts.actions.contains(
                           AssistanceMembershipAction.propose,
-                        ))) ...[
-          gapH12,
+                        )))
           CatchButton(
             label: l10n.eventAssistanceGroupRefresh,
             variant: CatchButtonVariant.secondary,
+            fullWidth: true,
             onPressed: widget.onReload,
           ),
-        ],
-        gapH12,
         CatchButton(
           label: l10n.eventAssistanceVisitDone,
           variant: CatchButtonVariant.quiet,
+          fullWidth: true,
           status: busy ? CatchButtonStatus.loading : CatchButtonStatus.idle,
           onPressed: busy ? null : widget.onDone,
         ),

@@ -7,7 +7,7 @@
   },
   "topBar": {
     "role": "compact",
-    "expression": "CatchLegacyTopBar",
+    "expression": "CatchTopBar",
     "owner": "CrossPathsInvitationScreen",
     "reason": "The participant-only invitation route owns compact title and explicit back chrome."
   },

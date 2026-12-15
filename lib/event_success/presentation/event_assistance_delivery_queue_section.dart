@@ -25,70 +25,66 @@ class EventAssistanceDeliveryQueueSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+    return CatchStack(
+      gap: CatchStackGap.g16,
       children: [
-        CatchLegacyText(
+        CatchText(
           l10n.eventAssistanceDeliveryBody,
-          variant: CatchLegacyTextVariant.supporting,
+          variant: CatchTextVariant.bodySmall,
+          tone: CatchTextTone.secondary,
         ),
-        gapH12,
-        if (items.isEmpty)
-          CatchLegacyText(
-            l10n.eventAssistanceDeliveryEmpty,
-            variant: CatchLegacyTextVariant.supporting,
-          ),
-        if (items.isNotEmpty)
-          CatchSection.containedRows(
-            children: [
-              for (final row in items)
-                CatchField.navigate(
-                  key: ValueKey('delivery.message.${row.messageId}'),
-                  content: CatchRecordLayout(
-                    icon: CatchIcons.chatCircle,
-                    title:
-                        row.displayName ??
-                        l10n.eventAssistanceDeliveryUnknownGuest,
-                    metadata: deliveryTimeLabel(context, row.createdAt),
-                    facts: [
-                      deliveryPurposeLabel(l10n, row.purpose),
-                      deliveryStatusLabel(l10n, row.status),
-                      deliveryHandlingLabel(l10n, row.handling, actorUid),
-                    ],
-                  ),
-                  onActivate: () => onReview(row.messageId),
-                ),
-            ],
-          ),
-        gapH12,
-        CatchLegacyText(
-          practice
-              ? l10n.eventAssistanceDeliveryPracticeBody
-              : l10n.eventAssistanceDeliveryPageBody,
-          variant: CatchLegacyTextVariant.supporting,
-        ),
-        gapH8,
-        Wrap(
-          spacing: CatchSpacing.s2,
-          runSpacing: CatchSpacing.s2,
+        CatchSection(
+          empty: l10n.eventAssistanceDeliveryEmpty,
           children: [
-            if (onPrevious != null)
-              CatchButton(
-                label: l10n.eventAssistanceDeliveryPrevious,
-                variant: CatchButtonVariant.secondary,
-                onPressed: onPrevious,
+            for (final row in items)
+              CatchIndexRow(
+                key: ValueKey('delivery.message.${row.messageId}'),
+                icon: CatchIcons.chatCircle,
+                title:
+                    row.displayName ?? l10n.eventAssistanceDeliveryUnknownGuest,
+                status: deliveryStatusLabel(l10n, row.status),
+                subtitle: deliveryPurposeLabel(l10n, row.purpose),
+                body: deliveryHandlingLabel(l10n, row.handling, actorUid),
+                meta: deliveryTimeLabel(context, row.createdAt),
+                density: CatchIndexRowSize.regular,
+                chevron: true,
+                onTap: () => onReview(row.messageId),
               ),
-            if (onNext != null)
-              CatchButton(
-                label: l10n.eventAssistanceDeliveryNext,
-                variant: CatchButtonVariant.secondary,
-                onPressed: onNext,
-              ),
-            CatchButton(
-              label: l10n.eventAssistanceDeliveryReload,
-              variant: CatchButtonVariant.quiet,
-              onPressed: onReload,
+          ],
+        ),
+        CatchStack(
+          gap: CatchStackGap.g8,
+          children: [
+            CatchText(
+              practice
+                  ? l10n.eventAssistanceDeliveryPracticeBody
+                  : l10n.eventAssistanceDeliveryPageBody,
+              variant: CatchTextVariant.bodySmall,
+              tone: CatchTextTone.secondary,
+            ),
+            CatchStack(
+              direction: CatchStackDirection.row,
+              gap: CatchStackGap.g8,
+              wrap: true,
+              children: [
+                if (onPrevious != null)
+                  CatchButton(
+                    label: l10n.eventAssistanceDeliveryPrevious,
+                    variant: CatchButtonVariant.secondary,
+                    onPressed: onPrevious,
+                  ),
+                if (onNext != null)
+                  CatchButton(
+                    label: l10n.eventAssistanceDeliveryNext,
+                    variant: CatchButtonVariant.secondary,
+                    onPressed: onNext,
+                  ),
+                CatchButton(
+                  label: l10n.eventAssistanceDeliveryReload,
+                  variant: CatchButtonVariant.quiet,
+                  onPressed: onReload,
+                ),
+              ],
             ),
           ],
         ),

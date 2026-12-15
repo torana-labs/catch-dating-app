@@ -5,10 +5,10 @@ import 'package:catch_dating_app/contexts/live/data/event_assistance_departure_h
 import 'package:catch_dating_app/contexts/live/data/event_assistance_departure_repository.dart';
 import 'package:catch_dating_app/contexts/live/data/event_rehearsal_repository.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_rehearsal_movement.dart';
-import 'package:catch_dating_app/event_rehearsal/presentation/widgets/event_rehearsal_checkpoint_request_sheet.dart';
-import 'package:catch_dating_app/event_rehearsal/presentation/widgets/event_rehearsal_checkpoint_sheet.dart';
-import 'package:catch_dating_app/event_rehearsal/presentation/widgets/event_rehearsal_checkpoint_visit_sheet.dart';
-import 'package:catch_dating_app/event_rehearsal/presentation/widgets/event_rehearsal_departure_history_sheet.dart';
+import 'package:catch_dating_app/event_rehearsal/presentation/event_rehearsal_checkpoint_request_sheet.dart';
+import 'package:catch_dating_app/event_rehearsal/presentation/event_rehearsal_checkpoint_sheet.dart';
+import 'package:catch_dating_app/event_rehearsal/presentation/event_rehearsal_checkpoint_visit_sheet.dart';
+import 'package:catch_dating_app/event_rehearsal/presentation/event_rehearsal_departure_history_sheet.dart';
 import 'package:catch_dating_app/event_success/presentation/event_assistance_checkpoint_request_section.dart';
 import 'package:catch_dating_app/event_success/presentation/event_assistance_checkpoint_request_sheet.dart';
 import 'package:catch_dating_app/event_success/presentation/event_assistance_checkpoint_roster_section.dart';

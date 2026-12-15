@@ -1,6 +1,10 @@
 {
   "routeId": "formProfilesScreen",
-  "status": "planned",
+  "status": "captured",
   "priority": "P2",
-  "reason": "Private organizer-card directory has synthetic grouped-card light/dark and large-text review captures; canonical marketing capture registration remains planned."
+  "captureIds": [
+    "form_profiles_list",
+    "form_profiles_empty"
+  ],
+  "reason": "Your forms captures the list and the empty state with synthetic organisers."
 }

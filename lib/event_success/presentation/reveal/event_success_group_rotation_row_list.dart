@@ -3,10 +3,10 @@ import 'package:catch_dating_app/contexts/profiles/domain/public_profile.dart';
 import 'package:catch_dating_app/event_success/presentation/reveal/event_success_assignment_surface.dart';
 import 'package:catch_dating_app/event_success/presentation/reveal/event_success_reveal_copy.dart';
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/material.dart';
 
+/// The unlocked group rotation: a block per slot with its table and people.
 class EventSuccessGroupRotationRowList extends StatelessWidget {
   const EventSuccessGroupRotationRowList({
     super.key,
@@ -21,19 +21,19 @@ class EventSuccessGroupRotationRowList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     if (peersLoading) {
       return CatchBadge(
-        label: context
-            .l10n
+        label: l10n
             .eventSuccessEventSuccessLiveRevealWidgetsLabelLoadingGroupMembers,
         icon: CatchIcons.pending,
       );
     }
     return EventSuccessAssignmentSurface(
-      title: context
-          .l10n
-          .eventSuccessEventSuccessLiveRevealWidgetsTitleUnlockedTogether,
-      child: Column(
+      title:
+          l10n.eventSuccessEventSuccessLiveRevealWidgetsTitleUnlockedTogether,
+      child: CatchStack(
+        gap: CatchStackGap.g16,
         children: [
           for (final slot in slots)
             EventSuccessGroupRotationRow(
@@ -46,6 +46,8 @@ class EventSuccessGroupRotationRowList extends StatelessWidget {
   }
 }
 
+/// One group slot: its label and table, the time, why this group, and who
+/// is in it.
 class EventSuccessGroupRotationRow extends StatelessWidget {
   const EventSuccessGroupRotationRow({
     super.key,
@@ -58,8 +60,8 @@ class EventSuccessGroupRotationRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = CatchTokens.of(context);
-    final timeRange = context.l10n
+    final l10n = context.l10n;
+    final timeRange = l10n
         .eventSuccessEventSuccessLiveRevealWidgetsVisiblecopyFormatFormat2(
           format: TimeOfDay.fromDateTime(slot.startsAt).format(context),
           format2: TimeOfDay.fromDateTime(slot.endsAt).format(context),
@@ -68,69 +70,61 @@ class EventSuccessGroupRotationRow extends StatelessWidget {
         .map((uid) => profilesByUid[uid]?.name)
         .whereType<String>()
         .toList(growable: false);
-    return Padding(
-      padding: eventSuccessRevealAssignmentRowGap,
-      child: CatchLegacySurface(
-        tone: CatchSurfaceTone.raised,
-        borderRole: CatchBorderRole.separator,
-        padding: CatchInsets.contentDense,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+    return CatchStack(
+      gap: CatchStackGap.g8,
+      children: [
+        CatchStack(
+          direction: CatchStackDirection.row,
+          gap: CatchStackGap.g8,
+          wrap: true,
+          align: CatchStackAlign.center,
           children: [
-            Wrap(
-              spacing: CatchSpacing.s2,
-              runSpacing: CatchSpacing.s2,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                CatchBadge(
-                  label: slot.label,
-                  tone:
-                      eventSuccessRevealIsStrongCompatibilitySignal(
-                        slot.compatibility,
-                      )
-                      ? CatchBadgeTone.success
-                      : CatchBadgeTone.neutral,
-                ),
-                CatchBadge(label: slot.unitLabel, icon: CatchIcons.dining),
-              ],
+            CatchBadge(
+              label: slot.label,
+              tone:
+                  eventSuccessRevealIsStrongCompatibilitySignal(
+                    slot.compatibility,
+                  )
+                  ? CatchBadgeTone.success
+                  : CatchBadgeTone.neutral,
             ),
-            gapH8,
-            CatchLegacyText(
-              timeRange,
-              variant: CatchLegacyTextVariant.sectionTitle,
-            ),
-            gapH4,
-            CatchLegacyText(
+            CatchBadge(label: slot.unitLabel, icon: CatchIcons.dining),
+          ],
+        ),
+        CatchStack(
+          gap: CatchStackGap.g4,
+          children: [
+            CatchText(timeRange, variant: CatchTextVariant.titleRow),
+            CatchText(
               eventSuccessRevealCompatibilityExplanation(slot.compatibility),
-              variant: CatchLegacyTextVariant.supporting,
-              color: t.ink2,
-            ),
-            gapH10,
-            Wrap(
-              spacing: CatchSpacing.s2,
-              runSpacing: CatchSpacing.s2,
-              children: [
-                CatchBadge(
-                  label: context.l10n
-                      .eventSuccessEventSuccessLiveRevealWidgetsLabelValue1People(
-                        value1: slot.peerUids.length + 1,
-                      ),
-                  icon: CatchIcons.people,
-                ),
-                for (final name in peerNames)
-                  CatchBadge(label: name, icon: CatchIcons.person),
-                if (peerNames.isEmpty)
-                  CatchBadge(
-                    label: context
-                        .l10n
-                        .eventSuccessEventSuccessLiveRevealWidgetsLabelNamesLoading,
-                    icon: CatchIcons.pending,
-                  ),
-              ],
+              variant: CatchTextVariant.bodySmall,
+              tone: CatchTextTone.secondary,
             ),
           ],
         ),
-      ),
+        CatchStack(
+          direction: CatchStackDirection.row,
+          gap: CatchStackGap.g8,
+          wrap: true,
+          children: [
+            CatchBadge(
+              label: l10n
+                  .eventSuccessEventSuccessLiveRevealWidgetsLabelValue1People(
+                    value1: slot.peerUids.length + 1,
+                  ),
+              icon: CatchIcons.people,
+            ),
+            for (final name in peerNames)
+              CatchBadge(label: name, icon: CatchIcons.person),
+            if (peerNames.isEmpty)
+              CatchBadge(
+                label: l10n
+                    .eventSuccessEventSuccessLiveRevealWidgetsLabelNamesLoading,
+                icon: CatchIcons.pending,
+              ),
+          ],
+        ),
+      ],
     );
   }
 }

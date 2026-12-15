@@ -18,9 +18,9 @@
       "file": "lib/event_rehearsal/presentation/widgets/event_rehearsal_entry_scaffold.dart",
       "symbol": "EventRehearsalEntryScaffold",
       "family": "pushed-route",
-      "expression": "CatchRouteScaffold",
+      "expression": "CatchScreen",
       "bodyGeometry": "mixed",
-      "topEdge": "route-chrome"
+      "topEdge": "safe-area"
     },
     {
       "routes": [
@@ -29,9 +29,9 @@
       "file": "lib/event_rehearsal/presentation/host_event_rehearsal_start_screen.dart",
       "symbol": "EventRehearsalEntryStateScaffold",
       "family": "pushed-route",
-      "expression": "CatchRouteScaffold",
+      "expression": "CatchScreen",
       "bodyGeometry": "standard",
-      "topEdge": "route-chrome"
+      "topEdge": "safe-area"
     }
   ],
   "reason": "Rehearsal setup and live rehearsal are canonical pushed routes with shared title treatment."

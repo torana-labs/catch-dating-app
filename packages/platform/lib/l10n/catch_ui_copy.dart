@@ -1,3 +1,4 @@
+import 'package:catch_kernel/brand.dart';
 import 'package:catch_l10n/generated/app_localizations.dart';
 import 'package:catch_ui/catch_ui.dart';
 
@@ -67,7 +68,9 @@ CatchPrivacyBadgeCopy catchPrivacyBadgeCopy(AppLocalizations l10n) =>
     CatchPrivacyBadgeCopy(
       privateToYouLabel: l10n.coreCatchPrivacyBadgeLabelPrivateToYou,
       hostCanSeeLabel: l10n.coreCatchPrivacyBadgeLabelHostCanSee,
-      catchPrivateLabel: l10n.coreCatchPrivacyBadgeLabelCatchPrivate,
+      catchPrivateLabel: l10n.coreCatchPrivacyBadgeLabelCatchPrivate(
+        brand: Brand.name,
+      ),
     );
 
 /// Formats avatar overflow counts at the app's localization boundary.

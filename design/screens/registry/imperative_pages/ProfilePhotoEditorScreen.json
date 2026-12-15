@@ -4,10 +4,10 @@
       "file": "lib/image_uploads/shared/profile_photo_editor_screen.dart",
       "symbol": "_ProfilePhotoEditorScreenState",
       "family": "pushed-route",
-      "expression": "CatchRouteScaffold",
+      "expression": "CatchScreen",
       "bodyGeometry": "standard",
-      "topEdge": "route-chrome"
+      "topEdge": "safe-area"
     }
   ],
-  "reason": "The profile-photo editor is an imperative pushed utility route with canonical compact chrome."
+  "reason": "The profile-photo editor is an imperative pushed utility route that draws its own tool top bar in CatchScreen."
 }

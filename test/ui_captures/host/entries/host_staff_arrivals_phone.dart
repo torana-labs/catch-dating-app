@@ -1,0 +1,16 @@
+// Marketing capture `host_staff_arrivals_phone`. One file per marketing capture keeps each
+// capture's inputs to its own imports; see docs/marketing_app_media_pipeline.md.
+
+import 'package:catch_test_support/hosts/programmes/staff_captures.dart';
+
+import '../../catalog/screen_capture_entry.dart';
+import '../../support/capture_device.dart';
+
+final hostStaffArrivalsPhoneCapture = ScreenCaptureEntry(
+  id: 'host_staff_arrivals_phone',
+  routeIds: const <String>['hostWorkArrivalsScreen'],
+  device: CaptureDevice.claudePhone390,
+  marketingFixtureKeys: const <String>['weddingsPilot.staff.arrivals'],
+  providerOverrides: hostStaffCaptureOverrides(),
+  builder: (context) => hostStaffArrivalsCapture(),
+);

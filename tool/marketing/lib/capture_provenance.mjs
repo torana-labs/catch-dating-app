@@ -6,7 +6,7 @@ import {deflateRawSync, inflateRawSync} from 'node:zlib';
 import {fromRepo, repoRoot} from '../../lib/repo_paths.mjs';
 import {webCaptureInputHash} from './web_capture_inputs.mjs';
 import {captureSizeProblem, framedSize, isCaptureDevice, isFragmentCaptureDevice} from './capture_devices.mjs';
-import {captureCatalogIndex, marketingEntryFile} from '../../ui_capture/lib/capture_catalog_sources.mjs';
+import {captureCatalogIndexes, captureCatalogOf, marketingEntryFile} from '../../ui_capture/lib/capture_catalog_sources.mjs';
 
 // Provenance travels inside the PNG; there is no second capture registry.
 const chunkType = 'caPt';
@@ -15,9 +15,8 @@ const signature = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
 // is deliberately absent: it lists every capture, and the runner resolves a
 // marketing capture lazily from its own entry file, which joins the inputs
 // below. The exporter checks that the index maps each id to that file.
-const harnessRoots = [
-  'test/ui_captures/capture_runner_test.dart',
-  'test/ui_captures/flutter_test_config.dart',
+// The runner and test config are the capture's catalog half's (harnessFor).
+const sharedHarnessRoots = [
   'test/ui_captures/catalog/screen_capture_entry.dart',
   'tool/marketing/frame_device_capture.dart',
   'tool/marketing/export_app_screenshots.mjs',
@@ -28,7 +27,13 @@ const harnessRoots = [
   'tool/lib/repo_paths.mjs',
   'pubspec.yaml', 'pubspec.lock', 'tool/ci/toolchain.env',
 ];
-const notFollowed = new Set([captureCatalogIndex]);
+const notFollowed = new Set(captureCatalogIndexes);
+
+/** The harness roots of the catalog half that holds a marketing entry file. */
+function harnessFor(entry) {
+  const catalog = captureCatalogOf(entry);
+  return [catalog.runner, catalog.testConfig, ...sharedHarnessRoots];
+}
 // Design tokens and the app theme style every screen, mostly through
 // constants that coverage cannot see, so every app capture lists all of them.
 const globalTrees = ['packages/catch_tokens/lib', 'packages/platform/lib/theme'];
@@ -82,7 +87,8 @@ const dataLiteral = /(['"])((?:assets|lib|packages|test|tool)\/(?:(?!\1)[^\n])*\
  */
 export function staticInputFiles(capture) {
   const ctx = dartContext();
-  return finalize(ctx, closure(ctx, [...harnessRoots, marketingEntryFile(capture.fixtureKey)], allDirectives));
+  const entry = marketingEntryFile(capture.fixtureKey);
+  return finalize(ctx, closure(ctx, [...harnessFor(entry), entry], allDirectives));
 }
 
 /**
@@ -108,6 +114,7 @@ export function staticInputFiles(capture) {
 export function recordedInputFiles(capture, executedFiles) {
   const ctx = dartContext();
   const entry = marketingEntryFile(capture.fixtureKey);
+  const harnessRoots = harnessFor(entry);
   // The index runs (it resolves the entry) but is not an input; the exporter
   // checks that it maps the id to the entry file instead.
   const executed = executedFiles.filter(file => file.endsWith('.dart') && !notFollowed.has(file) && fs.existsSync(fromRepo(file)));
@@ -372,7 +379,8 @@ export function decodeInputFiles(capture, encoded) {
   } catch { throw new Error('Recorded capture inputs are unreadable; render again.'); }
   const valid = files.every((file, i) => file.length > 0 && !file.startsWith('/') && !file.split('/').includes('..') &&
     (i === 0 || files[i - 1] < file));
-  const required = [...harnessRoots, marketingEntryFile(capture.fixtureKey)];
+  const entry = marketingEntryFile(capture.fixtureKey);
+  const required = [...harnessFor(entry), entry];
   if (!valid || required.some(file => !files.includes(file))) {
     throw new Error('Recorded capture inputs are malformed or incomplete; render again.');
   }

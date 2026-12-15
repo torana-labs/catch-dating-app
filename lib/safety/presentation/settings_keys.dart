@@ -27,6 +27,9 @@ abstract final class SettingsKeys {
     'settings.organizerUpdates.switch',
   );
   static const weeklyDigestSwitch = ValueKey('settings.weeklyDigest.switch');
+  static const whatsAppRow = ValueKey('settings.whatsApp.row');
+  static const filtersRow = ValueKey('settings.filters.row');
+  static const blockedRow = ValueKey('settings.blocked.row');
   static const reviewHistoryRow = ValueKey('settings.reviewHistory.row');
   static const paymentHistoryRow = ValueKey('settings.paymentHistory.row');
   static const hostAppRow = ValueKey('settings.hostApp.row');

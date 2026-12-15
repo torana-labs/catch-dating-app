@@ -7,14 +7,7 @@
     "token": "screenTitleBlock",
     "topInset": "CatchSpacing.s0"
   },
-  "rawChromeExceptions": [
-    {
-      "path": "lib/pages/event/widgets/event_detail_hero_top_bar.dart",
-      "expression": "SliverAppBar",
-      "occurrences": 1,
-      "reason": "Event detail media hero owns collapsing photo chrome, not a route title bar."
-    }
-  ],
+  "rawChromeExceptions": [],
   "routePresentations": [
     {
       "path": "lib/image_uploads/shared/profile_photo_editor_screen.dart",

@@ -32,32 +32,44 @@ class EventAssistanceDepartureHistorySection extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final local = MaterialLocalizations.of(context);
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+    return CatchStack(
+      gap: CatchStackGap.g16,
       children: [
-        CatchLegacyText(
-          contextMessage,
-          variant: CatchLegacyTextVariant.supporting,
+        CatchStack(
+          gap: CatchStackGap.g8,
+          children: [
+            CatchText(
+              contextMessage,
+              variant: CatchTextVariant.bodySmall,
+              tone: CatchTextTone.secondary,
+            ),
+            CatchText(
+              l10n.eventAssistanceHistoryBody,
+              variant: CatchTextVariant.bodySmall,
+              tone: CatchTextTone.secondary,
+            ),
+          ],
         ),
-        gapH8,
-        CatchLegacyText(
-          l10n.eventAssistanceHistoryBody,
-          variant: CatchLegacyTextVariant.supporting,
-        ),
-        gapH12,
-        if (items.isEmpty)
-          CatchLegacyText(
-            l10n.eventAssistanceHistoryEmpty,
-            variant: CatchLegacyTextVariant.supporting,
-          ),
-        if (items.isNotEmpty)
-          CatchSection.containedRows(
-            children: items.map((row) {
-              final content = CatchRecordLayout(
+        CatchSection(
+          empty: l10n.eventAssistanceHistoryEmpty,
+          children: [
+            for (final row in items)
+              CatchIndexRow(
+                key: ValueKey('checkpoint.history.${row.revision}'),
                 icon: CatchIcons.group,
                 title: row.title ?? l10n.eventAssistanceHistoryEarlierSetup,
-                metadata: l10n.eventAssistanceHistoryDepartureAt(
+                subtitle: l10n.eventAssistanceHistoryRosterSize(
+                  count: row.rosterSize,
+                ),
+                body: row.hasCheckpoint
+                    ? row.reportRevision == 0
+                          ? l10n.eventAssistanceHistoryNoReport
+                          : l10n.eventAssistanceHistoryObserved(
+                              count: row.accountedForCount,
+                              total: row.rosterSize,
+                            )
+                    : l10n.eventAssistanceHistoryNoCheckpoint,
+                meta: l10n.eventAssistanceHistoryDepartureAt(
                   number: row.revision,
                   date: local.formatMediumDate(
                     DateTime.fromMillisecondsSinceEpoch(row.confirmedAt),
@@ -68,33 +80,18 @@ class EventAssistanceDepartureHistorySection extends StatelessWidget {
                     ),
                   ),
                 ),
-                facts: [
-                  l10n.eventAssistanceHistoryRosterSize(count: row.rosterSize),
-                  if (row.hasCheckpoint)
-                    row.reportRevision == 0
-                        ? l10n.eventAssistanceHistoryNoReport
-                        : l10n.eventAssistanceHistoryObserved(
-                            count: row.accountedForCount,
-                            total: row.rosterSize,
-                          )
-                  else
-                    l10n.eventAssistanceHistoryNoCheckpoint,
-                ],
-              );
-              final key = ValueKey('checkpoint.history.${row.revision}');
-              return row.hasCheckpoint
-                  ? CatchField.navigate(
-                      key: key,
-                      content: content,
-                      onActivate: () => onCheckpoint(row.revision),
-                    )
-                  : CatchField.read(key: key, content: content);
-            }).toList(),
-          ),
-        gapH12,
-        Wrap(
-          spacing: CatchSpacing.s2,
-          runSpacing: CatchSpacing.s2,
+                density: CatchIndexRowSize.regular,
+                chevron: row.hasCheckpoint,
+                onTap: row.hasCheckpoint
+                    ? () => onCheckpoint(row.revision)
+                    : null,
+              ),
+          ],
+        ),
+        CatchStack(
+          direction: CatchStackDirection.row,
+          gap: CatchStackGap.g8,
+          wrap: true,
           children: [
             if (onNewer != null)
               CatchButton(

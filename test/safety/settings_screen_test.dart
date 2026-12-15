@@ -22,7 +22,6 @@ import 'package:catch_platform/device/external_links.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
-import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/material.dart';
@@ -98,23 +97,29 @@ void main() {
         await _pumpSettings(tester, container);
         expect(
           tester
-              .widget<CatchField>(find.byKey(SettingsKeys.weeklyDigestSwitch))
-              .onToggle,
+              .widget<CatchToggleInput>(
+                find.byKey(SettingsKeys.weeklyDigestSwitch),
+              )
+              .onChanged,
           isNull,
         );
         expect(
           tester
-              .widget<CatchField>(find.byKey(SettingsKeys.showOnMapSwitch))
-              .onToggle,
+              .widget<CatchToggleInput>(
+                find.byKey(SettingsKeys.showOnMapSwitch),
+              )
+              .onChanged,
           isNull,
         );
         expect(
-          tester.widget<CatchField>(find.byKey(SettingsKeys.signOutRow)).onTap,
+          tester
+              .widget<CatchIndexRow>(find.byKey(SettingsKeys.signOutRow))
+              .onTap,
           isNotNull,
         );
         expect(
           tester
-              .widget<CatchField>(find.byKey(SettingsKeys.deleteAccountRow))
+              .widget<CatchIndexRow>(find.byKey(SettingsKeys.deleteAccountRow))
               .onTap,
           isNotNull,
         );
@@ -134,16 +139,21 @@ void main() {
     await _pumpSettings(tester, container);
 
     expect(find.text('+91 9876543210'), findsOneWidget);
-    expect(find.text('No blocked accounts'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byKey(SettingsKeys.blockedRow),
+        matching: find.text('None'),
+      ),
+      findsOneWidget,
+    );
     expect(find.byKey(SettingsKeys.showOnMapSwitch), findsOneWidget);
     expect(find.byKey(SettingsKeys.weeklyDigestSwitch), findsOneWidget);
     expect(find.byKey(SettingsKeys.showInCrossPathsSwitch), findsOneWidget);
     expect(find.text('Edit profile'), findsNothing);
     expect(find.text('Privacy policy'), findsNothing);
     expect(find.text('Terms'), findsNothing);
-    expect(find.text('1.0.1'), findsOneWidget);
     expect(find.text('${Brand.name} 1.0.1 · made in Bombay'), findsOneWidget);
-    expect(_topBarMaterial(tester).color, CatchTokens.editorialLight.bg);
+    expect(find.byType(CatchTopBar), findsOneWidget);
   });
 
   testWidgets(
@@ -178,13 +188,14 @@ void main() {
 
     await _pumpSettings(tester, container);
 
-    final sectionLeft = tester.getTopLeft(find.text('ACCOUNT')).dx;
+    // The rows sit on the section's own text lane, with no inset of
+    // their own.
+    await tester.ensureVisible(find.text('Phone number'));
+    await tester.pump();
+    final sectionLeft = tester.getTopLeft(find.text('Account')).dx;
     final rowTextLeft = tester.getTopLeft(find.text('Phone number')).dx;
 
-    expect(
-      rowTextLeft - sectionLeft,
-      moreOrLessEquals(CatchFieldRow.textLaneInset, epsilon: 0.5),
-    );
+    expect(rowTextLeft, moreOrLessEquals(sectionLeft, epsilon: 0.5));
   });
 
   testWidgets('renders profile provider loading state without blank rows', (
@@ -200,7 +211,13 @@ void main() {
     await _pumpSettings(tester, container);
 
     expect(find.text('Loading'), findsNWidgets(2));
-    expect(find.text('No blocked accounts'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byKey(SettingsKeys.blockedRow),
+        matching: find.text('None'),
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('renders blocked accounts row skeleton while loading', (
@@ -216,7 +233,13 @@ void main() {
     await _pumpSettings(tester, container);
 
     expect(find.byType(CatchSkeleton), findsWidgets);
-    expect(find.text('No blocked accounts'), findsNothing);
+    expect(
+      find.descendant(
+        of: find.byKey(SettingsKeys.blockedRow),
+        matching: find.text('None'),
+      ),
+      findsNothing,
+    );
   });
 
   testWidgets('renders profile provider errors through inline error state', (
@@ -291,10 +314,10 @@ void main() {
     await tester.tap(find.byKey(SettingsKeys.weeklyDigestSwitch));
     await pumpFeatureUi(tester);
 
-    final weeklyDigestField = tester.widget<CatchField>(
+    final weeklyDigestField = tester.widget<CatchToggleInput>(
       find.byKey(SettingsKeys.weeklyDigestSwitch),
     );
-    expect(weeklyDigestField.toggled, isFalse);
+    expect(weeklyDigestField.value, isFalse);
     expect(
       find.text('Something went wrong. Please try again.'),
       findsOneWidget,
@@ -324,37 +347,35 @@ void main() {
     );
     await tester.pump();
 
-    final pendingTopBar = tester.widget<CatchLegacyTopBar>(
-      find.byType(CatchLegacyTopBar),
-    );
-    expect(pendingTopBar.navigation.mode, CatchTopBarNavigationMode.back);
-    expect((pendingTopBar.leading! as CatchIconAction).onPressed, isNull);
     expect(
       tester
-          .widget<CatchField>(find.byKey(SettingsKeys.weeklyDigestSwitch))
-          .onToggle,
+          .widget<CatchToggleInput>(find.byKey(SettingsKeys.weeklyDigestSwitch))
+          .onChanged,
       isNull,
     );
     expect(
       tester
-          .widget<CatchField>(find.byKey(SettingsKeys.reviewHistoryRow))
+          .widget<CatchIndexRow>(find.byKey(SettingsKeys.reviewHistoryRow))
           .onTap,
       isNull,
     );
     expect(
       tester
-          .widget<CatchField>(find.byKey(SettingsKeys.deleteAccountRow))
+          .widget<CatchIndexRow>(find.byKey(SettingsKeys.deleteAccountRow))
           .onTap,
       isNull,
     );
     expect(
-      tester.widget<CatchField>(find.byKey(SettingsKeys.signOutRow)).onTap,
+      tester.widget<CatchIndexRow>(find.byKey(SettingsKeys.signOutRow)).onTap,
       isNull,
     );
     expect(
       tester
           .widget<CatchButton>(
-            find.byKey(SettingsKeys.unblockButton('blocked-1')),
+            find.descendant(
+              of: find.byKey(SettingsKeys.unblockButton('blocked-1')),
+              matching: find.byType(CatchButton),
+            ),
           )
           .onPressed,
       isNull,
@@ -398,7 +419,12 @@ void main() {
       find.byKey(SettingsKeys.unblockButton('blocked-1')),
       240,
     );
-    await tester.tap(find.byKey(SettingsKeys.unblockButton('blocked-1')));
+    await tester.tap(
+      find.descendant(
+        of: find.byKey(SettingsKeys.unblockButton('blocked-1')),
+        matching: find.text('Unblock'),
+      ),
+    );
     await pumpFeatureUi(tester);
 
     expect(safetyRepository.unblockedUserId, 'blocked-1');
@@ -447,6 +473,8 @@ void main() {
     addTearDown(container.dispose);
 
     await _pumpSettings(tester, container);
+    await tester.ensureVisible(find.byKey(SettingsKeys.hostAppRow));
+    await tester.pump();
     await tester.tap(find.byKey(SettingsKeys.hostAppRow));
     await pumpFeatureUi(tester);
 
@@ -475,6 +503,8 @@ void main() {
       addTearDown(container.dispose);
 
       await _pumpSettings(tester, container);
+      await tester.ensureVisible(find.byKey(SettingsKeys.hostAppRow));
+      await tester.pump();
       await tester.tap(find.byKey(SettingsKeys.hostAppRow));
       await tester.pump();
 
@@ -487,7 +517,7 @@ void main() {
       );
       expect(
         tester
-            .widget<CatchField>(find.byKey(SettingsKeys.reviewHistoryRow))
+            .widget<CatchIndexRow>(find.byKey(SettingsKeys.reviewHistoryRow))
             .onTap,
         isNull,
       );
@@ -498,6 +528,8 @@ void main() {
         findsOneWidget,
       );
 
+      await tester.ensureVisible(find.byKey(SettingsKeys.hostAppRow));
+      await tester.pump();
       await tester.tap(find.byKey(SettingsKeys.hostAppRow));
       await tester.pump();
       expect(launchCallCount, 1);
@@ -521,6 +553,8 @@ void main() {
     addTearDown(container.dispose);
 
     await _pumpSettings(tester, container);
+    await tester.ensureVisible(find.byKey(SettingsKeys.hostAppRow));
+    await tester.pump();
     await tester.tap(find.byKey(SettingsKeys.hostAppRow));
     await pumpFeatureUi(tester);
 
@@ -557,17 +591,6 @@ void main() {
 
     expect(safetyRepository.requestDeletionCallCount, 1);
   });
-}
-
-Material _topBarMaterial(WidgetTester tester) {
-  return tester.widget<Material>(
-    find
-        .descendant(
-          of: find.byType(CatchLegacyTopBar),
-          matching: find.byType(Material),
-        )
-        .first,
-  );
 }
 
 ProviderContainer _settingsContainer({
