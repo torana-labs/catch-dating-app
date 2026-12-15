@@ -8,6 +8,7 @@ import 'package:catch_dating_app/user_profile/presentation/form_profile_review_s
 import 'package:catch_dating_app/user_profile/presentation/form_profiles_controller.dart';
 import 'package:catch_dating_app/user_profile/presentation/form_profiles_screen.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_platform/schema_contracts/generated/callable_request_dtos.g.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/catch_test_fonts.dart';
@@ -145,14 +146,12 @@ void main() {
         ),
       );
       CatchButton saveButton() => tester.widget<CatchButton>(
-        find.widgetWithText(CatchButton, 'Save reviewed details'),
+        find.byKey(const ValueKey('save-form-profile')),
       );
       expect(saveButton().onPressed, isNull);
       await _toggle(tester, 'use-occupation');
       await _toggle(tester, 'keep-cocktail');
       await _toggle(tester, 'confirm-form-profile');
-      await tester.ensureVisible(find.text('Save reviewed details'));
-      await pumpFeatureUi(tester);
       await tester.tap(find.text('Save reviewed details'));
       await pumpFeatureUi(tester);
       expect(saved, hasLength(1));
@@ -165,83 +164,118 @@ void main() {
       await _toggle(tester, 'keep-cocktail');
       expect(saveButton().onPressed, isNull);
       await _toggle(tester, 'confirm-form-profile');
-      await tester.ensureVisible(find.text('Save reviewed details'));
-      await pumpFeatureUi(tester);
       await tester.tap(find.text('Save reviewed details'));
       expect(saved.last.requestId, isNot(saved.first.requestId));
       expect(saved.last.selectedQuestionIds, ['occupation']);
     },
   );
-  testWidgets('organizer groups keep status and response actions distinct', (
+  testWidgets('rows show who each form went to and whether it is reviewed', (
     tester,
   ) async {
     final opened = <String>[];
     await _pump(
       tester,
-      FormProfilesSectionList(
-        state: FormProfilesState(
-          page: FormProfilePage(
-            items: [
-              FormProfileSummary(
-                responseId: 'pending',
-                organizerId: 'rsvp',
-                formTitle: 'Weekend application',
-                organizerName: 'RSVP Demo',
-                submittedAt: DateTime(2026, 9, 23),
-                claimedAt: null,
-                cardFieldCount: 0,
-              ),
-              FormProfileSummary(
-                responseId: 'saved',
-                organizerId: 'rsvp',
-                formTitle: 'Community introduction',
-                organizerName: 'RSVP Demo',
-                submittedAt: DateTime(2026, 9, 22),
-                claimedAt: DateTime(2026, 9, 22),
-                cardFieldCount: 2,
-              ),
-            ],
-            nextCursor: null,
+      _formsScreen(
+        CatchAsyncState.data(
+          FormProfilesState(
+            page: FormProfilePage(
+              items: [
+                FormProfileSummary(
+                  responseId: 'saved',
+                  organizerId: 'rsvp',
+                  formTitle: 'Community introduction',
+                  organizerName: 'RSVP Demo',
+                  submittedAt: DateTime(2026, 9, 22),
+                  claimedAt: DateTime(2026, 9, 22),
+                  cardFieldCount: 2,
+                ),
+                FormProfileSummary(
+                  responseId: 'pending',
+                  organizerId: 'rsvp',
+                  formTitle: 'Weekend application',
+                  organizerName: 'RSVP Demo',
+                  submittedAt: DateTime(2026, 9, 23),
+                  claimedAt: null,
+                  cardFieldCount: 0,
+                ),
+              ],
+              nextCursor: null,
+            ),
           ),
         ),
         onOpen: opened.add,
-        onLoadMore: () {},
       ),
     );
-    expect(find.text('RSVP Demo'), findsOneWidget);
-    expect(find.textContaining('Not claimed'), findsOneWidget);
+    expect(find.text('Your forms'), findsOneWidget);
+    expect(find.text('To review'), findsOneWidget);
+    expect(find.textContaining('RSVP Demo · sent 23 Sep'), findsOneWidget);
     expect(
       find.textContaining('2 answers saved to your private card'),
       findsOneWidget,
     );
+    // Newest first, whatever order the page arrived in.
+    expect(
+      tester.getTopLeft(find.text('Weekend application')).dy,
+      lessThan(tester.getTopLeft(find.text('Community introduction')).dy),
+    );
     for (final id in ['pending', 'saved']) {
-      final field = find.byKey(ValueKey('form-profile-$id'));
-      await tester.ensureVisible(field);
+      await tester.tap(find.byKey(ValueKey('form-profile-$id')));
       await pumpFeatureUi(tester);
-      await tester.tap(field);
     }
     expect(opened, ['pending', 'saved']);
   });
   testWidgets(
-    'empty scanned page can load more without claiming no profiles exist',
+    'empty scanned page can load more without claiming no forms exist',
     (tester) async {
       var loaded = false;
       await _pump(
         tester,
-        FormProfilesSectionList(
-          state: FormProfilesState(
-            page: FormProfilePage(items: const [], nextCursor: 'withdrawn'),
+        _formsScreen(
+          CatchAsyncState.data(
+            FormProfilesState(
+              page: FormProfilePage(items: const [], nextCursor: 'withdrawn'),
+            ),
           ),
-          onOpen: (_) {},
           onLoadMore: () => loaded = true,
         ),
       );
-      expect(find.text('No form profiles yet'), findsNothing);
+      expect(find.text('No forms yet'), findsNothing);
       await tester.tap(find.text('Load more'));
       expect(loaded, true);
     },
   );
+  testWidgets('an empty list says so', (tester) async {
+    await _pump(
+      tester,
+      _formsScreen(
+        CatchAsyncState.data(
+          FormProfilesState(
+            page: FormProfilePage(items: const [], nextCursor: null),
+          ),
+        ),
+      ),
+    );
+    expect(find.text('No forms yet'), findsOneWidget);
+  });
 }
+
+Widget _formsScreen(
+  CatchAsyncState<FormProfilesState> forms, {
+  ValueChanged<String>? onOpen,
+  VoidCallback? onLoadMore,
+}) => CatchScreen(
+  topBar: const CatchTopBar(
+    variant: CatchTopBarVariant.tool,
+    title: 'Your forms',
+    back: CatchTopBarBack(label: 'Back'),
+  ),
+  body: FormProfilesBody(
+    forms: forms,
+    onOpen: onOpen ?? (_) {},
+    onLoadMore: onLoadMore ?? () {},
+    onRetry: () {},
+  ),
+);
 
 Future<void> _toggle(WidgetTester tester, String key) async {
   final field = find.byKey(ValueKey(key));
@@ -280,11 +314,7 @@ Future<void> _pump(
           ).copyWith(textScaler: TextScaler.linear(scale)),
           child: child!,
         ),
-        home: CatchRouteScaffold(
-          topBarBuilder: (_, _) =>
-              const CatchLegacyTopBar.route(title: 'Review your profile'),
-          body: CatchRouteBody.standardConstrained(child: body),
-        ),
+        home: CatchRoot(child: body),
       ),
     ),
   );

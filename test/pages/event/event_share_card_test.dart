@@ -72,8 +72,11 @@ void main() {
     expect(sharedParams?.fileNameOverrides, ['catch-event-invite.png']);
   });
 
-  testWidgets('uses a personal invite URL', (tester) async {
+  testWidgets('uses a personal invite URL and records only share intent', (
+    tester,
+  ) async {
     ShareParams? sharedParams;
+    var shareIntentCount = 0;
     final event = buildEvent();
     final share = ExternalShareController((params) async {
       sharedParams = params;
@@ -92,6 +95,7 @@ void main() {
                 inviteUri: Uri.parse(
                   '${Brand.webOrigin}/invite/v2_personal_token',
                 ),
+                onShareIntent: () async => shareIntentCount += 1,
               ),
               child: const Text('Open personal share'),
             ),
@@ -102,6 +106,7 @@ void main() {
 
     await tester.tap(find.text('Open personal share'));
     await pumpFeatureUi(tester);
+    expect(shareIntentCount, 0);
 
     await tester.tap(find.byKey(CatchShareCardSheet.shareButtonKey));
     await tester.pump();
@@ -112,6 +117,7 @@ void main() {
       }
     });
 
+    expect(shareIntentCount, 1);
     expect(
       sharedParams?.text,
       contains('${Brand.webOrigin}/invite/v2_personal_token'),

@@ -3,9 +3,9 @@ import 'package:catch_dating_app/contexts/live/data/event_assistance_cases_repos
 import 'package:catch_dating_app/contexts/live/data/event_rehearsal_repository.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_assistance_case_scope.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_rehearsal_help_requests.dart';
-import 'package:catch_dating_app/event_rehearsal/presentation/widgets/event_rehearsal_help_queue_sheet.dart';
-import 'package:catch_dating_app/event_rehearsal/presentation/widgets/event_rehearsal_help_section.dart';
-import 'package:catch_dating_app/event_rehearsal/presentation/widgets/event_rehearsal_help_sheet.dart';
+import 'package:catch_dating_app/event_rehearsal/presentation/event_rehearsal_help_queue_sheet.dart';
+import 'package:catch_dating_app/event_rehearsal/presentation/event_rehearsal_help_section.dart';
+import 'package:catch_dating_app/event_rehearsal/presentation/event_rehearsal_help_sheet.dart';
 import 'package:catch_dating_app/event_success/presentation/event_assistance_help_decision_section.dart';
 import 'package:catch_dating_app/event_success/presentation/event_assistance_help_entry_section.dart';
 import 'package:catch_dating_app/event_success/presentation/event_assistance_help_queue_section.dart';
