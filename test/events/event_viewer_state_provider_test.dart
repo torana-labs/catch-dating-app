@@ -41,7 +41,7 @@ void main() {
       ],
     );
     expect(
-      tester.widget<EventBookingDock>(find.byType(EventBookingDock)).isLoading,
+      tester.widget<CatchDock>(find.byType(CatchDock)).primary!.loading,
       isTrue,
     );
     expect(
@@ -152,7 +152,7 @@ void main() {
     container.invalidate(provider);
     await tester.pump();
     expect(
-      tester.widget<EventBookingDock>(find.byType(EventBookingDock)).isLoading,
+      tester.widget<CatchDock>(find.byType(CatchDock)).primary!.loading,
       isTrue,
     );
     expect(
@@ -246,7 +246,7 @@ void main() {
       ],
     );
     expect(reads, 0);
-    expect(find.byType(EventBookingDock), findsNothing);
+    expect(find.byType(CatchDock), findsNothing);
   });
 
   test(

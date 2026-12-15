@@ -7,8 +7,6 @@ import 'package:catch_dating_app/contexts/live/domain/event_success_plan.dart';
 import 'package:catch_dating_app/contexts/organizers/data/organizers_repository.dart';
 import 'package:catch_dating_app/contexts/payments/data/payment_repository.dart';
 import 'package:catch_dating_app/contexts/payments/domain/payment_confirmation_data.dart';
-import 'package:catch_dating_app/pages/event/widgets/event_hype_avatar_row.dart';
-import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/material.dart';
 
 import '../../support/widgetbook_harness.dart';
@@ -20,20 +18,16 @@ class WidgetbookEventScope extends StatelessWidget {
     required this.event,
     required this.child,
     this.roster,
-    this.avatarItems,
     this.plan,
   });
 
   final Event event;
   final Widget child;
   final EventParticipationRoster? roster;
-  final List<CatchPersonAvatarItem>? avatarItems;
   final EventSuccessPlan? plan;
 
   @override
   Widget build(BuildContext context) {
-    final avatarQuery = EventHypeAvatarQuery(eventId: event.id, limit: 7);
-    final avatars = avatarItems;
     return WidgetbookFixtureScope(
       overrides: [
         fetchOrganizerProvider(
@@ -42,10 +36,6 @@ class WidgetbookEventScope extends StatelessWidget {
         watchEventParticipationRosterProvider(event.id).overrideWith(
           (ref) => Stream.value(roster ?? widgetbookEventsRoster(event: event)),
         ),
-        if (avatars != null)
-          eventHypeAvatarsProvider(
-            avatarQuery,
-          ).overrideWith((ref) async => avatars),
         watchEventSuccessPlanProvider(
           event.id,
         ).overrideWith((ref) => Stream.value(plan)),

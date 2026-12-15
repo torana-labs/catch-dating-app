@@ -188,7 +188,6 @@ import 'package:catch_dating_app/pages/chat/widgets/chat_share_card.dart';
 import 'package:catch_dating_app/pages/event/event_detail_route_transition.dart';
 import 'package:catch_dating_app/pages/event/event_detail_screen.dart';
 import 'package:catch_dating_app/pages/event/event_detail_view_model.dart';
-import 'package:catch_dating_app/pages/event/widgets/who_is_going_section.dart';
 import 'package:catch_dating_app/pages/inbox/chats_list_view_model.dart';
 import 'package:catch_dating_app/pages/inbox/match_celebration_dialog.dart';
 import 'package:catch_dating_app/pages/inbox/widgets/chats_sliver_header.dart';
@@ -3376,7 +3375,6 @@ List<Object> _hostManageRouteProviderOverrides({
   AsyncValue<Organizer?>? organizerValue,
   AsyncValue<Event?>? eventValue,
   AsyncValue<AttendanceSheetViewModel?>? attendanceValue,
-  AsyncValue<Map<String, (String, String?)>>? attendeeProfilesValue,
   AsyncValue<EventPrivateAccess?>? privateAccessValue,
   AsyncValue<List<EventInviteLink>>? inviteLinksValue,
   AsyncValue<EventSuccessPlan?>? planValue,
@@ -3411,20 +3409,6 @@ List<Object> _hostManageRouteProviderOverrides({
           effectiveParticipations,
         ),
       );
-  final profileIds = switch (effectiveAttendanceValue) {
-    AsyncData(:final value) => value?.profileIds ?? const <String>[],
-    _ => const <String>[],
-  };
-  const defaultProfiles = <String, (String, String?)>{
-    HostOperationsFixtures.guestUid: ('Aarav Mehta', null),
-    HostOperationsFixtures.secondGuestUid: ('Rhea Kapoor', null),
-    HostOperationsFixtures.waitlistUid: ('Kabir Jain', null),
-  };
-  final profiles = <String, (String, String?)>{
-    for (final profileId in profileIds)
-      if (defaultProfiles.containsKey(profileId))
-        profileId: defaultProfiles[profileId]!,
-  };
   final firestore = FakeFirebaseFirestore();
   // Roster labels listen to the view the server writes ahead of time.
   unawaited(
@@ -3473,10 +3457,6 @@ List<Object> _hostManageRouteProviderOverrides({
     attendanceSheetViewModelProvider(
       effectiveEvent.id,
     ).overrideWithValue(effectiveAttendanceValue),
-    attendeeProfilesProvider(profileIds).overrideWithValue(
-      attendeeProfilesValue ??
-          AsyncData<Map<String, (String, String?)>>(profiles),
-    ),
     watchEventPrivateAccessProvider(effectiveEvent.id).overrideWithValue(
       privateAccessValue ??
           AsyncData<EventPrivateAccess?>(HostOperationsFixtures.privateAccess),
@@ -10980,9 +10960,6 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
       attendanceSheetViewModelProvider(
         _hostLiveRoomReferenceEvent.id,
       ).overrideWithValue(AsyncData(_hostAttendanceViewModel)),
-      attendeeProfilesProvider(
-        _hostProfileIds,
-      ).overrideWith((ref) async => _hostProfileRows),
     ],
     builder: (context) => HostLiveScreen(
       organizer: _hostLiveReferenceOrganizer,
@@ -13805,11 +13782,6 @@ final _hostLiveRoomRoster = EventParticipationRoster(
 final _hostProfileIds = [
   for (final participation in _hostParticipations) participation.uid,
 ];
-
-final _hostProfileRows = <String, (String, String?)>{
-  for (final profile in _hostGuestProfiles)
-    profile.uid: (profile.name, profile.primaryPhotoThumbnailUrl),
-};
 
 final _hostAttendeeIds = [
   for (final participation in _hostParticipations)
