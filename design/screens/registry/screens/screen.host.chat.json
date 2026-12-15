@@ -6,10 +6,10 @@
     "reason": "The host adaptive tab shell owns root scaffold and navigation chrome."
   },
   "topBar": {
-    "role": "identity",
-    "expression": "CatchLegacyTopBar.identity",
-    "owner": "CatchLegacyTopBar",
-    "reason": "The source owns identity-aware canonical top-bar chrome."
+    "role": "compact",
+    "expression": "CatchTopBar",
+    "owner": "ChatScreen",
+    "reason": "The tool top bar with Back over a guest conversation, as the guest chat draws it."
   },
   "statePolicy": {
     "requiredStates": [
@@ -94,8 +94,8 @@
         "symbol": "ChatController"
       },
       {
-        "file": "packages/catch_ui/lib/src/components/catch_legacy_top_bar.dart",
-        "symbol": "CatchLegacyTopBar.identity"
+        "file": "packages/catch_ui/lib/src/components/catch_top_bar.dart",
+        "symbol": "CatchTopBar"
       },
       {
         "file": "lib/pages/chat/widgets/chat_event_context_header.dart",
@@ -684,10 +684,10 @@
           "HostConversationTopBar"
         ],
         "flutter": {
-          "file": "packages/catch_ui/lib/src/components/catch_legacy_top_bar.dart",
-          "symbol": "CatchLegacyTopBar.identity"
+          "file": "packages/catch_ui/lib/src/components/catch_top_bar.dart",
+          "symbol": "CatchTopBar"
         },
-        "currentOwner": "CatchLegacyTopBar.identity",
+        "currentOwner": "ChatScreen: CatchTopBar tool with CatchActionMenu",
         "targetOwner": "provider-free host chat top bar section",
         "dependencies": [
           "catch.top_bar",

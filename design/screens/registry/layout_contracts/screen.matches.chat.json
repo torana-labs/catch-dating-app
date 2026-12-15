@@ -7,10 +7,10 @@
       "file": "lib/pages/chat/chat_screen.dart",
       "symbol": "_ChatScreenState",
       "family": "pushed-route",
-      "expression": "CatchRouteScaffold",
+      "expression": "CatchScreen",
       "bodyGeometry": "mixed",
       "topEdge": "route-chrome"
     }
   ],
-  "reason": "A consumer conversation is a pushed route with mixed message-list and composer geometry."
+  "reason": "A conversation is a pushed route: a CatchScreen with the tool top bar and Back, the thread and the composer dock (RbAppChats). On a wide window the inbox shows it beside the list instead."
 }

@@ -7,10 +7,10 @@
       "file": "lib/pages/chat/event_profile_screen.dart",
       "symbol": "_EventProfileScreenState",
       "family": "pushed-route",
-      "expression": "CatchRouteScaffold",
+      "expression": "CatchScreen",
       "bodyGeometry": "standard",
       "topEdge": "route-chrome"
     }
   ],
-  "reason": "Participant-controlled event profile sharing and protected mini-profile viewing use canonical route chrome and full-width sections, with focused privacy and rendered accessibility coverage."
+  "reason": "Someone's event profile: a pushed CatchScreen with the tool top bar, Back and Refresh, in the reading lane."
 }
