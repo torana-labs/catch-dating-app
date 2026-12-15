@@ -6,10 +6,10 @@
     "reason": "The host adaptive tab shell owns root scaffold and navigation chrome."
   },
   "topBar": {
-    "role": "media-hero",
-    "expression": "SliverAppBar",
-    "owner": "registered media-hero",
-    "reason": "The registered collapsing media hero owns route chrome."
+    "role": "compact",
+    "expression": "CatchTopBar",
+    "owner": "EventDetailScreen",
+    "reason": "A subject top bar over the bleed photo on phones and a tool bar from medium, with back, save, add to calendar and share (RbAppEvent, RbAppEventDesktop)."
   },
   "statePolicy": {
     "requiredStates": [
@@ -258,7 +258,7 @@
       "id": "loading",
       "kind": "loading",
       "status": "captured",
-      "source": "AsyncLoading from eventDetailViewModelProvider renders _EventDetailLoadingScreen, a content-shaped event-detail skeleton; credible initialEvent fallback data renders EventDetailBody instead.",
+      "source": "AsyncLoading from eventDetailViewModelProvider renders EventDetailLoadingBody, a content-shaped skeleton inside the same CatchScreen; credible initialEvent fallback data renders EventDetailBody instead.",
       "tests": [
         "test/events/event_detail_widgets_test.dart"
       ],
