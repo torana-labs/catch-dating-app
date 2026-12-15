@@ -26,22 +26,14 @@ class _StagePromptCardState extends State<StagePromptCard> {
   @override
   Widget build(BuildContext context) {
     if (_skipped) return const SizedBox.shrink();
-    final t = CatchTokens.of(context);
     return CompanionStageSurface(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: CatchStack(
         children: [
           StageSectionHeader(
             icon: CatchIcons.chatBubbleOutlineRounded,
             label: widget.title ?? context.l10n.eventSuccessSocialMissionTitle,
-            color: t.primary,
           ),
-          gapH12,
-          CatchLegacyText(
-            widget.prompt,
-            variant: CatchLegacyTextVariant.titleL,
-          ),
-          gapH12,
+          CatchText(widget.prompt, variant: CatchTextVariant.displaySm),
           CompanionPromptSkipRow(onSkip: () => setState(() => _skipped = true)),
         ],
       ),
@@ -58,22 +50,21 @@ class CompanionPromptSkipRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = CatchTokens.of(context);
-    return Row(
+    return CatchStack(
+      gap: CatchStackGap.g4,
+      align: CatchStackAlign.start,
       children: [
         CatchButton(
           key: const ValueKey('companionPromptSkip'),
           label: context.l10n.eventSuccessCompanionPromptSkip,
           variant: CatchButtonVariant.quiet,
+          size: CatchButtonSize.sm,
           onPressed: onSkip,
         ),
-        gapW8,
-        Expanded(
-          child: CatchLegacyText(
-            context.l10n.eventSuccessCompanionPromptSkipNote,
-            variant: CatchLegacyTextVariant.supporting,
-            color: t.ink2,
-          ),
+        CatchText(
+          context.l10n.eventSuccessCompanionPromptSkipNote,
+          variant: CatchTextVariant.bodySmall,
+          tone: CatchTextTone.secondary,
         ),
       ],
     );
@@ -116,28 +107,18 @@ class _StageConversationCueCardState extends State<StageConversationCueCard> {
     final subtitle = widget.subtitle;
     if (cues.isEmpty || _skipped) return const SizedBox.shrink();
 
-    final t = CatchTokens.of(context);
     final moment = cues.first.moment;
     final icon = switch (moment) {
       EventSuccessConversationCueMoment.live => CatchIcons.forumOutlined,
       EventSuccessConversationCueMoment.postEvent => CatchIcons.chatOutlined,
     };
     return CompanionStageSurface(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: CatchStack(
         children: [
-          StageSectionHeader(icon: icon, label: title, color: t.primary),
-          if (subtitle != null) ...[
-            gapH8,
-            CatchLegacyText(
-              subtitle,
-              variant: CatchLegacyTextVariant.supporting,
-              color: t.ink2,
-            ),
-          ],
-          gapH14,
+          StageSectionHeader(icon: icon, label: title),
+          if (subtitle != null)
+            CatchText(subtitle, tone: CatchTextTone.secondary),
           for (final cue in cues.take(3)) StageCueCard(cue: cue),
-          gapH4,
           CompanionPromptSkipRow(onSkip: () => setState(() => _skipped = true)),
         ],
       ),
@@ -152,53 +133,37 @@ class StageCueCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = CatchTokens.of(context);
-    return Padding(
-      padding: _companionStageCueGap,
-      child: CatchLegacySurface(
-        backgroundColor: t.primarySoft,
-        radius: CatchRadius.sm,
-        padding: CatchInsets.contentDense,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
+    return CompanionStageBanner(
+      child: CatchStack(
+        direction: CatchStackDirection.row,
+        gap: CatchStackGap.g8,
+        children: [
+          Expanded(
+            child: CatchStack(
+              gap: CatchStackGap.g4,
               children: [
-                Expanded(
-                  child: CatchLegacyText(
-                    cue.title,
-                    variant: CatchLegacyTextVariant.sectionTitle,
-                  ),
-                ),
-                Tooltip(
-                  message:
-                      cue.moment == EventSuccessConversationCueMoment.postEvent
-                      ? context
-                            .l10n
-                            .eventSuccessEventSuccessCompanionLiveCardsMessageCopyOpener
-                      : context
-                            .l10n
-                            .eventSuccessEventSuccessCompanionLiveCardsMessageCopyCue,
-                  child: CatchIconAction(
-                    onPressed: () => _copyCue(context, cue),
-                    child: Icon(
-                      CatchIcons.contentCopyRounded,
-                      size: CatchIconSize.md,
-                      color: t.primary,
-                    ),
-                  ),
+                CatchText(cue.title, variant: CatchTextVariant.titleRow),
+                CatchText(
+                  cue.body,
+                  variant: CatchTextVariant.bodySmall,
+                  tone: CatchTextTone.secondary,
                 ),
               ],
             ),
-            gapH4,
-            CatchLegacyText(
-              cue.body,
-              variant: CatchLegacyTextVariant.supporting,
-              color: t.ink2,
-            ),
-          ],
-        ),
+          ),
+          CatchIconAction.icon(
+            icon: CatchIcons.contentCopyRounded,
+            variant: CatchIconActionVariant.plain,
+            tooltip: cue.moment == EventSuccessConversationCueMoment.postEvent
+                ? context
+                      .l10n
+                      .eventSuccessEventSuccessCompanionLiveCardsMessageCopyOpener
+                : context
+                      .l10n
+                      .eventSuccessEventSuccessCompanionLiveCardsMessageCopyCue,
+            onPressed: () => _copyCue(context, cue),
+          ),
+        ],
       ),
     );
   }
@@ -222,32 +187,38 @@ class StageCueCard extends StatelessWidget {
   }
 }
 
+/// A card's kicker: what the card is, quietly, above its main line.
 class StageSectionHeader extends StatelessWidget {
   const StageSectionHeader({
     super.key,
     required this.icon,
     required this.label,
-    required this.color,
+    this.trailing,
   });
 
   final IconData icon;
   final String label;
-  final Color color;
+
+  /// A badge at the end of the kicker line: who can see the card.
+  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
-    return Row(
+    return CatchStack(
+      direction: CatchStackDirection.row,
+      gap: CatchStackGap.g6,
+      align: CatchStackAlign.center,
       children: [
-        Icon(icon, size: CatchIconSize.md, color: color),
-        gapW6,
+        CatchIcon(icon, size: CatchIconSize.xs),
         Expanded(
-          child: CatchLegacyText(
+          child: CatchText(
             label,
-            variant: CatchLegacyTextVariant.titleS,
-            color: color,
+            variant: CatchTextVariant.labelKicker,
+            tone: CatchTextTone.secondary,
             maxLines: 2,
           ),
         ),
+        ?trailing,
       ],
     );
   }

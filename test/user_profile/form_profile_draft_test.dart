@@ -1,25 +1,7 @@
 import 'package:catch_dating_app/contexts/profiles/domain/form_profile.dart';
 import 'package:catch_dating_app/contexts/profiles/domain/form_profile_draft.dart';
+import 'package:catch_test_support/form_profile_review_fixture.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-FormProfileReview reviewFixture({
-  List<FormProfileField> fields = const [],
-  Map<String, Object?>? current,
-}) => FormProfileReview(
-  responseId: 'response',
-  organizerId: 'org',
-  cardRevision: 0,
-  claimedAt: null,
-  formTitle: 'RSVP escape',
-  organizerName: 'RSVP',
-  profileRevision: 4,
-  intakeRevision: 2,
-  termsVersion: 'form-profile-claim-v1',
-  fields: fields,
-  selectedCardQuestionIds: const [],
-  currentProfile: current,
-  currentLinkedinUrl: null,
-);
 
 void main() {
   test('photo selection sends a reviewed source pointer, never a raw URL', () {

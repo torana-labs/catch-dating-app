@@ -8,11 +8,10 @@ import 'package:catch_dating_app/hosts/organizer/settings_state.dart';
 import 'package:catch_dating_app/hosts/organizer/team_body.dart';
 import 'package:catch_dating_app/hosts/organizer/team_state.dart';
 import 'package:catch_kernel/brand.dart';
+import 'package:catch_test_support/host_membership_fixtures.dart';
 import 'package:catch_test_support/hosts/organizer/organizer_fixtures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import '../../host_memberships/host_membership_fixtures.dart';
 
 void main() {
   group('Team', () {

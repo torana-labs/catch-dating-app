@@ -46,6 +46,7 @@ class EventSuccessRoomMap extends StatefulWidget {
     this.onReleasePinned,
     this.initialSelectedUid,
     this.showHeader = true,
+    this.viewerUid,
   });
 
   final EventSuccessLayout layout;
@@ -61,6 +62,11 @@ class EventSuccessRoomMap extends StatefulWidget {
   onReleasePinned;
   final String? initialSelectedUid;
   final bool showHeader;
+
+  /// The person looking at the map, when they sit on it: their seat reads
+  /// "You" and comes first in their table's names. The guest companion passes
+  /// the signed-in guest; the Host console leaves it null.
+  final String? viewerUid;
 
   bool get interactive => onPreview != null && onReassign != null;
 
@@ -171,7 +177,16 @@ class _EventSuccessRoomMapState extends State<EventSuccessRoomMap> {
               : alert
               ? context.l10n.eventSuccessRoomMapNeedsAttention
               : context.l10n.eventSuccessRoomMapAvailable);
-      final occupants = _occupantSummary(context, assignments, profileByUid);
+      // An empty table says so, so every tile carries the same three lines
+      // and a row's tiles stand level.
+      final occupants =
+          _occupantSummary(
+            context,
+            assignments,
+            profileByUid,
+            viewerUid: widget.viewerUid,
+          ) ??
+          context.l10n.eventSuccessRoomMapOpen;
       final tile = Semantics(
         container: true,
         excludeSemantics: true,
@@ -199,14 +214,12 @@ class _EventSuccessRoomMapState extends State<EventSuccessRoomMap> {
                       tone: CatchTextTone.secondary,
                       numeric: true,
                     ),
-                    if (occupants != null) ...[
-                      gapH4,
-                      CatchText(
-                        occupants,
-                        variant: CatchTextVariant.bodySmall,
-                        tone: CatchTextTone.secondary,
-                      ),
-                    ],
+                    gapH4,
+                    CatchText(
+                      occupants,
+                      variant: CatchTextVariant.bodySmall,
+                      tone: CatchTextTone.secondary,
+                    ),
                     if (alert) ...[
                       gapH8,
                       CatchBadge(
@@ -649,14 +662,23 @@ const _namedOccupants = 2;
 String? _occupantSummary(
   BuildContext context,
   List<EventSuccessAssignment> assignments,
-  Map<String, PublicProfile> profileByUid,
-) {
+  Map<String, PublicProfile> profileByUid, {
+  String? viewerUid,
+}) {
   if (assignments.isEmpty) return null;
+  // The viewer first, as "You"; everyone else in a stable order.
   final ordered = [...assignments]
-    ..sort((left, right) => left.uid.compareTo(right.uid));
+    ..sort((left, right) {
+      if (left.uid == viewerUid) return -1;
+      if (right.uid == viewerUid) return 1;
+      return left.uid.compareTo(right.uid);
+    });
   final names = [
     for (final assignment in ordered)
-      _firstName(profileByUid[assignment.uid]?.name) ?? assignment.displayTitle,
+      assignment.uid == viewerUid
+          ? context.l10n.eventSuccessRoomMapYou
+          : _firstName(profileByUid[assignment.uid]?.name) ??
+                assignment.displayTitle,
   ];
   final named = names.take(_namedOccupants).join(', ');
   final more = names.length - _namedOccupants;
