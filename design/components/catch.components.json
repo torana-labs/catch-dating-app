@@ -17341,6 +17341,7 @@
         ],
         "goldens": [
           "event_card_family",
+          "event_card_poster_long_kicker",
           "event_card_cover",
           "event_card_compact",
           "event_card_external"

@@ -75,6 +75,44 @@ void main() {
     );
   });
 
+  testWidgets('poster: a long kicker drops under the time badge', (
+    tester,
+  ) async {
+    await matchCatchGolden(
+      tester,
+      'event_card_poster_long_kicker',
+      size: const Size(390, 640),
+      builder: (context) => CatchRoot(
+        theme: _themeOf(context),
+        size: CatchWindowSize.compact,
+        child: const Padding(
+          padding: EdgeInsets.all(CatchSpacing.s5),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: CatchSpacing.s5,
+            children: [
+              CatchEventCard(
+                format: CatchFormat.run,
+                formatLabel: 'Social run · Harbour Runners Collective',
+                when: '6:30 AM – 7:40 AM',
+                title: 'Thursday Morning Run',
+                place: 'Promenade gate',
+              ),
+              CatchEventCard(
+                format: CatchFormat.games,
+                formatLabel:
+                    'Board games and trivia with the Lantern Lane crew',
+                when: 'Tomorrow · doors at 7:30 PM',
+                title: 'Courtyard Board Games',
+                place: 'Lantern Lane Cafe',
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  });
+
   testWidgets('cover: the title on the format colour, with badges and price', (
     tester,
   ) async {
