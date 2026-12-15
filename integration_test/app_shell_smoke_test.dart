@@ -1,4 +1,5 @@
 import 'package:catch_dating_app/auth/presentation/auth_form_keys.dart';
+import 'package:catch_dating_app/dashboard/presentation/dashboard_home_body.dart';
 import 'package:catch_dating_app/routing/shell/app_shell_keys.dart';
 import 'package:catch_platform/errors/error_logger.dart';
 import 'package:catch_platform/routing/route_contract.dart';
@@ -8,6 +9,7 @@ import 'package:catch_test_support/onboarding_test_helpers.dart'
 import 'package:catch_test_support/organizers_test_helpers.dart'
     as organizer_helpers;
 import 'package:catch_test_support/profile_readiness_fixtures.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'support/app_shell_test_binding.dart';
@@ -120,7 +122,10 @@ void main() {
       overrides: appShellTestOverrides(uid: user.uid, user: user),
     );
 
-    expect(find.text('Find an event near me'), findsOneWidget);
+    expect(
+      find.byKey(DashboardHomeBody.actionKey('findEvent')),
+      findsOneWidget,
+    );
     expect(find.byKey(AppShellKeys.navigationBar), findsOneWidget);
     expect(find.text('Home'), findsOneWidget);
   });
@@ -150,7 +155,10 @@ void main() {
     );
     await pumpAppShellFrames(tester);
 
-    expect(find.text('Event Focus'), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey<String>('dashboard-home-next')),
+      findsOneWidget,
+    );
 
     await openAppTab(tester, 'Explore');
     expect(find.text('Explore'), findsWidgets);
