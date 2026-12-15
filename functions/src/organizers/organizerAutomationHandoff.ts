@@ -469,6 +469,7 @@ export async function handoffAutomationMessage(params: {
             now + INVITE_ATTRIBUTION_WINDOW_MS),
           openCount: 0,
           likelyHumanOpenCount: 0,
+          shareIntentCount: 0,
           verifiedRegistrationCount: 0,
           referredRegistrationCount: 0,
           referredCheckedInCount: 0,

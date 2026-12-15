@@ -179,7 +179,7 @@ class _EventSuccessSetupBodyState extends State<EventSuccessSetupBody> {
               inputHint: context
                   .l10n
                   .eventSuccessEventSuccessSetupBodyPlaceholderSomethingAttendeesSeeBeforeTheEventKicksOff,
-              meta: CatchLegacyText(
+              meta: CatchText(
                 context.l10n
                     .eventSuccessEventSuccessSetupBodyTextAttendeesWillSeeText(
                       text: _attendeePromptPreview(
@@ -187,7 +187,8 @@ class _EventSuccessSetupBodyState extends State<EventSuccessSetupBody> {
                         widget.attendeePrompt,
                       ),
                     ),
-                variant: CatchLegacyTextVariant.supporting,
+                variant: CatchTextVariant.bodySmall,
+                tone: CatchTextTone.secondary,
               ),
               minLines: 2,
               maxLines: 4,

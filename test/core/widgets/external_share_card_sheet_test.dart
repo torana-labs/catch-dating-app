@@ -10,46 +10,56 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  testWidgets('a pending export does not permit a duplicate export', (
-    tester,
-  ) async {
-    final launched = Completer<void>();
-    final export = Completer<void>();
-    var launches = 0;
-    await tester.pumpWidget(
-      _subject(
-        share: ExternalShareController((params) async {
-          launches += 1;
-          expect(params.fileNameOverrides, ['preview.png']);
-          expect(params.files, hasLength(1));
-          expect(params.sharePositionOrigin, isNotNull);
-          launched.complete();
-          await export.future;
-        }),
-      ),
-    );
+  testWidgets(
+    'pending attribution does not block sharing or permit duplicate export',
+    (tester) async {
+      final launched = Completer<void>();
+      final export = Completer<void>();
+      final attribution = Completer<void>();
+      var launches = 0;
+      var intents = 0;
+      await tester.pumpWidget(
+        _subject(
+          share: ExternalShareController((params) async {
+            launches += 1;
+            expect(params.fileNameOverrides, ['preview.png']);
+            expect(params.files, hasLength(1));
+            expect(params.sharePositionOrigin, isNotNull);
+            launched.complete();
+            await export.future;
+          }),
+          onShareIntent: () {
+            intents += 1;
+            return attribution.future;
+          },
+        ),
+      );
 
-    await _startShare(tester, launched);
-    expect(
-      tester
-          .widget<CatchShareCardSheet>(find.byType(CatchShareCardSheet))
-          .isSharing,
-      isTrue,
-    );
-    await tester.tap(find.byKey(CatchShareCardSheet.shareButtonKey));
-    await tester.pump();
-    expect(launches, 1);
+      await _startShare(tester, launched);
+      expect(intents, 1);
+      expect(
+        tester
+            .widget<CatchShareCardSheet>(find.byType(CatchShareCardSheet))
+            .isSharing,
+        isTrue,
+      );
+      await tester.tap(find.byKey(CatchShareCardSheet.shareButtonKey));
+      await tester.pump();
+      expect(launches, 1);
 
-    export.complete();
-    await tester.pump();
-    expect(
-      tester
-          .widget<CatchShareCardSheet>(find.byType(CatchShareCardSheet))
-          .isSharing,
-      isFalse,
-    );
-    expect(tester.takeException(), isNull);
-  });
+      export.complete();
+      await tester.pump();
+      expect(
+        tester
+            .widget<CatchShareCardSheet>(find.byType(CatchShareCardSheet))
+            .isSharing,
+        isFalse,
+      );
+      attribution.completeError(StateError('Attribution unavailable'));
+      await tester.pump();
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   testWidgets('failed export restores the action and surfaces the app error', (
     tester,
@@ -104,7 +114,10 @@ void main() {
   });
 }
 
-Widget _subject({required ExternalShareController share}) => ProviderScope(
+Widget _subject({
+  required ExternalShareController share,
+  Future<void> Function()? onShareIntent,
+}) => ProviderScope(
   child: MaterialApp(
     theme: AppTheme.light,
     builder: (context, child) =>
@@ -116,6 +129,7 @@ Widget _subject({required ExternalShareController share}) => ProviderScope(
         buttonLabel: 'Share preview',
         footnote: 'Preview only',
         pixelRatio: 1,
+        onShareIntent: onShareIntent,
         media: const SizedBox.square(
           dimension: 120,
           child: ColoredBox(color: Colors.blue),

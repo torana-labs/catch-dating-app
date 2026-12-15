@@ -84,15 +84,12 @@ class EventAssistanceHelpSheet extends ConsumerWidget {
                                 .where((r) => r.scope == scope)
                                 .firstOrNull;
                   if (row == null) {
-                    return Column(
-                      mainAxisSize: MainAxisSize.min,
+                    return CatchStack(
                       children: [
-                        CatchLegacyText(
-                          context.l10n.eventAssistanceHelpMissing,
-                          variant: CatchLegacyTextVariant.supporting,
-                        ),
+                        CatchText(context.l10n.eventAssistanceHelpMissing),
                         CatchButton(
                           label: context.l10n.eventAssistanceHelpReload,
+                          fullWidth: true,
                           onPressed: reload,
                         ),
                       ],

@@ -31,47 +31,26 @@ class EventSuccessGroupOverrideRoundSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = CatchTokens.of(context);
-    return CatchLegacySurface(
-      tone: CatchSurfaceTone.raised,
-      borderRole: CatchBorderRole.separator,
-      padding: CatchInsets.contentDense,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+    final l10n = context.l10n;
+    return CatchSurface(
+      padding: CatchSurfacePadding.md,
+      child: CatchStack(
+        gap: CatchStackGap.g16,
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: CatchLegacyText(
-                  context.l10n
-                      .eventSuccessEventSuccessHostOverridesTextRoundValue1(
-                        value1: round.roundIndex + 1,
-                      ),
-                  variant: CatchLegacyTextVariant.sectionTitle,
-                ),
-              ),
-              CatchButton(
-                label: context
-                    .l10n
-                    .eventSuccessEventSuccessHostOverridesLabelAddGroup,
-                leading: Icon(CatchIcons.add),
-                size: CatchButtonSize.md,
-                variant: CatchButtonVariant.secondary,
-                onPressed: onAddGroup,
-              ),
-            ],
+          CatchText(
+            l10n.eventSuccessEventSuccessHostOverridesTextRoundValue1(
+              value1: round.roundIndex + 1,
+            ),
+            variant: CatchTextVariant.titleBar,
           ),
-          gapH10,
           if (round.groups.isEmpty)
-            CatchLegacyText(
-              context
-                  .l10n
-                  .eventSuccessEventSuccessHostOverridesTextNoGroupsInThis,
-              variant: CatchLegacyTextVariant.supporting,
-              color: t.ink3,
+            CatchText(
+              l10n.eventSuccessEventSuccessHostOverridesTextNoGroupsInThis,
+              variant: CatchTextVariant.bodySmall,
+              tone: CatchTextTone.secondary,
             )
           else
-            for (final group in round.groups) ...[
+            for (final group in round.groups)
               EventSuccessGroupOverrideFieldLanes(
                 group: group,
                 participantUids: participantUids,
@@ -81,8 +60,13 @@ class EventSuccessGroupOverrideRoundSection extends StatelessWidget {
                 onRemoveGroup: () => onRemoveGroup(group),
                 onRemoveMember: (memberUid) => onRemoveMember(group, memberUid),
               ),
-              if (group != round.groups.last) gapH10,
-            ],
+          CatchButton(
+            label: l10n.eventSuccessEventSuccessHostOverridesLabelAddGroup,
+            leading: CatchIcon(CatchIcons.add, size: CatchIconSize.md),
+            size: CatchButtonSize.md,
+            variant: CatchButtonVariant.secondary,
+            onPressed: onAddGroup,
+          ),
         ],
       ),
     );
@@ -111,76 +95,63 @@ class EventSuccessGroupOverrideFieldLanes extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = CatchTokens.of(context);
-    return Padding(
-      padding: CatchInsets.contentDense,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: CatchFieldLanes.single(
-                  child: CatchField.input(
-                    copy: catchFieldCopy(context.l10n),
-                    title: context
-                        .l10n
-                        .eventSuccessEventSuccessHostOverridesTitleGroupLabel,
-                    contract: CatchContractConstraints
-                        .overrideEventSuccessGroupsCallablePayloadRoundsItemsGroupsItemsLabel,
-                    initialValue: group.label,
-                    textCapitalization: TextCapitalization.words,
-                    onChanged: (value) {
-                      group.label = value;
-                      onChanged();
-                    },
-                  ),
+    final l10n = context.l10n;
+    return CatchStack(
+      gap: CatchStackGap.g8,
+      children: [
+        CatchStack(
+          direction: CatchStackDirection.row,
+          gap: CatchStackGap.g8,
+          align: CatchStackAlign.start,
+          children: [
+            Expanded(
+              child: CatchFieldLanes.single(
+                child: CatchField.input(
+                  copy: catchFieldCopy(l10n),
+                  title:
+                      l10n.eventSuccessEventSuccessHostOverridesTitleGroupLabel,
+                  contract: CatchContractConstraints
+                      .overrideEventSuccessGroupsCallablePayloadRoundsItemsGroupsItemsLabel,
+                  initialValue: group.label,
+                  textCapitalization: TextCapitalization.words,
+                  onChanged: (value) {
+                    group.label = value;
+                    onChanged();
+                  },
                 ),
               ),
-              gapW8,
-              CatchIconAction(
-                tooltip: context
-                    .l10n
-                    .eventSuccessEventSuccessHostOverridesTooltipRemoveGroup,
-                onPressed: onRemoveGroup,
-                child: Icon(
-                  CatchIcons.delete,
-                  color: t.danger,
-                  size: CatchIconSize.md,
-                ),
-              ),
-            ],
-          ),
-          gapH10,
-          for (
-            var memberIndex = 0;
-            memberIndex < group.memberUids.length;
-            memberIndex++
-          ) ...[
-            EventSuccessGroupMemberField(
-              value: group.memberUids[memberIndex],
-              participantUids: participantUids,
-              participantLabel: participantLabel,
-              onChanged: (value) {
-                group.memberUids[memberIndex] = value;
-                onChanged();
-              },
-              onRemove: () => onRemoveMember(group.memberUids[memberIndex]),
             ),
-            gapH8,
+            CatchIconAction.icon(
+              tooltip:
+                  l10n.eventSuccessEventSuccessHostOverridesTooltipRemoveGroup,
+              icon: CatchIcons.delete,
+              onPressed: onRemoveGroup,
+            ),
           ],
-          CatchButton(
-            label: context
-                .l10n
-                .eventSuccessEventSuccessHostOverridesLabelAddAttendee,
-            leading: Icon(CatchIcons.addPerson),
-            size: CatchButtonSize.md,
-            variant: CatchButtonVariant.secondary,
-            onPressed: onAddMember,
+        ),
+        for (
+          var memberIndex = 0;
+          memberIndex < group.memberUids.length;
+          memberIndex++
+        )
+          EventSuccessGroupMemberField(
+            value: group.memberUids[memberIndex],
+            participantUids: participantUids,
+            participantLabel: participantLabel,
+            onChanged: (value) {
+              group.memberUids[memberIndex] = value;
+              onChanged();
+            },
+            onRemove: () => onRemoveMember(group.memberUids[memberIndex]),
           ),
-        ],
-      ),
+        CatchButton(
+          label: l10n.eventSuccessEventSuccessHostOverridesLabelAddAttendee,
+          leading: CatchIcon(CatchIcons.addPerson, size: CatchIconSize.md),
+          size: CatchButtonSize.md,
+          variant: CatchButtonVariant.secondary,
+          onPressed: onAddMember,
+        ),
+      ],
     );
   }
 }
@@ -203,7 +174,10 @@ class EventSuccessGroupMemberField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
+    return CatchStack(
+      direction: CatchStackDirection.row,
+      gap: CatchStackGap.g8,
+      align: CatchStackAlign.center,
       children: [
         Expanded(
           child: CatchFieldLanes.single(
@@ -226,13 +200,12 @@ class EventSuccessGroupMemberField extends StatelessWidget {
             ),
           ),
         ),
-        gapW8,
-        CatchIconAction(
+        CatchIconAction.icon(
           tooltip: context
               .l10n
               .eventSuccessEventSuccessHostOverridesTooltipRemoveAttendee,
+          icon: CatchIcons.close,
           onPressed: onRemove,
-          child: Icon(CatchIcons.close, size: CatchIconSize.md),
         ),
       ],
     );

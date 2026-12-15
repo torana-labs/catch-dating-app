@@ -174,10 +174,10 @@ class _OtpStepState extends ConsumerState<OtpStep> {
             width: CatchSpacing.s6,
           ),
           gapW8,
-          CatchLegacyText(
+          CatchText(
             data.countryCode,
-            variant: CatchLegacyTextVariant.bodyLead,
-            color: t.ink,
+            variant: CatchTextVariant.bodyInput,
+            tone: CatchTextTone.primary,
           ),
           gapW8,
           SizedBox(
@@ -191,12 +191,12 @@ class _OtpStepState extends ConsumerState<OtpStep> {
           ),
           gapW8,
           Expanded(
-            child: CatchLegacyText(
+            child: CatchText(
               viewState.maskedNationalPhoneNumber.isEmpty
                   ? l10n.authYourNumber
                   : viewState.maskedNationalPhoneNumber,
-              variant: CatchLegacyTextVariant.bodyLead,
-              color: t.ink,
+              variant: CatchTextVariant.bodyInput,
+              tone: CatchTextTone.primary,
               maxLines: 1,
             ),
           ),
@@ -222,9 +222,10 @@ class _OtpStepState extends ConsumerState<OtpStep> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
           children: [
-            CatchLegacyText(
+            CatchText(
               l10n.authOtpTitle,
-              variant: CatchLegacyTextVariant.sectionTitle,
+              variant: CatchTextVariant.titleBar,
+              tone: CatchTextTone.primary,
             ),
             gapH16,
             if (reflowPhoneSummary) ...[
@@ -256,10 +257,10 @@ class _OtpStepState extends ConsumerState<OtpStep> {
             ),
             if (verifyError != null) ...[
               gapH8,
-              CatchLegacyText(
+              CatchText(
                 verifyError,
-                variant: CatchLegacyTextVariant.supporting,
-                color: t.danger,
+                variant: CatchTextVariant.bodySmall,
+                tone: CatchTextTone.danger,
               ),
             ],
             if (sendMutation.hasError) ...[
@@ -276,11 +277,11 @@ class _OtpStepState extends ConsumerState<OtpStep> {
             if (viewState.verifyButtonLoading) ...[
               HostAuthProgressButton(label: l10n.authHostVerifyingStatus),
               gapH8,
-              CatchLegacyText(
+              CatchText(
                 l10n.authHostVerificationPendingHint,
-                textAlign: TextAlign.center,
-                variant: CatchLegacyTextVariant.supporting,
-                color: t.ink2,
+                align: TextAlign.center,
+                variant: CatchTextVariant.bodySmall,
+                tone: CatchTextTone.secondary,
               ),
             ] else if (viewState.isSendPending)
               HostAuthProgressButton(

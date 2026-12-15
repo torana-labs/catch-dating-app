@@ -83,12 +83,12 @@ class EventAssistanceDeliverySheet extends ConsumerWidget {
                                 .where((r) => r.scope == scope)
                                 .firstOrNull;
                   if (row == null) {
-                    return Column(
-                      mainAxisSize: MainAxisSize.min,
+                    return CatchStack(
                       children: [
-                        CatchLegacyText(
+                        CatchText(
                           context.l10n.eventAssistanceDeliveryMissing,
-                          variant: CatchLegacyTextVariant.supporting,
+                          variant: CatchTextVariant.bodySmall,
+                          tone: CatchTextTone.secondary,
                         ),
                         CatchButton(
                           label: context.l10n.eventAssistanceDeliveryReload,

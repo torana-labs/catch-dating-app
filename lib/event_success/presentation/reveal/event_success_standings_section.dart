@@ -1,11 +1,11 @@
 import 'package:catch_dating_app/contexts/formats/domain/event_success_activity_profile.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_success_standings.dart';
-import 'package:catch_dating_app/event_success/presentation/reveal/event_success_assignment_surface.dart';
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 
+/// The standings unlocked together: one ranked row per team or table, as
+/// the scores board lists them.
 class EventSuccessStandingsSection extends StatelessWidget {
   const EventSuccessStandingsSection({
     super.key,
@@ -18,50 +18,24 @@ class EventSuccessStandingsSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = CatchTokens.of(context);
-    return EventSuccessAssignmentSurface(
-      title: context
-          .l10n
-          .eventSuccessEventSuccessLiveRevealWidgetsTitleUnlockedTogether,
-      child: Column(
-        children: [
-          for (var index = 0; index < entries.length; index++) ...[
-            // ignore: catch_ui_lints/catch_no_raw_surface_shell -- D18 drawing debt until this moves onto a library component (CAT-227)
-            if (index > 0) Divider(height: CatchSpacing.s4, color: t.line),
-            Row(
-              children: [
-                SizedBox(
-                  width: CatchSpacing.s9,
-                  child: CatchLegacyText(
-                    '#${entries[index].position}',
-                    variant: CatchLegacyTextVariant.statusLabel,
-                    color: CatchTokens.of(context).ink2,
+    final l10n = context.l10n;
+    return CatchSection(
+      title:
+          l10n.eventSuccessEventSuccessLiveRevealWidgetsTitleUnlockedTogether,
+      children: [
+        for (final entry in entries)
+          CatchIndexRow(
+            title: entry.unitLabel,
+            rank: entry.position,
+            value: unitOutcome == EventSuccessUnitOutcome.score
+                ? l10n.eventSuccessLiveControlPointsValue(points: entry.value)
+                : l10n.eventSuccessLiveControlRankValue(
+                    rank: entry.value.toInt(),
                   ),
-                ),
-                Expanded(
-                  child: CatchLegacyText(
-                    entries[index].unitLabel,
-                    variant: CatchLegacyTextVariant.bodyM,
-                    color: CatchTokens.of(context).ink,
-                  ),
-                ),
-                gapW12,
-                CatchLegacyText(
-                  unitOutcome == EventSuccessUnitOutcome.score
-                      ? context.l10n.eventSuccessLiveControlPointsValue(
-                          points: entries[index].value,
-                        )
-                      : context.l10n.eventSuccessLiveControlRankValue(
-                          rank: entries[index].value.toInt(),
-                        ),
-                  variant: CatchLegacyTextVariant.statusLabel,
-                  color: t.primary,
-                ),
-              ],
-            ),
-          ],
-        ],
-      ),
+            density: CatchIndexRowSize.compact,
+            onTap: null,
+          ),
+      ],
     );
   }
 }

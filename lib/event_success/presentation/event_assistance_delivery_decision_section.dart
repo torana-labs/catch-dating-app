@@ -41,178 +41,199 @@ class EventAssistanceDeliveryDecisionSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final busy = phase == EventAssistanceDeliveryPhase.submitting;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+    return CatchStack(
+      gap: CatchStackGap.g20,
       children: [
-        CatchLegacyText(
-          item.displayName ?? l10n.eventAssistanceDeliveryUnknownGuest,
-          variant: CatchLegacyTextVariant.titleL,
-        ),
-        gapH8,
-        CatchLegacyText(
-          deliveryPurposeLabel(l10n, item.purpose),
-          variant: CatchLegacyTextVariant.supporting,
-        ),
-        CatchLegacyText(
-          deliveryTimeLabel(context, item.createdAt),
-          variant: CatchLegacyTextVariant.supporting,
-        ),
-        if (item.lifecycle != AssistanceMessageLifecycle.active)
-          CatchLegacyText(switch (item.lifecycle) {
-            AssistanceMessageLifecycle.cancelled =>
-              l10n.eventAssistanceDeliveryStopReasonCancelled,
-            AssistanceMessageLifecycle.superseded =>
-              l10n.eventAssistanceDeliveryStopReasonSuperseded,
-            AssistanceMessageLifecycle.responded =>
-              l10n.eventAssistanceDeliveryStopReasonResponded,
-            AssistanceMessageLifecycle.active => '',
-          }, variant: CatchLegacyTextVariant.supporting),
-        if (contextMessage != null) ...[
-          gapH8,
-          CatchLegacyText(
-            contextMessage!,
-            variant: CatchLegacyTextVariant.supporting,
-          ),
-        ],
-        if (item.attendeeId == null) ...[
-          gapH12,
-          CatchLegacyText(
-            l10n.eventAssistanceDeliverySourceChanged,
-            variant: CatchLegacyTextVariant.supporting,
-          ),
-        ],
-        CatchSection.divided(
-          title: l10n.eventAssistanceDeliveryEvidence,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              CatchLegacyText(
-                deliveryStatusLabel(l10n, item.status),
-                variant: CatchLegacyTextVariant.supporting,
+        CatchStack(
+          gap: CatchStackGap.g6,
+          children: [
+            CatchText(
+              item.displayName ?? l10n.eventAssistanceDeliveryUnknownGuest,
+              variant: CatchTextVariant.titleBar,
+            ),
+            CatchText(
+              deliveryPurposeLabel(l10n, item.purpose),
+              variant: CatchTextVariant.bodySmall,
+              tone: CatchTextTone.secondary,
+            ),
+            CatchText(
+              deliveryTimeLabel(context, item.createdAt),
+              variant: CatchTextVariant.bodyMeta,
+              tone: CatchTextTone.secondary,
+            ),
+            if (item.lifecycle != AssistanceMessageLifecycle.active)
+              CatchText(
+                switch (item.lifecycle) {
+                  AssistanceMessageLifecycle.cancelled =>
+                    l10n.eventAssistanceDeliveryStopReasonCancelled,
+                  AssistanceMessageLifecycle.superseded =>
+                    l10n.eventAssistanceDeliveryStopReasonSuperseded,
+                  AssistanceMessageLifecycle.responded =>
+                    l10n.eventAssistanceDeliveryStopReasonResponded,
+                  AssistanceMessageLifecycle.active => '',
+                },
+                variant: CatchTextVariant.bodySmall,
+                tone: CatchTextTone.secondary,
               ),
-              if (item.status == AssistanceDeliveryStatus.accepted)
-                CatchLegacyText(
-                  l10n.eventAssistanceDeliveryAcceptedBody,
-                  variant: CatchLegacyTextVariant.supporting,
-                ),
-              if (item.status == AssistanceDeliveryStatus.unknown ||
-                  item.status == AssistanceDeliveryStatus.conflictingEvidence)
-                CatchLegacyText(
-                  l10n.eventAssistanceDeliveryUnknownBody,
-                  variant: CatchLegacyTextVariant.supporting,
-                ),
-              if (item.status == AssistanceDeliveryStatus.revoked)
-                CatchLegacyText(
-                  l10n.eventAssistanceDeliveryRevokedBody,
-                  variant: CatchLegacyTextVariant.supporting,
-                ),
-            ],
-          ),
+            if (contextMessage != null)
+              CatchText(
+                contextMessage!,
+                variant: CatchTextVariant.bodySmall,
+                tone: CatchTextTone.secondary,
+              ),
+          ],
         ),
-        CatchSection.divided(
-          title: l10n.eventAssistanceDeliveryCoordination,
-          child: CatchLegacyText(
-            item.handling is AssistanceManualDeliveryHandling
-                ? l10n.eventAssistanceDeliveryManualStopped
-                : practice && item.coordination is AssistanceDeliveryUntracked
-                ? l10n.eventAssistanceDeliveryPracticeSending
-                : deliveryCoordinationLabel(l10n, item.coordination),
-            variant: CatchLegacyTextVariant.supporting,
+        if (item.attendeeId == null)
+          CatchNotice.inline(
+            tone: CatchNoticeTone.neutral,
+            body: l10n.eventAssistanceDeliverySourceChanged,
           ),
-        ),
-        CatchSection.divided(
-          title: l10n.eventAssistanceDeliveryHandling,
-          child: CatchLegacyText(
-            deliveryHandlingLabel(l10n, item.handling, actorUid),
-            variant: CatchLegacyTextVariant.supporting,
-          ),
-        ),
-        if (item.attempts.isNotEmpty)
-          CatchSection.divided(
-            title: l10n.eventAssistanceDeliveryAttempts,
-            child: CatchSection.containedRows(
+        CatchSection(
+          title: l10n.eventAssistanceDeliveryEvidence,
+          dividers: CatchSectionPlacement.none,
+          children: [
+            CatchStack(
+              gap: CatchStackGap.g4,
               children: [
-                for (var i = 0; i < item.attempts.length; i++)
-                  CatchField.read(
-                    key: ValueKey('delivery.attempt.$i'),
-                    content: CatchRecordLayout(
-                      icon: CatchIcons.chat,
-                      title: switch (item.attempts[i].channel) {
-                        AssistanceDeliveryChannel.sms =>
-                          l10n.eventAssistanceRuntimeSms,
-                        AssistanceDeliveryChannel.whatsapp =>
-                          l10n.eventAssistanceRuntimeWhatsapp,
-                        AssistanceDeliveryChannel.rcs =>
-                          l10n.eventAssistanceRuntimeRcs,
-                      },
-                      metadata: deliveryTimeLabel(context, item.attempts[i].at),
-                      facts: [
-                        deliveryAttemptLabel(l10n, item.attempts[i].state),
-                      ],
-                    ),
+                CatchText(
+                  deliveryStatusLabel(l10n, item.status),
+                  variant: CatchTextVariant.titleRow,
+                ),
+                if (item.status == AssistanceDeliveryStatus.accepted)
+                  CatchText(
+                    l10n.eventAssistanceDeliveryAcceptedBody,
+                    variant: CatchTextVariant.bodySmall,
+                    tone: CatchTextTone.secondary,
+                  ),
+                if (item.status == AssistanceDeliveryStatus.unknown ||
+                    item.status == AssistanceDeliveryStatus.conflictingEvidence)
+                  CatchText(
+                    l10n.eventAssistanceDeliveryUnknownBody,
+                    variant: CatchTextVariant.bodySmall,
+                    tone: CatchTextTone.secondary,
+                  ),
+                if (item.status == AssistanceDeliveryStatus.revoked)
+                  CatchText(
+                    l10n.eventAssistanceDeliveryRevokedBody,
+                    variant: CatchTextVariant.bodySmall,
+                    tone: CatchTextTone.secondary,
                   ),
               ],
             ),
+          ],
+        ),
+        CatchSection(
+          title: l10n.eventAssistanceDeliveryCoordination,
+          dividers: CatchSectionPlacement.none,
+          children: [
+            CatchText(
+              item.handling is AssistanceManualDeliveryHandling
+                  ? l10n.eventAssistanceDeliveryManualStopped
+                  : practice && item.coordination is AssistanceDeliveryUntracked
+                  ? l10n.eventAssistanceDeliveryPracticeSending
+                  : deliveryCoordinationLabel(l10n, item.coordination),
+              variant: CatchTextVariant.bodySmall,
+              tone: CatchTextTone.secondary,
+            ),
+          ],
+        ),
+        CatchSection(
+          title: l10n.eventAssistanceDeliveryHandling,
+          dividers: CatchSectionPlacement.none,
+          children: [
+            CatchText(
+              deliveryHandlingLabel(l10n, item.handling, actorUid),
+              variant: CatchTextVariant.bodySmall,
+              tone: CatchTextTone.secondary,
+            ),
+          ],
+        ),
+        if (item.attempts.isNotEmpty)
+          CatchSection(
+            title: l10n.eventAssistanceDeliveryAttempts,
+            children: [
+              for (final (i, attempt) in item.attempts.indexed)
+                CatchIndexRow(
+                  key: ValueKey('delivery.attempt.$i'),
+                  icon: CatchIcons.chat,
+                  title: switch (attempt.channel) {
+                    AssistanceDeliveryChannel.sms =>
+                      l10n.eventAssistanceRuntimeSms,
+                    AssistanceDeliveryChannel.whatsapp =>
+                      l10n.eventAssistanceRuntimeWhatsapp,
+                    AssistanceDeliveryChannel.rcs =>
+                      l10n.eventAssistanceRuntimeRcs,
+                  },
+                  subtitle: deliveryAttemptLabel(l10n, attempt.state),
+                  meta: deliveryTimeLabel(context, attempt.at),
+                  density: CatchIndexRowSize.regular,
+                  onTap: null,
+                ),
+            ],
           ),
-        if (error != null) ...[gapH12, CatchLocalizedErrorBanner(error!)],
-        gapH12,
+        if (error != null) CatchLocalizedErrorBanner(error!),
         if (phase == EventAssistanceDeliveryPhase.ready &&
-            item.offersManualHandoff) ...[
-          CatchLegacyText(
-            l10n.eventAssistanceDeliveryTakeOverBody,
-            variant: CatchLegacyTextVariant.supporting,
+            item.offersManualHandoff)
+          CatchStack(
+            children: [
+              CatchText(
+                l10n.eventAssistanceDeliveryTakeOverBody,
+                variant: CatchTextVariant.bodySmall,
+                tone: CatchTextTone.secondary,
+              ),
+              CatchButton(
+                key: const ValueKey('delivery.takeOver'),
+                label: l10n.eventAssistanceDeliveryTakeOver,
+                fullWidth: true,
+                onPressed: onTakeOver,
+              ),
+            ],
           ),
-          gapH12,
-          CatchButton(
-            key: const ValueKey('delivery.takeOver'),
-            label: l10n.eventAssistanceDeliveryTakeOver,
-            onPressed: onTakeOver,
-          ),
-        ],
         if (busy)
           CatchButton(
             label: l10n.eventAssistanceDeliveryTakeOver,
             status: CatchButtonStatus.loading,
+            fullWidth: true,
             onPressed: null,
           ),
-        if (phase == EventAssistanceDeliveryPhase.retryRequired) ...[
-          CatchLegacyText(
-            l10n.eventAssistanceDeliveryRetryBody,
-            variant: CatchLegacyTextVariant.supporting,
+        if (phase == EventAssistanceDeliveryPhase.retryRequired)
+          CatchStack(
+            children: [
+              CatchNotice.inline(
+                tone: CatchNoticeTone.warning,
+                body: l10n.eventAssistanceDeliveryRetryBody,
+              ),
+              CatchButton(
+                label: l10n.eventAssistanceDeliveryRetry,
+                fullWidth: true,
+                onPressed: onRetry,
+              ),
+            ],
           ),
-          gapH12,
-          CatchButton(
-            label: l10n.eventAssistanceDeliveryRetry,
-            onPressed: onRetry,
+        if (phase == EventAssistanceDeliveryPhase.refreshRequired)
+          CatchStack(
+            children: [
+              CatchNotice.inline(
+                tone: CatchNoticeTone.warning,
+                body: l10n.eventAssistanceDeliveryRefresh,
+              ),
+              CatchButton(
+                label: l10n.eventAssistanceDeliveryReload,
+                fullWidth: true,
+                onPressed: onReload,
+              ),
+            ],
           ),
-        ],
-        if (phase == EventAssistanceDeliveryPhase.refreshRequired) ...[
-          CatchLegacyText(
-            l10n.eventAssistanceDeliveryRefresh,
-            variant: CatchLegacyTextVariant.supporting,
+        if (phase == EventAssistanceDeliveryPhase.saved)
+          CatchNotice.inline(
+            tone: CatchNoticeTone.success,
+            title: l10n.eventAssistanceDeliverySaved,
+            body: l10n.eventAssistanceDeliverySavedBody,
           ),
-          gapH12,
-          CatchButton(
-            label: l10n.eventAssistanceDeliveryReload,
-            onPressed: onReload,
-          ),
-        ],
-        if (phase == EventAssistanceDeliveryPhase.saved) ...[
-          CatchLegacyText(
-            l10n.eventAssistanceDeliverySaved,
-            variant: CatchLegacyTextVariant.supporting,
-          ),
-          gapH8,
-          CatchLegacyText(
-            l10n.eventAssistanceDeliverySavedBody,
-            variant: CatchLegacyTextVariant.supporting,
-          ),
-        ],
-        gapH12,
         CatchButton(
           label: l10n.eventAssistanceDeliveryDone,
           variant: CatchButtonVariant.secondary,
+          fullWidth: true,
           onPressed: busy ? null : onDone,
         ),
       ],

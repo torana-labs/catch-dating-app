@@ -51,8 +51,7 @@ class EventAssistanceLateJoinDestinationField extends StatelessWidget {
         ) when routeId == route && groupId == group)
           (id: checkpointId, label: option.label),
     ];
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+    return CatchStack(
       children: [
         CatchFieldLanes.single(
           child: CatchField<int>.select(
@@ -84,9 +83,10 @@ class EventAssistanceLateJoinDestinationField extends StatelessWidget {
           ),
         ),
         if (value is LateJoinConfirmedProgress)
-          CatchLegacyText(
+          CatchText(
             l10n.eventAssistanceLateJoinConfirmedBody,
-            variant: CatchLegacyTextVariant.supporting,
+            variant: CatchTextVariant.bodySmall,
+            tone: CatchTextTone.secondary,
           ),
         if (points.isNotEmpty)
           CatchFieldLanes.single(

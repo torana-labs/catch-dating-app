@@ -617,7 +617,8 @@ Every published form has:
 - a share preview using bounded organizer/form presentation.
 
 Share-link creation and resolution use opaque tokens. Analytics may count
-human-filtered opens, starts, verified starts, submissions, and completions. It must not claim to observe private forwards.
+Catch-controlled share intents, human-filtered opens, starts, verified starts,
+submissions, and completions. It must not claim to observe private forwards.
 
 ## Responses And Analytics
 

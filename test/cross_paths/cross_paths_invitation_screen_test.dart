@@ -25,7 +25,7 @@ void main() {
     await _pumpInvitation(tester, fixture.invitation, fixture);
     await tester.scrollUntilVisible(find.text('Accept and make a plan'), 180);
 
-    expect(find.byType(CatchRouteScaffold), findsOneWidget);
+    expect(find.byType(CatchScreen), findsOneWidget);
     expect(find.text('Cross Paths invitation'), findsOneWidget);
     expect(find.text('Rhea Kapoor, 29'), findsOneWidget);
     expect(find.text('Accept and make a plan'), findsOneWidget);
