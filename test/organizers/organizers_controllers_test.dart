@@ -473,7 +473,7 @@ void main() {
       expect(content.organizer, organizer);
       expect(content.isHost, isTrue);
       expect(content.publicPreviewMode, isTrue);
-      expect(content.showMembershipDock, isFalse);
+      expect(content.showFollowActions, isFalse);
       expect(content.isInitialFallback, isFalse);
 
       final bodyState = OrganizerDetailBodyState.fromContent(
@@ -482,7 +482,7 @@ void main() {
       );
       expect(bodyState.isHost, isFalse);
       expect(bodyState.isMember, isFalse);
-      expect(bodyState.dockState, isNull);
+      expect(bodyState.followState, isNull);
       expect(bodyState.canMessageHosts, isFalse);
     });
 
@@ -506,7 +506,7 @@ void main() {
       expect(content.isHost, isTrue);
       expect(content.isAuthenticated, isTrue);
       expect(content.publicPreviewMode, isTrue);
-      expect(content.showMembershipDock, isFalse);
+      expect(content.showFollowActions, isFalse);
       expect(content.isInitialFallback, isTrue);
     });
 
@@ -633,9 +633,9 @@ void main() {
         state.eventRouteTarget,
         OrganizerDetailEventRouteTarget.consumerEventDetail,
       );
-      expect(state.dockState, isNotNull);
-      expect(state.dockState!.isMember, isTrue);
-      expect(state.dockState!.pushNotificationsEnabled, isTrue);
+      expect(state.followState, isNotNull);
+      expect(state.followState!.isMember, isTrue);
+      expect(state.followState!.pushNotificationsEnabled, isTrue);
     });
 
     test(
@@ -659,7 +659,7 @@ void main() {
 
         expect(state.canMessageHosts, isFalse);
         expect(state.messageableHostUids, isEmpty);
-        expect(state.dockState, isNull);
+        expect(state.followState, isNull);
         expect(state.showReviews, isTrue);
         expect(
           state.eventRouteTarget,
@@ -685,7 +685,7 @@ void main() {
 
         expect(state.isHost, isFalse);
         expect(state.isMember, isFalse);
-        expect(state.dockState, isNull);
+        expect(state.followState, isNull);
         expect(state.canMessageHosts, isFalse);
         expect(state.messageableHostUids, isEmpty);
         expect(

@@ -9,7 +9,8 @@ const widgetbookOrganizerViewerUid = 'widgetbook-club-viewer';
 
 const widgetbookOrganizerOrganizerId = 'widgetbook-sea-face-social';
 
-final _now = DateTime(2026, 6, 22, 9);
+/// The fixed clock the organiser previews count down from.
+final widgetbookOrganizerNow = DateTime(2026, 6, 22, 9);
 
 final widgetbookOrganizerOrganizer = Organizer(
   id: widgetbookOrganizerOrganizerId,
@@ -179,6 +180,6 @@ UploadedPhoto widgetbookOrganizerPhoto(String id, int position) {
         'https://images.unsplash.com/photo-${['1519681393784-d120267933ba', '1529156069898-49953e39b3ac', '1526676037777-05a232554f77'][position]}?w=600&q=80',
     storagePath: 'widgetbook/clubs/$id.jpg',
     position: position,
-    now: _now.add(Duration(minutes: position)),
+    now: widgetbookOrganizerNow.add(Duration(minutes: position)),
   );
 }
