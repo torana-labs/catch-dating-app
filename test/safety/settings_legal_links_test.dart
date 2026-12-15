@@ -127,7 +127,7 @@ void main() {
 
     expect(
       tester
-          .widget<CatchField>(find.byKey(SettingsKeys.privacyPolicyRow))
+          .widget<CatchIndexRow>(find.byKey(SettingsKeys.privacyPolicyRow))
           .onTap,
       isNotNull,
     );

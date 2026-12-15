@@ -5702,6 +5702,8 @@ Future<void> _driveEventLocationDirections(WidgetTester tester) async {
 }
 
 Future<void> _driveSettingsHostApp(WidgetTester tester) async {
+  await tester.ensureVisible(find.byKey(SettingsKeys.hostAppRow));
+  await tester.pump();
   await tester.tap(find.byKey(SettingsKeys.hostAppRow));
   await tester.pump();
 }
