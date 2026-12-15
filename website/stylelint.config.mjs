@@ -10,9 +10,7 @@ import {rawColorRules, reportingOptions, tokenRules} from "@catch/web-config/sty
 export {rawColorRules};
 
 /** Stylesheets still on literal colors. Shrink this list; never add to it. */
-export const rawColorDebt = [
-  "src/styles/event-runtime.css",
-];
+export const rawColorDebt = [];
 
 export default {
   ...reportingOptions,

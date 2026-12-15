@@ -39,4 +39,11 @@ describe("CatchFloorPlan", () => {
     expect(screen.getByText("Table 2").closest("[data-shape]")?.hasAttribute("data-confirmed")).toBe(true);
     expect(screen.getByLabelText("Confirmed", {selector: "strong"}).textContent).toBe("You");
   });
+
+  it("never reads an assigned unit as confirmed and stays read-only", () => {
+    render(<CatchFloorPlan {...props} />);
+    expect(document.querySelector("[data-assigned]")).toBeTruthy();
+    expect(document.querySelector("[data-confirmed]")).toBeNull();
+    expect(screen.queryByRole("button")).toBeNull();
+  });
 });

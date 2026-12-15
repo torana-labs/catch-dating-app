@@ -1,4 +1,4 @@
-import {CatchButton, CatchCheckboxInput, CatchField, CatchGap, CatchLegacyText} from "@catch/web-ui";
+import {CatchButton, CatchCheckboxInput, CatchField, CatchForm, CatchGap, CatchLegacyText} from "@catch/web-ui";
 import {useWebsiteAccountController} from "../account/useWebsiteAccountController";
 import {renderAccountForm} from "../account/accountForm";
 import {useFreeEventRegistrationController} from "./useFreeEventRegistrationController";
@@ -8,7 +8,6 @@ import {EventRcsPreferencesPanel} from "../eventMessaging/EventRcsPreferencesPan
 import {EventSmsPreferencePanel} from "../eventMessaging/EventSmsPreferencePanel";
 import {eventDetailCopy} from "../../content/events";
 import {usePendingRequestNavigationBlocked} from "../../shared/pendingRequest";
-import {Form} from "../../shared/ui/primitives";
 import {TermsLine} from "../account/TermsLine";
 import {eventInviteTokenFromLocation} from "../../shared/eventInviteAttribution";
 import {phoneFieldCopy} from "@content/phoneField";
@@ -45,7 +44,7 @@ function FreeEventRegistration({
   const copy = eventDetailCopy.hero.webRegistration;
 
   return (
-    <Form noValidate onSubmit={handleSubmit} pending={pending}>
+    <CatchForm noValidate onSubmit={handleSubmit} pending={pending}>
       <CatchGap size="related">
         <CatchField
           recipe="input"
@@ -104,6 +103,6 @@ function FreeEventRegistration({
           </> : null}
         {stage !== "success" ? <TermsLine /> : null}
       </CatchGap>
-    </Form>
+    </CatchForm>
   );
 }
