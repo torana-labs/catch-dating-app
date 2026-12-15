@@ -1,0 +1,288 @@
+import 'package:catch_dating_app/contexts/events/domain/event_formatters.dart';
+import 'package:catch_dating_app/contexts/profiles/domain/user_profile.dart';
+import 'package:catch_dating_app/user_profile/presentation/you_state.dart';
+import 'package:catch_kernel/brand.dart';
+import 'package:catch_l10n/l10n.dart';
+import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
+import 'package:catch_ui/catch_ui.dart';
+import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+
+/// The You tab's content: who the guest is, the places that are theirs, and
+/// the way to host their own nights.
+class YouBody extends StatelessWidget {
+  const YouBody({
+    super.key,
+    required this.state,
+    required this.onOpen,
+    required this.onRetry,
+  });
+
+  final YouState state;
+  final ValueChanged<YouDestination> onOpen;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return switch (state.status) {
+      YouStatus.loading => const CatchPageBody.screen(
+        variant: CatchPageBodyVariant.fixed,
+        children: [YouSkeleton()],
+      ),
+      YouStatus.error => CatchLocalizedErrorState(
+        state.error!,
+        context: AppErrorContext.profile,
+        onRetry: onRetry,
+      ),
+      YouStatus.unavailable => CatchPageBody.screen(
+        variant: CatchPageBodyVariant.fixed,
+        children: [
+          CatchEmptyState(
+            icon: CatchIcons.personRemoved,
+            title: l10n.userProfileProfileScreenTitleProfileNotAvailable,
+            message: l10n.userProfileProfileScreenMessageFinishOnboardingOrSign,
+          ),
+          YouPlaces(state: state, onOpen: onOpen),
+        ],
+      ),
+      YouStatus.content => CatchPageBody.screen(
+        variant: CatchPageBodyVariant.fixed,
+        children: [
+          YouIdentity(
+            user: state.user!,
+            age: state.age,
+            onEdit: () => onOpen(YouDestination.edit),
+          ),
+          YouPlaces(state: state, onOpen: onOpen),
+          CatchSurface(
+            key: const ValueKey<String>('you-host-spotlight'),
+            block: CatchSurfaceBlock.spotlight,
+            color: CatchSurfaceColor.ink,
+            padding: CatchSurfacePadding.sm,
+            child: CatchIndexRow(
+              icon: CatchIcons.host,
+              title: l10n.youHostTitle,
+              subtitle: l10n.youHostSubtitle(hostApp: Brand.storesHostAppName),
+              density: CatchIndexRowSize.regular,
+              chevron: true,
+              onTap: () => onOpen(YouDestination.hostApp),
+            ),
+          ),
+        ],
+      ),
+    };
+  }
+}
+
+/// The guest as others who know them see them: photo, name, age, gender and
+/// city, their own words, and who sees what.
+class YouIdentity extends StatelessWidget {
+  const YouIdentity({
+    super.key,
+    required this.user,
+    required this.age,
+    required this.onEdit,
+  });
+
+  final UserProfile user;
+  final int? age;
+  final VoidCallback onEdit;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final photo = user.profilePhotos.isEmpty
+        ? null
+        : user.profilePhotos.first.thumbnailUrl;
+    final gender = user.gender?.label;
+    final city = user.city?.trim();
+    final meta = switch ((age, gender)) {
+      (final int age, final String gender) when city != null && city != '' =>
+        l10n.youMeta(age: age, gender: gender, city: city),
+      (final int age, final String gender) => l10n.youMetaNoCity(
+        age: age,
+        gender: gender,
+      ),
+      _ => city,
+    };
+    final about = [
+      for (final prompt in user.profilePrompts)
+        if (prompt.answer.trim().isNotEmpty) prompt.answer.trim(),
+    ].firstOrNull;
+    final instagram = user.instagramHandle?.trim().replaceFirst('@', '');
+    return CatchStack(
+      key: const ValueKey<String>('you-identity'),
+      gap: CatchStackGap.g16,
+      children: [
+        Row(
+          spacing: CatchSpacing.s4,
+          children: [
+            CatchAvatar.system(
+              size: CatchAvatarSize.xl,
+              name: user.name,
+              imageUrl: photo,
+            ),
+            Expanded(
+              child: CatchStack(
+                gap: CatchStackGap.g4,
+                children: [
+                  CatchText(user.name, variant: CatchTextVariant.pageTitle),
+                  if (meta != null)
+                    CatchText(
+                      meta,
+                      variant: CatchTextVariant.bodySmall,
+                      tone: CatchTextTone.secondary,
+                    ),
+                ],
+              ),
+            ),
+          ],
+        ),
+        if (about != null) CatchText(about, variant: CatchTextVariant.bodyLead),
+        CatchText(
+          instagram == null || instagram.isEmpty
+              ? l10n.youPrivacyNote
+              : l10n.youPrivacyNoteInstagram(handle: instagram),
+          variant: CatchTextVariant.bodySmall,
+          tone: CatchTextTone.secondary,
+        ),
+        CatchStack(
+          direction: CatchStackDirection.row,
+          gap: CatchStackGap.g6,
+          wrap: true,
+          children: [
+            CatchChip.link(
+              key: const ValueKey<String>('you-edit'),
+              label: l10n.youEdit,
+              leading: CatchIcon(CatchIcons.edit),
+              onPressed: onEdit,
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+/// The places that are the guest's own, each with a line on what is there.
+class YouPlaces extends StatelessWidget {
+  const YouPlaces({super.key, required this.state, required this.onOpen});
+
+  final YouState state;
+  final ValueChanged<YouDestination> onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final lastPayment = state.lastPayment;
+    final payments = lastPayment != null
+        ? l10n.youPaymentsLastPaid(
+            amount: EventFormatters.priceInPaise(
+              lastPayment.amount,
+              currencyCode: lastPayment.currency,
+            ),
+            date: DateFormat('d MMM').format(lastPayment.createdAt),
+          )
+        : state.paymentsLoaded
+        ? l10n.youPaymentsNone
+        : null;
+    final rows = <(YouDestination, String, String?)>[
+      (
+        YouDestination.plans,
+        l10n.youPlansTitle,
+        state.upcomingCount == null
+            ? null
+            : l10n.youPlansSubtitle(count: state.upcomingCount!),
+      ),
+      (
+        YouDestination.saved,
+        l10n.youSavedTitle,
+        state.savedCount == null
+            ? null
+            : l10n.youSavedSubtitle(count: state.savedCount!),
+      ),
+      (YouDestination.forms, l10n.youFormsTitle, l10n.youFormsSubtitle),
+      (
+        YouDestination.memberships,
+        l10n.youMembershipsTitle,
+        l10n.youMembershipsSubtitle,
+      ),
+      (YouDestination.reviews, l10n.youReviewsTitle, l10n.youReviewsSubtitle),
+      (YouDestination.payments, l10n.youPaymentsTitle, payments),
+      (
+        YouDestination.settings,
+        l10n.youSettingsTitle,
+        l10n.youSettingsSubtitle,
+      ),
+    ];
+    return CatchSection(
+      children: [
+        for (final (destination, title, subtitle) in rows)
+          CatchIndexRow(
+            key: ValueKey<String>('you-row-${destination.name}'),
+            title: title,
+            subtitle: subtitle,
+            density: CatchIndexRowSize.regular,
+            chevron: true,
+            onTap: () => onOpen(destination),
+          ),
+      ],
+    );
+  }
+}
+
+/// The You tab while the profile loads: its rows' shape, shimmering.
+class YouSkeleton extends StatelessWidget {
+  const YouSkeleton({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return CatchSkeleton.content(
+      child: CatchStack(
+        gap: CatchStackGap.section,
+        children: [
+          Row(
+            spacing: CatchSpacing.s4,
+            children: [
+              CatchAvatar.system(size: CatchAvatarSize.xl),
+              Expanded(
+                child: CatchStack(
+                  gap: CatchStackGap.g4,
+                  children: [
+                    CatchText(
+                      l10n.youProfileTitle,
+                      variant: CatchTextVariant.pageTitle,
+                    ),
+                    CatchText(
+                      l10n.youSettingsSubtitle,
+                      variant: CatchTextVariant.bodySmall,
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          CatchSection(
+            children: [
+              for (final title in [
+                l10n.youPlansTitle,
+                l10n.youSavedTitle,
+                l10n.youFormsTitle,
+                l10n.youPaymentsTitle,
+              ])
+                CatchIndexRow(
+                  title: title,
+                  subtitle: l10n.youSettingsSubtitle,
+                  density: CatchIndexRowSize.regular,
+                  onTap: null,
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}

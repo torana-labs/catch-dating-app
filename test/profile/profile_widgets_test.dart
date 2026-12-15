@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:catch_dating_app/contexts/account/data/auth_repository.dart';
 import 'package:catch_dating_app/contexts/profiles/data/image_upload_repository.dart';
 import 'package:catch_dating_app/contexts/profiles/data/user_profile_repository.dart';
-import 'package:catch_dating_app/contexts/profiles/domain/form_profile.dart';
 import 'package:catch_dating_app/contexts/profiles/domain/image_upload_job.dart';
 import 'package:catch_dating_app/contexts/profiles/domain/photo_upload_state.dart';
 import 'package:catch_dating_app/contexts/profiles/domain/profile_prompts.dart';
@@ -13,21 +12,11 @@ import 'package:catch_dating_app/contexts/profiles/profiles.dart'
     show UpdateUserProfilePatch;
 import 'package:catch_dating_app/image_uploads/shared/photo_grid.dart';
 import 'package:catch_dating_app/image_uploads/shared/photo_upload_controller.dart';
-import 'package:catch_dating_app/routing/shell/app_shell_active_tab.dart';
-import 'package:catch_dating_app/swipes/shared/profile_surface/profile_body.dart';
-import 'package:catch_dating_app/swipes/shared/profile_surface/profile_surface.dart';
-import 'package:catch_dating_app/user_profile/presentation/form_profiles_controller.dart';
-import 'package:catch_dating_app/user_profile/presentation/form_profiles_screen.dart';
+import 'package:catch_dating_app/user_profile/presentation/profile_edit_screen.dart';
 import 'package:catch_dating_app/user_profile/presentation/profile_screen.dart';
-import 'package:catch_dating_app/user_profile/presentation/self_profile_screen_state.dart';
-import 'package:catch_dating_app/user_profile/presentation/self_profile_screen_state_provider.dart';
 import 'package:catch_dating_app/user_profile/presentation/widgets/profile_inline_editors.dart';
-import 'package:catch_dating_app/user_profile/presentation/widgets/profile_insights_tab_sliver_body.dart';
-import 'package:catch_dating_app/user_profile/presentation/widgets/profile_preview_body.dart';
-import 'package:catch_dating_app/user_profile/presentation/widgets/profile_sliver_header.dart';
 import 'package:catch_dating_app/user_profile/presentation/widgets/profile_tab_body.dart';
 import 'package:catch_l10n/generated/app_localizations_en.dart';
-import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_platform/device/connectivity_service.dart';
 import 'package:catch_platform/errors/error_logger.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
@@ -37,7 +26,7 @@ import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_tokens/catch_tokens.dart'
-    show CatchFieldTokens, CatchInsets, CatchLayout, CatchMotion, CatchTokens;
+    show CatchFieldTokens, CatchInsets, CatchTokens;
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -108,66 +97,6 @@ UserProfile _profilePreviewScrollFixture() {
     diet: DietaryPreference.vegetarian,
     children: ChildrenStatus.wantSomeday,
   );
-}
-
-const _obstructedProfileScreenSize = Size(393, 852);
-const _profileBottomOverlayInset = 102.0;
-
-Future<void> _pumpObstructedProfileScreen(WidgetTester tester) async {
-  tester.view.devicePixelRatio = 1.0;
-  tester.view.physicalSize = _obstructedProfileScreenSize;
-  addTearDown(tester.view.resetPhysicalSize);
-  addTearDown(tester.view.resetDevicePixelRatio);
-
-  await tester.pumpWidget(
-    ProviderScope(
-      overrides: [
-        watchUserProfileProvider.overrideWith(
-          (ref) => Stream.value(_profilePreviewScrollFixture()),
-        ),
-      ],
-      child: MaterialApp(
-        theme: AppTheme.light,
-        home: const MediaQuery(
-          data: MediaQueryData(
-            size: _obstructedProfileScreenSize,
-            padding: EdgeInsets.only(bottom: 34),
-            viewPadding: EdgeInsets.only(bottom: 34),
-          ),
-          child: CatchTabViewportScope(
-            index: appShellProfileTabIndex,
-            bottomOverlayInset: _profileBottomOverlayInset,
-            bottomBarPlacement: CatchTabViewportScopePlacement.floating,
-            child: ProfileScreen(),
-          ),
-        ),
-      ),
-    ),
-  );
-  await pumpFeatureUi(tester);
-}
-
-Future<ScrollPosition> _positionProfileFieldNearOverlay(
-  WidgetTester tester,
-  Finder field,
-) async {
-  await tester.dragUntilVisible(
-    field,
-    find.byKey(const PageStorageKey('profile-edit-tab-scroll')),
-    const Offset(0, -320),
-  );
-  await tester.pump();
-
-  final position = Scrollable.of(tester.element(field)).position;
-  final fieldRect = tester.getRect(field);
-  position.jumpTo(
-    (position.pixels + fieldRect.bottom - 740)
-        .clamp(position.minScrollExtent, position.maxScrollExtent)
-        .toDouble(),
-  );
-  await tester.pump();
-  expect(tester.getRect(field).bottom, inInclusiveRange(739, 742.1));
-  return position;
 }
 
 Future<void> _pumpEditableProfileTab(
@@ -271,8 +200,6 @@ Finder _promptAnswerEditableText(int index) => find.descendant(
   matching: find.byType(EditableText),
 );
 
-Finder _profileOptionGroup() => find.byType(CatchChoiceInput<SelfProfileTab>);
-
 Finder _catchChip(String label) => find.byWidgetPredicate(
   (widget) =>
       widget is CatchChip && widget.mode != null && widget.label == label,
@@ -346,59 +273,6 @@ const _nullableSingleChoiceFields = [
   (tileLabel: 'City', firstLabel: 'Mumbai'),
 ];
 
-class _ProfileHeaderHarness extends StatefulWidget {
-  const _ProfileHeaderHarness();
-
-  @override
-  State<_ProfileHeaderHarness> createState() => _ProfileHeaderHarnessState();
-}
-
-class _ProfileHeaderHarnessState extends State<_ProfileHeaderHarness>
-    with SingleTickerProviderStateMixin {
-  late final TabController _controller;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = TabController(
-      length: SelfProfileTab.values.length,
-      vsync: this,
-    );
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      body: SafeArea(
-        bottom: false,
-        child: CustomScrollView(
-          slivers: [
-            ...CatchSliverHeader(
-              title: const CatchLegacyTopBar.primaryRail(
-                title: 'Your profile',
-                actions: [ProfileSettingsButton()],
-              ),
-              bottomHeight: CatchLayout.tabRailHeight,
-              bottom: ProfileTabBar(controller: _controller),
-            ).buildSlivers(context),
-            SliverList.builder(
-              itemCount: 30,
-              itemBuilder: (context, index) =>
-                  SizedBox(height: 56, child: Text('Profile content $index')),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
 class _ProfileEditProviderPrimer extends ConsumerWidget {
   const _ProfileEditProviderPrimer({required this.child});
 
@@ -443,7 +317,7 @@ class _ProfileUploadFailureSeederState
   }
 
   @override
-  Widget build(BuildContext context) => const ProfileScreen();
+  Widget build(BuildContext context) => const ProfileEditScreen();
 }
 
 class _FailingProfileImageUploadRepository extends Fake
@@ -521,24 +395,4 @@ class _SilentErrorLogger extends ErrorLogger {
     StackTrace? stackTrace,
     Map<String, String>? context,
   }) {}
-}
-
-class _AccountFormProfilesController extends FormProfilesController {
-  @override
-  Future<FormProfilesState> build() async => FormProfilesState(
-    page: FormProfilePage(
-      items: [
-        FormProfileSummary(
-          organizerId: 'org',
-          responseId: 'owned-response',
-          formTitle: 'Application',
-          organizerName: 'RSVP Demo',
-          submittedAt: DateTime(2026, 9, 23),
-          claimedAt: null,
-          cardFieldCount: 1,
-        ),
-      ],
-      nextCursor: null,
-    ),
-  );
 }
