@@ -1,6 +1,11 @@
 import 'dart:async';
 
 import 'package:catch_dating_app/contexts/account/data/auth_repository.dart';
+import 'package:catch_dating_app/contexts/bookings/data/event_participation_repository.dart';
+import 'package:catch_dating_app/contexts/bookings/domain/event_participation.dart';
+import 'package:catch_dating_app/contexts/discovery/data/saved_event_repository.dart';
+import 'package:catch_dating_app/contexts/discovery/domain/saved_event.dart';
+import 'package:catch_dating_app/contexts/payments/data/payment_history_repository.dart';
 import 'package:catch_dating_app/contexts/insights/data/user_analytics_repository.dart';
 import 'package:catch_dating_app/contexts/profiles/data/public_profile_repository.dart';
 import 'package:catch_dating_app/contexts/profiles/data/user_profile_repository.dart';
@@ -11,12 +16,14 @@ import 'package:catch_dating_app/contexts/safety/data/safety_repository.dart';
 import 'package:catch_dating_app/image_uploads/shared/photo_upload_controller.dart';
 import 'package:catch_dating_app/public_profile/presentation/public_profile_controller.dart';
 import 'package:catch_dating_app/public_profile/presentation/public_profile_screen.dart';
+import 'package:catch_dating_app/user_profile/presentation/profile_edit_screen.dart';
 import 'package:catch_dating_app/user_profile/presentation/profile_screen.dart';
 import 'package:catch_dating_app/user_profile/presentation/self_profile_screen_state.dart';
 import 'package:catch_dating_app/user_profile/presentation/self_profile_screen_state_provider.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/design_fixtures/profile_surface_fixtures.dart';
+import 'package:catch_test_support/design_fixtures/utility_surface_fixtures.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/material.dart';
@@ -62,6 +69,15 @@ class WidgetbookProfileSelfProfileRouteScope extends StatelessWidget {
             report: ProfileSurfaceFixtures.analyticsReport,
           ),
         ),
+        watchEventParticipationsForUserProvider(
+          widgetbookProfileViewer.uid,
+        ).overrideWith((ref) => Stream.value(const <EventParticipation>[])),
+        watchSavedEventsForUserProvider(
+          widgetbookProfileViewer.uid,
+        ).overrideWith((ref) => Stream.value(const <SavedEvent>[])),
+        watchPaymentsForUserProvider(
+          widgetbookProfileViewer.uid,
+        ).overrideWith((ref) => Stream.value(UtilitySurfaceFixtures.payments)),
       ],
       child: _ProfileRouter(themeMode: themeMode),
     );
@@ -81,6 +97,24 @@ class WidgetbookProfileProfileScreenTabBodyPreview extends StatelessWidget {
     return WidgetbookFixtureScope(
       overrides: [selfProfileScreenStateProvider.overrideWithValue(state)],
       child: const ProfileScreen(),
+    );
+  }
+}
+
+/// The pushed profile editor, over a fixed screen state.
+class WidgetbookProfileEditScreenPreview extends StatelessWidget {
+  const WidgetbookProfileEditScreenPreview({super.key, required this.state});
+
+  final SelfProfileScreenState state;
+
+  @override
+  Widget build(BuildContext context) {
+    return WidgetbookFixtureScope(
+      overrides: [
+        selfProfileScreenStateProvider.overrideWithValue(state),
+        photoUploadControllerProvider.overrideWithValue(state.uploadState),
+      ],
+      child: const ProfileEditScreen(),
     );
   }
 }
@@ -177,36 +211,6 @@ class _ProfileRouter extends StatelessWidget {
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
       themeMode: themeMode,
-      routerConfig: router,
-    );
-  }
-}
-
-class WidgetbookProfileProfileHeaderRouterFrame extends StatelessWidget {
-  const WidgetbookProfileProfileHeaderRouterFrame({
-    super.key,
-    required this.child,
-  });
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    final router = GoRouter(
-      routes: [
-        GoRoute(path: '/', builder: (_, _) => child),
-        GoRoute(
-          path: Routes.settingsScreen.path,
-          name: Routes.settingsScreen.name,
-          builder: (_, _) => const _SettingsPlaceholder(),
-        ),
-      ],
-    );
-
-    return MaterialApp.router(
-      debugShowCheckedModeBanner: false,
-      theme: AppTheme.light,
-      darkTheme: AppTheme.dark,
       routerConfig: router,
     );
   }

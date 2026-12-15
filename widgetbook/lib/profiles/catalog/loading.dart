@@ -9,26 +9,19 @@ import 'preview.dart';
 
 @widgetbook.UseCase(
   name: 'Edit tab skeleton states',
-  type: ProfileTabSkeletonSliverBody,
+  type: ProfileTabSkeleton,
   path: '[P1 product surfaces]/Profiles/Sections',
 )
-Widget profileTabSkeletonSliverBodyStates(BuildContext context) {
+Widget profileTabSkeletonStates(BuildContext context) {
   return const WidgetbookProfileProfileCatalog(
-    title: 'ProfileTabSkeletonSliverBody',
+    title: 'ProfileTabSkeleton',
     contractId: 'screen.profile.edit_tab.skeleton',
     children: [
       WidgetbookProfileStateCard(
         label: 'loading',
         child: WidgetbookProfileSectionFrame(
           height: WidgetbookPreviewLayout.profilePhonePreviewHeight,
-          child: CustomScrollView(
-            slivers: [
-              CatchPageBody.slivers(
-                mode: CatchPageBodyMode.standard,
-                children: [ProfileTabSkeletonSliverBody()],
-              ),
-            ],
-          ),
+          child: ProfileTabSkeleton(),
         ),
       ),
     ],
