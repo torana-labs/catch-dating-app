@@ -7,9 +7,9 @@
   },
   "topBar": {
     "role": "compact",
-    "expression": "CatchLegacyTopBar",
-    "owner": "CatchRouteScaffold",
-    "reason": "The city-access application is a compact Settings spoke with canonical back navigation and a scroll-derived divider."
+    "expression": "CatchTopBar",
+    "owner": "CatchTopBar",
+    "reason": "The city-access application is a compact Settings spoke that draws the tool top bar with a back control."
   },
   "statePolicy": {
     "requiredStates": [

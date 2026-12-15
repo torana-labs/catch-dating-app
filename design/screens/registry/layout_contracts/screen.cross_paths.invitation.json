@@ -7,10 +7,10 @@
       "file": "lib/cross_paths/presentation/cross_paths_invitation_screen.dart",
       "symbol": "CrossPathsInvitationScreen",
       "family": "pushed-route",
-      "expression": "CatchRouteScaffold",
+      "expression": "CatchScreen",
       "bodyGeometry": "standard",
-      "topEdge": "route-chrome"
+      "topEdge": "safe-area"
     }
   ],
-  "reason": "Cross Paths is a conventional pushed route with canonical route chrome."
+  "reason": "Cross Paths is a conventional pushed route that draws its own tool top bar in CatchScreen."
 }
