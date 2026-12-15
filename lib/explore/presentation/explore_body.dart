@@ -23,9 +23,9 @@ const int exploreOrganizerPreviewCount = 3;
 /// Explore in board order: the search field (in the top bar on expanded
 /// windows), the format chips, then the week. Compact and medium windows
 /// group it into Tonight, This weekend and Coming up; expanded windows add
-/// the time chips and lay the whole window out as one grid. Organisers near
-/// the viewer close the feed.
-class ExploreBody extends StatelessWidget {
+/// the time chips and lay the whole window out as rows of cards. Organisers
+/// near the viewer close the feed.
+class ExploreBody extends StatefulWidget {
   const ExploreBody({
     super.key,
     required this.state,
@@ -69,10 +69,22 @@ class ExploreBody extends StatelessWidget {
   final ValueChanged<ExploreCrossPathsEntry>? onPersonSeen;
 
   @override
+  State<ExploreBody> createState() => _ExploreBodyState();
+}
+
+class _ExploreBodyState extends State<ExploreBody> {
+  /// Whether "Show all" has opened the whole organiser list.
+  bool _allOrganizers = false;
+
+  @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final expanded =
-        CatchRootScope.sizeClassOf(context) == CatchWindowSize.expanded;
+    final body = widget;
+    final state = body.state;
+    final filterActions = body.filterActions;
+    final size = CatchRootScope.sizeClassOf(context);
+    final expanded = size == CatchWindowSize.expanded;
+    final compact = size == CatchWindowSize.compact;
     final windowTitle = l10n.exploreWindowTitle(
       when: _timeLabel(l10n, state.filters.timeFilter),
       city: state.city.label,
@@ -81,6 +93,48 @@ class ExploreBody extends StatelessWidget {
     final windowEmpty = state.searching
         ? l10n.exploreSearchEmptyMessage
         : l10n.exploreEmptyMessage;
+    final formatChips = [
+      for (final option in exploreFormatOptions)
+        CatchChip.choice(
+          key: ValueKey<String>('explore-format-${option?.name ?? 'all'}'),
+          label: exploreFormatLabel(l10n, option),
+          selected: state.format == option,
+          mode: CatchChipMode.single,
+          dot: option,
+          colourWhenSelected: true,
+          onPressed: () => body.onFormatSelected(option),
+        ),
+    ];
+    // Cross Paths people beside the events they are going to: two across on
+    // a wide window, stacked otherwise.
+    final people = CatchSection(
+      key: const ValueKey<String>('explore-people'),
+      dividers: CatchSectionPlacement.none,
+      columns: expanded ? 2 : null,
+      children: [
+        for (final person in state.people)
+          CrossPathsExploreCard(
+            key: ValueKey<String>(
+              'explore-person-${person.suggestion.suggestionToken}',
+            ),
+            suggestion: person.suggestion,
+            event: person.item.event,
+            onProfileSelected: body.onOpenPerson == null
+                ? null
+                : () => body.onOpenPerson!(person),
+            onEventSelected: body.onOpenPersonEvent == null
+                ? null
+                : () => body.onOpenPersonEvent!(person),
+            onImpression: body.onPersonSeen == null
+                ? null
+                : () => body.onPersonSeen!(person),
+          ),
+      ],
+    );
+    final organizers = state.organizers;
+    final shownOrganizers = _allOrganizers
+        ? organizers
+        : organizers.take(exploreOrganizerPreviewCount).toList();
     return CatchPageBody.screen(
       children: [
         if (!expanded)
@@ -92,19 +146,48 @@ class ExploreBody extends StatelessWidget {
             value: state.query,
             placeholder: l10n.exploreSearchPlaceholder,
             semanticLabel: l10n.exploreSearchPlaceholder,
-            onChanged: onQueryChanged,
+            onChanged: body.onQueryChanged,
           ),
         if (state.status != ExploreStatus.launching)
           expanded
-              ? _ExpandedChips(
-                  format: state.format,
-                  timeFilter: state.filters.timeFilter,
-                  onFormatSelected: onFormatSelected,
-                  onTimeSelected: onTimeSelected,
+              // The desktop board's one filter row: the format chips and, at
+              // the far end, the time chips, wrapping when the window is
+              // narrow.
+              ? CatchStack(
+                  direction: CatchStackDirection.row,
+                  justify: CatchStackJustify.between,
+                  align: CatchStackAlign.center,
+                  gap: CatchStackGap.g16,
+                  wrap: true,
+                  children: [
+                    CatchStack(
+                      direction: CatchStackDirection.row,
+                      gap: CatchStackGap.g8,
+                      wrap: true,
+                      children: formatChips,
+                    ),
+                    CatchStack(
+                      direction: CatchStackDirection.row,
+                      gap: CatchStackGap.g8,
+                      children: [
+                        for (final filter in ExploreTimeFilter.values)
+                          CatchChip.choice(
+                            key: ValueKey<String>(
+                              'explore-time-${filter.name}',
+                            ),
+                            label: _timeLabel(l10n, filter),
+                            selected: state.filters.timeFilter == filter,
+                            mode: CatchChipMode.single,
+                            onPressed: () => body.onTimeSelected(filter),
+                          ),
+                      ],
+                    ),
+                  ],
                 )
-              : _FormatRail(
-                  format: state.format,
-                  onFormatSelected: onFormatSelected,
+              : CatchRail(
+                  label: l10n.exploreFormatsLabel,
+                  wrap: CatchRailMode.never,
+                  children: formatChips,
                 ),
         if (state.status != ExploreStatus.launching &&
             state.sheetFilterCount > 0)
@@ -118,18 +201,36 @@ class ExploreBody extends StatelessWidget {
             onToggleArea: filterActions.onToggleArea,
           ),
         // The screen draws errors in place of the body.
-        if (state.status == ExploreStatus.loading) const _ExploreLoading(),
+        if (state.status == ExploreStatus.loading)
+          CatchSkeleton.content(
+            child: CatchSection(
+              title: CatchSkeleton.sampleDateText,
+              dividers: CatchSectionPlacement.none,
+              columns: 2,
+              children: [
+                for (final format in [CatchFormat.games, CatchFormat.run])
+                  CatchEventCard(
+                    variant: CatchEventCardVariant.compact,
+                    title: CatchSkeleton.sampleRecordTitle,
+                    format: format,
+                    when: CatchSkeleton.sampleTimestampText,
+                    place: CatchSkeleton.sampleLocationText,
+                    price: CatchSkeleton.sampleTimestampText,
+                  ),
+              ],
+            ),
+          ),
         if (state.status == ExploreStatus.launching)
           CatchEmptyState(
             icon: CatchIcons.city,
             title: l10n.exploreLaunchingTitle(city: state.city.label),
             message: l10n.exploreLaunchingMessage(city: state.city.label),
             actions: [
-              if (onChangeCity != null)
+              if (body.onChangeCity != null)
                 CatchButton(
                   label: l10n.exploreChangeCity,
                   variant: CatchButtonVariant.secondary,
-                  onPressed: onChangeCity,
+                  onPressed: body.onChangeCity,
                 ),
             ],
           ),
@@ -147,7 +248,7 @@ class ExploreBody extends StatelessWidget {
                   label: l10n.exploreExploreScreenLabelClearSearchAndFilters,
                   variant: CatchButtonVariant.secondary,
                   onPressed: () {
-                    onQueryChanged('');
+                    body.onQueryChanged('');
                     filterActions.onClearFilters();
                   },
                 )
@@ -155,13 +256,13 @@ class ExploreBody extends StatelessWidget {
                 CatchButton(
                   label: l10n.exploreClearSearch,
                   variant: CatchButtonVariant.secondary,
-                  onPressed: () => onQueryChanged(''),
+                  onPressed: () => body.onQueryChanged(''),
                 )
               else if (state.format != null)
                 CatchButton(
                   label: l10n.exploreShowEveryFormat,
                   variant: CatchButtonVariant.secondary,
-                  onPressed: () => onFormatSelected(null),
+                  onPressed: () => body.onFormatSelected(null),
                 ),
               if (!state.searching && state.sheetFilterCount > 0)
                 CatchButton(
@@ -173,14 +274,7 @@ class ExploreBody extends StatelessWidget {
             ],
           ),
         if (state.status == ExploreStatus.content) ...[
-          if (expanded && state.people.isNotEmpty)
-            _ExplorePeople(
-              people: state.people,
-              columns: 2,
-              onOpenEvent: onOpenPersonEvent,
-              onOpenPerson: onOpenPerson,
-              onSeen: onPersonSeen,
-            ),
+          if (expanded && state.people.isNotEmpty) people,
           if (expanded)
             CatchSection(
               title: windowTitle,
@@ -188,15 +282,18 @@ class ExploreBody extends StatelessWidget {
               empty: windowEmpty,
               children: [
                 if (state.entries.isNotEmpty)
-                  _ExploreEventGrid(
+                  CatchRail(
                     label: windowTitle,
+                    wrap: CatchRailMode.always,
+                    itemWidth: CatchLayout.recommendationRailItemMinWidth,
                     children: [
                       for (final entry in state.entries)
                         ExploreEventCard(
                           key: ValueKey<String>('explore-event-${entry.id}'),
                           entry: entry,
-                          now: now,
-                          onTap: () => onOpenEntry(entry),
+                          now: body.now,
+                          variant: CatchEventCardVariant.compact,
+                          onTap: () => body.onOpenEntry(entry),
                         ),
                     ],
                   ),
@@ -214,41 +311,39 @@ class ExploreBody extends StatelessWidget {
                           : l10n.exploreTonightEmptyFormat)
                     : windowEmpty,
                 children: [
-                  // Tonight leads with full-width covers; later days pack
-                  // compact cards into a grid.
+                  // Tonight leads with full-width covers.
                   if (section.kind == ExploreSectionKind.tonight)
                     for (final entry in section.entries)
                       ExploreEventCard(
                         key: ValueKey<String>('explore-event-${entry.id}'),
                         entry: entry,
-                        now: now,
+                        now: body.now,
                         variant: CatchEventCardVariant.cover,
-                        onTap: () => onOpenEntry(entry),
+                        onTap: () => body.onOpenEntry(entry),
                       )
+                  // Later days are compact cards that scroll sideways on a
+                  // phone and wrap into rows on a wider window, in time order.
                   else if (section.entries.isNotEmpty)
-                    _ExploreEventGrid(
+                    CatchRail(
                       label: _sectionTitle(l10n, section.kind, windowTitle),
+                      wrap: compact
+                          ? CatchRailMode.never
+                          : CatchRailMode.always,
+                      itemWidth: CatchLayout.recommendationRailItemMinWidth,
                       children: [
                         for (final entry in section.entries)
                           ExploreEventCard(
                             key: ValueKey<String>('explore-event-${entry.id}'),
                             entry: entry,
-                            now: now,
+                            now: body.now,
                             variant: CatchEventCardVariant.compact,
-                            onTap: () => onOpenEntry(entry),
+                            onTap: () => body.onOpenEntry(entry),
                           ),
                       ],
                     ),
                 ],
               ),
-              if (index == 0 && state.people.isNotEmpty)
-                _ExplorePeople(
-                  people: state.people,
-                  columns: null,
-                  onOpenEvent: onOpenPersonEvent,
-                  onOpenPerson: onOpenPerson,
-                  onSeen: onPersonSeen,
-                ),
+              if (index == 0 && state.people.isNotEmpty) people,
             ],
           if (state.hasMore)
             CatchButton(
@@ -259,13 +354,65 @@ class ExploreBody extends StatelessWidget {
                   ? CatchButtonStatus.loading
                   : CatchButtonStatus.idle,
               fullWidth: !expanded,
-              onPressed: state.isLoadingMore ? null : onLoadMore,
+              onPressed: state.isLoadingMore ? null : body.onLoadMore,
             ),
-          if (state.organizers.isNotEmpty)
-            _ExploreOrganizers(
-              organizers: state.organizers,
-              onOpen: onOpenOrganizer,
-              onFollow: onFollow,
+          // Organisers near the viewer: a short list with a link under it
+          // that shows the rest in place.
+          if (organizers.isNotEmpty)
+            CatchStack(
+              gap: CatchStackGap.g8,
+              align: CatchStackAlign.start,
+              children: [
+                CatchSection(
+                  key: const ValueKey<String>('explore-organizers'),
+                  title: l10n.exploreOrganizersTitle,
+                  columns: 2,
+                  children: [
+                    for (final entry in shownOrganizers)
+                      CatchIndexRow(
+                        key: ValueKey<String>(
+                          'explore-organizer-${entry.organizer.id}',
+                        ),
+                        title: entry.organizer.name,
+                        subtitle: _joined([
+                          ..._organizerTags(entry.organizer),
+                          entry.organizer.area,
+                        ]),
+                        leading: CatchAvatar.system(
+                          size: CatchAvatarSize.md,
+                          name: entry.organizer.name,
+                          imageUrl: entry.organizer.logoPhotoUrl,
+                        ),
+                        action: switch (entry.follow) {
+                          ExploreOrganizerMembershipActionState.hidden => null,
+                          ExploreOrganizerMembershipActionState.signInGate ||
+                          ExploreOrganizerMembershipActionState.follow =>
+                            CatchIndexRowAction(
+                              label: l10n.exploreFollow,
+                              onPressed: () => body.onFollow(entry),
+                            ),
+                          ExploreOrganizerMembershipActionState.following =>
+                            CatchIndexRowAction(
+                              label: l10n.exploreFollowing,
+                              onPressed: () => body.onFollow(entry),
+                            ),
+                        },
+                        onTap: () => body.onOpenOrganizer(entry),
+                      ),
+                  ],
+                ),
+                // The see-all link sits under the rows it extends.
+                if (organizers.length > exploreOrganizerPreviewCount)
+                  CatchButton.text(
+                    label: _allOrganizers
+                        ? l10n.exploreOrganizersShowFewer
+                        : l10n.exploreOrganizersShowAll(
+                            count: organizers.length,
+                          ),
+                    onPressed: () =>
+                        setState(() => _allOrganizers = !_allOrganizers),
+                  ),
+              ],
             ),
         ],
       ],
@@ -283,38 +430,6 @@ String _sectionTitle(
   ExploreSectionKind.comingUp => l10n.exploreSectionComingUp,
   ExploreSectionKind.window => windowTitle,
 };
-
-/// Event cards in rows: two across on a phone, three on wider windows, one
-/// with large text, each card taking an equal share of the width.
-class _ExploreEventGrid extends StatelessWidget {
-  const _ExploreEventGrid({required this.label, required this.children});
-
-  final String label;
-  final List<Widget> children;
-
-  @override
-  Widget build(BuildContext context) {
-    // Large text needs the whole width for a card's title.
-    final largeText = MediaQuery.textScalerOf(context).scale(1) > 1.3;
-    final columns = largeText
-        ? 1
-        : CatchRootScope.sizeClassOf(context) == CatchWindowSize.compact
-        ? 2
-        : 3;
-    return LayoutBuilder(
-      builder: (context, constraints) => CatchRail(
-        label: label,
-        wrap: CatchRailMode.always,
-        // CatchRail spaces sized items by s3.
-        // Floored so rounding never pushes the last card to the next row.
-        itemWidth:
-            ((constraints.maxWidth - CatchSpacing.s3 * (columns - 1)) / columns)
-                .floorToDouble(),
-        children: children,
-      ),
-    );
-  }
-}
 
 /// The Filters sheet's choices as the applied-filter chips and the empty
 /// state's clear action use them.
@@ -338,106 +453,6 @@ class ExploreFilterActions {
   final ValueChanged<String> onToggleActivityTag;
   final ValueChanged<String> onToggleArea;
   final VoidCallback onClearFilters;
-}
-
-/// Cross Paths people beside the events they are going to.
-class _ExplorePeople extends StatelessWidget {
-  const _ExplorePeople({
-    required this.people,
-    required this.columns,
-    required this.onOpenEvent,
-    required this.onOpenPerson,
-    required this.onSeen,
-  });
-
-  final List<ExploreCrossPathsEntry> people;
-
-  /// Two on a wide window; null stacks them.
-  final int? columns;
-  final ValueChanged<ExploreCrossPathsEntry>? onOpenEvent;
-  final ValueChanged<ExploreCrossPathsEntry>? onOpenPerson;
-  final ValueChanged<ExploreCrossPathsEntry>? onSeen;
-
-  @override
-  Widget build(BuildContext context) => CatchSection(
-    key: const ValueKey<String>('explore-people'),
-    dividers: CatchSectionPlacement.none,
-    columns: columns,
-    children: [
-      for (final person in people)
-        CrossPathsExploreCard(
-          key: ValueKey<String>(
-            'explore-person-${person.suggestion.suggestionToken}',
-          ),
-          suggestion: person.suggestion,
-          event: person.item.event,
-          onProfileSelected: onOpenPerson == null
-              ? null
-              : () => onOpenPerson!(person),
-          onEventSelected: onOpenEvent == null
-              ? null
-              : () => onOpenEvent!(person),
-          onImpression: onSeen == null ? null : () => onSeen!(person),
-        ),
-    ],
-  );
-}
-
-/// Organisers near the viewer: a short list with a link under it that shows
-/// the rest in place.
-class _ExploreOrganizers extends StatefulWidget {
-  const _ExploreOrganizers({
-    required this.organizers,
-    required this.onOpen,
-    required this.onFollow,
-  });
-
-  final List<ExploreOrganizerEntry> organizers;
-  final ValueChanged<ExploreOrganizerEntry> onOpen;
-  final ValueChanged<ExploreOrganizerEntry> onFollow;
-
-  @override
-  State<_ExploreOrganizers> createState() => _ExploreOrganizersState();
-}
-
-class _ExploreOrganizersState extends State<_ExploreOrganizers> {
-  bool _all = false;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final organizers = widget.organizers;
-    final shown = _all
-        ? organizers
-        : organizers.take(exploreOrganizerPreviewCount).toList();
-    return CatchStack(
-      gap: CatchStackGap.g8,
-      align: CatchStackAlign.start,
-      children: [
-        CatchSection(
-          key: const ValueKey<String>('explore-organizers'),
-          title: l10n.exploreOrganizersTitle,
-          columns: 2,
-          children: [
-            for (final entry in shown)
-              _OrganizerRow(
-                entry: entry,
-                onOpen: () => widget.onOpen(entry),
-                onFollow: () => widget.onFollow(entry),
-              ),
-          ],
-        ),
-        // The see-all link sits under the rows it extends.
-        if (organizers.length > exploreOrganizerPreviewCount)
-          CatchButton.text(
-            label: _all
-                ? l10n.exploreOrganizersShowFewer
-                : l10n.exploreOrganizersShowAll(count: organizers.length),
-            onPressed: () => setState(() => _all = !_all),
-          ),
-      ],
-    );
-  }
 }
 
 String _timeLabel(AppLocalizations l10n, ExploreTimeFilter filter) =>
@@ -466,108 +481,6 @@ const List<CatchFormat?> exploreFormatOptions = <CatchFormat?>[
   CatchFormat.courts,
   CatchFormat.nightsOut,
 ];
-
-/// One format chip; Everything is the null format.
-class _FormatChip extends StatelessWidget {
-  const _FormatChip({
-    required this.format,
-    required this.selected,
-    required this.onSelected,
-  });
-
-  final CatchFormat? format;
-  final bool selected;
-  final ValueChanged<CatchFormat?> onSelected;
-
-  @override
-  Widget build(BuildContext context) => CatchChip.choice(
-    key: ValueKey<String>('explore-format-${format?.name ?? 'all'}'),
-    label: exploreFormatLabel(context.l10n, format),
-    selected: selected,
-    mode: CatchChipMode.single,
-    dot: format,
-    colourWhenSelected: true,
-    onPressed: () => onSelected(format),
-  );
-}
-
-class _FormatRail extends StatelessWidget {
-  const _FormatRail({required this.format, required this.onFormatSelected});
-
-  final CatchFormat? format;
-  final ValueChanged<CatchFormat?> onFormatSelected;
-
-  @override
-  Widget build(BuildContext context) => CatchRail(
-    label: context.l10n.exploreFormatsLabel,
-    wrap: CatchRailMode.never,
-    children: [
-      for (final option in exploreFormatOptions)
-        _FormatChip(
-          format: option,
-          selected: format == option,
-          onSelected: onFormatSelected,
-        ),
-    ],
-  );
-}
-
-/// The format chips and, at the far end, the time chips: the desktop
-/// board's one filter row, wrapping when the window is narrow.
-class _ExpandedChips extends StatelessWidget {
-  const _ExpandedChips({
-    required this.format,
-    required this.timeFilter,
-    required this.onFormatSelected,
-    required this.onTimeSelected,
-  });
-
-  final CatchFormat? format;
-  final ExploreTimeFilter timeFilter;
-  final ValueChanged<CatchFormat?> onFormatSelected;
-  final ValueChanged<ExploreTimeFilter> onTimeSelected;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    return CatchStack(
-      direction: CatchStackDirection.row,
-      justify: CatchStackJustify.between,
-      align: CatchStackAlign.center,
-      gap: CatchStackGap.g16,
-      wrap: true,
-      children: [
-        CatchStack(
-          direction: CatchStackDirection.row,
-          gap: CatchStackGap.g8,
-          wrap: true,
-          children: [
-            for (final option in exploreFormatOptions)
-              _FormatChip(
-                format: option,
-                selected: format == option,
-                onSelected: onFormatSelected,
-              ),
-          ],
-        ),
-        CatchStack(
-          direction: CatchStackDirection.row,
-          gap: CatchStackGap.g8,
-          children: [
-            for (final filter in ExploreTimeFilter.values)
-              CatchChip.choice(
-                key: ValueKey<String>('explore-time-${filter.name}'),
-                label: _timeLabel(l10n, filter),
-                selected: timeFilter == filter,
-                mode: CatchChipMode.single,
-                onPressed: () => onTimeSelected(filter),
-              ),
-          ],
-        ),
-      ],
-    );
-  }
-}
 
 /// One feed entry as an event card. Catch events lead with their photo, or
 /// the title on the format colour, then the organiser and place and the
@@ -694,72 +607,4 @@ List<String> _organizerTags(Organizer organizer) {
       .where((tag) => tag.isNotEmpty && !places.contains(tag.toLowerCase()))
       .take(2)
       .toList(growable: false);
-}
-
-class _OrganizerRow extends StatelessWidget {
-  const _OrganizerRow({
-    required this.entry,
-    required this.onOpen,
-    required this.onFollow,
-  });
-
-  final ExploreOrganizerEntry entry;
-  final VoidCallback onOpen;
-  final VoidCallback onFollow;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final organizer = entry.organizer;
-    return CatchIndexRow(
-      key: ValueKey<String>('explore-organizer-${organizer.id}'),
-      title: organizer.name,
-      subtitle: _joined([..._organizerTags(organizer), organizer.area]),
-      leading: CatchAvatar.system(
-        size: CatchAvatarSize.md,
-        name: organizer.name,
-        imageUrl: organizer.logoPhotoUrl,
-      ),
-      action: switch (entry.follow) {
-        ExploreOrganizerMembershipActionState.hidden => null,
-        ExploreOrganizerMembershipActionState.signInGate ||
-        ExploreOrganizerMembershipActionState.follow => CatchIndexRowAction(
-          label: l10n.exploreFollow,
-          onPressed: onFollow,
-        ),
-        ExploreOrganizerMembershipActionState.following => CatchIndexRowAction(
-          label: l10n.exploreFollowing,
-          onPressed: onFollow,
-        ),
-      },
-      onTap: onOpen,
-    );
-  }
-}
-
-class _ExploreLoading extends StatelessWidget {
-  const _ExploreLoading();
-
-  @override
-  Widget build(BuildContext context) {
-    const sample = CatchSkeleton.sampleRecordTitle;
-    return CatchSkeleton.content(
-      child: CatchSection(
-        title: CatchSkeleton.sampleDateText,
-        dividers: CatchSectionPlacement.none,
-        columns: 2,
-        children: [
-          for (final format in [CatchFormat.games, CatchFormat.run])
-            CatchEventCard(
-              variant: CatchEventCardVariant.compact,
-              title: sample,
-              format: format,
-              when: CatchSkeleton.sampleTimestampText,
-              place: CatchSkeleton.sampleLocationText,
-              price: CatchSkeleton.sampleTimestampText,
-            ),
-        ],
-      ),
-    );
-  }
 }

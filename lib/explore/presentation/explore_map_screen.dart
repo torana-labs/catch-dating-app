@@ -126,27 +126,101 @@ class _ExploreMapScreenState extends ConsumerState<ExploreMapScreen> {
 
     final selectedItem = _selectedItem(feed);
     final selectedExternal = _selectedExternal(feed);
-    final Widget? sheet = selectedItem != null
-        ? _EventSheet(
-            key: ValueKey<String>('explore-map-sheet-${selectedItem.event.id}'),
-            item: selectedItem,
-            onOpen: () => _openEvent(selectedItem.event),
-            onDirections: () => unawaited(
-              ref
-                  .read(externalLinkControllerProvider)
-                  .openExternal(directionsUriForEvent(selectedItem.event)),
+    // The picked Catch event: its date, title, organiser and place, the
+    // time, price and places left, then the way to its page and directions.
+    // An event hosted elsewhere names its source and links out.
+    final Widget? sheet;
+    if (selectedItem != null) {
+      final event = selectedItem.event;
+      final start = event.localStartTime;
+      final spots = event.capacityLimit > 0 ? event.spotsRemaining : null;
+      sheet = CatchSheet.contained(
+        key: ValueKey<String>('explore-map-sheet-${event.id}'),
+        scrim: false,
+        footer: CatchStack(
+          direction: CatchStackDirection.row,
+          gap: CatchStackGap.g8,
+          equal: true,
+          children: [
+            CatchButton(
+              key: const ValueKey<String>('explore-map-open'),
+              label: l10n.exploreMapSeeEvent,
+              fullWidth: true,
+              onPressed: () => _openEvent(event),
             ),
-          )
-        : selectedExternal != null
-        ? _ExternalSheet(
-            key: ValueKey<String>(
-              'explore-map-sheet-external-${selectedExternal.event.id}',
+            CatchButton(
+              key: const ValueKey<String>('explore-map-directions'),
+              label: l10n.exploreMapDirections,
+              variant: CatchButtonVariant.secondary,
+              leading: CatchIcon(CatchIcons.directions, size: CatchIconSize.xs),
+              fullWidth: true,
+              onPressed: () => unawaited(
+                ref
+                    .read(externalLinkControllerProvider)
+                    .openExternal(directionsUriForEvent(event)),
+              ),
             ),
-            event: selectedExternal.event,
-            now: now,
-            onOpen: () => _openExternal(selectedExternal.event),
-          )
-        : null;
+          ],
+        ),
+        child: CatchIndexRow(
+          title: event.title,
+          titleMaxLines: 2,
+          subtitle: [
+            selectedItem.organizer.name,
+            event.locationName,
+          ].where((part) => part.trim().isNotEmpty).join(' · '),
+          meta: [
+            EventFormatters.time(start),
+            eventPriceLabel(
+              l10n,
+              event,
+              quotedPriceInPaise: selectedItem.availability?.quotedPriceInPaise,
+            ),
+            if (spots != null && spots > 0)
+              l10n.exploreMapPlacesLeft(count: spots),
+          ].join(' · '),
+          date: CatchIndexRowDate(
+            day: EventFormatters.shortWeekday(start),
+            date: '${start.day}',
+            format: catchFormatForActivity(event.activityKind),
+          ),
+          onTap: () => _openEvent(event),
+        ),
+      );
+    } else if (selectedExternal != null) {
+      final event = selectedExternal.event;
+      final start = event.startTime;
+      sheet = CatchSheet.contained(
+        key: ValueKey<String>('explore-map-sheet-external-${event.id}'),
+        scrim: false,
+        footer: CatchButton(
+          key: const ValueKey<String>('explore-map-open'),
+          label: l10n.exploreMapOpenSource(platform: event.platformLabel),
+          leading: CatchIcon(CatchIcons.openExternal, size: CatchIconSize.xs),
+          fullWidth: true,
+          onPressed: event.primaryExternalUri == null
+              ? null
+              : () => _openExternal(event),
+        ),
+        child: CatchIndexRow(
+          title: event.title,
+          titleMaxLines: 2,
+          subtitle: l10n.exploreExternalSource(platform: event.platformLabel),
+          meta: [
+            exploreWhenLabel(l10n, start, now),
+            externalEventPriceLabel(l10n, event),
+          ].join(' · '),
+          date: CatchIndexRowDate(
+            day: EventFormatters.shortWeekday(start),
+            date: '${start.day}',
+            format: catchFormatForActivity(event.activityKind),
+          ),
+          onTap: null,
+        ),
+      );
+    } else {
+      sheet = null;
+    }
 
     void backToList() {
       catchTransitionHaptic();
@@ -366,122 +440,6 @@ class _ExploreMapScreenState extends ConsumerState<ExploreMapScreen> {
     final uri = event.primaryExternalUri;
     if (uri == null) return;
     unawaited(ref.read(externalLinkControllerProvider).openExternal(uri));
-  }
-}
-
-/// The picked Catch event: its date, title, organiser and place, the time,
-/// price and places left, then the way to its page and directions.
-class _EventSheet extends StatelessWidget {
-  const _EventSheet({
-    super.key,
-    required this.item,
-    required this.onOpen,
-    required this.onDirections,
-  });
-
-  final ExploreEventItem item;
-  final VoidCallback onOpen;
-  final VoidCallback onDirections;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final event = item.event;
-    final start = event.localStartTime;
-    final spots = event.capacityLimit > 0 ? event.spotsRemaining : null;
-    return CatchSheet.contained(
-      scrim: false,
-      footer: CatchStack(
-        direction: CatchStackDirection.row,
-        gap: CatchStackGap.g8,
-        equal: true,
-        children: [
-          CatchButton(
-            key: const ValueKey<String>('explore-map-open'),
-            label: l10n.exploreMapSeeEvent,
-            fullWidth: true,
-            onPressed: onOpen,
-          ),
-          CatchButton(
-            key: const ValueKey<String>('explore-map-directions'),
-            label: l10n.exploreMapDirections,
-            variant: CatchButtonVariant.secondary,
-            leading: CatchIcon(CatchIcons.directions, size: CatchIconSize.xs),
-            fullWidth: true,
-            onPressed: onDirections,
-          ),
-        ],
-      ),
-      child: CatchIndexRow(
-        title: event.title,
-        titleMaxLines: 2,
-        subtitle: [
-          item.organizer.name,
-          event.locationName,
-        ].where((part) => part.trim().isNotEmpty).join(' · '),
-        meta: [
-          EventFormatters.time(start),
-          eventPriceLabel(
-            l10n,
-            event,
-            quotedPriceInPaise: item.availability?.quotedPriceInPaise,
-          ),
-          if (spots != null && spots > 0)
-            l10n.exploreMapPlacesLeft(count: spots),
-        ].join(' · '),
-        date: CatchIndexRowDate(
-          day: EventFormatters.shortWeekday(start),
-          date: '${start.day}',
-          format: catchFormatForActivity(event.activityKind),
-        ),
-        onTap: onOpen,
-      ),
-    );
-  }
-}
-
-/// The picked event hosted elsewhere: its source and a link out.
-class _ExternalSheet extends StatelessWidget {
-  const _ExternalSheet({
-    super.key,
-    required this.event,
-    required this.now,
-    required this.onOpen,
-  });
-
-  final ExternalEvent event;
-  final DateTime now;
-  final VoidCallback onOpen;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final start = event.startTime;
-    return CatchSheet.contained(
-      scrim: false,
-      footer: CatchButton(
-        key: const ValueKey<String>('explore-map-open'),
-        label: l10n.exploreMapOpenSource(platform: event.platformLabel),
-        leading: CatchIcon(CatchIcons.openExternal, size: CatchIconSize.xs),
-        fullWidth: true,
-        onPressed: event.primaryExternalUri == null ? null : onOpen,
-      ),
-      child: CatchIndexRow(
-        title: event.title,
-        titleMaxLines: 2,
-        subtitle: l10n.exploreExternalSource(platform: event.platformLabel),
-        meta: [
-          exploreWhenLabel(l10n, start, now),
-          externalEventPriceLabel(l10n, event),
-        ].join(' · '),
-        date: CatchIndexRowDate(
-          day: EventFormatters.shortWeekday(start),
-          date: '${start.day}',
-          format: catchFormatForActivity(event.activityKind),
-        ),
-        onTap: null,
-      ),
-    );
   }
 }
 

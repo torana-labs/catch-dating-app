@@ -10,7 +10,7 @@ int _findings(String path, String source) => providerFreeFindings(
 ).where((f) => f.code == ArchitectureCodes.providerFreeBoundary).length;
 
 void main() {
-  const marked = 'lib/explore/presentation/widgets/explore_body.dart';
+  const marked = 'lib/sample/presentation/widgets/sample_body.dart';
   const marker = '// architecture: provider-free\n';
 
   test('only state files, parts and marked files make the promise', () {
@@ -59,8 +59,8 @@ void main() {
       'apps/host/lib/today/today_screen.dart',
       'apps/host/lib/today/today_view_model.dart',
       'lib/pages/welcome/welcome_flow.dart',
-      'lib/explore/presentation/widgets/explore_body.dart',
-      'lib/explore/presentation/widgets/explore_row.dart',
+      'lib/sample/presentation/widgets/sample_body.dart',
+      'lib/sample/presentation/widgets/sample_row.dart',
       'lib/kernel/widgets/row.dart',
     ]) {
       expect(_findings(path, riverpod), 0, reason: path);

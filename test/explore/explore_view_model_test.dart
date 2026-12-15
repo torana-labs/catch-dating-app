@@ -297,8 +297,8 @@ void main() {
     });
 
     test('ExploreState follows organisers only with a format they list', () {
-      final runClub = buildOrganizer(id: 'run-club');
-      final quizClub = buildOrganizer(id: 'quiz-club');
+      final runOrganizer = buildOrganizer(id: 'run-club');
+      final quizOrganizer = buildOrganizer(id: 'quiz-club');
       final state = ExploreState.from(
         city: _city('mumbai'),
         filters: const ExploreFilterSelection(format: CatchFormat.run),
@@ -308,7 +308,7 @@ void main() {
             items: [
               _exploreItem(
                 id: 'run',
-                organizer: runClub,
+                organizer: runOrganizer,
                 startTime: DateTime(2026, 7, 2, 7),
               ),
             ],
@@ -317,7 +317,7 @@ void main() {
         organizers: CatchAsyncState.data(
           ExploreViewModel(
             joinedOrganizers: const [],
-            allOrganizers: [runClub, quizClub],
+            allOrganizers: [runOrganizer, quizOrganizer],
           ),
         ),
         now: DateTime(2026, 7, 1, 12),
