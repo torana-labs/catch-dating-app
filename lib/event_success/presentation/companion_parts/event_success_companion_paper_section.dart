@@ -1,5 +1,7 @@
 part of '../event_success_companion_screen.dart';
 
+/// The companion before the room opens: the guest's ticket as the one
+/// spotlight, what to expect below it, and check-in in the dock once it opens.
 class CompanionPaperScaffold extends StatelessWidget {
   const CompanionPaperScaffold({
     super.key,
@@ -22,11 +24,16 @@ class CompanionPaperScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = CatchTokens.of(context);
-    return CatchScaffold.workspace(
+    return CompanionScaffold(
       key: const ValueKey('eventSuccessCompanionPaper'),
-      backgroundColor: t.bg,
-      footer: showSelfCheckIn
+      format: catchFormatForActivity(event.activityKind),
+      title: event.title,
+      kicker: context.l10n
+          .eventSuccessEventSuccessCompanionSharedTextTitleLocationname29e462(
+            title: plan.playbook.title,
+            locationName: event.locationName,
+          ),
+      dock: showSelfCheckIn
           ? CatchDock.custom(
               child: CompanionSelfCheckInSection(
                 event: event,
@@ -35,39 +42,31 @@ class CompanionPaperScaffold extends StatelessWidget {
               ),
             )
           : null,
-      body: SafeArea(
-        child: CatchScrollView(
-          scrollViewKey: EventSuccessCompanionKeys.scrollView,
-          maxContentWidth: CatchLayout.maxContentWidth,
-          padding: CatchInsets.pageBody.copyWith(
-            top: CatchSpacing.s2,
-            bottom: CatchSpacing.s8,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              CompanionPaperNavigationRow(plan: plan),
-              gapH20,
-              CompanionPaperTicket(event: event, plan: plan),
-              gapH24,
-              CompanionExpectationSection(
-                event: event,
-                plan: plan,
-                showSelfCheckIn: showSelfCheckIn,
-                eventEnded: eventEnded,
-              ),
-              if (!showSelfCheckIn) ...[
-                gapH16,
-                CompanionPrivacySection(text: presentation.privacyLine),
-              ],
-            ],
-          ),
+      body: CatchScrollView(
+        scrollViewKey: EventSuccessCompanionKeys.scrollView,
+        child: CatchPageBody.screen(
+          variant: CatchPageBodyVariant.fixed,
+          lane: CatchPageBodySize.reading,
+          children: [
+            CompanionPaperNavigationRow(plan: plan),
+            CompanionPaperTicket(event: event, plan: plan),
+            CompanionExpectationSection(
+              event: event,
+              plan: plan,
+              showSelfCheckIn: showSelfCheckIn,
+              eventEnded: eventEnded,
+            ),
+            if (!showSelfCheckIn)
+              CompanionPrivacySection(text: presentation.privacyLine),
+          ],
         ),
       ),
     );
   }
 }
 
+/// Where the evening stands: the companion's name, the step count and the
+/// run of show as a segmented meter.
 class CompanionPaperNavigationRow extends StatelessWidget {
   const CompanionPaperNavigationRow({super.key, required this.plan});
 
@@ -75,56 +74,40 @@ class CompanionPaperNavigationRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = CatchTokens.of(context);
-    final canPop = _companionCanPop(context);
     final totalSteps = math.max(1, plan.playbook.runOfShow.length);
     final activeStep = (plan.activeStepIndex + 1).clamp(1, totalSteps);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+    final stepLabel = context.l10n
+        .eventSuccessEventSuccessCompanionSharedTextPadleftTotalsteps(
+          padLeft: activeStep.toString().padLeft(2, '0'),
+          totalSteps: totalSteps,
+        );
+    return CatchStack(
+      gap: CatchStackGap.g8,
       children: [
-        Row(
+        CatchStack(
+          direction: CatchStackDirection.row,
+          justify: CatchStackJustify.between,
           children: [
-            Tooltip(
-              message: MaterialLocalizations.of(context).backButtonTooltip,
-              child: CatchIconAction(
-                backgroundColor: Colors.transparent,
-                onPressed: canPop ? () => _popCompanion(context) : null,
-                child: Icon(
-                  CatchIcons.back,
-                  size: CatchIconSize.md,
-                  color: canPop ? t.ink3 : t.line2,
-                ),
-              ),
+            CatchText(
+              context
+                  .l10n
+                  .eventSuccessEventSuccessCompanionSharedTextEventCompanion,
+              variant: CatchTextVariant.labelKicker,
+              tone: CatchTextTone.secondary,
             ),
-            gapW8,
-            Expanded(
-              child: CatchLegacyText(
-                context
-                    .l10n
-                    .eventSuccessEventSuccessCompanionSharedTextEventCompanion,
-                variant: CatchLegacyTextVariant.bodyLead,
-                color: CatchTokens.of(context).ink,
-                textAlign: TextAlign.center,
-              ),
-            ),
-            gapW8,
-            SizedBox(
-              width: CatchLayout.eventSuccessStageNavExtent,
-              child: CatchLegacyText(
-                context.l10n
-                    .eventSuccessEventSuccessCompanionSharedTextPadleftTotalsteps(
-                      padLeft: activeStep.toString().padLeft(2, '0'),
-                      totalSteps: totalSteps,
-                    ),
-                textAlign: TextAlign.end,
-                variant: CatchLegacyTextVariant.statusLabel,
-                color: t.ink2,
-              ),
+            CatchText(
+              stepLabel,
+              variant: CatchTextVariant.labelKicker,
+              tone: CatchTextTone.secondary,
+              numeric: true,
             ),
           ],
         ),
-        gapH18,
-        CompanionPaperProgressIndicator(active: activeStep, total: totalSteps),
+        CompanionPaperProgressIndicator(
+          active: activeStep,
+          total: totalSteps,
+          label: stepLabel,
+        ),
       ],
     );
   }
@@ -135,35 +118,28 @@ class CompanionPaperProgressIndicator extends StatelessWidget {
     super.key,
     required this.active,
     required this.total,
+    this.label = '',
   });
 
   final int active;
   final int total;
+  final String label;
 
   @override
   Widget build(BuildContext context) {
-    final t = CatchTokens.of(context);
     final count = total.clamp(1, 13);
-    return Row(
-      children: [
-        for (var index = 0; index < count; index++) ...[
-          Expanded(
-            child: CatchLegacySurface(
-              backgroundColor: index < active ? t.primary : t.line2,
-              radius: CatchRadius.pill,
-              height: CatchSpacing.micro3,
-              padding: EdgeInsets.zero,
-              duration: Duration.zero,
-              child: const SizedBox.expand(),
-            ),
-          ),
-          if (index != count - 1) gapW4,
-        ],
-      ],
+    return CatchMeter(
+      value: active.clamp(0, count),
+      max: count,
+      label: label,
+      variant: CatchMeterVariant.segments,
+      color: CatchMeterColor.format,
     );
   }
 }
 
+/// The guest's ticket: the event in its colour, the facts, the admit-one
+/// code and, once the server signs it, the code to show at the door.
 class CompanionPaperTicket extends StatelessWidget {
   const CompanionPaperTicket({
     super.key,
@@ -176,197 +152,71 @@ class CompanionPaperTicket extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = CatchTokens.of(context);
-    final activitySwatch = ActivityPalette.of(
-      context,
-    ).forKind(event.activityKind);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        CatchLegacyText(
-          context
-              .l10n
-              .eventSuccessEventSuccessCompanionSharedTextYourTicketToday,
-          variant: CatchLegacyTextVariant.sectionTitle,
-          color: t.ink2,
-        ),
-        gapH12,
-        CatchLegacySurface(
-          padding: EdgeInsets.zero,
-          radius: CatchRadius.md,
-          backgroundColor: t.surface,
-          borderRole: CatchBorderRole.separator,
-          boxShadow: CatchElevation.card,
-          child: CatchLegacySurface(
-            duration: Duration.zero,
-            tone: CatchSurfaceTone.transparent,
-            radius: CatchRadius.md,
-            clipBehavior: Clip.antiAlias,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                CompanionPaperTicketHeader(
-                  event: event,
-                  plan: plan,
-                  swatch: activitySwatch,
-                ),
-                Padding(
-                  padding: CatchInsets.contentDense,
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: CompanionPaperTicketRow(
-                          label: context
-                              .l10n
-                              .eventSuccessEventSuccessCompanionSharedLabelWhen,
-                          value: _paperTicketTime(event),
-                        ),
-                      ),
-                      gapW12,
-                      Expanded(
-                        child: CompanionPaperTicketRow(
-                          label: context
-                              .l10n
-                              .eventSuccessEventSuccessCompanionSharedLabelWhere,
-                          value: event.locationName,
-                        ),
-                      ),
-                      gapW12,
-                      Expanded(
-                        child: CompanionPaperTicketRow(
-                          label: context
-                              .l10n
-                              .eventSuccessEventSuccessCompanionSharedLabelEntry,
-                          value: event.isFree
-                              ? context
-                                    .l10n
-                                    .eventSuccessEventSuccessCompanionSharedVisiblecopyFree
-                              : EventFormatters.priceInPaise(
-                                  event.priceInPaise,
-                                  currencyCode: event.currency,
-                                ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const CompanionPaperTicketDivider(),
-                Padding(
-                  padding: CatchInsets.contentBlock,
-                  child: Row(
-                    children: [
-                      Expanded(child: CompanionPaperTicketText(event: event)),
-                      gapW16,
-                      const CompanionPaperTicketImage(),
-                    ],
-                  ),
-                ),
-                // The guest's own ticket for the door, once the server signs
-                // it; nothing when they hold no place or codes are off.
-                Consumer(
-                  builder: (context, ref, _) {
-                    final ticket = ref
-                        .watch(eventTicketCodeProvider(event.id))
-                        .value;
-                    return ticket == null
-                        ? const SizedBox.shrink()
-                        : Padding(
-                            padding: CatchInsets.contentDense,
-                            child: CatchStack(
-                              children: [
-                                Center(
-                                  child: QrImageView(
-                                    key: const ValueKey<String>(
-                                      'event-ticket-code-qr',
-                                    ),
-                                    data: ticket.encode(),
-                                    size: CatchLayout.eventSuccessVenueQrExtent,
-                                    backgroundColor: CatchTokens.editorialWhite,
-                                    semanticsLabel:
-                                        context.l10n.eventTicketCodeQrLabel,
-                                  ),
-                                ),
-                                CatchText(
-                                  context.l10n.eventTicketCodeHint,
-                                  tone: CatchTextTone.secondary,
-                                  align: TextAlign.center,
-                                ),
-                              ],
-                            ),
-                          );
-                  },
-                ),
-              ],
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class CompanionPaperTicketHeader extends StatelessWidget {
-  const CompanionPaperTicketHeader({
-    super.key,
-    required this.event,
-    required this.plan,
-    required this.swatch,
-  });
-
-  final Event event;
-  final EventSuccessPlan plan;
-  final ActivitySwatch swatch;
-
-  @override
-  Widget build(BuildContext context) {
-    final foreground = CatchTokens.editorialWhite;
-    return CatchLegacySurface(
-      radius: CatchRadius.none,
-      backgroundColor: swatch.deep,
-      child: Stack(
+    final l10n = context.l10n;
+    return CatchSurface(
+      block: CatchSurfaceBlock.spotlight,
+      color: _companionSpotlightColor(event),
+      child: CatchStack(
+        gap: CatchStackGap.g16,
         children: [
-          Positioned.fill(
-            // ignore: catch_ui_lints/catch_no_raw_surface_shell -- D18 drawing debt until this moves onto a library component (CAT-227)
-            child: CustomPaint(
-              painter: _CompanionPaperTicketHeaderPainter(
-                lineColor: swatch.accent.withValues(
-                  alpha: CatchOpacity.eventSuccessPaperLine,
-                ),
-                markColor: foreground.withValues(
-                  alpha: CatchOpacity.eventSuccessPaperMark,
-                ),
+          CompanionPaperTicketHeader(event: event, plan: plan),
+          CatchStack(
+            direction: CatchStackDirection.row,
+            equal: true,
+            children: [
+              CompanionPaperTicketRow(
+                label: l10n.eventSuccessEventSuccessCompanionSharedLabelWhen,
+                value: _paperTicketTime(event),
               ),
-            ),
+              CompanionPaperTicketRow(
+                label: l10n.eventSuccessEventSuccessCompanionSharedLabelWhere,
+                value: event.locationName,
+              ),
+              CompanionPaperTicketRow(
+                label: l10n.eventSuccessEventSuccessCompanionSharedLabelEntry,
+                value: event.isFree
+                    ? l10n.eventSuccessEventSuccessCompanionSharedVisiblecopyFree
+                    : EventFormatters.priceInPaise(
+                        event.priceInPaise,
+                        currencyCode: event.currency,
+                      ),
+              ),
+            ],
           ),
-          Padding(
-            padding: CatchInsets.paperTicketHeader,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                CatchLegacyText(
-                  context.l10n
-                      .eventSuccessEventSuccessCompanionSharedTextTitleLocationname(
-                        title: plan.playbook.title,
-                        locationName: event.locationName,
-                      )
-                      .toUpperCase(),
-                  maxLines: 1,
-
-                  variant: CatchLegacyTextVariant.sectionTitle,
-                  color: foreground.withValues(
-                    alpha: CatchOpacity.eventSuccessProminent,
+          const CompanionPaperTicketDivider(),
+          CatchStack(
+            direction: CatchStackDirection.row,
+            gap: CatchStackGap.g16,
+            align: CatchStackAlign.center,
+            children: [
+              Expanded(child: CompanionPaperTicketText(event: event)),
+              const CompanionPaperTicketImage(),
+            ],
+          ),
+          // The guest's own ticket for the door, once the server signs it;
+          // nothing when they hold no place or codes are off.
+          Consumer(
+            builder: (context, ref, _) {
+              final ticket = ref.watch(eventTicketCodeProvider(event.id)).value;
+              if (ticket == null) return const SizedBox.shrink();
+              return CatchStack(
+                align: CatchStackAlign.center,
+                children: [
+                  QrImageView(
+                    key: const ValueKey<String>('event-ticket-code-qr'),
+                    data: ticket.encode(),
+                    size: CatchLayout.eventSuccessVenueQrExtent,
+                    backgroundColor: CatchTokens.editorialWhite,
+                    semanticsLabel: l10n.eventTicketCodeQrLabel,
                   ),
-                ),
-                gapH6,
-                CatchLegacyText(
-                  event.title,
-                  maxLines: 2,
-
-                  variant: CatchLegacyTextVariant.titleL,
-                  color: foreground,
-                ),
-              ],
-            ),
+                  CatchText(
+                    l10n.eventTicketCodeHint,
+                    variant: CatchTextVariant.bodySmall,
+                    align: TextAlign.center,
+                  ),
+                ],
+              );
+            },
           ),
         ],
       ),
@@ -374,6 +224,48 @@ class CompanionPaperTicketHeader extends StatelessWidget {
   }
 }
 
+/// The ticket's head: "Your ticket today", then the event.
+class CompanionPaperTicketHeader extends StatelessWidget {
+  const CompanionPaperTicketHeader({
+    super.key,
+    required this.event,
+    required this.plan,
+  });
+
+  final Event event;
+  final EventSuccessPlan plan;
+
+  @override
+  Widget build(BuildContext context) {
+    return CatchStack(
+      gap: CatchStackGap.g8,
+      children: [
+        CatchText(
+          context
+              .l10n
+              .eventSuccessEventSuccessCompanionSharedTextYourTicketToday,
+          variant: CatchTextVariant.labelKicker,
+        ),
+        CatchText(
+          event.title,
+          variant: CatchTextVariant.displayLg,
+          maxLines: 2,
+        ),
+        CatchText(
+          context.l10n
+              .eventSuccessEventSuccessCompanionSharedTextTitleLocationname(
+                title: plan.playbook.title,
+                locationName: event.locationName,
+              ),
+          variant: CatchTextVariant.bodySmall,
+          maxLines: 1,
+        ),
+      ],
+    );
+  }
+}
+
+/// One fact on the ticket: a kicker over its value.
 class CompanionPaperTicketRow extends StatelessWidget {
   const CompanionPaperTicketRow({
     super.key,
@@ -386,45 +278,25 @@ class CompanionPaperTicketRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = CatchTokens.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    return CatchStack(
+      gap: CatchStackGap.g4,
       children: [
-        CatchLegacyText(
-          label,
-          maxLines: 1,
-
-          variant: CatchLegacyTextVariant.sectionTitle,
-          color: t.ink3,
-        ),
-        gapH6,
-        CatchLegacyText(
-          value,
-          variant: CatchLegacyTextVariant.titleS,
-          color: CatchTokens.of(context).ink,
-          maxLines: 2,
-        ),
+        CatchText(label, variant: CatchTextVariant.labelKicker, maxLines: 1),
+        CatchText(value, variant: CatchTextVariant.titleRow, maxLines: 2),
       ],
     );
   }
 }
 
+/// The ticket's tear line.
 class CompanionPaperTicketDivider extends StatelessWidget {
   const CompanionPaperTicketDivider({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final t = CatchTokens.of(context);
-    return SizedBox(
-      height: CatchSpacing.s3,
-      // ignore: catch_ui_lints/catch_no_raw_surface_shell -- D18 drawing debt until this moves onto a library component (CAT-227)
-      child: CustomPaint(
-        painter: _CompanionPaperTicketDividerPainter(color: t.line2),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => const CatchTicketDivider();
 }
 
+/// Admit one: the guest's place in the room and the ticket's reference.
 class CompanionPaperTicketText extends StatelessWidget {
   const CompanionPaperTicketText({super.key, required this.event});
 
@@ -439,29 +311,23 @@ class CompanionPaperTicketText extends StatelessWidget {
           padLeft: booked.toString().padLeft(2, '0'),
           capacity: capacity,
         );
-    final value = _paperTicketCode(event);
-
-    return CompanionPaperTicketRow(label: label, value: value);
-  }
-}
-
-class CompanionPaperTicketImage extends StatelessWidget {
-  const CompanionPaperTicketImage({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final t = CatchTokens.of(context);
-    return SizedBox(
-      width: CatchLayout.eventSuccessPaperBarcodeWidth,
-      height: CatchLayout.eventSuccessPaperBarcodeHeight,
-      // ignore: catch_ui_lints/catch_no_raw_surface_shell -- D18 drawing debt until this moves onto a library component (CAT-227)
-      child: CustomPaint(
-        painter: _CompanionPaperTicketImagePainter(color: t.ink),
-      ),
+    return CompanionPaperTicketRow(
+      label: label,
+      value: _paperTicketCode(event),
     );
   }
 }
 
+/// The ticket's mark beside its reference.
+class CompanionPaperTicketImage extends StatelessWidget {
+  const CompanionPaperTicketImage({super.key});
+
+  @override
+  Widget build(BuildContext context) =>
+      CatchIcon(CatchIcons.ticket, size: CatchIconSize.lg);
+}
+
+/// What to expect tonight, one row each.
 class CompanionExpectationSection extends StatelessWidget {
   const CompanionExpectationSection({
     super.key,
@@ -478,7 +344,6 @@ class CompanionExpectationSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = CatchTokens.of(context);
     final items = _paperExpectationItems(
       l10n: context.l10n,
       event: event,
@@ -486,29 +351,13 @@ class CompanionExpectationSection extends StatelessWidget {
       showSelfCheckIn: showSelfCheckIn,
       eventEnded: eventEnded,
     );
-    return CatchLegacySurface(
-      radius: CatchRadius.md,
-      backgroundColor: t.surface,
-      borderRole: CatchBorderRole.separator,
-      padding: CatchInsets.content,
-      boxShadow: CatchElevation.card,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          StageSectionHeader(
-            icon: CatchIcons.eventConfirmed,
-            label: context
-                .l10n
-                .eventSuccessEventSuccessCompanionSharedLabelWhatToExpect,
-            color: t.primary,
-          ),
-          gapH12,
-          for (final item in items) ...[
-            CompanionExpectationRow._(item: item),
-            if (item != items.last) gapH12,
-          ],
-        ],
-      ),
+    return CatchSection(
+      title:
+          context.l10n.eventSuccessEventSuccessCompanionSharedLabelWhatToExpect,
+      dividers: CatchSectionPlacement.none,
+      children: [
+        for (final item in items) CompanionExpectationRow._(item: item),
+      ],
     );
   }
 }
@@ -520,55 +369,25 @@ class CompanionExpectationRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = CatchTokens.of(context);
-    final item = _item;
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Padding(
-          padding: CatchInsets.inlineIconTopTight,
-          child: Icon(item.icon, size: CatchIconSize.sm, color: t.ink3),
-        ),
-        gapW12,
-        Expanded(
-          child: CatchLegacyText(
-            item.label,
-            variant: CatchLegacyTextVariant.supporting,
-          ),
-        ),
-      ],
+    return CatchIndexRow(
+      title: _item.label,
+      titleMaxLines: 3,
+      icon: _item.icon,
+      density: CatchIndexRowSize.compact,
+      onTap: null,
     );
   }
 }
 
+/// Who can see the guest's guide.
 class CompanionPrivacySection extends StatelessWidget {
   const CompanionPrivacySection({super.key, required this.text});
 
   final String text;
 
   @override
-  Widget build(BuildContext context) {
-    final t = CatchTokens.of(context);
-    return CatchLegacySurface(
-      radius: CatchRadius.sm,
-      backgroundColor: t.primarySoft,
-      padding: CatchInsets.contentDense,
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(CatchIcons.locked, size: CatchIconSize.sm, color: t.ink2),
-          gapW8,
-          Expanded(
-            child: CatchLegacyText(
-              text,
-              variant: CatchLegacyTextVariant.supporting,
-              color: t.ink2,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
+  Widget build(BuildContext context) =>
+      CatchNotice.inline(body: text, icon: CatchIcons.locked);
 }
 
 class CompanionSelfCheckInSection extends StatelessWidget {
@@ -588,7 +407,7 @@ class CompanionSelfCheckInSection extends StatelessWidget {
     return CatchButton(
       label:
           context.l10n.eventSuccessEventSuccessCompanionSharedLabelIMHereCheck,
-      leading: Icon(CatchIcons.location),
+      leading: CatchIcon(CatchIcons.location),
       status: (actionState.isCheckingIn)
           ? CatchButtonStatus.loading
           : CatchButtonStatus.idle,

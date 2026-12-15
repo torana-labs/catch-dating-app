@@ -131,10 +131,7 @@ Widget catchTopBarContractStates(BuildContext context) {
         label: 'conversation-title',
         child: WidgetbookContractTopBarFrame(
           child: CatchLegacyTopBar.identity(
-            identitySemanticLabel: context.l10n
-                .coreCatchTopBarLabelViewNameProfile(
-                  name: 'Taylor from Sunday Social',
-                ),
+            identitySemanticLabel: "View Taylor from Sunday Social's profile",
             identityName: 'Taylor from Sunday Social',
             identityPhotoUrl: null,
             onIdentityTap: widgetbookNoop,

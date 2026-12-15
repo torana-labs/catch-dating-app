@@ -6,10 +6,10 @@
     "reason": "The consumer adaptive tab shell owns root scaffold and navigation chrome."
   },
   "topBar": {
-    "role": "identity",
-    "expression": "CatchLegacyTopBar.identity",
-    "owner": "CatchLegacyTopBar",
-    "reason": "The source owns identity-aware canonical top-bar chrome."
+    "role": "compact",
+    "expression": "CatchTopBar",
+    "owner": "ChatScreen",
+    "reason": "The tool top bar with Back over a conversation: the person, where you met, Profile and the chat menu (RbAppChats). Embedded beside the inbox it becomes a pane header."
   },
   "statePolicy": {
     "requiredStates": [
@@ -583,10 +583,10 @@
           "ChatActionsMenu"
         ],
         "flutter": {
-          "file": "packages/catch_ui/lib/src/components/catch_legacy_top_bar.dart",
-          "symbol": "CatchLegacyTopBar.identity"
+          "file": "packages/catch_ui/lib/src/components/catch_top_bar.dart",
+          "symbol": "CatchTopBar"
         },
-        "currentOwner": "HostChatScreenState + ChatThreadActionController + ChatScreen UI primitives",
+        "currentOwner": "HostChatScreenState + ChatThreadActionController; ChatScreen: CatchTopBar tool with Profile and CatchActionMenu; CatchPaneHeader when embedded",
         "targetOwner": "shared chat top bar state and action controller",
         "dependencies": [
           "catch.top_bar"

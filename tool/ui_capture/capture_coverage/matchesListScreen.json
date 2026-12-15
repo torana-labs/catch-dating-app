@@ -13,7 +13,9 @@
     "matches_list_duplicate_collapsed",
     "matches_list_match_celebration",
     "matches_list_text_scale_2",
-    "matches_list_reduced_motion"
+    "matches_list_reduced_motion",
+    "matches_list_medium",
+    "matches_list_expanded"
   ],
-  "reason": "Consumer match list captures now cover loading, error, offline, empty, search, duplicate collapse, match celebration, text scale, reduced motion, and populated conversation rows."
+  "reason": "Chats captures cover loading, error, offline, empty, search, duplicate collapse, the new-connection celebration, text scale, reduced motion, people and event groups, and the medium and expanded list-detail split."
 }

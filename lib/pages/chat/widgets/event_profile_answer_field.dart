@@ -29,19 +29,22 @@ class EventProfileAnswerField extends StatelessWidget {
     padding: const EdgeInsets.symmetric(
       vertical: CatchLayout.fieldRowVerticalPadding,
     ),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+    child: CatchStack(
+      gap: CatchStackGap.g4,
       children: [
-        Row(
+        CatchStack(
+          direction: CatchStackDirection.row,
+          align: CatchStackAlign.center,
+          gap: CatchStackGap.g16,
           children: [
             Expanded(
-              child: CatchLegacyText(
+              child: CatchText(
                 label,
-                variant: CatchLegacyTextVariant.fieldLabel,
+                variant: CatchTextVariant.bodyMeta,
+                tone: CatchTextTone.secondary,
               ),
             ),
-            if (selected case final value?) ...[
-              gapW16,
+            if (selected case final value?)
               CatchToggleInput.field(
                 value: value,
                 onChanged: onChanged,
@@ -49,15 +52,9 @@ class EventProfileAnswerField extends StatelessWidget {
                 contractExemption:
                     'Only explicitly selected eligible fields at the reviewed account, profile and organizer card revisions can be shared.',
               ),
-            ],
           ],
         ),
-        gapH4,
-        CatchLegacyText(
-          answer,
-          variant: CatchLegacyTextVariant.bodyL,
-          color: CatchTokens.of(context).ink,
-        ),
+        CatchText(answer),
       ],
     ),
   );

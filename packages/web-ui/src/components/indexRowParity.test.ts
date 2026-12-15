@@ -18,7 +18,8 @@ describe("CatchIndexRow parity", () => {
     expect(css).toContain(`min-height: ${Number(height)}px;`);
     expect(row).toContain("border: Border(bottom: BorderSide(color: t.line))");
     expect(css).toContain("border-bottom: var(--catch-stroke-hairline) solid var(--catch-theme-line);");
-    expect(row).toContain("if (lead != null) ...[lead, if (system) gapW12 else gapW16]");
+    // The lead keeps its 12px (system) or 16px lane before the copy.
+    expect(row).toMatch(/\[\s*lead,\s*if \(system\) gapW12 else gapW16,\s*Expanded\(child: leadCopy\),/u);
     expect(css).toContain("margin-inline-end: var(--catch-space-s4);");
     // The value, trailing control and chevron share one end lane 12px after the copy.
     expect(row).toMatch(/if \(ends\.isNotEmpty\) \.\.\.\[\s*gapW12,/u);

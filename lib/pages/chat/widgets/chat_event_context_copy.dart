@@ -2,7 +2,7 @@ import 'package:catch_dating_app/contexts/events/domain/event.dart';
 import 'package:catch_dating_app/pages/chat/chat_conversation_context.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 
-const chatContextFallbackStamp = 'MET THROUGH CATCH';
+const chatContextFallbackStamp = 'You met at an event';
 
 String chatContextStampFor(
   Event? event, {
@@ -10,8 +10,8 @@ String chatContextStampFor(
 }) {
   if (conversationContext != ChatConversationContext.match) {
     return conversationContext == ChatConversationContext.crossPathsEventPlan
-        ? 'EVENT PLAN'
-        : 'EVENT QUESTION';
+        ? 'Event plan'
+        : 'Event question';
   }
   if (event == null) return chatContextFallbackStamp;
   return chatContextStampForActivity(event.activityKind);
@@ -19,21 +19,21 @@ String chatContextStampFor(
 
 String chatContextStampForActivity(ActivityKind kind) {
   return switch (kind) {
-    ActivityKind.socialRun || ActivityKind.running => 'YOU BOTH RAN',
-    ActivityKind.walking => 'YOU BOTH WALKED',
-    ActivityKind.pickleball => 'BOTH PLAYED PICKLEBALL',
-    ActivityKind.padel => 'BOTH PLAYED PADEL',
-    ActivityKind.tennis => 'BOTH PLAYED TENNIS',
-    ActivityKind.badminton => 'BOTH PLAYED BADMINTON',
-    ActivityKind.cycling => 'YOU BOTH RODE',
-    ActivityKind.spinClass => 'MET AT SPIN CLASS',
-    ActivityKind.yoga => 'MET THROUGH YOGA',
-    ActivityKind.strengthTraining => 'MET THROUGH STRENGTH',
-    ActivityKind.pubQuiz => 'MET AT PUB QUIZ',
-    ActivityKind.barCrawl => 'MET ON BAR CRAWL',
-    ActivityKind.dinner => 'MET AT DINNER',
-    ActivityKind.singlesMixer => 'MET AT A MIXER',
-    ActivityKind.openActivity => 'MET AT AN EVENT',
+    ActivityKind.socialRun || ActivityKind.running => 'You both ran',
+    ActivityKind.walking => 'You both walked',
+    ActivityKind.pickleball => 'Both played pickleball',
+    ActivityKind.padel => 'Both played padel',
+    ActivityKind.tennis => 'Both played tennis',
+    ActivityKind.badminton => 'Both played badminton',
+    ActivityKind.cycling => 'You both rode',
+    ActivityKind.spinClass => 'Met at spin class',
+    ActivityKind.yoga => 'Met through yoga',
+    ActivityKind.strengthTraining => 'Met through strength',
+    ActivityKind.pubQuiz => 'Met at pub quiz',
+    ActivityKind.barCrawl => 'Met on bar crawl',
+    ActivityKind.dinner => 'Met at dinner',
+    ActivityKind.singlesMixer => 'Met at a mixer',
+    ActivityKind.openActivity => 'Met at an event',
   };
 }
 

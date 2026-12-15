@@ -28,16 +28,24 @@ const workflow = (name) => repositorySnapshot.readText(
 );
 const retiredPlanner = ["plan", "ci.mjs"].join("_");
 
-function captureLabelFixture(t) {
+const captureSourcesPath = "tool/ci/synthetic_capture_sources.json";
+
+function captureLabelFixture(t, {table} = {}) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "capture-label-"));
   t.after(() => fs.rmSync(root, {recursive: true, force: true}));
   const step = extractSteps(workflow("flutter-ci.yml")).find(
     (entry) => entry.name === "Label synthetic RSVP widget captures",
   );
   assert.ok(step?.run);
-  // Relocate only the existing absolute fixture roots; execute the real shell
-  // and Python labeler, including its relative nested roots and manifest.
-  const command = step.run.replaceAll("/tmp/catch-", `${root}/legacy/catch-`);
+  // Relocate only the existing absolute fixture roots in the source table;
+  // execute the real shell and Python labeler, including its relative nested
+  // roots and manifest.
+  const sources = path.join(root, "capture_sources.json");
+  fs.writeFileSync(sources, table == null
+    ? repositorySnapshot.readText(captureSourcesPath, {required: true})
+      .replaceAll("/tmp/catch-", `${root}/legacy/catch-`)
+    : JSON.stringify(table));
+  const command = step.run;
   const output = path.join(root, "output");
   const write = (relative, bytes = "synthetic pixels") => {
     const file = path.join(root, relative);
@@ -48,7 +56,7 @@ function captureLabelFixture(t) {
   const run = () => spawnSync("bash", ["-e", "-c", command], {
     cwd: root,
     encoding: "utf8",
-    env: {...process.env, CAPTURE_OUTPUT_DIR: output, CAPTURE_SHARD_INDEX: "2",
+    env: {...process.env, CAPTURE_OUTPUT_DIR: output, CAPTURE_SHARD_INDEX: "2", CAPTURE_SOURCES: sources,
       GITHUB_SHA: "a".repeat(40), GITHUB_RUN_ID: "123", GITHUB_RUN_ATTEMPT: "4"},
   });
   return {root, output, write, run};
@@ -58,10 +66,10 @@ test("synthetic capture retention preserves nested themes and existing flat sour
   const fixture = captureLabelFixture(t);
   fixture.write("artifacts/response-detail-review/after/response/light.png", "response light");
   fixture.write("artifacts/response-detail-review/after/response/dark.png", "response dark");
-  fixture.write("artifacts/ui-captures/audience-person-review/person/light.png", "person light");
+  fixture.write("artifacts/response-detail-review/after/response/readme.txt");
   fixture.write("legacy/catch-event-chat-review/directory-loaded.png", "flat directory");
   fixture.write("legacy/catch-event-chat-review/nested/ignored.png");
-  fixture.write("artifacts/ui-captures/audience-person-review/person/readme.txt");
+  fixture.write("legacy/catch-form-profile-review/account-forms-light-1.0.png", "account forms");
   const result = fixture.run();
   assert.equal(result.status, 0, result.stderr);
   const manifest = JSON.parse(fs.readFileSync(path.join(fixture.output, "manifest.json"), "utf8"));
@@ -71,21 +79,58 @@ test("synthetic capture retention preserves nested themes and existing flat sour
   assert.equal(manifest.shardIndex, "2");
   assert.match(manifest.label, /synthetic.*not live or visually reviewed/u);
   assert.deepEqual(manifest.captures.map((entry) => entry.path).sort(), [
-    "audience-person-catalog/person/light.png",
     "audience-response-catalog/response/dark.png",
     "audience-response-catalog/response/light.png",
     "event-chat/directory-loaded.png",
+    "form-profile-question/account-forms-light-1.0.png",
   ]);
+  // The labels come from the table, which screen moves rewrite; this test
+  // names groups and file prefixes, never test paths.
+  const table = JSON.parse(repositorySnapshot.readText(captureSourcesPath, {required: true}));
+  const group = (id) => table.groups.find((candidate) => candidate.group === id);
+  const prefixed = (id, prefix) => group(id).prefixSources
+    .find((rule) => rule.prefixes.includes(prefix)).sourceTest;
+  const expected = {
+    "audience-response-catalog": group("audience-response-catalog").sourceTest,
+    "event-chat": prefixed("event-chat", "directory-"),
+    "form-profile-question": prefixed("form-profile-question", "account-"),
+  };
   for (const entry of manifest.captures) {
-    const expectedSource = entry.path.startsWith("audience-person-")
-      ? "test/ui_captures/fixtures/host_audience_journey_fixture_test.dart"
-      : entry.path.startsWith("audience-response-")
-        ? "test/ui_captures/response_detail_preview_test.dart"
-        : "test/chats/event_chat_directory_widget_test.dart";
-    assert.equal(entry.sourceTest, expectedSource);
+    assert.equal(entry.sourceTest, expected[entry.path.split("/")[0]]);
     assert.equal(entry.sha256, createHash("sha256")
       .update(fs.readFileSync(path.join(fixture.output, entry.path))).digest("hex"));
   }
+});
+
+test("the capture labeler reads its source table from the repository file", () => {
+  const steps = Object.values(parseYaml(workflow("flutter-ci.yml")).jobs)
+    .flatMap((job) => job.steps ?? [])
+    .filter((entry) => entry.name === "Label synthetic RSVP widget captures");
+  assert.equal(steps.length, 1);
+  assert.equal(steps[0].env.CAPTURE_SOURCES, undefined);
+  assert.ok(steps[0].run.includes(`os.environ.get('CAPTURE_SOURCES', '${captureSourcesPath}')`));
+  const table = JSON.parse(repositorySnapshot.readText(captureSourcesPath, {required: true}));
+  for (const entry of table.groups) {
+    assert.ok(repositorySnapshot.readText(entry.sourceTest), `${entry.group}: ${entry.sourceTest} is not tracked`);
+    for (const rule of entry.prefixSources ?? []) {
+      assert.ok(repositorySnapshot.readText(rule.sourceTest), `${entry.group}: ${rule.sourceTest} is not tracked`);
+    }
+  }
+});
+
+test("a relative capture root stays a repository path after its test moves into an app", (t) => {
+  const fixture = captureLabelFixture(t, {table: {groups: [{
+    group: "moved", directory: "artifacts/moved-review", nested: true,
+    sourceTest: "apps/host/test/moved_preview_test.dart",
+  }]}});
+  fixture.write("artifacts/moved-review/screen/light.png", "moved light");
+  fixture.write("apps/host/artifacts/moved-review/screen/stale.png", "package copy is ignored");
+  const result = fixture.run();
+  assert.equal(result.status, 0, result.stderr);
+  const manifest = JSON.parse(fs.readFileSync(path.join(fixture.output, "manifest.json"), "utf8"));
+  assert.deepEqual(manifest.captures.map((entry) => [entry.path, entry.sourceTest]), [
+    ["moved/screen/light.png", "apps/host/test/moved_preview_test.dart"],
+  ]);
 });
 
 test("synthetic capture retention permits absent unselected groups", (t) => {
@@ -100,10 +145,10 @@ for (const position of ["root", "ancestor", "directory", "file"]) {
     const fixture = captureLabelFixture(t);
     const external = fixture.write("outside/light.png", "must not be retained");
     const relative = {
-      root: "artifacts/ui-captures/audience-person-review",
-      ancestor: "artifacts/ui-captures",
-      directory: "artifacts/ui-captures/audience-person-review/person",
-      file: "artifacts/ui-captures/audience-person-review/person/light.png",
+      root: "artifacts/response-detail-review/after",
+      ancestor: "artifacts/response-detail-review",
+      directory: "artifacts/response-detail-review/after/response",
+      file: "artifacts/response-detail-review/after/response/light.png",
     }[position];
     const link = path.join(fixture.root, relative);
     fs.mkdirSync(path.dirname(link), {recursive: true});

@@ -32,7 +32,6 @@ void main() {
         tester.view.physicalSize = const Size(390, 844);
         addTearDown(tester.view.resetPhysicalSize);
         addTearDown(tester.view.resetDevicePixelRatio);
-        var directReads = 0;
         await tester.pumpWidget(
           ProviderScope(
             overrides: [
@@ -40,16 +39,15 @@ void main() {
               eventChatDirectoryProvider.overrideWith(
                 (_) => Stream.value([roomAccess(join: true)]),
               ),
-              chatsListViewModelProvider.overrideWith((_) {
-                directReads++;
-                return const AsyncData(
+              chatsListViewModelProvider.overrideWithValue(
+                const AsyncData(
                   ChatsListViewModel(
                     newMatches: [],
                     conversations: [],
                     totalThreadCount: 0,
                   ),
-                );
-              }),
+                ),
+              ),
               watchMatchesForUserProvider(
                 'person',
               ).overrideWith((_) => Stream.value([])),
@@ -75,7 +73,8 @@ void main() {
         await pumpFeatureUi(tester);
         expect(find.text('Demo event'), findsOneWidget);
         expect(find.text('Ready to join'), findsOneWidget);
-        expect(directReads, 0);
+        expect(find.text('Event groups'), findsOneWidget);
+        expect(find.text('No messages yet'), findsOneWidget);
         expect(tester.takeException(), isNull);
         final boundary = tester.renderObject<RenderRepaintBoundary>(
           find.byKey(const ValueKey('capture')),
@@ -90,14 +89,6 @@ void main() {
           await file.parent.create(recursive: true);
           await file.writeAsBytes(bytes!.buffer.asUint8List());
         });
-        await tester.tap(find.text('Direct messages'));
-        await pumpFeatureUi(tester);
-        expect(directReads, 1);
-        expect(find.text('Demo event'), findsNothing);
-        expect(tester.takeException(), isNull);
-        await tester.tap(find.text('Events'));
-        await pumpFeatureUi(tester);
-        expect(find.text('Demo event'), findsOneWidget);
       });
     }
   }
@@ -108,16 +99,24 @@ void main() {
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
-          body: CustomScrollView(
-            slivers: [
-              EventChatDirectoryRowList(rooms: const [], onSelected: (_) {}),
-            ],
+          body: SingleChildScrollView(
+            child: EventChatDirectoryRowList(
+              rooms: const [],
+              onSelected: (_) {},
+            ),
           ),
         ),
       ),
     );
     await pumpFeatureUi(tester);
     expect(find.byType(CatchButton), findsNothing);
+    expect(find.text('Event groups'), findsOneWidget);
+    expect(
+      find.textContaining(
+        'Event chats appear here when you are on the attendee',
+      ),
+      findsOneWidget,
+    );
     expect(tester.takeException(), isNull);
   });
 }

@@ -1,14 +1,10 @@
-// Capture// Capture// Capture f// Capture fi// Capture fixtur// Capture fixtures shared by more than one catalog entry. Only the entries
+// Capture fixtures shared by more than one catalog entry. Only the entries
 // that import this file depend on it.
 
-import 'dart:async';
-
 import 'package:catch_dating_app/contexts/account/data/auth_repository.dart';
-import 'package:catch_dating_app/contexts/bookings/actions/event_booking_controller.dart';
 import 'package:catch_dating_app/contexts/bookings/domain/event_participation.dart';
 import 'package:catch_dating_app/contexts/events/domain/event.dart';
 import 'package:catch_dating_app/contexts/formats/domain/event_success_compatibility_response.dart';
-import 'package:catch_dating_app/contexts/live/actions/event_success_controller.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_success_arrival_mission.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_success_assignment.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_success_plan.dart';
@@ -18,9 +14,7 @@ import 'package:catch_dating_app/event_success/presentation/event_success_compan
 import 'package:catch_dating_app/event_success/presentation/event_success_live_effects_controller.dart';
 import 'package:catch_test_support/design_fixtures/event_success_companion_fixtures.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/experimental/mutation.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart'
-    show AsyncData, ConsumerState, ConsumerStatefulWidget;
+import 'package:flutter_riverpod/flutter_riverpod.dart' show AsyncData;
 
 class NoopEventSuccessLiveEffectsController
     extends EventSuccessLiveEffectsController {
@@ -46,6 +40,8 @@ List<Object> eventSuccessCompanionProviderOverrides() => [
   ),
 ];
 
+/// The companion action a capture shows mid-save. The screen reads each
+/// action's pending flag, so the capture passes the flag straight in.
 enum EventSuccessCompanionMutationCaptureMode {
   selfCheckInPending,
   firstHelloStartPending,
@@ -83,7 +79,7 @@ Widget eventSuccessCompanionCapture({
   EventSuccessCompanionMutationCaptureMode? mutationMode,
 }) {
   final resolvedEvent = event ?? EventSuccessCompanionFixtures.socialEvent;
-  final screen = EventSuccessCompanionScreen(
+  return EventSuccessCompanionScreen(
     event: resolvedEvent,
     plan: plan ?? EventSuccessCompanionFixtures.basePlan,
     userProfile: EventSuccessCompanionFixtures.viewer,
@@ -110,90 +106,27 @@ Widget eventSuccessCompanionCapture({
     onStartArrivalMission: onStartArrivalMission,
     onCompleteArrivalMission: onCompleteArrivalMission,
     onSkipArrivalMission: onSkipArrivalMission,
+    compatibilityActionState: CompatibilityQuestionnaireActionState(
+      isSaving: mutationMode == _Mode.compatibilityPending,
+    ),
+    firstHelloActionState: FirstHelloActionState(
+      startPending: mutationMode == _Mode.firstHelloStartPending,
+      completePending: mutationMode == _Mode.firstHelloCompletePending,
+      skipPending: mutationMode == _Mode.selfCheckInPending,
+    ),
+    selfCheckInActionState: SelfCheckInActionState(
+      isCheckingIn: mutationMode == _Mode.selfCheckInPending,
+    ),
+    isSavingMicroPodsOptOut: mutationMode == _Mode.microPodsOptOutPending,
+    isSavingGuidedRotationsOptOut:
+        mutationMode == _Mode.guidedRotationsOptOutPending,
+    wingmanActionState: WingmanRequestActionState(
+      isSaving: mutationMode == _Mode.wingmanRequestPending,
+    ),
+    feedbackActionState: EventSuccessFeedbackActionState(
+      isSaving: mutationMode == _Mode.feedbackPending,
+    ),
   );
-  if (mutationMode == null) return screen;
-  return EventSuccessCompanionMutationCapture(
-    mode: mutationMode,
-    child: screen,
-  );
 }
 
-class EventSuccessCompanionMutationCapture extends ConsumerStatefulWidget {
-  const EventSuccessCompanionMutationCapture({
-    super.key,
-    required this.mode,
-    required this.child,
-  });
-
-  final EventSuccessCompanionMutationCaptureMode mode;
-  final Widget child;
-
-  @override
-  ConsumerState<EventSuccessCompanionMutationCapture> createState() =>
-      EventSuccessCompanionMutationCaptureState();
-}
-
-class EventSuccessCompanionMutationCaptureState
-    extends ConsumerState<EventSuccessCompanionMutationCapture> {
-  @override
-  void initState() {
-    super.initState();
-    _resetMutations();
-    _seed();
-  }
-
-  @override
-  void dispose() {
-    _resetMutations();
-    super.dispose();
-  }
-
-  void _resetMutations() {
-    EventBookingController.selfCheckInMutation.reset(ref);
-    EventSuccessController.firstHelloStartMutation.reset(ref);
-    EventSuccessController.firstHelloCompleteMutation.reset(ref);
-    EventSuccessController.compatibilityResponseMutation.reset(ref);
-    EventSuccessController.microPodsOptOutMutation.reset(ref);
-    EventSuccessController.guidedRotationsOptOutMutation.reset(ref);
-    EventSuccessController.wingmanRequestMutation.reset(ref);
-    EventSuccessController.feedbackMutation.reset(ref);
-  }
-
-  void _seed() {
-    switch (widget.mode) {
-      case EventSuccessCompanionMutationCaptureMode.selfCheckInPending:
-        _runPending(EventBookingController.selfCheckInMutation);
-        break;
-      case EventSuccessCompanionMutationCaptureMode.firstHelloStartPending:
-        _runPending(EventSuccessController.firstHelloStartMutation);
-        break;
-      case EventSuccessCompanionMutationCaptureMode.firstHelloCompletePending:
-        _runPending(EventSuccessController.firstHelloCompleteMutation);
-        break;
-      case EventSuccessCompanionMutationCaptureMode.compatibilityPending:
-        _runPending(EventSuccessController.compatibilityResponseMutation);
-        break;
-      case EventSuccessCompanionMutationCaptureMode.microPodsOptOutPending:
-        _runPending(EventSuccessController.microPodsOptOutMutation);
-        break;
-      case EventSuccessCompanionMutationCaptureMode
-          .guidedRotationsOptOutPending:
-        _runPending(EventSuccessController.guidedRotationsOptOutMutation);
-        break;
-      case EventSuccessCompanionMutationCaptureMode.wingmanRequestPending:
-        _runPending(EventSuccessController.wingmanRequestMutation);
-        break;
-      case EventSuccessCompanionMutationCaptureMode.feedbackPending:
-        _runPending(EventSuccessController.feedbackMutation);
-        break;
-    }
-  }
-
-  void _runPending<T>(Mutation<T> mutation) {
-    final completer = Completer<T>();
-    unawaited(mutation.run(ref, (_) => completer.future));
-  }
-
-  @override
-  Widget build(BuildContext context) => widget.child;
-}
+typedef _Mode = EventSuccessCompanionMutationCaptureMode;

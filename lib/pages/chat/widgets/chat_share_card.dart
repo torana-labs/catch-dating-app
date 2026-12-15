@@ -1,15 +1,15 @@
 import 'dart:math' as math;
 
 import 'package:catch_dating_app/contexts/events/domain/event.dart';
-import 'package:catch_dating_app/contexts/events/parts/event_activity_visuals.dart';
 import 'package:catch_dating_app/contexts/messaging/domain/chat_message.dart';
 import 'package:catch_dating_app/pages/chat/widgets/chat_event_context_copy.dart';
+import 'package:catch_kernel/brand.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/device/external_share.dart';
 import 'package:catch_platform/riverpod_ui/catch_external_share_sheet.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 
 Future<void> showChatShareCardSheet(
   BuildContext context, {
@@ -45,7 +45,9 @@ bool hasShareableChatMessages(List<ChatMessage> messages) {
   return messages.any((message) => _shareableText(message).isNotEmpty);
 }
 
-// Public for Widgetbook.
+/// The picture a person can share of their chat: how they met, the latest
+/// messages as plain bubbles with no names, photos or times, and the brand
+/// line. Public for Widgetbook.
 class ChatShareCard extends StatelessWidget {
   const ChatShareCard({
     super.key,
@@ -60,173 +62,55 @@ class ChatShareCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = CatchTokens.of(context);
-    final visual = event == null
-        ? null
-        : eventActivityVisual(event!.activityKind, context: context);
-    final accent = visual?.accent ?? t.primary;
     final cardMessages = _visibleShareMessages(messages);
-
+    final stamp = chatContextStampFor(event);
+    // The card keeps the share image's shape: the header at the top, the
+    // attribution at the foot and the bubbles between.
     return AspectRatio(
       aspectRatio: CatchLayout.chatShareCardAspectRatio,
-      child: CatchLegacySurface(
-        backgroundColor: t.bg,
-        borderRole: CatchBorderRole.boundary,
-        padding: CatchInsets.contentRelaxed,
+      child: CatchSurface(
+        block: CatchSurfaceBlock.floating,
+        padding: CatchSurfacePadding.lg,
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            ShareCardHeader(event: event, accent: accent, visual: visual),
-            gapH16,
+            CatchStack(
+              key: const ValueKey<String>('chat-share-card-header'),
+              gap: CatchStackGap.g2,
+              children: [
+                CatchText(
+                  stamp,
+                  variant: CatchTextVariant.labelKicker,
+                  tone: CatchTextTone.secondary,
+                  maxLines: 1,
+                ),
+                CatchText(
+                  chatShareCardTitleFor(event),
+                  variant: CatchTextVariant.titleRow,
+                  maxLines: 1,
+                ),
+              ],
+            ),
             Expanded(
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
                   for (var i = 0; i < cardMessages.length; i++)
-                    ShareCardBubble(
+                    CatchChatBubble(
                       text: cardMessages[i].text,
-                      isMe: cardMessages[i].senderId == currentUid,
-                      isFirstInGroup:
-                          i == 0 ||
-                          cardMessages[i - 1].senderId !=
-                              cardMessages[i].senderId,
-                      isLastInGroup:
-                          i == cardMessages.length - 1 ||
-                          cardMessages[i + 1].senderId !=
+                      variant: cardMessages[i].senderId == currentUid
+                          ? CatchChatBubbleVariant.mine
+                          : CatchChatBubbleVariant.theirs,
+                      continued:
+                          i > 0 &&
+                          cardMessages[i - 1].senderId ==
                               cardMessages[i].senderId,
                     ),
                 ],
               ),
             ),
-            gapH14,
-            CatchAttributionRow(
-              brandLabel: context.l10n.coreCatchShareCardFooterTextCatch,
-              trailing: chatContextStampFor(event),
-              trailingColor: accent,
-            ),
+            CatchAttributionRow(brandLabel: Brand.name, trailing: stamp),
           ],
-        ),
-      ),
-    );
-  }
-}
-
-class ShareCardHeader extends StatelessWidget {
-  const ShareCardHeader({
-    super.key,
-    required this.event,
-    required this.accent,
-    required this.visual,
-  });
-
-  final Event? event;
-  final Color accent;
-  final EventActivityVisualSpec? visual;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = CatchTokens.of(context);
-
-    return Row(
-      children: [
-        CatchIconTile(
-          icon: visual?.icon ?? CatchIcons.chat,
-          iconColor: accent,
-          backgroundColor: t.surface,
-          borderColor: accent.withValues(alpha: CatchOpacity.subtleBorder),
-          size: CatchLayout.chatShareCardHeaderIconExtent,
-          iconSize: CatchIconSize.md,
-          radius: CatchRadius.pill,
-        ),
-        gapW10,
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              CatchLegacyText(
-                chatContextStampFor(event),
-                variant: CatchLegacyTextVariant.statusLabel,
-                color: accent,
-                maxLines: 1,
-              ),
-              gapH3,
-              CatchLegacyText(
-                chatShareCardTitleFor(event),
-                maxLines: 1,
-
-                variant: CatchLegacyTextVariant.titleL,
-                color: t.ink,
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class ShareCardBubble extends StatelessWidget {
-  const ShareCardBubble({
-    super.key,
-    required this.text,
-    required this.isMe,
-    required this.isFirstInGroup,
-    required this.isLastInGroup,
-  });
-
-  final String text;
-  final bool isMe;
-  final bool isFirstInGroup;
-  final bool isLastInGroup;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = CatchTokens.of(context);
-
-    return Padding(
-      padding: isLastInGroup
-          ? CatchInsets.chatBubbleGroupEnd
-          : CatchInsets.chatBubbleGroupContinue,
-      child: Align(
-        alignment: isMe
-            ? AlignmentDirectional.centerEnd
-            : AlignmentDirectional.centerStart,
-        child: CatchFractionalViewport(
-          fraction: CatchLayout.chatBubbleMaxWidthFraction,
-          maxWidth: CatchLayout.chatBubbleMaxWidth,
-          alignment: isMe
-              ? AlignmentDirectional.centerEnd
-              : AlignmentDirectional.centerStart,
-          child: CatchLegacySurface(
-            backgroundColor: isMe ? t.primary : t.surface,
-            borderRole: isMe ? null : CatchBorderRole.separator,
-            // ignore: catch_ui_lints/catch_no_raw_surface_shell -- D18 drawing debt until this moves onto a library component (CAT-227)
-            borderRadius: BorderRadius.only(
-              // ignore: catch_ui_lints/catch_no_raw_surface_shell -- D18 drawing debt until this moves onto a library component (CAT-227)
-              topLeft: Radius.circular(
-                isMe || isFirstInGroup ? CatchRadius.lg : CatchRadius.sm,
-              ),
-              // ignore: catch_ui_lints/catch_no_raw_surface_shell -- D18 drawing debt until this moves onto a library component (CAT-227)
-              topRight: Radius.circular(
-                !isMe || isFirstInGroup ? CatchRadius.lg : CatchRadius.sm,
-              ),
-              // ignore: catch_ui_lints/catch_no_raw_surface_shell -- D18 drawing debt until this moves onto a library component (CAT-227)
-              bottomLeft: Radius.circular(
-                isMe || !isLastInGroup ? CatchRadius.lg : CatchRadius.sm,
-              ),
-              // ignore: catch_ui_lints/catch_no_raw_surface_shell -- D18 drawing debt until this moves onto a library component (CAT-227)
-              bottomRight: Radius.circular(
-                isMe && isLastInGroup ? CatchRadius.sm : CatchRadius.lg,
-              ),
-            ),
-            padding: CatchInsets.chatBubbleContent,
-            child: CatchLegacyText(
-              text,
-              variant: CatchLegacyTextVariant.bodyL,
-              color: isMe ? t.primaryInk : t.ink,
-              maxLines: 3,
-            ),
-          ),
         ),
       ),
     );

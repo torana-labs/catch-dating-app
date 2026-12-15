@@ -4,6 +4,7 @@ import 'package:catch_dating_app/contexts/messaging/data/event_chat_repository.d
 import 'package:catch_dating_app/contexts/messaging/domain/event_chat.dart';
 import 'package:catch_dating_app/pages/chat/event_chat_controller.dart';
 import 'package:catch_dating_app/pages/chat/event_chat_screen.dart';
+import 'package:catch_dating_app/pages/chat/widgets/event_chat_page_body.dart';
 import 'package:catch_dating_app/pages/chat/widgets/event_chat_message_tile.dart';
 import 'package:catch_dating_app/pages/event/widgets/event_chat_entry_section.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -83,7 +84,7 @@ class _JoinPreviewState extends State<_JoinPreview> {
   path: '[P3 utility surfaces]/Event chat',
 )
 Widget eventChatMessagePreview(BuildContext context) => Padding(
-  padding: const EdgeInsets.all(16),
+  padding: const EdgeInsets.all(CatchSpacing.s4),
   child: EventChatMessageTile(
     message: _message(),
     isMe: false,
@@ -207,7 +208,7 @@ Widget eventChatDirectoryPreview(BuildContext context) =>
             (_) => Stream.value([_state().access]),
           ),
         ],
-        child: const CustomScrollView(slivers: [EventChatDirectorySection()]),
+        child: EventChatDirectorySection(onSelected: (_) {}),
       ),
     );
 
@@ -218,9 +219,5 @@ Widget eventChatDirectoryPreview(BuildContext context) =>
 )
 Widget eventChatDirectoryEmptyPreview(BuildContext context) =>
     WidgetbookUtilityDeviceFrame(
-      child: CustomScrollView(
-        slivers: [
-          EventChatDirectoryRowList(rooms: const [], onSelected: (_) {}),
-        ],
-      ),
+      child: EventChatDirectoryRowList(rooms: const [], onSelected: (_) {}),
     );

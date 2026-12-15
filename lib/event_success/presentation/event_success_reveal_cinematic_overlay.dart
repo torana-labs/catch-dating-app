@@ -1,4 +1,26 @@
-part of '../event_success_companion_screen.dart';
+/// The reveal cinematic: a server-clocked marquee drawn over the guest
+/// companion during the shared reveal. It keeps its own drawing (a Lottie
+/// scene, check-in dots, spokes, particles, a vignette and a flash) until the
+/// library has a cinematic component (CAT-227), so it sits outside the
+/// companion's zero-drawing library.
+library;
+
+import 'dart:io' show Platform;
+import 'dart:math' as math;
+
+import 'package:catch_dating_app/contexts/live/domain/event_success_plan.dart';
+import 'package:catch_dating_app/contexts/live/domain/event_success_runtime.dart';
+import 'package:catch_dating_app/event_success/presentation/event_success_motion_contract.dart';
+import 'package:catch_l10n/l10n.dart';
+import 'package:catch_platform/schema_contracts/generated/event_success_moment_presentations.g.dart';
+import 'package:catch_tokens/catch_tokens.dart';
+import 'package:flutter/material.dart';
+import 'package:lottie/lottie.dart';
+
+/// Tests pin the cinematic to the reference time instead of the wall clock.
+final bool _animationsEnabled = !Platform.environment.containsKey(
+  'FLUTTER_TEST',
+);
 
 const Duration eventSuccessCeremonyTickInterval =
     CatchMotion.eventSuccessCeremonyTick;
@@ -6,13 +28,15 @@ const Duration eventSuccessCeremonyTickInterval =
 /// Server-clocked reveal cinematic composed from the same portable assets and
 /// deterministic geometry used by the guest-web runtime.
 class RevealCinematicOverlay extends StatefulWidget {
-  const RevealCinematicOverlay._({
+  const RevealCinematicOverlay({
+    super.key,
     required this.eventId,
     required this.plan,
     required this.presentation,
     required this.referenceNow,
     required this.momentKind,
-    required this._stageTheme,
+    required this.accent,
+    required this.foreground,
     required this.checkedInCount,
     required this.tickInterval,
   });
@@ -22,7 +46,12 @@ class RevealCinematicOverlay extends StatefulWidget {
   final EventSuccessMomentPresentationContract presentation;
   final DateTime referenceNow;
   final EventSuccessAttendeeMomentKind momentKind;
-  final _CompanionStageTheme _stageTheme;
+
+  /// The moment's accent, which tints the portable assets.
+  final Color accent;
+
+  /// The ink the marquee reads against.
+  final Color foreground;
   final int checkedInCount;
 
   /// Injectable for deterministic runtime and widget tests. Production uses
@@ -56,7 +85,7 @@ class _RevealCinematicOverlayState extends State<RevealCinematicOverlay>
   }
 
   void _syncClock() {
-    if (!_kStageAnimationsEnabled) return;
+    if (!_animationsEnabled) return;
     if (widget.momentKind == EventSuccessAttendeeMomentKind.liveReveal) {
       if (!(_clock?.isAnimating ?? false)) _clock?.repeat();
     } else {
@@ -90,7 +119,7 @@ class _RevealCinematicOverlayState extends State<RevealCinematicOverlay>
         widget.plan.revealStartedAt?.millisecondsSinceEpoch ?? 0,
   );
 
-  int get _nowMillis => _kStageAnimationsEnabled
+  int get _nowMillis => _animationsEnabled
       ? DateTime.now().millisecondsSinceEpoch
       : widget.referenceNow.millisecondsSinceEpoch;
 
@@ -117,8 +146,8 @@ class _RevealCinematicOverlayState extends State<RevealCinematicOverlay>
             return EventSuccessMarqueeImage(
               key: ValueKey<String>('eventSuccessMarquee.${frame.phase.name}'),
               frame: frame,
-              accent: widget._stageTheme.accent,
-              foreground: widget._stageTheme.foreground,
+              accent: widget.accent,
+              foreground: widget.foreground,
               checkedInCount: widget.checkedInCount,
             );
           },
@@ -250,11 +279,8 @@ class EventSuccessMarqueeImage extends StatelessWidget {
                     child: Transform.rotate(
                       alignment: Alignment.bottomCenter,
                       angle: angle,
-                      child: CatchLegacySurface(
-                        duration: Duration.zero,
-                        tone: CatchSurfaceTone.transparent,
-                        radius: CatchRadius.pill,
-                        clipBehavior: Clip.antiAlias,
+                      // ignore: catch_ui_lints/catch_no_raw_surface_shell -- D18 drawing debt until this moves onto a library component (CAT-227)
+                      child: ClipOval(
                         // ignore: catch_ui_lints/catch_no_raw_surface_shell -- D18 drawing debt until this moves onto a library component (CAT-227)
                         child: ColoredBox(
                           color: accent.withValues(

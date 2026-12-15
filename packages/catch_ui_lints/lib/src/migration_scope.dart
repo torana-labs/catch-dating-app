@@ -59,6 +59,7 @@ const _newRootPatterns = <String>[
   r'lib/dashboard/presentation/your_plans_screen\.dart',
   r'lib/user_profile/presentation/form_profiles_screen\.dart',
   r'lib/user_profile/presentation/form_profile_review_screen\.dart',
+  r'lib/chats/presentation/inbox/',
   // Explore, except three old widgets kept until their replacements land:
   // the recommendation card and section (Home's Widgetbook page) and the
   // cover story poster (catch.cover_story, retired with the event card cover).
@@ -78,6 +79,11 @@ const _newRootPatterns = <String>[
   r'lib/event_success/presentation/event_success_setup_body\.dart',
   r'lib/event_success/presentation/event_success_room_setup_section\.dart',
   r'lib/event_success/presentation/event_assistance_',
+  // The reveal cinematic (event_success_reveal_cinematic_overlay.dart)
+  // keeps its recorded drawing debt (CAT-227) until the library has a
+  // cinematic component, so it stays off this list.
+  r'lib/event_success/presentation/companion',
+  r'lib/event_success/presentation/event_success_companion_',
   // Rehearsal: the sections and sheets that read providers sit beside the
   // screens; widgets/ holds only provider-free drawing.
   r'lib/event_rehearsal/presentation/',

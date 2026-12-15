@@ -57,59 +57,53 @@ class _WingmanRequestSectionState extends State<WingmanRequestSection> {
         ? null
         : _profileNameForUid(widget.candidates, requestedTargetUid);
 
-    final t = CatchTokens.of(context);
+    final l10n = context.l10n;
     return CompanionStageSurface(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: CatchStack(
         children: [
-          Row(
+          CatchStack(
+            gap: CatchStackGap.g6,
             children: [
-              Expanded(
-                child: CatchLegacyText(
-                  context
-                      .l10n
-                      .eventSuccessEventSuccessCompanionWingmanTextAskTheHostFor,
-                  variant: CatchLegacyTextVariant.titleL,
-                ),
+              CatchStack(
+                direction: CatchStackDirection.row,
+                gap: CatchStackGap.g8,
+                align: CatchStackAlign.center,
+                children: [
+                  Expanded(
+                    child: CatchText(
+                      l10n.eventSuccessEventSuccessCompanionWingmanTextAskTheHostFor,
+                      variant: CatchTextVariant.displaySm,
+                    ),
+                  ),
+                  CatchPrivacyBadge(
+                    copy: catchPrivacyBadgeCopy(l10n),
+                    variant: CatchPrivacyBadgeVariant.hostCanSee,
+                  ),
+                ],
               ),
-              CatchPrivacyBadge(
-                copy: catchPrivacyBadgeCopy(context.l10n),
-                variant: CatchPrivacyBadgeVariant.hostCanSee,
+              CatchText(
+                l10n.eventSuccessEventSuccessCompanionWingmanTextTellTheHostWho,
+                tone: CatchTextTone.secondary,
               ),
             ],
           ),
-          gapH4,
-          CatchLegacyText(
-            context
-                .l10n
-                .eventSuccessEventSuccessCompanionWingmanTextTellTheHostWho,
-            variant: CatchLegacyTextVariant.supporting,
-            color: t.ink2,
-          ),
-          if (requestedTargetUid != null) ...[
-            gapH12,
+          if (requestedTargetUid != null)
             CompanionStageBanner(
-              child: Row(
+              child: CatchStack(
+                gap: CatchStackGap.g8,
+                align: CatchStackAlign.start,
                 children: [
-                  Expanded(
-                    child: CatchLegacyText(
-                      context.l10n
-                          .eventSuccessEventSuccessCompanionWingmanTextRequestSentForValue1(
-                            value1:
-                                requestedTargetName ??
-                                context
-                                    .l10n
-                                    .eventSuccessEventSuccessCompanionWingmanTextThisAttendee,
-                          ),
-                      variant: CatchLegacyTextVariant.supporting,
+                  CatchText(
+                    l10n.eventSuccessEventSuccessCompanionWingmanTextRequestSentForValue1(
+                      value1:
+                          requestedTargetName ??
+                          l10n.eventSuccessEventSuccessCompanionWingmanTextThisAttendee,
                     ),
                   ),
-                  gapW8,
                   CatchButton(
-                    label: context
-                        .l10n
+                    label: l10n
                         .eventSuccessEventSuccessCompanionWingmanLabelWithdraw,
-                    size: CatchButtonSize.md,
+                    size: CatchButtonSize.sm,
                     variant: CatchButtonVariant.secondary,
                     status: (withdrawing)
                         ? CatchButtonStatus.loading
@@ -119,29 +113,21 @@ class _WingmanRequestSectionState extends State<WingmanRequestSection> {
                 ],
               ),
             ),
-          ],
-          gapH12,
-          CompanionStageBanner(
-            child: CatchFieldLanes.single(
-              child: CatchField.input(
-                copy: catchFieldCopy(context.l10n),
-                title: context
-                    .l10n
-                    .eventSuccessEventSuccessCompanionWingmanTitlePrivateNoteToHost,
-                contract: CatchContractConstraints
-                    .eventSuccessWingmanRequestDocumentNote,
-                controller: _noteController,
-                maxLines: 2,
-              ),
+          CatchFieldLanes.single(
+            child: CatchField.input(
+              copy: catchFieldCopy(l10n),
+              title: l10n
+                  .eventSuccessEventSuccessCompanionWingmanTitlePrivateNoteToHost,
+              contract: CatchContractConstraints
+                  .eventSuccessWingmanRequestDocumentNote,
+              controller: _noteController,
+              maxLines: 2,
             ),
           ),
-          gapH12,
           if (widget.candidates.isEmpty)
-            CatchLegacyText(
-              context
-                  .l10n
-                  .eventSuccessEventSuccessCompanionWingmanTextNoCheckedInAttendees,
-              variant: CatchLegacyTextVariant.supporting,
+            CatchText(
+              l10n.eventSuccessEventSuccessCompanionWingmanTextNoCheckedInAttendees,
+              tone: CatchTextTone.secondary,
             )
           else
             CatchSection.containedRows(

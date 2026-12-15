@@ -35,6 +35,7 @@
     "event_success_companion_micro_pod_opted_out",
     "event_success_companion_micro_pod_opt_out_pending",
     "event_success_companion_table_group_rotations",
+    "event_success_companion_room_map",
     "event_success_companion_rotation_schedule",
     "event_success_companion_rotation_loading_peers",
     "event_success_companion_rotation_opted_out",

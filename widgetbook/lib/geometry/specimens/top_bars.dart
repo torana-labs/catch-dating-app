@@ -47,10 +47,7 @@ Widget topBarGeometryMatrix(BuildContext context) {
         context,
         label: 'Identity and overflow',
         child: CatchLegacyTopBar.identity(
-          identitySemanticLabel: context.l10n
-              .coreCatchTopBarLabelViewNameProfile(
-                name: 'Taylor from Sunday Social',
-              ),
+          identitySemanticLabel: "View Taylor from Sunday Social's profile",
           identityName: 'Taylor from Sunday Social',
           identityPhotoUrl: null,
           onIdentityTap: widgetbookNoop,

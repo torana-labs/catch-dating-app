@@ -16,100 +16,35 @@ class _EventCheckInQrScannerSheetState
 
   @override
   Widget build(BuildContext context) {
-    final t = CatchTokens.of(context);
-    final height = math.min(MediaQuery.sizeOf(context).height * 0.72, 560.0);
-    return SizedBox(
-      height: height,
-      child: Padding(
-        padding: _companionQrSheetPadding,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Icon(CatchIcons.scanQr, color: t.primary),
-                gapW10,
-                Expanded(
-                  child: CatchLegacyText(
-                    context
-                        .l10n
-                        .eventSuccessEventSuccessCompanionLiveCardsTextScanHostQr,
-                    variant: CatchLegacyTextVariant.sectionTitle,
-                  ),
-                ),
-                Tooltip(
-                  message: context
-                      .l10n
-                      .eventSuccessEventSuccessCompanionLiveCardsMessageClose,
-                  child: CatchIconAction(
-                    onPressed: () => Navigator.of(context).maybePop(),
-                    child: Icon(
-                      CatchIcons.close,
-                      size: CatchIconSize.md,
-                      color: t.ink2,
-                    ),
-                  ),
-                ),
-              ],
+    final l10n = context.l10n;
+    final errorText = _errorText;
+    return CatchSheet.standard(
+      title: l10n.eventSuccessEventSuccessCompanionLiveCardsTextScanHostQr,
+      glyph: CatchIcons.scanQr,
+      trailing: CatchIconAction.icon(
+        icon: CatchIcons.close,
+        variant: CatchIconActionVariant.plain,
+        tooltip: l10n.eventSuccessEventSuccessCompanionLiveCardsMessageClose,
+        onPressed: () => Navigator.of(context).maybePop(),
+      ),
+      child: CatchStack(
+        children: [
+          CatchSurface(
+            padding: CatchSurfacePadding.none,
+            aspect: 1,
+            child: EventCheckInQrScanner(
+              eventId: widget.eventId,
+              onResult: _handleScanResult,
             ),
-            gapH10,
-            Expanded(
-              child: CatchLegacySurface(
-                duration: Duration.zero,
-                tone: CatchSurfaceTone.transparent,
-                radius: CatchRadius.sm,
-                clipBehavior: Clip.antiAlias,
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    EventCheckInQrScanner(
-                      eventId: widget.eventId,
-                      onResult: _handleScanResult,
-                    ),
-                    CatchLegacySurface(
-                      tone: CatchSurfaceTone.transparent,
-                      radius: CatchRadius.sm,
-                      borderSpec: CatchBorderSpec(
-                        role: CatchBorderRole.selected,
-                        color: t.primary,
-                        width: CatchStroke.selection,
-                      ),
-                      padding: EdgeInsets.zero,
-                      duration: Duration.zero,
-                      child: const SizedBox.expand(),
-                    ),
-                    if (_errorText != null)
-                      Align(
-                        alignment: Alignment.bottomCenter,
-                        child: CatchLegacySurface(
-                          width: double.infinity,
-                          padding: CatchInsets.contentDense,
-                          backgroundColor: t.ink.withValues(
-                            alpha: CatchOpacity.eventSuccessQrErrorFill,
-                          ),
-                          radius: CatchRadius.none,
-                          child: CatchLegacyText(
-                            _errorText!,
-                            variant: CatchLegacyTextVariant.supporting,
-                            color: CatchTokens.editorialWhite,
-                            textAlign: TextAlign.center,
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-            ),
-            gapH10,
-            CatchLegacyText(
-              context
-                  .l10n
-                  .eventSuccessEventSuccessCompanionLiveCardsTextLocationStillVerifiesThe,
-              variant: CatchLegacyTextVariant.supporting,
-              color: t.ink2,
-            ),
-          ],
-        ),
+          ),
+          if (errorText != null)
+            CatchNotice.inline(tone: CatchNoticeTone.warning, body: errorText),
+          CatchText(
+            l10n.eventSuccessEventSuccessCompanionLiveCardsTextLocationStillVerifiesThe,
+            variant: CatchTextVariant.bodySmall,
+            tone: CatchTextTone.secondary,
+          ),
+        ],
       ),
     );
   }

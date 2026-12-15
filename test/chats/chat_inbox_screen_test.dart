@@ -1,9 +1,11 @@
 import 'package:catch_dating_app/chats/presentation/inbox/chat_inbox_screen.dart';
+import 'package:catch_dating_app/chats/presentation/inbox/event_chat_directory_controller.dart';
 import 'package:catch_dating_app/contexts/account/data/auth_repository.dart';
 import 'package:catch_dating_app/contexts/connections/data/match_repository.dart';
 import 'package:catch_dating_app/contexts/connections/domain/match.dart';
 import 'package:catch_dating_app/contexts/messaging/data/conversation_repository.dart';
 import 'package:catch_dating_app/contexts/messaging/domain/chat_message.dart';
+import 'package:catch_dating_app/contexts/messaging/domain/event_chat.dart';
 import 'package:catch_dating_app/contexts/organizers/data/organizers_repository.dart';
 import 'package:catch_dating_app/contexts/organizers/domain/organizer.dart';
 import 'package:catch_dating_app/contexts/profiles/data/public_profile_repository.dart';
@@ -12,8 +14,6 @@ import 'package:catch_dating_app/pages/chat/chat_screen.dart';
 import 'package:catch_dating_app/pages/inbox/chats_list_celebration_controller.dart';
 import 'package:catch_dating_app/pages/inbox/chats_list_screen_state.dart';
 import 'package:catch_dating_app/pages/inbox/chats_list_view_model.dart';
-import 'package:catch_dating_app/pages/inbox/chats_search_header_controller.dart';
-import 'package:catch_dating_app/pages/inbox/widgets/chats_sliver_header.dart';
 import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_platform/routing/route_contract.dart';
@@ -22,8 +22,6 @@ import 'package:catch_test_support/events_test_helpers.dart';
 import 'package:catch_test_support/organizers_test_helpers.dart'
     as organizer_test;
 import 'package:catch_test_support/test_pump_helpers.dart';
-import 'package:catch_tokens/catch_tokens.dart';
-import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -355,160 +353,6 @@ void main() {
     });
   });
 
-  group('ChatsSearchHeaderController', () {
-    test('tracks active search and closes only when empty', () {
-      final controller = ChatsSearchHeaderController();
-
-      expect(controller.isSearchActive(''), isFalse);
-      controller.setExpanded(true);
-      expect(controller.searchOpen, isTrue);
-      expect(controller.isSearchActive(''), isTrue);
-
-      expect(controller.closeAfterSubmitted('taylor'), isFalse);
-      expect(controller.searchOpen, isTrue);
-      expect(
-        controller.closeAfterFocusChanged(focused: false, query: 'mira'),
-        isFalse,
-      );
-      expect(controller.searchOpen, isTrue);
-
-      expect(controller.closeAfterSubmitted(''), isTrue);
-      expect(controller.searchOpen, isFalse);
-
-      controller.setExpanded(true);
-      expect(
-        controller.closeAfterFocusChanged(focused: false, query: ''),
-        isTrue,
-      );
-      expect(controller.searchOpen, isFalse);
-    });
-  });
-
-  testWidgets(
-    'chat browse header presentation is independent of global app role',
-    (tester) async {
-      AppConfig.configureEntrypointRole(AppRole.host);
-
-      await tester.pumpWidget(
-        MaterialApp(
-          theme: AppTheme.light,
-          home: const Scaffold(
-            body: ChatsBrowseHeader(
-              showSearchAction: false,
-              searchValue: '',
-              onSearchChanged: null,
-            ),
-          ),
-        ),
-      );
-
-      expect(find.text('Chats'), findsOneWidget);
-      expect(find.text('Messaging'), findsNothing);
-    },
-  );
-
-  testWidgets(
-    'chat root header search expands in scroll content and is editable',
-    (tester) async {
-      final container = ProviderContainer(
-        overrides: [
-          uidProvider.overrideWith((ref) => Stream.value('runner-1')),
-        ],
-      );
-      addTearDown(container.dispose);
-
-      await tester.pumpWidget(
-        UncontrolledProviderScope(
-          container: container,
-          child: MaterialApp(
-            theme: AppTheme.light,
-            home: Scaffold(
-              body: Consumer(
-                builder: (context, ref, child) {
-                  return CustomScrollView(
-                    slivers: [
-                      ...CatchSliverHeader(
-                        title: const SizedBox.shrink(),
-                        bottomHeight: chatsBrowseHeaderHeight(context: context),
-                        bottom: ChatsBrowseHeader(
-                          showSearchAction: true,
-                          searchValue: ref.watch(chatSearchQueryProvider),
-                          onSearchChanged: ref
-                              .read(chatSearchQueryProvider.notifier)
-                              .setQuery,
-                        ),
-                      ).buildSlivers(context),
-                      const SliverToBoxAdapter(child: SizedBox(height: 700)),
-                    ],
-                  );
-                },
-              ),
-            ),
-          ),
-        ),
-      );
-      await tester.pump();
-
-      expect(tester.takeException(), isNull);
-      expect(find.text('Chats'), findsOneWidget);
-      expect(find.text('Messages from your matches'), findsNothing);
-      expect(find.text('Your catches'), findsNothing);
-      expect(find.text('0 chats'), findsNothing);
-      expect(find.byType(TextField), findsNothing);
-      final initialTitleTop = tester.getTopLeft(find.text('Chats')).dy;
-
-      await tester.drag(find.byType(CustomScrollView), const Offset(0, -220));
-      await pumpFeatureUi(tester);
-
-      expect(find.text('Chats').hitTestable(), findsOneWidget);
-      final scrolledTitleTop = tester.getTopLeft(find.text('Chats')).dy;
-      expect(scrolledTitleTop, greaterThanOrEqualTo(0));
-      expect(scrolledTitleTop, lessThanOrEqualTo(initialTitleTop));
-
-      await tester.tap(find.byTooltip('Search chats'));
-      await tester.pump();
-      final midSearchMorphFrame = Duration(
-        milliseconds: CatchMotion.base.inMilliseconds ~/ 2,
-      );
-      await tester.pump(midSearchMorphFrame);
-
-      final expandingSearchField = find.byWidgetPredicate(
-        (widget) =>
-            widget is CatchSearchField &&
-            widget.mode == CatchSearchFieldMode.expanding,
-      );
-      final morphingSearchWidth = tester.getSize(expandingSearchField).width;
-      expect(morphingSearchWidth, greaterThan(CatchField.compactControlHeight));
-
-      await pumpFeatureUi(tester);
-
-      final expandedSearchWidth = tester.getSize(expandingSearchField).width;
-      expect(expandedSearchWidth, greaterThanOrEqualTo(morphingSearchWidth));
-      expect(find.byType(TextField), findsOneWidget);
-      expect(find.byIcon(CatchIcons.hideKeyboard), findsNothing);
-      expect(
-        tester.widget<TextField>(find.byType(TextField)).textInputAction,
-        TextInputAction.done,
-      );
-      await tester.enterText(find.byType(TextField), 'taylor');
-      await tester.pump();
-
-      expect(tester.takeException(), isNull);
-      expect(container.read(chatSearchQueryProvider), 'taylor');
-
-      await tester.tap(find.byIcon(CatchIcons.clear));
-      await tester.pump();
-
-      expect(tester.takeException(), isNull);
-      expect(container.read(chatSearchQueryProvider), isEmpty);
-
-      await tester.testTextInput.receiveAction(TextInputAction.done);
-      await pumpFeatureUi(tester);
-
-      expect(find.byType(TextField), findsNothing);
-    },
-  );
-
   testWidgets('shows the empty state when there are no matches', (
     tester,
   ) async {
@@ -519,6 +363,9 @@ void main() {
       ProviderScope(
         overrides: [
           uidProvider.overrideWith((ref) => Stream.value('runner-1')),
+          eventChatDirectoryProvider.overrideWith(
+            (ref) => Stream.value(const <EventChatAccess>[]),
+          ),
           matchRepositoryProvider.overrideWithValue(matchRepository),
           conversationRepositoryProvider.overrideWithValue(
             conversationRepository,
@@ -529,17 +376,14 @@ void main() {
         ],
         child: MaterialApp(
           theme: AppTheme.light,
-          home: const ChatsListScreen(initialScope: ConsumerChatScope.messages),
+          home: const ChatsListScreen(),
         ),
       ),
     );
 
     await pumpFeatureUi(tester);
 
-    final rootScaffold = tester.widget<CatchRootScreenScaffold>(
-      find.byType(CatchRootScreenScaffold),
-    );
-    expect(rootScaffold.bodyLayout, CatchPageBodyMode.fullBleed);
+    expect(find.byKey(const ValueKey('chats-screen')), findsOneWidget);
     expect(find.text('No messages yet'), findsOneWidget);
     expect(find.byType(TextField), findsNothing);
     expect(
@@ -561,6 +405,9 @@ void main() {
     final container = ProviderContainer(
       overrides: [
         uidProvider.overrideWith((ref) => Stream.value('runner-1')),
+        eventChatDirectoryProvider.overrideWith(
+          (ref) => Stream.value(const <EventChatAccess>[]),
+        ),
         matchRepositoryProvider.overrideWithValue(matchRepository),
         conversationRepositoryProvider.overrideWithValue(
           conversationRepository,
@@ -581,7 +428,7 @@ void main() {
         container: container,
         child: MaterialApp(
           theme: AppTheme.light,
-          home: const ChatsListScreen(initialScope: ConsumerChatScope.messages),
+          home: const ChatsListScreen(),
         ),
       ),
     );
@@ -634,6 +481,9 @@ void main() {
       ProviderScope(
         overrides: [
           uidProvider.overrideWith((ref) => Stream.value('runner-1')),
+          eventChatDirectoryProvider.overrideWith(
+            (ref) => Stream.value(const <EventChatAccess>[]),
+          ),
           matchRepositoryProvider.overrideWithValue(matchRepository),
           conversationRepositoryProvider.overrideWithValue(
             conversationRepository,
@@ -647,7 +497,7 @@ void main() {
         ],
         child: MaterialApp(
           theme: AppTheme.light,
-          home: const ChatsListScreen(initialScope: ConsumerChatScope.messages),
+          home: const ChatsListScreen(),
         ),
       ),
     );
@@ -731,7 +581,7 @@ void main() {
         ],
         child: MaterialApp(
           theme: AppTheme.light,
-          home: const ChatsListScreen(initialScope: ConsumerChatScope.messages),
+          home: const ChatsListScreen(),
         ),
       ),
     );
@@ -766,6 +616,9 @@ void main() {
       ProviderScope(
         overrides: [
           uidProvider.overrideWith((ref) => Stream.value('runner-1')),
+          eventChatDirectoryProvider.overrideWith(
+            (ref) => Stream.value(const <EventChatAccess>[]),
+          ),
           matchRepositoryProvider.overrideWithValue(matchRepository),
           conversationRepositoryProvider.overrideWithValue(
             conversationRepository,
@@ -779,7 +632,7 @@ void main() {
         ],
         child: MaterialApp(
           theme: AppTheme.light,
-          home: const ChatsListScreen(initialScope: ConsumerChatScope.messages),
+          home: const ChatsListScreen(),
         ),
       ),
     );
@@ -812,8 +665,7 @@ void main() {
         GoRoute(
           path: Routes.matchesListScreen.path,
           name: Routes.matchesListScreen.name,
-          builder: (_, _) =>
-              const ChatsListScreen(initialScope: ConsumerChatScope.messages),
+          builder: (_, _) => const ChatsListScreen(),
           routes: [
             GoRoute(
               path: ':matchId',
@@ -834,6 +686,9 @@ void main() {
       ProviderScope(
         overrides: [
           uidProvider.overrideWith((ref) => Stream.value('runner-1')),
+          eventChatDirectoryProvider.overrideWith(
+            (ref) => Stream.value(const <EventChatAccess>[]),
+          ),
           matchRepositoryProvider.overrideWithValue(matchRepository),
           conversationRepositoryProvider.overrideWithValue(
             conversationRepository,
@@ -869,4 +724,131 @@ void main() {
     expect(find.text('Say hi to Taylor!'), findsOneWidget);
     expect(conversationRepository.markReadCalls, [('match-1', 'runner-1')]);
   });
+
+  testWidgets('lists event groups beside the people you met', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(390, 844);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
+    final match = _buildMatch();
+    final publicProfileRepository = FakePublicProfileRepository()
+      ..profiles = [buildPublicProfile(uid: 'runner-2', name: 'Taylor')];
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          uidProvider.overrideWith((ref) => Stream.value('runner-1')),
+          eventChatDirectoryProvider.overrideWith(
+            (ref) => Stream.value([_eventGroup()]),
+          ),
+          matchRepositoryProvider.overrideWithValue(
+            _FakeMatchRepository(matches: [match]),
+          ),
+          conversationRepositoryProvider.overrideWithValue(
+            _FakeConversationRepository(),
+          ),
+          publicProfileRepositoryProvider.overrideWithValue(
+            publicProfileRepository,
+          ),
+          watchMatchesForUserProvider(
+            'runner-1',
+          ).overrideWith((ref) => Stream.value([match])),
+        ],
+        child: MaterialApp(
+          theme: AppTheme.light,
+          home: const ChatsListScreen(),
+        ),
+      ),
+    );
+    await pumpFeatureUi(tester);
+
+    expect(find.text('People you met'), findsOneWidget);
+    expect(find.text('Event groups'), findsOneWidget);
+    expect(find.text('Taylor'), findsOneWidget);
+    expect(find.text('Sunday river run'), findsOneWidget);
+    expect(find.text('You joined this conversation'), findsOneWidget);
+    // A phone leads with people; the groups follow.
+    expect(
+      tester.getTopLeft(find.text('People you met')).dy,
+      lessThan(tester.getTopLeft(find.text('Event groups')).dy),
+    );
+  });
+
+  testWidgets('a wide window opens the chat beside the list', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(1280, 900);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
+    final match = _buildMatch();
+    final profile = buildPublicProfile(uid: 'runner-2', name: 'Taylor');
+    final conversationRepository = _FakeConversationRepository();
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          uidProvider.overrideWith((ref) => Stream.value('runner-1')),
+          eventChatDirectoryProvider.overrideWith(
+            (ref) => Stream.value([_eventGroup()]),
+          ),
+          matchRepositoryProvider.overrideWithValue(
+            _FakeMatchRepository(matches: [match], match: match),
+          ),
+          conversationRepositoryProvider.overrideWithValue(
+            conversationRepository,
+          ),
+          publicProfileRepositoryProvider.overrideWithValue(
+            FakePublicProfileRepository()..profiles = [profile],
+          ),
+          watchMatchesForUserProvider(
+            'runner-1',
+          ).overrideWith((ref) => Stream.value([match])),
+          matchStreamProvider(
+            match.id,
+          ).overrideWith((ref) => Stream.value(match)),
+          watchPublicProfileProvider(
+            'runner-2',
+          ).overrideWith((ref) => Stream.value(profile)),
+          watchConversationMessagesProvider(
+            match.id,
+          ).overrideWith((ref) => Stream.value(const [])),
+        ],
+        child: MaterialApp(
+          theme: AppTheme.light,
+          home: const ChatsListScreen(),
+        ),
+      ),
+    );
+    await pumpFeatureUi(tester);
+
+    expect(find.text('Pick a chat'), findsOneWidget);
+    // The desktop board leads with the groups.
+    expect(
+      tester.getTopLeft(find.text('Event groups')).dy,
+      lessThan(tester.getTopLeft(find.text('People you met')).dy),
+    );
+
+    await tester.tap(find.byKey(ValueKey<String>(match.id)));
+    await pumpFeatureUi(tester);
+
+    expect(find.text('Pick a chat'), findsNothing);
+    expect(tester.widget<ChatScreen>(find.byType(ChatScreen)).embedded, isTrue);
+    expect(find.text('People you met'), findsOneWidget);
+    expect(conversationRepository.markReadCalls, [('match-1', 'runner-1')]);
+  });
 }
+
+EventChatAccess _eventGroup() => EventChatAccess(
+  eventId: 'event-river-run',
+  title: 'Sunday river run',
+  organizerId: 'club-1',
+  roomStatus: 'open',
+  roomRevision: 1,
+  membershipStatus: 'joined',
+  membershipRevision: 1,
+  canManage: false,
+  canJoin: true,
+  canReadMessages: true,
+  profileClaimRequired: false,
+  termsVersion: 'event-chat-v1',
+  eventStartAtMillis: DateTime(2026, 12, 13, 7).millisecondsSinceEpoch,
+);

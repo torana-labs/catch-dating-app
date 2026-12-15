@@ -5,6 +5,7 @@ import 'dart:typed_data';
 import 'package:catch_dating_app/auth/presentation/auth_form_keys.dart';
 import 'package:catch_dating_app/auth/presentation/auth_screen.dart';
 import 'package:catch_dating_app/chats/presentation/inbox/chat_inbox_screen.dart';
+import 'package:catch_dating_app/chats/presentation/inbox/event_chat_directory_controller.dart';
 import 'package:catch_dating_app/contexts/account/data/auth_repository.dart';
 import 'package:catch_dating_app/contexts/account/data/launch_access_repository.dart';
 import 'package:catch_dating_app/contexts/account/domain/launch_access_application.dart';
@@ -109,7 +110,6 @@ import 'package:catch_dating_app/pages/event/event_detail_screen.dart';
 import 'package:catch_dating_app/pages/event/event_detail_view_model.dart';
 import 'package:catch_dating_app/pages/inbox/chats_list_view_model.dart';
 import 'package:catch_dating_app/pages/inbox/match_celebration_dialog.dart';
-import 'package:catch_dating_app/pages/inbox/widgets/chats_sliver_header.dart';
 import 'package:catch_dating_app/pages/onboarding/onboarding_controller.dart';
 import 'package:catch_dating_app/pages/onboarding/onboarding_step.dart';
 import 'package:catch_dating_app/pages/onboarding/setup_preferences.dart';
@@ -265,6 +265,25 @@ final _hostMediaCaptureImages = <ImageProvider<Object>>[
   MemoryImage(_organizerHeroPortraitBytes),
   MemoryImage(_profilePortraitBytes),
 ];
+
+// Six round tables in two columns: the room behind
+// `event_success_companion_room_map`.
+final _companionRoomMapLayout = EventSuccessLayout(
+  layoutId: 'companion-room-six-rounds',
+  label: 'Six round tables',
+  units: [
+    for (var index = 0; index < 6; index += 1)
+      EventSuccessLayoutUnit(
+        id: 'round-${index + 1}',
+        label: 'Table ${index + 1}',
+        shape: EventSuccessLayoutShape.round,
+        capacity: 4,
+        gridX: index % 2,
+        gridY: index ~/ 2,
+        order: index + 1,
+      ),
+  ],
+);
 
 final _eventDetailOrganizer = organizer_test.buildOrganizer(
   id: 'club-event-detail-capture',
@@ -2532,6 +2551,13 @@ List<Object> _matchesListProviderOverrides({
   return [
     uidProvider.overrideWithValue(AsyncData<String?>(uid)),
     chatsListViewModelProvider.overrideWithValue(effectiveViewModel),
+    eventChatDirectoryProvider.overrideWith(
+      (ref) => Stream.value(
+        effectiveMatches.isEmpty
+            ? const <EventChatAccess>[]
+            : captureEventGroups,
+      ),
+    ),
     matchRepositoryProvider.overrideWithValue(matchRepository),
     if (uid != null)
       watchMatchesForUserProvider(uid).overrideWith((ref) {
@@ -2644,9 +2670,7 @@ List<Object> get _matchesPublicProfileOverrides {
 Widget _matchesListCapture({
   String searchQuery = '',
   AppRole role = AppRole.consumer,
-  Widget child = const ChatsListScreen(
-    initialScope: ConsumerChatScope.messages,
-  ),
+  Widget child = const ChatsListScreen(),
 }) {
   return AppRoleCapture(
     role: role,
@@ -7781,6 +7805,49 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
           EventSuccessCompanionMutationCaptureMode.microPodsOptOutPending,
     ),
   ),
+  // The guest's read-only room map under their pod: six tables, the guest
+  // placed at Table 3 and nobody else's position shown.
+  ScreenCaptureEntry(
+    id: 'event_success_companion_room_map',
+    routeIds: const <String>['eventSuccessCompanionScreen'],
+    device: CaptureDevice.iphone17Pro,
+    providerOverrides: eventSuccessCompanionProviderOverrides(),
+    // Scrolls the map's title to the top so the tables fill the frame.
+    drive: (tester) async {
+      await tester.ensureVisible(find.text('Room map'));
+      await tester.pump();
+    },
+    builder: (context) {
+      final pod = EventSuccessCompanionFixtures.microPodAssignment;
+      return EventSuccessCompanionScreen(
+        event: EventSuccessCompanionFixtures.socialEvent,
+        plan: EventSuccessCompanionFixtures.basePlan,
+        spatialLayout: _companionRoomMapLayout,
+        userProfile: EventSuccessCompanionFixtures.viewer,
+        participation: EventSuccessCompanionFixtures.attendedParticipation(),
+        wingmanRequestCandidates: const [],
+        assignment: EventSuccessAssignment(
+          id: pod.id,
+          eventId: pod.eventId,
+          organizerId: pod.organizerId,
+          uid: pod.uid,
+          moduleId: pod.moduleId,
+          label: pod.label,
+          displayTitle: pod.displayTitle,
+          displaySubtitle: pod.displaySubtitle,
+          peerUids: pod.peerUids,
+          layoutUnitId: 'round-3',
+          source: pod.source,
+          createdAt: pod.createdAt,
+          updatedAt: pod.updatedAt,
+        ),
+        assignmentPeerProfiles: EventSuccessCompanionFixtures.peers,
+        now: EventSuccessCompanionFixtures.socialStart.subtract(
+          const Duration(hours: 1),
+        ),
+      );
+    },
+  ),
   ScreenCaptureEntry(
     id: 'event_success_companion_table_group_rotations',
     routeIds: const <String>['eventSuccessCompanionScreen'],
@@ -8149,6 +8216,20 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     providerOverrides: _matchesListProviderOverrides(),
     builder: (context) => _matchesListCapture(),
   ),
+  ScreenCaptureEntry(
+    id: 'matches_list_medium',
+    routeIds: const <String>['matchesListScreen'],
+    device: CaptureDevice.auditMedium,
+    providerOverrides: _matchesListProviderOverrides(),
+    builder: (context) => _matchesListCapture(),
+  ),
+  ScreenCaptureEntry(
+    id: 'matches_list_expanded',
+    routeIds: const <String>['matchesListScreen'],
+    device: CaptureDevice.auditDesktop,
+    providerOverrides: _matchesListProviderOverrides(),
+    builder: (context) => _matchesListCapture(),
+  ),
   matchChatContextCapture,
   ScreenCaptureEntry(
     id: 'match_chat_messages_loading',
@@ -8333,14 +8414,16 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     device: CaptureDevice.iphone17Pro,
     providerOverrides: [
       uidProvider.overrideWith((ref) => Stream.value(matchChatViewerUid)),
+      eventChatDirectoryProvider.overrideWith(
+        (ref) => Stream.value(captureEventGroups),
+      ),
       matchRepositoryProvider.overrideWithValue(_matchesListMatchRepository),
       for (final profile in _matchesListProfiles)
         watchPublicProfileProvider(
           profile.uid,
         ).overrideWith((ref) => Stream.value(profile)),
     ],
-    builder: (context) =>
-        const ChatsListScreen(initialScope: ConsumerChatScope.messages),
+    builder: (context) => const ChatsListScreen(),
   ),
   // Host Messages and Sends (the redesigned inbox): the people capture
   // fixtures with Messages in each state.
