@@ -29,6 +29,12 @@ function appTestOf(file) {
   return /^apps\/([^/]+)\/(?:test|integration_test)\//u.exec(file)?.[1] ?? null;
 }
 
+// The shared package whose lib/ holds the file, if any. Nothing there can
+// import a test file: package code is published without test/ folders.
+function packageLibOf(file) {
+  return /^packages\/([^/]+)\/lib\//u.exec(file)?.[1] ?? null;
+}
+
 // Files left for the move PRs: everything under lib/ outside the target
 // roots.
 export function isLegacyFile(file, map) {
@@ -202,8 +208,13 @@ function ownImportErrors({graph, library, target, after, map, testMove = false})
       for (const used of usedLibraries(directive)) {
         const location = after(used);
         const usedApp = appOf(location);
-        if (testMove && appTestOf(target) != null && isTestPath(location)) {
-          errors.push({kind: "testClosure", file: library, message: `${library} moves to ${target} but imports ${location}, which stays in the root package; add it to the group, or move it into packages/catch_test_support first.`});
+        // A shared package's lib/ cannot reach any test folder, whether the
+        // group moves its files into an app's tests or into the package.
+        const appTestImport = testMove && appTestOf(target) != null && isTestPath(location);
+        const packageTestImport = packageLibOf(target) != null &&
+          (isTestPath(location) || appTestOf(location) != null);
+        if (appTestImport || packageTestImport) {
+          errors.push({kind: "testClosure", file: library, message: `${library} moves to ${target} but imports ${location}, which ${packageLibOf(target) == null ? "stays in the root package" : "is a test file a package cannot import"}; add it to the group, or move it into packages/catch_test_support first.`});
           continue;
         }
         if (targetApp != null && usedApp != null && usedApp !== targetApp) {
