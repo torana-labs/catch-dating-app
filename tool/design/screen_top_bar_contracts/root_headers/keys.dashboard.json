@@ -3,9 +3,9 @@
   "routeName": "Routes.dashboardScreen.name",
   "surfaces": [
     {
-      "path": "lib/dashboard/presentation/dashboard_home_screen.dart",
-      "symbol": "DashboardHomeScreen",
-      "owner": "CatchLegacyTopBar.primaryRail"
+      "path": "lib/dashboard/presentation/dashboard_screen.dart",
+      "symbol": "_DashboardScreenState",
+      "owner": "CatchTopBar"
     }
   ]
 }

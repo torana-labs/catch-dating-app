@@ -2,8 +2,8 @@ import 'package:catch_dating_app/contexts/account/data/auth_repository.dart';
 import 'package:catch_dating_app/contexts/bookings/data/guest_event_cards_repository.dart';
 import 'package:catch_dating_app/contexts/bookings/data/health_activity_repository.dart';
 import 'package:catch_dating_app/contexts/discovery/data/explore_recommendations_repository.dart';
+import 'package:catch_dating_app/contexts/events/domain/event.dart';
 import 'package:catch_dating_app/contexts/events/domain/guest_event_card.dart';
-import 'package:catch_dating_app/contexts/messaging/domain/activity_notification.dart';
 import 'package:catch_dating_app/contexts/organizers/data/organizer_follow_repository.dart';
 import 'package:catch_dating_app/contexts/organizers/domain/organizer_follow.dart';
 import 'package:catch_dating_app/contexts/profiles/data/user_profile_repository.dart';
@@ -128,9 +128,7 @@ void main() {
             recommendationsQueryFor(user.uid, const []),
           ).overrideWith((ref) {
             recommendationReads++;
-            throw StateError(
-              'Home must not subscribe to Explore recommendations',
-            );
+            throw StateError('Home reads no follows when the guest has none');
           }),
         ],
       );
@@ -150,8 +148,12 @@ void main() {
     test('returns full state with pinned header copy and followed clubs', () {
       final user = buildUser();
       var healthReads = 0;
-      var recommendationReads = 0;
       final event = buildEvent(startTime: DateTime(2026, 5, 14, 8));
+      final followed = buildEvent(
+        id: 'followed',
+        organizerId: 'club-a',
+        startTime: DateTime(2026, 5, 15, 19),
+      );
       final container = ProviderContainer(
         overrides: [
           dashboardNowProvider.overrideWithValue(DateTime(2026, 5, 13, 8)),
@@ -179,12 +181,7 @@ void main() {
           ).overrideWithValue(const AsyncData<List<Review>>([])),
           exploreRecommendedEventsProvider(
             recommendationsQueryFor(user.uid, const ['club-a']),
-          ).overrideWith((ref) {
-            recommendationReads++;
-            throw StateError(
-              'Home must not subscribe to Explore recommendations',
-            );
-          }),
+          ).overrideWithValue(AsyncData([recommendationCandidate(followed)])),
         ],
       );
       addTearDown(container.dispose);
@@ -192,7 +189,7 @@ void main() {
       final state = container.read(dashboardHomeScreenStateProvider);
       expect(state.status, DashboardHomeScreenStatus.full);
       expect(healthReads, 0);
-      expect(recommendationReads, 0);
+      expect(state.viewModel?.following.data?.map((e) => e.id), ['followed']);
       expect(state.header.title(_l10n), 'Morning, Runner');
       expect(state.followedOrganizerIds, ['club-a']);
       expect(state.viewModel?.nextEvent?.eventId, event.id);
@@ -254,10 +251,6 @@ void main() {
       );
 
       expect(viewModel.attendedEventsSection.hasError, isTrue);
-      expect(
-        viewModel.attendedEventsSection.message,
-        'Unable to load your recent events.',
-      );
       expect(viewModel.windowedEvents, isEmpty);
     });
 
@@ -319,58 +312,74 @@ void main() {
       expect(viewModel.pendingReviewEvent?.eventId, 'pending-event');
     });
 
-    test('surfaces unread club post notifications as a home module', () {
+    test('near you skips booked, started and followed events', () {
       final now = DateTime(2026, 5, 18, 10);
-      final posts = organizerPostNotificationsFromActivity([
-        _activityNotification(
-          id: 'old-post',
-          type: ActivityNotificationType.organizerUpdate,
-          postId: 'post-old',
-          createdAt: now.subtract(const Duration(hours: 3)),
-        ),
-        _activityNotification(
-          id: 'new-post',
-          type: ActivityNotificationType.organizerUpdate,
-          postId: 'post-new',
-          createdAt: now.subtract(const Duration(minutes: 20)),
-        ),
-        _activityNotification(
-          id: 'read-post',
-          type: ActivityNotificationType.organizerUpdate,
-          postId: 'post-read',
-          readAt: now,
-        ),
-        _activityNotification(
-          id: 'club-without-post',
-          type: ActivityNotificationType.organizerUpdate,
-        ),
-        _activityNotification(id: 'match'),
-      ]);
+      final booked = buildEvent(
+        id: 'booked',
+        startTime: DateTime(2026, 5, 19, 8),
+      );
+      final started = buildEvent(
+        id: 'started',
+        startTime: DateTime(2026, 5, 18, 9),
+      );
+      final open = buildEvent(id: 'open', startTime: DateTime(2026, 5, 20, 19));
+      final nextWeek = buildEvent(
+        id: 'next-week',
+        startTime: DateTime(2026, 5, 30, 19),
+      );
+      final followed = buildEvent(
+        id: 'followed',
+        organizerId: 'club-a',
+        startTime: DateTime(2026, 5, 21, 19),
+      );
 
-      expect(posts.map((notification) => notification.id), [
-        'new-post',
-        'old-post',
-      ]);
+      final viewModel = buildDashboardFullViewModel(
+        signedUpEvents: guestEventCardsOf([booked]),
+        uid: 'runner-1',
+        attendedEventsAsync: const AsyncData(<GuestEventCard>[]),
+        nearYouAsync: AsyncData([booked, started, open, nextWeek, followed]),
+        followingAsync: AsyncData([followed, booked]),
+        now: now,
+      );
 
+      expect(viewModel.nearYou.data?.map((event) => event.id), ['open']);
+      expect(viewModel.following.data?.map((event) => event.id), ['followed']);
+    });
+
+    test('keeps near-you and following failures apart', () {
+      final viewModel = buildDashboardFullViewModel(
+        signedUpEvents: const [],
+        attendedEventsAsync: const AsyncData(<GuestEventCard>[]),
+        nearYouAsync: const AsyncError<List<Event>>('near', StackTrace.empty),
+        followingAsync: const AsyncLoading<List<Event>>(),
+      );
+
+      expect(viewModel.nearYou.hasError, isTrue);
+      expect(viewModel.following.isLoading, isTrue);
+    });
+
+    test('reports the following module when it has events', () {
+      final now = DateTime(2026, 5, 18, 10);
       final user = buildUser();
+      final followed = buildEvent(
+        id: 'followed',
+        startTime: DateTime(2026, 5, 21, 19),
+      );
       final viewModel = buildDashboardFullViewModel(
         signedUpEvents: const [],
         uid: user.uid,
         attendedEventsAsync: const AsyncData(<GuestEventCard>[]),
-        organizerPostNotifications: posts,
+        followingAsync: AsyncData([followed]),
         now: now,
       );
       final state = DashboardHomeScreenState.full(
         header: DashboardHomeHeaderModel.full(user: user, now: now),
         user: user,
         viewModel: viewModel,
-        followedOrganizerIds: const [],
+        followedOrganizerIds: const ['club-1'],
       );
 
-      expect(dashboardHomeModuleImpressionsFor(state), [
-        'idle_cta',
-        'club_posts',
-      ]);
+      expect(dashboardHomeModuleImpressionsFor(state), contains('following'));
     });
 
     test('selects self check-in during the event check-in window', () {
@@ -391,26 +400,4 @@ void main() {
       expect(viewModel.arrivalAction?.card.eventId, 'check-in-event');
     });
   });
-}
-
-ActivityNotification _activityNotification({
-  required String id,
-  ActivityNotificationType type = ActivityNotificationType.match,
-  String? postId,
-  DateTime? createdAt,
-  DateTime? readAt,
-}) {
-  return ActivityNotification(
-    id: id,
-    uid: 'runner-1',
-    type: type,
-    title: 'Club update',
-    body: 'Meet ten minutes early.',
-    organizerId: type == ActivityNotificationType.organizerUpdate
-        ? 'organizer-1'
-        : null,
-    postId: postId,
-    createdAt: createdAt ?? DateTime(2026, 5, 18, 9),
-    readAt: readAt,
-  );
 }

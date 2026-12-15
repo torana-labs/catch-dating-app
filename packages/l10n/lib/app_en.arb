@@ -2908,6 +2908,288 @@
     "x-owner": "safety",
     "x-surface": "dashboard.presentation.activity_screen"
   },
+  "dashboardHomeKicker": "{date} · {city}",
+  "@dashboardHomeKicker": {
+    "description": "Home top bar kicker: today's date and the guest's city.",
+    "placeholders": {
+      "date": {},
+      "city": {}
+    },
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "dashboard.presentation.home"
+  },
+  "dashboardHomeYouLabel": "You",
+  "@dashboardHomeYouLabel": {
+    "description": "Press label of the guest's avatar at the end of the Home top bar; opens You.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "dashboard.presentation.home"
+  },
+  "dashboardHomeActivityUnread": "{count, plural, =1{Activity, 1 new} other{Activity, {count} new}}",
+  "@dashboardHomeActivityUnread": {
+    "description": "Tooltip and screen-reader label of the Activity bell with unread items.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    },
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "dashboard.presentation.home"
+  },
+  "dashboardHomeTonight": "Tonight",
+  "@dashboardHomeTonight": {
+    "description": "Home section title over the next booking when it starts this evening.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "dashboard.presentation.home"
+  },
+  "dashboardHomeToday": "Today",
+  "@dashboardHomeToday": {
+    "description": "Home section title over the next booking when it starts earlier today.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "dashboard.presentation.home"
+  },
+  "dashboardHomeTomorrow": "Tomorrow",
+  "@dashboardHomeTomorrow": {
+    "description": "Home section title over the next booking when it is tomorrow.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "dashboard.presentation.home"
+  },
+  "dashboardHomeNextUp": "Next up",
+  "@dashboardHomeNextUp": {
+    "description": "Home section title over the next booking when it is more than a week away.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "dashboard.presentation.home"
+  },
+  "dashboardHomeGroupChat": "Group chat",
+  "@dashboardHomeGroupChat": {
+    "description": "Home button that opens the next booking's group chat (tablet and wider).",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "dashboard.presentation.home"
+  },
+  "dashboardHomeStayInTouchTitle": "Stay in touch from {eventName}?",
+  "@dashboardHomeStayInTouchTitle": {
+    "description": "Home prompt after an event while the guest can still pick people to see again.",
+    "placeholders": {
+      "eventName": {}
+    },
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "dashboard.presentation.home"
+  },
+  "dashboardHomeStayInTouchBody": "{hours, plural, =0{Pick people you''d like to see again. Closing now} =1{Pick people you''d like to see again. 1 hour left} other{Pick people you''d like to see again. {hours} hours left}}",
+  "@dashboardHomeStayInTouchBody": {
+    "description": "Supporting line of the stay-in-touch prompt with the time left to pick.",
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    },
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "dashboard.presentation.home"
+  },
+  "dashboardHomeReviewTitle": "How was {eventName}?",
+  "@dashboardHomeReviewTitle": {
+    "description": "Home prompt to review the latest event the guest went to.",
+    "placeholders": {
+      "eventName": {}
+    },
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "dashboard.presentation.home"
+  },
+  "dashboardHomeReviewBody": "A short review helps the organiser plan the next one",
+  "@dashboardHomeReviewBody": {
+    "description": "Supporting line of the review prompt on Home.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "dashboard.presentation.home"
+  },
+  "dashboardHomeLaterThisWeek": "Later this week",
+  "@dashboardHomeLaterThisWeek": {
+    "description": "Home section title over the guest's other bookings this week.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "dashboard.presentation.home"
+  },
+  "dashboardHomeYourPlans": "Your plans",
+  "@dashboardHomeYourPlans": {
+    "description": "Home button under the guest's bookings that opens Your plans; also that screen's title.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "dashboard.presentation.home"
+  },
+  "dashboardHomeNearYouTitle": "This week near you",
+  "@dashboardHomeNearYouTitle": {
+    "description": "Home section title over events this week in the guest's city.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "dashboard.presentation.home"
+  },
+  "dashboardHomeSeeMoreOnExplore": "More on Explore",
+  "@dashboardHomeSeeMoreOnExplore": {
+    "description": "Home link under the near-you events that opens Explore.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "dashboard.presentation.home"
+  },
+  "dashboardHomeFollowingTitle": "From organisers you follow",
+  "@dashboardHomeFollowingTitle": {
+    "description": "Home section title over coming events from followed organisers.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "dashboard.presentation.home"
+  },
+  "dashboardHomeFree": "Free",
+  "@dashboardHomeFree": {
+    "description": "Price shown for a free event in a Home row.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "dashboard.presentation.home"
+  },
+  "dashboardHomeFull": "Full",
+  "@dashboardHomeFull": {
+    "description": "Status of an event with no places left on Home.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "dashboard.presentation.home"
+  },
+  "dashboardHomePlacesLeft": "{count, plural, =1{1 left} other{{count} left}}",
+  "@dashboardHomePlacesLeft": {
+    "description": "Status of an event with places left on Home.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    },
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "dashboard.presentation.home"
+  },
+  "dashboardHomeBooked": "Booked",
+  "@dashboardHomeBooked": {
+    "description": "Label of the booked meter and figure on Home events.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "dashboard.presentation.home"
+  },
+  "dashboardHomeNothingBookedTitle": "Nothing booked yet",
+  "@dashboardHomeNothingBookedTitle": {
+    "description": "Home empty state title before the guest's first booking.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "dashboard.presentation.home"
+  },
+  "dashboardHomeNothingBookedBody": "Book something and it shows up here, with the rest of your week.",
+  "@dashboardHomeNothingBookedBody": {
+    "description": "Home empty state message before the guest's first booking.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "dashboard.presentation.home"
+  },
+  "dashboardHomeFindSomething": "Find something to do",
+  "@dashboardHomeFindSomething": {
+    "description": "Home empty state button that opens Explore.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "dashboard.presentation.home"
+  },
+  "dashboardPlansBookedTitle": "Booked",
+  "@dashboardPlansBookedTitle": {
+    "description": "Your plans section title over bookings; also the strip key for booked days.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "dashboard.presentation.your_plans"
+  },
+  "dashboardPlansBookedEmpty": "Nothing booked yet",
+  "@dashboardPlansBookedEmpty": {
+    "description": "Your plans copy when the guest has no coming bookings.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "dashboard.presentation.your_plans"
+  },
+  "dashboardPlansNothingThatDay": "Nothing on that day",
+  "@dashboardPlansNothingThatDay": {
+    "description": "Your plans copy when the picked day has nothing in a section.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "dashboard.presentation.your_plans"
+  },
+  "dashboardPlansSavedTitle": "Saved, not booked",
+  "@dashboardPlansSavedTitle": {
+    "description": "Your plans section title over saved events not booked yet.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "dashboard.presentation.your_plans"
+  },
+  "dashboardPlansSavedEmpty": "Save events on Explore to keep them here",
+  "@dashboardPlansSavedEmpty": {
+    "description": "Your plans copy when nothing is saved.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "dashboard.presentation.your_plans"
+  },
+  "dashboardPlansAllSaved": "All saved",
+  "@dashboardPlansAllSaved": {
+    "description": "Your plans link under the saved events that opens every save.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "dashboard.presentation.your_plans"
+  },
+  "dashboardPlansSavedKey": "Saved",
+  "@dashboardPlansSavedKey": {
+    "description": "Your plans strip key for days with a saved event.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "dashboard.presentation.your_plans"
+  },
+  "dashboardPlansBookedMark": "●",
+  "@dashboardPlansBookedMark": {
+    "description": "Mark on a Your plans day with a booking.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "dashboard.presentation.your_plans"
+  },
+  "dashboardPlansSavedMark": "○",
+  "@dashboardPlansSavedMark": {
+    "description": "Mark on a Your plans day with a saved event.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "dashboard.presentation.your_plans"
+  },
+  "dashboardPlansNightsOut": "{count, plural, =1{1 night out since {month}} other{{count} nights out since {month}}}",
+  "@dashboardPlansNightsOut": {
+    "description": "Your plans tile: how many events the guest went to since their first.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "month": {}
+    },
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "dashboard.presentation.your_plans"
+  },
+  "dashboardPlansFormatCount": "{format} {count}",
+  "@dashboardPlansFormatCount": {
+    "description": "One format and how many of it the guest went to, in the nights-out tile.",
+    "placeholders": {
+      "format": {},
+      "count": {
+        "type": "int"
+      }
+    },
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "dashboard.presentation.your_plans"
+  },
   "dashboardActivityAppeal": "Appeal",
   "@dashboardActivityAppeal": {
     "description": "Product copy used by lib/dashboard/presentation/activity_screen.dart (opens the appeal of a safety decision).",
@@ -2950,20 +3232,6 @@
     "x-owner": "safety",
     "x-surface": "dashboard.presentation.activity_screen"
   },
-  "dashboardDashboardScreenTooltipCalendar": "Calendar",
-  "@dashboardDashboardScreenTooltipCalendar": {
-    "description": "Product copy used by lib/dashboard/presentation/dashboard_screen.dart (tooltip).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "dashboard.presentation.dashboard_screen"
-  },
-  "dashboardDashboardScreenTooltipNotifications": "Notifications",
-  "@dashboardDashboardScreenTooltipNotifications": {
-    "description": "Product copy used by lib/dashboard/presentation/dashboard_screen.dart (tooltip).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "dashboard.presentation.dashboard_screen"
-  },
   "dashboardActivitySectionTitleNoActivityYet": "No activity yet",
   "@dashboardActivitySectionTitleNoActivityYet": {
     "description": "Product copy used by lib/dashboard/presentation/widgets/activity_section.dart (title).",
@@ -3005,62 +3273,6 @@
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "dashboard.presentation.widgets.activity_section"
-  },
-  "dashboardOrganizerPostsHomeSectionTitleOrganizerUpdates": "Organizer updates",
-  "@dashboardOrganizerPostsHomeSectionTitleOrganizerUpdates": {
-    "description": "Product copy used by lib/dashboard/presentation/widgets/organizer_posts_home_section.dart (title).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "dashboard.presentation.widgets.organizer_posts_home_section"
-  },
-  "dashboardOrganizerPostsHomeSectionTextLinkedEvent": "Linked event",
-  "@dashboardOrganizerPostsHomeSectionTextLinkedEvent": {
-    "description": "Product copy used by lib/dashboard/presentation/widgets/organizer_posts_home_section.dart (Text).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "dashboard.presentation.widgets.organizer_posts_home_section"
-  },
-  "dashboardEmptyHeroCardTextWelcomeToCatch": "WELCOME TO CATCH",
-  "@dashboardEmptyHeroCardTextWelcomeToCatch": {
-    "description": "Product copy used by lib/dashboard/presentation/widgets/empty_hero_card.dart (Text).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "dashboard.presentation.widgets.empty_hero_card"
-  },
-  "dashboardEmptyHeroCardTextNoEventsBooked": "● NO EVENTS BOOKED",
-  "@dashboardEmptyHeroCardTextNoEventsBooked": {
-    "description": "Product copy used by lib/dashboard/presentation/widgets/empty_hero_card.dart (Text).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "dashboard.presentation.widgets.empty_hero_card"
-  },
-  "dashboardEmptyHeroCardTextYourCatchesUnlockAfter": "The people you meet\nshow up after your first event.",
-  "@dashboardEmptyHeroCardTextYourCatchesUnlockAfter": {
-    "description": "Product copy used by lib/dashboard/presentation/widgets/empty_hero_card.dart (Text).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "dashboard.presentation.widgets.empty_hero_card"
-  },
-  "dashboardEmptyHeroCardTextTheDatingAppWhere": "Go to something you’d do anyway, meet the people there, and stay in touch with the ones you click with.",
-  "@dashboardEmptyHeroCardTextTheDatingAppWhere": {
-    "description": "Product copy used by lib/dashboard/presentation/widgets/empty_hero_card.dart (Text).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "dashboard.presentation.widgets.empty_hero_card"
-  },
-  "dashboardEmptyHeroCardLabelFindAnEventNear": "Find an event near me",
-  "@dashboardEmptyHeroCardLabelFindAnEventNear": {
-    "description": "Product copy used by lib/dashboard/presentation/widgets/empty_hero_card.dart (label).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "dashboard.presentation.widgets.empty_hero_card"
-  },
-  "dashboardEventFocusRailTextEventFocus": "Event Focus",
-  "@dashboardEventFocusRailTextEventFocus": {
-    "description": "Product copy used by lib/dashboard/presentation/widgets/event_focus_list.dart (Text).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "dashboard.presentation.widgets.event_focus_rail"
   },
   "eventSuccessEventSuccessCompanionScreenTitleEventCompanion": "Event companion",
   "@eventSuccessEventSuccessCompanionScreenTitleEventCompanion": {
@@ -6339,36 +6551,6 @@
     "x-owner": "product",
     "x-surface": "organizers.presentation.detail.widgets.organizer_share_card"
   },
-  "dashboardDashboardEmptyTitleHowCatchWorks": "How Outmore works",
-  "@dashboardDashboardEmptyTitleHowCatchWorks": {
-    "description": "Product copy used by lib/dashboard/presentation/widgets/dashboard_empty.dart (title).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "dashboard.presentation.widgets.dashboard_empty"
-  },
-  "dashboardEventFocusRailLabelReviewPending": "Review pending",
-  "dashboardEventFocusListLabelTimeLeft": "{timeLeft} left",
-  "@dashboardEventFocusListLabelTimeLeft": {
-    "description": "Live time remaining on an open Outmore window card on Home.",
-    "placeholders": {"timeLeft": {"type": "String"}},
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "dashboard.presentation.widgets.event_focus_list"
-  },
-  "dashboardEventFocusListLabelStaticTimeLeft": "{hours}h left",
-  "@dashboardEventFocusListLabelStaticTimeLeft": {
-    "description": "Static, rounded-up countdown when animations are disabled.",
-    "placeholders": {"hours": {"type": "int"}},
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "dashboard.presentation.widgets.event_focus_list"
-  },
-  "@dashboardEventFocusRailLabelReviewPending": {
-    "description": "Product copy used by lib/dashboard/presentation/widgets/event_focus_list.dart (label).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "dashboard.presentation.widgets.event_focus_rail"
-  },
   "eventSuccessEventSuccessSetupBodyLabelNoTimer": "No timer",
   "@eventSuccessEventSuccessSetupBodyLabelNoTimer": {
     "description": "Product copy used by lib/event_success/presentation/event_success_setup_body.dart (label).",
@@ -6862,17 +7044,6 @@
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "organizers.presentation.detail.widgets.organizer_share_card"
-  },
-  "dashboardActivitySectionLabelTitleBody": "{title}. {body}",
-  "@dashboardActivitySectionLabelTitleBody": {
-    "description": "Product copy used by lib/dashboard/presentation/widgets/activity_section.dart (label).",
-    "placeholders": {
-      "title": {},
-      "body": {}
-    },
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "dashboard.presentation.widgets.activity_section"
   },
   "eventSuccessEventSuccessFeatureBlocksLabelRound": "{round}%",
   "@eventSuccessEventSuccessFeatureBlocksLabelRound": {
@@ -7763,20 +7934,6 @@
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "organizers.presentation.discovery.widgets.organizer_list_tile_parts.directory_card"
-  },
-  "dashboardDashboardEmptyHomeScreenLabelHome": "Home",
-  "@dashboardDashboardEmptyHomeScreenLabelHome": {
-    "description": "Product copy used by lib/dashboard/presentation/dashboard_empty_home_screen.dart (label).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "dashboard.presentation.dashboard_empty_home_screen"
-  },
-  "dashboardDashboardHomeScreenLabelHome": "Home",
-  "@dashboardDashboardHomeScreenLabelHome": {
-    "description": "Product copy used by lib/dashboard/presentation/dashboard_home_screen.dart (label).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "dashboard.presentation.dashboard_home_screen"
   },
   "eventSuccessEventSuccessCompanionAfterglowLabelPrivateAfterglow": "Your recap",
   "@eventSuccessEventSuccessCompanionAfterglowLabelPrivateAfterglow": {
@@ -9671,19 +9828,6 @@
     "x-owner": "product",
     "x-surface": "core.widgets.catch_framework_error_view"
   },
-  "dashboardEventFocusRailLabelShortweekdayDayShortmonthTimerangelabel": "{shortWeekday}, {day} {shortMonth} · {timeRangeLabel}",
-  "@dashboardEventFocusRailLabelShortweekdayDayShortmonthTimerangelabel": {
-    "description": "Product copy used by lib/dashboard/presentation/widgets/event_focus_list.dart (label).",
-    "placeholders": {
-      "shortWeekday": {},
-      "day": {},
-      "shortMonth": {},
-      "timeRangeLabel": {}
-    },
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "dashboard.presentation.widgets.event_focus_rail"
-  },
   "eventSuccessEventSuccessCompanionSharedLabelAdmitOneNoPadleft": "ADMIT ONE - NO {padLeft} / {capacity}",
   "@eventSuccessEventSuccessCompanionSharedLabelAdmitOneNoPadleft": {
     "description": "Product copy used by lib/event_success/presentation/companion_parts/event_success_companion_shared.dart (label).",
@@ -11380,34 +11524,6 @@
     "x-owner": "product",
     "x-surface": "events.presentation.widgets.event_detail_design_primitives"
   },
-  "dashboardEventFocusRailVisiblecopy1Event": "1 event",
-  "@dashboardEventFocusRailVisiblecopy1Event": {
-    "description": "Product copy used by lib/dashboard/presentation/widgets/event_focus_list.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "dashboard.presentation.widgets.event_focus_rail"
-  },
-  "dashboardEventFocusRailVisiblecopyLengthEvents": "{length} events",
-  "@dashboardEventFocusRailVisiblecopyLengthEvents": {
-    "description": "Product copy used by lib/dashboard/presentation/widgets/event_focus_list.dart (visibleCopy).",
-    "placeholders": {
-      "length": {}
-    },
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "dashboard.presentation.widgets.event_focus_rail"
-  },
-  "dashboardEventFocusRailVisiblecopyValue1Cardcount": "{value1}/{cardCount}",
-  "@dashboardEventFocusRailVisiblecopyValue1Cardcount": {
-    "description": "Product copy used by lib/dashboard/presentation/widgets/event_focus_list.dart (visibleCopy).",
-    "placeholders": {
-      "value1": {},
-      "cardCount": {}
-    },
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "dashboard.presentation.widgets.event_focus_rail"
-  },
   "hostsCreateEventPolicyStateLabelOpen": "OPEN",
   "@hostsCreateEventPolicyStateLabelOpen": {
     "description": "Product copy used by lib/hosts/presentation/event_management/create/create_event_policy_state.dart (label).",
@@ -11463,62 +11579,6 @@
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "hosts.presentation.event_management.create.create_event_policy_state"
-  },
-  "dashboardDashboardEmptyTitleBookAGroupEvent": "Book a group event",
-  "@dashboardDashboardEmptyTitleBookAGroupEvent": {
-    "description": "Product copy used by lib/dashboard/presentation/widgets/dashboard_empty.dart (title).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "dashboard.presentation.widgets.dashboard_empty"
-  },
-  "dashboardDashboardEmptyBodyPickAOrganizerNear": "Pick an organizer near you. Pay the fee — or don''t; some are free.",
-  "@dashboardDashboardEmptyBodyPickAOrganizerNear": {
-    "description": "Product copy used by lib/dashboard/presentation/widgets/dashboard_empty.dart (body).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "dashboard.presentation.widgets.dashboard_empty"
-  },
-  "dashboardDashboardEmptyTitleActuallyShowUp": "Actually show up",
-  "@dashboardDashboardEmptyTitleActuallyShowUp": {
-    "description": "Product copy used by lib/dashboard/presentation/widgets/dashboard_empty.dart (title).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "dashboard.presentation.widgets.dashboard_empty"
-  },
-  "dashboardDashboardEmptyBodyMeetTheOrganizerAt": "Meet the organizer and the group at the event.",
-  "@dashboardDashboardEmptyBodyMeetTheOrganizerAt": {
-    "description": "Product copy used by lib/dashboard/presentation/widgets/dashboard_empty.dart (body).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "dashboard.presentation.widgets.dashboard_empty"
-  },
-  "dashboardDashboardEmptyTitleCatchWithin24Hours": "Stay in touch within 24 hours",
-  "@dashboardDashboardEmptyTitleCatchWithin24Hours": {
-    "description": "Product copy used by lib/dashboard/presentation/widgets/dashboard_empty.dart (title).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "dashboard.presentation.widgets.dashboard_empty"
-  },
-  "dashboardDashboardEmptyBodyYouGetTheRoster": "See who came, rate the event and pick anyone you’d like to see again.",
-  "@dashboardDashboardEmptyBodyYouGetTheRoster": {
-    "description": "Product copy used by lib/dashboard/presentation/widgets/dashboard_empty.dart (body).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "dashboard.presentation.widgets.dashboard_empty"
-  },
-  "dashboardDashboardEmptyTitleTheyCatchYouBack": "They pick you too?",
-  "@dashboardDashboardEmptyTitleTheyCatchYouBack": {
-    "description": "Product copy used by lib/dashboard/presentation/widgets/dashboard_empty.dart (title).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "dashboard.presentation.widgets.dashboard_empty"
-  },
-  "dashboardDashboardEmptyBodyMatchMessagePlanThe": "Message each other. Plan the next event together.",
-  "@dashboardDashboardEmptyBodyMatchMessagePlanThe": {
-    "description": "Product copy used by lib/dashboard/presentation/widgets/dashboard_empty.dart (body).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "dashboard.presentation.widgets.dashboard_empty"
   },
   "hostsHostTeamManagementSectionSuccessmessageDisplaynameRemoved": "{displayName} removed.",
   "@hostsHostTeamManagementSectionSuccessmessageDisplaynameRemoved": {
@@ -11954,48 +12014,6 @@
   "dashboardEventFocusRailLabelDirections": "Directions",
   "@dashboardEventFocusRailLabelDirections": {
     "description": "Product copy used by lib/dashboard/presentation/widgets/event_focus_list.dart (label).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "dashboard.presentation.widgets.event_focus_rail"
-  },
-  "dashboardEventFocusRailLabelAddToCalendar": "Add to calendar",
-  "@dashboardEventFocusRailLabelAddToCalendar": {
-    "description": "Product copy used by lib/dashboard/presentation/widgets/event_focus_list.dart (label).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "dashboard.presentation.widgets.event_focus_rail"
-  },
-  "dashboardEventFocusRailLabelStartCatching": "See who you met",
-  "@dashboardEventFocusRailLabelStartCatching": {
-    "description": "Product copy used by lib/dashboard/presentation/widgets/event_focus_list.dart (label).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "dashboard.presentation.widgets.event_focus_rail"
-  },
-  "dashboardEventFocusRailLabelWriteReview": "Write review",
-  "@dashboardEventFocusRailLabelWriteReview": {
-    "description": "Product copy used by lib/dashboard/presentation/widgets/event_focus_list.dart (label).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "dashboard.presentation.widgets.event_focus_rail"
-  },
-  "dashboardEventFocusRailBadgelabelCheckInOpen": "Check-in open",
-  "@dashboardEventFocusRailBadgelabelCheckInOpen": {
-    "description": "Product copy used by lib/dashboard/presentation/widgets/event_focus_list.dart (badgeLabel).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "dashboard.presentation.widgets.event_focus_rail"
-  },
-  "dashboardEventFocusRailBadgelabelAfterTheEvent": "After the event",
-  "@dashboardEventFocusRailBadgelabelAfterTheEvent": {
-    "description": "Product copy used by lib/dashboard/presentation/widgets/event_focus_list.dart (badgeLabel).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "dashboard.presentation.widgets.event_focus_rail"
-  },
-  "dashboardEventFocusRailBadgelabelNextEvent": "Next event",
-  "@dashboardEventFocusRailBadgelabelNextEvent": {
-    "description": "Product copy used by lib/dashboard/presentation/widgets/event_focus_list.dart (badgeLabel).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "dashboard.presentation.widgets.event_focus_rail"
@@ -12492,149 +12510,12 @@
     "x-owner": "product",
     "x-surface": "dashboard.presentation.activity_screen"
   },
-  "dashboardDashboardScreenVisiblecopyHeader": "header",
-  "@dashboardDashboardScreenVisiblecopyHeader": {
-    "description": "Product copy used by lib/dashboard/presentation/dashboard_screen.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "dashboard.presentation.dashboard_screen"
-  },
-  "dashboardDashboardScreenVisiblecopyCalendar": "calendar",
-  "@dashboardDashboardScreenVisiblecopyCalendar": {
-    "description": "Product copy used by lib/dashboard/presentation/dashboard_screen.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "dashboard.presentation.dashboard_screen"
-  },
-  "dashboardDashboardScreenVisiblecopyStatevalueModule": "{stateValue}:{module}",
-  "@dashboardDashboardScreenVisiblecopyStatevalueModule": {
-    "description": "Product copy used by lib/dashboard/presentation/dashboard_screen.dart (visibleCopy).",
-    "placeholders": {
-      "stateValue": {},
-      "module": {}
-    },
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "dashboard.presentation.dashboard_screen"
-  },
-  "dashboardDashboardScreenVisiblecopyOrganizerPosts": "club_posts",
-  "@dashboardDashboardScreenVisiblecopyOrganizerPosts": {
-    "description": "Product copy used by lib/dashboard/presentation/dashboard_screen.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "dashboard.presentation.dashboard_screen"
-  },
-  "dashboardDashboardScreenVisiblecopyHome": "home",
-  "@dashboardDashboardScreenVisiblecopyHome": {
-    "description": "Product copy used by lib/dashboard/presentation/dashboard_screen.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "dashboard.presentation.dashboard_screen"
-  },
-  "dashboardDashboardScreenVisiblecopyNotifications": "notifications",
-  "@dashboardDashboardScreenVisiblecopyNotifications": {
-    "description": "Product copy used by lib/dashboard/presentation/dashboard_screen.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "dashboard.presentation.dashboard_screen"
-  },
   "dashboardNotificationRouteUtilVisiblecopyCouldNotOpenThis": "Could not open this activity update.",
   "@dashboardNotificationRouteUtilVisiblecopyCouldNotOpenThis": {
     "description": "Product copy used by lib/dashboard/presentation/notification_route_util.dart (visibleCopy).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "dashboard.presentation.notification_route_util"
-  },
-  "dashboardDashboardFullVisiblecopyCatchWindow": "catch_window",
-  "@dashboardDashboardFullVisiblecopyCatchWindow": {
-    "description": "Product copy used by lib/dashboard/presentation/widgets/dashboard_full.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "dashboard.presentation.widgets.dashboard_full"
-  },
-  "dashboardDashboardFullVisiblecopyFocusRail": "focus_rail",
-  "@dashboardDashboardFullVisiblecopyFocusRail": {
-    "description": "Product copy used by lib/dashboard/presentation/widgets/dashboard_full.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "dashboard.presentation.widgets.dashboard_full"
-  },
-  "dashboardDashboardFullVisiblecopyIdleCta": "idle_cta",
-  "@dashboardDashboardFullVisiblecopyIdleCta": {
-    "description": "Product copy used by lib/dashboard/presentation/widgets/dashboard_full.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "dashboard.presentation.widgets.dashboard_full"
-  },
-  "dashboardDashboardFullVisiblecopyFindEvent": "find_event",
-  "@dashboardDashboardFullVisiblecopyFindEvent": {
-    "description": "Product copy used by lib/dashboard/presentation/widgets/dashboard_full.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "dashboard.presentation.widgets.dashboard_full"
-  },
-  "dashboardDashboardFullVisiblecopyOrganizerPosts": "club_posts",
-  "@dashboardDashboardFullVisiblecopyOrganizerPosts": {
-    "description": "Product copy used by lib/dashboard/presentation/widgets/dashboard_full.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "dashboard.presentation.widgets.dashboard_full"
-  },
-  "dashboardDashboardFullVisiblecopyOpenPost": "open_post",
-  "@dashboardDashboardFullVisiblecopyOpenPost": {
-    "description": "Product copy used by lib/dashboard/presentation/widgets/dashboard_full.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "dashboard.presentation.widgets.dashboard_full"
-  },
-  "dashboardDashboardFullVisiblecopyViewEvent": "view_event",
-  "@dashboardDashboardFullVisiblecopyViewEvent": {
-    "description": "Product copy used by lib/dashboard/presentation/widgets/dashboard_full.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "dashboard.presentation.widgets.dashboard_full"
-  },
-  "dashboardDashboardFullVisiblecopyDirections": "directions",
-  "@dashboardDashboardFullVisiblecopyDirections": {
-    "description": "Product copy used by lib/dashboard/presentation/widgets/dashboard_full.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "dashboard.presentation.widgets.dashboard_full"
-  },
-  "dashboardDashboardFullVisiblecopyAddToCalendar": "add_to_calendar",
-  "@dashboardDashboardFullVisiblecopyAddToCalendar": {
-    "description": "Product copy used by lib/dashboard/presentation/widgets/dashboard_full.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "dashboard.presentation.widgets.dashboard_full"
-  },
-  "dashboardDashboardFullVisiblecopyOpenCatchWindow": "open_catch_window",
-  "@dashboardDashboardFullVisiblecopyOpenCatchWindow": {
-    "description": "Product copy used by lib/dashboard/presentation/widgets/dashboard_full.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "dashboard.presentation.widgets.dashboard_full"
-  },
-  "dashboardDashboardFullVisiblecopyWriteReview": "write_review",
-  "@dashboardDashboardFullVisiblecopyWriteReview": {
-    "description": "Product copy used by lib/dashboard/presentation/widgets/dashboard_full.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "dashboard.presentation.widgets.dashboard_full"
-  },
-  "dashboardDashboardFullVisiblecopyCheckIn": "check_in",
-  "@dashboardDashboardFullVisiblecopyCheckIn": {
-    "description": "Product copy used by lib/dashboard/presentation/widgets/dashboard_full.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "dashboard.presentation.widgets.dashboard_full"
-  },
-  "dashboardEmptyHeroCardVisiblecopyOpensTheExplorePage": "Opens the explore page to find events near your location.",
-  "@dashboardEmptyHeroCardVisiblecopyOpensTheExplorePage": {
-    "description": "Product copy used by lib/dashboard/presentation/widgets/empty_hero_card.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "dashboard.presentation.widgets.empty_hero_card"
   },
   "eventSuccessEventSuccessCompanionAfterglowVisiblecopyLongdatelabelActivitysummarylabel": "{longDateLabel} | {activitySummaryLabel}",
   "@eventSuccessEventSuccessCompanionAfterglowVisiblecopyLongdatelabelActivitysummarylabel": {

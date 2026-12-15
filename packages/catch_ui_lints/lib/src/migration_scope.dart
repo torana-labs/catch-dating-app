@@ -47,6 +47,12 @@ const _newRootPatterns = <String>[
   r'lib/user_profile/presentation/profile_screen\.dart',
   r'lib/user_profile/presentation/profile_edit_screen\.dart',
   r'lib/user_profile/presentation/you_',
+  r'lib/dashboard/presentation/activity_screen\.dart',
+  r'lib/dashboard/presentation/dashboard_home_body\.dart',
+  r'lib/dashboard/presentation/dashboard_screen\.dart',
+  r'lib/dashboard/presentation/widgets/activity_section\.dart',
+  r'lib/dashboard/presentation/your_plans_body\.dart',
+  r'lib/dashboard/presentation/your_plans_screen\.dart',
   // Explore, except three old widgets kept until their replacements land:
   // the recommendation card and section (Home's Widgetbook page) and the
   // cover story poster (catch.cover_story, retired with the event card cover).

@@ -28,6 +28,7 @@ import 'package:catch_dating_app/contexts/connections/domain/cross_paths_suggest
 import 'package:catch_dating_app/contexts/connections/domain/match.dart';
 import 'package:catch_dating_app/contexts/connections/domain/swipe.dart';
 import 'package:catch_dating_app/contexts/discovery/data/city_repository.dart';
+import 'package:catch_dating_app/contexts/discovery/data/event_discovery_repository.dart';
 import 'package:catch_dating_app/contexts/discovery/data/explore_recommendations_repository.dart';
 import 'package:catch_dating_app/contexts/discovery/data/saved_event_repository.dart';
 import 'package:catch_dating_app/contexts/discovery/domain/saved_event.dart';
@@ -1211,6 +1212,20 @@ final _dashboardRecommendedEvent = captureFixtures.captureEvent(
   description: 'Rotating doubles with a host who balances teams.',
 );
 final _dashboardSignedUpEvents = [_dashboardSignedUpEvent];
+// This week near the viewer: not followed and not booked, so Home's near-you
+// rail shows them.
+final _dashboardNearYouEvents = [
+  memberDiscoveryEvents[1].copyWith(
+    id: 'event-dashboard-near-you-dinner',
+    startTime: DateTime(2026, 6, 2, 20),
+    endTime: DateTime(2026, 6, 2, 22),
+  ),
+  memberDiscoveryEvents[2].copyWith(
+    id: 'event-dashboard-near-you-games',
+    startTime: DateTime(2026, 6, 5, 19),
+    endTime: DateTime(2026, 6, 5, 21),
+  ),
+];
 final _dashboardSavedEvents = [
   _dashboardRecommendedEvent,
   memberDiscoveryEvents[1],
@@ -1816,7 +1831,9 @@ List<Object> _dashboardProviderOverrides({
   AsyncValue<WeeklyActivitySnapshot>? weeklyActivity,
   AsyncValue<List<Review>>? reviews,
   AsyncValue<List<ExploreEventRecommendationCandidate>>? recommendations,
+  AsyncValue<List<Event>>? nearYou,
 }) {
+  final nearYouQuery = dashboardNearYouQuery(captureViewer, _captureNow);
   final effectiveMemberships =
       memberships ??
       [
@@ -1881,6 +1898,15 @@ List<Object> _dashboardProviderOverrides({
     watchReviewsByUserProvider(
       captureViewerUid,
     ).overrideWithValue(reviews ?? const AsyncData<List<Review>>([])),
+    if (nearYouQuery != null)
+      discoverableEventsProvider(nearYouQuery).overrideWith(
+        (ref) async => switch (nearYou) {
+          AsyncData(:final value) => value,
+          AsyncError(:final error) => throw error,
+          null => _dashboardNearYouEvents,
+          _ => Completer<List<Event>>().future,
+        },
+      ),
     exploreRecommendedEventsProvider(recommendationsQuery).overrideWithValue(
       recommendations ??
           AsyncData([

@@ -64,7 +64,7 @@
         "symbol": "EventBookingController"
       }
     ],
-    "notes": "dashboardHomeScreenStateProvider owns user, membership, booked-event, retry-target, header-copy, followed-club id, and empty/full branch selection. DashboardFullViewModel owns event focus, attended-events, weekly activity, and recommendation derivation; remaining section work is to move action callbacks and display-only club/notification data into provider-free section adapters before visual refactors."
+    "notes": "dashboardHomeScreenStateProvider owns user, booked-event, retry-target, header-copy and empty/full branch selection. DashboardFullViewModel derives the next booking, after-event windows and reviews, the week, near-you events and followed organisers' events; DashboardHomeBody renders them provider-free with typed DashboardHomeActions."
   },
   "designRefs": [
     {
@@ -251,7 +251,7 @@
       "id": "empty_start",
       "kind": "empty",
       "status": "captured",
-      "source": "Signed-in user with no booked events and no arrival action renders the full-bleed DashboardEmptySliverBody hero, the first-event CTA, and the shared How Catch works journey steps.",
+      "source": "Signed-in user with no booked events sees the nothing-booked surface with the find-an-event action, then This week near you and From organisers you follow when they have rows.",
       "tests": [
         "test/dashboard/dashboard_screen_test.dart"
       ],
@@ -267,7 +267,7 @@
       "id": "full_dashboard",
       "kind": "populated",
       "status": "captured",
-      "source": "Signed-in user with booked events renders DashboardFullSliverBody with event focus, activity, quick actions, joined clubs, and recommendations.",
+      "source": "Signed-in user with booked events sees DashboardHomeBody: the next booking as a poster card, after-event prompts, the rest of the week, the Your plans link, near-you events and followed organisers' events.",
       "captureIds": [
         "dashboard_home"
       ],
@@ -283,7 +283,7 @@
       "id": "event_focus_upcoming",
       "kind": "populated",
       "status": "captured",
-      "source": "DashboardFullViewModel surfaces upcoming booked events into EventFocusList cards with directions, calendar, and event-detail actions.",
+      "source": "The next upcoming booking renders as a CatchEventCard poster with View event, Directions and Group chat actions keyed by DashboardHomeBody.actionKey.",
       "captureIds": [
         "dashboard_home"
       ],
@@ -299,7 +299,7 @@
       "id": "self_check_in_mutation",
       "kind": "mutation",
       "status": "captured",
-      "source": "DashboardFullSliverBody maps EventBookingController.selfCheckInMutation into EventFocusCheckInState for EventFocusList pending/error UI; dashboardNowProvider lets captures pin check-in timing deterministically, and failures render through the shared Catch inline error banner with AppErrorContext.dashboard.",
+      "source": "DashboardScreen maps EventBookingController.selfCheckInMutation into the next-up card's check-in action pending and error states; dashboardNowProvider lets captures pin check-in timing, and failures render through the shared Catch inline error banner with AppErrorContext.dashboard.",
       "tests": [
         "test/dashboard/dashboard_screen_test.dart"
       ],
@@ -317,7 +317,7 @@
       "id": "after_event_swipe_review",
       "kind": "populated",
       "status": "captured",
-      "source": "Attended events with an open swipe window and missing review render Start catching and Write review actions in EventFocusList.",
+      "source": "Attended events with an open stay-in-touch window or a missing review render CatchIndexRow prompts keyed dashboard-home-window-<id> and dashboard-home-review-<id>.",
       "tests": [
         "test/dashboard/dashboard_screen_test.dart"
       ],
@@ -349,7 +349,7 @@
       "id": "joined_clubs_rail",
       "kind": "populated",
       "status": "captured",
-      "source": "Active club memberships feed OrganizerAvatarRail through DashboardFullSliverBody, which resolves club display data and renders joined clubs when available.",
+      "source": "Followed organisers feed From organisers you follow: their upcoming events render as CatchIndexRow rows, in the side pane on expanded windows.",
       "captureIds": [
         "dashboard_home"
       ],
@@ -397,7 +397,7 @@
       "id": "recommendations_loading",
       "kind": "loading",
       "status": "captured",
-      "source": "DashboardFullSliverBody renders a section state card while recommendations are loading.",
+      "source": "This week near you shows skeleton event cards while discoverable events load.",
       "tests": [
         "test/dashboard/dashboard_screen_test.dart"
       ],
@@ -442,7 +442,7 @@
       "id": "text_scale_2",
       "kind": "accessibility",
       "status": "captured",
-      "source": "dashboard_home_text_scale_2 captures the Dashboard route at text scale 2.0 across header, event focus, activity, quick actions, clubs, and recommendations.",
+      "source": "dashboard_home_text_scale_2 captures the Home route at text scale 2.0 across the top bar, next-up card, prompts, week and event rails.",
       "nextAction": "Keep text-scale capture in the Dashboard review batch; the baseline Claude references are 1.0 text scale until large-text design references are exported.",
       "previewIds": [
         "DashboardScreen/Screen states"
@@ -479,186 +479,115 @@
     }
   ],
   "composition": {
-    "currentLayout": "DashboardScreen watches dashboardHomeScreenStateProvider, switches over loading/error/empty/full states, and composes DashboardSliverHeader, DashboardEmptySliverBody, DashboardFullSliverBody, and notification action slots. DashboardHomeScreenState owns route provider waves, retry targets, header copy, club-post notification ids, and empty/full selection.",
-    "targetLayout": "DashboardScreen should remain a thin route composer. Remaining migration work is below the full body: event focus and club-post updates should receive provider-free display data and typed callbacks from section adapters.",
+    "currentLayout": "DashboardScreen is the Home route edge: a CatchRoot and CatchScreen with the tab-home top bar (date, city, greeting, the counted Activity bell and the profile avatar) and the provider-free DashboardHomeBody below it. Home is the time axis: the next booking as a poster card with its actions, after-event stay-in-touch and review rows, the rest of the week, then This week near you and From organisers you follow. Compact and medium windows stack the sections; expanded windows put the following list in the side pane of CatchPaneLayout. Your plans is pushed from Home.",
+    "targetLayout": "Complete. Keep DashboardScreen a thin route composer over dashboardHomeScreenStateProvider and DashboardHomeBody a provider-free composition of registered catch_ui components with typed DashboardHomeActions. Your plans moves to a named route when routing allows.",
     "sections": [
       {
-        "id": "section.dashboard.header",
-        "name": "Dashboard header",
+        "id": "section.dashboard.top_bar",
+        "name": "Home top bar",
         "status": "implemented_local",
         "layer": "section",
         "claudeComponents": [
-          "DashboardHeader"
+          "CatchTopBar",
+          "CatchIconAction"
         ],
         "flutter": {
-          "file": "lib/dashboard/presentation/dashboard_home_screen.dart",
-          "symbol": "DashboardHomeScreen"
+          "file": "lib/dashboard/presentation/dashboard_screen.dart",
+          "symbol": "DashboardScreen"
         },
-        "currentOwner": "DashboardScreen and DashboardFull",
-        "targetOwner": "registered Dashboard Home header section with view data and action slots",
+        "currentOwner": "DashboardScreen",
+        "targetOwner": "tab-home CatchTopBar with the counted Activity bell",
         "dependencies": [
-          "catch.top_bar"
+          "catch.top_bar",
+          "catch.icon_button"
         ],
         "states": [
           "empty_start",
           "full_dashboard",
           "notifications_unread",
-          "text_scale_2"
+          "notifications_none"
         ],
-        "migration": "Header greeting/day/city derivation now lives in DashboardHomeScreenState with dashboardNowProvider. Keep the section provider-free and compare header spacing/type against exported design references before visual edits.",
+        "migration": "Complete. The greeting, date and city sit in the tab-home top bar; the Activity bell counts unread rows and opens Activity.",
         "previewIds": [
           "DashboardScreen/Screen states"
         ]
       },
       {
-        "id": "section.dashboard.notification_action",
-        "name": "Dashboard notification action",
-        "status": "implemented_local",
-        "layer": "compound",
-        "claudeComponents": [
-          "NotificationAction"
-        ],
-        "flutter": {
-          "file": "lib/dashboard/presentation/dashboard_screen.dart",
-          "symbol": "NotificationsAction"
-        },
-        "currentOwner": "DashboardScreen",
-        "targetOwner": "NotificationsAction semantic adapter over CatchIconAction.counted",
-        "dependencies": [
-          "catch.badge",
-          "catch.icon_button",
-          "catch.top_bar"
-        ],
-        "states": [
-          "zero_unread",
-          "unread",
-          "capped_count"
-        ],
-        "migration": "NotificationsAction retains notification loading, analytics, and routing semantics while delegating icon chrome, typed count formatting, zero hiding, and the 40px app-bar target to CatchIconAction.counted.",
-        "previewIds": [
-          "DashboardScreen/Screen states"
-        ]
-      },
-      {
-        "id": "section.dashboard.empty_body",
-        "name": "Dashboard empty body",
+        "id": "section.dashboard.home_body",
+        "name": "Home body",
         "status": "implemented_local",
         "layer": "section",
         "claudeComponents": [
-          "EmptyDashboardHero",
-          "JourneySteps"
+          "DashboardHomeBody",
+          "DashboardHomeSkeleton"
         ],
         "flutter": {
-          "file": "lib/dashboard/presentation/widgets/dashboard_empty_sliver_body.dart",
-          "symbol": "DashboardEmptySliverBody"
+          "file": "lib/dashboard/presentation/dashboard_home_body.dart",
+          "symbol": "DashboardHomeBody"
         },
-        "currentOwner": "DashboardScreen",
-        "targetOwner": "registered Dashboard Home empty section",
+        "currentOwner": "DashboardHomeBody with typed DashboardHomeActions from DashboardScreen",
+        "targetOwner": "provider-free responsive Home composition",
         "dependencies": [
-          "catch.button",
-          "catch.surface"
-        ],
-        "states": [
-          "empty_start",
-          "guest_or_null_user",
-          "text_scale_2"
-        ],
-        "migration": "Keep first-event education local until reuse appears; pass CTA intent in rather than reading Routes directly from the nested hero card.",
-        "previewIds": [
-          "DashboardScreen/Screen states"
-        ]
-      },
-      {
-        "id": "section.dashboard.full_body",
-        "name": "Dashboard full body adapter",
-        "status": "implemented_local",
-        "layer": "screen-adapter",
-        "claudeComponents": [
-          "DashboardContent"
-        ],
-        "flutter": {
-          "file": "lib/dashboard/presentation/widgets/dashboard_full.dart",
-          "symbol": "DashboardFullSliverBody"
-        },
-        "currentOwner": "DashboardScreen",
-        "targetOwner": "DashboardHomeScreenState to section composition adapter",
-        "dependencies": [
-          "section.dashboard.event_focus",
-          "section.dashboard.club_posts"
-        ],
-        "states": [
-          "full_dashboard",
-          "section_loading",
-          "section_error"
-        ],
-        "migration": "Route-level empty/full selection now lives in DashboardHomeScreenState. Remaining work is to split full-body section data and callbacks so DashboardFullSliverBody no longer watches club lookup providers for club-post notifications.",
-        "previewIds": [
-          "DashboardScreen/Screen states"
-        ]
-      },
-      {
-        "id": "section.dashboard.event_focus",
-        "name": "Event focus list",
-        "status": "implemented_local",
-        "layer": "section",
-        "claudeComponents": [
-          "EventFocusList",
-          "EventFocusCard"
-        ],
-        "flutter": {
-          "file": "lib/dashboard/presentation/widgets/event_focus_list.dart",
-          "symbol": "EventFocusList"
-        },
-        "currentOwner": "DashboardFullSliverBody supplies typed EventFocusActions and maps self-check-in mutation state into EventFocusCheckInState; EventFocusList renders the provider-free visual section.",
-        "targetOwner": "provider-free Dashboard Event Focus section with typed route/controller intents",
-        "dependencies": [
+          "catch.event_card",
+          "catch.index_row",
+          "catch.rail",
+          "catch.section",
           "catch.surface",
           "catch.button",
-          "catch.badge"
+          "catch.pane_layout"
         ],
         "states": [
+          "loading",
+          "error",
+          "empty_start",
           "upcoming",
           "self_check_in",
           "after_event_swipe",
           "pending_review",
-          "multiple_cards",
-          "reduced_motion"
+          "near_you",
+          "following",
+          "compact",
+          "wide"
         ],
-        "migration": "Calendar, directions, check-in, swipe, review, and detail navigation intents flow through typed EventFocusActions supplied by DashboardFullSliverBody. Home renders all open windows in expiry order with live countdowns, followed by the upcoming and review lifecycle cards.",
+        "migration": "Complete. Replaces EventFocusList, EmptyHeroCard, OrganizerPostsHomeSection and DashboardFullSliverBody with one composition of registered components.",
         "previewIds": [
-          "EventFocusList/List states",
-          "DashboardScreen/Screen states"
+          "DashboardHomeBody/Home body states",
+          "DashboardHomeSkeleton/Home loading"
         ]
       },
       {
-        "id": "section.dashboard.club_posts",
-        "name": "Club post updates",
+        "id": "section.dashboard.your_plans",
+        "name": "Your plans",
         "status": "implemented_local",
         "layer": "section",
         "claudeComponents": [
-          "NotificationCard",
-          "OrganizerAvatar"
+          "YourPlansScreen",
+          "YourPlansBody",
+          "YourPlansSkeleton"
         ],
         "flutter": {
-          "file": "lib/dashboard/presentation/widgets/organizer_posts_home_section.dart",
-          "symbol": "OrganizerPostsHomeSection"
+          "file": "lib/dashboard/presentation/your_plans_body.dart",
+          "symbol": "YourPlansBody"
         },
-        "currentOwner": "DashboardFullSliverBody passes club-post notifications while OrganizerPostsHomeSection resolves club display data.",
-        "targetOwner": "provider-free club-post update section fed by DashboardHomeScreenState",
+        "currentOwner": "YourPlansScreen pushed from Home with Navigator",
+        "targetOwner": "named Your plans route",
         "dependencies": [
-          "catch.person_avatar",
+          "catch.top_bar",
+          "catch.index_row",
           "catch.section",
-          "catch.surface"
+          "catch.option_card"
         ],
         "states": [
-          "empty_hidden",
-          "updates_ready",
-          "club_lookup_loading",
-          "club_lookup_partial"
+          "loading",
+          "error",
+          "empty",
+          "content"
         ],
-        "migration": "Move club display lookup out of OrganizerPostsHomeSection so the visual section receives provider-free card data and typed open-post callbacks.",
+        "migration": "Pushed imperatively until the routing work gives it a route; the calendar-sync toggle awaits a backend setting.",
         "previewIds": [
-          "DashboardScreen/Screen states"
+          "YourPlansBody/Your plans states",
+          "YourPlansSkeleton/Your plans loading",
+          "YourPlansScreen/Your plans screen"
         ]
       }
     ]

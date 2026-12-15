@@ -7,10 +7,10 @@
       "file": "lib/dashboard/presentation/activity_screen.dart",
       "symbol": "_ActivityScreenState",
       "family": "pushed-route",
-      "expression": "CatchRouteScaffold",
+      "expression": "CatchScreen",
       "bodyGeometry": "standard",
-      "topEdge": "route-chrome"
+      "topEdge": "safe-area"
     }
   ],
-  "reason": "Activity is a canonical pushed route rather than a root-shell exception."
+  "reason": "Activity is a pushed route that draws its own tool top bar in CatchScreen."
 }

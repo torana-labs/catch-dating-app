@@ -1,5 +1,7 @@
 import 'package:catch_dating_app/contexts/account/data/auth_repository.dart';
 import 'package:catch_dating_app/contexts/bookings/data/guest_event_cards_repository.dart';
+import 'package:catch_dating_app/contexts/discovery/data/event_discovery_repository.dart';
+import 'package:catch_dating_app/contexts/discovery/data/explore_recommendations_repository.dart';
 import 'package:catch_dating_app/contexts/events/data/event_calendar_links.dart';
 import 'package:catch_dating_app/contexts/events/domain/event.dart';
 import 'package:catch_dating_app/contexts/events/domain/guest_event_card.dart';
@@ -34,6 +36,7 @@ class WidgetbookDashboardScope extends StatelessWidget {
     this.signedUpEventsStream,
     this.memberships,
     this.signedUpEvents,
+    this.savedEvents,
     this.notificationsValue,
     this.child = const DashboardScreen(),
   });
@@ -43,6 +46,9 @@ class WidgetbookDashboardScope extends StatelessWidget {
   final Stream<List<Event>>? signedUpEventsStream;
   final List<OrganizerFollow>? memberships;
   final List<Event>? signedUpEvents;
+
+  /// The guest's saves, for Your plans; defaults to one saved event.
+  final List<Event>? savedEvents;
   final AsyncValue<List<ActivityNotification>>? notificationsValue;
   final Widget child;
 
@@ -87,6 +93,15 @@ class WidgetbookDashboardScope extends StatelessWidget {
                       Stream<List<Event>>.value(effectiveSignedUpEvents))
                   .map(guestEventCardsOf),
         ),
+        watchSavedEventCardsProvider(
+          widgetbookDashboardViewer.uid,
+        ).overrideWithValue(
+          AsyncData<List<GuestEventCard>>(
+            guestEventCardsOf(
+              savedEvents ?? [DashboardSurfaceFixtures.recommendationEvent],
+            ),
+          ),
+        ),
         watchActivityNotificationsProvider(
           widgetbookDashboardViewer.uid,
         ).overrideWithValue(
@@ -112,6 +127,29 @@ class WidgetbookDashboardScope extends StatelessWidget {
         ),
         watchOrganizerProvider(widgetbookDashboardOrganizer.id).overrideWith(
           (ref) => Stream<Organizer?>.value(widgetbookDashboardOrganizer),
+        ),
+        discoverableEventsProvider(
+          dashboardNearYouQuery(
+            widgetbookDashboardViewer,
+            DashboardSurfaceFixtures.now,
+          )!,
+        ).overrideWith(
+          (ref) async => [DashboardSurfaceFixtures.recommendationEvent],
+        ),
+        exploreRecommendedEventsProvider(
+          ExploreRecommendationsQuery(
+            userId: widgetbookDashboardViewer.uid,
+            followedOrganizerIds: [
+              for (final follow in effectiveMemberships) follow.organizerId,
+            ],
+          ),
+        ).overrideWith(
+          (ref) async => [
+            ExploreEventRecommendationCandidate(
+              event: DashboardSurfaceFixtures.recommendationEvent,
+              organizerName: widgetbookDashboardOrganizer.name,
+            ),
+          ],
         ),
         externalUrlLauncherProvider.overrideWithValue(_noopLauncher),
         nativeCalendarLauncherProvider.overrideWithValue(_noopCalendarLauncher),

@@ -26,13 +26,6 @@
       ]
     },
     {
-      "file": "lib/dashboard/presentation/widgets/dashboard_full.dart",
-      "name": "DashboardFullSliverBody",
-      "issues": [
-        "noncanonical-feature-widget-file"
-      ]
-    },
-    {
       "file": "lib/pages/check_in/event_check_in_qr_scanner.dart",
       "name": "EventCheckInQrScanner",
       "issues": [
