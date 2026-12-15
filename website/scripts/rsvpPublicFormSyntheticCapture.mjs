@@ -267,13 +267,13 @@ async function run(env = process.env) {
 import {createRoot} from "react-dom/client";
 import {BrowserRouter, Route, Routes} from "react-router";
 import {QueryClient, QueryClientProvider} from "@tanstack/react-query";
-import ${JSON.stringify(path.join(website, "src/styles.css"))};
+import ${JSON.stringify(path.join(website, "../packages/web-config/styles/catch-web.css"))};
 import {CustomFormDomainGate} from ${JSON.stringify(path.join(website, "src/app/CustomFormDomainGate.tsx"))};
 import {PublicFormPage} from ${JSON.stringify(pageSource)};
 const client = new QueryClient({defaultOptions: {queries: {retry: false}, mutations: {retry: false}}});
 createRoot(document.getElementById("root")).render(<QueryClientProvider client={client}><BrowserRouter><CustomFormDomainGate><Routes><Route path="/f/:publicFormId" element={<PublicFormPage />} /></Routes></CustomFormDomainGate></BrowserRouter></QueryClientProvider>);
 `;
-    await writeFile(entry, domainMode ? domainEntry : `import React from "react";\nimport {createRoot} from "react-dom/client";\nimport {MemoryRouter} from "react-router";\nimport ${JSON.stringify(path.join(website, "src/styles.css"))};\nimport {PublicFormPage} from ${JSON.stringify(pageSource)};\ncreateRoot(document.getElementById("root")).render(<MemoryRouter><PublicFormPage /></MemoryRouter>);\n`);
+    await writeFile(entry, domainMode ? domainEntry : `import React from "react";\nimport {createRoot} from "react-dom/client";\nimport {MemoryRouter} from "react-router";\nimport ${JSON.stringify(path.join(website, "../packages/web-config/styles/catch-web.css"))};\nimport {PublicFormPage} from ${JSON.stringify(pageSource)};\ncreateRoot(document.getElementById("root")).render(<MemoryRouter><PublicFormPage /></MemoryRouter>);\n`);
     server = await createServer({
       configFile: false, root: website,
       plugins: [{name: "rsvp-evidence-controller", enforce: "pre", resolveId(source, importer) {

@@ -4,12 +4,15 @@ import {
   CatchCheckboxInput,
   CatchChip,
   CatchField,
+  CatchFloorPlan,
+  CatchForm,
   CatchIndexRow,
   CatchLoadingIndicator,
   CatchMeter,
   CatchPageBody,
   CatchPaneLayout,
   CatchRoot,
+  CatchRouteTrace,
   CatchSection,
   CatchStack,
   CatchSurface,
@@ -29,11 +32,6 @@ import {
 } from "../../content/eventRuntime";
 import type {FormStatus} from "../../shared/forms/types";
 import {WebsitePageMain} from "../../shared/site";
-import {
-  EventRuntimeRoomMap,
-  EventRuntimeRouteMap,
-  Form,
-} from "../../shared/ui/primitives";
 import {EventRcsPreferencesPanel} from "../eventMessaging/EventRcsPreferencesPanel";
 import {EventSmsPreferencePanel} from "../eventMessaging/EventSmsPreferencePanel";
 import {EventWhatsappPreferencesPanel} from "../eventMessaging/EventWhatsappPreferencesPanel";
@@ -148,7 +146,7 @@ function RuntimeStage({controller, format}: {controller: EventRuntimeController;
       return (
         <>
           <JoinHead body={copy.joinLead} event={event} title={event ? copy.joinTitle(event.title) : copy.phoneTitle} />
-          <Form onSubmit={controller.handlePhoneSubmit} pending={pending}>
+          <CatchForm onSubmit={controller.handlePhoneSubmit} pending={pending}>
             <CatchStack gap={16}>
               <CatchField copy={phoneFieldCopy} countryCode={activePhoneCountry} id="event-runtime-phone" inputHint={copy.phonePlaceholder}
                 onChanged={(value) => controller.setPhoneNumber(value)} recipe="phone"
@@ -157,7 +155,7 @@ function RuntimeStage({controller, format}: {controller: EventRuntimeController;
               <CatchButton fill label={copy.sendCode} onPressed={noop} status={pending ? "loading" : "idle"} type="submit" />
               <RuntimeStatus status={controller.status} />
             </CatchStack>
-          </Form>
+          </CatchForm>
           <QrNote />
         </>
       );
@@ -165,7 +163,7 @@ function RuntimeStage({controller, format}: {controller: EventRuntimeController;
       return (
         <>
           <JoinHead body={copy.otpBody} event={event} title={event ? copy.joinTitle(event.title) : copy.otpTitle} />
-          <Form onSubmit={controller.handleCodeSubmit} pending={pending}>
+          <CatchForm onSubmit={controller.handleCodeSubmit} pending={pending}>
             <CatchStack gap={16}>
               <CatchField autoComplete="one-time-code" id="event-runtime-code"
                 keyboardType="number" maxLength={6} onChanged={(value) => controller.setCode(value.replace(/\D/gu, ""))}
@@ -173,14 +171,14 @@ function RuntimeStage({controller, format}: {controller: EventRuntimeController;
               <CatchButton fill label={copy.confirmCode} onPressed={noop} status={pending ? "loading" : "idle"} type="submit" />
               <RuntimeStatus status={controller.status} />
             </CatchStack>
-          </Form>
+          </CatchForm>
         </>
       );
     case "profile":
       return (
         <>
           <JoinHead body={copy.joinLead} event={event} title={event ? copy.joinTitle(event.title) : copy.profileTitle} />
-          <Form onSubmit={controller.handleProfileSubmit} pending={pending}>
+          <CatchForm onSubmit={controller.handleProfileSubmit} pending={pending}>
             <CatchStack gap={16}>
               {controller.phoneNumber ? (
                 <CatchField id="event-runtime-phone-verified" inputMode="readOnly" keyboardType="phone" recipe="input"
@@ -213,7 +211,7 @@ function RuntimeStage({controller, format}: {controller: EventRuntimeController;
               <CatchButton fill label={copy.continueAction} onPressed={noop} status={pending ? "loading" : "idle"} type="submit" />
               <RuntimeStatus status={controller.status} />
             </CatchStack>
-          </Form>
+          </CatchForm>
           <QrNote />
         </>
       );
@@ -601,7 +599,7 @@ function LiveModules({controller}: {controller: EventRuntimeController}) {
             <CatchIndexRow
               body={assignment.whySummary}
               footer={shouldRenderEventRuntimeRoomMap(event.layout, assignment) ? (
-                <EventRuntimeRoomMap
+                <CatchFloorPlan
                   assignedLabel={copy.roomMapAssigned}
                   assignedUnitId={assignment.layoutUnitId!}
                   confirmedLabel={copy.roomMapConfirmed}
@@ -736,7 +734,7 @@ function AfterTheNight({controller}: {controller: EventRuntimeController}) {
 
       {modules.has("decomposed_feedback") ? (
         <CatchSurface block="tile">
-          <Form onSubmit={(submitEvent) => {
+          <CatchForm onSubmit={(submitEvent) => {
             submitEvent.preventDefault();
             void controller.submitFeedback();
           }} pending={controller.pending}>
@@ -757,7 +755,7 @@ function AfterTheNight({controller}: {controller: EventRuntimeController}) {
                 title={copy.privateNote} value={controller.privateNote} />
               <CatchButton label={copy.feedbackSave} onPressed={noop} type="submit" />
             </CatchStack>
-          </Form>
+          </CatchForm>
         </CatchSurface>
       ) : null}
     </>
@@ -883,7 +881,7 @@ function ArrivalGuidance({event}: {event: RuntimeEvent}) {
             {livePosition ? (
               <>
                 <CatchText tone="secondary" variant="body-meta">{copy.movingGroupUpdated(livePosition.recordedAtMillis)}</CatchText>
-                <EventRuntimeRouteMap
+                <CatchRouteTrace
                   ariaLabel={copy.movingGroupMapLabel}
                   help={copy.movingGroupMapHelp}
                   marker={livePosition}

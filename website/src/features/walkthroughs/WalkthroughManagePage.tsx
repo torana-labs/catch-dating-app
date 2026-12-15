@@ -2,6 +2,7 @@ import {
   CatchBadge,
   CatchButton,
   CatchField,
+  CatchForm,
   CatchGroundCard,
   CatchIndexRow,
   CatchLoadingIndicator,
@@ -16,7 +17,6 @@ import {hostWalkthroughHref} from "@content/site";
 import {interpolateContent as fill} from "@content/interpolate";
 import {walkthroughBookingCopy as copy} from "@content/walkthroughBooking";
 import {PublicSiteFooter, PublicSiteHeader, WebsitePageMain} from "../../shared/site";
-import {Form} from "../../shared/ui/primitives";
 import {SignInSheetView} from "../account/SignInSheet";
 import {useSignInSheetController} from "../account/useSignInSheetController";
 import {walkthroughProblemText} from "./WalkthroughBooking";
@@ -79,7 +79,7 @@ function Ready({controller, focus}: {controller: WalkthroughManageController; fo
 
 function Move({controller, focus}: {controller: WalkthroughManageController; focus: string}) {
   return (
-    <Form aria-label={words.moveTitle} noValidate onSubmit={controller.confirmMove} pending={controller.busy}>
+    <CatchForm aria-label={words.moveTitle} noValidate onSubmit={controller.confirmMove} pending={controller.busy}>
       <CatchStack gap={16}>
         <Heading focus={focus} text={words.moveTitle} />
         <BookingSummary controller={controller} />
@@ -106,13 +106,13 @@ function Move({controller, focus}: {controller: WalkthroughManageController; foc
           <CatchButton label={words.back} onPressed={controller.busy ? null : controller.back} variant="quiet" />
         </CatchStack>
       </CatchStack>
-    </Form>
+    </CatchForm>
   );
 }
 
 function Cancel({controller, focus}: {controller: WalkthroughManageController; focus: string}) {
   return (
-    <Form aria-label={words.cancelTitle} noValidate onSubmit={controller.confirmCancel} pending={controller.busy}>
+    <CatchForm aria-label={words.cancelTitle} noValidate onSubmit={controller.confirmCancel} pending={controller.busy}>
       <CatchStack gap={16}>
         <Heading focus={focus} text={words.cancelTitle} />
         <BookingSummary controller={controller} />
@@ -124,7 +124,7 @@ function Cancel({controller, focus}: {controller: WalkthroughManageController; f
           <CatchButton label={words.keep} onPressed={controller.busy ? null : controller.back} variant="quiet" />
         </CatchStack>
       </CatchStack>
-    </Form>
+    </CatchForm>
   );
 }
 

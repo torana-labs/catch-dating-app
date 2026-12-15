@@ -5,7 +5,7 @@ import {useState} from "react";
 import type {Meta, StoryObj} from "@storybook/react-vite";
 import {EventSmsPreferenceCard} from "../features/eventMessaging/EventSmsPreferencePanel";
 import type {SmsPreferenceState, SmsPreferenceView} from "../features/eventMessaging/smsPreferenceModel";
-import {EventRuntimeFrame, EventRuntimePanel} from "../shared/ui/primitives";
+import {EventBookingFrame} from "../shared/site/EventBookingFrame";
 import {demoEventName} from "./fixtures/demoWorld";
 
 const meta = {title: "Marketing Website/Event text preferences",
@@ -42,15 +42,14 @@ function Preview({initial}: {initial: SmsPreferenceState}) {
   const save = (preference: "enabled" | "disabled") => setState({...ready,
     view: {...view, preference, revision: 1, expiresAt: 2000}, notice: preference === "enabled" ?
       "Event texts are now on." : "Event texts are now off."});
-  return <EventRuntimeFrame brandLabel="Catch events" brandWord="Catch"><EventRuntimePanel kicker={demoEventName}
-    title="You’re registered" body="Your place on the guest list is confirmed.">
+  return <EventBookingFrame kicker={demoEventName} title="You’re registered" body="Your place on the guest list is confirmed." card={false}>
     <EventSmsPreferenceCard state={state} navigation={{earlier: false, showEarlier: false,
       showCurrent: false, showPrevious: false, showNext: false, busy: state.kind === "ready" && (state.pending || state.uncertain)}}
       next={async () => undefined} previous={() => undefined} current={() => undefined}
       manageEarlier={() => undefined} enable={() => save("enabled")}
       disable={() => save("disabled")} retry={() => save("enabled")}
       refresh={() => setState(ready)} />
-  </EventRuntimePanel></EventRuntimeFrame>;
+  </EventBookingFrame>;
 }
 
 export const MessageWithdrawal: Story = {

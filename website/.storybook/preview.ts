@@ -1,7 +1,7 @@
 import type {Preview} from "@storybook/react-vite";
 import {createElement} from "react";
 import {WebsiteQueryProvider} from "../src/shared/query/queryClient";
-import "../src/styles.css";
+import "@catch/web-config/styles/catch-web.css";
 
 const preview: Preview = {
   decorators: [

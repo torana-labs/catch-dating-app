@@ -1,8 +1,7 @@
-import {CatchButton, CatchConsentNote, CatchCtaSection, CatchField, CatchStack, CatchText, type CatchBandGround} from "@catch/web-ui";
+import {type CatchBandGround, CatchButton, CatchConsentNote, CatchCtaSection, CatchField, CatchForm, CatchStack, CatchText} from "@catch/web-ui";
 import {cityAlertsCopy as copy} from "@content/discovery/cityAlerts";
 import {interpolateContent as fill} from "@content/interpolate";
 import type {ReactNode} from "react";
-import {Form} from "../../shared/ui/primitives";
 import type {CityAlertInterest, CityAlertPlace} from "./cityAlertsModel";
 import {useCityAlertsController, type CityAlertsController} from "./useCityAlertsController";
 import {phoneFieldCopy} from "@content/phoneField";
@@ -20,7 +19,7 @@ function CityAlertsForm({alerts, city}: {alerts: CityAlertsController; city: str
   return (
     <CatchStack gap={12}>
       {alerts.sent ? null : (
-        <Form noValidate onSubmit={alerts.handleSubmit} pending={alerts.sending}>
+        <CatchForm noValidate onSubmit={alerts.handleSubmit} pending={alerts.sending}>
           <CatchStack gap={8}>
             <CatchStack direction="row" gap={8} railWidth="fit">
               <CatchField copy={phoneFieldCopy} countryCode={activePhoneCountry} errorText={alerts.error}
@@ -30,7 +29,7 @@ function CityAlertsForm({alerts, city}: {alerts: CityAlertsController; city: str
             </CatchStack>
             <CatchConsentNote href="/privacy/" linkLabel={copy.privacy} text={copy.consent} />
           </CatchStack>
-        </Form>
+        </CatchForm>
       )}
       <CatchText aria-live="polite" as="p" role="status" variant="body">{alerts.sent ? copy.sent : ""}</CatchText>
     </CatchStack>

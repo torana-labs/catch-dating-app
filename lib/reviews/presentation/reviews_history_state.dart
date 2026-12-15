@@ -52,11 +52,15 @@ final class ReviewsHistoryRow {
     required this.review,
     required this.contextLabel,
     required this.editEventId,
+    this.eventTitle,
   });
 
   final Review review;
   final String contextLabel;
   final String? editEventId;
+
+  /// The reviewed night's name, when its card loaded.
+  final String? eventTitle;
 
   bool get canEdit => editEventId != null;
 }

@@ -10,8 +10,13 @@ export interface CatchFilePickerButtonProps {
   accept?: string;
   label: string;
   leading?: ReactNode;
-  /** The chosen file; null when the choice was cleared. Null disables the button. */
-  onChanged: ((file: File | null) => void) | null;
+  /** Lets the chooser take several files at once. */
+  multiple?: boolean;
+  /**
+   * The chosen file, null when the choice was cleared, and every chosen file
+   * (one at most unless multiple). Null disables the button.
+   */
+  onChanged: ((file: File | null, files: readonly File[]) => void) | null;
   /** A fuller name that keeps the label's words, as "Choose image for slide 2". */
   semanticsLabel?: string;
   size?: CatchButtonSize;
@@ -27,6 +32,7 @@ export function CatchFilePickerButton({
   accept,
   label,
   leading,
+  multiple = false,
   onChanged,
   semanticsLabel,
   size = "sm",
@@ -48,10 +54,11 @@ export function CatchFilePickerButton({
         aria-label={semanticsLabel ?? label}
         disabled={!onChanged}
         hidden
+        multiple={multiple}
         onChange={(event) => {
-          const file = event.target.files?.[0] ?? null;
+          const files = [...event.target.files ?? []];
           event.target.value = "";
-          onChanged?.(file);
+          onChanged?.(files[0] ?? null, files);
         }}
         ref={input}
         type="file"

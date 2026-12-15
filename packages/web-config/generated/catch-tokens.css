@@ -342,6 +342,8 @@
   --catch-layout-page-body-end: 20px;
   --catch-layout-rail: 96px;
   --catch-layout-sidebar: 240px;
+  --catch-layout-stack-rail-narrow: 380px;
+  --catch-layout-stack-rail-wide: 420px;
   --catch-layout-pane-list: 360px;
   --catch-layout-pane-lane: 600px;
   --catch-layout-pane-preview: 320px;

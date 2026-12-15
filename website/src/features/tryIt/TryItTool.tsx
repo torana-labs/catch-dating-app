@@ -3,6 +3,7 @@ import {
   CatchButton,
   CatchChip,
   CatchField,
+  CatchForm,
   CatchGroundCard,
   CatchIndexRow,
   CatchLoadingIndicator,
@@ -16,7 +17,6 @@ import type {ReactNode} from "react";
 import {interpolateContent as fill} from "@content/interpolate";
 import {tryItCopy as copy} from "@content/tryIt";
 import type {PlaybookLeadForm} from "../../content/playbook/playbookContract";
-import {Form} from "../../shared/ui/primitives";
 import {SignInSheetView} from "../account/SignInSheet";
 import {useSignInSheetController} from "../account/useSignInSheetController";
 import {useAppDownloadCtas} from "../marketing/useAppDownloadCtas";
@@ -188,13 +188,13 @@ function StartStep({controller, form, tool, placement}: {controller: TryItToolCo
   ) : null;
   return (
     <CatchStack gap={12}>
-      <Form aria-label={placement === "split" ? card.title : form.submitLabel} noValidate onSubmit={controller.submit} pending={state.busy}>
+      <CatchForm aria-label={placement === "split" ? card.title : form.submitLabel} noValidate onSubmit={controller.submit} pending={state.busy}>
         {placement === "cta" ? (
           <CatchStack align="start" collapseBelow="medium" direction="row" gap={8} railWidth="fit">{link}{button}</CatchStack>
         ) : (
           <CatchStack gap={12}>{link}{channels}<CatchStack align="start">{button}</CatchStack></CatchStack>
         )}
-      </Form>
+      </CatchForm>
       {tool === "kit" && state.remembered ? (
         <CatchStack align="start">
           <CatchButton label={fill(copy.tools.kit.useDraft, {name: state.remembered.name})} onPressed={state.busy ? null : () => void flow.useRemembered()}
@@ -218,7 +218,7 @@ function AccountStep({controller}: {controller: TryItToolController}) {
       status={state.busy ? "loading" : "idle"} type="submit" />
   );
   return (
-    <Form aria-label={copy.account.title} noValidate onSubmit={controller.continueAccount} pending={state.busy}>
+    <CatchForm aria-label={copy.account.title} noValidate onSubmit={controller.continueAccount} pending={state.busy}>
       <CatchStack gap={12}>
         <CatchText as="h3" variant="display-xs">{copy.account.title}</CatchText>
         <CatchText as="p" tone="secondary" variant="body">{verified ? copy.account.signedInLead : copy.account.lead}</CatchText>
@@ -235,7 +235,7 @@ function AccountStep({controller}: {controller: TryItToolController}) {
         </CatchStack>
         <CatchText as="p" tone="secondary" variant="body-meta">{copy.private}</CatchText>
       </CatchStack>
-    </Form>
+    </CatchForm>
   );
 }
 
@@ -255,7 +255,7 @@ function ChannelsStep({controller, name}: {controller: TryItToolController; name
   const kit = copy.tools.kit;
   const links = tryItKitLinks(state.channels, state.people);
   return (
-    <Form aria-label={fill(kit.linksFor, {name})} noValidate onSubmit={controller.makeLinks} pending={state.busy}>
+    <CatchForm aria-label={fill(kit.linksFor, {name})} noValidate onSubmit={controller.makeLinks} pending={state.busy}>
       <CatchStack gap={12}>
         <CatchText as="h3" variant="display-xs">{fill(kit.linksFor, {name})}</CatchText>
         <CatchField errorText={fieldText(state.fields.channels)} helperText={kit.channelsHint} inputHint={kit.channelsPlaceholder}
@@ -274,7 +274,7 @@ function ChannelsStep({controller, name}: {controller: TryItToolController; name
           <CatchButton label={kit.makeLinks} onPressed={noop} status={state.busy ? "loading" : "idle"} type="submit" />
         </CatchStack>
       </CatchStack>
-    </Form>
+    </CatchForm>
   );
 }
 

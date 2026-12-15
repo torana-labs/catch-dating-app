@@ -117,7 +117,6 @@ const reactSkip = (file) => /\.(?:test|stories)\.tsx$/u.test(file) || file.inclu
 const flutterSkip = (file) => /\.(?:g|freezed|mocks)\.dart$/u.test(file) ||
   ["packages/platform/lib/theme/", "packages/catch_test_support/lib/design_fixtures/"].some((prefix) => file.startsWith(prefix)) ||
   /^lib\/firebase_options/u.test(file);
-const sharedStylesheets = new Set(["website/src/styles/base.css", "website/src/styles/catch-language.css"]);
 
 const bareElementRule = "react/forbid-elements";
 
@@ -208,7 +207,7 @@ export function measureAll({root = repoRoot, priorityIds = [], similarity = fals
     webSingleUseShared: inventoryCount("t4-move"),
     webBareMarkup: bySurface({website: bareMarkup(root, "website"), admin: bareMarkup(root, "admin")}),
     webPageCssLines: bySurface({
-      website: cssLines(listFiles(root, "website/src", ".css", (file) => sharedStylesheets.has(file))),
+      website: cssLines(listFiles(root, "website/src", ".css")),
       admin: cssLines(listFiles(root, "admin/src", ".css")),
     }),
     flutterInlineTextStyles: bySurface({

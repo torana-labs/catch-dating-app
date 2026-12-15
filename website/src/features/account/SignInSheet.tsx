@@ -1,11 +1,10 @@
-import {CatchAdaptiveSheet, CatchButton, CatchField, CatchIndexRow, CatchSection, CatchStack, CatchText, useCatchAdaptiveSheetAnchor} from "@catch/web-ui";
+import {CatchAdaptiveSheet, CatchButton, CatchField, CatchForm, CatchIndexRow, CatchSection, CatchStack, CatchText, useCatchAdaptiveSheetAnchor} from "@catch/web-ui";
 import {TermsLine} from "./TermsLine";
 import {interpolateContent as fill} from "@content/interpolate";
 import {claimFirebaseConfigured} from "../../firebaseConfig";
 import {useEffect, useMemo, useState, type ReactNode, type RefObject} from "react";
 import {signInCopy as copy} from "../../content/account";
 import {SiteAccountActionProvider, type SiteAccountEntry} from "../../shared/site";
-import {Form} from "../../shared/ui/primitives";
 import {readLocal, signedInHintKey, writeLocal} from "./signInModel";
 import {SiteAccountMenu} from "./SiteAccountMenu";
 import {useSignInSheetController, type SignInSheetController} from "./useSignInSheetController";
@@ -65,7 +64,7 @@ function SignInSteps({sheet}: {sheet: SignInSheetController}) {
   const busy = sheet.pending ? "loading" : "idle";
   if (sheet.stage === "code") {
     return (
-      <Form data-fields="boxed" noValidate onSubmit={sheet.verify} pending={sheet.pending}>
+      <CatchForm data-fields="boxed" noValidate onSubmit={sheet.verify} pending={sheet.pending}>
         <CatchStack gap={12}>
           <CatchSection container="tile">
             <CatchIndexRow density="compact" subtitle={copy.lockedPhone} title={sheet.phone}
@@ -83,18 +82,18 @@ function SignInSteps({sheet}: {sheet: SignInSheetController}) {
             </CatchStack>
           )}
         </CatchStack>
-      </Form>
+      </CatchForm>
     );
   }
   return (
-    <Form data-fields="boxed" noValidate onSubmit={sheet.sendCode} pending={sheet.pending}>
+    <CatchForm data-fields="boxed" noValidate onSubmit={sheet.sendCode} pending={sheet.pending}>
       <CatchStack gap={12}>
         <CatchField copy={phoneFieldCopy} countryCode={activePhoneCountry} inputMode={sheet.pending ? "inactive" : "editable"}
           inputHint={copy.phoneHint} onChanged={sheet.setPhone} recipe="phone" title={copy.phone} value={sheet.phone} />
         <CatchButton fullWidth label={copy.sendCode} onPressed={noop} status={busy} type="submit" />
         <TermsLine />
       </CatchStack>
-    </Form>
+    </CatchForm>
   );
 }
 

@@ -34,7 +34,7 @@ const fallback = <p>The page’s request form stands here.</p>;
 function BookingAt({width, deps}: {width: 360 | 560; deps: () => WalkthroughDeps}) {
   return (
     <div style={{margin: "0 auto", width}}>
-      <PageShell pageClassName="home-page">
+      <PageShell>
         {provideWalkthroughDeps(deps(), walkthroughBookingNode({form, pageId: "host_walkthrough", sectionId: "book", fallback}))}
       </PageShell>
     </div>

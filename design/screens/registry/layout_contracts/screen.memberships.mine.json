@@ -7,10 +7,10 @@
       "file": "lib/host_memberships/presentation/my_memberships_screen.dart",
       "symbol": "MyMembershipsScreen",
       "family": "pushed-route",
-      "expression": "CatchRouteScaffold",
+      "expression": "CatchScreen",
       "bodyGeometry": "standard",
       "topEdge": "route-chrome"
     }
   ],
-  "reason": "My memberships is a canonical pushed list route."
+  "reason": "My memberships is a pushed route: a CatchScreen with the tool top bar and Back, reached from the You rows."
 }

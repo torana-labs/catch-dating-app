@@ -13,7 +13,7 @@
     "check:architecture": "node ../tool/web/check_react_architecture_boundaries.mjs --check --surface website",
     "check:copy": "node ../tool/web/check_website_copy_ownership.mjs --check",
     "check:preview-cards": "node scripts/renderPreviewCards.mjs --check",
-    "check:css-tokens": "stylelint \"src/**/*.css\" \"app/**/*.css\" && node ../packages/web-config/lint/check-stylelint-suppressions.mjs \"src/**/*.css\" \"app/**/*.css\" && node --test scripts/cssTokenDebt.test.mjs",
+    "check:css-tokens": "stylelint --allow-empty-input \"src/**/*.css\" \"app/**/*.css\" && node ../packages/web-config/lint/check-stylelint-suppressions.mjs \"src/**/*.css\" \"app/**/*.css\" && node --test scripts/cssTokenDebt.test.mjs",
     "check:analytics-contract": "node --experimental-strip-types --test scripts/analyticsContract.test.mjs",
     "check:app-check-provider": "node --test scripts/firebaseAppCheckProvider.test.mjs",
     "check:a11y-debt": "node scripts/checkStorybookA11yDebt.mjs",
