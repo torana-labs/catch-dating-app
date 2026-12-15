@@ -5916,6 +5916,7 @@ List<ProfilePromptAnswer> _onboardingPromptAnswers(
 
 enum _OnboardingCaptureMode {
   routeDefault,
+  savedDraft,
   about,
   aboutFilled,
   likes,
@@ -6034,6 +6035,16 @@ class _OnboardingCaptureSeederState
     final controller = ref.read(onboardingControllerProvider.notifier);
     switch (widget.mode) {
       case _OnboardingCaptureMode.routeDefault:
+        // The fixture profile stream does not resolve under the capture
+        // runner, so the screen's own entry sync stops before setup; seed
+        // the step it lands on for a verified phone with no profile.
+        controller.goToStep(OnboardingStep.you);
+        break;
+      case _OnboardingCaptureMode.savedDraft:
+        // Draft resume is covered by the controller tests; this shows the
+        // likes step a version-3 draft resumes at.
+        _seedLikes(controller);
+        controller.goToStep(OnboardingStep.likes);
         break;
       case _OnboardingCaptureMode.about:
         _seedBookingIdentity(controller);
@@ -7538,7 +7549,8 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     providerOverrides: _onboardingProviderOverrides(
       draft: _onboardingCaptureDraft,
     ),
-    builder: (context) => const _OnboardingCapture(),
+    builder: (context) =>
+        const _OnboardingCapture(mode: _OnboardingCaptureMode.savedDraft),
   ),
   ScreenCaptureEntry(
     id: 'onboarding_setup_you_text_scale_2',

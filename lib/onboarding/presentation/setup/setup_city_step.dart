@@ -100,6 +100,8 @@ class _SetupCityStepBodyState extends ConsumerState<SetupCityStepBody> {
                   subtitle: option.live
                       ? null
                       : l10n.onboardingSetupCityLaunchingSoon,
+                  contract: CatchContractConstraints.updateUserProfilePatchCity,
+                  contractValue: option.marketId,
                   selected: state.selected == option,
                   onTap: enabled ? () => _pick(option.marketId) : null,
                 ),
@@ -107,6 +109,7 @@ class _SetupCityStepBodyState extends ConsumerState<SetupCityStepBody> {
                 variant: CatchChoiceTileVariant.row,
                 title: l10n.onboardingSetupCitySomewhereElse,
                 subtitle: l10n.onboardingSetupCitySomewhereElseNote,
+                contractExemption: 'Somewhere else clears the city field.',
                 selected: state.somewhereElse,
                 onTap: enabled ? () => _pick(null) : null,
               ),
@@ -122,6 +125,7 @@ class _SetupCityStepBodyState extends ConsumerState<SetupCityStepBody> {
                   .updateUserProfilePatchPrefsEventReminders,
               title: l10n.onboardingSetupCityRemindersTitle,
               body: l10n.onboardingSetupCityRemindersBody,
+              emphasis: CatchFieldEmphasis.title,
               value: state.ticketReminders,
               onChanged: enabled ? controller.setTicketReminders : null,
             ),
@@ -132,6 +136,7 @@ class _SetupCityStepBodyState extends ConsumerState<SetupCityStepBody> {
                   .updateUserProfilePatchPrefsOrganizerUpdates,
               title: l10n.onboardingSetupCityFollowTitle,
               body: l10n.onboardingSetupCityFollowBody,
+              emphasis: CatchFieldEmphasis.title,
               value: state.followedOrganizerUpdates,
               onChanged: enabled
                   ? controller.setFollowedOrganizerUpdates

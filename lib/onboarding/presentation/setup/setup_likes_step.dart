@@ -57,16 +57,45 @@ class _SetupLikesStepBodyState extends ConsumerState<SetupLikesStepBody> {
     ref.read(onboardingControllerProvider.notifier).advanceToCity();
   }
 
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final columns =
-        CatchRootScope.sizeClassOf(context) == CatchWindowSize.compact ? 2 : 3;
+  Widget _formatGrid(AppLocalizations l10n, {required int columns}) {
     final formatRows = <List<SetupFormat>>[
       for (var i = 0; i < SetupFormat.values.length; i += columns)
         SetupFormat.values.skip(i).take(columns).toList(),
     ];
+    return CatchStack(
+      key: OnboardingFormKeys.formats,
+      gap: CatchStackGap.g8,
+      align: CatchStackAlign.stretch,
+      children: [
+        for (final row in formatRows)
+          CatchStack(
+            direction: CatchStackDirection.row,
+            gap: CatchStackGap.g8,
+            equal: true,
+            children: [
+              for (final format in row)
+                CatchChoiceTile(
+                  variant: CatchChoiceTileVariant.tile,
+                  title: _formatLabel(l10n, format),
+                  format: _formatColour(format),
+                  contractExemption:
+                      'Formats stay in the setup draft until a profile '
+                      'field holds them.',
+                  selected: _formats.contains(format),
+                  onTap: () => _toggleFormat(format),
+                ),
+              // An empty share keeps the last row's tiles the grid's width.
+              for (var gap = row.length; gap < columns; gap++)
+                const SizedBox.shrink(),
+            ],
+          ),
+      ],
+    );
+  }
 
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return SetupStepScreen(
       frame: widget.frame,
       dock: CatchDock(
@@ -86,31 +115,15 @@ class _SetupLikesStepBodyState extends ConsumerState<SetupLikesStepBody> {
         ),
       ),
       children: [
-        CatchStack(
-          key: OnboardingFormKeys.formats,
-          gap: CatchStackGap.g8,
-          align: CatchStackAlign.stretch,
-          children: [
-            for (final row in formatRows)
-              CatchStack(
-                direction: CatchStackDirection.row,
-                gap: CatchStackGap.g8,
-                equal: true,
-                children: [
-                  for (final format in row)
-                    CatchChoiceTile(
-                      variant: CatchChoiceTileVariant.tile,
-                      title: _formatLabel(l10n, format),
-                      format: _formatColour(format),
-                      selected: _formats.contains(format),
-                      onTap: () => _toggleFormat(format),
-                    ),
-                  // An empty share keeps the last row's tiles the grid's width.
-                  for (var gap = row.length; gap < columns; gap++)
-                    const SizedBox.shrink(),
-                ],
-              ),
-          ],
+        // Three tiles a row once the grid has the full content width; two on
+        // a phone, where three would squeeze the labels.
+        LayoutBuilder(
+          builder: (context, constraints) => _formatGrid(
+            l10n,
+            columns: constraints.maxWidth >= CatchLayout.maxContentWidth
+                ? 3
+                : 2,
+          ),
         ),
         SetupStepSection(
           label: l10n.onboardingSetupLikesLabelFree,
