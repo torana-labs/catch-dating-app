@@ -95,20 +95,6 @@ bool _canAddEventToCalendar({
   return participation?.status == EventParticipationStatus.signedUp;
 }
 
-EventDetailSurfaceStyle _eventDetailSurfaceStyle(
-  BuildContext context, {
-  required EventDetailPresentationMode presentationMode,
-}) {
-  final t = CatchTokens.of(context);
-  if (presentationMode == EventDetailPresentationMode.spotlightDark) {
-    return EventDetailSurfaceStyle.dark(t);
-  }
-  return EventDetailSurfaceStyle.light(
-    t,
-    useWhite: presentationMode == EventDetailPresentationMode.ticket,
-  );
-}
-
 bool _showsEventDetailBottomNavigation({
   required Event event,
   required UserProfile? userProfile,

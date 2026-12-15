@@ -63,9 +63,8 @@ class EventBookingDock extends StatelessWidget {
   /// Paid membership offer shown above the dock when it would help.
   final Widget? upsell;
 
-  @override
-  Widget build(BuildContext context) {
-    final t = CatchTokens.of(context);
+  /// The dock this describes, for a screen's `dock` slot.
+  CatchDock get dock {
     final error = errorMessage;
     final catchLine = this.catchLine;
     final footnote = this.footnote;
@@ -73,25 +72,12 @@ class EventBookingDock extends StatelessWidget {
       ?upsell,
       if (error != null) CatchBanner.error(message: error),
       if (catchLine != null)
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              CatchIcons.spark,
-              size: CatchIconSize.xs,
-              color: catchLineAccent ?? t.ink2,
-            ),
-            gapW6,
-            Flexible(
-              child: Text(
-                catchLine.toUpperCase(),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                textAlign: TextAlign.center,
-                style: CatchTextStyles.monoLabel(context, color: t.ink2),
-              ),
-            ),
-          ],
+        CatchText(
+          catchLine,
+          variant: CatchTextVariant.labelKicker,
+          tone: CatchTextTone.secondary,
+          align: TextAlign.center,
+          maxLines: 1,
         ),
     ];
     return CatchDock(
@@ -105,23 +91,43 @@ class EventBookingDock extends StatelessWidget {
       summary: leadingContent,
       header: header.isEmpty
           ? null
-          : Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: CatchSpacing.s2,
-              children: header,
-            ),
+          : CatchStack(gap: CatchStackGap.g8, children: header),
       footer: footnote == null
           ? null
-          : Text(
+          : CatchText(
               footnote,
-              textAlign: TextAlign.center,
-              style: CatchTextStyles.monoLabelS(context, color: t.ink3),
+              variant: CatchTextVariant.bodyMeta,
+              tone: CatchTextTone.tertiary,
+              align: TextAlign.center,
             ),
     );
   }
+
+  @override
+  Widget build(BuildContext context) => dock;
 }
 
-class EventDetailDock extends ConsumerWidget {
+/// The dock a signed-out guest sees: one action that opens sign-in.
+class GuestBookDock extends StatelessWidget {
+  const GuestBookDock({super.key, required this.onPressed});
+
+  final VoidCallback onPressed;
+
+  /// The dock this describes, for a screen's `dock` slot.
+  CatchDock dockFor(BuildContext context) => CatchDock(
+    primary: CatchDockAction(
+      label: context.l10n.eventsEventDetailBodyLabelSignInToBook,
+      onPressed: onPressed,
+    ),
+  );
+
+  @override
+  Widget build(BuildContext context) => dockFor(context);
+}
+
+/// The booking dock on its own, for tests and the catalog. The event page
+/// puts [resolveEventDetailDock] in its screen's dock slot instead.
+class EventDetailDock extends ConsumerStatefulWidget {
   const EventDetailDock({
     super.key,
     required this.event,
@@ -151,8 +157,35 @@ class EventDetailDock extends ConsumerWidget {
   final DateTime? now;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    if (!organizerCapabilities.bookable) return const SizedBox.shrink();
+  ConsumerState<EventDetailDock> createState() => _EventDetailDockState();
+}
+
+class _EventDetailDockState extends ConsumerState<EventDetailDock>
+    with EventBookingDockResolver<EventDetailDock> {
+  @override
+  Widget build(BuildContext context) =>
+      resolveBookingDock(widget) ?? const SizedBox.shrink();
+}
+
+/// Resolves the booking dock for a screen's dock slot from the state of the
+/// screen that shows it, so the provider reads stay at the route boundary.
+mixin EventBookingDockResolver<W extends ConsumerStatefulWidget>
+    on ConsumerState<W> {
+  /// The booking dock [dock] describes, or null when there is nothing to
+  /// book.
+  CatchDock? resolveBookingDock(EventDetailDock dock) {
+    final EventDetailDock(
+      :event,
+      :userProfile,
+      :participation,
+      :organizerCapabilities,
+      :isSaved,
+      :isHosted,
+      :inviteCode,
+      :inviteLinkId,
+      :now,
+    ) = dock;
+    if (!organizerCapabilities.bookable) return null;
     final activity = ActivityPalette.resolve(context, event.activityKind);
     final bookingAccent = activity.accent;
     final referenceNow = now ?? ref.watch(appClockProvider).now();
@@ -197,7 +230,7 @@ class EventDetailDock extends ConsumerWidget {
                 l10n: context.l10n,
                 context: AppErrorContext.event,
               ),
-      );
+      ).dock;
     }
     final viewer = viewerState!.value!;
 
@@ -252,7 +285,7 @@ class EventDetailDock extends ConsumerWidget {
       ),
     );
 
-    if (!dockState.visible) return const SizedBox.shrink();
+    if (!dockState.visible) return null;
 
     final errorMessage = dockState.error == null
         ? null
@@ -268,6 +301,7 @@ class EventDetailDock extends ConsumerWidget {
       required Object? paymentData,
     }) {
       _handleBookingCompletion(
+        event: event,
         router: router,
         navigator: navigator,
         paymentData: paymentData,
@@ -495,7 +529,7 @@ class EventDetailDock extends ConsumerWidget {
         ),
         null => null,
       },
-    );
+    ).dock;
   }
 
   Key? _buttonKeyFor(EventDetailBookingDockButtonKey? buttonKey) {
@@ -510,6 +544,7 @@ class EventDetailDock extends ConsumerWidget {
   }
 
   void _handleBookingCompletion({
+    required Event event,
     required GoRouter? router,
     required NavigatorState navigator,
     required Object? paymentData,
@@ -563,29 +598,23 @@ class EventPriceText extends StatelessWidget {
 
   final String price;
 
-  /// Secondary line under the price. Defaults to "per person"; when [warn] is
-  /// true it renders as a warning-toned tracked-mono scarcity note.
+  /// The line under the price: "a place" by default, or a scarcity note in
+  /// the warning tone when [warn] is true.
   final String? note;
   final bool warn;
 
   @override
   Widget build(BuildContext context) {
-    final t = CatchTokens.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
+    return CatchStack(
+      gap: CatchStackGap.g2,
       children: [
-        Text(price, style: CatchTextStyles.numericLarge(context)),
-        warn
-            ? Text(
-                (note ?? '').toUpperCase(),
-                style: CatchTextStyles.monoLabel(context, color: t.warning),
-              )
-            : CatchLegacyText(
-                note ?? context.l10n.eventsEventDetailCtaTextPerPerson,
-                variant: CatchLegacyTextVariant.supporting,
-                color: t.ink2,
-              ),
+        CatchText(price, variant: CatchTextVariant.titleRow, numeric: true),
+        CatchText(
+          note ?? context.l10n.eventPagePerPlace,
+          variant: CatchTextVariant.bodyMeta,
+          tone: warn ? CatchTextTone.warning : CatchTextTone.secondary,
+          maxLines: 1,
+        ),
       ],
     );
   }
@@ -605,22 +634,19 @@ class WaitlistOfferNotice extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = CatchTokens.of(context);
     final expiresLabel = expiresAt == null
         ? context.l10n.eventsEventDetailCtaVisiblecopyOfferActive
         : context.l10n.eventsEventDetailCtaVisiblecopyUntilTime(
             time: EventFormatters.time(expiresAt!),
           );
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
+    return CatchStack(
+      gap: CatchStackGap.g2,
       children: [
-        CatchLegacyText(
+        CatchText(
           expiresLabel,
+          variant: CatchTextVariant.bodyMeta,
+          tone: CatchTextTone.secondary,
           maxLines: 1,
-
-          variant: CatchLegacyTextVariant.supporting,
-          color: t.ink2,
         ),
         CatchButton.text(
           label: isDeclining
@@ -647,17 +673,13 @@ class EventDockStatusText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = CatchTokens.of(context);
-    return Row(
-      mainAxisSize: MainAxisSize.min,
+    return CatchStack(
+      direction: CatchStackDirection.row,
+      gap: CatchStackGap.g8,
+      align: CatchStackAlign.center,
       children: [
-        Icon(icon, color: t.primary, size: CatchIconSize.md),
-        gapW6,
-        CatchLegacyText(
-          label,
-          variant: CatchLegacyTextVariant.titleS,
-          color: CatchTokens.of(context).ink,
-        ),
+        CatchIcon(icon, size: CatchIconSize.md),
+        CatchText(label, variant: CatchTextVariant.titleRow),
       ],
     );
   }

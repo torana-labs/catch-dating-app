@@ -25,7 +25,9 @@ class EventDetailBody extends StatelessWidget {
     required this.onInvite,
     this.onWriteReview,
     this.onRespondToReview,
+    this.onMessageHost,
     this.messages,
+    this.heroTag,
     this.enableMapNetworkTiles = true,
   });
 
@@ -44,15 +46,25 @@ class EventDetailBody extends StatelessWidget {
   /// Null unless the viewer hosts the event and can answer reviews.
   final ValueChanged<Review>? onRespondToReview;
 
+  /// Null unless the guest can write to the organiser's host.
+  final VoidCallback? onMessageHost;
+
   /// The event chat and message preferences, which own their reads.
   final Widget? messages;
+
+  /// Carries the card the guest opened into the page's photo.
+  final Object? heroTag;
   final bool enableMapNetworkTiles;
 
   @override
   Widget build(BuildContext context) {
     final compact =
         CatchRootScope.sizeClassOf(context) == CatchWindowSize.compact;
-    final hero = _EventPageHero(state: state, framed: !compact);
+    final photo = _EventPageHero(state: state, framed: !compact);
+    final tag = heroTag;
+    final hero = tag == null
+        ? photo
+        : CatchHeroViewport(tag: tag, child: photo);
     final sections = <Widget>[
       if (!compact) hero,
       _EventPageIntro(state: state, onOpenOrganizer: onOpenOrganizer),
@@ -75,6 +87,7 @@ class EventDetailBody extends StatelessWidget {
       _EventPageOrganizerCard(
         organizer: state.organizer,
         onOpen: onOpenOrganizer,
+        onMessage: onMessageHost,
       ),
       if (state.reviews case final reviews?)
         _EventPageReviews(
@@ -406,14 +419,17 @@ class _EventPageOrganizerCard extends StatelessWidget {
   const _EventPageOrganizerCard({
     required this.organizer,
     required this.onOpen,
+    required this.onMessage,
   });
 
   final EventPageOrganizer organizer;
   final VoidCallback onOpen;
+  final VoidCallback? onMessage;
 
   @override
   Widget build(BuildContext context) {
-    return CatchSurface(
+    final message = onMessage;
+    final card = CatchSurface(
       padding: CatchSurfacePadding.none,
       onPress: onOpen,
       semanticLabel:
@@ -431,6 +447,20 @@ class _EventPageOrganizerCard extends StatelessWidget {
         chevron: true,
         onTap: null,
       ),
+    );
+    if (message == null) return card;
+    return CatchStack(
+      gap: CatchStackGap.g8,
+      children: [
+        card,
+        CatchButton(
+          label: context.l10n.eventsEventDetailBodyTooltipMessageHost,
+          variant: CatchButtonVariant.secondary,
+          leading: CatchIcon(CatchIcons.chat),
+          fullWidth: true,
+          onPressed: message,
+        ),
+      ],
     );
   }
 }
@@ -529,6 +559,43 @@ class _EventPageMore extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+}
+
+/// The page's loading shape, drawn from the real components: the poster,
+/// the head and two sections of rows.
+class EventDetailLoadingBody extends StatelessWidget {
+  const EventDetailLoadingBody({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final row = CatchIndexRow(
+      title: l10n.eventPageWhereTitle,
+      subtitle: l10n.eventPageOpenMap,
+      onTap: null,
+      density: CatchIndexRowSize.roomy,
+    );
+    return CatchSkeleton.content(
+      child: CatchPageBody(
+        child: CatchStack(
+          gap: CatchStackGap.section,
+          children: [
+            CatchEventCard(
+              title: l10n.eventPageWhereTitle,
+              format: CatchFormat.games,
+              when: l10n.eventPageFactWhen,
+              place: l10n.eventPageFactWhere,
+            ),
+            CatchSection(title: l10n.eventPageWhereTitle, children: [row, row]),
+            CatchSection(
+              title: l10n.eventPageReviewsTitle,
+              children: [row, row],
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
