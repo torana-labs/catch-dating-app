@@ -6,142 +6,135 @@ typedef SettingsSavePreference =
       required bool value,
     });
 
-/// The notification switches. Writes go through the screen's save.
+/// One saved preference as a row and its switch. The whole row flips the
+/// switch; a null save locks it while a change is on its way.
+class SettingsSwitchRow extends StatelessWidget {
+  const SettingsSwitchRow({
+    super.key,
+    required this.switchKey,
+    required this.contract,
+    required this.title,
+    required this.value,
+    required this.onChanged,
+    this.note,
+  });
+
+  final Key switchKey;
+  final CatchContractFieldConstraints contract;
+  final String title;
+
+  /// What the switch does, under the title; it wraps.
+  final String? note;
+  final bool value;
+  final ValueChanged<bool>? onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final onChanged = this.onChanged;
+    return CatchIndexRow(
+      title: title,
+      meta: note,
+      density: CatchIndexRowSize.regular,
+      trailing: CatchToggleInput(
+        key: switchKey,
+        value: value,
+        onChanged: onChanged,
+        semanticLabel: title,
+        contract: contract,
+      ),
+      onTap: onChanged == null ? null : () => onChanged(!value),
+    );
+  }
+}
+
+/// WhatsApp permissions and the notification switches. Writes go through the
+/// screen's save.
 class SettingsNotificationsSection extends StatelessWidget {
   const SettingsNotificationsSection({
     super.key,
     required this.state,
-    required this.operationPending,
     required this.preferenceChangesBlocked,
     required this.onSave,
+    required this.onOpenWhatsApp,
   });
 
   final SettingsAccountState state;
-  final bool operationPending;
   final bool preferenceChangesBlocked;
   final SettingsSavePreference onSave;
+  final VoidCallback? onOpenWhatsApp;
 
   @override
   Widget build(BuildContext context) {
-    return CatchSection.fieldRows(
-      title: context.l10n.safetySettingsScreenTitleNotifications,
+    final l10n = context.l10n;
+    final switches =
+        <(Key, CatchContractFieldConstraints, String, SettingsPreference)>[
+          (
+            SettingsKeys.eventRemindersSwitch,
+            CatchContractConstraints.updateUserProfilePatchPrefsEventReminders,
+            l10n.safetySettingsScreenTitleEventReminders,
+            SettingsPreference.eventReminders,
+          ),
+          (
+            SettingsKeys.eventStatusUpdatesSwitch,
+            CatchContractConstraints
+                .updateUserProfilePatchPrefsRunStatusUpdates,
+            l10n.safetySettingsScreenTitleEventChangesAndCancellations,
+            SettingsPreference.eventStatusUpdates,
+          ),
+          (
+            SettingsKeys.messagesSwitch,
+            CatchContractConstraints.updateUserProfilePatchPrefsMessages,
+            l10n.safetySettingsScreenTitleMessages,
+            SettingsPreference.messages,
+          ),
+          (
+            SettingsKeys.organizerUpdatesSwitch,
+            CatchContractConstraints
+                .updateUserProfilePatchPrefsOrganizerUpdates,
+            l10n.safetySettingsScreenTitleOrganizerAnnouncements,
+            SettingsPreference.organizerUpdates,
+          ),
+          (
+            SettingsKeys.crossPathsInvitationsSwitch,
+            CatchContractConstraints
+                .updateUserProfilePatchPrefsCrossPathsInvitations,
+            l10n.safetySettingsScreenTitleCrossPathsInvitations,
+            SettingsPreference.crossPathsInvitations,
+          ),
+          (
+            SettingsKeys.newCatchesSwitch,
+            CatchContractConstraints.updateUserProfilePatchPrefsNewCatches,
+            l10n.safetySettingsScreenTitlePushNotifications,
+            SettingsPreference.newCatches,
+          ),
+          (
+            SettingsKeys.weeklyDigestSwitch,
+            CatchContractConstraints.updateUserProfilePatchPrefsWeeklyDigest,
+            l10n.safetySettingsScreenTitleEmailUpdates,
+            SettingsPreference.weeklyDigest,
+          ),
+        ];
+    return CatchSection(
+      title: l10n.settingsNotificationsTitle,
       children: [
-        CatchField.nav(
-          copy: catchFieldCopy(context.l10n),
-          title: context.l10n.messagingPermissionsTitle,
-          body: context.l10n.messagingPermissionsSettingsHelp,
-          bodyMaxLines: 4,
-          onTap: operationPending
-              ? null
-              : () => context.pushNamed(Routes.messagingPermissionsScreen.name),
+        CatchIndexRow(
+          key: SettingsKeys.whatsAppRow,
+          title: l10n.messagingPermissionsTitle,
+          meta: l10n.messagingPermissionsSettingsHelp,
+          density: CatchIndexRowSize.regular,
+          chevron: true,
+          onTap: onOpenWhatsApp,
         ),
-        CatchField.toggle(
-          copy: catchFieldCopy(context.l10n),
-          key: SettingsKeys.newCatchesSwitch,
-          contract:
-              CatchContractConstraints.updateUserProfilePatchPrefsNewCatches,
-          title: context.l10n.safetySettingsScreenTitlePushNotifications,
-          icon: CatchIcons.like,
-          value: state.preferences.newCatches,
-          onChanged: preferenceChangesBlocked
-              ? null
-              : (value) => onSave(
-                  preference: SettingsPreference.newCatches,
-                  value: value,
-                ),
-        ),
-        CatchField.toggle(
-          copy: catchFieldCopy(context.l10n),
-          key: SettingsKeys.crossPathsInvitationsSwitch,
-          contract: CatchContractConstraints
-              .updateUserProfilePatchPrefsCrossPathsInvitations,
-          title: context.l10n.safetySettingsScreenTitleCrossPathsInvitations,
-          icon: CatchIcons.findPerson,
-          value: state.preferences.crossPathsInvitations,
-          onChanged: preferenceChangesBlocked
-              ? null
-              : (value) => onSave(
-                  preference: SettingsPreference.crossPathsInvitations,
-                  value: value,
-                ),
-        ),
-        CatchField.toggle(
-          copy: catchFieldCopy(context.l10n),
-          key: SettingsKeys.messagesSwitch,
-          contract:
-              CatchContractConstraints.updateUserProfilePatchPrefsMessages,
-          title: context.l10n.safetySettingsScreenTitleMessages,
-          icon: CatchIcons.chat,
-          value: state.preferences.messages,
-          onChanged: preferenceChangesBlocked
-              ? null
-              : (value) => onSave(
-                  preference: SettingsPreference.messages,
-                  value: value,
-                ),
-        ),
-        CatchField.toggle(
-          copy: catchFieldCopy(context.l10n),
-          key: SettingsKeys.eventRemindersSwitch,
-          contract: CatchContractConstraints
-              .updateUserProfilePatchPrefsEventReminders,
-          title: context.l10n.safetySettingsScreenTitleEventReminders,
-          icon: CatchIcons.activity,
-          value: state.preferences.eventReminders,
-          onChanged: preferenceChangesBlocked
-              ? null
-              : (value) => onSave(
-                  preference: SettingsPreference.eventReminders,
-                  value: value,
-                ),
-        ),
-        CatchField.toggle(
-          copy: catchFieldCopy(context.l10n),
-          key: SettingsKeys.eventStatusUpdatesSwitch,
-          contract: CatchContractConstraints
-              .updateUserProfilePatchPrefsRunStatusUpdates,
-          title: context
-              .l10n
-              .safetySettingsScreenTitleEventChangesAndCancellations,
-          icon: CatchIcons.recurring,
-          value: state.preferences.eventStatusUpdates,
-          onChanged: preferenceChangesBlocked
-              ? null
-              : (value) => onSave(
-                  preference: SettingsPreference.eventStatusUpdates,
-                  value: value,
-                ),
-        ),
-        CatchField.toggle(
-          copy: catchFieldCopy(context.l10n),
-          key: SettingsKeys.organizerUpdatesSwitch,
-          contract: CatchContractConstraints
-              .updateUserProfilePatchPrefsOrganizerUpdates,
-          title: context.l10n.safetySettingsScreenTitleOrganizerAnnouncements,
-          icon: CatchIcons.notificationsOn,
-          value: state.preferences.organizerUpdates,
-          onChanged: preferenceChangesBlocked
-              ? null
-              : (value) => onSave(
-                  preference: SettingsPreference.organizerUpdates,
-                  value: value,
-                ),
-        ),
-        CatchField.toggle(
-          copy: catchFieldCopy(context.l10n),
-          key: SettingsKeys.weeklyDigestSwitch,
-          contract:
-              CatchContractConstraints.updateUserProfilePatchPrefsWeeklyDigest,
-          title: context.l10n.safetySettingsScreenTitleEmailUpdates,
-          icon: CatchIcons.emailRead,
-          value: state.preferences.weeklyDigest,
-          onChanged: preferenceChangesBlocked
-              ? null
-              : (value) => onSave(
-                  preference: SettingsPreference.weeklyDigest,
-                  value: value,
-                ),
-        ),
+        for (final (key, contract, title, preference) in switches)
+          SettingsSwitchRow(
+            switchKey: key,
+            contract: contract,
+            title: title,
+            value: state.preferences.valueFor(preference),
+            onChanged: preferenceChangesBlocked
+                ? null
+                : (value) => onSave(preference: preference, value: value),
+          ),
       ],
     );
   }
@@ -199,18 +192,12 @@ class SettingsProfileAnswersSection extends StatelessWidget {
           ),
         ];
 
-    return CatchSection.fieldRows(
+    return CatchSection(
       title: l10n.safetySettingsScreenTitleProfileAnswers,
-      footer: CatchText(
-        l10n.safetySettingsScreenBodyProfileAnswers,
-        variant: CatchTextVariant.bodySmall,
-        tone: CatchTextTone.secondary,
-      ),
       children: [
         for (final (key, contract, title, preference) in answers)
-          CatchField.toggle(
-            copy: catchFieldCopy(l10n),
-            key: key,
+          SettingsSwitchRow(
+            switchKey: key,
             contract: contract,
             title: title,
             value: state.preferences.valueFor(preference),

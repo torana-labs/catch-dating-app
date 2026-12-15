@@ -132,6 +132,8 @@ void main() {
     expect(find.text('Settings'), findsOneWidget);
     expect(find.byKey(SettingsKeys.paymentHistoryRow), findsOneWidget);
 
+    await tester.ensureVisible(find.byKey(SettingsKeys.paymentHistoryRow));
+    await tester.pump();
     await tester.tap(find.byKey(SettingsKeys.paymentHistoryRow));
     await pumpAppShellFrames(tester);
     expect(find.text('Payments and refunds'), findsOneWidget);
@@ -150,6 +152,8 @@ void main() {
     await tester.tap(find.byTooltip('Settings'));
     await pumpAppShellFrames(tester);
 
+    await tester.ensureVisible(find.byKey(SettingsKeys.reviewHistoryRow));
+    await tester.pump();
     await tester.tap(find.byKey(SettingsKeys.reviewHistoryRow));
     await pumpAppShellFrames(tester);
     expect(find.text('Review history'), findsOneWidget);
@@ -249,6 +253,8 @@ void main() {
     await openAppTab(tester, 'You');
     await tester.tap(find.byTooltip('Settings'));
     await pumpAppShellFrames(tester);
+    await tester.ensureVisible(find.byKey(SettingsKeys.reviewHistoryRow));
+    await tester.pump();
     await tester.tap(find.byKey(SettingsKeys.reviewHistoryRow));
     await pumpAppShellFrames(tester);
 
