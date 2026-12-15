@@ -151,11 +151,30 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
       ref.watch(fetchOrganizerProvider(resolvedOrganizerId)),
     );
     final isHostApp = AppConfig.appRole.isHost;
+    final notFound = CatchErrorState(
+      title: l10n.eventsEventDetailScreenTitleEventNotFound,
+      message: l10n.eventsEventDetailScreenMessageThisEventIsNo,
+      actions: const [CatchErrorBackButton()],
+    );
+    final canRenderGuestInitialEvent =
+        !isHostApp &&
+        uidState.hasData &&
+        uidState.value == null &&
+        organizerState.value?.isPubliclyBrowseable == true;
 
-    if (vm != null) {
-      if (vm.event.organizerId != widget.organizerId) {
-        return const _EventDetailFrame(body: _EventNotFound());
-      }
+    // The frame's parts, set by whichever state the page is in.
+    String? title;
+    var isSaved = false;
+    var savePending = false;
+    VoidCallback? onToggleSaved;
+    ValueChanged<BuildContext>? onShare;
+    ValueChanged<BuildContext>? onAddToCalendar;
+    EventDockContent? dock;
+    final Widget body;
+
+    if (vm != null && vm.event.organizerId != widget.organizerId) {
+      body = notFound;
+    } else if (vm != null) {
       final now = ref.watch(appClockProvider).now();
       final event = vm.event;
       final sectionVisibility = eventDetailSectionVisibilityStateFrom(
@@ -244,112 +263,100 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
           organizer?.supplyCapabilities ??
           const OrganizerSupplyCapabilities.unclaimedReadOnly(claimable: false);
 
-      return _EventDetailFrame(
-        title: event.title,
+      title = event.title;
+      isSaved = vm.isSaved;
+      savePending = saveMutation.isPending;
+      onToggleSaved = () => _toggleSavedEvent(
+        context,
+        event: event,
+        organizerId: widget.organizerId,
+        userProfile: vm.userProfile,
+        isAuthenticated: vm.isAuthenticated,
         isSaved: vm.isSaved,
-        savePending: saveMutation.isPending,
-        onToggleSaved: () => _toggleSavedEvent(
-          context,
-          event: event,
-          organizerId: widget.organizerId,
-          userProfile: vm.userProfile,
-          isAuthenticated: vm.isAuthenticated,
-          isSaved: vm.isSaved,
-          now: now,
+        now: now,
+      );
+      onShare = shareEvent;
+      onAddToCalendar =
+          _canAddEventToCalendar(
+            event: event,
+            participation: vm.participation,
+            isHost: sectionVisibility.renderSocialAsHost,
+            now: now,
+          )
+          ? (anchor) => unawaited(_addEventToCalendar(anchor, event, calendar))
+          : null;
+      body = EventDetailBody(
+        state: state,
+        heroTag: widget.heroTag,
+        enableMapNetworkTiles: widget.enableMapNetworkTiles,
+        onOpenOrganizer: () => _openOrganizer(event.organizerId, isHostApp),
+        onOpenMap: () => _openMap(event.id),
+        onOpenEvent: (other) => _openEvent(other, isHostApp),
+        onOpenCompanion: () => context.pushNamed(
+          Routes.eventSuccessCompanionScreen.name,
+          pathParameters: {
+            'organizerId': widget.organizerId,
+            'eventId': event.id,
+          },
+          extra: event,
         ),
-        onShare: shareEvent,
-        onAddToCalendar:
-            _canAddEventToCalendar(
-              event: event,
-              participation: vm.participation,
-              isHost: sectionVisibility.renderSocialAsHost,
-              now: now,
-            )
-            ? (anchor) =>
-                  unawaited(_addEventToCalendar(anchor, event, calendar))
+        onInvite: shareEvent,
+        onWriteReview: socialState.reviews.canWrite && reviewer != null
+            ? () => showWriteReviewSheet(
+                context: context,
+                organizerId: event.organizerId,
+                eventId: event.id,
+                reviewer: reviewer,
+                existingReview: _ownReview(vm.reviews, reviewer.uid),
+              )
             : null,
-        body: EventDetailBody(
-          state: state,
-          heroTag: widget.heroTag,
-          enableMapNetworkTiles: widget.enableMapNetworkTiles,
-          onOpenOrganizer: () => _openOrganizer(event.organizerId, isHostApp),
-          onOpenMap: () => _openMap(event.id),
-          onOpenEvent: (other) => _openEvent(other, isHostApp),
-          onOpenCompanion: () => context.pushNamed(
-            Routes.eventSuccessCompanionScreen.name,
-            pathParameters: {
-              'organizerId': widget.organizerId,
-              'eventId': event.id,
-            },
-            extra: event,
-          ),
-          onInvite: shareEvent,
-          onWriteReview: socialState.reviews.canWrite && reviewer != null
-              ? () => showWriteReviewSheet(
-                  context: context,
-                  organizerId: event.organizerId,
-                  eventId: event.id,
-                  reviewer: reviewer,
-                  existingReview: _ownReview(vm.reviews, reviewer.uid),
-                )
-              : null,
-          onRespondToReview: socialState.reviews.canRespond
-              ? (Review review) =>
-                    showReviewResponseSheet(context: context, review: review)
-              : null,
-          onMessageHost:
-              hostState.canMessage && hostUid != null && hostOrganizerId != null
-              ? () => unawaited(
-                  _messageHost(
-                    context,
-                    organizerId: hostOrganizerId,
-                    hostUid: hostUid,
-                    eventId: widget.eventId,
-                  ),
-                )
-              : null,
-          messages: !isHostApp && vm.isAuthenticated
-              ? CatchStack(
-                  children: [
-                    EventChatEntrySection(eventId: event.id),
-                    if (vm.participation != null)
-                      EventMessagePreferencesNavigationSection(
-                        eventId: event.id,
-                      ),
-                  ],
-                )
-              : null,
-        ),
-        dock:
-            _showsEventDetailBottomNavigation(
-              event: event,
-              userProfile: vm.userProfile,
-              isAuthenticated: vm.isAuthenticated,
-              organizerCapabilities: capabilities,
-              now: now,
-              sectionVisibility: sectionVisibility,
-            )
-            ? _dockFor(
-                event: event,
-                userProfile: vm.userProfile,
-                isAuthenticated: vm.isAuthenticated,
-                isSaved: vm.isSaved,
-                isHosted: vm.isHost,
-                isOrganizerMember: vm.isOrganizerMember,
-                participation: vm.participation,
-                organizerCapabilities: capabilities,
-                now: now,
+        onRespondToReview: socialState.reviews.canRespond
+            ? (Review review) =>
+                  showReviewResponseSheet(context: context, review: review)
+            : null,
+        onMessageHost:
+            hostState.canMessage && hostUid != null && hostOrganizerId != null
+            ? () => unawaited(
+                _messageHost(
+                  context,
+                  organizerId: hostOrganizerId,
+                  hostUid: hostUid,
+                  eventId: widget.eventId,
+                ),
+              )
+            : null,
+        messages: !isHostApp && vm.isAuthenticated
+            ? CatchStack(
+                children: [
+                  EventChatEntrySection(eventId: event.id),
+                  if (vm.participation != null)
+                    EventMessagePreferencesNavigationSection(eventId: event.id),
+                ],
               )
             : null,
       );
-    }
-
-    final canRenderGuestInitialEvent =
-        !isHostApp &&
-        uidState.hasData &&
-        uidState.value == null &&
-        organizerState.value?.isPubliclyBrowseable == true;
-    if (vmState.isLoading &&
+      dock =
+          _showsEventDetailBottomNavigation(
+            event: event,
+            userProfile: vm.userProfile,
+            isAuthenticated: vm.isAuthenticated,
+            organizerCapabilities: capabilities,
+            now: now,
+            sectionVisibility: sectionVisibility,
+          )
+          ? _dockFor(
+              event: event,
+              userProfile: vm.userProfile,
+              isAuthenticated: vm.isAuthenticated,
+              isSaved: vm.isSaved,
+              isHosted: vm.isHost,
+              isOrganizerMember: vm.isOrganizerMember,
+              participation: vm.participation,
+              organizerCapabilities: capabilities,
+              now: now,
+            )
+          : null;
+    } else if (vmState.isLoading &&
         _initialEventMatchesRoute &&
         canRenderGuestInitialEvent) {
       final event = widget.initialEvent!;
@@ -369,63 +376,119 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
         inviteCode: widget.inviteCode,
         inviteLinkId: widget.inviteLinkId,
       );
-      return _EventDetailFrame(
-        title: event.title,
-        onToggleSaved: signIn,
-        body: EventDetailBody(
-          state: eventPageStateFrom(
+      title = event.title;
+      onToggleSaved = signIn;
+      body = EventDetailBody(
+        state: eventPageStateFrom(
+          event: event,
+          organizer: organizer,
+          reviews: const [],
+          moreEvents: const [],
+          l10n: l10n,
+          now: now,
+        ),
+        heroTag: widget.heroTag,
+        enableMapNetworkTiles: widget.enableMapNetworkTiles,
+        onOpenOrganizer: () => _openOrganizer(event.organizerId, isHostApp),
+        onOpenMap: () => _openMap(event.id),
+        onOpenEvent: (other) => _openEvent(other, isHostApp),
+        onOpenCompanion: () {},
+        onInvite: (_) {},
+      );
+      dock =
+          _showsEventDetailBottomNavigation(
             event: event,
-            organizer: organizer,
-            reviews: const [],
-            moreEvents: const [],
-            l10n: l10n,
+            userProfile: null,
+            isAuthenticated: false,
+            organizerCapabilities: organizer.supplyCapabilities,
             now: now,
-          ),
-          heroTag: widget.heroTag,
-          enableMapNetworkTiles: widget.enableMapNetworkTiles,
-          onOpenOrganizer: () => _openOrganizer(event.organizerId, isHostApp),
-          onOpenMap: () => _openMap(event.id),
-          onOpenEvent: (other) => _openEvent(other, isHostApp),
-          onOpenCompanion: () {},
-          onInvite: (_) {},
-        ),
-        dock:
-            _showsEventDetailBottomNavigation(
-              event: event,
-              userProfile: null,
-              isAuthenticated: false,
-              organizerCapabilities: organizer.supplyCapabilities,
-              now: now,
-              sectionVisibility: sectionVisibility,
+            sectionVisibility: sectionVisibility,
+          )
+          ? EventDockContent(
+              primary: CatchDockAction(
+                label: l10n.eventsEventDetailBodyLabelSignInToBook,
+                onPressed: signIn,
+              ),
             )
-            ? GuestBookDock(onPressed: signIn).dockFor(context)
-            : null,
-      );
-    }
-
-    if (vmState.isLoading) {
-      return const _EventDetailFrame(body: EventDetailLoadingBody());
-    }
-
-    if (vmState.hasError) {
-      return _EventDetailFrame(
-        body: CatchLocalizedErrorState(
-          vmState.error!,
-          context: AppErrorContext.event,
-          onRetry: () => ref.retryFailedReads(
-            vmState.error,
-            composition: eventDetailViewModelProvider(widget.eventId),
-          ),
+          : null;
+    } else if (vmState.isLoading) {
+      body = const EventDetailLoadingBody();
+    } else if (vmState.hasError) {
+      body = CatchLocalizedErrorState(
+        vmState.error!,
+        context: AppErrorContext.event,
+        onRetry: () => ref.retryFailedReads(
+          vmState.error,
+          composition: eventDetailViewModelProvider(widget.eventId),
         ),
       );
+    } else {
+      body = notFound;
     }
 
-    return const _EventDetailFrame(body: _EventNotFound());
+    // A subject bar over the bleed photo on phones, a tool bar from medium.
+    final compact = CatchWindowSize.fromWidth(
+      MediaQuery.sizeOf(context).width,
+    ).isCompact;
+    final toggleSaved = onToggleSaved;
+    final share = onShare;
+    final addToCalendar = onAddToCalendar;
+    final dockContent = dock;
+    return CatchRoot(
+      child: CatchScreen(
+        key: const ValueKey<String>('event_detail.scroll_view'),
+        topBar: CatchTopBar(
+          variant: compact
+              ? CatchTopBarVariant.subject
+              : CatchTopBarVariant.tool,
+          title: title,
+          back: CatchTopBarBack(label: l10n.eventPageBack),
+          actions: [
+            if (toggleSaved != null)
+              CatchIconAction.toolbar(
+                key: const ValueKey<String>('event-detail-save'),
+                icon: CatchIcons.bookmark,
+                tooltip: isSaved ? l10n.eventPageSaved : l10n.eventPageSave,
+                onPressed: savePending ? null : toggleSaved,
+              ),
+            if (addToCalendar != null)
+              Builder(
+                builder: (anchor) => CatchIconAction.toolbar(
+                  key: const ValueKey<String>('event-detail-calendar'),
+                  icon: CatchIcons.addToCalendar,
+                  tooltip: l10n.eventPageAddToCalendar,
+                  onPressed: () => addToCalendar(anchor),
+                ),
+              ),
+            if (share != null)
+              Builder(
+                builder: (anchor) => CatchIconAction.toolbar(
+                  key: const ValueKey<String>('event-detail-share'),
+                  icon: CatchIcons.platformShare(
+                    platform: defaultTargetPlatform,
+                  ),
+                  tooltip: l10n.eventPageShare,
+                  onPressed: () => share(anchor),
+                ),
+              ),
+          ],
+        ),
+        body: body,
+        dock: dockContent == null
+            ? null
+            : CatchDock(
+                primary: dockContent.primary,
+                summary: dockContent.summary,
+                header: dockContent.header,
+                footer: dockContent.footer,
+              ),
+      ),
+    );
   }
 
   /// The booking dock for this guest: sign in, finish the booking profile,
   /// or book, in that order. Null when there is nothing to do.
-  CatchDock? _dockFor({
+  EventDockContent? _dockFor({
     required Event event,
     required UserProfile? userProfile,
     required bool isAuthenticated,
@@ -437,15 +500,18 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
     required DateTime now,
   }) {
     if (!isAuthenticated) {
-      return GuestBookDock(
-        onPressed: () => _openEventSignIn(
-          context,
-          organizerId: widget.organizerId,
-          eventId: event.id,
-          inviteCode: widget.inviteCode,
-          inviteLinkId: widget.inviteLinkId,
+      return EventDockContent(
+        primary: CatchDockAction(
+          label: context.l10n.eventsEventDetailBodyLabelSignInToBook,
+          onPressed: () => _openEventSignIn(
+            context,
+            organizerId: widget.organizerId,
+            eventId: event.id,
+            inviteCode: widget.inviteCode,
+            inviteLinkId: widget.inviteLinkId,
+          ),
         ),
-      ).dockFor(context);
+      );
     }
     if (!eventDetailHasBookingReadyProfile(
       userProfile,
@@ -460,7 +526,7 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
           organizerId: widget.organizerId,
           eventId: event.id,
         ),
-      ).dock;
+      ).content;
     }
     return resolveBookingDock(
       EventDetailDock(
@@ -563,97 +629,8 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
       widget.initialEvent!.organizerId == widget.organizerId;
 }
 
-class _EventNotFound extends StatelessWidget {
-  const _EventNotFound();
-
-  @override
-  Widget build(BuildContext context) => CatchErrorState(
-    title: context.l10n.eventsEventDetailScreenTitleEventNotFound,
-    message: context.l10n.eventsEventDetailScreenMessageThisEventIsNo,
-    actions: const [CatchErrorBackButton()],
-  );
-}
-
 Review? _ownReview(List<Review> reviews, String uid) =>
     reviews.where((review) => review.reviewerUserId == uid).firstOrNull;
-
-/// The page's frame: the top bar with back, save, share and add to
-/// calendar; the body; the dock. A subject bar over the bleed photo on
-/// phones, a tool bar from medium.
-class _EventDetailFrame extends StatelessWidget {
-  const _EventDetailFrame({
-    required this.body,
-    this.title,
-    this.isSaved = false,
-    this.savePending = false,
-    this.onToggleSaved,
-    this.onShare,
-    this.onAddToCalendar,
-    this.dock,
-  });
-
-  final Widget body;
-  final String? title;
-  final bool isSaved;
-  final bool savePending;
-  final VoidCallback? onToggleSaved;
-  final ValueChanged<BuildContext>? onShare;
-  final ValueChanged<BuildContext>? onAddToCalendar;
-  final CatchDock? dock;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final compact =
-        CatchRootScope.sizeClassOf(context) == CatchWindowSize.compact;
-    final toggleSaved = onToggleSaved;
-    final share = onShare;
-    final addToCalendar = onAddToCalendar;
-    return CatchRoot(
-      child: CatchScreen(
-        key: const ValueKey<String>('event_detail.scroll_view'),
-        topBar: CatchTopBar(
-          variant: compact
-              ? CatchTopBarVariant.subject
-              : CatchTopBarVariant.tool,
-          title: title,
-          back: CatchTopBarBack(label: l10n.eventPageBack),
-          actions: [
-            if (toggleSaved != null)
-              CatchIconAction.toolbar(
-                key: const ValueKey<String>('event-detail-save'),
-                icon: CatchIcons.bookmark,
-                tooltip: isSaved ? l10n.eventPageSaved : l10n.eventPageSave,
-                onPressed: savePending ? null : toggleSaved,
-              ),
-            if (addToCalendar != null)
-              Builder(
-                builder: (anchor) => CatchIconAction.toolbar(
-                  key: const ValueKey<String>('event-detail-calendar'),
-                  icon: CatchIcons.addToCalendar,
-                  tooltip: l10n.eventPageAddToCalendar,
-                  onPressed: () => addToCalendar(anchor),
-                ),
-              ),
-            if (share != null)
-              Builder(
-                builder: (anchor) => CatchIconAction.toolbar(
-                  key: const ValueKey<String>('event-detail-share'),
-                  icon: CatchIcons.platformShare(
-                    platform: defaultTargetPlatform,
-                  ),
-                  tooltip: l10n.eventPageShare,
-                  onPressed: () => share(anchor),
-                ),
-              ),
-          ],
-        ),
-        body: body,
-        dock: dock,
-      ),
-    );
-  }
-}
 
 /// Keeps Event Detail inside the runtime's route family. In particular, a
 /// host preview must never navigate to the consumer-only organizer route.

@@ -33,6 +33,23 @@ import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+/// What a booking dock shows: its action and the lines around it. A screen
+/// puts it in the [CatchDock] of its dock slot.
+@immutable
+class EventDockContent {
+  const EventDockContent({
+    required this.primary,
+    this.summary,
+    this.header,
+    this.footer,
+  });
+
+  final CatchDockAction primary;
+  final Widget? summary;
+  final Widget? header;
+  final Widget? footer;
+}
+
 class EventBookingDock extends StatelessWidget {
   const EventBookingDock({
     super.key,
@@ -63,8 +80,8 @@ class EventBookingDock extends StatelessWidget {
   /// Paid membership offer shown above the dock when it would help.
   final Widget? upsell;
 
-  /// The dock this describes, for a screen's `dock` slot.
-  CatchDock get dock {
+  /// What this dock shows, for a screen's dock slot.
+  EventDockContent get content {
     final error = errorMessage;
     final catchLine = this.catchLine;
     final footnote = this.footnote;
@@ -80,7 +97,7 @@ class EventBookingDock extends StatelessWidget {
           maxLines: 1,
         ),
     ];
-    return CatchDock(
+    return EventDockContent(
       primary: CatchDockAction(
         key: buttonKey,
         label: label,
@@ -104,29 +121,20 @@ class EventBookingDock extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) => dock;
-}
-
-/// The dock a signed-out guest sees: one action that opens sign-in.
-class GuestBookDock extends StatelessWidget {
-  const GuestBookDock({super.key, required this.onPressed});
-
-  final VoidCallback onPressed;
-
-  /// The dock this describes, for a screen's `dock` slot.
-  CatchDock dockFor(BuildContext context) => CatchDock(
-    primary: CatchDockAction(
-      label: context.l10n.eventsEventDetailBodyLabelSignInToBook,
-      onPressed: onPressed,
-    ),
-  );
-
-  @override
-  Widget build(BuildContext context) => dockFor(context);
+  Widget build(BuildContext context) {
+    final content = this.content;
+    return CatchDock(
+      primary: content.primary,
+      summary: content.summary,
+      header: content.header,
+      footer: content.footer,
+    );
+  }
 }
 
 /// The booking dock on its own, for tests and the catalog. The event page
-/// puts [resolveEventDetailDock] in its screen's dock slot instead.
+/// resolves the same content with [EventBookingDockResolver] for its
+/// screen's dock slot.
 class EventDetailDock extends ConsumerStatefulWidget {
   const EventDetailDock({
     super.key,
@@ -163,17 +171,25 @@ class EventDetailDock extends ConsumerStatefulWidget {
 class _EventDetailDockState extends ConsumerState<EventDetailDock>
     with EventBookingDockResolver<EventDetailDock> {
   @override
-  Widget build(BuildContext context) =>
-      resolveBookingDock(widget) ?? const SizedBox.shrink();
+  Widget build(BuildContext context) {
+    final content = resolveBookingDock(widget);
+    if (content == null) return const SizedBox.shrink();
+    return CatchDock(
+      primary: content.primary,
+      summary: content.summary,
+      header: content.header,
+      footer: content.footer,
+    );
+  }
 }
 
 /// Resolves the booking dock for a screen's dock slot from the state of the
 /// screen that shows it, so the provider reads stay at the route boundary.
 mixin EventBookingDockResolver<W extends ConsumerStatefulWidget>
     on ConsumerState<W> {
-  /// The booking dock [dock] describes, or null when there is nothing to
-  /// book.
-  CatchDock? resolveBookingDock(EventDetailDock dock) {
+  /// What the booking dock [dock] describes shows, or null when there is
+  /// nothing to book.
+  EventDockContent? resolveBookingDock(EventDetailDock dock) {
     final EventDetailDock(
       :event,
       :userProfile,
@@ -230,7 +246,7 @@ mixin EventBookingDockResolver<W extends ConsumerStatefulWidget>
                 l10n: context.l10n,
                 context: AppErrorContext.event,
               ),
-      ).dock;
+      ).content;
     }
     final viewer = viewerState!.value!;
 
@@ -529,7 +545,7 @@ mixin EventBookingDockResolver<W extends ConsumerStatefulWidget>
         ),
         null => null,
       },
-    ).dock;
+    ).content;
   }
 
   Key? _buttonKeyFor(EventDetailBookingDockButtonKey? buttonKey) {
