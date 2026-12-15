@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:catch_test_support/repo_file.dart';
 import 'package:catch_test_support/ui_captures/screen_capture_entry.dart';
 import 'package:catch_test_support/ui_captures/support/capture_device.dart';
 import 'package:catch_test_support/ui_captures/support/capture_pump.dart';
@@ -41,7 +42,9 @@ void runScreenCaptures(
           .map((id) => id.trim())
           .where((id) => id.isNotEmpty)
           .toList(growable: false);
-  final outputDirectory = Directory(_outputDirArg);
+  final outputDirectory = _outputDirArg.startsWith('/')
+      ? Directory(_outputDirArg)
+      : repoDirectory(_outputDirArg);
   final textScaleOverride = double.tryParse(_textScaleArg);
   final pixelRatio = double.tryParse(_pixelRatioArg) ?? 1.0;
   final outputLayout = CaptureOutputLayout.fromName(_outputLayoutArg);

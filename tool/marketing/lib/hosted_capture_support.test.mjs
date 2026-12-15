@@ -279,7 +279,7 @@ export function writeCaptureCatalog(write, entries) {
   write("test/ui_captures/catalog/screen_capture_catalog.dart", `${entries.map(entry => `import 'entries/${entry.id}.dart';\n`).join("")}
 final marketingScreenCaptures = <String, ScreenCaptureEntry Function()>{
 ${entries.map(entry => `  '${entry.id}': () => ${variable(entry.id)},\n`).join("")}};\n`);
-  write("test/ui_captures/catalog/screen_capture_entry.dart", "class ScreenCaptureEntry {}\n");
+  write("packages/catch_test_support/lib/ui_captures/screen_capture_entry.dart", "class ScreenCaptureEntry {}\n");
 }
 
 

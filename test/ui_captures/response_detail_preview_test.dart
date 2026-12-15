@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:catch_test_support/repo_file.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_test_support/ui_captures/support/capture_device.dart';
 import 'package:catch_test_support/ui_captures/support/capture_pump.dart';
@@ -37,14 +38,15 @@ void main() {
         device: CaptureDevice.iphone17Pro,
         includeOverlays: true,
         textScale: id.endsWith('large_text') ? 2 : 1,
-        outputDirectory: Directory(
-          const String.fromEnvironment(
-            'CAPTURE_OUTPUT_DIR',
-            defaultValue: 'artifacts/response-detail-review/after',
-          ),
-        ),
+        outputDirectory: _outputDirectory(),
       );
       expect(tester.takeException(), isNull);
     }
   }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 }
+
+const _outputDirArg = String.fromEnvironment('CAPTURE_OUTPUT_DIR');
+
+Directory _outputDirectory() => _outputDirArg.isEmpty
+    ? repoDirectory('artifacts/response-detail-review/after')
+    : Directory(_outputDirArg);
