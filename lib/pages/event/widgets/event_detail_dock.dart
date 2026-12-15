@@ -12,6 +12,7 @@ import 'package:catch_dating_app/pages/event/event_action_keys.dart';
 import 'package:catch_dating_app/pages/event/event_detail_screen_state.dart';
 import 'package:catch_dating_app/pages/event/event_joined_celebration_screen.dart';
 import 'package:catch_dating_app/pages/event/organizer_event_checkout_controller.dart';
+import 'package:catch_dating_app/pages/event/widgets/event_book_sheet.dart';
 import 'package:catch_dating_app/pages/event/widgets/organizer_payment_method_sheet.dart';
 import 'package:catch_dating_app/pages/memberships/host_membership_plan_sheet.dart';
 import 'package:catch_dating_app/pages/memberships/host_membership_upsell_banner.dart';
@@ -324,72 +325,84 @@ mixin EventBookingDockResolver<W extends ConsumerStatefulWidget>
       );
     }
 
-    void runBookAction(BuildContext context) {
+    Future<void> runBookAction(BuildContext context) async {
       final router = GoRouter.maybeOf(context);
       final navigator = Navigator.of(context, rootNavigator: true);
       final priceInPaise =
           viewer.quotedPriceInPaise ?? event.priceInPaiseFor(userProfile);
-      EventBookingController.bookMutation.run(ref, (tx) async {
-        // Paid seats in an organizer-collected event go to the organizer's
-        // own Razorpay account; free seats keep the native booking path.
-        if (priceInPaise > 0 && usesOrganizerCheckout(event)) {
-          final checkout = tx.get(
-            organizerEventCheckoutControllerProvider.notifier,
-          );
-          final session = await checkout.prepare(
-            event: event,
-            user: userProfile,
-          );
-          if (!session.admitted) {
-            if (!navigator.mounted) return;
-            // Catch's payment page uses the server quote, not a local price.
-            final deadlineMillis = session.payment.refundDeadlineMillis;
-            final method = await showCatchBottomSheet<OrganizerPaymentMethod>(
-              context: navigator.context,
-              builder: (_) => OrganizerPaymentMethodSheet(
-                amountPaise: session.payment.amountPaise,
-                currency: session.payment.currency,
-                refundDeadline: deadlineMillis == null
-                    ? null
-                    : DateTime.fromMillisecondsSinceEpoch(deadlineMillis),
-              ),
+      // The Book sheet confirms the place; the booking path below is the
+      // one the dock always ran.
+      final confirmed = await showEventBookSheet(
+        context,
+        event: event,
+        price: eventBookSheetPrice(event, priceInPaise),
+        placesNote: dockState.priceNote,
+        phoneNumber: userProfile.phoneNumber,
+      );
+      if (!confirmed || !navigator.mounted) return;
+      unawaited(
+        EventBookingController.bookMutation.run(ref, (tx) async {
+          // Paid seats in an organizer-collected event go to the organizer's
+          // own Razorpay account; free seats keep the native booking path.
+          if (priceInPaise > 0 && usesOrganizerCheckout(event)) {
+            final checkout = tx.get(
+              organizerEventCheckoutControllerProvider.notifier,
             );
-            if (method == null) return;
-            final paid = await checkout.pay(
+            final session = await checkout.prepare(
               event: event,
               user: userProfile,
-              session: session,
-              method: method,
             );
+            if (!session.admitted) {
+              if (!navigator.mounted) return;
+              // Catch's payment page uses the server quote, not a local price.
+              final deadlineMillis = session.payment.refundDeadlineMillis;
+              final method = await showCatchBottomSheet<OrganizerPaymentMethod>(
+                context: navigator.context,
+                builder: (_) => OrganizerPaymentMethodSheet(
+                  amountPaise: session.payment.amountPaise,
+                  currency: session.payment.currency,
+                  refundDeadline: deadlineMillis == null
+                      ? null
+                      : DateTime.fromMillisecondsSinceEpoch(deadlineMillis),
+                ),
+              );
+              if (method == null) return;
+              final paid = await checkout.pay(
+                event: event,
+                user: userProfile,
+                session: session,
+                method: method,
+              );
+              handleBookingCompletion(
+                router: router,
+                navigator: navigator,
+                paymentData: paid,
+              );
+              return;
+            }
             handleBookingCompletion(
               router: router,
               navigator: navigator,
-              paymentData: paid,
+              paymentData: checkout.alreadyBooked(session),
             );
             return;
           }
+          final data = await tx
+              .get(eventBookingControllerProvider.notifier)
+              .book(
+                event: event,
+                user: userProfile,
+                quotedPriceInPaise: viewer.quotedPriceInPaise,
+                inviteCode: inviteCode,
+                inviteLinkId: participation?.inviteLinkId ?? inviteLinkId,
+              );
           handleBookingCompletion(
             router: router,
             navigator: navigator,
-            paymentData: checkout.alreadyBooked(session),
+            paymentData: data,
           );
-          return;
-        }
-        final data = await tx
-            .get(eventBookingControllerProvider.notifier)
-            .book(
-              event: event,
-              user: userProfile,
-              quotedPriceInPaise: viewer.quotedPriceInPaise,
-              inviteCode: inviteCode,
-              inviteLinkId: participation?.inviteLinkId ?? inviteLinkId,
-            );
-        handleBookingCompletion(
-          router: router,
-          navigator: navigator,
-          paymentData: data,
-        );
-      });
+        }),
+      );
     }
 
     void runAcceptWaitlistOfferAction(BuildContext context) {
@@ -423,7 +436,7 @@ mixin EventBookingDockResolver<W extends ConsumerStatefulWidget>
           _openRunPreferencesGate(context);
           return;
         case EventDetailBookingDockAction.book:
-          runBookAction(context);
+          unawaited(runBookAction(context));
           return;
         case EventDetailBookingDockAction.cancelBooking:
           final booking = participation;

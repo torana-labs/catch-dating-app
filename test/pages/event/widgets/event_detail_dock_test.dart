@@ -9,12 +9,14 @@ import 'package:catch_dating_app/contexts/events/domain/event_constraints.dart';
 import 'package:catch_dating_app/contexts/events/domain/event_policy.dart';
 import 'package:catch_dating_app/contexts/organizers/data/organizers_repository.dart';
 import 'package:catch_dating_app/contexts/payments/data/payment_repository.dart';
+import 'package:catch_dating_app/pages/event/widgets/event_book_sheet.dart';
 import 'package:catch_dating_app/pages/event/widgets/event_detail_dock.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/event_viewer_state_fixtures.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
 import 'package:catch_test_support/organizers_test_helpers.dart'
     show FakeOrganizersRepository;
+import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -52,6 +54,7 @@ void main() {
       expect(button.accentColor, isNotNull);
 
       await tester.tap(find.text('Join event — 18 spots left'));
+      await confirmBookSheet(tester);
       await tester.pump();
 
       expect(fakePaymentRepository.bookFreeEventCalled, isTrue);
@@ -128,6 +131,7 @@ void main() {
       );
 
       await tester.tap(find.text('Join event — 18 spots left'));
+      await confirmBookSheet(tester);
       await tester.pump();
 
       expect(fakePaymentRepository.bookedFreeEventInviteCode, 'CATCH-DELHI');
@@ -200,6 +204,7 @@ void main() {
       await runZonedGuarded(
         () async {
           await tester.tap(find.text('Join event — 20 spots left'));
+          await confirmBookSheet(tester);
           await tester.pump();
         },
         (error, stackTrace) {
@@ -578,6 +583,7 @@ void main() {
       expect(fakeEventRepository.joinedWaitlistEventId, 'event-1');
 
       await tester.tap(find.text('Join approved event'));
+      await confirmBookSheet(tester);
       await tester.pump();
 
       expect(fakePaymentRepository.bookFreeEventCalled, isTrue);
@@ -797,3 +803,9 @@ Widget _withCurrentViewer(
   ],
   child: child,
 );
+
+/// Confirms the Book sheet the dock opens before it books.
+Future<void> confirmBookSheet(WidgetTester tester) async {
+  await pumpFeatureUi(tester);
+  await tester.tap(find.byKey(EventBookSheetKeys.confirm));
+}
