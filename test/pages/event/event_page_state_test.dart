@@ -60,7 +60,7 @@ void main() {
       currentUid: 'runner-1',
       reviews: [
         buildReview(rating: 4),
-        buildReview(id: 'r2', rating: 5),
+        buildReview(id: 'r2'),
       ],
     ).reviews!;
     expect(own.writeLabel, l10n.reviewsReviewsSectionLabelEditYourReview);

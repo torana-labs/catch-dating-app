@@ -1,5 +1,6 @@
 import 'package:catch_dating_app/pages/event/event_detail_body.dart';
 import 'package:catch_dating_app/pages/event/event_page_state.dart';
+import 'package:catch_dating_app/pages/event/widgets/event_page_section.dart';
 import 'package:catch_l10n/generated/app_localizations_en.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -65,8 +66,8 @@ void main() {
     await tester.pump();
   }
 
-  double top(WidgetTester tester, String text) =>
-      tester.getTopLeft(find.text(text).first).dy;
+  double top(WidgetTester tester, Type section) =>
+      tester.getTopLeft(find.byType(section)).dy;
 
   testWidgets('draws the sections in the website order', (tester) async {
     await pump(tester, stateFor());
@@ -80,8 +81,20 @@ void main() {
     for (final text in order) {
       expect(find.text(text), findsWidgets, reason: text);
     }
-    for (var i = 1; i < order.length; i += 1) {
-      expect(top(tester, order[i - 1]), lessThan(top(tester, order[i])));
+    final sections = [
+      EventIntroSection,
+      EventWhereSection,
+      EventGoingSection,
+      EventOrganizerCard,
+      EventPageReviewsSection,
+      EventMoreSection,
+    ];
+    for (var i = 1; i < sections.length; i += 1) {
+      expect(
+        top(tester, sections[i - 1]),
+        lessThan(top(tester, sections[i])),
+        reason: '${sections[i - 1]} above ${sections[i]}',
+      );
     }
     expect(find.text(l10n.eventPageGoingNote), findsOneWidget);
   });
