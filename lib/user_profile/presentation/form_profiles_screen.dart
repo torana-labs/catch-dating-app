@@ -26,7 +26,7 @@ class FormProfilesScreen extends ConsumerWidget {
         topBar: CatchTopBar(
           variant: CatchTopBarVariant.tool,
           title: l10n.formProfilesTitle,
-          back: CatchTopBarBack(label: l10n.formProfilesBack),
+          back: CatchTopBarBack(label: l10n.youBack),
         ),
         body: FormProfilesBody(
           forms: catchAsyncStateFromAsyncValue(

@@ -94,7 +94,7 @@ class FormProfileReviewScreen extends ConsumerWidget {
 CatchTopBar _reviewTopBar(BuildContext context) => CatchTopBar(
   variant: CatchTopBarVariant.tool,
   title: context.l10n.formProfileReviewTitle,
-  back: CatchTopBarBack(label: context.l10n.formProfilesBack),
+  back: CatchTopBarBack(label: context.l10n.youBack),
 );
 
 /// A review still loading: the identity rows as placeholders.
@@ -342,27 +342,25 @@ class _FormProfileReviewPageBodyState extends State<FormProfileReviewPageBody> {
                     ),
                 ],
               ),
-            CatchStack(
+            CatchSection.fieldRows(
               children: [
                 CatchText(
                   l10n.formProfileConfirmationBody,
                   variant: CatchTextVariant.bodySmall,
                   tone: CatchTextTone.secondary,
                 ),
-                CatchFieldLanes.single(
-                  child: CatchField.toggle(
-                    copy: catchFieldCopy(l10n),
-                    key: const ValueKey('confirm-form-profile'),
-                    title: l10n.formProfileConfirmation,
-                    titleMaxLines: 3,
-                    bodyMaxLines: 12,
-                    contractExemption:
-                        'Review acknowledgement gates an explicit participant claim; not messaging consent.',
-                    value: _draft.confirmed,
-                    onChanged: widget.busy
-                        ? null
-                        : (value) => setState(() => _draft.confirmed = value),
-                  ),
+                CatchField.toggle(
+                  copy: catchFieldCopy(l10n),
+                  key: const ValueKey('confirm-form-profile'),
+                  title: l10n.formProfileConfirmation,
+                  titleMaxLines: 3,
+                  bodyMaxLines: 12,
+                  contractExemption:
+                      'Review acknowledgement gates an explicit participant claim; not messaging consent.',
+                  value: _draft.confirmed,
+                  onChanged: widget.busy
+                      ? null
+                      : (value) => setState(() => _draft.confirmed = value),
                 ),
               ],
             ),
