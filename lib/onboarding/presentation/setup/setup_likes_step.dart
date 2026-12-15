@@ -57,42 +57,6 @@ class _SetupLikesStepBodyState extends ConsumerState<SetupLikesStepBody> {
     ref.read(onboardingControllerProvider.notifier).advanceToCity();
   }
 
-  Widget _formatGrid(AppLocalizations l10n, {required int columns}) {
-    final formatRows = <List<SetupFormat>>[
-      for (var i = 0; i < SetupFormat.values.length; i += columns)
-        SetupFormat.values.skip(i).take(columns).toList(),
-    ];
-    return CatchStack(
-      key: OnboardingFormKeys.formats,
-      gap: CatchStackGap.g8,
-      align: CatchStackAlign.stretch,
-      children: [
-        for (final row in formatRows)
-          CatchStack(
-            direction: CatchStackDirection.row,
-            gap: CatchStackGap.g8,
-            equal: true,
-            children: [
-              for (final format in row)
-                CatchChoiceTile(
-                  variant: CatchChoiceTileVariant.tile,
-                  title: _formatLabel(l10n, format),
-                  format: _formatColour(format),
-                  contractExemption:
-                      'Formats stay in the setup draft until a profile '
-                      'field holds them.',
-                  selected: _formats.contains(format),
-                  onTap: () => _toggleFormat(format),
-                ),
-              // An empty share keeps the last row's tiles the grid's width.
-              for (var gap = row.length; gap < columns; gap++)
-                const SizedBox.shrink(),
-            ],
-          ),
-      ],
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -115,16 +79,7 @@ class _SetupLikesStepBodyState extends ConsumerState<SetupLikesStepBody> {
         ),
       ),
       children: [
-        // Three tiles a row once the grid has the full content width; two on
-        // a phone, where three would squeeze the labels.
-        LayoutBuilder(
-          builder: (context, constraints) => _formatGrid(
-            l10n,
-            columns: constraints.maxWidth >= CatchLayout.maxContentWidth
-                ? 3
-                : 2,
-          ),
-        ),
+        _FormatGrid(selected: _formats, onToggle: _toggleFormat),
         SetupStepSection(
           label: l10n.onboardingSetupLikesLabelFree,
           child: CatchStack(
@@ -177,3 +132,51 @@ String _freeTimeLabel(
   SetupFreeTime.weekendNights => l10n.onboardingSetupLikesFreeWeekendNights,
   SetupFreeTime.whenever => l10n.onboardingSetupLikesFreeWhenever,
 };
+
+/// The format tiles: two a row on a compact window, three wider.
+class _FormatGrid extends StatelessWidget {
+  const _FormatGrid({required this.selected, required this.onToggle});
+
+  final Set<SetupFormat> selected;
+  final ValueChanged<SetupFormat> onToggle;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final columns =
+        CatchRootScope.sizeClassOf(context) == CatchWindowSize.compact ? 2 : 3;
+    final formatRows = <List<SetupFormat>>[
+      for (var i = 0; i < SetupFormat.values.length; i += columns)
+        SetupFormat.values.skip(i).take(columns).toList(),
+    ];
+    return CatchStack(
+      key: OnboardingFormKeys.formats,
+      gap: CatchStackGap.g8,
+      align: CatchStackAlign.stretch,
+      children: [
+        for (final row in formatRows)
+          CatchStack(
+            direction: CatchStackDirection.row,
+            gap: CatchStackGap.g8,
+            equal: true,
+            children: [
+              for (final format in row)
+                CatchChoiceTile(
+                  variant: CatchChoiceTileVariant.tile,
+                  title: _formatLabel(l10n, format),
+                  format: _formatColour(format),
+                  contractExemption:
+                      'Formats stay in the setup draft until a profile '
+                      'field holds them.',
+                  selected: selected.contains(format),
+                  onTap: () => onToggle(format),
+                ),
+              // An empty share keeps the last row's tiles the grid's width.
+              for (var gap = row.length; gap < columns; gap++)
+                const SizedBox.shrink(),
+            ],
+          ),
+      ],
+    );
+  }
+}
