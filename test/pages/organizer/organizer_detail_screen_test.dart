@@ -1,0 +1,467 @@
+import 'package:catch_dating_app/contexts/account/data/auth_repository.dart';
+import 'package:catch_dating_app/contexts/events/domain/event.dart';
+import 'package:catch_dating_app/contexts/organizers/actions/organizer_follow_controller.dart';
+import 'package:catch_dating_app/contexts/organizers/data/organizer_follow_repository.dart';
+import 'package:catch_dating_app/contexts/organizers/data/organizers_repository.dart';
+import 'package:catch_dating_app/contexts/organizers/domain/organizer.dart';
+import 'package:catch_dating_app/contexts/payments/data/host_membership_repository.dart';
+import 'package:catch_dating_app/contexts/profiles/data/user_profile_repository.dart';
+import 'package:catch_dating_app/contexts/profiles/domain/user_profile.dart';
+import 'package:catch_dating_app/contexts/reviews/domain/review.dart';
+import 'package:catch_dating_app/pages/organizer/organizer_action_keys.dart';
+import 'package:catch_dating_app/pages/organizer/organizer_detail_screen.dart';
+import 'package:catch_dating_app/pages/organizer/organizer_detail_view_model.dart';
+import 'package:catch_dating_app/pages/organizer/widgets/organizer_identity_section.dart';
+import 'package:catch_dating_app/pages/organizer/widgets/organizer_share_card.dart';
+import 'package:catch_platform/routing/route_contract.dart';
+import 'package:catch_platform/theme/app_theme.dart';
+import 'package:catch_test_support/dashboard_test_helpers.dart';
+import 'package:catch_test_support/organizers_test_helpers.dart';
+import 'package:catch_test_support/profile_readiness_fixtures.dart';
+import 'package:catch_test_support/test_pump_helpers.dart';
+import 'package:catch_ui/catch_ui.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:riverpod/misc.dart' show Override;
+
+const _error = 'Something went wrong. Please try again.';
+
+OrganizerDetailViewModel _viewModel({
+  Organizer? organizer,
+  bool isHost = false,
+  bool isMember = false,
+  List<Event> events = const [],
+  List<Review> reviews = const [],
+  UserProfile? userProfile,
+  String? uid = 'runner-1',
+}) {
+  return OrganizerDetailViewModel(
+    organizer: organizer ?? buildOrganizer(),
+    isHost: isHost,
+    isMember: isMember,
+    upcomingEvents: events,
+    reviews: reviews,
+    userProfile: userProfile ?? (uid == null ? null : buildUser(uid: uid)),
+    uid: uid,
+    isAuthenticated: uid != null,
+  );
+}
+
+List<Override> _overrides({
+  required String organizerId,
+  required AsyncValue<OrganizerDetailViewModel?> viewModel,
+  String? uid = 'runner-1',
+  UserProfile? userProfile,
+  bool isMember = false,
+  FakeOrganizersRepository? repository,
+}) {
+  return [
+    uidProvider.overrideWith((ref) => Stream.value(uid)),
+    watchUserProfileProvider.overrideWith(
+      (ref) => Stream.value(
+        userProfile ?? (uid == null ? null : buildUser(uid: uid)),
+      ),
+    ),
+    organizerDetailViewModelProvider(organizerId).overrideWithValue(viewModel),
+    organizersRepositoryProvider.overrideWith(
+      (ref) => repository ?? FakeOrganizersRepository(),
+    ),
+    watchPublishedHostMembershipPlansProvider(
+      organizerId,
+    ).overrideWith((ref) => Stream.value(const [])),
+    if (uid != null) ...[
+      watchOrganizerFollowProvider(organizerId, uid).overrideWith(
+        (ref) => Stream.value(
+          isMember ? membership(organizerId: organizerId, uid: uid) : null,
+        ),
+      ),
+      watchMyHostMembershipsProvider(
+        uid,
+      ).overrideWith((ref) => Stream.value(const [])),
+    ],
+  ];
+}
+
+Future<void> _pumpScreen(
+  WidgetTester tester, {
+  required List<Override> overrides,
+  String organizerId = 'club-1',
+  Organizer? initialOrganizer,
+}) async {
+  tester.view.physicalSize = const Size(390, 844);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: overrides,
+      child: MaterialApp(
+        theme: AppTheme.light,
+        builder: catchNoticeOverlayBuilder,
+        home: OrganizerDetailScreen(
+          organizerId: organizerId,
+          initialOrganizer: initialOrganizer,
+        ),
+      ),
+    ),
+  );
+  await tester.pump();
+}
+
+/// The screen behind a router with the routes it pushes, each a page that
+/// names where it landed.
+Future<void> _pumpRouted(
+  WidgetTester tester, {
+  required List<Override> overrides,
+}) async {
+  tester.view.physicalSize = const Size(390, 844);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  final router = GoRouter(
+    routes: [
+      GoRoute(
+        path: '/',
+        builder: (context, _) => Scaffold(
+          body: Center(
+            child: CatchButton(
+              label: 'Open organiser',
+              onPressed: () => context.push('/organizers/club-1'),
+            ),
+          ),
+        ),
+      ),
+      GoRoute(
+        path: '/organizers/:organizerId',
+        builder: (_, state) => OrganizerDetailScreen(
+          organizerId: state.pathParameters['organizerId']!,
+        ),
+      ),
+      GoRoute(
+        path: '/events/:organizerId/:eventId',
+        name: Routes.eventDetailScreen.name,
+        builder: (_, state) => Text('Event ${state.pathParameters['eventId']}'),
+      ),
+      GoRoute(
+        path: '/chat/:matchId',
+        name: Routes.chatScreen.name,
+        builder: (_, state) => Text('Chat ${state.pathParameters['matchId']}'),
+      ),
+      GoRoute(
+        path: '/profiles/:uid',
+        name: Routes.publicProfileScreen.name,
+        builder: (_, state) => Text('Profile ${state.pathParameters['uid']}'),
+      ),
+    ],
+  );
+  addTearDown(router.dispose);
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: overrides,
+      child: MaterialApp.router(
+        theme: AppTheme.light,
+        builder: catchNoticeOverlayBuilder,
+        routerConfig: router,
+      ),
+    ),
+  );
+  await tester.pump();
+  await tester.tap(find.text('Open organiser'));
+  await pumpFeatureUi(tester);
+}
+
+void main() {
+  testWidgets('shows the initial organiser while live data loads', (
+    tester,
+  ) async {
+    final organizer = buildOrganizer(name: 'Initial Club');
+    await _pumpScreen(
+      tester,
+      initialOrganizer: organizer,
+      overrides: _overrides(
+        organizerId: organizer.id,
+        viewModel: const AsyncLoading(),
+      ),
+    );
+
+    expect(find.text('Initial Club'), findsWidgets);
+    expect(find.byType(OrganizerIdentitySection), findsOneWidget);
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+  });
+
+  testWidgets('shows detail-provider errors', (tester) async {
+    await _pumpScreen(
+      tester,
+      organizerId: 'club-err',
+      overrides: _overrides(
+        organizerId: 'club-err',
+        uid: null,
+        viewModel: AsyncError(StateError('detail failed'), StackTrace.empty),
+      ),
+    );
+
+    expect(find.text(_error), findsOneWidget);
+  });
+
+  testWidgets('shows a not-found state', (tester) async {
+    await _pumpScreen(
+      tester,
+      organizerId: 'club-missing',
+      overrides: _overrides(
+        organizerId: 'club-missing',
+        uid: null,
+        viewModel: const AsyncData(null),
+      ),
+    );
+
+    expect(find.text('Organizer not found'), findsOneWidget);
+    expect(find.text('This organizer is no longer available.'), findsOneWidget);
+  });
+
+  for (final leaving in [false, true]) {
+    testWidgets('shows ${leaving ? 'unfollow' : 'follow'} mutation errors', (
+      tester,
+    ) async {
+      final container = ProviderContainer(
+        overrides: _overrides(
+          organizerId: 'club-1',
+          isMember: leaving,
+          viewModel: AsyncData(_viewModel(isMember: leaving)),
+        ),
+      );
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: MaterialApp(
+            theme: AppTheme.light,
+            builder: catchNoticeOverlayBuilder,
+            home: const OrganizerDetailScreen(organizerId: 'club-1'),
+          ),
+        ),
+      );
+      await tester.pump();
+
+      final mutation = leaving
+          ? OrganizerFollowController.leaveMutation
+          : OrganizerFollowController.joinMutation;
+      try {
+        await mutation.run(container, (tx) async {
+          throw StateError('follow failed');
+        });
+      } catch (_) {}
+      await tester.pump();
+
+      expect(find.text(_error), findsOneWidget);
+      mutation.reset(container);
+      await tester.pumpWidget(const MaterialApp(home: SizedBox.shrink()));
+      container.dispose();
+      await pumpFeatureUi(tester);
+    });
+  }
+
+  testWidgets('Follow and Following reach the repository', (tester) async {
+    final repository = FakeOrganizersRepository();
+    await _pumpScreen(
+      tester,
+      overrides: _overrides(
+        organizerId: 'club-1',
+        repository: repository,
+        viewModel: AsyncData(_viewModel()),
+      ),
+    );
+    await tester.tap(find.byKey(OrganizerActionKeys.joinButton));
+    await pumpFeatureUi(tester);
+    expect(repository.joinedOrganizerId, 'club-1');
+
+    await _pumpScreen(
+      tester,
+      overrides: _overrides(
+        organizerId: 'club-1',
+        repository: repository,
+        isMember: true,
+        viewModel: AsyncData(_viewModel(isMember: true)),
+      ),
+    );
+    await tester.tap(find.byKey(OrganizerActionKeys.leaveButton));
+    await pumpFeatureUi(tester);
+    expect(repository.leftOrganizerId, 'club-1');
+  });
+
+  testWidgets('the top bar shows who it is, shares and goes back', (
+    tester,
+  ) async {
+    final organizer = buildOrganizer(name: 'Rated Club');
+    await _pumpRouted(
+      tester,
+      overrides: _overrides(
+        organizerId: organizer.id,
+        viewModel: AsyncData(_viewModel(organizer: organizer)),
+      ),
+    );
+
+    expect(find.text('Rated Club'), findsWidgets);
+    expect(find.textContaining('Bandra'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Share'));
+    await pumpFeatureUi(tester);
+    expect(find.byType(OrganizerShareCard), findsOneWidget);
+    await tester.tapAt(const Offset(195, 40));
+    await pumpFeatureUi(tester);
+
+    await tester.tap(find.byTooltip('Back'));
+    await pumpFeatureUi(tester);
+    expect(find.text('Open organiser'), findsOneWidget);
+  });
+
+  testWidgets('a cover-less organiser gets its format colour, not initials', (
+    tester,
+  ) async {
+    final organizer = buildOrganizer(name: 'Morning Miles');
+    await _pumpScreen(
+      tester,
+      overrides: _overrides(
+        organizerId: organizer.id,
+        viewModel: AsyncData(_viewModel(organizer: organizer)),
+      ),
+    );
+
+    expect(find.byType(OrganizerPageCover), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(OrganizerPageCover),
+        matching: find.text('MM'),
+      ),
+      findsNothing,
+    );
+    expect(find.text('Morning Miles'), findsWidgets);
+  });
+
+  testWidgets('the host sees the public page without follow or host tools', (
+    tester,
+  ) async {
+    final organizer = buildOrganizer(
+      hostProfiles: const [
+        OrganizerHostProfile(
+          uid: 'owner-1',
+          displayName: 'Owner Host',
+          role: OrganizerHostRole.owner,
+        ),
+        OrganizerHostProfile(uid: 'host-2', displayName: 'Co Host'),
+      ],
+    );
+    await _pumpScreen(
+      tester,
+      overrides: _overrides(
+        organizerId: organizer.id,
+        uid: 'owner-1',
+        viewModel: AsyncData(
+          _viewModel(organizer: organizer, isHost: true, uid: 'owner-1'),
+        ),
+      ),
+    );
+
+    expect(find.byKey(OrganizerActionKeys.joinButton), findsNothing);
+    expect(find.byKey(OrganizerActionKeys.leaveButton), findsNothing);
+    expect(find.byTooltip('Share'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Co Host'), 300);
+    for (final tool in [
+      'Edit organizer',
+      'Add event',
+      'Payouts',
+      'Host team',
+      'Transfer ownership',
+      'Remove host',
+    ]) {
+      expect(find.text(tool), findsNothing, reason: tool);
+    }
+    expect(find.byTooltip('Add host'), findsNothing);
+  });
+
+  testWidgets('host rows name each role and message a host', (tester) async {
+    final repository = FakeOrganizersRepository();
+    final organizer = buildOrganizer(
+      hostProfiles: const [
+        OrganizerHostProfile(
+          uid: 'owner-1',
+          displayName: 'Owner Host',
+          role: OrganizerHostRole.owner,
+        ),
+        OrganizerHostProfile(uid: 'host-2', displayName: 'Co Host'),
+      ],
+    );
+    await _pumpRouted(
+      tester,
+      overrides: _overrides(
+        organizerId: organizer.id,
+        repository: repository,
+        userProfile: buildSocialReadyUser(),
+        viewModel: AsyncData(
+          _viewModel(organizer: organizer, userProfile: buildSocialReadyUser()),
+        ),
+      ),
+    );
+
+    final coHost = find.byKey(const ValueKey<String>('organizer-host-host-2'));
+    await tester.scrollUntilVisible(coHost, 300);
+    expect(find.text('Owner Host'), findsOneWidget);
+    expect(find.text('Organiser'), findsOneWidget);
+    expect(find.text('Host'), findsOneWidget);
+    await tester.tap(
+      find.descendant(of: coHost, matching: find.text('Message')),
+    );
+    await pumpFeatureUi(tester);
+
+    expect(repository.startedConversationOrganizerId, organizer.id);
+    expect(repository.startedConversationHostUid, 'host-2');
+    expect(find.textContaining('Chat '), findsOneWidget);
+  });
+
+  testWidgets('Coming up rows open the event', (tester) async {
+    final organizer = buildOrganizer();
+    await _pumpRouted(
+      tester,
+      overrides: _overrides(
+        organizerId: organizer.id,
+        viewModel: AsyncData(
+          _viewModel(
+            organizer: organizer,
+            events: [buildEvent(id: 'event-42', organizerId: organizer.id)],
+          ),
+        ),
+      ),
+    );
+
+    final row = find.byKey(const ValueKey<String>('organizer-event-event-42'));
+    await tester.scrollUntilVisible(row, 300);
+    await tester.tap(row);
+    await pumpFeatureUi(tester);
+    expect(find.text('Event event-42'), findsOneWidget);
+  });
+
+  testWidgets('reviews are read-only on the page', (tester) async {
+    final organizer = buildOrganizer(rating: 4.5, reviewCount: 2);
+    await _pumpScreen(
+      tester,
+      overrides: _overrides(
+        organizerId: organizer.id,
+        viewModel: AsyncData(
+          _viewModel(
+            organizer: organizer,
+            reviews: [
+              buildReview(id: 'r1', comment: 'Most recent.'),
+              buildReview(id: 'r2', comment: 'Second recent.'),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    await tester.scrollUntilVisible(find.text('Most recent.'), 300);
+    expect(find.text('Second recent.'), findsOneWidget);
+    expect(find.text('Write a review'), findsNothing);
+    expect(find.text('Edit your review'), findsNothing);
+  });
+}

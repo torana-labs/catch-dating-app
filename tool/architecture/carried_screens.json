@@ -107,6 +107,8 @@
 
     {"path": "lib/pages/organizer/organizer_placeholder_cover.dart", "from": "lib/organizers/shared/organizer_placeholder_cover.dart"},
 
+    {"path": "lib/pages/organizer/widgets/organizer_detail_dock.dart", "from": "lib/organizers/presentation/detail/widgets/organizer_detail_dock.dart"},
+
     {"path": "lib/pages/organizer/widgets/organizer_share_card.dart", "from": "lib/organizers/presentation/detail/widgets/organizer_share_card.dart"},
 
     {"path": "lib/pages/reviews/reviews_section.dart", "from": "lib/reviews/shared/reviews_section.dart"},
