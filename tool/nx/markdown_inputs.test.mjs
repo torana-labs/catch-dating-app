@@ -42,7 +42,7 @@ export const markdownReaders = {
   "tool/check_third_party_names.mjs": {"docs/agent_operating_model.md": ["tools"]},
   // The kit token importer rewrites and checks the mapping table in the source pack README.
   "tool/design/playbook/import_kit_tokens.mjs": {"design/source_packs/website-playbook/README.md": ["tools"]},
-  "tool/design/build_host_feature_responsibilities.mjs": {"lib/hosts/*/README.md": ["tools"]},
+  "tool/design/build_host_feature_responsibilities.mjs": {"lib/hosts/*/README.md": ["tools"], "apps/host/lib/**/README.md": ["tools"]},
   "tool/design/check_comprehensive_todo_summary.mjs": {"docs/design_parity/comprehensive_todo.md": ["tools"]},
   "tool/design/component_matrix.mjs": {"design/components/component_matrix.md": ["tools"]},
   // The component READMEs it reads come from the design source (--source), not the repository.
