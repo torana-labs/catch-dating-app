@@ -82,9 +82,10 @@ class EventRehearsalHelpSheet extends ConsumerWidget {
                     return Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        CatchLegacyText(
+                        CatchText(
                           context.l10n.eventAssistanceHelpMissing,
-                          variant: CatchLegacyTextVariant.supporting,
+                          variant: CatchTextVariant.bodySmall,
+                          tone: CatchTextTone.secondary,
                         ),
                         CatchButton(
                           label: context.l10n.eventAssistanceHelpReload,

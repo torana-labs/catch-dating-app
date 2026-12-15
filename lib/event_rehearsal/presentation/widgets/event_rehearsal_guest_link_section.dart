@@ -3,7 +3,8 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' show SelectionArea;
+import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
@@ -35,50 +36,48 @@ class EventRehearsalGuestLinkSection extends StatelessWidget {
         contractExemption:
             'The callable returns this opaque practice-only guest URL.',
         disclosureMode: CatchFieldMode.localExpanded,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        child: CatchStack(
+          align: CatchStackAlign.start,
           children: [
-            CatchLegacySurface(
-              duration: Duration.zero,
-              radius: CatchRadius.none,
-              backgroundColor: CatchTokens.editorialWhite,
-              child: Padding(
-                padding: CatchInsets.iconChipContent,
-                child: QrImageView(
-                  data: guestUrl,
-                  size: CatchLayout.eventSuccessVenueQrExtent,
-                  padding: EdgeInsets.zero,
-                  backgroundColor: CatchTokens.editorialWhite,
-                ),
+            CatchSurface(
+              block: CatchSurfaceBlock.floating,
+              padding: CatchSurfacePadding.sm,
+              child: QrImageView(
+                data: guestUrl,
+                size: CatchLayout.eventSuccessVenueQrExtent,
+                padding: EdgeInsets.zero,
+                backgroundColor: CatchTokens.editorialWhite,
               ),
             ),
-            gapH12,
-            SelectableText(
-              guestUrl,
-              style: Theme.of(context).textTheme.bodySmall,
+            SelectionArea(
+              child: CatchText(
+                guestUrl,
+                variant: CatchTextVariant.bodySmall,
+                tone: CatchTextTone.secondary,
+              ),
             ),
-            gapH12,
-            Wrap(
-              spacing: CatchSpacing.s2,
-              runSpacing: CatchSpacing.s2,
+            CatchStack(
+              direction: CatchStackDirection.row,
+              gap: CatchStackGap.g8,
+              wrap: true,
               children: [
                 CatchButton(
                   label: context.l10n.hostEventRehearsalCopyLink,
-                  leading: Icon(CatchIcons.contentCopyRounded),
+                  leading: CatchIcon(CatchIcons.contentCopyRounded),
                   size: CatchButtonSize.md,
                   variant: CatchButtonVariant.secondary,
                   onPressed: isLoading ? null : onCopy,
                 ),
                 CatchButton(
                   label: context.l10n.hostEventRehearsalShareLink,
-                  leading: Icon(CatchIcons.share),
+                  leading: CatchIcon(CatchIcons.share),
                   size: CatchButtonSize.md,
                   variant: CatchButtonVariant.secondary,
                   onPressed: isLoading ? null : onShare,
                 ),
                 CatchButton(
                   label: context.l10n.hostEventRehearsalRotateLink,
-                  leading: Icon(CatchIcons.refresh),
+                  leading: CatchIcon(CatchIcons.refresh),
                   size: CatchButtonSize.md,
                   variant: CatchButtonVariant.quiet,
                   onPressed: isLoading ? null : onRotate,
@@ -126,9 +125,10 @@ class EventRehearsalRunSection extends StatelessWidget {
           contractExemption:
               'Virtual rehearsal clock controls are callable-owned commands.',
           disclosureMode: CatchFieldMode.localExpanded,
-          child: Wrap(
-            spacing: CatchSpacing.s2,
-            runSpacing: CatchSpacing.s2,
+          child: CatchStack(
+            direction: CatchStackDirection.row,
+            gap: CatchStackGap.g8,
+            wrap: true,
             children: [
               ...switch (session.status) {
                 EventRehearsalStatus.draft || EventRehearsalStatus.ready => [

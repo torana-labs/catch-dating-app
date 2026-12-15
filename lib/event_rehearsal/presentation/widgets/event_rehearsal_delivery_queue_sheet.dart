@@ -75,9 +75,10 @@ class _EventRehearsalDeliveryQueueSheetState
             builder: (_, session) {
               final queue = session.snapshot.deliveryReviews;
               if (queue == null) {
-                return CatchLegacyText(
+                return CatchText(
                   context.l10n.eventAssistanceDeliveryMissing,
-                  variant: CatchLegacyTextVariant.supporting,
+                  variant: CatchTextVariant.bodySmall,
+                  tone: CatchTextTone.secondary,
                 );
               }
               return EventAssistanceDeliveryQueueSection(

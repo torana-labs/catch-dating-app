@@ -88,9 +88,10 @@ class _EventRehearsalHelpQueueSheetState
             builder: (_, session) {
               final queue = session.snapshot.helpRequests;
               if (queue == null) {
-                return CatchLegacyText(
+                return CatchText(
                   context.l10n.eventAssistanceHelpMissing,
-                  variant: CatchLegacyTextVariant.supporting,
+                  variant: CatchTextVariant.bodySmall,
+                  tone: CatchTextTone.secondary,
                 );
               }
               final rows =

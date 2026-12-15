@@ -96,9 +96,10 @@ class EventRehearsalSettingsSheet extends ConsumerWidget {
                   final settings = snapshot.settingsReview;
                   if (settings == null ||
                       target != null && !settings.groups.containsKey(target)) {
-                    return CatchLegacyText(
+                    return CatchText(
                       context.l10n.hostEventRehearsalStaffReadOnly,
-                      variant: CatchLegacyTextVariant.supporting,
+                      variant: CatchTextVariant.bodySmall,
+                      tone: CatchTextTone.secondary,
                     );
                   }
                   final phase =

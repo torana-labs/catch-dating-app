@@ -76,9 +76,10 @@ class EventRehearsalMembershipSheet extends ConsumerWidget {
                         .where((r) => r.scope == scope)
                         .firstOrNull;
                 if (row == null) {
-                  return CatchLegacyText(
+                  return CatchText(
                     context.l10n.eventAssistanceGroupChanged,
-                    variant: CatchLegacyTextVariant.supporting,
+                    variant: CatchTextVariant.bodySmall,
+                    tone: CatchTextTone.secondary,
                   );
                 }
                 final facts =

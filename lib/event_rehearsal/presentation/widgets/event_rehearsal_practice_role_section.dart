@@ -33,9 +33,10 @@ class EventRehearsalPracticeRoleSection extends ConsumerWidget {
         if (staff == null ||
             staff.clockId != scope.clockId ||
             !staff.isManager) {
-          return CatchLegacyText(
+          return CatchText(
             l10n.eventAssistanceVisitChanged,
-            variant: CatchLegacyTextVariant.supporting,
+            variant: CatchTextVariant.bodySmall,
+            tone: CatchTextTone.secondary,
           );
         }
         return CatchFieldLanes.single(

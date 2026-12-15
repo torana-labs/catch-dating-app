@@ -78,23 +78,26 @@ class EventRehearsalStaffSection extends ConsumerWidget {
         builder: (context, review) {
           final staff = review.snapshot.staffReview;
           if (staff == null) {
-            return CatchLegacyText(
+            return CatchText(
               l10n.hostEventRehearsalStaffReadOnly,
-              variant: CatchLegacyTextVariant.supporting,
+              variant: CatchTextVariant.bodySmall,
+              tone: CatchTextTone.secondary,
             );
           }
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              CatchLegacyText(
+              CatchText(
                 l10n.hostEventRehearsalStaffBody,
-                variant: CatchLegacyTextVariant.supporting,
+                variant: CatchTextVariant.bodySmall,
+                tone: CatchTextTone.secondary,
               ),
               if (!staff.canAssign) ...[
                 gapH8,
-                CatchLegacyText(
+                CatchText(
                   l10n.hostEventRehearsalStaffReadOnly,
-                  variant: CatchLegacyTextVariant.supporting,
+                  variant: CatchTextVariant.bodySmall,
+                  tone: CatchTextTone.secondary,
                 ),
               ],
               // No staff yet: only Add staff below.
