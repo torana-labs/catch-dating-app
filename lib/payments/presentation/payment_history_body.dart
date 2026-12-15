@@ -69,11 +69,18 @@ class PaymentHistoryBody extends StatelessWidget {
         ],
       );
     }
-    final refunds = history.refundsOnTheirWay;
+    final refunds = _refundsCopy(l10n, history.refundsOnTheirWay);
     return CatchPageBody.screen(
       variant: CatchPageBodyVariant.fixed,
       children: [
-        if (refunds.isNotEmpty) _RefundsNotice(refunds: refunds),
+        if (refunds != null)
+          CatchNotice.inline(
+            key: const ValueKey<String>('payment-history-refunds'),
+            tone: CatchNoticeTone.warning,
+            icon: CatchIcons.refresh,
+            title: refunds.title,
+            body: refunds.body,
+          ),
         if (history.eventTitleStatus == PaymentEventTitleStatus.error)
           CatchNotice.inline(
             key: const ValueKey<String>('payment-history-titles-failed'),
@@ -104,44 +111,39 @@ class PaymentHistoryBody extends StatelessWidget {
   }
 }
 
-/// The refunds still being returned: one names its event, several add up.
-class _RefundsNotice extends StatelessWidget {
-  const _RefundsNotice({required this.refunds});
-
-  final List<PaymentHistoryRow> refunds;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final currency = refunds.first.payment.currency;
-    final sameCurrency = refunds.every((r) => r.payment.currency == currency);
-    final outstanding = [
-      for (final row in refunds)
-        if (row.payment.cancellationRefund case final refund?)
-          refund.targetAmountMinor - refund.confirmedAmountMinor,
-    ];
-    final single = refunds.length == 1 || !sameCurrency;
-    final first = refunds.first;
-    final amount = EventFormatters.priceInPaise(
-      single ? outstanding.first : outstanding.fold(0, (a, b) => a + b),
-      currencyCode: currency,
-    );
-    return CatchNotice.inline(
-      key: const ValueKey<String>('payment-history-refunds'),
-      tone: CatchNoticeTone.warning,
-      icon: CatchIcons.refresh,
-      title: single
-          ? l10n.paymentsHistoryRefundOnItsWay(amount: amount)
-          : l10n.paymentsHistoryRefundsOnTheirWay(amount: amount),
-      body: single
-          ? l10n.paymentsHistoryRefundOnItsWayBody(
-              eventTitle:
-                  first.eventTitle ??
-                  l10n.coreAppErrorMessageVisiblecopyEventUnavailable,
-            )
-          : l10n.paymentsHistoryRefundsOnTheirWayBody,
+/// What to say about the refunds still being returned: one names its event,
+/// several add up. Null when nothing is on its way.
+({String title, String body})? _refundsCopy(
+  AppLocalizations l10n,
+  List<PaymentHistoryRow> refunds,
+) {
+  if (refunds.isEmpty) return null;
+  final currency = refunds.first.payment.currency;
+  final sameCurrency = refunds.every((r) => r.payment.currency == currency);
+  final outstanding = [
+    for (final row in refunds)
+      if (row.payment.cancellationRefund case final refund?)
+        refund.targetAmountMinor - refund.confirmedAmountMinor,
+  ];
+  final single = refunds.length == 1 || !sameCurrency;
+  final amount = EventFormatters.priceInPaise(
+    single ? outstanding.first : outstanding.fold(0, (a, b) => a + b),
+    currencyCode: currency,
+  );
+  if (!single) {
+    return (
+      title: l10n.paymentsHistoryRefundsOnTheirWay(amount: amount),
+      body: l10n.paymentsHistoryRefundsOnTheirWayBody,
     );
   }
+  return (
+    title: l10n.paymentsHistoryRefundOnItsWay(amount: amount),
+    body: l10n.paymentsHistoryRefundOnItsWayBody(
+      eventTitle:
+          refunds.first.eventTitle ??
+          l10n.coreAppErrorMessageVisiblecopyEventUnavailable,
+    ),
+  );
 }
 
 /// One payment: the event's format colour, its name, the day it ran, what

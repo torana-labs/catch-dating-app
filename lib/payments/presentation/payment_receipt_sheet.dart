@@ -1,7 +1,6 @@
 import 'package:catch_dating_app/contexts/events/domain/event_formatters.dart';
 import 'package:catch_dating_app/contexts/payments/domain/payment.dart';
 import 'package:catch_dating_app/payments/presentation/payment_history_body.dart';
-import 'package:catch_dating_app/payments/presentation/payment_history_state.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -11,23 +10,29 @@ import 'package:flutter/widgets.dart';
 /// and order references support asks for, and how to get help when the
 /// booking failed or its refund needs review.
 class PaymentReceiptSheet extends StatelessWidget {
-  const PaymentReceiptSheet({super.key, required this.row, this.onHelp});
+  const PaymentReceiptSheet({
+    super.key,
+    required this.payment,
+    required this.eventTitle,
+    this.onHelp,
+  });
 
-  final PaymentHistoryRow row;
+  final Payment payment;
+
+  /// The night paid for; null when its card did not load.
+  final String? eventTitle;
   final VoidCallback? onHelp;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final payment = row.payment;
     final status = paymentStatusPresentation(payment, l10n);
     final needsHelp =
         payment.signUpFailed ||
         payment.cancellationRefund?.state ==
             PaymentCancellationRefundState.reviewRequired;
     return CatchSheet.standard(
-      title:
-          row.eventTitle ?? l10n.coreAppErrorMessageVisiblecopyEventUnavailable,
+      title: eventTitle ?? l10n.coreAppErrorMessageVisiblecopyEventUnavailable,
       child: CatchStack(
         gap: CatchStackGap.g24,
         children: [
@@ -62,17 +67,23 @@ class PaymentReceiptSheet extends StatelessWidget {
           ),
           CatchSection(
             children: [
-              _ReceiptLine(
-                label: l10n.paymentsPaymentHistoryScreenTitleDate,
-                value: AppTimeFormatters.dateTime(payment.createdAt),
+              CatchIndexRow(
+                title: l10n.paymentsPaymentHistoryScreenTitleDate,
+                subtitle: AppTimeFormatters.dateTime(payment.createdAt),
+                density: CatchIndexRowSize.compact,
+                onTap: null,
               ),
-              _ReceiptLine(
-                label: l10n.paymentsPaymentHistoryScreenTitlePaymentId,
-                value: payment.paymentId,
+              CatchIndexRow(
+                title: l10n.paymentsPaymentHistoryScreenTitlePaymentId,
+                subtitle: payment.paymentId,
+                density: CatchIndexRowSize.compact,
+                onTap: null,
               ),
-              _ReceiptLine(
-                label: l10n.paymentsPaymentHistoryScreenTitleOrderId,
-                value: payment.orderId,
+              CatchIndexRow(
+                title: l10n.paymentsPaymentHistoryScreenTitleOrderId,
+                subtitle: payment.orderId,
+                density: CatchIndexRowSize.compact,
+                onTap: null,
               ),
             ],
           ),
@@ -86,24 +97,6 @@ class PaymentReceiptSheet extends StatelessWidget {
             ),
         ],
       ),
-    );
-  }
-}
-
-/// A reference on the receipt: its name above the value, which can be long.
-class _ReceiptLine extends StatelessWidget {
-  const _ReceiptLine({required this.label, required this.value});
-
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    return CatchIndexRow(
-      title: label,
-      subtitle: value,
-      density: CatchIndexRowSize.compact,
-      onTap: null,
     );
   }
 }

@@ -188,6 +188,24 @@ Widget paymentHistoryBodyStates(BuildContext context) {
 }
 
 @widgetbook.UseCase(
+  name: 'Skeleton states',
+  type: PaymentHistorySkeleton,
+  path: '[P3 utility surfaces]/Payment history',
+)
+Widget paymentHistorySkeletonStates(BuildContext context) {
+  return const WidgetbookPageCatalogFrame(
+    title: 'PaymentHistorySkeleton',
+    contractId: 'screen.payments.history.skeleton',
+    children: [
+      WidgetbookPageStateCard(
+        label: 'loading',
+        child: WidgetbookUtilityDeviceFrame(child: PaymentHistorySkeleton()),
+      ),
+    ],
+  );
+}
+
+@widgetbook.UseCase(
   name: 'Row states',
   type: PaymentHistoryRowTile,
   path: '[P3 utility surfaces]/Payment history',
@@ -227,13 +245,20 @@ Widget paymentReceiptSheetStates(BuildContext context) {
       WidgetbookPageStateCard(
         label: 'paid receipt',
         child: WidgetbookUtilitySheetFrame(
-          child: PaymentReceiptSheet(row: rows.first),
+          child: PaymentReceiptSheet(
+            payment: rows.first.payment,
+            eventTitle: rows.first.eventTitle,
+          ),
         ),
       ),
       WidgetbookPageStateCard(
         label: 'refund needs attention',
         child: WidgetbookUtilitySheetFrame(
-          child: PaymentReceiptSheet(row: failed, onHelp: widgetbookNoop),
+          child: PaymentReceiptSheet(
+            payment: failed.payment,
+            eventTitle: failed.eventTitle,
+            onHelp: widgetbookNoop,
+          ),
         ),
       ),
     ],

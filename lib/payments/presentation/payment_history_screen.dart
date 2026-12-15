@@ -14,6 +14,8 @@ import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+export 'payment_receipt_sheet.dart' show PaymentReceiptSheet;
+
 /// Payments and refunds: every payment the guest made, the refunds still on
 /// their way, and a receipt for each.
 ///
@@ -87,7 +89,8 @@ class PaymentHistoryScreen extends ConsumerWidget {
     return showCatchBottomSheet<void>(
       context: context,
       builder: (sheetContext) => PaymentReceiptSheet(
-        row: row,
+        payment: row.payment,
+        eventTitle: row.eventTitle,
         onHelp: () {
           Navigator.of(sheetContext).pop();
           showCatchNotice(context, l10n.paymentsHistorySupportMessage);
