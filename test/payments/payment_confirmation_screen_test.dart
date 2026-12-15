@@ -42,7 +42,7 @@ void main() {
       );
 
       expect(find.text("You're in."), findsOneWidget);
-      expect(find.text('BOOKING CONFIRMED'), findsOneWidget);
+      expect(find.text('Booking confirmed'), findsOneWidget);
       expect(find.text('Payment ID'), findsOneWidget);
       expect(find.text('pay_ABC123'), findsOneWidget);
       expect(find.textContaining(event.title), findsAtLeastNWidgets(1));
