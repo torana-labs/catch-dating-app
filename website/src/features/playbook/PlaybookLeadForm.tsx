@@ -1,8 +1,7 @@
-import {CatchButton, CatchConsentNote, CatchField, CatchGroundCard, CatchStack, CatchText} from "@catch/web-ui";
+import {CatchButton, CatchConsentNote, CatchField, CatchForm, CatchGroundCard, CatchStack, CatchText} from "@catch/web-ui";
 import type {ReactNode} from "react";
 import {playbookCopy} from "../../content/playbook/playbookCopy";
 import type {PlaybookLeadForm as PlaybookLeadFormContent} from "../../content/playbook/playbookContract";
-import {Form} from "../../shared/ui/primitives";
 import {playbookSendableLeadKind, type PlaybookLeadField, type PlaybookSendableLeadKind} from "./playbookLeadModel";
 import {usePlaybookLeadFormController} from "./usePlaybookLeadFormController";
 import type {PlaybookLeadFormProps} from "./usePlaybookPageController";
@@ -68,7 +67,7 @@ function PlaybookLeadForm({form, kind, leadIn}: {form: PlaybookLeadFormContent; 
     <CatchStack gap={12}>
       {lead.sent ? null : leadIn}
       {lead.sent ? null : (
-        <Form aria-label={form.submitLabel} noValidate onSubmit={lead.handleSubmit} pending={lead.submitting}>{body}</Form>
+        <CatchForm aria-label={form.submitLabel} noValidate onSubmit={lead.handleSubmit} pending={lead.submitting}>{body}</CatchForm>
       )}
       <CatchText aria-live="polite" as="p" role="status" variant="body">{lead.sent ? lead.sentMessage : lead.sendProblem ?? ""}</CatchText>
     </CatchStack>

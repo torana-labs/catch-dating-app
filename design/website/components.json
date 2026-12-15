@@ -7,7 +7,7 @@
     "architecture": "docs/marketing_website_architecture.md",
     "routes": "design/website/routes.json",
     "storybook": "website/src/stories",
-    "componentImports": "Use website/src/shared/site for neutral site chrome, website/src/shared/ui/primitives/ for governed visual primitives, and feature folders for domain adapters; website/src/components/site.tsx is retired and scanner-blocked."
+    "componentImports": "Website features and routes draw every visual part from @catch/web-ui (packages/web-ui); website/src/shared/site holds only neutral site chrome composed from it. The website has no local UI kit and no page stylesheets."
   },
   "coverage": {
     "strategy": "route-plus-sections",
@@ -59,9 +59,11 @@
       "owner": "shared/site",
       "source": "website/src/shared/site/PageShell.tsx",
       "exportName": "PageShell",
-      "css": [
-        "website/src/styles/site-shell.css"
+      "comparedWith": [
+        "catch.root"
       ],
+      "comparisonReason": "The website page wrapper: it places every page on the day CatchRoot and adds nothing else, so routes need not choose a theme.",
+      "css": [],
       "storybook": {
         "status": "ready",
         "story": "website/src/stories/RouteShellPrimitives.stories.tsx",
@@ -142,11 +144,7 @@
       "owner": "shared/site",
       "source": "website/src/shared/site/PublicSiteChrome.tsx",
       "exportName": "PublicSiteHeader",
-      "css": [
-        "website/src/styles/site-shell.css",
-        "website/src/styles/site-footer.css",
-        "website/src/styles/consumer-home.css"
-      ],
+      "css": [],
       "storybook": {
         "status": "ready",
         "story": "website/src/stories/PublicSiteChrome.stories.tsx",
@@ -213,9 +211,7 @@
       "owner": "features/home",
       "source": "website/src/features/home/HomePage.tsx",
       "exportName": "HomePage",
-      "css": [
-        "website/src/styles/site-shell.css"
-      ],
+      "css": [],
       "storybook": {
         "status": "ready",
         "story": "website/src/stories/HomePage.stories.tsx",
@@ -273,127 +269,6 @@
       "notes": "The homepage's bands in the board's order, private to one assembly: the header with the city picker; the hero (CatchHeroSection: the phone in the canvas bezel, the notify card until the app is on a store, and the soonest real plan as the floating chip); the entry tiles (CatchCardGrid entry); this week's or the next two weeks' plans as dated plan cards with the action across from the header (CatchCardGrid plan, a rail on phones) or the launching-soon notice (CatchCtaSection); the host band (CatchSplitSection; third in a thin or launching city, after the proof in a busy one); the formats (CatchCardGrid format, with chips); how a night works and the proof (CatchSplitSection); organisers (CatchCardGrid); the app band as the bento grid (CatchCtaSection tiles); the mint refer panel (CatchCtaSection, its introduction on WhatsApp); the FAQ (CatchFaqSection); the footer; and the phone action bar (CatchSiteDock). Each band arranges library parts and binds the controller's view of the city (D18)."
     },
     {
-      "id": "shared_identity_display_shell",
-      "kind": "supporting-component",
-      "routeIds": [
-        "claim",
-        "claim_lookup",
-        "host",
-        "organizer_search",
-        "organizer_listing_canonical",
-        "organizer_listing_legacy"
-      ],
-      "owner": "shared/ui",
-      "source": "website/src/shared/ui/primitives/media.tsx",
-      "exportName": "ActivityMark",
-      "css": [
-        "website/src/styles/organizers.css",
-        "website/src/styles/host.css",
-        "website/src/styles/responsive.css"
-      ],
-      "storybook": {
-        "status": "ready",
-        "story": "website/src/stories/ListingPrimitives.stories.tsx",
-        "exportName": "IdentityDisplayShellStory",
-        "states": [
-          "activity-mark",
-          "status-badges"
-        ]
-      },
-      "notes": "Shared identity display shell primitives for organizer activity marks and status badges. Public organizer profile-strength scores are deliberately not rendered."
-    },
-    {
-      "id": "shared_process_status_panel",
-      "kind": "supporting-component",
-      "routeIds": [
-        "claim",
-        "claim_lookup"
-      ],
-      "owner": "shared/ui",
-      "source": "website/src/shared/ui/primitives/feedback.tsx",
-      "exportName": "ProcessStatusPanel",
-      "css": [
-        "website/src/styles/flows.css",
-        "website/src/styles/responsive.css"
-      ],
-      "storybook": {
-        "status": "ready",
-        "story": "website/src/stories/FeedbackPrimitives.stories.tsx",
-        "exportName": "ProcessStatusPanelStory",
-        "states": [
-          "claim-review-panel"
-        ]
-      },
-      "notes": "Shared process status panel shell for claim review, pending, already-claimed, and missing-listing states; raw process-status-panel markup is blocked by web:react-component-governance. Phase 7d: Status module with mark, heading, copy, item grid and actions: the status recipe of catch.section.",
-      "componentId": "catch.section"
-    },
-    {
-      "id": "shared_marketing_loop_list_shell",
-      "kind": "supporting-component",
-      "routeIds": [
-        "home",
-        "host",
-        "visitor_discovery"
-      ],
-      "owner": "shared/ui",
-      "source": "website/src/shared/ui/primitives/media.tsx",
-      "exportName": "MarketingLoopList",
-      "css": [
-        "website/src/styles/home.css",
-        "website/src/styles/responsive.css"
-      ],
-      "storybook": {
-        "status": "ready",
-        "story": "website/src/stories/MarketingPrimitives.stories.tsx",
-        "exportName": "MarketingLoopListStory",
-        "states": [
-          "member-loop",
-          "host-loop"
-        ]
-      },
-      "notes": "Shared website loop-list shell primitive for Home member loop and Host workflow loop; raw loop-list markup, legacy LoopList imports, and local LoopList components are blocked by web:react-component-governance. Phase 7d: Numbered how-it-works sequence: CatchStepList (alias HowItWorksList).",
-      "componentId": "catch.journey_steps"
-    },
-    {
-      "id": "shared_marketing_consent_banner_shell",
-      "kind": "supporting-component",
-      "routeIds": [
-        "home",
-        "host",
-        "claim",
-        "claim_lookup",
-        "event_detail_canonical",
-        "organizer_search",
-        "organizer_listing_canonical",
-        "organizer_listing_legacy",
-        "visitor_discovery"
-      ],
-      "owner": "shared/ui",
-      "source": "website/src/shared/ui/primitives/feedback.tsx",
-      "exportName": "MarketingConsentBannerShell",
-      "css": [
-        "website/src/styles/site-footer.css",
-        "packages/web-ui/src/components/CatchAccordion.module.css",
-        "packages/web-ui/src/components/CatchStack.module.css",
-        "packages/web-ui/src/components/CatchText.module.css"
-      ],
-      "storybook": {
-        "status": "ready",
-        "story": "website/src/stories/MarketingPrimitives.stories.tsx",
-        "exportName": "MarketingConsentBannerShellStory",
-        "states": [
-          "action-row"
-        ]
-      },
-      "notes": "Shared website consent banner presentation shell used by the app-level marketing consent feature wrapper: a summary line, the full statement under Details, and the choices; a corner card from 600px and a bottom sheet below it. Raw consent-banner markup is blocked by web:react-component-governance while consent state and analytics choices stay feature-owned.",
-      "comparedWith": [
-        "catch.accordion",
-        "catch.stack",
-        "catch.text"
-      ],
-      "comparisonReason": "Composes the system's text for its summary line, a one-item accordion (a native disclosure) for the full statement and a row stack for the choices; it is the consent banner's fixed card and bottom sheet, not an accordion, stack or text contract of its own."
-    },
-    {
       "id": "shared_privacy_choices_button",
       "kind": "supporting-component",
       "routeIds": [
@@ -428,31 +303,6 @@
       "notes": "\"Privacy choices\" in each footer's legal area. It reopens the consent banner through marketingConsentOpenEvent, so no control floats over the page once a choice exists."
     },
     {
-      "id": "shared_organizer_result_shell",
-      "kind": "supporting-component",
-      "routeIds": [
-        "organizer_search"
-      ],
-      "owner": "shared/ui",
-      "source": "website/src/shared/ui/primitives/organizer2.tsx",
-      "exportName": "OrganizerResultCardShell",
-      "css": [
-        "website/src/styles/organizers.css",
-        "website/src/styles/responsive.css"
-      ],
-      "storybook": {
-        "status": "ready",
-        "story": "website/src/stories/ListingPrimitives.stories.tsx",
-        "exportName": "OrganizerResultShellStory",
-        "states": [
-          "result-card",
-          "event-highlights",
-          "footer-actions"
-        ]
-      },
-      "notes": "Shared website organizer search result-card shell primitives for result cards, card body, topline metadata, event highlights, and footer status; raw organizer result-card shells are blocked by web:react-component-governance."
-    },
-    {
       "id": "route_host",
       "kind": "route",
       "routeIds": [
@@ -462,7 +312,6 @@
       "source": "website/src/features/host/HostPage.tsx",
       "exportName": "HostPage",
       "css": [
-        "website/src/styles/site-shell.css",
         "packages/web-ui/src/components/CatchHeroSection.module.css",
         "packages/web-ui/src/components/CatchCardGrid.module.css",
         "packages/web-ui/src/components/CatchRouteCard.module.css",
@@ -527,9 +376,6 @@
       "source": "website/src/features/events/EventDetailPage.tsx",
       "exportName": "EventDetailPage",
       "css": [
-        "website/src/styles/site-shell.css",
-        "website/src/styles/responsive.css",
-        "website/src/styles/consumer-home.css",
         "packages/web-ui/src/components/CatchRoot.module.css",
         "packages/web-ui/src/components/CatchTopBar.module.css",
         "packages/web-ui/src/components/CatchBand.module.css",
@@ -1319,8 +1165,6 @@
       "source": "website/src/features/claims/ClaimPage.tsx",
       "exportName": "ClaimPage",
       "css": [
-        "website/src/styles/site-shell.css",
-        "website/src/styles/flows.css",
         "packages/web-ui/src/components/CatchRoot.module.css",
         "packages/web-ui/src/components/CatchTopBar.module.css",
         "packages/web-ui/src/components/CatchPageBody.module.css",
@@ -1342,36 +1186,6 @@
       "notes": "Claim route on the RbWebClaim boards (white ground, reading layout): search or the link states with the help beside them, then the instant claim for one listing, between the site header and footer (PublicSiteHeader, PublicSiteFooter). The story wraps the route in the website Query provider because submission owns a TanStack Query mutation. Direct links to listings without a verified claim target render claim-unavailable. site-shell.css and flows.css stay only for the demo continuation (?continuation=), which still renders inside ClaimFlowMain."
     },
     {
-      "id": "shared_legal_document_shell",
-      "kind": "supporting-component",
-      "routeIds": [
-        "privacy",
-        "terms",
-        "help",
-        "account_deletion",
-        "refunds",
-        "contact"
-      ],
-      "owner": "shared/ui/primitives",
-      "source": "website/src/shared/ui/primitives/legal.tsx",
-      "exportName": "LegalDocument",
-      "css": [
-        "packages/web-ui/src/components/CatchArticleBody.module.css",
-        "website/src/styles/legal.css"
-      ],
-      "storybook": {
-        "status": "ready",
-        "story": "website/src/stories/MarketingRoutes.stories.tsx",
-        "exportName": "LegalDocumentShell",
-        "states": [
-          "document",
-          "sections",
-          "contact"
-        ]
-      },
-      "notes": "The legal, help and contact document as a CatchArticleBody with an \"On this page\" contents list; legal.css keeps only the page ground."
-    },
-    {
       "id": "route_legal",
       "kind": "route",
       "routeIds": [
@@ -1386,7 +1200,6 @@
       "source": "website/src/features/legal/LegalPage.tsx",
       "exportName": "LegalPage",
       "css": [
-        "website/src/styles/legal.css",
         "packages/web-ui/src/components/CatchArticleBody.module.css",
         "packages/web-ui/src/components/CatchGroundCard.module.css",
         "packages/web-ui/src/components/CatchButton.module.css",
@@ -1415,8 +1228,6 @@
       "source": "website/src/features/notFound/NotFoundPage.tsx",
       "exportName": "NotFoundPage",
       "css": [
-        "website/src/styles/site-shell.css",
-        "website/src/styles/flows.css",
         "packages/web-ui/src/components/CatchRoot.module.css",
         "packages/web-ui/src/components/CatchSurface.module.css",
         "packages/web-ui/src/components/CatchBandHeader.module.css",
@@ -1503,8 +1314,7 @@
         "packages/web-ui/src/components/CatchPricingSection.module.css",
         "packages/web-ui/src/components/CatchScreenPreview.module.css",
         "packages/web-ui/src/components/CatchSplitSection.module.css",
-        "packages/web-ui/src/components/CatchTabSection.module.css",
-        "website/src/styles/site-shell.css"
+        "packages/web-ui/src/components/CatchTabSection.module.css"
       ],
       "storybook": {
         "status": "ready",
@@ -2326,614 +2136,6 @@
       "notes": "Help beside the search and the link states: the FAQ accordion, Help and Pilot."
     },
     {
-      "id": "shared_claim_flow_shell",
-      "kind": "supporting-component",
-      "routeIds": [
-        "claim",
-        "claim_lookup"
-      ],
-      "owner": "shared/ui",
-      "source": "website/src/shared/ui/primitives/organizer3.tsx",
-      "exportName": "ClaimFlowMain",
-      "css": [
-        "website/src/styles/flows.css",
-        "website/src/styles/responsive.css"
-      ],
-      "storybook": {
-        "status": "ready",
-        "story": "website/src/stories/RouteShellPrimitives.stories.tsx",
-        "exportName": "ClaimFlowShellStory",
-        "states": [
-          "route-root"
-        ]
-      },
-      "notes": "The /claim/ route root main (ClaimFlowMain), kept only for the demo continuation (?continuation=) and AuthStatusRow variants. The claim flow itself is drawn from @catch/web-ui (P4.4); the hero, workspace, panel, stage, listing result, selected listing, verification grid and owner unlock primitives are deleted. Raw claim-flow shells are blocked by web:react-component-governance."
-    },
-    {
-      "id": "shared_ui_label_shell",
-      "kind": "supporting-component",
-      "routeIds": [
-        "event_detail_canonical",
-        "home",
-        "host",
-        "claim",
-        "claim_lookup",
-        "organizer_search",
-        "organizer_listing_canonical",
-        "organizer_listing_legacy",
-        "visitor_discovery"
-      ],
-      "owner": "shared/ui",
-      "source": "website/src/shared/ui/primitives/layout.tsx",
-      "exportName": "UiLabel",
-      "css": [
-        "website/src/styles/site-shell.css",
-        "website/src/styles/host.css",
-        "website/src/styles/home.css"
-      ],
-      "storybook": {
-        "status": "ready",
-        "story": "website/src/stories/LayoutPrimitives.stories.tsx",
-        "exportName": "UiLabelShellStory",
-        "states": [
-          "eyebrow",
-          "metadata-label"
-        ]
-      },
-      "notes": "Shared website UI label primitive for the uppercase eyebrow/metadata label treatment used across route sections and legacy website display components; raw ui-label spans are blocked by web:react-component-governance.",
-      "componentId": "catch.typography"
-    },
-    {
-      "id": "shared_operational_step_rail",
-      "kind": "supporting-component",
-      "routeIds": [
-        "host",
-        "claim"
-      ],
-      "owner": "shared/ui",
-      "source": "website/src/shared/ui/primitives/forms2.tsx",
-      "exportName": "StepRail",
-      "css": [
-        "website/src/styles/flows.css",
-        "website/src/styles/responsive.css"
-      ],
-      "storybook": {
-        "status": "ready",
-        "story": "website/src/stories/LayoutPrimitives.stories.tsx",
-        "exportName": "StepRailStory",
-        "states": [
-          "current",
-          "complete",
-          "disabled"
-        ]
-      },
-      "notes": "Shared website operational step rail primitive used by host application and claim flows; raw operational-step-rail shells are blocked by web:react-component-governance. Adapter of catch.form_step_list until Phase 7e replaces it with the @catch/web-ui implementation.",
-      "componentId": "catch.form_step_list"
-    },
-    {
-      "id": "shared_choice_chip_controls",
-      "kind": "supporting-component",
-      "routeIds": [
-        "host",
-        "claim"
-      ],
-      "owner": "shared/ui",
-      "source": "website/src/shared/ui/primitives/layout2.tsx",
-      "exportName": "ChoiceChip",
-      "css": [
-        "website/src/styles/flows.css",
-        "website/src/styles/responsive.css"
-      ],
-      "storybook": {
-        "status": "ready",
-        "story": "website/src/stories/LayoutPrimitives.stories.tsx",
-        "exportName": "ChoiceChipControlsStory",
-        "states": [
-          "chip-grid",
-          "selected"
-        ]
-      },
-      "notes": "Shared website choice chip and chip-grid primitives used by host application and claim flows; raw choice-chip and choice-chip-grid shells are blocked by web:react-component-governance.",
-      "componentId": "catch.chip"
-    },
-    {
-      "id": "shared_choice_card_controls",
-      "kind": "supporting-component",
-      "routeIds": [
-        "host",
-        "claim"
-      ],
-      "owner": "shared/ui",
-      "source": "website/src/shared/ui/primitives/layout2.tsx",
-      "exportName": "ChoiceCard",
-      "css": [
-        "website/src/styles/flows.css",
-        "website/src/styles/responsive.css"
-      ],
-      "storybook": {
-        "status": "ready",
-        "story": "website/src/stories/LayoutPrimitives.stories.tsx",
-        "exportName": "ChoiceCardControlsStory",
-        "states": [
-          "choice-card",
-          "selected"
-        ]
-      },
-      "notes": "Shared explanatory choice-card primitive used by host application and claim verification flows; raw choice-card shells are blocked by web:react-component-governance.",
-      "componentId": "catch.option_card"
-    },
-    {
-      "id": "shared_empty_state",
-      "kind": "supporting-component",
-      "routeIds": [
-        "event_detail_canonical",
-        "home",
-        "claim",
-        "organizer_search",
-        "organizer_listing_canonical",
-        "organizer_listing_legacy",
-        "visitor_discovery"
-      ],
-      "owner": "shared/ui",
-      "source": "website/src/shared/ui/primitives/feedback.tsx",
-      "css": [
-        "website/src/styles/home.css",
-        "website/src/styles/flows.css",
-        "website/src/styles/organizers.css",
-        "website/src/styles/responsive.css"
-      ],
-      "storybook": {
-        "status": "ready",
-        "story": "website/src/stories/FeedbackPrimitives.stories.tsx",
-        "exportName": "EmptyStateStory",
-        "states": [
-          "default",
-          "public-event",
-          "organizer-results",
-          "listing-review"
-        ]
-      },
-      "notes": "Shared website EmptyState shell with named variants for home discovery, organizer search results, and listing reviews; raw website empty-state containers or feature-level empty-state shell classes are blocked by web:react-component-governance.",
-      "exportName": "EmptyState",
-      "componentId": "catch.empty_state"
-    },
-    {
-      "id": "shared_live_status",
-      "kind": "supporting-component",
-      "routeIds": [
-        "home",
-        "host",
-        "organizer_listing_canonical",
-        "organizer_listing_legacy",
-        "visitor_discovery"
-      ],
-      "owner": "shared/ui",
-      "source": "website/src/shared/ui/primitives/feedback.tsx",
-      "exportName": "LiveStatus",
-      "css": [
-        "website/src/styles/home.css",
-        "website/src/styles/host.css",
-        "website/src/styles/organizers.css",
-        "website/src/styles/responsive.css"
-      ],
-      "storybook": {
-        "status": "ready",
-        "story": "website/src/stories/FeedbackPrimitives.stories.tsx",
-        "exportName": "LiveStatusStory",
-        "states": [
-          "polite-status"
-        ]
-      },
-      "notes": "Shared website polite live-region status primitive used by app-download CTAs, listing share feedback, and form statuses; raw website live-status shells are blocked by web:react-component-governance."
-    },
-    {
-      "id": "shared_route_loading_state",
-      "kind": "supporting-component",
-      "routeIds": [
-        "home",
-        "host",
-        "claim",
-        "organizer_search",
-        "organizer_listing_canonical",
-        "organizer_listing_legacy",
-        "visitor_discovery"
-      ],
-      "owner": "shared/ui",
-      "source": "website/src/shared/ui/primitives/feedback.tsx",
-      "exportName": "RouteLoadingState",
-      "css": [
-        "website/src/styles/site-shell.css"
-      ],
-      "storybook": {
-        "status": "ready",
-        "story": "website/src/stories/FeedbackPrimitives.stories.tsx",
-        "exportName": "RouteLoadingStateStory",
-        "states": [
-          "route-fallback"
-        ]
-      },
-      "notes": "Shared website lazy route fallback primitive for the route shell; raw route-loading shells are blocked by web:react-component-governance."
-    },
-    {
-      "id": "shared_button",
-      "kind": "supporting-component",
-      "routeIds": [
-        "claim",
-        "claim_lookup",
-        "event_assistance",
-        "event_booking",
-        "event_detail_canonical",
-        "event_invite",
-        "event_offer",
-        "event_rehearsal",
-        "event_runtime",
-        "household_rsvp",
-        "organizer_listing_canonical",
-        "organizer_listing_legacy",
-        "organizer_search",
-        "public_form",
-        "sales_demo",
-        "visitor_discovery"
-      ],
-      "owner": "shared/ui",
-      "source": "website/src/shared/ui/primitives/actions.tsx",
-      "exportName": "Button",
-      "componentId": "catch.button",
-      "css": [
-        "website/src/styles/site-shell.css"
-      ],
-      "storybook": {
-        "status": "planned",
-        "states": [
-          "primary",
-          "ghost",
-          "small",
-          "loading",
-          "disabled"
-        ]
-      },
-      "notes": "Website adapter of catch.button over the @catch/web-ui ButtonControl; Phase 7e replaces it with the styled CatchButton. Route coverage is the 2026-10-18 TypeScript reference measurement."
-    },
-    {
-      "id": "shared_event_runtime_live_header",
-      "kind": "supporting-component",
-      "routeIds": [
-        "event_rehearsal",
-        "event_runtime"
-      ],
-      "owner": "shared/ui",
-      "source": "website/src/shared/ui/primitives/eventRuntime.tsx",
-      "exportName": "EventRuntimeLiveHeader",
-      "css": [
-        "website/src/styles/event-runtime.css"
-      ],
-      "storybook": {
-        "status": "planned",
-        "states": [
-          "checked-in"
-        ]
-      },
-      "notes": "Shared website component; Live-event header with a check-in badge; no step navigation or progress. Since P4.6 no route renders it; only the motion-parity story in MarketingRoutes.stories.tsx draws it. Retire with that story."
-    },
-    {
-      "id": "shared_event_runtime_loading",
-      "kind": "supporting-component",
-      "routeIds": [
-        "claim",
-        "claim_lookup",
-        "event_assistance",
-        "event_booking",
-        "event_detail_canonical",
-        "event_invite",
-        "event_offer",
-        "household_rsvp",
-        "sales_demo"
-      ],
-      "owner": "shared/ui",
-      "source": "website/src/shared/ui/primitives/eventRuntime.tsx",
-      "exportName": "EventRuntimeLoading",
-      "componentId": "catch.loading_indicator",
-      "css": [
-        "website/src/styles/event-runtime.css"
-      ],
-      "storybook": {
-        "status": "planned",
-        "states": [
-          "loading"
-        ]
-      },
-      "notes": "Labelled pulse with role status: an inline recipe of CatchLoadingIndicator."
-    },
-    {
-      "id": "shared_event_runtime_panel",
-      "kind": "supporting-component",
-      "routeIds": [
-        "claim",
-        "claim_lookup",
-        "event_offer",
-        "household_rsvp"
-      ],
-      "owner": "shared/ui",
-      "source": "website/src/shared/ui/primitives/eventRuntime.tsx",
-      "exportName": "EventRuntimePanel",
-      "css": [
-        "website/src/styles/event-runtime.css"
-      ],
-      "storybook": {
-        "status": "planned",
-        "states": [
-          "intro",
-          "with-modules"
-        ]
-      },
-      "notes": "Shared website component; Route main with an intro heading; page body layout, whose Flutter counterpart CatchPageBody is T3."
-    },
-    {
-      "id": "shared_host_preview_section",
-      "kind": "supporting-component",
-      "routeIds": [
-        "claim",
-        "claim_lookup",
-        "host"
-      ],
-      "owner": "shared/ui",
-      "source": "website/src/shared/ui/primitives/host2.tsx",
-      "exportName": "HostPreviewSection",
-      "comparedWith": [
-        "catch.section",
-        "catch.metric_strip"
-      ],
-      "comparisonReason": "Full-width page band of the host page; CatchSection is a contained content module.",
-      "css": [
-        "website/src/styles/host.css"
-      ],
-      "storybook": {
-        "status": "planned",
-        "states": [
-          "default"
-        ]
-      },
-      "notes": "Shared website component; Full-width page band of the host page; CatchSection is a contained content module."
-    },
-    {
-      "id": "shared_host_preview_faq_list",
-      "kind": "supporting-component",
-      "routeIds": [
-        "claim",
-        "claim_lookup",
-        "host"
-      ],
-      "owner": "shared/ui",
-      "source": "website/src/shared/ui/primitives/host3.tsx",
-      "exportName": "HostPreviewFaqList",
-      "css": [
-        "website/src/styles/host.css"
-      ],
-      "storybook": {
-        "status": "planned",
-        "states": [
-          "collapsed",
-          "one-open"
-        ]
-      },
-      "notes": "Shared website component; FAQ accordion of details elements; not a numbered journey."
-    },
-    {
-      "id": "shared_choice_chip_grid",
-      "kind": "supporting-component",
-      "routeIds": [
-        "event_runtime",
-        "household_rsvp"
-      ],
-      "owner": "shared/ui",
-      "source": "website/src/shared/ui/primitives/layout2.tsx",
-      "exportName": "ChoiceChipGrid",
-      "componentId": "catch.chip.field",
-      "css": [
-        "website/src/styles/event-runtime.css",
-        "website/src/styles/flows.css"
-      ],
-      "storybook": {
-        "status": "planned",
-        "states": [
-          "chip-grid",
-          "selected"
-        ]
-      },
-      "notes": "Labelled choice group over ToggleGroupControl."
-    },
-    {
-      "id": "shared_badge_row",
-      "kind": "supporting-component",
-      "routeIds": [
-        "organizer_search",
-        "organizer_listing_canonical",
-        "organizer_listing_legacy"
-      ],
-      "owner": "shared/ui",
-      "source": "website/src/shared/ui/primitives/feedback.tsx",
-      "exportName": "BadgeRow",
-      "css": [
-        "website/src/styles/organizers.css"
-      ],
-      "storybook": {
-        "status": "ready",
-        "story": "website/src/stories/FeedbackPrimitives.stories.tsx",
-        "exportName": "BadgeRowStory",
-        "states": [
-          "listing-badges"
-        ]
-      },
-      "notes": "Shared website compact listing badge row primitive for generated organizer cards and heroes; raw listing-badge-row shells are blocked by web:react-component-governance."
-    },
-    {
-      "id": "shared_search_form_shell",
-      "kind": "supporting-component",
-      "routeIds": [
-        "organizer_search"
-      ],
-      "owner": "shared/ui",
-      "source": "website/src/shared/ui/primitives/forms2.tsx",
-      "exportName": "SearchFormShell",
-      "css": [
-        "website/src/styles/organizers.css",
-        "website/src/styles/responsive.css"
-      ],
-      "storybook": {
-        "status": "ready",
-        "story": "website/src/stories/SearchFilterPrimitives.stories.tsx",
-        "exportName": "OrganizerSearchFormShellStory",
-        "states": [
-          "organizer-search-form"
-        ]
-      },
-      "notes": "Shared website search-form shell for the organizer directory search; raw organizer-search-form shells are blocked by web:react-component-governance. The public search bar it once also wrapped was retired in CAT-218 (see CAT-224)."
-    },
-    {
-      "id": "shared_action_group",
-      "kind": "supporting-component",
-      "routeIds": [
-        "event_detail_canonical",
-        "home",
-        "host",
-        "claim",
-        "organizer_listing_canonical",
-        "organizer_listing_legacy",
-        "visitor_discovery"
-      ],
-      "owner": "shared/ui",
-      "source": "website/src/shared/ui/primitives/actions.tsx",
-      "exportName": "ActionGroup",
-      "css": [
-        "website/src/styles/home.css",
-        "website/src/styles/host.css",
-        "website/src/styles/flows.css",
-        "website/src/styles/responsive.css"
-      ],
-      "storybook": {
-        "status": "ready",
-        "story": "website/src/stories/LayoutPrimitives.stories.tsx",
-        "exportName": "ActionGroupStory",
-        "states": [
-          "flow",
-          "hero",
-          "host-create-flow"
-        ]
-      },
-      "notes": "Shared website action-group primitive for hero, flow, and host-create-flow action wrappers; raw flow-actions, hero__actions, and host-create-flow__actions shells are blocked by web:react-component-governance."
-    },
-    {
-      "id": "shared_listing_claim_shell",
-      "kind": "supporting-component",
-      "routeIds": [
-        "organizer_listing_canonical",
-        "organizer_listing_legacy"
-      ],
-      "owner": "shared/ui",
-      "source": "website/src/shared/ui/primitives/forms.tsx",
-      "exportName": "ClaimRequestForm",
-      "css": [
-        "website/src/styles/organizers.css",
-        "website/src/styles/responsive.css"
-      ],
-      "storybook": {
-        "status": "ready",
-        "story": "website/src/stories/RouteShellPrimitives.stories.tsx",
-        "exportName": "ListingClaimShellStory",
-        "states": [
-          "claim-request-form",
-          "status"
-        ]
-      },
-      "notes": "Shared website organizer listing claim shell primitives for missing-evidence lists and claim request forms; raw missing-list and claim-request-form shells are blocked by web:react-component-governance."
-    },
-    {
-      "id": "shared_content_grid",
-      "kind": "supporting-component",
-      "routeIds": [
-        "home",
-        "host",
-        "claim",
-        "organizer_listing_canonical",
-        "organizer_listing_legacy",
-        "visitor_discovery"
-      ],
-      "owner": "shared/ui",
-      "source": "website/src/shared/ui/primitives/layout.tsx",
-      "exportName": "ContentGrid",
-      "css": [
-        "website/src/styles/home.css",
-        "website/src/styles/organizers.css",
-        "website/src/styles/flows.css",
-        "website/src/styles/responsive.css"
-      ],
-      "storybook": {
-        "status": "ready",
-        "story": "website/src/stories/LayoutPrimitives.stories.tsx",
-        "exportName": "ContentGridStory",
-        "states": [
-          "format",
-          "trust",
-          "surface",
-          "listing-event"
-        ]
-      },
-      "notes": "Shared website content grid primitive for format, trust, public event, host surface, and listing event grids, including configured MarketingInfoCardGrid usage for trust and surface cards; raw format-grid, trust-grid, public-event-grid, surface-grid, and listing-catch-event-grid shells are blocked by web:react-component-governance."
-    },
-    {
-      "id": "shared_host_application_shell",
-      "kind": "supporting-component",
-      "routeIds": [
-        "host"
-      ],
-      "owner": "shared/ui",
-      "source": "website/src/shared/ui/primitives/host3.tsx",
-      "exportName": "HostApplicationShell",
-      "css": [
-        "website/src/styles/flows.css",
-        "website/src/styles/host.css",
-        "website/src/styles/responsive.css"
-      ],
-      "storybook": {
-        "status": "ready",
-        "story": "website/src/stories/RouteShellPrimitives.stories.tsx",
-        "exportName": "HostApplicationShellStory",
-        "states": [
-          "form",
-          "panel",
-          "stage",
-          "submitted",
-          "review",
-          "summary"
-        ]
-      },
-      "notes": "Shared Host Application shell primitives for the application form shell, panel, stage, submitted state, review cards, operational note, and completeness summary; raw host-application shells are blocked by web:react-component-governance."
-    },
-    {
-      "id": "shared_host_preview_shell",
-      "kind": "supporting-component",
-      "routeIds": [
-        "host"
-      ],
-      "owner": "shared/ui",
-      "source": "website/src/shared/ui/primitives/host2.tsx",
-      "exportName": "HostPreviewSection",
-      "css": [
-        "website/src/styles/host.css",
-        "website/src/styles/responsive.css"
-      ],
-      "storybook": {
-        "status": "ready",
-        "story": "website/src/stories/RouteShellPrimitives.stories.tsx",
-        "exportName": "HostPreviewShellStory",
-        "states": [
-          "sections",
-          "faq"
-        ]
-      },
-      "notes": "Host route section band, heading and FAQ list. The claim page renders them; the rest of the legacy host preview shell was removed with its dead sections (CAT-218)."
-    },
-    {
       "id": "marketing_consent_banner_adapter",
       "kind": "supporting-component",
       "routeIds": [
@@ -2951,9 +2153,7 @@
       "owner": "features/marketing",
       "source": "website/src/features/marketing/MarketingConsentBanner.tsx",
       "exportName": "MarketingConsentBanner",
-      "css": [
-        "website/src/styles/site-shell.css"
-      ],
+      "css": [],
       "storybook": {
         "status": "ready",
         "story": "website/src/stories/AdapterPrimitives.stories.tsx",
@@ -2963,65 +2163,6 @@
         ]
       },
       "notes": "App-level adapter that binds analytics consent state to the shared MarketingConsentBannerShell primitive."
-    },
-    {
-      "id": "organizer_activity_mark_adapter",
-      "kind": "supporting-component",
-      "routeIds": [
-        "home",
-        "claim",
-        "claim_lookup",
-        "organizer_search",
-        "organizer_listing_canonical",
-        "organizer_listing_legacy",
-        "visitor_discovery"
-      ],
-      "owner": "features/organizers",
-      "source": "website/src/features/organizers/OrganizerIdentity.tsx",
-      "exportName": "ActivityMark",
-      "css": [
-        "website/src/styles/home.css"
-      ],
-      "storybook": {
-        "status": "ready",
-        "story": "website/src/stories/AdapterPrimitives.stories.tsx",
-        "exportName": "OrganizerActivityMarkAdapterStory",
-        "states": [
-          "listing-activity-derived"
-        ]
-      },
-      "notes": "Domain adapter that derives organizer activity copy from HostListing data and delegates rendering to the shared ActivityMark primitive."
-    },
-    {
-      "id": "organizer_status_badge_adapter",
-      "kind": "supporting-component",
-      "routeIds": [
-        "event_detail_canonical",
-        "home",
-        "claim",
-        "claim_lookup",
-        "organizer_search",
-        "organizer_listing_canonical",
-        "organizer_listing_legacy",
-        "visitor_discovery"
-      ],
-      "owner": "features/organizers",
-      "source": "website/src/features/organizers/OrganizerIdentity.tsx",
-      "exportName": "StatusBadge",
-      "css": [
-        "website/src/styles/home.css"
-      ],
-      "storybook": {
-        "status": "ready",
-        "story": "website/src/stories/AdapterPrimitives.stories.tsx",
-        "exportName": "OrganizerStatusBadgeAdapterStory",
-        "states": [
-          "verified",
-          "claimed",
-          "unclaimed"
-        ]
-      },
-      "notes": "Domain adapter that maps HostListing claim/source state to the shared StatusBadge primitive tone and copy."
     },
     {
       "id": "route_event_runtime",
@@ -3048,8 +2189,7 @@
         "packages/web-ui/src/components/CatchChip.module.css",
         "packages/web-ui/src/components/CatchCheckboxInput.module.css",
         "packages/web-ui/src/components/CatchButton.module.css",
-        "packages/web-ui/src/components/CatchLoadingIndicator.module.css",
-        "website/src/styles/event-runtime.css"
+        "packages/web-ui/src/components/CatchLoadingIndicator.module.css"
       ],
       "storybook": {
         "status": "ready",
@@ -3086,8 +2226,7 @@
         "packages/web-ui/src/components/CatchChip.module.css",
         "packages/web-ui/src/components/CatchCheckboxInput.module.css",
         "packages/web-ui/src/components/CatchButton.module.css",
-        "packages/web-ui/src/components/CatchLoadingIndicator.module.css",
-        "website/src/styles/event-runtime.css"
+        "packages/web-ui/src/components/CatchLoadingIndicator.module.css"
       ],
       "storybook": {
         "status": "ready",
@@ -3103,30 +2242,6 @@
         ]
       },
       "notes": "The /join page drawn from the controller (P4.6, RbAppLive boards in the browser): join by phone, code and team, the Now spotlight with the round, scores and the reveal. EventRuntime.stories.tsx declares each state on its own story."
-    },
-    {
-      "id": "shared_event_runtime_shells",
-      "kind": "supporting-component",
-      "routeIds": [
-        "event_assistance",
-        "sales_demo"
-      ],
-      "owner": "shared/ui/primitives",
-      "source": "website/src/shared/ui/primitives/eventRuntime.tsx",
-      "exportName": "EventRuntimeFrame",
-      "css": [
-        "website/src/styles/event-runtime.css"
-      ],
-      "storybook": {
-        "status": "ready",
-        "story": "website/src/stories/MarketingRoutes.stories.tsx",
-        "exportName": "EventRuntimeShells",
-        "states": [
-          "phone-entry",
-          "live-module-shell"
-        ]
-      },
-      "notes": "Governed visual ownership for attendee and rehearsal runtime frames, practice banner, panels, forms, consents, live header, action grid, notices, and module cards. Since P4.6 /join and /rehearse no longer render these shells, and since the live-flows restyle the event assistance page and the sales demo draw CatchFlowLayout instead; the EventRuntimeShells story keeps the frame visible."
     },
     {
       "id": "route_event_rehearsal",
@@ -3196,8 +2311,7 @@
         "packages/web-ui/src/components/CatchIcon.module.css",
         "packages/web-ui/src/components/CatchNotice.module.css",
         "packages/web-ui/src/components/CatchButton.module.css",
-        "packages/web-ui/src/components/CatchLoadingIndicator.module.css",
-        "website/src/styles/event-runtime.css"
+        "packages/web-ui/src/components/CatchLoadingIndicator.module.css"
       ],
       "storybook": {
         "status": "planned",
@@ -3267,8 +2381,7 @@
         "packages/web-ui/src/components/CatchMeter.module.css",
         "packages/web-ui/src/components/CatchMetaRow.module.css",
         "packages/web-ui/src/components/CatchLoadingIndicator.module.css",
-        "packages/web-ui/src/components/CatchButton.module.css",
-        "website/src/styles/public-forms.css"
+        "packages/web-ui/src/components/CatchButton.module.css"
       ],
       "storybook": {
         "status": "planned",
@@ -3307,8 +2420,7 @@
         "packages/web-ui/src/components/CatchMeter.module.css",
         "packages/web-ui/src/components/CatchMetaRow.module.css",
         "packages/web-ui/src/components/CatchLoadingIndicator.module.css",
-        "packages/web-ui/src/components/CatchButton.module.css",
-        "website/src/styles/public-forms.css"
+        "packages/web-ui/src/components/CatchButton.module.css"
       ],
       "storybook": {
         "status": "ready",
@@ -3323,27 +2435,6 @@
         ]
       },
       "notes": "Every stage of the public form drawn from a controller, so stories can render each one: the site top bar (left out when embedded), the organiser row, title and lead, the fields and choices, the messages tile, Send, the review, payment, receipt, withdrawal and the boards' short footer."
-    },
-    {
-      "id": "shared_public_form_inputs",
-      "kind": "supporting-component",
-      "routeIds": [
-        "public_form"
-      ],
-      "owner": "shared/ui/primitives",
-      "source": "website/src/shared/ui/primitives/publicForms.tsx",
-      "exportName": "PublicFormSignatureInput",
-      "css": [
-        "website/src/styles/public-forms.css"
-      ],
-      "storybook": {
-        "status": "planned",
-        "states": [
-          "signature",
-          "file-upload"
-        ]
-      },
-      "notes": "The two inputs the public form still draws with its own styling: the signature pad (a canvas plus a typed-name fallback) and the multi-file picker. Everything else on the form is @catch/web-ui. public-forms.css carries only these two."
     },
     {
       "id": "route_event_assistance",
@@ -3385,9 +2476,7 @@
       "owner": "features/eventAssistance",
       "source": "website/src/features/eventAssistance/EventAssistancePage.tsx",
       "exportName": "EventAssistanceView",
-      "css": [
-        "website/src/styles/event-runtime.css"
-      ],
+      "css": [],
       "storybook": {
         "status": "planned",
         "story": "website/src/stories/EventAssistance.stories.tsx",
@@ -4046,9 +3135,7 @@
       "owner": "features/eventMessaging",
       "source": "website/src/features/eventMessaging/EventSmsPreferencePanel.tsx",
       "exportName": "EventSmsPreferencePanel",
-      "css": [
-        "website/src/styles/event-runtime.css"
-      ],
+      "css": [],
       "storybook": {
         "status": "planned",
         "states": [
@@ -4073,9 +3160,7 @@
       "owner": "features/eventMessaging",
       "source": "website/src/features/eventMessaging/EventSmsPreferencePanel.tsx",
       "exportName": "EventSmsPreferenceCard",
-      "css": [
-        "website/src/styles/event-runtime.css"
-      ],
+      "css": [],
       "storybook": {
         "status": "ready",
         "states": [
@@ -4100,9 +3185,7 @@
       "owner": "features/eventMessaging",
       "source": "website/src/features/eventMessaging/EventMessageWithdrawalPanel.tsx",
       "exportName": "EventMessageWithdrawalPanel",
-      "css": [
-        "website/src/styles/event-runtime.css"
-      ],
+      "css": [],
       "storybook": {
         "status": "planned",
         "states": [
@@ -4127,9 +3210,7 @@
       "owner": "features/eventMessaging",
       "source": "website/src/features/eventMessaging/EventMessageWithdrawalPanel.tsx",
       "exportName": "EventMessageWithdrawalCard",
-      "css": [
-        "website/src/styles/event-runtime.css"
-      ],
+      "css": [],
       "storybook": {
         "status": "ready",
         "states": [
@@ -4158,9 +3239,7 @@
       "owner": "features/eventMessaging",
       "source": "website/src/features/eventMessaging/EventRcsPreferencesPanel.tsx",
       "exportName": "EventRcsPreferencesPanel",
-      "css": [
-        "website/src/styles/event-runtime.css"
-      ],
+      "css": [],
       "storybook": {
         "status": "planned",
         "states": [
@@ -4186,9 +3265,7 @@
       "owner": "features/eventMessaging",
       "source": "website/src/features/eventMessaging/EventRcsPreferencesPanel.tsx",
       "exportName": "EventRcsPreferencesCard",
-      "css": [
-        "website/src/styles/event-runtime.css"
-      ],
+      "css": [],
       "storybook": {
         "status": "ready",
         "states": [
@@ -4216,9 +3293,7 @@
       "owner": "features/eventMessaging",
       "source": "website/src/features/eventMessaging/EventWhatsappPreferencesPanel.tsx",
       "exportName": "EventWhatsappPreferencesPanel",
-      "css": [
-        "website/src/styles/event-runtime.css"
-      ],
+      "css": [],
       "storybook": {
         "status": "planned",
         "states": [
@@ -4244,9 +3319,7 @@
       "owner": "features/eventMessaging",
       "source": "website/src/features/eventMessaging/EventWhatsappPreferencesPanel.tsx",
       "exportName": "EventWhatsappPreferencesCard",
-      "css": [
-        "website/src/styles/event-runtime.css"
-      ],
+      "css": [],
       "storybook": {
         "status": "ready",
         "states": [
@@ -4274,9 +3347,7 @@
       "owner": "features/eventMessaging",
       "source": "website/src/features/eventMessaging/EventSenderPreferencesCard.tsx",
       "exportName": "EventSenderPreferencesCard",
-      "css": [
-        "website/src/styles/event-runtime.css"
-      ],
+      "css": [],
       "storybook": {
         "status": "ready",
         "states": [
@@ -4380,9 +3451,7 @@
       "owner": "features/events",
       "source": "website/src/features/events/PublicPaidEventRegistration.tsx",
       "exportName": "PublicPaidEventRegistration",
-      "css": [
-        "website/src/styles/event-runtime.css"
-      ],
+      "css": [],
       "storybook": {
         "status": "ready",
         "story": "website/src/stories/PublicEventRegistration.stories.tsx",
@@ -4407,9 +3476,7 @@
       "owner": "features/events",
       "source": "website/src/features/events/PublicPaidEventRegistration.tsx",
       "exportName": "PublicPaidRegistrationView",
-      "css": [
-        "website/src/styles/event-runtime.css"
-      ],
+      "css": [],
       "storybook": {
         "status": "ready",
         "story": "website/src/stories/PublicEventRegistration.stories.tsx",
@@ -4506,9 +3573,7 @@
       "owner": "features/home",
       "source": "website/src/features/home/ExplorePage.tsx",
       "exportName": "ExplorePage",
-      "css": [
-        "website/src/styles/site-shell.css"
-      ],
+      "css": [],
       "storybook": {
         "status": "ready",
         "story": "website/src/stories/ExplorePage.stories.tsx",
@@ -4565,7 +3630,6 @@
       "source": "website/src/features/home/CitiesPage.tsx",
       "exportName": "CitiesPage",
       "css": [
-        "website/src/styles/site-shell.css",
         "packages/web-ui/src/components/CatchCardGrid.module.css",
         "packages/web-ui/src/components/CatchButton.module.css",
         "packages/web-ui/src/components/CatchText.module.css"
@@ -4678,9 +3742,7 @@
       "owner": "features/claims",
       "source": "website/src/features/claims/DemoContinuationWorkspace.tsx",
       "exportName": "DemoContinuationWorkspace",
-      "css": [
-        "website/src/styles/event-runtime.css"
-      ],
+      "css": [],
       "storybook": {
         "status": "planned",
         "story": "website/src/stories/SalesDemo.stories.tsx",
@@ -4949,7 +4011,6 @@
       "source": "website/src/features/listingRequests/ListingPolicyPage.tsx",
       "exportName": "ListingPolicyPage",
       "css": [
-        "website/src/styles/legal.css",
         "packages/web-ui/src/components/CatchBanner.module.css",
         "packages/web-ui/src/components/CatchArticleBody.module.css",
         "packages/web-ui/src/components/CatchGroundCard.module.css",
@@ -7724,6 +6785,151 @@
         ]
       },
       "notes": "/pricing/'s comparison (the playbook page's hostCompare custom section): how we compare with what hosts use today, as CatchComparisonTable's ledger of our column beside one tool the reader picks. Its words and every cell live in content/hostCompare.ts; the host page links here instead of repeating the table (website cleanup, 21 Nov 2026)."
+    },
+    {
+      "id": "shared_form",
+      "kind": "supporting-component",
+      "routeIds": [
+        "home",
+        "public_form",
+        "event_offer"
+      ],
+      "owner": "packages/web-ui",
+      "source": "packages/web-ui/src/components/CatchForm.tsx",
+      "exportName": "CatchForm",
+      "css": [
+        "packages/web-ui/src/components/CatchForm.module.css"
+      ],
+      "storybook": {
+        "status": "ready",
+        "story": "packages/web-ui/src/components/CatchForm.stories.tsx",
+        "exportName": "States",
+        "states": [
+          "idle",
+          "pending",
+          "locked"
+        ]
+      },
+      "notes": "Every website form. While a submit is pending, or a parent CatchFormLockProvider holds the page during navigation, one fieldset disables every control inside it. Replaces the website kit Form."
+    },
+    {
+      "id": "shared_signature_input",
+      "kind": "supporting-component",
+      "routeIds": [
+        "public_form"
+      ],
+      "owner": "packages/web-ui",
+      "source": "packages/web-ui/src/components/CatchSignatureInput.tsx",
+      "exportName": "CatchSignatureInput",
+      "comparedWith": [
+        "catch.button",
+        "catch.field",
+        "catch.stack",
+        "catch.text"
+      ],
+      "comparisonReason": "A signature pad that turns a drawing or a typed name into an image; it composes the field, buttons, stack and text around the pad and implements none of them.",
+      "css": [
+        "packages/web-ui/src/components/CatchSignatureInput.module.css"
+      ],
+      "storybook": {
+        "status": "ready",
+        "story": "packages/web-ui/src/components/CatchSignatureInput.stories.tsx",
+        "exportName": "States",
+        "states": [
+          "empty",
+          "saved",
+          "uploading"
+        ]
+      },
+      "notes": "A public form signature: draw on the pad or type a name, then save it as an image. Replaces the website kit PublicFormSignatureInput."
+    },
+    {
+      "id": "shared_route_trace",
+      "kind": "supporting-component",
+      "routeIds": [
+        "event_runtime",
+        "event_rehearsal"
+      ],
+      "owner": "packages/web-ui",
+      "source": "packages/web-ui/src/components/CatchRouteTrace.tsx",
+      "exportName": "CatchRouteTrace",
+      "comparedWith": [
+        "catch.text"
+      ],
+      "comparisonReason": "A drawn route with the latest position, fitted to a square with no map tiles; it uses text only for its help line.",
+      "css": [
+        "packages/web-ui/src/components/CatchRouteTrace.module.css"
+      ],
+      "storybook": {
+        "status": "ready",
+        "story": "packages/web-ui/src/components/CatchRouteTrace.stories.tsx",
+        "exportName": "States",
+        "states": [
+          "with-marker",
+          "route-only"
+        ]
+      },
+      "notes": "A moving group route and its latest position, fitted to a square drawing with no map tiles. Replaces the website kit EventRuntimeRouteMap."
+    },
+    {
+      "id": "shared_floor_plan",
+      "kind": "supporting-component",
+      "routeIds": [
+        "event_runtime"
+      ],
+      "owner": "packages/web-ui",
+      "source": "packages/web-ui/src/components/CatchFloorPlan.tsx",
+      "exportName": "CatchFloorPlan",
+      "comparedWith": [
+        "catch.stack",
+        "catch.text"
+      ],
+      "comparisonReason": "A read-only room plan drawn to scale that marks the guest seat; it uses stack and text only for its heading and legend and is not a layout or type role.",
+      "css": [
+        "packages/web-ui/src/components/CatchFloorPlan.module.css"
+      ],
+      "storybook": {
+        "status": "ready",
+        "story": "packages/web-ui/src/components/CatchFloorPlan.stories.tsx",
+        "exportName": "States",
+        "states": [
+          "assigned",
+          "confirmed",
+          "every-shape"
+        ]
+      },
+      "notes": "A read-only room plan that marks where the guest sits and whether the host has confirmed it. Replaces the website kit EventRuntimeRoomMap."
+    },
+    {
+      "id": "shared_marketing_consent_banner_shell",
+      "kind": "supporting-component",
+      "routeIds": [
+        "home",
+        "host"
+      ],
+      "owner": "packages/web-ui",
+      "source": "packages/web-ui/src/components/CatchConsentBanner.tsx",
+      "exportName": "CatchConsentBanner",
+      "comparedWith": [
+        "catch.accordion",
+        "catch.button",
+        "catch.stack",
+        "catch.text"
+      ],
+      "comparisonReason": "The analytics consent banner that floats over every page and pads the page while open; it composes the accordion for details, buttons for the choices and stack and text for the layout, implementing none of them.",
+      "css": [
+        "packages/web-ui/src/components/CatchConsentBanner.module.css"
+      ],
+      "storybook": {
+        "status": "ready",
+        "story": "packages/web-ui/src/components/CatchConsentBanner.stories.tsx",
+        "exportName": "States",
+        "states": [
+          "corner-card",
+          "phone-sheet"
+        ]
+      },
+      "notes": "The analytics consent banner: a corner card on wide pages and a bottom sheet on phones that pads the page so nothing hides behind it. MarketingConsentBanner supplies the copy and choices."
     }
   ]
 }

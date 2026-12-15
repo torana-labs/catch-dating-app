@@ -2,6 +2,7 @@ import {
   CatchBadge,
   CatchButton,
   CatchField,
+  CatchForm,
   CatchIcon,
   CatchLoadingIndicator,
   CatchPageBody,
@@ -23,7 +24,6 @@ import {
 } from "../../content/eventOffer";
 import {usePendingRequestNavigationBlocked} from "../../shared/pendingRequest";
 import {PublicSiteFooter, PublicSiteHeader, WebsitePageMain} from "../../shared/site";
-import {Form} from "../../shared/ui/primitives";
 import type {OfferCredential} from "./offerCredential";
 import {useOfferCheckoutController} from "./useOfferCheckoutController";
 import {formatOfferAmount, paymentCopy} from "./offerCheckoutModel";
@@ -127,7 +127,7 @@ function OfferSteps({controller, card}: {controller: Controller; card: ReactNode
       <>
         <OfferHead body={phase === "phone" ? text.phoneBody : offerCodeSent(controller.phone)}
           title={phase === "phone" ? text.phoneTitle : text.otpTitle} />
-        <Form noValidate onSubmit={phase === "phone" ? controller.sendCode : controller.verifyCode} pending={pending}>
+        <CatchForm noValidate onSubmit={phase === "phone" ? controller.sendCode : controller.verifyCode} pending={pending}>
           <CatchStack gap={16}>
             {phase === "phone" ? (
               <CatchField copy={phoneFieldCopy} countryCode={activePhoneCountry} id="offer-phone" inputHint={text.phonePlaceholder}
@@ -148,7 +148,7 @@ function OfferSteps({controller, card}: {controller: Controller; card: ReactNode
             </CatchStack>
             <OfferStatus controller={controller} />
           </CatchStack>
-        </Form>
+        </CatchForm>
       </>
     );
   }

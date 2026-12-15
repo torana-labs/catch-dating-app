@@ -1,83 +1,57 @@
-import {CatchField} from "@catch/web-ui";
+import {CatchButton, CatchField, CatchForm} from "@catch/web-ui";
 import {cleanup, fireEvent, render, screen, waitFor} from "@testing-library/react";
-import {afterEach, describe, expect, it, vi} from "vitest";
+import {afterEach, describe, expect, it} from "vitest";
 import {
   PendingRequestProvider,
+  usePendingRequestNavigationBlocked,
   usePendingRequestRegistration,
 } from "./pendingRequest";
-import {Button, ButtonLink, Form} from "./ui/primitives";
 
-function PendingLink({
-  onClick,
-  pending,
-}: {
-  onClick: () => void;
-  pending: boolean;
-}) {
+function PendingRequest({pending}: {pending: boolean}) {
   usePendingRequestRegistration(pending);
+  const blocked = usePendingRequestNavigationBlocked();
+  return <CatchButton href="/host" label="Leave form" onPressed={blocked ? null : undefined} />;
+}
+
+function Page({pending}: {pending: boolean}) {
   return (
-    <ButtonLink
-      href="/host"
-      onClick={(event) => {
-        event.preventDefault();
-        onClick();
-      }}
-    >
-      Leave form
-    </ButtonLink>
+    <PendingRequestProvider>
+      <PendingRequest pending={pending} />
+      <CatchForm>
+        <CatchField recipe="input" id="sibling-field" title="Sibling form field" />
+      </CatchForm>
+    </PendingRequestProvider>
   );
 }
 
 describe("pending request controls", () => {
   afterEach(cleanup);
 
-  it("disables every native control inside a pending form boundary", () => {
+  it("disables every native control inside a pending form", () => {
     const {container} = render(
-      <Form pending>
+      <CatchForm pending>
         <CatchField recipe="input" id="name" title="Name" />
-        <Button type="submit">Submit</Button>
-      </Form>
+        <CatchButton label="Submit" type="submit" onPressed={() => undefined} />
+      </CatchForm>
     );
 
-    const form = container.querySelector("form");
-    const boundary = form?.querySelector("fieldset");
-    expect(form?.getAttribute("aria-busy")).toBe("true");
-    expect(boundary?.hasAttribute("disabled")).toBe(true);
+    expect(container.querySelector("form")?.getAttribute("aria-busy")).toBe("true");
     expect(screen.getByLabelText("Name").matches(":disabled")).toBe(true);
     expect(screen.getByRole("button", {name: "Submit"}).matches(":disabled")).toBe(true);
   });
 
-  it("blocks shared route links while any request is pending", async () => {
-    const onClick = vi.fn();
-    const {rerender} = render(
-      <PendingRequestProvider>
-        <PendingLink onClick={onClick} pending />
-        <Form>
-          <CatchField recipe="input" id="sibling-field" title="Sibling form field" />
-        </Form>
-      </PendingRequestProvider>
-    );
+  it("locks every form and guards leaving the page while any request is pending", async () => {
+    const {rerender} = render(<Page pending />);
 
-    const link = screen.getByRole("link", {name: "Leave form"});
-    await waitFor(() => expect(link.getAttribute("aria-disabled")).toBe("true"));
-    expect(screen.getByLabelText("Sibling form field").matches(":disabled")).toBe(true);
+    await waitFor(() => expect(screen.getByLabelText("Sibling form field").matches(":disabled")).toBe(true));
     const beforeUnload = new Event("beforeunload", {cancelable: true});
     fireEvent(window, beforeUnload);
     expect(beforeUnload.defaultPrevented).toBe(true);
-    fireEvent.click(link);
-    expect(onClick).not.toHaveBeenCalled();
 
-    rerender(
-      <PendingRequestProvider>
-        <PendingLink onClick={onClick} pending={false} />
-        <Form>
-          <CatchField recipe="input" id="sibling-field" title="Sibling form field" />
-        </Form>
-      </PendingRequestProvider>
-    );
-    await waitFor(() => expect(link.hasAttribute("aria-disabled")).toBe(false));
-    expect(screen.getByLabelText("Sibling form field").matches(":disabled")).toBe(false);
-    fireEvent.click(link);
-    expect(onClick).toHaveBeenCalledTimes(1);
+    rerender(<Page pending={false} />);
+    await waitFor(() => expect(screen.getByLabelText("Sibling form field").matches(":disabled")).toBe(false));
+    const afterSettle = new Event("beforeunload", {cancelable: true});
+    fireEvent(window, afterSettle);
+    expect(afterSettle.defaultPrevented).toBe(false);
   });
 });

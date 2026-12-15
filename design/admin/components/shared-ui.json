@@ -62,6 +62,10 @@
           "publishing"
         ]
       },
+      "comparedWith": [
+        "website:shared_form"
+      ],
+      "comparisonReason": "Admin form that lays fields out in the admin grid and its publishing variant; CatchForm only disables a public form while it submits. It belongs to AdminPrimitives and is redrawn with them in P5.",
       "notes": "Shared admin UI primitive with deterministic preview coverage in admin/src/stories/AdminPrimitives.stories.tsx."
     },
     {

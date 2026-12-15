@@ -16,7 +16,6 @@ const surfaces = {
     root: "website/src",
     primitiveOwners: [
       "website/src/shared/site/",
-      "website/src/shared/ui/",
     ],
   },
   webui: {
@@ -48,7 +47,7 @@ const componentFamilies = [
     ],
     jsxPatterns: [],
     createElementPattern: null,
-    guidance: "Import site chrome from shared/site, visual primitives from shared/ui/primitives, and domain adapters from their feature folders; do not recreate the legacy components/site barrel.",
+    guidance: "Import site chrome from shared/site, visual parts from @catch/web-ui, and domain adapters from their feature folders; do not recreate the legacy components/site barrel.",
   },
   {
     family: "website-page-shell",

@@ -1,8 +1,7 @@
-import {CatchButton, CatchConsentNote, CatchField, CatchStack, CatchText} from "@catch/web-ui";
+import {CatchButton, CatchConsentNote, CatchField, CatchForm, CatchStack, CatchText} from "@catch/web-ui";
 import {appLinkCopy} from "@content/appDownload";
 import {activePhoneCountry} from "@content/markets";
 import {phoneFieldCopy} from "@content/phoneField";
-import {Form} from "../../shared/ui/primitives";
 import {useAppLinkCaptureController} from "./useAppLinkCaptureController";
 
 /**
@@ -21,7 +20,7 @@ export function AppLinkCapture({formId = appLinkCopy.formId}: {formId?: string})
   return (
     <CatchStack gap={8}>
       {capture.sent ? null : (
-        <Form aria-label={appLinkCopy.submit} noValidate onSubmit={capture.handleSubmit} pending={capture.submitting}>
+        <CatchForm aria-label={appLinkCopy.submit} noValidate onSubmit={capture.handleSubmit} pending={capture.submitting}>
           <CatchStack gap={8}>
             <CatchStack align="start" collapseBelow="medium" direction="row" gap={8} railWidth="fit">
               <CatchField copy={phoneFieldCopy} countryCode={activePhoneCountry} errorText={capture.phoneProblem} inputHint={appLinkCopy.label}
@@ -32,7 +31,7 @@ export function AppLinkCapture({formId = appLinkCopy.formId}: {formId?: string})
             </CatchStack>
             <CatchConsentNote href="/privacy/" linkLabel={appLinkCopy.privacy} text={appLinkCopy.consent} />
           </CatchStack>
-        </Form>
+        </CatchForm>
       )}
       <CatchText aria-live="polite" as="p" role="status" variant="body">{capture.sent ? appLinkCopy.sent : capture.sendProblem ?? ""}</CatchText>
     </CatchStack>

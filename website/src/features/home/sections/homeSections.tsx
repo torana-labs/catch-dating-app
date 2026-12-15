@@ -1,14 +1,18 @@
 import {
   CatchAppCaptureImage,
   CatchBadge,
+  type CatchBandAction,
   CatchButton,
   CatchCardGrid,
+  type CatchCardGridEntry,
   CatchCheckboxInput,
   CatchChip,
   CatchConsentNote,
   CatchCtaSection,
+  type CatchCtaSectionTile,
   CatchFaqSection,
   CatchField,
+  CatchForm,
   CatchGroundCard,
   CatchHeroSection,
   CatchReviewItem,
@@ -16,9 +20,6 @@ import {
   CatchSplitSection,
   CatchStack,
   CatchText,
-  type CatchBandAction,
-  type CatchCardGridEntry,
-  type CatchCtaSectionTile,
 } from "@catch/web-ui";
 import type {ReactNode} from "react";
 import {homeCityAreas, homeFormats, homePageCopy as copy} from "@content/homePage";
@@ -29,7 +30,6 @@ import {phoneFieldCopy} from "@content/phoneField";
 import {guestAppActionLabel, guestAppHref, guestAppLive, whatsappChatCopy, whatsappChatHref} from "@content/site";
 import {captureSlot, type CaptureSlots} from "../../../shared/media/captureSlot";
 import {PublicSiteFooter, PublicSiteHeader, WebsitePageMain} from "../../../shared/site";
-import {Form} from "../../../shared/ui/primitives";
 import {AppDownloadQr} from "../../marketing/AppDownloadQr";
 import {useAppDownloadCtas} from "../../marketing/useAppDownloadCtas";
 import {useFoundingHostOffer} from "../../marketing/useFoundingHostOffer";
@@ -285,7 +285,7 @@ function CityAlertsForm({home}: {home: Home}) {
   return (
     <CatchStack gap={8}>
       {alerts.sent ? null : (
-        <Form aria-label={words.title} noValidate onSubmit={alerts.handleSubmit} pending={alerts.submitting}>
+        <CatchForm aria-label={words.title} noValidate onSubmit={alerts.handleSubmit} pending={alerts.submitting}>
           <CatchStack gap={8}>
             <CatchStack direction="row" gap={8} railWidth="fit">
               <CatchField copy={phoneFieldCopy} countryCode={activePhoneCountry} errorText={alerts.phoneProblem} inputHint={words.phoneHint}
@@ -296,7 +296,7 @@ function CityAlertsForm({home}: {home: Home}) {
             </CatchStack>
             <ConsentLine privacy={words.privacy} text={words.consent} />
           </CatchStack>
-        </Form>
+        </CatchForm>
       )}
       <LeadStatus problem={alerts.sendProblem} sent={alerts.sent ? fill(words.sent, {city}) : null} />
     </CatchStack>
@@ -310,7 +310,7 @@ function LaunchNoticeForm({home}: {home: Home}) {
   return (
     <CatchStack gap={12}>
       {notice.joined ? null : (
-        <Form noValidate onSubmit={notice.handleSubmit} pending={notice.sending}>
+        <CatchForm noValidate onSubmit={notice.handleSubmit} pending={notice.sending}>
           <CatchStack gap={12}>
             <CatchField copy={phoneFieldCopy} countryCode={activePhoneCountry} errorText={notice.status.tone === "is-error" ? notice.status.message : null}
               inputHint={copy.notice.phoneHint} inputMode={notice.sending ? "inactive" : "editable"} labelMode="hidden" onChanged={notice.setPhone}
@@ -319,7 +319,7 @@ function LaunchNoticeForm({home}: {home: Home}) {
             <CatchButton fill label={copy.notice.action} onPressed={() => undefined} status={notice.sending ? "loading" : "idle"} type="submit" />
             <ConsentLine privacy={copy.notice.privacy} text={copy.notice.consent} />
           </CatchStack>
-        </Form>
+        </CatchForm>
       )}
       <CatchText aria-live="polite" as="p" role="status" variant="body">{notice.status.tone === "is-success" ? notice.status.message : ""}</CatchText>
     </CatchStack>
@@ -453,14 +453,14 @@ function AppNoticeForm({compact = false, home}: {compact?: boolean; home: Home})
   return (
     <CatchStack gap={12}>
       {notice.joined ? null : (
-        <Form noValidate onSubmit={notice.handleSubmit} pending={notice.sending}>
+        <CatchForm noValidate onSubmit={notice.handleSubmit} pending={notice.sending}>
           <CatchStack gap={compact ? 8 : 12}>
             {compact ? <CatchStack collapseBelow="medium" direction="row" gap={8} railWidth="fit">{field}{submit}</CatchStack> : field}
             <CatchCheckboxInput label={fill(notify.newPlans, {city})} onChanged={notice.sending ? null : notice.setNewPlans} value={notice.newPlans} />
             {compact ? null : <CatchStack align="start">{submit}</CatchStack>}
             <ConsentLine privacy={notify.privacy} text={notify.consent} />
           </CatchStack>
-        </Form>
+        </CatchForm>
       )}
       <CatchText aria-live="polite" as="p" role="status" variant="body">{notice.status.tone === "is-success" ? notice.status.message : ""}</CatchText>
     </CatchStack>
@@ -529,7 +529,7 @@ function HostReferralForm({home}: {home: Home}) {
   return (
     <CatchStack gap={12}>
       {refer.sent ? null : (
-        <Form aria-label={words.title} noValidate onSubmit={refer.handleSubmit} pending={refer.submitting}>
+        <CatchForm aria-label={words.title} noValidate onSubmit={refer.handleSubmit} pending={refer.submitting}>
           <CatchStack gap={12}>
             <CatchStack collapseBelow="medium" direction="row" equal gap={8}>{field("fullName", words.name, "name")}{field("phone", words.phone)}</CatchStack>
             <CatchStack collapseBelow="medium" direction="row" equal gap={8}>{field("hostName", words.hostName, "off")}{field("hostLink", words.hostLink, "off")}</CatchStack>
@@ -541,7 +541,7 @@ function HostReferralForm({home}: {home: Home}) {
             </CatchStack>
             <ConsentLine privacy={words.privacy} text={words.consent} />
           </CatchStack>
-        </Form>
+        </CatchForm>
       )}
       <LeadStatus problem={refer.sendProblem} sent={refer.sent ? refer.sentMessage : null} />
     </CatchStack>

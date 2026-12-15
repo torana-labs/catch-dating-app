@@ -1,11 +1,10 @@
 import {brand} from "@catch/brand";
-import {CatchField} from "@catch/web-ui";
+import {CatchButton, CatchField} from "@catch/web-ui";
 import {act, cleanup, fireEvent, render, screen, waitFor} from "@testing-library/react";
 import {Component, Suspense, useEffect, useState, type ReactNode} from "react";
 import {MemoryRouter, useNavigate} from "react-router";
 import {afterEach, describe, expect, it, vi} from "vitest";
 import {PendingRequestProvider, usePendingRequestRegistration} from "../shared/pendingRequest";
-import {Button} from "../shared/ui/primitives";
 import {recoverableLazy, RouteChunkRecovery} from "./RouteChunkRecovery";
 
 afterEach(() => { cleanup(); vi.restoreAllMocks(); });
@@ -85,7 +84,7 @@ describe("route chunk recovery", () => {
         value={answer}
         onChanged={(value) => setAnswer(value)}
       />
-        <Button onClick={() => void navigate("/?step=2")}>Next step</Button></>;
+        <CatchButton label="Next step" onPressed={() => void navigate("/?step=2")} /></>;
     }});
     const recover = vi.fn();
     const Page = recoverableLazy(load, recover);
@@ -106,7 +105,7 @@ describe("route chunk recovery", () => {
       const [broken, setBroken] = useState(false);
       useEffect(() => { mounted(); }, []);
       if (broken) throw new Error("render error containing private form data");
-      return <Button onClick={() => setBroken(true)}>Break mounted form</Button>;
+      return <CatchButton label="Break mounted form" onPressed={() => setBroken(true)} />;
     }}), recover);
     harness(<Page />, true);
     fireEvent.click(await screen.findByRole("button", {name: "Break mounted form"}));

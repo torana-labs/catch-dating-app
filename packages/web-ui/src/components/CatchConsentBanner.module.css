@@ -1,0 +1,33 @@
+/*
+ * The consent banner: a card fixed at the corner, as wide as a readable line
+ * which always fits from 600px up. Under 600px it docks to the bottom edge as
+ * a sheet; catch-web.css pads the page by its measured height.
+ */
+.banner {
+  position: fixed;
+  inset: auto var(--catch-space-s5) calc(var(--catch-space-s5) + env(safe-area-inset-bottom, 0px)) auto;
+  z-index: var(--catch-layer-toast);
+  display: grid;
+  gap: var(--catch-space-s3);
+  inline-size: 44ch;
+  max-block-size: 70dvh;
+  overflow-y: auto;
+  padding: var(--catch-space-s4);
+  border: var(--catch-stroke-hairline) solid var(--catch-theme-line);
+  border-radius: var(--catch-radius-sm);
+  background: var(--catch-theme-surface);
+  box-shadow: var(--catch-elevation-float);
+  color: var(--catch-theme-ink);
+}
+
+@media (width < 600px) {
+  .banner {
+    inset: auto 0 0;
+    inline-size: auto;
+    max-block-size: 45dvh;
+    gap: var(--catch-space-s2);
+    padding: var(--catch-space-s3) var(--catch-space-s4) calc(var(--catch-space-s3) + env(safe-area-inset-bottom, 0px));
+    border-width: var(--catch-stroke-hairline) 0 0;
+    border-radius: 0;
+  }
+}
