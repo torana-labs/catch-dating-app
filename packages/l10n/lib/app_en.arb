@@ -14235,9 +14235,12 @@
     "x-owner": "product",
     "x-surface": "core.widgets.catch_privacy_badge"
   },
-  "coreCatchPrivacyBadgeLabelCatchPrivate": "Catch private",
+  "coreCatchPrivacyBadgeLabelCatchPrivate": "{brand} private",
   "@coreCatchPrivacyBadgeLabelCatchPrivate": {
-    "description": "Product copy supplied by packages/platform/lib/l10n/catch_ui_copy.dart (label).",
+    "description": "Privacy badge on data only the app itself sees, never the host or other guests. The brand name comes from the brand record.",
+    "placeholders": {
+      "brand": {}
+    },
     "x-audience": "shared",
     "x-owner": "product",
     "x-surface": "core.widgets.catch_privacy_badge"

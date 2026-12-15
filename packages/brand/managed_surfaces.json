@@ -2,9 +2,7 @@
   "description": "Files another toolchain reads raw, so they keep literal brand values. generate.mjs rewrites them from applied.json to brand.json on a rebrand. 'distinctive' rewrites only the domain, origins, contacts and handle; 'all' also rewrites names. exceptKeys lists ARB messages where the word is the 'a catch' feature noun or a verb, not the brand.",
   "surfaces": [
     {"path": "packages/l10n/lib/app_en.arb", "kind": "json-values", "then": "node packages/l10n/generate.mjs",
-      "exceptKeys": [
-        "coreCatchPrivacyBadgeLabelCatchPrivate"
-      ]},
+      "exceptKeys": []},
     {"path": "copy/native_en.json", "kind": "json-values", "then": "node tool/copy/sync_native_copy.mjs"},
     {"path": "copy/structured_domain_copy_en.json", "kind": "json-values"},
     {"path": "copy/notifications_en.json", "kind": "json-values", "then": "node tool/copy/sync_notification_copy.mjs --write"},
