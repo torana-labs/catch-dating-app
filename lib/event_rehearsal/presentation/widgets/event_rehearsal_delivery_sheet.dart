@@ -97,13 +97,15 @@ class EventRehearsalDeliverySheet extends ConsumerWidget {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         if (form?.result != null)
-                          CatchLegacyText(
+                          CatchText(
                             context.l10n.eventAssistanceDeliverySaved,
-                            variant: CatchLegacyTextVariant.supporting,
+                            variant: CatchTextVariant.bodySmall,
+                            tone: CatchTextTone.secondary,
                           ),
-                        CatchLegacyText(
+                        CatchText(
                           context.l10n.eventAssistanceDeliveryMissing,
-                          variant: CatchLegacyTextVariant.supporting,
+                          variant: CatchTextVariant.bodySmall,
+                          tone: CatchTextTone.secondary,
                         ),
                         CatchButton(
                           label: context.l10n.eventAssistanceDeliveryReload,

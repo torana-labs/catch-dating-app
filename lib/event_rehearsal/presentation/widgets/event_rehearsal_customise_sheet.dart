@@ -6,7 +6,6 @@ import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
-import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -90,10 +89,10 @@ class _EventRehearsalCustomiseSheetState
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          CatchLegacyText(
+          CatchText(
             l10n.hostRehearsalChangesLocal,
-            variant: CatchLegacyTextVariant.bodyS,
-            color: CatchTokens.of(context).ink2,
+            variant: CatchTextVariant.bodySmall,
+            tone: CatchTextTone.secondary,
           ),
           gapH16,
           CatchSection.plain(
@@ -106,18 +105,18 @@ class _EventRehearsalCustomiseSheetState
             ),
           ),
           gapH16,
-          CatchLegacyText(
+          CatchText(
             l10n.hostRehearsalGuests,
-            variant: CatchLegacyTextVariant.sectionTitle,
+            variant: CatchTextVariant.titleRow,
           ),
           if (_draft.sourceEvent case final event?) ...[
             gapH8,
-            CatchLegacyText(
+            CatchText(
               l10n.hostRehearsalCopiedGuests(
                 count: _draft.sourceGuestCount ?? event.signedUpCount,
               ),
-              variant: CatchLegacyTextVariant.bodyS,
-              color: CatchTokens.of(context).ink2,
+              variant: CatchTextVariant.bodySmall,
+              tone: CatchTextTone.secondary,
             ),
             CatchFieldLanes.single(
               child: CatchField.toggle(
@@ -259,10 +258,10 @@ class _EventRehearsalCustomiseSheetState
               ],
             ),
           if (_showErrors && _draft.selectedModules.isEmpty)
-            CatchLegacyText(
+            CatchText(
               l10n.hostRehearsalSelectModule,
-              variant: CatchLegacyTextVariant.bodyS,
-              color: CatchTokens.of(context).danger,
+              variant: CatchTextVariant.bodySmall,
+              tone: CatchTextTone.danger,
             ),
           gapH16,
           CatchButton(

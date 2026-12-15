@@ -70,9 +70,10 @@ class EventRehearsalCheckpointVisitSheet extends ConsumerWidget {
             CatchLocalizedErrorBanner(error),
           RehearsalMovementIdle() || RehearsalMovementForm() =>
             pendingOther
-                ? CatchLegacyText(
+                ? CatchText(
                     context.l10n.eventAssistanceDepartureOtherPending,
-                    variant: CatchLegacyTextVariant.supporting,
+                    variant: CatchTextVariant.bodySmall,
+                    tone: CatchTextTone.secondary,
                   )
                 : CatchAsyncBoundary<RehearsalMovementPage>(
                     value: form == null ? page : AsyncData(form.review),
@@ -91,9 +92,10 @@ class EventRehearsalCheckpointVisitSheet extends ConsumerWidget {
                           ?.where((r) => r.attendeeId == attendeeId)
                           .firstOrNull;
                       if (row == null) {
-                        return CatchLegacyText(
+                        return CatchText(
                           context.l10n.eventAssistanceCheckpointVisitUnknown,
-                          variant: CatchLegacyTextVariant.supporting,
+                          variant: CatchTextVariant.bodySmall,
+                          tone: CatchTextTone.secondary,
                         );
                       }
                       final phase = form == null

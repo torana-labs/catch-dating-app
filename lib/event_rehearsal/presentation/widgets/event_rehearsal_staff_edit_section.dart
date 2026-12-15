@@ -92,9 +92,10 @@ class EventRehearsalStaffEditSection extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (form.phase == RehearsalStaffPhase.saved)
-            CatchLegacyText(
+            CatchText(
               l10n.hostEventRehearsalStaffSaved,
-              variant: CatchLegacyTextVariant.supporting,
+              variant: CatchTextVariant.bodySmall,
+              tone: CatchTextTone.secondary,
             )
           else ...[
             if (change != null && assignment is AssistanceAssignGroupDuty)
@@ -190,16 +191,18 @@ class EventRehearsalStaffEditSection extends ConsumerWidget {
             ],
             if (form.canRetry) ...[
               gapH12,
-              CatchLegacyText(
+              CatchText(
                 l10n.hostEventRehearsalStaffPending,
-                variant: CatchLegacyTextVariant.supporting,
+                variant: CatchTextVariant.bodySmall,
+                tone: CatchTextTone.secondary,
               ),
             ],
             if (!current && form.canReload) ...[
               gapH12,
-              CatchLegacyText(
+              CatchText(
                 l10n.hostEventRehearsalStaffReviewChanged,
-                variant: CatchLegacyTextVariant.supporting,
+                variant: CatchTextVariant.bodySmall,
+                tone: CatchTextTone.secondary,
               ),
             ],
           ],

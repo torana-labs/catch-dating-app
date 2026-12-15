@@ -78,9 +78,10 @@ class EventRehearsalVisitSheet extends ConsumerWidget {
                         .where((row) => row.scope == scope)
                         .firstOrNull;
                 if (row == null) {
-                  return CatchLegacyText(
+                  return CatchText(
                     context.l10n.eventAssistanceVisitChanged,
-                    variant: CatchLegacyTextVariant.supporting,
+                    variant: CatchTextVariant.bodySmall,
+                    tone: CatchTextTone.secondary,
                   );
                 }
                 final evidence =
