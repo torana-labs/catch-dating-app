@@ -7810,7 +7810,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     // Scrolls the map's title to the top so the tables fill the frame.
     drive: (tester) async {
       await tester.ensureVisible(find.text('Room map'));
-      await tester.pumpAndSettle();
+      await tester.pump();
     },
     builder: (context) {
       final pod = EventSuccessCompanionFixtures.microPodAssignment;
