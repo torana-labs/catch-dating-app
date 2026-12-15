@@ -1,4 +1,5 @@
 import 'package:catch_dating_app/contexts/connections/domain/swipe.dart';
+import 'package:catch_dating_app/contexts/profiles/domain/profile_insights.dart';
 import 'package:catch_dating_app/contexts/profiles/domain/profile_prompts.dart';
 import 'package:catch_dating_app/contexts/profiles/domain/profile_readiness.dart';
 import 'package:catch_dating_app/contexts/profiles/domain/user_profile.dart';
@@ -7,8 +8,6 @@ import 'package:catch_dating_app/swipes/shared/profile_surface/profile_view.dart
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_kernel/format_utils.dart';
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/widgets.dart';
 
 /// Maps [ProfileCardContent] (which already projects a `PublicProfile` into
 /// display content + insights) onto the section-based [ProfileView] the flagship
@@ -18,7 +17,7 @@ ProfileView profileViewFromCardContent(
   ProfileCardContent content, {
   required AppLocalizations l10n,
   required String name,
-  required int age,
+  required int? age,
   required RunningPreferences running,
   String? kicker,
   ActivityKind? kickerActivity,
@@ -30,7 +29,12 @@ ProfileView profileViewFromCardContent(
   final confidence = content.insights.confidenceSignals
       .map((signal) => signal.label)
       .toList();
+  // A shared relationship goal is never shown: no dating words on any
+  // surface.
   final reasons = content.insights.compatibilityReasons
+      .where(
+        (reason) => reason.kind != CompatibilityReasonKind.relationshipGoal,
+      )
       .map((reason) => reason.label)
       .toList();
   if (confidence.isNotEmpty || reasons.isNotEmpty) {
@@ -140,7 +144,7 @@ ProfileView profileViewFromCardContent(
   return ProfileView(
     name: name,
     age: age,
-    heroPhoto: hero == null ? null : _profileImageProvider(hero.url),
+    heroPhotoUrl: hero?.url.trim(),
     heroReaction: hero == null
         ? null
         : _target(
@@ -162,8 +166,8 @@ ProfileView profileViewFromCardContent(
 
 List<ProfileFact> _detailsFacts(ProfileCardContent content) {
   return [
-    if (content.relationshipGoal case final goal?)
-      ProfileFact(icon: CatchIcons.like, text: goal.label),
+    // The relationship goal stays on the profile but is never shown: no
+    // dating words on any surface.
     for (final fact in content.attributes)
       ProfileFact(icon: fact.icon, text: fact.text),
   ];
@@ -178,7 +182,7 @@ ProfilePhotoSectionData _photoSection(
       ? 'second profile photo'
       : 'profile photo $ordinal';
   return ProfilePhotoSectionData(
-    image: _profileImageProvider(photo.url),
+    imageUrl: photo.url.trim(),
     caption: photo.prompt?.displayPrompt,
     reaction: _target(
       'photo-$ordinal',
@@ -200,14 +204,6 @@ ProfileReactionTarget _target(
   label: label,
   preview: _truncatePreview(preview),
 );
-
-ImageProvider<Object> _profileImageProvider(String url) {
-  final trimmed = url.trim();
-  if (trimmed.startsWith('assets/')) {
-    return AssetImage(trimmed);
-  }
-  return NetworkImage(trimmed);
-}
 
 String _photoPreview(
   String name,

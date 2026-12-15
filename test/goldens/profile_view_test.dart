@@ -4,7 +4,6 @@ import 'package:catch_dating_app/swipes/shared/profile_surface/profile_body.dart
 import 'package:catch_dating_app/swipes/shared/profile_surface/profile_view.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_test_support/goldens/golden_pump.dart';
-import 'package:catch_test_support/repo_file.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -14,11 +13,12 @@ import '../ui_captures/fixtures/sales_demo_synthetic_fixtures.dart';
 /// Phase 2 flagship Profile — golden-iterated in isolation, rendered in the
 /// Catches register (reactable) so the per-section like/comment controls and
 /// every section type are part of the visual contract. The hero photo is a
-/// committed fixture (FileImage, offline-deterministic) warmed via `precache`.
+/// bundled fixture asset (offline-deterministic) warmed via `precache`.
 /// Profile identity/copy comes from the checked sales demo persona projection so
 /// captures, seed data, and this flagship golden share the same persona source.
 /// Regenerate: flutter test --update-goldens test/goldens/profile_view_test.dart
-final _heroImage = FileImage(repoFile('test/goldens/fixtures/portrait.jpg'));
+const _heroImageUrl = 'assets/fixtures/profile_portrait.jpg';
+const _heroImage = AssetImage(_heroImageUrl);
 final _persona = salesDemoSyntheticFixtures.publicProfile('nyc_maya_shah_001');
 
 void main() {
@@ -27,7 +27,7 @@ void main() {
       tester,
       'profile_redesign',
       size: const Size(440, 1820),
-      precache: <ImageProvider<Object>>[_heroImage],
+      precache: const <ImageProvider<Object>>[_heroImage],
       builder: (context) => ProfileBody(
         data: _profileViewFromPersona(_persona),
         onReact: (target, comment) {},
@@ -43,7 +43,7 @@ void main() {
       'profile_redesign_dense_long_content',
       size: const Size(440, 2440),
       textScale: 1.1,
-      precache: <ImageProvider<Object>>[_heroImage],
+      precache: const <ImageProvider<Object>>[_heroImage],
       builder: (context) => ProfileBody(
         data: _denseLongProfileView(),
         onReact: (target, comment) {},
@@ -79,7 +79,7 @@ ProfileView _profileViewFromPersona(PublicProfile profile) {
   return ProfileView(
     name: profile.name,
     age: profile.age,
-    heroPhoto: _heroImage,
+    heroPhotoUrl: _heroImageUrl,
     heroReaction: _target(
       'hero',
       SwipeReactionTargetType.heroPhoto,
@@ -134,7 +134,7 @@ ProfileView _profileViewFromPersona(PublicProfile profile) {
         ),
       ),
       ProfilePhotoSectionData(
-        image: _heroImage,
+        imageUrl: _heroImageUrl,
         caption: photoCaption,
         reaction: _target('photo-2', SwipeReactionTargetType.photo, 'Photo 2'),
       ),
@@ -162,7 +162,7 @@ ProfileView _denseLongProfileView() {
   return ProfileView(
     name: 'Ananya Rajagopalan-Merchant',
     age: 31,
-    heroPhoto: _heroImage,
+    heroPhotoUrl: _heroImageUrl,
     heroReaction: _target(
       'hero-dense',
       SwipeReactionTargetType.heroPhoto,
@@ -248,7 +248,7 @@ ProfileView _denseLongProfileView() {
         ),
       ),
       ProfilePhotoSectionData(
-        image: _heroImage,
+        imageUrl: _heroImageUrl,
         caption:
             'The one hill on the route that everyone complains about and secretly wants to repeat.',
         reaction: _target(
@@ -258,7 +258,7 @@ ProfileView _denseLongProfileView() {
         ),
       ),
       ProfilePhotoSectionData(
-        image: _heroImage,
+        imageUrl: _heroImageUrl,
         caption:
             'Post-run table evidence: medals, two extra coffees, and a route map covered in notes.',
         reaction: _target(
@@ -323,7 +323,7 @@ ProfileView _missingPhotoProfileView() {
         tags: <String>['Conversational pace', 'Park loops', 'Cafe finish'],
       ),
       const ProfilePhotoSectionData(
-        image: null,
+        imageUrl: null,
         caption:
             'Photo caption remains readable when the image fallback shows.',
       ),

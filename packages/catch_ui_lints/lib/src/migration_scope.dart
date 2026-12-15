@@ -56,6 +56,8 @@ const _newRootPatterns = <String>[
   r'lib/chats/presentation/inbox/',
   r'lib/swipes/presentation/filters_',
   r'lib/swipes/presentation/event_(?:recap|host_photo)',
+  r'lib/public_profile/',
+  r'lib/swipes/shared/profile_surface/',
   // Explore, except three old widgets kept until their replacements land:
   // the recommendation card and section (Home's Widgetbook page) and the
   // cover story poster (catch.cover_story, retired with the event card cover).

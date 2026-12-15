@@ -1,24 +1,19 @@
 // architecture: provider-free
-import 'package:catch_dating_app/contexts/events/parts/event_activity_visuals.dart';
-import 'package:catch_dating_app/contexts/events/parts/event_backdrop_image.dart';
 import 'package:catch_dating_app/swipes/shared/profile_surface/profile_reaction_action.dart';
 import 'package:catch_dating_app/swipes/shared/profile_surface/profile_view.dart';
-import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/theme/activity_palette.dart';
-import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 
-/// PHASE 2 — the flagship profile surface, in the locked editorial language:
-/// a person-polaroid hero on a graded photo, Archivo voice, IBM Plex Mono data,
-/// bodyL reading text, hairlines over boxes. Color = activity (the kicker +
-/// reaction affordances borrow the meeting activity's pigment).
+/// The one profile body: the Person view, the Cross Paths preview and the
+/// profile preview all render it.
 ///
-/// Pure presentation over a [ProfileView]; real data is mapped on via
-/// `profileViewFromCardContent`. When [onReact] is non-null (the Catches flow)
-/// every reactable section shows like + comment controls; in read-only modes
-/// (profile preview, public profile) it is null and the surface is calm.
+/// A polaroid hero, then each [ProfileSectionData] as a system section in the
+/// reading lane. Pure presentation over a [ProfileView]; real data is mapped
+/// on via `profileViewFromCardContent`. When [onReact] is non-null every
+/// reactable section shows like and comment controls; in read-only modes it
+/// is null and the body is calm.
 class ProfileBody extends StatelessWidget {
   const ProfileBody({
     super.key,
@@ -27,8 +22,6 @@ class ProfileBody extends StatelessWidget {
     this.scrollController,
     this.scrollPhysics,
     this.onLeadingOverscroll,
-    this.bottomPadding = CatchSpacing.s12,
-    this.includeTerminalPadding = false,
     this.reactionsEnabled = true,
     this.reactionsPending = false,
   });
@@ -37,89 +30,59 @@ class ProfileBody extends StatelessWidget {
 
   final ProfileView data;
 
-  /// Non-null only in Catches: enables per-section like + comment.
+  /// Non-null only where reacting is allowed: enables per-section like and
+  /// comment.
   final ProfileReactionCallback? onReact;
 
   final ScrollController? scrollController;
   final ScrollPhysics? scrollPhysics;
   final ValueChanged<double>? onLeadingOverscroll;
-  final double bottomPadding;
-  final bool includeTerminalPadding;
   final bool reactionsEnabled;
   final bool reactionsPending;
 
   @override
   Widget build(BuildContext context) {
-    final t = CatchTokens.of(context);
     final activity = data.kickerActivity == null
         ? null
         : ActivityPalette.resolve(context, data.kickerActivity!);
 
-    return CatchLegacySurface(
-      duration: Duration.zero,
-      radius: CatchRadius.none,
-      backgroundColor: t.bg,
-      child: NotificationListener<OverscrollNotification>(
-        onNotification: (notification) {
-          if (notification.depth == 0 &&
-              notification.overscroll < 0 &&
-              notification.metrics.pixels <=
-                  notification.metrics.minScrollExtent) {
-            onLeadingOverscroll?.call(notification.overscroll);
-          }
-          return false;
-        },
-        child: CustomScrollView(
-          key: scrollViewKey,
-          controller: scrollController,
-          physics: scrollPhysics,
-          slivers: [
-            SliverToBoxAdapter(
-              child: ProfileHeader(
-                data: data,
-                accent: activity?.accent,
-                onReact: onReact,
-                reactionsEnabled: reactionsEnabled,
-                reactionsPending: reactionsPending,
-              ),
+    return NotificationListener<OverscrollNotification>(
+      onNotification: (notification) {
+        if (notification.depth == 0 &&
+            notification.overscroll < 0 &&
+            notification.metrics.pixels <=
+                notification.metrics.minScrollExtent) {
+          onLeadingOverscroll?.call(notification.overscroll);
+        }
+        return false;
+      },
+      child: CatchPageBody.screen(
+        key: scrollViewKey,
+        lane: CatchPageBodySize.reading,
+        controller: scrollController,
+        physics: scrollPhysics,
+        children: [
+          ProfileHeader(
+            data: data,
+            accent: activity?.accent,
+            onReact: onReact,
+            reactionsEnabled: reactionsEnabled,
+            reactionsPending: reactionsPending,
+          ),
+          for (final section in data.sections)
+            ProfileSection(
+              section: section,
+              onReact: onReact,
+              reactionsEnabled: reactionsEnabled,
+              reactionsPending: reactionsPending,
             ),
-            SliverPadding(
-              padding: CatchInsets.pageBody.copyWith(
-                top: CatchSpacing.s7,
-                bottom: bottomPadding,
-              ),
-              sliver: SliverList.list(children: _body(context, activity)),
-            ),
-            if (includeTerminalPadding) const CatchScrollTerminalGap.sliver(),
-          ],
-        ),
+        ],
       ),
     );
   }
-
-  List<Widget> _body(BuildContext context, ActivityStyle? activity) {
-    final t = CatchTokens.of(context);
-    final blocks = <Widget>[];
-    for (var i = 0; i < data.sections.length; i++) {
-      if (i > 0) blocks.add(ProfileDivider(color: t.line));
-      blocks.add(
-        ProfileSection(
-          section: data.sections[i],
-          activity: activity,
-          onReact: onReact,
-          reactionsEnabled: reactionsEnabled,
-          reactionsPending: reactionsPending,
-        ),
-      );
-    }
-    return [
-      for (final block in blocks)
-        Padding(padding: CatchInsets.contentVertical, child: block),
-    ];
-  }
 }
 
-// ── Hero (person-polaroid surface) ────────────────────────────────────────────
+// ── Hero ──────────────────────────────────────────────────────────────────────
 
 class ProfileHeader extends StatelessWidget {
   const ProfileHeader({
@@ -140,93 +103,98 @@ class ProfileHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final reaction = data.heroReaction;
+    final age = data.age;
 
-    return Padding(
-      padding: CatchInsets.pageHorizontal.copyWith(top: CatchSpacing.s3),
-      child: CatchPolaroid(
-        media: ProfilePhoto(
-          image: data.heroPhoto,
-          activity: data.kickerActivity,
-        ),
-        mediaOverlay: onReact != null && reaction != null
-            ? Stack(
-                children: [
-                  Positioned(
-                    top: CatchSpacing.s3,
-                    right: CatchSpacing.s3,
-                    child: ProfileReactionAction(
-                      target: reaction,
-                      onReact: onReact!,
-                      style: ProfileReactionActionVariant.overlay,
-                      enabled: reactionsEnabled,
-                      isPending: reactionsPending,
-                    ),
-                  ),
-                ],
-              )
-            : null,
-        kicker: data.kicker,
-        accentColor: accent,
-        name: context.l10n.swipesCatchProfileViewTextNameAge(
-          name: data.name,
-          age: data.age,
-        ),
-        meta: data.metaLine,
+    return CatchPolaroid(
+      media: ProfilePhoto(url: data.heroPhotoUrl),
+      mediaOverlay: onReact != null && reaction != null
+          ? ProfileReactionOverlay(
+              child: ProfileReactionAction(
+                target: reaction,
+                onReact: onReact!,
+                style: ProfileReactionActionVariant.overlay,
+                enabled: reactionsEnabled,
+                isPending: reactionsPending,
+              ),
+            )
+          : null,
+      kicker: data.kicker,
+      accentColor: accent,
+      name: age == null
+          ? data.name
+          : context.l10n.swipesCatchProfileViewTextNameAge(
+              name: data.name,
+              age: age,
+            ),
+      meta: data.metaLine,
+    );
+  }
+}
+
+/// A profile photo, graded, or the system image fallback when there is none.
+class ProfilePhoto extends StatelessWidget {
+  const ProfilePhoto({super.key, required this.url, this.aspect});
+
+  /// A network URL or a bundled asset path.
+  final String? url;
+
+  /// Width over height; null fills the parent, as the polaroid hero does.
+  final double? aspect;
+
+  @override
+  Widget build(BuildContext context) {
+    final photo = url?.trim();
+    if (photo == null || photo.isEmpty) {
+      final fallback = CatchImageFallbackSurface(icon: CatchIcons.person);
+      return aspect == null
+          ? fallback
+          : AspectRatio(aspectRatio: aspect!, child: fallback);
+    }
+    return CatchGradedImage(
+      child: CatchNetworkImage(
+        photo,
+        aspect: aspect,
+        errorBuilder: (context, _, _) =>
+            CatchImageFallbackSurface(icon: CatchIcons.person),
       ),
     );
   }
 }
 
-/// Real photo (graded at display time) or the activity-art fallback when absent.
-class ProfilePhoto extends StatelessWidget {
-  const ProfilePhoto({super.key, required this.image, this.activity});
+/// Places a reaction control in the top end corner of a photo.
+class ProfileReactionOverlay extends StatelessWidget {
+  const ProfileReactionOverlay({super.key, required this.child});
 
-  final ImageProvider<Object>? image;
-  final ActivityKind? activity;
+  final Widget child;
 
   @override
   Widget build(BuildContext context) {
-    final photo = image;
-    if (photo == null) {
-      return EventBackdropImage(
-        visual: eventActivityVisual(
-          activity ?? ActivityKind.openActivity,
-          context: context,
-        ),
-        dense: true,
-        iconSize: CatchLayout.profileFallbackArtworkIconSize,
-        iconOpacity: CatchOpacity.profileFallbackArtworkIcon,
-        patternOpacity: CatchOpacity.profileFallbackArtworkPattern,
-      );
-    }
-    return CatchGradedImage(
-      // ignore: catch_ui_lints/catch_no_raw_surface_shell -- D18 drawing debt until this moves onto a library component (CAT-227)
-      child: Image(image: photo, fit: BoxFit.cover),
+    return Align(
+      alignment: AlignmentDirectional.topEnd,
+      child: Padding(padding: CatchInsets.contentDense, child: child),
     );
   }
 }
 
-// ── Section dispatch (content + optional reaction controls) ───────────────────
+// ── Sections ──────────────────────────────────────────────────────────────────
 
 class ProfileSection extends StatelessWidget {
   const ProfileSection({
     super.key,
     required this.section,
-    this.activity,
     this.onReact,
     this.reactionsEnabled = true,
     this.reactionsPending = false,
   });
 
   final ProfileSectionData section;
-  final ActivityStyle? activity;
   final ProfileReactionCallback? onReact;
   final bool reactionsEnabled;
   final bool reactionsPending;
 
   @override
   Widget build(BuildContext context) {
-    // Photo sections embed their own overlay reaction control over the image.
+    // A photo carries its reaction control over the image.
     if (section case final ProfilePhotoSectionData photo) {
       return ProfilePhotoSection(
         section: photo,
@@ -236,177 +204,113 @@ class ProfileSection extends StatelessWidget {
       );
     }
 
-    final content = switch (section) {
-      ProfileCompatibilitySectionData s => ProfileCompatibilitySection(
-        section: s,
-        activity: activity,
-      ),
-      ProfilePromptSectionData s => ProfilePromptSection(section: s),
-      ProfileRunningSectionData s => ProfileRunningSection(
-        section: s,
-        activity: activity,
-      ),
-      ProfileFactsSectionData s => ProfileFactsSection(section: s),
-      ProfilePhotoSectionData() => const SizedBox.shrink(),
-    };
-
     final reaction = section.reaction;
-    if (onReact == null || reaction == null) return content;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        content,
-        gapH3,
-        Align(
-          alignment: Alignment.centerLeft,
-          child: ProfileReactionAction(
+    final reactionRow = onReact == null || reaction == null
+        ? null
+        : ProfileReactionAction(
             target: reaction,
             onReact: onReact!,
             enabled: reactionsEnabled,
             isPending: reactionsPending,
-          ),
-        ),
-      ],
-    );
+          );
+
+    return switch (section) {
+      ProfileCompatibilitySectionData s => ProfileCompatibilitySection(
+        section: s,
+        reaction: reactionRow,
+      ),
+      ProfilePromptSectionData s => ProfilePromptSection(
+        section: s,
+        reaction: reactionRow,
+      ),
+      ProfileRunningSectionData s => ProfileRunningSection(
+        section: s,
+        reaction: reactionRow,
+      ),
+      ProfileFactsSectionData s => ProfileFactsSection(
+        section: s,
+        reaction: reactionRow,
+      ),
+      ProfilePhotoSectionData() => const SizedBox.shrink(),
+    };
   }
 }
 
-class ProfileKickerText extends StatelessWidget {
-  const ProfileKickerText(this.label, {super.key, this.color});
-
-  final String label;
-  final Color? color;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = CatchTokens.of(context);
-    return CatchKickerText(
-      label: label.toUpperCase(),
-      color: color ?? t.ink3,
-      maxLines: null,
-    );
-  }
-}
-
-// ── Compatibility ("Why you might click") ─────────────────────────────────────
-
+/// "Why you might click": the reasons, then the confidence signals as tags.
 class ProfileCompatibilitySection extends StatelessWidget {
   const ProfileCompatibilitySection({
     super.key,
     required this.section,
-    this.activity,
+    this.reaction,
   });
 
   final ProfileCompatibilitySectionData section;
-  final ActivityStyle? activity;
+  final Widget? reaction;
 
   @override
   Widget build(BuildContext context) {
-    final t = CatchTokens.of(context);
-    final markColor = activity?.accent ?? t.ink;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    return CatchSection(
+      title: section.title,
+      dividers: CatchSectionPlacement.none,
       children: [
-        ProfileKickerText(section.title),
-        gapH10,
-        for (final (index, reason) in section.reasons.indexed) ...[
-          if (index > 0) ProfileDivider(color: t.line),
-          Padding(
-            padding: EdgeInsets.only(
-              top: index > 0 ? CatchSpacing.s3 : 0,
-              bottom: index == section.reasons.length - 1 ? 0 : CatchSpacing.s3,
-            ),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.only(top: CatchSpacing.s1),
-                  child: CatchLegacySurface(
-                    backgroundColor: markColor,
-                    // ignore: catch_ui_lints/catch_no_raw_surface_shell -- D18 drawing debt until this moves onto a library component (CAT-227)
-                    borderRadius: BorderRadius.circular(CatchRadius.pill),
-                    duration: Duration.zero,
-                    child: const SizedBox.square(
-                      dimension: CatchSpacing.micro6,
-                    ),
-                  ),
-                ),
-                gapW12,
-                Expanded(
-                  child: CatchLegacyText(
-                    reason,
-                    variant: CatchLegacyTextVariant.sectionTitle,
-                    color: t.ink,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-        if (section.confidence.isNotEmpty) ...[
-          gapH10,
-          Wrap(
-            spacing: CatchSpacing.s2,
-            runSpacing: CatchSpacing.s2,
+        CatchStack(
+          gap: CatchStackGap.g8,
+          children: [
+            for (final reason in section.reasons)
+              CatchText(reason, variant: CatchTextVariant.bodyLead),
+          ],
+        ),
+        if (section.confidence.isNotEmpty)
+          ProfileTagWrap(
             children: [
               for (final signal in section.confidence)
                 CatchChip.tag(label: signal),
             ],
           ),
-        ],
+        ?reaction,
       ],
     );
   }
 }
 
-// ── Prompt (mono question + Archivo answer) ───────────────────────────────────
-
+/// A prompt: the question as the title, the answer as lead text.
 class ProfilePromptSection extends StatelessWidget {
-  const ProfilePromptSection({super.key, required this.section});
+  const ProfilePromptSection({super.key, required this.section, this.reaction});
 
   final ProfilePromptSectionData section;
+  final Widget? reaction;
 
   @override
   Widget build(BuildContext context) {
-    final t = CatchTokens.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    return CatchSection(
+      title: section.question,
+      dividers: CatchSectionPlacement.none,
       children: [
-        ProfileKickerText(section.question),
-        gapH8,
-        CatchLegacyText(
-          section.answer,
-          variant: CatchLegacyTextVariant.sectionTitle,
-          color: t.ink,
-        ),
+        CatchText(section.answer, variant: CatchTextVariant.bodyLead),
+        ?reaction,
       ],
     );
   }
 }
 
-// ── Running identity ──────────────────────────────────────────────────────────
-
+/// Running: pace and distance, then when and why, then tags.
 class ProfileRunningSection extends StatelessWidget {
   const ProfileRunningSection({
     super.key,
     required this.section,
-    this.activity,
+    this.reaction,
   });
 
   final ProfileRunningSectionData section;
-  final ActivityStyle? activity;
+  final Widget? reaction;
 
   @override
   Widget build(BuildContext context) {
-    final t = CatchTokens.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    final notes = [...section.reasons, ...section.times];
+    return CatchSection(
+      title: context.l10n.swipesCatchProfileViewVisiblecopyRunningRhythm,
+      dividers: CatchSectionPlacement.none,
       children: [
-        ProfileKickerText(
-          context.l10n.swipesCatchProfileViewVisiblecopyRunningRhythm,
-          color: activity?.accent,
-        ),
-        gapH10,
         CatchMetricSection(
           items: [
             CatchMetricValue(
@@ -419,81 +323,45 @@ class ProfileRunningSection extends StatelessWidget {
             ),
           ],
         ),
-        if (section.reasons.isNotEmpty || section.times.isNotEmpty) ...[
-          gapH10,
-          CatchLegacyText(
-            [...section.reasons, ...section.times].join('  ·  '),
-            variant: CatchLegacyTextVariant.supporting,
-            color: t.ink2,
+        if (notes.isNotEmpty)
+          CatchText(
+            notes.join(' · '),
+            variant: CatchTextVariant.bodySmall,
+            tone: CatchTextTone.secondary,
           ),
-        ],
-        if (section.tags.isNotEmpty) ...[
-          gapH10,
-          Wrap(
-            spacing: CatchSpacing.s2,
-            runSpacing: CatchSpacing.s2,
+        if (section.tags.isNotEmpty)
+          ProfileTagWrap(
             children: [
-              for (final tag in section.tags)
-                CatchChip.tag(
-                  label: tag,
-                  tintColor: activity?.soft,
-                  inkColor: activity?.deep,
-                ),
+              for (final tag in section.tags) CatchChip.tag(label: tag),
             ],
           ),
-        ],
+        ?reaction,
       ],
     );
   }
 }
 
-// ── Facts (details / lifestyle: icon + text rows) ─────────────────────────────
-
+/// Details and lifestyle: one row per fact.
 class ProfileFactsSection extends StatelessWidget {
-  const ProfileFactsSection({super.key, required this.section});
+  const ProfileFactsSection({super.key, required this.section, this.reaction});
 
   final ProfileFactsSectionData section;
+  final Widget? reaction;
 
   @override
   Widget build(BuildContext context) {
-    final t = CatchTokens.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    return CatchSection(
+      title: section.title,
       children: [
-        ProfileKickerText(section.title),
-        gapH10,
         for (final fact in section.facts)
-          Padding(
-            padding: const EdgeInsets.only(bottom: CatchSpacing.s2),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.only(top: CatchSpacing.micro2),
-                  child: Icon(
-                    fact.icon,
-                    size: CatchIconSize.control,
-                    color: t.ink3,
-                  ),
-                ),
-                gapW12,
-                Expanded(
-                  child: CatchLegacyText(
-                    fact.text,
-                    variant: CatchLegacyTextVariant.bodyL,
-                    color: t.ink,
-                  ),
-                ),
-              ],
-            ),
-          ),
+          CatchIndexRow(title: fact.text, icon: fact.icon, onTap: null),
+        ?reaction,
       ],
     );
   }
 }
 
-// ── Standalone photo (graded) + overlay reaction control ──────────────────────
-
+/// A standalone photo with its prompt caption underneath.
 class ProfilePhotoSection extends StatelessWidget {
   const ProfilePhotoSection({
     super.key,
@@ -511,80 +379,54 @@ class ProfilePhotoSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final reaction = section.reaction;
-    return CatchLegacySurface(
-      duration: Duration.zero,
-      tone: CatchSurfaceTone.transparent,
-      clipBehavior: Clip.antiAlias,
-      child: AspectRatio(
-        aspectRatio: CatchAspectRatio.portrait4x5,
-        child: Stack(
-          fit: StackFit.expand,
+    final caption = section.caption?.trim();
+    return CatchStack(
+      gap: CatchStackGap.g8,
+      children: [
+        Stack(
           children: [
-            ProfilePhoto(image: section.image),
-            if (section.caption != null && section.caption!.trim().isNotEmpty)
-              Positioned(
-                left: CatchSpacing.s4,
-                right: CatchSpacing.s4,
-                bottom: CatchSpacing.s4,
-                child: ProfileCaptionText(text: section.caption!),
-              ),
+            ProfilePhoto(
+              url: section.imageUrl,
+              aspect: CatchAspectRatio.portrait4x5,
+            ),
             if (onReact != null && reaction != null)
-              Positioned(
-                top: CatchSpacing.s3,
-                right: CatchSpacing.s3,
-                child: ProfileReactionAction(
-                  target: reaction,
-                  onReact: onReact!,
-                  style: ProfileReactionActionVariant.overlay,
-                  enabled: reactionsEnabled,
-                  isPending: reactionsPending,
+              Positioned.fill(
+                child: ProfileReactionOverlay(
+                  child: ProfileReactionAction(
+                    target: reaction,
+                    onReact: onReact!,
+                    style: ProfileReactionActionVariant.overlay,
+                    enabled: reactionsEnabled,
+                    isPending: reactionsPending,
+                  ),
                 ),
               ),
           ],
         ),
-      ),
+        if (caption != null && caption.isNotEmpty)
+          CatchText(
+            caption,
+            variant: CatchTextVariant.bodySmall,
+            tone: CatchTextTone.secondary,
+          ),
+      ],
     );
   }
 }
 
-class ProfileCaptionText extends StatelessWidget {
-  const ProfileCaptionText({super.key, required this.text});
+/// Tags that wrap onto as many lines as they need.
+class ProfileTagWrap extends StatelessWidget {
+  const ProfileTagWrap({super.key, required this.children});
 
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    final dark = CatchTokens.editorialDark;
-    return CatchLegacySurface(
-      padding: CatchInsets.compactControlContent,
-      radius: CatchRadius.sm,
-      backgroundColor: dark.darkScrimFill,
-      child: CatchLegacyText(
-        text,
-        variant: CatchLegacyTextVariant.bodyM,
-        color: dark.ink,
-      ),
-    );
-  }
-}
-
-// ── Shared bits ───────────────────────────────────────────────────────────────
-
-class ProfileDivider extends StatelessWidget {
-  const ProfileDivider({super.key, required this.color});
-
-  final Color color;
+  final List<Widget> children;
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      height: CatchStroke.hairline,
-      child: CatchLegacySurface(
-        duration: Duration.zero,
-        radius: CatchRadius.none,
-        backgroundColor: color,
-        child: const SizedBox.shrink(),
-      ),
+    return CatchStack(
+      direction: CatchStackDirection.row,
+      gap: CatchStackGap.g8,
+      wrap: true,
+      children: children,
     );
   }
 }

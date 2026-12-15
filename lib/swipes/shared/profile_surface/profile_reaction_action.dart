@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:catch_dating_app/contexts/connections/domain/swipe.dart';
-import 'package:catch_dating_app/swipes/shared/profile_surface/profile_card_style.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
@@ -62,18 +61,18 @@ class ProfileReactionAction extends StatelessWidget {
       ),
     ];
 
-    return axis == Axis.horizontal
-        ? Row(mainAxisSize: MainAxisSize.min, children: _withSpacing(children))
-        : Column(
-            mainAxisSize: MainAxisSize.min,
-            children: _withSpacing(children),
-          );
-  }
-
-  List<Widget> _withSpacing(List<Widget> children) {
-    if (children.length < 2) return children;
-    final gap = axis == Axis.horizontal ? gapW8 : gapH8;
-    return [children.first, gap, ...children.skip(1)];
+    return CatchStack(
+      direction: axis == Axis.horizontal
+          ? CatchStackDirection.row
+          : CatchStackDirection.column,
+      gap: CatchStackGap.g8,
+      align: CatchStackAlign.start,
+      // Over a photo the controls sit in the top end corner.
+      justify: style == ProfileReactionActionVariant.overlay
+          ? CatchStackJustify.end
+          : null,
+      children: children,
+    );
   }
 
   Future<void> _commentThenReact(BuildContext context) async {
@@ -142,8 +141,6 @@ class _ProfileReactionCommentSheetState
 
   @override
   Widget build(BuildContext context) {
-    final t = CatchTokens.of(context);
-
     return CatchSheet(
       title: context.l10n.swipesProfileReactionControlsTitleStartWithLabel(
         label: widget.target.label,
@@ -161,7 +158,7 @@ class _ProfileReactionCommentSheetState
           const Spacer(),
           CatchButton(
             label: context.l10n.swipesProfileReactionControlsLabelSendLike,
-            leading: Icon(CatchIcons.like, size: CatchIconSize.md),
+            leading: CatchIcon(CatchIcons.like, size: CatchIconSize.md),
             onPressed: _canSend ? _submit : null,
             size: CatchButtonSize.md,
           ),
@@ -171,42 +168,39 @@ class _ProfileReactionCommentSheetState
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          CatchLegacySurface(
-            radius: CatchRadius.md,
-            backgroundColor: t.raised,
-            borderRole: CatchBorderRole.separator,
-            padding: CatchInsets.contentDense,
-            child: CatchLegacyText(
-              widget.target.preview,
-              variant: CatchLegacyTextVariant.bodyLead,
-              color: t.ink2,
-              maxLines: 3,
-            ),
+          CatchText(
+            widget.target.preview,
+            variant: CatchTextVariant.bodyLead,
+            tone: CatchTextTone.secondary,
+            maxLines: 3,
           ),
           gapH14,
-          CatchField.input(
-            copy: catchFieldCopy(context.l10n),
-            title: context.l10n.swipesProfileReactionControlsTitleComment,
-            contract: CatchContractConstraints
-                .createProfileDecisionClientWriteDataComment,
-            labelMode: CatchFieldLabelTextMode.hidden,
-            controller: _controller,
-            placeholder: context
-                .l10n
-                .swipesProfileReactionControlsPlaceholderWriteSomethingSpecific,
-            helperText: context.l10n
-                .swipesProfileReactionControlsHelpertextLengthMaxswipereactioncommentlengthCharacters(
-                  length: _comment.length,
-                  maxSwipeReactionCommentLength: maxSwipeReactionCommentLength,
-                ),
-            maxLines: 4,
-            minLines: 3,
-            autofocus: true,
-            textCapitalization: TextCapitalization.sentences,
-            textInputAction: TextInputAction.newline,
-            inputFormatters: [
-              LengthLimitingTextInputFormatter(maxSwipeReactionCommentLength),
-            ],
+          CatchFieldLanes.single(
+            child: CatchField.input(
+              copy: catchFieldCopy(context.l10n),
+              title: context.l10n.swipesProfileReactionControlsTitleComment,
+              contract: CatchContractConstraints
+                  .createProfileDecisionClientWriteDataComment,
+              labelMode: CatchFieldLabelTextMode.hidden,
+              controller: _controller,
+              placeholder: context
+                  .l10n
+                  .swipesProfileReactionControlsPlaceholderWriteSomethingSpecific,
+              helperText: context.l10n
+                  .swipesProfileReactionControlsHelpertextLengthMaxswipereactioncommentlengthCharacters(
+                    length: _comment.length,
+                    maxSwipeReactionCommentLength:
+                        maxSwipeReactionCommentLength,
+                  ),
+              maxLines: 4,
+              minLines: 3,
+              autofocus: true,
+              textCapitalization: TextCapitalization.sentences,
+              textInputAction: TextInputAction.newline,
+              inputFormatters: [
+                LengthLimitingTextInputFormatter(maxSwipeReactionCommentLength),
+              ],
+            ),
           ),
         ],
       ),
@@ -232,50 +226,17 @@ class ProfileReactionButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final palette = ProfileCardPalette.of(context);
-    final isOverlay = style == ProfileReactionActionVariant.overlay;
-    final background = isOverlay
-        ? CatchTokens.editorialWhite.withValues(
-            alpha: CatchOpacity.reactionOverlayFill,
-          )
-        : palette.chipFill;
-    final foreground = isOverlay ? palette.accent : palette.textSecondary;
-    final border = isOverlay
-        ? CatchTokens.editorialWhite.withValues(
-            alpha: CatchOpacity.reactionOverlayBorder,
-          )
-        : palette.chipBorder;
     final isEnabled = onPressed != null && !isPending;
-
-    return Semantics(
-      label: tooltip,
-      button: true,
-      enabled: isEnabled,
-      child: Tooltip(
-        message: tooltip,
-        child: AnimatedOpacity(
-          opacity: isEnabled || isPending ? 1 : CatchOpacity.disabledControl,
-          duration: const Duration(milliseconds: 120),
-          child: CatchIconAction(
-            onPressed: isEnabled ? onPressed : null,
-            backgroundColor: background,
-            borderColor: border,
-            child: isPending
-                ? SizedBox.square(
-                    dimension: CatchLayout.reactionControlIconSize,
-                    child: CircularProgressIndicator(
-                      strokeWidth: CatchStroke.progressIndicator,
-                      valueColor: AlwaysStoppedAnimation<Color>(foreground),
-                    ),
-                  )
-                : Icon(
-                    icon,
-                    color: foreground,
-                    size: CatchLayout.reactionControlIconSize,
-                  ),
-          ),
-        ),
-      ),
+    return CatchIconAction.icon(
+      icon: icon,
+      tooltip: tooltip,
+      variant: style == ProfileReactionActionVariant.overlay
+          ? CatchIconActionVariant.float
+          : CatchIconActionVariant.bordered,
+      status: isEnabled
+          ? CatchIconActionStatus.enabled
+          : CatchIconActionStatus.disabled,
+      onPressed: isEnabled ? onPressed : null,
     );
   }
 }

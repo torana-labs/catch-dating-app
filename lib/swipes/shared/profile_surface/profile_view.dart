@@ -8,7 +8,7 @@ import 'package:flutter/widgets.dart';
 /// `PublicProfile`. The real data is mapped on at integration time via
 /// `profileViewFromCardContent` (see `profile_view_mapper.dart`).
 ///
-/// A profile is a dark "wow" hero plus an ordered list of [ProfileSectionData]s.
+/// A profile is a photo hero plus an ordered list of [ProfileSectionData]s.
 /// Every section that the Catches flow lets you react to carries a
 /// [ProfileReactionTarget]; in read-only modes (preview / public profile) the
 /// surface is handed a null `onReact` and the reaction affordances disappear.
@@ -16,8 +16,8 @@ import 'package:flutter/widgets.dart';
 class ProfileView {
   const ProfileView({
     required this.name,
-    required this.age,
-    this.heroPhoto,
+    this.age,
+    this.heroPhotoUrl,
     this.heroReaction,
     this.kicker,
     this.kickerActivity,
@@ -26,10 +26,13 @@ class ProfileView {
   });
 
   final String name;
-  final int age;
 
-  /// Hero image; null renders the on-brand activity-art fallback.
-  final ImageProvider<Object>? heroPhoto;
+  /// Null when the viewer is not shown this person's age.
+  final int? age;
+
+  /// Hero image, a network URL or a bundled asset path; null renders the
+  /// system image fallback.
+  final String? heroPhotoUrl;
 
   /// Reaction target for the hero photo (Catches only).
   final ProfileReactionTarget? heroReaction;
@@ -70,7 +73,7 @@ class ProfileCompatibilitySectionData extends ProfileSectionData {
   final List<String> confidence;
 }
 
-/// A prompt: tracked-mono question + Archivo answer.
+/// A prompt: the question as the section title, the answer as lead text.
 class ProfilePromptSectionData extends ProfileSectionData {
   const ProfilePromptSectionData({
     required this.question,
@@ -100,15 +103,16 @@ class ProfileRunningSectionData extends ProfileSectionData {
   final List<String> tags;
 }
 
-/// A standalone profile photo (graded), optionally with its photo prompt caption.
+/// A standalone profile photo, optionally with its photo prompt caption.
 class ProfilePhotoSectionData extends ProfileSectionData {
   const ProfilePhotoSectionData({
-    required this.image,
+    required this.imageUrl,
     this.caption,
     super.reaction,
   });
 
-  final ImageProvider<Object>? image;
+  /// A network URL or a bundled asset path.
+  final String? imageUrl;
   final String? caption;
 }
 

@@ -85,7 +85,7 @@ Widget catchPersonPolaroidStates(BuildContext context) {
       WidgetbookPageStateCard(
         label: 'profile identity',
         child: CatchPolaroid(
-          media: ProfilePhoto(image: data.heroPhoto),
+          media: ProfilePhoto(url: data.heroPhotoUrl),
           kicker: data.kicker,
           name: '${data.name}, ${data.age}',
           meta: data.metaLine,
@@ -110,14 +110,14 @@ Widget profilePhotoStates(BuildContext context) {
         label: 'graded photo',
         child: WidgetbookCatchesSectionFrame(
           height: WidgetbookPreviewLayout.defaultPhonePreviewHeight,
-          child: ProfilePhoto(image: data.heroPhoto),
+          child: ProfilePhoto(url: data.heroPhotoUrl),
         ),
       ),
       WidgetbookPageStateCard(
-        label: 'activity fallback',
+        label: 'fallback',
         child: WidgetbookCatchesSectionFrame(
           height: WidgetbookPreviewLayout.defaultPhonePreviewHeight,
-          child: ProfilePhoto(image: null, activity: data.kickerActivity),
+          child: const ProfilePhoto(url: null),
         ),
       ),
     ],
@@ -151,34 +151,6 @@ Widget profilePhotoBlockStates(BuildContext context) {
           child: ProfilePhotoSection(
             section: section,
             onReact: widgetbookCatchesNoopReaction,
-          ),
-        ),
-      ),
-    ],
-  );
-}
-
-@widgetbook.UseCase(
-  name: 'Photo caption states',
-  type: ProfileCaptionText,
-  path: '[P1 product surfaces]/Catches/Sections',
-)
-Widget photoCaptionStates(BuildContext context) {
-  return const WidgetbookPageCatalogFrame(
-    title: 'ProfileCaptionText',
-    contractId: 'screen.catches.profile.photo_caption',
-    children: [
-      WidgetbookPageStateCard(
-        label: 'overlay copy',
-        child: WidgetbookCatchesDeckChromeFrame(
-          child: Align(
-            alignment: Alignment.bottomLeft,
-            child: Padding(
-              padding: CatchInsets.content,
-              child: ProfileCaptionText(
-                text: 'Post-run coffee is non-negotiable.',
-              ),
-            ),
           ),
         ),
       ),

@@ -106,9 +106,9 @@ void main() {
 
       final details = view.sections[5] as ProfileFactsSectionData;
       expect(details.title, 'Details');
-      expect(details.reaction?.preview, contains('Something casual'));
+      // The relationship goal stays on the profile but is never shown.
+      expect(details.reaction?.preview, isNot(contains('Something casual')));
       expect(details.facts.map((fact) => fact.text), [
-        'Something casual',
         'Designer at Catch',
         '170 cm',
       ]);
