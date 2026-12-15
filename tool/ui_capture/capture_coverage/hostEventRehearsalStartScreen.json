@@ -1,6 +1,9 @@
 {
   "routeId": "hostEventRehearsalStartScreen",
-  "status": "planned",
+  "status": "captured",
   "priority": "P1",
-  "reason": "The authenticated rehearsal setup route is implemented with deterministic widget tests; routed sample-event, existing-event, validation, loading, error, accessibility, and theme captures remain planned until an authenticated organizer fixture is admitted to the canonical capture catalog."
+  "captureIds": [
+    "host_event_rehearsal_start"
+  ],
+  "reason": "The rehearsal setup route has a deterministic authenticated capture: the start screen on the organiser's defaults, with the default scenario and no linked event. Theme pairs are emitted by the capture harness; sample-event, existing-event, validation, loading, error and accessibility captures remain planned variants."
 }

@@ -40,6 +40,7 @@ import 'package:catch_dating_app/contexts/insights/domain/host_attention_item.da
 import 'package:catch_dating_app/contexts/live/data/event_rehearsal_repository.dart';
 import 'package:catch_dating_app/contexts/live/data/event_success_repository.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_rehearsal.dart';
+import 'package:catch_dating_app/contexts/live/domain/event_rehearsal_configuration.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_success_assignment.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_success_layout.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_success_plan.dart';
@@ -48,11 +49,14 @@ import 'package:catch_dating_app/contexts/live/domain/event_success_wingman_requ
 import 'package:catch_dating_app/contexts/organizers/data/organizers_repository.dart';
 import 'package:catch_dating_app/contexts/organizers/domain/host_profile.dart';
 import 'package:catch_dating_app/contexts/organizers/domain/organizer.dart';
+import 'package:catch_dating_app/contexts/organizers/domain/organizer_host_defaults.dart';
 import 'package:catch_dating_app/contexts/profiles/data/public_profile_repository.dart';
 import 'package:catch_dating_app/contexts/profiles/data/user_profile_repository.dart';
 import 'package:catch_dating_app/contexts/profiles/domain/public_profile.dart';
 import 'package:catch_dating_app/contexts/reviews/data/reviews_repository.dart';
 import 'package:catch_dating_app/contexts/reviews/domain/review.dart';
+import 'package:catch_dating_app/event_rehearsal/presentation/event_rehearsal_entry_view_model.dart';
+import 'package:catch_dating_app/event_rehearsal/presentation/host_event_rehearsal_start_screen.dart';
 import 'package:catch_dating_app/events/shared/attendance_sheet_view_model.dart';
 import 'package:catch_dating_app/hosts/create/create_basics_screen.dart';
 import 'package:catch_dating_app/hosts/create/create_editor_screen.dart';
@@ -4216,6 +4220,25 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
       enableNetworkTiles: false,
       now: () => _captureNow,
     ),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_event_rehearsal_start',
+    routeIds: const <String>['hostEventRehearsalStartScreen'],
+    device: CaptureDevice.iphone17Pro,
+    disableAnimations: true,
+    providerOverrides: [
+      eventRehearsalEntryProvider('capture-club', null).overrideWith(
+        (ref) async => EventRehearsalEntryData(
+          organizerDefaults: const OrganizerHostDefaults(),
+          events: const [],
+          initialConfiguration: EventRehearsalConfiguration.defaults(
+            organizerDefaults: const OrganizerHostDefaults(),
+          ),
+        ),
+      ),
+    ],
+    builder: (context) =>
+        const HostEventRehearsalStartScreen(organizerId: 'capture-club'),
   ),
   ScreenCaptureEntry(
     id: 'host_event_rehearsal_practice_console',
