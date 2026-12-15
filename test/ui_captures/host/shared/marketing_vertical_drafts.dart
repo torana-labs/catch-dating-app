@@ -9,11 +9,10 @@ import 'package:catch_dating_app/contexts/events/data/event_repository.dart';
 import 'package:catch_dating_app/contexts/events/domain/event.dart';
 import 'package:catch_dating_app/hosts/create/create_screen.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
+import 'package:catch_test_support/ui_captures/fixtures/sales_demo_synthetic_fixtures.dart';
+import 'package:catch_test_support/ui_captures/shared/capture_fixtures.dart';
+import 'package:catch_test_support/ui_captures/shared/marketing_host_organizer.dart';
 import 'package:flutter/widgets.dart';
-
-import '../../catalog/shared/capture_fixtures.dart';
-import '../../catalog/shared/marketing_host_organizer.dart';
-import '../../fixtures/sales_demo_synthetic_fixtures.dart';
 
 /// One vertical's first event, as the host types it on the first step.
 typedef MarketingVerticalDraft = ({

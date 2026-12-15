@@ -1,3 +1,4 @@
+// size-exemption: synthetic sales-demo data moved unchanged from test/ui_captures; split before it grows further.
 import 'dart:convert';
 
 import 'package:catch_dating_app/contexts/bookings/domain/event_participation.dart';
@@ -17,7 +18,7 @@ import 'package:catch_test_support/organizers_test_helpers.dart'
     as organizer_test;
 import 'package:catch_test_support/repo_file.dart';
 
-import 'demo_world.dart';
+import 'package:catch_test_support/ui_captures/fixtures/demo_world.dart';
 
 final salesDemoSyntheticFixtures = SalesDemoSyntheticFixtures.load();
 final salesDemoHostScenario = SalesDemoHostScenarioFixture.load();

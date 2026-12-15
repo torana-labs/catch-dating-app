@@ -17,7 +17,7 @@ const signature = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
 // below. The exporter checks that the index maps each id to that file.
 // The runner and test config are the capture's catalog half's (harnessFor).
 const sharedHarnessRoots = [
-  'test/ui_captures/catalog/screen_capture_entry.dart',
+  'packages/catch_test_support/lib/ui_captures/screen_capture_entry.dart',
   'tool/marketing/frame_device_capture.dart',
   'tool/marketing/export_app_screenshots.mjs',
   'tool/marketing/lib/capture_provenance.mjs',

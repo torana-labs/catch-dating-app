@@ -272,7 +272,7 @@ test("unframed devices render as plain screens: the Dart framer passes them thro
   assert.deepEqual(passThrough, {"generic-phone": framedSize("generic-phone"), "generic-tablet": framedSize("generic-tablet"),
     "desktop-browser": framedSize("desktop-browser")});
   // The Flutter render uses the same screens.
-  const flutterDevices = fs.readFileSync(fromRepo("test/ui_captures/support/capture_device.dart"), "utf8");
+  const flutterDevices = fs.readFileSync(fromRepo("packages/catch_test_support/lib/ui_captures/support/capture_device.dart"), "utf8");
   assert.match(flutterDevices, /id: 'generic-tablet',\s*size: Size\(1194, 834\)/u);
   assert.match(flutterDevices, /id: 'desktop-browser',\s*size: Size\(1440, 900\)/u);
   // A desktop web capture is a desktop window at 2x, never the iPhone descriptor.
@@ -297,6 +297,6 @@ test("a fragment-phone capture is a cut-out of the generic phone's screen, sized
   assert.equal(deviceFrameSpec("fragment-phone").cutFrom, "screen");
   assert.equal("cutFrom" in deviceFrameSpec("generic-phone"), false);
   // The Flutter render lays out the same screen.
-  const flutterDevices = fs.readFileSync(fromRepo("test/ui_captures/support/capture_device.dart"), "utf8");
+  const flutterDevices = fs.readFileSync(fromRepo("packages/catch_test_support/lib/ui_captures/support/capture_device.dart"), "utf8");
   assert.match(flutterDevices, /id: 'fragment-phone',\s*size: Size\(402, 874\),\s*safeArea: EdgeInsets\.only\(top: 62, bottom: 34\)/u);
 });

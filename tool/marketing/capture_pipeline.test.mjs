@@ -113,7 +113,7 @@ final ${variable(entry.id)} = ScreenCaptureEntry(id: '${entry.id}', routeIds: co
 final marketingScreenCaptures = <String, ScreenCaptureEntry Function()>{
 ${entries.map(entry => `  '${entry.id}': () => ${variable(entry.id)},\n`).join('')}};
 ${index}`);
-  write('test/ui_captures/catalog/screen_capture_entry.dart', 'class ScreenCaptureEntry {}\n');
+  write('packages/catch_test_support/lib/ui_captures/screen_capture_entry.dart', 'class ScreenCaptureEntry {}\n');
 }
 
 const sync = 'tool/marketing/sync_website_media.mjs';

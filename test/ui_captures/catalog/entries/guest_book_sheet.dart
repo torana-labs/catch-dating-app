@@ -30,10 +30,10 @@ import 'package:catch_dating_app/pages/event/event_detail_screen.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
-import '../../fixtures/sales_demo_synthetic_fixtures.dart';
-import '../../support/capture_device.dart';
-import '../screen_capture_entry.dart';
-import '../shared/marketing_guest_story.dart';
+import 'package:catch_test_support/ui_captures/fixtures/sales_demo_synthetic_fixtures.dart';
+import 'package:catch_test_support/ui_captures/screen_capture_entry.dart';
+import 'package:catch_test_support/ui_captures/shared/marketing_guest_story.dart';
+import 'package:catch_test_support/ui_captures/support/capture_device.dart';
 
 // Saturday Trivia Social on the phone of the story's last guest to book,
 // five minutes before she does: the plan, where it is, and Book in the dock.

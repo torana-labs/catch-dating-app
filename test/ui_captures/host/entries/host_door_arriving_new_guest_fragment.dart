@@ -3,13 +3,13 @@
 // each capture's inputs to its own imports; see
 // docs/marketing_app_media_pipeline.md.
 
+import 'package:catch_test_support/ui_captures/screen_capture_entry.dart';
+import 'package:catch_test_support/ui_captures/shared/capture_fragments.dart';
+import 'package:catch_test_support/ui_captures/support/capture_device.dart';
+import 'package:catch_test_support/ui_captures/support/capture_fragment.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../../catalog/screen_capture_entry.dart';
-import '../../catalog/shared/capture_fragments.dart';
-import '../../support/capture_device.dart';
-import '../../support/capture_fragment.dart';
 import 'host_door_arriving.dart';
 
 final hostDoorArrivingNewGuestFragmentCapture = ScreenCaptureEntry(

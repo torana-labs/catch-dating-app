@@ -1,5 +1,6 @@
+import 'package:catch_test_support/ui_captures/support/capture_runner.dart';
+
 import 'catalog/screen_capture_catalog.dart';
-import 'support/capture_runner.dart';
 
 // Guest and shared-page captures. Host captures run through
 // host/host_capture_runner_test.dart; tool/ui_capture/run_captures.mjs picks

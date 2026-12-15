@@ -170,6 +170,13 @@ import 'package:catch_test_support/organizers_test_helpers.dart'
 import 'package:catch_test_support/profile_readiness_fixtures.dart';
 import 'package:catch_test_support/repo_file.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
+import 'package:catch_test_support/ui_captures/screen_capture_entry.dart';
+import 'package:catch_test_support/ui_captures/shared/app_role_capture.dart';
+import 'package:catch_test_support/ui_captures/shared/capture_fixtures.dart';
+import 'package:catch_test_support/ui_captures/shared/capture_viewer.dart';
+import 'package:catch_test_support/ui_captures/shared/host_shell_capture_overrides.dart';
+import 'package:catch_test_support/ui_captures/shared/member_discovery_fixtures.dart';
+import 'package:catch_test_support/ui_captures/support/capture_device.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -190,7 +197,6 @@ import 'package:flutter_test/flutter_test.dart'
     show Fake, Finder, WidgetTester, expect, find, findsOneWidget;
 import 'package:image_picker/image_picker.dart';
 
-import '../support/capture_device.dart';
 import 'entries/event_success_companion_first_hello_assigned.dart';
 import 'entries/event_success_companion_micro_pod_assignment.dart';
 import 'entries/guest_after_event.dart';
@@ -203,16 +209,10 @@ import 'entries/guest_reminder.dart';
 import 'entries/match_chat_context.dart';
 import 'entries/member_event_discovery.dart';
 import 'entries/you_forms.dart';
-import 'screen_capture_entry.dart';
-import 'shared/app_role_capture.dart';
-import 'shared/capture_fixtures.dart';
-import 'shared/capture_viewer.dart';
 import 'shared/event_success_companion_capture.dart';
-import 'shared/host_shell_capture_overrides.dart';
 import 'shared/match_chat_fixtures.dart';
-import 'shared/member_discovery_fixtures.dart';
 
-export 'screen_capture_entry.dart';
+export 'package:catch_test_support/ui_captures/screen_capture_entry.dart';
 
 const _profileHeroImageUrl = 'assets/fixtures/profile_portrait.jpg';
 

@@ -6,11 +6,10 @@ import 'package:catch_dating_app/contexts/forms/data/host_application_repository
 import 'package:catch_dating_app/contexts/forms/domain/forms/host_form_response.dart';
 import 'package:catch_dating_app/hosts/forms/host_form_operations_controller.dart';
 import 'package:catch_dating_app/hosts/forms/response_screen.dart';
+import 'package:catch_test_support/ui_captures/fixtures/host_audience_journey_fixture.dart';
+import 'package:catch_test_support/ui_captures/screen_capture_entry.dart';
+import 'package:catch_test_support/ui_captures/support/capture_device.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart' show AsyncData;
-
-import '../../catalog/screen_capture_entry.dart';
-import '../../fixtures/host_audience_journey_fixture.dart';
-import '../../support/capture_device.dart';
 
 // One guest's application to a Saturday social in Catch Host: their answers,
 // a note only the team sees, and Offer a place.
