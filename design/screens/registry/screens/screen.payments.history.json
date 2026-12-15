@@ -319,7 +319,7 @@
       "id": "event_title_loading",
       "kind": "loading",
       "status": "captured",
-      "source": "When payments are resolved but watchOwnEventCardsForEventsProvider is loading, PaymentHistoryViewModel preserves an explicit enrichment-loading status and PaymentHistoryList renders row-shaped skeletons instead of a false missing title.",
+      "source": "When payments are resolved but watchOwnEventCardsForEventsProvider is loading, PaymentHistoryViewModel preserves an explicit enrichment-loading status and PaymentHistoryBody renders row-shaped skeletons instead of a false missing title.",
       "captureIds": [
         "payment_history_event_title_loading"
       ],
@@ -456,13 +456,13 @@
         "status": "implemented_local",
         "layer": "section",
         "claudeComponents": [
-          "PaymentHistoryList"
+          "PaymentHistoryBody"
         ],
         "flutter": {
-          "file": "lib/payments/presentation/payment_history_screen.dart",
-          "symbol": "PaymentHistoryList"
+          "file": "lib/payments/presentation/payment_history_body.dart",
+          "symbol": "PaymentHistoryBody"
         },
-        "currentOwner": "PaymentHistoryList + paymentHistoryViewModelProvider",
+        "currentOwner": "PaymentHistoryBody + paymentHistoryViewModelProvider",
         "targetOwner": "provider-free payment history list",
         "dependencies": [
           "catch.surface"
@@ -487,10 +487,10 @@
           "PaymentTransactionRow"
         ],
         "flutter": {
-          "file": "lib/payments/presentation/payment_history_screen.dart",
-          "symbol": "PaymentHistoryTile"
+          "file": "lib/payments/presentation/payment_history_body.dart",
+          "symbol": "PaymentHistoryRowTile"
         },
-        "currentOwner": "_PaymentTile + PaymentHistoryRow",
+        "currentOwner": "PaymentHistoryRowTile + PaymentHistoryRow",
         "targetOwner": "provider-free payment transaction row",
         "dependencies": [
           "catch.badge",

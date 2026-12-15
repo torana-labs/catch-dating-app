@@ -5626,22 +5626,8 @@
     "x-owner": "product",
     "x-surface": "payments.presentation.payment_history_screen"
   },
-  "paymentsPaymentHistoryScreenTitleEventId": "Event ID",
-  "@paymentsPaymentHistoryScreenTitleEventId": {
-    "description": "Product copy used by lib/payments/presentation/payment_history_screen.dart (title).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "payments.presentation.payment_history_screen"
-  },
   "paymentsPaymentHistoryScreenTitleDate": "Date",
   "@paymentsPaymentHistoryScreenTitleDate": {
-    "description": "Product copy used by lib/payments/presentation/payment_history_screen.dart (title).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "payments.presentation.payment_history_screen"
-  },
-  "paymentsPaymentHistoryScreenTitleStatus": "Status",
-  "@paymentsPaymentHistoryScreenTitleStatus": {
     "description": "Product copy used by lib/payments/presentation/payment_history_screen.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
@@ -7926,13 +7912,6 @@
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "payments.presentation.payment_confirmation_screen"
-  },
-  "paymentsPaymentHistoryScreenTitlePaymentHistory": "Payment history",
-  "@paymentsPaymentHistoryScreenTitlePaymentHistory": {
-    "description": "Product copy used by lib/payments/presentation/payment_history_screen.dart (title).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "payments.presentation.payment_history_screen"
   },
   "paymentsPaymentHistoryScreenLabelPaymentForEventtitle": "Payment for {eventTitle}",
   "@paymentsPaymentHistoryScreenLabelPaymentForEventtitle": {
@@ -25414,8 +25393,6 @@
   "@membershipsTotalSavedTitle": {"description": "Total savings across memberships.", "x-audience": "consumer", "x-owner": "product", "x-surface": "host_memberships.presentation"},
   "membershipsTotalSavedBody": "What you’d have paid at regular prices, minus what you paid.",
   "@membershipsTotalSavedBody": {"description": "Explains how savings are calculated.", "x-audience": "consumer", "x-owner": "product", "x-surface": "host_memberships.presentation"},
-  "membershipsDetailPrice": "Price",
-  "@membershipsDetailPrice": {"description": "Membership price row.", "x-audience": "consumer", "x-owner": "product", "x-surface": "host_memberships.presentation"},
   "membershipsDetailTrialEnds": "Trial ends",
   "@membershipsDetailTrialEnds": {"description": "Membership trial end date row.", "x-audience": "consumer", "x-owner": "product", "x-surface": "host_memberships.presentation"},
   "membershipsDetailEnds": "Ends",
