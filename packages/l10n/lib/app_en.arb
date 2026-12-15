@@ -28478,5 +28478,7 @@
   "swipesFiltersScreenNotePrivate": "This only changes who appears in your list after an event. Nobody sees your filters, and people outside them can still pick you.",
   "@swipesFiltersScreenNotePrivate": {"description": "Filters: privacy note under the choices.", "x-audience": "consumer", "x-owner": "product", "x-surface": "swipes.presentation.filters_screen"},
   "swipesFiltersScreenLabelCancel": "Cancel",
-  "@swipesFiltersScreenLabelCancel": {"description": "Filters dock: closes without saving.", "x-audience": "consumer", "x-owner": "product", "x-surface": "swipes.presentation.filters_screen"}
+  "@swipesFiltersScreenLabelCancel": {"description": "Filters dock: closes without saving.", "x-audience": "consumer", "x-owner": "product", "x-surface": "swipes.presentation.filters_screen"},
+  "eventChatsEmptyTitle": "Your event conversations",
+  "@eventChatsEmptyTitle": {"description": "Chats tab: title of the empty event groups section, before the guest is in any event chat.", "x-audience": "consumer", "x-owner": "product", "x-surface": "chats.presentation.inbox"}
 }
