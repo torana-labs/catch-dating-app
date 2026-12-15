@@ -7353,16 +7353,6 @@
     "x-owner": "product",
     "x-surface": "core.widgets.catch_step_header"
   },
-  "coreCatchTopBarLabelViewNameProfile": "View {name} profile",
-  "@coreCatchTopBarLabelViewNameProfile": {
-    "description": "Product copy resolved by packages/platform/lib/l10n/catch_ui_copy.dart for shared identity-header semantics.",
-    "placeholders": {
-      "name": {}
-    },
-    "x-audience": "shared",
-    "x-owner": "product",
-    "x-surface": "core.widgets.catch_top_bar"
-  },
   "coreOrderedPhotoPickerLabelPhotoValue1": "Photo {value1}",
   "@coreOrderedPhotoPickerLabelPhotoValue1": {
     "description": "Product copy used by packages/platform/lib/media/ordered_photo_picker.dart (label).",

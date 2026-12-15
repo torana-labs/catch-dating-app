@@ -8,6 +8,9 @@ import 'package:catch_ui/src/primitives/catch_text_input.dart';
 import 'package:catch_ui/src/primitives/catch_text_variant.dart';
 import 'package:flutter/material.dart';
 
+/// Whether a send is in flight.
+enum CatchComposerInputStatus { ready, sending }
+
 /// The system ChatComposer: the message field at the foot of a chat.
 ///
 /// A pill field on the tile with the send button after it, which stays
@@ -18,7 +21,7 @@ import 'package:flutter/material.dart';
 /// no longer takes messages. [placeholder] and [sendLabel] are
 /// caller-localized.
 ///
-/// [sending] shows the send button working and holds it until the send
+/// [status] sending shows the send button working and holds it until the send
 /// settles; the field stays editable. With [clearOnSend] off the caller
 /// clears the draft itself, once the message is saved, so a failed send
 /// keeps it. [maxLength] caps the draft at the contract's limit and
@@ -32,7 +35,7 @@ class CatchComposerInput extends StatefulWidget {
     this.controller,
     this.leading,
     this.closedNote,
-    this.sending = false,
+    this.status = CatchComposerInputStatus.ready,
     this.clearOnSend = true,
     this.maxLength,
     this.maxLines = 1,
@@ -54,7 +57,7 @@ class CatchComposerInput extends StatefulWidget {
 
   /// The chat is closed: "This chat closed when the event ended."
   final String? closedNote;
-  final bool sending;
+  final CatchComposerInputStatus status;
   final bool clearOnSend;
   final int? maxLength;
   final int maxLines;
@@ -66,6 +69,8 @@ class CatchComposerInput extends StatefulWidget {
 
 class _CatchComposerInputState extends State<CatchComposerInput> {
   TextEditingController? _owned;
+
+  bool get _sending => widget.status == CatchComposerInputStatus.sending;
 
   TextEditingController get _controller =>
       widget.controller ?? (_owned ??= TextEditingController());
@@ -79,7 +84,7 @@ class _CatchComposerInputState extends State<CatchComposerInput> {
   void _send() {
     final onSend = widget.onSend;
     final text = _controller.text.trim();
-    if (onSend == null || widget.sending || text.isEmpty) return;
+    if (onSend == null || _sending || text.isEmpty) return;
     onSend(text);
     if (widget.clearOnSend) _controller.clear();
   }
@@ -117,7 +122,7 @@ class _CatchComposerInputState extends State<CatchComposerInput> {
             builder: (context, value, _) {
               final canSend =
                   widget.onSend != null &&
-                  !widget.sending &&
+                  !_sending &&
                   value.text.trim().isNotEmpty;
               const pill = OutlineInputBorder(
                 borderRadius: BorderRadius.all(
@@ -168,13 +173,13 @@ class _CatchComposerInputState extends State<CatchComposerInput> {
                     variant: CatchIconActionVariant.plain,
                     backgroundColor: t.primary,
                     size: GeneratedCatchSizeTokens.controlMd,
-                    status: canSend || widget.sending
+                    status: canSend || _sending
                         ? CatchIconActionStatus.enabled
                         : CatchIconActionStatus.disabled,
                     onPressed: canSend ? _send : null,
                     tooltip: widget.sendLabel,
-                    liveRegion: widget.sending,
-                    child: widget.sending
+                    liveRegion: _sending,
+                    child: _sending
                         ? SizedBox.square(
                             dimension: CatchIconSize.md,
                             child: CatchLoadingIndicator(color: t.primaryInk),

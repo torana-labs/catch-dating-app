@@ -24981,12 +24981,16 @@
             "notes": "Replaces the field in a closed chat."
           },
           {
-            "name": "sending",
-            "type": "bool",
+            "name": "status",
+            "type": "enum",
             "required": false,
-            "default": false,
-            "dartType": "bool",
-            "notes": "A send in flight: the button shows progress and takes no second tap."
+            "default": "ready",
+            "dartType": "CatchComposerInputStatus",
+            "values": [
+              "ready",
+              "sending"
+            ],
+            "notes": "Sending is a send in flight: the button shows progress and takes no second tap."
           },
           {
             "name": "clearOnSend",

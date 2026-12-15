@@ -57,7 +57,9 @@ class ChatInput extends StatelessWidget {
           ? disabledReason ?? l10n.chatsChatInputBarPlaceholderMessage
           : null,
       onSend: closed ? null : (_) => onSend(),
-      sending: sending,
+      status: sending
+          ? CatchComposerInputStatus.sending
+          : CatchComposerInputStatus.ready,
       clearOnSend: false,
       maxLength: contract.maxLength,
       maxLines: 4,
