@@ -290,6 +290,7 @@ class DashboardHomeBody extends StatelessWidget {
                           if (nearYouEvents == null)
                             for (var index = 0; index < 2; index += 1)
                               CatchEventCard(
+                                variant: CatchEventCardVariant.compact,
                                 title: l10n.dashboardHomeNearYouTitle,
                                 format: CatchFormat.games,
                                 when: l10n.dashboardHomeLaterThisWeek,
@@ -305,10 +306,18 @@ class DashboardHomeBody extends StatelessWidget {
                                 format: catchFormatForActivity(
                                   event.activityKind,
                                 ),
+                                variant: CatchEventCardVariant.compact,
                                 formatLabel: event.eventFormat.label,
                                 when: _dayAndTime(event.localStartTime),
+                                flag: event.isFull
+                                    ? l10n.dashboardHomeFull
+                                    : null,
                                 place: event.locationName,
-                                counts: [_placesLeft(l10n, event)],
+                                price: _price(l10n, event),
+                                imageUrl: event.photoUrl,
+                                status: event.isFull
+                                    ? CatchEventCardStatus.soldOut
+                                    : null,
                                 onTap: () => actions.onOpenEvent(event),
                               ),
                         ],
@@ -365,12 +374,7 @@ class DashboardHomeBody extends StatelessWidget {
                     title: event.title,
                     meta: [
                       ?event.organizerSummary?.name,
-                      event.isFree
-                          ? l10n.dashboardHomeFree
-                          : EventFormatters.priceInPaise(
-                              event.priceInPaise,
-                              currencyCode: event.currency,
-                            ),
+                      _price(l10n, event),
                     ].join(' · '),
                     status: event.isFull
                         ? l10n.dashboardHomeFull
@@ -430,11 +434,12 @@ class DashboardHomeBody extends StatelessWidget {
 String _dayAndTime(DateTime start) =>
     '${EventFormatters.shortWeekday(start)} ${EventFormatters.time(start)}';
 
-CatchMetricValue _placesLeft(AppLocalizations l10n, Event event) =>
-    CatchMetricValue(
-      value: event.isFull ? l10n.dashboardHomeFull : '${event.spotsRemaining}',
-      label: event.isFull ? l10n.dashboardHomeBooked : l10n.dashboardHomeLeft,
-    );
+String _price(AppLocalizations l10n, Event event) => event.isFree
+    ? l10n.dashboardHomeFree
+    : EventFormatters.priceInPaise(
+        event.priceInPaise,
+        currencyCode: event.currency,
+      );
 
 CatchIndexRowDate _dateTile(DateTime start, ActivityKind kind) =>
     CatchIndexRowDate(

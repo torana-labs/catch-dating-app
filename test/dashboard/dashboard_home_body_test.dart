@@ -375,7 +375,7 @@ void main() {
         findsOneWidget,
       );
       expect(
-        find.descendant(of: card, matching: find.text('8')),
+        find.descendant(of: card, matching: find.text('Free')),
         findsOneWidget,
       );
 
