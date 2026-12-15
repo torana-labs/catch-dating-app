@@ -196,14 +196,15 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
       );
       final crossPathsConsentAsync = vm.userProfile == null
           ? null
-          : catchAsyncStateFromAsyncValue(
-              ref.watch(
-                watchCrossPathsEventConsentProvider(
-                  event.id,
-                  vm.userProfile!.uid,
-                ),
+          : ref.watch(
+              watchCrossPathsEventConsentProvider(
+                event.id,
+                vm.userProfile!.uid,
               ),
             );
+      final crossPathsConsentSnapshotState = crossPathsConsentAsync == null
+          ? null
+          : catchAsyncStateFromAsyncValue(crossPathsConsentAsync);
       final crossPathsConsentState = crossPathsEventConsentSectionStateFrom(
         eligibleToEnable: crossPathsEventConsentEligible(
           event: event,
@@ -211,10 +212,10 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
           userProfile: vm.userProfile,
           now: now,
         ),
-        loaded: crossPathsConsentAsync?.hasData == true,
-        enabled: crossPathsConsentAsync?.value?.enabled == true,
+        loaded: crossPathsConsentSnapshotState?.hasData == true,
+        enabled: crossPathsConsentSnapshotState?.value?.enabled == true,
         pending: crossPathsConsentMutation.isPending,
-        unavailable: crossPathsConsentAsync?.hasError == true,
+        unavailable: crossPathsConsentSnapshotState?.hasError == true,
       );
       final share = ref.watch(externalShareControllerProvider);
       final calendar = ref.watch(eventCalendarControllerProvider);
