@@ -219,9 +219,10 @@ class ReviewsPreviewSection extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: CatchLegacyText(
+                child: CatchText(
                   context.l10n.reviewsReviewsSectionTextReviews,
-                  variant: CatchLegacyTextVariant.titleL,
+                  variant: CatchTextVariant.titleBar,
+                  tone: CatchTextTone.primary,
                 ),
               ),
               if (avgRating != null) ...[
@@ -230,13 +231,14 @@ class ReviewsPreviewSection extends StatelessWidget {
                   size: CatchIconSize.rating,
                 ),
                 gapW4,
-                CatchLegacyText(
+                CatchText(
                   context.l10n.reviewsReviewsSectionTextTostringasfixedLength(
                     toStringAsFixed: avgRating.toStringAsFixed(1),
                     length: reviews.length,
                   ),
-                  variant: CatchLegacyTextVariant.supporting,
-                  color: t.ink2,
+                  variant: CatchTextVariant.bodySmall,
+                  tone: CatchTextTone.secondary,
+                  numeric: true,
                 ),
               ],
             ],
@@ -329,9 +331,7 @@ class ReviewCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = CatchTokens.of(context);
 
-    return CatchLegacySurface(
-      borderRole: CatchBorderRole.separator,
-      padding: CatchInsets.tileContentCompact,
+    return CatchSurface(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -343,12 +343,12 @@ class ReviewCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    CatchLegacyText(
+                    CatchText(
                       isOwn
                           ? context.l10n.reviewsReviewsSectionTextYou
                           : review.reviewerName,
-                      variant: CatchLegacyTextVariant.titleS,
-                      color: CatchTokens.of(context).ink,
+                      variant: CatchTextVariant.titleRow,
+                      tone: CatchTextTone.primary,
                     ),
                     StarRatingRow(
                       rating: review.rating,
@@ -391,11 +391,7 @@ class ReviewCard extends StatelessWidget {
           ),
           if (review.comment.isNotEmpty) ...[
             gapH6,
-            CatchLegacyText(
-              review.comment,
-              variant: CatchLegacyTextVariant.bodyLead,
-              color: t.ink2,
-            ),
+            CatchText(review.comment, tone: CatchTextTone.secondary),
           ],
           if (review.ownerResponse case final response?) ...[
             gapH12,
@@ -414,49 +410,39 @@ class ReviewOwnerResponseCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = CatchTokens.of(context);
-
-    return CatchLegacySurface(
+    return SizedBox(
       width: double.infinity,
-      padding: CatchInsets.contentDense,
-      radius: CatchRadius.sm,
-      backgroundColor: t.accent.withValues(
-        alpha: CatchOpacity.activityIconFill,
-      ),
-      borderSpec: CatchBorder.resolve(
-        t,
-        CatchBorderRole.boundary,
-        color: t.accent.withValues(alpha: CatchOpacity.activityIconBorder),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              CatchAvatar(
-                name: response.hostName,
-                imageUrl: response.hostAvatarUrl,
-                size: 24,
-              ),
-              gapW8,
-              Expanded(
-                child: CatchLegacyText(
-                  context.l10n.reviewsReviewsSectionTextHostResponseHostname(
-                    hostName: response.hostName,
-                  ),
-                  variant: CatchLegacyTextVariant.statusLabel,
-                  color: t.ink,
+      child: CatchSurface(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                CatchAvatar(
+                  name: response.hostName,
+                  imageUrl: response.hostAvatarUrl,
+                  size: 24,
                 ),
-              ),
-            ],
-          ),
-          gapH6,
-          CatchLegacyText(
-            response.message,
-            variant: CatchLegacyTextVariant.supporting,
-            color: t.ink2,
-          ),
-        ],
+                gapW8,
+                Expanded(
+                  child: CatchText(
+                    context.l10n.reviewsReviewsSectionTextHostResponseHostname(
+                      hostName: response.hostName,
+                    ),
+                    variant: CatchTextVariant.labelBadge,
+                    tone: CatchTextTone.primary,
+                  ),
+                ),
+              ],
+            ),
+            gapH6,
+            CatchText(
+              response.message,
+              variant: CatchTextVariant.bodySmall,
+              tone: CatchTextTone.secondary,
+            ),
+          ],
+        ),
       ),
     );
   }

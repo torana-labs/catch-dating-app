@@ -79,12 +79,10 @@ class StarRatingPicker extends StatelessWidget {
               value2: value == 1 ? '' : context.l10n.reviewsStarRatingLabelS,
             ),
             selected: clampedRating == value,
-            child: CatchLegacySurface(
-              duration: Duration.zero,
-              tone: CatchSurfaceTone.transparent,
+            child: CatchSurface(
               key: keyBuilder?.call(value),
-              radius: CatchRadius.none,
-              onTap: enabled ? () => onChanged(value) : null,
+              block: CatchSurfaceBlock.plain,
+              onPress: enabled ? () => onChanged(value) : null,
               child: Padding(
                 padding: CatchInsets.inlineHorizontalTight,
                 child: Icon(

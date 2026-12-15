@@ -5,7 +5,6 @@ import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
-import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/material.dart';
 
@@ -50,14 +49,13 @@ class EventSuccessRoomSetupSection extends StatelessWidget {
       );
     }
 
-    final t = CatchTokens.of(context);
     final layouts = layoutsState.value ?? const <EventSuccessLayout>[];
     return CatchSection.fieldRows(
       title: context.l10n.hostsEventSuccessStepRoomLayoutTitle,
-      footer: CatchLegacyText(
+      footer: CatchText(
         context.l10n.hostsEventSuccessStepRoomLayoutSubtitle,
-        variant: CatchLegacyTextVariant.supporting,
-        color: t.ink2,
+        variant: CatchTextVariant.bodySmall,
+        tone: CatchTextTone.secondary,
       ),
       children: [
         if (layoutsState.isLoading)

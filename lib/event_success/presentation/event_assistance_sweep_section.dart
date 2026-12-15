@@ -1,10 +1,9 @@
 import 'package:catch_dating_app/contexts/live/domain/event_assistance_accountability.dart';
 import 'package:catch_dating_app/event_success/presentation/event_assistance_visit_section.dart';
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 
 final class EventAssistanceSweepGuest {
   const EventAssistanceSweepGuest({
@@ -35,62 +34,74 @@ class EventAssistanceSweepSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return CatchSection.divided(
-      title: l10n.eventSuccessAccountabilityTitle,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          CatchLegacyText(
-            l10n.eventSuccessAccountabilitySubtitle,
-            variant: CatchLegacyTextVariant.supporting,
-          ),
-          gapH8,
-          if (error != null)
-            CatchLocalizedErrorBanner(error!, onRetry: onReload),
-          if (loading)
-            const CatchLoadingIndicator()
-          else if (guests.isEmpty)
-            CatchLegacyText(
-              l10n.eventSuccessAccountabilityEmpty,
-              variant: CatchLegacyTextVariant.supporting,
-            )
-          else ...[
-            CatchLegacyText(
-              l10n.eventSuccessAccountabilityProgress(
-                resolved: guests
-                    .where(
-                      (g) =>
-                          g.disposition !=
-                          AssistanceVisitDisposition.unresolved,
-                    )
-                    .length,
-                total: guests.length,
-              ),
-              variant: CatchLegacyTextVariant.supporting,
-            ),
-            gapH8,
-            CatchFieldLanes.divided(
+    final resolved = guests
+        .where((g) => g.disposition != AssistanceVisitDisposition.unresolved)
+        .length;
+    return CatchStack(
+      children: [
+        CatchSection(
+          title: l10n.eventSuccessAccountabilityTitle,
+          dividers: CatchSectionPlacement.none,
+          children: [
+            CatchStack(
               children: [
-                for (final guest in guests)
-                  CatchField.content(
-                    key: ValueKey('sweep.guest.${guest.id}'),
-                    copy: catchFieldCopy(l10n),
-                    title: guest.name,
-                    body: assistanceVisitLabel(l10n, guest.disposition),
-                    actions: CatchButton(
-                      label: l10n.eventAssistanceVisitReview,
-                      size: CatchButtonSize.md,
-                      variant: CatchButtonVariant.quiet,
-                      onPressed: onReview == null
-                          ? null
-                          : () => onReview!(guest.id),
+                CatchText(
+                  l10n.eventSuccessAccountabilitySubtitle,
+                  variant: CatchTextVariant.bodySmall,
+                  tone: CatchTextTone.secondary,
+                ),
+                if (error != null)
+                  CatchLocalizedErrorBanner(error!, onRetry: onReload),
+                if (loading)
+                  const CatchLoadingIndicator()
+                else if (guests.isEmpty)
+                  CatchText(
+                    l10n.eventSuccessAccountabilityEmpty,
+                    variant: CatchTextVariant.bodySmall,
+                    tone: CatchTextTone.secondary,
+                  )
+                else
+                  CatchText(
+                    l10n.eventSuccessAccountabilityProgress(
+                      resolved: resolved,
+                      total: guests.length,
                     ),
+                    variant: CatchTextVariant.labelKicker,
+                    tone: CatchTextTone.secondary,
+                    numeric: true,
                   ),
               ],
             ),
           ],
-        ],
-      ),
+        ),
+        if (!loading && guests.isNotEmpty)
+          CatchSection(
+            children: [
+              for (final guest in guests)
+                CatchIndexRow(
+                  key: ValueKey('sweep.guest.${guest.id}'),
+                  title: guest.name,
+                  subtitle: assistanceVisitLabel(l10n, guest.disposition),
+                  marker: switch (guest.disposition) {
+                    AssistanceVisitDisposition.returned =>
+                      CatchIndexRowTone.success,
+                    AssistanceVisitDisposition.departed =>
+                      CatchIndexRowTone.neutral,
+                    AssistanceVisitDisposition.unresolved =>
+                      CatchIndexRowTone.warning,
+                  },
+                  density: CatchIndexRowSize.regular,
+                  onTap: onReview == null ? null : () => onReview!(guest.id),
+                  action: CatchIndexRowAction(
+                    label: l10n.eventAssistanceVisitReview,
+                    onPressed: onReview == null
+                        ? null
+                        : () => onReview!(guest.id),
+                  ),
+                ),
+            ],
+          ),
+      ],
     );
   }
 }

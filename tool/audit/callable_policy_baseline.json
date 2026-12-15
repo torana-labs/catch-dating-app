@@ -368,6 +368,7 @@
     "recordEventAssistanceCheckpoint",
     "recordEventInviteLinkOpen",
     "recordEventNoShow",
+    "recordEventShareIntent",
     "recordEventSuccessUnitOutcomes",
     "recordOrganizerAnalyticsEvent",
     "recordOrganizerContactOutreach",

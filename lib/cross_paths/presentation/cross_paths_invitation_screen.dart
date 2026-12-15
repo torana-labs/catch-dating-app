@@ -35,34 +35,34 @@ class CrossPathsInvitationScreen extends ConsumerWidget {
     final invitationAsync = ref.watch(
       watchCrossPathsInvitationProvider(invitationId),
     );
-    return CatchRouteScaffold(
-      topBarBuilder: (context, scrolledUnder) => CatchLegacyTopBar.route(
-        title: context.l10n.crossPathsInvitationScreenTitle,
-        navigation: const CatchTopBarNavigation(
-          mode: CatchTopBarNavigationMode.back,
+    return CatchRoot(
+      child: CatchScreen(
+        topBar: CatchTopBar(
+          variant: CatchTopBarVariant.tool,
+          title: context.l10n.crossPathsInvitationScreenTitle,
+          back: const CatchTopBarBack(),
         ),
-        emphasis: scrolledUnder
-            ? CatchTopBarEmphasis.divided
-            : CatchTopBarEmphasis.plain,
-      ),
-      body: CatchRouteBody.standard(
-        child: invitationAsync.when(
-          loading: () => const Center(child: CircularProgressIndicator()),
-          error: (error, _) => CatchLocalizedErrorState(
-            error,
-            context: AppErrorContext.explore,
-            onRetry: () =>
-                ref.invalidate(watchCrossPathsInvitationProvider(invitationId)),
+        body: CatchPageBody.screen(
+          variant: CatchPageBodyVariant.fixed,
+          child: invitationAsync.when(
+            loading: () => const Center(child: CircularProgressIndicator()),
+            error: (error, _) => CatchLocalizedErrorState(
+              error,
+              context: AppErrorContext.explore,
+              onRetry: () => ref.invalidate(
+                watchCrossPathsInvitationProvider(invitationId),
+              ),
+            ),
+            data: (invitation) => invitation == null
+                ? CatchErrorState(
+                    title:
+                        context.l10n.crossPathsInvitationScreenUnavailableTitle,
+                    message:
+                        context.l10n.crossPathsInvitationScreenUnavailableBody,
+                    actions: const [CatchErrorBackButton()],
+                  )
+                : _InvitationDetail(invitation: invitation),
           ),
-          data: (invitation) => invitation == null
-              ? CatchErrorState(
-                  title:
-                      context.l10n.crossPathsInvitationScreenUnavailableTitle,
-                  message:
-                      context.l10n.crossPathsInvitationScreenUnavailableBody,
-                  actions: const [CatchErrorBackButton()],
-                )
-              : _InvitationDetail(invitation: invitation),
         ),
       ),
     );
@@ -156,7 +156,6 @@ class _InvitationDetailBody extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final t = CatchTokens.of(context);
     final mutation = ref.watch(crossPathsInvitationControllerProvider);
     final invitationController = ref.read(
       crossPathsInvitationControllerProvider.notifier,
@@ -184,22 +183,22 @@ class _InvitationDetailBody extends ConsumerWidget {
           ),
         ),
         CatchSectionListItem(
-          child: CatchLegacySurface.card(
-            padding: CatchInsets.content,
+          child: CatchSurface(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                CatchLegacyText(
+                CatchText(
                   event.title,
-                  variant: CatchLegacyTextVariant.sectionTitle,
+                  variant: CatchTextVariant.titleBar,
+                  tone: CatchTextTone.primary,
                 ),
                 gapH4,
-                CatchLegacyText(
+                CatchText(
                   '${EventFormatters.shortDate(event.startTime)} · '
                   '${EventFormatters.time(event.startTime)} · '
                   '${event.meetingPoint}',
-                  variant: CatchLegacyTextVariant.supporting,
-                  color: t.ink2,
+                  variant: CatchTextVariant.bodySmall,
+                  tone: CatchTextTone.secondary,
                 ),
               ],
             ),
@@ -415,35 +414,34 @@ class _PairHoldPanelState extends ConsumerState<_PairHoldPanel> {
 
   @override
   Widget build(BuildContext context) {
-    final t = CatchTokens.of(context);
     final hold = widget.hold;
     final remaining = hold.expiresAt.difference(DateTime.now());
     final minutes = remaining.inMinutes.clamp(0, 999);
     final isRequester = hold.requesterUid == widget.currentUid;
     final active = hold.status.isActive && remaining > Duration.zero;
-    return CatchLegacySurface.card(
-      padding: CatchInsets.content,
+    return CatchSurface(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          CatchLegacyText(
+          CatchText(
             active
                 ? context.l10n.crossPathsPairInventoryStatusHeldNotBooked
                 : context.l10n.crossPathsPairInventoryStatusNoLongerHeld,
-            variant: CatchLegacyTextVariant.sectionTitle,
+            variant: CatchTextVariant.titleBar,
+            tone: CatchTextTone.primary,
           ),
           gapH8,
-          CatchLegacyText(
+          CatchText(
             active
                 ? context.l10n.crossPathsPairInventoryHoldCountdown(
                     minutes: minutes,
                   )
                 : context.l10n.crossPathsPairInventoryHoldEndedBody,
-            variant: CatchLegacyTextVariant.supporting,
-            color: t.ink2,
+            variant: CatchTextVariant.bodySmall,
+            tone: CatchTextTone.secondary,
           ),
           gapH8,
-          CatchLegacyText(
+          CatchText(
             context.l10n.crossPathsPairInventoryBookingStates(
               requesterStatus: _bookingStatusLabel(
                 context,
@@ -454,8 +452,8 @@ class _PairHoldPanelState extends ConsumerState<_PairHoldPanel> {
                 hold.attendeeBookingStatus,
               ),
             ),
-            variant: CatchLegacyTextVariant.supporting,
-            color: t.ink2,
+            variant: CatchTextVariant.bodySmall,
+            tone: CatchTextTone.secondary,
           ),
           if (active && isRequester) ...[
             gapH12,
@@ -470,10 +468,10 @@ class _PairHoldPanelState extends ConsumerState<_PairHoldPanel> {
             ),
           ] else if (active) ...[
             gapH8,
-            CatchLegacyText(
+            CatchText(
               context.l10n.crossPathsPairInventoryWaitingForRequester,
-              variant: CatchLegacyTextVariant.supporting,
-              color: t.ink2,
+              variant: CatchTextVariant.bodySmall,
+              tone: CatchTextTone.secondary,
             ),
           ] else ...[
             gapH12,

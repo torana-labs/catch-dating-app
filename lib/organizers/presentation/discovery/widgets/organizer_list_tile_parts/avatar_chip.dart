@@ -19,56 +19,60 @@ class AvatarChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = CatchTokens.of(context);
+    final ring = CatchBorder.resolve(
+      t,
+      showLiveBadge ? CatchBorderRole.selected : CatchBorderRole.boundary,
+    );
+    final ringInset = CatchInsets.iconChipContentTight;
 
     return Semantics(
       button: onTap != null,
       label: context.l10n.organizersAvatarChipLabelOpenNameOrganizer(
         name: organizer.name,
       ),
-      child: CatchLegacySurface(
-        tone: CatchSurfaceTone.transparent,
-        radius: CatchRadius.none,
-        duration: Duration.zero,
-        onTap: onTap,
+      child: CatchSurface(
+        block: CatchSurfaceBlock.plain,
+        onPress: onTap,
         child: SizedBox(
           width: _avatarChipColumnWidth,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              CatchLegacySurface(
-                width: _avatarChipTileSize,
-                height: _avatarChipTileSize,
-                radius: CatchRadius.pill,
-                borderSpec: showLiveBadge
-                    ? CatchBorder.resolve(t, CatchBorderRole.selected)
-                    : CatchBorder.resolve(t, CatchBorderRole.boundary),
-                padding: CatchInsets.iconChipContentTight,
-                child: CatchLegacySurface(
-                  duration: Duration.zero,
-                  tone: CatchSurfaceTone.transparent,
-                  radius: CatchRadius.pill,
-                  clipBehavior: Clip.antiAlias,
-                  child: OrganizerImage(
-                    organizer: organizer,
-                    preferProfileImage: true,
+              // ignore: catch_ui_lints/catch_no_raw_surface_shell -- D18 drawing debt until this moves onto a library component (CAT-227)
+              DecoratedBox(
+                // ignore: catch_ui_lints/catch_no_raw_surface_shell -- D18 drawing debt until this moves onto a library component (CAT-227)
+                decoration: BoxDecoration(
+                  color: t.surface,
+                  shape: BoxShape.circle,
+                  // ignore: catch_ui_lints/catch_no_raw_surface_shell -- D18 drawing debt until this moves onto a library component (CAT-227)
+                  border: Border.all(color: ring.color, width: ring.width),
+                ),
+                child: Padding(
+                  padding: ringInset,
+                  child: CatchAvatarViewport(
+                    size: _avatarChipTileSize - ringInset.horizontal,
+                    child: OrganizerImage(
+                      organizer: organizer,
+                      preferProfileImage: true,
+                    ),
                   ),
                 ),
               ),
               gapH6,
-              CatchLegacyText(
+              CatchText(
                 organizer.name,
-                variant: CatchLegacyTextVariant.statusLabel,
-                color: t.ink,
-                textAlign: TextAlign.center,
+                variant: CatchTextVariant.labelBadge,
+                tone: CatchTextTone.primary,
+                align: TextAlign.center,
                 maxLines: 1,
               ),
               if (showLiveBadge) ...[
                 gapH2,
-                CatchLegacyText(
+                CatchText(
                   context.l10n.organizersAvatarChipTextEventSoon,
-                  variant: CatchLegacyTextVariant.statusLabel,
-                  color: t.primary,
-                  textAlign: TextAlign.center,
+                  variant: CatchTextVariant.labelBadge,
+                  tone: CatchTextTone.primary,
+                  align: TextAlign.center,
                   maxLines: 1,
                 ),
               ],

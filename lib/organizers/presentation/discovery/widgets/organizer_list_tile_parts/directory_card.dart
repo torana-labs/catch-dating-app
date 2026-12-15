@@ -25,25 +25,16 @@ class OrganizerIndexRow extends StatelessWidget {
       label: context.l10n.organizersDirectoryCardLabelOpenNameOrganizer(
         name: organizer.name,
       ),
-      child: CatchLegacySurface(
-        onTap: onTap,
-        borderRole: CatchBorderRole.separator,
-        emphasis: CatchSurfaceEmphasis.subtle,
-        radius: CatchRadius.md,
-        padding: CatchInsets.tileContentCompact,
+      child: CatchSurface(
+        onPress: onTap,
         child: Row(
           children: [
             Padding(
               padding: CatchInsets.mediaFrameContent,
-              child: CatchLegacySurface(
-                duration: Duration.zero,
-                tone: CatchSurfaceTone.transparent,
-                radius: CatchLayout.posterMediaRadius,
-                clipBehavior: Clip.antiAlias,
-                child: SizedBox.square(
-                  dimension: CatchSpacing.s16,
-                  child: OrganizerImage(organizer: organizer, coverOnly: true),
-                ),
+              child: CatchAvatarViewport(
+                size: CatchSpacing.s16,
+                variant: CatchAvatarVariant.square,
+                child: OrganizerImage(organizer: organizer, coverOnly: true),
               ),
             ),
             gapW12,
@@ -52,10 +43,10 @@ class OrganizerIndexRow extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  CatchLegacyText(
+                  CatchText(
                     organizer.name,
-                    variant: CatchLegacyTextVariant.bodyLead,
-                    color: t.ink,
+                    variant: CatchTextVariant.titleRow,
+                    tone: CatchTextTone.primary,
                     maxLines: 1,
                   ),
                   gapH8,

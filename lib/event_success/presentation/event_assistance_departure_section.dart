@@ -137,177 +137,199 @@ class _EventAssistanceDepartureSectionState
     String time(int at) => DateFormat.jm(
       Localizations.localeOf(context).toLanguageTag(),
     ).format(DateTime.fromMillisecondsSinceEpoch(at));
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      mainAxisSize: MainAxisSize.min,
+    return CatchStack(
+      gap: CatchStackGap.g16,
       children: [
-        CatchLegacyText(
-          l10n.eventAssistanceDepartureBody,
-          variant: CatchLegacyTextVariant.supporting,
+        CatchStack(
+          gap: CatchStackGap.g8,
+          children: [
+            CatchText(
+              l10n.eventAssistanceDepartureBody,
+              variant: CatchTextVariant.bodySmall,
+              tone: CatchTextTone.secondary,
+            ),
+            if (widget.contextMessage != null)
+              CatchText(
+                widget.contextMessage!,
+                variant: CatchTextVariant.bodySmall,
+                tone: CatchTextTone.secondary,
+              ),
+          ],
         ),
-        if (widget.contextMessage != null) ...[
-          gapH8,
-          CatchLegacyText(
-            widget.contextMessage!,
-            variant: CatchLegacyTextVariant.supporting,
-          ),
-        ],
-        gapH12,
-        CatchFieldLanes.single(
-          child: CatchField.content(
-            copy: catchFieldCopy(l10n),
-            title: l10n.eventAssistanceDepartureCurrent,
-            body:
-                widget.currentDestination ??
-                l10n.eventAssistanceDepartureUnrecorded,
-          ),
+        CatchStack(
+          gap: CatchStackGap.g8,
+          children: [
+            CatchFieldLanes.single(
+              child: CatchField.content(
+                copy: catchFieldCopy(l10n),
+                title: l10n.eventAssistanceDepartureCurrent,
+                body:
+                    widget.currentDestination ??
+                    l10n.eventAssistanceDepartureUnrecorded,
+              ),
+            ),
+            if (widget.sourceChanged)
+              CatchNotice.inline(
+                tone: CatchNoticeTone.neutral,
+                body: l10n.eventAssistanceDepartureSourceChanged,
+              ),
+          ],
         ),
-        if (widget.sourceChanged)
-          CatchLegacyText(
-            l10n.eventAssistanceDepartureSourceChanged,
-            variant: CatchLegacyTextVariant.supporting,
-          ),
-        gapH12,
         if (widget.phase == EventAssistanceDeparturePhase.ready &&
             widget.onChangeRoute != null &&
-            widget.routeChoices.isNotEmpty) ...[
-          CatchFieldLanes.single(
-            child: CatchField<String>.select(
-              key: const ValueKey('departure.route'),
-              copy: catchFieldCopy(l10n),
-              title: l10n.eventAssistanceRouteChangeTitle,
-              helperText: l10n.eventAssistanceRouteChangeBody,
-              contractExemption:
-                  'Selects one route alternative ID from the current authorized review; the backend rechecks it against the event route.',
-              values: [for (final r in widget.routeChoices) r.alternativeId],
-              value: widget.routeChoices.any((r) => r.alternativeId == _route)
-                  ? _route
-                  : null,
-              itemLabelBuilder: (value) => widget.routeChoices
-                  .firstWhere((r) => r.alternativeId == value)
-                  .label,
-              onChanged: widget.routeChanging
-                  ? null
-                  : (value) => setState(() => _route = value),
-            ),
-          ),
-          gapH8,
-          CatchButton(
-            key: const ValueKey('departure.changeRoute'),
-            label: l10n.eventAssistanceRouteChangeConfirm,
-            variant: CatchButtonVariant.secondary,
-            status: widget.routeChanging
-                ? CatchButtonStatus.loading
-                : CatchButtonStatus.idle,
-            onPressed:
-                widget.routeChanging ||
-                    !widget.routeChoices.any((r) => r.alternativeId == _route)
-                ? null
-                : () => widget.onChangeRoute!(_route!),
-          ),
-          gapH12,
-        ],
-        if (ready) ...[
-          CatchFieldLanes.single(
-            child: CatchField<AssistanceJoiningTarget>.select(
-              key: const ValueKey('departure.destination'),
-              copy: catchFieldCopy(l10n),
-              title: l10n.eventAssistanceDepartureDestination,
-              contractExemption:
-                  'Selects a complete generated joining-target union from the current authorized review; each variant has its own target identifier.',
-              values: widget.destinations.map((d) => d.target).toList(),
-              value: target?.target,
-              itemLabelBuilder: (value) => widget.destinations
-                  .firstWhere((d) => d.target == value)
-                  .label,
-              onChanged: (value) => setState(() {
-                _destination = value;
-                _requestCheckpoint = false;
-                _dueAt = null;
-              }),
-            ),
-          ),
-          if (target != null) ...[
-            if (target.detail.isNotEmpty) ...[
-              gapH8,
-              CatchLegacyText(
-                target.detail,
-                variant: CatchLegacyTextVariant.supporting,
+            widget.routeChoices.isNotEmpty)
+          CatchStack(
+            gap: CatchStackGap.g8,
+            children: [
+              CatchFieldLanes.single(
+                child: CatchField<String>.select(
+                  key: const ValueKey('departure.route'),
+                  copy: catchFieldCopy(l10n),
+                  title: l10n.eventAssistanceRouteChangeTitle,
+                  helperText: l10n.eventAssistanceRouteChangeBody,
+                  contractExemption:
+                      'Selects one route alternative ID from the current authorized review; the backend rechecks it against the event route.',
+                  values: [
+                    for (final r in widget.routeChoices) r.alternativeId,
+                  ],
+                  value:
+                      widget.routeChoices.any((r) => r.alternativeId == _route)
+                      ? _route
+                      : null,
+                  itemLabelBuilder: (value) => widget.routeChoices
+                      .firstWhere((r) => r.alternativeId == value)
+                      .label,
+                  onChanged: widget.routeChanging
+                      ? null
+                      : (value) => setState(() => _route = value),
+                ),
+              ),
+              CatchButton(
+                key: const ValueKey('departure.changeRoute'),
+                label: l10n.eventAssistanceRouteChangeConfirm,
+                variant: CatchButtonVariant.secondary,
+                fullWidth: true,
+                status: widget.routeChanging
+                    ? CatchButtonStatus.loading
+                    : CatchButtonStatus.idle,
+                onPressed:
+                    widget.routeChanging ||
+                        !widget.routeChoices.any(
+                          (r) => r.alternativeId == _route,
+                        )
+                    ? null
+                    : () => widget.onChangeRoute!(_route!),
               ),
             ],
-            CatchFieldLanes.single(
-              child: CatchField.toggle(
-                key: const ValueKey('departure.recordRoster'),
-                copy: catchFieldCopy(l10n),
-                title: l10n.eventAssistanceDepartureRecordRoster,
-                titleMaxLines: 3,
-                contractExemption:
-                    'Controls presence of the optional departureRoster payload; it is not a persisted boolean.',
-                value: _recordRoster,
-                onChanged: (value) => setState(() {
-                  _recordRoster = value;
-                  _selected = {};
-                  _requestCheckpoint = false;
-                  _dueAt = null;
-                }),
-              ),
-            ),
-            if (_recordRoster) ...[
-              if (widget.rosterLoading)
-                const CatchLoadingIndicator()
-              else if (widget.rosterError != null)
-                CatchLocalizedErrorBanner(widget.rosterError!)
-              else
-                EventAssistanceDepartureRosterSection(
-                  guests: widget.guests,
-                  selectedIds: _selected,
-                  onChanged: (ids) => setState(() {
-                    _selected = ids;
+          ),
+        if (ready) ...[
+          CatchStack(
+            gap: CatchStackGap.g8,
+            children: [
+              CatchFieldLanes.single(
+                child: CatchField<AssistanceJoiningTarget>.select(
+                  key: const ValueKey('departure.destination'),
+                  copy: catchFieldCopy(l10n),
+                  title: l10n.eventAssistanceDepartureDestination,
+                  contractExemption:
+                      'Selects a complete generated joining-target union from the current authorized review; each variant has its own target identifier.',
+                  values: widget.destinations.map((d) => d.target).toList(),
+                  value: target?.target,
+                  itemLabelBuilder: (value) => widget.destinations
+                      .firstWhere((d) => d.target == value)
+                      .label,
+                  onChanged: (value) => setState(() {
+                    _destination = value;
                     _requestCheckpoint = false;
                     _dueAt = null;
                   }),
                 ),
-              gapH8,
-              if (_selected.isEmpty)
-                CatchLegacyText(
-                  l10n.eventAssistanceDepartureNobody,
-                  variant: CatchLegacyTextVariant.supporting,
+              ),
+              if (target != null && target.detail.isNotEmpty)
+                CatchText(
+                  target.detail,
+                  variant: CatchTextVariant.bodySmall,
+                  tone: CatchTextTone.secondary,
                 ),
-              if (canRequest)
+              if (target != null)
                 CatchFieldLanes.single(
                   child: CatchField.toggle(
-                    key: const ValueKey('departure.requestCheckpoint'),
+                    key: const ValueKey('departure.recordRoster'),
                     copy: catchFieldCopy(l10n),
-                    title: l10n.eventAssistanceDepartureRequestCheckpoint,
+                    title: l10n.eventAssistanceDepartureRecordRoster,
                     titleMaxLines: 3,
-                    body: l10n.eventAssistanceDepartureReportMyself,
-                    bodyMaxLines: 3,
                     contractExemption:
-                        'Explicitly includes a checkpointRequest for the current authenticated operator; current duty is rechecked at confirmation.',
-                    value: _requestCheckpoint,
-                    onChanged: (value) =>
-                        setState(() => _requestCheckpoint = value),
-                  ),
-                ),
-              if (canRequest && _requestCheckpoint && deadline != null)
-                CatchFieldLanes.single(
-                  child: CatchField<int>.select(
-                    key: const ValueKey('departure.deadline'),
-                    copy: catchFieldCopy(l10n),
-                    title: l10n.eventAssistanceDepartureDeadline,
-                    contract: CatchContractConstraints
-                        .confirmEventAssistanceDepartureCallablePayloadCommandPayloadCheckpointRequestDueAt,
-                    values: deadlineChoices,
-                    value: deadline,
-                    itemLabelBuilder: time,
-                    onChanged: (value) => setState(() => _dueAt = value),
+                        'Controls presence of the optional departureRoster payload; it is not a persisted boolean.',
+                    value: _recordRoster,
+                    onChanged: (value) => setState(() {
+                      _recordRoster = value;
+                      _selected = {};
+                      _requestCheckpoint = false;
+                      _dueAt = null;
+                    }),
                   ),
                 ),
             ],
-            gapH12,
-          ],
+          ),
+          if (target != null && _recordRoster)
+            CatchStack(
+              gap: CatchStackGap.g8,
+              children: [
+                if (widget.rosterLoading)
+                  const CatchLoadingIndicator()
+                else if (widget.rosterError != null)
+                  CatchLocalizedErrorBanner(widget.rosterError!)
+                else
+                  EventAssistanceDepartureRosterSection(
+                    guests: widget.guests,
+                    selectedIds: _selected,
+                    onChanged: (ids) => setState(() {
+                      _selected = ids;
+                      _requestCheckpoint = false;
+                      _dueAt = null;
+                    }),
+                  ),
+                if (_selected.isEmpty)
+                  CatchText(
+                    l10n.eventAssistanceDepartureNobody,
+                    variant: CatchTextVariant.bodySmall,
+                    tone: CatchTextTone.secondary,
+                  ),
+                if (canRequest)
+                  CatchFieldLanes.single(
+                    child: CatchField.toggle(
+                      key: const ValueKey('departure.requestCheckpoint'),
+                      copy: catchFieldCopy(l10n),
+                      title: l10n.eventAssistanceDepartureRequestCheckpoint,
+                      titleMaxLines: 3,
+                      body: l10n.eventAssistanceDepartureReportMyself,
+                      bodyMaxLines: 3,
+                      contractExemption:
+                          'Explicitly includes a checkpointRequest for the current authenticated operator; current duty is rechecked at confirmation.',
+                      value: _requestCheckpoint,
+                      onChanged: (value) =>
+                          setState(() => _requestCheckpoint = value),
+                    ),
+                  ),
+                if (canRequest && _requestCheckpoint && deadline != null)
+                  CatchFieldLanes.single(
+                    child: CatchField<int>.select(
+                      key: const ValueKey('departure.deadline'),
+                      copy: catchFieldCopy(l10n),
+                      title: l10n.eventAssistanceDepartureDeadline,
+                      contract: CatchContractConstraints
+                          .confirmEventAssistanceDepartureCallablePayloadCommandPayloadCheckpointRequestDueAt,
+                      values: deadlineChoices,
+                      value: deadline,
+                      itemLabelBuilder: time,
+                      onChanged: (value) => setState(() => _dueAt = value),
+                    ),
+                  ),
+              ],
+            ),
           CatchButton(
             label: l10n.eventAssistanceDepartureConfirm,
+            fullWidth: true,
             onPressed: target == null || !selectionValid
                 ? null
                 : () => widget.onConfirm(
@@ -326,78 +348,97 @@ class _EventAssistanceDepartureSectionState
                     ),
                   ),
           ),
-        ] else ...[
-          CatchLegacyText(switch (widget.phase) {
-            EventAssistanceDeparturePhase.ready ||
-            EventAssistanceDeparturePhase.unavailable =>
-              l10n.eventAssistanceDepartureUnavailable,
-            EventAssistanceDeparturePhase.reviewingRoster =>
-              l10n.eventAssistanceDepartureReviewing,
-            EventAssistanceDeparturePhase.submitting =>
-              l10n.eventAssistanceDepartureSaving,
-            EventAssistanceDeparturePhase.retryRequired =>
-              l10n.eventAssistanceDepartureUnknown,
-            EventAssistanceDeparturePhase.refreshRequired =>
-              l10n.eventAssistanceDepartureChanged,
-            EventAssistanceDeparturePhase.saved =>
-              l10n.eventAssistanceDepartureSaved,
-          }, variant: CatchLegacyTextVariant.supporting),
-          if (submitted != null &&
-              widget.phase != EventAssistanceDeparturePhase.saved) ...[
-            gapH8,
-            CatchLegacyText(
-              widget.destinations
-                      .where((d) => d.target == submitted.destination)
-                      .firstOrNull
-                      ?.label ??
-                  l10n.eventAssistanceDepartureDestination,
-              variant: CatchLegacyTextVariant.supporting,
-            ),
-            CatchLegacyText(
-              submitted.roster == null
-                  ? l10n.eventAssistanceDepartureRosterSkipped
-                  : l10n.eventAssistanceDepartureSelected(
-                      count: submitted.roster!.attendeeIds.length,
-                    ),
-              variant: CatchLegacyTextVariant.supporting,
-            ),
-            if (submitted.checkpoint != null)
-              CatchLegacyText(
-                l10n.eventAssistanceDepartureReportAt(
-                  time: time(submitted.checkpoint!.dueAt),
-                ),
-                variant: CatchLegacyTextVariant.supporting,
+        ] else
+          CatchStack(
+            gap: CatchStackGap.g8,
+            children: [
+              CatchNotice.inline(
+                tone: switch (widget.phase) {
+                  EventAssistanceDeparturePhase.saved =>
+                    CatchNoticeTone.success,
+                  EventAssistanceDeparturePhase.retryRequired ||
+                  EventAssistanceDeparturePhase.refreshRequired =>
+                    CatchNoticeTone.warning,
+                  EventAssistanceDeparturePhase.ready ||
+                  EventAssistanceDeparturePhase.unavailable =>
+                    CatchNoticeTone.neutral,
+                  EventAssistanceDeparturePhase.reviewingRoster ||
+                  EventAssistanceDeparturePhase.submitting =>
+                    CatchNoticeTone.status,
+                },
+                body: switch (widget.phase) {
+                  EventAssistanceDeparturePhase.ready ||
+                  EventAssistanceDeparturePhase.unavailable =>
+                    l10n.eventAssistanceDepartureUnavailable,
+                  EventAssistanceDeparturePhase.reviewingRoster =>
+                    l10n.eventAssistanceDepartureReviewing,
+                  EventAssistanceDeparturePhase.submitting =>
+                    l10n.eventAssistanceDepartureSaving,
+                  EventAssistanceDeparturePhase.retryRequired =>
+                    l10n.eventAssistanceDepartureUnknown,
+                  EventAssistanceDeparturePhase.refreshRequired =>
+                    l10n.eventAssistanceDepartureChanged,
+                  EventAssistanceDeparturePhase.saved =>
+                    l10n.eventAssistanceDepartureSaved,
+                },
               ),
+              if (submitted != null &&
+                  widget.phase != EventAssistanceDeparturePhase.saved) ...[
+                CatchText(
+                  widget.destinations
+                          .where((d) => d.target == submitted.destination)
+                          .firstOrNull
+                          ?.label ??
+                      l10n.eventAssistanceDepartureDestination,
+                  variant: CatchTextVariant.titleRow,
+                ),
+                CatchText(
+                  submitted.roster == null
+                      ? l10n.eventAssistanceDepartureRosterSkipped
+                      : l10n.eventAssistanceDepartureSelected(
+                          count: submitted.roster!.attendeeIds.length,
+                        ),
+                  variant: CatchTextVariant.bodySmall,
+                  tone: CatchTextTone.secondary,
+                ),
+                if (submitted.checkpoint != null)
+                  CatchText(
+                    l10n.eventAssistanceDepartureReportAt(
+                      time: time(submitted.checkpoint!.dueAt),
+                    ),
+                    variant: CatchTextVariant.bodySmall,
+                    tone: CatchTextTone.secondary,
+                  ),
+              ],
+            ],
+          ),
+        if (widget.error != null) CatchLocalizedErrorBanner(widget.error!),
+        CatchStack(
+          gap: CatchStackGap.g8,
+          children: [
+            if (widget.phase == EventAssistanceDeparturePhase.retryRequired)
+              CatchButton(
+                label: l10n.eventAssistanceDepartureRetry,
+                fullWidth: true,
+                onPressed: widget.onRetry,
+              ),
+            if (widget.phase == EventAssistanceDeparturePhase.refreshRequired ||
+                widget.phase == EventAssistanceDeparturePhase.unavailable ||
+                widget.phase == EventAssistanceDeparturePhase.ready &&
+                    (!widget.canConfirm || widget.rosterError != null))
+              CatchButton(
+                label: l10n.eventAssistanceDepartureReload,
+                variant: CatchButtonVariant.secondary,
+                fullWidth: true,
+                onPressed: widget.onReload,
+              ),
+            CatchButton(
+              label: l10n.eventAssistanceVisitDone,
+              variant: CatchButtonVariant.quiet,
+              status: busy ? CatchButtonStatus.loading : CatchButtonStatus.idle,
+              onPressed: busy ? null : widget.onDone,
+            ),
           ],
-        ],
-        if (widget.error != null) ...[
-          gapH12,
-          CatchLocalizedErrorBanner(widget.error!),
-        ],
-        if (widget.phase == EventAssistanceDeparturePhase.retryRequired) ...[
-          gapH12,
-          CatchButton(
-            label: l10n.eventAssistanceDepartureRetry,
-            onPressed: widget.onRetry,
-          ),
-        ],
-        if (widget.phase == EventAssistanceDeparturePhase.refreshRequired ||
-            widget.phase == EventAssistanceDeparturePhase.unavailable ||
-            widget.phase == EventAssistanceDeparturePhase.ready &&
-                (!widget.canConfirm || widget.rosterError != null)) ...[
-          gapH12,
-          CatchButton(
-            label: l10n.eventAssistanceDepartureReload,
-            variant: CatchButtonVariant.secondary,
-            onPressed: widget.onReload,
-          ),
-        ],
-        gapH12,
-        CatchButton(
-          label: l10n.eventAssistanceVisitDone,
-          variant: CatchButtonVariant.quiet,
-          status: busy ? CatchButtonStatus.loading : CatchButtonStatus.idle,
-          onPressed: busy ? null : widget.onDone,
         ),
       ],
     );

@@ -155,33 +155,36 @@ class _EventAssistanceLateJoinSectionState
       setup: widget.setup,
       runtimeTiming: widget.runtimeTiming,
     );
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      mainAxisSize: MainAxisSize.min,
+    return CatchStack(
+      gap: CatchStackGap.g16,
       children: [
-        CatchLegacyText(
-          widget.groupLabel,
-          variant: CatchLegacyTextVariant.titleL,
+        CatchStack(
+          gap: CatchStackGap.g4,
+          children: [
+            CatchText(widget.groupLabel, variant: CatchTextVariant.titleBar),
+            CatchText(
+              lateJoinStatusLabel(l10n, widget.status),
+              variant: CatchTextVariant.bodySmall,
+              tone: CatchTextTone.secondary,
+            ),
+            if (origin != null)
+              CatchText(
+                origin,
+                variant: CatchTextVariant.bodySmall,
+                tone: CatchTextTone.secondary,
+              ),
+          ],
         ),
-        gapH8,
-        CatchLegacyText(
-          lateJoinStatusLabel(l10n, widget.status),
-          variant: CatchLegacyTextVariant.supporting,
-        ),
-        if (origin != null)
-          CatchLegacyText(origin, variant: CatchLegacyTextVariant.supporting),
-        gapH12,
-        CatchLegacyText(
+        CatchText(
           l10n.eventAssistanceLateJoinBody,
-          variant: CatchLegacyTextVariant.supporting,
+          variant: CatchTextVariant.bodySmall,
+          tone: CatchTextTone.secondary,
         ),
-        if (saved) ...[
-          gapH12,
-          CatchLegacyText(
-            l10n.eventAssistanceLateJoinSavedBody,
-            variant: CatchLegacyTextVariant.supporting,
+        if (saved)
+          CatchNotice.inline(
+            tone: CatchNoticeTone.success,
+            body: l10n.eventAssistanceLateJoinSavedBody,
           ),
-        ],
         CatchSection.fieldRows(
           first: true,
           children: [
@@ -209,120 +212,127 @@ class _EventAssistanceLateJoinSectionState
             ),
           ],
         ),
-        if (rules != null && value.mode != LateJoinDraftMode.inherit) ...[
-          gapH12,
-          CatchLegacyText(
-            rules.destination is LateJoinConfirmedProgress
-                ? l10n.eventAssistanceLateJoinConfirmed
-                : l10n.eventAssistanceLateJoinDestinationSummary(
-                    places: lateJoinDestinationLabel(
-                      l10n,
-                      rules.destination,
-                      widget.setup,
+        if (rules != null && value.mode != LateJoinDraftMode.inherit)
+          CatchStack(
+            gap: CatchStackGap.g4,
+            children: [
+              CatchText(
+                rules.destination is LateJoinConfirmedProgress
+                    ? l10n.eventAssistanceLateJoinConfirmed
+                    : l10n.eventAssistanceLateJoinDestinationSummary(
+                        places: lateJoinDestinationLabel(
+                          l10n,
+                          rules.destination,
+                          widget.setup,
+                        ),
+                      ),
+                variant: CatchTextVariant.bodySmall,
+                tone: CatchTextTone.secondary,
+              ),
+              CatchText(
+                switch (rules.cutoff) {
+                  LateJoinEventEnd() => l10n.eventAssistanceLateJoinEventEnd,
+                  LateJoinAtTime(:final at) =>
+                    l10n.eventAssistanceLateJoinCutoffSummary(
+                      time: lateJoinTimeLabel(context, at),
+                    ),
+                },
+                variant: CatchTextVariant.bodySmall,
+                tone: CatchTextTone.secondary,
+              ),
+              CatchText(
+                l10n.eventAssistanceLateJoinLimitSummary(
+                  count: rules.maxMessagesPerEpisode,
+                ),
+                variant: CatchTextVariant.bodySmall,
+                tone: CatchTextTone.secondary,
+              ),
+              CatchText(
+                l10n.eventAssistanceLateJoinGapSummary(
+                  minutes: rules.minimumMinutesBetweenMessages,
+                ),
+                variant: CatchTextVariant.bodySmall,
+                tone: CatchTextTone.secondary,
+              ),
+              if (_editable && widget.setup != null) ...[
+                CatchButton(
+                  key: const ValueKey('lateJoin.customize'),
+                  label: _customizing
+                      ? l10n.eventAssistanceLateJoinHideRules
+                      : l10n.eventAssistanceLateJoinCustomize,
+                  variant: CatchButtonVariant.quiet,
+                  onPressed: () => setState(() => _customizing = !_customizing),
+                ),
+                if (_customizing)
+                  CatchSection.fieldRows(
+                    child: EventAssistanceLateJoinRulesSection(
+                      rules: rules,
+                      setup: widget.setup!,
+                      serverTime: widget.serverTime,
+                      enabled: _editable,
+                      onChanged: (v) => _change(_draft.withRules(v)),
+                      onChooseCutoff: _chooseCutoff,
                     ),
                   ),
-            variant: CatchLegacyTextVariant.supporting,
+                if (_customizing && widget.suggestedRules != null)
+                  CatchButton(
+                    label: l10n.eventAssistanceLateJoinRestore,
+                    variant: CatchButtonVariant.quiet,
+                    onPressed: () =>
+                        _change(_draft.withRules(widget.suggestedRules!)),
+                  ),
+              ],
+            ],
           ),
-          CatchLegacyText(switch (rules.cutoff) {
-            LateJoinEventEnd() => l10n.eventAssistanceLateJoinEventEnd,
-            LateJoinAtTime(:final at) =>
-              l10n.eventAssistanceLateJoinCutoffSummary(
-                time: lateJoinTimeLabel(context, at),
-              ),
-          }, variant: CatchLegacyTextVariant.supporting),
-          CatchLegacyText(
-            l10n.eventAssistanceLateJoinLimitSummary(
-              count: rules.maxMessagesPerEpisode,
-            ),
-            variant: CatchLegacyTextVariant.supporting,
+        if (issue != null && _editable)
+          CatchNotice.inline(
+            tone: CatchNoticeTone.warning,
+            body: lateJoinIssueLabel(l10n, issue),
           ),
-          CatchLegacyText(
-            l10n.eventAssistanceLateJoinGapSummary(
-              minutes: rules.minimumMinutesBetweenMessages,
-            ),
-            variant: CatchLegacyTextVariant.supporting,
-          ),
-          if (_editable && widget.setup != null) ...[
-            CatchButton(
-              key: const ValueKey('lateJoin.customize'),
-              label: _customizing
-                  ? l10n.eventAssistanceLateJoinHideRules
-                  : l10n.eventAssistanceLateJoinCustomize,
-              variant: CatchButtonVariant.quiet,
-              onPressed: () => setState(() => _customizing = !_customizing),
-            ),
-            if (_customizing)
-              CatchSection.fieldRows(
-                child: EventAssistanceLateJoinRulesSection(
-                  rules: rules,
-                  setup: widget.setup!,
-                  serverTime: widget.serverTime,
-                  enabled: _editable,
-                  onChanged: (v) => _change(_draft.withRules(v)),
-                  onChooseCutoff: _chooseCutoff,
-                ),
-              ),
-            if (_customizing && widget.suggestedRules != null)
-              CatchButton(
-                label: l10n.eventAssistanceLateJoinRestore,
-                variant: CatchButtonVariant.quiet,
-                onPressed: () =>
-                    _change(_draft.withRules(widget.suggestedRules!)),
-              ),
-          ],
-        ],
-        if (issue != null && _editable) ...[
-          gapH12,
-          CatchLegacyText(
-            lateJoinIssueLabel(l10n, issue),
-            variant: CatchLegacyTextVariant.supporting,
-          ),
-        ],
-        gapH12,
-        CatchLegacyText(
+        CatchText(
           l10n.eventAssistanceLateJoinDeliveryRequired,
-          variant: CatchLegacyTextVariant.supporting,
+          variant: CatchTextVariant.bodySmall,
+          tone: CatchTextTone.secondary,
         ),
-        if (widget.error != null) ...[
-          gapH12,
-          CatchLocalizedErrorBanner(widget.error!),
-        ],
-        gapH16,
+        if (widget.error != null) CatchLocalizedErrorBanner(widget.error!),
         if (_editable || busy)
           CatchButton(
             key: const ValueKey('lateJoin.save'),
             label: l10n.eventAssistanceLateJoinSave,
+            fullWidth: true,
             status: busy ? CatchButtonStatus.loading : CatchButtonStatus.idle,
             onPressed: _editable && issue == null
                 ? () => widget.onSave(_draft)
                 : null,
           ),
-        if (widget.phase == EventAssistanceLateJoinPhase.retryRequired) ...[
-          CatchLegacyText(
-            l10n.eventAssistanceLateJoinRetryBody,
-            variant: CatchLegacyTextVariant.supporting,
+        if (widget.phase == EventAssistanceLateJoinPhase.retryRequired)
+          CatchStack(
+            gap: CatchStackGap.g8,
+            children: [
+              CatchText(l10n.eventAssistanceLateJoinRetryBody),
+              CatchButton(
+                label: l10n.eventAssistanceLateJoinRetry,
+                fullWidth: true,
+                onPressed: widget.onRetry,
+              ),
+            ],
           ),
-          gapH12,
-          CatchButton(
-            label: l10n.eventAssistanceLateJoinRetry,
-            onPressed: widget.onRetry,
+        if (widget.phase == EventAssistanceLateJoinPhase.refreshRequired)
+          CatchStack(
+            gap: CatchStackGap.g8,
+            children: [
+              CatchText(l10n.eventAssistanceLateJoinRefreshBody),
+              CatchButton(
+                label: l10n.eventAssistanceLateJoinReload,
+                fullWidth: true,
+                onPressed: widget.onReload,
+              ),
+            ],
           ),
-        ],
-        if (widget.phase == EventAssistanceLateJoinPhase.refreshRequired) ...[
-          CatchLegacyText(
-            l10n.eventAssistanceLateJoinRefreshBody,
-            variant: CatchLegacyTextVariant.supporting,
-          ),
-          gapH12,
-          CatchButton(
-            label: l10n.eventAssistanceLateJoinReload,
-            onPressed: widget.onReload,
-          ),
-        ],
-        gapH12,
         CatchButton(
           label: l10n.eventAssistanceLateJoinDone,
           variant: CatchButtonVariant.secondary,
+          fullWidth: true,
           onPressed: busy ? null : widget.onDone,
         ),
       ],

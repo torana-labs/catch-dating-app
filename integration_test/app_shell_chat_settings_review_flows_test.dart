@@ -131,6 +131,8 @@ void main() {
     expect(find.text('Settings'), findsOneWidget);
     expect(find.byKey(SettingsKeys.paymentHistoryRow), findsOneWidget);
 
+    await tester.ensureVisible(find.byKey(SettingsKeys.paymentHistoryRow));
+    await tester.pump();
     await tester.tap(find.byKey(SettingsKeys.paymentHistoryRow));
     await pumpAppShellFrames(tester);
     expect(find.text('Payments and refunds'), findsOneWidget);
@@ -149,6 +151,8 @@ void main() {
     await tester.tap(find.byTooltip('Settings'));
     await pumpAppShellFrames(tester);
 
+    await tester.ensureVisible(find.byKey(SettingsKeys.reviewHistoryRow));
+    await tester.pump();
     await tester.tap(find.byKey(SettingsKeys.reviewHistoryRow));
     await pumpAppShellFrames(tester);
     expect(find.text('Review history'), findsOneWidget);
@@ -190,10 +194,13 @@ void main() {
     await tester.scrollUntilVisible(
       find.byKey(ReviewKeys.writeReviewButton),
       300,
-      scrollable: find.descendant(
-        of: find.byKey(const ValueKey('event_detail.scroll_view')),
-        matching: find.byType(Scrollable),
-      ),
+      // The page's own scroll view; the strips inside it scroll sideways.
+      scrollable: find
+          .descendant(
+            of: find.byKey(const ValueKey('event_detail.scroll_view')),
+            matching: find.byType(Scrollable),
+          )
+          .first,
     );
     await pumpAppShellFrames(tester);
     await tester.tap(find.byKey(ReviewKeys.writeReviewButton));
@@ -248,6 +255,8 @@ void main() {
     await openAppTab(tester, 'You');
     await tester.tap(find.byTooltip('Settings'));
     await pumpAppShellFrames(tester);
+    await tester.ensureVisible(find.byKey(SettingsKeys.reviewHistoryRow));
+    await tester.pump();
     await tester.tap(find.byKey(SettingsKeys.reviewHistoryRow));
     await pumpAppShellFrames(tester);
 
@@ -353,7 +362,12 @@ void main() {
 
       await tester.scrollUntilVisible(find.text('Riya'), 240);
       await pumpAppShellFrames(tester);
-      await tester.tap(find.byKey(SettingsKeys.unblockButton('blocked-1')));
+      await tester.tap(
+        find.descendant(
+          of: find.byKey(SettingsKeys.unblockButton('blocked-1')),
+          matching: find.text('Unblock'),
+        ),
+      );
       await flushAppShellCallbacks(tester);
       await pumpAppShellFrames(tester);
 

@@ -58,28 +58,13 @@ class EventCard extends StatelessWidget {
               bottom: CatchSpacing.s4,
               child: Transform.rotate(
                 angle: -0.08,
-                child: CatchLegacySurface(
+                child: CatchBadge.functional(
+                  label: visual.label.toUpperCase(),
                   backgroundColor: t.primaryInk.withValues(
                     alpha: CatchOpacity.subtleFill,
                   ),
-                  radius: CatchRadius.none,
-                  borderSpec: CatchBorderSpec(
-                    role: CatchBorderRole.boundary,
-                    color: t.accent,
-                    width: CatchStroke.underline,
-                  ),
-                  duration: Duration.zero,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: CatchSpacing.s2,
-                      vertical: CatchSpacing.s1,
-                    ),
-                    child: CatchMetadataText(
-                      visual.label,
-                      color: t.accent,
-                      uppercase: true,
-                    ),
-                  ),
+                  foregroundColor: t.accent,
+                  borderColor: t.accent,
                 ),
               ),
             ),
@@ -128,26 +113,26 @@ class EventCard extends StatelessWidget {
                   ),
                 ),
                 gapW8,
-                CatchLegacyText(
+                CatchText(
                   priceLabel,
-                  variant: CatchLegacyTextVariant.titleS,
-                  color: t.ink,
+                  variant: CatchTextVariant.titleRow,
+                  tone: CatchTextTone.primary,
                 ),
               ],
             ),
             gapH10,
-            CatchLegacyText(
+            CatchText(
               title,
-              variant: CatchLegacyTextVariant.displayXs,
+              variant: CatchTextVariant.displaySm,
+              tone: CatchTextTone.primary,
               maxLines: 2,
             ),
             gapH6,
-            CatchLegacyText(
+            CatchText(
               subtitle,
+              variant: CatchTextVariant.bodySmall,
+              tone: CatchTextTone.secondary,
               maxLines: 1,
-
-              variant: CatchLegacyTextVariant.supporting,
-              color: t.ink2,
             ),
             gapH12,
             CatchMetadataText(capacityLabel, color: t.ink2),

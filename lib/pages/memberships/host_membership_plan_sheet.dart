@@ -49,9 +49,9 @@ class HostMembershipPlanSheet extends ConsumerWidget {
         if (plan == null) {
           return CatchSheet.standard(
             title: context.l10n.membershipsPlanUnavailableTitle,
-            child: CatchLegacyText(
+            child: CatchText(
               context.l10n.membershipsPlanUnavailableBody,
-              variant: CatchLegacyTextVariant.bodyM,
+              tone: CatchTextTone.primary,
             ),
           );
         }
@@ -245,9 +245,10 @@ class _HostMembershipJoinSheetState
             ],
           ),
           gapH12,
-          CatchLegacyText(
+          CatchText(
             l10n.membershipsJoinMandateNote,
-            variant: CatchLegacyTextVariant.supporting,
+            variant: CatchTextVariant.bodySmall,
+            tone: CatchTextTone.secondary,
           ),
         ],
       ),
