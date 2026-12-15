@@ -108,12 +108,29 @@ class EventIntroSection extends StatelessWidget {
           direction: CatchStackDirection.row,
           gap: CatchStackGap.g8,
           equal: true,
+          collapseBelow: CatchWindowSize.medium,
           children: [
+            // The website's fact tile: a small tile with words for a value.
             for (final fact in [state.when, state.where, state.price])
-              CatchMetricTile.stat(
-                label: fact.label,
-                value: fact.value,
-                note: fact.note,
+              CatchSurface(
+                padding: CatchSurfacePadding.sm,
+                child: CatchStack(
+                  gap: CatchStackGap.g2,
+                  children: [
+                    CatchText(
+                      fact.label,
+                      variant: CatchTextVariant.labelKicker,
+                      tone: CatchTextTone.secondary,
+                    ),
+                    CatchText(fact.value, variant: CatchTextVariant.titleRow),
+                    if (fact.note case final note?)
+                      CatchText(
+                        note,
+                        variant: CatchTextVariant.bodyMeta,
+                        tone: CatchTextTone.secondary,
+                      ),
+                  ],
+                ),
               ),
           ],
         ),
