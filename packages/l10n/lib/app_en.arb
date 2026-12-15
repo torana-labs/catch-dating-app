@@ -22377,7 +22377,7 @@
   "@hostOrganizerInviteTitle": {"description": "Team section title over the invite.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.organizer"},
   "hostOrganizerInvitePhone": "Their phone number",
   "@hostOrganizerInvitePhone": {"description": "Team invite field: the phone number of the person to add.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.organizer"},
-  "hostOrganizerInvitePhonePlaceholder": "98201 44718",
+  "hostOrganizerInvitePhonePlaceholder": "90000 00015",
   "@hostOrganizerInvitePhonePlaceholder": {"description": "Team invite field placeholder.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.organizer"},
   "hostOrganizerInviteNote": "Hosts create and run events and message guests. They don’t see money.",
   "@hostOrganizerInviteNote": {"description": "Team invite note on what a host can do.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.organizer"},

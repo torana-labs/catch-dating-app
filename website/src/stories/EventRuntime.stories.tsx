@@ -115,7 +115,7 @@ const controller = {
 export const Join: Story = {
   parameters: {catchComponent: {id: "event_runtime_view", routeIds: ["event_runtime"], states: ["join"]}},
   render: () => <EventRuntimeView controller={{...controller, stage: "phone", bootstrap: bootstrap(startMillis + 8 * minute),
-    phoneNumber: "+91 98201 44718"}} />,
+    phoneNumber: "+91 90000 00015"}} />,
   play: async ({canvasElement}) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByRole("heading", {level: 1, name: eventRuntimeCopy.joinTitle(demoEventName)})).toBeVisible();
@@ -127,7 +127,7 @@ export const Join: Story = {
 export const JoinTeam: Story = {
   parameters: {catchComponent: {id: "event_runtime_view", routeIds: ["event_runtime"], states: ["join-team"]}},
   render: () => <EventRuntimeView controller={{...controller, stage: "profile", bootstrap: bootstrap(startMillis + 8 * minute),
-    phoneNumber: "+91 98201 44718", preEventFieldId: "teamName", teamName: "Harbour Lights"}} />,
+    phoneNumber: "+91 90000 00015", preEventFieldId: "teamName", teamName: "Harbour Lights"}} />,
   play: async ({canvasElement}) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByRole("button", {name: eventRuntimeCopy.continueAction})).toBeVisible();
