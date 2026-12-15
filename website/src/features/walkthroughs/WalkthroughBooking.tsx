@@ -2,6 +2,7 @@ import {
   CatchButton,
   CatchConsentNote,
   CatchField,
+  CatchForm,
   CatchGroundCard,
   CatchIndexRow,
   CatchLoadingIndicator,
@@ -14,7 +15,6 @@ import {interpolateContent as fill} from "@content/interpolate";
 import {playbookCopy} from "@content/playbook/playbookCopy";
 import {walkthroughBookingCopy as copy} from "@content/walkthroughBooking";
 import type {PlaybookLeadForm} from "../../content/playbook/playbookContract";
-import {Form} from "../../shared/ui/primitives";
 import {SignInSheetView} from "../account/SignInSheet";
 import {useSignInSheetController} from "../account/useSignInSheetController";
 import {useWalkthroughBookingController, type WalkthroughBookingController} from "./useWalkthroughBookingController";
@@ -68,7 +68,7 @@ function PickStep({controller, focus}: {controller: WalkthroughBookingController
   const {slots} = controller;
   if (!slots) return null;
   return (
-    <Form aria-label={copy.title} noValidate onSubmit={controller.continueToDetails}>
+    <CatchForm aria-label={copy.title} noValidate onSubmit={controller.continueToDetails}>
       <CatchStack gap={16}>
         <Heading focus={focus} text={copy.title} />
         {controller.notice ? <CatchText as="p" role="alert" variant="body">{controller.notice}</CatchText> : null}
@@ -78,7 +78,7 @@ function PickStep({controller, focus}: {controller: WalkthroughBookingController
           <CatchButton label={copy.continue} onPressed={noop} type="submit" />
         </CatchStack>
       </CatchStack>
-    </Form>
+    </CatchForm>
   );
 }
 
@@ -113,7 +113,7 @@ function DetailsStep({controller, focus}: {controller: WalkthroughBookingControl
           <CatchButton label={copy.changeTime} onPressed={controller.busy ? null : controller.changeTime} size="sm" variant="quiet" />
         </CatchStack>
       </CatchStack>
-      <Form aria-label={copy.details.title} noValidate onSubmit={controller.submitDetails} pending={controller.busy}>
+      <CatchForm aria-label={copy.details.title} noValidate onSubmit={controller.submitDetails} pending={controller.busy}>
         <CatchStack gap={12}>
           {controller.fields.map((field) => (
             <CatchField autoComplete={field.name === "name" ? "name" : field.name === "orgName" ? "organization" : "off"}
@@ -130,7 +130,7 @@ function DetailsStep({controller, focus}: {controller: WalkthroughBookingControl
           </CatchStack>
           <CatchConsentNote href="/privacy/" linkLabel={playbookCopy.leadForm.privacy} text={playbookCopy.leadForm.consent} />
         </CatchStack>
-      </Form>
+      </CatchForm>
       {controller.problem ? (
         <CatchStack gap={8} role="alert">
           <CatchText as="p" variant="body">{walkthroughProblemText(controller.problem.problem)}</CatchText>

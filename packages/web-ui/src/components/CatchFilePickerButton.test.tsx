@@ -16,14 +16,24 @@ describe("CatchFilePickerButton", () => {
     expect(input("Choose CSV").accept).toBe(".csv");
     const file = new File(["a,b"], "hosts.csv", {type: "text/csv"});
     fireEvent.change(input("Choose CSV"), {target: {files: [file]}});
-    expect(onChanged).toHaveBeenCalledWith(file);
+    expect(onChanged).toHaveBeenCalledWith(file, [file]);
+  });
+
+  it("reports every file when it takes several", () => {
+    const onChanged = vi.fn();
+    render(<CatchFilePickerButton label="Choose photos" multiple onChanged={onChanged} />);
+    expect(input("Choose photos").multiple).toBe(true);
+    const first = new File(["a"], "a.png", {type: "image/png"});
+    const second = new File(["b"], "b.png", {type: "image/png"});
+    fireEvent.change(input("Choose photos"), {target: {files: [first, second]}});
+    expect(onChanged).toHaveBeenCalledWith(first, [first, second]);
   });
 
   it("reports a cleared choice as null", () => {
     const onChanged = vi.fn();
     render(<CatchFilePickerButton label="Choose CSV" onChanged={onChanged} />);
     fireEvent.change(input("Choose CSV"), {target: {files: []}});
-    expect(onChanged).toHaveBeenCalledWith(null);
+    expect(onChanged).toHaveBeenCalledWith(null, []);
   });
 
   it("names the button and the input from semanticsLabel when the label isn't enough", () => {

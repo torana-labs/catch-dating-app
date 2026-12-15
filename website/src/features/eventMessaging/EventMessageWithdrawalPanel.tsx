@@ -1,6 +1,6 @@
 import {useMemo} from "react";
+import {CatchButton, CatchGroundCard, CatchStack, CatchText} from "@catch/web-ui";
 import type {GetEventAssistanceSmsWithdrawalCallablePayload as Credential} from "../../shared/contracts/generated/getEventAssistanceSmsWithdrawalCallablePayload";
-import {Button, EventRuntimeModule, FormStatus} from "../../shared/ui/primitives";
 import {eventMessageWithdrawalCopy} from "../../content/eventMessaging";
 import {useEventMessageWithdrawalController, type MessageWithdrawalState, type MessageWithdrawalChannel} from "./useEventMessageWithdrawalController";
 
@@ -18,21 +18,27 @@ export function EventMessageWithdrawalCard({state, withdraw, refresh, channel = 
 }) {
   const copy = eventMessageWithdrawalCopy[channel];
   if (state.kind === "hidden") return null;
-  return <EventRuntimeModule title={copy.title}>
-    {state.kind === "loading" ? <p role="status">{copy.loading}</p> : null}
-    {state.kind === "error" ? <>
-      <FormStatus status={{tone: "is-error", message: copy.loadFailed}} />
-      <Button type="button" variant="ghost" onClick={refresh}>{copy.refresh}</Button>
-    </> : null}
-    {state.kind === "ready" ? <>
-      {state.uncertain || state.view.preference === "enabled" ? <p>{copy.withdrawalScope}</p> : null}
-      {state.uncertain || state.view.preference === "enabled" ?
-        <Button type="button" variant="ghost" onClick={withdraw} disabled={state.pending}
-          loading={state.pending} loadingLabel={copy.saving}>
-          {state.uncertain ? copy.retry : copy.turnOff}
-        </Button> : <p role="status">{state.view.preference === "expired" ? copy.expired : copy.withdrawalSaved}</p>}
-      {state.notice ? <FormStatus status={{tone: state.uncertain || state.notice === copy.rejected ?
-        "is-error" : "", message: state.notice}} /> : null}
-    </> : null}
-  </EventRuntimeModule>;
+  const scoped = state.kind === "ready" && (state.uncertain || state.view.preference === "enabled");
+  return <CatchGroundCard as="section" ground="white" outlined>
+    <CatchStack gap={12}>
+      <CatchText as="h2" variant="title-row">{copy.title}</CatchText>
+      {state.kind === "loading" ? <Status message={copy.loading} /> : null}
+      {state.kind === "error" ? <>
+        <Status error message={copy.loadFailed} />
+        <CatchStack align="start"><CatchButton label={copy.refresh} onPressed={refresh} size="md" variant="secondary" /></CatchStack>
+      </> : null}
+      {state.kind === "ready" ? <>
+        {scoped ? <CatchText as="p" variant="body">{copy.withdrawalScope}</CatchText> : null}
+        {scoped ?
+          <CatchStack align="start"><CatchButton label={state.pending ? copy.saving : state.uncertain ? copy.retry : copy.turnOff}
+            onPressed={withdraw} size="md" status={state.pending ? "loading" : "idle"} variant="secondary" /></CatchStack> :
+          <Status message={state.view.preference === "expired" ? copy.expired : copy.withdrawalSaved} />}
+        {state.notice ? <Status error={state.uncertain || state.notice === copy.rejected} message={state.notice} /> : null}
+      </> : null}
+    </CatchStack>
+  </CatchGroundCard>;
+}
+
+function Status({error = false, message}: {error?: boolean; message: string}) {
+  return <CatchText aria-live="polite" as="p" role="status" tone={error ? "danger" : "secondary"} variant="body-small">{message}</CatchText>;
 }

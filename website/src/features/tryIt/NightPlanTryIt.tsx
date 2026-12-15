@@ -2,6 +2,7 @@ import {
   CatchBadge,
   CatchButton,
   CatchField,
+  CatchForm,
   CatchGroundCard,
   CatchIndexRow,
   CatchLoadingIndicator,
@@ -16,7 +17,6 @@ import {nightPlanFormats, nightPlanTryItCopy as copy, type NightPlanFormat} from
 import {tryItCopy} from "@content/tryIt";
 import type {PlaybookLeadForm} from "../../content/playbook/playbookContract";
 import type {TryItProblem} from "../../shared/api/tryItCommands";
-import {Form} from "../../shared/ui/primitives";
 import {SignInSheetView} from "../account/SignInSheet";
 import {useSignInSheetController} from "../account/useSignInSheetController";
 import {tryItCities} from "./tryItModel";
@@ -49,7 +49,7 @@ function StartStep({controller, form}: {controller: NightPlanController; form: P
   const inputMode = state.busy ? "inactive" : "editable";
   return (
     <CatchStack gap={12}>
-      <Form aria-label={copy.title} noValidate onSubmit={controller.submit} pending={state.busy !== null}>
+      <CatchForm aria-label={copy.title} noValidate onSubmit={controller.submit} pending={state.busy !== null}>
         <CatchStack gap={12}>
           <CatchField<NightPlanFormat> errorText={fieldText(state.fields.format)} hintText={copy.formatHint} inputMode={inputMode}
             itemLabelBuilder={(format) => copy.formatLabels[format]} labelMode="visible" onChanged={flow.setFormat} recipe="select" required
@@ -60,7 +60,7 @@ function StartStep({controller, form}: {controller: NightPlanController; form: P
             <CatchButton label={form.submitLabel} onPressed={noop} status={state.busy ? "loading" : "idle"} type="submit" />
           </CatchStack>
         </CatchStack>
-      </Form>
+      </CatchForm>
       <CatchText as="p" tone="secondary" variant="body-meta">{form.note ?? tryItCopy.private}</CatchText>
     </CatchStack>
   );
@@ -77,7 +77,7 @@ function AccountStep({controller}: {controller: NightPlanController}) {
     <CatchButton label={verified ? account.continue : account.continueWithPhone} onPressed={noop} status={state.busy ? "loading" : "idle"} type="submit" />
   );
   return (
-    <Form aria-label={account.title} noValidate onSubmit={controller.continueAccount} pending={state.busy !== null}>
+    <CatchForm aria-label={account.title} noValidate onSubmit={controller.continueAccount} pending={state.busy !== null}>
       <CatchStack gap={12}>
         <CatchText as="h3" variant="display-xs">{account.title}</CatchText>
         <CatchText as="p" tone="secondary" variant="body">{verified ? account.signedInLead : account.lead}</CatchText>
@@ -92,7 +92,7 @@ function AccountStep({controller}: {controller: NightPlanController}) {
         </CatchStack>
         <CatchText as="p" tone="secondary" variant="body-meta">{tryItCopy.private}</CatchText>
       </CatchStack>
-    </Form>
+    </CatchForm>
   );
 }
 

@@ -9,41 +9,6 @@
       "reason": "HTTP Cache-Control header value for the CDN window of public catalog pages, not visible marketing copy."
     },
     {
-      "file": "website/src/shared/ui/primitives/layout.tsx",
-      "text": "host-preview-section host-preview-after",
-      "reason": "Reusable primitive technical class, label, or accessibility default; route copy remains caller-owned."
-    },
-    {
-      "file": "website/src/shared/ui/primitives/layout.tsx",
-      "text": "host-preview-section host-preview-faq",
-      "reason": "Reusable primitive technical class, label, or accessibility default; route copy remains caller-owned."
-    },
-    {
-      "file": "website/src/shared/ui/primitives/layout.tsx",
-      "text": "host-preview-section host-preview-live",
-      "reason": "Reusable primitive technical class, label, or accessibility default; route copy remains caller-owned."
-    },
-    {
-      "file": "website/src/shared/ui/primitives/layout.tsx",
-      "text": "host-preview-section host-preview-loop",
-      "reason": "Reusable primitive technical class, label, or accessibility default; route copy remains caller-owned."
-    },
-    {
-      "file": "website/src/shared/ui/primitives/layout.tsx",
-      "text": "host-preview-section host-preview-payments",
-      "reason": "Reusable primitive technical class, label, or accessibility default; route copy remains caller-owned."
-    },
-    {
-      "file": "website/src/shared/ui/primitives/layout.tsx",
-      "text": "host-preview-section host-preview-product-split",
-      "reason": "Reusable primitive technical class, label, or accessibility default; route copy remains caller-owned."
-    },
-    {
-      "file": "website/src/shared/ui/primitives/layout.tsx",
-      "text": "host-preview-section host-preview-trust",
-      "reason": "Reusable primitive technical class, label, or accessibility default; route copy remains caller-owned."
-    },
-    {
       "file": "website/src/server/robotsPolicy.ts",
       "text": "Googlebot",
       "reason": "Crawler user-agent token in the robots.txt allowlist, matched by crawlers and never shown to visitors."

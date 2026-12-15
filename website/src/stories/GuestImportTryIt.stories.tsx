@@ -25,7 +25,7 @@ const page = applyBrand(livePlaybookPage(validatedPlaybookPage(guestsPage)));
 function ToolAt({width, deps}: {width: 390 | 1280; deps: GuestImportToolDeps}) {
   return (
     <div style={{margin: "0 auto", width}}>
-      <PageShell pageClassName="home-page">
+      <PageShell>
         {provideGuestImportDeps(deps, <PlaybookPage captures={marketingCaptures} page={page} />)}
       </PageShell>
     </div>

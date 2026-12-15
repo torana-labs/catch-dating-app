@@ -43,7 +43,7 @@ test("component lexicon rejects a declared surface symbol that does not exist", 
 test("component lexicon rejects a surface adapter of a Flutter-only contract", () => {
   const result = run(["--known-bad-adapter", "--surfaces-only"]);
   assert.notEqual(result.status, 0);
-  assert.match(result.stderr, /known_bad_adapter: BadgeRow points at catch\.distance_ring, a T3 contract/u);
+  assert.match(result.stderr, /known_bad_adapter: PageShell points at catch\.distance_ring, a T3 contract/u);
 });
 
 test("one registry assigns identity and the retired web-ui registry stays deleted", () => {
@@ -65,7 +65,6 @@ test("structural labels remain distinct from status badges on every stack", () =
     .filter((entry) => entry.componentId).map((entry) => [entry.exportName, entry.componentId]));
   const website = adapters("design/website/components.json");
   const admin = adapters("design/admin/components.json");
-  assert.equal(website.get("UiLabel"), "catch.typography");
   assert.equal(admin.get("AdminEyebrow"), "catch.typography");
   assert.equal([...website.values(), ...admin.values()].includes("catch.badge"), false);
 });

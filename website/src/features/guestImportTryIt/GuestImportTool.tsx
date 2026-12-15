@@ -3,6 +3,7 @@ import {
   CatchButton,
   CatchField,
   CatchFilePickerButton,
+  CatchForm,
   CatchGroundCard,
   CatchIcon,
   CatchIndexRow,
@@ -17,7 +18,6 @@ import {guestImportTryItCopy as copy} from "@content/guestImportTryIt";
 import {interpolateContent as fill} from "@content/interpolate";
 import {tryItCopy} from "@content/tryIt";
 import type {PlaybookLeadForm} from "../../content/playbook/playbookContract";
-import {Form} from "../../shared/ui/primitives";
 import {SignInSheetView} from "../account/SignInSheet";
 import {useSignInSheetController} from "../account/useSignInSheetController";
 import {useAppDownloadCtas} from "../marketing/useAppDownloadCtas";
@@ -71,7 +71,7 @@ function StartStep({controller, form}: {controller: GuestImportController; form:
   const {state} = controller;
   const error = fieldText(state.fields.file);
   return (
-    <Form aria-label={copy.title} noValidate onSubmit={controller.submit} pending={state.busy}>
+    <CatchForm aria-label={copy.title} noValidate onSubmit={controller.submit} pending={state.busy}>
       <CatchStack gap={12}>
         <CatchText as="p" variant="title-bar">{form.label}</CatchText>
         <CatchStack align="center" direction="row" gap={12} wrap>
@@ -91,7 +91,7 @@ function StartStep({controller, form}: {controller: GuestImportController; form:
         {form.note ? <CatchText as="p" tone="secondary" variant="body-small">{form.note}</CatchText> : null}
         <Where />
       </CatchStack>
-    </Form>
+    </CatchForm>
   );
 }
 
@@ -107,7 +107,7 @@ function AccountStep({controller}: {controller: GuestImportController}) {
       status={state.busy ? "loading" : "idle"} type="submit" />
   );
   return (
-    <Form aria-label={account.title} noValidate onSubmit={controller.continueAccount} pending={state.busy}>
+    <CatchForm aria-label={account.title} noValidate onSubmit={controller.continueAccount} pending={state.busy}>
       <CatchStack gap={12}>
         <CatchText as="h3" variant="display-xs">{account.title}</CatchText>
         <CatchText as="p" tone="secondary" variant="body">{verified ? account.signedInLead : account.lead}</CatchText>
@@ -124,7 +124,7 @@ function AccountStep({controller}: {controller: GuestImportController}) {
         </CatchStack>
         <Where />
       </CatchStack>
-    </Form>
+    </CatchForm>
   );
 }
 
@@ -132,7 +132,7 @@ function MappingStep({controller, stage}: {controller: GuestImportController; st
   const {state, flow} = controller;
   const words = copy.mapping;
   return (
-    <Form aria-label={words.title} noValidate onSubmit={controller.submitMapping} pending={state.busy}>
+    <CatchForm aria-label={words.title} noValidate onSubmit={controller.submitMapping} pending={state.busy}>
       <CatchStack gap={12}>
         <SummaryText summary={stage.summary} />
         <CatchText as="h3" variant="title-bar">{words.title}</CatchText>
@@ -156,7 +156,7 @@ function MappingStep({controller, stage}: {controller: GuestImportController; st
           <CatchButton label={copy.review.back} onPressed={state.busy ? null : flow.startOver} variant="quiet" />
         </CatchStack>
       </CatchStack>
-    </Form>
+    </CatchForm>
   );
 }
 

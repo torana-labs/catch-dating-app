@@ -1,6 +1,7 @@
 import {
   CatchButton,
   CatchField,
+  CatchForm,
   CatchFormStepList,
   CatchIndexRow,
   CatchLoadingIndicator,
@@ -28,7 +29,6 @@ import {
 } from "../../content/eventOffer";
 import {publicCheckoutFlowCopy as flow} from "../../content/publicCheckout";
 import {usePendingRequestNavigationBlocked} from "../../shared/pendingRequest";
-import {Form} from "../../shared/ui/primitives";
 import { EventSmsPreferencePanel } from "../eventMessaging/EventSmsPreferencePanel";
 import { EventRcsPreferencesPanel } from "../eventMessaging/EventRcsPreferencesPanel";
 import { EventWhatsappPreferencesPanel } from "../eventMessaging/EventWhatsappPreferencesPanel";
@@ -176,7 +176,7 @@ export function PublicPaidRegistrationView(c: CheckoutView) {
         <CatchText as="p" variant="body">{copy.closedRecovery}</CatchText>
       ) : null}
       {phase === "phone" || phase === "otp" ? (
-        <Form noValidate onSubmit={phase === "phone" ? c.sendCode : c.verifyCode} pending={pending}>
+        <CatchForm noValidate onSubmit={phase === "phone" ? c.sendCode : c.verifyCode} pending={pending}>
           <CatchStack gap={12}>
             {phase === "phone" ? (
               <CatchField
@@ -212,7 +212,7 @@ export function PublicPaidRegistrationView(c: CheckoutView) {
               <CatchButton fullWidth label={text.changeNumber} onPressed={pending ? null : c.changePhone} variant="quiet" />
             ) : null}
           </CatchStack>
-        </Form>
+        </CatchForm>
       ) : phase === "loading" || phase === "unavailable" ? (
         <CatchStack gap={12}>
           {pending || !c.status.message ? <CatchLoadingIndicator label={copy.loading} /> : null}
