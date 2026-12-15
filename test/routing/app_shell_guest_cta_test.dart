@@ -5,7 +5,9 @@ import 'package:catch_dating_app/chats/presentation/inbox/event_chat_directory_c
 import 'package:catch_dating_app/contexts/account/data/auth_repository.dart';
 import 'package:catch_dating_app/contexts/bookings/data/event_participation_repository.dart';
 import 'package:catch_dating_app/contexts/connections/data/match_repository.dart';
+import 'package:catch_dating_app/contexts/discovery/data/saved_event_repository.dart';
 import 'package:catch_dating_app/contexts/messaging/data/event_chat_repository.dart';
+import 'package:catch_dating_app/contexts/payments/data/payment_history_repository.dart';
 import 'package:catch_dating_app/contexts/profiles/data/user_profile_repository.dart';
 import 'package:catch_dating_app/routing/consumer_router.dart';
 import 'package:catch_dating_app/routing/router_frame.dart';
@@ -572,7 +574,7 @@ void main() {
     );
 
     expect(find.byType(ProfileScreen), findsOneWidget);
-    expect(find.text('Your profile'), findsOneWidget);
+    expect(find.byKey(const ValueKey<String>('you-screen')), findsOneWidget);
     expect(find.text('Continue with phone'), findsNothing);
   });
 }
@@ -630,6 +632,14 @@ Widget _authenticatedShellProviderScope({
         ).overrideWith((ref) => Stream.value(const [])),
         // ignore: scoped_providers_should_specify_dependencies
         watchEventParticipationsForUserProvider(
+          'runner-1',
+        ).overrideWith((ref) => Stream.value(const [])),
+        // ignore: scoped_providers_should_specify_dependencies
+        watchSavedEventsForUserProvider(
+          'runner-1',
+        ).overrideWith((ref) => Stream.value(const [])),
+        // ignore: scoped_providers_should_specify_dependencies
+        watchPaymentsForUserProvider(
           'runner-1',
         ).overrideWith((ref) => Stream.value(const [])),
         // ignore: scoped_providers_should_specify_dependencies
