@@ -3,12 +3,13 @@ import 'package:catch_dating_app/contexts/payments/domain/host_membership.dart';
 import 'package:catch_dating_app/host_memberships/presentation/my_memberships_state.dart';
 import 'package:catch_dating_app/pages/memberships/host_membership_copy.dart';
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 
-/// One membership on My memberships: status, billing, tenure, savings and
-/// the self-serve actions the server will accept for its status.
+/// One membership on My memberships: its plan, price and status, when it
+/// renews or ends, how long it has run and what it saved, a notice when
+/// billing stopped, and the self-serve actions the server accepts for its
+/// status.
 class HostMembershipSection extends StatelessWidget {
   const HostMembershipSection({
     super.key,
@@ -16,14 +17,12 @@ class HostMembershipSection extends StatelessWidget {
     required this.now,
     required this.onAction,
     this.pendingAction,
-    this.first = false,
   });
 
   final MyMembershipRow row;
   final DateTime now;
   final ValueChanged<HostMembershipAction> onAction;
   final HostMembershipAction? pendingAction;
-  final bool first;
 
   @override
   Widget build(BuildContext context) {
@@ -32,93 +31,99 @@ class HostMembershipSection extends StatelessWidget {
     final periodEnd = membership.currentPeriodEnd;
     final memberSince = membership.memberSince;
     final busy = pendingAction != null;
-    return CatchSection.fieldRows(
+    final actions = [
+      for (final action in HostMembershipAction.values)
+        if (membership.availableActions.contains(action)) action,
+    ];
+    return CatchStack(
       key: ValueKey('host-membership-${membership.id}'),
-      title: membership.planName,
-      first: first,
-      trailing: CatchBadge.status(
-        label: hostMembershipStatusLabel(l10n, membership),
-        tone: hostMembershipStatusTone(membership.status),
-      ),
       children: [
-        CatchField.read(
-          copy: catchFieldCopy(l10n),
-          title: l10n.membershipsDetailPrice,
-          valueText: hostMembershipIntervalPrice(
-            l10n,
-            membership.priceInPaise,
-            membership.interval,
-          ),
-          icon: CatchIcons.payment,
-        ),
-        if (periodEnd != null && membership.isCurrent)
-          CatchField.read(
-            copy: catchFieldCopy(l10n),
-            title: switch (membership.status) {
-              HostMembershipStatus.trialing => l10n.membershipsDetailTrialEnds,
-              HostMembershipStatus.canceling => l10n.membershipsDetailEnds,
-              HostMembershipStatus.paused => l10n.membershipsDetailPausedSince,
-              _ => l10n.membershipsDetailRenews,
-            },
-            valueText: EventFormatters.longDate(periodEnd),
-            icon: CatchIcons.date,
-          ),
-        if (memberSince != null)
-          CatchField.read(
-            copy: catchFieldCopy(l10n),
-            title: l10n.membershipsDetailMemberSince,
-            valueText: l10n.membershipsDetailMemberSinceValue(
-              date: EventFormatters.longDate(memberSince),
-              days: membership.tenureAt(now).inDays,
+        CatchSection(
+          title: membership.planName,
+          children: [
+            CatchIndexRow(
+              title: hostMembershipIntervalPrice(
+                l10n,
+                membership.priceInPaise,
+                membership.interval,
+              ),
+              subtitle: periodEnd != null && membership.isCurrent
+                  ? '${switch (membership.status) {
+                      HostMembershipStatus.trialing => l10n.membershipsDetailTrialEnds,
+                      HostMembershipStatus.canceling => l10n.membershipsDetailEnds,
+                      HostMembershipStatus.paused => l10n.membershipsDetailPausedSince,
+                      _ => l10n.membershipsDetailRenews,
+                    }} ${EventFormatters.longDate(periodEnd)}'
+                  : null,
+              badge: CatchIndexRowBadge(
+                label: hostMembershipStatusLabel(l10n, membership),
+                tone: hostMembershipStatusTone(membership.status),
+              ),
+              density: CatchIndexRowSize.regular,
+              onTap: null,
             ),
-            icon: CatchIcons.history,
-          ),
-        CatchField.read(
-          copy: catchFieldCopy(l10n),
-          key: ValueKey('host-membership-saved-${membership.id}'),
-          title: l10n.membershipsDetailSaved,
-          valueText: hostMembershipPrice(row.savedInPaise),
-          body: l10n.membershipsDetailSavedBody,
-          icon: CatchIcons.wallet,
+            if (memberSince != null)
+              CatchIndexRow(
+                title: l10n.membershipsDetailMemberSince,
+                value: l10n.membershipsDetailMemberSinceValue(
+                  date: EventFormatters.longDate(memberSince),
+                  days: membership.tenureAt(now).inDays,
+                ),
+                density: CatchIndexRowSize.regular,
+                onTap: null,
+              ),
+            CatchIndexRow(
+              key: ValueKey('host-membership-saved-${membership.id}'),
+              title: l10n.membershipsDetailSaved,
+              subtitle: l10n.membershipsDetailSavedBody,
+              value: hostMembershipPrice(row.savedInPaise),
+              density: CatchIndexRowSize.regular,
+              onTap: null,
+            ),
+          ],
         ),
         if (membership.pausedByHost)
-          CatchField.content(
-            copy: catchFieldCopy(l10n),
+          CatchNotice.inline(
             title: l10n.membershipsDetailHostPausedTitle,
             body: l10n.membershipsDetailHostPausedBody,
+            tone: CatchNoticeTone.neutral,
             icon: CatchIcons.pause,
           ),
         if (membership.status == HostMembershipStatus.pastDue)
-          CatchField.content(
-            copy: catchFieldCopy(l10n),
+          CatchNotice.inline(
             title: l10n.membershipsDetailPastDueTitle,
             body: l10n.membershipsDetailPastDueBody,
+            tone: CatchNoticeTone.warning,
             icon: CatchIcons.warning,
           ),
-        for (final action in HostMembershipAction.values)
-          if (membership.availableActions.contains(action))
-            CatchField.action(
-              copy: catchFieldCopy(l10n),
-              key: ValueKey('host-membership-${action.name}-${membership.id}'),
-              title: switch (action) {
-                HostMembershipAction.pause => l10n.membershipsActionPause,
-                HostMembershipAction.resume => l10n.membershipsActionResume,
-                HostMembershipAction.cancelAtPeriodEnd =>
-                  l10n.membershipsActionCancel,
-              },
-              icon: switch (action) {
-                HostMembershipAction.pause => CatchIcons.pause,
-                HostMembershipAction.resume => CatchIcons.play,
-                HostMembershipAction.cancelAtPeriodEnd => CatchIcons.close,
-              },
-              tone: action == HostMembershipAction.cancelAtPeriodEnd
-                  ? CatchFieldTone.danger
-                  : CatchFieldTone.normal,
-              status: pendingAction == action
-                  ? CatchFieldStatus.saving
-                  : CatchFieldStatus.idle,
-              onTap: busy ? null : () => onAction(action),
-            ),
+        if (actions.isNotEmpty)
+          CatchStack(
+            direction: CatchStackDirection.row,
+            gap: CatchStackGap.g8,
+            wrap: true,
+            children: [
+              for (final action in actions)
+                CatchButton(
+                  key: ValueKey(
+                    'host-membership-${action.name}-${membership.id}',
+                  ),
+                  label: switch (action) {
+                    HostMembershipAction.pause => l10n.membershipsActionPause,
+                    HostMembershipAction.resume => l10n.membershipsActionResume,
+                    HostMembershipAction.cancelAtPeriodEnd =>
+                      l10n.membershipsActionCancel,
+                  },
+                  variant: action == HostMembershipAction.cancelAtPeriodEnd
+                      ? CatchButtonVariant.quiet
+                      : CatchButtonVariant.secondary,
+                  size: CatchButtonSize.sm,
+                  status: pendingAction == action
+                      ? CatchButtonStatus.loading
+                      : CatchButtonStatus.idle,
+                  onPressed: busy ? null : () => onAction(action),
+                ),
+            ],
+          ),
       ],
     );
   }

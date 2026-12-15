@@ -134,7 +134,7 @@ void main() {
 
     await tester.tap(find.byKey(SettingsKeys.paymentHistoryRow));
     await pumpAppShellFrames(tester);
-    expect(find.text('Payment history'), findsOneWidget);
+    expect(find.text('Payments and refunds'), findsOneWidget);
     expect(find.text('No payments yet'), findsOneWidget);
   });
 

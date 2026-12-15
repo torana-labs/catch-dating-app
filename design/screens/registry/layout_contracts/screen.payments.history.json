@@ -7,10 +7,10 @@
       "file": "lib/payments/presentation/payment_history_screen.dart",
       "symbol": "PaymentHistoryScreen",
       "family": "pushed-route",
-      "expression": "CatchRouteScaffold",
+      "expression": "CatchScreen",
       "bodyGeometry": "standard",
       "topEdge": "route-chrome"
     }
   ],
-  "reason": "Payment History is a canonical pushed list route."
+  "reason": "Payments and refunds is a pushed route: a CatchScreen with the tool top bar and Back, reached from the You rows."
 }

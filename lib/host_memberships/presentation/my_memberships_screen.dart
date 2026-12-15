@@ -21,28 +21,29 @@ class MyMembershipsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return CatchRouteScaffold(
-      topBarBuilder: (context, scrolledUnder) => CatchLegacyTopBar.route(
-        title: context.l10n.membershipsScreenTitle,
-        navigation: const CatchTopBarNavigation(
-          mode: CatchTopBarNavigationMode.back,
+    final l10n = context.l10n;
+    return CatchRoot(
+      child: CatchScreen(
+        key: const ValueKey<String>('my-memberships-screen'),
+        topBar: CatchTopBar(
+          variant: CatchTopBarVariant.tool,
+          title: l10n.membershipsScreenTitle,
+          back: CatchTopBarBack(label: l10n.membershipsBack),
         ),
-        emphasis: scrolledUnder
-            ? CatchTopBarEmphasis.divided
-            : CatchTopBarEmphasis.plain,
-      ),
-      body: CatchRouteBody.standardConstrained(
-        child: CatchAsyncBoundary<String?>(
+        body: CatchAsyncBoundary<String?>(
           value: ref.watch(uidProvider),
           errorContext: AppErrorContext.auth,
           onRetry: () => ref.invalidate(uidProvider),
           builder: (context, uid) => uid == null
-              ? Center(
-                  child: CatchEmptyState(
-                    icon: CatchIcons.locked,
-                    title: context.l10n.membershipsSignInTitle,
-                    message: context.l10n.membershipsSignInBody,
-                  ),
+              ? CatchPageBody.screen(
+                  variant: CatchPageBodyVariant.fixed,
+                  children: [
+                    CatchEmptyState(
+                      icon: CatchIcons.locked,
+                      title: l10n.membershipsSignInTitle,
+                      message: l10n.membershipsSignInBody,
+                    ),
+                  ],
                 )
               : MyMembershipsBody(uid: uid),
         ),
@@ -138,27 +139,41 @@ class MyMembershipsList extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     if (state.isEmpty) {
-      return Center(
-        child: CatchEmptyState(
-          icon: CatchIcons.membership,
-          title: l10n.membershipsEmptyTitle,
-          message: l10n.membershipsEmptyBody,
-        ),
+      return CatchPageBody.screen(
+        variant: CatchPageBodyVariant.fixed,
+        children: [
+          CatchEmptyState(
+            icon: CatchIcons.membership,
+            title: l10n.membershipsEmptyTitle,
+            message: l10n.membershipsEmptyBody,
+          ),
+        ],
       );
     }
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+    return CatchPageBody.screen(
+      variant: CatchPageBodyVariant.fixed,
       children: [
         ?error,
-        CatchSection.fieldRows(
-          first: true,
-          child: CatchField.read(
-            copy: catchFieldCopy(l10n),
-            key: const ValueKey('host-membership-total-saved'),
-            title: l10n.membershipsTotalSavedTitle,
-            body: l10n.membershipsTotalSavedBody,
-            valueText: hostMembershipPrice(state.totalSavedInPaise),
-            icon: CatchIcons.wallet,
+        CatchSurface(
+          key: const ValueKey('host-membership-total-saved'),
+          child: CatchStack(
+            gap: CatchStackGap.g4,
+            children: [
+              CatchText(
+                l10n.membershipsTotalSavedTitle,
+                variant: CatchTextVariant.labelKicker,
+              ),
+              CatchText(
+                hostMembershipPrice(state.totalSavedInPaise),
+                variant: CatchTextVariant.displaySm,
+                numeric: true,
+              ),
+              CatchText(
+                l10n.membershipsTotalSavedBody,
+                variant: CatchTextVariant.bodySmall,
+                tone: CatchTextTone.secondary,
+              ),
+            ],
           ),
         ),
         for (final row in state.rows)
