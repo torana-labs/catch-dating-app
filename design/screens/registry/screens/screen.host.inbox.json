@@ -86,7 +86,7 @@
         "symbol": "hostComposeController"
       },
       {
-        "file": "lib/routing/host_inbox_route.dart",
+        "file": "apps/host/lib/routing/host_inbox_route.dart",
         "symbol": "hostMessagesScreenForUri"
       }
     ],
@@ -427,7 +427,7 @@
       "source": "workspace=campaigns with compose=1 and audienceId opens a campaign to that saved audience.",
       "nextAction": "None.",
       "tests": [
-        "test/routing/host_router_widgets_test.dart"
+        "apps/host/test/routing/host_router_widgets_test.dart"
       ]
     },
     {

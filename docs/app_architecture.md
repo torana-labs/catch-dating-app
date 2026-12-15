@@ -1227,7 +1227,7 @@ The consumer shell and compact Host shell own bottom tab chrome only for
 root-screen screens. The medium and expanded Host shell instead owns persistent
 side navigation. Branch child routes that own their own route chrome or bottom
 affordance must set `parentNavigatorKey: keys.root` in their app's router
-(`lib/routing/consumer_router.dart`, `lib/routing/host_router.dart`) so compact
+(`lib/routing/consumer_router.dart`, `apps/host/lib/routing/host_router.dart`) so compact
 detail CTAs, chat composers, and
 full-screen actions are not rendered under the floating tab bar. A later
 master-detail adopter may intentionally keep a child selection inside its Host
@@ -4273,7 +4273,7 @@ source under `lib/`, `apps/*/lib/`, `packages/` and `widgetbook/lib/`. A file ab
 comment in its first 20 lines; no file passes 2,500 lines, exemption or not.
 The reason lives next to the code it excuses, so there is no baseline file to
 refresh. Today's exemptions are the Host route table in
-`lib/routing/host_router.dart` (the route inventory requires every Host `GoRoute`
+`apps/host/lib/routing/host_router.dart` (the route inventory requires every Host `GoRoute`
 there), the `CatchField` facade in
 `packages/catch_ui/lib/src/components/catch_field.dart`, and two pre-existing
 monoliths that should be split before they grow further.

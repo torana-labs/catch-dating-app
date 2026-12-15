@@ -9,7 +9,7 @@ import {execFileSync} from "node:child_process";
 import {resolveUri} from "./dart_moves.mjs";
 
 // The apps the classifier walks from. Each app's router is its own library
-// (lib/routing/host_router.dart, lib/routing/consumer_router.dart), so an app
+// (apps/host/lib/routing/host_router.dart, lib/routing/consumer_router.dart), so an app
 // reaches only its own screens through ordinary imports.
 export const appWalks = [
   {app: "host", root: "apps/host/lib/"},

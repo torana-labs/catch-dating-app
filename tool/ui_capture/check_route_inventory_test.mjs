@@ -280,7 +280,7 @@ const inventory = (routerSource = router, imperativePageRoutes = []) => buildInv
 test("GoRoute construction is legal in every canonical router file and nowhere else", () => {
   assert.deepEqual(canonicalRouterFiles, [
     "lib/routing/consumer_router.dart",
-    "lib/routing/host_router.dart",
+    "apps/host/lib/routing/host_router.dart",
   ]);
   const files = ["apps/host/lib/routing/host_router.dart", "apps/consumer/lib/routing/consumer_router.dart"];
   for (const file of files) {
