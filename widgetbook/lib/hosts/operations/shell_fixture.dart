@@ -1,5 +1,13 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
+
+import 'package:catch_platform/cache/callable_read.dart';
+
+import 'package:catch_dating_app/contexts/bookings/data/host_attendance_outbox.dart';
+
+import 'package:catch_dating_app/contexts/account/data/authenticated_session.dart';
+
 import 'package:catch_dating_app/contexts/account/data/auth_repository.dart';
 import 'package:catch_dating_app/contexts/audience/data/crm/host_contacts_repository.dart';
 import 'package:catch_dating_app/contexts/audience/domain/crm/host_crm_summary.dart';
@@ -21,6 +29,8 @@ import 'package:catch_dating_app/contexts/payments/domain/host_payment_account.d
 import 'package:catch_dating_app/pages/organizer/organizer_detail_view_model.dart';
 import 'package:catch_host_app/events/presentation/host_events_timeline_controller.dart';
 import 'package:catch_host_app/organizer/edit/host_organizer_edit_controller.dart';
+import 'package:catch_host_app/organizer/selection/host_organizer_selection_controller.dart';
+import 'package:catch_host_app/today/host_today_controller.dart';
 import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/schema_contracts/generated/callable_request_dtos.g.dart';
 import 'package:catch_platform/schema_contracts/generated/host_attention_policies.g.dart';
@@ -59,6 +69,9 @@ class WidgetbookHostShellScope extends StatelessWidget {
     this.hostedOrganizersStream,
     this.ownedOrganizersStream,
     this.organizerEventStreams = const {},
+    this.settledAt,
+    this.hostedOrganizersValue,
+    this.organizerEventValues = const {},
     this.paymentAccountValue,
     this.analyticsRepository = const HostFixtureAnalyticsRepository(),
     this.themeMode = ThemeMode.light,
@@ -72,6 +85,19 @@ class WidgetbookHostShellScope extends StatelessWidget {
   final Stream<List<Organizer>>? hostedOrganizersStream;
   final Stream<List<Organizer>>? ownedOrganizersStream;
   final Map<String, Stream<List<Event>>> organizerEventStreams;
+
+  /// When set, the organizers, each organizer's events from this day, its
+  /// requests and its attention queue start settled instead of arriving on a
+  /// stream. A golden needs this: it disables tickers, and a consumer under
+  /// a disabled ticker pauses its providers, so a stream never delivers.
+  final DateTime? settledAt;
+
+  /// The hosted organizers read as a settled value; it wins over
+  /// [hostedOrganizersStream] and [hostedOrganizers].
+  final AsyncValue<List<Organizer>>? hostedOrganizersValue;
+
+  /// Settled events per organizer id, read when [settledAt] is set.
+  final Map<String, AsyncValue<List<Event>>> organizerEventValues;
   final AsyncValue<HostPaymentAccount?>? paymentAccountValue;
   final HostAnalyticsRepository analyticsRepository;
   final ThemeMode themeMode;
@@ -92,7 +118,12 @@ class WidgetbookHostShellScope extends StatelessWidget {
       for (final organizer in effectiveHostedOrganizers) organizer.id,
       for (final organizer in effectiveOwnedOrganizers) organizer.id,
       ...organizerEventStreams.keys,
+      ...organizerEventValues.keys,
     };
+    final settledAt = this.settledAt;
+    final hostedValue =
+        hostedOrganizersValue ??
+        (settledAt == null ? null : AsyncData(effectiveHostedOrganizers));
     final organizersById = <String, Organizer>{
       for (final organizer in HostOperationsFixtures.organizers)
         organizer.id: organizer,
@@ -101,33 +132,36 @@ class WidgetbookHostShellScope extends StatelessWidget {
       for (final organizer in effectiveOwnedOrganizers) organizer.id: organizer,
     };
     final overrides = [
-      watchActiveEventsForOrganizerProvider.overrideWith(
-        (ref, query) =>
-            organizerEventStreams[query.organizerId] ??
-            Stream<List<Event>>.value(
-              HostOperationsFixtures.eventsByOrganizer[query.organizerId] ??
-                  const [],
+      if (settledAt == null) ...[
+        watchActiveEventsForOrganizerProvider.overrideWith(
+          (ref, query) =>
+              organizerEventStreams[query.organizerId] ??
+              Stream<List<Event>>.value(
+                HostOperationsFixtures.eventsByOrganizer[query.organizerId] ??
+                    const [],
+              ),
+        ),
+        hostOrganizerRequestsProvider.overrideWith(
+          (ref, organizerId) =>
+              Stream.value(const HostRequests(rows: [], complete: true)),
+        ),
+        hostAttentionProjectionProvider.overrideWith(
+          (ref, organizerId) => Stream.value(
+            HostAttentionProjection(
+              organizerId: organizerId,
+              policyVersion: hostAttentionPolicyVersion,
+              items: widgetbookTodayAttentionItems(
+                HostOperationsFixtures.eventsByOrganizer[organizerId] ??
+                    const [],
+                DateTime.now(),
+              ),
+              coverage: hostAttentionCatalogCoverage,
+              evaluatedAt: null,
+              sourceCoverage: HostAttentionSourceCoverage.complete,
             ),
-      ),
-      hostOrganizerRequestsProvider.overrideWith(
-        (ref, organizerId) =>
-            Stream.value(const HostRequests(rows: [], complete: true)),
-      ),
-      hostAttentionProjectionProvider.overrideWith(
-        (ref, organizerId) => Stream.value(
-          HostAttentionProjection(
-            organizerId: organizerId,
-            policyVersion: hostAttentionPolicyVersion,
-            items: widgetbookTodayAttentionItems(
-              HostOperationsFixtures.eventsByOrganizer[organizerId] ?? const [],
-              DateTime.now(),
-            ),
-            coverage: hostAttentionCatalogCoverage,
-            evaluatedAt: null,
-            sourceCoverage: HostAttentionSourceCoverage.complete,
           ),
         ),
-      ),
+      ],
       hostEventsTimelineControllerProvider.overrideWith2(
         (_) => _WidgetbookHostEventsTimelineController(organizerEventStreams),
       ),
@@ -137,16 +171,47 @@ class WidgetbookHostShellScope extends StatelessWidget {
             hostProfileStream ??
             Stream<HostProfile?>.value(HostOperationsFixtures.hostProfile),
       ),
-      watchOrganizersHostedByProvider(effectiveUid).overrideWith(
-        (ref) =>
-            hostedOrganizersStream ??
-            Stream<List<Organizer>>.value(effectiveHostedOrganizers),
+      if (hostedValue != null)
+        watchOrganizersHostedByProvider(
+          effectiveUid,
+        ).overrideWithValue(hostedValue)
+      else
+        watchOrganizersHostedByProvider(effectiveUid).overrideWith(
+          (ref) =>
+              hostedOrganizersStream ??
+              Stream<List<Organizer>>.value(effectiveHostedOrganizers),
+        ),
+      if (settledAt != null) ...[
+        // The session follows the fixture's uid, the attendance outbox is
+        // empty, and the thirty-day report is the fixture report.
+        authenticatedSessionProvider.overrideWith(authenticatedSession),
+        hostTodayAttendanceOutboxProvider(
+          effectiveUid,
+        ).overrideWithValue(const AsyncData(HostAttendanceOutboxSummary([]))),
+        hostAnalyticsProvider.overrideWith2(
+          (_) => _SettledHostAnalytics(settledAt),
+        ),
+      ],
+      if (settledAt != null)
+        watchOrganizersOwnedByProvider(
+          effectiveUid,
+        ).overrideWithValue(AsyncData(effectiveOwnedOrganizers))
+      else
+        watchOrganizersOwnedByProvider(effectiveUid).overrideWith(
+          (ref) =>
+              ownedOrganizersStream ??
+              Stream<List<Organizer>>.value(effectiveOwnedOrganizers),
+        ),
+      // Providers that compose the fakes above re-run here. Left alone, an
+      // unoverridden provider lives in the outermost scope (the golden
+      // harness wraps every case in one) and reads the real backend there.
+      hostOperableOrganizersProvider(
+        effectiveUid,
+      ).overrideWith((ref) => hostOperableOrganizers(ref, effectiveUid)),
+      hostOrganizerSelectionProvider.overrideWith2(
+        (_) => HostOrganizerSelection(),
       ),
-      watchOrganizersOwnedByProvider(effectiveUid).overrideWith(
-        (ref) =>
-            ownedOrganizersStream ??
-            Stream<List<Organizer>>.value(effectiveOwnedOrganizers),
-      ),
+      hostTodayControllerProvider.overrideWith(hostTodayController),
       watchHostPaymentAccountsProvider(effectiveUid).overrideWithValue(
         switch (paymentAccountValue) {
           AsyncData(:final value) => AsyncData(
@@ -204,6 +269,35 @@ class WidgetbookHostShellScope extends StatelessWidget {
           organizerId,
         ).overrideWithValue(AsyncData(widgetbookHostCrmSummary(organizerId))),
       ]);
+      if (settledAt != null) {
+        final events =
+            HostOperationsFixtures.eventsByOrganizer[organizerId] ?? const [];
+        overrides.addAll([
+          watchActiveEventsForOrganizerProvider(
+            ActiveOrganizerEventsQuery(
+              organizerId: organizerId,
+              day: settledAt,
+            ),
+          ).overrideWithValue(
+            organizerEventValues[organizerId] ?? AsyncData(events),
+          ),
+          hostOrganizerRequestsProvider(organizerId).overrideWithValue(
+            const AsyncData(HostRequests(rows: [], complete: true)),
+          ),
+          hostAttentionProjectionProvider(organizerId).overrideWithValue(
+            AsyncData(
+              HostAttentionProjection(
+                organizerId: organizerId,
+                policyVersion: hostAttentionPolicyVersion,
+                items: widgetbookTodayAttentionItems(events, settledAt),
+                coverage: hostAttentionCatalogCoverage,
+                evaluatedAt: null,
+                sourceCoverage: HostAttentionSourceCoverage.complete,
+              ),
+            ),
+          ),
+        ]);
+      }
     }
 
     return WidgetbookAppRoleBoundary(
@@ -214,6 +308,22 @@ class WidgetbookHostShellScope extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The fixture report, settled on the frame it is first read.
+class _SettledHostAnalytics extends HostAnalytics {
+  _SettledHostAnalytics(this.fetchedAt);
+
+  final DateTime fetchedAt;
+
+  @override
+  Future<CachedRead<HostAnalyticsReport>> build(HostAnalyticsRead read) =>
+      SynchronousFuture(
+        CachedRead(
+          data: HostOperationsFixtures.analyticsReport,
+          fetchedAt: fetchedAt,
+        ),
+      );
 }
 
 List<HostAttentionItem> widgetbookTodayAttentionItems(
