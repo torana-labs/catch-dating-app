@@ -1,5 +1,6 @@
 import 'package:catch_dating_app/pages/organizer/organizer_action_keys.dart';
 import 'package:catch_platform/routing/route_contract.dart';
+import 'package:catch_test_support/app_shell/app_shell_test_binding.dart';
 import 'package:catch_test_support/event_viewer_state_fixtures.dart';
 import 'package:catch_test_support/events_test_helpers.dart' as event_helpers;
 import 'package:catch_test_support/organizers_test_helpers.dart'
@@ -7,8 +8,7 @@ import 'package:catch_test_support/organizers_test_helpers.dart'
 import 'package:catch_test_support/profile_readiness_fixtures.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'support/app_shell_test_binding.dart';
-import 'support/app_shell_test_harness.dart';
+import 'support/consumer_app_shell.dart';
 
 void main() {
   ensureAppShellTestBinding();

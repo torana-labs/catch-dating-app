@@ -4,8 +4,8 @@ import 'package:catch_dating_app/contexts/messaging/data/event_chat_repository.d
 import 'package:catch_dating_app/contexts/messaging/domain/event_chat.dart';
 import 'package:catch_dating_app/pages/chat/event_chat_controller.dart';
 import 'package:catch_dating_app/pages/chat/event_chat_screen.dart';
-import 'package:catch_dating_app/pages/chat/widgets/event_chat_page_body.dart';
 import 'package:catch_dating_app/pages/chat/widgets/event_chat_message_tile.dart';
+import 'package:catch_dating_app/pages/chat/widgets/event_chat_page_body.dart';
 import 'package:catch_dating_app/pages/event/widgets/event_chat_entry_section.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/material.dart';
