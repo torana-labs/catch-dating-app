@@ -158,18 +158,20 @@ class _HostSalesScreenState extends ConsumerState<HostSalesScreen> {
       case HostSalesAction.showMore:
         setState(() => _limit += HostSalesRepository.pageSize);
       case HostSalesAction.retry:
-        ref
-          ..invalidate(
-            hostSalesPageProvider(
-              organizerId: organizerId,
-              month: _month,
-              filter: _filter,
-              limit: _limit,
-            ),
-          )
-          ..invalidate(
-            hostSalesSummaryProvider(organizerId: organizerId, month: _month),
-          );
+        _retry(organizerId);
     }
   }
+
+  void _retry(String organizerId) => ref
+    ..invalidate(
+      hostSalesPageProvider(
+        organizerId: organizerId,
+        month: _month,
+        filter: _filter,
+        limit: _limit,
+      ),
+    )
+    ..invalidate(
+      hostSalesSummaryProvider(organizerId: organizerId, month: _month),
+    );
 }

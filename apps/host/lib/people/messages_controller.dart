@@ -3,9 +3,13 @@ import 'package:catch_dating_app/contexts/audience/data/crm/host_whatsapp_reposi
 import 'package:catch_dating_app/contexts/audience/domain/crm/host_whatsapp_thread.dart';
 import 'package:catch_dating_app/contexts/bookings/data/event_participation_repository.dart';
 import 'package:catch_dating_app/contexts/bookings/domain/event_participation_roster.dart';
+import 'package:catch_dating_app/contexts/connections/data/match_repository.dart';
 import 'package:catch_dating_app/contexts/events/data/event_repository.dart';
 import 'package:catch_dating_app/contexts/events/domain/event.dart';
 import 'package:catch_dating_app/contexts/forms/data/read_models/host_form_automation_reads.dart';
+import 'package:catch_dating_app/contexts/organizers/data/organizers_repository.dart';
+import 'package:catch_dating_app/contexts/profiles/data/public_profiles_lookup.dart';
+import 'package:catch_dating_app/contexts/programmes/data/organizer_program_views_repository.dart';
 import 'package:catch_dating_app/contexts/programmes/data/program_setup_repository.dart';
 import 'package:catch_dating_app/contexts/programmes/domain/program_models.dart';
 import 'package:catch_dating_app/pages/inbox/chats_list_view_model.dart';
@@ -369,9 +373,11 @@ bool _sameDay(DateTime a, DateTime b) =>
 /// Reads Messages again after a failure.
 void retryHostMessagesReads(WidgetRef ref, String organizerId) => ref
   ..invalidate(uidProvider)
-  ..invalidate(chatsListViewModelProvider)
-  ..invalidate(hostInboxCatchViewModelProvider)
-  ..invalidate(organizerProgramListProvider(organizerId))
+  ..invalidate(watchMatchesForUserProvider)
+  ..invalidate(matchStreamProvider)
+  ..invalidate(publicProfilesByIdsProvider)
+  ..invalidate(watchOrganizersForMessagingByIdsProvider)
+  ..invalidate(organizerProgramSummariesStreamProvider(organizerId))
   ..invalidate(hostWhatsappThreadPagesProvider(organizerId))
   ..invalidate(watchEventsForOrganizerProvider(organizerId))
   ..invalidate(hostFormAutomationRulesProvider(organizerId, null))

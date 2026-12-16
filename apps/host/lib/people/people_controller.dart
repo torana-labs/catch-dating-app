@@ -272,14 +272,5 @@ void retryHostPeopleReads(WidgetRef ref, HostPeopleRequest request) {
   ref
     ..invalidate(hostContactDirectoryProvider(request.organizerId))
     ..invalidate(hostPeopleContactPagesProvider(request))
-    ..invalidate(hostPeopleDirectoryProvider(request))
     ..invalidate(hostAllSavedAudienceSummariesProvider(request.organizerId));
-  for (final filter in HostPeopleFilter.values) {
-    final segment = filter.segment;
-    if (segment != null) {
-      ref.invalidate(
-        hostPeopleSegmentCountProvider(request.organizerId, segment),
-      );
-    }
-  }
 }

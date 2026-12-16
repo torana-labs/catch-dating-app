@@ -4,7 +4,6 @@ import 'dart:math' as math;
 import 'package:catch_dating_app/contexts/events/data/private_event_preferences_repository.dart';
 import 'package:catch_dating_app/contexts/events/data/private_event_setup_repository.dart';
 import 'package:catch_dating_app/contexts/events/domain/manager_event_setup_preferences.dart';
-import 'package:catch_host_app/create/event_preferences_editor.dart';
 import 'package:catch_host_app/forms/event_offer_preferences_controller.dart';
 import 'package:catch_host_app/forms/offer_settings_section.dart';
 import 'package:catch_host_app/forms/offer_settings_state.dart';

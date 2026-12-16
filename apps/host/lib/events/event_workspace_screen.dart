@@ -350,19 +350,13 @@ class _HostEventWorkspaceActions {
           ),
         );
       case HostEventWorkspaceAction.team:
+        // A grant made there shows on the Team row through its cache tag.
         unawaited(
-          Navigator.of(context)
-              .push(
-                MaterialPageRoute<void>(
-                  builder: (_) => HostEventDoorScreen(request: request),
-                ),
-              )
-              // A grant made there shows on the Team row.
-              .then((_) {
-                if (context.mounted) {
-                  ref.invalidate(hostEventWorkspaceStaffProvider(request));
-                }
-              }),
+          Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) => HostEventDoorScreen(request: request),
+            ),
+          ),
         );
       case HostEventWorkspaceAction.practise:
         context.pushNamed(

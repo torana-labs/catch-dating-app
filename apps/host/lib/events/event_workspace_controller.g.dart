@@ -75,7 +75,7 @@ final class HostEventWorkspaceStaffProvider
 }
 
 String _$hostEventWorkspaceStaffHash() =>
-    r'58be9bf32b9f3c0d15788e74c5fdf4de7a8afc7d';
+    r'b0d2cdef1f4af5375525908e35b4bf1d165e6c8c';
 
 /// The team members with access to the event's door, read from the event's
 /// staff grants once per visit; granting access happens elsewhere.
