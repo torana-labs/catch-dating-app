@@ -125,6 +125,9 @@ function checkHostWorkspaceOwnership({root, findings}) {
   if (!fs.existsSync(hosts)) return;
   for (const absolutePath of dartFiles(hosts)) {
     const relativePath = path.relative(root, absolutePath).split(path.sep).join("/");
+    // The router and the workspace owners live under routing/; the rule holds
+    // the Host feature folders to them.
+    if (relativePath.startsWith("apps/host/lib/routing/")) continue;
     const source = fs.readFileSync(absolutePath, "utf8");
     for (const symbol of ["CatchNavigationViewport", "CatchWorkspacePane", "HostTaskWorkspace"]) {
       if (!new RegExp(`\\b${symbol}\\s*(?:<[^>]+>)?\\s*\\(`, "u").test(source)) continue;
