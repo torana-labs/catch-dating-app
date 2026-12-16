@@ -165,7 +165,6 @@ void refreshHostSavedGroup(
   ref
     ..invalidate(hostSavedAudienceDetailProvider(organizerId, audienceId))
     ..invalidate(hostSavedGroupPreviewProvider(organizerId, audienceId))
-    ..invalidate(hostSavedGroupMembersProvider)
     ..invalidate(hostAllSavedAudienceSummariesProvider(organizerId));
 }
 

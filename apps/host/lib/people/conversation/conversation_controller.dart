@@ -6,6 +6,7 @@ import 'package:catch_dating_app/contexts/events/data/event_repository.dart';
 import 'package:catch_dating_app/contexts/events/domain/event.dart';
 import 'package:catch_dating_app/contexts/messaging/data/conversation_repository.dart';
 import 'package:catch_dating_app/contexts/messaging/domain/chat_message.dart';
+import 'package:catch_dating_app/contexts/organizers/data/organizers_repository.dart';
 import 'package:catch_dating_app/contexts/profiles/data/public_profiles_lookup.dart';
 import 'package:catch_dating_app/pages/inbox/chats_list_view_model.dart';
 import 'package:catch_host_app/people/conversation/conversation_history_controller.dart';
@@ -494,7 +495,9 @@ void retryHostConversationReads(
   if (person == null) {
     ref
       ..invalidate(watchEventsForOrganizerProvider(organizerId))
-      ..invalidate(chatsListViewModelProvider)
+      ..invalidate(watchMatchesForUserProvider)
+      ..invalidate(publicProfilesByIdsProvider)
+      ..invalidate(watchOrganizersForMessagingByIdsProvider)
       ..invalidate(hostWhatsappThreadPagesProvider(organizerId));
     final selection = request.selection;
     if (!selection.startsWith('uid:') && !selection.startsWith('contact:')) {

@@ -1,5 +1,7 @@
 import 'package:catch_dating_app/contexts/organizers/data/host_event_staff_repository.dart';
+import 'package:catch_dating_app/contexts/organizers/domain/organizer_tags.dart';
 import 'package:catch_platform/cache/app_clock.dart';
+import 'package:catch_platform/cache/cache_tags.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'host_event_staff_controller.g.dart';
@@ -27,18 +29,28 @@ class HostEventStaffController {
     required String eventId,
     required String phoneNumber,
     required HostEventStaffGrantWindow window,
-  }) => _ref
-      .read(hostEventStaffRepositoryProvider)
-      .grant(
-        eventId: eventId,
-        phoneNumber: phoneNumber,
-        expiresAt: window.expiresFrom(_ref.read(appClockProvider).now()),
-      );
+  }) async {
+    final tags = _ref.read(cacheTagsProvider);
+    final staff = await _ref
+        .read(hostEventStaffRepositoryProvider)
+        .grant(
+          eventId: eventId,
+          phoneNumber: phoneNumber,
+          expiresAt: window.expiresFrom(_ref.read(appClockProvider).now()),
+        );
+    tags.invalidate({OrganizerTags.eventStaff(eventId)});
+    return staff;
+  }
 
   Future<HostEventStaffList> revoke({
     required String eventId,
     required HostEventStaffMember member,
-  }) => _ref
-      .read(hostEventStaffRepositoryProvider)
-      .revoke(eventId: eventId, member: member);
+  }) async {
+    final tags = _ref.read(cacheTagsProvider);
+    final staff = await _ref
+        .read(hostEventStaffRepositoryProvider)
+        .revoke(eventId: eventId, member: member);
+    tags.invalidate({OrganizerTags.eventStaff(eventId)});
+    return staff;
+  }
 }

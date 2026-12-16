@@ -89,6 +89,9 @@ class _OrganizerMessagingScreenState
     );
   }
 
+  void _retrySetup(String organizerId) =>
+      ref.invalidate(hostMessagingSetupProvider(organizerId));
+
   Future<void> _act(
     String organizerId,
     OrganizerMessagingState state,
@@ -98,7 +101,7 @@ class _OrganizerMessagingScreenState
     final connection = state.connection;
     switch (action) {
       case OrganizerMessagingAction.retry:
-        ref.invalidate(hostMessagingSetupProvider(organizerId));
+        _retrySetup(organizerId);
       case OrganizerMessagingAction.connect:
         if (setup == null) return;
         // Read before the signup: a signup that finishes after the screen

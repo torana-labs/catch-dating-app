@@ -51,7 +51,7 @@ final class HostGuestSafetyCommandsProvider
 }
 
 String _$hostGuestSafetyCommandsHash() =>
-    r'3ccca068c917e0967bf6cc40176b842df6c6c317';
+    r'286c103e92a21f2d4b04cd8641a8adb62c22b971';
 
 /// The guest list safety commands: report a guest to Catch, stop them
 /// booking the organiser events, and let them back. Blocking and letting

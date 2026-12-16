@@ -163,7 +163,6 @@ OrganizerState organizerTabController(Ref ref, OrganizerTabRequest request) {
 /// Starts the report and bill reads again.
 void retryOrganizerTabReads(WidgetRef ref, OrganizerTabRequest request) {
   ref.invalidate(hostOrganizerBillsProvider(request.organizer.id));
-  ref.invalidate(organizerTabControllerProvider(request));
 }
 
 /// The thirty-day stats, or null while the report is first read. A failed
