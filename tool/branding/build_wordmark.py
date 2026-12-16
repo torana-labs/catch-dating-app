@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Builds the Outmore wordmark's outlines from the bundled Archivo face.
+"""Builds the brand wordmark outlines from the bundled Archivo face.
 
 The wordmark is the brand name in lowercase, Archivo at weight 800, with each
 letter one even step wider than the last (78% to 125% width) while keeping the

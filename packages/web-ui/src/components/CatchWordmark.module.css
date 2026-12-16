@@ -1,12 +1,16 @@
 /*
- * catch.wordmark: Archivo at its single 78% width, at the design canvas's
- * wordmark weight (800), in the site header (.pg .wm: 26px, -0.03em) or as
- * the footer card's giant wordmark (.pg .bigwm: 120px to 330px with the page
- * width, -0.05em, 0.8 leading). The footer sets --catch-wordmark-band-size
- * to the canvas's unclamped phone size.
+ * catch.wordmark: the drawn brand at the size of the site header's type
+ * (.pg .wm: 26px) or of the footer card's giant wordmark (.pg .bigwm: 120px
+ * to 330px with the page width, 0.8 leading). The mark is the generated
+ * outline in an SVG box sized in em, standing on the text baseline; the
+ * component sets that box from the outline as custom properties. The
+ * footer sets --catch-wordmark-band-size to the canvas's unclamped phone
+ * size.
  */
 .wordmark {
   display: inline-block;
+  position: relative;
+  max-width: 100%;
   color: inherit;
   font-family: var(--catch-typography-role-display-xl-family), var(--catch-font-stack-display);
   font-stretch: 78%;
@@ -18,9 +22,34 @@
   white-space: nowrap;
 }
 
+/* The words, for screen readers, search and copying; the outline draws them. */
+.name {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.mark {
+  width: var(--catch-wordmark-ink-width);
+  max-width: 100%;
+  height: auto;
+  vertical-align: var(--catch-wordmark-ink-drop);
+  overflow: visible;
+}
+
+/* The product line: lowercase, in the coral of the Host icon. */
+.sub {
+  margin-left: var(--catch-wordmark-text-gap);
+  color: var(--catch-theme-deep-coral);
+  text-transform: lowercase;
+  letter-spacing: var(--catch-website-wordmark-bar-tracking);
+}
+
 .wordmark[data-size="bar"] {
   font-size: var(--catch-website-wordmark-bar-size);
-  letter-spacing: var(--catch-website-wordmark-bar-tracking);
 }
 
 .wordmark[data-size="band"] {
@@ -33,14 +62,17 @@
     )
   );
   line-height: var(--catch-website-wordmark-footer-line-height);
-  letter-spacing: var(--catch-website-wordmark-footer-tracking);
 }
 
-/* A product line under the giant wordmark, so "Catch for weddings" fits the card. */
+/*
+ * A product line under the giant wordmark, so "outmore for weddings" fits
+ * the card, in the wordmark's own colour.
+ */
 .wordmark[data-size="band"] .sub {
   display: block;
+  margin-left: 0;
+  color: inherit;
   font-size: 32%;
-  letter-spacing: var(--catch-website-wordmark-bar-tracking);
 }
 
 a.wordmark:focus-visible {
@@ -51,11 +83,12 @@ a.wordmark:focus-visible {
 
 /*
  * Phones: a sub-brand steps under the brand as a small second line, so
- * "Catch for weddings" and the page's primary action share one bar.
+ * "outmore for weddings" and the page's primary action share one bar.
  */
 @media (max-width: 599px) {
   .wordmark[data-size="bar"] .sub {
     display: block;
+    margin-left: 0;
     font-size: var(--catch-typography-role-label-kicker-size);
     letter-spacing: 0;
   }
