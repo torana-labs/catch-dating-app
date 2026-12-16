@@ -1,4 +1,5 @@
 import 'package:catch_consumer_app/calendar/calendar_screen.dart';
+import 'package:catch_consumer_app/calendar/saved_events_screen.dart';
 import 'package:catch_consumer_app/catches/event_recap_screen.dart';
 import 'package:catch_consumer_app/catches/filters_screen.dart';
 import 'package:catch_consumer_app/chats/chat_inbox_screen.dart';
@@ -25,7 +26,6 @@ import 'package:catch_dating_app/contexts/payments/domain/payment_confirmation_d
 import 'package:catch_dating_app/contexts/profiles/domain/public_profile.dart';
 import 'package:catch_dating_app/event_success/presentation/event_success_companion_screen.dart';
 import 'package:catch_dating_app/events/presentation/event_location_map_screen.dart';
-import 'package:catch_dating_app/events/presentation/saved_events_screen.dart';
 import 'package:catch_dating_app/pages/chat/chat_screen.dart';
 import 'package:catch_dating_app/pages/chat/event_chat_participants_screen.dart';
 import 'package:catch_dating_app/pages/chat/event_chat_screen.dart';

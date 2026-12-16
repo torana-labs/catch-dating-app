@@ -4,7 +4,7 @@
       "routes": [
         "savedEventsScreen"
       ],
-      "file": "lib/events/presentation/saved_events_screen.dart",
+      "file": "apps/consumer/lib/calendar/saved_events_screen.dart",
       "symbol": "SavedEventsScreen",
       "family": "pushed-route",
       "expression": "CatchScreen",
