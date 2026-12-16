@@ -6,7 +6,7 @@ import test from "node:test";
 import {execFileSync, spawnSync} from "node:child_process";
 import {fileURLToPath} from "node:url";
 import {loadContextMap} from "./check_context_map.mjs";
-import {packageRoots, pruneLegacyEntries, trackedFiles} from "./lib/dart_moves.mjs";
+import {packageRoots, pruneLegacyEntries, stripDirectiveLines, trackedFiles} from "./lib/dart_moves.mjs";
 import {classify} from "./lib/screen_move_plan.mjs";
 import {applyGroupPlan, replayEntries, replayImports} from "./lib/screen_move_apply.mjs";
 import {rewriteMentions, isMentionText, staleFolderMentions} from "./lib/screen_move_rewrite.mjs";
@@ -174,6 +174,31 @@ test("tests follow their imports: mirror, folder mapping, destination, support f
     /import '\.\.\/legacy\/today_fixtures\.dart';/u);
 });
 
+test("a test part moves with its library and keeps its place beside it", () => {
+  const root = fixtureRepo({
+    "tool/architecture/context_map.json": todayMap,
+    "lib/hosts/today/today_screen.dart": "class TodayScreen {}\n",
+    "test/legacy/today_widgets_test.dart": "import 'package:catch_dating_app/hosts/today/today_screen.dart';\n\npart 'parts/today_layout_tests.dart';\n",
+    "test/legacy/parts/today_layout_tests.dart": "part of '../today_widgets_test.dart';\n",
+  });
+  const {plan} = planFor(root, "host-today");
+  assert.deepEqual(plan.errors, []);
+  assert.deepEqual(Object.fromEntries(plan.testMoves), {
+    "test/legacy/parts/today_layout_tests.dart": "apps/host/test/today/parts/today_layout_tests.dart",
+    "test/legacy/today_widgets_test.dart": "apps/host/test/today/today_widgets_test.dart",
+  });
+  // Library and part move together, so neither directive changes.
+  assert.equal(plan.writes.has("apps/host/test/today/parts/today_layout_tests.dart"), false);
+});
+
+test("verify reads a doc comment above a directive as part of it, wherever sorting moves it", () => {
+  const before = "library;\n\nexport 'a.dart';\n\n/// ## Screens\nexport 'b.dart'; // public-api: route\nexport 'c.dart';\n";
+  const after = "library;\n\nexport 'a.dart';\n";
+  assert.equal(stripDirectiveLines(before), stripDirectiveLines(after));
+  // A doc comment above a declaration is not a directive's.
+  assert.notEqual(stripDirectiveLines("/// Kept.\nclass A {}\n"), stripDirectiveLines("class A {}\n"));
+});
+
 test("tests reaching two apps, shared support and fixture reads are errors", () => {
   const root = fixtureRepo({
     "tool/architecture/context_map.json": mapSource([
@@ -202,7 +227,7 @@ test("tests reaching two apps, shared support and fixture reads are errors", () 
 test("barrel imports in moving files become direct imports; barrel exports of files leaving lib/ are deleted", () => {
   const root = fixtureRepo({
     "tool/architecture/context_map.json": todayMap,
-    "lib/hosts/hosts.dart": "export 'presentation/host_card.dart';\nexport 'today/today_screen.dart'; // public-api: route entry\nexport 'presentation/host_badge.dart';\n",
+    "lib/hosts/hosts.dart": "export 'presentation/host_card.dart';\n\n/// ## Screens\nexport 'today/today_screen.dart'; // public-api: route entry\nexport 'presentation/host_badge.dart';\n",
     "lib/hosts/presentation/host_card.dart": "class HostCard {}\n",
     "lib/hosts/presentation/host_badge.dart": "class HostBadge {}\n",
     "lib/hosts/today/today_screen.dart": "import 'package:catch_dating_app/hosts/hosts.dart' as hosts show HostCard, HostBadge;\n\nclass TodayScreen {}\n",
@@ -225,8 +250,9 @@ test("barrel imports in moving files become direct imports; barrel exports of fi
     "class TodayScreen {}",
     "",
   ].join("\n"));
+  // The doc comment heading the deleted export goes with it.
   assert.equal(plan.writes.get("lib/hosts/hosts.dart"),
-    "export 'presentation/host_card.dart';\nexport 'presentation/host_badge.dart';\n");
+    "export 'presentation/host_card.dart';\n\nexport 'presentation/host_badge.dart';\n");
   // A staying file keeps its barrel import: un-barrelling legacy files would
   // trip catch_arch_cross_feature_presentation_import.
   assert.equal(plan.writes.has("lib/hosts/elsewhere.dart"), false);
