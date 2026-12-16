@@ -4,9 +4,8 @@ import 'package:catch_dating_app/contexts/events/domain/event.dart';
 import 'package:catch_dating_app/contexts/live/data/event_success_repository.dart';
 import 'package:catch_dating_app/contexts/organizers/data/organizers_repository.dart';
 import 'package:catch_dating_app/contexts/organizers/domain/organizer.dart';
-import 'package:catch_host_app/events/event_guests_screen.dart';
-import 'package:catch_host_app/events/event_workspace_controller.dart';
 import 'package:catch_host_app/events/event_workspace_screen.dart';
+import 'package:catch_host_app/events/event_workspace_state.dart';
 import 'package:catch_host_app/events/host_event_manage_screen_state.dart';
 import 'package:catch_host_app/events/host_event_route_destination.dart';
 import 'package:catch_host_app/insights/host_event_report_screen.dart';
@@ -37,8 +36,8 @@ typedef _HostEventManageRouteData = ({
 });
 
 /// The event route: every event link resolves here to the redesigned screen
-/// for its section. Setup opens the event workspace and guests the guest
-/// lists, which read and check access themselves. For the live and report
+/// for its section. Setup and guests open the event screen on its Overview
+/// or Guests view, which reads and checks access itself. For the live and report
 /// sections it reads the signed-in host, the organizer and the event, and
 /// opens the report, the one-room live console, the run console or the
 /// crawl board. It shows loading, a read error with retry, an event that is
@@ -61,20 +60,17 @@ class HostEventManageRouteScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // The rebuilt workspace and guest lists read and check access themselves.
+    // The event screen reads and checks access itself; setup and guests are
+    // its two views, so a switch keeps this one screen.
     if (hostEventRouteOpensWithoutEvent(initialSection)) {
-      return initialSection == HostEventManageSection.guests
-          ? HostEventGuestsScreen(
-              request: HostEventRequest(
-                organizerId: organizerId,
-                eventId: eventId,
-              ),
-            )
-          : HostEventWorkspaceScreen(
-              organizerId: organizerId,
-              eventId: eventId,
-              now: referenceNow,
-            );
+      return HostEventWorkspaceScreen(
+        organizerId: organizerId,
+        eventId: eventId,
+        view: initialSection == HostEventManageSection.guests
+            ? HostEventView.guests
+            : HostEventView.overview,
+        now: referenceNow,
+      );
     }
     final uidAsync = ref.watch(uidProvider);
     final organizerAsync = ref.watch(watchOrganizerProvider(organizerId));
@@ -228,11 +224,11 @@ class HostEventManageRouteScreen extends ConsumerWidget {
             eventId: eventId,
             now: referenceNow,
           ),
-          HostEventRouteDestination.guests => HostEventGuestsScreen(
-            request: HostEventRequest(
-              organizerId: organizerId,
-              eventId: eventId,
-            ),
+          HostEventRouteDestination.guests => HostEventWorkspaceScreen(
+            organizerId: organizerId,
+            eventId: eventId,
+            view: HostEventView.guests,
+            now: referenceNow,
           ),
         };
       },

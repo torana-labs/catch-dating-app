@@ -1,0 +1,210 @@
+import 'package:catch_dating_app/contexts/account/data/auth_repository.dart';
+import 'package:catch_dating_app/contexts/organizers/data/organizers_repository.dart';
+import 'package:catch_host_app/events/event_guests_body.dart';
+import 'package:catch_host_app/events/event_guests_controller.dart';
+import 'package:catch_host_app/events/event_route_screen.dart';
+import 'package:catch_host_app/events/event_workspace_body.dart';
+import 'package:catch_host_app/events/event_workspace_controller.dart';
+import 'package:catch_l10n/l10n.dart';
+import 'package:catch_platform/routing/route_contract.dart';
+import 'package:catch_platform/theme/app_theme.dart';
+import 'package:catch_test_support/catch_test_fonts.dart';
+import 'package:catch_test_support/design_fixtures/host_operations_fixtures.dart';
+import 'package:catch_test_support/test_pump_helpers.dart';
+import 'package:catch_tokens/catch_tokens.dart';
+import 'package:catch_ui/catch_ui.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../support/hosts/events/events_fixtures.dart';
+
+/// The event screen's Overview and Guests switch in place on the event
+/// route, a `section=guests` link lands on Guests, and Live and Report are
+/// drill-downs from the header.
+void main() {
+  setUpAll(loadCatchTestFonts);
+  final organizer = HostOperationsFixtures.primaryOrganizer;
+  final uid = organizer.hostUserId!;
+  final request = HostEventRequest(
+    organizerId: organizer.id,
+    eventId: tonightEvent.id,
+  );
+  final manage =
+      '/host/organizers/${organizer.id}/events/${tonightEvent.id}'
+      '/manage';
+  final screen = find.byKey(
+    const ValueKey<String>('host-event-workspace-screen'),
+  );
+
+  HostEventManageSection sectionOf(GoRouterState state) =>
+      HostEventManageSection.values
+          .where(
+            (section) => section.name == state.uri.queryParameters['section'],
+          )
+          .firstOrNull ??
+      HostEventManageSection.setup;
+
+  Future<GoRouter> mount(
+    WidgetTester tester, {
+    required String location,
+    double width = 393,
+    DateTime? now,
+  }) async {
+    tester.view.physicalSize = Size(width, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final router = GoRouter(
+      initialLocation: location,
+      routes: [
+        GoRoute(
+          path: Routes.hostAppEventManageScreen.path,
+          name: Routes.hostAppEventManageScreen.name,
+          builder: (_, state) => switch (sectionOf(state)) {
+            // Live and Report open their own screens; a stand-in names them.
+            HostEventManageSection.live || HostEventManageSection.report =>
+              Text('opened ${sectionOf(state).name}'),
+            final section => HostEventManageRouteScreen(
+              organizerId: state.pathParameters['organizerId']!,
+              eventId: state.pathParameters['eventId']!,
+              initialSection: section,
+              referenceNow: now ?? eventsNow,
+            ),
+          },
+        ),
+        // The Events split view keeps the event in its own query, beside
+        // the list's.
+        GoRoute(
+          path: '/host/events',
+          builder: (_, state) => HostEventManageRouteScreen(
+            organizerId: state.uri.queryParameters['organizerId']!,
+            eventId: state.uri.queryParameters['eventId']!,
+            initialSection: sectionOf(state),
+            referenceNow: now ?? eventsNow,
+          ),
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          uidProvider.overrideWith((ref) => Stream.value(uid)),
+          watchOrganizerProvider(
+            organizer.id,
+          ).overrideWith((ref) => Stream.value(organizer)),
+          hostEventWorkspaceControllerProvider(
+            request,
+          ).overrideWithValue(workspaceReady()),
+          hostEventGuestsControllerProvider(
+            request,
+          ).overrideWithValue(guestsReady()),
+        ],
+        child: MaterialApp.router(
+          theme: AppTheme.light,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          routerConfig: router,
+        ),
+      ),
+    );
+    await pumpUntilFound(tester, screen);
+    return router;
+  }
+
+  Uri location(GoRouter router) =>
+      router.routerDelegate.currentConfiguration.uri;
+
+  testWidgets('a guests link opens the Guests view', (tester) async {
+    await mount(tester, location: '$manage?section=guests');
+    expect(find.byType(HostEventGuestsBody), findsOneWidget);
+    expect(find.byType(HostEventWorkspaceBody), findsNothing);
+  });
+
+  testWidgets('a switch rewrites the section and keeps the one page', (
+    tester,
+  ) async {
+    final router = await mount(tester, location: manage);
+    final element = tester.element(screen);
+    await tester.tap(find.text('Guests'));
+    await pumpUntilFound(tester, find.byType(HostEventGuestsBody));
+    expect(location(router).path, manage);
+    expect(location(router).queryParameters, {'section': 'guests'});
+    // The same screen, not a new page over it.
+    expect(tester.element(screen), same(element));
+    expect(router.routerDelegate.currentConfiguration.matches, hasLength(1));
+    await tester.tap(find.text('Overview'));
+    await pumpFeatureUi(tester);
+    expect(location(router).queryParameters, isEmpty);
+    expect(find.byType(HostEventWorkspaceBody), findsOneWidget);
+  });
+
+  testWidgets('in the split view a switch keeps the list beside it', (
+    tester,
+  ) async {
+    final router = await mount(
+      tester,
+      location:
+          '/host/events?organizerId=${organizer.id}'
+          '&eventId=${tonightEvent.id}&view=past',
+      width: 1180,
+    );
+    final element = tester.element(screen);
+    await tester.tap(find.text('Guests'));
+    await pumpUntilFound(tester, find.byType(HostEventGuestsBody));
+    expect(location(router).path, '/host/events');
+    expect(location(router).queryParameters, {
+      'organizerId': organizer.id,
+      'eventId': tonightEvent.id,
+      'view': 'past',
+      'section': 'guests',
+    });
+    expect(tester.element(screen), same(element));
+  });
+
+  testWidgets('Live opens the live screen over the event', (tester) async {
+    final router = await mount(tester, location: manage);
+    await tester.tap(
+      find.byKey(const ValueKey<String>('host-event-open-live')),
+    );
+    await pumpUntilFound(tester, find.text('opened live'));
+    expect(router.routerDelegate.currentConfiguration.matches, hasLength(2));
+  });
+
+  testWidgets('after the night the header opens the report instead', (
+    tester,
+  ) async {
+    await mount(
+      tester,
+      location: manage,
+      now: tonightEvent.endTime.add(const Duration(hours: 1)),
+    );
+    expect(
+      find.byKey(const ValueKey<String>('host-event-open-live')),
+      findsNothing,
+    );
+    await tester.tap(
+      find.byKey(const ValueKey<String>('host-event-open-report')),
+    );
+    await pumpUntilFound(tester, find.text('opened report'));
+  });
+
+  for (final (width, size) in [
+    (393.0, CatchWindowSize.compact),
+    (720.0, CatchWindowSize.medium),
+    (1180.0, CatchWindowSize.expanded),
+  ]) {
+    testWidgets('at $width wide both views lay out for the window', (
+      tester,
+    ) async {
+      await mount(tester, location: manage, width: width);
+      expect(CatchRootScope.sizeClassOf(tester.element(screen)), size);
+      expect(find.byType(HostEventWorkspaceBody), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await tester.tap(find.text('Guests'));
+      await pumpUntilFound(tester, find.byType(HostEventGuestsBody));
+      expect(tester.takeException(), isNull);
+    });
+  }
+}

@@ -137,7 +137,6 @@ void main() {
         HostEventWorkspaceBody(
           state: state,
           now: eventsNow,
-          onView: calls.add,
           onAction: calls.add,
           onRetry: () => calls.add('retry'),
         ),
@@ -167,10 +166,9 @@ void main() {
       expect(find.text('1 ticket sold'), findsOneWidget);
     });
 
-    testWidgets('ready shows the poster, the views, the checklist, the links, '
+    testWidgets('ready shows the poster, the checklist, the links, '
         'the stats and cancel', (tester) async {
       final calls = await pumpWorkspace(tester, workspaceReady());
-      expect(find.text('Overview'), findsOneWidget);
       expect(find.text('Ready for tonight'), findsOneWidget);
       expect(find.text('2 of 3 done'), findsOneWidget);
       expect(find.text('The plan is set'), findsOneWidget);
@@ -186,11 +184,9 @@ void main() {
       expect(find.text('Cancel this event'), findsOneWidget);
 
       await tester.tap(find.text('Practise'));
-      await tester.tap(find.text('Guests'));
       await tester.tap(find.text('Cancel this event'));
       expect(calls, [
         HostEventWorkspaceAction.practise,
-        HostEventView.guests,
         HostEventWorkspaceAction.cancel,
       ]);
     });
@@ -227,7 +223,6 @@ void main() {
         HostEventGuestsBody(
           state: state,
           list: list,
-          onView: calls.add,
           onList: calls.add,
           onLetIn: (guest) => calls.add('let in ${guest.id}'),
           onOffer: (guest) => calls.add('offer ${guest.id}'),
@@ -290,7 +285,6 @@ void main() {
         HostEventGuestsBody(
           state: guestsReady(),
           list: HostEventGuestList.booked,
-          onView: (_) {},
           onList: (_) {},
           onLetIn: (_) {},
           onOffer: (_) {},
