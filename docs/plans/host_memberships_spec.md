@@ -18,7 +18,7 @@ existing owners and are linked rather than restated:
   schema workflow and rules tests.
 - [`docs/host_product.md`](../host_product.md#feature-complete-crm) for the CRM
   value dimensions and segment-definition rules.
-- [`lib/event_policies/README.md`](../../lib/event_policies/README.md) for
+- [`lib/contexts/events/README.md`](../../lib/contexts/events/README.md) for
   admission and pricing policy.
 - [`docs/backend_operation_catalog.md`](../backend_operation_catalog.md) for
   write ownership.
