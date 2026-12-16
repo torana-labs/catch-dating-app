@@ -5,7 +5,7 @@
   "command": "node tool/architecture/check_route_string_literals.mjs",
   "surface": "local-read",
   "status": "active",
-  "description": "Checks production Dart navigation calls outside lib/routing avoid raw route path string literals.",
+  "description": "Checks production Dart navigation calls outside lib/pages/frame/routing avoid raw route path string literals.",
   "checks": [
     "node --test tool/architecture/check_route_string_literals.test.mjs",
     "node --check tool/architecture/check_route_string_literals.mjs",
@@ -22,7 +22,7 @@
         "lib/**/application/**",
         "tool/architecture/check_route_string_literals.mjs"
       ],
-      "instruction": "Production navigation outside lib/routing must use named routes, route constants, or typed route helpers instead of raw path string literals. Raw paths stay owned by route definitions and URL contract files."
+      "instruction": "Production navigation outside lib/pages/frame/routing must use named routes, route constants, or typed route helpers instead of raw path string literals. Raw paths stay owned by route definitions and URL contract files."
     }
   ],
   "impactPaths": [

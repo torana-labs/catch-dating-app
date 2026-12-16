@@ -37,7 +37,7 @@
         "design/screens/registry/**",
         "contracts/firestore/organizers.schema.json",
         "contracts/public/website_host_listing_projection.schema.json",
-        "lib/routing/**",
+        "lib/pages/frame/routing/**",
         "lib/explore/**",
         "lib/organizers/**",
         "lib/events/**",

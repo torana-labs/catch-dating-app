@@ -27,7 +27,7 @@ This section records the 2026-10-22 audit against Guidelines 3.1.1, 3.1.3(c),
 
 **What was searched.** The Host native graph (`apps/host/ios/Podfile.lock`)
 has no StoreKit or `in_app_purchase`. The Host routes in
-`lib/routing/go_router.dart` and the Host-audience copy in
+`lib/pages/frame/routing/go_router.dart` and the Host-audience copy in
 `packages/l10n/lib/app_en.arb` contain no plan, subscription, trial, upgrade, price for
 Catch Host, or "pay Catch" call to action. The only plan-like UI is the weekly
 post quota ("{remainingQuota} of {weeklyQuota} posts left this week" and

@@ -696,7 +696,7 @@ class CatchUiLayoutRules extends MultiAnalysisRule {
         path.contains('/lib/pages/') ||
         path.contains('/packages/platform/lib/media/') ||
         path.contains('/packages/platform/lib/dialogs/') ||
-        path.contains('/lib/routing/shell/') ||
+        path.contains('/lib/pages/frame/routing/shell/') ||
         path.contains('/presentation/');
   }
 }

@@ -8,7 +8,8 @@ import 'package:catch_dating_app/contexts/payments/data/payment_history_reposito
 import 'package:catch_dating_app/contexts/profiles/data/onboarding_draft_repository.dart';
 import 'package:catch_dating_app/contexts/profiles/data/user_profile_repository.dart';
 import 'package:catch_dating_app/contexts/profiles/domain/user_profile.dart';
-import 'package:catch_dating_app/routing/router_frame.dart' as app_router;
+import 'package:catch_dating_app/pages/frame/routing/router_frame.dart'
+    as app_router;
 import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/onboarding_test_helpers.dart'

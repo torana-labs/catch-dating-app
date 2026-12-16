@@ -236,7 +236,7 @@ These appear under more than one destination. Delete only your own cases.
 | `apps/consumer/test/reviews/reviews_widgets_test.dart` | shared lib/pages/event 6, P6 you 7 |
 | `test/routing/router_widgets_test.dart` | P3.2 events/create 1, P5 people 5, P6 onboarding 1, P6 chats 3 |
 | `apps/host/test/organizer/keep_alive_provider_lifecycle_test.dart` | P6 onboarding 2, P6 explore 3, P6 live 2, P6 chats 2 |
-| `test/routing/router_redirect_test.dart` | P3.0 shell 8, P3.2 events/create 1 |
+| `test/pages/frame/routing/router_redirect_test.dart` | P3.0 shell 8, P3.2 events/create 1 |
 | `apps/consumer/test/routing/app_shell_guest_cta_test.dart` | P3.0 shell 1, P6 chats 1, P6 you 1 |
 | `apps/host/test/organizer/contract_alignment_test.dart` | P5 organizer 1, P6 you 1 |
 | `apps/host/test/host_wizard_step_header_test.dart` | P3.2 events/create 1, P5 onboarding 1 |
@@ -248,7 +248,7 @@ These appear under more than one destination. Delete only your own cases.
 
 A file is in the universe when at least one of its test cases reaches a symbol
 declared in a legacy folder of the plan's Appendix B, or in
-`lib/routing/shell/{host_app_shell,adaptive_tab_scaffold}` or `lib/routing/host_*`
+`lib/pages/frame/routing/shell/{host_app_shell,adaptive_tab_scaffold}` or `lib/pages/frame/routing/host_*`
 (which P3.0 replaces). "Reaches" is computed, not assumed from the folder: a
 scanner collects every top-level symbol of the legacy files a test imports,
 directly or through a helper, then follows local helpers and shared variables
@@ -371,7 +371,7 @@ can move a section:
 - `journey` legacy Audience submission links resolve to typed routes with the person parent
 - `journey` routed panes keep index state, nested Back and push results across widths
 
-**`apps/host/test/routing/host_shell_navigation_test.dart`** — mixed (2 layout cases go with the screen) · subject `lib/routing/shell/host_app_shell.dart` · decided by rules
+**`apps/host/test/routing/host_shell_navigation_test.dart`** — mixed (2 layout cases go with the screen) · subject `lib/pages/frame/routing/shell/host_app_shell.dart` · decided by rules
 
 - `body` real Host shell owns the lifecycle IA and switches branches
 - `body` Audience Forms draft survives destination changes and shell reflow
@@ -383,7 +383,7 @@ can move a section:
 - `journey` Manage Chat Participants person keeps organizer and Manage state
 - `journey` direct {destination} Back reaches its contextual parent
 
-**`test/routing/router_redirect_test.dart`** — behaviour · subject `apps/host/lib/routing/host_legacy_redirects.dart` · decided by rules · also under P3.2 events/create
+**`test/pages/frame/routing/router_redirect_test.dart`** — behaviour · subject `apps/host/lib/routing/host_legacy_redirects.dart` · decided by rules · also under P3.2 events/create
 
 - `domain` Host organizer routes: legacy Host root redirects to Today
 - `domain` Host organizer routes: legacy event operator links redirect onto the work shell
@@ -711,7 +711,7 @@ Layout only, deleted with the screen:
 - `action` discard intent survives a lost response and restart
 - `action` a raced apply switches discard retry back to original save
 
-**`test/routing/router_redirect_test.dart`** — behaviour · subject `apps/host/lib/routing/host_legacy_redirects.dart` · decided by rules, 1 by hand · also under P3.0 shell
+**`test/pages/frame/routing/router_redirect_test.dart`** — behaviour · subject `apps/host/lib/routing/host_legacy_redirects.dart` · decided by rules, 1 by hand · also under P3.0 shell
 
 - `journey` Host organizer routes: GoRouter keeps the canonical create-event child route
 
@@ -1761,7 +1761,7 @@ Layout only, deleted with the screen:
 - `body` provider unavailability explains the blocker without a CTA
 - `body` manual tag summary can become its own saved audience
 
-**`apps/host/test/host_customer_hit_targets_test.dart`** — mixed (2 layout cases go with the screen) · subject `apps/host/lib/presentation/customers/host_customer_detail_screen.dart`, `lib/routing/shell/host_app_shell.dart` · decided by rules
+**`apps/host/test/host_customer_hit_targets_test.dart`** — mixed (2 layout cases go with the screen) · subject `apps/host/lib/presentation/customers/host_customer_detail_screen.dart`, `lib/pages/frame/routing/shell/host_app_shell.dart` · decided by rules
 
 - `body` Tab and {keyLabel} operate CRM menu at {scale}x
 - `journey` selected CRM record and pane scroll survive wide compact wide
@@ -4545,7 +4545,7 @@ them to the context's test folder before deleting the file.
 | `apps/host/test/programs/program_reconciliation_test.dart` | export serializes the ledger with CSV escaping |
 | `apps/host/test/programs/program_trip_pagination_test.dart` | trip pages require explicit continuation metadata |
 | `apps/consumer/test/routing/app_shell_guest_cta_test.dart` | guest app shell waits for auth before showing phone CTA; guest app shell shows phone CTA without tab destinations; authenticated app shell loads Chats and Profile branches; authenticated iOS shell overlays the floating tab bar |
-| `test/routing/router_redirect_test.dart` | initial and cached-null failures retain the intended destination; successful absence still enters onboarding with the same intent; cached real profile remains usable after a failed refresh; public browsing remains available during profile failure; Host routes remain independent of the Consumer profile; {intent} survives error and retry when returning to own account; {path} requires resolved auth but not a loaded profile; does not waive adjacent private or booking routes; requires sign-in but not a dating or booking-ready profile; returns to form review after authentication, preserving other gates; host management routes are not available to consumer role; consumer routes are not mounted for the Host app role; launch access is a normal Consumer Settings route; shared bootstrap and development routes remain role-neutral; consumer in-app event deep links stay on consumer event routes; allows only the declared public discovery route shapes; rejects nested account routes under public organizer paths; organizer settings spokes use canonical top-level routes; organizer route forwards stable edit field query keys; host app starts on host tooling instead of the consumer welcome; host app sends unauthenticated users directly to auth; host app does not resume stale consumer destinations; unauthenticated users are sent to the start screen with the pending route; unauthenticated users can stay on the start screen; unauthenticated users can browse Explore; legacy unauthenticated onboarding links move to start and preserve from; authenticated users without a profile may still browse public routes; authenticated users without a profile still gate private routes; club detail deep links are accessible to unauthenticated users; event detail deep links are accessible to unauthenticated users; event companion deep links require authentication; identity-incomplete profiles stay in onboarding and preserve the pending route; booking-ready users can access event routes without a social-ready profile; booking-ready users are sent to profile completion for catches; booking-ready users may hit the retired catches hub redirect; profile-completion onboarding is allowed until social ready; run-preference onboarding is allowed until run preferences are ready; run-preference onboarding resumes once run preferences are ready; loading auth state routes through the loading screen; fully set-up users resume the preserved destination from onboarding; fully set-up users visiting the auth route land on dashboard; fully set-up users visiting start resume the preserved destination; unauthenticated users can access the auth route; pending OTP verification returns signed-out users from start to auth; pending OTP verification returns signed-out users from default route to auth; pending OTP verification does not steal signed-out public club browsing; invalid from values are discarded on resume; authority-style from values are discarded on resume; transient pending destinations resume to dashboard |
+| `test/pages/frame/routing/router_redirect_test.dart` | initial and cached-null failures retain the intended destination; successful absence still enters onboarding with the same intent; cached real profile remains usable after a failed refresh; public browsing remains available during profile failure; Host routes remain independent of the Consumer profile; {intent} survives error and retry when returning to own account; {path} requires resolved auth but not a loaded profile; does not waive adjacent private or booking routes; requires sign-in but not a dating or booking-ready profile; returns to form review after authentication, preserving other gates; host management routes are not available to consumer role; consumer routes are not mounted for the Host app role; launch access is a normal Consumer Settings route; shared bootstrap and development routes remain role-neutral; consumer in-app event deep links stay on consumer event routes; allows only the declared public discovery route shapes; rejects nested account routes under public organizer paths; organizer settings spokes use canonical top-level routes; organizer route forwards stable edit field query keys; host app starts on host tooling instead of the consumer welcome; host app sends unauthenticated users directly to auth; host app does not resume stale consumer destinations; unauthenticated users are sent to the start screen with the pending route; unauthenticated users can stay on the start screen; unauthenticated users can browse Explore; legacy unauthenticated onboarding links move to start and preserve from; authenticated users without a profile may still browse public routes; authenticated users without a profile still gate private routes; club detail deep links are accessible to unauthenticated users; event detail deep links are accessible to unauthenticated users; event companion deep links require authentication; identity-incomplete profiles stay in onboarding and preserve the pending route; booking-ready users can access event routes without a social-ready profile; booking-ready users are sent to profile completion for catches; booking-ready users may hit the retired catches hub redirect; profile-completion onboarding is allowed until social ready; run-preference onboarding is allowed until run preferences are ready; run-preference onboarding resumes once run preferences are ready; loading auth state routes through the loading screen; fully set-up users resume the preserved destination from onboarding; fully set-up users visiting the auth route land on dashboard; fully set-up users visiting start resume the preserved destination; unauthenticated users can access the auth route; pending OTP verification returns signed-out users from start to auth; pending OTP verification returns signed-out users from default route to auth; pending OTP verification does not steal signed-out public club browsing; invalid from values are discarded on resume; authority-style from values are discarded on resume; transient pending destinations resume to dashboard |
 | `test/routing/router_widgets_test.dart` | legacy Programs URL preserves organizer, saved ID and remaining query on Events; saved audience compose restores its organizer from the URI |
 | `test/pages/account/settings_controller_test.dart` | watchBlockedUsersProvider auto-disposes settings listeners; watchBlockedUsersProvider propagates uid auth errors |
 | `test/ui_captures/fixtures/host_marketing_india_fixture_test.dart` | the Mumbai story is a capture world, not a seed world; all four phases share the same named event, venue, schedule and free/open policy; phase clocks and attendance advance without checked-in guests before the event |
@@ -4691,7 +4691,7 @@ console.log(rows.length, 'libraries;', rows.filter((r) => r.isTest).length, 'tes
 
 A library is in the universe when its subject (the production file named most
 like the test, else its imports) sits in a legacy folder of Appendix B or in
-lib/routing/shell. Imports through local helper libraries count (transitively).
+lib/pages/frame/routing/shell. Imports through local helper libraries count (transitively).
 """
 import json, os, re, sys
 
