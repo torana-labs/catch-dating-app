@@ -104,7 +104,6 @@ import 'package:catch_dating_app/events/presentation/event_location_map_screen.d
 import 'package:catch_dating_app/events/presentation/location_picker_screen.dart';
 import 'package:catch_dating_app/events/presentation/saved_events_screen.dart';
 import 'package:catch_dating_app/explore/presentation/explore_view_model.dart';
-import 'package:catch_dating_app/explore/presentation/widgets/featured_event_poster.dart';
 import 'package:catch_dating_app/image_uploads/shared/photo_upload_controller.dart';
 import 'package:catch_dating_app/launch_access/presentation/launch_access_application_screen.dart';
 import 'package:catch_dating_app/launch_access/presentation/launch_access_controller.dart';
@@ -6815,19 +6814,42 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     id: 'explore_cover_contrast_floor',
     routeIds: const <String>['exploreScreen'],
     device: CaptureDevice.reviewPhone,
-    builder: (context) => const Align(
-      alignment: Alignment.topCenter,
-      child: SizedBox(
-        width: double.infinity,
-        height: CatchLayout.exploreDiscoveryCoverHeight,
-        child: FeaturedEventPoster(
-          activityKind: ActivityKind.walking,
-          kicker: 'Bright activity backdrop',
-          title: 'Thursday Evening Walk',
-          body: 'A deliberately pale activity glow behind the complete story.',
-          cta: 'View and book',
-          data: '7:30 PM · Free',
-          data2: '18 going · 4 left',
+    precache: const <ImageProvider<Object>>[
+      AssetImage('assets/fixtures/event_social_run.jpg'),
+    ],
+    // The covers Explore shows: badges over the palest sky in the fixture
+    // photos, and a title on the palest format colour.
+    builder: (context) => const CatchRoot(
+      child: CatchScreen(
+        body: CatchPageBody.screen(
+          lane: CatchPageBodySize.reading,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: CatchSpacing.s5,
+            children: [
+              CatchEventCard(
+                variant: CatchEventCardVariant.cover,
+                format: CatchFormat.run,
+                formatLabel: 'Social run',
+                title: 'Thursday Evening Run',
+                when: 'Thu 7:30 PM',
+                flag: 'Few left',
+                place: 'Carter Road promenade',
+                price: 'Free',
+                imageUrl: 'assets/fixtures/event_social_run.jpg',
+              ),
+              CatchEventCard(
+                variant: CatchEventCardVariant.cover,
+                format: CatchFormat.games,
+                formatLabel: 'Trivia',
+                title: 'Tuesday Trivia Night',
+                when: 'Tue 8:00 PM',
+                flag: 'Few left',
+                place: 'Harbour Room',
+                price: '₹500',
+              ),
+            ],
+          ),
         ),
       ),
     ),

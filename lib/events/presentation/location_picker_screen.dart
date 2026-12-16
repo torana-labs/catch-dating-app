@@ -127,7 +127,6 @@ class _LocationPickerScreenState extends ConsumerState<LocationPickerScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final t = CatchTokens.of(context);
     final initialCameraTarget =
         widget.initialLocation ?? widget.initialCenter ?? _defaultCenter;
     final hasInitialCameraHint =
@@ -150,11 +149,11 @@ class _LocationPickerScreenState extends ConsumerState<LocationPickerScreen> {
             onMapCreated: (controller) => _mapController = controller,
             onTap: _setSelectedPoint,
           )
-        : CatchLegacySurface(
-            duration: Duration.zero,
-            radius: CatchRadius.none,
-            backgroundColor: t.bg,
-            child: const SizedBox.shrink(),
+        : const CatchSurface(
+            block: CatchSurfaceBlock.band,
+            color: CatchSurfaceColor.tile,
+            padding: CatchSurfacePadding.none,
+            child: SizedBox.shrink(),
           );
 
     return CatchScaffold.workspace(
@@ -475,10 +474,9 @@ class PlaceSearchSection extends StatelessWidget {
         ),
         if (suggestions.isNotEmpty) ...[
           gapH8,
-          CatchLegacySurface(
-            padding: EdgeInsets.zero,
-            emphasis: CatchSurfaceEmphasis.floating,
-            borderRole: CatchBorderRole.separator,
+          CatchSurface(
+            block: CatchSurfaceBlock.floating,
+            padding: CatchSurfacePadding.none,
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxHeight: 260),
               child: ListView.separated(
@@ -521,49 +519,49 @@ class PlaceSuggestionRow extends StatelessWidget {
         : suggestion.description;
     final subtitle = suggestion.secondaryText;
 
-    return CatchLegacySurface(
-      tone: CatchSurfaceTone.transparent,
-      radius: 0,
-      onTap: onTap,
-      padding: CatchInsets.listBody,
-      child: Row(
-        crossAxisAlignment: subtitle.isEmpty
-            ? CrossAxisAlignment.center
-            : CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: CatchInsets.inlineIconTopTight,
-            child: Icon(
-              CatchIcons.location,
-              color: t.ink2,
-              size: CatchIconSize.md,
+    return CatchSurface(
+      block: CatchSurfaceBlock.plain,
+      onPress: onTap,
+      child: Padding(
+        padding: CatchInsets.listBody,
+        child: Row(
+          crossAxisAlignment: subtitle.isEmpty
+              ? CrossAxisAlignment.center
+              : CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: CatchInsets.inlineIconTopTight,
+              child: Icon(
+                CatchIcons.location,
+                color: t.ink2,
+                size: CatchIconSize.md,
+              ),
             ),
-          ),
-          gapW12,
-          Expanded(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                CatchLegacyText(
-                  title,
-                  variant: CatchLegacyTextVariant.statusLabel,
-                  color: CatchTokens.of(context).ink2,
-                  maxLines: 1,
-                ),
-                if (subtitle.isNotEmpty) ...[
-                  gapH4,
-                  CatchLegacyText(
-                    subtitle,
-                    variant: CatchLegacyTextVariant.supporting,
-                    color: t.ink2,
+            gapW12,
+            Expanded(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  CatchText(
+                    title,
+                    variant: CatchTextVariant.titleRow,
                     maxLines: 1,
                   ),
+                  if (subtitle.isNotEmpty) ...[
+                    gapH4,
+                    CatchText(
+                      subtitle,
+                      variant: CatchTextVariant.bodySmall,
+                      tone: CatchTextTone.secondary,
+                      maxLines: 1,
+                    ),
+                  ],
                 ],
-              ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -596,14 +594,9 @@ class SelectedPointSection extends StatelessWidget {
                     .eventsLocationPickerScreenSubtitleConfirmThisPlaceOr
         : context.l10n.eventsLocationPickerScreenSubtitleSearchForAPlace;
 
-    return CatchLegacySurface(
-      padding: CatchInsets.content,
-      emphasis: CatchSurfaceEmphasis.floating,
-      borderRole: CatchBorderRole.separator,
-      radius: CatchRadius.md,
-      backgroundColor: t.surface.withValues(
-        alpha: CatchOpacity.locationPickerPanelFill,
-      ),
+    return CatchSurface(
+      block: CatchSurfaceBlock.floating,
+      padding: CatchSurfacePadding.md,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -622,17 +615,16 @@ class SelectedPointSection extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    CatchLegacyText(
+                    CatchText(
                       title,
-                      variant: CatchLegacyTextVariant.titleS,
-                      color: t.ink,
+                      variant: CatchTextVariant.titleRow,
                       maxLines: 1,
                     ),
                     gapH4,
-                    CatchLegacyText(
+                    CatchText(
                       subtitle,
-                      variant: CatchLegacyTextVariant.supporting,
-                      color: t.ink2,
+                      variant: CatchTextVariant.bodySmall,
+                      tone: CatchTextTone.secondary,
                     ),
                   ],
                 ),
