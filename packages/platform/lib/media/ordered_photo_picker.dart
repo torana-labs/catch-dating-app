@@ -276,18 +276,19 @@ class _OrderedPhotoManagerScreenState extends State<OrderedPhotoManagerScreen> {
             if (_photos.isNotEmpty)
               Padding(
                 padding: const EdgeInsets.only(bottom: CatchSpacing.s2),
-                child: CatchLegacyText(
+                child: CatchText(
                   context.l10n.coreOrderedPhotoPickerBodyCoverPhoto,
-                  variant: CatchLegacyTextVariant.supporting,
-                  color: t.ink3,
+                  variant: CatchTextVariant.bodySmall,
+                  tone: CatchTextTone.tertiary,
                 ),
               ),
             Row(
               children: [
                 Expanded(
-                  child: CatchLegacyText(
+                  child: CatchText(
                     context.l10n.coreOrderedPhotoPickerTitleGallery,
-                    variant: CatchLegacyTextVariant.sectionTitle,
+                    variant: CatchTextVariant.titleRow,
+                    tone: CatchTextTone.primary,
                   ),
                 ),
                 CatchButton.text(
@@ -725,11 +726,11 @@ class OrderedPhotoAddTile extends StatelessWidget {
                     ),
                     if (showLabel) ...[
                       gapH8,
-                      CatchLegacyText(
+                      CatchText(
                         label,
-                        variant: CatchLegacyTextVariant.bodyLead,
-                        color: t.ink2,
-                        textAlign: TextAlign.center,
+                        variant: CatchTextVariant.bodyInput,
+                        tone: CatchTextTone.secondary,
+                        align: TextAlign.center,
                         maxLines: 2,
                       ),
                     ],
