@@ -2,7 +2,9 @@ import 'package:catch_consumer_app/explore/explore_feed_view_model.dart';
 import 'package:catch_consumer_app/explore/explore_filter_state.dart';
 import 'package:catch_consumer_app/explore/explore_organizer_display_state.dart';
 import 'package:catch_dating_app/contexts/connections/domain/cross_paths_suggestion.dart';
+import 'package:catch_dating_app/contexts/discovery/domain/explore_event_recommendation.dart';
 import 'package:catch_dating_app/contexts/events/domain/event_extensions.dart';
+import 'package:catch_dating_app/contexts/events/parts/event_catch_format.dart';
 import 'package:catch_dating_app/contexts/organizers/domain/organizer.dart';
 import 'package:catch_dating_app/explore/presentation/explore_view_model.dart';
 import 'package:catch_kernel/city_data.dart';
@@ -107,6 +109,7 @@ class ExploreState {
     this.entries = const <ExploreEntry>[],
     this.organizers = const <ExploreOrganizerEntry>[],
     this.people = const <ExploreCrossPathsEntry>[],
+    this.forYou,
     this.mappableCount = 0,
     this.hasMore = false,
     this.isLoadingMore = false,
@@ -123,6 +126,7 @@ class ExploreState {
        entries = const <ExploreEntry>[],
        organizers = const <ExploreOrganizerEntry>[],
        people = const <ExploreCrossPathsEntry>[],
+       forYou = null,
        mappableCount = 0,
        hasMore = false,
        isLoadingMore = false,
@@ -142,6 +146,7 @@ class ExploreState {
     required String? uid,
     List<CrossPathsSuggestion> crossPathsSuggestions =
         const <CrossPathsSuggestion>[],
+    CatchAsyncState<List<ExploreEventRecommendation>>? recommendations,
   }) {
     if (exploreCityIsLaunching(city)) {
       return ExploreState(
@@ -217,6 +222,12 @@ class ExploreState {
       sections: exploreSections(entries, filters.timeFilter, now),
       organizers: List.unmodifiable(organizerEntries),
       people: exploreCrossPathsEntries(crossPathsSuggestions, feedValue.items),
+      forYou: exploreForYou(
+        recommendations?.value,
+        uid: uid,
+        filters: filters,
+        searching: query.trim().isNotEmpty,
+      ),
       mappableCount: mappable,
       hasMore: feedValue.hasMore,
       isLoadingMore: feedValue.isLoadingMore,
@@ -238,6 +249,11 @@ class ExploreState {
   /// Cross Paths people for events in the feed; empty while searching.
   final List<ExploreCrossPathsEntry> people;
 
+  /// Events picked for a signed-in viewer from the organisers they follow.
+  /// Null hides the rail: signed out, still reading, failed or searching.
+  /// Empty shows the rail with a line on how it fills.
+  final List<ExploreEventRecommendation>? forYou;
+
   /// Events with a place on the map; the map opens only when there are some.
   final int mappableCount;
   final bool hasMore;
@@ -253,6 +269,25 @@ class ExploreState {
   int get sheetFilterCount => activeExploreFilterCount(
     filters.copyWith(timeFilter: defaultExploreTimeFilter),
   );
+}
+
+/// The "For you" picks Explore shows, or null to hide the rail. A picked
+/// format keeps only its own events; the time chips do not narrow it, since
+/// the picks look ahead past the week.
+List<ExploreEventRecommendation>? exploreForYou(
+  List<ExploreEventRecommendation>? recommendations, {
+  required String? uid,
+  required ExploreFilterSelection filters,
+  required bool searching,
+}) {
+  if (uid == null || searching || recommendations == null) return null;
+  final format = filters.format;
+  return List.unmodifiable([
+    for (final recommendation in recommendations)
+      if (format == null ||
+          catchFormatForActivity(recommendation.event.activityKind) == format)
+        recommendation,
+  ]);
 }
 
 /// The feed grouped for compact and medium windows. The coming week reads as

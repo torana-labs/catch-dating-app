@@ -171,3 +171,67 @@ final class ExploreFeedViewModelProvider
 
 String _$exploreFeedViewModelHash() =>
     r'954ccc0509c1aec6721309fa0bc8e320c3be438b';
+
+/// Explore's "For you" rail: upcoming events from the organisers the viewer
+/// follows, ranked by the viewer's distance, pace, usual time of day and how
+/// near they start. Empty for a signed-out viewer or one who follows nobody.
+
+@ProviderFor(exploreRecommendations)
+final exploreRecommendationsProvider = ExploreRecommendationsProvider._();
+
+/// Explore's "For you" rail: upcoming events from the organisers the viewer
+/// follows, ranked by the viewer's distance, pace, usual time of day and how
+/// near they start. Empty for a signed-out viewer or one who follows nobody.
+
+final class ExploreRecommendationsProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<List<ExploreEventRecommendation>>,
+          AsyncValue<List<ExploreEventRecommendation>>,
+          AsyncValue<List<ExploreEventRecommendation>>
+        >
+    with $Provider<AsyncValue<List<ExploreEventRecommendation>>> {
+  /// Explore's "For you" rail: upcoming events from the organisers the viewer
+  /// follows, ranked by the viewer's distance, pace, usual time of day and how
+  /// near they start. Empty for a signed-out viewer or one who follows nobody.
+  ExploreRecommendationsProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'exploreRecommendationsProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$exploreRecommendationsHash();
+
+  @$internal
+  @override
+  $ProviderElement<AsyncValue<List<ExploreEventRecommendation>>> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  AsyncValue<List<ExploreEventRecommendation>> create(Ref ref) {
+    return exploreRecommendations(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(
+    AsyncValue<List<ExploreEventRecommendation>> value,
+  ) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride:
+          $SyncValueProvider<AsyncValue<List<ExploreEventRecommendation>>>(
+            value,
+          ),
+    );
+  }
+}
+
+String _$exploreRecommendationsHash() =>
+    r'4e987ef026ce45346faf587371e1bd0d82c707d1';

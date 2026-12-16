@@ -66,10 +66,9 @@ Future<List<ExploreEventRecommendationCandidate>> exploreRecommendedEvents(
   ];
 }
 
-String _organizerNameFor(Event event) {
-  final name = event.organizerSummary?.name.trim() ?? '';
-  return name.isEmpty ? 'Your organizer' : name;
-}
+// Empty when the summary has no name; the card then shows the place alone.
+String _organizerNameFor(Event event) =>
+    event.organizerSummary?.name.trim() ?? '';
 
 List<ExploreEventRecommendation> rankExploreEventRecommendations({
   required List<ExploreEventRecommendationCandidate> candidates,
@@ -146,36 +145,35 @@ ExploreEventRecommendation _scoreRecommendation({
 }) {
   final event = candidate.event;
   var score = 0.0;
-  var reason = 'From organizers you follow';
+  var reason = ExploreRecommendationReason.followed;
 
   if (event.eventFormat.isDistanceBased) {
-    final distanceReason = _distancePreferenceReason(viewer, event);
-    if (distanceReason != null) {
+    if (_matchesPreferredDistance(viewer, event)) {
       score += 28;
-      reason = distanceReason;
+      reason = ExploreRecommendationReason.distance;
     } else if (_hasNearbyPreferredDistance(viewer, event)) {
       score += 12;
     }
 
     final paceScore = _paceFitScore(viewer, event);
     score += paceScore;
-    if (reason == 'From organizers you follow' && paceScore >= 18) {
-      reason = 'Fits your pace';
+    if (reason == ExploreRecommendationReason.followed && paceScore >= 18) {
+      reason = ExploreRecommendationReason.pace;
     }
   }
 
   final eventTimeBucket = _EventTimeBucket.fromHour(event.startTime.hour);
   if (timePreference != null && eventTimeBucket == timePreference) {
     score += 18;
-    if (reason == 'From organizers you follow') {
-      reason = '${timePreference.label} event pattern';
+    if (reason == ExploreRecommendationReason.followed) {
+      reason = timePreference.reason;
     }
   }
 
   final proximityScore = _proximityScore(viewer, event);
   score += proximityScore;
-  if (reason == 'From organizers you follow' && proximityScore >= 14) {
-    reason = 'Near you';
+  if (reason == ExploreRecommendationReason.followed && proximityScore >= 14) {
+    reason = ExploreRecommendationReason.nearby;
   }
 
   if (_isSameCity(viewer, candidate.organizerLocation)) {
@@ -188,19 +186,16 @@ ExploreEventRecommendation _scoreRecommendation({
   return ExploreEventRecommendation(
     event: event,
     organizerName: candidate.organizerName,
-    reasonLabel: reason,
+    reason: reason,
     score: score,
   );
 }
 
-String? _distancePreferenceReason(UserProfile? viewer, Event event) {
+bool _matchesPreferredDistance(UserProfile? viewer, Event event) {
   final preferredDistances = viewer?.preferredDistances ?? const [];
-  for (final preferred in preferredDistances) {
-    if ((event.distanceKm - preferred.targetKm).abs() <= 0.75) {
-      return 'Matches your ${preferred.label} preference';
-    }
-  }
-  return null;
+  return preferredDistances.any(
+    (preferred) => (event.distanceKm - preferred.targetKm).abs() <= 0.75,
+  );
 }
 
 bool _hasNearbyPreferredDistance(UserProfile? viewer, Event event) {
@@ -284,13 +279,13 @@ _EventTimeBucket? _timePreferenceFromEvents({
 }
 
 enum _EventTimeBucket {
-  morning('Morning'),
-  afternoon('Afternoon'),
-  evening('Evening');
+  morning(ExploreRecommendationReason.morning),
+  afternoon(ExploreRecommendationReason.afternoon),
+  evening(ExploreRecommendationReason.evening);
 
-  const _EventTimeBucket(this.label);
+  const _EventTimeBucket(this.reason);
 
-  final String label;
+  final ExploreRecommendationReason reason;
 
   factory _EventTimeBucket.fromHour(int hour) {
     if (hour < 12) return _EventTimeBucket.morning;
