@@ -253,7 +253,14 @@ void main() {
         rect.width,
         greaterThanOrEqualTo(CatchLayout.tabBarMinimumTapExtent),
       );
-      expect(rect.height, CatchLayout.tabBarExtent);
+      // The bar grows with its label line, to the label's capped scale.
+      expect(
+        rect.height,
+        closeTo(
+          CatchLayout.tabBarExtentFor(CatchLayout.tabBarLabelMaxTextScale),
+          0.01,
+        ),
+      );
     }
     // Labels stay, their growth capped so they keep to their line.
     expect(

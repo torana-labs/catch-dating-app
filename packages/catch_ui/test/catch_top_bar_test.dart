@@ -71,6 +71,47 @@ void main() {
     );
   });
 
+  testWidgets('a long kicker stays on one line beside wide actions, and the '
+      'title sits where it does without them', (tester) async {
+    const kicker = 'Lantern Lane Social Running Club, Riverside';
+    Future<(Rect, Rect)> layout(List<Widget> actions) async {
+      await _pumpScreen(
+        tester,
+        CatchTopBar(
+          variant: CatchTopBarVariant.tabHome,
+          kicker: kicker,
+          title: 'People',
+          actions: actions,
+        ),
+        width: 390,
+      );
+      return (
+        tester.getRect(find.text(kicker)),
+        tester.getRect(find.text('People')),
+      );
+    }
+
+    final (bareKicker, bareTitle) = await layout(const []);
+    final (kickerRect, titleRect) = await layout(const [
+      SizedBox(width: 40, height: 40),
+      SizedBox(width: 96, height: 40),
+    ]);
+    expect(
+      tester
+          .widget<CatchText>(
+            find.ancestor(
+              of: find.text(kicker),
+              matching: find.byType(CatchText),
+            ),
+          )
+          .maxLines,
+      1,
+    );
+    expect(kickerRect.height, bareKicker.height);
+    expect(titleRect.left, bareTitle.left);
+    expect(titleRect.top, closeTo(bareTitle.top, 0.5));
+  });
+
   testWidgets('a wide bar is one 56 px row with a breadcrumb', (tester) async {
     await _pumpScreen(
       tester,

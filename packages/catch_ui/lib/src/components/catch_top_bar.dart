@@ -346,38 +346,38 @@ class CatchTopBar extends StatelessWidget {
               size: GeneratedCatchSizeTokens.controlMd,
             );
       content = switch (variant) {
-        CatchTopBarVariant.tabHome => ConstrainedBox(
-          constraints: rowHeight,
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            spacing: CatchSpacing.s3,
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  spacing: CatchSpacing.s1,
-                  children: [
-                    if (kicker != null)
-                      CatchText(
-                        kicker!,
-                        variant: CatchTextVariant.labelKicker,
-                        tone: CatchTextTone.secondary,
-                      ),
-                    if (title != null)
-                      Semantics(
-                        header: true,
-                        child: CatchText(
-                          title!,
-                          variant: CatchTextVariant.displaySection,
-                        ),
-                      ),
-                  ],
-                ),
+        // The kicker takes the full width on its own line, above the title
+        // and the actions: actions of any width never wrap it.
+        CatchTopBarVariant.tabHome => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          spacing: CatchSpacing.s1,
+          children: [
+            ?kickerText,
+            // The title row is always a control tall, so the title sits
+            // in the same place with actions or without them.
+            ConstrainedBox(
+              constraints: rowHeight,
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                spacing: CatchSpacing.s3,
+                children: [
+                  Expanded(
+                    child: title == null
+                        ? const SizedBox.shrink()
+                        : Semantics(
+                            header: true,
+                            child: CatchText(
+                              title!,
+                              variant: CatchTextVariant.displaySection,
+                            ),
+                          ),
+                  ),
+                  ?trailingRow,
+                ],
               ),
-              ?trailingRow,
-            ],
-          ),
+            ),
+          ],
         ),
         CatchTopBarVariant.step => Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
