@@ -130,6 +130,10 @@ class AppShellSideNavigation extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = CatchTokens.of(context);
     final largeText = MediaQuery.textScalerOf(context).scale(1) >= 1.6;
+    // The product name splits at its first space into the brand and the
+    // product line, which the wordmark sets in the secondary tone.
+    final productName = title;
+    final space = productName?.indexOf(' ') ?? -1;
     final destinations = Padding(
       padding: const EdgeInsets.symmetric(
         horizontal: CatchSpacing.s3,
@@ -179,10 +183,18 @@ class AppShellSideNavigation extends StatelessWidget {
               child: title == null
                   ? destinations
                   : CatchWorkspacePaneScaffold(
-                      // Keeps the legacy brand bar's geometry, which puts the
-                      // sidebar title on the pane titles' baseline; it moves
-                      // with the workspace panes' own top bars (P7-3).
-                      title: CatchLegacyTopBar.brand(title: title!),
+                      // The sidebar heads its column the way a root tab heads
+                      // its pane, so the wordmark sits on the root titles'
+                      // line: the brand, then the product line after it.
+                      title: CatchTopBar(
+                        variant: CatchTopBarVariant.tabHome,
+                        title: space < 0
+                            ? productName
+                            : productName!.substring(0, space),
+                        subBrand: space < 0
+                            ? null
+                            : productName!.substring(space + 1),
+                      ),
                       body: destinations,
                     ),
             ),
