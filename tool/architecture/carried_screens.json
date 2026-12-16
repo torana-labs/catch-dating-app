@@ -121,7 +121,6 @@
 
     {"path": "apps/host/lib/programmes/planner/programme_team_controller.dart", "from": "lib/hosts/programmes/planner/programme_team_controller.dart"},
 
-    {"path": "apps/host/lib/programmes/planner/programme_team_screen.dart", "from": "lib/hosts/programmes/planner/programme_team_screen.dart"},
 
     {"path": "apps/host/lib/programmes/planner/programme_travel_controller.dart", "from": "lib/hosts/programmes/planner/programme_travel_controller.dart"},
 

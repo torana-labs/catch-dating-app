@@ -1,10 +1,11 @@
 {
   "routeId": "hostProgramGuestsScreen",
-  "status": "captured",
+  "status": "alias",
   "priority": "P1",
-  "reason": "P5.7a planner screens on the system render from deterministic planner fixtures.",
+  "canonicalRouteId": "hostProgramWorkspaceScreen",
   "captureIds": [
     "host_programme_guests_phone",
     "host_programme_guests_desktop"
-  ]
+  ],
+  "reason": "The old Guests route redirects to the programme workspace's Guests view (`?view=guests`, keeping `filter`); its captures render that view."
 }

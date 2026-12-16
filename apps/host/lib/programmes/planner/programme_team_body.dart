@@ -2,7 +2,6 @@ import 'package:catch_dating_app/contexts/programmes/domain/program_models.dart'
 import 'package:catch_host_app/programmes/planner/programme_reports_state.dart';
 import 'package:catch_host_app/programmes/planner/programme_state.dart';
 import 'package:catch_host_app/programmes/planner/widgets/programme_state_body.dart';
-import 'package:catch_host_app/programmes/planner/widgets/programme_tab_bar.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
@@ -47,13 +46,11 @@ class HostProgrammeTeamBody extends StatelessWidget {
   const HostProgrammeTeamBody({
     super.key,
     required this.state,
-    required this.onView,
     required this.onRemove,
     required this.onRetry,
   });
 
   final HostProgrammeReport<ProgramStaffList> state;
-  final ValueChanged<HostProgrammeView> onView;
 
   /// Null when nobody can be removed (an archived programme).
   final ValueChanged<ProgramStaffMember>? onRemove;
@@ -83,7 +80,6 @@ class HostProgrammeTeamBody extends StatelessWidget {
     }
     return CatchPageBody.screen(
       children: [
-        HostProgrammeTabBar(selected: HostProgrammeView.team, onView: onView),
         CatchStack(
           direction: CatchStackDirection.row,
           equal: true,

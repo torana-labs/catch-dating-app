@@ -12,7 +12,6 @@ import 'package:catch_host_app/programmes/planner/programme_body.dart';
 import 'package:catch_host_app/programmes/planner/programme_guests_body.dart';
 import 'package:catch_host_app/programmes/planner/programme_state.dart';
 import 'package:catch_host_app/programmes/planner/widgets/programme_state_body.dart';
-import 'package:catch_host_app/programmes/planner/widgets/programme_tab_bar.dart';
 import 'package:catch_host_app/programmes/staff/widgets/staff_operations_notice_list.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/material.dart';
@@ -228,22 +227,6 @@ Widget hostProgrammeStateBodyUseCase(BuildContext context) => CatchStack(
         ),
         child: HostProgrammeStateBody(status: status, onRetry: widgetbookNoop),
       ),
-  ],
-);
-
-@widgetbook.UseCase(
-  name: 'Schedule, guests, travel and team',
-  type: HostProgrammeTabBar,
-  path: _programmesPath,
-)
-Widget hostProgrammeTabBarUseCase(BuildContext context) => CatchStack(
-  children: [
-    HostProgrammeTabBar(selected: HostProgrammeView.schedule, onView: (_) {}),
-    HostProgrammeTabBar(
-      selected: HostProgrammeView.travel,
-      onView: (_) {},
-      fill: false,
-    ),
   ],
 );
 

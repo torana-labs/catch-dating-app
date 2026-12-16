@@ -165,7 +165,12 @@ const _familyExpressions = <String, Set<String>>{
     _systemScreenExpression,
     _viewScreenExpression,
   },
-  'pushed-route': <String>{'CatchRouteScaffold', _systemScreenExpression},
+  // A pushed page may switch its own views in place, as a programme does.
+  'pushed-route': <String>{
+    'CatchRouteScaffold',
+    _systemScreenExpression,
+    _viewScreenExpression,
+  },
   'media-hero': <String>{'CatchScaffold.workspace'},
   'immersive': <String>{'CatchScaffold.workspace'},
   'adaptive-workspace': <String>{

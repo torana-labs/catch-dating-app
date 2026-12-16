@@ -7,7 +7,6 @@ import 'package:catch_host_app/programmes/planner/programme_rooms_body.dart';
 import 'package:catch_host_app/programmes/planner/programme_state.dart';
 import 'package:catch_host_app/programmes/planner/programme_travel_body.dart';
 import 'package:catch_host_app/programmes/planner/programme_trips_body.dart';
-import 'package:catch_host_app/programmes/planner/widgets/programme_tab_bar.dart';
 import 'package:catch_test_support/catch_test_fonts.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
@@ -23,13 +22,11 @@ void main() {
     tester,
   ) async {
     String? opened;
-    HostProgrammeView? view;
     var waiting = 0;
     await pumpPlannerBody(
       tester,
       HostProgrammeBody(
         state: plannerState,
-        onView: (value) => view = value,
         onOpenFunction: (function) => opened = function.functionId,
         onAddFunction: () {},
         onWaiting: () => waiting++,
@@ -43,8 +40,6 @@ void main() {
     expect(opened, 'sangeet');
     await tester.tap(find.text('3 households haven’t replied'));
     expect(waiting, 1);
-    await tester.tap(find.text('Travel'));
-    expect(view, HostProgrammeView.travel);
   });
 
   testWidgets('the workspace shows the error with Try again', (tester) async {
@@ -53,7 +48,6 @@ void main() {
       tester,
       HostProgrammeBody(
         state: const HostProgrammeState(status: HostProgrammeStatus.error),
-        onView: (_) {},
         onOpenFunction: (_) {},
         onAddFunction: null,
         onWaiting: () {},
@@ -104,7 +98,6 @@ void main() {
       HostProgrammeGuestsBody(
         state: plannerState,
         filter: HostProgrammeGuestFilter.noReply,
-        onView: (_) {},
         onFilter: (value) => filter = value,
         onImport: () {},
         onOpenHousehold: (value) => household = value.id,
@@ -126,7 +119,6 @@ void main() {
       HostProgrammeGuestsDesktopBody(
         state: plannerState,
         filter: HostProgrammeGuestFilter.all,
-        onView: (_) {},
         onFilter: (_) {},
         onOpenHousehold: (_) {},
         onRetry: () {},
@@ -187,7 +179,6 @@ void main() {
       HostProgrammeGuestsBody(
         state: plannerState,
         filter: HostProgrammeGuestFilter.all,
-        onView: (_) {},
         onFilter: (_) {},
         onImport: () {},
         onOpenHousehold: (_) {},
@@ -217,7 +208,6 @@ void main() {
       HostProgrammeGuestsBody(
         state: plannerState,
         filter: HostProgrammeGuestFilter.all,
-        onView: (_) {},
         onFilter: (_) {},
         onImport: () {},
         onOpenHousehold: (_) {},
@@ -236,7 +226,6 @@ void main() {
       tester,
       HostProgrammeTravelBody(
         state: plannerTravel,
-        onView: (_) {},
         onLink: (value) => link = value,
         onOpenPickup: (_) {},
         onOpenHotel: (_) {},

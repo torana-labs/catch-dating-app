@@ -3,20 +3,18 @@ import 'package:catch_dating_app/contexts/programmes/domain/program_models.dart'
 import 'package:catch_host_app/programmes/planner/parts/programme_function_row.dart';
 import 'package:catch_host_app/programmes/planner/programme_state.dart';
 import 'package:catch_host_app/programmes/planner/widgets/programme_state_body.dart';
-import 'package:catch_host_app/programmes/planner/widgets/programme_tab_bar.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
-/// The programme workspace in board order: the spotlight with its four
-/// numbers, the views, the households still to reply, a section per day of
+/// The programme's Schedule view in board order: the spotlight with its
+/// four numbers, the households still to reply, a section per day of
 /// function rows and Add a function.
 class HostProgrammeBody extends StatelessWidget {
   const HostProgrammeBody({
     super.key,
     required this.state,
-    required this.onView,
     required this.onOpenFunction,
     required this.onAddFunction,
     required this.onWaiting,
@@ -27,7 +25,6 @@ class HostProgrammeBody extends StatelessWidget {
   });
 
   final HostProgrammeState state;
-  final ValueChanged<HostProgrammeView> onView;
   final ValueChanged<OrganizerFunctionDetail> onOpenFunction;
   final VoidCallback? onAddFunction;
   final VoidCallback onWaiting;
@@ -53,10 +50,6 @@ class HostProgrammeBody extends StatelessWidget {
       gap: CatchPageBodyGap.tight,
       children: [
         HostProgrammeSpotlightHeader(state: state),
-        HostProgrammeTabBar(
-          selected: HostProgrammeView.schedule,
-          onView: onView,
-        ),
         if (waiting > 0)
           CatchSection(
             children: [

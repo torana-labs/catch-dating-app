@@ -7,8 +7,10 @@ export 'programme_create_screen.dart' show HostProgrammeCreateScreen;
 export 'programme_import_screen.dart' show HostProgrammeImportScreen;
 export 'programme_rooms_screen.dart' show HostProgrammeRoomsScreen;
 export 'programme_routes.dart'
-    show hostProgrammeGuestsScreenForUri, hostProgrammeScreenForUri;
+    show
+        HostProgrammeView,
+        hostProgrammeScreenForUri,
+        hostProgrammeViewRedirect;
 export 'programme_share_screen.dart' show HostProgrammeShareScreen;
-export 'programme_team_screen.dart' show HostProgrammeTeamScreen;
 export 'programme_trips_screen.dart' show HostProgrammeTripsScreen;
 export 'programmes_home_screen.dart' show HostProgrammesHomeScreen;

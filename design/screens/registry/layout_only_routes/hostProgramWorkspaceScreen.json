@@ -5,9 +5,9 @@
         "hostProgramWorkspaceScreen"
       ],
       "file": "apps/host/lib/programmes/planner/programme_screen.dart",
-      "symbol": "HostProgrammeScreen",
+      "symbol": "_HostProgrammeScreenState",
       "family": "pushed-route",
-      "expression": "CatchScreen",
+      "expression": "CatchViewScreen",
       "bodyGeometry": "standard",
       "topEdge": "safe-area"
     }

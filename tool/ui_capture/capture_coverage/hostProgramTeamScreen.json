@@ -1,6 +1,7 @@
 {
   "routeId": "hostProgramTeamScreen",
-  "status": "planned",
+  "status": "alias",
   "priority": "P1",
-  "reason": "Organizer program workspace route lands with the W1 slice; route captures are scheduled with the program golden pass."
+  "canonicalRouteId": "hostProgramWorkspaceScreen",
+  "reason": "The old Team route redirects to the programme workspace's Team view (`?view=team`)."
 }

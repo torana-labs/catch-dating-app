@@ -11,7 +11,6 @@ import 'package:catch_host_app/programmes/planner/programme_branding_screen.dart
 import 'package:catch_host_app/programmes/planner/programme_controller.dart';
 import 'package:catch_host_app/programmes/planner/programme_create_screen.dart';
 import 'package:catch_host_app/programmes/planner/programme_function_screen.dart';
-import 'package:catch_host_app/programmes/planner/programme_guests_screen.dart';
 import 'package:catch_host_app/programmes/planner/programme_household_screen.dart';
 import 'package:catch_host_app/programmes/planner/programme_id_tracker_screen.dart';
 import 'package:catch_host_app/programmes/planner/programme_live_board_screen.dart';
@@ -22,9 +21,9 @@ import 'package:catch_host_app/programmes/planner/programme_reconcile_screen.dar
 import 'package:catch_host_app/programmes/planner/programme_reports_controller.dart';
 import 'package:catch_host_app/programmes/planner/programme_rooms_controller.dart';
 import 'package:catch_host_app/programmes/planner/programme_rooms_screen.dart';
+import 'package:catch_host_app/programmes/planner/programme_routes.dart';
 import 'package:catch_host_app/programmes/planner/programme_screen.dart';
 import 'package:catch_host_app/programmes/planner/programme_travel_controller.dart';
-import 'package:catch_host_app/programmes/planner/programme_travel_screen.dart';
 import 'package:catch_host_app/programmes/planner/programme_trips_screen.dart';
 import 'package:catch_host_app/programmes/planner/programmes_home_screen.dart';
 import 'package:catch_host_app/programmes/programs/presentation/program_create_controller.dart';
@@ -155,16 +154,20 @@ Widget plannerFunctionCapture() => const HostProgrammeFunctionScreen(
   functionId: 'sangeet',
 );
 
-Widget plannerGuestsCapture() =>
-    const HostProgrammeGuestsScreen(programId: plannerProgramId);
+Widget plannerGuestsCapture() => const HostProgrammeScreen(
+  programId: plannerProgramId,
+  view: HostProgrammeView.guests,
+);
 
 Widget plannerHouseholdCapture() => const HostProgrammeHouseholdScreen(
   programId: plannerProgramId,
   householdId: 'mehra',
 );
 
-Widget plannerTravelCapture() =>
-    const HostProgrammeTravelScreen(programId: plannerProgramId);
+Widget plannerTravelCapture() => const HostProgrammeScreen(
+  programId: plannerProgramId,
+  view: HostProgrammeView.travel,
+);
 
 Widget plannerRoomsCapture() =>
     const HostProgrammeRoomsScreen(programId: plannerProgramId);
