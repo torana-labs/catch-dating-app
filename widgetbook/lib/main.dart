@@ -6,6 +6,7 @@ import 'package:widgetbook/widgetbook.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 
 import 'main.directories.g.dart';
+import 'support/widgetbook_frame.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -25,11 +26,23 @@ class CatchWidgetbookApp extends StatelessWidget {
       darkTheme: AppTheme.dark,
       home: const _RouteAwareWidgetbookHome(),
       addons: [
-        MaterialThemeAddon(
+        // MaterialThemeAddon's own builder, plus the phone's dark mode for
+        // the dark theme: CatchRoot screens follow the phone, as in the app.
+        ThemeAddon<ThemeData>(
           themes: [
             WidgetbookTheme(name: 'Catch Light', data: AppTheme.light),
             WidgetbookTheme(name: 'Catch Dark', data: AppTheme.dark),
           ],
+          themeBuilder: (context, theme, child) => Theme(
+            data: theme,
+            child: ColoredBox(
+              color: theme.scaffoldBackgroundColor,
+              child: DefaultTextStyle(
+                style: theme.textTheme.bodyMedium!,
+                child: WidgetbookThemeBrightness(child: child),
+              ),
+            ),
+          ),
         ),
         ViewportAddon([
           Viewports.none,
