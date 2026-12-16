@@ -5,6 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:widgetbook/widgetbook.dart';
 
+import 'widgetbook_frame.dart';
+
 const widgetbookCatalogScrollKey = ValueKey<String>(
   'widgetbook-catalog-scroll',
 );
@@ -178,7 +180,7 @@ class _WidgetbookCaseScopeState extends State<WidgetbookCaseScope> {
   @override
   Widget build(BuildContext context) => WidgetbookScope(
     state: _state,
-    child: Builder(builder: widget.builder),
+    child: WidgetbookThemeBrightness(child: Builder(builder: widget.builder)),
   );
 }
 
