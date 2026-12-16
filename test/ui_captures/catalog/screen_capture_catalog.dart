@@ -11,9 +11,11 @@ import 'package:catch_dating_app/contexts/account/data/launch_access_repository.
 import 'package:catch_dating_app/contexts/account/domain/launch_access_application.dart';
 import 'package:catch_dating_app/contexts/bookings/actions/event_booking_controller.dart';
 import 'package:catch_dating_app/contexts/bookings/data/event_participation_repository.dart';
+import 'package:catch_dating_app/contexts/bookings/data/event_viewer_state_provider.dart';
 import 'package:catch_dating_app/contexts/bookings/data/guest_event_cards_repository.dart';
 import 'package:catch_dating_app/contexts/bookings/data/health_activity_repository.dart';
 import 'package:catch_dating_app/contexts/bookings/domain/event_participation.dart';
+import 'package:catch_dating_app/contexts/bookings/domain/event_viewer_state.dart';
 import 'package:catch_dating_app/contexts/bookings/domain/weekly_activity_summary.dart';
 import 'package:catch_dating_app/contexts/connections/data/match_repository.dart';
 import 'package:catch_dating_app/contexts/connections/domain/cross_paths_suggestion.dart';
@@ -165,6 +167,7 @@ import 'package:catch_test_support/design_fixtures/host_operations_fixtures.dart
 import 'package:catch_test_support/design_fixtures/matches_chat_surface_fixtures.dart';
 import 'package:catch_test_support/design_fixtures/profile_surface_fixtures.dart';
 import 'package:catch_test_support/design_fixtures/utility_surface_fixtures.dart';
+import 'package:catch_test_support/event_viewer_state_fixtures.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
 import 'package:catch_test_support/organizers_test_helpers.dart'
     as organizer_test;
@@ -442,6 +445,47 @@ EventDetailViewModel _eventDetailCaptureViewModel({
   );
 }
 
+bool _eventDetailCaptureHasPlace(EventParticipation? participation) =>
+    participation?.status == EventParticipationStatus.signedUp ||
+    participation?.status == EventParticipationStatus.attended;
+
+/// The server's booking state for the capture guest, read from the same event
+/// and booking the capture shows: a place, a waitlist spot or offer, a full,
+/// past or cancelled event, or an open one at the event's price.
+EventViewerState _eventDetailCaptureViewerState(
+  Event event,
+  EventParticipation? participation,
+) {
+  final waitlisted =
+      participation?.status == EventParticipationStatus.waitlisted;
+  final offer =
+      waitlisted &&
+      participation?.waitlistOfferStatus == EventWaitlistOfferStatus.active;
+  final reason = _eventDetailCaptureHasPlace(participation) || offer
+      ? null
+      : event.status == EventLifecycleStatus.cancelled
+      ? 'cancelled'
+      : event.endTime.isBefore(_eventDetailEvent.startTime)
+      ? 'past'
+      : waitlisted || (event.bookedCount ?? 0) >= event.capacityLimit
+      ? 'full'
+      : null;
+  return viewerFixture(
+    eventId: event.id,
+    organizerId: event.organizerId,
+    price: event.priceInPaise,
+    reason: reason,
+    route: offer ? 'catchWaitlistOffer' : null,
+    waitlisted: waitlisted,
+    admission: _eventDetailCaptureHasPlace(participation)
+        ? 'nativeParticipation'
+        : 'none',
+    attendance: participation?.status == EventParticipationStatus.attended
+        ? 'attended'
+        : 'notRecorded',
+  );
+}
+
 Iterable _eventDetailCaptureProviderOverrides({
   Event? event,
   AsyncValue<EventDetailViewModel?>? viewModel,
@@ -457,10 +501,41 @@ Iterable _eventDetailCaptureProviderOverrides({
           participation: viewerParticipation,
         ),
       );
+  final viewerUid = resolvedViewModel.value?.userProfile?.uid;
+  final hasPlace = _eventDetailCaptureHasPlace(viewerParticipation);
   return [
     eventDetailViewModelProvider(
       resolvedEvent.id,
     ).overrideWith((ref) => resolvedViewModel),
+    // The dock reads the signed-in guest and the server's booking state for
+    // them; without both it shows its retry state instead of the booking.
+    uidProvider.overrideWith((ref) => Stream.value(viewerUid)),
+    if (viewerUid != null)
+      eventViewerStateProvider(resolvedEvent.id, viewerUid).overrideWithValue(
+        AsyncData(
+          _eventDetailCaptureViewerState(resolvedEvent, viewerParticipation),
+        ),
+      ),
+    // A guest with a place has the event chat; anyone else is refused, which
+    // the section hides.
+    eventChatAccessProvider(resolvedEvent.id).overrideWith(
+      (ref) async => hasPlace
+          ? EventChatAccess(
+              eventId: resolvedEvent.id,
+              title: resolvedEvent.title,
+              organizerId: resolvedEvent.organizerId,
+              roomStatus: 'open',
+              roomRevision: 1,
+              membershipStatus: 'joined',
+              membershipRevision: 1,
+              canManage: false,
+              canJoin: true,
+              canReadMessages: true,
+              profileClaimRequired: false,
+              termsVersion: 'event-chat-v1',
+            )
+          : throw const PermissionException('Book to join the event chat.'),
+    ),
     paymentRepositoryProvider.overrideWithValue(FakePaymentRepository()),
     eventParticipationRepositoryProvider.overrideWithValue(
       _eventDetailParticipationRepositoryFor(
