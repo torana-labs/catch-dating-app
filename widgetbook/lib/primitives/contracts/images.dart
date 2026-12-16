@@ -1,4 +1,3 @@
-import 'package:catch_dating_app/explore/presentation/widgets/featured_event_poster.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_platform/theme/activity_palette.dart';
 import 'package:catch_tokens/catch_tokens.dart';
@@ -347,101 +346,6 @@ Widget catchScrimContractStates(BuildContext context) {
           height: WidgetbookPreviewLayout.thumbnailHeight,
           child: CatchMediaOverlay.thumbnail(
             variant: CatchMediaOverlayVariant.none,
-          ),
-        ),
-      ),
-    ],
-  );
-}
-
-@widgetbook.UseCase(
-  name: 'Contract states',
-  type: FeaturedEventPoster,
-  path: '[Core primitives]/Product composites',
-)
-Widget catchCoverStoryContractStates(BuildContext context) {
-  return WidgetbookContractFrame(
-    title: 'FeaturedEventPoster',
-    contractId: 'catch.cover_story',
-    states: const [
-      'event-cover',
-      'brand-cover',
-      'with-chrome',
-      'with-cta',
-      'body-copy',
-      'no-ghost-glyph',
-    ],
-    children: [
-      const WidgetbookContractStateCard(
-        label: 'event-cover',
-        child: SizedBox(
-          width: WidgetbookPreviewLayout.standardContractWidth,
-          child: FeaturedEventPoster(
-            activityKind: ActivityKind.socialRun,
-            kicker: 'Tonight',
-            title: 'Run the bridge before dinner',
-            data: '7:30 PM - Free',
-            data2: '18 going - 4 left',
-          ),
-        ),
-      ),
-      const WidgetbookContractStateCard(
-        label: 'brand-cover',
-        child: SizedBox(
-          width: WidgetbookPreviewLayout.standardContractWidth,
-          child: FeaturedEventPoster(
-            title: 'Find the room where you actually talk',
-            body: 'Hosted evenings, clubs, and small-group events.',
-            showGhostGlyph: false,
-          ),
-        ),
-      ),
-      WidgetbookContractStateCard(
-        label: 'with-chrome',
-        child: SizedBox(
-          width: WidgetbookPreviewLayout.standardContractWidth,
-          child: FeaturedEventPoster(
-            activityKind: ActivityKind.dinner,
-            title: 'Supper club after work',
-            location: 'Mumbai',
-            onLocation: widgetbookNoop,
-            showSearch: true,
-            onSearch: widgetbookNoop,
-          ),
-        ),
-      ),
-      WidgetbookContractStateCard(
-        label: 'with-cta',
-        child: SizedBox(
-          width: WidgetbookPreviewLayout.standardContractWidth,
-          child: FeaturedEventPoster(
-            activityKind: ActivityKind.pickleball,
-            kicker: 'Open court',
-            title: 'Meet your next doubles partner',
-            cta: 'Join the game',
-            onCta: widgetbookNoop,
-          ),
-        ),
-      ),
-      const WidgetbookContractStateCard(
-        label: 'body-copy',
-        child: SizedBox(
-          width: WidgetbookPreviewLayout.standardContractWidth,
-          child: FeaturedEventPoster(
-            activityKind: ActivityKind.pubQuiz,
-            title: 'Trivia without the awkward table',
-            body: 'Small teams rotate every round so everyone gets a turn.',
-          ),
-        ),
-      ),
-      const WidgetbookContractStateCard(
-        label: 'no-ghost-glyph',
-        child: SizedBox(
-          width: WidgetbookPreviewLayout.standardContractWidth,
-          child: FeaturedEventPoster(
-            activityKind: ActivityKind.yoga,
-            title: 'Stretch into Sunday',
-            showGhostGlyph: false,
           ),
         ),
       ),
