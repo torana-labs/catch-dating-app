@@ -1,5 +1,5 @@
 import 'package:catch_dating_app/pages/frame/notifications/foreground_notification_controller.dart';
-import 'package:catch_dating_app/routing/shell/app_shell_keys.dart';
+import 'package:catch_dating_app/pages/frame/routing/shell/app_shell_keys.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/push/fcm_service.dart';
 import 'package:catch_tokens/catch_tokens.dart';

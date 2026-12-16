@@ -1,6 +1,6 @@
 import 'package:catch_consumer_app/home/dashboard_home_body.dart';
 import 'package:catch_dating_app/auth/presentation/auth_form_keys.dart';
-import 'package:catch_dating_app/routing/shell/app_shell_keys.dart';
+import 'package:catch_dating_app/pages/frame/routing/shell/app_shell_keys.dart';
 import 'package:catch_platform/errors/error_logger.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_test_support/app_shell/app_shell_test_binding.dart';

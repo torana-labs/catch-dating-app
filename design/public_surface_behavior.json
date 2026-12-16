@@ -4299,7 +4299,7 @@
           ]
         },
         {
-          "path": "lib/routing/router_frame.dart",
+          "path": "lib/pages/frame/routing/router_frame.dart",
           "contains": [
             "String? appRedirect("
           ]
@@ -4578,7 +4578,7 @@
       ],
       "evidence": [
         {
-          "path": "test/routing/router_redirect_test.dart",
+          "path": "test/pages/frame/routing/router_redirect_test.dart",
           "contains": [
             "own account access before profile setup",
             "does not waive adjacent private or booking routes"
@@ -4709,7 +4709,7 @@
           ]
         },
         {
-          "path": "lib/routing/router_frame.dart",
+          "path": "lib/pages/frame/routing/router_frame.dart",
           "contains": [
             "bool isGuestPublicRoute(String matchedLocation)",
             "return false;"
@@ -4838,7 +4838,7 @@
       ],
       "evidence": [
         {
-          "path": "lib/routing/router_frame.dart",
+          "path": "lib/pages/frame/routing/router_frame.dart",
           "contains": [
             "bool _requiresSocialProfile",
             "Routes.filtersScreen.path"
@@ -4963,7 +4963,7 @@
       ],
       "evidence": [
         {
-          "path": "lib/routing/router_frame.dart",
+          "path": "lib/pages/frame/routing/router_frame.dart",
           "contains": [
             "if (onOnboarding) {",
             "profileCompletionLocation("

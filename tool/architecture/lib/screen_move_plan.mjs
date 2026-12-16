@@ -244,7 +244,7 @@ function ownImportErrors({graph, library, target, after, map, testMove = false})
 
 // The lib/ files that would have to join the group to clear its closure
 // errors, found by following importers until none stays behind. Importers in
-// lib/contexts, lib/pages or lib/routing cannot follow a screen into an app;
+// lib/contexts, lib/pages or lib/pages/frame/routing cannot follow a screen into an app;
 // they are reported as blockers.
 export function suggestClosure({graph, moves, errors, map}) {
   const additions = new Set();
@@ -254,7 +254,7 @@ export function suggestClosure({graph, moves, errors, map}) {
     const file = queue.pop();
     const library = graph.libraryOf(file) ?? file;
     if (moves.has(library) || additions.has(library)) continue;
-    if (!isLegacyFile(library, map) || library.startsWith("lib/routing/") ||
+    if (!isLegacyFile(library, map) || library.startsWith("lib/pages/frame/routing/") ||
         !library.startsWith("lib/") || library.split("/").length === 2) {
       blockers.set(library, true);
       continue;
@@ -417,7 +417,7 @@ export function classify({graph, files, map}) {
     rows.push({
       path: file,
       label,
-      scope: /^lib\/[^/]+\.dart$/u.test(file) ? "root" : file.startsWith("lib/routing/") ? "routing" : "legacy",
+      scope: /^lib\/[^/]+\.dart$/u.test(file) ? "root" : file.startsWith("lib/pages/frame/routing/") ? "routing" : "legacy",
       ...(library === file ? {} : {library}),
       ...(page == null ? {} : {page}),
       suggestedTarget,

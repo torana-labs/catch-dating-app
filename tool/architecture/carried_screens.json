@@ -159,6 +159,10 @@
 
     {"path": "lib/pages/frame/force_update/update_required_screen.dart", "from": "lib/force_update/presentation/update_required_screen.dart"},
 
+    {"path": "lib/pages/frame/routing/router_frame.dart", "from": "lib/routing/router_frame.dart"},
+
+    {"path": "lib/pages/frame/routing/shell/shell_chrome.dart", "from": "lib/routing/shell/shell_chrome.dart"},
+
     {"path": "lib/pages/live_room/event_success_attendee_spatial_row.dart", "from": "lib/event_success/presentation/event_success_attendee_spatial_row.dart"},
 
     {"path": "lib/pages/live_room/event_success_room_map.dart", "from": "lib/event_success/presentation/event_success_room_map.dart"},

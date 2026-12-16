@@ -2250,7 +2250,7 @@ symbols under the reserved `Catch` prefix) wait on the task holding
 `apps/consumer/test/home/dashboard_screen_test.dart`, which another active task holds;
 `HostTodayLoadedRoute`, `HostTodayOverview` and `HostTodayAttentionSection`
 wait on the task holding the Host Today files; `host_audience_view.dart` waits
-on the task holding `lib/routing/go_router.dart`; `HostEventReviewsPanel` waits
+on the task holding `lib/pages/frame/routing/go_router.dart`; `HostEventReviewsPanel` waits
 on the task holding `tool/tools_manifest.json`.
 
 **Phase 7c — One registry for React identity.** Replace the `surfaces` name

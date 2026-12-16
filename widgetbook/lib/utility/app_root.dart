@@ -4,7 +4,7 @@ import 'package:catch_dating_app/contexts/account/data/force_update_provider.dar
 import 'package:catch_dating_app/contexts/profiles/data/user_profile_repository.dart';
 import 'package:catch_dating_app/contexts/profiles/domain/user_profile.dart';
 import 'package:catch_dating_app/pages/frame/app.dart';
-import 'package:catch_dating_app/routing/router_frame.dart';
+import 'package:catch_dating_app/pages/frame/routing/router_frame.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

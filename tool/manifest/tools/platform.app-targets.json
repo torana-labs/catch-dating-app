@@ -38,7 +38,7 @@
         "tool/app_targets.json",
         "apps/*/lib/main*.dart",
         "packages/platform/lib/app_config.dart",
-        "lib/routing/**",
+        "lib/pages/frame/routing/**",
         "firebase/**",
         "tool/firebase/client_callable_dependencies.json",
         "tool/firebase/check_client_callable_dependencies.mjs",
