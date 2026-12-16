@@ -179,10 +179,10 @@ class AppShellSideNavigation extends StatelessWidget {
               child: title == null
                   ? destinations
                   : CatchWorkspacePaneScaffold(
-                      title: CatchTopBar(
-                        variant: CatchTopBarVariant.tool,
-                        title: title!,
-                      ),
+                      // Keeps the legacy brand bar's geometry, which puts the
+                      // sidebar title on the pane titles' baseline; it moves
+                      // with the workspace panes' own top bars (P7-3).
+                      title: CatchLegacyTopBar.brand(title: title!),
                       body: destinations,
                     ),
             ),
