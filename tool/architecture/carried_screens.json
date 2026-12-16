@@ -41,9 +41,7 @@
 
     {"path": "lib/pages/event/messages/event_assignment_feature_choices_page_body.dart", "from": "lib/event_success/presentation/event_assignment_feature_choices_page_body.dart"},
 
-    {"path": "lib/pages/event/messages/event_message_preference_section.dart", "from": "lib/event_success/presentation/event_message_preference_section.dart"},
 
-    {"path": "lib/pages/event/messages/event_message_preferences_sheet.dart", "from": "lib/event_success/presentation/event_message_preferences_sheet.dart"},
 
     {"path": "lib/pages/event/tiles/event_date_rail_card.dart", "from": "lib/events/shared/event_tiles/event_date_rail_card.dart"},
 

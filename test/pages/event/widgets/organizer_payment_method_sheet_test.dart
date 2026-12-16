@@ -110,16 +110,21 @@ Future<void> _pump(
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: Builder(
-          builder: (context) => CatchRouteScaffold(
-            topBarBuilder: (_, _) =>
-                const CatchLegacyTopBar.route(title: 'Event'),
-            body: CatchRouteBody.standard(
-              child: CatchButton(
-                label: 'Book',
-                onPressed: () async => onChosen(
-                  await showCatchBottomSheet<OrganizerPaymentMethod>(
-                    context: context,
-                    builder: (_) => sheet,
+          builder: (context) => CatchRoot(
+            child: CatchScreen(
+              topBar: const CatchTopBar(
+                variant: CatchTopBarVariant.tool,
+                title: 'Event',
+              ),
+              body: CatchPageBody.screen(
+                lane: CatchPageBodySize.reading,
+                child: CatchButton(
+                  label: 'Book',
+                  onPressed: () async => onChosen(
+                    await showCatchBottomSheet<OrganizerPaymentMethod>(
+                      context: context,
+                      builder: (_) => sheet,
+                    ),
                   ),
                 ),
               ),
