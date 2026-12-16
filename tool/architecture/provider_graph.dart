@@ -2003,7 +2003,7 @@ String _featureFor(String relativePath) {
 
 String _layerFor(String relativePath) {
   final parts = relativePath.split('/');
-  // An app's router and shell are its routing layer, as lib/pages/frame/routing was
+  // An app's router and shell are its routing layer, as lib/routing was
   // before the router moved into the app package; the rest is presentation.
   if (parts.first == 'apps') {
     return parts.length > 4 && parts[2] == 'lib' && parts[3] == 'routing'
