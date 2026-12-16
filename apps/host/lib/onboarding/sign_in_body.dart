@@ -285,95 +285,90 @@ class HostSignInBody extends StatelessWidget {
       ],
     );
 
-    return CustomScrollView(
+    return CatchScrollView.fill(
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-      slivers: [
-        SliverFillRemaining(
-          hasScrollBody: false,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const StartupBrandHeader(appRole: AppRole.host),
-              Expanded(
-                child: Center(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(
-                      maxWidth: CatchLayout.maxContentWidth,
-                    ),
-                    child: Padding(
-                      padding: CatchInsets.hostSignInBody,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          CatchRevealViewport(
-                            animation: blocks[0],
-                            child: Semantics(
-                              header: true,
-                              child: CatchText(
-                                l10n.hostOnboardingSignInTitle,
-                                variant: CatchTextVariant.displaySection,
-                              ),
-                            ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const StartupBrandHeader(appRole: AppRole.host),
+          Expanded(
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(
+                  maxWidth: CatchLayout.maxContentWidth,
+                ),
+                child: Padding(
+                  padding: CatchInsets.hostSignInBody,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      CatchRevealViewport(
+                        animation: blocks[0],
+                        child: Semantics(
+                          header: true,
+                          child: CatchText(
+                            l10n.hostOnboardingSignInTitle,
+                            variant: CatchTextVariant.displaySection,
                           ),
-                          gapH8,
-                          CatchRevealViewport(
-                            animation: blocks[1],
-                            child: CatchText(
-                              l10n.hostOnboardingSignInLead,
-                              tone: CatchTextTone.secondary,
-                            ),
-                          ),
-                          gapH24,
-                          const Spacer(),
-                          CatchRevealViewport(
-                            animation: blocks[2],
-                            child: AnimatedSwitcher(
-                              duration: CatchMotion.pageStep,
-                              switchInCurve: CatchMotion.standardCurve,
-                              switchOutCurve: CatchMotion.standardCurve,
-                              layoutBuilder: (current, previous) => Stack(
-                                alignment: Alignment.bottomCenter,
-                                children: [...previous, ?current],
-                              ),
-                              child: codeSent ? codeForm : phoneForm,
-                            ),
-                          ),
-                          if (!codeSent) ...[
-                            gapH24,
-                            CatchRevealViewport(
-                              animation: blocks[3],
-                              child: CatchStack(
-                                direction: CatchStackDirection.row,
-                                gap: CatchStackGap.g8,
-                                justify: CatchStackJustify.center,
-                                align: CatchStackAlign.center,
-                                wrap: true,
-                                children: [
-                                  CatchText(
-                                    l10n.hostOnboardingSignInGuestPrompt,
-                                    variant: CatchTextVariant.bodySmall,
-                                    tone: CatchTextTone.secondary,
-                                  ),
-                                  CatchButton(
-                                    label: l10n.hostOnboardingSignInGetCatch,
-                                    onPressed: onGetCatch,
-                                    variant: CatchButtonVariant.quiet,
-                                    size: CatchButtonSize.sm,
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ],
+                        ),
                       ),
-                    ),
+                      gapH8,
+                      CatchRevealViewport(
+                        animation: blocks[1],
+                        child: CatchText(
+                          l10n.hostOnboardingSignInLead,
+                          tone: CatchTextTone.secondary,
+                        ),
+                      ),
+                      gapH24,
+                      const Spacer(),
+                      CatchRevealViewport(
+                        animation: blocks[2],
+                        child: AnimatedSwitcher(
+                          duration: CatchMotion.pageStep,
+                          switchInCurve: CatchMotion.standardCurve,
+                          switchOutCurve: CatchMotion.standardCurve,
+                          layoutBuilder: (current, previous) => Stack(
+                            alignment: Alignment.bottomCenter,
+                            children: [...previous, ?current],
+                          ),
+                          child: codeSent ? codeForm : phoneForm,
+                        ),
+                      ),
+                      if (!codeSent) ...[
+                        gapH24,
+                        CatchRevealViewport(
+                          animation: blocks[3],
+                          child: CatchStack(
+                            direction: CatchStackDirection.row,
+                            gap: CatchStackGap.g8,
+                            justify: CatchStackJustify.center,
+                            align: CatchStackAlign.center,
+                            wrap: true,
+                            children: [
+                              CatchText(
+                                l10n.hostOnboardingSignInGuestPrompt,
+                                variant: CatchTextVariant.bodySmall,
+                                tone: CatchTextTone.secondary,
+                              ),
+                              CatchButton(
+                                label: l10n.hostOnboardingSignInGetCatch,
+                                onPressed: onGetCatch,
+                                variant: CatchButtonVariant.quiet,
+                                size: CatchButtonSize.sm,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ],
                   ),
                 ),
               ),
-            ],
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

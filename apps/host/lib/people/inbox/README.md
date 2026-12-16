@@ -57,7 +57,6 @@ Typed handoffs:
 
 ## Shared dependencies
 
-- `lib/chats/presentation/inbox` — Shared inquiry list/search presentation remains a cross-role chat implementation seam.
 - `apps/host/lib/people/host_audience_controller.dart` — Legacy campaign orchestration is relocated by A4; the responsibility remains Inbox-owned now.
 - `apps/host/lib/routing/shell/host_shell_screen.dart` — The shell owns global destination navigation and organizer scope.
 

@@ -6,27 +6,14 @@ import 'package:catch_dating_app/contexts/messaging/data/event_chat_signals.dart
 import 'package:catch_dating_app/contexts/messaging/domain/event_chat.dart';
 import 'package:catch_dating_app/contexts/messaging/domain/event_chat_timing.dart';
 import 'package:catch_dating_app/pages/chat/event_chat_controller.dart';
+import 'package:catch_test_support/chats/event_chat_fixtures.dart'
+    show roomAccess;
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../chats/event_chat_signal_fake.dart';
 
-EventChatAccess roomAccess({bool admitted = true, bool join = false}) =>
-    EventChatAccess(
-      eventId: 'event',
-      title: 'Demo event',
-      organizerId: 'org',
-      roomStatus: 'open',
-      roomRevision: 1,
-      membershipStatus: join ? 'notJoined' : 'joined',
-      membershipRevision: 1,
-      canManage: false,
-      canJoin: admitted,
-      canReadMessages: admitted && !join,
-      profileClaimRequired: false,
-      termsVersion: 'event-chat-v1',
-    );
 EventChatMessage message(String text, {int sequence = 1, int revision = 0}) =>
     EventChatMessage(
       messageId: 'message-$sequence',

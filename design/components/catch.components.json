@@ -12770,7 +12770,7 @@
             "id": "catch.screen_body.scroll_view",
             "symbol": "CatchScrollView",
             "file": "packages/catch_ui/lib/src/patterns/catch_scroll_view.dart",
-            "summary": "Fills short content to local viewport height and scrolls overflow, with optional width cap, alignment and scroll configuration. PageBody retains semantic insets and field geometry.",
+            "summary": "Fills short content to local viewport height and scrolls overflow, with optional width cap, alignment and scroll configuration. .fill lays a column out at least viewport height so Expanded and Spacer share it (a form pinned to the bottom). PageBody retains semantic insets and field geometry.",
             "states": [
               "short-content",
               "overflowing-content",

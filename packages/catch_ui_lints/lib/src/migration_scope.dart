@@ -58,7 +58,7 @@ const _newRootPatterns = <String>[
   r'apps/consumer/lib/home/widgets/activity_section\.dart',
   r'apps/consumer/lib/home/your_plans_body\.dart',
   r'apps/consumer/lib/home/your_plans_screen\.dart',
-  r'lib/chats/presentation/inbox/',
+  r'apps/consumer/lib/chats/',
   r'apps/consumer/lib/catches/filters_',
   r'apps/consumer/lib/catches/event_(?:recap|host_photo)',
   r'lib/public_profile/',
