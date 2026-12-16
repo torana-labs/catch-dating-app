@@ -40,16 +40,21 @@ Widget messagingPermissionsPageStates(BuildContext context) =>
           WidgetbookPageStateCard(
             label: pending ? 'withdrawal pending' : 'independent senders',
             child: WidgetbookUtilityDeviceFrame(
-              child: CatchRouteScaffold(
-                topBarBuilder: (_, _) => const CatchLegacyTopBar.route(
-                  title: 'WhatsApp permissions',
-                ),
-                body: CatchRouteBody.standardConstrained(
-                  child: MessagingPermissionsPageBody(
-                    state: _state(pending: pending),
-                    onWithdraw: (_) {},
-                    onRefresh: () {},
-                    onLoadMore: () {},
+              child: CatchRoot(
+                child: CatchScreen(
+                  topBar: const CatchTopBar(
+                    variant: CatchTopBarVariant.tool,
+                    title: 'WhatsApp permissions',
+                    back: CatchTopBarBack(),
+                  ),
+                  body: CatchPageBody.screen(
+                    lane: CatchPageBodySize.reading,
+                    child: MessagingPermissionsPageBody(
+                      state: _state(pending: pending),
+                      onWithdraw: (_) {},
+                      onRefresh: () {},
+                      onLoadMore: () {},
+                    ),
                   ),
                 ),
               ),
