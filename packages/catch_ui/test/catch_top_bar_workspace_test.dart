@@ -71,23 +71,25 @@ Future<void> _pumpWorkspace(
 }
 
 /// The title's alphabetic baseline, from the top of the window.
-double _baseline(WidgetTester tester, String text) {
-  final paragraph = tester.renderObject<RenderParagraph>(
-    find.text(text, findRichText: true),
-  );
-  return paragraph.localToGlobal(Offset.zero).dy +
-      paragraph.getDryBaseline(
-        BoxConstraints.tight(paragraph.size),
-        TextBaseline.alphabetic,
-      )!;
-}
+double _baseline(WidgetTester tester, String text) =>
+    _baselineOf(tester.renderObject<RenderBox>(find.text(text)));
+
+double _baselineOf(RenderBox box) =>
+    box.localToGlobal(Offset.zero).dy +
+    box.getDryBaseline(
+      BoxConstraints.tight(box.size),
+      TextBaseline.alphabetic,
+    )!;
 
 void main() {
   testWidgets('pane titles side by side share one baseline', (tester) async {
     await _pumpWorkspace(tester, width: 1400);
     final route = _baseline(tester, 'Program');
     expect(_baseline(tester, 'Events'), closeTo(route, 0.01));
-    expect(_baseline(tester, 'Lantern Host'), closeTo(route, 0.01));
+    expect(
+      _baselineOf(tester.renderObject<RenderBox>(find.byType(CatchWordmark))),
+      closeTo(route, 0.01),
+    );
   });
 
   testWidgets('a root title with a kicker keeps the shared baseline', (
