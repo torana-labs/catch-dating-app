@@ -190,6 +190,21 @@ test("the schema accepts test files and roots in the Host app package", () => {
   }
 });
 
+test("the schema accepts code owners and shared dependencies in the Host app package", () => {
+  const schema = JSON.parse(fs.readFileSync(
+    new URL("../../design/features/host_feature_responsibilities.schema.json", import.meta.url), "utf8"));
+  const ownerFile = new RegExp(schema.$defs.codeOwner.properties.file.pattern, "u");
+  const sharedPath = new RegExp(schema.$defs.sharedDependency.properties.path.pattern, "u");
+  for (const repoPath of ["lib/hosts/x.dart", "apps/host/lib/presentation/x.dart"]) {
+    assert.match(repoPath, ownerFile);
+    assert.match(repoPath, sharedPath);
+  }
+  for (const repoPath of ["apps/consumer/lib/x.dart", "apps/host/test/x_test.dart", "tool/x.mjs"]) {
+    assert.doesNotMatch(repoPath, ownerFile);
+    assert.doesNotMatch(repoPath, sharedPath);
+  }
+});
+
 test("detects stale generated responsibility docs", () => {
   const outputs = [
     {path: "/tmp/today.md", content: "today\n"},
