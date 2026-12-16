@@ -44,10 +44,10 @@ function fixture(t, {second = false} = {}) {
   write('tool/ci/toolchain.env', 'FLUTTER_VERSION=fixture');
   write('tool/demo/demo_seed/scenarios/sample.json', '{}');
   write('tool/demo/demo_seed/personas/sample.json', '{}');
-  write('test/ui_captures/capture_runner_test.dart', "import 'package:catch_dating_app/parent.dart';\nfinal shown = title;\n");
+  write('apps/consumer/test/ui_captures/capture_runner_test.dart', "import 'package:catch_dating_app/parent.dart';\nfinal shown = title;\n");
   write('lib/parent.dart', "export 'leaf.dart';\n");
   write('lib/leaf.dart', 'const title = \'Today\';\n');
-  write('test/ui_captures/flutter_test_config.dart', '');
+  write('apps/consumer/test/ui_captures/flutter_test_config.dart', '');
   write('tool/marketing/frame_device_capture.dart', '');
   // Each marketing entry renders its own widget; both widgets share the theme.
   write('lib/theme.dart', "const accent = 0xFF0000;\n");
@@ -404,7 +404,7 @@ test('the exporter renders each app capture alone and records the files that ren
   for (const call of flutterCalls) assert.ok(call.args.some(arg => arg.startsWith('--coverage-path=')));
   const list = recordedList(f, f.capture);
   for (const file of ['lib/sample_widget.dart', 'lib/theme.dart', 'apps/consumer/test/ui_captures/catalog/entries/sample_screen.dart',
-    'test/ui_captures/capture_runner_test.dart', 'lib/leaf.dart', 'tool/demo/demo_seed/personas/sample.json']) {
+    'apps/consumer/test/ui_captures/capture_runner_test.dart', 'lib/leaf.dart', 'tool/demo/demo_seed/personas/sample.json']) {
     assert.ok(list.includes(file), file);
   }
   for (const file of ['lib/other_widget.dart', 'apps/consumer/test/ui_captures/catalog/screen_capture_catalog.dart']) {
