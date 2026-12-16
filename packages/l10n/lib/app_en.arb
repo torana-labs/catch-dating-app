@@ -5665,13 +5665,6 @@
     "x-owner": "product",
     "x-surface": "payments.presentation.payment_history_screen"
   },
-  "publicProfilePublicProfileScreenTooltipProfileActions": "Profile actions",
-  "@publicProfilePublicProfileScreenTooltipProfileActions": {
-    "description": "Product copy used by lib/public_profile/presentation/public_profile_screen.dart (tooltip).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "public_profile.presentation.public_profile_screen"
-  },
   "publicProfilePublicProfileScreenLabelReport": "Report",
   "@publicProfilePublicProfileScreenLabelReport": {
     "description": "Product copy used by lib/public_profile/presentation/public_profile_screen.dart (label).",
@@ -13411,20 +13404,6 @@
   },
   "publicProfilePublicProfileScreenVisiblecopyReportSubmitted": "Report submitted.",
   "@publicProfilePublicProfileScreenVisiblecopyReportSubmitted": {
-    "description": "Product copy used by lib/public_profile/presentation/public_profile_screen.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "public_profile.presentation.public_profile_screen"
-  },
-  "publicProfilePublicProfileScreenVisiblecopyReport": "report",
-  "@publicProfilePublicProfileScreenVisiblecopyReport": {
-    "description": "Product copy used by lib/public_profile/presentation/public_profile_screen.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "public_profile.presentation.public_profile_screen"
-  },
-  "publicProfilePublicProfileScreenVisiblecopyBlock": "block",
-  "@publicProfilePublicProfileScreenVisiblecopyBlock": {
     "description": "Product copy used by lib/public_profile/presentation/public_profile_screen.dart (visibleCopy).",
     "x-audience": "consumer",
     "x-owner": "product",

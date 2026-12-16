@@ -32,7 +32,6 @@ export 'presentation/filters_screen_state.dart'; // public-api: provider-free di
 // ── Presentation — widgets commonly reused outside the feature ──────────────
 export 'presentation/swipe_empty_content.dart'; // public-api: shared presentation component used outside this feature
 export 'shared/profile_surface/profile_card_content.dart';
-export 'shared/profile_surface/profile_card_style.dart';
 export 'shared/profile_surface/profile_reaction_action.dart';
 export 'shared/profile_surface/profile_surface.dart';
 

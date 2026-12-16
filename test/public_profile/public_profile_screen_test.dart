@@ -26,7 +26,7 @@ void main() {
     await _pumpPublicProfile(tester, targetStream: controller.stream);
     await tester.pump();
 
-    expect(find.byType(CatchRouteScaffold), findsOneWidget);
+    expect(find.byType(CatchScreen), findsOneWidget);
     expect(find.byType(ProfileSurfaceSkeleton), findsOneWidget);
     expect(find.byType(CatchLoadingIndicator), findsNothing);
   });
@@ -95,8 +95,6 @@ void main() {
     );
     await pumpFeatureUi(tester);
 
-    await tester.tap(find.byIcon(CatchIcons.more));
-    await pumpFeatureUi(tester);
     await tester.tap(find.text('Report'));
     await pumpFeatureUi(tester);
 
@@ -117,8 +115,6 @@ void main() {
       );
       await pumpFeatureUi(tester);
 
-      await tester.tap(find.byIcon(CatchIcons.more));
-      await pumpFeatureUi(tester);
       await tester.tap(find.text('Report'));
       await pumpFeatureUi(tester);
       await tester.tap(find.text('Fake or misleading profile'));
@@ -145,8 +141,6 @@ void main() {
     );
     await pumpFeatureUi(tester);
 
-    await tester.tap(find.byIcon(CatchIcons.more));
-    await pumpFeatureUi(tester);
     await tester.tap(find.text('Report'));
     await pumpFeatureUi(tester);
     await tester.tap(find.text('Fake or misleading profile'));
@@ -176,11 +170,7 @@ void main() {
       );
       await pumpFeatureUi(tester);
 
-      await tester.tap(find.byIcon(CatchIcons.more));
-      await pumpFeatureUi(tester);
-      await tester.tap(
-        find.ancestor(of: find.text('Block'), matching: find.byType(InkWell)),
-      );
+      await tester.tap(find.byTooltip('Block'));
       await pumpFeatureUi(tester);
       await tester.tap(find.widgetWithText(CatchButton, 'Block'));
       await pumpFeatureUi(tester);
@@ -207,11 +197,7 @@ void main() {
       );
       await pumpFeatureUi(tester);
 
-      await tester.tap(find.byIcon(CatchIcons.more));
-      await pumpFeatureUi(tester);
-      await tester.tap(
-        find.ancestor(of: find.text('Block'), matching: find.byType(InkWell)),
-      );
+      await tester.tap(find.byTooltip('Block'));
       await pumpFeatureUi(tester);
       await tester.tap(find.widgetWithText(CatchButton, 'Block'));
       await pumpFeatureUi(tester);
