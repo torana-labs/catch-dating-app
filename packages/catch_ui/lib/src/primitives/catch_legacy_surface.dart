@@ -1,4 +1,5 @@
 import 'package:catch_tokens/catch_tokens.dart';
+import 'package:catch_ui/src/primitives/catch_paint_surface.dart';
 import 'package:flutter/material.dart';
 
 enum CatchSurfaceTone { surface, raised, primarySoft, transparent }
@@ -106,69 +107,24 @@ class CatchLegacySurface extends StatelessWidget {
   final Duration duration;
 
   @override
-  Widget build(BuildContext context) {
-    final t = CatchTokens.of(context);
-    final effectiveDuration =
-        MediaQuery.maybeOf(context)?.disableAnimations == true
-        ? Duration.zero
-        : duration;
-    final effectiveBorderRadius = borderRadius ?? BorderRadius.circular(radius);
-    final border =
-        borderSpec ??
-        (borderRole == null ? null : CatchBorder.resolve(t, borderRole!));
-    final content = Padding(padding: padding ?? EdgeInsets.zero, child: child);
-    final borderDecoration = border == null || border.width <= 0
-        ? null
-        : BoxDecoration(
-            borderRadius: effectiveBorderRadius,
-            border: Border.all(color: border.color, width: border.width),
-          );
-    final decorated = AnimatedContainer(
-      duration: effectiveDuration,
-      curve: CatchMotion.standardCurve,
-      width: width,
-      height: height,
-      margin: margin,
-      clipBehavior: clipBehavior,
-      decoration: BoxDecoration(
-        color: gradient == null ? backgroundColor ?? _color(t) : null,
-        gradient: gradient,
-        borderRadius: effectiveBorderRadius,
-        boxShadow: boxShadow ?? _shadows,
-      ),
-      foregroundDecoration: borderDecoration,
-      child: onTap == null
-          ? content
-          : Material(
-              color: Colors.transparent,
-              child: InkWell(
-                onTap: onTap,
-                onFocusChange: onFocusChange,
-                borderRadius: effectiveBorderRadius,
-                child: content,
-              ),
-            ),
-    );
-
-    if (onTap == null) return decorated;
-    return Semantics(button: true, child: decorated);
-  }
-
-  Color _color(CatchTokens t) {
-    return switch (tone) {
-      CatchSurfaceTone.surface => t.surface,
-      CatchSurfaceTone.raised => t.raised,
-      CatchSurfaceTone.primarySoft => t.primarySoft,
-      CatchSurfaceTone.transparent => Colors.transparent,
-    };
-  }
-
-  List<BoxShadow> get _shadows {
-    return switch (emphasis) {
-      CatchSurfaceEmphasis.flat => CatchElevation.none,
-      CatchSurfaceEmphasis.subtle => CatchElevation.card,
-      CatchSurfaceEmphasis.raised => CatchElevation.raised,
-      CatchSurfaceEmphasis.floating => CatchElevation.overlay,
-    };
-  }
+  Widget build(BuildContext context) => CatchPaintSurface(
+    tone: tone,
+    emphasis: emphasis,
+    padding: padding,
+    margin: margin,
+    width: width,
+    height: height,
+    radius: radius,
+    borderRadius: borderRadius,
+    borderRole: borderRole,
+    borderSpec: borderSpec,
+    backgroundColor: backgroundColor,
+    gradient: gradient,
+    boxShadow: boxShadow,
+    clipBehavior: clipBehavior,
+    onTap: onTap,
+    onFocusChange: onFocusChange,
+    duration: duration,
+    child: child,
+  );
 }

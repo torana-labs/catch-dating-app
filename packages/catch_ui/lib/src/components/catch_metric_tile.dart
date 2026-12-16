@@ -6,6 +6,7 @@ import 'package:catch_ui/src/primitives/catch_legacy_surface.dart';
 import 'package:catch_ui/src/primitives/catch_surface.dart';
 import 'package:catch_ui/src/primitives/catch_text.dart';
 import 'package:catch_ui/src/primitives/catch_text_variant.dart';
+import 'package:catch_ui/src/primitives/catch_paint_surface.dart';
 import 'package:flutter/material.dart';
 
 enum CatchMetricTileVariant { display, mono }
@@ -241,7 +242,7 @@ class CatchMetricTile extends StatelessWidget {
       ],
     );
     final tile = mode == CatchMetricTileMode.surface
-        ? CatchLegacySurface(
+        ? CatchPaintSurface(
             padding: padding ?? CatchInsets.contentDense,
             borderRole: borderColor == null ? CatchBorderRole.boundary : null,
             borderSpec: borderColor == null
