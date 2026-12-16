@@ -3882,7 +3882,7 @@
   },
   "eventTicketCodeHint": "Show this at the door",
   "@eventTicketCodeHint": {
-    "description": "Ticket screen: the line under the guest's ticket code.",
+    "description": "Line under the guest's ticket code, on the ticket screen and the live companion, telling them to show it to the door staff.",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "pages.event"
@@ -24509,8 +24509,6 @@
   "@hostsOperationalRosterPlacesFewer": {"description": "Screen-reader label for the walk-in places stepper decrease button.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.door"},
   "hostsOperationalRosterPlacesMore": "One more place",
   "@hostsOperationalRosterPlacesMore": {"description": "Screen-reader label for the walk-in places stepper increase button.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.door"},
-  "eventTicketCodeHint": "Show this at the door",
-  "@eventTicketCodeHint": {"description": "Line under the guest ticket QR the door staff scan to check the guest in.", "x-audience": "consumer", "x-owner": "product", "x-surface": "eventSuccess.companion"},
   "eventTicketCodeQrLabel": "Your ticket code",
   "@eventTicketCodeQrLabel": {"description": "Screen-reader label for the guest ticket QR.", "x-audience": "consumer", "x-owner": "product", "x-surface": "eventSuccess.companion"},
   "hostEventsRowMeta": "{time} · {booked} of {capacity} booked",
