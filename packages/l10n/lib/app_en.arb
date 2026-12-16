@@ -3753,14 +3753,14 @@
   },
   "eventsSavedEventsScreenTitleNoSavedEventsYet": "No saved events yet",
   "@eventsSavedEventsScreenTitleNoSavedEventsYet": {
-    "description": "Product copy used by lib/events/presentation/saved_events_screen.dart (title).",
+    "description": "Product copy used by apps/consumer/lib/calendar/saved_events_screen.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "events.presentation.saved_events_screen"
   },
   "eventsSavedEventsScreenMessageSaveEventsYouWant": "Save events you want to revisit before booking.",
   "@eventsSavedEventsScreenMessageSaveEventsYouWant": {
-    "description": "Product copy used by lib/events/presentation/saved_events_screen.dart (message).",
+    "description": "Product copy used by apps/consumer/lib/calendar/saved_events_screen.dart (message).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "events.presentation.saved_events_screen"
@@ -4322,56 +4322,56 @@
   },
   "eventsEventCheckInCelebrationScreenEyebrowCheckedIn": "Checked in",
   "@eventsEventCheckInCelebrationScreenEyebrowCheckedIn": {
-    "description": "Product copy used by lib/events/shared/event_check_in_celebration_screen.dart (eyebrow).",
+    "description": "Product copy used by apps/consumer/lib/home/event_check_in_celebration_screen.dart (eyebrow).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "events.shared.event_check_in_celebration_screen"
   },
   "eventsEventCheckInCelebrationScreenTitleCheckedIn": "Checked in.",
   "@eventsEventCheckInCelebrationScreenTitleCheckedIn": {
-    "description": "Product copy used by lib/events/shared/event_check_in_celebration_screen.dart (title).",
+    "description": "Product copy used by apps/consumer/lib/home/event_check_in_celebration_screen.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "events.shared.event_check_in_celebration_screen"
   },
   "eventsEventCheckInCelebrationScreenMessageYouReOnThe": "You''re on the roster. Have a great event.",
   "@eventsEventCheckInCelebrationScreenMessageYouReOnThe": {
-    "description": "Product copy used by lib/events/shared/event_check_in_celebration_screen.dart (message).",
+    "description": "Product copy used by apps/consumer/lib/home/event_check_in_celebration_screen.dart (message).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "events.shared.event_check_in_celebration_screen"
   },
   "eventsEventCheckInCelebrationScreenLabelEvent": "Event",
   "@eventsEventCheckInCelebrationScreenLabelEvent": {
-    "description": "Product copy used by lib/events/shared/event_check_in_celebration_screen.dart (label).",
+    "description": "Product copy used by apps/consumer/lib/home/event_check_in_celebration_screen.dart (label).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "events.shared.event_check_in_celebration_screen"
   },
   "eventsEventCheckInCelebrationScreenLabelStarts": "Starts",
   "@eventsEventCheckInCelebrationScreenLabelStarts": {
-    "description": "Product copy used by lib/events/shared/event_check_in_celebration_screen.dart (label).",
+    "description": "Product copy used by apps/consumer/lib/home/event_check_in_celebration_screen.dart (label).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "events.shared.event_check_in_celebration_screen"
   },
   "eventsEventCheckInCelebrationScreenLabelMeetPoint": "Meet point",
   "@eventsEventCheckInCelebrationScreenLabelMeetPoint": {
-    "description": "Product copy used by lib/events/shared/event_check_in_celebration_screen.dart (label).",
+    "description": "Product copy used by apps/consumer/lib/home/event_check_in_celebration_screen.dart (label).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "events.shared.event_check_in_celebration_screen"
   },
   "eventsEventCheckInCelebrationScreenLabelViewEvent": "View event",
   "@eventsEventCheckInCelebrationScreenLabelViewEvent": {
-    "description": "Product copy used by lib/events/shared/event_check_in_celebration_screen.dart (label).",
+    "description": "Product copy used by apps/consumer/lib/home/event_check_in_celebration_screen.dart (label).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "events.shared.event_check_in_celebration_screen"
   },
   "eventsEventCheckInCelebrationScreenLabelBackToHome": "Back to home",
   "@eventsEventCheckInCelebrationScreenLabelBackToHome": {
-    "description": "Product copy used by lib/events/shared/event_check_in_celebration_screen.dart (label).",
+    "description": "Product copy used by apps/consumer/lib/home/event_check_in_celebration_screen.dart (label).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "events.shared.event_check_in_celebration_screen"
@@ -6657,7 +6657,7 @@
   },
   "eventsSavedEventsScreenTitleSavedEvents": "Saved",
   "@eventsSavedEventsScreenTitleSavedEvents": {
-    "description": "Product copy used by lib/events/presentation/saved_events_screen.dart (title).",
+    "description": "Product copy used by apps/consumer/lib/calendar/saved_events_screen.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "events.presentation.saved_events_screen"
