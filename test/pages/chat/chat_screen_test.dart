@@ -20,7 +20,6 @@ import 'package:catch_dating_app/pages/chat/chat_read_marker_state.dart';
 import 'package:catch_dating_app/pages/chat/chat_route_state.dart';
 import 'package:catch_dating_app/pages/chat/chat_route_view_model.dart';
 import 'package:catch_dating_app/pages/chat/chat_screen.dart';
-import 'package:catch_dating_app/pages/chat/chat_scroll_coordinator.dart';
 import 'package:catch_dating_app/pages/chat/chat_thread_action_controller.dart';
 import 'package:catch_dating_app/pages/chat/chat_thread_lookup_state.dart';
 import 'package:catch_dating_app/pages/chat/host_chat_screen_state.dart';
@@ -427,49 +426,6 @@ void main() {
         ('match-1', 'runner-1'),
         ('match-1', 'runner-1'),
       ]);
-    });
-  });
-
-  group('ChatScrollCoordinator', () {
-    testWidgets('tracks initial and appended message batches', (tester) async {
-      final coordinator = ChatScrollCoordinator(isMounted: () => true);
-      addTearDown(coordinator.dispose);
-
-      coordinator.syncWithMessages(messages: const []);
-
-      expect(coordinator.didScrollToLatestMessage, isFalse);
-      expect(coordinator.lastMessageCount, 0);
-
-      final firstBatch = [
-        buildMessage(),
-        buildMessage(id: 'msg-2', senderId: 'runner-2'),
-      ];
-      coordinator.syncWithMessages(messages: firstBatch);
-      await tester.pump();
-
-      expect(coordinator.didScrollToLatestMessage, isTrue);
-      expect(coordinator.lastMessageCount, 2);
-
-      final appendedBatch = [
-        ...firstBatch,
-        buildMessage(id: 'msg-3', senderId: 'runner-2'),
-      ];
-      coordinator.syncWithMessages(
-        messages: appendedBatch,
-        previousMessages: firstBatch,
-      );
-      await tester.pump();
-
-      expect(coordinator.lastMessageCount, 3);
-    });
-
-    test('ignores send-success scroll when unattached', () {
-      final coordinator = ChatScrollCoordinator(isMounted: () => true);
-      addTearDown(coordinator.dispose);
-
-      coordinator.scrollAfterSendSuccess();
-
-      expect(coordinator.lastMessageCount, 0);
     });
   });
 

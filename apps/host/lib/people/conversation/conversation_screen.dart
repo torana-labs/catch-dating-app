@@ -59,7 +59,7 @@ class HostConversationScreen extends ConsumerStatefulWidget {
 class _HostConversationScreenState
     extends ConsumerState<HostConversationScreen> {
   final _composer = TextEditingController();
-  final _scroll = ScrollController();
+  final _scroll = CatchMessageListController();
   String? _route;
   bool _sendingPhoto = false;
   bool _acting = false;
@@ -80,7 +80,7 @@ class _HostConversationScreenState
   void initState() {
     super.initState();
     _composer.addListener(_saveDraft);
-    _scroll.addListener(_trackLatest);
+    _scroll.atNewest.addListener(_trackLatest);
   }
 
   @override
@@ -117,7 +117,7 @@ class _HostConversationScreenState
       _openContext == null ? null : '$_openContext/$route';
 
   void _trackLatest() {
-    final atLatest = _scroll.position.pixels <= CatchSpacing.s12;
+    final atLatest = _scroll.atNewest.value;
     if (atLatest != _atLatest && mounted) setState(() => _atLatest = atLatest);
   }
 

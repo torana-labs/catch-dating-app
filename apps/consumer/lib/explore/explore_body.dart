@@ -3,7 +3,8 @@ import 'package:catch_consumer_app/cross_paths/cross_paths_explore_card.dart';
 import 'package:catch_consumer_app/explore/explore_organizer_display_state.dart';
 import 'package:catch_consumer_app/explore/explore_state.dart';
 import 'package:catch_consumer_app/explore/widgets/explore_filter_rail.dart';
-import 'package:catch_dating_app/contexts/events/domain/event_extensions.dart';
+import 'package:catch_dating_app/contexts/discovery/domain/explore_event_recommendation.dart';
+import 'package:catch_dating_app/contexts/events/domain/event.dart';
 import 'package:catch_dating_app/contexts/events/domain/event_formatters.dart';
 import 'package:catch_dating_app/contexts/events/parts/event_catch_format.dart';
 import 'package:catch_dating_app/contexts/organizers/domain/organizer.dart';
@@ -43,6 +44,7 @@ class ExploreBody extends StatefulWidget {
     this.onOpenPersonEvent,
     this.onOpenPerson,
     this.onPersonSeen,
+    this.onOpenRecommendation,
   });
 
   final ExploreState state;
@@ -68,6 +70,9 @@ class ExploreBody extends StatefulWidget {
   final ValueChanged<ExploreCrossPathsEntry>? onOpenPersonEvent;
   final ValueChanged<ExploreCrossPathsEntry>? onOpenPerson;
   final ValueChanged<ExploreCrossPathsEntry>? onPersonSeen;
+
+  /// Opens an event from the "For you" rail.
+  final ValueChanged<ExploreEventRecommendation>? onOpenRecommendation;
 
   @override
   State<ExploreBody> createState() => _ExploreBodyState();
@@ -132,6 +137,54 @@ class _ExploreBodyState extends State<ExploreBody> {
           ),
       ],
     );
+    // The editorial rails: events picked for the viewer, then Cross Paths
+    // people, after the first group of the feed.
+    final forYou = state.forYou;
+    final editorial = [
+      if (forYou != null)
+        CatchSection(
+          key: const ValueKey<String>('explore-for-you'),
+          title: l10n.exploreRecommendationsTitleForYou,
+          dividers: CatchSectionPlacement.none,
+          children: [
+            CatchRail(
+              label: l10n.exploreRecommendationsTitleForYou,
+              wrap: compact ? CatchRailMode.never : CatchRailMode.always,
+              itemWidth: CatchLayout.recommendationRailItemMinWidth,
+              children: [
+                for (final recommendation in forYou)
+                  CatchEventCard(
+                    key: ValueKey<String>(
+                      'explore-for-you-${recommendation.event.id}',
+                    ),
+                    variant: CatchEventCardVariant.compact,
+                    title: recommendation.event.title,
+                    format: catchFormatForActivity(
+                      recommendation.event.activityKind,
+                    ),
+                    formatLabel: recommendation.event.eventFormat.label,
+                    when: exploreWhenLabel(
+                      l10n,
+                      recommendation.event.localStartTime,
+                      body.now,
+                    ),
+                    place: _joined([
+                      recommendation.organizerName,
+                      recommendation.event.locationName,
+                    ]),
+                    price: _forYouPrice(l10n, recommendation.event),
+                    flag: _reasonLabel(l10n, recommendation.reason),
+                    imageUrl: _forYouPhoto(recommendation.event),
+                    onTap: body.onOpenRecommendation == null
+                        ? null
+                        : () => body.onOpenRecommendation!(recommendation),
+                  ),
+              ],
+            ),
+          ],
+        ),
+      if (state.people.isNotEmpty) people,
+    ];
     final organizers = state.organizers;
     final shownOrganizers = _allOrganizers
         ? organizers
@@ -275,7 +328,7 @@ class _ExploreBodyState extends State<ExploreBody> {
             ],
           ),
         if (state.status == ExploreStatus.content) ...[
-          if (expanded && state.people.isNotEmpty) people,
+          if (expanded) ...editorial,
           if (expanded)
             CatchSection(
               title: windowTitle,
@@ -344,7 +397,7 @@ class _ExploreBodyState extends State<ExploreBody> {
                     ),
                 ],
               ),
-              if (index == 0 && state.people.isNotEmpty) people,
+              if (index == 0) ...editorial,
             ],
           if (state.hasMore)
             CatchButton(
@@ -570,6 +623,36 @@ class ExploreEventCard extends StatelessWidget {
     );
   }
 }
+
+/// A "For you" pick's price line, with the places left when there are some.
+String _forYouPrice(AppLocalizations l10n, Event event) {
+  final price = eventPriceLabel(l10n, event);
+  final spots = event.capacityLimit > 0 ? event.spotsRemaining : null;
+  return spots != null && spots > 0
+      ? l10n.explorePriceWithPlaces(price: price, count: spots)
+      : price;
+}
+
+/// A pick's photo, or null so the card shows the format colour.
+String? _forYouPhoto(Event event) {
+  final photo = event.photoUrl;
+  return photo == null || photo.trim().isEmpty ? null : photo;
+}
+
+/// Why a pick is on the rail, for its badge. Full events never reach the
+/// rail, so the badge is free for the reason.
+String _reasonLabel(
+  AppLocalizations l10n,
+  ExploreRecommendationReason reason,
+) => switch (reason) {
+  ExploreRecommendationReason.followed => l10n.exploreForYouReasonFollowed,
+  ExploreRecommendationReason.distance => l10n.exploreForYouReasonDistance,
+  ExploreRecommendationReason.pace => l10n.exploreForYouReasonPace,
+  ExploreRecommendationReason.morning => l10n.exploreForYouReasonMorning,
+  ExploreRecommendationReason.afternoon => l10n.exploreForYouReasonAfternoon,
+  ExploreRecommendationReason.evening => l10n.exploreForYouReasonEvening,
+  ExploreRecommendationReason.nearby => l10n.exploreForYouReasonNearby,
+};
 
 /// "Tonight · 7:30 PM" for this evening, "Today · 3 PM" earlier today,
 /// otherwise "Sat 13 · 6:30 AM".

@@ -179,12 +179,12 @@ class _ChatMessageListFrame extends StatefulWidget {
 }
 
 class _ChatMessageListFrameState extends State<_ChatMessageListFrame> {
-  late final ScrollController _scrollController;
+  late final CatchMessageListController _scrollController;
 
   @override
   void initState() {
     super.initState();
-    _scrollController = ScrollController();
+    _scrollController = CatchMessageListController();
   }
 
   @override

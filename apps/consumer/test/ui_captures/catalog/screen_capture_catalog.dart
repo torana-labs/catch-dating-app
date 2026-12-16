@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:catch_consumer_app/calendar/calendar_screen.dart';
+import 'package:catch_consumer_app/calendar/saved_events_screen.dart';
 import 'package:catch_consumer_app/catches/event_host_photo_viewer_screen.dart';
 import 'package:catch_consumer_app/catches/event_recap_screen.dart';
 import 'package:catch_consumer_app/catches/event_recap_view_model.dart';
@@ -61,6 +62,7 @@ import 'package:catch_dating_app/contexts/discovery/data/city_repository.dart';
 import 'package:catch_dating_app/contexts/discovery/data/event_discovery_repository.dart';
 import 'package:catch_dating_app/contexts/discovery/data/explore_recommendations_repository.dart';
 import 'package:catch_dating_app/contexts/discovery/data/saved_event_repository.dart';
+import 'package:catch_dating_app/contexts/discovery/domain/explore_event_recommendation.dart';
 import 'package:catch_dating_app/contexts/discovery/domain/saved_event.dart';
 import 'package:catch_dating_app/contexts/events/data/event_draft_repository.dart';
 import 'package:catch_dating_app/contexts/events/data/event_host_photos_repository.dart';
@@ -116,7 +118,6 @@ import 'package:catch_dating_app/event_success/presentation/event_success_compan
 import 'package:catch_dating_app/event_success/presentation/event_success_live_effects_controller.dart';
 import 'package:catch_dating_app/events/presentation/event_location_map_screen.dart';
 import 'package:catch_dating_app/events/presentation/location_picker_screen.dart';
-import 'package:catch_dating_app/events/presentation/saved_events_screen.dart';
 import 'package:catch_dating_app/explore/presentation/explore_view_model.dart';
 import 'package:catch_dating_app/pages/account/auth_session_controller.dart';
 import 'package:catch_dating_app/pages/account/settings_controller.dart';
@@ -810,6 +811,7 @@ List<Object> _exploreProviderOverrides({
   String? uid = captureViewerUid,
   Set<String> joinedOrganizerIds = const <String>{},
   List<CrossPathsSuggestion>? crossPathsSuggestions,
+  List<ExploreEventRecommendation> forYou = const [],
   DeviceLocation Function()? deviceLocationBuilder,
 }) {
   final effectiveSourceOrganizers =
@@ -842,7 +844,34 @@ List<Object> _exploreProviderOverrides({
     exploreCrossPathsSuggestionsProvider.overrideWithValue(
       AsyncData(crossPathsSuggestions ?? const <CrossPathsSuggestion>[]),
     ),
+    exploreRecommendationsProvider.overrideWithValue(AsyncData(forYou)),
   ];
+}
+
+/// Three picks from the discovery fixtures, each with a different reason.
+List<ExploreEventRecommendation> get _exploreForYouPicks => [
+  for (final (index, reason) in const [
+    ExploreRecommendationReason.nearby,
+    ExploreRecommendationReason.pace,
+    ExploreRecommendationReason.evening,
+  ].indexed)
+    ExploreEventRecommendation(
+      event: memberDiscoveryItems[index].event,
+      organizerName: memberDiscoveryItems[index].organizer.name,
+      reason: reason,
+      score: 1,
+    ),
+];
+
+Future<void> _driveExploreToForYou(WidgetTester tester) async {
+  await tester.scrollUntilVisible(
+    find.byKey(const ValueKey('explore-for-you')),
+    420,
+    scrollable: findVerticalScrollable(
+      within: find.byKey(const ValueKey<String>('explore-screen')),
+    ),
+  );
+  await pumpFeatureUi(tester);
 }
 
 NetworkException _exploreOfflineException({required String action}) {
@@ -6889,6 +6918,14 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     providerOverrides: _exploreProviderOverrides(
       joinedOrganizerIds: {memberDiscoveryOrganizers.first.id},
     ),
+    builder: (context) => _exploreCapture(),
+  ),
+  ScreenCaptureEntry(
+    id: 'explore_for_you',
+    routeIds: const <String>['exploreScreen'],
+    device: CaptureDevice.reviewTall,
+    providerOverrides: _exploreProviderOverrides(forYou: _exploreForYouPicks),
+    drive: _driveExploreToForYou,
     builder: (context) => _exploreCapture(),
   ),
   ScreenCaptureEntry(

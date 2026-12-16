@@ -111,7 +111,7 @@ Widget _body(
     body: HostConversationBody(
       state: state,
       composer: TextEditingController(),
-      scroll: ScrollController(),
+      scroll: CatchMessageListController(),
       presentation: presentation,
       selectedRoute: route,
       onBack: () {},
@@ -177,7 +177,7 @@ Widget conversationThread(BuildContext context) => _phone(
     body: HostConversationThreadSection(
       state: _ready,
       composer: TextEditingController(),
-      scroll: ScrollController(),
+      scroll: CatchMessageListController(),
       selectedRoute: null,
       sending: HostConversationSending.idle,
       onSelectRoute: (_) {},

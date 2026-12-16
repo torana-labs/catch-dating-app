@@ -146,9 +146,9 @@ folder. Treat these as source-of-truth documents too:
 | Area | Document | Purpose |
 |---|---|---|
 | App feature map | `../lib/README.md` | Feature folder structure, feature-level README map, and cross-cutting code docs. |
-| Event policies | `../lib/event_policies/README.md` | Live event policy bundle, legacy-document compatibility, and admission/pricing/waitlist/cancellation/settlement rules. |
-| Safety | `../lib/safety/README.md` | Blocking, reporting, account deletion, safety retention, and open moderation decisions. |
-| User profile | `../lib/user_profile/README.md` | Private profile contract, identity-field edit policy, public projection inputs, and verified remaining profile issues. |
+| Event policies | `../lib/contexts/events/README.md` | Live event policy bundle, legacy-document compatibility, and admission/pricing/waitlist/cancellation/settlement rules. |
+| Safety | `../lib/contexts/safety/README.md` | Blocking, reporting, account deletion, safety retention, and open moderation decisions. |
+| User profile | `../lib/contexts/profiles/README.md` | Private profile contract, identity-field edit policy, public projection inputs, and verified remaining profile issues. |
 | Contracts | `../contracts/README.md` | JSON schema and generated contract workflow. |
 | Firebase | `../firebase/README.md` | Environment config, App Check, deploy prerequisites, and Firebase current state. |
 | Functions | `../functions/README.md` | Cloud Functions inventory, security defaults, secrets, and backend runbook. |
