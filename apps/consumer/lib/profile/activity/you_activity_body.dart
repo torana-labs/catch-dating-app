@@ -1,5 +1,4 @@
 import 'package:catch_consumer_app/profile/activity/you_activity_state.dart';
-import 'package:catch_dating_app/contexts/insights/data/user_analytics_repository.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
@@ -18,7 +17,7 @@ class YouActivityBody extends StatelessWidget {
   });
 
   final YouActivityState state;
-  final ValueChanged<UserAnalyticsRangePreset> onRange;
+  final ValueChanged<YouActivityRange> onRange;
   final VoidCallback onRetry;
 
   @override
@@ -30,13 +29,13 @@ class YouActivityBody extends StatelessWidget {
       gap: CatchStackGap.g6,
       wrap: true,
       children: [
-        for (final range in youActivityRanges)
+        for (final range in YouActivityRange.values)
           CatchChip.choice(
-            key: ValueKey<String>('you-activity-range-${range.wireValue}'),
+            key: ValueKey<String>('you-activity-range-${range.name}'),
             label: switch (range) {
-              UserAnalyticsRangePreset.sevenDays => l10n.youActivityRange7,
-              UserAnalyticsRangePreset.ninetyDays => l10n.youActivityRange90,
-              _ => l10n.youActivityRange30,
+              YouActivityRange.week => l10n.youActivityRange7,
+              YouActivityRange.month => l10n.youActivityRange30,
+              YouActivityRange.quarter => l10n.youActivityRange90,
             },
             selected: state.range == range,
             mode: CatchChipMode.single,
@@ -69,25 +68,25 @@ class YouActivityBody extends StatelessWidget {
         ),
       ],
     );
-    final format = switch (state.granularity) {
-      UserAnalyticsGranularity.day => DateFormat('EEE'),
-      UserAnalyticsGranularity.month => DateFormat('MMM'),
-      UserAnalyticsGranularity.week => DateFormat('d MMM'),
+    final format = switch (state.range.period) {
+      YouActivityPeriod.day => DateFormat('EEE'),
+      YouActivityPeriod.month => DateFormat('MMM'),
+      YouActivityPeriod.week => DateFormat('d MMM'),
     };
     final tip = switch (state.tip) {
-      'showUpToEvents' => (
+      YouActivityTip.firstEvent => (
         l10n.youActivityTipFirstTitle,
         l10n.youActivityTipFirstBody,
       ),
-      'keepShowingUp' => (
+      YouActivityTip.keepShowingUp => (
         l10n.youActivityTipKeepTitle,
         l10n.youActivityTipKeepBody,
       ),
-      'profileAnalyticsGrowing' => (
+      YouActivityTip.viewsStarting => (
         l10n.youActivityTipStartingTitle,
         l10n.youActivityTipStartingBody,
       ),
-      _ => null,
+      null => null,
     };
     return CatchPageBody.screen(
       lane: CatchPageBodySize.reading,
@@ -106,7 +105,7 @@ class YouActivityBody extends StatelessWidget {
           YouActivityStatus.empty => [
             CatchEmptyState(
               key: const ValueKey<String>('you-activity-empty'),
-              icon: CatchIcons.insightsOutlined,
+              icon: CatchIcons.insights,
               title: l10n.youActivityEmptyTitle,
               message: l10n.youActivityEmptyMessage,
             ),
@@ -115,10 +114,10 @@ class YouActivityBody extends StatelessWidget {
             stats,
             CatchSection(
               key: const ValueKey<String>('you-activity-chart'),
-              title: switch (state.granularity) {
-                UserAnalyticsGranularity.day => l10n.youActivityByDay,
-                UserAnalyticsGranularity.month => l10n.youActivityByMonth,
-                UserAnalyticsGranularity.week => l10n.youActivityByWeek,
+              title: switch (state.range.period) {
+                YouActivityPeriod.day => l10n.youActivityByDay,
+                YouActivityPeriod.month => l10n.youActivityByMonth,
+                YouActivityPeriod.week => l10n.youActivityByWeek,
               },
               dividers: CatchSectionPlacement.none,
               children: [

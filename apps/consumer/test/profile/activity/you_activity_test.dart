@@ -85,7 +85,7 @@ class _Repository implements UserAnalyticsRepository {
 }
 
 void main() {
-  const range = UserAnalyticsRangePreset.thirtyDays;
+  const range = YouActivityRange.month;
 
   Future<void> pumpBody(WidgetTester tester, YouActivityState state) async {
     tester.view.devicePixelRatio = 1;
@@ -106,33 +106,33 @@ void main() {
   group('YouActivityState', () {
     test('a range without an event is empty', () {
       expect(
-        YouActivityState.of(range: range, report: report(events: 0)).status,
+        youActivityStateOf(range: range, report: report(events: 0)).status,
         YouActivityStatus.empty,
       );
       expect(
-        YouActivityState.of(range: range, report: report()).status,
+        youActivityStateOf(range: range, report: report()).status,
         YouActivityStatus.content,
       );
       expect(
-        YouActivityState.of(range: range).status,
+        youActivityStateOf(range: range).status,
         YouActivityStatus.loading,
       );
       expect(
-        YouActivityState.of(range: range, error: StateError('x')).status,
+        youActivityStateOf(range: range, error: StateError('x')).status,
         YouActivityStatus.error,
       );
     });
 
     test('shows only tips that do not turn on interest from others', () {
-      final state = YouActivityState.of(
+      final state = youActivityStateOf(
         range: range,
         report: report(
           tips: ['refreshProfilePrompts', 'startFirstChat', 'keepShowingUp'],
         ),
       );
-      expect(state.tip, 'keepShowingUp');
+      expect(state.tip, YouActivityTip.keepShowingUp);
       expect(
-        YouActivityState.of(
+        youActivityStateOf(
           range: range,
           report: report(tips: ['startFirstChat']),
         ).tip,
@@ -142,21 +142,28 @@ void main() {
 
     test('splits a week by day and ninety days by month', () {
       expect(
-        youActivityGranularity(UserAnalyticsRangePreset.sevenDays),
+        youActivityQuery(YouActivityRange.week).granularity,
         UserAnalyticsGranularity.day,
       );
       expect(
-        youActivityGranularity(UserAnalyticsRangePreset.ninetyDays),
+        youActivityQuery(YouActivityRange.quarter).rangePreset,
+        UserAnalyticsRangePreset.ninetyDays,
+      );
+      expect(
+        youActivityQuery(YouActivityRange.quarter).granularity,
         UserAnalyticsGranularity.month,
       );
-      expect(youActivityGranularity(range), UserAnalyticsGranularity.week);
+      expect(
+        youActivityQuery(range).granularity,
+        UserAnalyticsGranularity.week,
+      );
     });
   });
 
   testWidgets('shows events, profile views and chats, and no interest', (
     tester,
   ) async {
-    await pumpBody(tester, YouActivityState.of(range: range, report: report()));
+    await pumpBody(tester, youActivityStateOf(range: range, report: report()));
 
     expect(find.text('Nights out'), findsOneWidget);
     expect(find.text('4'), findsWidgets);
@@ -176,7 +183,7 @@ void main() {
   testWidgets('marks profile views still coming in', (tester) async {
     await pumpBody(
       tester,
-      YouActivityState.of(
+      youActivityStateOf(
         range: range,
         report: report(
           views: 0,
@@ -193,7 +200,7 @@ void main() {
   testWidgets('says plainly when the range has no event', (tester) async {
     await pumpBody(
       tester,
-      YouActivityState.of(range: range, report: report(events: 0)),
+      youActivityStateOf(range: range, report: report(events: 0)),
     );
 
     expect(find.byKey(const ValueKey('you-activity-empty')), findsOneWidget);
@@ -221,10 +228,13 @@ void main() {
     await pumpFeatureUi(tester);
 
     expect(find.text('Your activity'), findsOneWidget);
-    expect(repository.queries.last.rangePreset, range);
+    expect(
+      repository.queries.last.rangePreset,
+      UserAnalyticsRangePreset.thirtyDays,
+    );
     expect(repository.queries.last.granularity, UserAnalyticsGranularity.week);
 
-    await tester.tap(find.byKey(const ValueKey('you-activity-range-7d')));
+    await tester.tap(find.byKey(const ValueKey('you-activity-range-week')));
     await pumpFeatureUi(tester);
 
     expect(

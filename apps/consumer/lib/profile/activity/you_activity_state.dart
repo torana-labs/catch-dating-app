@@ -1,98 +1,58 @@
-import 'package:catch_dating_app/contexts/insights/data/user_analytics_repository.dart';
-
 /// Where Your activity stands.
 enum YouActivityStatus { loading, error, empty, content }
 
-/// The ranges Your activity offers, in chip order. "This month" is left out:
-/// it repeats the last 30 days and pushes the chips onto a second line.
-const youActivityRanges = [
-  UserAnalyticsRangePreset.sevenDays,
-  UserAnalyticsRangePreset.thirtyDays,
-  UserAnalyticsRangePreset.ninetyDays,
-];
+/// The ranges Your activity offers, in chip order, and how finely each is
+/// split into bars. "This month" is left out: it repeats the last 30 days and
+/// pushes the chips onto a second line.
+enum YouActivityRange {
+  week(YouActivityPeriod.day),
+  month(YouActivityPeriod.week),
+  quarter(YouActivityPeriod.month);
 
-/// How finely each range is split into bars: days for a week, months for
-/// ninety days, weeks otherwise.
-UserAnalyticsGranularity youActivityGranularity(
-  UserAnalyticsRangePreset range,
-) => switch (range) {
-  UserAnalyticsRangePreset.sevenDays => UserAnalyticsGranularity.day,
-  UserAnalyticsRangePreset.ninetyDays => UserAnalyticsGranularity.month,
-  _ => UserAnalyticsGranularity.week,
-};
+  const YouActivityRange(this.period);
+
+  /// The span of one bar in this range's chart.
+  final YouActivityPeriod period;
+}
+
+/// The span of one bar in Your activity's chart.
+enum YouActivityPeriod { day, week, month }
 
 /// The coaching tips Your activity shows. The others turn on interest from
 /// other people, which this screen leaves out.
-const youActivityTips = {
-  'showUpToEvents',
-  'keepShowingUp',
-  'profileAnalyticsGrowing',
-};
+enum YouActivityTip { firstEvent, keepShowingUp, viewsStarting }
 
-/// What Your activity shows for one range: the guest's own events, profile
-/// views and chats, events by period, and one tip. Interest from other people
-/// (picks, mutual picks, follow-through) is left out on purpose.
+/// What Your activity shows for one range: the guest's own nights out,
+/// profile views and chats, nights out by period, and one tip. Interest from
+/// other people (picks, mutual picks, follow-through) is left out on purpose.
 class YouActivityState {
   const YouActivityState({
     required this.status,
     required this.range,
-    this.report,
+    this.eventsAttended = 0,
+    this.chatsStarted = 0,
+    this.profileViews = 0,
+    this.uniqueViewers = 0,
+    this.viewsComing = false,
+    this.eventsByPeriod = const [],
+    this.tip,
     this.error,
   });
 
   final YouActivityStatus status;
-  final UserAnalyticsRangePreset range;
-  final UserAnalyticsReport? report;
-  final Object? error;
+  final YouActivityRange range;
+  final int eventsAttended;
+  final int chatsStarted;
+  final int profileViews;
 
-  /// The state for [range] from its report. A range without an event is
-  /// empty: views and chats follow events, so there is nothing to show yet.
-  factory YouActivityState.of({
-    required UserAnalyticsRangePreset range,
-    UserAnalyticsReport? report,
-    Object? error,
-  }) => YouActivityState(
-    status: error != null
-        ? YouActivityStatus.error
-        : report == null
-        ? YouActivityStatus.loading
-        : report.connectionSummary.eventsAttended == 0
-        ? YouActivityStatus.empty
-        : YouActivityStatus.content,
-    range: range,
-    report: report,
-    error: error,
-  );
-
-  UserAnalyticsGranularity get granularity => youActivityGranularity(range);
-
-  int get eventsAttended => report?.connectionSummary.eventsAttended ?? 0;
-  int get chatsStarted => report?.connectionSummary.chatsStarted ?? 0;
-  int get profileViews => report?.profileSummary.profileViews ?? 0;
-  int get uniqueViewers => report?.profileSummary.uniqueViewers ?? 0;
+  /// How many different people viewed the profile.
+  final int uniqueViewers;
 
   /// Whether profile views are still being collected for this range.
-  bool get viewsComing => switch (report?.summaryCards
-      .where((card) => card.id == 'profileViews')
-      .firstOrNull
-      ?.status) {
-    UserAnalyticsMetricStatus.ready => false,
-    _ => true,
-  };
+  final bool viewsComing;
 
-  /// Events attended in each period, oldest first.
-  List<(DateTime, int)> get eventsByPeriod => [
-    for (final point in report?.trend ?? const <UserAnalyticsTrendPoint>[])
-      (point.periodStart, (point.metrics['eventsAttended'] ?? 0).toInt()),
-  ];
-
-  /// The most pressing tip this screen shows, or null.
-  String? get tip {
-    final tips = [
-      for (final tip
-          in report?.coachingTipRefs ?? const <UserAnalyticsCoachingTipRef>[])
-        if (youActivityTips.contains(tip.copyKey)) tip,
-    ]..sort((a, b) => a.priority.compareTo(b.priority));
-    return tips.firstOrNull?.copyKey;
-  }
+  /// Nights out in each period, oldest first.
+  final List<(DateTime, int)> eventsByPeriod;
+  final YouActivityTip? tip;
+  final Object? error;
 }
