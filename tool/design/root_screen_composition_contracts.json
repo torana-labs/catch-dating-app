@@ -182,7 +182,7 @@
           "text": "final HostWorkspaceRoot root;"
         },
         {
-          "text": "HostWorkspaceRouteContent("
+          "text": "HostWorkspaceRouteBody("
         }
       ]
     }

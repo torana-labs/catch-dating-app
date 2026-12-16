@@ -319,7 +319,7 @@ GoRouter workspaceRouter({bool realParticipants = false}) {
             (route) => route.path == state.fullPath,
           );
           final ancestors = hostWorkspaceAncestors(routes, route, state);
-          return HostWorkspaceRouteFrame(
+          return HostWorkspaceRouteLayout(
             index: const HostNavigationWorkspace(
               spec: HostTaskWorkspace(content: Material(child: Text('Events'))),
             ),

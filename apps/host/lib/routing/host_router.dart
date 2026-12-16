@@ -1208,7 +1208,7 @@ StatefulShellRoute _hostShellRoute(
       final parent = lineage.lastOrNull;
       final uri = _hostWorkspaceUri(root, state);
       final index = rootRoute.builder!(context, state);
-      return HostWorkspaceRouteFrame(
+      return HostWorkspaceRouteLayout(
         index: index,
         navigator: child,
         selectedRoute: selected?.name,

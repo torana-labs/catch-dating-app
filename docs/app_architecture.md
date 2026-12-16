@@ -1101,7 +1101,7 @@ adapter. Named push/pop results remain intact. No Host content route escapes
 to the root navigator based on width. Every named route keeps one explicit,
 canonical absolute-path declaration. The shell uses its root recipe to build
 the visible index; a routing anchor retains the navigator root for Back and
-push results without mounting a duplicate index. `HostWorkspaceRouteContent`
+push results without mounting a duplicate index. `HostWorkspaceRouteBody`
 uses one content key per route record: inactive Navigator pages relinquish their
 content to ancestor panes, and Back moves the same element back. This preserves
 local editor drafts rather than mounting a second parent editor. Routed editor
