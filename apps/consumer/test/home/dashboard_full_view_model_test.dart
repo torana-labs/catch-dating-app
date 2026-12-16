@@ -117,6 +117,7 @@ void main() {
           watchAttendedEventCardsProvider(
             user.uid,
           ).overrideWithValue(const AsyncData(<GuestEventCard>[])),
+          // ignore: deprecated_member_use
           weeklyActivityProvider.overrideWith((ref) {
             healthReads++;
             throw StateError('Home must not subscribe to Health activity');
@@ -172,6 +173,7 @@ void main() {
           watchAttendedEventCardsProvider(
             user.uid,
           ).overrideWithValue(const AsyncData(<GuestEventCard>[])),
+          // ignore: deprecated_member_use
           weeklyActivityProvider.overrideWith((ref) {
             healthReads++;
             throw StateError('Home must not subscribe to Health activity');
