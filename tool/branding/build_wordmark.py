@@ -1,0 +1,279 @@
+#!/usr/bin/env python3
+"""Builds the Outmore wordmark's outlines from the bundled Archivo face.
+
+The wordmark is the brand name in lowercase, Archivo at weight 800, with each
+letter one even step wider than the last (78% to 125% width) while keeping the
+space around it that it has at 78%, and a t whose crossbar reaches out into a
+plus. No font can set that as text, so this script draws it once as outlines
+and writes them where each surface reads them:
+
+- tool/branding/wordmark.generated.json, which generate_catch_icon.swift
+  draws the launcher icons and the Host marks from
+- packages/catch_ui/lib/src/brand/catch_wordmark_outline.dart (Flutter)
+- packages/web-ui/src/components/catchWordmarkOutline.ts (React)
+- assets/branding/outmore_wordmark.svg, a preview for people
+
+Every outline is one SVG path of absolute M, L, Q, C and Z commands in font
+units (1000 to the em), y down, the baseline at y 0 and the ink starting at
+x 0. Run it from the repository root after the brand name or the font changes:
+
+    python3 -m pip install fonttools
+    python3 tool/branding/build_wordmark.py
+"""
+
+from __future__ import annotations
+
+import json
+import re
+from pathlib import Path
+
+from fontTools.pens.boundsPen import BoundsPen
+from fontTools.pens.svgPathPen import SVGPathPen
+from fontTools.ttLib import TTFont
+from fontTools.varLib.instancer import instantiateVariableFont
+
+ROOT = Path.cwd()
+FONT = ROOT / "packages/catch_ui/assets/fonts/Archivo-Roman-VF.ttf"
+BRAND = ROOT / "packages/brand/brand.json"
+JSON_OUT = ROOT / "tool/branding/wordmark.generated.json"
+DART_OUT = ROOT / "packages/catch_ui/lib/src/brand/catch_wordmark_outline.dart"
+TS_OUT = ROOT / "packages/web-ui/src/components/catchWordmarkOutline.ts"
+SVG_OUT = ROOT / "assets/branding/outmore_wordmark.svg"
+
+WEIGHT = 800
+NARROWEST = 78.0  # the first letter's width, and the width the spacing comes from
+WIDEST = 125.0  # the last letter's width
+TRACKING = -30  # -0.03em, the wordmark's tracking since the first rebrand
+PLUS_ARM = 1.31  # each plus arm, against the t's own crossbar reach
+PRODUCT_LINE = "host"
+
+_instances: dict[float, tuple] = {}
+_NUM = r"(-?[\d.]+)"
+
+
+def _instance(width: float):
+    width = round(width, 1)
+    if width not in _instances:
+        font = instantiateVariableFont(TTFont(FONT), {"wght": WEIGHT, "wdth": width})
+        _instances[width] = (font.getGlyphSet(), font.getBestCmap(), font)
+    return _instances[width]
+
+
+def _glyph(char: str, width: float):
+    glyphs, cmap, _ = _instance(width)
+    return glyphs, glyphs[cmap[ord(char)]]
+
+
+def _svg(char: str, width: float) -> str:
+    glyphs, glyph = _glyph(char, width)
+    pen = SVGPathPen(glyphs)
+    glyph.draw(pen)
+    return re.sub(r"-?\d+\.\d+", lambda m: f"{float(m.group()):.1f}", pen.getCommands())
+
+
+def _ink(char: str, width: float) -> tuple[float, float, float]:
+    """Ink left, ink right and advance of a letter."""
+    glyphs, glyph = _glyph(char, width)
+    pen = BoundsPen(glyphs)
+    glyph.draw(pen)
+    return pen.bounds[0], pen.bounds[2], glyph.width
+
+
+def _plus_t(width: float) -> tuple[str, float, float]:
+    """The t with its crossbar reaching out into a plus: path, ink left, ink right.
+
+    Archivo's t at weight 800 draws its stem's left side, the crossbar and the
+    stem's right side as one run of straight segments; this rebuilds that run
+    with equal arms each side of the stem, a deeper bar and a short stem above
+    it, and keeps the curved foot.
+    """
+    path = _svg("t", width)
+    match = re.search(
+        _NUM + " " + _NUM + r"V" + _NUM + "H" + _NUM + "V" + _NUM + "H" + _NUM + "L"
+        + _NUM + " " + _NUM + "H" + _NUM + "V" + _NUM + "H" + _NUM + "V" + _NUM + "H"
+        + _NUM + "V",
+        path,
+    )
+    if match is None:
+        raise SystemExit(f"Archivo's t at {width}% no longer has the expected crossbar run.")
+    stem_left, _, bar_bottom, _, bar_top, _, _, _, stem_right, _, reach, _, _ = map(
+        float, match.groups()
+    )
+    arm = (reach - stem_right) * PLUS_ARM
+    depth = bar_top - bar_bottom
+    bottom, top = bar_bottom - 0.06 * depth, bar_top + 0.11 * depth
+    run = (
+        f"V{bottom:.1f}H{stem_left - arm:.1f}V{top:.1f}H{stem_left:.1f}V{top + arm:.1f}"
+        f"H{stem_right:.1f}V{top:.1f}H{stem_right + arm:.1f}V{bottom:.1f}H{stem_right:.1f}V"
+    )
+    rebuilt = path[: match.start(3) - 1] + run + path[match.end():]
+    rebuilt = rebuilt.replace(f"H{reach:.1f}V", f"H{stem_right + arm:.1f}V")
+    return rebuilt, stem_left - arm, stem_right + arm
+
+
+def _sidebearings(char: str) -> tuple[float, float]:
+    left, right, advance = _ink(char, NARROWEST)
+    return left, advance - right
+
+
+def _absolute(path: str, dx: float) -> list[tuple]:
+    """Parses fontTools' absolute path into M/L/Q/C/Z segments, moved by dx and flipped y down."""
+    tokens = re.findall(r"[MLHVQCZ]|-?[\d.]+", path)
+    segments: list[tuple] = []
+    x = y = 0.0
+    i = 0
+
+    def take(count: int) -> list[float]:
+        nonlocal i
+        values = [float(t) for t in tokens[i : i + count]]
+        i += count
+        return values
+
+    command = ""
+    while i < len(tokens):
+        if tokens[i].isalpha():
+            command = tokens[i]
+            i += 1
+            if command == "Z":
+                segments.append(("Z",))
+                continue
+        if command in "ML":
+            x, y = take(2)
+            segments.append((command, x + dx, -y))
+        elif command == "H":
+            (x,) = take(1)
+            segments.append(("L", x + dx, -y))
+        elif command == "V":
+            (y,) = take(1)
+            segments.append(("L", x + dx, -y))
+        elif command == "Q":
+            x1, y1, x, y = take(4)
+            segments.append(("Q", x1 + dx, -y1, x + dx, -y))
+        elif command == "C":
+            x1, y1, x2, y2, x, y = take(6)
+            segments.append(("C", x1 + dx, -y1, x2 + dx, -y2, x + dx, -y))
+        else:
+            raise SystemExit(f"Unexpected path command {command!r}.")
+    return segments
+
+
+def _path(segments: list[tuple]) -> str:
+    def num(value: float) -> str:
+        text = f"{value:.1f}".rstrip("0").rstrip(".")
+        return "0" if text in ("-0", "") else text
+
+    return "".join(s[0] + " ".join(num(v) for v in s[1:]) for s in segments)
+
+
+def _line(text: str, widths: list[float], plus: bool) -> dict:
+    """Lays letters out with their 78% spacing; the ink starts at x 0."""
+    segments: list[tuple] = []
+    previous_right = previous_char = None
+    for char, width in zip(text, widths):
+        if char == "t" and plus:
+            path, ink_left, ink_right = _plus_t(width)
+        else:
+            path = _svg(char, width)
+            ink_left, ink_right, _ = _ink(char, width)
+        if previous_right is None:
+            left = 0.0
+        else:
+            left = (
+                previous_right
+                + _sidebearings(previous_char)[1]
+                + _sidebearings(char)[0]
+                + TRACKING
+            )
+        dx = left - ink_left
+        segments += _absolute(path, dx)
+        previous_right, previous_char = dx + ink_right, char
+    ys = [v for s in segments for v in s[2::2]]
+    return {
+        "text": text,
+        "width": round(previous_right, 1),
+        "top": round(min(ys), 1),
+        "bottom": round(max(ys), 1),
+        "path": _path(segments),
+    }
+
+
+def _widths(count: int) -> list[float]:
+    if count == 1:
+        return [NARROWEST]
+    return [NARROWEST + (WIDEST - NARROWEST) * i / (count - 1) for i in range(count)]
+
+
+def main() -> None:
+    name = json.loads(BRAND.read_text())["name"].lower()
+    if " " in name:
+        raise SystemExit("The wordmark is one word; split product lines out of brand.json's name.")
+    widths = _widths(len(name))
+    # The app icon stacks the name in two lines: out over more.
+    split = len(name) - 4 if name.endswith("more") else len(name) // 2
+    _, _, font = _instance(NARROWEST)
+    hhea = font["hhea"]
+    record = {
+        "source": str(FONT.relative_to(ROOT)),
+        "unitsPerEm": font["head"].unitsPerEm,
+        "weight": WEIGHT,
+        "widths": [round(w, 1) for w in widths],
+        "tracking": TRACKING,
+        "ascent": hhea.ascent,
+        "descent": -hhea.descent,
+        "outlines": {
+            "wordmark": _line(name, widths, plus=True),
+            "stackTop": _line(name[:split], widths[:split], plus=True),
+            "stackBottom": _line(name[split:], widths[split:], plus=True),
+            "productLine": _line(PRODUCT_LINE, [NARROWEST] * len(PRODUCT_LINE), plus=False),
+        },
+    }
+    JSON_OUT.write_text(json.dumps(record, indent=2) + "\n")
+
+    mark = record["outlines"]["wordmark"]
+    header = "Generated by tool/branding/build_wordmark.py. Do not edit."
+    chunks = [mark["path"][i : i + 64] for i in range(0, len(mark["path"]), 64)]
+    DART_OUT.parent.mkdir(parents=True, exist_ok=True)
+    DART_OUT.write_text(
+        f"// {header}\n\n"
+        "/// The wordmark's outline: one SVG path of absolute M, L, Q, C and Z\n"
+        "/// commands in font units (1000 to the em), y down, the baseline at y 0\n"
+        "/// and the ink starting at x 0.\n"
+        "const catchWordmarkOutlinePath =\n"
+        + "\n".join(f"    '{c}'" for c in chunks)
+        + ";\n\n"
+        "/// The ink's width, top and bottom, in the outline's font units.\n"
+        f"const catchWordmarkOutlineWidth = {mark['width']};\n"
+        f"const catchWordmarkOutlineTop = {mark['top']};\n"
+        f"const catchWordmarkOutlineBottom = {mark['bottom']};\n\n"
+        "/// Archivo's line ascent and descent, so the wordmark's box matches a\n"
+        "/// line of text at the same size.\n"
+        f"const catchWordmarkLineAscent = {float(record['ascent'])};\n"
+        f"const catchWordmarkLineDescent = {float(record['descent'])};\n"
+    )
+    TS_OUT.write_text(
+        f"// {header}\n\n"
+        "/**\n"
+        " * The wordmark's outline: one SVG path of absolute M, L, Q, C and Z\n"
+        " * commands in font units (1000 to the em), y down, the baseline at y 0 and\n"
+        " * the ink starting at x 0, with the ink's extent and Archivo's line metrics.\n"
+        " */\n"
+        "export const catchWordmarkOutline = {\n"
+        f"  path: {json.dumps(mark['path'])},\n"
+        f"  width: {mark['width']},\n"
+        f"  top: {mark['top']},\n"
+        f"  bottom: {mark['bottom']},\n"
+        f"  ascent: {record['ascent']},\n"
+        f"  descent: {record['descent']},\n"
+        "} as const;\n"
+    )
+    pad = 40
+    SVG_OUT.write_text(
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{-pad} {mark["top"] - pad:.1f} '
+        f'{mark["width"] + 2 * pad:.1f} {mark["bottom"] - mark["top"] + 2 * pad:.1f}">'
+        f'<path fill="#141114" d="{mark["path"]}"/></svg>\n'
+    )
+    print(f"Wordmark {name!r}: widths {record['widths']}, ink {mark['width']} wide.")
+
+
+if __name__ == "__main__":
+    main()
