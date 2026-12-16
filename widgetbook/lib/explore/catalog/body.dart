@@ -1,6 +1,6 @@
-import 'package:catch_dating_app/explore/presentation/explore_body.dart';
-import 'package:catch_dating_app/explore/presentation/explore_feed_view_model.dart';
-import 'package:catch_dating_app/explore/presentation/explore_state.dart';
+import 'package:catch_consumer_app/explore/explore_body.dart';
+import 'package:catch_consumer_app/explore/explore_feed_view_model.dart';
+import 'package:catch_consumer_app/explore/explore_state.dart';
 import 'package:catch_dating_app/explore/presentation/explore_view_model.dart';
 import 'package:catch_kernel/city_data.dart';
 import 'package:catch_platform/catch_async_state.dart';

@@ -3,7 +3,7 @@
   "routeName": "Routes.exploreScreen.name",
   "surfaces": [
     {
-      "path": "lib/explore/presentation/explore_screen.dart",
+      "path": "apps/consumer/lib/explore/explore_screen.dart",
       "symbol": "_ExploreScreenState",
       "owner": "CatchTopBar"
     }

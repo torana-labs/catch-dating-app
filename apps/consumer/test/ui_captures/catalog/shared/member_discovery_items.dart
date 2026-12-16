@@ -2,7 +2,7 @@
 // the guest feed's view model, so it lives with the guest catalog rather than
 // in catch_test_support, which both apps import.
 
-import 'package:catch_dating_app/explore/presentation/explore_feed_view_model.dart';
+import 'package:catch_consumer_app/explore/explore_feed_view_model.dart';
 import 'package:catch_test_support/ui_captures/shared/member_discovery_fixtures.dart';
 
 final memberDiscoveryItems = [

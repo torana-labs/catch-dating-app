@@ -4784,7 +4784,7 @@ Reference files:
 - `packages/catch_ui/lib/src/components/catch_poster.dart`
 - `packages/catch_ui/lib/src/components/catch_polaroid.dart`
 - `lib/explore/presentation/widgets/organizer_card.dart`
-- `lib/swipes/shared/profile_surface/profile_body.dart`
+- `apps/consumer/lib/catches/shared/profile_surface/profile_body.dart`
 - `design/components/catch.components.json`
 - `widgetbook/lib/organizers/catalog/poster.dart`
 - `widgetbook/lib/catches/catalog/profile_media.dart`
@@ -4868,15 +4868,15 @@ still require a sanitized server-owned suggestion response.
 
 Reference files:
 
-- `lib/cross_paths/cross_paths.dart`
+- `apps/consumer/lib/cross_paths/cross_paths.dart`
 - `lib/contexts/connections/data/cross_paths_repository.dart`
 - `lib/contexts/connections/domain/cross_paths_suggestion.dart`
-- `lib/explore/presentation/explore_cross_paths_provider.dart`
-- `lib/cross_paths/presentation/cross_paths_explore_card.dart`
+- `apps/consumer/lib/explore/explore_cross_paths_provider.dart`
+- `apps/consumer/lib/cross_paths/cross_paths_explore_card.dart`
 - `lib/contexts/connections/domain/cross_paths_invitation.dart`
 - `lib/contexts/connections/domain/cross_paths_pair_hold.dart`
-- `lib/cross_paths/presentation/cross_paths_invitation_controller.dart`
-- `lib/cross_paths/presentation/cross_paths_invitation_screen.dart`
+- `apps/consumer/lib/cross_paths/cross_paths_invitation_controller.dart`
+- `apps/consumer/lib/cross_paths/cross_paths_invitation_screen.dart`
 - `lib/pages/event/cross_paths_event_consent_controller.dart`
 - `lib/pages/event/cross_paths_event_consent_state.dart`
 - `lib/pages/event/cross_paths_event_consent_section.dart`
@@ -4940,7 +4940,7 @@ Preserve these boundaries in later adopters:
 - Event Detail owns provider reads and mutation orchestration; its body and
   `CrossPathsEventConsentSection` receive provider-free state and callbacks;
 - cross-feature presentation imports route through
-  `lib/cross_paths/cross_paths.dart`; the reusable section accepts neutral
+  `apps/consumer/lib/cross_paths/cross_paths.dart`; the reusable section accepts neutral
   presentation values and never imports Event Detail internals;
 - Settings writes the private master through the typed user-profile patch;
 - the client queries only the caller's own event edge and never writes it;
@@ -5587,7 +5587,7 @@ Reference implementation:
   `PageCursor` (the last returned document, wrapped privately) and honest
   `hasMore` state. Repositories resume with `startAfterCursor`; controllers
   only keep and return the cursor (`catch_arch_firestore_outside_data`).
-- `lib/explore/presentation/explore_discovery_window_controller.dart` is the
+- `apps/consumer/lib/explore/explore_discovery_window_controller.dart` is the
   reference provider family: the normalized query pair is its identity, the
   notifier alone accumulates pages, and views receive immutable state.
 - `lib/contexts/discovery/data/event_discovery_repository.dart` and

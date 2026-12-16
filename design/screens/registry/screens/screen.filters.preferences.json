@@ -33,22 +33,22 @@
     }
   ],
   "source": {
-    "file": "lib/swipes/presentation/filters_screen.dart",
+    "file": "apps/consumer/lib/catches/filters_screen.dart",
     "symbol": "FiltersScreen"
   },
   "stateController": {
     "primary": "FiltersScreen + watchUserProfileProvider + FiltersController.saveFiltersMutation",
     "files": [
       {
-        "file": "lib/swipes/presentation/filters_screen.dart",
+        "file": "apps/consumer/lib/catches/filters_screen.dart",
         "symbol": "FiltersScreen"
       },
       {
-        "file": "lib/swipes/presentation/filters_screen_state.dart",
+        "file": "apps/consumer/lib/catches/filters_screen_state.dart",
         "symbol": "FiltersPreferencesState"
       },
       {
-        "file": "lib/swipes/presentation/filters_controller.dart",
+        "file": "apps/consumer/lib/catches/filters_controller.dart",
         "symbol": "FiltersController"
       },
       {
@@ -58,7 +58,7 @@
     ],
     "mutationOwners": [
       {
-        "file": "lib/swipes/presentation/filters_controller.dart",
+        "file": "apps/consumer/lib/catches/filters_controller.dart",
         "symbol": "FiltersController"
       },
       {
@@ -73,7 +73,7 @@
       "id": "repo.filters-screen-tests",
       "kind": "repo",
       "status": "available",
-      "path": "test/swipes/filters_screen_test.dart",
+      "path": "apps/consumer/test/catches/filters_screen_test.dart",
       "notes": "Filters tests cover profile defaults, range/chip editing, controller mutation writes, and pop-on-success behavior."
     },
     {
@@ -165,7 +165,7 @@
         "filters_loading"
       ],
       "tests": [
-        "test/swipes/filters_screen_test.dart"
+        "apps/consumer/test/catches/filters_screen_test.dart"
       ],
       "nextAction": "Compare loading skeleton hierarchy against future loading reference if design adds one.",
       "previewIds": [
@@ -194,7 +194,7 @@
         "filters_missing_profile"
       ],
       "tests": [
-        "test/swipes/filters_screen_test.dart"
+        "apps/consumer/test/catches/filters_screen_test.dart"
       ],
       "nextAction": "Keep the missing-profile recovery copy and retry proof current if onboarding access policy changes.",
       "previewIds": [
@@ -211,7 +211,7 @@
         "filters_light_dark"
       ],
       "tests": [
-        "test/swipes/filters_screen_test.dart"
+        "apps/consumer/test/catches/filters_screen_test.dart"
       ],
       "nextAction": "Filters default preferences has a manifest-registered design reference plus deterministic light/dark captures.",
       "previewIds": [
@@ -228,7 +228,7 @@
         "filters_dirty_edit"
       ],
       "tests": [
-        "test/swipes/filters_screen_test.dart"
+        "apps/consumer/test/catches/filters_screen_test.dart"
       ],
       "nextAction": "Compare dirty edit treatment against future dirty-state reference if design adds one.",
       "previewIds": [
@@ -257,7 +257,7 @@
         "filters_save_pending"
       ],
       "tests": [
-        "test/swipes/filters_screen_state_test.dart"
+        "apps/consumer/test/catches/filters_screen_state_test.dart"
       ],
       "nextAction": "Compare pending apply treatment against future mutation reference if design adds one.",
       "previewIds": [
@@ -283,7 +283,7 @@
       "status": "tested",
       "source": "A successful save updates UserProfileRepository and pops the route.",
       "tests": [
-        "test/swipes/filters_screen_test.dart"
+        "apps/consumer/test/catches/filters_screen_test.dart"
       ],
       "nextAction": "Keep controller mutation and pop behavior covered while extracting an adapter."
     },
@@ -329,7 +329,7 @@
           "FiltersPreferencesState"
         ],
         "flutter": {
-          "file": "lib/swipes/presentation/filters_screen.dart",
+          "file": "apps/consumer/lib/catches/filters_screen.dart",
           "symbol": "FiltersScreen"
         },
         "currentOwner": "FiltersScreen + FiltersPreferencesState + FiltersController",
@@ -358,7 +358,7 @@
           "FiltersTopBar"
         ],
         "flutter": {
-          "file": "lib/swipes/presentation/filters_screen.dart",
+          "file": "apps/consumer/lib/catches/filters_screen.dart",
           "symbol": "FiltersScreen"
         },
         "currentOwner": "FiltersScreen",
@@ -385,7 +385,7 @@
           "AgeFilterSection"
         ],
         "flutter": {
-          "file": "lib/swipes/presentation/filters_body.dart",
+          "file": "apps/consumer/lib/catches/filters_body.dart",
           "symbol": "FiltersBody"
         },
         "currentOwner": "FiltersScreen",
@@ -412,7 +412,7 @@
           "InterestedInFilterSection"
         ],
         "flutter": {
-          "file": "lib/swipes/presentation/filters_body.dart",
+          "file": "apps/consumer/lib/catches/filters_body.dart",
           "symbol": "FiltersBody"
         },
         "currentOwner": "FiltersScreen",
@@ -439,7 +439,7 @@
           "FiltersApplyDock"
         ],
         "flutter": {
-          "file": "lib/swipes/presentation/filters_body.dart",
+          "file": "apps/consumer/lib/catches/filters_body.dart",
           "symbol": "FiltersBody"
         },
         "currentOwner": "FiltersScreen",

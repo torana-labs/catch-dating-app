@@ -4,7 +4,7 @@
       "routes": [
         "crossPathsInvitationScreen"
       ],
-      "file": "lib/cross_paths/presentation/cross_paths_invitation_screen.dart",
+      "file": "apps/consumer/lib/cross_paths/cross_paths_invitation_screen.dart",
       "symbol": "CrossPathsInvitationScreen",
       "family": "pushed-route",
       "expression": "CatchScreen",

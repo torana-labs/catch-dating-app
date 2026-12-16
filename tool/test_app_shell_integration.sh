@@ -81,9 +81,9 @@ native_suites=(
   apps/consumer:integration_test/app_shell_organizer_flows_test.dart
   apps/consumer:integration_test/app_shell_event_flows_test.dart
   apps/consumer:integration_test/app_shell_dashboard_flows_test.dart
-  apps/consumer:integration_test/app_shell_catches_flows_test.dart
+  apps/consumer:apps/consumer/integration_test/catches/app_shell_catches_flows_test.dart
   apps/consumer:integration_test/app_shell_chat_settings_review_flows_test.dart
-  apps/consumer:integration_test/app_shell_regression_test.dart
+  apps/consumer:apps/consumer/integration_test/catches/app_shell_regression_test.dart
   apps/host:integration_test/host_app_shell_journeys_test.dart
 )
 # The bounded native scope boots each app's runner once.

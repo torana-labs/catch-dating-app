@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/swipes/presentation/event_recap_screen.dart';
+import 'package:catch_consumer_app/catches/event_recap_screen.dart';
 import 'package:catch_test_support/design_fixtures/catches_surface_fixtures.dart';
 import 'package:flutter/material.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;

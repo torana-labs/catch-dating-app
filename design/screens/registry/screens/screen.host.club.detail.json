@@ -188,7 +188,7 @@
       "source": "HostOrganizerDetailScreenState maps organizerDetailViewModelProvider loading with no route extra to CatchStateViewport.loading under the tool top bar.",
       "tests": [
         "test/organizers/organizers_controllers_test.dart",
-        "test/organizers/organizers_flow_test.dart"
+        "apps/consumer/test/explore/organizers_flow_test.dart"
       ],
       "nextAction": "Use the deterministic capture as the baseline for future skeleton visual parity edits.",
       "previewIds": [
@@ -271,7 +271,7 @@
       "status": "captured",
       "source": "OrganizerEventsSection draws the same Coming up rows in the host app; host route taps open hostAppEventDetailScreen through eventRouteTarget. The old HOSTED badge went with the schedule redraw.",
       "tests": [
-        "test/organizers/organizers_flow_test.dart"
+        "apps/consumer/test/explore/organizers_flow_test.dart"
       ],
       "nextAction": "Add additional schedule-row captures only if long titles, live/past states, or event tap routing become visually distinct.",
       "previewIds": [
@@ -300,7 +300,7 @@
       "status": "tested",
       "source": "OrganizerDetailScreen passes a route-level onEventSelected callback into OrganizerDetailBody. In host app role, schedule taps route to hostAppEventDetailScreen with the organizerId/eventId params preserved.",
       "tests": [
-        "test/organizers/organizers_flow_test.dart"
+        "apps/consumer/test/explore/organizers_flow_test.dart"
       ],
       "nextAction": "Keep this as the route-owned schedule action seam unless Host Club Detail receives a dedicated host controls design.",
       "previewIds": [
