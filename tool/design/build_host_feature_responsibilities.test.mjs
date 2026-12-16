@@ -240,7 +240,7 @@ test("parses single-line and wrapped Host route declarations", () => {
 
 function guideFixture() {
   const feature = {
-    id: "audience", targetRoot: "lib/hosts/audience", guide: {
+    id: "audience", targetRoot: "apps/host/lib/people/audience", guide: {
       updated: "2026-09-05",
       sections: [{id: "membership", question: "Who belongs to an audience?",
         aliases: ["membership"], answer: "Membership is evaluated on the server.",
@@ -269,9 +269,9 @@ test("guide schema facts are derived and a changed input invalidates generated t
   const changed = renderHostFeatureGuide({...input.feature,
     guide: resolveHostFeatureGuide({...input, errors})}).join("\n");
   assert.deepEqual(findStaleHostFeatureOutputs({
-    outputs: [{path: "lib/hosts/audience/README.md", content: changed}],
+    outputs: [{path: "apps/host/lib/people/audience/README.md", content: changed}],
     readCurrent: () => content,
-  }), ["lib/hosts/audience/README.md"]);
+  }), ["apps/host/lib/people/audience/README.md"]);
   assert.match(changed, /Maximum rules \| `4`/u);
 });
 
@@ -311,7 +311,7 @@ test("question retrieval returns the relevant answer without the full feature in
   const answer = hostFeatureExplanation(feature, "MEMBERSHIP");
   assert.equal(answer.guide.sections.length, 1);
   assert.deepEqual(answer.guide.facts, []);
-  assert.equal(answer.document, "lib/hosts/audience/README.md");
+  assert.equal(answer.document, "apps/host/lib/people/audience/README.md");
   assert.equal(answer.codeOwners, undefined);
   assert.throws(() => hostFeatureExplanation(feature, "payouts"), /No documented question/u);
 });
@@ -321,7 +321,7 @@ test("membership changes flag their answer while unrelated or prefix-collision p
   const changedPaths = ["functions/src/membership.ts", "lib/hosts/people/new.dart"];
   const report = hostDocumentationImpact({feature, previousFeature: feature, changedPaths});
   assert.equal(report.advisory, true);
-  assert.equal(report.sections[0].anchor, "lib/hosts/audience/README.md#membership");
+  assert.equal(report.sections[0].anchor, "apps/host/lib/people/audience/README.md#membership");
   assert.deepEqual(report.sections[0].changedSources, changedPaths);
   assert.equal(report.sections[0].explanationChanged, false);
   assert.deepEqual(hostDocumentationImpact({feature, previousFeature: feature,
