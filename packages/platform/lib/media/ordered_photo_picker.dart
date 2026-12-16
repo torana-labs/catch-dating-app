@@ -197,10 +197,10 @@ class OrderedPhotoManagerScreen extends StatefulWidget {
   /// without moving logo persistence into the shared ordered-gallery widget.
   final Widget? header;
 
-  /// Optional feature-owned transaction controls shown below the gallery.
+  /// Optional feature-owned transaction controls docked below the gallery.
   /// Persistence remains caller-owned; the shared manager only places the
-  /// controls inside the full-screen media workspace.
-  final Widget? footer;
+  /// dock inside the full-screen media workspace.
+  final CatchDock? footer;
 
   /// Generic galleries close with Done. Feature-owned transactional managers
   /// can hide it when their footer owns explicit Save and Discard actions.
@@ -244,229 +244,231 @@ class _OrderedPhotoManagerScreenState extends State<OrderedPhotoManagerScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final t = CatchTokens.of(context);
-    return CatchRouteScaffold(
-      key: OrderedPhotoPickerKeys.managerScreen,
-      backgroundColor: t.bg,
-      topBarBuilder: (context, scrolledUnder) => CatchLegacyTopBar.route(
-        title: context.l10n.coreOrderedPhotoPickerTitlePhotoManager,
-        subtitle: context.l10n.coreOrderedPhotoPickerSubtitlePhotoCount(
-          count: _photos.length,
-        ),
-        navigation: const CatchTopBarNavigation(
-          mode: CatchTopBarNavigationMode.close,
-        ),
-        emphasis: scrolledUnder
-            ? CatchTopBarEmphasis.divided
-            : CatchTopBarEmphasis.plain,
-        actions: widget.showDoneAction
-            ? [
-                CatchButton.text(
+    // A tool top bar that closes; Done joins it unless the caller's dock owns
+    // the transaction.
+    return CatchRoot(
+      child: CatchScreen(
+        key: OrderedPhotoPickerKeys.managerScreen,
+        bodyScrolls: false,
+        topBar: CatchTopBar(
+          variant: CatchTopBarVariant.tool,
+          title: context.l10n.coreOrderedPhotoPickerTitlePhotoManager,
+          kicker: context.l10n.coreOrderedPhotoPickerSubtitlePhotoCount(
+            count: _photos.length,
+          ),
+          back: const CatchTopBarBack(close: true),
+          action: widget.showDoneAction
+              ? CatchTopBarAction(
                   label: context.l10n.coreOrderedPhotoPickerActionDone,
                   onPressed: () => Navigator.of(context).pop(),
-                ),
-              ]
-            : const [],
-      ),
-      footer: widget.footer,
-      body: CatchRouteBody.standardViewport(
-        child: Column(
-          children: [
-            if (widget.header case final header?) ...[header, gapH12],
-            if (_photos.isNotEmpty)
-              Padding(
-                padding: const EdgeInsets.only(bottom: CatchSpacing.s2),
-                child: CatchText(
-                  context.l10n.coreOrderedPhotoPickerBodyCoverPhoto,
-                  variant: CatchTextVariant.bodySmall,
-                  tone: CatchTextTone.tertiary,
-                ),
-              ),
-            Row(
-              children: [
-                Expanded(
+                )
+              : null,
+        ),
+        dock: widget.footer,
+        body: CatchPageBody.screen(
+          variant: CatchPageBodyVariant.fixed,
+          pb: CatchSpacing.screenPb,
+          child: Column(
+            children: [
+              if (widget.header case final header?) ...[header, gapH12],
+              if (_photos.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: CatchSpacing.s2),
                   child: CatchText(
-                    context.l10n.coreOrderedPhotoPickerTitleGallery,
-                    variant: CatchTextVariant.titleRow,
-                    tone: CatchTextTone.primary,
+                    context.l10n.coreOrderedPhotoPickerBodyCoverPhoto,
+                    variant: CatchTextVariant.bodySmall,
+                    tone: CatchTextTone.tertiary,
                   ),
                 ),
-                CatchButton.text(
-                  label: context.l10n.coreOrderedPhotoPickerActionAddPhotos,
-                  onPressed:
-                      widget.canAdd &&
-                          !_adding &&
-                          (widget.onAddPhotos != null ||
-                              widget.onAddPhotosInManager != null)
-                      ? _addPhotos
-                      : null,
-                  leading: Icon(CatchIcons.addPhoto, size: CatchIconSize.sm),
-                ),
-              ],
-            ),
-            gapH8,
-            Expanded(
-              child: _photos.isEmpty
-                  ? OrderedPhotoAddTile(
-                      label: context.l10n.coreOrderedPhotoPickerActionAddPhotos,
-                      onTap:
-                          widget.canAdd &&
-                              !_adding &&
-                              (widget.onAddPhotos != null ||
-                                  widget.onAddPhotosInManager != null)
-                          ? _addPhotos
-                          : null,
-                    )
-                  : ReorderableBuilder<int>.builder(
-                      itemCount: _photos.length,
-                      animationConfig: const ReorderableAnimationConfig(
-                        enableAnimations: false,
-                      ),
-                      enableDraggable: _canReorder,
-                      onDragStarted: (index) => _draggedIndex = index,
-                      onReorder: _canReorder
-                          ? (reorderedListFunction) {
-                              final originalOrder = List<int>.generate(
-                                _photos.length,
-                                (index) => index,
-                              );
-                              final reorderedOrder = reorderedListFunction(
-                                originalOrder,
-                              );
-                              final fromIndex = _draggedIndex;
-                              _draggedIndex = null;
-                              if (fromIndex == null) return;
-                              final toIndex = reorderedOrder.indexOf(fromIndex);
-                              _move(fromIndex, toIndex);
-                            }
-                          : null,
-                      childBuilder: (itemBuilder) => LayoutBuilder(
-                        builder: (context, constraints) {
-                          final columns =
-                              constraints.maxWidth >=
-                                  CatchLayout.hostMediaWideGridBreakpoint
-                              ? 3
-                              : 2;
-                          return GridView.builder(
-                            padding: const EdgeInsets.only(
-                              bottom: CatchSpacing.s8,
-                            ),
-                            itemCount: _photos.length,
-                            gridDelegate:
-                                SliverGridDelegateWithFixedCrossAxisCount(
-                                  crossAxisCount: columns,
-                                  mainAxisSpacing: CatchSpacing.s2,
-                                  crossAxisSpacing: CatchSpacing.s2,
-                                  childAspectRatio: CatchAspectRatio.wide16x9,
-                                ),
-                            itemBuilder: (context, index) {
-                              final photo = _photos[index];
-                              final actionItems =
-                                  <CatchActionMenuItem<_OrderedPhotoAction>>[
-                                    if (photo.status ==
-                                            OrderedPhotoStatus.failed &&
-                                        widget.onRetryPhoto != null)
-                                      CatchActionMenuItem(
-                                        value: _OrderedPhotoAction.retry,
-                                        label: context
-                                            .l10n
-                                            .coreOrderedPhotoPickerActionRetry,
-                                        icon: CatchIcons.refresh,
-                                      ),
-                                    if (index != 0 && _canReorder)
-                                      CatchActionMenuItem(
-                                        value: _OrderedPhotoAction.setCover,
-                                        label: context
-                                            .l10n
-                                            .coreOrderedPhotoPickerActionSetAsCover,
-                                        icon: CatchIcons.rating,
-                                      ),
-                                    if (index > 0 && _canReorder)
-                                      CatchActionMenuItem(
-                                        value: _OrderedPhotoAction.moveEarlier,
-                                        label: context
-                                            .l10n
-                                            .coreOrderedPhotoPickerActionMoveEarlier,
-                                        icon: CatchIcons.back,
-                                      ),
-                                    if (index < _photos.length - 1 &&
-                                        _canReorder)
-                                      CatchActionMenuItem(
-                                        value: _OrderedPhotoAction.moveLater,
-                                        label: context
-                                            .l10n
-                                            .coreOrderedPhotoPickerActionMoveLater,
-                                        icon: CatchIcons.forward,
-                                      ),
-                                    if (widget.onRemovePhoto != null)
-                                      CatchActionMenuItem(
-                                        value: _OrderedPhotoAction.remove,
-                                        label: context
-                                            .l10n
-                                            .coreOrderedPhotoPickerActionRemove,
-                                        icon: CatchIcons.delete,
-                                        isDestructive: true,
-                                      ),
-                                  ];
-                              return itemBuilder(
-                                OrderedPhotoTile(
-                                  key: ValueKey(photo.id),
-                                  photo: photo,
-                                  index: index,
-                                  canReorder: _canReorder,
-                                  showCoverBadge: index == 0,
-                                  showReorderHandle: _canReorder,
-                                  onRetry:
-                                      photo.status == OrderedPhotoStatus.failed
-                                      ? () => _retry(index)
-                                      : null,
-                                  statusActionKey:
-                                      OrderedPhotoPickerKeys.managerRetryAction(
-                                        index,
-                                      ),
-                                  actionMenu: actionItems.isEmpty
-                                      ? null
-                                      : CatchActionMenu<_OrderedPhotoAction>(
-                                          key:
-                                              OrderedPhotoPickerKeys.setCoverAction(
-                                                index,
-                                              ),
-                                          tooltip: context
-                                              .l10n
-                                              .coreOrderedPhotoPickerActionPhotoOptions,
-                                          items: actionItems,
-                                          onSelected: (action) {
-                                            switch (action) {
-                                              case _OrderedPhotoAction.retry:
-                                                _retry(index);
-                                                break;
-                                              case _OrderedPhotoAction.setCover:
-                                                _move(index, 0);
-                                                break;
-                                              case _OrderedPhotoAction
-                                                  .moveEarlier:
-                                                _move(index, index - 1);
-                                                break;
-                                              case _OrderedPhotoAction
-                                                  .moveLater:
-                                                _move(index, index + 1);
-                                                break;
-                                              case _OrderedPhotoAction.remove:
-                                                _remove(index);
-                                                break;
-                                            }
-                                          },
-                                        ),
-                                ),
-                                index,
-                              );
-                            },
-                          );
-                        },
-                      ),
+              Row(
+                children: [
+                  Expanded(
+                    child: CatchText(
+                      context.l10n.coreOrderedPhotoPickerTitleGallery,
+                      variant: CatchTextVariant.titleRow,
+                      tone: CatchTextTone.primary,
                     ),
-            ),
-          ],
+                  ),
+                  CatchButton.text(
+                    label: context.l10n.coreOrderedPhotoPickerActionAddPhotos,
+                    onPressed:
+                        widget.canAdd &&
+                            !_adding &&
+                            (widget.onAddPhotos != null ||
+                                widget.onAddPhotosInManager != null)
+                        ? _addPhotos
+                        : null,
+                    leading: Icon(CatchIcons.addPhoto, size: CatchIconSize.sm),
+                  ),
+                ],
+              ),
+              gapH8,
+              Expanded(
+                child: _photos.isEmpty
+                    ? OrderedPhotoAddTile(
+                        label:
+                            context.l10n.coreOrderedPhotoPickerActionAddPhotos,
+                        onTap:
+                            widget.canAdd &&
+                                !_adding &&
+                                (widget.onAddPhotos != null ||
+                                    widget.onAddPhotosInManager != null)
+                            ? _addPhotos
+                            : null,
+                      )
+                    : ReorderableBuilder<int>.builder(
+                        itemCount: _photos.length,
+                        animationConfig: const ReorderableAnimationConfig(
+                          enableAnimations: false,
+                        ),
+                        enableDraggable: _canReorder,
+                        onDragStarted: (index) => _draggedIndex = index,
+                        onReorder: _canReorder
+                            ? (reorderedListFunction) {
+                                final originalOrder = List<int>.generate(
+                                  _photos.length,
+                                  (index) => index,
+                                );
+                                final reorderedOrder = reorderedListFunction(
+                                  originalOrder,
+                                );
+                                final fromIndex = _draggedIndex;
+                                _draggedIndex = null;
+                                if (fromIndex == null) return;
+                                final toIndex = reorderedOrder.indexOf(
+                                  fromIndex,
+                                );
+                                _move(fromIndex, toIndex);
+                              }
+                            : null,
+                        childBuilder: (itemBuilder) => LayoutBuilder(
+                          builder: (context, constraints) {
+                            final columns =
+                                constraints.maxWidth >=
+                                    CatchLayout.hostMediaWideGridBreakpoint
+                                ? 3
+                                : 2;
+                            return GridView.builder(
+                              padding: const EdgeInsets.only(
+                                bottom: CatchSpacing.s8,
+                              ),
+                              itemCount: _photos.length,
+                              gridDelegate:
+                                  SliverGridDelegateWithFixedCrossAxisCount(
+                                    crossAxisCount: columns,
+                                    mainAxisSpacing: CatchSpacing.s2,
+                                    crossAxisSpacing: CatchSpacing.s2,
+                                    childAspectRatio: CatchAspectRatio.wide16x9,
+                                  ),
+                              itemBuilder: (context, index) {
+                                final photo = _photos[index];
+                                final actionItems = <CatchActionMenuItem<_OrderedPhotoAction>>[
+                                  if (photo.status ==
+                                          OrderedPhotoStatus.failed &&
+                                      widget.onRetryPhoto != null)
+                                    CatchActionMenuItem(
+                                      value: _OrderedPhotoAction.retry,
+                                      label: context
+                                          .l10n
+                                          .coreOrderedPhotoPickerActionRetry,
+                                      icon: CatchIcons.refresh,
+                                    ),
+                                  if (index != 0 && _canReorder)
+                                    CatchActionMenuItem(
+                                      value: _OrderedPhotoAction.setCover,
+                                      label: context
+                                          .l10n
+                                          .coreOrderedPhotoPickerActionSetAsCover,
+                                      icon: CatchIcons.rating,
+                                    ),
+                                  if (index > 0 && _canReorder)
+                                    CatchActionMenuItem(
+                                      value: _OrderedPhotoAction.moveEarlier,
+                                      label: context
+                                          .l10n
+                                          .coreOrderedPhotoPickerActionMoveEarlier,
+                                      icon: CatchIcons.back,
+                                    ),
+                                  if (index < _photos.length - 1 && _canReorder)
+                                    CatchActionMenuItem(
+                                      value: _OrderedPhotoAction.moveLater,
+                                      label: context
+                                          .l10n
+                                          .coreOrderedPhotoPickerActionMoveLater,
+                                      icon: CatchIcons.forward,
+                                    ),
+                                  if (widget.onRemovePhoto != null)
+                                    CatchActionMenuItem(
+                                      value: _OrderedPhotoAction.remove,
+                                      label: context
+                                          .l10n
+                                          .coreOrderedPhotoPickerActionRemove,
+                                      icon: CatchIcons.delete,
+                                      isDestructive: true,
+                                    ),
+                                ];
+                                return itemBuilder(
+                                  OrderedPhotoTile(
+                                    key: ValueKey(photo.id),
+                                    photo: photo,
+                                    index: index,
+                                    canReorder: _canReorder,
+                                    showCoverBadge: index == 0,
+                                    showReorderHandle: _canReorder,
+                                    onRetry:
+                                        photo.status ==
+                                            OrderedPhotoStatus.failed
+                                        ? () => _retry(index)
+                                        : null,
+                                    statusActionKey:
+                                        OrderedPhotoPickerKeys.managerRetryAction(
+                                          index,
+                                        ),
+                                    actionMenu: actionItems.isEmpty
+                                        ? null
+                                        : CatchActionMenu<_OrderedPhotoAction>(
+                                            key:
+                                                OrderedPhotoPickerKeys.setCoverAction(
+                                                  index,
+                                                ),
+                                            tooltip: context
+                                                .l10n
+                                                .coreOrderedPhotoPickerActionPhotoOptions,
+                                            items: actionItems,
+                                            onSelected: (action) {
+                                              switch (action) {
+                                                case _OrderedPhotoAction.retry:
+                                                  _retry(index);
+                                                  break;
+                                                case _OrderedPhotoAction
+                                                    .setCover:
+                                                  _move(index, 0);
+                                                  break;
+                                                case _OrderedPhotoAction
+                                                    .moveEarlier:
+                                                  _move(index, index - 1);
+                                                  break;
+                                                case _OrderedPhotoAction
+                                                    .moveLater:
+                                                  _move(index, index + 1);
+                                                  break;
+                                                case _OrderedPhotoAction.remove:
+                                                  _remove(index);
+                                                  break;
+                                              }
+                                            },
+                                          ),
+                                  ),
+                                  index,
+                                );
+                              },
+                            );
+                          },
+                        ),
+                      ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -528,10 +530,7 @@ class OrderedPhotoTile extends StatelessWidget {
           value1: index + 1,
         ),
         excludeFromSemantics: true,
-        child: CatchLegacySurface(
-          tone: CatchSurfaceTone.raised,
-          radius: CatchRadius.md,
-          clipBehavior: Clip.antiAlias,
+        child: _OrderedPhotoTileShell(
           child: Stack(
             fit: StackFit.expand,
             children: [
@@ -541,17 +540,11 @@ class OrderedPhotoTile extends StatelessWidget {
               else
                 CatchNetworkImage(
                   photo.imageUrl!,
-                  errorBuilder: (_, _, _) => CatchLegacySurface(
-                    duration: Duration.zero,
-                    radius: CatchRadius.none,
-                    backgroundColor: t.raised,
-                    child: Center(
-                      child: Icon(
-                        CatchIcons.imageError,
-                        size: CatchIconSize.tile,
-                        color: t.ink2,
-                      ),
-                    ),
+                  errorBuilder: (_, _, _) => CatchImageFallbackSurface(
+                    backgroundColor: t.tile,
+                    icon: CatchIcons.imageError,
+                    iconColor: t.ink2,
+                    iconSize: CatchIconSize.tile,
                   ),
                 ),
               if (onRemove != null)
@@ -592,19 +585,8 @@ class OrderedPhotoTile extends StatelessWidget {
                 Positioned(
                   top: CatchSpacing.s1,
                   left: CatchSpacing.s1,
-                  child: CatchLegacySurface.tinted(
-                    radius: CatchRadius.pill,
-                    backgroundColor: t.ink.withValues(
-                      alpha: CatchOpacity.photoSlotDeleteChrome,
-                    ),
-                    padding: CatchInsets.mediaRoleBadgeContent,
-                    child: Text(
-                      context.l10n.coreOrderedPhotoPickerTextCover,
-                      style: CatchTextStyles.monoLabel(
-                        context,
-                        color: t.surface,
-                      ),
-                    ),
+                  child: CatchBadge.solid(
+                    label: context.l10n.coreOrderedPhotoPickerTextCover,
                   ),
                 ),
               if (canReorder &&
@@ -636,13 +618,11 @@ class OrderedPhotoTile extends StatelessWidget {
                     label: failed && onRetry != null
                         ? '$statusLabel. $retryLabel'
                         : statusLabel,
-                    child: CatchLegacySurface(
-                      backgroundColor: (failed ? t.danger : t.ink).withValues(
+                    child: _OrderedPhotoStatusScrim(
+                      color: (failed ? t.danger : t.ink).withValues(
                         alpha: CatchOpacity.hostMediaStatusScrim,
                       ),
-                      radius: CatchRadius.none,
                       onTap: failed ? onRetry : null,
-                      duration: Duration.zero,
                       child: Padding(
                         padding: const EdgeInsets.symmetric(
                           horizontal: CatchSpacing.s2,
@@ -697,11 +677,8 @@ class OrderedPhotoAddTile extends StatelessWidget {
       child: Tooltip(
         message: label,
         excludeFromSemantics: true,
-        child: CatchLegacySurface(
+        child: _OrderedPhotoTileShell(
           key: OrderedPhotoPickerKeys.addAction(label),
-          tone: CatchSurfaceTone.raised,
-          radius: CatchRadius.md,
-          clipBehavior: Clip.antiAlias,
           onTap: onTap,
           padding: CatchInsets.contentDense,
           child: LayoutBuilder(
@@ -737,4 +714,63 @@ class OrderedPhotoAddTile extends StatelessWidget {
       ),
     );
   }
+}
+
+/// A photo slot: the grey tile fill at the tile corner, clipping its photo.
+class _OrderedPhotoTileShell extends StatelessWidget {
+  const _OrderedPhotoTileShell({
+    super.key,
+    required this.child,
+    this.onTap,
+    this.padding,
+  });
+
+  final Widget child;
+  final VoidCallback? onTap;
+  final EdgeInsetsGeometry? padding;
+
+  @override
+  Widget build(BuildContext context) {
+    final padding = this.padding;
+    final content = padding == null
+        ? child
+        : Padding(padding: padding, child: child);
+    // ignore: catch_ui_lints/catch_no_raw_surface_shell -- D18 drawing debt until this moves onto a library component (CAT-227)
+    return ClipRRect(
+      // ignore: catch_ui_lints/catch_no_raw_surface_shell -- D18 drawing debt until this moves onto a library component (CAT-227)
+      borderRadius: BorderRadius.circular(CatchRadius.md),
+      // ignore: catch_ui_lints/catch_no_raw_surface_shell -- D18 drawing debt until this moves onto a library component (CAT-227)
+      child: Material(
+        color: CatchTokens.of(context).tile,
+        child: onTap == null
+            ? content
+            // ignore: catch_ui_lints/catch_no_raw_surface_shell -- D18 drawing debt until this moves onto a library component (CAT-227)
+            : InkWell(onTap: onTap, child: content),
+      ),
+    );
+  }
+}
+
+/// The upload status band across a slot's foot; a failed upload retries
+/// from it.
+class _OrderedPhotoStatusScrim extends StatelessWidget {
+  const _OrderedPhotoStatusScrim({
+    required this.color,
+    required this.child,
+    this.onTap,
+  });
+
+  final Color color;
+  final Widget child;
+  final VoidCallback? onTap;
+
+  @override
+  // ignore: catch_ui_lints/catch_no_raw_surface_shell -- D18 drawing debt until this moves onto a library component (CAT-227)
+  Widget build(BuildContext context) => Material(
+    color: color,
+    child: onTap == null
+        ? child
+        // ignore: catch_ui_lints/catch_no_raw_surface_shell -- D18 drawing debt until this moves onto a library component (CAT-227)
+        : InkWell(onTap: onTap, child: child),
+  );
 }
