@@ -13,9 +13,10 @@ const pathSchemas = [
   schema.$defs.contractMember.properties.file,
 ];
 
-test("component and member paths accept both production source homes", () => {
+test("component and member paths accept every production source home", () => {
   for (const file of ["lib/core/widgets/catch_surface.dart",
-    "packages/catch_ui/lib/src/primitives/catch_surface.dart"]) {
+    "packages/catch_ui/lib/src/primitives/catch_surface.dart",
+    "apps/consumer/lib/routing/shell/app_shell.dart", "apps/host/lib/today/today_screen.dart"]) {
     assert.equal(isComponentSourcePath(file), true);
     assert.equal(isProductionWidgetDartPath(file), true);
     for (const pathSchema of pathSchemas) {
@@ -26,7 +27,8 @@ test("component and member paths accept both production source homes", () => {
 
 test("component paths reject test, tool and unrelated package sources", () => {
   for (const file of ["test/catch_surface.dart", "tool/catch_surface.dart",
-    "packages/other/lib/catch_surface.dart", "packages/catch_ui/test/example.dart"]) {
+    "packages/other/lib/catch_surface.dart", "packages/catch_ui/test/example.dart",
+    "apps/consumer/test/catch_surface.dart", "apps/other/lib/catch_surface.dart"]) {
     assert.equal(isComponentSourcePath(file), false);
     for (const pathSchema of pathSchemas) {
       assert.equal(new Ajv2020().compile(pathSchema)(file), false);
