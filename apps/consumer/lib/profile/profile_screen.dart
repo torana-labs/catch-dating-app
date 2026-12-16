@@ -108,16 +108,19 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       unawaited(context.pushNamed(route.name));
       return;
     }
-    final pushed = switch (destination) {
-      YouDestination.edit => const ProfileEditScreen(),
-      YouDestination.activity => const YouActivityScreen(),
-      _ => null,
-    };
-    if (pushed != null) {
+    if (destination == YouDestination.edit) {
       unawaited(
-        Navigator.of(
-          context,
-        ).push(MaterialPageRoute<void>(builder: (_) => pushed)),
+        Navigator.of(context).push(
+          MaterialPageRoute<void>(builder: (_) => const ProfileEditScreen()),
+        ),
+      );
+      return;
+    }
+    if (destination == YouDestination.activity) {
+      unawaited(
+        Navigator.of(context).push(
+          MaterialPageRoute<void>(builder: (_) => const YouActivityScreen()),
+        ),
       );
       return;
     }
