@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:catch_consumer_app/profile/activity/you_activity_screen.dart';
 import 'package:catch_consumer_app/profile/profile_edit_screen.dart';
 import 'package:catch_consumer_app/profile/self_profile_screen_state.dart';
 import 'package:catch_consumer_app/profile/self_profile_screen_state_provider.dart';
@@ -99,7 +100,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       YouDestination.reviews => Routes.reviewsHistoryScreen,
       YouDestination.payments => Routes.paymentHistoryScreen,
       YouDestination.settings => Routes.settingsScreen,
-      YouDestination.edit || YouDestination.hostApp => null,
+      YouDestination.edit ||
+      YouDestination.activity ||
+      YouDestination.hostApp => null,
     };
     if (route != null) {
       unawaited(context.pushNamed(route.name));
@@ -109,6 +112,14 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       unawaited(
         Navigator.of(context).push(
           MaterialPageRoute<void>(builder: (_) => const ProfileEditScreen()),
+        ),
+      );
+      return;
+    }
+    if (destination == YouDestination.activity) {
+      unawaited(
+        Navigator.of(context).push(
+          MaterialPageRoute<void>(builder: (_) => const YouActivityScreen()),
         ),
       );
       return;

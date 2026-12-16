@@ -77,7 +77,6 @@ class _SettingsScreenState extends ConsumerState<OrganizerSettingsScreen> {
       errorContext: AppErrorContext.profile,
     );
     final Widget body;
-    String? kicker;
     if (scope == null) {
       body = HostOrganizerScopeBody(
         gap: read.gap,
@@ -94,7 +93,6 @@ class _SettingsScreenState extends ConsumerState<OrganizerSettingsScreen> {
           : firstName != null && firstName.isNotEmpty
           ? firstName
           : null;
-      kicker = name;
       final state = OrganizerSettingsState(
         name: name,
         phone: settingsMaskedPhone(profile?.phoneNumber),
@@ -120,7 +118,6 @@ class _SettingsScreenState extends ConsumerState<OrganizerSettingsScreen> {
         topBar: CatchTopBar(
           variant: CatchTopBarVariant.tool,
           title: l10n.hostOrganizerSettingsTitle,
-          kicker: kicker,
           back: CatchTopBarBack(
             label: l10n.hostOrganizerBack,
             onPressed: _close,

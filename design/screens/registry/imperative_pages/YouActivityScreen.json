@@ -1,0 +1,13 @@
+{
+  "owners": [
+    {
+      "file": "apps/consumer/lib/profile/activity/you_activity_screen.dart",
+      "symbol": "_YouActivityScreenState",
+      "family": "pushed-route",
+      "expression": "CatchScreen",
+      "bodyGeometry": "standard",
+      "topEdge": "safe-area"
+    }
+  ],
+  "reason": "Your activity is a system screen pushed from the You tab's activity row, with a tool top bar and Back."
+}

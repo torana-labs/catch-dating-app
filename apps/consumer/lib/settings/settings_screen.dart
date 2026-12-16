@@ -279,7 +279,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           topBar: CatchTopBar(
             variant: CatchTopBarVariant.tool,
             title: l10n.safetySettingsScreenTitleSettings,
-            kicker: userProfile?.name,
             back: CatchTopBarBack(label: l10n.youBack),
           ),
           body: CatchPageBody.screen(

@@ -1,3 +1,4 @@
+import 'package:catch_consumer_app/profile/activity/you_activity_screen.dart';
 import 'package:catch_consumer_app/profile/profile_edit_screen.dart';
 import 'package:catch_consumer_app/profile/profile_screen.dart';
 import 'package:catch_consumer_app/profile/you_body.dart';
@@ -7,6 +8,7 @@ import 'package:catch_dating_app/contexts/bookings/data/event_participation_repo
 import 'package:catch_dating_app/contexts/bookings/domain/event_participation.dart';
 import 'package:catch_dating_app/contexts/discovery/data/saved_event_repository.dart';
 import 'package:catch_dating_app/contexts/discovery/domain/saved_event.dart';
+import 'package:catch_dating_app/contexts/insights/data/user_analytics_repository.dart';
 import 'package:catch_dating_app/contexts/payments/data/payment_history_repository.dart';
 import 'package:catch_dating_app/contexts/payments/domain/payment.dart';
 import 'package:catch_dating_app/contexts/profiles/data/user_profile_repository.dart';
@@ -14,6 +16,7 @@ import 'package:catch_dating_app/contexts/profiles/domain/profile_insights.dart'
 import 'package:catch_dating_app/contexts/profiles/domain/user_profile.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_platform/theme/app_theme.dart';
+import 'package:catch_test_support/design_fixtures/profile_surface_fixtures.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -97,6 +100,11 @@ void main() {
           watchPaymentsForUserProvider(
             user.uid,
           ).overrideWith((ref) => Stream.value(payments)),
+          userAnalyticsRepositoryProvider.overrideWithValue(
+            ProfileFixtureUserAnalyticsRepository(
+              report: ProfileSurfaceFixtures.analyticsReport,
+            ),
+          ),
         ],
         child: MaterialApp.router(theme: AppTheme.light, routerConfig: router),
       ),
@@ -184,6 +192,20 @@ void main() {
     await pumpFeatureUi(tester);
 
     expect(find.text('${Routes.settingsScreen.name} reached'), findsOneWidget);
+  });
+
+  testWidgets('the activity row pushes Your activity', (tester) async {
+    await pumpYou(tester);
+    final row = find.byKey(const ValueKey('you-row-activity'));
+    expect(
+      find.descendant(of: row, matching: find.text('Your activity')),
+      findsOneWidget,
+    );
+    await tester.ensureVisible(row);
+    await tester.tap(row);
+    await pumpFeatureUi(tester);
+
+    expect(find.byType(YouActivityScreen), findsOneWidget);
   });
 
   testWidgets('Edit pushes profile editing', (tester) async {
