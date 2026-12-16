@@ -161,6 +161,9 @@ class CatchUiLintProbe extends StatelessWidget {
         const CircularProgressIndicator(strokeWidth: 1),
         const CatchLoadingIndicator(strokeWidth: 1),
         const Divider(thickness: 1),
+        const Card(
+          child: Card(child: SizedBox.shrink()),
+        ),
         const CatchAvatar(
           size: GeneratedCatchSizeTokens.controlSm,
           borderWidth: 1,
