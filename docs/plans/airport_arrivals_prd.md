@@ -441,8 +441,8 @@ Paths in this table are existing inspected sources, not proposed filenames.
 
 | Existing source | What it supplies | Boundary/gap for weddings |
 |---|---|---|
-| `lib/host_app.dart`, `lib/routing/go_router.dart` (`appRedirect`) | Separate Host app/router; authenticated Host users bypass Consumer profile completion | Host authentication currently does not select a duty-specific workspace; add a staff-access bootstrap rather than another Consumer role |
-| `lib/routing/shell/host_app_shell.dart` | Five manager destinations, organizer selection, adaptive shell | Fixed branch indices and unconditional manager-shell providers; hiding labels alone would still mount unrelated providers |
+| `lib/host_app.dart`, `lib/pages/frame/routing/go_router.dart` (`appRedirect`) | Separate Host app/router; authenticated Host users bypass Consumer profile completion | Host authentication currently does not select a duty-specific workspace; add a staff-access bootstrap rather than another Consumer role |
+| `lib/pages/frame/routing/shell/host_app_shell.dart` | Five manager destinations, organizer selection, adaptive shell | Fixed branch indices and unconditional manager-shell providers; hiding labels alone would still mount unrelated providers |
 | `contracts/firestore/organizer_team_memberships.schema.json`, `functions/src/shared/organizerHosts.ts` | Organizer owner/manager authority | Broad business authority, unsuitable for airport or hotel staff |
 | `contracts/firestore/event_staff_grants.schema.json`, `functions/src/shared/eventOperatorAuthority.ts`, `functions/src/events/eventStaff.ts` | UID-bound, revocable, revisioned, expiring event grants; transaction-aware checks | Existing grant API gives the operator bundle, not airport/hotel-scoped authority; requires an existing Auth account; max 50 active staff and 14-day grants |
 | `apps/host/lib/presentation/host_event_operator_screen.dart`, `lib/contexts/organizers/data/host_event_staff_repository.dart` | Restricted `/host/operator/:eventId` route and typed callable repository | Useful shell/access pattern, not a safe airport/hotel read model |

@@ -287,7 +287,7 @@ test("GoRoute construction is legal in every canonical router file and nowhere e
     validateRouteSourceForInventory("final route = GoRoute(path: '/a');", file, files);
   }
   assert.throws(
-    () => validateRouteSourceForInventory("final route = GoRoute(path: '/a');", "lib/routing/router_frame.dart", files),
+    () => validateRouteSourceForInventory("final route = GoRoute(path: '/a');", "lib/pages/frame/routing/router_frame.dart", files),
     /outside the canonical router files \(apps\/host\/lib\/routing\/host_router\.dart, apps\/consumer/u,
   );
 });

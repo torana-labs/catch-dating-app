@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/routing/shell/shell_chrome.dart';
+import 'package:catch_dating_app/pages/frame/routing/shell/shell_chrome.dart';
 import 'package:catch_host_app/forms/offer_settings_screen.dart';
 import 'package:catch_host_app/routing/host_navigation_workspace.dart';
 import 'package:catch_host_app/routing/host_router.dart';

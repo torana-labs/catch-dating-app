@@ -612,7 +612,7 @@ a time, so every legacy screen moves as it is, with no behavior change:
 - **Order.** Infrastructure first (the codemod; lint and tool readiness; app
   test shards and coverage; app-package dependencies; shared test support in
   `packages/catch_test_support`; captures split per app), then the actions and
-  data sweep per context, the router split (hand-written, inside `lib/routing`,
+  data sweep per context, the router split (hand-written, inside `lib/pages/frame/routing`,
   then moved), the shared pages, and the Host and consumer waves, which run in
   parallel within a wave.
 - **Host journeys.** Host integration journeys run from an `apps/host/macos`
@@ -4184,7 +4184,7 @@ the resolver rather than reproduce suffix or role formulas.
 
 ## Routing And Navigation
 
-Each app declares its own route table in `lib/routing/`:
+Each app declares its own route table in `lib/pages/frame/routing/`:
 `consumer_router.dart` (`consumerGoRouterProvider`) and `host_router.dart`
 (`hostGoRouterProvider`, with its Host workspace parts). What both share sits in
 `router_frame.dart` (the refresh bridge, the auth and profile redirect, the
@@ -4202,7 +4202,7 @@ Rules:
 - Route definitions should construct screens and parse path/query parameters.
 - Route guards can redirect based on auth/profile/app state.
 - Route config should not perform repository mutations.
-- Production navigation outside `lib/routing/**` should use named routes, route
+- Production navigation outside `lib/pages/frame/routing/**` should use named routes, route
   constants, or typed route helpers instead of raw path string literals. Raw
   paths stay owned by route definitions and URL contract files.
 - Screen constructors receive simple route values, not repository instances.

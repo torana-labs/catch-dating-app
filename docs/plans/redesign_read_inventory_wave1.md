@@ -437,7 +437,7 @@ is navigation only and reads nothing.
   self check-in command. There is no host-side scanner today, so `RbHostDoorScan`
   has no read path to replace. The host's side of the QR is D9.
 - **Guest home (`apps/consumer/lib/home`).** It has no host pieces. Its route sits in the
-  consumer branch of `lib/routing/go_router.dart`, and no host file imports it.
+  consumer branch of `lib/pages/frame/routing/go_router.dart`, and no host file imports it.
 - **`apps/consumer/lib/routing/shell/adaptive_tab_scaffold.dart`,
   `apps/host/lib/routing/host_workspace_destination.dart`,
   `apps/host/lib/host_platform_app.dart`.** No backend reads.
@@ -481,7 +481,7 @@ with a throwaway script: find `@riverpod` definitions, then follow provider name
 through their bodies. Every result was then read by hand.
 
 ```text
-Shell:  lib/routing/shell/host_app_shell.dart, apps/consumer/lib/routing/shell/adaptive_tab_scaffold.dart,
+Shell:  lib/pages/frame/routing/shell/host_app_shell.dart, apps/consumer/lib/routing/shell/adaptive_tab_scaffold.dart,
         apps/consumer/lib/routing/shell/app_shell.dart, apps/host/lib/routing/host_workspace_destination.dart,
         apps/host/lib/routing/host_navigation_workspace.dart, apps/host/lib/routing/host_workspace_index_screen.dart,
         apps/host/lib/routing/host_route_extras.dart, apps/host/lib/host_platform_app.dart, lib/pages/frame/app.dart,
@@ -511,7 +511,7 @@ means nothing mounts it.
 grep -rl "eventAssistanceHostGuestsProvider\|eventAttendanceReportProvider\|eventAttendanceDispositionProvider" lib apps --include='*.dart' | grep -v '\.g\.dart'
 grep -rl "eventAssistanceParticipationReviewProvider\|eventAssistanceGroupStaffProvider" lib apps --include='*.dart' | grep -v '\.g\.dart'
 grep -rn "[^a-zA-Z_]CreateEventScreen\b" lib apps --include='*.dart' | grep -v '\.g\.dart'
-grep -rn "dashboard/" lib/hosts lib/routing/host_*.dart apps/host/lib --include='*.dart' | grep -v '\.g\.dart'
+grep -rn "dashboard/" lib/hosts lib/pages/frame/routing/host_*.dart apps/host/lib --include='*.dart' | grep -v '\.g\.dart'
 ```
 
 **Function sources and rate limits.**
