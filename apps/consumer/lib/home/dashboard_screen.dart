@@ -1,5 +1,9 @@
 import 'dart:async';
 
+import 'package:catch_consumer_app/home/dashboard_event_focus_controller.dart';
+import 'package:catch_consumer_app/home/dashboard_full_view_model.dart';
+import 'package:catch_consumer_app/home/dashboard_home_body.dart';
+import 'package:catch_consumer_app/home/your_plans_screen.dart';
 import 'package:catch_dating_app/contexts/bookings/data/guest_event_cards_repository.dart';
 import 'package:catch_dating_app/contexts/discovery/data/event_discovery_repository.dart';
 import 'package:catch_dating_app/contexts/discovery/data/explore_recommendations_repository.dart';
@@ -11,13 +15,9 @@ import 'package:catch_dating_app/contexts/organizers/data/organizer_follow_repos
 import 'package:catch_dating_app/contexts/organizers/data/organizer_name_lookup.dart';
 import 'package:catch_dating_app/contexts/profiles/data/user_profile_repository.dart';
 import 'package:catch_dating_app/contexts/profiles/domain/user_profile.dart';
-import 'package:catch_dating_app/dashboard/presentation/dashboard_event_focus_controller.dart';
-import 'package:catch_dating_app/dashboard/presentation/dashboard_full_view_model.dart';
-import 'package:catch_dating_app/dashboard/presentation/dashboard_home_body.dart';
-import 'package:catch_dating_app/dashboard/presentation/your_plans_screen.dart';
-import 'package:catch_dating_app/event_success/event_success.dart'
-    show showEventVenueSessionScanner;
 import 'package:catch_dating_app/event_success/event_success_companion_launcher.dart';
+import 'package:catch_dating_app/event_success/presentation/event_success_companion_screen.dart'
+    show showEventVenueSessionScanner;
 import 'package:catch_dating_app/events/shared/event_check_in_celebration_screen.dart';
 import 'package:catch_dating_app/pages/reviews/write_review_sheet.dart';
 import 'package:catch_l10n/l10n.dart';

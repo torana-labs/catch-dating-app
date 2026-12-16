@@ -15,6 +15,8 @@
 
     {"path": "apps/consumer/lib/explore/widgets/organizer_list_tile_parts/organizer_image.dart", "from": "lib/organizers/presentation/discovery/widgets/organizer_list_tile_parts/organizer_image.dart"},
 
+    {"path": "apps/consumer/lib/home/notifications_list_state.dart", "from": "lib/dashboard/presentation/notifications_list_state.dart"},
+
     {"path": "apps/consumer/lib/launch_access/launch_access_application_screen.dart", "from": "lib/launch_access/presentation/launch_access_application_screen.dart"},
 
     {"path": "apps/consumer/lib/onboarding/onboarding_screen.dart", "from": "lib/onboarding/presentation/onboarding_screen.dart"},

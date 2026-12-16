@@ -18343,7 +18343,7 @@
       "summary": "Activity notification list row with type glyph, read/unread emphasis, timestamp, optional body, divider, and tap semantics.",
       "dart": {
         "symbol": "NotificationRow",
-        "file": "lib/dashboard/presentation/widgets/activity_section.dart",
+        "file": "apps/consumer/lib/home/widgets/activity_section.dart",
         "constructors": [
           "NotificationRow"
         ]
