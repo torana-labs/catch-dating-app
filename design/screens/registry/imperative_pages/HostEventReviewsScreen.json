@@ -1,7 +1,7 @@
 {
   "owners": [
     {
-      "file": "lib/hosts/insights/host_event_reviews_screen.dart",
+      "file": "apps/host/lib/insights/host_event_reviews_screen.dart",
       "symbol": "HostEventReviewsScreen",
       "family": "pushed-route",
       "expression": "CatchScreen",

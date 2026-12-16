@@ -1,10 +1,10 @@
 import 'package:catch_dating_app/contexts/organizers/domain/organizer_signup_source.dart';
-import 'package:catch_dating_app/hosts/onboarding/setup_details_body.dart';
-import 'package:catch_dating_app/hosts/onboarding/setup_done_body.dart';
-import 'package:catch_dating_app/hosts/onboarding/setup_find_body.dart';
-import 'package:catch_dating_app/hosts/onboarding/setup_payments_body.dart';
-import 'package:catch_dating_app/hosts/onboarding/setup_state.dart';
-import 'package:catch_dating_app/hosts/onboarding/sign_in_body.dart';
+import 'package:catch_host_app/onboarding/setup_details_body.dart';
+import 'package:catch_host_app/onboarding/setup_done_body.dart';
+import 'package:catch_host_app/onboarding/setup_find_body.dart';
+import 'package:catch_host_app/onboarding/setup_payments_body.dart';
+import 'package:catch_host_app/onboarding/setup_state.dart';
+import 'package:catch_host_app/onboarding/sign_in_body.dart';
 import 'package:catch_kernel/brand.dart';
 import 'package:catch_kernel/city_catalog.dart';
 import 'package:catch_l10n/l10n.dart';

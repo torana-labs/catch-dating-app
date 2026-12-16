@@ -100,18 +100,18 @@
     }
   ],
   "source": {
-    "file": "lib/hosts/people/people_screen.dart",
+    "file": "apps/host/lib/people/people_screen.dart",
     "symbol": "HostPeopleScreen"
   },
   "stateController": {
     "primary": "hostCustomersDirectoryControllerProvider + hostAllSavedAudiencesProvider + hostContactSummaryRowProvider + hostContactDetailFactsProvider + hostContactNotesProvider + hostDuplicateReviewPagesProvider + hostOrganizerSelectionProvider",
     "files": [
       {
-        "file": "lib/hosts/people/host_customers_controller.dart",
+        "file": "apps/host/lib/people/host_customers_controller.dart",
         "symbol": "HostCustomersDirectoryController"
       },
       {
-        "file": "lib/hosts/people/host_customers_screen_state.dart",
+        "file": "apps/host/lib/people/host_customers_screen_state.dart",
         "symbol": "HostCustomersDirectoryState"
       },
       {
@@ -119,25 +119,25 @@
         "symbol": "hostContactDetailFacts"
       },
       {
-        "file": "lib/hosts/organizer/selection/host_organizer_selection_controller.dart",
+        "file": "apps/host/lib/organizer/selection/host_organizer_selection_controller.dart",
         "symbol": "HostOrganizerSelection"
       },
       {
-        "file": "lib/hosts/people/duplicates/duplicates_controller.dart",
+        "file": "apps/host/lib/people/duplicates/duplicates_controller.dart",
         "symbol": "HostDuplicateReviewPages"
       }
     ],
     "mutationOwners": [
       {
-        "file": "lib/hosts/people/host_customers_controller.dart",
+        "file": "apps/host/lib/people/host_customers_controller.dart",
         "symbol": "HostCustomersController"
       },
       {
-        "file": "lib/hosts/people/duplicates/duplicates_controller.dart",
+        "file": "apps/host/lib/people/duplicates/duplicates_controller.dart",
         "symbol": "HostDuplicateCommands"
       },
       {
-        "file": "lib/hosts/people/host_audience_controller.dart",
+        "file": "apps/host/lib/people/host_audience_controller.dart",
         "symbol": "HostAudienceController"
       }
     ],
@@ -564,7 +564,7 @@
           "HostPeopleScreen"
         ],
         "flutter": {
-          "file": "lib/hosts/people/people_screen.dart",
+          "file": "apps/host/lib/people/people_screen.dart",
           "symbol": "HostPeopleScreen"
         },
         "currentOwner": "hosts.people",

@@ -765,7 +765,7 @@ test("shared Flutter presentation change selects tests and role-bounded web smok
 });
 
 test("host-only Flutter source keeps Host smoke and selects no Marketing captures", () => {
-  const result = plan("lib/hosts/presentation/host_home.dart");
+  const result = plan("apps/host/lib/events/presentation/host_home.dart");
   assert.deepEqual(result.directComponents, ["app.host"]);
   assert.deepEqual(result.affectedComponents, []);
   assert.deepEqual(result.operations.ciTargets, ["flutter", "flutter_web_smoke", "visual_integration"]);

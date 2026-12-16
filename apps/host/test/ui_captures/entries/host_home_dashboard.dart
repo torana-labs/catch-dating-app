@@ -3,7 +3,7 @@
 
 import 'package:catch_dating_app/contexts/events/domain/event.dart';
 import 'package:catch_dating_app/contexts/insights/domain/host_attention_item.dart';
-import 'package:catch_dating_app/hosts/today/host_today_screen.dart';
+import 'package:catch_host_app/today/host_today_screen.dart';
 import 'package:catch_test_support/design_fixtures/host_operations_fixtures.dart';
 import 'package:catch_test_support/ui_captures/fixtures/sales_demo_synthetic_fixtures.dart';
 import 'package:catch_test_support/ui_captures/screen_capture_entry.dart';

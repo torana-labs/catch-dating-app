@@ -1,6 +1,6 @@
 import 'package:catch_dating_app/contexts/account/data/auth_repository.dart';
-import 'package:catch_dating_app/hosts/people/host_audience_view.dart';
-import 'package:catch_dating_app/routing/host_navigation_workspace.dart';
+import 'package:catch_host_app/people/host_audience_view.dart';
+import 'package:catch_host_app/routing/host_navigation_workspace.dart';
 import 'package:catch_host_app/routing/host_router.dart';
 import 'package:catch_platform/analytics/app_analytics.dart';
 import 'package:catch_platform/routing/route_contract.dart';
@@ -321,7 +321,7 @@ void main() {
         initialLocation: '/editor',
         routes: [
           ShellRoute(
-            builder: (context, state, child) => HostWorkspaceRouteFrame(
+            builder: (context, state, child) => HostWorkspaceRouteLayout(
               index: HostNavigationWorkspace(
                 spec: HostDirectoryWorkspace<String>(
                   index: const Material(child: Text('Directory')),
@@ -339,7 +339,7 @@ void main() {
             routes: [
               GoRoute(
                 path: '/editor',
-                builder: (_, _) => HostWorkspaceRouteContent(
+                builder: (_, _) => HostWorkspaceRouteBody(
                   id: 'editor',
                   builder: (_) => HostNavigationWorkspace(
                     spec: HostEditorWorkspace(
@@ -436,7 +436,7 @@ void main() {
         initialLocation: '/index',
         routes: [
           ShellRoute(
-            builder: (context, state, child) => HostWorkspaceRouteFrame(
+            builder: (context, state, child) => HostWorkspaceRouteLayout(
               index: HostNavigationWorkspace(
                 spec: HostTaskWorkspace(
                   content: Material(
@@ -453,7 +453,7 @@ void main() {
                 if (state.uri.path == '/record')
                   const CatchWorkspacePane(
                     id: 'detail',
-                    child: HostWorkspaceRouteContent(
+                    child: HostWorkspaceRouteBody(
                       id: '/detail',
                       builder: _detailDraft,
                     ),
@@ -473,14 +473,14 @@ void main() {
               ),
               GoRoute(
                 path: '/detail',
-                builder: (_, _) => const HostWorkspaceRouteContent(
+                builder: (_, _) => const HostWorkspaceRouteBody(
                   id: '/detail',
                   builder: _detailDraft,
                 ),
               ),
               GoRoute(
                 path: '/record',
-                builder: (context, _) => HostWorkspaceRouteContent(
+                builder: (context, _) => HostWorkspaceRouteBody(
                   id: '/record',
                   builder: (context) => const Material(
                     child: Column(

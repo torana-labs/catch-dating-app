@@ -44,14 +44,14 @@
     }
   ],
   "source": {
-    "file": "lib/hosts/today/host_today_screen.dart",
+    "file": "apps/host/lib/today/host_today_screen.dart",
     "symbol": "HostTodayScreen"
   },
   "stateController": {
     "primary": "hostTodayController + HostEventsTimelineController",
     "files": [
       {
-        "file": "lib/hosts/today/host_today_controller.dart",
+        "file": "apps/host/lib/today/host_today_controller.dart",
         "symbol": "hostTodayController"
       },
       {
@@ -67,7 +67,7 @@
         "symbol": "EventRepository"
       },
       {
-        "file": "lib/hosts/events/presentation/host_events_timeline_controller.dart",
+        "file": "apps/host/lib/events/presentation/host_events_timeline_controller.dart",
         "symbol": "HostEventsTimelineController"
       }
     ],
@@ -490,7 +490,7 @@
           "HostTodayBody"
         ],
         "flutter": {
-          "file": "lib/hosts/today/host_today_body.dart",
+          "file": "apps/host/lib/today/host_today_body.dart",
           "symbol": "HostTodayBody"
         },
         "currentOwner": "HostTodayBody with parts from the events and insights contexts",
@@ -524,7 +524,7 @@
           "HostOrganizerSwitcherSheet"
         ],
         "flutter": {
-          "file": "lib/hosts/organizer/selection/host_organizer_switcher_sheet.dart",
+          "file": "apps/host/lib/organizer/selection/host_organizer_switcher_sheet.dart",
           "symbol": "HostOrganizerSwitcherSheet"
         },
         "currentOwner": "HostTodayHeader + HostEventsOrganizerSection + HostShellScreen",

@@ -1,7 +1,7 @@
 import 'package:catch_dating_app/contexts/bookings/data/host_requests_repository.dart';
 import 'package:catch_dating_app/contexts/bookings/domain/host_request.dart';
-import 'package:catch_dating_app/hosts/today/host_today_requests_sheet.dart';
-import 'package:catch_dating_app/hosts/today/host_today_state.dart';
+import 'package:catch_host_app/today/host_today_requests_sheet.dart';
+import 'package:catch_host_app/today/host_today_state.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/hosts/organizer/event_policy_body.dart';
+import 'package:catch_host_app/organizer/event_policy_body.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

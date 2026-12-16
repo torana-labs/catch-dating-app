@@ -4989,7 +4989,7 @@
   },
   "hostsEventDetailsStepTitleDescription": "Description",
   "@hostsEventDetailsStepTitleDescription": {
-    "description": "Product copy used by lib/hosts/create/create_screen.dart (title).",
+    "description": "Product copy used by apps/host/lib/create/create_screen.dart (title).",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "hosts.presentation.event_management.widgets.event_details_step"

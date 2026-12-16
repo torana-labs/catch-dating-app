@@ -7,7 +7,7 @@ import 'package:catch_dating_app/contexts/forms/domain/forms/host_form_configura
 import 'package:catch_dating_app/contexts/forms/domain/forms/host_form_definition.dart';
 import 'package:catch_dating_app/contexts/forms/domain/forms/host_form_editor.dart';
 import 'package:catch_dating_app/contexts/forms/domain/forms/host_form_summary.dart';
-import 'package:catch_dating_app/hosts/forms/host_forms_controller.dart';
+import 'package:catch_host_app/forms/host_forms_controller.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:firebase_auth/firebase_auth.dart';

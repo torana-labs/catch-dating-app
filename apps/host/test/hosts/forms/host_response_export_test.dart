@@ -4,8 +4,8 @@ import 'package:catch_dating_app/contexts/forms/data/host_forms_repository.dart'
 import 'package:catch_dating_app/contexts/forms/domain/forms/host_form_export.dart';
 import 'package:catch_dating_app/contexts/forms/domain/forms/host_form_response.dart';
 import 'package:catch_dating_app/contexts/forms/domain/forms/host_response_query.dart';
-import 'package:catch_dating_app/hosts/forms/host_form_response_query_controller.dart';
-import 'package:catch_dating_app/hosts/forms/host_response_export_controller.dart';
+import 'package:catch_host_app/forms/host_form_response_query_controller.dart';
+import 'package:catch_host_app/forms/host_response_export_controller.dart';
 import 'package:catch_platform/persistence/memory_command_journal_storage.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:crypto/crypto.dart';

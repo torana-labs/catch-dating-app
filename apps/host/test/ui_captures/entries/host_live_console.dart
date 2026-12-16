@@ -1,7 +1,7 @@
 // Marketing capture `host_live_console`. One file per marketing capture keeps each
 // capture's inputs to its own imports; see docs/marketing_app_media_pipeline.md.
 
-import 'package:catch_dating_app/hosts/live/live_screen.dart';
+import 'package:catch_host_app/live/live_screen.dart';
 import 'package:catch_test_support/ui_captures/fixtures/sales_demo_synthetic_fixtures.dart';
 import 'package:catch_test_support/ui_captures/screen_capture_entry.dart';
 import 'package:catch_test_support/ui_captures/shared/marketing_host_organizer.dart';

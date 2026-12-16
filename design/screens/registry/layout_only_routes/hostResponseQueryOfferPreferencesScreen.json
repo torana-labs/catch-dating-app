@@ -1,7 +1,7 @@
 {
   "owners": [
     {
-      "file": "lib/hosts/forms/offer_settings_editor.dart",
+      "file": "apps/host/lib/forms/offer_settings_editor.dart",
       "symbol": "_HostOfferSettingsEditorState",
       "family": "pushed-route",
       "expression": "CatchScreen",

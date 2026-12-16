@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/hosts/organizer/edit/organizer_host_defaults_step.dart';
+import 'package:catch_host_app/organizer/edit/organizer_host_defaults_step.dart';
 import 'package:catch_kernel/city_catalog.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
