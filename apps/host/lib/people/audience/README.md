@@ -179,7 +179,7 @@ Typed handoffs:
 | `HostPeopleDuplicatesScreen` | `apps/host/lib/people/duplicates/duplicates_screen.dart` | Actions: review_duplicate_customers, merge_customers, mark_different_people, reopen_duplicate, undo_customer_merge. |
 | `HostDuplicateCommands` | `apps/host/lib/people/duplicates/duplicates_controller.dart` | Actions: merge_customers, mark_different_people, reopen_duplicate, undo_customer_merge. |
 | `HostAudienceView` | `apps/host/lib/people/host_audience_view.dart` | Closed peer-mode vocabulary for People, Audiences, Forms, and Responses. |
-| `HostFormsScreen` | `apps/host/lib/forms/forms_screen.dart` | The Forms tab inside People; one form, its questions, responses, one answer and offers live beside it under apps/host/lib/forms. |
+| `HostFormsDirectoryBody` | `apps/host/lib/forms/forms_screen.dart` | The Forms view of the People screen; one form, its questions, responses, one answer and offers live beside it under apps/host/lib/forms. |
 | `HostFormsDirectoryController` | `apps/host/lib/forms/host_forms_directory_controller.dart` | Organizer form inventory state. |
 | `HostFormEditorController` | `apps/host/lib/forms/host_forms_controller.dart` | Draft/editor state and publication actions. |
 | `HostFormResponsesController` | `apps/host/lib/forms/host_form_operations_controller.dart` | Response list and review-facing projection. |

@@ -6,7 +6,6 @@ import 'package:catch_host_app/people/messages_body.dart';
 import 'package:catch_host_app/people/messages_state.dart';
 import 'package:catch_host_app/people/saved_group_body.dart';
 import 'package:catch_host_app/people/saved_group_state.dart';
-import 'package:catch_host_app/people/widgets/people_tab_bar.dart';
 import 'package:catch_kernel/brand.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -19,7 +18,6 @@ import 'people_test_pump.dart';
 void main() {
   testWidgets('Messages shows the chips, Automatic messages and the '
       'conversations, bold while they wait on the host', (tester) async {
-    final views = <HostPeopleView>[];
     final filters = <HostMessagesFilter>[];
     final threads = <HostMessageThread>[];
     var automations = 0;
@@ -28,7 +26,6 @@ void main() {
       HostMessagesBody(
         state: messagesState(),
         now: peopleNow,
-        onView: views.add,
         onFilter: filters.add,
         onOpenThread: threads.add,
         onAutomations: () => automations++,
@@ -51,11 +48,9 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('host-messages-filter-unread')));
     await tester.tap(find.text('Automatic messages'));
     await tester.tap(find.text('Zoya Merchant'));
-    await tester.tap(find.text('Forms'));
     expect(filters, [HostMessagesFilter.unread]);
     expect(automations, 1);
     expect(threads.single.personId, 'uid:zm');
-    expect(views, [HostPeopleView.forms]);
   });
 
   testWidgets('an empty chip says so', (tester) async {
@@ -67,7 +62,6 @@ void main() {
           filter: HostMessagesFilter.tonight,
         ),
         now: peopleNow,
-        onView: (_) {},
         onFilter: (_) {},
         onOpenThread: (_) {},
         onAutomations: () {},

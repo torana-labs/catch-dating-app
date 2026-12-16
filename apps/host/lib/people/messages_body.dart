@@ -3,7 +3,6 @@ import 'package:catch_dating_app/contexts/events/domain/event_formatters.dart';
 import 'package:catch_dating_app/contexts/messaging/parts/messaging_thread_row.dart';
 import 'package:catch_host_app/people/conversation/conversation_people.dart';
 import 'package:catch_host_app/people/messages_state.dart';
-import 'package:catch_host_app/people/widgets/people_tab_bar.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/time/time_formatters.dart';
@@ -12,16 +11,15 @@ import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
 
-/// Messages in board order: the People, Messages and Forms views, the name
-/// search, the chips and the scope, Booked and Prospective in an event
-/// scope, the Automatic messages row and the conversations, with what the
-/// list may be missing and the buttons that load more.
+/// Messages in board order: the name search, the chips and the scope,
+/// Booked and Prospective in an event scope, the Automatic messages row and
+/// the conversations, with what the list may be missing and the buttons
+/// that load more.
 class HostMessagesBody extends StatelessWidget {
   const HostMessagesBody({
     super.key,
     required this.state,
     required this.now,
-    required this.onView,
     required this.onFilter,
     required this.onOpenThread,
     required this.onAutomations,
@@ -39,7 +37,6 @@ class HostMessagesBody extends StatelessWidget {
 
   /// The clock the message times read from.
   final DateTime now;
-  final ValueChanged<HostPeopleView> onView;
   final ValueChanged<HostMessagesFilter> onFilter;
   final ValueChanged<HostMessageThread> onOpenThread;
   final VoidCallback onAutomations;
@@ -122,7 +119,6 @@ class HostMessagesBody extends StatelessWidget {
       variant: CatchPageBodyVariant.fixed,
       gap: CatchPageBodyGap.tight,
       children: [
-        HostPeopleTabBar(selected: HostPeopleView.messages, onView: onView),
         if (onSearch case final search?)
           CatchSearchField(
             key: const ValueKey<String>('host-messages-search'),

@@ -333,14 +333,15 @@ export function audienceWorkspacePresentationFindings({
   const findings = [];
   for (const anchor of [
     // The redesigned People screen reads the view from links; the old
-    // Audience tab rail is gone.
-    "enum HostAudienceView { people, audiences, forms, responses, requests }",
+    // Audience tab rail is gone, and Messages is a view of People.
+    "enum HostAudienceView {\n  people,\n  messages,\n  audiences,\n  forms,\n  responses,\n  requests;",
+    "static const List<HostAudienceView> switched = [people, messages, forms];",
     "HostAudienceView hostAudienceViewFromName(",
   ]) {
     if (!audienceViewSource.includes(anchor)) findings.push({
       path: audienceViewPath,
       line: 1,
-      reason: `Audience must expose all five peer workspaces: ${anchor}`,
+      reason: `Audience must expose its views: ${anchor}`,
     });
   }
   for (const anchor of [

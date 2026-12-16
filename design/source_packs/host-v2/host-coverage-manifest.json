@@ -54,7 +54,7 @@
       "routeId": "hostAudienceScreen",
       "path": "/host/audience",
       "label": "People",
-      "widget": "HostPeopleScreen + HostFormsScreen",
+      "widget": "HostPeopleScreen",
       "source": "apps/host/lib/people/host_audience_view.dart",
       "captureId": "host_people_phone",
       "otherIndexRouteIds": [

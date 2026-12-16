@@ -77,7 +77,8 @@
         "CatchScaffold.standalone",
         "CatchScaffold.stepFlow",
         "CatchScaffold.workspace",
-        "CatchScreen"
+        "CatchScreen",
+        "CatchViewScreen"
       ]
     },
     "layoutContract": {

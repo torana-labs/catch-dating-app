@@ -4,7 +4,6 @@ import 'package:catch_host_app/people/people_desktop_body.dart';
 import 'package:catch_host_app/people/people_state.dart';
 import 'package:catch_host_app/people/person_body.dart';
 import 'package:catch_host_app/people/person_state.dart';
-import 'package:catch_host_app/people/widgets/people_tab_bar.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -13,14 +12,12 @@ import '../../support/hosts/people/people_fixtures.dart';
 import 'people_test_pump.dart';
 
 class _Calls {
-  final views = <HostPeopleView>[];
   final filters = <HostPeopleFilter>[];
   final groups = <HostPeopleGroup>[];
   final people = <HostAudienceContact>[];
   final searches = <String>[];
   int more = 0;
   int retry = 0;
-  int compose = 0;
   int message = 0;
   int tag = 0;
 }
@@ -31,7 +28,6 @@ Future<_Calls> _pumpPhone(WidgetTester tester, HostPeopleState state) async {
     tester,
     HostPeopleBody(
       state: state,
-      onView: calls.views.add,
       onFilter: calls.filters.add,
       onOpenGroup: calls.groups.add,
       onOpenPerson: calls.people.add,
@@ -43,13 +39,16 @@ Future<_Calls> _pumpPhone(WidgetTester tester, HostPeopleState state) async {
 }
 
 void main() {
-  testWidgets('the phone list shows the views, the Show rail, the kicker '
-      'and the rows with their badges', (tester) async {
+  testWidgets('the phone list shows the Show rail, the kicker and the rows '
+      'with their badges, and no view switcher of its own', (tester) async {
     final calls = await _pumpPhone(tester, peopleState());
 
-    expect(find.text('People'), findsWidgets);
-    expect(find.text('Messages'), findsOneWidget);
-    expect(find.text('Forms'), findsOneWidget);
+    // The People screen's header owns the views.
+    expect(
+      find.byWidgetPredicate((widget) => widget is CatchPageTabBar),
+      findsNothing,
+    );
+    expect(find.text('Messages'), findsNothing);
     expect(find.text('Show'), findsNothing);
     for (final label in ['Everyone', 'Regulars', 'New', 'Drifting']) {
       expect(find.text(label), findsWidgets);
@@ -68,14 +67,12 @@ void main() {
     await tester.ensureVisible(trivia);
     await tester.tap(trivia);
     await tester.tap(find.text('Rhea Kapoor'));
-    await tester.tap(find.text('Messages'));
     await tester.ensureVisible(find.text('Show more'));
     await tester.tap(find.text('Show more'));
 
     expect(calls.filters, [HostPeopleFilter.drifting]);
     expect(calls.groups.single.audienceId, 'trivia');
     expect(calls.people.single.contactId, 'rk');
-    expect(calls.views, [HostPeopleView.messages]);
     expect(calls.more, 1);
   });
 
@@ -116,10 +113,8 @@ void main() {
         state: peopleState(),
         person: personState(),
         selectedContactId: 'rk',
-        onView: calls.views.add,
         onSearch: calls.searches.add,
         onSelectPerson: calls.people.add,
-        onCompose: () => calls.compose++,
         onMessagePerson: () => calls.message++,
         onAddTag: () => calls.tag++,
         onLoadMore: () => calls.more++,
@@ -129,7 +124,8 @@ void main() {
       size: peopleDesktop,
     );
 
-    expect(find.byType(CatchPaneHeader), findsNWidgets(2));
+    // The list pane has no header of its own: the screen's carries People.
+    expect(find.byType(CatchPaneHeader), findsOneWidget);
     expect(find.text('Everyone, most recent first'), findsOneWidget);
     expect(find.text('Search 1,284 people'), findsOneWidget);
     expect(find.text('Rhea Kapoor'), findsWidgets);

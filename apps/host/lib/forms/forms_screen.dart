@@ -1,192 +1,100 @@
 import 'dart:async';
 
-import 'package:catch_dating_app/contexts/account/data/auth_repository.dart';
 import 'package:catch_dating_app/contexts/forms/data/read_models/host_form_new_response_count.dart';
 import 'package:catch_dating_app/contexts/forms/domain/forms/host_form_configuration.dart';
 import 'package:catch_dating_app/contexts/forms/domain/forms/host_form_summary.dart';
-import 'package:catch_dating_app/contexts/organizers/data/organizers_repository.dart';
 import 'package:catch_dating_app/contexts/organizers/domain/organizer.dart';
 import 'package:catch_host_app/forms/forms_body.dart';
 import 'package:catch_host_app/forms/forms_state.dart';
 import 'package:catch_host_app/forms/host_forms_controller.dart';
-import 'package:catch_host_app/organizer/selection/host_organizer_selection_controller.dart';
-import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/routing/route_contract.dart';
-import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-/// People › Forms: the selected organizer's forms, newest first.
+/// The People tab's Forms view: the organizer's forms, newest first.
 ///
-/// It resolves the signed-in manager and the selected organizer, reads the
-/// forms directory once per account (a new account never sees the last
-/// one's rows) and turns the body's callbacks into navigation.
-class HostFormsScreen extends ConsumerStatefulWidget {
-  const HostFormsScreen({super.key, this.initialOrganizerId});
+/// The People screen resolves the signed-in manager and the organizer and
+/// draws this view under its header and switcher. It reads the forms
+/// directory once per account (a new account never sees the last one's
+/// rows) and turns the body's callbacks into navigation.
+class HostFormsDirectoryBody extends ConsumerStatefulWidget {
+  const HostFormsDirectoryBody({
+    super.key,
+    required this.uid,
+    required this.organizer,
+  });
 
-  final String? initialOrganizerId;
+  final String uid;
+  final Organizer organizer;
 
   @override
-  ConsumerState<HostFormsScreen> createState() => _HostFormsScreenState();
+  ConsumerState<HostFormsDirectoryBody> createState() =>
+      _HostFormsDirectoryBodyState();
 }
 
-class _HostFormsScreenState extends ConsumerState<HostFormsScreen> {
+class _HostFormsDirectoryBodyState
+    extends ConsumerState<HostFormsDirectoryBody> {
   @override
   Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final uidValue = catchAsyncStateFromAsyncValue(ref.watch(uidProvider));
-    final uid = uidValue.value;
-    final organizersValue = _organizers(uid);
-    final organizers = organizersValue.value;
-    final selectedId = uid == null
-        ? null
-        : ref.watch(hostOrganizerSelectionProvider(uid));
-    final organizer = organizers == null
-        ? null
-        : resolveSelectedHostOrganizer(
-            organizers,
-            selectedOrganizerId: selectedId,
-            preferredOrganizerId: selectedId == null
-                ? widget.initialOrganizerId
-                : null,
-          );
-
-    final Widget body;
-    if (uidValue.hasError && uid == null) {
-      body = CatchLocalizedErrorState(
-        uidValue.error!,
-        context: AppErrorContext.auth,
-        onRetry: () => ref.invalidate(uidProvider),
+    final uid = widget.uid;
+    final organizer = widget.organizer;
+    final request = HostFormListRequest(
+      organizerId: organizer.id,
+      accountUid: uid,
+      statuses: HostFormLifecycleStatus.values.toSet(),
+    );
+    final scope = (uid: uid, accountGeneration: 0, request: request);
+    final directory = _directory(scope);
+    final value = directory.value;
+    if (directory.hasError && value == null) {
+      return CatchLocalizedErrorState(
+        directory.error!,
+        context: AppErrorContext.forms,
+        onRetry: () {
+          ref
+              .read(hostFormsDirectoryControllerProvider(request).notifier)
+              .retry();
+          ref.invalidate(hostFormsAccountDirectoryProvider(scope));
+        },
       );
-    } else if (uid == null && !uidValue.isLoading) {
-      body = CatchErrorState(
-        title: l10n.hostsHostAuthRequiredScreenTitleSignInRequired,
-        message: l10n.hostsHostAuthRequiredScreenMessageSignInToManage,
-        retryLabel: l10n.hostsHostAuthRequiredScreenVisiblecopySignIn,
-        onRetry: () => context.go(Routes.authScreen.path),
-      );
-    } else if (organizersValue.hasError && organizers == null) {
-      body = CatchLocalizedErrorState(
-        organizersValue.error!,
-        context: AppErrorContext.organizer,
-        onRetry: () => hostOperableOrganizerReads(uid!).forEach(ref.invalidate),
-      );
-    } else if (organizers == null) {
-      body = HostFormsBody(
-        state: const HostFormsState.loading(),
-        onView: (view) => _openView(context, view, null),
-        onOpenForm: (form) => _openForm(context, form),
-        onCreate: () {},
-        onLoadMore: () {},
-      );
-    } else if (organizer == null) {
-      body = CatchPageBody(
-        child: CatchEmptyState(
-          icon: CatchIcons.people,
-          title: l10n.hostsHostEventsScaffoldTitleCreateYourFirstOrganizer,
-          message: l10n.hostsHostEventsScaffoldBodyCreateAOrganizerTo,
-          actions: [
-            CatchButton(
-              label: l10n.hostsHostEventsScaffoldLabelCreateOrganizer,
-              leading: CatchIcon(CatchIcons.add),
-              onPressed: () =>
-                  context.pushNamed(Routes.hostCreateOrganizerScreen.name),
-            ),
-          ],
-        ),
-      );
-    } else {
-      final request = HostFormListRequest(
-        organizerId: organizer.id,
-        accountUid: uid,
-        statuses: HostFormLifecycleStatus.values.toSet(),
-      );
-      final scope = (uid: uid!, accountGeneration: 0, request: request);
-      final directory = _directory(scope);
-      final value = directory.value;
-      if (directory.hasError && value == null) {
-        body = CatchLocalizedErrorState(
-          directory.error!,
-          context: AppErrorContext.forms,
-          onRetry: () {
-            ref
-                .read(
-                  hostFormsDirectoryControllerProvider(scope.request).notifier,
-                )
-                .retry();
-            ref.invalidate(hostFormsAccountDirectoryProvider(scope));
-          },
-        );
-      } else {
-        body = HostFormsBody(
-          state: value == null
-              ? const HostFormsState.loading()
-              : HostFormsState(
-                  status: HostFormsStatus.content,
-                  forms: value.forms,
-                  newResponseCounts: {
-                    for (final form in value.forms)
-                      if (catchAsyncStateFromAsyncValue(
-                            ref.watch(
-                              hostFormNewResponseCountProvider(
-                                organizerId: organizer.id,
-                                formId: form.formId,
-                              ),
-                            ),
-                          ).value
-                          case final int count)
-                        form.formId: count,
-                  },
-                  canLoadMore: value.canLoadMore,
-                  loadingMore: value.loadingMore,
-                  loadMoreError: value.loadMoreError,
-                ),
-          onView: (view) => _openView(context, view, organizer),
-          onOpenForm: (form) => _openForm(context, form),
-          onCreate: () => _openNewForm(context, organizer),
-          onLoadMore: () => unawaited(
-            ref
-                .read(hostFormsDirectoryControllerProvider(request).notifier)
-                .loadMore(),
-          ),
-        );
-      }
     }
-
-    return CatchRoot(
-      child: CatchScreen(
-        key: const ValueKey<String>('host-forms-scroll-view'),
-        topBar: CatchTopBar(
-          variant: CatchTopBarVariant.tabHome,
-          kicker: organizer?.name,
-          title: l10n.hostFormsPeopleTitle,
-          actions: [
-            CatchButton(
-              key: const ValueKey<String>('host-forms-create'),
-              label: l10n.hostFormsNewFormShort,
-              leading: CatchIcon(CatchIcons.add),
-              size: CatchButtonSize.md,
-              onPressed: organizer == null
-                  ? null
-                  : () => _openNewForm(context, organizer),
+    return HostFormsBody(
+      state: value == null
+          ? const HostFormsState.loading()
+          : HostFormsState(
+              status: HostFormsStatus.content,
+              forms: value.forms,
+              newResponseCounts: {
+                for (final form in value.forms)
+                  if (catchAsyncStateFromAsyncValue(
+                        ref.watch(
+                          hostFormNewResponseCountProvider(
+                            organizerId: organizer.id,
+                            formId: form.formId,
+                          ),
+                        ),
+                      ).value
+                      case final int count)
+                    form.formId: count,
+              },
+              canLoadMore: value.canLoadMore,
+              loadingMore: value.loadingMore,
+              loadMoreError: value.loadMoreError,
             ),
-          ],
-        ),
-        body: body,
+      onOpenForm: (form) => _openForm(context, form),
+      onCreate: () => openHostNewForm(context, organizer.id),
+      onLoadMore: () => unawaited(
+        ref
+            .read(hostFormsDirectoryControllerProvider(request).notifier)
+            .loadMore(),
       ),
     );
   }
-
-  CatchAsyncState<List<Organizer>> _organizers(String? uid) => uid == null
-      ? const CatchAsyncState<List<Organizer>>.loading()
-      : catchAsyncStateFromAsyncValue(
-          ref.watch(hostOperableOrganizersProvider(uid)),
-        );
 
   /// The forms directory once the account gate has refreshed it for this
   /// manager; the directory controller then owns paging.
@@ -203,30 +111,6 @@ class _HostFormsScreenState extends ConsumerState<HostFormsScreen> {
         : gate;
   }
 
-  void _openView(
-    BuildContext context,
-    HostPeopleView view,
-    Organizer? organizer,
-  ) {
-    switch (view) {
-      case HostPeopleView.people:
-        context.goNamed(
-          Routes.hostAudienceScreen.name,
-          queryParameters: {'view': 'people', 'organizerId': ?organizer?.id},
-        );
-      case HostPeopleView.messages:
-        context.goNamed(Routes.hostInboxScreen.name, extra: organizer);
-      case HostPeopleView.forms:
-        return;
-    }
-  }
-
-  void _openNewForm(BuildContext context, Organizer organizer) =>
-      context.pushNamed(
-        Routes.hostFormTemplatesScreen.name,
-        queryParameters: {'organizerId': organizer.id},
-      );
-
   void _openForm(BuildContext context, HostFormSummary form) =>
       context.pushNamed(
         Routes.hostFormBuilderScreen.name,
@@ -234,3 +118,10 @@ class _HostFormsScreenState extends ConsumerState<HostFormsScreen> {
         queryParameters: {'organizerId': form.organizerId},
       );
 }
+
+/// Starts a new form from the templates.
+void openHostNewForm(BuildContext context, String organizerId) =>
+    context.pushNamed(
+      Routes.hostFormTemplatesScreen.name,
+      queryParameters: {'organizerId': organizerId},
+    );
