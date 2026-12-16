@@ -3,7 +3,7 @@ import 'package:catch_dating_app/contexts/programmes/data/program_read_snapshots
 import 'package:catch_dating_app/contexts/programmes/data/program_room_views_repository.dart';
 import 'package:catch_dating_app/contexts/programmes/data/program_work_repository.dart';
 import 'package:catch_dating_app/contexts/programmes/domain/program_models.dart';
-import 'package:catch_dating_app/programs/presentation/program_hotel_rooms_screen.dart';
+import 'package:catch_host_app/programmes/programs/presentation/program_hotel_rooms_screen.dart';
 import 'package:catch_l10n/generated/app_localizations.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/programmes/program_operations_fixture.dart';

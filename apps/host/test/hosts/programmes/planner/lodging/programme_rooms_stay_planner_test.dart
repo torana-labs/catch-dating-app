@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/hosts/programmes/planner/programme_rooms_body.dart';
+import 'package:catch_host_app/programmes/planner/programme_rooms_body.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 

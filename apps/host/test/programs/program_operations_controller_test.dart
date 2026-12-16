@@ -4,7 +4,7 @@ import 'package:catch_dating_app/contexts/account/data/auth_repository.dart';
 import 'package:catch_dating_app/contexts/programmes/data/program_operations_outbox.dart';
 import 'package:catch_dating_app/contexts/programmes/domain/program_models.dart';
 import 'package:catch_dating_app/contexts/programmes/domain/program_operation_projection.dart';
-import 'package:catch_dating_app/programs/presentation/program_operations_controller.dart';
+import 'package:catch_host_app/programmes/programs/presentation/program_operations_controller.dart';
 import 'package:catch_platform/device/connectivity_service.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/persistence/command_journal_storage.dart';

@@ -12,8 +12,8 @@ import 'package:catch_dating_app/contexts/bookings/data/host_attendance_outbox.d
 import 'package:catch_dating_app/contexts/bookings/domain/event_attendee.dart';
 import 'package:catch_dating_app/contexts/bookings/domain/event_participation.dart';
 import 'package:catch_dating_app/contexts/events/data/event_repository.dart';
-import 'package:catch_dating_app/hosts/door/door_screen.dart';
-import 'package:catch_dating_app/hosts/door/door_state.dart';
+import 'package:catch_host_app/door/door_screen.dart';
+import 'package:catch_host_app/door/door_state.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_platform/device/connectivity_service.dart';
 import 'package:catch_test_support/design_fixtures/host_operations_fixtures.dart';

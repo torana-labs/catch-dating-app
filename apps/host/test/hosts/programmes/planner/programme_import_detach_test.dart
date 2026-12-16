@@ -5,10 +5,10 @@ import 'package:catch_dating_app/contexts/audience/data/host_roster_file_service
 import 'package:catch_dating_app/contexts/programmes/data/program_access_repository.dart';
 import 'package:catch_dating_app/contexts/programmes/domain/program_access_view.dart';
 import 'package:catch_dating_app/contexts/programmes/domain/program_models.dart';
-import 'package:catch_dating_app/hosts/programmes/planner/programme_controller.dart';
-import 'package:catch_dating_app/hosts/programmes/planner/programme_import_detach_controller.dart';
-import 'package:catch_dating_app/hosts/programmes/planner/programme_import_screen.dart';
-import 'package:catch_dating_app/hosts/programmes/planner/programme_state.dart';
+import 'package:catch_host_app/programmes/planner/programme_controller.dart';
+import 'package:catch_host_app/programmes/planner/programme_import_detach_controller.dart';
+import 'package:catch_host_app/programmes/planner/programme_import_screen.dart';
+import 'package:catch_host_app/programmes/planner/programme_state.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_controller.dart';

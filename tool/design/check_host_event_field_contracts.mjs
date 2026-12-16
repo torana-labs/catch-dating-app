@@ -9,7 +9,7 @@ const activityChoicePattern =
   /\bCatchField\s*<\s*(ActivityKind|PaceLevel|EventInteractionModel)\s*>\s*\.choices\s*\(/gu;
 const accordionPattern = /\bCatchAccordionController\s*\(/gu;
 const eventDisclosurePaths = [
-  "lib/hosts/presentation/event_management/",
+  "apps/host/lib/presentation/event_management/",
   "lib/hosts/create/",
 ];
 

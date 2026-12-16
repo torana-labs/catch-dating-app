@@ -14,7 +14,7 @@ Own the organizer as an operating entity: profile and media, publication readine
 Current implementation roots:
 
 - `lib/hosts/organizer`
-- `lib/hosts/presentation/payments`
+- `apps/host/lib/presentation/payments`
 - `lib/hosts/insights`
 
 ## This feature owns

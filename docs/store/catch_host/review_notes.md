@@ -75,7 +75,7 @@ the web, through the invoice link Catch emails to the owner. The push for a
 new bill says only "Catch bill issued" with the period and opens Payments. The
 dormant Route payout (KYC) card is hidden in the app. Source:
 `lib/hosts/organizer/payments_body.dart`,
-`lib/hosts/presentation/payments/host_organizer_bills_section.dart` and
+`apps/host/lib/presentation/payments/host_organizer_bills_section.dart` and
 `apps/host/test/hosts/organizer/payments_body_test.dart`.
 
 **Sales (Dec 2026).** Organizer → Payments → Sales shows the organizer's own

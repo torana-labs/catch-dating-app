@@ -487,15 +487,15 @@ Shell:  lib/routing/shell/host_app_shell.dart, lib/routing/shell/adaptive_tab_sc
         apps/host/lib/routing/host_route_extras.dart, apps/host/lib/host_platform_app.dart, lib/pages/frame/app.dart,
         lib/contexts/profiles/data/profile_location_initializer.dart
 Today:  lib/hosts/today/**
-Create: lib/hosts/presentation/event_management/**
-Door:   lib/hosts/presentation/host_operational_roster*, host_roster*, host_event_manage*,
+Create: apps/host/lib/presentation/event_management/**
+Door:   apps/host/lib/presentation/host_operational_roster*, host_roster*, host_event_manage*,
         host_event_operator_screen.dart, widgets/host_operational_roster*, widgets/host_roster*,
         widgets/host_event_roster*, widgets/host_event_manage*, widgets/host_event_participants*,
         widgets/host_event_check_in_qr_section.dart
 Live:   lib/event_success/presentation/event_success_host_*, host_live/, host_report/,
         host_components/, event_assistance_*, event_attendance_*
-Report: lib/hosts/presentation/widgets/host_event_reviews_panel.dart, host_report/
-Insights: lib/hosts/presentation/host_operations/**, lib/hosts/presentation/host_operations_screen*
+Report: apps/host/lib/presentation/widgets/host_event_reviews_panel.dart, host_report/
+Insights: apps/host/lib/presentation/host_operations/**, apps/host/lib/presentation/host_operations_screen*
 ```
 
 ```bash

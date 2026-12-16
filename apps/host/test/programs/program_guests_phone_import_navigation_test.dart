@@ -10,7 +10,7 @@ import 'package:catch_dating_app/hosts/audience/phone_import/presentation/phone_
 import 'package:catch_dating_app/hosts/audience/phone_import/presentation/phone_import_route_controller.dart';
 import 'package:catch_dating_app/hosts/audience/phone_import/presentation/phone_import_route_state.dart';
 import 'package:catch_dating_app/hosts/audience/phone_import/presentation/phone_import_screen.dart';
-import 'package:catch_dating_app/hosts/programmes/planner/programme_guests_screen.dart';
+import 'package:catch_host_app/programmes/planner/programme_guests_screen.dart';
 import 'package:catch_l10n/generated/app_localizations.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/routing/route_contract.dart';

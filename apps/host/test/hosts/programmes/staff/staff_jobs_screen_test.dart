@@ -1,9 +1,9 @@
 import 'package:catch_dating_app/contexts/programmes/data/program_work_repository.dart';
 import 'package:catch_dating_app/contexts/programmes/domain/program_models.dart';
-import 'package:catch_dating_app/hosts/programmes/planner/inbox/programme_inbox_screen.dart';
-import 'package:catch_dating_app/hosts/programmes/planner/programme_routes.dart';
-import 'package:catch_dating_app/hosts/programmes/staff/staff_jobs_screen.dart';
-import 'package:catch_dating_app/hosts/programmes/staff/staff_jobs_state.dart';
+import 'package:catch_host_app/programmes/planner/inbox/programme_inbox_screen.dart';
+import 'package:catch_host_app/programmes/planner/programme_routes.dart';
+import 'package:catch_host_app/programmes/staff/staff_jobs_screen.dart';
+import 'package:catch_host_app/programmes/staff/staff_jobs_state.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_platform/theme/app_theme.dart';

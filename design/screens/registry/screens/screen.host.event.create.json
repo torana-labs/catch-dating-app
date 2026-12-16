@@ -58,7 +58,7 @@
         "symbol": "CreateEventPolicyState"
       },
       {
-        "file": "lib/hosts/presentation/event_management/create/create_event_controller.dart",
+        "file": "apps/host/lib/presentation/event_management/create/create_event_controller.dart",
         "symbol": "CreateEventController"
       },
       {
@@ -72,7 +72,7 @@
     ],
     "mutationOwners": [
       {
-        "file": "lib/hosts/presentation/event_management/create/create_event_controller.dart",
+        "file": "apps/host/lib/presentation/event_management/create/create_event_controller.dart",
         "symbol": "CreateEventController"
       },
       {

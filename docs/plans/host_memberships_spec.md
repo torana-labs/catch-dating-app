@@ -115,10 +115,10 @@ These are deferred to phase 2 or later:
 | Community membership | `functions/src/memberships/communityMembershipAuthority.ts`, `organizerCommunityMemberships` | A host-approved, unpaid admission entitlement behind `admission.format: "membersOnly"`. It is **not** the paid membership; see [D-1](#decisions). |
 | Organizer entitlements | `functions/src/entitlements/*`, `organizerEntitlements` | SKUs that Catch sells to hosts. Unrelated. |
 | CRM projection | `functions/src/organizers/organizerAudienceModel.ts` (`organizerContactTraits`), `organizerAudienceProjection.ts`, `organizerContactFilters.ts`, `functions/src/hostReadModels/*` | Traits and segment ids are rebuilt on server triggers. `projectOrganizerCommunicationPreference` is the uid-to-contact projection pattern that memberships copy. |
-| CRM client | `lib/contexts/audience/domain/crm/host_audience_query.dart` (`HostAudienceSegment`), `lib/hosts/presentation/customers/*`, `lib/contexts/audience/data/read_models/host_contact_summary_reads.dart` | Segment chips and the exhaustive enum switches gain the four membership segments. |
-| Attendee and check-in rows | `lib/hosts/presentation/widgets/host_operational_roster_section.dart`, `host_operational_roster_support.dart`, `functions/src/organizers/eventRosterInsights.ts`, `lib/contexts/audience/domain/crm/host_event_roster_insights.dart` | The roster insight signals gain `member`, which renders as a badge on the operator (check-in) and manage rosters. |
+| CRM client | `lib/contexts/audience/domain/crm/host_audience_query.dart` (`HostAudienceSegment`), `apps/host/lib/presentation/customers/*`, `lib/contexts/audience/data/read_models/host_contact_summary_reads.dart` | Segment chips and the exhaustive enum switches gain the four membership segments. |
+| Attendee and check-in rows | `apps/host/lib/presentation/widgets/host_operational_roster_section.dart`, `host_operational_roster_support.dart`, `functions/src/organizers/eventRosterInsights.ts`, `lib/contexts/audience/domain/crm/host_event_roster_insights.dart` | The roster insight signals gain `member`, which renders as a badge on the operator (check-in) and manage rosters. |
 | Event dock | `lib/pages/event/widgets/event_detail_dock.dart`, `event_detail_screen_state.dart`, `event_booking_controller.dart` | The upsell and the member-price note render here, from viewer state. |
-| Host event editor | `lib/hosts/presentation/edit_hosted_event_screen.dart`, `hosted_event_policy_section.dart` | Gains a membership-rules section, saved by its own callable (not `mutateEvent`). |
+| Host event editor | `apps/host/lib/presentation/edit_hosted_event_screen.dart`, `hosted_event_policy_section.dart` | Gains a membership-rules section, saved by its own callable (not `mutateEvent`). |
 | Badge primitive | `packages/catch_ui/lib/src/components/catch_badge.dart` (`CatchBadge`), `catch_field_layout.dart` (`CatchRowBadge`) | Reused. No new primitive. |
 | Profiles | `lib/user_profile/presentation/profile_screen.dart`, `lib/contexts/profiles/domain/public_profile.dart` | The own-profile screen gets a memberships entry and badges. The public profile is unchanged. |
 
@@ -694,7 +694,7 @@ Segments never use dating-private data. They follow the guardrails in
   Payment history, shows one badge per current membership ("Member · Sunday
   Runners") and opens My memberships ([D-17](#decisions)).
 
-### 9.2 Host (`apps/host`, `lib/hosts/presentation/memberships/**`)
+### 9.2 Host (`apps/host`, `apps/host/lib/presentation/memberships/**`)
 
 - **Memberships** (Organizer settings, then Memberships):
   - program status, payment account readiness (the host's Razorpay connection
@@ -927,7 +927,7 @@ review.
   are follows, and `organizerEntitlements` are SKUs Catch sells to hosts. The
   paid feature therefore uses the distinct prefix `hostMembership*` and the code
   roots `functions/src/hostMemberships/`, `lib/host_memberships/` and
-  `lib/hosts/presentation/memberships/`. The existing `admission.format:
+  `apps/host/lib/presentation/memberships/`. The existing `admission.format:
   "membersOnly"` keeps meaning community membership. The paid members-only flag
   lives in `eventMembershipRules.membersOnly`.
 - **D-2 Branch.** This cloud session is pinned to the branch

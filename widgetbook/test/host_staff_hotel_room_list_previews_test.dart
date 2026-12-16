@@ -1,5 +1,5 @@
-import 'package:catch_dating_app/hosts/programmes/staff/staff_hotel_room_list_body.dart';
-import 'package:catch_dating_app/hosts/programmes/staff/staff_hotel_room_list_screen.dart';
+import 'package:catch_host_app/programmes/staff/staff_hotel_room_list_body.dart';
+import 'package:catch_host_app/programmes/staff/staff_hotel_room_list_screen.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:flutter/material.dart';

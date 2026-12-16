@@ -5,7 +5,7 @@
 /// `lib/hosts/` is exported — only the entry points intended for cross-feature
 /// consumption.
 ///
-/// Feature-internal widgets used only inside `lib/hosts/presentation/` are not
+/// Feature-internal widgets used only inside `apps/host/lib/presentation/` are not
 /// exported here; import them by their direct path.
 library;
 
@@ -34,5 +34,4 @@ export 'organizer/host_profile_controller.dart'; // public-api: command seam for
 export 'organizer/selection/host_organizer_selection_controller.dart'; // public-api: Host-shell organizer identity state seam
 export 'organizer/selection/host_organizer_switcher_sheet.dart'; // public-api: shared Host-shell identity component
 export 'organizer/team/host_team_management_controller.dart'; // public-api: command seam for route-owned actions
-export 'presentation/event_management/create/create_event_controller.dart'; // public-api: command seam for route-owned actions
 export 'today/host_today_screen.dart'; // public-api: route entry point exposed to app routing
