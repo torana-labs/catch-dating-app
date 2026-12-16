@@ -22112,8 +22112,7 @@
             "naming": {
               "useCase": "View",
               "comparedWith": [
-                "catch.screen",
-                "catch.tab_rail"
+                "catch.screen"
               ],
               "reason": "CatchScreen frames one body. This member frames several peer views of one place under one header: it owns the switcher, which view is shown, each view's header actions, dock and scroll position, so a view switch never pushes a page or resets the header."
             }

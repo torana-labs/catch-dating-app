@@ -162,7 +162,7 @@
           "text": "Routes.hostOrganizerScreen =>"
         },
         {
-          "text": "HostAudienceView.responses => HostNavigationWorkspace("
+          "text": "HostAudienceView.responses &&"
         },
         {
           "text": "HostDirectoryWorkspace<"
