@@ -3617,7 +3617,7 @@ Layout only, deleted with the screen:
 
 - `body` OrganizerBellButton retains toggle and pending semantics over icon chrome
 
-**`test/organizers/organizer_detail_read_only_preview_test.dart`** — behaviour · subject `lib/pages/organizer/widgets/organizer_detail_body.dart`, `lib/pages/organizer/organizer_detail_view_model.dart` · decided by rules, 1 by hand
+**`organizer_detail_read_only_preview_test.dart`** (retired with the preview; the Host page editor's Preview opens the shared organiser page) — behaviour · subject `lib/pages/organizer/widgets/organizer_detail_body.dart`, `lib/pages/organizer/organizer_detail_view_model.dart` · decided by rules, 1 by hand
 
 - `parts` loading preview uses the consumer initial-club fallback
 - `parts` failed preview exposes the consumer retry error state
@@ -3832,7 +3832,7 @@ Layout only, deleted with the screen:
 - `action` the state owner rejects an applied receipt with wrong {wrong}
 - `action` retry is actionable as soon as its uncertain state is visible
 
-**`test/event_success/event_sms_preference_controller_test.dart`** — behaviour · subject `lib/event_success/presentation/event_sms_preference_controller.dart` · decided by rules
+**`event_sms_preference_controller_test.dart`** (retired with the controller; the Event messages sheet's sender controller owns SMS) — behaviour · subject `event_sms_preference_controller.dart` · decided by rules
 
 - `action` loading, read errors, refresh and sign-out expose no old review
 - `action` repeated taps share one request and no preference changes optimistically

@@ -2596,9 +2596,8 @@ Waitlist marketing preferences do not authorize event-service texts. Provider in
 and retention cleanup remain integration work; no sender has been activated by
 these controls.
 
-The standalone `EventSmsPreferenceController` remains a compatibility adapter
-with explicit sender scope and the original default-sender wire behavior.
-The Consumer Event messages sheet uses `EventSenderPreferenceController` for all
+The standalone SMS preference controller is retired: no screen used it. The
+Consumer Event messages sheet uses `EventSenderPreferenceController` for all
 three channels. Its SDK-free model validates the closed response, selected
 sender, consent version, masked number and consistent preference/expiry state.
 Applied results must match the submitted decision and next revision; replays

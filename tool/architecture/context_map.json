@@ -36,38 +36,21 @@
 
     {"path": "lib/auth/", "context": "account"},
 
-
-
     {"path": "lib/public_profile/", "context": "profiles"},
 
     {"path": "lib/user_profile/", "context": "profiles"},
 
     {"path": "lib/safety/", "context": "safety"},
 
-    {"path": "lib/organizers/", "context": "organizers"},
-
     {"path": "lib/event_policies/", "context": "events"},
 
     {"path": "lib/events/", "context": "events"},
 
-
-
-    {"path": "lib/host_memberships/", "context": "payments"},
-
-
     {"path": "lib/explore/", "context": "discovery"},
-
-
-    {"path": "lib/swipes/", "context": "connections"},
-
-    {"path": "lib/chats/", "context": "messaging"},
-
-    {"path": "lib/notifications/", "context": "messaging"},
 
     {"path": "lib/event_rehearsal/", "context": "live"},
 
     {"path": "lib/event_success/", "context": "live"},
-
 
     {"path": "lib/user_analytics/", "context": "insights"}
   ]

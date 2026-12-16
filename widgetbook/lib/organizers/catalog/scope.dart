@@ -6,7 +6,6 @@ import 'package:catch_dating_app/contexts/organizers/domain/organizer_follow.dar
 import 'package:catch_dating_app/contexts/profiles/data/user_profile_repository.dart';
 import 'package:catch_dating_app/contexts/profiles/domain/user_profile.dart';
 import 'package:catch_dating_app/contexts/reviews/domain/review.dart';
-import 'package:catch_dating_app/organizers/presentation/detail/organizer_detail_read_only_preview.dart';
 import 'package:catch_dating_app/pages/organizer/organizer_detail_screen.dart';
 import 'package:catch_dating_app/pages/organizer/organizer_detail_screen_state.dart';
 import 'package:catch_dating_app/pages/organizer/organizer_detail_view_model.dart';
@@ -128,39 +127,31 @@ class WidgetbookOrganizerOrganizerComposedPreview extends StatelessWidget {
   }
 }
 
-class WidgetbookOrganizerOrganizerReadOnlyPreview extends StatelessWidget {
-  const WidgetbookOrganizerOrganizerReadOnlyPreview({super.key});
+/// The shared organiser sliver body as the owner's read-only preview draws
+/// it: the public-preview state, with taps ignored.
+class WidgetbookOrganizerSliverBodyPreview extends StatelessWidget {
+  const WidgetbookOrganizerSliverBodyPreview({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return WidgetbookFixtureScope(
-      overrides: [
-        organizerDetailViewModelProvider(
-          widgetbookOrganizerOrganizer.id,
-        ).overrideWithValue(
-          AsyncData<OrganizerDetailViewModel?>(
-            OrganizerDetailViewModel(
-              organizer: widgetbookOrganizerOrganizer,
-              isHost: true,
-              isMember: true,
-              upcomingEvents: widgetbookOrganizerEvents,
-              reviews: widgetbookOrganizerReviews,
-              userProfile: widgetbookOrganizerViewer,
-              uid: widgetbookOrganizerViewerUid,
-              isAuthenticated: true,
+    return Scaffold(
+      body: CustomScrollView(
+        slivers: [
+          SliverIgnorePointer(
+            sliver: OrganizerDetailSliverBody(
+              state: OrganizerDetailBodyState.publicPreview(
+                organizer: widgetbookOrganizerOrganizer,
+                upcomingEvents: widgetbookOrganizerEvents,
+                reviews: widgetbookOrganizerReviews,
+                userProfile: widgetbookOrganizerViewer,
+                uid: widgetbookOrganizerViewerUid,
+                isAuthenticated: true,
+              ),
+              presentationMode:
+                  OrganizerDetailPresentationMode.embeddedReadOnlyPreview,
             ),
           ),
-        ),
-      ],
-      child: Scaffold(
-        body: CustomScrollView(
-          slivers: [
-            OrganizerDetailReadOnlyPreview(
-              initialOrganizer: widgetbookOrganizerOrganizer,
-              currentUid: widgetbookOrganizerViewer.uid,
-            ),
-          ],
-        ),
+        ],
       ),
     );
   }

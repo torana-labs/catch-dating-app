@@ -1,4 +1,3 @@
-import 'package:catch_dating_app/organizers/presentation/detail/organizer_detail_read_only_preview.dart';
 import 'package:catch_dating_app/pages/organizer/widgets/organizer_detail_body.dart';
 import 'package:flutter/material.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
@@ -59,29 +58,21 @@ Widget organizerDetailBodyComposition(BuildContext context) {
 }
 
 @widgetbook.UseCase(
-  name: 'Embedded read-only preview',
-  type: OrganizerDetailReadOnlyPreview,
+  name: 'Shared sliver composition',
+  type: OrganizerDetailSliverBody,
   path: '[Club Detail]/Sections',
 )
-Widget organizerDetailReadOnlyPreviewComposition(BuildContext context) {
+Widget organizerDetailSliverBodyComposition(BuildContext context) {
   return const WidgetbookScrollCatalogFrame(
-    title: 'OrganizerDetailReadOnlyPreview',
-    catalogId: 'screen.club.detail.sections.read_only_preview',
+    title: 'OrganizerDetailSliverBody',
+    catalogId: 'screen.club.detail.sections.sliver_body',
     children: [
       WidgetbookPageStateCard(
-        label: 'consumer composition / interactions disabled',
+        label: 'owner read-only preview / interactions disabled',
         child: WidgetbookOrganizerDeviceFrame(
-          child: WidgetbookOrganizerOrganizerReadOnlyPreview(),
+          child: WidgetbookOrganizerSliverBodyPreview(),
         ),
       ),
     ],
   );
 }
-
-@widgetbook.UseCase(
-  name: 'Shared sliver composition',
-  type: OrganizerDetailSliverBody,
-  path: '[Club Detail]/Sections',
-)
-Widget organizerDetailSliverBodyComposition(BuildContext context) =>
-    organizerDetailReadOnlyPreviewComposition(context);
