@@ -24,15 +24,25 @@ import 'package:go_router/go_router.dart';
 /// The Host app's Events tab: every coming event, the drafts still being
 /// set up and the events that are over, for the selected organizer.
 ///
-/// It resolves who is signed in and which organizer is selected, keeps the
-/// chosen list, watches [hostEventsControllerProvider] and turns the body's
-/// callbacks into navigation: an event opens its workspace, a draft opens
-/// creation where it stopped, New opens creation. Drafts and past events are
-/// read again when either returns.
+/// It is one [CatchViewScreen]: Upcoming, Drafts and Past switch in place
+/// under one header, and the view lives in the link (`?view=`). It resolves
+/// who is signed in and which organizer is selected, watches
+/// [hostEventsControllerProvider] and turns the body's callbacks into
+/// navigation: an event opens its workspace, a draft opens creation where it
+/// stopped, New opens creation. Drafts and past events are read again when
+/// either returns.
 class HostEventsTabScreen extends ConsumerStatefulWidget {
-  const HostEventsTabScreen({super.key, this.initialOrganizerId, this.now});
+  const HostEventsTabScreen({
+    super.key,
+    this.initialOrganizerId,
+    this.view = HostEventsView.upcoming,
+    this.now,
+  });
 
   final String? initialOrganizerId;
+
+  /// The view the link names.
+  final HostEventsView view;
 
   /// A fixed clock for previews and tests; null reads the device clock.
   final DateTime? now;
@@ -43,8 +53,6 @@ class HostEventsTabScreen extends ConsumerStatefulWidget {
 }
 
 class _HostEventsTabScreenState extends ConsumerState<HostEventsTabScreen> {
-  HostEventsTab _tab = HostEventsTab.upcoming;
-
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -70,21 +78,24 @@ class _HostEventsTabScreenState extends ConsumerState<HostEventsTabScreen> {
                 : null,
           );
 
-    final Widget body;
+    // Until the events can be read each view shows where it stands, under
+    // the same header and switcher.
+    final Widget? pending;
+    HostEventsRequest? request;
     if (uidValue.isTerminalError && uid == null) {
-      body = CatchLocalizedErrorState(
+      pending = CatchLocalizedErrorState(
         uidValue.error!,
         context: AppErrorContext.auth,
         onRetry: () => ref.invalidate(uidProvider),
       );
     } else if (organizersValue.isTerminalError && organizers == null) {
-      body = CatchLocalizedErrorState(
+      pending = CatchLocalizedErrorState(
         organizersValue.error!,
         context: AppErrorContext.organizer,
         onRetry: () => hostOperableOrganizerReads(uid!).forEach(ref.invalidate),
       );
     } else if (organizer == null && organizers != null) {
-      body = CatchPageBody.screen(
+      pending = CatchPageBody.screen(
         child: CatchEmptyState(
           icon: CatchIcons.people,
           title: l10n.hostEventsNoOrganizerTitle,
@@ -100,44 +111,26 @@ class _HostEventsTabScreenState extends ConsumerState<HostEventsTabScreen> {
         ),
       );
     } else {
-      final request = organizer == null
+      pending = null;
+      request = organizer == null
           ? null
           : HostEventsRequest(organizerId: organizer.id, now: now);
-      body = HostEventsBody(
-        state: request == null
-            ? const HostEventsState.loading()
-            : ref.watch(hostEventsControllerProvider(request)),
-        now: now,
-        tab: _tab,
-        onTab: (tab) => setState(() => _tab = tab),
-        onOpenEvent: (event) {
-          if (organizer != null) unawaited(_openEvent(organizer, event));
-        },
-        onOpenDraft: (item) {
-          if (organizer != null) {
-            unawaited(_create(organizer, savedEventId: item.eventId));
-          }
-        },
-        onOpenProgramme: (programme) => context.pushNamed(
-          Routes.hostProgramWorkspaceScreen.name,
-          pathParameters: {'programId': programme.programId},
-        ),
-        onNewProgramme: () {
-          if (organizer == null) return;
-          context.pushNamed(
-            Routes.hostCreateProgramScreen.name,
-            pathParameters: {'organizerId': organizer.id},
-          );
-        },
-        onRetry: () {
-          if (request != null) retryHostEventsReads(ref, request);
-        },
-      );
     }
+    final state = pending != null || request == null
+        ? const HostEventsState.loading()
+        : ref.watch(hostEventsControllerProvider(request));
+    final ready = state.status == HostEventsStatus.ready;
 
     return CatchRoot(
-      child: CatchScreen(
+      child: CatchViewScreen<HostEventsView>(
         key: const ValueKey<String>('host-events-screen'),
+        label: l10n.hostEventsTabsLabel,
+        selected: widget.view,
+        onSelected: (view) => openHostEventsView(
+          context,
+          view,
+          organizerId: organizer?.id ?? widget.initialOrganizerId,
+        ),
         topBar: CatchTopBar(
           variant: CatchTopBarVariant.tabHome,
           kicker: organizer?.name,
@@ -157,8 +150,52 @@ class _HostEventsTabScreenState extends ConsumerState<HostEventsTabScreen> {
               ),
           ],
         ),
-        bodyScrolls: false,
-        body: body,
+        views: [
+          for (final view in HostEventsView.values)
+            CatchScreenView(
+              value: view,
+              label: switch (view) {
+                HostEventsView.upcoming => l10n.hostEventsTabUpcoming,
+                HostEventsView.drafts => l10n.hostEventsTabDrafts,
+                HostEventsView.past => l10n.hostEventsTabPast,
+              },
+              count: ready ? state.countFor(view) : null,
+              bodyScrolls: false,
+              body:
+                  pending ??
+                  HostEventsBody(
+                    state: state,
+                    now: now,
+                    view: view,
+                    onOpenEvent: (event) {
+                      if (organizer != null) {
+                        unawaited(_openEvent(organizer, event));
+                      }
+                    },
+                    onOpenDraft: (item) {
+                      if (organizer != null) {
+                        unawaited(
+                          _create(organizer, savedEventId: item.eventId),
+                        );
+                      }
+                    },
+                    onOpenProgramme: (programme) => context.pushNamed(
+                      Routes.hostProgramWorkspaceScreen.name,
+                      pathParameters: {'programId': programme.programId},
+                    ),
+                    onNewProgramme: () {
+                      if (organizer == null) return;
+                      context.pushNamed(
+                        Routes.hostCreateProgramScreen.name,
+                        pathParameters: {'organizerId': organizer.id},
+                      );
+                    },
+                    onRetry: () {
+                      if (request != null) retryHostEventsReads(ref, request);
+                    },
+                  ),
+            ),
+        ],
       ),
     );
   }
@@ -199,3 +236,18 @@ class _HostEventsTabScreenState extends ConsumerState<HostEventsTabScreen> {
     _refreshHistoryWhenShown();
   }
 }
+
+/// Switches the Events screen's view: a new `view` on the same route, so the
+/// page, its header and its other views stay. Upcoming is the link with no
+/// view.
+void openHostEventsView(
+  BuildContext context,
+  HostEventsView view, {
+  String? organizerId,
+}) => context.goNamed(
+  Routes.hostEventsScreen.name,
+  queryParameters: {
+    'organizerId': ?organizerId,
+    if (view != HostEventsView.upcoming) 'view': view.name,
+  },
+);

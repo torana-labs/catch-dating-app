@@ -21,6 +21,7 @@ import 'package:catch_host_app/events/event_publish_screen.dart';
 import 'package:catch_host_app/events/event_route_screen.dart';
 import 'package:catch_host_app/events/event_workspace_controller.dart';
 import 'package:catch_host_app/events/events_screen.dart';
+import 'package:catch_host_app/events/events_state.dart';
 import 'package:catch_host_app/events/presentation/moments/organizer_moments_screen.dart';
 import 'package:catch_host_app/events/rehearsal_screen.dart';
 import 'package:catch_host_app/forms/form_automations_screen.dart';

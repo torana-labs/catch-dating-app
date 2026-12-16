@@ -43,7 +43,10 @@ class HostWorkspaceIndexScreen extends StatelessWidget {
                   initialOrganizerId: organizerId,
                   openRequests: uri.queryParameters['view'] == 'requests',
                 )
-              : HostEventsTabScreen(initialOrganizerId: organizerId),
+              : HostEventsTabScreen(
+                  initialOrganizerId: organizerId,
+                  view: hostEventsViewFromName(uri.queryParameters['view']),
+                ),
           selection: organizerId == null || eventId == null
               ? null
               : (organizerId: organizerId, eventId: eventId),

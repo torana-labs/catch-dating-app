@@ -11287,7 +11287,8 @@
         "code": "catch_top_bar_requires_action_group",
         "codes": [
           "catch_no_raw_material_control",
-          "catch_screen_top_bar_conformance"
+          "catch_screen_top_bar_conformance",
+          "catch_view_switch_requires_view_screen"
         ],
         "vehicle": "plugin",
         "replaces": [
