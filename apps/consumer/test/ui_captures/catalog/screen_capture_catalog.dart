@@ -32,6 +32,8 @@ import 'package:catch_consumer_app/reviews/reviews_history_screen.dart';
 import 'package:catch_consumer_app/reviews/reviews_history_state.dart';
 import 'package:catch_consumer_app/routing/shell/adaptive_tab_scaffold.dart';
 import 'package:catch_consumer_app/routing/shell/app_shell.dart';
+import 'package:catch_consumer_app/settings/settings_keys.dart';
+import 'package:catch_consumer_app/settings/settings_screen.dart';
 import 'package:catch_dating_app/auth/presentation/auth_form_keys.dart';
 import 'package:catch_dating_app/auth/presentation/auth_screen.dart';
 import 'package:catch_dating_app/chats/presentation/inbox/chat_inbox_screen.dart';
@@ -138,8 +140,6 @@ import 'package:catch_dating_app/pages/organizer/widgets/organizer_detail_body.d
 import 'package:catch_dating_app/pages/sign_in/auth_controller.dart';
 import 'package:catch_dating_app/pages/start/onboarding_welcome_body.dart';
 import 'package:catch_dating_app/pages/startup/splash_screen.dart';
-import 'package:catch_dating_app/safety/presentation/settings_keys.dart';
-import 'package:catch_dating_app/safety/presentation/settings_screen.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_kernel/city_catalog.dart';
 import 'package:catch_kernel/city_data.dart';

@@ -1,7 +1,7 @@
+import 'package:catch_consumer_app/settings/settings_account_state.dart';
 import 'package:catch_dating_app/contexts/profiles/domain/public_profile.dart';
 import 'package:catch_dating_app/contexts/profiles/domain/user_profile.dart';
 import 'package:catch_dating_app/contexts/safety/data/safety_repository.dart';
-import 'package:catch_dating_app/safety/presentation/settings_account_state.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 SettingsAccountState buildSettingsAccountState({

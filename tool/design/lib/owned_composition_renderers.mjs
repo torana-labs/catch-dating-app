@@ -44,8 +44,8 @@ declare(`${ui}components/catch_legacy_top_bar.dart`, `${ui}components/catch_lega
 declare("apps/host/lib/programmes/programs/presentation/program_events_row.dart",
   "apps/host/lib/programmes/programs/presentation/program_events_row.dart", null,
   ["programEventsField"], ["CatchField"]);
-declare("lib/host_memberships/presentation/host_membership_profile_section.dart",
-  "lib/host_memberships/presentation/host_membership_profile_section.dart", null,
+declare("apps/consumer/lib/memberships/host_membership_profile_section.dart",
+  "apps/consumer/lib/memberships/host_membership_profile_section.dart", null,
   ["hostMembershipProfileField"], ["CatchField"]);
 // Route-argument factories: each router turns its route's URI and extra into
 // the screen it mounts. They construct one screen (or pick one of a route's

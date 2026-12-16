@@ -5898,105 +5898,105 @@
   },
   "safetySettingsScreenTitleDeleteAccount": "Delete account?",
   "@safetySettingsScreenTitleDeleteAccount": {
-    "description": "Product copy used by lib/safety/presentation/settings_screen.dart (title).",
+    "description": "Product copy used by apps/consumer/lib/settings/settings_screen.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "safety.presentation.settings_screen"
   },
   "safetySettingsScreenTitleAccount": "Account",
   "@safetySettingsScreenTitleAccount": {
-    "description": "Product copy used by lib/safety/presentation/settings_screen.dart (title).",
+    "description": "Product copy used by apps/consumer/lib/settings/settings_screen.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "safety.presentation.settings_screen"
   },
   "safetySettingsScreenTitlePhoneNumber": "Phone number",
   "@safetySettingsScreenTitlePhoneNumber": {
-    "description": "Product copy used by lib/safety/presentation/settings_screen.dart (title).",
+    "description": "Product copy used by apps/consumer/lib/settings/settings_screen.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "safety.presentation.settings_screen"
   },
   "safetySettingsScreenTitleEmail": "Email",
   "@safetySettingsScreenTitleEmail": {
-    "description": "Product copy used by lib/safety/presentation/settings_screen.dart (title).",
+    "description": "Product copy used by apps/consumer/lib/settings/settings_screen.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "safety.presentation.settings_screen"
   },
   "safetySettingsScreenTitleReviewHistory": "Review history",
   "@safetySettingsScreenTitleReviewHistory": {
-    "description": "Product copy used by lib/safety/presentation/settings_screen.dart (title).",
+    "description": "Product copy used by apps/consumer/lib/settings/settings_screen.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "safety.presentation.settings_screen"
   },
   "safetySettingsScreenBodyEventsYouReviewed": "Events you reviewed",
   "@safetySettingsScreenBodyEventsYouReviewed": {
-    "description": "Product copy used by lib/safety/presentation/settings_screen.dart (body).",
+    "description": "Product copy used by apps/consumer/lib/settings/settings_screen.dart (body).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "safety.presentation.settings_screen"
   },
   "safetySettingsScreenTitlePaymentHistory": "Payments and refunds",
   "@safetySettingsScreenTitlePaymentHistory": {
-    "description": "Product copy used by lib/safety/presentation/settings_screen.dart (title).",
+    "description": "Product copy used by apps/consumer/lib/settings/settings_screen.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "safety.presentation.settings_screen"
   },
   "safetySettingsScreenBodyBookingsAndReceipts": "Bookings and receipts",
   "@safetySettingsScreenBodyBookingsAndReceipts": {
-    "description": "Product copy used by lib/safety/presentation/settings_screen.dart (body).",
+    "description": "Product copy used by apps/consumer/lib/settings/settings_screen.dart (body).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "safety.presentation.settings_screen"
   },
   "safetySettingsScreenTitleCatchHost": "Outmore Host",
   "@safetySettingsScreenTitleCatchHost": {
-    "description": "Product copy used by lib/safety/presentation/settings_screen.dart (title).",
+    "description": "Product copy used by apps/consumer/lib/settings/settings_screen.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "safety.presentation.settings_screen"
   },
   "safetySettingsScreenBodyManageEventsAndOrganizers": "Manage events and organizers",
   "@safetySettingsScreenBodyManageEventsAndOrganizers": {
-    "description": "Product copy used by lib/safety/presentation/settings_screen.dart (body).",
+    "description": "Product copy used by apps/consumer/lib/settings/settings_screen.dart (body).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "safety.presentation.settings_screen"
   },
   "safetySettingsScreenTitlePushNotifications": "Push notifications",
   "@safetySettingsScreenTitlePushNotifications": {
-    "description": "Product copy used by lib/safety/presentation/settings_screen.dart (title).",
+    "description": "Product copy used by apps/consumer/lib/settings/settings_screen.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "safety.presentation.settings_screen"
   },
   "safetySettingsScreenTitleMessages": "Messages",
   "@safetySettingsScreenTitleMessages": {
-    "description": "Product copy used by lib/safety/presentation/settings_screen.dart (title).",
+    "description": "Product copy used by apps/consumer/lib/settings/settings_screen.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "safety.presentation.settings_screen"
   },
   "safetySettingsScreenTitleEventReminders": "Event reminders",
   "@safetySettingsScreenTitleEventReminders": {
-    "description": "Product copy used by lib/safety/presentation/settings_screen.dart (title).",
+    "description": "Product copy used by apps/consumer/lib/settings/settings_screen.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "safety.presentation.settings_screen"
   },
   "safetySettingsScreenTitleEventChangesAndCancellations": "Event changes and cancellations",
   "@safetySettingsScreenTitleEventChangesAndCancellations": {
-    "description": "Product copy used by lib/safety/presentation/settings_screen.dart (title).",
+    "description": "Product copy used by apps/consumer/lib/settings/settings_screen.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "safety.presentation.settings_screen"
   },
   "safetySettingsScreenTitleOrganizerAnnouncements": "Organizer announcements",
   "@safetySettingsScreenTitleOrganizerAnnouncements": {
-    "description": "Product copy used by lib/safety/presentation/settings_screen.dart (title).",
+    "description": "Product copy used by apps/consumer/lib/settings/settings_screen.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "safety.presentation.settings_screen"
@@ -6010,28 +6010,28 @@
   },
   "safetySettingsScreenTitleEmailUpdates": "Email updates",
   "@safetySettingsScreenTitleEmailUpdates": {
-    "description": "Product copy used by lib/safety/presentation/settings_screen.dart (title).",
+    "description": "Product copy used by apps/consumer/lib/settings/settings_screen.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "safety.presentation.settings_screen"
   },
   "safetySettingsScreenTitlePrivacySafety": "Privacy & safety",
   "@safetySettingsScreenTitlePrivacySafety": {
-    "description": "Product copy used by lib/safety/presentation/settings_screen.dart (title).",
+    "description": "Product copy used by apps/consumer/lib/settings/settings_screen.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "safety.presentation.settings_screen"
   },
   "safetySettingsScreenTitleBlockedUsers": "Blocked users",
   "@safetySettingsScreenTitleBlockedUsers": {
-    "description": "Product copy used by lib/safety/presentation/settings_screen.dart (title).",
+    "description": "Product copy used by apps/consumer/lib/settings/settings_screen.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "safety.presentation.settings_screen"
   },
   "safetySettingsScreenTitleWhoCanSeeYou": "Who can see you",
   "@safetySettingsScreenTitleWhoCanSeeYou": {
-    "description": "Product copy used by lib/safety/presentation/settings_screen.dart (title).",
+    "description": "Product copy used by apps/consumer/lib/settings/settings_screen.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "safety.presentation.settings_screen"
@@ -6286,14 +6286,14 @@
   },
   "safetySettingsScreenBodyRunnersOnMyEvents": "Runners on my events",
   "@safetySettingsScreenBodyRunnersOnMyEvents": {
-    "description": "Product copy used by lib/safety/presentation/settings_screen.dart (body).",
+    "description": "Product copy used by apps/consumer/lib/settings/settings_screen.dart (body).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "safety.presentation.settings_screen"
   },
   "safetySettingsScreenTitleShowMeOnMap": "Show me on map",
   "@safetySettingsScreenTitleShowMeOnMap": {
-    "description": "Product copy used by lib/safety/presentation/settings_screen.dart (title).",
+    "description": "Product copy used by apps/consumer/lib/settings/settings_screen.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "safety.presentation.settings_screen"
@@ -6349,21 +6349,21 @@
   },
   "safetySettingsScreenTitlePrivacyPolicy": "Privacy policy",
   "@safetySettingsScreenTitlePrivacyPolicy": {
-    "description": "Product copy used by lib/safety/presentation/settings_screen.dart (title).",
+    "description": "Product copy used by apps/consumer/lib/settings/settings_screen.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "safety.presentation.settings_screen"
   },
   "safetySettingsScreenTitleDeleteAccount658588": "Delete account",
   "@safetySettingsScreenTitleDeleteAccount658588": {
-    "description": "Product copy used by lib/safety/presentation/settings_screen.dart (title).",
+    "description": "Product copy used by apps/consumer/lib/settings/settings_screen.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "safety.presentation.settings_screen"
   },
   "safetySettingsScreenTitleHelpSupport": "Help & support",
   "@safetySettingsScreenTitleHelpSupport": {
-    "description": "Product copy used by lib/safety/presentation/settings_screen.dart (title).",
+    "description": "Product copy used by apps/consumer/lib/settings/settings_screen.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "safety.presentation.settings_screen"
@@ -6377,14 +6377,14 @@
   },
   "safetySettingsScreenTitleTerms": "Terms",
   "@safetySettingsScreenTitleTerms": {
-    "description": "Product copy used by lib/safety/presentation/settings_screen.dart (title).",
+    "description": "Product copy used by apps/consumer/lib/settings/settings_screen.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "safety.presentation.settings_screen"
   },
   "safetySettingsScreenTitleLogOut": "Sign out",
   "@safetySettingsScreenTitleLogOut": {
-    "description": "Product copy used by lib/safety/presentation/settings_screen.dart (title).",
+    "description": "Product copy used by apps/consumer/lib/settings/settings_screen.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "safety.presentation.settings_screen"
@@ -6436,7 +6436,7 @@
   },
   "safetySettingsScreenLabelUnblock": "Unblock",
   "@safetySettingsScreenLabelUnblock": {
-    "description": "Product copy used by lib/safety/presentation/settings_screen.dart (label).",
+    "description": "Product copy used by apps/consumer/lib/settings/settings_screen.dart (label).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "safety.presentation.settings_screen"
@@ -7717,21 +7717,21 @@
   },
   "safetySettingsScreenTitleSettings": "Settings",
   "@safetySettingsScreenTitleSettings": {
-    "description": "Product copy used by lib/safety/presentation/settings_screen.dart (title).",
+    "description": "Product copy used by apps/consumer/lib/settings/settings_screen.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "safety.presentation.settings_screen"
   },
   "safetySettingsScreenTitleAccountUnavailable": "Review your form details",
   "@safetySettingsScreenTitleAccountUnavailable": {
-    "description": "Product copy used by lib/safety/presentation/settings_screen.dart (title).",
+    "description": "Product copy used by apps/consumer/lib/settings/settings_screen.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "safety.presentation.settings_screen"
   },
   "safetySettingsScreenMessageSignOutAndSign": "Your Outmore profile is not set up yet. Review your submitted details in Forms & cards. Profile preferences become available after setup.",
   "@safetySettingsScreenMessageSignOutAndSign": {
-    "description": "Product copy used by lib/safety/presentation/settings_screen.dart (message).",
+    "description": "Product copy used by apps/consumer/lib/settings/settings_screen.dart (message).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "safety.presentation.settings_screen"
@@ -9844,7 +9844,7 @@
   },
   "safetySettingsScreenMessageThisRemovesYourPublic": "This removes your public profile, signs you out, and keeps only the minimal records required for safety and payment history.",
   "@safetySettingsScreenMessageThisRemovesYourPublic": {
-    "description": "Product copy used by lib/safety/presentation/settings_screen.dart (message).",
+    "description": "Product copy used by apps/consumer/lib/settings/settings_screen.dart (message).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "safety.presentation.settings_screen"

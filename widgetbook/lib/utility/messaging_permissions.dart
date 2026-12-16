@@ -1,6 +1,6 @@
+import 'package:catch_consumer_app/settings/messaging_permissions_controller.dart';
+import 'package:catch_consumer_app/settings/messaging_permissions_screen.dart';
 import 'package:catch_dating_app/contexts/safety/domain/messaging_permission.dart';
-import 'package:catch_dating_app/safety/presentation/messaging_permissions_controller.dart';
-import 'package:catch_dating_app/safety/presentation/messaging_permissions_screen.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
