@@ -635,7 +635,7 @@
         "hostChatScreen",
         "hostAudienceScreen"
       ],
-      "targetRoot": "lib/hosts/inbox",
+      "targetRoot": "apps/host/lib/people/inbox",
       "migrationStatus": "targetDefinedLegacyImplementation",
       "purpose": "Own organizer communication work: inquiry conversations, WhatsApp threads, outbound Sends, saved-audience consumption, delivery operations, and sender-readiness recovery.",
       "responsibilities": [

@@ -7,7 +7,7 @@ Own organizer communication work: inquiry conversations, WhatsApp threads, outbo
 ## Ownership
 
 - Primary route: `hostInboxScreen` (`/host/inbox`)
-- Target root: `lib/hosts/inbox`
+- Target root: `apps/host/lib/people/inbox`
 - Migration status: target boundary defined; implementation still lives in listed legacy Host roots
 - Responsibility contract updated: 2026-09-22
 

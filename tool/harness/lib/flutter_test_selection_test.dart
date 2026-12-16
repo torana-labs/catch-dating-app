@@ -649,7 +649,7 @@ void main() {
       'operations/src/run.ts',
       'artifacts/marketing/hero.png',
       'docs/plans/spec.md',
-      'lib/hosts/inbox/README.md',
+      'apps/host/lib/people/inbox/README.md',
       'tool/design/check.mjs',
       'tool/unimported.dart',
       '.github/workflows/ci.yml',
