@@ -14,6 +14,7 @@ import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/material.dart';
 
+import '../../support/widgetbook_frame.dart';
 import '../../support/widgetbook_harness.dart';
 import '../companion/screen.dart';
 import 'coverage_states.dart';
@@ -147,11 +148,7 @@ class StrictCoverageScaffold extends StatelessWidget {
           children: [
             Text(componentName, style: CatchTextStyles.titleL(context)),
             gapH12,
-            CatchLegacySurface(
-              borderRole: CatchBorderRole.separator,
-              padding: CatchInsets.content,
-              child: child,
-            ),
+            WidgetbookFrame(padding: CatchSurfacePadding.md, child: child),
           ],
         ),
       ),

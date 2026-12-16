@@ -64,17 +64,12 @@ class WidgetbookProfileStateCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = CatchTokens.of(context);
     return SizedBox(
       width: WidgetbookPreviewLayout.profileWidePreviewExtent,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          CatchLegacyText(
-            label,
-            variant: CatchLegacyTextVariant.titleS,
-            color: t.ink,
-          ),
+          CatchText(label, variant: CatchTextVariant.titleRow),
           gapH8,
           child,
         ],

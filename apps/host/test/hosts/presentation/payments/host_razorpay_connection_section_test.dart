@@ -260,10 +260,17 @@ Future<void> _pump(
         ),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
-        home: CatchRouteScaffold(
-          topBarBuilder: (_, _) =>
-              const CatchLegacyTopBar.route(title: 'Payments'),
-          body: CatchRouteBody.standard(child: child),
+        home: CatchRoot(
+          child: CatchScreen(
+            topBar: const CatchTopBar(
+              variant: CatchTopBarVariant.tool,
+              title: 'Payments',
+            ),
+            body: CatchPageBody.screen(
+              lane: CatchPageBodySize.reading,
+              child: child,
+            ),
+          ),
         ),
       ),
     ),

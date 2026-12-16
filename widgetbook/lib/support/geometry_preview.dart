@@ -16,11 +16,7 @@ Widget widgetbookGeometrySectionHeaderComparison(
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        CatchLegacyText(
-          label,
-          variant: CatchLegacyTextVariant.titleS,
-          color: t.ink,
-        ),
+        CatchText(label, variant: CatchTextVariant.titleRow),
         const SizedBox(height: CatchSpacing.s1),
         Text(
           description,
