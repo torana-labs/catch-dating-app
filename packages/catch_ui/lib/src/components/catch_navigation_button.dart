@@ -67,6 +67,23 @@ class CatchNavigationButton<T> extends StatefulWidget {
   final CatchNavigationButtonStatus status;
   final bool? _railExpanded;
 
+  /// The bottom-bar label's text scaler: the reader's own, capped where the
+  /// label stops growing.
+  static TextScaler labelScalerOf(BuildContext context) =>
+      MediaQuery.textScalerOf(
+        context,
+      ).clamp(maxScaleFactor: CatchLayout.tabBarLabelMaxTextScale);
+
+  /// How much larger than 12 px the bottom-bar label draws, after the cap.
+  static double labelScaleOf(BuildContext context) =>
+      labelScalerOf(context).scale(CatchLayout.tabBarLabelFontSize) /
+      CatchLayout.tabBarLabelFontSize;
+
+  /// The bottom bar's height for the reader's text size: the label line
+  /// grows with the label, so it never clips.
+  static double barExtentOf(BuildContext context) =>
+      CatchLayout.tabBarExtentFor(labelScaleOf(context));
+
   bool get selected => switch (status) {
     CatchNavigationButtonStatus.selected ||
     CatchNavigationButtonStatus.preview => true,
@@ -228,8 +245,10 @@ class _CatchNavigationButtonState<T> extends State<CatchNavigationButton<T>> {
     // The system bottom bar: the icon on its pill (the selected one, or the
     // one pressed, focused or hovered), and the label under it on every
     // destination, bolder when selected.
+    final labelScaler = CatchNavigationButton.labelScalerOf(context);
+    final labelScale = CatchNavigationButton.labelScaleOf(context);
     final content = SizedBox(
-      height: CatchLayout.tabBarExtent,
+      height: CatchLayout.tabBarExtentFor(labelScale),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
@@ -254,7 +273,7 @@ class _CatchNavigationButtonState<T> extends State<CatchNavigationButton<T>> {
           ),
           const SizedBox(height: CatchLayout.tabBarIconLabelGap),
           SizedBox(
-            height: CatchLayout.tabBarLabelLine,
+            height: CatchLayout.tabBarLabelLineFor(labelScale),
             child: ExcludeSemantics(
               key: ValueKey('catch_tab_bar.label.${widget.item.label}'),
               child: Text(
@@ -263,11 +282,9 @@ class _CatchNavigationButtonState<T> extends State<CatchNavigationButton<T>> {
                 softWrap: false,
                 overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.center,
-                // The label line keeps its height; very large text stops
-                // growing where it would leave the line.
-                textScaler: MediaQuery.textScalerOf(
-                  context,
-                ).clamp(maxScaleFactor: CatchLayout.tabBarLabelMaxTextScale),
+                // The line grows with the label up to the cap, and the bar
+                // grows with the line, so descenders are never clipped.
+                textScaler: labelScaler,
                 style:
                     CatchTextStyles.navigationLabel(
                       context,

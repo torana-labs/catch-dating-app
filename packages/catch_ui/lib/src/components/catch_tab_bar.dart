@@ -72,7 +72,10 @@ class CatchTabBar<T> extends StatefulWidget {
   static double reservedBottomInset(BuildContext context) {
     if (!floatsFor(context)) return 0;
     final bottom = MediaQuery.maybeOf(context)?.padding.bottom ?? 0;
-    return CatchLayout.tabBarReservedBottomInset(bottom);
+    return CatchLayout.tabBarReservedBottomInset(
+      bottom,
+      labelScale: CatchNavigationButton.labelScaleOf(context),
+    );
   }
 
   /// [layout] resolved against the CatchRoot size class.
@@ -416,6 +419,7 @@ class _CatchTabBarState<T> extends State<CatchTabBar<T>>
     // the selected pill becomes icon-only until a side-navigation breakpoint
     // provides enough horizontal room for labels again.
     final compactDestinations = textScale >= 1.6;
+    final barExtent = CatchNavigationButton.barExtentOf(context);
     final t = CatchTokens.of(context);
     final disabledAnimations = MediaQuery.maybeOf(context)?.disableAnimations;
     final duration = disabledAnimations == true
@@ -535,7 +539,7 @@ class _CatchTabBarState<T> extends State<CatchTabBar<T>>
                           start: geometry.itemRects[index].left,
                           top: 0,
                           width: geometry.itemWidths[index],
-                          height: CatchLayout.tabBarExtent,
+                          height: barExtent,
                           child: CatchNavigationButton<T>.sharedIndicator(
                             key: ValueKey<Object>(
                               'catch_tab_bar.destination.${item.id}',
@@ -574,7 +578,7 @@ class _CatchTabBarState<T> extends State<CatchTabBar<T>>
                           start: geometry.itemRects[visible.length].left,
                           top: 0,
                           width: geometry.itemWidths[visible.length],
-                          height: CatchLayout.tabBarExtent,
+                          height: barExtent,
                           child: CatchNavigationButton<String>.sharedIndicator(
                             key: const ValueKey<Object>('catch_tab_bar.more'),
                             item: CatchTabBarItem<String>(
@@ -624,7 +628,7 @@ class _CatchTabBarState<T> extends State<CatchTabBar<T>>
         child: SafeArea(
           top: false,
           child: SizedBox(
-            height: CatchLayout.tabBarExtent,
+            height: barExtent,
             child: Material(color: Colors.transparent, child: navigation),
           ),
         ),
@@ -661,10 +665,7 @@ class _CatchTabBarState<T> extends State<CatchTabBar<T>>
                 border: Border.all(color: t.line),
                 borderRadius: floatingChromeRadius,
               ),
-              child: SizedBox(
-                height: CatchLayout.tabBarExtent,
-                child: navigation,
-              ),
+              child: SizedBox(height: barExtent, child: navigation),
             ),
           ),
         ),
