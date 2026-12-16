@@ -1783,6 +1783,9 @@ List<Object> _dashboardProviderOverrides({
     watchEventsForOrganizerProvider(
       _dashboardHostOrganizer.id,
     ).overrideWithValue(AsyncData([_dashboardHostEvent])),
+    // The provider is deprecated in the root package; captures still pin it
+    // so a screen that reads it renders the same frame.
+    // ignore: deprecated_member_use
     weeklyActivityProvider.overrideWithValue(
       weeklyActivity ??
           AsyncData(
