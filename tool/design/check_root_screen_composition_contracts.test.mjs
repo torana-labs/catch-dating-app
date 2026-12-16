@@ -108,14 +108,14 @@ test("Host shell requires the aligned headers and the system app shell", () => {
   const production = JSON.parse(fs.readFileSync(new URL(
     "./root_screen_composition_contracts.json", import.meta.url), "utf8"));
   const shell = production.shells.find((entry) =>
-    entry.path === "lib/routing/shell/host_shell_screen.dart");
+    entry.path === "apps/host/lib/routing/shell/host_shell_screen.dart");
   const root = fixtureRoot({ownerSource: ""});
   const manifestPath = path.join(root, "tool/design/root_screen_composition_contracts.json");
   const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
   manifest.shells = [shell];
   fs.writeFileSync(manifestPath, JSON.stringify(manifest));
   const source = fs.readFileSync(new URL(
-    "../../lib/routing/shell/host_shell_screen.dart", import.meta.url), "utf8");
+    "../../apps/host/lib/routing/shell/host_shell_screen.dart", import.meta.url), "utf8");
   write(root, shell.path, source);
   assert.deepEqual(checkRootScreenCompositionContracts({root}).findings, []);
   for (const marker of ["return CatchWorkspaceHeaderLayout(", "child: CatchAppShell("]) {
