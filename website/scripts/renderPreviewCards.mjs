@@ -29,12 +29,12 @@ const tokensPath = "packages/web-config/generated/catch-tokens.css";
 const fontPath = "packages/web-config/generated/assets/fonts/Archivo-Roman-VF.woff2";
 const screenshotDir = "website/public/assets/app-screenshots";
 const marks = {
-  catch: "assets/branding/catch_splash_mark_light.png",
+  catch: "assets/branding/catch_wordmark_mark_light.png",
   host: "assets/branding/catch_host_splash_mark_light.png",
 };
 const tokenNames = ["bg", "ink", "ink2", "line"];
 const generatedDir = "website/public/assets/og/generated";
-const generatedMarkSource = "assets/branding/catch_splash_mark_dark.png";
+const generatedMarkSource = "assets/branding/catch_wordmark_mark_dark.png";
 const archivoSource = "packages/catch_ui/assets/fonts/Archivo-Roman-VF.ttf";
 // Satori draws static fonts only. When the Archivo variable font changes, re-cut
 // both instances with fontTools 4.60 and run --update --fonts-recut:

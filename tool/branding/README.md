@@ -9,16 +9,53 @@ Run it after token or base icon changes:
 dart run tool/branding/generate_native_brand_assets.dart
 ```
 
-`generate_catch_icon.swift` renders the consumer single-line `Outmore_` launcher
-mark from the bundled Archivo variable face at explicit `wght: 600` and
-`wdth: 78` axes. The orange `_` is a glyph in the same baseline lockup, not a
-separately stacked bar. It also renders the Consumer launch mark
-(`catch_launch_mark_{light,dark}.png`): a 288pt square at 4x, Android 12's
-splash icon size, set exactly as the Welcome reel sets its line (Archivo
-`wght: 760`, `wdth: 78`, 46pt, -0.03em tracking, baseline 16pt below centre)
-so the native splash, Flutter's first frame and the reel's first row are one
-image. The generator renders the singular `Outmore Host` launcher, logo, and
-light/dark splash marks from those same explicit Archivo axes; it must never
+## The wordmark
+
+No font sets the wordmark, so it is drawn once as outlines. `build_wordmark.py`
+reads the brand name from `packages/brand/brand.json`, lowercases it and builds
+it from the bundled Archivo variable face at `wght: 800`: the letters widen in
+even steps from `wdth: 78` for the first to `wdth: 125` for the last, each
+keeps its 78% sidebearings, the tracking is -30/1000 em, and the t's crossbar
+reaches out into a plus while its curved foot stays. It needs fontTools
+(`pip install fonttools brotli`):
+
+```bash
+python3 tool/branding/build_wordmark.py
+```
+
+It writes the outlines every surface draws, so none can drift:
+
+- `tool/branding/wordmark.generated.json`: the one-line wordmark, the two
+  stacked lines of the app icon (out over more), the `host` product line, and
+  the metrics that place them
+- `packages/catch_ui/lib/src/brand/catch_wordmark_outline.dart` and
+  `packages/web-ui/src/components/catchWordmarkOutline.ts`: the one-line
+  outline for Flutter and the website (`CatchWordmark` in React)
+- `assets/branding/outmore_wordmark.svg`: a preview
+
+## Icons and marks
+
+`generate_catch_icon.swift` draws the icons and Host marks from those
+outlines:
+
+- the app icon: out over more, white on ink, scaled so more than half of the
+  last letter runs off the right edge
+- the Host icon: the same, with `host` in coral under it
+- Android adaptive icon foregrounds: the same stack about 10% smaller so it
+  stays inside the safe zone of any launcher shape, white for production and
+  ink for dev (dev turns the icon over onto the light tile, as its corner
+  ribbon would fall outside most shapes)
+- web manifest maskable icons on the same safe-zone stack
+- the Host splash marks and logo: the wordmark and `host` on one line, in
+  ink and deep coral on light grounds and night ink and coral on dark
+- the wordmark alone in ink and night ink, which
+  `website/scripts/renderPreviewCards.mjs` sets on the link-preview cards
+
+The Consumer splash and launch marks still set the typed `Outmore_` line of
+the Welcome reel (Archivo `wght: 760`, `wdth: 78`, 46pt, -0.03em tracking,
+baseline 16pt below centre, in a 288pt square at 4x, Android 12's splash icon
+size), so the native splash, Flutter's first frame and the reel's first row
+stay one image until the reel moves to the drawn wordmark. Nothing here may
 fall back to a platform system font:
 
 ```bash
@@ -27,18 +64,20 @@ swift tool/branding/generate_catch_icon.swift
 
 It regenerates:
 
-- `assets/branding/catch_icon.png`
-- `assets/branding/catch_icon_square.png`
-- `assets/branding/catch_icon_round.png`
-- `assets/branding/catch_splash_mark_light.png`
-- `assets/branding/catch_splash_mark_dark.png`
-- `assets/branding/catch_launch_mark_light.png`
-- `assets/branding/catch_launch_mark_dark.png`
-- `assets/branding/catch_host_splash_mark_light.png`
-- `assets/branding/catch_host_splash_mark_dark.png`
+- `assets/branding/catch_icon.png`, `catch_icon_square.png` and
+  `catch_icon_round.png`
+- `assets/branding/catch_icon_foreground.png` and
+  `catch_icon_foreground_dev.png`
+- `assets/branding/catch_hosts_icon.png`,
+  `catch_hosts_icon_foreground.png` and `catch_hosts_icon_foreground_dev.png`
+- `assets/branding/catch_icon_maskable.png` and
+  `catch_hosts_icon_maskable.png`
+- `assets/branding/catch_host_splash_mark_light.png` and `_dark.png`
 - `assets/branding/catch_hosts_logo.png`
-- `assets/branding/catch_hosts_icon.png`
-- Android production round launcher icon resources
+- `assets/branding/catch_wordmark_mark_{light,dark}.png`: the wordmark alone,
+  for the website's link-preview cards
+- `assets/branding/catch_splash_mark_{light,dark}.png` and
+  `catch_launch_mark_{light,dark}.png` (the Consumer typed marks)
 
 `generate_native_brand_assets.dart` regenerates:
 
@@ -48,6 +87,10 @@ It regenerates:
 - `assets/branding/generated/catch_icon_host_prod.png`
 - Android `consumerDev` launcher icon resource overlays
 - Android `hostDev`/`hostProd` launcher icon resource overlays
+- Android adaptive icons for every source set: `ic_launcher_foreground` at
+  108dp, `mipmap-anydpi-v26/ic_launcher{,_round}.xml` with the foreground as
+  its monochrome layer too, and the `ic_launcher_background` colour (ink for
+  production, the light tile for dev)
 - iOS `AppIcon-dev`, `AppIcon-host-dev` and `AppIcon-host-prod` asset catalogs
 - the macOS `AppIcon-dev` asset catalog
 - the independent `apps/consumer` production and dev Android/iOS
@@ -64,10 +107,10 @@ It regenerates:
 Consumer production uses `assets/branding/catch_icon.png`; the native-brand
 generator projects it into the default Android/iOS catalogs in
 `apps/consumer` and projects its ribboned variant into the dev catalogs.
-Host production uses the two-line `Outmore Host` icon as its base, through the
+Host production uses the stacked icon with `host` under it as its base, through the
 generated `AppIcon-host-prod` catalogs and Android `hostProd` launcher
 resources. Host native and Flutter startup frames use the separate
-`Outmore Host` light/dark splash marks and never mount the Consumer Welcome reel.
+one-line light/dark Host splash marks and never mount the Consumer Welcome reel.
 Dev flavors use a diagonal corner ribbon, so internal builds stay
 visually distinct without covering the consumer or host wordmarks.
 
@@ -82,8 +125,10 @@ Launcher icons have no third-party generator: this generator owns every native
 launcher catalog. Do not reintroduce `flutter_launcher_icons`; it rewrites the
 Consumer Xcode project's per-flavor `ASSETCATALOG_COMPILER_APPICON_NAME`, so
 dev builds would show the production icon. The Consumer web icons
-under `apps/consumer/web/icons` are static copies of `catch_icon.png`, as is the
-Consumer macOS `AppIcon` catalog. The Host web icons and the Host iOS and macOS
-`AppIcon` catalogs are static copies of `generated/catch_icon_host_prod.png`,
+under `apps/consumer/web/icons` are static copies of `catch_icon.png` (the
+maskable ones of `catch_icon_maskable.png`), as is the Consumer macOS
+`AppIcon` catalog. The Host web icons and the Host iOS and macOS
+`AppIcon` catalogs are static copies of `generated/catch_icon_host_prod.png`
+(the maskable web icons of `catch_hosts_icon_maskable.png`),
 and the Host web splash images of the Host splash marks; resize them from
 those sources after the generators run.

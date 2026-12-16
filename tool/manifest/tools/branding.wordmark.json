@@ -1,0 +1,13 @@
+{
+  "id": "branding:wordmark",
+  "category": "branding",
+  "path": "tool/branding/build_wordmark.py",
+  "command": "python3 tool/branding/build_wordmark.py",
+  "surface": "local-writes-repo",
+  "status": "active",
+  "description": "Draws the wordmark outlines once from the bundled Archivo face with fontTools and writes them for the icon generator, Flutter and React; checks compile syntax only.",
+  "checks": [
+    "python3 -m py_compile tool/branding/build_wordmark.py"
+  ],
+  "role": "generator"
+}

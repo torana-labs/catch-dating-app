@@ -23,3 +23,5 @@ export {activityArtworkTokenValues, resolveActivityArtworkToken} from "./compone
 export {organizerMonogram, organizerPlaceholderCover, organizerPlaceholderCoverLayout} from "./components/organizerCoverArtwork";
 export type {OrganizerPlaceholderCoverInput, OrganizerPlaceholderCoverLayout} from "./components/organizerCoverArtwork";
 export {catchFormatOf} from "./components/palette";
+// The wordmark outline, for canvas and server artwork that draws the brand.
+export {catchWordmarkOutline} from "./components/catchWordmarkOutline";
