@@ -1,0 +1,114 @@
+// Review captures for Your activity: a range with events, one where profile
+// views are still coming in, and one without an event. Synthetic numbers only.
+
+import 'package:catch_consumer_app/profile/activity/you_activity_screen.dart';
+import 'package:catch_dating_app/contexts/insights/data/user_analytics_repository.dart';
+import 'package:catch_test_support/ui_captures/screen_capture_entry.dart';
+import 'package:catch_test_support/ui_captures/support/capture_device.dart';
+
+final youActivityCaptures = <ScreenCaptureEntry>[
+  ScreenCaptureEntry(
+    id: 'you_activity',
+    routeIds: const <String>['profileScreen'],
+    device: CaptureDevice.reviewPhone,
+    providerOverrides: _overrides(
+      _report(events: 4, views: 14, viewers: 9, chats: 2),
+    ),
+    builder: (context) => const YouActivityScreen(),
+  ),
+  ScreenCaptureEntry(
+    id: 'you_activity_views_coming',
+    routeIds: const <String>['profileScreen'],
+    device: CaptureDevice.reviewPhone,
+    providerOverrides: _overrides(
+      _report(
+        events: 3,
+        views: 0,
+        viewers: 0,
+        chats: 1,
+        viewsStatus: UserAnalyticsMetricStatus.partial,
+        tip: 'profileAnalyticsGrowing',
+      ),
+    ),
+    builder: (context) => const YouActivityScreen(),
+  ),
+  ScreenCaptureEntry(
+    id: 'you_activity_empty',
+    routeIds: const <String>['profileScreen'],
+    device: CaptureDevice.reviewPhone,
+    providerOverrides: _overrides(
+      _report(events: 0, views: 0, viewers: 0, chats: 0, tip: 'showUpToEvents'),
+    ),
+    builder: (context) => const YouActivityScreen(),
+  ),
+];
+
+List<Object> _overrides(UserAnalyticsReport report) => <Object>[
+  userAnalyticsRepositoryProvider.overrideWithValue(_CaptureAnalytics(report)),
+];
+
+class _CaptureAnalytics implements UserAnalyticsRepository {
+  const _CaptureAnalytics(this.report);
+
+  final UserAnalyticsReport report;
+
+  @override
+  Future<UserAnalyticsReport> getUserAnalytics(
+    UserAnalyticsQuery query,
+  ) async => report;
+}
+
+UserAnalyticsReport _report({
+  required int events,
+  required int views,
+  required int viewers,
+  required int chats,
+  UserAnalyticsMetricStatus viewsStatus = UserAnalyticsMetricStatus.ready,
+  String tip = 'keepShowingUp',
+}) => UserAnalyticsReport(
+  generatedAt: DateTime(2026, 12, 16),
+  summaryCards: [
+    UserAnalyticsMetricCard(
+      id: 'profileViews',
+      label: 'Profile views',
+      value: views,
+      unit: UserAnalyticsMetricUnit.count,
+      status: viewsStatus,
+    ),
+  ],
+  trend: [
+    for (final (week, count) in [(0, 1), (1, 0), (2, 2), (3, events - 3)])
+      UserAnalyticsTrendPoint(
+        periodStart: DateTime(2026, 11, 16 + 7 * week),
+        periodEnd: DateTime(2026, 11, 23 + 7 * week),
+        metrics: {'eventsAttended': events == 0 || count < 0 ? 0 : count},
+      ),
+  ],
+  connectionSummary: UserAnalyticsConnectionSummary(
+    outgoingLikes: 0,
+    incomingLikes: 0,
+    privateInterestReceived: 0,
+    mutualCatches: 0,
+    chatsStarted: chats,
+    chatMessagesSent: 0,
+    followThroughRate: 0,
+    eventsAttended: events,
+  ),
+  profileSummary: UserAnalyticsProfileSummary(
+    profileViews: views,
+    uniqueViewers: viewers,
+    profileDwellSeconds: 0,
+    photoImpressions: 0,
+    topPhotoId: null,
+    activeMinutes: 0,
+  ),
+  coachingTipRefs: [
+    UserAnalyticsCoachingTipRef(
+      id: tip,
+      copyKey: tip,
+      priority: 3,
+      metricIds: const <String>['eventsAttended'],
+    ),
+  ],
+  dataQuality: const <UserAnalyticsDataQuality>[],
+);

@@ -16,7 +16,10 @@
     "profile_self_inline_save_error",
     "profile_self_text_scale_2",
     "profile_self_reduced_motion",
-    "profile_self_light_dark"
+    "profile_self_light_dark",
+    "you_activity",
+    "you_activity_views_coming",
+    "you_activity_empty"
   ],
-  "reason": "Self-profile captures now cover flagship profile surface plus deterministic full-route loading, error, offline, unavailable, Edit, Preview, and Insights tabs, upload-pending, upload-failure snackbar, inline save pending/error drawers, text scale, reduced motion, and paired light/dark variants."
+  "reason": "Self-profile captures now cover flagship profile surface plus deterministic full-route loading, error, offline, unavailable, Edit, Preview, and Insights tabs, upload-pending, upload-failure snackbar, inline save pending/error drawers, text scale, reduced motion, and paired light/dark variants. Your activity, pushed from You, is captured with events, with profile views still coming in, and with no event in the range."
 }

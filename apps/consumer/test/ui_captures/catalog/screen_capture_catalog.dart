@@ -210,6 +210,7 @@ import 'entries/guest_group_chat.dart';
 import 'entries/guest_reminder.dart';
 import 'entries/match_chat_context.dart';
 import 'entries/member_event_discovery.dart';
+import 'entries/you_activity.dart';
 import 'entries/you_forms.dart';
 import 'shared/event_success_companion_capture.dart';
 import 'shared/match_chat_fixtures.dart';
@@ -4834,6 +4835,7 @@ final marketingScreenCaptures = <String, ScreenCaptureEntry Function()>{
 
 final screenCaptureCatalog = <ScreenCaptureEntry>[
   ...youFormsCaptures,
+  ...youActivityCaptures,
   ScreenCaptureEntry(
     id: 'profile_self',
     routeIds: const <String>['profileScreen'],
