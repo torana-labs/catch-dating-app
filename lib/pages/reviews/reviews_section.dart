@@ -172,26 +172,23 @@ class ReviewsPreviewSection extends StatelessWidget {
         title: context.l10n.reviewsReviewsSectionTitleAllReviewsLength(
           length: reviews.length,
         ),
-        child: ListView.separated(
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          padding: EdgeInsets.zero,
-          itemCount: reviews.length,
-          separatorBuilder: (_, _) => gapH12,
-          itemBuilder: (_, index) {
-            final review = reviews[index];
-            final isOwn = review.reviewerUserId == currentUid;
-            return ReviewCard(
-              review: review,
-              isOwn: isOwn,
-              onEdit: isOwn && onEditReview != null
-                  ? () => onEditReview!(review)
-                  : null,
-              onRespond: onRespondToReview == null
-                  ? null
-                  : () => onRespondToReview!(review),
-            );
-          },
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: CatchSpacing.s3,
+          children: [
+            for (final review in reviews)
+              ReviewCard(
+                review: review,
+                isOwn: review.reviewerUserId == currentUid,
+                onEdit:
+                    review.reviewerUserId == currentUid && onEditReview != null
+                    ? () => onEditReview!(review)
+                    : null,
+                onRespond: onRespondToReview == null
+                    ? null
+                    : () => onRespondToReview!(review),
+              ),
+          ],
         ),
       ),
     );
