@@ -13603,7 +13603,7 @@
     "x-owner": "marketing",
     "x-surface": "public_profile.quality"
   },
-  "profileQualityPhotosDetail": "A mix of face, full-body, and running/social photos gives people confidence.",
+  "profileQualityPhotosDetail": "A mix of face, full-body and activity photos helps people recognise you.",
   "@profileQualityPhotosDetail": {
     "description": "Profile quality guidance for choosing a useful mix of photos.",
     "x-audience": "consumer",
@@ -13617,7 +13617,7 @@
     "x-owner": "marketing",
     "x-surface": "public_profile.quality"
   },
-  "profileQualityPromptsDetail": "Specific prompts create the easiest openings for comments and likes.",
+  "profileQualityPromptsDetail": "Specific answers give people an easy way to start talking.",
   "@profileQualityPromptsDetail": {
     "description": "Profile quality guidance for completing profile prompts.",
     "x-audience": "consumer",
@@ -13631,7 +13631,7 @@
     "x-owner": "marketing",
     "x-surface": "public_profile.quality"
   },
-  "profileQualityPhotoPromptsDetail": "Prompts make photos easier to react to without writing captions.",
+  "profileQualityPhotoPromptsDetail": "A short prompt says more about a photo than a caption.",
   "@profileQualityPhotoPromptsDetail": {
     "description": "Profile quality guidance for adding prompts to photos.",
     "x-audience": "consumer",
@@ -13652,14 +13652,14 @@
     "x-owner": "marketing",
     "x-surface": "public_profile.quality"
   },
-  "profileQualityRunningIdentityTitle": "Fill out your running identity",
+  "profileQualityRunningIdentityTitle": "Add your running details",
   "@profileQualityRunningIdentityTitle": {
     "description": "Profile quality suggestion title for completing running preferences.",
     "x-audience": "consumer",
     "x-owner": "marketing",
     "x-surface": "public_profile.quality"
   },
-  "profileQualityRunningIdentityDetail": "Distance, reason, and time-of-day preferences power better compatibility signals.",
+  "profileQualityRunningIdentityDetail": "Distance, reason and time of day help us suggest runs that suit you.",
   "@profileQualityRunningIdentityDetail": {
     "description": "Profile quality guidance for completing running preferences.",
     "x-audience": "consumer",
@@ -13673,7 +13673,7 @@
     "x-owner": "marketing",
     "x-surface": "public_profile.quality"
   },
-  "profileQualityBackgroundDetail": "Height, work, education, or languages help round out the card.",
+  "profileQualityBackgroundDetail": "Work, education or languages round out your profile.",
   "@profileQualityBackgroundDetail": {
     "description": "Profile quality guidance for adding a background fact.",
     "x-audience": "consumer",
@@ -13687,7 +13687,7 @@
     "x-owner": "marketing",
     "x-surface": "public_profile.quality"
   },
-  "profileQualityLifestyleDetail": "Small details make the profile feel less generic.",
+  "profileQualityLifestyleDetail": "Small details make a profile feel less generic.",
   "@profileQualityLifestyleDetail": {
     "description": "Profile quality guidance for adding a lifestyle fact.",
     "x-audience": "consumer",
@@ -21937,6 +21937,12 @@
   "@youPlansTitle": {"description": "You tab row to the guest's booked plans.", "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.profile_screen"},
   "youPlansSubtitle": "{count, plural, =0{Nothing booked yet} =1{1 coming up} other{{count} coming up}}",
   "@youPlansSubtitle": {"description": "You tab row subtitle: how many booked plans are coming up.", "placeholders": {"count": {"type": "int"}}, "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.profile_screen"},
+  "youStrengthTitle": "Profile strength",
+  "@youStrengthTitle": {"description": "You tab tile title: how complete the guest's profile is.", "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.profile_screen"},
+  "youStrengthScore": "{score}%",
+  "@youStrengthScore": {"description": "You tab profile strength score as a percentage.", "placeholders": {"score": {"type": "int"}}, "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.profile_screen"},
+  "youStrengthDone": "{done} of {total} done",
+  "@youStrengthDone": {"description": "You tab profile strength line: how many profile items are complete.", "placeholders": {"done": {"type": "int"}, "total": {"type": "int"}}, "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.profile_screen"},
   "youSavedTitle": "Saved",
   "@youSavedTitle": {"description": "You tab row to saved events.", "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.profile_screen"},
   "youSavedSubtitle": "{count, plural, =0{Nothing saved yet} =1{1 event you’re thinking about} other{{count} events you’re thinking about}}",
