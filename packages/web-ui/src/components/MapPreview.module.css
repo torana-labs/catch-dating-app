@@ -1,7 +1,7 @@
 /*
- * Flutter MapPreview. The map fills the caller's box; the fallback is the
- * theme bg with a 24px ink3 map glyph and the label 6px under it in ink2,
- * inside the content inset. Framed, it is the v2 event page's map card: 5:2 at radius
+ * Flutter MapPreview. The map fills the caller's box; the fallback is a tile
+ * (the tile fill at radius lg) with a 24px ink3 map glyph and the label 6px
+ * under it in ink2, inside the tile's 16px inset. Framed, it is the v2 event page's map card: 5:2 at radius
  * lg, 2:1 below 840px.
  */
 .preview {
@@ -39,6 +39,8 @@
   justify-content: center;
   gap: var(--catch-space-micro6);
   padding: var(--catch-space-s4);
+  border-radius: var(--catch-radius-lg);
+  background: var(--catch-theme-tile);
 }
 
 .fallback > svg {

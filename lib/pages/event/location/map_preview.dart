@@ -51,7 +51,7 @@ class MapPreview extends StatelessWidget {
                   maxLines: 2,
                   align: TextAlign.center,
                   variant: CatchTextVariant.bodySmall,
-                  tone: CatchTextTone.tertiary,
+                  tone: CatchTextTone.secondary,
                 ),
               ],
             ],
