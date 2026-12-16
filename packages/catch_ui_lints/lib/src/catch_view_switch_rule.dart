@@ -39,8 +39,6 @@ class CatchViewSwitchRule extends AnalysisRule {
     '/apps/host/lib/live/live_body.dart',
     // The programme planner's views.
     '/apps/host/lib/programmes/planner/widgets/programme_tab_bar.dart',
-    // A form's responses, questions and results.
-    '/apps/host/lib/forms/responses_body.dart',
   };
 
   /// The controls that can switch views.

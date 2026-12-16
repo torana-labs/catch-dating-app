@@ -21,6 +21,7 @@ import 'package:catch_host_app/forms/responses_body.dart';
 import 'package:catch_host_app/forms/responses_state.dart';
 import 'package:catch_kernel/brand.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
@@ -205,31 +206,63 @@ Widget hostFormBuilderCapture() => _frame(
   ),
 );
 
-Widget hostResponsesCapture() => _frame(
-  topBar: (l10n) => CatchTopBar(
-    variant: CatchTopBarVariant.tool,
-    title: 'Join the Sunday run',
-    kicker: l10n.hostFormsResponsesKicker(
-      kind: l10n.hostFormsKindApplication,
-      count: 61,
-    ),
-    back: CatchTopBarBack(label: l10n.hostFormsBack, onPressed: () {}),
-    action: CatchTopBarAction(
-      label: l10n.hostFormsShareTitle,
-      onPressed: () {},
-    ),
-  ),
-  body: HostResponsesBody(
-    state: HostResponsesState(
-      status: HostResponsesStatus.content,
-      filter: HostResponsesFilter.submitted,
-      entries: formEntries,
-    ),
-    now: formsNow,
-    onView: (_) {},
-    onFilter: (_) {},
-    onOpen: (_) {},
-    onLoadMore: () {},
+/// One form's answers as the screen draws them: one header with Edit
+/// questions and Share, the Responses and Results switcher, and Responses.
+Widget hostResponsesCapture() => CatchRoot(
+  child: Builder(
+    builder: (context) {
+      final l10n = context.l10n;
+      return CatchViewScreen<HostResponsesView>(
+        topBar: CatchTopBar(
+          variant: CatchTopBarVariant.tool,
+          title: 'Join the Sunday run',
+          kicker: l10n.hostFormsResponsesKicker(
+            kind: l10n.hostFormsKindApplication,
+            count: 61,
+          ),
+          back: CatchTopBarBack(label: l10n.hostFormsBack, onPressed: () {}),
+          actions: [
+            CatchIconAction(
+              tooltip: l10n.hostFormsEditQuestions,
+              size: GeneratedCatchSizeTokens.controlMd,
+              onPressed: () {},
+              child: CatchIcon(CatchIcons.edit),
+            ),
+          ],
+          action: CatchTopBarAction(
+            label: l10n.hostFormsShareTitle,
+            onPressed: () {},
+          ),
+        ),
+        label: l10n.hostFormsResponsesViews,
+        selected: HostResponsesView.responses,
+        onSelected: (_) {},
+        views: [
+          CatchScreenView(
+            value: HostResponsesView.responses,
+            label: l10n.hostFormsResponsesViewResponses,
+            body: HostResponsesBody(
+              state: HostResponsesState(
+                status: HostResponsesStatus.content,
+                filter: HostResponsesFilter.submitted,
+                entries: formEntries,
+              ),
+              now: formsNow,
+              onFilter: (_) {},
+              onOpen: (_) {},
+              onLoadMore: () {},
+            ),
+          ),
+          CatchScreenView(
+            value: HostResponsesView.results,
+            label: l10n.hostFormsResponsesViewResults,
+            body: const HostResponsesResultsBody(
+              state: HostResponsesState(status: HostResponsesStatus.content),
+            ),
+          ),
+        ],
+      );
+    },
   ),
 );
 
