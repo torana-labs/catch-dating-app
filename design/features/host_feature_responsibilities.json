@@ -21,7 +21,7 @@
         "hostOrganizerPaymentsScreen",
         "hostEventRehearsalStartScreen"
       ],
-      "targetRoot": "lib/hosts/today",
+      "targetRoot": "apps/host/lib/today",
       "migrationStatus": "verticalSlice",
       "purpose": "Act as the organizer command centre: show the live or next event, surface every authoritative time-sensitive task inside the policy horizon, and route the host to the safest immediate action.",
       "responsibilities": [
@@ -38,18 +38,18 @@
         "A generic notification feed or speculative reminders derived from null setup fields, unread messages, aggregate counts, or zero staff grants."
       ],
       "currentRoots": [
-        "lib/hosts/today"
+        "apps/host/lib/today"
       ],
       "additionalCodeOwners": [
         {
           "id": "today_route",
-          "file": "lib/hosts/today/host_today_screen.dart",
+          "file": "apps/host/lib/today/host_today_screen.dart",
           "symbol": "HostTodayScreen",
           "role": "Actions: sign_in, open_operational_event, open_attention_task, open_door, message_guests, open_live_console."
         },
         {
           "id": "today_body",
-          "file": "lib/hosts/today/host_today_body.dart",
+          "file": "apps/host/lib/today/host_today_body.dart",
           "symbol": "HostTodayBody",
           "role": "Structural owner."
         },
@@ -67,13 +67,13 @@
         },
         {
           "id": "today_feed",
-          "file": "lib/hosts/today/host_today_controller.dart",
+          "file": "apps/host/lib/today/host_today_controller.dart",
           "symbol": "hostTodayController",
           "role": "Structural owner."
         },
         {
           "id": "host_shell",
-          "file": "lib/routing/shell/host_shell_screen.dart",
+          "file": "apps/host/lib/routing/shell/host_shell_screen.dart",
           "symbol": "HostShellScreen",
           "role": "Actions: switch_organizer."
         }
@@ -98,7 +98,7 @@
           "reason": "Device-local absolute attendance operations are intentionally merged after the server projection."
         },
         {
-          "path": "lib/routing/shell/host_shell_screen.dart",
+          "path": "apps/host/lib/routing/shell/host_shell_screen.dart",
           "reason": "The shell owns global destination navigation and organizer scope."
         }
       ],
@@ -123,7 +123,7 @@
         "hostAppEventDetailScreen",
         "hostProgramWorkspaceScreen"
       ],
-      "targetRoot": "lib/hosts/events",
+      "targetRoot": "apps/host/lib/events",
       "migrationStatus": "verticalSlice",
       "purpose": "Provide the durable event and program inventory plus lifecycle workspace entry: upcoming schedule, history, bounded pagination, create, repeat, and manage navigation independent of Today’s operational queue.",
       "responsibilities": [
@@ -142,42 +142,42 @@
         "CRM, Forms, Inbox, Organizer, or global shell state."
       ],
       "currentRoots": [
-        "lib/hosts/events"
+        "apps/host/lib/events"
       ],
       "additionalCodeOwners": [
         {
           "id": "events_route",
-          "file": "lib/hosts/events/events_screen.dart",
+          "file": "apps/host/lib/events/events_screen.dart",
           "symbol": "HostEventsTabScreen",
           "role": "Actions: retry_host_home, create_organizer, create_event (New and saved drafts), manage_event."
         },
         {
           "id": "workspace",
-          "file": "lib/hosts/events/events_body.dart",
+          "file": "apps/host/lib/events/events_body.dart",
           "symbol": "HostEventsBody",
           "role": "Upcoming, drafts and past tabs. Actions: retry_host_events, open_program."
         },
         {
           "id": "event_entry_flow",
-          "file": "lib/hosts/events/event_workspace_screen.dart",
+          "file": "apps/host/lib/events/event_workspace_screen.dart",
           "symbol": "HostEventWorkspaceScreen",
           "role": "Actions: repeat_event."
         },
         {
           "id": "events_list",
-          "file": "lib/hosts/events/events_controller.dart",
+          "file": "apps/host/lib/events/events_controller.dart",
           "symbol": "hostEventsController",
           "role": "Events, drafts, history and programmes for one organizer. Actions: retry_host_events (retryHostEventsReads)."
         },
         {
           "id": "events_timeline",
-          "file": "lib/hosts/events/presentation/host_events_timeline_controller.dart",
+          "file": "apps/host/lib/events/presentation/host_events_timeline_controller.dart",
           "symbol": "HostEventsTimelineController",
           "role": "Actions: load_more_schedule, load_more_history, retry_event_history."
         },
         {
           "id": "host_shell",
-          "file": "lib/routing/shell/host_shell_screen.dart",
+          "file": "apps/host/lib/routing/shell/host_shell_screen.dart",
           "symbol": "HostShellScreen",
           "role": "Actions: switch_organizer."
         },
@@ -215,7 +215,7 @@
           "reason": "The shared repository owns canonical event queries; Events owns inventory pagination and display policy."
         },
         {
-          "path": "lib/routing/shell/host_shell_screen.dart",
+          "path": "apps/host/lib/routing/shell/host_shell_screen.dart",
           "reason": "The shell owns global destination navigation and organizer scope."
         },
         {
@@ -272,11 +272,11 @@
             ],
             "answer": "Audience is the Host workspace for understanding and organizing an organizer’s relationships with people. Its four peer modes are People (the contact directory), Audiences (reusable groups), Forms (intake design and publication), and Responses (submitted answers and review). Organizer applications belong to this intake workflow. Hosts select the organizer whose records they want to work with; event operations remain in Events and communication delivery moves to Inbox. The implementation still lives across the listed customers, forms, and applications folders; this README is the entry point for the whole destination.",
             "sourcePaths": [
-              "lib/hosts/people/host_audience_view.dart",
-              "lib/hosts/people/people_screen.dart",
-              "lib/hosts/forms/forms_screen.dart",
+              "apps/host/lib/people/host_audience_view.dart",
+              "apps/host/lib/people/people_screen.dart",
+              "apps/host/lib/forms/forms_screen.dart",
               "apps/host/lib/routing/host_router.dart",
-              "lib/routing/shell/host_shell_screen.dart"
+              "apps/host/lib/routing/shell/host_shell_screen.dart"
             ],
             "examples": []
           },
@@ -290,7 +290,7 @@
             ],
             "answer": "People provides organizer-scoped search, filters, sorting, and paginated contact browsing. A contact detail brings together identity, organizer tags and private notes, attendance and revenue context, and contact administration or duplicate review where available. Manual creation requires a name and at least one phone or email endpoint. Entering those details does not verify identity, create a Consumer profile, admit someone to an event, or grant marketing permission. Existing legacy name-only contacts can still be read. A contact is a relationship record; it is not the same thing as a verified account or a communication grant.",
             "sourcePaths": [
-              "lib/hosts/people/host_customers_controller.dart",
+              "apps/host/lib/people/host_customers_controller.dart",
               "functions/src/organizers/organizerContacts.ts",
               "contracts/callables/create_organizer_contact_payload.schema.json",
               "functions/src/shared/organizerContactOrigins.ts"
@@ -314,7 +314,7 @@
             "answer": "A saved audience is a named, reusable organizer CRM group. Hosts can select people explicitly for a static list, or combine reviewed rules using all/any matching. Rules cover computed segments, tags, attendance counts and named events, recency, communication reachability, application status, versioned form answers, and spending. The server validates and evaluates definitions; Inbox consumes a saved audience rather than rebuilding its rules. Static lists follow contact merges and exclude unavailable people, and cannot be mixed with rule predicates. Spending uses bounded canonical Catch payment data, currency and time-window rules, current refund status, and unique verified identities; it does not establish complete spending across external providers.",
             "sourcePaths": [
               "contracts/firestore/organizer_saved_audiences.schema.json",
-              "lib/hosts/people/saved_group_screen.dart",
+              "apps/host/lib/people/saved_group_screen.dart",
               "functions/src/organizers/organizerSavedAudiences.ts",
               "functions/src/organizers/organizerSavedAudienceSources.ts",
               "functions/src/organizers/organizerSavedAudienceMembership.ts",
@@ -344,7 +344,7 @@
               "functions/src/organizers/organizerSavedAudiences.ts",
               "functions/src/organizers/organizerSavedAudienceMembers.ts",
               "functions/src/organizers/organizerAudienceCoverage.ts",
-              "lib/hosts/people/saved_group_screen.dart"
+              "apps/host/lib/people/saved_group_screen.dart"
             ],
             "examples": [
               {
@@ -364,7 +364,7 @@
             ],
             "answer": "Forms owns templates, drafts, the builder, publication, preview and sharing. Responses owns submitted-answer browsing and detail; application review is part of the same Audience intake boundary. Published form versions and response provenance preserve which questions someone answered. Analytics, exports and configured automation actions belong to the form workflow. A response, a contact conversion, and an application decision are separate records or actions. Ordinary form consent authorizes use of submitted answers for that form; it does not by itself grant marketing permission or event admission.",
             "sourcePaths": [
-              "lib/hosts/forms",
+              "apps/host/lib/forms",
               "functions/src/organizers/organizerForms.ts",
               "contracts/shared/organizer_form_common.schema.json",
               "contracts/shared/organizer_form_response_common.schema.json"
@@ -389,8 +389,8 @@
             "sourcePaths": [
               "functions/src/organizers/organizerSavedAudiences.ts",
               "functions/src/shared/contactPermissions.ts",
-              "lib/hosts/people/host_customers_screen_state.dart",
-              "lib/hosts/people/people_screen.dart",
+              "apps/host/lib/people/host_customers_screen_state.dart",
+              "apps/host/lib/people/people_screen.dart",
               "tool/architecture/check_host_crm_boundaries.mjs"
             ],
             "examples": [
@@ -452,96 +452,96 @@
         "Inferred marketing permission or claims of complete external-provider spending from CRM membership or canonical Catch payments."
       ],
       "currentRoots": [
-        "lib/hosts/forms"
+        "apps/host/lib/forms"
       ],
       "additionalCodeOwners": [
         {
           "id": "customers_screen",
-          "file": "lib/hosts/people/people_screen.dart",
+          "file": "apps/host/lib/people/people_screen.dart",
           "symbol": "HostPeopleScreen",
           "role": "Actions: switch_customers_view, open_saved_audience_create, retry_directory, switch_organizer, search_customers, open_customer_filters, filter_customers, sort_customers, message_filtered_customers, review_whatsapp_sender_setup, open_customer, review_duplicate_customers."
         },
         {
           "id": "audiences_workspace",
-          "file": "lib/hosts/people/saved_group_screen.dart",
+          "file": "apps/host/lib/people/saved_group_screen.dart",
           "symbol": "HostSavedGroupScreen",
           "role": "Actions: search_saved_audiences, open_saved_audience_detail."
         },
         {
           "id": "customer_create",
-          "file": "lib/hosts/people/add_person_screen.dart",
+          "file": "apps/host/lib/people/add_person_screen.dart",
           "symbol": "HostAddPersonScreen",
           "role": "Structural owner."
         },
         {
           "id": "customers_directory",
-          "file": "lib/hosts/people/host_customers_controller.dart",
+          "file": "apps/host/lib/people/host_customers_controller.dart",
           "symbol": "HostCustomersDirectoryController",
           "role": "Actions: load_more."
         },
         {
           "id": "customers_mutations",
-          "file": "lib/hosts/people/host_customers_controller.dart",
+          "file": "apps/host/lib/people/host_customers_controller.dart",
           "symbol": "HostCustomersController",
           "role": "Actions: export_customers, create_customer, manage_customer, start_conversation."
         },
         {
           "id": "customer_detail",
-          "file": "lib/hosts/people/person_screen.dart",
+          "file": "apps/host/lib/people/person_screen.dart",
           "symbol": "HostPersonScreen",
           "role": "Actions: open_customer_event, undo_customer_merge, retry_customer_detail, open_personal_whatsapp_handoff."
         },
         {
           "id": "duplicate_review",
-          "file": "lib/hosts/people/duplicates/duplicates_screen.dart",
+          "file": "apps/host/lib/people/duplicates/duplicates_screen.dart",
           "symbol": "HostPeopleDuplicatesScreen",
           "role": "Actions: review_duplicate_customers, merge_customers, mark_different_people, reopen_duplicate, undo_customer_merge."
         },
         {
           "id": "duplicate_commands",
-          "file": "lib/hosts/people/duplicates/duplicates_controller.dart",
+          "file": "apps/host/lib/people/duplicates/duplicates_controller.dart",
           "symbol": "HostDuplicateCommands",
           "role": "Actions: merge_customers, mark_different_people, reopen_duplicate, undo_customer_merge."
         },
         {
           "id": "audience_view",
-          "file": "lib/hosts/people/host_audience_view.dart",
+          "file": "apps/host/lib/people/host_audience_view.dart",
           "symbol": "HostAudienceView",
           "role": "Closed peer-mode vocabulary for People, Audiences, Forms, and Responses."
         },
         {
           "id": "forms_screen",
-          "file": "lib/hosts/forms/forms_screen.dart",
+          "file": "apps/host/lib/forms/forms_screen.dart",
           "symbol": "HostFormsScreen",
           "role": "The Forms tab inside People; one form, its questions, responses, one answer and offers live beside it under lib/hosts/forms."
         },
         {
           "id": "forms_directory",
-          "file": "lib/hosts/forms/host_forms_directory_controller.dart",
+          "file": "apps/host/lib/forms/host_forms_directory_controller.dart",
           "symbol": "HostFormsDirectoryController",
           "role": "Organizer form inventory state."
         },
         {
           "id": "form_editor",
-          "file": "lib/hosts/forms/host_forms_controller.dart",
+          "file": "apps/host/lib/forms/host_forms_controller.dart",
           "symbol": "HostFormEditorController",
           "role": "Draft/editor state and publication actions."
         },
         {
           "id": "form_responses",
-          "file": "lib/hosts/forms/host_form_operations_controller.dart",
+          "file": "apps/host/lib/forms/host_form_operations_controller.dart",
           "symbol": "HostFormResponsesController",
           "role": "Response list and review-facing projection."
         },
         {
           "id": "form_automations",
-          "file": "lib/hosts/forms/host_form_operations_controller.dart",
+          "file": "apps/host/lib/forms/host_form_operations_controller.dart",
           "symbol": "HostFormAutomationsController",
           "role": "Automation configuration and run recovery."
         },
         {
           "id": "applications",
-          "file": "lib/hosts/forms/host_applications_controller.dart",
+          "file": "apps/host/lib/forms/host_applications_controller.dart",
           "symbol": "HostApplicationsController",
           "role": "Application review and community membership decisions."
         }
@@ -610,7 +610,7 @@
           "reason": "Current shared Host data seam for forms, responses, exports, and automations until A3 relocates it."
         },
         {
-          "path": "lib/routing/shell/host_shell_screen.dart",
+          "path": "apps/host/lib/routing/shell/host_shell_screen.dart",
           "reason": "The shell owns global destination navigation and organizer scope."
         }
       ],
@@ -651,54 +651,54 @@
         "The shared Consumer/Host chat message implementation when a dedicated chat route owns it."
       ],
       "currentRoots": [
-        "lib/hosts/people"
+        "apps/host/lib/people"
       ],
       "additionalCodeOwners": [
         {
           "id": "inbox_screen",
-          "file": "lib/hosts/people/messages_screen.dart",
+          "file": "apps/host/lib/people/messages_screen.dart",
           "symbol": "HostMessagesScreen",
           "role": "Actions: retry_inbox, select_scope, select_audience_segment, search_inquiries, open_conversation, open_sends."
         },
         {
           "id": "broadcast_composer",
-          "file": "lib/hosts/people/compose_screen.dart",
+          "file": "apps/host/lib/people/compose_screen.dart",
           "symbol": "HostComposeScreen",
           "role": "Actions: select_broadcast_audience, select_broadcast_template."
         },
         {
           "id": "broadcast_controller",
-          "file": "lib/hosts/people/compose_controller.dart",
+          "file": "apps/host/lib/people/compose_controller.dart",
           "symbol": "HostComposeCommands",
           "role": "Actions: send_broadcast."
         },
         {
           "id": "sends_workspace",
-          "file": "lib/hosts/people/sends/sends_screen.dart",
+          "file": "apps/host/lib/people/sends/sends_screen.dart",
           "symbol": "_HostSendsScreenState",
           "role": "Actions: open_event_announcement_composer."
         },
         {
           "id": "manual_send_queue",
-          "file": "lib/hosts/people/sends/sends_sheets_body.dart",
+          "file": "apps/host/lib/people/sends/sends_sheets_body.dart",
           "symbol": "HostManualSendSheet",
           "role": "Actions: open_manual_send_task, open_manual_handoff, mark_manual_send_task, replan_manual_send_tasks."
         },
         {
           "id": "follower_update_composer",
-          "file": "lib/hosts/people/sends/sends_sheets_body.dart",
+          "file": "apps/host/lib/people/sends/sends_sheets_body.dart",
           "symbol": "showHostFollowerUpdateSheet",
           "role": "Actions: send_follower_update."
         },
         {
           "id": "campaign_composer",
-          "file": "lib/hosts/people/sends/campaign_screen.dart",
+          "file": "apps/host/lib/people/sends/campaign_screen.dart",
           "symbol": "HostCampaignScreen",
           "role": "Structural owner."
         },
         {
           "id": "campaign_controller",
-          "file": "lib/hosts/people/host_audience_controller.dart",
+          "file": "apps/host/lib/people/host_audience_controller.dart",
           "symbol": "HostAudienceController",
           "role": "Actions: manage_campaign."
         }
@@ -742,11 +742,11 @@
           "reason": "Shared inquiry list/search presentation remains a cross-role chat implementation seam."
         },
         {
-          "path": "lib/hosts/people/host_audience_controller.dart",
+          "path": "apps/host/lib/people/host_audience_controller.dart",
           "reason": "Legacy campaign orchestration is relocated by A4; the responsibility remains Inbox-owned now."
         },
         {
-          "path": "lib/routing/shell/host_shell_screen.dart",
+          "path": "apps/host/lib/routing/shell/host_shell_screen.dart",
           "reason": "The shell owns global destination navigation and organizer scope."
         }
       ],
@@ -776,7 +776,7 @@
         "hostAppEventManageScreen",
         "hostOrganizerDetailScreen"
       ],
-      "targetRoot": "lib/hosts/organizer",
+      "targetRoot": "apps/host/lib/organizer",
       "migrationStatus": "targetDefinedLegacyImplementation",
       "purpose": "Own the organizer as an operating entity: profile and media, publication readiness, defaults, Live Guide, team and host identity, payouts, insights, preview, and account-level controls.",
       "responsibilities": [
@@ -792,104 +792,104 @@
         "Provider-hosted onboarding internals, analytics computation, or backend authorization rules."
       ],
       "currentRoots": [
-        "lib/hosts/organizer",
+        "apps/host/lib/organizer",
         "apps/host/lib/presentation/payments",
-        "lib/hosts/insights"
+        "apps/host/lib/insights"
       ],
       "additionalCodeOwners": [
         {
           "id": "route_screen",
-          "file": "lib/hosts/organizer/organizer_screen.dart",
+          "file": "apps/host/lib/organizer/organizer_screen.dart",
           "symbol": "OrganizerScreen",
           "role": "Actions: sign_in, retry_organizer_workspace, switch_organizer, open_organizer_setting."
         },
         {
           "id": "page_edit",
-          "file": "lib/hosts/organizer/page_edit_screen.dart",
+          "file": "apps/host/lib/organizer/page_edit_screen.dart",
           "symbol": "OrganizerPageEditScreen",
           "role": "Actions: update_organizer, update_organizer_media."
         },
         {
           "id": "settings",
-          "file": "lib/hosts/organizer/settings_screen.dart",
+          "file": "apps/host/lib/organizer/settings_screen.dart",
           "symbol": "OrganizerSettingsScreen",
           "role": "Actions: save_host_profile, open_legal_link, request_account_deletion, sign_out."
         },
         {
           "id": "edit_controller",
-          "file": "lib/hosts/organizer/edit/host_organizer_edit_controller.dart",
+          "file": "apps/host/lib/organizer/edit/host_organizer_edit_controller.dart",
           "symbol": "HostOrganizerEditController",
           "role": "Actions: update_organizer, update_organizer_media."
         },
         {
           "id": "organizer_scope",
-          "file": "lib/hosts/organizer/organizer_controller.dart",
+          "file": "apps/host/lib/organizer/organizer_controller.dart",
           "symbol": "watchHostOrganizerScope",
           "role": "Actions: retry_organizer_setting."
         },
         {
           "id": "defaults_saver",
-          "file": "lib/hosts/organizer/edit/host_organizer_defaults_saver.dart",
+          "file": "apps/host/lib/organizer/edit/host_organizer_defaults_saver.dart",
           "symbol": "HostOrganizerDefaultsSaver",
           "role": "Actions: save_event_defaults."
         },
         {
           "id": "insights",
-          "file": "lib/hosts/insights/host_insights_screen.dart",
+          "file": "apps/host/lib/insights/host_insights_screen.dart",
           "symbol": "HostInsightsScreen",
           "role": "Actions: retry_insights, select_insights_range, open_insights_event_report."
         },
         {
           "id": "event_report",
-          "file": "lib/hosts/insights/host_event_report_screen.dart",
+          "file": "apps/host/lib/insights/host_event_report_screen.dart",
           "symbol": "HostEventReportScreen",
           "role": "Actions: share_event_report, open_event_reviews, invite_event_guests, choose_event_guests, download_event_csv."
         },
         {
           "id": "team_screen",
-          "file": "lib/hosts/organizer/team_screen.dart",
+          "file": "apps/host/lib/organizer/team_screen.dart",
           "symbol": "OrganizerTeamScreen",
           "role": "Actions: add_host, remove_host, transfer_organizer_ownership."
         },
         {
           "id": "payments_screen",
-          "file": "lib/hosts/organizer/payments_screen.dart",
+          "file": "apps/host/lib/organizer/payments_screen.dart",
           "symbol": "OrganizerPaymentsScreen",
           "role": "Actions: connect_razorpay, refresh_razorpay, disconnect_razorpay, pay_bill."
         },
         {
           "id": "event_defaults",
-          "file": "lib/hosts/events/event_defaults_screen.dart",
+          "file": "apps/host/lib/events/event_defaults_screen.dart",
           "symbol": "HostEventDefaultsScreen",
           "role": "Actions: save_event_defaults, retry_event_defaults_save."
         },
         {
           "id": "event_defaults_details",
-          "file": "lib/hosts/events/event_defaults_details_screen.dart",
+          "file": "apps/host/lib/events/event_defaults_details_screen.dart",
           "symbol": "HostEventDefaultsDetailsScreen",
           "role": "Structural owner."
         },
         {
           "id": "event_policy",
-          "file": "lib/hosts/organizer/event_policy_screen.dart",
+          "file": "apps/host/lib/organizer/event_policy_screen.dart",
           "symbol": "OrganizerEventPolicyScreen",
           "role": "Actions: save_event_defaults."
         },
         {
           "id": "live_guide",
-          "file": "lib/hosts/organizer/live_guide_screen.dart",
+          "file": "apps/host/lib/organizer/live_guide_screen.dart",
           "symbol": "OrganizerLiveGuideScreen",
           "role": "Actions: save_event_defaults."
         },
         {
           "id": "team_controller",
-          "file": "lib/hosts/organizer/team/host_team_management_controller.dart",
+          "file": "apps/host/lib/organizer/team/host_team_management_controller.dart",
           "symbol": "HostTeamManagementController",
           "role": "Actions: add_host, remove_host, transfer_organizer_ownership."
         },
         {
           "id": "profile_controller",
-          "file": "lib/hosts/organizer/host_profile_controller.dart",
+          "file": "apps/host/lib/organizer/host_profile_controller.dart",
           "symbol": "HostProfileController",
           "role": "Actions: create_host_profile, save_host_profile."
         },
@@ -901,7 +901,7 @@
         },
         {
           "id": "host_shell",
-          "file": "lib/routing/shell/host_shell_screen.dart",
+          "file": "apps/host/lib/routing/shell/host_shell_screen.dart",
           "symbol": "HostShellScreen",
           "role": "Actions: switch_organizer."
         }
@@ -937,7 +937,7 @@
           "reason": "Provider-neutral payout account persistence and callable orchestration."
         },
         {
-          "path": "lib/routing/shell/host_shell_screen.dart",
+          "path": "apps/host/lib/routing/shell/host_shell_screen.dart",
           "reason": "The shell owns global destination navigation and organizer scope."
         }
       ],

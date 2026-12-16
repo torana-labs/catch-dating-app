@@ -1,7 +1,7 @@
 import 'package:catch_dating_app/contexts/organizers/data/host_event_staff_repository.dart';
-import 'package:catch_dating_app/routing/host_navigation_workspace.dart';
 import 'package:catch_host_app/door/door_screen.dart';
 import 'package:catch_host_app/door/door_state.dart';
+import 'package:catch_host_app/routing/host_navigation_workspace.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';

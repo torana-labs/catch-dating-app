@@ -5,10 +5,10 @@ import 'package:catch_dating_app/contexts/forms/data/forms/host_offer_event_targ
 import 'package:catch_dating_app/contexts/forms/domain/forms/host_event_offer.dart';
 import 'package:catch_dating_app/contexts/forms/domain/forms/host_form_admission.dart';
 import 'package:catch_dating_app/contexts/forms/domain/forms/host_form_response.dart';
-import 'package:catch_dating_app/hosts/forms/host_event_offer_controller.dart';
-import 'package:catch_dating_app/hosts/forms/host_event_offer_workspace_controller.dart';
-import 'package:catch_dating_app/hosts/forms/host_form_admission_controller.dart';
-import 'package:catch_dating_app/hosts/forms/host_form_response_query_controller.dart';
+import 'package:catch_host_app/forms/host_event_offer_controller.dart';
+import 'package:catch_host_app/forms/host_event_offer_workspace_controller.dart';
+import 'package:catch_host_app/forms/host_form_admission_controller.dart';
+import 'package:catch_host_app/forms/host_form_response_query_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/experimental/scope.dart';

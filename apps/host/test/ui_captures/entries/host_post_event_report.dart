@@ -1,7 +1,7 @@
 // Marketing capture `host_post_event_report`. One file per marketing capture keeps each
 // capture's inputs to its own imports; see docs/marketing_app_media_pipeline.md.
 
-import 'package:catch_dating_app/hosts/insights/host_event_report_screen.dart';
+import 'package:catch_host_app/insights/host_event_report_screen.dart';
 import 'package:catch_test_support/ui_captures/fixtures/sales_demo_synthetic_fixtures.dart';
 import 'package:catch_test_support/ui_captures/screen_capture_entry.dart';
 import 'package:catch_test_support/ui_captures/shared/marketing_host_organizer.dart';

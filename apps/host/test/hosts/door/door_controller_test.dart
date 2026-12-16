@@ -12,10 +12,10 @@ import 'package:catch_dating_app/contexts/bookings/data/host_attendance_outbox.d
 import 'package:catch_dating_app/contexts/bookings/domain/event_attendee.dart';
 import 'package:catch_dating_app/contexts/bookings/domain/event_participation.dart';
 import 'package:catch_dating_app/contexts/events/data/event_repository.dart';
-import 'package:catch_dating_app/hosts/events/roster/host_operational_roster_controller.dart';
 import 'package:catch_host_app/door/door_controller.dart';
 import 'package:catch_host_app/door/door_scan_state.dart';
 import 'package:catch_host_app/door/door_state.dart';
+import 'package:catch_host_app/events/roster/host_operational_roster_controller.dart';
 import 'package:catch_platform/errors/error_logger.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:cloud_functions/cloud_functions.dart';

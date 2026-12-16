@@ -4,7 +4,7 @@
       "routes": [
         "hostResponseOfferScreen"
       ],
-      "file": "lib/hosts/forms/offer_screen.dart",
+      "file": "apps/host/lib/forms/offer_screen.dart",
       "symbol": "_HostOfferScreenState",
       "family": "pushed-route",
       "expression": "CatchScreen",

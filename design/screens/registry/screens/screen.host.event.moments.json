@@ -12,7 +12,7 @@
     }
   ],
   "source": {
-    "file": "lib/hosts/events/presentation/moments/organizer_moments_screen.dart",
+    "file": "apps/host/lib/events/presentation/moments/organizer_moments_screen.dart",
     "symbol": "OrganizerMomentsScreen"
   },
   "shell": {
@@ -39,11 +39,11 @@
     "primary": "organizerMomentsControllerProvider",
     "files": [
       {
-        "file": "lib/hosts/events/presentation/moments/organizer_moments_screen.dart",
+        "file": "apps/host/lib/events/presentation/moments/organizer_moments_screen.dart",
         "symbol": "OrganizerMomentsScreen"
       },
       {
-        "file": "lib/hosts/events/presentation/moments/organizer_moments_controller.dart",
+        "file": "apps/host/lib/events/presentation/moments/organizer_moments_controller.dart",
         "symbol": "OrganizerMomentsController"
       },
       {
@@ -53,7 +53,7 @@
     ],
     "mutationOwners": [
       {
-        "file": "lib/hosts/events/presentation/moments/organizer_moments_controller.dart",
+        "file": "apps/host/lib/events/presentation/moments/organizer_moments_controller.dart",
         "symbol": "OrganizerMomentsController"
       }
     ],
@@ -134,7 +134,7 @@
           "OrganizerMomentEditScreen"
         ],
         "flutter": {
-          "file": "lib/hosts/events/presentation/moments/organizer_moments_screen.dart",
+          "file": "apps/host/lib/events/presentation/moments/organizer_moments_screen.dart",
           "symbol": "OrganizerMomentsScreen"
         },
         "currentOwner": "OrganizerMomentsScreen + organizerMomentsControllerProvider",

@@ -1,7 +1,65 @@
 {
   "description": "Files under apps/*/lib and lib/pages that keep the rules of the legacy path in from until their redraw: the Catch lints evaluate a carried file as that path, so its reasoned ignores and drawing stay legal. Only tool/architecture/move_screens.mjs adds entries, for moved files whose old path was not under a new root; the two screens that predate D24 carry their own path. catch_arch_stale_carry reports an entry whose file already meets the new-root rules, and the entry then goes. Keep entries sorted by path, one per line with a blank line between them, so parallel moves merge cleanly. See docs/app_architecture.md, Carried screens.",
   "carried": [
+    {"path": "apps/host/lib/create/edit_event_screen.dart", "from": "lib/hosts/create/edit_event_screen.dart"},
+
     {"path": "apps/host/lib/door/door_controller.dart", "from": "lib/hosts/door/door_controller.dart"},
+
+    {"path": "apps/host/lib/events/access/event_guest_sources_screen.dart", "from": "lib/hosts/events/access/event_guest_sources_screen.dart"},
+
+    {"path": "apps/host/lib/events/event_guests_controller.dart", "from": "lib/hosts/events/event_guests_controller.dart"},
+
+    {"path": "apps/host/lib/events/event_workspace_controller.dart", "from": "lib/hosts/events/event_workspace_controller.dart"},
+
+    {"path": "apps/host/lib/events/events_controller.dart", "from": "lib/hosts/events/events_controller.dart"},
+
+    {"path": "apps/host/lib/events/rehearsal_late_join_sheet.dart", "from": "lib/hosts/events/rehearsal_late_join_sheet.dart"},
+
+    {"path": "apps/host/lib/events/rehearsal_practice_actions.dart", "from": "lib/hosts/events/rehearsal_practice_actions.dart"},
+
+    {"path": "apps/host/lib/insights/host_event_report_photos_section.dart", "from": "lib/hosts/insights/host_event_report_photos_section.dart"},
+
+    {"path": "apps/host/lib/insights/host_event_report_screen.dart", "from": "lib/hosts/insights/host_event_report_screen.dart"},
+
+    {"path": "apps/host/lib/insights/host_insights_controller.dart", "from": "lib/hosts/insights/host_insights_controller.dart"},
+
+    {"path": "apps/host/lib/live/formats/formats_sweep_screen.dart", "from": "lib/hosts/live/formats/formats_sweep_screen.dart"},
+
+    {"path": "apps/host/lib/live/live_controller.dart", "from": "lib/hosts/live/live_controller.dart"},
+
+    {"path": "apps/host/lib/live/live_room_screen.dart", "from": "lib/hosts/live/live_room_screen.dart"},
+
+    {"path": "apps/host/lib/onboarding/sign_in_screen.dart", "from": "lib/hosts/onboarding/sign_in_screen.dart"},
+
+    {"path": "apps/host/lib/organizer/memberships_screen.dart", "from": "lib/hosts/organizer/memberships_screen.dart"},
+
+    {"path": "apps/host/lib/organizer/organizer_controller.dart", "from": "lib/hosts/organizer/organizer_controller.dart"},
+
+    {"path": "apps/host/lib/organizer/organizer_screen.dart", "from": "lib/hosts/organizer/organizer_screen.dart"},
+
+    {"path": "apps/host/lib/organizer/payments_screen.dart", "from": "lib/hosts/organizer/payments_screen.dart"},
+
+    {"path": "apps/host/lib/people/automations_controller.dart", "from": "lib/hosts/people/automations_controller.dart"},
+
+    {"path": "apps/host/lib/people/compose_controller.dart", "from": "lib/hosts/people/compose_controller.dart"},
+
+    {"path": "apps/host/lib/people/conversation/conversation_controller.dart", "from": "lib/hosts/people/conversation/conversation_controller.dart"},
+
+    {"path": "apps/host/lib/people/duplicates/duplicates_controller.dart", "from": "lib/hosts/people/duplicates/duplicates_controller.dart"},
+
+    {"path": "apps/host/lib/people/duplicates/duplicates_screen.dart", "from": "lib/hosts/people/duplicates/duplicates_screen.dart"},
+
+    {"path": "apps/host/lib/people/messages_controller.dart", "from": "lib/hosts/people/messages_controller.dart"},
+
+    {"path": "apps/host/lib/people/people_controller.dart", "from": "lib/hosts/people/people_controller.dart"},
+
+    {"path": "apps/host/lib/people/person_controller.dart", "from": "lib/hosts/people/person_controller.dart"},
+
+    {"path": "apps/host/lib/people/person_screen.dart", "from": "lib/hosts/people/person_screen.dart"},
+
+    {"path": "apps/host/lib/people/saved_group_controller.dart", "from": "lib/hosts/people/saved_group_controller.dart"},
+
+    {"path": "apps/host/lib/people/sends/sends_controller.dart", "from": "lib/hosts/people/sends/sends_controller.dart"},
 
     {"path": "apps/host/lib/programmes/planner/programme_commands.dart", "from": "lib/hosts/programmes/planner/programme_commands.dart"},
 
@@ -20,6 +78,10 @@
     {"path": "apps/host/lib/programmes/planner/programme_travel_controller.dart", "from": "lib/hosts/programmes/planner/programme_travel_controller.dart"},
 
     {"path": "apps/host/lib/programmes/staff/staff_alert_actions.dart", "from": "lib/hosts/programmes/staff/staff_alert_actions.dart"},
+
+    {"path": "apps/host/lib/today/host_today_controller.dart", "from": "lib/hosts/today/host_today_controller.dart"},
+
+    {"path": "apps/host/lib/today/host_today_requests_sheet.dart", "from": "lib/hosts/today/host_today_requests_sheet.dart"},
 
     {"path": "lib/pages/chat/widgets/event_profile_identity_section.dart", "from": "lib/chats/presentation/widgets/event_profile_identity_section.dart"},
 

@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:catch_dating_app/hosts/people/sends/sends_sheets_body.dart';
+import 'package:catch_host_app/people/sends/sends_sheets_body.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:flutter/material.dart';

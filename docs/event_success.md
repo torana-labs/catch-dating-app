@@ -3687,7 +3687,7 @@ rather than embedded in event-type logic.
 |---|---|
 | Domain/runtime/playbooks | `lib/contexts/live/domain/` (runtime), `lib/contexts/formats/domain/` (playbooks, structures, questionnaires, defaults) |
 | Repository/providers | `lib/contexts/live/data/event_success_repository.dart` |
-| Host live consoles and practice | Live nights run on the rebuilt console under `lib/hosts/live/` (one room, run, crawl). Rehearsal practice (`lib/hosts/events/rehearsal_practice_*.dart`) renders the same console bodies from the rehearsal projection; every practice command is a rehearsal command, and Practice tools reuse the rehearsal's own sections. |
+| Host live consoles and practice | Live nights run on the rebuilt console under `apps/host/lib/live/` (one room, run, crawl). Rehearsal practice (`apps/host/lib/events/rehearsal_practice_*.dart`) renders the same console bodies from the rehearsal projection; every practice command is a rehearsal command, and Practice tools reuse the rehearsal's own sections. |
 | Host setup components | `lib/event_success/presentation/host_setup/` owns the readiness and attendee target fields the plan screen uses. The event report lives under `lib/hosts/`. Host presentation has no handwritten part files. |
 | Host shared components | `lib/event_success/presentation/host_live/` keeps the outcome-unit state the scores screen reads; `host_components/` keeps the compatibility section the mix board uses. |
 | Attendee companion UI | `lib/event_success/presentation/event_success_companion_screen.dart` and `companion_parts/` |

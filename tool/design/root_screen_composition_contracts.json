@@ -61,7 +61,7 @@
       ]
     },
     {
-      "path": "lib/routing/shell/host_shell_screen.dart",
+      "path": "apps/host/lib/routing/shell/host_shell_screen.dart",
       "requires": [
         {
           "text": "return CatchWorkspaceHeaderLayout(",

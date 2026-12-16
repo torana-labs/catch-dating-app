@@ -8,11 +8,11 @@
     "design/features/host_feature_responsibilities.schema.json",
     "design/source_packs/host-v2/host-coverage-manifest.json",
     "packages/platform/lib/routing/route_contract.dart",
-    "lib/hosts/today/README.md",
-    "lib/hosts/events/README.md",
+    "apps/host/lib/today/README.md",
+    "apps/host/lib/events/README.md",
     "lib/hosts/audience/README.md",
     "apps/host/lib/people/inbox/README.md",
-    "lib/hosts/organizer/README.md"
+    "apps/host/lib/organizer/README.md"
   ],
   "command": "node tool/design/build_host_feature_responsibilities.mjs --check",
   "surface": "local-writes-scratch",

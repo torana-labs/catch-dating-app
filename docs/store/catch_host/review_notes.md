@@ -37,9 +37,9 @@ post quota ("{remainingQuota} of {weeklyQuota} posts left this week" and
 
 | Flow | Source | What happens | Guideline position |
 | --- | --- | --- | --- |
-| Payout account | `lib/hosts/organizer/payments_screen.dart` | Connects the organizer's own Razorpay account through Razorpay's OAuth page. | The host receives funds for in-person events. Not a purchase. |
-| Form-fee payment connection | `lib/hosts/forms/form_settings_payment_section.dart` | OAuth to the organizer's own payment provider | The organizer collects fees from applicants. Not a purchase. |
-| Event offers | `lib/hosts/forms/offer_screen.dart` | Shares a guest payment link for an in-person event | 3.1.3(e): physical services paid outside IAP |
+| Payout account | `apps/host/lib/organizer/payments_screen.dart` | Connects the organizer's own Razorpay account through Razorpay's OAuth page. | The host receives funds for in-person events. Not a purchase. |
+| Form-fee payment connection | `apps/host/lib/forms/form_settings_payment_section.dart` | OAuth to the organizer's own payment provider | The organizer collects fees from applicants. Not a purchase. |
+| Event offers | `apps/host/lib/forms/offer_screen.dart` | Shares a guest payment link for an in-person event | 3.1.3(e): physical services paid outside IAP |
 | Paid event tickets | Guests on the web | Provider checkout on `catchdates.com` | 3.1.3(e) |
 
 ### Commercial model
@@ -74,7 +74,7 @@ test asserts that. Bills, invoices, paying and choosing tools-only happen on
 the web, through the invoice link Catch emails to the owner. The push for a
 new bill says only "Catch bill issued" with the period and opens Payments. The
 dormant Route payout (KYC) card is hidden in the app. Source:
-`lib/hosts/organizer/payments_body.dart`,
+`apps/host/lib/organizer/payments_body.dart`,
 `apps/host/lib/presentation/payments/host_organizer_bills_section.dart` and
 `apps/host/test/hosts/organizer/payments_body_test.dart`.
 
@@ -85,7 +85,7 @@ the net, by month, with each payment's guest and provider payment id. Native
 bookings, which Catch collects, are left out. Sales shows nothing Catch
 charges: no commission, cap, bill amount or price. It is the owner's
 receivables, like a payout report, not a purchase. Source:
-`lib/hosts/organizer/sales_body.dart`, `functions/src/hostReadModels/saleViewStore.ts`
+`apps/host/lib/organizer/sales_body.dart`, `functions/src/hostReadModels/saleViewStore.ts`
 and `apps/host/test/hosts/sales/sales_body_test.dart`, which asserts no Catch wording.
 
 ### External pages the Host app opens

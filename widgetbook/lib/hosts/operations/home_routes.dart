@@ -1,7 +1,7 @@
 import 'package:catch_dating_app/contexts/events/domain/event.dart';
 import 'package:catch_dating_app/contexts/organizers/domain/organizer.dart';
-import 'package:catch_dating_app/hosts/organizer/selection/host_organizer_switcher_sheet.dart';
-import 'package:catch_dating_app/hosts/today/host_today_screen.dart';
+import 'package:catch_host_app/organizer/selection/host_organizer_switcher_sheet.dart';
+import 'package:catch_host_app/today/host_today_screen.dart';
 import 'package:catch_platform/device/connectivity_service.dart';
 import 'package:catch_test_support/design_fixtures/host_operations_fixtures.dart';
 import 'package:catch_ui/catch_ui.dart';

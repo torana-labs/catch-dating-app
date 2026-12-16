@@ -10,7 +10,7 @@ const activityChoicePattern =
 const accordionPattern = /\bCatchAccordionController\s*\(/gu;
 const eventDisclosurePaths = [
   "apps/host/lib/presentation/event_management/",
-  "lib/hosts/create/",
+  "apps/host/lib/create/",
 ];
 
 const isCliEntrypoint =

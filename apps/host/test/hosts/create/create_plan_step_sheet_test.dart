@@ -1,6 +1,6 @@
 import 'package:catch_dating_app/contexts/events/domain/event_itinerary.dart';
 import 'package:catch_dating_app/contexts/events/domain/event_meeting_location.dart';
-import 'package:catch_dating_app/hosts/create/widgets/create_plan_step_sheet.dart';
+import 'package:catch_host_app/create/widgets/create_plan_step_sheet.dart';
 import 'package:catch_l10n/generated/app_localizations.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
