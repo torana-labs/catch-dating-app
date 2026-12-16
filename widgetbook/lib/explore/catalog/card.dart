@@ -1,5 +1,5 @@
-import 'package:catch_dating_app/explore/presentation/explore_body.dart';
-import 'package:catch_dating_app/explore/presentation/explore_state.dart';
+import 'package:catch_consumer_app/explore/explore_body.dart';
+import 'package:catch_consumer_app/explore/explore_state.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;

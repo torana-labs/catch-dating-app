@@ -59,10 +59,10 @@ const _newRootPatterns = <String>[
   r'lib/dashboard/presentation/your_plans_body\.dart',
   r'lib/dashboard/presentation/your_plans_screen\.dart',
   r'lib/chats/presentation/inbox/',
-  r'lib/swipes/presentation/filters_',
-  r'lib/swipes/presentation/event_(?:recap|host_photo)',
+  r'apps/consumer/lib/catches/filters_',
+  r'apps/consumer/lib/catches/event_(?:recap|host_photo)',
   r'lib/public_profile/',
-  r'lib/swipes/shared/profile_surface/',
+  r'apps/consumer/lib/catches/shared/profile_surface/',
   r'lib/user_profile/presentation/form_profiles_screen\.dart',
   r'lib/user_profile/presentation/form_profile_review_screen\.dart',
   // Explore, except three old widgets kept until their replacements land:

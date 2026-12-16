@@ -1,7 +1,7 @@
 {
   "owners": [
     {
-      "file": "lib/swipes/presentation/event_host_photo_viewer_screen.dart",
+      "file": "apps/consumer/lib/catches/event_host_photo_viewer_screen.dart",
       "symbol": "_EventHostPhotoViewerScreenState",
       "family": "pushed-route",
       "expression": "CatchScreen",

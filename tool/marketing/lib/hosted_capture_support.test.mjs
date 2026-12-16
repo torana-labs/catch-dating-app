@@ -102,8 +102,8 @@ export function fixture(t, {web = false, catalog = null} = {}) {
   }
   writeCaptureCatalog(write, manifest.captures.filter(c => c.kind !== "web-capture")
     .map((c, i) => ({id: `screen_${i}`, fixtureKey: c.fixtureKey})));
-  write("test/ui_captures/capture_runner_test.dart", "import 'package:catch_dating_app/leaf.dart';\n");
-  write("test/ui_captures/flutter_test_config.dart", "");
+  write("apps/consumer/test/ui_captures/capture_runner_test.dart", "import 'package:catch_dating_app/leaf.dart';\n");
+  write("apps/consumer/test/ui_captures/flutter_test_config.dart", "");
   write("tool/marketing/frame_device_capture.dart", "");
   write("lib/leaf.dart", "const title = 'Today';\n");
   write("pubspec.yaml", "name: catch_dating_app\n");

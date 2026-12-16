@@ -896,7 +896,7 @@
       ],
       "evidence": [
         {
-          "path": "test/explore/explore_view_model_test.dart",
+          "path": "apps/consumer/test/explore/explore_view_model_test.dart",
           "contains": [
             "exploreFeedViewModelProvider resolves viewer-specific availability",
             "ExploreMapLauncherState hides until mapped supply is loaded"
@@ -1107,7 +1107,7 @@
       ],
       "evidence": [
         {
-          "path": "test/explore/explore_view_model_test.dart",
+          "path": "apps/consumer/test/explore/explore_view_model_test.dart",
           "contains": [
             "ExploreMapLauncherState hides until mapped supply is loaded",
             "map view model preserves external event identity and coordinate"
@@ -6737,7 +6737,7 @@
       "id": "app.publicSurfaceBehavior",
       "platform": "app",
       "status": "existing",
-      "path": "test/design/public_surface_behavior_test.dart",
+      "path": "apps/consumer/test/explore/public_surface_behavior_test.dart",
       "contains": [
         "public surface behavior contract"
       ],

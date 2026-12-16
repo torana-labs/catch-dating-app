@@ -1,0 +1,206 @@
+{
+  "version": 1,
+  "group": "host-b-guest-a",
+  "sequence": 1797398758488,
+  "entries": [
+    {
+      "path": "lib/public_profile/presentation/public_profile_screen_view_model.dart",
+      "moveTo": "apps/consumer/lib/public_profile/public_profile_screen_view_model.dart"
+    },
+    {
+      "path": "lib/explore/presentation/explore_discovery_window_controller.dart",
+      "moveTo": "apps/consumer/lib/explore/explore_discovery_window_controller.dart"
+    },
+    {
+      "path": "lib/public_profile/presentation/public_profile_screen_state.dart",
+      "moveTo": "apps/consumer/lib/public_profile/public_profile_screen_state.dart"
+    },
+    {
+      "path": "lib/public_profile/presentation/public_profile_controller.dart",
+      "moveTo": "apps/consumer/lib/public_profile/public_profile_controller.dart"
+    },
+    {
+      "path": "lib/explore/presentation/explore_organizer_display_state.dart",
+      "moveTo": "apps/consumer/lib/explore/explore_organizer_display_state.dart"
+    },
+    {
+      "path": "lib/explore/presentation/explore_cross_paths_provider.dart",
+      "moveTo": "apps/consumer/lib/explore/explore_cross_paths_provider.dart"
+    },
+    {
+      "path": "lib/public_profile/presentation/public_profile_screen.dart",
+      "moveTo": "apps/consumer/lib/public_profile/public_profile_screen.dart"
+    },
+    {
+      "path": "lib/explore/presentation/widgets/explore_city_picker.dart",
+      "moveTo": "apps/consumer/lib/explore/widgets/explore_city_picker.dart"
+    },
+    {
+      "path": "lib/explore/presentation/widgets/explore_filter_rail.dart",
+      "moveTo": "apps/consumer/lib/explore/widgets/explore_filter_rail.dart"
+    },
+    {
+      "path": "lib/explore/presentation/explore_city_controller.dart",
+      "moveTo": "apps/consumer/lib/explore/explore_city_controller.dart"
+    },
+    {
+      "path": "lib/explore/presentation/explore_feed_view_model.dart",
+      "moveTo": "apps/consumer/lib/explore/explore_feed_view_model.dart"
+    },
+    {
+      "path": "lib/explore/presentation/explore_feed_providers.dart",
+      "moveTo": "apps/consumer/lib/explore/explore_feed_providers.dart"
+    },
+    {
+      "path": "lib/explore/presentation/explore_filter_state.dart",
+      "moveTo": "apps/consumer/lib/explore/explore_filter_state.dart"
+    },
+    {
+      "path": "lib/explore/presentation/explore_map_screen.dart",
+      "moveTo": "apps/consumer/lib/explore/explore_map_screen.dart"
+    },
+    {
+      "path": "lib/explore/presentation/explore_screen.dart",
+      "moveTo": "apps/consumer/lib/explore/explore_screen.dart"
+    },
+    {
+      "path": "lib/explore/presentation/explore_state.dart",
+      "moveTo": "apps/consumer/lib/explore/explore_state.dart"
+    },
+    {
+      "path": "lib/explore/presentation/explore_body.dart",
+      "moveTo": "apps/consumer/lib/explore/explore_body.dart"
+    },
+    {
+      "path": "test/ui_captures/capture_runner_test.dart",
+      "moveTo": "apps/consumer/test/ui_captures/capture_runner_test.dart"
+    },
+    {
+      "path": "lib/organizers/presentation/discovery/",
+      "moveTo": "apps/consumer/lib/explore/"
+    },
+    {
+      "path": "lib/cross_paths/presentation/",
+      "moveTo": "apps/consumer/lib/cross_paths/"
+    },
+    {
+      "path": "lib/swipes/presentation/",
+      "moveTo": "apps/consumer/lib/catches/"
+    },
+    {
+      "path": "lib/swipes/shared/",
+      "moveTo": "apps/consumer/lib/catches/shared/"
+    },
+    {
+      "path": "lib/cross_paths/",
+      "moveTo": "apps/consumer/lib/cross_paths/"
+    }
+  ],
+  "moves": {
+    "integration_test/app_shell_catches_flows_test.dart": "apps/consumer/integration_test/catches/app_shell_catches_flows_test.dart",
+    "integration_test/app_shell_regression_test.dart": "apps/consumer/integration_test/catches/app_shell_regression_test.dart",
+    "lib/cross_paths/cross_paths.dart": "apps/consumer/lib/cross_paths/cross_paths.dart",
+    "lib/cross_paths/presentation/cross_paths_explore_card.dart": "apps/consumer/lib/cross_paths/cross_paths_explore_card.dart",
+    "lib/cross_paths/presentation/cross_paths_invitation_controller.dart": "apps/consumer/lib/cross_paths/cross_paths_invitation_controller.dart",
+    "lib/cross_paths/presentation/cross_paths_invitation_controller.g.dart": "apps/consumer/lib/cross_paths/cross_paths_invitation_controller.g.dart",
+    "lib/cross_paths/presentation/cross_paths_invitation_screen.dart": "apps/consumer/lib/cross_paths/cross_paths_invitation_screen.dart",
+    "lib/explore/presentation/explore_body.dart": "apps/consumer/lib/explore/explore_body.dart",
+    "lib/explore/presentation/explore_city_controller.dart": "apps/consumer/lib/explore/explore_city_controller.dart",
+    "lib/explore/presentation/explore_city_controller.g.dart": "apps/consumer/lib/explore/explore_city_controller.g.dart",
+    "lib/explore/presentation/explore_cross_paths_provider.dart": "apps/consumer/lib/explore/explore_cross_paths_provider.dart",
+    "lib/explore/presentation/explore_cross_paths_provider.g.dart": "apps/consumer/lib/explore/explore_cross_paths_provider.g.dart",
+    "lib/explore/presentation/explore_discovery_window_controller.dart": "apps/consumer/lib/explore/explore_discovery_window_controller.dart",
+    "lib/explore/presentation/explore_discovery_window_controller.g.dart": "apps/consumer/lib/explore/explore_discovery_window_controller.g.dart",
+    "lib/explore/presentation/explore_feed_providers.dart": "apps/consumer/lib/explore/explore_feed_providers.dart",
+    "lib/explore/presentation/explore_feed_providers.g.dart": "apps/consumer/lib/explore/explore_feed_providers.g.dart",
+    "lib/explore/presentation/explore_feed_view_model.dart": "apps/consumer/lib/explore/explore_feed_view_model.dart",
+    "lib/explore/presentation/explore_filter_state.dart": "apps/consumer/lib/explore/explore_filter_state.dart",
+    "lib/explore/presentation/explore_map_screen.dart": "apps/consumer/lib/explore/explore_map_screen.dart",
+    "lib/explore/presentation/explore_organizer_display_state.dart": "apps/consumer/lib/explore/explore_organizer_display_state.dart",
+    "lib/explore/presentation/explore_screen.dart": "apps/consumer/lib/explore/explore_screen.dart",
+    "lib/explore/presentation/explore_state.dart": "apps/consumer/lib/explore/explore_state.dart",
+    "lib/explore/presentation/widgets/explore_city_picker.dart": "apps/consumer/lib/explore/widgets/explore_city_picker.dart",
+    "lib/explore/presentation/widgets/explore_filter_rail.dart": "apps/consumer/lib/explore/widgets/explore_filter_rail.dart",
+    "lib/organizers/presentation/discovery/widgets/organizer_avatar_rail.dart": "apps/consumer/lib/explore/widgets/organizer_avatar_rail.dart",
+    "lib/organizers/presentation/discovery/widgets/organizer_discover_list.dart": "apps/consumer/lib/explore/widgets/organizer_discover_list.dart",
+    "lib/organizers/presentation/discovery/widgets/organizer_list_tile_parts/avatar_chip.dart": "apps/consumer/lib/explore/widgets/organizer_list_tile_parts/avatar_chip.dart",
+    "lib/organizers/presentation/discovery/widgets/organizer_list_tile_parts/directory_card.dart": "apps/consumer/lib/explore/widgets/organizer_list_tile_parts/directory_card.dart",
+    "lib/organizers/presentation/discovery/widgets/organizer_list_tile_parts/organizer_image.dart": "apps/consumer/lib/explore/widgets/organizer_list_tile_parts/organizer_image.dart",
+    "lib/organizers/presentation/discovery/widgets/organizer_list_tile.dart": "apps/consumer/lib/explore/widgets/organizer_list_tile.dart",
+    "lib/public_profile/presentation/public_profile_controller.dart": "apps/consumer/lib/public_profile/public_profile_controller.dart",
+    "lib/public_profile/presentation/public_profile_controller.g.dart": "apps/consumer/lib/public_profile/public_profile_controller.g.dart",
+    "lib/public_profile/presentation/public_profile_screen_state.dart": "apps/consumer/lib/public_profile/public_profile_screen_state.dart",
+    "lib/public_profile/presentation/public_profile_screen_view_model.dart": "apps/consumer/lib/public_profile/public_profile_screen_view_model.dart",
+    "lib/public_profile/presentation/public_profile_screen_view_model.g.dart": "apps/consumer/lib/public_profile/public_profile_screen_view_model.g.dart",
+    "lib/public_profile/presentation/public_profile_screen.dart": "apps/consumer/lib/public_profile/public_profile_screen.dart",
+    "lib/swipes/presentation/event_host_photo_viewer_screen.dart": "apps/consumer/lib/catches/event_host_photo_viewer_screen.dart",
+    "lib/swipes/presentation/event_recap_controller.dart": "apps/consumer/lib/catches/event_recap_controller.dart",
+    "lib/swipes/presentation/event_recap_controller.g.dart": "apps/consumer/lib/catches/event_recap_controller.g.dart",
+    "lib/swipes/presentation/event_recap_host_photos_section.dart": "apps/consumer/lib/catches/event_recap_host_photos_section.dart",
+    "lib/swipes/presentation/event_recap_screen_state.dart": "apps/consumer/lib/catches/event_recap_screen_state.dart",
+    "lib/swipes/presentation/event_recap_screen.dart": "apps/consumer/lib/catches/event_recap_screen.dart",
+    "lib/swipes/presentation/event_recap_view_model.dart": "apps/consumer/lib/catches/event_recap_view_model.dart",
+    "lib/swipes/presentation/event_recap_view_model.g.dart": "apps/consumer/lib/catches/event_recap_view_model.g.dart",
+    "lib/swipes/presentation/filters_body.dart": "apps/consumer/lib/catches/filters_body.dart",
+    "lib/swipes/presentation/filters_controller.dart": "apps/consumer/lib/catches/filters_controller.dart",
+    "lib/swipes/presentation/filters_controller.g.dart": "apps/consumer/lib/catches/filters_controller.g.dart",
+    "lib/swipes/presentation/filters_screen_state.dart": "apps/consumer/lib/catches/filters_screen_state.dart",
+    "lib/swipes/presentation/filters_screen.dart": "apps/consumer/lib/catches/filters_screen.dart",
+    "lib/swipes/presentation/swipe_empty_content.dart": "apps/consumer/lib/catches/swipe_empty_content.dart",
+    "lib/swipes/presentation/swipe_keys.dart": "apps/consumer/lib/catches/swipe_keys.dart",
+    "lib/swipes/shared/profile_surface/profile_body.dart": "apps/consumer/lib/catches/shared/profile_surface/profile_body.dart",
+    "lib/swipes/shared/profile_surface/profile_card_content.dart": "apps/consumer/lib/catches/shared/profile_surface/profile_card_content.dart",
+    "lib/swipes/shared/profile_surface/profile_reaction_action.dart": "apps/consumer/lib/catches/shared/profile_surface/profile_reaction_action.dart",
+    "lib/swipes/shared/profile_surface/profile_surface.dart": "apps/consumer/lib/catches/shared/profile_surface/profile_surface.dart",
+    "lib/swipes/shared/profile_surface/profile_view_mapper.dart": "apps/consumer/lib/catches/shared/profile_surface/profile_view_mapper.dart",
+    "lib/swipes/shared/profile_surface/profile_view.dart": "apps/consumer/lib/catches/shared/profile_surface/profile_view.dart",
+    "test/cross_paths/cross_paths_explore_card_test.dart": "apps/consumer/test/cross_paths/cross_paths_explore_card_test.dart",
+    "test/cross_paths/cross_paths_invitation_controller_test.dart": "apps/consumer/test/cross_paths/cross_paths_invitation_controller_test.dart",
+    "test/cross_paths/cross_paths_invitation_screen_test.dart": "apps/consumer/test/cross_paths/cross_paths_invitation_screen_test.dart",
+    "test/design/public_surface_behavior_test.dart": "apps/consumer/test/explore/public_surface_behavior_test.dart",
+    "test/explore/explore_city_controller_test.dart": "apps/consumer/test/explore/explore_city_controller_test.dart",
+    "test/explore/explore_cross_paths_feed_test.dart": "apps/consumer/test/explore/explore_cross_paths_feed_test.dart",
+    "test/explore/explore_cross_paths_qa_test.dart": "apps/consumer/test/explore/explore_cross_paths_qa_test.dart",
+    "test/explore/explore_device_location_fakes.dart": "apps/consumer/test/explore/explore_device_location_fakes.dart",
+    "test/explore/explore_discovery_window_controller_test.dart": "apps/consumer/test/explore/explore_discovery_window_controller_test.dart",
+    "test/explore/explore_event_organizer_summary_test.dart": "apps/consumer/test/explore/explore_event_organizer_summary_test.dart",
+    "test/explore/explore_filter_sheet_test.dart": "apps/consumer/test/explore/explore_filter_sheet_test.dart",
+    "test/explore/explore_filters_test.dart": "apps/consumer/test/explore/explore_filters_test.dart",
+    "test/explore/explore_map_screen_test.dart": "apps/consumer/test/explore/explore_map_screen_test.dart",
+    "test/explore/explore_screen_test.dart": "apps/consumer/test/explore/explore_screen_test.dart",
+    "test/explore/explore_view_model_test.dart": "apps/consumer/test/explore/explore_view_model_test.dart",
+    "test/goldens/baseline/profile_redesign_dense_long_content.dark.png": "apps/consumer/test/goldens/baseline/profile_redesign_dense_long_content.dark.png",
+    "test/goldens/baseline/profile_redesign_dense_long_content.light.png": "apps/consumer/test/goldens/baseline/profile_redesign_dense_long_content.light.png",
+    "test/goldens/baseline/profile_redesign_missing_photos_dynamic_type.dark.png": "apps/consumer/test/goldens/baseline/profile_redesign_missing_photos_dynamic_type.dark.png",
+    "test/goldens/baseline/profile_redesign_missing_photos_dynamic_type.light.png": "apps/consumer/test/goldens/baseline/profile_redesign_missing_photos_dynamic_type.light.png",
+    "test/goldens/baseline/profile_redesign.dark.png": "apps/consumer/test/goldens/baseline/profile_redesign.dark.png",
+    "test/goldens/baseline/profile_redesign.light.png": "apps/consumer/test/goldens/baseline/profile_redesign.light.png",
+    "test/goldens/profile_view_test.dart": "apps/consumer/test/goldens/profile_view_test.dart",
+    "test/organizers/organizers_flow_test.dart": "apps/consumer/test/explore/organizers_flow_test.dart",
+    "test/platform/cache/app_clock_test.dart": "apps/consumer/test/explore/app_clock_test.dart",
+    "test/public_profile/public_profile_controller_test.dart": "apps/consumer/test/public_profile/public_profile_controller_test.dart",
+    "test/public_profile/public_profile_screen_state_test.dart": "apps/consumer/test/public_profile/public_profile_screen_state_test.dart",
+    "test/public_profile/public_profile_screen_test.dart": "apps/consumer/test/public_profile/public_profile_screen_test.dart",
+    "test/swipes/event_recap_host_photos_section_test.dart": "apps/consumer/test/catches/event_recap_host_photos_section_test.dart",
+    "test/swipes/event_recap_screen_state_test.dart": "apps/consumer/test/catches/event_recap_screen_state_test.dart",
+    "test/swipes/event_recap_screen_test.dart": "apps/consumer/test/catches/event_recap_screen_test.dart",
+    "test/swipes/filters_screen_state_test.dart": "apps/consumer/test/catches/filters_screen_state_test.dart",
+    "test/swipes/filters_screen_test.dart": "apps/consumer/test/catches/filters_screen_test.dart",
+    "test/swipes/profile_card_content_test.dart": "apps/consumer/test/catches/shared/profile_surface/profile_card_content_test.dart",
+    "test/swipes/profile_card_widget_test.dart": "apps/consumer/test/catches/profile_card_widget_test.dart",
+    "test/swipes/profile_surface_contract_test.dart": "apps/consumer/test/catches/profile_surface_contract_test.dart",
+    "test/swipes/profile_view_mapper_test.dart": "apps/consumer/test/catches/shared/profile_surface/profile_view_mapper_test.dart",
+    "test/swipes/swipe_empty_content_test.dart": "apps/consumer/test/catches/swipe_empty_content_test.dart",
+    "test/ui_captures/capture_runner_test.dart": "apps/consumer/test/ui_captures/capture_runner_test.dart"
+  },
+  "folders": {
+    "lib/cross_paths/presentation/": "apps/consumer/lib/cross_paths/",
+    "lib/organizers/presentation/discovery/": "apps/consumer/lib/explore/",
+    "lib/organizers/presentation/discovery/widgets/": "apps/consumer/lib/explore/widgets/",
+    "lib/organizers/presentation/discovery/widgets/organizer_list_tile_parts/": "apps/consumer/lib/explore/widgets/organizer_list_tile_parts/",
+    "lib/swipes/presentation/": "apps/consumer/lib/catches/",
+    "lib/swipes/shared/": "apps/consumer/lib/catches/shared/",
+    "lib/swipes/shared/profile_surface/": "apps/consumer/lib/catches/shared/profile_surface/",
+    "test/design/": "apps/consumer/test/explore/"
+  }
+}

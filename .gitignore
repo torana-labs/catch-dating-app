@@ -99,6 +99,7 @@ artifacts/visual-diffs
 artifacts/marketing/app-screenshots/raw
 test/goldens/failures
 packages/catch_ui/test/goldens/failures
+apps/*/test/goldens/failures
 
 # Website research/reference screenshots
 docs/visual_references/**/*.avif

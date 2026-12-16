@@ -154,7 +154,7 @@
       ],
       "tests": [
         "test/launch_access/launch_access_application_screen_test.dart",
-        "test/ui_captures/capture_runner_test.dart"
+        "apps/consumer/test/ui_captures/capture_runner_test.dart"
       ],
       "nextAction": "Keep the form contract aligned with the live Firestore application schema."
     },
@@ -171,7 +171,7 @@
       ],
       "tests": [
         "test/launch_access/launch_access_application_screen_test.dart",
-        "test/ui_captures/capture_runner_test.dart"
+        "apps/consumer/test/ui_captures/capture_runner_test.dart"
       ],
       "nextAction": "Keep skeleton lanes synchronized with form-section changes."
     },
@@ -187,7 +187,7 @@
         "LaunchAccessApplicationScreen/Screen states"
       ],
       "tests": [
-        "test/ui_captures/capture_runner_test.dart"
+        "apps/consumer/test/ui_captures/capture_runner_test.dart"
       ],
       "nextAction": "Preserve the normal router authentication guard and this defensive in-screen fallback."
     },
@@ -203,7 +203,7 @@
         "LaunchAccessApplicationScreen/Screen states"
       ],
       "tests": [
-        "test/ui_captures/capture_runner_test.dart"
+        "apps/consumer/test/ui_captures/capture_runner_test.dart"
       ],
       "nextAction": "Keep provider failures on the shared branded error surface."
     },
@@ -219,7 +219,7 @@
         "LaunchAccessApplicationScreen/Screen states"
       ],
       "tests": [
-        "test/ui_captures/capture_runner_test.dart"
+        "apps/consumer/test/ui_captures/capture_runner_test.dart"
       ],
       "nextAction": "Keep offline classification centralized in CatchAsyncBoundary."
     },
@@ -236,7 +236,7 @@
       ],
       "tests": [
         "test/launch_access/launch_access_repository_test.dart",
-        "test/ui_captures/capture_runner_test.dart"
+        "apps/consumer/test/ui_captures/capture_runner_test.dart"
       ],
       "nextAction": "Keep status labels and editability derived from LaunchAccessApplicationStatus."
     },
@@ -272,7 +272,7 @@
         "LaunchAccessApplicationForm/Form states"
       ],
       "tests": [
-        "test/ui_captures/capture_runner_test.dart"
+        "apps/consumer/test/ui_captures/capture_runner_test.dart"
       ],
       "nextAction": "Keep long labels and choice groups overflow-free as application options evolve."
     }

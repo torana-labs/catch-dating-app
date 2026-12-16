@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/swipes/shared/profile_surface/profile_surface.dart';
+import 'package:catch_consumer_app/catches/shared/profile_surface/profile_surface.dart';
 import 'package:flutter/material.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 

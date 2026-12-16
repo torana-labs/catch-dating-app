@@ -687,7 +687,7 @@ the roster cannot be reconstructed by changing query predicates.
 
 ### Flutter ownership
 
-The implemented `lib/cross_paths/` feature root uses normal domain, data, and
+The implemented Cross Paths feature uses normal domain, data, and
 presentation boundaries:
 
 - domain models own consent state and the strict sanitized suggestion

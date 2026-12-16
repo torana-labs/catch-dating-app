@@ -440,7 +440,7 @@ node tool/run.mjs check design:public-surface-behavior
 
 The gate validates source enums, route ownership, tuple uniqueness, explicit
 exclusions, enabled-action witnesses, verified status, and exact proof-harness
-coverage. `test/design/public_surface_behavior_test.dart` executes every app
+coverage. `apps/consumer/test/explore/public_surface_behavior_test.dart` executes every app
 row against production decision helpers, and
 `website/src/features/organizers/publicSurfaceBehavior.test.ts` executes every
 website row against the generated-listing policy and the same claim/review

@@ -27,9 +27,6 @@ export 'package:catch_dating_app/organizers/presentation/detail/organizer_detail
 export 'package:catch_dating_app/contexts/organizers/actions/organizer_follow_controller.dart'; // public-api: command seam for route-owned actions
 
 // ── Presentation — widgets commonly reused outside the feature ──────────────
-export 'package:catch_dating_app/organizers/presentation/discovery/widgets/organizer_avatar_rail.dart'; // public-api: shared presentation component used outside this feature
-export 'package:catch_dating_app/organizers/presentation/discovery/widgets/organizer_discover_list.dart'; // public-api: shared presentation component used outside this feature
-export 'package:catch_dating_app/organizers/presentation/discovery/widgets/organizer_list_tile.dart'; // public-api: shared presentation component used outside this feature
 
 // ── Presentation — value types & formatters ─────────────────────────────────
 export 'package:catch_dating_app/contexts/organizers/data/organizer_name_lookup.dart';

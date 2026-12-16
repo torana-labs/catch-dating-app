@@ -2559,14 +2559,14 @@
   },
   "organizersOrganizerAvatarRailTitleYourOrganizers": "Your organizers",
   "@organizersOrganizerAvatarRailTitleYourOrganizers": {
-    "description": "Product copy used by lib/organizers/presentation/discovery/widgets/organizer_avatar_rail.dart (title).",
+    "description": "Product copy used by apps/consumer/lib/explore/widgets/organizer_avatar_rail.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "organizers.presentation.discovery.widgets.organizer_avatar_rail"
   },
   "organizersOrganizerDiscoverListTitleOrganizerDirectory": "Organizer directory",
   "@organizersOrganizerDiscoverListTitleOrganizerDirectory": {
-    "description": "Product copy used by lib/organizers/presentation/discovery/widgets/organizer_discover_list.dart (title).",
+    "description": "Product copy used by apps/consumer/lib/explore/widgets/organizer_discover_list.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "organizers.presentation.discovery.widgets.organizer_discover_list"
@@ -4490,28 +4490,28 @@
   },
   "exploreExploreCityPickerTextCity": "City",
   "@exploreExploreCityPickerTextCity": {
-    "description": "Product copy used by lib/explore/presentation/widgets/explore_city_picker.dart (Text).",
+    "description": "Product copy used by apps/consumer/lib/explore/widgets/explore_city_picker.dart (Text).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "explore.presentation.widgets.explore_city_picker"
   },
   "exploreExploreFilterRailTitleExploreFilters": "Explore filters",
   "@exploreExploreFilterRailTitleExploreFilters": {
-    "description": "Product copy used by lib/explore/presentation/widgets/explore_filter_rail.dart (title).",
+    "description": "Product copy used by apps/consumer/lib/explore/widgets/explore_filter_rail.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "explore.presentation.widgets.explore_filter_rail"
   },
   "exploreExploreFilterRailSubtitleNarrowTheMapAnd": "Narrow the map and feed without changing your time scope.",
   "@exploreExploreFilterRailSubtitleNarrowTheMapAnd": {
-    "description": "Product copy used by lib/explore/presentation/widgets/explore_filter_rail.dart (subtitle).",
+    "description": "Product copy used by apps/consumer/lib/explore/widgets/explore_filter_rail.dart (subtitle).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "explore.presentation.widgets.explore_filter_rail"
   },
   "exploreExploreFilterRailLabelClear": "Clear",
   "@exploreExploreFilterRailLabelClear": {
-    "description": "Product copy used by lib/explore/presentation/widgets/explore_filter_rail.dart (label).",
+    "description": "Product copy used by apps/consumer/lib/explore/widgets/explore_filter_rail.dart (label).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "explore.presentation.widgets.explore_filter_rail"
@@ -4562,35 +4562,35 @@
   },
   "exploreExploreFilterRailTextOrganizers": "ORGANIZERS",
   "@exploreExploreFilterRailTextOrganizers": {
-    "description": "Product copy used by lib/explore/presentation/widgets/explore_filter_rail.dart (Text).",
+    "description": "Product copy used by apps/consumer/lib/explore/widgets/explore_filter_rail.dart (Text).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "explore.presentation.widgets.explore_filter_rail"
   },
   "exploreExploreFilterRailLabelJoinedOrganizers": "Followed organizers",
   "@exploreExploreFilterRailLabelJoinedOrganizers": {
-    "description": "Product copy used by lib/explore/presentation/widgets/explore_filter_rail.dart (label).",
+    "description": "Product copy used by apps/consumer/lib/explore/widgets/explore_filter_rail.dart (label).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "explore.presentation.widgets.explore_filter_rail"
   },
   "exploreExploreFilterRailLabelRated45": "Rated 4.5+",
   "@exploreExploreFilterRailLabelRated45": {
-    "description": "Product copy used by lib/explore/presentation/widgets/explore_filter_rail.dart (label).",
+    "description": "Product copy used by apps/consumer/lib/explore/widgets/explore_filter_rail.dart (label).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "explore.presentation.widgets.explore_filter_rail"
   },
   "exploreExploreFilterRailTextActivity": "ACTIVITY",
   "@exploreExploreFilterRailTextActivity": {
-    "description": "Product copy used by lib/explore/presentation/widgets/explore_filter_rail.dart (Text).",
+    "description": "Product copy used by apps/consumer/lib/explore/widgets/explore_filter_rail.dart (Text).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "explore.presentation.widgets.explore_filter_rail"
   },
   "exploreExploreFilterRailTextArea": "AREA",
   "@exploreExploreFilterRailTextArea": {
-    "description": "Product copy used by lib/explore/presentation/widgets/explore_filter_rail.dart (Text).",
+    "description": "Product copy used by apps/consumer/lib/explore/widgets/explore_filter_rail.dart (Text).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "explore.presentation.widgets.explore_filter_rail"
@@ -5667,56 +5667,56 @@
   },
   "publicProfilePublicProfileScreenLabelReport": "Report",
   "@publicProfilePublicProfileScreenLabelReport": {
-    "description": "Product copy used by lib/public_profile/presentation/public_profile_screen.dart (label).",
+    "description": "Product copy used by apps/consumer/lib/public_profile/public_profile_screen.dart (label).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "public_profile.presentation.public_profile_screen"
   },
   "publicProfilePublicProfileScreenLabelBlock": "Block",
   "@publicProfilePublicProfileScreenLabelBlock": {
-    "description": "Product copy used by lib/public_profile/presentation/public_profile_screen.dart (label).",
+    "description": "Product copy used by apps/consumer/lib/public_profile/public_profile_screen.dart (label).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "public_profile.presentation.public_profile_screen"
   },
   "publicProfilePublicProfileScreenTitleProfileUnavailable": "Profile unavailable",
   "@publicProfilePublicProfileScreenTitleProfileUnavailable": {
-    "description": "Product copy used by lib/public_profile/presentation/public_profile_screen.dart (title).",
+    "description": "Product copy used by apps/consumer/lib/public_profile/public_profile_screen.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "public_profile.presentation.public_profile_screen"
   },
   "publicProfilePublicProfileScreenMessageThisProfileIsNo": "This profile is no longer available on Outmore.",
   "@publicProfilePublicProfileScreenMessageThisProfileIsNo": {
-    "description": "Product copy used by lib/public_profile/presentation/public_profile_screen.dart (message).",
+    "description": "Product copy used by apps/consumer/lib/public_profile/public_profile_screen.dart (message).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "public_profile.presentation.public_profile_screen"
   },
   "publicProfilePublicProfileScreenLabelHarassmentOrAbuse": "Harassment or abuse",
   "@publicProfilePublicProfileScreenLabelHarassmentOrAbuse": {
-    "description": "Product copy used by lib/public_profile/presentation/public_profile_screen.dart (label).",
+    "description": "Product copy used by apps/consumer/lib/public_profile/public_profile_screen.dart (label).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "public_profile.presentation.public_profile_screen"
   },
   "publicProfilePublicProfileScreenLabelFakeOrMisleadingProfile": "Fake or misleading profile",
   "@publicProfilePublicProfileScreenLabelFakeOrMisleadingProfile": {
-    "description": "Product copy used by lib/public_profile/presentation/public_profile_screen.dart (label).",
+    "description": "Product copy used by apps/consumer/lib/public_profile/public_profile_screen.dart (label).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "public_profile.presentation.public_profile_screen"
   },
   "publicProfilePublicProfileScreenLabelInappropriateContent": "Inappropriate content",
   "@publicProfilePublicProfileScreenLabelInappropriateContent": {
-    "description": "Product copy used by lib/public_profile/presentation/public_profile_screen.dart (label).",
+    "description": "Product copy used by apps/consumer/lib/public_profile/public_profile_screen.dart (label).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "public_profile.presentation.public_profile_screen"
   },
   "publicProfilePublicProfileScreenLabelOtherSafetyConcern": "Other safety concern",
   "@publicProfilePublicProfileScreenLabelOtherSafetyConcern": {
-    "description": "Product copy used by lib/public_profile/presentation/public_profile_screen.dart (label).",
+    "description": "Product copy used by apps/consumer/lib/public_profile/public_profile_screen.dart (label).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "public_profile.presentation.public_profile_screen"
@@ -6457,91 +6457,91 @@
   },
   "swipesEventRecapScreenTooltipCloseRecap": "Close recap",
   "@swipesEventRecapScreenTooltipCloseRecap": {
-    "description": "Product copy used by lib/swipes/presentation/event_recap_screen.dart (tooltip).",
+    "description": "Product copy used by apps/consumer/lib/catches/event_recap_screen.dart (tooltip).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "swipes.presentation.event_recap_screen"
   },
   "swipesFiltersScreenTitleFilters": "Filters",
   "@swipesFiltersScreenTitleFilters": {
-    "description": "Product copy used by lib/swipes/presentation/filters_screen.dart (title).",
+    "description": "Product copy used by apps/consumer/lib/catches/filters_screen.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "swipes.presentation.filters_screen"
   },
   "swipesFiltersScreenTooltipCloseFilters": "Close filters",
   "@swipesFiltersScreenTooltipCloseFilters": {
-    "description": "Product copy used by lib/swipes/presentation/filters_screen.dart (tooltip).",
+    "description": "Product copy used by apps/consumer/lib/catches/filters_screen.dart (tooltip).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "swipes.presentation.filters_screen"
   },
   "swipesFiltersScreenLabelReset": "Reset",
   "@swipesFiltersScreenLabelReset": {
-    "description": "Product copy used by lib/swipes/presentation/filters_screen.dart (label).",
+    "description": "Product copy used by apps/consumer/lib/catches/filters_screen.dart (label).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "swipes.presentation.filters_screen"
   },
   "swipesFiltersScreenTitleAge": "Age",
   "@swipesFiltersScreenTitleAge": {
-    "description": "Product copy used by lib/swipes/presentation/filters_screen.dart (title).",
+    "description": "Product copy used by apps/consumer/lib/catches/filters_screen.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "swipes.presentation.filters_screen"
   },
   "swipesFiltersScreenLabelApplyFilters": "Apply filters",
   "@swipesFiltersScreenLabelApplyFilters": {
-    "description": "Product copy used by lib/swipes/presentation/filters_screen.dart (label).",
+    "description": "Product copy used by apps/consumer/lib/catches/filters_screen.dart (label).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "swipes.presentation.filters_screen"
   },
   "swipesCatchProfileViewLabelPace": "PACE",
   "@swipesCatchProfileViewLabelPace": {
-    "description": "Product copy used by lib/swipes/shared/profile_surface/catch_profile_view.dart (label).",
+    "description": "Product copy used by apps/consumer/lib/catches/shared/profile_surface/catch_profile_view.dart (label).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "swipes.shared.profile_surface.catch_profile_view"
   },
   "swipesCatchProfileViewLabelDistance": "DISTANCE",
   "@swipesCatchProfileViewLabelDistance": {
-    "description": "Product copy used by lib/swipes/shared/profile_surface/catch_profile_view.dart (label).",
+    "description": "Product copy used by apps/consumer/lib/catches/shared/profile_surface/catch_profile_view.dart (label).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "swipes.shared.profile_surface.catch_profile_view"
   },
   "swipesProfileReactionControlsSubtitleSendACommentWith": "Send a comment with your like.",
   "@swipesProfileReactionControlsSubtitleSendACommentWith": {
-    "description": "Product copy used by lib/swipes/shared/profile_surface/profile_reaction_controls.dart (subtitle).",
+    "description": "Product copy used by apps/consumer/lib/catches/shared/profile_surface/profile_reaction_controls.dart (subtitle).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "swipes.shared.profile_surface.profile_reaction_controls"
   },
   "swipesProfileReactionControlsLabelCancel": "Cancel",
   "@swipesProfileReactionControlsLabelCancel": {
-    "description": "Product copy used by lib/swipes/shared/profile_surface/profile_reaction_controls.dart (label).",
+    "description": "Product copy used by apps/consumer/lib/catches/shared/profile_surface/profile_reaction_controls.dart (label).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "swipes.shared.profile_surface.profile_reaction_controls"
   },
   "swipesProfileReactionControlsLabelSendLike": "Send like",
   "@swipesProfileReactionControlsLabelSendLike": {
-    "description": "Product copy used by lib/swipes/shared/profile_surface/profile_reaction_controls.dart (label).",
+    "description": "Product copy used by apps/consumer/lib/catches/shared/profile_surface/profile_reaction_controls.dart (label).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "swipes.shared.profile_surface.profile_reaction_controls"
   },
   "swipesProfileReactionControlsTitleComment": "Comment",
   "@swipesProfileReactionControlsTitleComment": {
-    "description": "Product copy used by lib/swipes/shared/profile_surface/profile_reaction_controls.dart (title).",
+    "description": "Product copy used by apps/consumer/lib/catches/shared/profile_surface/profile_reaction_controls.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "swipes.shared.profile_surface.profile_reaction_controls"
   },
   "swipesProfileReactionControlsPlaceholderWriteSomethingSpecific": "Write something specific...",
   "@swipesProfileReactionControlsPlaceholderWriteSomethingSpecific": {
-    "description": "Product copy used by lib/swipes/shared/profile_surface/profile_reaction_controls.dart (placeholder).",
+    "description": "Product copy used by apps/consumer/lib/catches/shared/profile_surface/profile_reaction_controls.dart (placeholder).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "swipes.shared.profile_surface.profile_reaction_controls"
@@ -7678,7 +7678,7 @@
   },
   "publicProfilePublicProfileScreenTitleReportProfilename": "Report {profileName}",
   "@publicProfilePublicProfileScreenTitleReportProfilename": {
-    "description": "Product copy used by lib/public_profile/presentation/public_profile_screen.dart (title).",
+    "description": "Product copy used by apps/consumer/lib/public_profile/public_profile_screen.dart (title).",
     "placeholders": {
       "profileName": {}
     },
@@ -7793,21 +7793,21 @@
   },
   "swipesEventRecapScreenTitleEventNotFound": "Event not found",
   "@swipesEventRecapScreenTitleEventNotFound": {
-    "description": "Product copy used by lib/swipes/presentation/event_recap_screen.dart (title).",
+    "description": "Product copy used by apps/consumer/lib/catches/event_recap_screen.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "swipes.presentation.event_recap_screen"
   },
   "swipesEventRecapScreenMessageThisEventIsNo": "This event is no longer available.",
   "@swipesEventRecapScreenMessageThisEventIsNo": {
-    "description": "Product copy used by lib/swipes/presentation/event_recap_screen.dart (message).",
+    "description": "Product copy used by apps/consumer/lib/catches/event_recap_screen.dart (message).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "swipes.presentation.event_recap_screen"
   },
   "swipesCatchProfileViewTextNameAge": "{name}, {age}",
   "@swipesCatchProfileViewTextNameAge": {
-    "description": "Product copy used by lib/swipes/shared/profile_surface/catch_profile_view.dart (Text).",
+    "description": "Product copy used by apps/consumer/lib/catches/shared/profile_surface/catch_profile_view.dart (Text).",
     "placeholders": {
       "name": {},
       "age": {}
@@ -7818,7 +7818,7 @@
   },
   "swipesProfileReactionControlsTooltipLikeLabel": "Like {label}",
   "@swipesProfileReactionControlsTooltipLikeLabel": {
-    "description": "Product copy used by lib/swipes/shared/profile_surface/profile_reaction_controls.dart (tooltip).",
+    "description": "Product copy used by apps/consumer/lib/catches/shared/profile_surface/profile_reaction_controls.dart (tooltip).",
     "placeholders": {
       "label": {}
     },
@@ -7828,7 +7828,7 @@
   },
   "swipesProfileReactionControlsTooltipCommentOnLabel": "Comment on {label}",
   "@swipesProfileReactionControlsTooltipCommentOnLabel": {
-    "description": "Product copy used by lib/swipes/shared/profile_surface/profile_reaction_controls.dart (tooltip).",
+    "description": "Product copy used by apps/consumer/lib/catches/shared/profile_surface/profile_reaction_controls.dart (tooltip).",
     "placeholders": {
       "label": {}
     },
@@ -7838,7 +7838,7 @@
   },
   "swipesProfileReactionControlsTitleStartWithLabel": "Start with {label}",
   "@swipesProfileReactionControlsTitleStartWithLabel": {
-    "description": "Product copy used by lib/swipes/shared/profile_surface/profile_reaction_controls.dart (title).",
+    "description": "Product copy used by apps/consumer/lib/catches/shared/profile_surface/profile_reaction_controls.dart (title).",
     "placeholders": {
       "label": {}
     },
@@ -7848,7 +7848,7 @@
   },
   "swipesProfileReactionControlsHelpertextLengthMaxswipereactioncommentlengthCharacters": "{length} / {maxSwipeReactionCommentLength} characters",
   "@swipesProfileReactionControlsHelpertextLengthMaxswipereactioncommentlengthCharacters": {
-    "description": "Product copy used by lib/swipes/shared/profile_surface/profile_reaction_controls.dart (helperText).",
+    "description": "Product copy used by apps/consumer/lib/catches/shared/profile_surface/profile_reaction_controls.dart (helperText).",
     "placeholders": {
       "length": {},
       "maxSwipeReactionCommentLength": {}
@@ -7859,7 +7859,7 @@
   },
   "swipesProfileSurfaceLabelProfileOfNameAge": "Profile of {name}, {age}",
   "@swipesProfileSurfaceLabelProfileOfNameAge": {
-    "description": "Product copy used by lib/swipes/shared/profile_surface/profile_surface.dart (label).",
+    "description": "Product copy used by apps/consumer/lib/catches/shared/profile_surface/profile_surface.dart (label).",
     "placeholders": {
       "name": {},
       "age": {}
@@ -7915,7 +7915,7 @@
   },
   "organizersAvatarChipLabelOpenNameOrganizer": "Open {name} organizer",
   "@organizersAvatarChipLabelOpenNameOrganizer": {
-    "description": "Product copy used by lib/organizers/presentation/discovery/widgets/organizer_list_tile_parts/avatar_chip.dart (label).",
+    "description": "Product copy used by apps/consumer/lib/explore/widgets/organizer_list_tile_parts/avatar_chip.dart (label).",
     "placeholders": {
       "name": {}
     },
@@ -7925,14 +7925,14 @@
   },
   "organizersAvatarChipTextEventSoon": "Event soon",
   "@organizersAvatarChipTextEventSoon": {
-    "description": "Product copy used by lib/organizers/presentation/discovery/widgets/organizer_list_tile_parts/avatar_chip.dart (Text).",
+    "description": "Product copy used by apps/consumer/lib/explore/widgets/organizer_list_tile_parts/avatar_chip.dart (Text).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "organizers.presentation.discovery.widgets.organizer_list_tile_parts.avatar_chip"
   },
   "organizersDirectoryCardLabelOpenNameOrganizer": "Open {name} organizer",
   "@organizersDirectoryCardLabelOpenNameOrganizer": {
-    "description": "Product copy used by lib/organizers/presentation/discovery/widgets/organizer_list_tile_parts/directory_card.dart (label).",
+    "description": "Product copy used by apps/consumer/lib/explore/widgets/organizer_list_tile_parts/directory_card.dart (label).",
     "placeholders": {
       "name": {}
     },
@@ -7942,14 +7942,14 @@
   },
   "organizersDirectoryCardLabelJoined": "Following",
   "@organizersDirectoryCardLabelJoined": {
-    "description": "Product copy used by lib/organizers/presentation/discovery/widgets/organizer_list_tile_parts/directory_card.dart (label).",
+    "description": "Product copy used by apps/consumer/lib/explore/widgets/organizer_list_tile_parts/directory_card.dart (label).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "organizers.presentation.discovery.widgets.organizer_list_tile_parts.directory_card"
   },
   "organizersDirectoryCardLabelJoin": "Follow",
   "@organizersDirectoryCardLabelJoin": {
-    "description": "Product copy used by lib/organizers/presentation/discovery/widgets/organizer_list_tile_parts/directory_card.dart (label).",
+    "description": "Product copy used by apps/consumer/lib/explore/widgets/organizer_list_tile_parts/directory_card.dart (label).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "organizers.presentation.discovery.widgets.organizer_list_tile_parts.directory_card"
@@ -11091,77 +11091,77 @@
   },
   "swipesSwipeEmptyContentTitleNoMoreAttendees": "Nobody else to pick",
   "@swipesSwipeEmptyContentTitleNoMoreAttendees": {
-    "description": "Product copy used by lib/swipes/presentation/swipe_empty_content.dart (title).",
+    "description": "Product copy used by apps/consumer/lib/catches/swipe_empty_content.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "swipes.presentation.swipe_empty_content"
   },
   "swipesSwipeEmptyContentMessageJoinMoreEventsTo": "You’ve seen everyone from this event. Join more events to meet new people.",
   "@swipesSwipeEmptyContentMessageJoinMoreEventsTo": {
-    "description": "Product copy used by lib/swipes/presentation/swipe_empty_content.dart (message).",
+    "description": "Product copy used by apps/consumer/lib/catches/swipe_empty_content.dart (message).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "swipes.presentation.swipe_empty_content"
   },
   "swipesSwipeEmptyContentTitleCatchUnavailable": "Picks aren’t available",
   "@swipesSwipeEmptyContentTitleCatchUnavailable": {
-    "description": "Product copy used by lib/swipes/presentation/swipe_empty_content.dart (title).",
+    "description": "Product copy used by apps/consumer/lib/catches/swipe_empty_content.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "swipes.presentation.swipe_empty_content"
   },
   "swipesSwipeEmptyContentMessageThisEventCouldNot": "This event could not be found.",
   "@swipesSwipeEmptyContentMessageThisEventCouldNot": {
-    "description": "Product copy used by lib/swipes/presentation/swipe_empty_content.dart (message).",
+    "description": "Product copy used by apps/consumer/lib/catches/swipe_empty_content.dart (message).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "swipes.presentation.swipe_empty_content"
   },
   "swipesSwipeEmptyContentTitleSignInRequired": "Sign in required",
   "@swipesSwipeEmptyContentTitleSignInRequired": {
-    "description": "Product copy used by lib/swipes/presentation/swipe_empty_content.dart (title).",
+    "description": "Product copy used by apps/consumer/lib/catches/swipe_empty_content.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "swipes.presentation.swipe_empty_content"
   },
   "swipesSwipeEmptyContentMessageSignInAgainTo": "Sign in again to see who came.",
   "@swipesSwipeEmptyContentMessageSignInAgainTo": {
-    "description": "Product copy used by lib/swipes/presentation/swipe_empty_content.dart (message).",
+    "description": "Product copy used by apps/consumer/lib/catches/swipe_empty_content.dart (message).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "swipes.presentation.swipe_empty_content"
   },
   "swipesSwipeEmptyContentMessageYouCanOnlyCatch": "You can pick people from events you checked in to.",
   "@swipesSwipeEmptyContentMessageYouCanOnlyCatch": {
-    "description": "Product copy used by lib/swipes/presentation/swipe_empty_content.dart (message).",
+    "description": "Product copy used by apps/consumer/lib/catches/swipe_empty_content.dart (message).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "swipes.presentation.swipe_empty_content"
   },
   "swipesSwipeEmptyContentTitleEventInProgress": "Event in progress",
   "@swipesSwipeEmptyContentTitleEventInProgress": {
-    "description": "Product copy used by lib/swipes/presentation/swipe_empty_content.dart (title).",
+    "description": "Product copy used by apps/consumer/lib/catches/swipe_empty_content.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "swipes.presentation.swipe_empty_content"
   },
   "swipesSwipeEmptyContentMessageCatchesUnlockFor24": "After the event, you have 24 hours to pick people you’d like to see again.",
   "@swipesSwipeEmptyContentMessageCatchesUnlockFor24": {
-    "description": "Product copy used by lib/swipes/presentation/swipe_empty_content.dart (message).",
+    "description": "Product copy used by apps/consumer/lib/catches/swipe_empty_content.dart (message).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "swipes.presentation.swipe_empty_content"
   },
   "swipesSwipeEmptyContentTitleCatchWindowClosed": "Picks have closed",
   "@swipesSwipeEmptyContentTitleCatchWindowClosed": {
-    "description": "Product copy used by lib/swipes/presentation/swipe_empty_content.dart (title).",
+    "description": "Product copy used by apps/consumer/lib/catches/swipe_empty_content.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "swipes.presentation.swipe_empty_content"
   },
   "swipesSwipeEmptyContentMessageThisEventIsPast": "Picks close 24 hours after the event.",
   "@swipesSwipeEmptyContentMessageThisEventIsPast": {
-    "description": "Product copy used by lib/swipes/presentation/swipe_empty_content.dart (message).",
+    "description": "Product copy used by apps/consumer/lib/catches/swipe_empty_content.dart (message).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "swipes.presentation.swipe_empty_content"
@@ -11217,35 +11217,35 @@
   },
   "exploreExploreScreenStateLabelAny": "Any",
   "@exploreExploreScreenStateLabelAny": {
-    "description": "Product copy used by lib/explore/presentation/explore_filter_state.dart (label).",
+    "description": "Product copy used by apps/consumer/lib/explore/explore_filter_state.dart (label).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "explore.presentation.explore_screen_state"
   },
   "exploreExploreScreenStateLabel1Km": "1 km",
   "@exploreExploreScreenStateLabel1Km": {
-    "description": "Product copy used by lib/explore/presentation/explore_filter_state.dart (label).",
+    "description": "Product copy used by apps/consumer/lib/explore/explore_filter_state.dart (label).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "explore.presentation.explore_screen_state"
   },
   "exploreExploreScreenStateLabel3Km": "3 km",
   "@exploreExploreScreenStateLabel3Km": {
-    "description": "Product copy used by lib/explore/presentation/explore_filter_state.dart (label).",
+    "description": "Product copy used by apps/consumer/lib/explore/explore_filter_state.dart (label).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "explore.presentation.explore_screen_state"
   },
   "exploreExploreScreenStateLabel5Km": "5 km",
   "@exploreExploreScreenStateLabel5Km": {
-    "description": "Product copy used by lib/explore/presentation/explore_filter_state.dart (label).",
+    "description": "Product copy used by apps/consumer/lib/explore/explore_filter_state.dart (label).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "explore.presentation.explore_screen_state"
   },
   "exploreExploreScreenStateLabel10Km": "10 km",
   "@exploreExploreScreenStateLabel10Km": {
-    "description": "Product copy used by lib/explore/presentation/explore_filter_state.dart (label).",
+    "description": "Product copy used by apps/consumer/lib/explore/explore_filter_state.dart (label).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "explore.presentation.explore_screen_state"
@@ -11537,21 +11537,21 @@
   },
   "swipesEventRecapScreenStateDisplaynameGuest": "Guest",
   "@swipesEventRecapScreenStateDisplaynameGuest": {
-    "description": "Product copy used by lib/swipes/presentation/event_recap_screen_state.dart (displayName).",
+    "description": "Product copy used by apps/consumer/lib/catches/event_recap_screen_state.dart (displayName).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "swipes.presentation.event_recap_screen_state"
   },
   "exploreExploreFilterRailLabelTonight": "Tonight",
   "@exploreExploreFilterRailLabelTonight": {
-    "description": "Product copy used by lib/explore/presentation/widgets/explore_filter_rail.dart (label).",
+    "description": "Product copy used by apps/consumer/lib/explore/widgets/explore_filter_rail.dart (label).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "explore.presentation.widgets.explore_filter_rail"
   },
   "exploreExploreFilterRailLabelThisWeek": "This week",
   "@exploreExploreFilterRailLabelThisWeek": {
-    "description": "Product copy used by lib/explore/presentation/widgets/explore_filter_rail.dart (label).",
+    "description": "Product copy used by apps/consumer/lib/explore/widgets/explore_filter_rail.dart (label).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "explore.presentation.widgets.explore_filter_rail"
@@ -11644,28 +11644,28 @@
   },
   "swipesProfileViewMapperTitleProfileSignals": "Profile signals",
   "@swipesProfileViewMapperTitleProfileSignals": {
-    "description": "Product copy used by lib/swipes/shared/profile_surface/profile_view_mapper.dart (title).",
+    "description": "Product copy used by apps/consumer/lib/catches/shared/profile_surface/profile_view_mapper.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "swipes.shared.profile_surface.profile_view_mapper"
   },
   "swipesProfileViewMapperTitleWhyYouMightClick": "Why you might click",
   "@swipesProfileViewMapperTitleWhyYouMightClick": {
-    "description": "Product copy used by lib/swipes/shared/profile_surface/profile_view_mapper.dart (title).",
+    "description": "Product copy used by apps/consumer/lib/catches/shared/profile_surface/profile_view_mapper.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "swipes.shared.profile_surface.profile_view_mapper"
   },
   "swipesProfileViewMapperTitleDetails": "Details",
   "@swipesProfileViewMapperTitleDetails": {
-    "description": "Product copy used by lib/swipes/shared/profile_surface/profile_view_mapper.dart (title).",
+    "description": "Product copy used by apps/consumer/lib/catches/shared/profile_surface/profile_view_mapper.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "swipes.shared.profile_surface.profile_view_mapper"
   },
   "swipesProfileViewMapperTitleLifestyle": "Lifestyle",
   "@swipesProfileViewMapperTitleLifestyle": {
-    "description": "Product copy used by lib/swipes/shared/profile_surface/profile_view_mapper.dart (title).",
+    "description": "Product copy used by apps/consumer/lib/catches/shared/profile_surface/profile_view_mapper.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "swipes.shared.profile_surface.profile_view_mapper"
@@ -13190,35 +13190,35 @@
   },
   "exploreExploreScreenVisiblecopyExternalSupply": "external_supply",
   "@exploreExploreScreenVisiblecopyExternalSupply": {
-    "description": "Product copy used by lib/explore/presentation/explore_screen.dart (visibleCopy).",
+    "description": "Product copy used by apps/consumer/lib/explore/explore_screen.dart (visibleCopy).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "explore.presentation.explore_screen"
   },
   "exploreExploreScreenVisiblecopyExternalOutbound": "external_outbound",
   "@exploreExploreScreenVisiblecopyExternalOutbound": {
-    "description": "Product copy used by lib/explore/presentation/explore_screen.dart (visibleCopy).",
+    "description": "Product copy used by apps/consumer/lib/explore/explore_screen.dart (visibleCopy).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "explore.presentation.explore_screen"
   },
   "exploreExploreScreenVisiblecopyExternalPlatform": "external_platform",
   "@exploreExploreScreenVisiblecopyExternalPlatform": {
-    "description": "Product copy used by lib/explore/presentation/explore_screen.dart (visibleCopy).",
+    "description": "Product copy used by apps/consumer/lib/explore/explore_screen.dart (visibleCopy).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "explore.presentation.explore_screen"
   },
   "exploreExploreScreenStateVisiblecopyOpenExploreFilters": "Open explore filters",
   "@exploreExploreScreenStateVisiblecopyOpenExploreFilters": {
-    "description": "Product copy used by lib/explore/presentation/explore_filter_state.dart (visibleCopy).",
+    "description": "Product copy used by apps/consumer/lib/explore/explore_filter_state.dart (visibleCopy).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "explore.presentation.explore_screen_state"
   },
   "exploreExploreScreenStateVisiblecopyOpenExploreFiltersActivecount": "Open explore filters, {activeCount} active",
   "@exploreExploreScreenStateVisiblecopyOpenExploreFiltersActivecount": {
-    "description": "Product copy used by lib/explore/presentation/explore_filter_state.dart (visibleCopy).",
+    "description": "Product copy used by apps/consumer/lib/explore/explore_filter_state.dart (visibleCopy).",
     "placeholders": {
       "activeCount": {}
     },
@@ -13394,7 +13394,7 @@
   },
   "publicProfilePublicProfileScreenVisiblecopyNameHasBeenBlocked": "{name} has been blocked.",
   "@publicProfilePublicProfileScreenVisiblecopyNameHasBeenBlocked": {
-    "description": "Product copy used by lib/public_profile/presentation/public_profile_screen.dart (visibleCopy).",
+    "description": "Product copy used by apps/consumer/lib/public_profile/public_profile_screen.dart (visibleCopy).",
     "placeholders": {
       "name": {}
     },
@@ -13404,42 +13404,42 @@
   },
   "publicProfilePublicProfileScreenVisiblecopyReportSubmitted": "Report submitted.",
   "@publicProfilePublicProfileScreenVisiblecopyReportSubmitted": {
-    "description": "Product copy used by lib/public_profile/presentation/public_profile_screen.dart (visibleCopy).",
+    "description": "Product copy used by apps/consumer/lib/public_profile/public_profile_screen.dart (visibleCopy).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "public_profile.presentation.public_profile_screen"
   },
   "publicProfilePublicProfileScreenVisiblecopyHarassmentOrAbuse": "harassment_or_abuse",
   "@publicProfilePublicProfileScreenVisiblecopyHarassmentOrAbuse": {
-    "description": "Product copy used by lib/public_profile/presentation/public_profile_screen.dart (visibleCopy).",
+    "description": "Product copy used by apps/consumer/lib/public_profile/public_profile_screen.dart (visibleCopy).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "public_profile.presentation.public_profile_screen"
   },
   "publicProfilePublicProfileScreenVisiblecopyFakeOrMisleadingProfile": "fake_or_misleading_profile",
   "@publicProfilePublicProfileScreenVisiblecopyFakeOrMisleadingProfile": {
-    "description": "Product copy used by lib/public_profile/presentation/public_profile_screen.dart (visibleCopy).",
+    "description": "Product copy used by apps/consumer/lib/public_profile/public_profile_screen.dart (visibleCopy).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "public_profile.presentation.public_profile_screen"
   },
   "publicProfilePublicProfileScreenVisiblecopyInappropriateContent": "inappropriate_content",
   "@publicProfilePublicProfileScreenVisiblecopyInappropriateContent": {
-    "description": "Product copy used by lib/public_profile/presentation/public_profile_screen.dart (visibleCopy).",
+    "description": "Product copy used by apps/consumer/lib/public_profile/public_profile_screen.dart (visibleCopy).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "public_profile.presentation.public_profile_screen"
   },
   "publicProfilePublicProfileScreenVisiblecopyOther": "other",
   "@publicProfilePublicProfileScreenVisiblecopyOther": {
-    "description": "Product copy used by lib/public_profile/presentation/public_profile_screen.dart (visibleCopy).",
+    "description": "Product copy used by apps/consumer/lib/public_profile/public_profile_screen.dart (visibleCopy).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "public_profile.presentation.public_profile_screen"
   },
   "swipesFiltersScreenVisiblecopyRoundFormatpreferredmatchage": "{round} – {formatPreferredMatchAge}",
   "@swipesFiltersScreenVisiblecopyRoundFormatpreferredmatchage": {
-    "description": "Product copy used by lib/swipes/presentation/filters_screen.dart (visibleCopy).",
+    "description": "Product copy used by apps/consumer/lib/catches/filters_screen.dart (visibleCopy).",
     "placeholders": {
       "round": {},
       "formatPreferredMatchAge": {}
@@ -13450,21 +13450,21 @@
   },
   "swipesCatchProfileViewVisiblecopyRunningRhythm": "Running rhythm",
   "@swipesCatchProfileViewVisiblecopyRunningRhythm": {
-    "description": "Product copy used by lib/swipes/shared/profile_surface/catch_profile_view.dart (visibleCopy).",
+    "description": "Product copy used by apps/consumer/lib/catches/shared/profile_surface/catch_profile_view.dart (visibleCopy).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "swipes.shared.profile_surface.catch_profile_view"
   },
   "swipesProfileViewMapperVisiblecopyCompatibility": "compatibility",
   "@swipesProfileViewMapperVisiblecopyCompatibility": {
-    "description": "Product copy used by lib/swipes/shared/profile_surface/profile_view_mapper.dart (visibleCopy).",
+    "description": "Product copy used by apps/consumer/lib/catches/shared/profile_surface/profile_view_mapper.dart (visibleCopy).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "swipes.shared.profile_surface.profile_view_mapper"
   },
   "swipesProfileViewMapperVisiblecopyProfilePromptPromptid": "profile-prompt-{promptId}",
   "@swipesProfileViewMapperVisiblecopyProfilePromptPromptid": {
-    "description": "Product copy used by lib/swipes/shared/profile_surface/profile_view_mapper.dart (visibleCopy).",
+    "description": "Product copy used by apps/consumer/lib/catches/shared/profile_surface/profile_view_mapper.dart (visibleCopy).",
     "placeholders": {
       "promptId": {}
     },
@@ -13474,63 +13474,63 @@
   },
   "swipesProfileViewMapperVisiblecopyRunning": "running",
   "@swipesProfileViewMapperVisiblecopyRunning": {
-    "description": "Product copy used by lib/swipes/shared/profile_surface/profile_view_mapper.dart (visibleCopy).",
+    "description": "Product copy used by apps/consumer/lib/catches/shared/profile_surface/profile_view_mapper.dart (visibleCopy).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "swipes.shared.profile_surface.profile_view_mapper"
   },
   "swipesProfileViewMapperVisiblecopyRunningRhythm": "Running rhythm",
   "@swipesProfileViewMapperVisiblecopyRunningRhythm": {
-    "description": "Product copy used by lib/swipes/shared/profile_surface/profile_view_mapper.dart (visibleCopy).",
+    "description": "Product copy used by apps/consumer/lib/catches/shared/profile_surface/profile_view_mapper.dart (visibleCopy).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "swipes.shared.profile_surface.profile_view_mapper"
   },
   "swipesProfileViewMapperVisiblecopyDetails": "details",
   "@swipesProfileViewMapperVisiblecopyDetails": {
-    "description": "Product copy used by lib/swipes/shared/profile_surface/profile_view_mapper.dart (visibleCopy).",
+    "description": "Product copy used by apps/consumer/lib/catches/shared/profile_surface/profile_view_mapper.dart (visibleCopy).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "swipes.shared.profile_surface.profile_view_mapper"
   },
   "swipesProfileViewMapperVisiblecopyDetails4d7b56": "Details",
   "@swipesProfileViewMapperVisiblecopyDetails4d7b56": {
-    "description": "Product copy used by lib/swipes/shared/profile_surface/profile_view_mapper.dart (visibleCopy).",
+    "description": "Product copy used by apps/consumer/lib/catches/shared/profile_surface/profile_view_mapper.dart (visibleCopy).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "swipes.shared.profile_surface.profile_view_mapper"
   },
   "swipesProfileViewMapperVisiblecopyLifestyle": "lifestyle",
   "@swipesProfileViewMapperVisiblecopyLifestyle": {
-    "description": "Product copy used by lib/swipes/shared/profile_surface/profile_view_mapper.dart (visibleCopy).",
+    "description": "Product copy used by apps/consumer/lib/catches/shared/profile_surface/profile_view_mapper.dart (visibleCopy).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "swipes.shared.profile_surface.profile_view_mapper"
   },
   "swipesProfileViewMapperVisiblecopyLifestyle900024": "Lifestyle",
   "@swipesProfileViewMapperVisiblecopyLifestyle900024": {
-    "description": "Product copy used by lib/swipes/shared/profile_surface/profile_view_mapper.dart (visibleCopy).",
+    "description": "Product copy used by apps/consumer/lib/catches/shared/profile_surface/profile_view_mapper.dart (visibleCopy).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "swipes.shared.profile_surface.profile_view_mapper"
   },
   "swipesProfileViewMapperVisiblecopyHeroPhoto": "hero-photo",
   "@swipesProfileViewMapperVisiblecopyHeroPhoto": {
-    "description": "Product copy used by lib/swipes/shared/profile_surface/profile_view_mapper.dart (visibleCopy).",
+    "description": "Product copy used by apps/consumer/lib/catches/shared/profile_surface/profile_view_mapper.dart (visibleCopy).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "swipes.shared.profile_surface.profile_view_mapper"
   },
   "swipesProfileViewMapperVisiblecopyMainPhoto": "Main photo",
   "@swipesProfileViewMapperVisiblecopyMainPhoto": {
-    "description": "Product copy used by lib/swipes/shared/profile_surface/profile_view_mapper.dart (visibleCopy).",
+    "description": "Product copy used by apps/consumer/lib/catches/shared/profile_surface/profile_view_mapper.dart (visibleCopy).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "swipes.shared.profile_surface.profile_view_mapper"
   },
   "swipesProfileViewMapperVisiblecopyMainProfilePhoto": "main profile photo",
   "@swipesProfileViewMapperVisiblecopyMainProfilePhoto": {
-    "description": "Product copy used by lib/swipes/shared/profile_surface/profile_view_mapper.dart (visibleCopy).",
+    "description": "Product copy used by apps/consumer/lib/catches/shared/profile_surface/profile_view_mapper.dart (visibleCopy).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "swipes.shared.profile_surface.profile_view_mapper"
@@ -14546,14 +14546,14 @@
   },
   "publicProfilePublicProfileScreenStateTitleProfile": "Profile",
   "@publicProfilePublicProfileScreenStateTitleProfile": {
-    "description": "Product copy used by lib/public_profile/presentation/public_profile_screen_state.dart (title).",
+    "description": "Product copy used by apps/consumer/lib/public_profile/public_profile_screen_state.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "public_profile.presentation.public_profile_screen_state"
   },
   "swipesProfileCardContentTextHeightCm": "{height} cm",
   "@swipesProfileCardContentTextHeightCm": {
-    "description": "Product copy used by lib/swipes/shared/profile_surface/profile_card_content.dart (text).",
+    "description": "Product copy used by apps/consumer/lib/catches/shared/profile_surface/profile_card_content.dart (text).",
     "placeholders": {
       "height": {}
     },
@@ -14563,7 +14563,7 @@
   },
   "swipesProfileCardContentTextOccupationAtCompany": "{occupation} at {company}",
   "@swipesProfileCardContentTextOccupationAtCompany": {
-    "description": "Product copy used by lib/swipes/shared/profile_surface/profile_card_content.dart (text).",
+    "description": "Product copy used by apps/consumer/lib/catches/shared/profile_surface/profile_card_content.dart (text).",
     "placeholders": {
       "occupation": {},
       "company": {}
