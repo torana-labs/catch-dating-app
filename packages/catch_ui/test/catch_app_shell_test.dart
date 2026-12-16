@@ -57,6 +57,8 @@ Future<void> _pump(
   EdgeInsets padding = EdgeInsets.zero,
   EdgeInsets viewInsets = EdgeInsets.zero,
   TargetPlatform? platform,
+  bool navigation = true,
+  CatchDock? dock,
 }) async {
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = Size(width, 800);
@@ -74,14 +76,19 @@ Future<void> _pump(
             data: Theme.of(
               context,
             ).copyWith(platform: platform ?? Theme.of(context).platform),
-            child: CatchAppShell(
-              navigation: CatchTabBar<String>(
-                items: _items,
-                active: 'today',
-                onChanged: (_) {},
-              ),
-              child: _ScreenProbe(seen),
-            ),
+            child: navigation
+                ? CatchAppShell(
+                    navigation: CatchTabBar<String>(
+                      items: _items,
+                      active: 'today',
+                      onChanged: (_) {},
+                    ),
+                    child: _ScreenProbe(seen),
+                  )
+                : CatchAppShell.withoutNavigation(
+                    dock: dock,
+                    child: _ScreenProbe(seen),
+                  ),
           ),
         ),
       ),
@@ -239,5 +246,90 @@ void main() {
     expect(find.semantics.byLabel('Today screen'), findsNothing);
     expect(find.semantics.byLabel(RegExp('Events')), findsOne);
     semantics.dispose();
+  });
+
+  group('without navigation', () {
+    final dock = CatchDock(
+      key: const ValueKey('dock'),
+      primary: CatchDockAction(label: 'Continue with phone', onPressed: () {}),
+    );
+
+    testWidgets('a dock sits below the screen, even where bars float', (
+      tester,
+    ) async {
+      final seen = <({CatchShellScopeData shell, double bottomPadding})>[];
+      await _pump(
+        tester,
+        seen,
+        width: 400,
+        padding: const EdgeInsets.only(bottom: 34),
+        platform: TargetPlatform.iOS,
+        navigation: false,
+        dock: dock,
+      );
+      expect(find.byType(CatchTabBar<String>), findsNothing);
+      expect(seen.last.shell.navigationPlacement, CatchTabBarPlacement.bottom);
+      expect(seen.last.shell.bottomInset, 0);
+      expect(seen.last.bottomPadding, 0);
+      final screen = tester.getRect(find.byKey(const ValueKey('screen')));
+      final bar = tester.getRect(find.byKey(const ValueKey('dock')));
+      expect(screen.bottom, bar.top);
+      expect(bar.bottom, 800);
+      expect(
+        tester
+            .widget<CatchTabViewportScope>(find.byType(CatchTabViewportScope))
+            .bottomBarPlacement,
+        CatchTabViewportScopePlacement.anchored,
+      );
+    });
+
+    testWidgets('the dock steps aside while the keyboard is up', (
+      tester,
+    ) async {
+      final seen = <({CatchShellScopeData shell, double bottomPadding})>[];
+      await _pump(
+        tester,
+        seen,
+        width: 400,
+        viewInsets: const EdgeInsets.only(bottom: 300),
+        navigation: false,
+        dock: dock,
+      );
+      expect(find.byKey(const ValueKey('dock')), findsNothing);
+      expect(
+        tester
+            .widget<CatchTabViewportScope>(find.byType(CatchTabViewportScope))
+            .bottomBarPlacement,
+        CatchTabViewportScopePlacement.none,
+      );
+    });
+
+    testWidgets('with no dock the screen keeps the device inset', (
+      tester,
+    ) async {
+      final seen = <({CatchShellScopeData shell, double bottomPadding})>[];
+      await _pump(
+        tester,
+        seen,
+        width: 400,
+        padding: const EdgeInsets.only(bottom: 34),
+        navigation: false,
+      );
+      expect(seen.last.bottomPadding, 34);
+      expect(tester.getRect(find.byKey(const ValueKey('screen'))).bottom, 800);
+      expect(
+        tester
+            .widget<CatchTabViewportScope>(find.byType(CatchTabViewportScope))
+            .bottomBarPlacement,
+        CatchTabViewportScopePlacement.none,
+      );
+    });
+
+    testWidgets('a wide shell without navigation has no rail', (tester) async {
+      final seen = <({CatchShellScopeData shell, double bottomPadding})>[];
+      await _pump(tester, seen, width: 1000, navigation: false, dock: dock);
+      expect(seen.last.shell.navigationPlacement, CatchTabBarPlacement.bottom);
+      expect(find.byKey(const ValueKey('dock')), findsOneWidget);
+    });
   });
 }

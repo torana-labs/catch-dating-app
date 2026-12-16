@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:catch_consumer_app/routing/shell/adaptive_tab_scaffold.dart';
 import 'package:catch_dating_app/contexts/profiles/domain/user_profile.dart';
 import 'package:catch_dating_app/routing/router_frame.dart';
 import 'package:catch_platform/app_config.dart';
@@ -8,6 +7,7 @@ import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/profile_readiness_fixtures.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
+import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -109,10 +109,21 @@ void main() {
           builder: (context, state) => const Text('Loading'),
         ),
         StatefulShellRoute.indexedStack(
-          builder: (context, state, navigationShell) => AdaptiveTabScaffold(
-            activeIndex: navigationShell.currentIndex,
-            navigationBar: const SizedBox(key: Key('tab-bar'), height: 56),
-            body: navigationShell,
+          builder: (context, state, navigationShell) => CatchAppShell(
+            navigation: CatchTabBar<int>(
+              key: const Key('tab-bar'),
+              active: navigationShell.currentIndex,
+              onChanged: navigationShell.goBranch,
+              items: [
+                CatchTabBarItem(id: 0, icon: CatchIcons.home, label: 'Home'),
+                CatchTabBarItem(
+                  id: 1,
+                  icon: CatchIcons.search,
+                  label: 'Explore',
+                ),
+              ],
+            ),
+            child: navigationShell,
           ),
           branches: [
             StatefulShellBranch(
