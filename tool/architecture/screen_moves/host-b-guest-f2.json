@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "group": "host-b-guest-f2",
+  "sequence": 1797463367796,
+  "entries": [
+    {
+      "path": "lib/auth/presentation/auth_screen.dart",
+      "moveTo": "apps/consumer/lib/auth/auth_screen.dart"
+    },
+    {
+      "path": "lib/auth/presentation/otp_step.dart",
+      "moveTo": "apps/consumer/lib/auth/otp_step.dart"
+    },
+    {
+      "path": "lib/auth/presentation/",
+      "moveTo": "lib/pages/sign_in/"
+    }
+  ],
+  "moves": {
+    "lib/auth/presentation/auth_form_keys.dart": "lib/pages/sign_in/auth_form_keys.dart",
+    "lib/auth/presentation/auth_screen.dart": "apps/consumer/lib/auth/auth_screen.dart",
+    "lib/auth/presentation/auth_step_screen.dart": "lib/pages/sign_in/auth_step_screen.dart",
+    "lib/auth/presentation/otp_step.dart": "apps/consumer/lib/auth/otp_step.dart",
+    "lib/auth/presentation/phone_step.dart": "lib/pages/sign_in/phone_step.dart",
+    "test/auth/presentation/auth_screen_test.dart": "apps/consumer/test/auth/auth_screen_test.dart"
+  },
+  "folders": {
+    "test/auth/presentation/": "apps/consumer/test/auth/"
+  }
+}

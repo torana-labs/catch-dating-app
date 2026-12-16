@@ -31,14 +31,14 @@
     }
   ],
   "source": {
-    "file": "lib/auth/presentation/auth_screen.dart",
+    "file": "apps/consumer/lib/auth/auth_screen.dart",
     "symbol": "AuthScreen"
   },
   "stateController": {
     "primary": "AuthScreen + AuthController + sendOtpMutation + verifyOtpMutation",
     "files": [
       {
-        "file": "lib/auth/presentation/auth_screen.dart",
+        "file": "apps/consumer/lib/auth/auth_screen.dart",
         "symbol": "AuthScreen"
       },
       {
@@ -62,15 +62,15 @@
         "symbol": "AuthOtpEntryViewState"
       },
       {
-        "file": "lib/auth/presentation/phone_step.dart",
+        "file": "lib/pages/sign_in/phone_step.dart",
         "symbol": "PhoneStep"
       },
       {
-        "file": "lib/auth/presentation/otp_step.dart",
+        "file": "apps/consumer/lib/auth/otp_step.dart",
         "symbol": "OtpStep"
       },
       {
-        "file": "lib/auth/presentation/auth_step_screen.dart",
+        "file": "lib/pages/sign_in/auth_step_screen.dart",
         "symbol": "AuthStepScreen"
       }
     ],
@@ -91,7 +91,7 @@
       "id": "repo.auth-screen-tests",
       "kind": "repo",
       "status": "available",
-      "path": "test/auth/presentation/auth_screen_test.dart",
+      "path": "apps/consumer/test/auth/auth_screen_test.dart",
       "notes": "Auth screen tests cover the app's standalone composition, large-text control visibility, phone validation, send/verify mutations, resend and edit-number behavior. Host's sign-in has its own tests in apps/host/test/hosts/onboarding/sign_in_screen_test.dart."
     },
     {
@@ -233,7 +233,7 @@
         "auth_app_phone_text_scale_2"
       ],
       "tests": [
-        "test/auth/presentation/auth_screen_test.dart"
+        "apps/consumer/test/auth/auth_screen_test.dart"
       ],
       "nextAction": "Empty, valid, pending, error, country-picker, alternate-market, text-scale and light/dark app states have deterministic captures. Export an approved app phone-entry reference before replacing the historical manifest comparison."
     },
@@ -251,7 +251,7 @@
         "auth_country_code_australia"
       ],
       "tests": [
-        "test/auth/presentation/auth_screen_test.dart"
+        "apps/consumer/test/auth/auth_screen_test.dart"
       ],
       "nextAction": "Deterministic captures cover the picker dialog and a non-default +61 market; add country-specific references only if design exports them."
     },
@@ -269,7 +269,7 @@
       ],
       "tests": [
         "test/pages/sign_in/auth_input_test.dart",
-        "test/auth/presentation/auth_screen_test.dart"
+        "apps/consumer/test/auth/auth_screen_test.dart"
       ],
       "nextAction": "Phone validation-error UI is captured; add incomplete-OTP validation capture only if product treats it as visually distinct."
     },
@@ -287,7 +287,7 @@
         "auth_app_send_code_pending"
       ],
       "tests": [
-        "test/auth/presentation/auth_screen_test.dart"
+        "apps/consumer/test/auth/auth_screen_test.dart"
       ],
       "nextAction": "Compare send-code pending/error states against future mutation references if design exports them."
     },
@@ -308,7 +308,7 @@
         "auth_app_resend_ready"
       ],
       "tests": [
-        "test/auth/presentation/auth_screen_test.dart"
+        "apps/consumer/test/auth/auth_screen_test.dart"
       ],
       "nextAction": "OTP entry, partial, resend-ready, verify pending/error, resend pending/error, text-scale and reduced-motion app states are deterministic. Export an approved app OTP reference before strict pixel comparison."
     },
@@ -328,7 +328,7 @@
         "auth_app_verify_code_error"
       ],
       "tests": [
-        "test/auth/presentation/auth_screen_test.dart"
+        "apps/consumer/test/auth/auth_screen_test.dart"
       ],
       "nextAction": "Add expired-verification capture if product treats it as visually distinct."
     },
@@ -399,7 +399,7 @@
           "PhoneEntryStep"
         ],
         "flutter": {
-          "file": "lib/auth/presentation/phone_step.dart",
+          "file": "lib/pages/sign_in/phone_step.dart",
           "symbol": "PhoneStep"
         },
         "currentOwner": "PhoneStep",
@@ -427,7 +427,7 @@
           "OtpEntryStep"
         ],
         "flutter": {
-          "file": "lib/auth/presentation/otp_step.dart",
+          "file": "apps/consumer/lib/auth/otp_step.dart",
           "symbol": "OtpStep"
         },
         "currentOwner": "OtpStep",
@@ -453,7 +453,7 @@
           "AuthErrorFeedback"
         ],
         "flutter": {
-          "file": "lib/auth/presentation/phone_step.dart",
+          "file": "lib/pages/sign_in/phone_step.dart",
           "symbol": "PhoneStep"
         },
         "currentOwner": "PhoneStep + OtpStep",

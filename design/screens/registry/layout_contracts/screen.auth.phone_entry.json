@@ -4,7 +4,7 @@
       "routes": [
         "authScreen"
       ],
-      "file": "lib/auth/presentation/auth_step_screen.dart",
+      "file": "lib/pages/sign_in/auth_step_screen.dart",
       "symbol": "AuthStepScreen",
       "family": "standalone",
       "expression": "CatchScreen",

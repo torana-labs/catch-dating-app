@@ -1,10 +1,10 @@
 import 'dart:async';
 
-import 'package:catch_dating_app/auth/presentation/auth_form_keys.dart';
-import 'package:catch_dating_app/auth/presentation/auth_screen.dart';
-import 'package:catch_dating_app/auth/presentation/auth_step_screen.dart';
+import 'package:catch_consumer_app/auth/auth_screen.dart';
 import 'package:catch_dating_app/contexts/account/data/auth_repository.dart';
 import 'package:catch_dating_app/pages/sign_in/auth_controller.dart';
+import 'package:catch_dating_app/pages/sign_in/auth_form_keys.dart';
+import 'package:catch_dating_app/pages/sign_in/auth_step_screen.dart';
 import 'package:catch_kernel/brand.dart';
 import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/device/external_links.dart';

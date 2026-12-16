@@ -8869,7 +8869,7 @@
       "canonicalSymbol": "CatchMetadataText",
       "members": [
         {
-          "name": "lib/auth/presentation/otp_step.dart:368",
+          "name": "apps/consumer/lib/auth/otp_step.dart:368",
           "action": "defer",
           "note": "Original CAT-241 packet location (2026-10-24), retained until its screen rebuild; current line numbers may move. Preserve wrapping/alignment and keep counted debt."
         },

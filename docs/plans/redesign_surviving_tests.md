@@ -232,7 +232,7 @@ These appear under more than one destination. Delete only your own cases.
 | `apps/host/test/host_create_event_screen_test.dart` | P3.2 events/create 30, P5 events 9 |
 | `test/events/events_widgets_test.dart` | P3.2 events/create 3, P6 explore 2, shared lib/pages/event 16 |
 | `apps/consumer/test/chats/chat_inbox_screen_test.dart` | P5 people 6, P6 chats 13 |
-| `test/auth/presentation/auth_screen_test.dart` | P5 onboarding 2, P6 onboarding 12 |
+| `apps/consumer/test/auth/auth_screen_test.dart` | P5 onboarding 2, P6 onboarding 12 |
 | `apps/consumer/test/reviews/reviews_widgets_test.dart` | shared lib/pages/event 6, P6 you 7 |
 | `test/routing/router_widgets_test.dart` | P3.2 events/create 1, P5 people 5, P6 onboarding 1, P6 chats 3 |
 | `apps/host/test/organizer/keep_alive_provider_lifecycle_test.dart` | P6 onboarding 2, P6 explore 3, P6 live 2, P6 chats 2 |
@@ -2471,7 +2471,7 @@ Layout only, deleted with the screen:
 
 - `action` AuthController state management: host app defaults phone auth to the Catch market
 
-**`test/auth/presentation/auth_screen_test.dart`** — mixed (4 layout cases go with the screen) · subject `lib/auth/presentation/auth_screen.dart` · decided by rules · also under P6 onboarding
+**`apps/consumer/test/auth/auth_screen_test.dart`** — mixed (4 layout cases go with the screen) · subject `apps/consumer/lib/auth/auth_screen.dart` · decided by rules · also under P6 onboarding
 
 - `body` AuthScreen: Host short screen reveals scaled controls above keyboard in {theme}
 - `body` AuthScreen: Host reveals OTP inline and keeps the brand anchor fixed
@@ -2903,7 +2903,7 @@ Layout only, deleted with the screen:
 - `domain` AuthOtpEntryViewState: disables actions during resend and formats pending copy
 - `domain` AuthOtpEntryViewState: disables verification for incomplete codes and verify pending state
 
-**`test/auth/presentation/auth_screen_test.dart`** — mixed (4 layout cases go with the screen) · subject `lib/auth/presentation/auth_screen.dart` · decided by rules, 3 by hand · also under P5 onboarding
+**`apps/consumer/test/auth/auth_screen_test.dart`** — mixed (4 layout cases go with the screen) · subject `apps/consumer/lib/auth/auth_screen.dart` · decided by rules, 3 by hand · also under P5 onboarding
 
 - `body` AuthScreen: large text keeps {role} auth usable in {theme}
 - `body` AuthScreen: defaults the country picker to India

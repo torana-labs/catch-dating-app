@@ -1,5 +1,5 @@
-import 'package:catch_dating_app/auth/presentation/phone_step.dart';
 import 'package:catch_dating_app/pages/sign_in/auth_input.dart';
+import 'package:catch_dating_app/pages/sign_in/phone_step.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/routing/route_contract.dart' as app_router;
 import 'package:catch_tokens/catch_tokens.dart';

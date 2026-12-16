@@ -1,11 +1,11 @@
 import 'dart:async';
 
-import 'package:catch_dating_app/auth/presentation/auth_screen.dart';
-import 'package:catch_dating_app/auth/presentation/auth_step_screen.dart';
-import 'package:catch_dating_app/auth/presentation/otp_step.dart';
-import 'package:catch_dating_app/auth/presentation/phone_step.dart';
+import 'package:catch_consumer_app/auth/auth_screen.dart';
+import 'package:catch_consumer_app/auth/otp_step.dart';
 import 'package:catch_dating_app/contexts/account/data/auth_repository.dart';
 import 'package:catch_dating_app/pages/sign_in/auth_controller.dart';
+import 'package:catch_dating_app/pages/sign_in/auth_step_screen.dart';
+import 'package:catch_dating_app/pages/sign_in/phone_step.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:firebase_auth/firebase_auth.dart';

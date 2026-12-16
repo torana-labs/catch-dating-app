@@ -1,6 +1,6 @@
-import 'package:catch_dating_app/auth/presentation/otp_step.dart';
-import 'package:catch_dating_app/auth/presentation/phone_step.dart';
+import 'package:catch_consumer_app/auth/otp_step.dart';
 import 'package:catch_dating_app/pages/sign_in/auth_controller.dart';
+import 'package:catch_dating_app/pages/sign_in/phone_step.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
