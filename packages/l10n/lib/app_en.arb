@@ -6497,13 +6497,6 @@
     "x-owner": "product",
     "x-surface": "swipes.presentation.filters_screen"
   },
-  "swipesFiltersScreenTitleInterestedIn": "Interested in",
-  "@swipesFiltersScreenTitleInterestedIn": {
-    "description": "Product copy used by lib/swipes/presentation/filters_screen.dart (title).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "swipes.presentation.filters_screen"
-  },
   "swipesFiltersScreenLabelApplyFilters": "Apply filters",
   "@swipesFiltersScreenLabelApplyFilters": {
     "description": "Product copy used by lib/swipes/presentation/filters_screen.dart (label).",
@@ -28310,5 +28303,13 @@
   "eventChatReplyQuote": "{name}: {text}",
   "@eventChatReplyQuote": {"description": "Event group conversation: the quoted message a reply answers, with its author.", "x-audience": "consumer", "x-owner": "product", "x-surface": "chats.presentation.event_chat", "placeholders": {"name": {"type": "String"}, "text": {"type": "String"}}},
   "eventChatsEmptyTitle": "Your event conversations",
-  "@eventChatsEmptyTitle": {"description": "Chats tab: title of the empty event groups section, before the guest is in any event chat.", "x-audience": "consumer", "x-owner": "product", "x-surface": "chats.presentation.inbox"}
+  "@eventChatsEmptyTitle": {"description": "Chats tab: title of the empty event groups section, before the guest is in any event chat.", "x-audience": "consumer", "x-owner": "product", "x-surface": "chats.presentation.inbox"},
+  "swipesFiltersScreenKickerAfterEvent": "Who you see after an event",
+  "@swipesFiltersScreenKickerAfterEvent": {"description": "Filters top bar: kicker over the Filters title.", "x-audience": "consumer", "x-owner": "product", "x-surface": "swipes.presentation.filters_screen"},
+  "swipesFiltersScreenTitleShowMe": "Show me",
+  "@swipesFiltersScreenTitleShowMe": {"description": "Filters: heading over the gender choices for who appears after an event.", "x-audience": "consumer", "x-owner": "product", "x-surface": "swipes.presentation.filters_screen"},
+  "swipesFiltersScreenNotePrivate": "This only changes who appears in your list after an event. Nobody sees your filters, and people outside them can still pick you.",
+  "@swipesFiltersScreenNotePrivate": {"description": "Filters: privacy note under the choices.", "x-audience": "consumer", "x-owner": "product", "x-surface": "swipes.presentation.filters_screen"},
+  "swipesFiltersScreenLabelCancel": "Cancel",
+  "@swipesFiltersScreenLabelCancel": {"description": "Filters dock: closes without saving.", "x-audience": "consumer", "x-owner": "product", "x-surface": "swipes.presentation.filters_screen"}
 }

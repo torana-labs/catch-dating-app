@@ -4,7 +4,7 @@ import 'package:catch_dating_app/contexts/profiles/domain/public_profile.dart';
 import 'package:catch_dating_app/pages/celebration/celebration_effects_controller.dart';
 import 'package:catch_dating_app/pages/celebration/celebration_screen.dart';
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_tokens/catch_tokens.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -26,9 +26,8 @@ class MatchCelebrationDialog extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final profileAsync = ref.watch(watchPublicProfileProvider(otherUid));
-    final t = CatchTokens.of(context);
 
-    final profile = profileAsync.asData?.value;
+    final profile = catchAsyncStateFromAsyncValue(profileAsync).value;
     final name = profile?.name ?? '…';
     final photoUrl = profile?.primaryPhotoThumbnailUrl;
 
@@ -40,12 +39,13 @@ class MatchCelebrationDialog extends ConsumerWidget {
         name: name,
       ),
       icon: CatchIcons.like,
-      visual: CatchAvatar(
-        size: 108,
-        name: name,
-        imageUrl: photoUrl,
-        borderWidth: CatchStroke.selection,
-        borderColor: t.primary,
+      visual: Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: CatchAvatar.system(
+          size: CatchAvatarSize.xxl,
+          name: name,
+          imageUrl: photoUrl,
+        ),
       ),
       details: [
         CelebrationDetail(
@@ -60,7 +60,6 @@ class MatchCelebrationDialog extends ConsumerWidget {
       primaryAction: CelebrationAction(
         label: context.l10n.matchesMatchCelebrationDialogLabelSendAMessage,
         onPressed: onSendMessage,
-        icon: Icon(CatchIcons.send),
       ),
       secondaryAction: CelebrationAction(
         label: context.l10n.matchesMatchCelebrationDialogLabelKeepCatching,

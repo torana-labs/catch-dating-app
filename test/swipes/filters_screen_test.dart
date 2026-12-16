@@ -69,7 +69,7 @@ void main() {
     );
     await tester.pump();
 
-    expect(find.byType(CatchRouteScaffold), findsOneWidget);
+    expect(find.byType(CatchScreen), findsOneWidget);
     expect(find.text('Filters'), findsOneWidget);
     expect(find.byType(FiltersBody), findsOneWidget);
     expect(find.byType(CatchSkeleton), findsWidgets);
@@ -250,16 +250,9 @@ void main() {
       tester.widget<PopScope<dynamic>>(find.byType(PopScope)).canPop,
       isFalse,
     );
-    expect(
-      tester.widget<CatchIconAction>(find.byType(CatchIconAction)).onPressed,
-      isNull,
-    );
-    expect(
-      tester
-          .widget<CatchButton>(find.byKey(SwipeKeys.resetFiltersButton))
-          .onPressed,
-      isNull,
-    );
+    final topBar = tester.widget<CatchTopBar>(find.byType(CatchTopBar));
+    expect(topBar.back?.onPressed, isNull);
+    expect(topBar.action?.onPressed, isNull);
     expect(
       tester
           .widget<CatchRangeInput>(find.byKey(SwipeKeys.ageRangeSlider))
