@@ -460,7 +460,10 @@ Widget _responsiveGeometryShell(
     ),
     child: CatchRouteScaffold(
       topBarBuilder: (context, scrolledUnder) => PreferredSize(
-        preferredSize: const Size.fromHeight(CatchLayout.topBarHeight),
+        // The bar grows with the text scale; the slot grows with it.
+        preferredSize: Size.fromHeight(
+          MediaQuery.textScalerOf(context).scale(CatchLayout.topBarHeight),
+        ),
         child: CatchScreenScope(
           data: CatchScreenScopeData(scrolled: scrolledUnder),
           child: const CatchTopBar(
