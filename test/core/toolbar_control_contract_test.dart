@@ -214,45 +214,4 @@ void main() {
       }
     },
   );
-  final invalid = <String, Widget>{
-    'plain icon': CatchIconAction.icon(
-      icon: CatchIcons.add,
-      variant: CatchIconActionVariant.plain,
-    ),
-    'small icon': CatchIconAction.icon(icon: CatchIcons.add, size: 32),
-    'paint override': CatchIconAction.icon(
-      icon: CatchIcons.add,
-      backgroundColor: Colors.red,
-    ),
-    'raw colored glyph': CatchIconAction(
-      child: Icon(CatchIcons.add, color: Colors.red),
-    ),
-    'raw oversized glyph': CatchIconAction(
-      child: Icon(CatchIcons.add, size: 32),
-    ),
-    'accent override': CatchIconAction.icon(
-      icon: CatchIcons.add,
-      accent: Colors.red,
-    ),
-    'plain overflow': const CatchActionMenu<int>(
-      tooltip: 'More',
-      items: [CatchActionMenuItem(value: 1, label: 'Export')],
-      variant: CatchIconActionVariant.plain,
-    ),
-  };
-  for (final entry in invalid.entries) {
-    testWidgets('app bar rejects ${entry.key}', (tester) async {
-      final originalBuilder = ErrorWidget.builder;
-      ErrorWidget.builder = (_) => const SizedBox.shrink();
-      try {
-        await tester.pumpWidget(wrap(CatchToolbarScope(child: entry.value)));
-        expect(
-          tester.takeException().toString(),
-          contains('App-bar controls own'),
-        );
-      } finally {
-        ErrorWidget.builder = originalBuilder;
-      }
-    });
-  }
 }

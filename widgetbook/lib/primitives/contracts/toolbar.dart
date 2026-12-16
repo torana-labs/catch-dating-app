@@ -87,22 +87,13 @@ Widget _selectorBar(BuildContext context) => CatchTopBar(
   ),
 );
 
-/// Models the same measured leading contract used by the production city picker.
-class _ToolbarSelectorPreview extends StatelessWidget
-    implements CatchToolbarLeading {
+/// A city selector held to the production picker's width.
+class _ToolbarSelectorPreview extends StatelessWidget {
   const _ToolbarSelectorPreview();
 
   @override
-  Size toolbarSizeFor(BuildContext context) =>
-      CatchToolbarButton.sizeFor(context, label: 'Mumbai', maxWidth: 132);
-
-  @override
   Widget build(BuildContext context) => ConstrainedBox(
-    constraints: BoxConstraints(
-      maxWidth: CatchToolbarScope.selectorReflowOf(context)
-          ? double.infinity
-          : 132,
-    ),
+    constraints: const BoxConstraints(maxWidth: 132),
     child: CatchToolbarButton.selector(
       label: 'Mumbai',
       semanticLabel: 'Choose Mumbai',
@@ -112,11 +103,3 @@ class _ToolbarSelectorPreview extends StatelessWidget
     ),
   );
 }
-
-@widgetbook.UseCase(
-  name: 'Control inheritance',
-  type: CatchToolbarScope,
-  path: '[Core primitives]/Navigation',
-)
-Widget catchToolbarScopeContractStates(BuildContext context) =>
-    catchToolbarButtonContractStates(context);
