@@ -22,13 +22,15 @@ if (isCliEntrypoint) runCli();
 export function scanHostEventFieldContracts({root = repoRoot} = {}) {
   const findings = [];
   let filesScanned = 0;
-  const hostRoot = path.join(root, "lib/hosts");
-  if (!fs.existsSync(hostRoot)) return {filesScanned, findings};
-
-  for (const relativePath of collectDartFiles(hostRoot, root)) {
-    const source = fs.readFileSync(path.join(root, relativePath), "utf8");
-    filesScanned += 1;
-    findings.push(...scanHostEventFieldSource({relativePath, source}));
+  // Host code lives in both places until the move into apps/host finishes.
+  for (const hostFolder of ["lib/hosts", "apps/host/lib"]) {
+    const hostRoot = path.join(root, hostFolder);
+    if (!fs.existsSync(hostRoot)) continue;
+    for (const relativePath of collectDartFiles(hostRoot, root)) {
+      const source = fs.readFileSync(path.join(root, relativePath), "utf8");
+      filesScanned += 1;
+      findings.push(...scanHostEventFieldSource({relativePath, source}));
+    }
   }
 
   findings.sort(
