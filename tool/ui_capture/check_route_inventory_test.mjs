@@ -237,7 +237,7 @@ test("fails closed on GoRoute definitions outside the canonical graph", () => {
       "final route = router.GoRoute(path: '/hidden');",
       "lib/feature/imported_routes.dart",
     ),
-    /GoRoute construction is outside the canonical router files \(lib\/routing\/consumer_router\.dart, apps\/host\/lib\/routing\/host_router\.dart\)/u,
+    /GoRoute construction is outside the canonical router files \(apps\/consumer\/lib\/routing\/consumer_router\.dart, apps\/host\/lib\/routing\/host_router\.dart\)/u,
   );
 });
 
@@ -247,7 +247,7 @@ test("fails closed on GoRoute definitions in an app package", () => {
       "final route = GoRoute(path: '/today');",
       "apps/host/lib/today/today_screen.dart",
     ),
-    /GoRoute construction is outside the canonical router files \(lib\/routing\/consumer_router\.dart, apps\/host\/lib\/routing\/host_router\.dart\)/u,
+    /GoRoute construction is outside the canonical router files \(apps\/consumer\/lib\/routing\/consumer_router\.dart, apps\/host\/lib\/routing\/host_router\.dart\)/u,
   );
 });
 

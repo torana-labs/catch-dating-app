@@ -596,7 +596,7 @@ test("resolved composition gate owns its authorities and both split suites", () 
     "tool/design/screen_top_bar_contracts.json",
     "tool/design/screen_top_bar_contracts/**",
     "tool/design/lib/screen_registries.mjs",
-    "lib/routing/consumer_router.dart",
+    "apps/consumer/lib/routing/consumer_router.dart",
     "apps/host/lib/routing/host_router.dart",
     "lib/**",
     "apps/host/lib/**",
