@@ -113,6 +113,7 @@ const catchScreenLayoutOwnerExpressions = <String>{
   'CatchRouteScaffold',
   ..._screenScaffoldExpressions,
   _systemScreenExpression,
+  _fullBleedScreenExpression,
   _viewScreenExpression,
 };
 
