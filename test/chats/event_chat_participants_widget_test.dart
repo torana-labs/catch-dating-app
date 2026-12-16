@@ -447,14 +447,19 @@ void main() {
           theme: AppTheme.light,
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          home: CatchRouteScaffold(
-            topBarBuilder: (_, _) =>
-                const CatchLegacyTopBar.route(title: 'Participants'),
-            body: CatchRouteBody.standardConstrained(
-              child: EventChatParticipantsRowList(
-                state: fixture(empty: true, more: true),
-                onOpen: (_) {},
-                onLoadMore: () => continued++,
+          home: CatchRoot(
+            child: CatchScreen(
+              topBar: const CatchTopBar(
+                variant: CatchTopBarVariant.tool,
+                title: 'Participants',
+              ),
+              body: CatchPageBody.screen(
+                lane: CatchPageBodySize.reading,
+                child: EventChatParticipantsRowList(
+                  state: fixture(empty: true, more: true),
+                  onOpen: (_) {},
+                  onLoadMore: () => continued++,
+                ),
               ),
             ),
           ),
