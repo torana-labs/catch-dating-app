@@ -44,52 +44,6 @@ Widget catchTextButtonCatalogStates(BuildContext context) {
 }
 
 @widgetbook.UseCase(
-  name: 'Catalog states',
-  type: CatchLegacyTopBar,
-  path: '[Core catalog]/Navigation',
-)
-Widget catchTopBarScreenCatalogStates(BuildContext context) {
-  return WidgetbookCatalogFrame(
-    title: 'CatchLegacyTopBar',
-    catalogId: 'core.widgets.catch_top_bar_screen',
-    children: [
-      WidgetbookCatalogStateCard(
-        label: 'root title / subtitle / action',
-        child: CatchLegacyTopBar.screen(
-          title: 'Chats',
-          subtitle: 'Messages from your matches',
-          actions: [
-            CatchIconAction.toolbar(
-              icon: CatchIcons.search,
-              tooltip: 'Search chats',
-              onPressed: widgetbookNoop,
-            ),
-          ],
-        ),
-      ),
-      WidgetbookCatalogStateCard(
-        label: 'root search chrome',
-        child: CatchLegacyTopBar.screen(
-          leading: CatchIconAction.toolbar(
-            icon: CatchIcons.location,
-            tooltip: 'Change city',
-            onPressed: widgetbookNoop,
-          ),
-          title: 'Explore',
-          subtitle: 'Tonight near you',
-          search: CatchTopBarSearch(
-            copy: catchSearchFieldCopy(context.l10n),
-            placeholder: 'Search events',
-            tooltip: 'Search events',
-            onChanged: widgetbookIgnoreString,
-          ),
-        ),
-      ),
-    ],
-  );
-}
-
-@widgetbook.UseCase(
   name: 'App-bar placement',
   type: CatchPageTabBar,
   path: '[Core catalog]/Navigation',
@@ -100,17 +54,14 @@ Widget catchPageTabBarAppBarStates(BuildContext context) {
     catalogId: 'catch.tab_rail',
     children: [
       WidgetbookCatalogStateCard(
-        label: 'inside CatchLegacyTopBar',
+        label: 'inside CatchTopBar',
         child: DefaultTabController(
           length: 3,
           child: Builder(
-            builder: (context) => CatchLegacyTopBar.route(
+            builder: (context) => CatchTopBar(
+              variant: CatchTopBarVariant.tool,
               title: 'Explore',
-              navigation: const CatchTopBarNavigation(
-                mode: CatchTopBarNavigationMode.none,
-              ),
-              tone: CatchTopBarTone.surface,
-              footer: CatchPageTabBar<int>.controlled(
+              navigation: CatchPageTabBar<int>.controlled(
                 controller: DefaultTabController.of(context),
                 options: const [
                   CatchOption(value: 0, label: 'Tonight'),
@@ -133,26 +84,25 @@ Widget catchPageTabBarAppBarStates(BuildContext context) {
 )
 Widget catchTopBarActionsCatalogStates(BuildContext context) {
   return WidgetbookCatalogFrame(
-    title: 'CatchLegacyTopBar actions',
+    title: 'CatchTopBar actions',
     catalogId: 'core.widgets.catch_top_bar_actions',
     children: [
       WidgetbookCatalogStateCard(
         label: 'icon / text / menu',
-        child: CatchLegacyTopBar.route(
+        child: CatchTopBar(
+          variant: CatchTopBarVariant.tool,
           title: 'Event details',
-          navigation: const CatchTopBarNavigation(
-            mode: CatchTopBarNavigationMode.back,
+          back: const CatchTopBarBack(onPressed: widgetbookNoop),
+          action: const CatchTopBarAction(
+            label: 'Done',
             onPressed: widgetbookNoop,
           ),
-
-          tone: CatchTopBarTone.surface,
           actions: [
             CatchIconAction.toolbar(
               icon: CatchIcons.bookmark,
               tooltip: 'Save',
               onPressed: widgetbookNoop,
             ),
-            CatchButton.text(label: 'Done', onPressed: widgetbookNoop),
             CatchActionMenu<String>(
               tooltip: 'More',
               onSelected: widgetbookIgnoreString,
@@ -380,9 +330,7 @@ Widget catchSliverHeaderCatalogStates(BuildContext context) {
                     horizontal: CatchSpacing.screenPx,
                     vertical: CatchSpacing.s2,
                   ),
-                  child: CatchLegacySurface.card(
-                    child: Text('Result ${index + 1}'),
-                  ),
+                  child: CatchSurface(child: CatchText('Result ${index + 1}')),
                 ),
               ),
             ],

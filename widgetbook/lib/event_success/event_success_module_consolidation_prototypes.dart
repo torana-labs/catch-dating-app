@@ -93,9 +93,10 @@ class _EventSuccessModuleConsolidationPrototypeState
           child: ListView(
             padding: CatchInsets.pageBody,
             children: [
-              const CatchLegacyTopBar.primaryRail(
+              const CatchTopBar(
+                variant: CatchTopBarVariant.tabHome,
                 title: 'Live event guide',
-                subtitle: 'Owner review only · not wired to production',
+                kicker: 'Owner review only · not wired to production',
               ),
               gapH20,
               CatchSectionList(

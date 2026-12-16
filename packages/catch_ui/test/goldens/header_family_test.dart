@@ -55,13 +55,6 @@ void main() {
                 trailing: Icon(Icons.close),
               ),
               const SizedBox(height: 24),
-              const CatchLegacyTopBar.primaryRail(
-                title: 'Your events',
-                subtitle: 'Everything you are planning',
-                leading: Icon(Icons.event),
-                actions: [Text('Create'), Icon(Icons.add)],
-              ),
-              const SizedBox(height: 24),
               for (final extent in [64.0, 72.0, 128.0]) ...[
                 FlexibleSpaceBarSettings(
                   toolbarOpacity: 1,

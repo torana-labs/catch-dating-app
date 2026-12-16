@@ -464,7 +464,10 @@ Widget catchStatusStripScopeCatalogStates(BuildContext context) {
             ),
           ],
           child: CatchRootScreenScaffold.standard(
-            title: const CatchLegacyTopBar.primaryRail(title: 'Today'),
+            title: const CatchTopBar(
+              variant: CatchTopBarVariant.tabHome,
+              title: 'Today',
+            ),
             children: const [
               SliverToBoxAdapter(child: Text('Content below status')),
             ],

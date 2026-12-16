@@ -57,10 +57,6 @@ test("composition renderer recognition stays bound to real owner methods", () =>
       owner: null, name: "_buildCollectionModule", returnType: "Widget"},
     {file: `${ui}catch_banner.dart`, library: `${ui}catch_banner.dart`,
       owner: "CatchBanner", name: "_buildBodyFeedback", returnType: "Widget"},
-    ...["_buildBar", "_searchField", "_selectorControls"].map((name) => ({
-      file: `${ui}catch_legacy_top_bar.dart`, library: `${ui}catch_legacy_top_bar.dart`,
-      owner: "_CatchLegacyTopBarState", name, returnType: "Widget",
-    })),
   ];
   const routeDeclarations = collectClassDeclarations(fs.readFileSync(path.join(
     repoRoot, "packages/catch_ui/lib/src/patterns/catch_route_scaffold.dart"), "utf8"));

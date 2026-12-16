@@ -14,34 +14,27 @@ Widget scaledHeaderReservationStates(BuildContext context) =>
       title: 'Scaled header reservation',
       catalogId: 'catch.screen_body',
       children: [
-        for (final nested in [false, true]) ...[
+        for (final scale in [1.0, 2.0]) ...[
           Text(
-            nested ? 'Top bar with rail' : 'Rail as header',
+            scale == 1 ? 'Rail as header' : 'Rail as header at 200% text',
             style: CatchTextStyles.bodyM(context),
           ),
           WidgetbookViewportFrame.device(
             size: const Size(360, 300),
             child: Builder(
-              builder: (context) {
-                final rail = CatchPageTabBar<String>(
-                  selected: 'people',
-                  options: const [
-                    CatchOption(value: 'people', label: 'People'),
-                    CatchOption(value: 'forms', label: 'Forms'),
-                  ],
-                  onChanged: (_) {},
-                );
-                final CatchScaledPreferredSize header = nested
-                    ? CatchLegacyTopBar.route(
-                        title: 'Audience',
-                        navigation: const CatchTopBarNavigation(
-                          mode: CatchTopBarNavigationMode.none,
-                        ),
-                        footer: rail,
-                      )
-                    : rail;
-                return CatchScaffold.workspace(
-                  title: header,
+              builder: (context) => MediaQuery(
+                data: MediaQuery.of(
+                  context,
+                ).copyWith(textScaler: TextScaler.linear(scale)),
+                child: CatchScaffold.workspace(
+                  title: CatchPageTabBar<String>(
+                    selected: 'people',
+                    options: const [
+                      CatchOption(value: 'people', label: 'People'),
+                      CatchOption(value: 'forms', label: 'Forms'),
+                    ],
+                    onChanged: (_) {},
+                  ),
                   body: Align(
                     alignment: Alignment.topCenter,
                     child: ColoredBox(
@@ -58,8 +51,8 @@ Widget scaledHeaderReservationStates(BuildContext context) =>
                       ),
                     ),
                   ),
-                );
-              },
+                ),
+              ),
             ),
           ),
         ],

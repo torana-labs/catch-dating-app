@@ -13,8 +13,8 @@
 //
 // A legacy member counts too: a component-registry record or contract member
 // with the `legacy` qualifier, the retiring implementation of its record's
-// responsibility (redesign plan 5.8, D24; the pre-redesign CatchLegacySurface
-// and CatchLegacyText, and the text atoms the system Text absorbs). Legacy
+// responsibility (redesign plan 5.8, D24; for example the text atoms the system
+// Text absorbs). Legacy
 // status lives in the registry, not in @Deprecated. Each legacy member must be
 // exported by catch_ui, and the new roots may neither name nor import one.
 //

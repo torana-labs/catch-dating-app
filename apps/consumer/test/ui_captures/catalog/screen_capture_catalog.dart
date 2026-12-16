@@ -2530,28 +2530,23 @@ class _HostChatReportFailureNoticeCapture extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = CatchTokens.of(context);
     return Stack(
       children: [
         _hostChatCapture(),
-        Align(
+        const Align(
           alignment: Alignment.bottomCenter,
           child: SafeArea(
             top: false,
             child: Padding(
-              padding: const EdgeInsets.all(CatchSpacing.s3),
-              child: CatchLegacySurface(
-                emphasis: CatchSurfaceEmphasis.floating,
-                radius: CatchRadius.md,
-                backgroundColor: t.ink,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: CatchSpacing.s4,
-                  vertical: CatchSpacing.micro14,
-                ),
-                child: CatchLegacyText(
+              padding: EdgeInsets.all(CatchSpacing.s3),
+              // The ink toast: night text on an ink spotlight.
+              child: CatchSurface(
+                block: CatchSurfaceBlock.spotlight,
+                color: CatchSurfaceColor.ink,
+                padding: CatchSurfacePadding.md,
+                child: CatchText(
                   'Unable to submit report. Please try again.',
-                  variant: CatchLegacyTextVariant.titleS,
-                  color: t.bg,
+                  variant: CatchTextVariant.titleRow,
                 ),
               ),
             ),
@@ -2961,7 +2956,6 @@ class _MatchChatFeedbackNoticeCapture extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = CatchTokens.of(context);
     return Stack(
       children: [
         _matchChatCapture(
@@ -2973,19 +2967,12 @@ class _MatchChatFeedbackNoticeCapture extends StatelessWidget {
             top: false,
             child: Padding(
               padding: const EdgeInsets.all(CatchSpacing.s3),
-              child: CatchLegacySurface(
-                emphasis: CatchSurfaceEmphasis.floating,
-                radius: CatchRadius.md,
-                backgroundColor: t.ink,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: CatchSpacing.s4,
-                  vertical: CatchSpacing.micro14,
-                ),
-                child: CatchLegacyText(
-                  message,
-                  variant: CatchLegacyTextVariant.titleS,
-                  color: t.bg,
-                ),
+              // The ink toast: night text on an ink spotlight.
+              child: CatchSurface(
+                block: CatchSurfaceBlock.spotlight,
+                color: CatchSurfaceColor.ink,
+                padding: CatchSurfacePadding.md,
+                child: CatchText(message, variant: CatchTextVariant.titleRow),
               ),
             ),
           ),
