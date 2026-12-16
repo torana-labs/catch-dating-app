@@ -8,7 +8,7 @@
   "topBar": {
     "role": "shell",
     "expression": "shell-owned",
-    "owner": "AdaptiveTabScaffold",
+    "owner": "CatchAppShell",
     "reason": "Today and Events delegate to the shared pane header rhythm; selected event management or recap remains adjacent to its root on wide layouts."
   },
   "statePolicy": {

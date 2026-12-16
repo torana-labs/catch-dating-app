@@ -37,7 +37,6 @@ import 'package:catch_consumer_app/public_profile/public_profile_controller.dart
 import 'package:catch_consumer_app/public_profile/public_profile_screen.dart';
 import 'package:catch_consumer_app/reviews/reviews_history_screen.dart';
 import 'package:catch_consumer_app/reviews/reviews_history_state.dart';
-import 'package:catch_consumer_app/routing/shell/adaptive_tab_scaffold.dart';
 import 'package:catch_consumer_app/routing/shell/app_shell.dart';
 import 'package:catch_consumer_app/settings/settings_keys.dart';
 import 'package:catch_consumer_app/settings/settings_screen.dart';
@@ -6850,10 +6849,9 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     routeIds: const <String>['exploreScreen'],
     device: CaptureDevice.iphone17Pro,
     providerOverrides: memberEventDiscoveryCapture.providerOverrides,
-    builder: (context) => const AdaptiveTabScaffold(
-      activeIndex: 1,
-      anchoredFallback: GuestAuthCtaBar(),
-      body: ExploreScreen(),
+    builder: (context) => CatchAppShell.withoutNavigation(
+      dock: CatchDock(primary: guestAuthCtaAction(context)),
+      child: const ExploreScreen(),
     ),
   ),
   ScreenCaptureEntry(

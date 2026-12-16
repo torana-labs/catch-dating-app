@@ -8,7 +8,7 @@
   "topBar": {
     "role": "shell",
     "expression": "shell-owned",
-    "owner": "AdaptiveTabScaffold",
+    "owner": "CatchAppShell",
     "reason": "Messages, Sends and Compose each draw their own pane header inside the Host shell; on wide windows the open conversation sits beside the list."
   },
   "statePolicy": {
