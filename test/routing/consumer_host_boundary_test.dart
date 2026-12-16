@@ -28,17 +28,14 @@ void main() {
     );
     expect(
       router,
-      isNot(contains('hosts/presentation/organizer_management/create/')),
+      isNot(contains('presentation/organizer_management/create/')),
     );
+    expect(router, isNot(contains('presentation/event_management/create/')));
     expect(
       router,
-      isNot(contains('hosts/presentation/event_management/create/')),
+      contains('catch_host_app/onboarding/host_create_organizer_screen.dart'),
     );
-    expect(
-      router,
-      contains('hosts/onboarding/host_create_organizer_screen.dart'),
-    );
-    expect(router, contains('hosts/create/create_route_screen.dart'));
+    expect(router, contains('catch_host_app/create/create_route_screen.dart'));
   });
 
   test('host management implementation files live outside consumer folders', () {

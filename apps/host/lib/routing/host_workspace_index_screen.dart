@@ -53,7 +53,7 @@ class HostWorkspaceIndexScreen extends StatelessWidget {
           ),
           onBack: () => context.go(hostWorkspaceIndexUri(uri).toString()),
           recordId: (_) => Routes.hostAppEventManageScreen.name,
-          detailBuilder: (selection) => HostWorkspaceRouteContent(
+          detailBuilder: (selection) => HostWorkspaceRouteBody(
             id: hostWorkspaceContentId(
               Routes.hostAppEventManageScreen.name,
               Routes.hostAppEventManageScreen.path,
