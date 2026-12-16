@@ -17,8 +17,5 @@ export 'package:catch_dating_app/contexts/safety/domain/blocked_user.dart';
 export 'package:catch_dating_app/contexts/safety/data/safety_repository.dart';
 
 // ── Presentation — screens ──────────────────────────────────────────────────
-export 'presentation/settings_screen.dart'; // public-api: route entry point exposed to app routing
 
 // ── Presentation — controllers & state ──────────────────────────────────────
-export 'presentation/settings_account_state.dart'; // public-api: provider-free display state reused by tests and routes
-export 'presentation/settings_keys.dart'; // public-api: presentation value/helper API used across feature boundaries

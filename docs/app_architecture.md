@@ -4881,7 +4881,7 @@ Reference files:
 - `lib/pages/event/cross_paths_event_consent_state.dart`
 - `lib/pages/event/cross_paths_event_consent_section.dart`
 - `lib/contexts/events/domain/event.dart`
-- `lib/safety/presentation/settings_screen.dart`
+- `apps/consumer/lib/settings/settings_screen.dart`
 - `functions/src/crossPaths/pilotPolicy.ts`
 - `functions/src/crossPaths/setCrossPathsEventConsent.ts`
 - `functions/src/crossPaths/invitations.ts`

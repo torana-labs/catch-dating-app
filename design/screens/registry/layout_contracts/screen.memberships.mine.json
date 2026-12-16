@@ -4,7 +4,7 @@
       "routes": [
         "myMembershipsScreen"
       ],
-      "file": "lib/host_memberships/presentation/my_memberships_screen.dart",
+      "file": "apps/consumer/lib/memberships/my_memberships_screen.dart",
       "symbol": "MyMembershipsScreen",
       "family": "pushed-route",
       "expression": "CatchScreen",

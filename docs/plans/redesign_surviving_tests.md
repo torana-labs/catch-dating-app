@@ -4267,11 +4267,11 @@ Layout only, deleted with the screen:
 
 - `domain` consumer profile descriptors stay aligned with patch contracts
 
-**`test/host_memberships/host_membership_domain_test.dart`** — behaviour · subject `lib/host_memberships/presentation/my_memberships_state.dart` · decided by rules
+**`apps/consumer/test/memberships/host_membership_domain_test.dart`** — behaviour · subject `apps/consumer/lib/memberships/my_memberships_state.dart` · decided by rules
 
 - `domain` savings: sums unreleased member-priced bookings per membership
 
-**`test/host_memberships/host_membership_widgets_test.dart`** — behaviour · subject `lib/host_memberships/presentation/host_membership_badge.dart` · decided by rules, test bodies read
+**`apps/consumer/test/memberships/host_membership_widgets_test.dart`** — behaviour · subject `apps/consumer/lib/memberships/host_membership_badge.dart` · decided by rules, test bodies read
 
 - `body` MyMembershipsList: shows savings and the actions the status allows
 - `body` MyMembershipsList: explains a host billing pause and offers no actions
@@ -4399,21 +4399,21 @@ Layout only, deleted with the screen:
 
 - `journey` production router opens Profile for social-ready users
 
-**`test/safety/messaging_permissions_controller_test.dart`** — behaviour · subject `lib/safety/presentation/messaging_permissions_controller.dart` · decided by rules
+**`apps/consumer/test/settings/messaging_permissions_controller_test.dart`** — behaviour · subject `apps/consumer/lib/settings/messaging_permissions_controller.dart` · decided by rules
 
 - `action` withdrawal retries keep identity; in-flight results cannot cross accounts
 - `action` pagination retries the same cursor and updates current Catch permission
 - `action` scoped withdrawal leaves the other organizer purpose active
 - `action` Stop all reaches the repository after fresh purpose re-opt-in
 
-**`test/safety/messaging_permissions_widget_test.dart`** — behaviour · subject `lib/safety/presentation/messaging_permissions_controller.dart` · decided by rules
+**`apps/consumer/test/settings/messaging_permissions_widget_test.dart`** — behaviour · subject `apps/consumer/lib/settings/messaging_permissions_controller.dart` · decided by rules
 
 - `body` independent sender controls are readable {dark} {scale}
 - `body` pending withdrawal disables both senders
 - `body` each organizer purpose has its own withdrawal action
 - `body` fresh scoped grant after older STOP keeps Stop all reachable
 
-**`test/safety/settings_account_state_test.dart`** — behaviour · subject `lib/safety/presentation/settings_account_state.dart` · decided by rules
+**`apps/consumer/test/settings/settings_account_state_test.dart`** — behaviour · subject `apps/consumer/lib/settings/settings_account_state.dart` · decided by rules
 
 - `domain` maps loaded profile and blocked-account rows into display state
 - `domain` keeps preference updates isolated to the selected field
@@ -4429,13 +4429,13 @@ Layout only, deleted with the screen:
 - `action` unblockUser delegates to SafetyRepository
 - `action` requestAccountDeletion clears local flow state after repository call
 
-**`test/safety/settings_legal_links_test.dart`** — behaviour · subject `lib/safety/presentation/settings_screen.dart`, `lib/safety/presentation/settings_keys.dart` · decided by rules
+**`apps/consumer/test/settings/settings_legal_links_test.dart`** — behaviour · subject `apps/consumer/lib/settings/settings_screen.dart`, `apps/consumer/lib/settings/settings_keys.dart` · decided by rules
 
 - `journey` consumer Settings opens {expected} externally
 - `body` consumer Settings hides unconfigured legal rows
 - `body` consumer legal link launch failure is visible
 
-**`test/safety/settings_screen_test.dart`** — mixed (1 layout cases go with the screen) · subject `lib/safety/presentation/settings_screen.dart` · decided by rules
+**`apps/consumer/test/settings/settings_screen_test.dart`** — mixed (1 layout cases go with the screen) · subject `apps/consumer/lib/settings/settings_screen.dart` · decided by rules
 
 - `body` Host analytics requires a choice and can be withdrawn
 - `body` profile-unavailable settings keep account actions without preference writes {entry}
@@ -4510,7 +4510,7 @@ them to the context's test folder before deleting the file.
 | `test/events/event_field_optionality_test.dart` | event-local time uses stored zone and preserves legacy fallback |
 | `test/events/event_viewer_state_provider_test.dart` | a foreign local account key fails before reading the repository |
 | `test/events/event_viewer_state_test.dart` | retained admission is distinct from revoked future eligibility; an owned offer permits acceptance rather than direct booking; malformed and contradictory facts never produce a booking DTO |
-| `test/host_memberships/host_membership_domain_test.dart` | parses the server document and tenure; maps every wire status and rejects unknown ones; offers only the self-serve moves the server accepts; parses prices, benefits, perks and limits; benefits round-trip to the save payload; pricing hint flags plans below a regular spend; checkout progress parses strictly; event membership facts require the exact key set |
+| `apps/consumer/test/memberships/host_membership_domain_test.dart` | parses the server document and tenure; maps every wire status and rejects unknown ones; offers only the self-serve moves the server accepts; parses prices, benefits, perks and limits; benefits round-trip to the save payload; pricing hint flags plans below a regular spend; checkout progress parses strictly; event membership facts require the exact key set |
 | `test/host_memberships/host_membership_event_dock_test.dart` | older responses without membership facts still parse |
 | `apps/host/test/hosts/event_publication_test.dart` | publication request journal rejects unknown authority fields |
 | `apps/host/test/hosts/forms/host_form_admission_test.dart` | readiness and receipts reject wrong scope and fabricated authority |
@@ -5614,7 +5614,7 @@ READ_END_TO_END = {
 }
 READ_BODIES = {
     'test/ui_captures/customer_detail_preview_test.dart', 'apps/consumer/test/profile/form_profile_review_widget_test.dart',
-    'apps/host/test/programs/program_function_lead_test.dart', 'test/host_memberships/host_membership_widgets_test.dart',
+    'apps/host/test/programs/program_function_lead_test.dart', 'apps/consumer/test/memberships/host_membership_widgets_test.dart',
 }
 NOISE = {'auth/presentation/auth_controller.dart', 'chats/presentation/chat_screen.dart',
          'hosts/events/presentation/host_events_timeline_controller.dart'}
