@@ -10,8 +10,8 @@ import {repoRoot} from "../../lib/repo_paths.mjs";
 export const captureCatalogs = [
   {
     id: "guest",
-    index: "test/ui_captures/catalog/screen_capture_catalog.dart",
-    entriesDir: "test/ui_captures/catalog/entries",
+    index: "apps/consumer/test/ui_captures/catalog/screen_capture_catalog.dart",
+    entriesDir: "apps/consumer/test/ui_captures/catalog/entries",
     runner: "test/ui_captures/capture_runner_test.dart",
     testConfig: "test/ui_captures/flutter_test_config.dart",
   },

@@ -237,7 +237,7 @@ These appear under more than one destination. Delete only your own cases.
 | `test/routing/router_widgets_test.dart` | P3.2 events/create 1, P5 people 5, P6 onboarding 1, P6 chats 3 |
 | `test/architecture/keep_alive_provider_lifecycle_test.dart` | P6 onboarding 2, P6 explore 3, P6 live 2, P6 chats 2 |
 | `test/routing/router_redirect_test.dart` | P3.0 shell 8, P3.2 events/create 1 |
-| `test/routing/app_shell_guest_cta_test.dart` | P3.0 shell 1, P6 chats 1, P6 you 1 |
+| `apps/consumer/test/routing/app_shell_guest_cta_test.dart` | P3.0 shell 1, P6 chats 1, P6 you 1 |
 | `test/core/forms/contract_alignment_test.dart` | P5 organizer 1, P6 you 1 |
 | `test/hosts/host_wizard_step_header_test.dart` | P3.2 events/create 1, P5 onboarding 1 |
 
@@ -352,11 +352,11 @@ can move a section:
 
 `apps/host/lib/shell`. 24 behaviours: 8 domain, 5 body, 11 journey.
 
-**`test/core/app_shell_test.dart`** — mixed (4 layout cases go with the screen) · subject `lib/routing/shell/adaptive_tab_scaffold.dart` · decided by rules
+**`apps/consumer/test/routing/shell/app_shell_test.dart`** — mixed (4 layout cases go with the screen) · subject `apps/consumer/lib/routing/shell/adaptive_tab_scaffold.dart` · decided by rules
 
 - `journey` AdaptiveTabScaffold: suppresses floating navigation without reparenting a focused editor
 
-**`test/routing/app_shell_guest_cta_test.dart`** — behaviour · subject `lib/routing/shell/adaptive_tab_scaffold.dart` · decided by rules · also under P6 chats, P6 you
+**`apps/consumer/test/routing/app_shell_guest_cta_test.dart`** — behaviour · subject `apps/consumer/lib/routing/shell/adaptive_tab_scaffold.dart` · decided by rules · also under P6 chats, P6 you
 
 - `body` FCM completion does not rebuild the keyed consumer navigation shell
 
@@ -4240,7 +4240,7 @@ Layout only, deleted with the screen:
 
 - `action` SuvbotController: delegates demo action requests to the repository
 
-**`test/routing/app_shell_guest_cta_test.dart`** — behaviour · subject `lib/chats/presentation/inbox/chat_inbox_screen.dart` · decided by rules, 1 by hand · also under P3.0 shell, P6 you
+**`apps/consumer/test/routing/app_shell_guest_cta_test.dart`** — behaviour · subject `lib/chats/presentation/inbox/chat_inbox_screen.dart` · decided by rules, 1 by hand · also under P3.0 shell, P6 you
 
 - `journey` production router opens Chats for social-ready users
 
@@ -4395,7 +4395,7 @@ Layout only, deleted with the screen:
 - `journey` review history lists own reviews and opens edit sheet
 - `body` review history falls back when event context is missing
 
-**`test/routing/app_shell_guest_cta_test.dart`** — behaviour · subject `lib/user_profile/presentation/profile_screen.dart` · decided by rules, 1 by hand · also under P3.0 shell, P6 chats
+**`apps/consumer/test/routing/app_shell_guest_cta_test.dart`** — behaviour · subject `lib/user_profile/presentation/profile_screen.dart` · decided by rules, 1 by hand · also under P3.0 shell, P6 chats
 
 - `journey` production router opens Profile for social-ready users
 
@@ -4492,7 +4492,7 @@ them to the context's test folder before deleting the file.
 |---|---|
 | `test/architecture/keep_alive_provider_lifecycle_test.dart` | initial app location stays fixed for the container lifetime |
 | `test/chats/fcm_service_lifecycle_test.dart` | one subscription per session, explicit app/recipient validation, reset; logout during initial-message lookup cannot navigate afterwards; an upgraded installation rotates its previously unscoped address; logout during permission prompt cannot reattach token/tap listeners; account replacement rotates address and rejects previous recipient; unregister removes only this installation and matching legacy token; failed offline revocation blocks token reuse until rotation succeeds; backend {fixture} reminder routes through {delivery}; backend reminder rejects wrong {invalid} on {delivery}; delayed backend reminder cannot navigate after {transition}; backend event payload requires both route identifiers; Host accepts backend staff payloads and rejects Consumer payload |
-| `test/core/app_shell_test.dart` | treats empty and none-only results as offline; treats any real transport as online; chat navigation badge stays inside its icon box; iOS navigation bar uses floating adaptive chrome; large-text navigation stays icon-only inside floating chrome; iOS floating navigation keeps selected end tab close to edge; navigation bar accepts host destination sets; navigation bar selection fires haptic feedback; app notice controller dedupes notices by key; queued app notices render below the safe area; ephemeral app notices dismiss after their duration |
+| `apps/consumer/test/routing/shell/app_shell_test.dart` | treats empty and none-only results as offline; treats any real transport as online; chat navigation badge stays inside its icon box; iOS navigation bar uses floating adaptive chrome; large-text navigation stays icon-only inside floating chrome; iOS floating navigation keeps selected end tab close to edge; navigation bar accepts host destination sets; navigation bar selection fires haptic feedback; app notice controller dedupes notices by key; queued app notices render below the safe area; ephemeral app notices dismiss after their duration |
 | `test/pages/frame/consumer_bootstrap_test.dart` | animated bootstrap is consumer mobile only; initialized app waits for both startup work and the reel; startup work can outlast the reel without exposing the router; handoff never overlaps independent MaterialApp roots; bootstrap failure is retryable and never repeats native handoff; boot reel lands without mounting logged-out actions |
 | `test/core/forms/contract_alignment_test.dart` | seeded overlong UI limit proves the alignment gate is non-vacuous; choice alignment includes values without an app label interface |
 | `test/core/toolbar_control_contract_test.dart` | toolbar controls share paint extent, center and gaps on {platform}; selector published size equals painted layout at both text scales; search expansion stays valid during the transition and after typing; labelled toolbar {variant} supports semantic activation and disables it; collapsed search supports semantic activation and disabled search exposes no tap; app bar rejects {entry} |
@@ -4544,7 +4544,7 @@ them to the context's test folder before deleting the file.
 | `apps/host/test/programs/program_lifecycle_affordances_test.dart` | legacy inventory needs explicit lifecycle authority; inventory restore needs authority and an unexpired grace window; legacy archive without a deadline remains restorable as on backend; restore grace deadline is exclusive and anonymization is irreversible |
 | `apps/host/test/programs/program_reconciliation_test.dart` | export serializes the ledger with CSV escaping |
 | `apps/host/test/programs/program_trip_pagination_test.dart` | trip pages require explicit continuation metadata |
-| `test/routing/app_shell_guest_cta_test.dart` | guest app shell waits for auth before showing phone CTA; guest app shell shows phone CTA without tab destinations; authenticated app shell loads Chats and Profile branches; authenticated iOS shell overlays the floating tab bar |
+| `apps/consumer/test/routing/app_shell_guest_cta_test.dart` | guest app shell waits for auth before showing phone CTA; guest app shell shows phone CTA without tab destinations; authenticated app shell loads Chats and Profile branches; authenticated iOS shell overlays the floating tab bar |
 | `test/routing/router_redirect_test.dart` | initial and cached-null failures retain the intended destination; successful absence still enters onboarding with the same intent; cached real profile remains usable after a failed refresh; public browsing remains available during profile failure; Host routes remain independent of the Consumer profile; {intent} survives error and retry when returning to own account; {path} requires resolved auth but not a loaded profile; does not waive adjacent private or booking routes; requires sign-in but not a dating or booking-ready profile; returns to form review after authentication, preserving other gates; host management routes are not available to consumer role; consumer routes are not mounted for the Host app role; launch access is a normal Consumer Settings route; shared bootstrap and development routes remain role-neutral; consumer in-app event deep links stay on consumer event routes; allows only the declared public discovery route shapes; rejects nested account routes under public organizer paths; organizer settings spokes use canonical top-level routes; organizer route forwards stable edit field query keys; host app starts on host tooling instead of the consumer welcome; host app sends unauthenticated users directly to auth; host app does not resume stale consumer destinations; unauthenticated users are sent to the start screen with the pending route; unauthenticated users can stay on the start screen; unauthenticated users can browse Explore; legacy unauthenticated onboarding links move to start and preserve from; authenticated users without a profile may still browse public routes; authenticated users without a profile still gate private routes; club detail deep links are accessible to unauthenticated users; event detail deep links are accessible to unauthenticated users; event companion deep links require authentication; identity-incomplete profiles stay in onboarding and preserve the pending route; booking-ready users can access event routes without a social-ready profile; booking-ready users are sent to profile completion for catches; booking-ready users may hit the retired catches hub redirect; profile-completion onboarding is allowed until social ready; run-preference onboarding is allowed until run preferences are ready; run-preference onboarding resumes once run preferences are ready; loading auth state routes through the loading screen; fully set-up users resume the preserved destination from onboarding; fully set-up users visiting the auth route land on dashboard; fully set-up users visiting start resume the preserved destination; unauthenticated users can access the auth route; pending OTP verification returns signed-out users from start to auth; pending OTP verification returns signed-out users from default route to auth; pending OTP verification does not steal signed-out public club browsing; invalid from values are discarded on resume; authority-style from values are discarded on resume; transient pending destinations resume to dashboard |
 | `test/routing/router_widgets_test.dart` | legacy Programs URL preserves organizer, saved ID and remaining query on Events; saved audience compose restores its organizer from the URI |
 | `test/pages/account/settings_controller_test.dart` | watchBlockedUsersProvider auto-disposes settings listeners; watchBlockedUsersProvider propagates uid auth errors |

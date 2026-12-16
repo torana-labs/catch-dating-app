@@ -218,7 +218,7 @@ test("fails closed on route constructor typedefs", () => {
   assert.throws(
     () => validateRouteSourceForInventory(
       "typedef AppRoute = GoRoute;\nAppRoute(path: '/hidden');",
-      "lib/routing/consumer_router.dart",
+      "apps/consumer/lib/routing/consumer_router.dart",
     ),
     /route constructor typedefs are not inventory-safe \(GoRoute\)/u,
   );
@@ -273,13 +273,13 @@ void unrelated() { print('diagnostic'); }
 `;
 const inventory = (routerSource = router, imperativePageRoutes = []) => buildInventory({
   routeContractSource: contract,
-  routers: [{path: "lib/routing/consumer_router.dart", source: routerSource}],
+  routers: [{path: "apps/consumer/lib/routing/consumer_router.dart", source: routerSource}],
   imperativePageRoutes,
 });
 
 test("GoRoute construction is legal in every canonical router file and nowhere else", () => {
   assert.deepEqual(canonicalRouterFiles, [
-    "lib/routing/consumer_router.dart",
+    "apps/consumer/lib/routing/consumer_router.dart",
     "apps/host/lib/routing/host_router.dart",
   ]);
   const files = ["apps/host/lib/routing/host_router.dart", "apps/consumer/lib/routing/consumer_router.dart"];

@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/routing/shell/app_shell_active_tab.dart';
+import 'package:catch_consumer_app/routing/shell/app_shell_active_tab.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_tokens/catch_tokens.dart';

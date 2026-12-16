@@ -25,7 +25,7 @@ const screenLayoutConstructorVocabularyCode =
 /// GoRoute; a shared page is declared once in each graph that mounts it, and
 /// its inventory row comes from the first graph.
 const canonicalRouterFiles = <String>[
-  'lib/routing/consumer_router.dart',
+  'apps/consumer/lib/routing/consumer_router.dart',
   'apps/host/lib/routing/host_router.dart',
 ];
 const _hostWorkspaceDestinationLibrary =

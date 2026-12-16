@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   test('consumer detail routes render above the floating tab shell', () {
     final source = repoFile(
-      'lib/routing/consumer_router.dart',
+      'apps/consumer/lib/routing/consumer_router.dart',
     ).readAsStringSync();
 
     for (final route in <Routes>[

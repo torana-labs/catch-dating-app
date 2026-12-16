@@ -14,7 +14,7 @@ import {fromRepo, relativeToRepo} from "../lib/repo_paths.mjs";
  * graph that wires it.
  */
 export const canonicalRouterFiles = [
-  "lib/routing/consumer_router.dart",
+  "apps/consumer/lib/routing/consumer_router.dart",
   "apps/host/lib/routing/host_router.dart",
 ];
 const routeContractPath = fromRepo("packages/platform/lib/routing/route_contract.dart");

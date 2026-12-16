@@ -1227,7 +1227,7 @@ The consumer shell and compact Host shell own bottom tab chrome only for
 root-screen screens. The medium and expanded Host shell instead owns persistent
 side navigation. Branch child routes that own their own route chrome or bottom
 affordance must set `parentNavigatorKey: keys.root` in their app's router
-(`lib/routing/consumer_router.dart`, `apps/host/lib/routing/host_router.dart`) so compact
+(`apps/consumer/lib/routing/consumer_router.dart`, `apps/host/lib/routing/host_router.dart`) so compact
 detail CTAs, chat composers, and
 full-screen actions are not rendered under the floating tab bar. A later
 master-detail adopter may intentionally keep a child selection inside its Host
@@ -3691,7 +3691,7 @@ Reference implementation:
 - `packages/l10n/lib/l10n.dart` — presentation access seam and isolated-preview fallback;
 - `lib/pages/frame/app.dart` — shared locale delegates, supported locales, and role-aware
   app title;
-- `lib/routing/shell/app_shell.dart` and
+- `apps/consumer/lib/routing/shell/app_shell.dart` and
   `lib/routing/shell/host_shell_navigation.dart` (rendered by
   `host_shell_screen.dart`) — semantic navigation destinations localized at
   render time;

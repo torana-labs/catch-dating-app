@@ -106,7 +106,7 @@
       "id": "repo.dashboard-captures",
       "kind": "repo",
       "status": "available",
-      "path": "test/ui_captures/catalog/screen_capture_catalog.dart",
+      "path": "apps/consumer/test/ui_captures/catalog/screen_capture_catalog.dart",
       "notes": "Dashboard Home captures cover full, empty, loading, errors, offline, check-in, after-event, recommendation, text-scale, and reduced-motion states."
     }
   ],

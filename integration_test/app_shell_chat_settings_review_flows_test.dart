@@ -12,7 +12,7 @@ import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/material.dart' show Scrollable, TextField, ValueKey;
 import 'package:flutter_test/flutter_test.dart';
 
-import 'support/consumer_app_shell.dart';
+import '../apps/consumer/integration_test/support/consumer_app_shell.dart';
 
 void main() {
   ensureAppShellTestBinding();

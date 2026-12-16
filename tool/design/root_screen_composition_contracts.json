@@ -2,12 +2,12 @@
   "schemaVersion": 4,
   "logicalName": "catch-root-screen-composition",
   "routerPaths": [
-    "lib/routing/consumer_router.dart",
+    "apps/consumer/lib/routing/consumer_router.dart",
     "apps/host/lib/routing/host_router.dart"
   ],
   "shells": [
     {
-      "path": "lib/routing/shell/adaptive_tab_scaffold.dart",
+      "path": "apps/consumer/lib/routing/shell/adaptive_tab_scaffold.dart",
       "requires": [
         {
           "text": "final keyboardVisible = MediaQuery.viewInsetsOf(context).bottom > 0",
@@ -36,7 +36,7 @@
       ]
     },
     {
-      "path": "lib/routing/shell/app_shell.dart",
+      "path": "apps/consumer/lib/routing/shell/app_shell.dart",
       "requires": [
         {
           "text": "return AdaptiveTabScaffold(",

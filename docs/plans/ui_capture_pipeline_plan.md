@@ -18,7 +18,7 @@ old plan to the live repo.
 - Capture runner exists:
   `tool/ui_capture/run_captures.mjs`.
 - The Dart catalog exists:
-  `test/ui_captures/catalog/screen_capture_catalog.dart`.
+  `apps/consumer/test/ui_captures/catalog/screen_capture_catalog.dart`.
 - The capture harness supports:
   - light/dark rendering;
   - device override;

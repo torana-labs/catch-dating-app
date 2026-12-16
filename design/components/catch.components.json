@@ -22028,7 +22028,7 @@
           {
             "id": "catch.app_shell.consumer_route_shell",
             "symbol": "AppShell",
-            "file": "lib/routing/shell/app_shell.dart",
+            "file": "apps/consumer/lib/routing/shell/app_shell.dart",
             "summary": "The consumer app's route shell: the StatefulShellRoute builder with its destinations and the guest call to action, drawn on AdaptiveTabScaffold. It shares the shell's name, not its code, and moves onto CatchAppShell when the consumer's wave redraws it.",
             "states": [
               "signed-in",

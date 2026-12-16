@@ -9,7 +9,7 @@ import 'package:catch_test_support/profile_readiness_fixtures.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'support/consumer_app_shell.dart';
+import '../apps/consumer/integration_test/support/consumer_app_shell.dart';
 
 void main() {
   ensureAppShellTestBinding();

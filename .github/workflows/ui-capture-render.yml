@@ -22,7 +22,7 @@ on:
         type: string
       ids:
         description: >-
-          Comma-separated capture ids from test/ui_captures/catalog or apps/host/test/ui_captures (for example
+          Comma-separated capture ids from apps/consumer/test/ui_captures/catalog or apps/host/test/ui_captures (for example
           `host_home_events_list,host_events_desktop`)
         required: true
         type: string

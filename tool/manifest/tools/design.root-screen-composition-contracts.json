@@ -21,7 +21,7 @@
       "id": "ROOT-SCREEN-COMPOSITION-001",
       "title": "Root screens declare semantic composition and clear adaptive shell chrome",
       "appliesTo": [
-        "lib/routing/consumer_router.dart",
+        "apps/consumer/lib/routing/consumer_router.dart",
         "apps/host/lib/routing/host_router.dart",
         "apps/*/lib/**",
         "lib/**/presentation/**",

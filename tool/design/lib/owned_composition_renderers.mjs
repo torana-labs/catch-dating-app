@@ -56,7 +56,7 @@ declare("apps/host/lib/routing/host_router.dart", "apps/host/lib/routing/host_ro
   ["hostFormScreenForUri", "hostAudienceScreenForUri", "hostOrganizerScreenForUri"], ["Widget"]);
 declare("apps/host/lib/routing/host_router.dart", "apps/host/lib/routing/host_router.dart", null,
   ["_eventDetailScreen"], ["EventDetailScreen"]);
-declare("lib/routing/detail_route_pages.dart", "lib/routing/consumer_router.dart", null,
+declare("apps/consumer/lib/routing/detail_route_pages.dart", "apps/consumer/lib/routing/consumer_router.dart", null,
   ["_eventDetailScreen"], ["EventDetailScreen"]);
 
 export function isOwnedCompositionRenderer(entry) {

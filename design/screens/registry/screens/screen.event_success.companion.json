@@ -89,7 +89,7 @@
       "id": "repo.event-success-companion-capture",
       "kind": "repo",
       "status": "available",
-      "path": "test/ui_captures/catalog/screen_capture_catalog.dart",
+      "path": "apps/consumer/test/ui_captures/catalog/screen_capture_catalog.dart",
       "notes": "event_success_companion capture covers a deterministic signed-up attendee companion fixture using the default live guide plan."
     }
   ],
