@@ -2,17 +2,20 @@ import 'package:catch_consumer_app/explore/explore_discovery_window_controller.d
 import 'package:catch_consumer_app/explore/explore_feed_view_model.dart';
 import 'package:catch_dating_app/contexts/account/data/auth_repository.dart';
 import 'package:catch_dating_app/contexts/bookings/data/event_participation_repository.dart';
+import 'package:catch_dating_app/contexts/bookings/data/guest_event_cards_repository.dart';
 import 'package:catch_dating_app/contexts/bookings/domain/event_participation.dart';
 import 'package:catch_dating_app/contexts/bookings/domain/viewer_event_availability.dart';
 import 'package:catch_dating_app/contexts/discovery/data/event_discovery_repository.dart';
 import 'package:catch_dating_app/contexts/discovery/data/explore_recommendations_repository.dart';
 import 'package:catch_dating_app/contexts/discovery/data/explore_search_repository.dart';
 import 'package:catch_dating_app/contexts/discovery/data/saved_event_repository.dart';
+import 'package:catch_dating_app/contexts/discovery/domain/explore_event_recommendation.dart';
 import 'package:catch_dating_app/contexts/discovery/domain/saved_event.dart';
 import 'package:catch_dating_app/contexts/events/data/external_event_repository.dart';
 import 'package:catch_dating_app/contexts/events/domain/event.dart';
 import 'package:catch_dating_app/contexts/events/domain/event_policy.dart';
 import 'package:catch_dating_app/contexts/events/domain/external_event.dart';
+import 'package:catch_dating_app/contexts/events/domain/guest_event_card.dart';
 import 'package:catch_dating_app/contexts/events/parts/event_catch_format.dart';
 import 'package:catch_dating_app/contexts/organizers/data/organizer_follow_repository.dart';
 import 'package:catch_dating_app/contexts/organizers/domain/organizer.dart';
@@ -493,4 +496,70 @@ ActivityKind? _activityKindForFilter(String? value) {
     }
   }
   return null;
+}
+
+/// Explore's "For you" rail: upcoming events from the organisers the viewer
+/// follows, ranked by the viewer's distance, pace, usual time of day and how
+/// near they start. Empty for a signed-out viewer or one who follows nobody.
+@riverpod
+AsyncValue<List<ExploreEventRecommendation>> exploreRecommendations(Ref ref) {
+  final uidState = catchAsyncStateFromAsyncValue(ref.watch(uidProvider));
+  final followedState = catchAsyncStateFromAsyncValue(
+    ref.watch(currentUserFollowedOrganizerIdsProvider),
+  );
+  if (uidState.isLoading || followedState.isLoading) {
+    return const AsyncLoading();
+  }
+  for (final state in [uidState, followedState]) {
+    if (state.hasError) {
+      return AsyncError(state.error!, state.stackTrace ?? StackTrace.current);
+    }
+  }
+  final uid = uidState.value;
+  final followedOrganizerIds = followedState.value ?? const <String>{};
+  if (uid == null || followedOrganizerIds.isEmpty) {
+    return const AsyncData(<ExploreEventRecommendation>[]);
+  }
+
+  final viewerState = catchAsyncStateFromAsyncValue(
+    ref.watch(watchUserProfileProvider),
+  );
+  // The guest's own event cards are enough for the time-of-day signal.
+  final signedUpState = catchAsyncStateFromAsyncValue(
+    ref.watch(watchSignedUpEventCardsProvider(uid)),
+  );
+  final attendedState = catchAsyncStateFromAsyncValue(
+    ref.watch(watchAttendedEventCardsProvider(uid)),
+  );
+  final candidatesState = catchAsyncStateFromAsyncValue(
+    ref.watch(
+      exploreRecommendedEventsProvider(
+        ExploreRecommendationsQuery(
+          userId: uid,
+          followedOrganizerIds: followedOrganizerIds,
+        ),
+      ),
+    ),
+  );
+  final reads = [viewerState, signedUpState, attendedState, candidatesState];
+  if (reads.any((state) => state.isLoading)) return const AsyncLoading();
+  for (final state in reads) {
+    if (state.hasError) {
+      return AsyncError(state.error!, state.stackTrace ?? StackTrace.current);
+    }
+  }
+
+  final signedUp = signedUpState.value ?? const <GuestEventCard>[];
+  return AsyncData(
+    rankExploreEventRecommendations(
+      candidates:
+          candidatesState.value ??
+          const <ExploreEventRecommendationCandidate>[],
+      signedUpEventIds: {for (final card in signedUp) card.eventId},
+      attendedEvents: attendedState.value ?? const <GuestEventCard>[],
+      signedUpEvents: signedUp,
+      viewer: viewerState.value,
+      now: ref.watch(exploreDiscoveryReferenceNowProvider),
+    ),
+  );
 }
