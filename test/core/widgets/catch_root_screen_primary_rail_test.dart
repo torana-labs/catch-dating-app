@@ -181,7 +181,7 @@ void main() {
   });
 
   testWidgets(
-    'CatchRootScreenScaffold gives search the compact primary-rail title band',
+    'CatchRootScreenScaffold draws its header as the tab-home top bar',
     (tester) async {
       await tester.pumpWidget(
         MaterialApp(
@@ -189,6 +189,7 @@ void main() {
           home: CatchRootScreenScaffold.withPrimaryRail(
             header: CatchRootScreenHeader.title(
               title: 'Forms',
+              subtitle: 'This week',
               search: CatchTopBarSearch(
                 copy: catchSearchFieldCopy(AppLocalizationsEn()),
                 placeholder: 'Search forms',
@@ -211,29 +212,17 @@ void main() {
       );
 
       expect(find.text('Forms'), findsOneWidget);
-      final titleBar = tester.widget<CatchLegacyTopBar>(
-        find.byType(CatchLegacyTopBar),
-      );
-      final measured = tester.getSize(find.byType(CatchLegacyTopBar)).height;
-      expect(titleBar.navigation.mode, CatchTopBarNavigationMode.none);
+      final bar = tester.widget<CatchTopBar>(find.byType(CatchTopBar));
+      expect(bar.variant, CatchTopBarVariant.tabHome);
+      expect(bar.kicker, 'This week');
+      expect(bar.search?.placeholder, 'Search forms');
+      // The tab-home bar shows search only on expanded windows.
+      expect(find.byType(CatchSearchField), findsNothing);
       expect(
-        titleBar.contentHeightFor(
-          tester.element(find.byType(CatchLegacyTopBar)),
-        ),
-        measured,
+        tester.getRect(find.text('This week')).bottom,
+        lessThanOrEqualTo(tester.getRect(find.text('Forms')).top),
       );
-      expect(measured, lessThanOrEqualTo(CatchLayout.topBarHeight));
-
-      await tester.tap(find.byIcon(CatchIcons.search));
-      await tester.pump(CatchMotion.base);
-      expect(
-        find.byWidgetPredicate(
-          (widget) =>
-              widget is CatchSearchField &&
-              widget.mode == CatchSearchFieldMode.expanding,
-        ),
-        findsOneWidget,
-      );
+      expect(tester.takeException(), isNull);
     },
   );
 

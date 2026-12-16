@@ -43,11 +43,13 @@ final class CatchRootScreenHeader {
 
   Widget _build(BuildContext context) {
     if (_kind == _CatchRootScreenHeaderKind.custom) return _header!;
-    return CatchLegacyTopBar.primaryRail(
-      title: _title!,
-      subtitle: _subtitle,
-      leading: _leading,
-      actions: _actions,
+    // The tab's own top: the subtitle reads as its kicker, and a leading
+    // control joins the actions.
+    return CatchTopBar(
+      variant: CatchTopBarVariant.tabHome,
+      title: _title,
+      kicker: _subtitle,
+      actions: [?_leading, ..._actions],
       search: _search,
     );
   }
