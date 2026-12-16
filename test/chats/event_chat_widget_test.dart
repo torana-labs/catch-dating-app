@@ -103,7 +103,7 @@ void main() {
       for (final joined in [false, true]) {
         testWidgets('event chat readable $dark $scale $joined', (tester) async {
           final draft = TextEditingController();
-          final scroll = ScrollController();
+          final scroll = CatchMessageListController();
           addTearDown(draft.dispose);
           addTearDown(scroll.dispose);
           final actions = <EventChatAction>[];
@@ -149,7 +149,7 @@ void main() {
     tester,
   ) async {
     final draft = TextEditingController();
-    final scroll = ScrollController();
+    final scroll = CatchMessageListController();
     addTearDown(draft.dispose);
     addTearDown(scroll.dispose);
     await pumpRoom(
@@ -174,7 +174,7 @@ void main() {
       tester,
     ) async {
       final draft = TextEditingController();
-      final scroll = ScrollController();
+      final scroll = CatchMessageListController();
       addTearDown(draft.dispose);
       addTearDown(scroll.dispose);
       final state = fixture(
@@ -216,7 +216,7 @@ void main() {
       tester,
     ) async {
       final draft = TextEditingController();
-      final scroll = ScrollController();
+      final scroll = CatchMessageListController();
       addTearDown(draft.dispose);
       addTearDown(scroll.dispose);
       final state = fixture(roomStatus: room, host: room == 'archived');
@@ -236,7 +236,7 @@ void main() {
     tester,
   ) async {
     final draft = TextEditingController();
-    final scroll = ScrollController();
+    final scroll = CatchMessageListController();
     addTearDown(draft.dispose);
     addTearDown(scroll.dispose);
     await pumpRoom(
@@ -260,7 +260,7 @@ void main() {
       'large text with keyboard and ${reactions ? 'reactions' : 'reply'}',
       (tester) async {
         final draft = TextEditingController(text: 'A draft');
-        final scroll = ScrollController();
+        final scroll = CatchMessageListController();
         addTearDown(draft.dispose);
         addTearDown(scroll.dispose);
         tester.view.viewInsets = const FakeViewPadding(bottom: 300);
@@ -330,7 +330,7 @@ Future<void> pumpRoom(
   WidgetTester tester,
   EventChatState state,
   TextEditingController draft,
-  ScrollController scroll, {
+  CatchMessageListController scroll, {
   bool dark = false,
   double scale = 1,
   Size viewport = const Size(390, 844),

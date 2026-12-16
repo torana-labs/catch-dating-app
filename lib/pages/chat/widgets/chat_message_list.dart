@@ -33,7 +33,7 @@ class ChatMessageList extends StatelessWidget {
   final String? currentUid;
   final String otherName;
   final String? otherPhotoUrl;
-  final ScrollController scrollController;
+  final CatchMessageListController scrollController;
   final Event? event;
   final ChatConversationContext conversationContext;
   final bool showEventContext;
@@ -70,44 +70,42 @@ class ChatMessageList extends StatelessWidget {
       );
     }
 
-    final entries = _buildEntries(messages);
-    final lead = header == null ? 0 : 1;
-    return ListView.builder(
+    return CatchMessageList<ChatMessage>(
       controller: scrollController,
-      padding: CatchInsets.pageBody,
-      itemCount: entries.length + lead,
-      itemBuilder: (context, i) {
-        if (i < lead) return header;
-        final entry = entries[i - lead];
-        final date = entry.date;
-        if (date != null) {
-          return CatchChatBubble(
-            key: ValueKey<String>('chat-day-${date.toIso8601String()}'),
-            text: AppTimeFormatters.weekdayDayMonth(date),
-            variant: CatchChatBubbleVariant.system,
-          );
-        }
-
-        final messageIndex = entry.messageIndex!;
-        final msg = messages[messageIndex];
-        final previous = messageIndex == 0 ? null : messages[messageIndex - 1];
-        final next = messageIndex == messages.length - 1
-            ? null
-            : messages[messageIndex + 1];
-        return MessageBubble(
+      messages: messages,
+      header: header,
+      itemBuilder: (context, msg, previous, next) {
+        final sentAt = msg.sentAt;
+        final bubble = MessageBubble(
           key: ValueKey<String>('chat-message-${msg.id}'),
           text: msg.text,
           isMe: msg.senderId == currentUid,
-          sentAt: msg.sentAt,
+          sentAt: sentAt,
           imageUrl: msg.imageUrl,
           isFirstInGroup:
               previous?.senderId != msg.senderId ||
-              !_sameMessageDay(previous?.sentAt, msg.sentAt),
+              !_sameMessageDay(previous?.sentAt, sentAt),
           isLastInGroup:
               next?.senderId != msg.senderId ||
-              !_sameMessageDay(next?.sentAt, msg.sentAt),
+              !_sameMessageDay(next?.sentAt, sentAt),
           otherName: otherName,
           otherPhotoUrl: otherPhotoUrl,
+        );
+        // A day's first message carries its date above it.
+        if (sentAt == null || _sameMessageDay(previous?.sentAt, sentAt)) {
+          return bubble;
+        }
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            CatchChatBubble(
+              key: ValueKey<String>('chat-day-${sentAt.toIso8601String()}'),
+              text: AppTimeFormatters.weekdayDayMonth(sentAt),
+              variant: CatchChatBubbleVariant.system,
+            ),
+            bubble,
+          ],
         );
       },
     );
@@ -158,29 +156,7 @@ class ChatMessageErrorState extends StatelessWidget {
   }
 }
 
-List<_ChatListEntry> _buildEntries(List<ChatMessage> messages) {
-  final entries = <_ChatListEntry>[];
-  for (var index = 0; index < messages.length; index++) {
-    final message = messages[index];
-    final sentAt = message.sentAt;
-    final previous = index == 0 ? null : messages[index - 1];
-    if (sentAt != null && !_sameMessageDay(previous?.sentAt, sentAt)) {
-      entries.add(_ChatListEntry.date(sentAt));
-    }
-    entries.add(_ChatListEntry.message(index));
-  }
-  return entries;
-}
-
 bool _sameMessageDay(DateTime? a, DateTime? b) {
   if (a == null || b == null) return false;
   return a.year == b.year && a.month == b.month && a.day == b.day;
-}
-
-class _ChatListEntry {
-  const _ChatListEntry.message(this.messageIndex) : date = null;
-  const _ChatListEntry.date(this.date) : messageIndex = null;
-
-  final int? messageIndex;
-  final DateTime? date;
 }
