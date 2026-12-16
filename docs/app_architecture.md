@@ -4388,10 +4388,6 @@ owns surface color and the scroll-under divider. Loading, empty, error, and
 content branches retain the same title voice and back behavior instead of
 building competing scaffolds.
 
-`CatchTopBarEmphasis.divided` is the only separator input. The background
-role (`CatchTopBarTone`) changes paint only; it cannot silently opt into a border, and the
-retired `border` alias must not be reintroduced.
-
 Its closed `CatchRouteBody` API makes viewport behavior explicit:
 `standard` scrolls in the canonical lane, `standardViewport` is fixed,
 `standardConstrained` centers a scrolling content-width lane,
@@ -5295,9 +5291,8 @@ quiet icon target with the platform minimum hit extent on compact phones
 and preserves the labelled small button on medium and expanded layouts. Use `CatchIconAction`,
 `CatchButton.text`, or `CatchActionMenu` for icon-only, semantic text,
 or overflow behavior. The explicit `CatchButton.text` recipe is permitted;
-other `CatchButton` recipes are page/body CTA chrome and are rejected by
-`CatchTopBarActionRow` in debug builds. The
-`design:screen-top-bar-contracts` gate also rejects direct pills in inline
+other `CatchButton` recipes are page/body CTA chrome. The
+`design:screen-top-bar-contracts` gate rejects direct pills in inline
 action lists and simple local action-list variables.
 
 Use `.route` for compact detail, edit and utility titles. It shares the root

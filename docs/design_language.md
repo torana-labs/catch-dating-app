@@ -250,11 +250,10 @@ They use the same outline and 44-point minimum height; accessible text may grow
 the labelled control vertically. Its measured platform text determines both
 painted size and the app bar's reserved leading width. At large text sizes,
 root selectors join actions and search in a separate control row beneath the
-full-width title; opening search replaces those control-row peers. `CatchTopBarTone.overlay`
-sets contrast once for the entire bar. Per-icon colors, size, radius and plain
-variants are invalid inside app bars, including generic and overflow wrappers.
-The shared bar asserts these constraints. Semantic text commands and step
-counters retain their existing text recipe; photo/map controls outside the
+full-width title; opening search replaces those control-row peers. Per-icon
+colors, size, radius and plain variants do not belong in app bars, including
+generic and overflow wrappers: icon actions use `CatchIconAction.toolbar`.
+Semantic text commands and step counters retain their existing text recipe; photo/map controls outside the
 canonical bar retain their separately registered media treatment.
 
 Sentence case and user-authored text keep their case; do not uppercase user data
@@ -670,8 +669,8 @@ not rebuild the family as local `Row`, `Stack`, padding, or divider recipes.
   form viewport. The fade reaches the page background above the controls so
   body text cannot bleed through transparent actions. Form-step terminal
   padding clears the fade; callers do not estimate action or safe-area heights.
-- Top-bar action grouping routes through `CatchTopBarActionRow`; callers do
-  not compose parallel header rows. A primary root-screen action uses
+- Top-bar actions go in `CatchTopBar`'s `action` and `actions` slots, which
+  own their gaps; callers do not compose parallel header rows. A primary root-screen action uses
   `CatchTopBarPrimaryButton`, which owns a compact quiet icon target with the
   platform minimum hit extent and wider labelled-button variants. Semantic text, icon-only, and overflow
   actions use `CatchButton.text`, `CatchIconAction`, and
