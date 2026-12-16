@@ -530,129 +530,143 @@ class OrderedPhotoTile extends StatelessWidget {
           value1: index + 1,
         ),
         excludeFromSemantics: true,
-        child: _OrderedPhotoTileShell(
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              if (photo.bytes != null)
-                // ignore: catch_ui_lints/catch_no_raw_surface_shell -- D18 drawing debt until this moves onto a library component (CAT-227)
-                Image.memory(photo.bytes!, fit: BoxFit.cover)
-              else
-                CatchNetworkImage(
-                  photo.imageUrl!,
-                  errorBuilder: (_, _, _) => CatchImageFallbackSurface(
-                    backgroundColor: t.tile,
-                    icon: CatchIcons.imageError,
-                    iconColor: t.ink2,
-                    iconSize: CatchIconSize.tile,
+        // ignore: catch_ui_lints/catch_no_raw_surface_shell -- D18 drawing debt until this moves onto a library component (CAT-227)
+        child: ClipRRect(
+          // ignore: catch_ui_lints/catch_no_raw_surface_shell -- D18 drawing debt until this moves onto a library component (CAT-227)
+          borderRadius: BorderRadius.circular(CatchRadius.md),
+          // ignore: catch_ui_lints/catch_no_raw_surface_shell -- D18 drawing debt until this moves onto a library component (CAT-227)
+          child: Material(
+            color: t.tile,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                if (photo.bytes != null)
+                  // ignore: catch_ui_lints/catch_no_raw_surface_shell -- D18 drawing debt until this moves onto a library component (CAT-227)
+                  Image.memory(photo.bytes!, fit: BoxFit.cover)
+                else
+                  CatchNetworkImage(
+                    photo.imageUrl!,
+                    errorBuilder: (_, _, _) => CatchImageFallbackSurface(
+                      backgroundColor: t.tile,
+                      icon: CatchIcons.imageError,
+                      iconColor: t.ink2,
+                      iconSize: CatchIconSize.tile,
+                    ),
                   ),
-                ),
-              if (onRemove != null)
-                Positioned(
-                  top: CatchSpacing.s1,
-                  right: CatchSpacing.s1,
-                  child: Tooltip(
-                    message: context.l10n
-                        .coreOrderedPhotoPickerMessageRemovePhotoValue1(
-                          value1: index + 1,
+                if (onRemove != null)
+                  Positioned(
+                    top: CatchSpacing.s1,
+                    right: CatchSpacing.s1,
+                    child: Tooltip(
+                      message: context.l10n
+                          .coreOrderedPhotoPickerMessageRemovePhotoValue1(
+                            value1: index + 1,
+                          ),
+                      child: CatchIconAction(
+                        key: OrderedPhotoPickerKeys.removeAction(index),
+                        variant: CatchIconActionVariant.plain,
+                        size: CatchLayout.photoSlotDeleteExtent,
+                        backgroundColor: t.surface.withValues(
+                          alpha: CatchOpacity.photoSlotDeleteChrome,
                         ),
-                    child: CatchIconAction(
-                      key: OrderedPhotoPickerKeys.removeAction(index),
-                      variant: CatchIconActionVariant.plain,
-                      size: CatchLayout.photoSlotDeleteExtent,
+                        onPressed: onRemove,
+                        child: Icon(
+                          CatchIcons.close,
+                          size: CatchIconSize.sm,
+                          color: t.ink,
+                        ),
+                      ),
+                    ),
+                  ),
+                if (actionMenu != null)
+                  // The menu's bordered trigger paints its own fill at the
+                  // button corner; a circular clip here cut its corners away
+                  // once buttons became rectangles (#2750).
+                  Positioned(
+                    top: CatchSpacing.s1,
+                    right: CatchSpacing.s1,
+                    child: actionMenu!,
+                  ),
+                if (showCoverBadge)
+                  Positioned(
+                    top: CatchSpacing.s1,
+                    left: CatchSpacing.s1,
+                    child: CatchBadge.solid(
+                      label: context.l10n.coreOrderedPhotoPickerTextCover,
+                    ),
+                  ),
+                if (canReorder &&
+                    showReorderHandle &&
+                    photo.status == OrderedPhotoStatus.ready)
+                  Positioned(
+                    bottom: CatchSpacing.s1,
+                    right: CatchSpacing.s1,
+                    child: CatchIconTile(
+                      icon: CatchIcons.dragHandle,
+                      iconColor: t.ink,
                       backgroundColor: t.surface.withValues(
-                        alpha: CatchOpacity.photoSlotDeleteChrome,
+                        alpha: CatchOpacity.imageEditControlFill,
                       ),
-                      onPressed: onRemove,
-                      child: Icon(
-                        CatchIcons.close,
-                        size: CatchIconSize.sm,
-                        color: t.ink,
-                      ),
+                      borderColor: Colors.transparent,
+                      size: CatchIconSize.row,
+                      iconSize: CatchIconSize.sm,
+                      radius: CatchRadius.pill,
                     ),
                   ),
-                ),
-              if (actionMenu != null)
-                // The menu's bordered trigger paints its own fill at the
-                // button corner; a circular clip here cut its corners away
-                // once buttons became rectangles (#2750).
-                Positioned(
-                  top: CatchSpacing.s1,
-                  right: CatchSpacing.s1,
-                  child: actionMenu!,
-                ),
-              if (showCoverBadge)
-                Positioned(
-                  top: CatchSpacing.s1,
-                  left: CatchSpacing.s1,
-                  child: CatchBadge.solid(
-                    label: context.l10n.coreOrderedPhotoPickerTextCover,
-                  ),
-                ),
-              if (canReorder &&
-                  showReorderHandle &&
-                  photo.status == OrderedPhotoStatus.ready)
-                Positioned(
-                  bottom: CatchSpacing.s1,
-                  right: CatchSpacing.s1,
-                  child: CatchIconTile(
-                    icon: CatchIcons.dragHandle,
-                    iconColor: t.ink,
-                    backgroundColor: t.surface.withValues(
-                      alpha: CatchOpacity.imageEditControlFill,
-                    ),
-                    borderColor: Colors.transparent,
-                    size: CatchIconSize.row,
-                    iconSize: CatchIconSize.sm,
-                    radius: CatchRadius.pill,
-                  ),
-                ),
-              if (photo.status != OrderedPhotoStatus.ready)
-                Positioned(
-                  left: 0,
-                  right: 0,
-                  bottom: 0,
-                  child: Semantics(
-                    key: statusActionKey,
-                    button: failed && onRetry != null,
-                    label: failed && onRetry != null
-                        ? '$statusLabel. $retryLabel'
-                        : statusLabel,
-                    child: _OrderedPhotoStatusScrim(
-                      color: (failed ? t.danger : t.ink).withValues(
-                        alpha: CatchOpacity.hostMediaStatusScrim,
-                      ),
-                      onTap: failed ? onRetry : null,
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: CatchSpacing.s2,
-                          vertical: CatchSpacing.micro6,
-                        ),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            if (activelyUploading) ...[
-                              SizedBox.square(
-                                dimension: CatchIconSize.xs,
-                                child: CatchLoadingIndicator(color: t.surface),
-                              ),
-                              gapW6,
-                            ],
-                            Flexible(
-                              child: CatchMetadataText(
-                                failed && onRetry != null
-                                    ? '$statusLabel · $retryLabel'
-                                    : statusLabel,
-                                color: t.surface,
+                if (photo.status != OrderedPhotoStatus.ready)
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    bottom: 0,
+                    child: Semantics(
+                      key: statusActionKey,
+                      button: failed && onRetry != null,
+                      label: failed && onRetry != null
+                          ? '$statusLabel. $retryLabel'
+                          : statusLabel,
+                      child:
+                          // ignore: catch_ui_lints/catch_no_raw_surface_shell -- D18 drawing debt until this moves onto a library component (CAT-227)
+                          Material(
+                            color: (failed ? t.danger : t.ink).withValues(
+                              alpha: CatchOpacity.hostMediaStatusScrim,
+                            ),
+                            // ignore: catch_ui_lints/catch_no_raw_surface_shell -- D18 drawing debt until this moves onto a library component (CAT-227)
+                            child: InkWell(
+                              onTap: failed ? onRetry : null,
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: CatchSpacing.s2,
+                                  vertical: CatchSpacing.micro6,
+                                ),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    if (activelyUploading) ...[
+                                      SizedBox.square(
+                                        dimension: CatchIconSize.xs,
+                                        child: CatchLoadingIndicator(
+                                          color: t.surface,
+                                        ),
+                                      ),
+                                      gapW6,
+                                    ],
+                                    Flexible(
+                                      child: CatchMetadataText(
+                                        failed && onRetry != null
+                                            ? '$statusLabel · $retryLabel'
+                                            : statusLabel,
+                                        color: t.surface,
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
                             ),
-                          ],
-                        ),
-                      ),
+                          ),
                     ),
                   ),
-                ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -677,100 +691,57 @@ class OrderedPhotoAddTile extends StatelessWidget {
       child: Tooltip(
         message: label,
         excludeFromSemantics: true,
-        child: _OrderedPhotoTileShell(
+        // ignore: catch_ui_lints/catch_no_raw_surface_shell -- D18 drawing debt until this moves onto a library component (CAT-227)
+        child: ClipRRect(
           key: OrderedPhotoPickerKeys.addAction(label),
-          onTap: onTap,
-          padding: CatchInsets.contentDense,
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              final textScale = MediaQuery.textScalerOf(context).scale(1);
-              final showLabel = constraints.maxHeight >= 96 && textScale < 1.4;
-              return ExcludeSemantics(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      CatchIcons.addPhoto,
-                      size: CatchIconSize.hero,
-                      color: t.ink2,
+          // ignore: catch_ui_lints/catch_no_raw_surface_shell -- D18 drawing debt until this moves onto a library component (CAT-227)
+          borderRadius: BorderRadius.circular(CatchRadius.md),
+          // ignore: catch_ui_lints/catch_no_raw_surface_shell -- D18 drawing debt until this moves onto a library component (CAT-227)
+          child: Material(
+            color: t.tile,
+            child:
+                // ignore: catch_ui_lints/catch_no_raw_surface_shell -- D18 drawing debt until this moves onto a library component (CAT-227)
+                InkWell(
+                  onTap: onTap,
+                  child: Padding(
+                    padding: CatchInsets.contentDense,
+                    child: LayoutBuilder(
+                      builder: (context, constraints) {
+                        final textScale = MediaQuery.textScalerOf(
+                          context,
+                        ).scale(1);
+                        final showLabel =
+                            constraints.maxHeight >= 96 && textScale < 1.4;
+                        return ExcludeSemantics(
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                CatchIcons.addPhoto,
+                                size: CatchIconSize.hero,
+                                color: t.ink2,
+                              ),
+                              if (showLabel) ...[
+                                gapH8,
+                                CatchText(
+                                  label,
+                                  variant: CatchTextVariant.bodyInput,
+                                  tone: CatchTextTone.secondary,
+                                  align: TextAlign.center,
+                                  maxLines: 2,
+                                ),
+                              ],
+                            ],
+                          ),
+                        );
+                      },
                     ),
-                    if (showLabel) ...[
-                      gapH8,
-                      CatchText(
-                        label,
-                        variant: CatchTextVariant.bodyInput,
-                        tone: CatchTextTone.secondary,
-                        align: TextAlign.center,
-                        maxLines: 2,
-                      ),
-                    ],
-                  ],
+                  ),
                 ),
-              );
-            },
           ),
         ),
       ),
     );
   }
-}
-
-/// A photo slot: the grey tile fill at the tile corner, clipping its photo.
-class _OrderedPhotoTileShell extends StatelessWidget {
-  const _OrderedPhotoTileShell({
-    super.key,
-    required this.child,
-    this.onTap,
-    this.padding,
-  });
-
-  final Widget child;
-  final VoidCallback? onTap;
-  final EdgeInsetsGeometry? padding;
-
-  @override
-  Widget build(BuildContext context) {
-    final padding = this.padding;
-    final content = padding == null
-        ? child
-        : Padding(padding: padding, child: child);
-    // ignore: catch_ui_lints/catch_no_raw_surface_shell -- D18 drawing debt until this moves onto a library component (CAT-227)
-    return ClipRRect(
-      // ignore: catch_ui_lints/catch_no_raw_surface_shell -- D18 drawing debt until this moves onto a library component (CAT-227)
-      borderRadius: BorderRadius.circular(CatchRadius.md),
-      // ignore: catch_ui_lints/catch_no_raw_surface_shell -- D18 drawing debt until this moves onto a library component (CAT-227)
-      child: Material(
-        color: CatchTokens.of(context).tile,
-        child: onTap == null
-            ? content
-            // ignore: catch_ui_lints/catch_no_raw_surface_shell -- D18 drawing debt until this moves onto a library component (CAT-227)
-            : InkWell(onTap: onTap, child: content),
-      ),
-    );
-  }
-}
-
-/// The upload status band across a slot's foot; a failed upload retries
-/// from it.
-class _OrderedPhotoStatusScrim extends StatelessWidget {
-  const _OrderedPhotoStatusScrim({
-    required this.color,
-    required this.child,
-    this.onTap,
-  });
-
-  final Color color;
-  final Widget child;
-  final VoidCallback? onTap;
-
-  @override
-  // ignore: catch_ui_lints/catch_no_raw_surface_shell -- D18 drawing debt until this moves onto a library component (CAT-227)
-  Widget build(BuildContext context) => Material(
-    color: color,
-    child: onTap == null
-        ? child
-        // ignore: catch_ui_lints/catch_no_raw_surface_shell -- D18 drawing debt until this moves onto a library component (CAT-227)
-        : InkWell(onTap: onTap, child: child),
-  );
 }
