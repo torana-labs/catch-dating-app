@@ -1,3 +1,5 @@
+import 'package:catch_consumer_app/reviews/reviews_history_state.dart';
+import 'package:catch_consumer_app/reviews/reviews_history_view_model.dart';
 import 'package:catch_dating_app/contexts/account/data/auth_repository.dart';
 import 'package:catch_dating_app/contexts/bookings/bookings.dart';
 import 'package:catch_dating_app/contexts/events/domain/guest_event_card.dart';
@@ -6,8 +8,6 @@ import 'package:catch_dating_app/contexts/profiles/domain/user_profile.dart';
 import 'package:catch_dating_app/contexts/reviews/data/reviews_repository.dart';
 import 'package:catch_dating_app/pages/reviews/review_keys.dart';
 import 'package:catch_dating_app/pages/reviews/write_review_sheet.dart';
-import 'package:catch_dating_app/reviews/presentation/reviews_history_state.dart';
-import 'package:catch_dating_app/reviews/presentation/reviews_history_view_model.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_ui/catch_ui.dart';

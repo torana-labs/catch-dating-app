@@ -39,7 +39,6 @@
     {"path": "lib/auth/", "context": "account"},
 
 
-    {"path": "lib/launch_access/", "context": "account"},
 
     {"path": "lib/public_profile/", "context": "profiles"},
 
@@ -54,11 +53,9 @@
     {"path": "lib/events/", "context": "events"},
 
 
-    {"path": "lib/payments/", "context": "payments"},
 
     {"path": "lib/host_memberships/", "context": "payments"},
 
-    {"path": "lib/reviews/", "context": "reviews"},
 
     {"path": "lib/explore/", "context": "discovery"},
 

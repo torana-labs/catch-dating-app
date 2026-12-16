@@ -607,8 +607,8 @@ the detail, acceptance criteria, and screen-by-screen state inventory.
   `apps/consumer/lib/profile/presentation/profile_photo_editor_screen.dart`,
   `lib/safety/presentation/settings_screen.dart`,
   `lib/user_analytics/presentation/user_analytics_panel.dart`,
-  `lib/payments/presentation/payment_confirmation_screen.dart`, and
-  `lib/launch_access/presentation/launch_access_application_screen.dart`.
+  `apps/consumer/lib/payments/payment_confirmation_screen.dart`, and
+  `apps/consumer/lib/launch_access/launch_access_application_screen.dart`.
   Documented remaining exceptions:
   `apps/consumer/lib/profile/presentation/widgets/photo_slot.dart` media-slot upload
   overlay, `apps/consumer/lib/public_profile/public_profile_screen.dart`

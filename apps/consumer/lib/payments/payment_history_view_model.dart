@@ -1,7 +1,7 @@
+import 'package:catch_consumer_app/payments/payment_history_state.dart';
 import 'package:catch_dating_app/contexts/bookings/bookings.dart';
 import 'package:catch_dating_app/contexts/payments/data/payment_history_repository.dart';
 import 'package:catch_dating_app/contexts/payments/domain/payment.dart';
-import 'package:catch_dating_app/payments/presentation/payment_history_state.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'payment_history_view_model.g.dart';

@@ -233,7 +233,7 @@ These appear under more than one destination. Delete only your own cases.
 | `test/events/events_widgets_test.dart` | P3.2 events/create 3, P6 explore 2, shared lib/pages/event 16 |
 | `test/chats/chat_inbox_screen_test.dart` | P5 people 6, P6 chats 13 |
 | `test/auth/presentation/auth_screen_test.dart` | P5 onboarding 2, P6 onboarding 12 |
-| `test/reviews/reviews_widgets_test.dart` | shared lib/pages/event 6, P6 you 7 |
+| `apps/consumer/test/reviews/reviews_widgets_test.dart` | shared lib/pages/event 6, P6 you 7 |
 | `test/routing/router_widgets_test.dart` | P3.2 events/create 1, P5 people 5, P6 onboarding 1, P6 chats 3 |
 | `apps/host/test/organizer/keep_alive_provider_lifecycle_test.dart` | P6 onboarding 2, P6 explore 3, P6 live 2, P6 chats 2 |
 | `test/routing/router_redirect_test.dart` | P3.0 shell 8, P3.2 events/create 1 |
@@ -2918,12 +2918,12 @@ Layout only, deleted with the screen:
 - `action` AuthScreen: OTP entry ignores duplicate submits while pending
 - `body` AuthScreen: OTP verification errors settle back into an editable state
 
-**`test/launch_access/launch_access_application_screen_test.dart`** — behaviour · subject `lib/launch_access/presentation/launch_access_application_screen.dart` · decided by rules
+**`apps/consumer/test/launch_access/launch_access_application_screen_test.dart`** — behaviour · subject `apps/consumer/lib/launch_access/launch_access_application_screen.dart` · decided by rules
 
 - `body` launch access keeps form-shaped skeleton while loading
 - `body` launch access form uses CatchField toggle for host interest
 
-**`test/launch_access/launch_access_controller_test.dart`** — behaviour · subject `lib/launch_access/presentation/launch_access_controller.dart` · decided by rules
+**`apps/consumer/test/launch_access/launch_access_controller_test.dart`** — behaviour · subject `apps/consumer/lib/launch_access/launch_access_controller.dart` · decided by rules
 
 - `action` LaunchAccessController: edits and submits the current user application draft
 - `action` LaunchAccessController: draft resets after route listener disposal
@@ -3020,7 +3020,7 @@ Layout only, deleted with the screen:
 
 - `body` Welcome reel handoff: does not replay after the consumer cold-start reel
 
-**`test/routing/router_widgets_test.dart`** — behaviour · subject `apps/consumer/lib/onboarding/onboarding_screen.dart`, `lib/payments/presentation/payment_history_screen.dart` · decided by rules · also under P3.2 events/create, P5 people, P6 chats
+**`test/routing/router_widgets_test.dart`** — behaviour · subject `apps/consumer/lib/onboarding/onboarding_screen.dart`, `apps/consumer/lib/payments/payment_history_screen.dart` · decided by rules · also under P3.2 events/create, P5 people, P6 chats
 
 - `journey` production router retries profile failure before {variant}
 
@@ -3566,7 +3566,7 @@ Layout only, deleted with the screen:
 - `domain` members-only and early access restrictions explain themselves
 - `domain` the booking cap falls back to list price with a note
 
-**`test/reviews/reviews_widgets_test.dart`** — mixed (2 layout cases go with the screen) · subject `lib/pages/reviews/reviews_section.dart` · decided by rules, 1 by hand · also under P6 you
+**`apps/consumer/test/reviews/reviews_widgets_test.dart`** — mixed (2 layout cases go with the screen) · subject `lib/pages/reviews/reviews_section.dart` · decided by rules, 1 by hand · also under P6 you
 
 - `action` empty attended event section can submit a review
 - `body` empty event reviews stay hidden without write access
@@ -3756,14 +3756,14 @@ Layout only, deleted with the screen:
 - `parts` payment page shows the quote and every method {name}
 - `parts` without a refund deadline the page omits the refund line
 
-**`test/payments/payment_confirmation_controller_test.dart`** — behaviour · subject `lib/payments/presentation/payment_confirmation_controller.dart` · decided by rules
+**`apps/consumer/test/payments/payment_confirmation_controller_test.dart`** — behaviour · subject `apps/consumer/lib/payments/payment_confirmation_controller.dart` · decided by rules
 
 - `action` builds a native calendar event from event details
 - `action` builds directions URI from coordinates when available
 - `action` builds directions URI from meeting point when coordinates are absent
 - `action` builds invite and referral text without widget dependencies
 
-**`test/payments/payment_confirmation_screen_test.dart`** — mixed (4 layout cases go with the screen) · subject `lib/payments/presentation/payment_confirmation_screen.dart` · decided by rules
+**`apps/consumer/test/payments/payment_confirmation_screen_test.dart`** — mixed (4 layout cases go with the screen) · subject `apps/consumer/lib/payments/payment_confirmation_screen.dart` · decided by rules
 
 - `body` PaymentConfirmationScreen: renders pending external checkout as the booking sheet
 - `body` PaymentConfirmationScreen: cancelled paid checkout cannot celebrate or reopen payment
@@ -3771,7 +3771,7 @@ Layout only, deleted with the screen:
 - `body` PaymentConfirmationScreen: shows confirmation-shaped skeleton while event is loading
 - `body` PaymentConfirmationScreen: shows not found when event is null
 
-**`test/payments/payment_history_screen_test.dart`** — behaviour · subject `lib/payments/presentation/payment_history_screen.dart` · decided by rules, 2 by hand
+**`apps/consumer/test/payments/payment_history_screen_test.dart`** — behaviour · subject `apps/consumer/lib/payments/payment_history_screen.dart` · decided by rules, 2 by hand
 
 - `body` PaymentHistoryScreen: renders cancellation state {variant}
 - `body` PaymentHistoryScreen: shows booking failure details for sign-up failures
@@ -4385,7 +4385,7 @@ Layout only, deleted with the screen:
 - `domain` SelfProfileScreenState projects ready profile and mutation modes
 - `domain` SelfProfileMutationMode tracks upload and save flags independently
 
-**`test/reviews/reviews_widgets_test.dart`** — mixed (2 layout cases go with the screen) · subject `lib/reviews/presentation/reviews_history_screen.dart` · decided by rules, 1 by hand · also under shared lib/pages/event
+**`apps/consumer/test/reviews/reviews_widgets_test.dart`** — mixed (2 layout cases go with the screen) · subject `apps/consumer/lib/reviews/reviews_history_screen.dart` · decided by rules, 1 by hand · also under shared lib/pages/event
 
 - `body` review history prompts signed-out users
 - `body` review history shows loading while reviews resolve

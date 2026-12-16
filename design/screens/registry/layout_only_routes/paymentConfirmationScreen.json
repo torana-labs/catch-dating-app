@@ -15,7 +15,7 @@
       "routes": [
         "paymentConfirmationScreen"
       ],
-      "file": "lib/payments/presentation/payment_confirmation_loading_screen.dart",
+      "file": "apps/consumer/lib/payments/payment_confirmation_loading_screen.dart",
       "symbol": "PaymentConfirmationLoadingScreen",
       "family": "pushed-route",
       "expression": "CatchScreen",
@@ -26,7 +26,7 @@
       "routes": [
         "paymentConfirmationScreen"
       ],
-      "file": "lib/payments/presentation/payment_confirmation_screen.dart",
+      "file": "apps/consumer/lib/payments/payment_confirmation_screen.dart",
       "symbol": "PaymentPendingCheckoutBody",
       "family": "pushed-route",
       "expression": "CatchScreen",

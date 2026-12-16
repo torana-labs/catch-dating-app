@@ -57,7 +57,7 @@ void main() {
     );
     expect(
       repoFile(
-        'lib/payments/presentation/host_payment_account_card.dart',
+        'apps/consumer/lib/payments/host_payment_account_card.dart',
       ).existsSync(),
       isFalse,
     );

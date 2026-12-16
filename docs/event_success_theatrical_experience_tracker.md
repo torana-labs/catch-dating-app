@@ -282,7 +282,7 @@ Status: deferred pending manual review of native haptics/system sounds.
   production attendee companion via Computer Use screenshot.
 - Historical note: Phase 1B used the former audit-stamp/report commands. Those
   commands are retired; Git retains the original record.
-- Phase 2/3 passed: `flutter test test/payments/payment_confirmation_controller_test.dart test/payments/payment_confirmation_screen_test.dart test/events/event_detail_widgets_test.dart test/event_success/event_success_live_screens_test.dart`
+- Phase 2/3 passed: `flutter test apps/consumer/test/payments/payment_confirmation_controller_test.dart apps/consumer/test/payments/payment_confirmation_screen_test.dart test/events/event_detail_widgets_test.dart test/event_success/event_success_live_screens_test.dart`
 - Phase 2/3 passed: focused `flutter analyze --no-fatal-infos` on touched event,
   payment, host, and event-success files.
 - Phase 2/3 passed: `flutter test test/event_success test/payments test/events/event_detail_widgets_test.dart`
