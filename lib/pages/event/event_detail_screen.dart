@@ -168,6 +168,9 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
 
     // The frame's parts, set by whichever state the page is in.
     String? title;
+    // The subject bar floats over a bleed photo; an event without one shows
+    // an inset poster, which floating buttons would cover.
+    var overPhoto = false;
     var isSaved = false;
     var savePending = false;
     VoidCallback? onToggleSaved;
@@ -297,6 +300,7 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
           const OrganizerSupplyCapabilities.unclaimedReadOnly(claimable: false);
 
       title = event.title;
+      overPhoto = CatchHeroImage.hasImage(state.photoUrl);
       isSaved = vm.isSaved;
       savePending = saveMutation.isPending;
       onToggleSaved = () => _toggleSavedEvent(
@@ -422,17 +426,19 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
         inviteCode: widget.inviteCode,
         inviteLinkId: widget.inviteLinkId,
       );
+      final initialState = eventPageStateFrom(
+        event: event,
+        organizer: organizer,
+        reviews: const [],
+        moreEvents: const [],
+        l10n: l10n,
+        now: now,
+      );
       title = event.title;
+      overPhoto = CatchHeroImage.hasImage(initialState.photoUrl);
       onToggleSaved = signIn;
       body = EventDetailBody(
-        state: eventPageStateFrom(
-          event: event,
-          organizer: organizer,
-          reviews: const [],
-          moreEvents: const [],
-          l10n: l10n,
-          now: now,
-        ),
+        state: initialState,
         heroTag: widget.heroTag,
         enableMapNetworkTiles: widget.enableMapNetworkTiles,
         onOpenOrganizer: () => _openOrganizer(event.organizerId, isHostApp),
@@ -472,7 +478,8 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
       body = notFound;
     }
 
-    // A subject bar over the bleed photo on phones, a tool bar from medium.
+    // A subject bar over the bleed photo on phones, a tool bar from medium
+    // and whenever there is no photo to float over.
     final compact = CatchWindowSize.fromWidth(
       MediaQuery.sizeOf(context).width,
     ).isCompact;
@@ -484,7 +491,7 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
       child: CatchScreen(
         key: const ValueKey<String>('event_detail.scroll_view'),
         topBar: CatchTopBar(
-          variant: compact
+          variant: compact && overPhoto
               ? CatchTopBarVariant.subject
               : CatchTopBarVariant.tool,
           title: title,
