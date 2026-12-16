@@ -4,6 +4,7 @@ import 'package:catch_dating_app/contexts/events/domain/event.dart';
 import 'package:catch_dating_app/contexts/events/domain/event_formatters.dart';
 import 'package:catch_dating_app/contexts/events/domain/guest_event_card.dart';
 import 'package:catch_dating_app/contexts/events/parts/event_activity_visuals.dart';
+import 'package:catch_dating_app/contexts/events/parts/event_catch_format.dart';
 import 'package:catch_dating_app/pages/event/tiles/event_rail_data.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
@@ -207,7 +208,7 @@ class EventDateRailCard extends StatelessWidget {
               width: _dateRailWidth,
               child: DateRail(
                 startTime: data.startTime,
-                color: visual.accent,
+                format: catchFormatForActivity(data.activityKind),
                 activityIcon: visual.icon,
               ),
             ),
@@ -555,25 +556,32 @@ class DateRail extends StatelessWidget {
   const DateRail({
     super.key,
     required this.startTime,
-    required this.color,
+    required this.format,
     required this.activityIcon,
   });
 
   final DateTime startTime;
-  final Color color;
+
+  /// The event's format: the rail is a band in its colour.
+  final CatchFormat format;
   final IconData activityIcon;
 
   @override
   Widget build(BuildContext context) {
     final t = CatchTokens.of(context);
-    final onColor = t.onFill(color);
-    final mutedOnColor = t.onFillMuted(color);
+    final onColor = format.ink;
+    final mutedOnColor = t.onFillMuted(format.accent);
     return SizedBox(
       width: _dateRailWidth,
       child: Stack(
         fit: StackFit.expand,
         children: [
-          ColoredBox(color: color),
+          CatchSurface(
+            block: CatchSurfaceBlock.band,
+            color: _bandColor(format),
+            padding: CatchSurfacePadding.none,
+            child: const SizedBox.shrink(),
+          ),
           Positioned(
             left: -CatchSpacing.s2,
             bottom: -CatchSpacing.micro10,
@@ -590,10 +598,12 @@ class DateRail extends StatelessWidget {
               ),
             ),
           ),
-          Padding(
-            padding: CatchInsets.tileVertical,
-            child: DefaultTextStyle.merge(
-              style: TextStyle(color: onColor),
+          // A format band's content is always on the day theme: every
+          // format's ink is the day ink.
+          Theme(
+            data: CatchTheme.light,
+            child: Padding(
+              padding: CatchInsets.tileVertical,
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
@@ -610,6 +620,7 @@ class DateRail extends StatelessWidget {
                       day: startTime.day,
                     ),
                     variant: CatchTextVariant.displaySection,
+                    tone: CatchTextTone.primary,
                   ),
                   gapH3,
                   Text(
@@ -628,3 +639,11 @@ class DateRail extends StatelessWidget {
     );
   }
 }
+
+CatchSurfaceColor _bandColor(CatchFormat format) => switch (format) {
+  CatchFormat.run => CatchSurfaceColor.run,
+  CatchFormat.dinner => CatchSurfaceColor.dinner,
+  CatchFormat.games => CatchSurfaceColor.games,
+  CatchFormat.courts => CatchSurfaceColor.courts,
+  CatchFormat.nightsOut => CatchSurfaceColor.nightsOut,
+};
