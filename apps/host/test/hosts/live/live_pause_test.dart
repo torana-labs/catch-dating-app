@@ -1,5 +1,5 @@
-import 'package:catch_dating_app/hosts/live/live_body.dart';
-import 'package:catch_dating_app/hosts/live/live_state.dart';
+import 'package:catch_host_app/live/live_body.dart';
+import 'package:catch_host_app/live/live_state.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';

@@ -1,7 +1,7 @@
 {
   "owners": [
     {
-      "file": "lib/hosts/organizer/audience_screen.dart",
+      "file": "apps/host/lib/organizer/audience_screen.dart",
       "symbol": "OrganizerAudienceScreen",
       "family": "pushed-route",
       "expression": "CatchScreen",

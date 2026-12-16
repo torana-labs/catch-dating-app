@@ -1,7 +1,7 @@
 {
   "owners": [
     {
-      "file": "lib/hosts/organizer/event_policy_screen.dart",
+      "file": "apps/host/lib/organizer/event_policy_screen.dart",
       "symbol": "OrganizerEventPolicyScreen",
       "family": "pushed-route",
       "expression": "CatchScreen",

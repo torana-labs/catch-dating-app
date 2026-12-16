@@ -1,7 +1,7 @@
 {
   "owners": [
     {
-      "file": "lib/hosts/organizer/live_guide_screen.dart",
+      "file": "apps/host/lib/organizer/live_guide_screen.dart",
       "symbol": "OrganizerLiveGuideScreen",
       "family": "pushed-route",
       "expression": "CatchScreen",

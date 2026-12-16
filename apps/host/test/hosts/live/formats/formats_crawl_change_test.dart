@@ -1,8 +1,8 @@
 import 'package:catch_dating_app/contexts/live/domain/event_success_plan.dart';
-import 'package:catch_dating_app/hosts/live/formats/formats_crawl_controller.dart';
-import 'package:catch_dating_app/hosts/live/formats/formats_crawl_state.dart';
-import 'package:catch_dating_app/hosts/live/formats/widgets/formats_crawl_change_sheet.dart';
-import 'package:catch_dating_app/hosts/live/formats/widgets/formats_crawl_move_sheet.dart';
+import 'package:catch_host_app/live/formats/formats_crawl_controller.dart';
+import 'package:catch_host_app/live/formats/formats_crawl_state.dart';
+import 'package:catch_host_app/live/formats/widgets/formats_crawl_change_sheet.dart';
+import 'package:catch_host_app/live/formats/widgets/formats_crawl_move_sheet.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';

@@ -21,19 +21,19 @@ const _newRootPatterns = <String>[
   r'apps/[^/]+/lib/',
   r'lib/pages/',
   // Host destinations redrawn in place until the host router moves into
-  // apps/host. lib/hosts/events keeps its legacy presentation folder, which
+  // apps/host. apps/host/lib/events keeps its legacy presentation folder, which
   // still holds the routed moments screens.
-  r'lib/hosts/today/',
-  r'lib/hosts/create/',
-  r'lib/hosts/insights/',
-  r'lib/hosts/live/',
-  r'lib/hosts/onboarding/',
+  r'apps/host/lib/today/',
+  r'apps/host/lib/create/',
+  r'apps/host/lib/insights/',
+  r'apps/host/lib/live/',
+  r'apps/host/lib/onboarding/',
   r'apps/host/lib/door/',
-  r'lib/hosts/organizer/',
-  r'lib/hosts/forms/',
-  r'lib/hosts/people/',
+  r'apps/host/lib/organizer/',
+  r'apps/host/lib/forms/',
+  r'apps/host/lib/people/',
   r'apps/host/lib/programmes/',
-  r'lib/hosts/events/(?!presentation/)',
+  r'apps/host/lib/events/(?!presentation/)',
   // Consumer screens redrawn in place (P6, #1460) until the consumer router
   // moves into apps/consumer. Add a line when a screen is redrawn, never
   // before: a listed path must already meet every new-root rule.

@@ -1,10 +1,10 @@
 import 'package:catch_dating_app/contexts/forms/domain/forms/host_form_configuration.dart';
 import 'package:catch_dating_app/contexts/forms/domain/forms/host_form_question.dart';
 import 'package:catch_dating_app/contexts/forms/domain/forms/host_form_response.dart';
-import 'package:catch_dating_app/hosts/forms/form_detail_body.dart';
-import 'package:catch_dating_app/hosts/forms/form_questions_body.dart';
-import 'package:catch_dating_app/hosts/forms/form_questions_state.dart';
-import 'package:catch_dating_app/hosts/forms/form_state.dart';
+import 'package:catch_host_app/forms/form_detail_body.dart';
+import 'package:catch_host_app/forms/form_questions_body.dart';
+import 'package:catch_host_app/forms/form_questions_state.dart';
+import 'package:catch_host_app/forms/form_state.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';

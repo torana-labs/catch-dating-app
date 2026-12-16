@@ -61,15 +61,15 @@ These are schema declarations, not independent proof of runtime limits.
 
 **What does Audience do?**
 
-- Source: [lib/hosts/people/host_audience_view.dart](../../../../../lib/hosts/people/host_audience_view.dart)
-- Source: [lib/hosts/people/people_screen.dart](../../../../../lib/hosts/people/people_screen.dart)
-- Source: [lib/hosts/forms/forms_screen.dart](../../../../../lib/hosts/forms/forms_screen.dart)
+- Source: [apps/host/lib/people/host_audience_view.dart](../host_audience_view.dart)
+- Source: [apps/host/lib/people/people_screen.dart](../people_screen.dart)
+- Source: [apps/host/lib/forms/forms_screen.dart](../../forms/forms_screen.dart)
 - Source: [apps/host/lib/routing/host_router.dart](../../routing/host_router.dart)
-- Source: [lib/routing/shell/host_shell_screen.dart](../../../../../lib/routing/shell/host_shell_screen.dart)
+- Source: [apps/host/lib/routing/shell/host_shell_screen.dart](../../routing/shell/host_shell_screen.dart)
 
 **What can a host do with People?**
 
-- Source: [lib/hosts/people/host_customers_controller.dart](../../../../../lib/hosts/people/host_customers_controller.dart)
+- Source: [apps/host/lib/people/host_customers_controller.dart](../host_customers_controller.dart)
 - Source: [functions/src/organizers/organizerContacts.ts](../../../../../functions/src/organizers/organizerContacts.ts)
 - Source: [contracts/callables/create_organizer_contact_payload.schema.json](../../../../../contracts/callables/create_organizer_contact_payload.schema.json)
 - Source: [functions/src/shared/organizerContactOrigins.ts](../../../../../functions/src/shared/organizerContactOrigins.ts)
@@ -78,7 +78,7 @@ These are schema declarations, not independent proof of runtime limits.
 **How is saved-audience membership decided?**
 
 - Source: [contracts/firestore/organizer_saved_audiences.schema.json](../../../../../contracts/firestore/organizer_saved_audiences.schema.json)
-- Source: [lib/hosts/people/saved_group_screen.dart](../../../../../lib/hosts/people/saved_group_screen.dart)
+- Source: [apps/host/lib/people/saved_group_screen.dart](../saved_group_screen.dart)
 - Source: [functions/src/organizers/organizerSavedAudiences.ts](../../../../../functions/src/organizers/organizerSavedAudiences.ts)
 - Source: [functions/src/organizers/organizerSavedAudienceSources.ts](../../../../../functions/src/organizers/organizerSavedAudienceSources.ts)
 - Source: [functions/src/organizers/organizerSavedAudienceMembership.ts](../../../../../functions/src/organizers/organizerSavedAudienceMembership.ts)
@@ -91,12 +91,12 @@ These are schema declarations, not independent proof of runtime limits.
 - Source: [functions/src/organizers/organizerSavedAudiences.ts](../../../../../functions/src/organizers/organizerSavedAudiences.ts)
 - Source: [functions/src/organizers/organizerSavedAudienceMembers.ts](../../../../../functions/src/organizers/organizerSavedAudienceMembers.ts)
 - Source: [functions/src/organizers/organizerAudienceCoverage.ts](../../../../../functions/src/organizers/organizerAudienceCoverage.ts)
-- Source: [lib/hosts/people/saved_group_screen.dart](../../../../../lib/hosts/people/saved_group_screen.dart)
+- Source: [apps/host/lib/people/saved_group_screen.dart](../saved_group_screen.dart)
 - Example: [functions/src/organizers/organizerSavedAudienceMembers.test.ts](../../../../../functions/src/organizers/organizerSavedAudienceMembers.test.ts) — changed members, rule revision and foreign scope invalidate the cursor
 
 **How do Forms, Responses and applications fit together?**
 
-- Source: [lib/hosts/forms](../../../../../lib/hosts/forms)
+- Source: [apps/host/lib/forms](../../forms)
 - Source: [functions/src/organizers/organizerForms.ts](../../../../../functions/src/organizers/organizerForms.ts)
 - Source: [contracts/shared/organizer_form_common.schema.json](../../../../../contracts/shared/organizer_form_common.schema.json)
 - Source: [contracts/shared/organizer_form_response_common.schema.json](../../../../../contracts/shared/organizer_form_response_common.schema.json)
@@ -106,8 +106,8 @@ These are schema declarations, not independent proof of runtime limits.
 
 - Source: [functions/src/organizers/organizerSavedAudiences.ts](../../../../../functions/src/organizers/organizerSavedAudiences.ts)
 - Source: [functions/src/shared/contactPermissions.ts](../../../../../functions/src/shared/contactPermissions.ts)
-- Source: [lib/hosts/people/host_customers_screen_state.dart](../../../../../lib/hosts/people/host_customers_screen_state.dart)
-- Source: [lib/hosts/people/people_screen.dart](../../../../../lib/hosts/people/people_screen.dart)
+- Source: [apps/host/lib/people/host_customers_screen_state.dart](../host_customers_screen_state.dart)
+- Source: [apps/host/lib/people/people_screen.dart](../people_screen.dart)
 - Source: [tool/architecture/check_host_crm_boundaries.mjs](../../../../../tool/architecture/check_host_crm_boundaries.mjs)
 - Example: [functions/src/organizers/organizerSavedAudienceMembership.test.ts](../../../../../functions/src/organizers/organizerSavedAudienceMembership.test.ts) — static lists reject foreign identities, cycles and mixed rules
 - Example: [apps/host/test/hosts/host_customers_screen_state_test.dart](../../../test/hosts/host_customers_screen_state_test.dart) — campaign bridge stays hidden for all customers and live search
@@ -124,7 +124,7 @@ These are schema declarations, not independent proof of runtime limits.
 
 Current implementation roots:
 
-- `lib/hosts/forms`
+- `apps/host/lib/forms`
 
 ## This feature owns
 
@@ -170,28 +170,28 @@ Typed handoffs:
 
 | Owner | Source | Responsibility |
 |---|---|---|
-| `HostPeopleScreen` | `lib/hosts/people/people_screen.dart` | Actions: switch_customers_view, open_saved_audience_create, retry_directory, switch_organizer, search_customers, open_customer_filters, filter_customers, sort_customers, message_filtered_customers, review_whatsapp_sender_setup, open_customer, review_duplicate_customers. |
-| `HostSavedGroupScreen` | `lib/hosts/people/saved_group_screen.dart` | Actions: search_saved_audiences, open_saved_audience_detail. |
-| `HostAddPersonScreen` | `lib/hosts/people/add_person_screen.dart` | Structural owner. |
-| `HostCustomersDirectoryController` | `lib/hosts/people/host_customers_controller.dart` | Actions: load_more. |
-| `HostCustomersController` | `lib/hosts/people/host_customers_controller.dart` | Actions: export_customers, create_customer, manage_customer, start_conversation. |
-| `HostPersonScreen` | `lib/hosts/people/person_screen.dart` | Actions: open_customer_event, undo_customer_merge, retry_customer_detail, open_personal_whatsapp_handoff. |
-| `HostPeopleDuplicatesScreen` | `lib/hosts/people/duplicates/duplicates_screen.dart` | Actions: review_duplicate_customers, merge_customers, mark_different_people, reopen_duplicate, undo_customer_merge. |
-| `HostDuplicateCommands` | `lib/hosts/people/duplicates/duplicates_controller.dart` | Actions: merge_customers, mark_different_people, reopen_duplicate, undo_customer_merge. |
-| `HostAudienceView` | `lib/hosts/people/host_audience_view.dart` | Closed peer-mode vocabulary for People, Audiences, Forms, and Responses. |
-| `HostFormsScreen` | `lib/hosts/forms/forms_screen.dart` | The Forms tab inside People; one form, its questions, responses, one answer and offers live beside it under lib/hosts/forms. |
-| `HostFormsDirectoryController` | `lib/hosts/forms/host_forms_directory_controller.dart` | Organizer form inventory state. |
-| `HostFormEditorController` | `lib/hosts/forms/host_forms_controller.dart` | Draft/editor state and publication actions. |
-| `HostFormResponsesController` | `lib/hosts/forms/host_form_operations_controller.dart` | Response list and review-facing projection. |
-| `HostFormAutomationsController` | `lib/hosts/forms/host_form_operations_controller.dart` | Automation configuration and run recovery. |
-| `HostApplicationsController` | `lib/hosts/forms/host_applications_controller.dart` | Application review and community membership decisions. |
+| `HostPeopleScreen` | `apps/host/lib/people/people_screen.dart` | Actions: switch_customers_view, open_saved_audience_create, retry_directory, switch_organizer, search_customers, open_customer_filters, filter_customers, sort_customers, message_filtered_customers, review_whatsapp_sender_setup, open_customer, review_duplicate_customers. |
+| `HostSavedGroupScreen` | `apps/host/lib/people/saved_group_screen.dart` | Actions: search_saved_audiences, open_saved_audience_detail. |
+| `HostAddPersonScreen` | `apps/host/lib/people/add_person_screen.dart` | Structural owner. |
+| `HostCustomersDirectoryController` | `apps/host/lib/people/host_customers_controller.dart` | Actions: load_more. |
+| `HostCustomersController` | `apps/host/lib/people/host_customers_controller.dart` | Actions: export_customers, create_customer, manage_customer, start_conversation. |
+| `HostPersonScreen` | `apps/host/lib/people/person_screen.dart` | Actions: open_customer_event, undo_customer_merge, retry_customer_detail, open_personal_whatsapp_handoff. |
+| `HostPeopleDuplicatesScreen` | `apps/host/lib/people/duplicates/duplicates_screen.dart` | Actions: review_duplicate_customers, merge_customers, mark_different_people, reopen_duplicate, undo_customer_merge. |
+| `HostDuplicateCommands` | `apps/host/lib/people/duplicates/duplicates_controller.dart` | Actions: merge_customers, mark_different_people, reopen_duplicate, undo_customer_merge. |
+| `HostAudienceView` | `apps/host/lib/people/host_audience_view.dart` | Closed peer-mode vocabulary for People, Audiences, Forms, and Responses. |
+| `HostFormsScreen` | `apps/host/lib/forms/forms_screen.dart` | The Forms tab inside People; one form, its questions, responses, one answer and offers live beside it under apps/host/lib/forms. |
+| `HostFormsDirectoryController` | `apps/host/lib/forms/host_forms_directory_controller.dart` | Organizer form inventory state. |
+| `HostFormEditorController` | `apps/host/lib/forms/host_forms_controller.dart` | Draft/editor state and publication actions. |
+| `HostFormResponsesController` | `apps/host/lib/forms/host_form_operations_controller.dart` | Response list and review-facing projection. |
+| `HostFormAutomationsController` | `apps/host/lib/forms/host_form_operations_controller.dart` | Automation configuration and run recovery. |
+| `HostApplicationsController` | `apps/host/lib/forms/host_applications_controller.dart` | Application review and community membership decisions. |
 
 ## Shared dependencies
 
 - `lib/contexts/audience/data/crm/host_contacts_repository.dart` — Owns organizer contacts, customer context, notes, and merge review.
 - `lib/contexts/audience/data/crm/host_saved_audience_repository.dart` — Owns reusable audience definitions, filter options, membership resolution, and previews.
 - `lib/contexts/forms/data/host_forms_repository.dart` — Current shared Host data seam for forms, responses, exports, and automations until A3 relocates it.
-- `lib/routing/shell/host_shell_screen.dart` — The shell owns global destination navigation and organizer scope.
+- `apps/host/lib/routing/shell/host_shell_screen.dart` — The shell owns global destination navigation and organizer scope.
 
 ## Data contracts
 

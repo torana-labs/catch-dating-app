@@ -503,7 +503,7 @@ Audience and Inbox into People, moves app folders only.
 
 `design/features/host_feature_responsibilities.json` keeps generating the
 product guide and route-owner `README.md` for each host destination. Its
-`targetRoot` is the legacy `lib/hosts/<id>` until the destination moves, then
+`targetRoot` is the legacy `apps/host/lib/<id>` until the destination moves, then
 `apps/host/lib/<id>`, with Audience and Inbox under `apps/host/lib/people/`. It
 does not make a destination a context. Edit the machine-readable source and
 regenerate; do not hand-maintain the summaries.
@@ -2675,7 +2675,7 @@ attendance, waitlist offers, join-request decisions, or any per-entity action
 rendered multiple times on one surface must key mutation state per target with
 `mutation(key)` family instances. Keys are typed Dart records with value
 equality, not concatenated strings. Use
-`lib/hosts/events/host_event_booking_controller.dart` as the reference
+`apps/host/lib/events/host_event_booking_controller.dart` as the reference
 implementation.
 
 ### Exhibit ARCH-PENDING-SNAPSHOT-001: Pending Request Snapshot Integrity
@@ -3219,11 +3219,11 @@ Screens, bodies, states and `widgets/` here take no Widgetbook case: captures an
 body render tests cover them, and Widgetbook cannot import an app package.
 Until the host router moves into `apps/host`, a redrawn host destination is
 rewritten in place under its root folder and joins the roots there, with no
-legacy list: `lib/hosts/today` is the first (`HostTodayScreen` composes
+legacy list: `apps/host/lib/today` is the first (`HostTodayScreen` composes
 `CatchRoot` and `CatchScreen`; `HostTodayBody` and `HostTodayState` are
 provider-free; `hostTodayController` composes the listeners and the cached
 host report; the event and attention bindings live in the events and
-insights `parts/`). `lib/hosts/create` is the second: `CreateScreen` owns the
+insights `parts/`). `apps/host/lib/create` is the second: `CreateScreen` owns the
 create session (`createController`, keyed by the screen's `CreateFlowArgs`),
 the pickers, the contained sheets and navigation, and renders one step screen
 per step on phones (`CreateBasicsScreen`, `CreateWhenScreen`,
@@ -3692,7 +3692,7 @@ Reference implementation:
 - `lib/pages/frame/app.dart` — shared locale delegates, supported locales, and role-aware
   app title;
 - `apps/consumer/lib/routing/shell/app_shell.dart` and
-  `lib/routing/shell/host_shell_navigation.dart` (rendered by
+  `apps/host/lib/routing/shell/host_shell_navigation.dart` (rendered by
   `host_shell_screen.dart`) — semantic navigation destinations localized at
   render time;
 - `packages/platform/lib/riverpod_ui/catch_notice_overlay.dart` — resolves notice dismiss copy
@@ -4310,7 +4310,7 @@ exception:
 
 ```dart
 // ignore: catch_ui_lints/catch_arch_cross_feature_presentation_import -- CAT156 actor fence
-import 'package:catch_dating_app/hosts/organizer/selection/host_organizer_selection_controller.dart';
+import 'package:catch_host_app/organizer/selection/host_organizer_selection_controller.dart';
 ```
 
 Two rules hold everywhere, take no `// ignore:` and report as errors:
@@ -4563,7 +4563,7 @@ Reference files:
 - `functions/src/organizers/organizerManualSendTasks.ts`
 - `lib/contexts/audience/domain/crm/host_communication_plan.dart`
 - `lib/contexts/audience/data/crm/host_communication_repository.dart`
-- `lib/hosts/people/person_screen.dart`
+- `apps/host/lib/people/person_screen.dart`
 
 The server resolves a named communication intent against current identity,
 permission, suppression, endpoint, and sender facts. The result is a momentary
@@ -4620,8 +4620,8 @@ Reference files:
 - `functions/src/organizers/organizerManualSendTasks.ts`
 - `lib/contexts/audience/domain/crm/host_manual_send_task.dart`
 - `lib/contexts/audience/data/crm/host_communication_repository.dart`
-- `lib/hosts/people/person_screen.dart`
-- `lib/hosts/people/sends/sends_sheets_body.dart`
+- `apps/host/lib/people/person_screen.dart`
+- `apps/host/lib/people/sends/sends_sheets_body.dart`
 - `apps/host/test/hosts/host_crm_repository_test.dart`
 - `apps/host/test/hosts/people/sends/sends_body_test.dart`
 
@@ -4684,9 +4684,9 @@ Reference files:
 - `functions/src/organizers/organizerCampaigns.ts`
 - `lib/contexts/audience/domain/crm/host_saved_audience.dart`
 - `lib/contexts/audience/data/crm/host_saved_audience_repository.dart`
-- `lib/hosts/people/people_screen.dart`
-- `lib/hosts/people/saved_group_screen.dart`
-- `lib/hosts/people/sends/campaign_screen.dart`
+- `apps/host/lib/people/people_screen.dart`
+- `apps/host/lib/people/saved_group_screen.dart`
+- `apps/host/lib/people/sends/campaign_screen.dart`
 
 Customers owns reusable CRM audience definitions through its first-class
 Audiences peer workspace. The top-level directory is a flat divided list; one
@@ -5050,7 +5050,7 @@ Current aligned adopters:
 Defined variant:
 
 - `ARCH-SCREEN-001C` covers the host event route,
-  `lib/hosts/events/event_route_screen.dart`. One canonical
+  `apps/host/lib/events/event_route_screen.dart`. One canonical
   route owns the legacy Setup, Guests, Live and Report aliases and
   `hostEventRouteDestination` resolves each to a rebuilt screen: the event
   workspace and guest lists open without reading the event, and Live and
@@ -5330,12 +5330,12 @@ Reference files:
 
 Current Host adopters:
 
-- `lib/hosts/today/host_today_state.dart`
-- `lib/hosts/today/host_today_body.dart`
+- `apps/host/lib/today/host_today_state.dart`
+- `apps/host/lib/today/host_today_body.dart`
 - `apps/host/test/hosts/today/host_today_body_test.dart`
-- `lib/hosts/events/presentation/host_events_state.dart`
-- `lib/hosts/events/presentation/host_events_view_model.dart`
-- `lib/hosts/events/presentation/widgets/host_events_list.dart`
+- `apps/host/lib/events/presentation/host_events_state.dart`
+- `apps/host/lib/events/presentation/host_events_view_model.dart`
+- `apps/host/lib/events/presentation/widgets/host_events_list.dart`
 - `apps/host/test/hosts/organizer/organizer_screen_test.dart`
 
 The host event route keeps its section and lifecycle phase helpers in
@@ -5485,9 +5485,9 @@ Reference files:
 - `packages/catch_ui/lib/src/patterns/catch_form_list.dart` and the `CatchFormTextField`, `CatchFormChoiceField` and `CatchFormRangeField` members
 - `lib/user_profile/presentation/self_profile_edit_tab_state.dart`
 - `lib/user_profile/presentation/widgets/profile_tab_body.dart`
-- `lib/hosts/organizer/page_edit_body.dart`
+- `apps/host/lib/organizer/page_edit_body.dart`
 - `test/core/forms/catch_form_descriptors_test.dart`
-- `test/core/forms/contract_alignment_test.dart`
+- `apps/host/test/organizer/contract_alignment_test.dart`
 - `test/profile/self_profile_edit_tab_state_test.dart`
 - on-demand `build/reports/flutter_form_contract_inventory.json`
 - `tool/contracts/generate_flutter_form_contract_inventory.mjs`

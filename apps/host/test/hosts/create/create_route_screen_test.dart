@@ -1,7 +1,7 @@
 import 'package:catch_dating_app/contexts/organizers/data/organizers_repository.dart';
 import 'package:catch_dating_app/contexts/organizers/domain/organizer.dart';
-import 'package:catch_dating_app/hosts/create/create_route_screen.dart';
-import 'package:catch_dating_app/hosts/create/create_screen.dart';
+import 'package:catch_host_app/create/create_route_screen.dart';
+import 'package:catch_host_app/create/create_screen.dart';
 import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';

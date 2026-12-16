@@ -1,6 +1,6 @@
 import 'package:catch_dating_app/contexts/forms/domain/forms/host_event_offer.dart';
-import 'package:catch_dating_app/hosts/forms/offer_body.dart';
-import 'package:catch_dating_app/hosts/forms/offer_state.dart';
+import 'package:catch_host_app/forms/offer_body.dart';
+import 'package:catch_host_app/forms/offer_state.dart';
 import 'package:catch_kernel/brand.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';

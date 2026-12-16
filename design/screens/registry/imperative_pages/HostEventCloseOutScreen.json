@@ -1,7 +1,7 @@
 {
   "owners": [
     {
-      "file": "lib/hosts/events/event_close_out_screen.dart",
+      "file": "apps/host/lib/events/event_close_out_screen.dart",
       "symbol": "_HostEventCloseOutScreenState",
       "family": "pushed-route",
       "expression": "CatchScreen",

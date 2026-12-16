@@ -4,7 +4,7 @@
       "routes": [
         "hostEventRehearsalScreen"
       ],
-      "file": "lib/hosts/events/rehearsal_screen.dart",
+      "file": "apps/host/lib/events/rehearsal_screen.dart",
       "symbol": "HostRehearsalScreen",
       "family": "pushed-route",
       "expression": "CatchScreen",

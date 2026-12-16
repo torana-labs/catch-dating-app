@@ -121,7 +121,7 @@ export function checkRootScreenCompositionContracts({
 }
 
 function checkHostWorkspaceOwnership({root, findings}) {
-  const hosts = path.join(root, "lib/hosts");
+  const hosts = path.join(root, "apps/host/lib");
   if (!fs.existsSync(hosts)) return;
   for (const absolutePath of dartFiles(hosts)) {
     const relativePath = path.relative(root, absolutePath).split(path.sep).join("/");

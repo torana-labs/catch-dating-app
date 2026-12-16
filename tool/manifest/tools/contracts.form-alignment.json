@@ -1,13 +1,13 @@
 {
   "id": "contracts:form-alignment",
   "category": "contracts",
-  "path": "test/core/forms/contract_alignment_test.dart",
-  "command": "node tool/test/run_flutter_tests.mjs --concurrency=1 test/core/forms/contract_alignment_test.dart",
+  "path": "apps/host/test/organizer/contract_alignment_test.dart",
+  "command": "node tool/test/run_flutter_tests.mjs --concurrency=1 apps/host/test/organizer/contract_alignment_test.dart",
   "surface": "local-writes-scratch",
   "status": "active",
   "description": "Checks that consumer and host form descriptors bind to generated schema field constraints, including a seeded contradictory-limit probe.",
   "checks": [
-    "node tool/test/run_flutter_tests.mjs --concurrency=1 test/core/forms/contract_alignment_test.dart"
+    "node tool/test/run_flutter_tests.mjs --concurrency=1 apps/host/test/organizer/contract_alignment_test.dart"
   ],
   "role": "gate",
   "rules": [
@@ -27,7 +27,7 @@
         "packages/catch_ui/lib/src/components/catch_range_input.dart",
         "packages/catch_ui/lib/src/components/catch_toggle_input.dart",
         "lib/**/presentation/**",
-        "test/core/forms/contract_alignment_test.dart",
+        "apps/host/test/organizer/contract_alignment_test.dart",
         "tool/contracts/generate_flutter_form_contract_inventory.test.mjs",
         "lib/user_profile/presentation/**",
         "apps/host/lib/presentation/**"

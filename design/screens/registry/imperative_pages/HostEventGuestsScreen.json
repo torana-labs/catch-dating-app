@@ -1,7 +1,7 @@
 {
   "owners": [
     {
-      "file": "lib/hosts/events/event_guests_screen.dart",
+      "file": "apps/host/lib/events/event_guests_screen.dart",
       "symbol": "_HostEventGuestsScreenState",
       "family": "pushed-route",
       "expression": "CatchScreen",

@@ -3,9 +3,9 @@
 
 import 'package:catch_dating_app/contexts/payments/domain/host_membership_admin.dart';
 import 'package:catch_dating_app/contexts/payments/domain/host_membership_plan.dart';
-import 'package:catch_dating_app/hosts/organizer/memberships/host_memberships_controller.dart';
-import 'package:catch_dating_app/hosts/organizer/memberships/host_memberships_state.dart';
-import 'package:catch_dating_app/hosts/organizer/memberships_screen.dart';
+import 'package:catch_host_app/organizer/memberships/host_memberships_controller.dart';
+import 'package:catch_host_app/organizer/memberships/host_memberships_state.dart';
+import 'package:catch_host_app/organizer/memberships_screen.dart';
 import 'package:catch_test_support/design_fixtures/host_operations_fixtures.dart';
 import 'package:catch_test_support/ui_captures/screen_capture_entry.dart';
 import 'package:catch_test_support/ui_captures/shared/host_shell_capture_overrides.dart';

@@ -7,7 +7,7 @@ void main() {
       'apps/consumer/lib/routing/consumer_router.dart',
     ).readAsStringSync();
 
-    expect(router, isNot(contains('package:catch_dating_app/hosts/')));
+    expect(router, isNot(contains('package:catch_host_app/')));
     expect(
       router,
       isNot(
@@ -65,21 +65,21 @@ void main() {
       isFalse,
     );
     expect(
-      repoFile('lib/hosts/onboarding/setup_screen.dart').existsSync(),
+      repoFile('apps/host/lib/onboarding/setup_screen.dart').existsSync(),
       isTrue,
     );
     expect(
-      repoFile('lib/hosts/create/create_screen.dart').existsSync(),
+      repoFile('apps/host/lib/create/create_screen.dart').existsSync(),
       isTrue,
     );
     expect(
       repoFile(
-        'lib/hosts/organizer/team/host_team_management_controller.dart',
+        'apps/host/lib/organizer/team/host_team_management_controller.dart',
       ).existsSync(),
       isTrue,
     );
     expect(
-      repoFile('lib/hosts/organizer/payments_screen.dart').existsSync(),
+      repoFile('apps/host/lib/organizer/payments_screen.dart').existsSync(),
       isTrue,
     );
   });

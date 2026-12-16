@@ -58,10 +58,10 @@ use it today. **Partial** means part of it exists or it is unreachable.
 | Surface | Status | Where | Gap |
 |---|---|---|---|
 | Unit-shape picker | Partial | `lib/event_success/presentation/event_success_structure_config_editor.dart` (unit kind, size, count) inside `event_success_setup_body.dart` "How the room is grouped" | No courts × seats or "tables of 4–6" range. Size is clamped to 3–8. |
-| Courts setup | Partial | `lib/hosts/live/formats/formats_courts_setup_*` | Courts, minutes and aim. `seatsPerUnit` (singles or doubles) is not editable. |
+| Courts setup | Partial | `apps/host/lib/live/formats/formats_courts_setup_*` | Courts, minutes and aim. `seatsPerUnit` (singles or doubles) is not editable. |
 | Balance / cluster on activity attributes | Built | structure editor | — |
 | Cover on activity attributes | Missing | structure editor reads `coverActivityAttributes` but no row writes it | Editor row |
-| Form-question rules incl. `coverAcrossGroups` | Built | `host_setup/event_success_assignment_feature_rule_sheet.dart`, `lib/hosts/live/formats/widgets/formats_rule_sheet.dart` | The "aim" control and "with these rules" stats are not drawn (`formats_rules_body.dart` doc comment). |
+| Form-question rules incl. `coverAcrossGroups` | Built | `host_setup/event_success_assignment_feature_rule_sheet.dart`, `apps/host/lib/live/formats/widgets/formats_rule_sheet.dart` | The "aim" control and "with these rules" stats are not drawn (`formats_rules_body.dart` doc comment). |
 | Gender / age band opt-in | Partial | structure editor `_offeredAttributes` | Offered to pairs only. No consent copy. No guest notice. |
 | Arrival-group policy | Missing | `EventSuccessArrivalGroupPolicy` exists only in the model | Editor row |
 | Repeat avoidance | Built | structure editor (rotating formats) | — |
@@ -71,13 +71,13 @@ use it today. **Partial** means part of it exists or it is unreachable.
 | Phone rule per module | Built | module reasons carry `eventSuccessPhoneAvailabilityNote` | — |
 | Phone override | Missing | Override is read from `format.eventSuccessPrimitives.phoneAvailability` (`rules.dart` `_phoneAvailabilityFor`) and saved by `normalizeEventSuccessFormatPrimitives`; no host control writes it | Setup row |
 | Send a card to a table (`continuous`) | Missing | Policy allows `midStep` for `continuous`; no control or callable | Control and callable |
-| Quiz teams console, Shuffle again | Built | `lib/hosts/live/formats/formats_mix_*` (`generateEventSuccessPods`) | "Keep the team names" not drawn |
+| Quiz teams console, Shuffle again | Built | `apps/host/lib/live/formats/formats_mix_*` (`generateEventSuccessPods`) | "Keep the team names" not drawn |
 | Dinner seat, re-seat by course, seat order, swaps | Missing | `seatedTable` has no format view; only the generic `EventSuccessGroupOverrideSheet` | Console. Seat order is computed by the planner and not persisted. |
 | Courts board | Partial | `formats_courts_*` (rounds, Rotate now, Sitting out, Fair so far) | No per-player minutes, no swap or keep-apart on the board, no doubles. |
 | Crawl stops console | Partial | `formats_crawl_*` (Stop N, Move everyone, change stop) | Not routed from `hostLiveFormatView` (`live_controller.dart`), so no screen opens it. Same for `formats_pods_*`. |
 | First hello | Built | mix console switch; guest `companion_parts/event_success_companion_arrival_card.dart` | — |
 | Departure / sweep marking | Built | `host_live/event_success_accountability_section.dart`, `event_assistance_live_sweep_section.dart` | — |
-| Report: court time per person, mixing summary | Missing | `host_report/event_success_host_report_page_body.dart`, `lib/hosts/insights/host_event_report_state.dart` | Sections |
+| Report: court time per person, mixing summary | Missing | `host_report/event_success_host_report_page_body.dart`, `apps/host/lib/insights/host_event_report_state.dart` | Sections |
 
 ### Guest
 
