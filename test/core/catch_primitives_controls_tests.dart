@@ -404,10 +404,10 @@ void _registerCatchPrimitivesControlsTests() {
     final floatFinder = find.byKey(const ValueKey('float-icon-button'));
     final plainFinder = find.byKey(const ValueKey('plain-icon-button'));
     final tokens = CatchTokens.of(tester.element(borderedFinder));
-    final borderedSurface = tester.widget<CatchLegacySurface>(
+    final borderedSurface = tester.widget<CatchPaintSurface>(
       find.descendant(
         of: borderedFinder,
-        matching: find.byType(CatchLegacySurface),
+        matching: find.byType(CatchPaintSurface),
       ),
     );
     final activeIconTheme = tester.widget<IconTheme>(
@@ -418,16 +418,16 @@ void _registerCatchPrimitivesControlsTests() {
           )
           .first,
     );
-    final floatSurface = tester.widget<CatchLegacySurface>(
+    final floatSurface = tester.widget<CatchPaintSurface>(
       find.descendant(
         of: floatFinder,
-        matching: find.byType(CatchLegacySurface),
+        matching: find.byType(CatchPaintSurface),
       ),
     );
-    final plainSurface = tester.widget<CatchLegacySurface>(
+    final plainSurface = tester.widget<CatchPaintSurface>(
       find.descendant(
         of: plainFinder,
-        matching: find.byType(CatchLegacySurface),
+        matching: find.byType(CatchPaintSurface),
       ),
     );
 
@@ -439,7 +439,7 @@ void _registerCatchPrimitivesControlsTests() {
       tester.getSize(
         find.descendant(
           of: borderedFinder,
-          matching: find.byType(CatchLegacySurface),
+          matching: find.byType(CatchPaintSurface),
         ),
       ),
       const Size.square(CatchLayout.iconButtonSize),
@@ -672,10 +672,10 @@ void _registerCatchPrimitivesControlsTests() {
         .map((box) => box.decoration)
         .whereType<BoxDecoration>()
         .singleWhere((decoration) => decoration.border != null);
-    final iconSurface = tester.widget<CatchLegacySurface>(
+    final iconSurface = tester.widget<CatchPaintSurface>(
       find.descendant(
         of: find.byKey(const ValueKey('outlined-icon-control')),
-        matching: find.byType(CatchLegacySurface),
+        matching: find.byType(CatchPaintSurface),
       ),
     );
     final buttonBorder = (buttonDecoration.border! as Border).top;

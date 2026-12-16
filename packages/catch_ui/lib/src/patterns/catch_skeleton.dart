@@ -1,6 +1,7 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/patterns/catch_skeleton_effect.dart';
 import 'package:catch_ui/src/patterns/catch_skeleton_variant.dart';
+import 'package:catch_ui/src/primitives/catch_paint_surface.dart';
 import 'package:flutter/material.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 

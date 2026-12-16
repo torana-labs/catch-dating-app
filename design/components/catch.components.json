@@ -11118,6 +11118,38 @@
             }
           },
           {
+            "id": "catch.surface.paint",
+            "symbol": "CatchPaintSurface",
+            "summary": "Internal filled-box renderer the catch_ui components draw themselves with (tone, shadow preset, radius, semantic border, tap); never exported, so screens compose with the system block.",
+            "states": [
+              "surface",
+              "raised",
+              "primary-soft",
+              "transparent",
+              "tappable",
+              "semantic-border",
+              "focused",
+              "elevated"
+            ],
+            "file": "packages/catch_ui/lib/src/primitives/catch_paint_surface.dart",
+            "governance": {
+              "conceptRole": "member",
+              "conceptId": "catch.surface",
+              "parentConceptId": "catch.surface",
+              "qualifier": "anatomy",
+              "decisionRef": "contract-family:catch.surface"
+            },
+            "level": "L2",
+            "roleNoun": "Surface",
+            "naming": {
+              "useCase": "Paint",
+              "comparedWith": [
+                "catch.surface"
+              ],
+              "reason": "Internal filled-box renderer for the catch_ui components; never exported for screen composition."
+            }
+          },
+          {
             "id": "catch.surface.host_events_programme",
             "symbol": "HostEventsProgrammeTile",
             "file": "lib/contexts/programmes/parts/host_events_programme_tile.dart",

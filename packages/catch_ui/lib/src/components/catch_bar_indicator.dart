@@ -1,9 +1,9 @@
 import 'dart:math' as math;
 
 import 'package:catch_tokens/catch_tokens.dart';
-import 'package:catch_ui/src/primitives/catch_legacy_surface.dart';
 import 'package:catch_ui/src/primitives/catch_text.dart';
 import 'package:catch_ui/src/primitives/catch_text_variant.dart';
+import 'package:catch_ui/src/primitives/catch_paint_surface.dart';
 import 'package:flutter/material.dart';
 
 enum CatchBarIndicatorVariant { rounded, square }
@@ -101,7 +101,7 @@ class CatchBarIndicator extends StatelessWidget {
         widthFactor: 1,
         heightFactor: ratio,
         child: switch (variant) {
-          CatchBarIndicatorVariant.rounded => CatchLegacySurface(
+          CatchBarIndicatorVariant.rounded => CatchPaintSurface(
             radius: CatchRadius.xs,
             backgroundColor: color,
             child: const SizedBox.expand(),

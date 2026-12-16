@@ -60,7 +60,7 @@ final class CatchRecordLayout extends CatchFieldLayout {
   @override
   Widget _leading(BuildContext context) {
     final tone = color ?? CatchTokens.of(context).ink2;
-    return CatchLegacySurface(
+    return CatchPaintSurface(
       width: CatchRecordTokens.avatarExtent,
       height: CatchRecordTokens.avatarExtent,
       radius: CatchRadius.pill,

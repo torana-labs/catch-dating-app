@@ -4,10 +4,10 @@ import 'package:catch_ui/src/foundations/catch_icons.dart';
 import 'package:catch_ui/src/foundations/catch_root.dart';
 import 'package:catch_ui/src/foundations/catch_text_styles.dart';
 import 'package:catch_ui/src/primitives/catch_dashed_outline_painter.dart';
-import 'package:catch_ui/src/primitives/catch_legacy_surface.dart';
 import 'package:catch_ui/src/primitives/catch_row_press_surface.dart';
 import 'package:catch_ui/src/primitives/catch_text.dart';
 import 'package:catch_ui/src/primitives/catch_text_variant.dart';
+import 'package:catch_ui/src/primitives/catch_paint_surface.dart';
 import 'package:flutter/material.dart';
 
 /// The system ChoiceCard layouts. row: full width with a radio at the end.
@@ -103,7 +103,7 @@ class _CatchChoiceTileState extends State<CatchChoiceTile> {
     final variant = widget.variant;
     if (variant != null) return _system(context, t, variant);
 
-    final surface = CatchLegacySurface(
+    final surface = CatchPaintSurface(
       onTap: widget.onTap,
       onFocusChange: (focused) {
         if (_focused != focused) setState(() => _focused = focused);
