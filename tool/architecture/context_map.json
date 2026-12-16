@@ -41,10 +41,6 @@
 
     {"path": "lib/launch_access/", "context": "account"},
 
-    {"path": "lib/image_uploads/", "context": "profiles"},
-
-    {"path": "lib/onboarding/", "context": "profiles"},
-
     {"path": "lib/public_profile/", "context": "profiles"},
 
     {"path": "lib/user_profile/", "context": "profiles"},

@@ -1,11 +1,11 @@
 // Review captures for Your forms and the review of one form. Synthetic
 // organisers and answers only.
 
+import 'package:catch_consumer_app/profile/form_profile_review_screen.dart';
+import 'package:catch_consumer_app/profile/form_profiles_controller.dart';
+import 'package:catch_consumer_app/profile/form_profiles_screen.dart';
 import 'package:catch_dating_app/contexts/account/data/auth_repository.dart';
 import 'package:catch_dating_app/contexts/profiles/domain/form_profile.dart';
-import 'package:catch_dating_app/user_profile/presentation/form_profile_review_screen.dart';
-import 'package:catch_dating_app/user_profile/presentation/form_profiles_controller.dart';
-import 'package:catch_dating_app/user_profile/presentation/form_profiles_screen.dart';
 import 'package:catch_test_support/ui_captures/screen_capture_entry.dart';
 import 'package:catch_test_support/ui_captures/support/capture_device.dart';
 

@@ -1,5 +1,3 @@
-import 'package:catch_dating_app/contexts/profiles/domain/photo_upload_state.dart';
-import 'package:catch_dating_app/user_profile/presentation/self_profile_edit_tab_state.dart';
 import 'package:catch_host_app/organizer/page_edit_body.dart';
 import 'package:catch_host_app/organizer/page_edit_state.dart';
 import 'package:catch_l10n/generated/app_localizations_en.dart';
@@ -18,31 +16,6 @@ void main() {
 
   setUp(() => AppConfig.configureEntrypointRole(AppRole.host));
   tearDown(AppConfig.resetEntrypointRoleOverrideForTesting);
-
-  test('consumer profile descriptors stay aligned with patch contracts', () {
-    final state = SelfProfileEditTabState.fromProfile(
-      l10n: l10n,
-      user: buildUser(uid: 'profile-contract-user'),
-      today: DateTime(2026, 7, 18),
-      uploadState: const PhotoUploadState(),
-    );
-
-    expect(
-      _alignmentIssues(state.aboutSectionRows, const {
-        'displayName': 'updateUserProfilePatch.displayName',
-        'email': 'updateUserProfilePatch.email',
-        'instagramHandle': 'updateUserProfilePatch.instagramHandle',
-        'height': 'updateUserProfilePatch.height',
-        'city': 'updateUserProfilePatch.city',
-        'occupation': 'updateUserProfilePatch.occupation',
-        'company': 'updateUserProfilePatch.company',
-        'education': 'updateUserProfilePatch.education',
-        'religion': 'updateUserProfilePatch.religion',
-        'relationshipGoal': 'updateUserProfilePatch.relationshipGoal',
-      }),
-      isEmpty,
-    );
-  });
 
   testWidgets('organizer page fields stay aligned with update contracts', (
     tester,

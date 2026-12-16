@@ -8974,12 +8974,12 @@
           "note": "Original CAT-241 packet location (2026-10-24), retained until its screen rebuild; current line numbers may move. Preserve wrapping/alignment and keep counted debt."
         },
         {
-          "name": "lib/image_uploads/shared/photo_slot_tile.dart:262",
+          "name": "apps/consumer/lib/profile/shared/photo_slot_tile.dart:262",
           "action": "defer",
           "note": "Original CAT-241 packet location (2026-10-24), retained until its screen rebuild; current line numbers may move. Preserve wrapping/alignment and keep counted debt."
         },
         {
-          "name": "lib/onboarding/presentation/pages/onboarding_profile_prompts_step.dart:151",
+          "name": "apps/consumer/lib/onboarding/pages/onboarding_profile_prompts_step.dart:151",
           "action": "defer",
           "note": "Original CAT-241 packet location (2026-10-24), retained until its screen rebuild; current line numbers may move. Preserve wrapping/alignment and keep counted debt."
         }

@@ -13,7 +13,7 @@
   "x-storage-rules-test-file": "functions/test/storage.rules.test.cjs",
   "x-storage-related-collection": "users",
   "x-storage-known-consumers": [
-    "lib/user_profile/presentation/widgets/profile_photo_picker.dart",
+    "apps/consumer/lib/profile/widgets/profile_photo_picker.dart",
     "functions/src/profiles/generateProfilePhotoThumbnail.ts",
     "functions/scripts/backfill-profile-thumbnails.cjs"
   ],

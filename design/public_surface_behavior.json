@@ -4970,7 +4970,7 @@
           ]
         },
         {
-          "path": "test/onboarding/onboarding_account_policy_test.dart",
+          "path": "apps/consumer/test/onboarding/onboarding_account_policy_test.dart",
           "contains": [
             "event completion resumes booking without requiring social readiness",
             "account saves a single name and optional birthday"

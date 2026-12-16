@@ -335,9 +335,11 @@ export function stripDirectives(source) {
 
 // Like stripDirectives, but a comment trailing a directive on its line goes
 // with it, as it does when a move deletes the directive.
+// A doc comment directly above a directive belongs to it, as the analyzer's
+// directive span does: a deleted export takes its section heading with it.
 export function stripDirectiveLines(source) {
   return source
-    .replace(/^(?:import|export|part(?:\s+of)?)\s[^;]*;[ \t]*(?:\/\/[^\n]*)?\n?/gmu, "")
+    .replace(/^(?:[ \t]*\/\/\/[^\n]*\n)*(?:import|export|part(?:\s+of)?)\s[^;]*;[ \t]*(?:\/\/[^\n]*)?\n?/gmu, "")
     .replace(/^\s*\n/u, "")
     .replace(/\n{3,}/gu, "\n\n");
 }

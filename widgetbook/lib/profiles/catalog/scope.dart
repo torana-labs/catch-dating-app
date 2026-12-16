@@ -1,5 +1,10 @@
 import 'dart:async';
 
+import 'package:catch_consumer_app/profile/profile_edit_screen.dart';
+import 'package:catch_consumer_app/profile/profile_screen.dart';
+import 'package:catch_consumer_app/profile/self_profile_screen_state.dart';
+import 'package:catch_consumer_app/profile/self_profile_screen_state_provider.dart';
+import 'package:catch_consumer_app/profile/shared/photo_upload_controller.dart';
 import 'package:catch_consumer_app/public_profile/public_profile_controller.dart';
 import 'package:catch_consumer_app/public_profile/public_profile_screen.dart';
 import 'package:catch_dating_app/contexts/account/data/auth_repository.dart';
@@ -15,11 +20,6 @@ import 'package:catch_dating_app/contexts/profiles/domain/photo_upload_state.dar
 import 'package:catch_dating_app/contexts/profiles/domain/public_profile.dart';
 import 'package:catch_dating_app/contexts/profiles/domain/user_profile.dart';
 import 'package:catch_dating_app/contexts/safety/data/safety_repository.dart';
-import 'package:catch_dating_app/image_uploads/shared/photo_upload_controller.dart';
-import 'package:catch_dating_app/user_profile/presentation/profile_edit_screen.dart';
-import 'package:catch_dating_app/user_profile/presentation/profile_screen.dart';
-import 'package:catch_dating_app/user_profile/presentation/self_profile_screen_state.dart';
-import 'package:catch_dating_app/user_profile/presentation/self_profile_screen_state_provider.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/design_fixtures/profile_surface_fixtures.dart';

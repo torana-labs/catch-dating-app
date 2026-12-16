@@ -4,7 +4,7 @@
       "routes": [
         "onboardingScreen"
       ],
-      "file": "lib/onboarding/presentation/onboarding_screen.dart",
+      "file": "apps/consumer/lib/onboarding/onboarding_screen.dart",
       "symbol": "_OnboardingScreenState",
       "family": "step-flow",
       "expression": "CatchScaffold.stepFlow",
@@ -15,7 +15,7 @@
       "routes": [
         "onboardingScreen"
       ],
-      "file": "lib/onboarding/shared/setup_step_screen.dart",
+      "file": "apps/consumer/lib/onboarding/shared/setup_step_screen.dart",
       "symbol": "SetupStepScreen",
       "family": "step-flow",
       "expression": "CatchScreen",

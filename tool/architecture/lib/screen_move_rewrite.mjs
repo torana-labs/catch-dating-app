@@ -45,6 +45,12 @@ export function isMentionText(file, regenerated = new Set()) {
 }
 
 // Rewrites one Dart file's directives. `file` is its path before the move.
+// The analyzer's directive span starts at a doc comment directly above it;
+// the directive's keyword comes after that comment.
+function keywordOffset(source, offset) {
+  return offset + /^(?:[ \t]*\/\/\/[^\n]*\n)*[ \t]*/u.exec(source.slice(offset))[0].length;
+}
+
 export function rewriteScreenDirectives({file, source, graph, moves, packages, map, barrelExports}) {
   const newFile = moves.get(file) ?? file;
   const after = (target) => moves.get(target) ?? target;
@@ -56,7 +62,7 @@ export function rewriteScreenDirectives({file, source, graph, moves, packages, m
   if (entry == null) return fallback();
   const directives = [...entry.directives].sort((a, b) => b.offset - a.offset);
   if (directives.some((directive) =>
-    !source.startsWith(directive.kind.split(" ")[0], directive.offset))) {
+    !source.startsWith(directive.kind.split(" ")[0], keywordOffset(source, directive.offset)))) {
     // The file changed since the graph was built; rewrite it by its text.
     return fallback();
   }

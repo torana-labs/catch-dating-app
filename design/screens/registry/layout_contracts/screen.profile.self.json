@@ -4,7 +4,7 @@
       "routes": [
         "profileScreen"
       ],
-      "file": "lib/user_profile/presentation/profile_screen.dart",
+      "file": "apps/consumer/lib/profile/profile_screen.dart",
       "symbol": "_ProfileScreenState",
       "family": "root",
       "expression": "CatchScreen",

@@ -35,9 +35,9 @@ action, and other organizers cannot read private cards.
 ## Verified Open Issues
 
 Verified on 2026-06-29 against the profile tab (now
-`lib/user_profile/presentation/widgets/profile_tab_body.dart`),
+`apps/consumer/lib/profile/widgets/profile_tab_body.dart`),
 `lib/contexts/profiles/domain/user_profile.dart`, and
-`test/profile/profile_widgets_test.dart`:
+`apps/consumer/test/profile/profile_widgets_test.dart`:
 
 1. `Phone` is display-only in Profile. The profile patch contract excludes it,
    and initial profile creation must match the Firebase Auth phone claim. A
