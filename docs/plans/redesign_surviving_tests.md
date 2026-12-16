@@ -3092,7 +3092,7 @@ Layout only, deleted with the screen:
 - `journey` DashboardScreen: notification row navigation failures show branded feedback
 - `body` DashboardScreen: notifications screen renders grouped notification rows
 
-**`test/dashboard/event_focus_list_test.dart`** — behaviour · subject `lib/dashboard/presentation/widgets/event_focus_list.dart` · decided by rules
+**`event_focus_list_test.dart`** (retired with the home redraw, #2770) — behaviour · subject `lib/dashboard/presentation/widgets/event_focus_list.dart` · decided by rules
 
 - `parts` renders all windows in expiry order before upcoming, with counts and CTAs
 - `parts` shows a static rounded countdown when animations are disabled
@@ -3105,7 +3105,7 @@ Layout only, deleted with the screen:
 
 Layout only, deleted with the screen:
 
-- `test/dashboard/empty_hero_card_test.dart`: 1 cases · geometry or style properties only · decided by rules and hand
+- `empty_hero_card_test.dart` (retired with the home redraw, #2770): 1 cases · geometry or style properties only · decided by rules and hand
 - `widgetbook/test/dashboard_home_previews_test.dart`: 1 cases · Widgetbook mount check: the use case renders without throwing · decided by rules · adjacent
 
 
