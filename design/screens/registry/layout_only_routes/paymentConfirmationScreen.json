@@ -7,7 +7,7 @@
       "file": "packages/catch_ui/lib/src/patterns/catch_error_scaffold.dart",
       "symbol": "CatchErrorScaffold",
       "family": "standalone",
-      "expression": "CatchScaffold.standalone",
+      "expression": "CatchScreen",
       "bodyGeometry": "intrinsic",
       "topEdge": "body-owned"
     },
@@ -45,5 +45,5 @@
       "topEdge": "safe-area"
     }
   ],
-  "reason": "Payment confirmation is a route coordinator: its localized error terminal is standalone, and its loading, pending checkout and ticket terminals are CatchScreen routes."
+  "reason": "Payment confirmation is a route coordinator: its localized error terminal, loading, pending checkout and ticket terminals are all CatchScreen routes."
 }

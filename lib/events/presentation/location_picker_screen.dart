@@ -156,7 +156,7 @@ class _LocationPickerScreenState extends ConsumerState<LocationPickerScreen> {
             child: SizedBox.shrink(),
           );
 
-    return CatchScaffold.workspace(
+    return CatchScreen.fullBleed(
       body: Stack(
         children: [
           Positioned.fill(child: mapLayer),
@@ -477,22 +477,20 @@ class PlaceSearchSection extends StatelessWidget {
           CatchSurface(
             block: CatchSurfaceBlock.floating,
             padding: CatchSurfacePadding.none,
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxHeight: 260),
-              child: ListView.separated(
-                shrinkWrap: true,
-                padding: EdgeInsets.zero,
-                itemCount: suggestions.length,
-                separatorBuilder: (_, _) =>
-                    const CatchDivider.fieldRow(indent: 0),
-                itemBuilder: (context, index) {
-                  final suggestion = suggestions[index];
-                  return PlaceSuggestionRow(
+            // Place autocomplete returns at most five predictions, so the
+            // list never needs to scroll.
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                for (final (index, suggestion) in suggestions.indexed) ...[
+                  if (index > 0) const CatchDivider.fieldRow(indent: 0),
+                  PlaceSuggestionRow(
                     suggestion: suggestion,
                     onTap: () => onSuggestionSelected(suggestion),
-                  );
-                },
-              ),
+                  ),
+                ],
+              ],
             ),
           ),
         ],

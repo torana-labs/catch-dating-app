@@ -1,4 +1,7 @@
 import 'package:catch_tokens/catch_tokens.dart';
+import 'package:catch_ui/src/components/catch_banner.dart';
+import 'package:catch_ui/src/components/catch_banner_status.dart';
+import 'package:catch_ui/src/components/catch_banner_status_scope.dart';
 import 'package:catch_ui/src/components/catch_dock.dart';
 import 'package:catch_ui/src/components/catch_top_bar.dart';
 import 'package:catch_ui/src/patterns/catch_app_shell.dart';
@@ -114,6 +117,10 @@ class CatchScreenScope extends InheritedWidget {
 /// clear of the device's bottom inset; otherwise [body] fills the frame and
 /// owns its scrolling, and the screen still listens to it.
 ///
+/// App-wide statuses (offline) show as a banner under the top bar, or under
+/// the status bar on a screen without one, and the screen clears them for
+/// what it contains so no nested frame repeats them.
+///
 /// The frame is hosted in the one canonical Material scaffold, so snackbars,
 /// keyboard insets and Material ink behave as on every other screen.
 class CatchScreen extends StatefulWidget {
@@ -124,7 +131,16 @@ class CatchScreen extends StatefulWidget {
     this.dock,
     this.overlay,
     this.bodyScrolls = true,
-  });
+  }) : _fullBleed = false;
+
+  /// A screen drawn edge to edge with no top bar, no dock and no status
+  /// banner: a map, a splash, a welcome. [body] runs under the status bar and
+  /// the home indicator and places its own controls clear of them.
+  const CatchScreen.fullBleed({super.key, required this.body, this.overlay})
+    : topBar = null,
+      dock = null,
+      bodyScrolls = false,
+      _fullBleed = true;
 
   final CatchTopBar? topBar;
   final Widget body;
@@ -133,6 +149,7 @@ class CatchScreen extends StatefulWidget {
   /// Drawn over the body and the top bar: a sheet scrim, a toast, a spotlight.
   final Widget? overlay;
   final bool bodyScrolls;
+  final bool _fullBleed;
 
   @override
   State<CatchScreen> createState() => _CatchScreenState();
@@ -171,6 +188,19 @@ class _CatchScreenState extends State<CatchScreen> {
             child: widget.body,
           )
         : widget.body;
+    final fullBleed = widget._fullBleed;
+    // The banner keeps its own slot, so a status coming or going never
+    // changes the ancestry of the body and its focused fields.
+    final statuses = fullBleed
+        ? const <CatchBannerStatus>[]
+        : CatchBannerStatusScope.of(context);
+    final Widget banner = statuses.isEmpty
+        ? const SizedBox.shrink()
+        : CatchBanner.statuses(statuses: statuses);
+    final listened = NotificationListener<Notification>(
+      onNotification: _handleScroll,
+      child: CatchBannerStatusScope(statuses: const [], child: body),
+    );
     final frame = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -179,17 +209,31 @@ class _CatchScreenState extends State<CatchScreen> {
           child: Stack(
             children: [
               Positioned.fill(
-                child: SafeArea(
-                  top: topBar == null,
-                  bottom: false,
-                  child: NotificationListener<Notification>(
-                    onNotification: _handleScroll,
-                    child: body,
-                  ),
-                ),
+                child: fullBleed
+                    ? listened
+                    : SafeArea(
+                        top: topBar == null,
+                        bottom: false,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            if (!overHero) banner,
+                            Expanded(child: listened),
+                          ],
+                        ),
+                      ),
               ),
               if (topBar != null && overHero)
-                Positioned(top: 0, left: 0, right: 0, child: topBar),
+                Positioned(
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [topBar, banner],
+                  ),
+                ),
             ],
           ),
         ),

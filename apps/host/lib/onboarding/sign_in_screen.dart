@@ -195,7 +195,6 @@ class _HostSignInScreenState extends ConsumerState<HostSignInScreen>
       }
     });
     final l10n = context.l10n;
-    final t = CatchTokens.of(context);
     final data = ref.watch(authControllerProvider);
     final send = ref.watch(AuthController.sendOtpMutation);
     final verify = ref.watch(AuthController.verifyOtpMutation);
@@ -212,10 +211,9 @@ class _HostSignInScreenState extends ConsumerState<HostSignInScreen>
         ? _message((send as MutationError).error)
         : null;
     return CatchRoot(
-      child: CatchScaffold.standalone(
+      child: CatchScreen(
         key: const ValueKey<String>('host-sign-in'),
-        backgroundColor: t.ground,
-        resizeToAvoidBottomInset: true,
+        bodyScrolls: false,
         body: HostSignInBody(
           entrance: _entrance,
           countryCode: data.countryCode,

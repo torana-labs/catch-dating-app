@@ -21963,12 +21963,13 @@
         "CatchRootScreenScaffold",
         "CatchRouteScaffold"
       ],
-      "summary": "One screen's frame, inside a CatchAppShell or alone: the top bar, the body, the dock and an overlay. It owns the scrolled state the top bar reads, keeps the dock below the body and clear of a floating bottom bar, and places a subject top bar over the hero.",
+      "summary": "One screen's frame, inside a CatchAppShell or alone: the top bar, the body, the dock and an overlay. It owns the scrolled state the top bar reads, keeps the dock below the body and clear of a floating bottom bar, and places a subject top bar over the hero. App-wide statuses (offline) show as a banner under the top bar. fullBleed draws a map, splash or welcome edge to edge with no top bar, dock or banner.",
       "dart": {
         "symbol": "CatchScreen",
         "file": "packages/catch_ui/lib/src/patterns/catch_screen.dart",
         "constructors": [
-          "CatchScreen"
+          "CatchScreen",
+          "CatchScreen.fullBleed"
         ]
       },
       "design": {

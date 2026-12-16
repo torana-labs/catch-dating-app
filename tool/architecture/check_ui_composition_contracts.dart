@@ -82,6 +82,9 @@ const _systemScreenExpression = 'CatchScreen';
 /// each view's body. A view switch changes the view, never the page.
 const _viewScreenExpression = 'CatchViewScreen';
 
+/// The system frame drawn edge to edge: maps, the splash and the welcome.
+const _fullBleedScreenExpression = 'CatchScreen.fullBleed';
+
 const catchRootScreenPageScrollExpressions = <String>{
   'CatchRootScreenPageScrollView.standard',
   'CatchRootScreenPageScrollView.sections',
@@ -167,12 +170,16 @@ const _familyExpressions = <String, Set<String>>{
   },
   'pushed-route': <String>{'CatchRouteScaffold', _systemScreenExpression},
   'media-hero': <String>{'CatchScaffold.workspace'},
-  'immersive': <String>{'CatchScaffold.workspace'},
+  'immersive': <String>{'CatchScaffold.workspace', _fullBleedScreenExpression},
   'adaptive-workspace': <String>{
     'CatchScaffold.workspace',
     ..._rootScrollExpressions,
   },
-  'standalone': <String>{'CatchScaffold.standalone', _systemScreenExpression},
+  'standalone': <String>{
+    'CatchScaffold.standalone',
+    _systemScreenExpression,
+    _fullBleedScreenExpression,
+  },
   // Redrawn step flows draw the system CatchScreen frame with a step top bar.
   'step-flow': <String>{'CatchScaffold.stepFlow', _systemScreenExpression},
 };
