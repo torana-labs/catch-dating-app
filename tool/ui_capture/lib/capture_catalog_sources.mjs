@@ -20,7 +20,7 @@ export const captureCatalogs = [
     index: "apps/host/test/ui_captures/host_capture_catalog.dart",
     entriesDir: "apps/host/test/ui_captures/entries",
     runner: "apps/host/test/ui_captures/host_capture_runner_test.dart",
-    testConfig: "test/ui_captures/flutter_test_config.dart",
+    testConfig: "apps/host/test/ui_captures/flutter_test_config.dart",
   },
 ];
 export const captureCatalogIndexes = captureCatalogs.map(catalog => catalog.index);

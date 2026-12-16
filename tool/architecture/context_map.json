@@ -32,7 +32,6 @@
   "legacy": [
     {"path": "test/hosts/events/rehearsal_late_join_test.dart", "layer": "app", "moveTo": "apps/host/test/hosts/events/rehearsal_late_join_test.dart", "group": "host-tests-rehearsal"},
     {"path": "test/hosts/events/rehearsal_practice_test.dart", "layer": "app", "moveTo": "apps/host/test/hosts/events/rehearsal_practice_test.dart", "group": "host-tests-rehearsal"},
-    {"path": "test/hosts/", "layer": "app", "moveTo": "apps/host/test/hosts/", "group": "host-tests"},
     {"path": "lib/dashboard/", "layer": "app"},
 
     {"path": "lib/event_success/event_success_companion_launcher.dart", "layer": "app"},

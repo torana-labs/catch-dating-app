@@ -14,7 +14,6 @@ import 'package:catch_dating_app/contexts/events/domain/event_photo_recovery.dar
 import 'package:catch_dating_app/contexts/events/domain/event_policy.dart';
 import 'package:catch_dating_app/contexts/formats/domain/event_success_defaults.dart';
 import 'package:catch_dating_app/contexts/profiles/data/image_upload_repository.dart';
-import 'package:catch_dating_app/hosts/create/create_event_photo_recovery_controller.dart';
 import 'package:catch_dating_app/hosts/presentation/event_management/create/create_event_controller.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_kernel/country_markets.dart';
