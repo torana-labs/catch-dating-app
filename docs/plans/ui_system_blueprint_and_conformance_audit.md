@@ -2105,7 +2105,7 @@ Deviations and remaining 7b work:
   stay concepts with a decision note so they can keep their registered members.
 - The `CatchAsyncState` family is the last stray prefix (three ratchet entries).
   Moving it into `lib/platform/riverpod_ui` touches
-  `lib/hosts/today/presentation/host_today_view_model.dart`, which another
+  `apps/host/lib/today/presentation/host_today_view_model.dart`, which another
   active task holds; move it after that task lands.
 - The splash screen's Widgetbook catalog id still reads
   `core.widgets.catch_startup_loading_screen` because `lib/l10n/app_en.arb`
@@ -2244,7 +2244,7 @@ cases.
 
 Deferred: `CatchAsyncState`, `CatchAsyncPhase` and `CatchAsyncStatus` (app
 symbols under the reserved `Catch` prefix) wait on the task holding
-`lib/hosts/today/presentation/host_today_view_model.dart`;
+`apps/host/lib/today/presentation/host_today_view_model.dart`;
 `DashboardFullSliverBody`'s file rename and the
 `EventCheckInQrScanner` rename both touch
 `test/dashboard/dashboard_screen_test.dart`, which another active task holds;

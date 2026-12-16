@@ -1,7 +1,7 @@
 {
   "owners": [
     {
-      "file": "lib/hosts/live/formats/formats_pods_screen.dart",
+      "file": "apps/host/lib/live/formats/formats_pods_screen.dart",
       "symbol": "_HostFormatsPodsScreenState",
       "family": "pushed-route",
       "expression": "CatchScreen",

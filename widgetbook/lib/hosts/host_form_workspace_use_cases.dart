@@ -4,7 +4,7 @@ import 'package:catch_dating_app/contexts/forms/domain/forms/host_form_definitio
 import 'package:catch_dating_app/contexts/forms/domain/forms/host_form_editor.dart';
 import 'package:catch_dating_app/contexts/forms/domain/forms/host_form_response.dart';
 import 'package:catch_dating_app/contexts/forms/domain/forms/host_form_summary.dart';
-import 'package:catch_dating_app/hosts/forms/host_forms_controller.dart';
+import 'package:catch_host_app/forms/host_forms_controller.dart';
 
 final hostFormPreviewState = HostFormEditorState(
   editor: HostFormEditor(

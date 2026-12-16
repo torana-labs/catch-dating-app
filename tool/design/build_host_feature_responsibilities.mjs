@@ -163,7 +163,7 @@ const appDestinations = new Map([["audience", "people/audience"], ["inbox", "peo
  * codemod moves the destination, then its folder in the host app package.
  */
 export function hostFeatureTargetRoots(id) {
-  return [`lib/hosts/${id}`, `apps/host/lib/${appDestinations.get(id) ?? id}`];
+  return [`apps/host/lib/${id}`, `apps/host/lib/${appDestinations.get(id) ?? id}`];
 }
 
 export function validateAndResolveHostFeatureResponsibilities({

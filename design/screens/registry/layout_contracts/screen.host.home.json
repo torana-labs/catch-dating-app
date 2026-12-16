@@ -4,7 +4,7 @@
       "routes": [
         "hostTodayScreen"
       ],
-      "file": "lib/hosts/today/host_today_screen.dart",
+      "file": "apps/host/lib/today/host_today_screen.dart",
       "symbol": "_HostTodayScreenState",
       "family": "root",
       "expression": "CatchScreen",
@@ -15,7 +15,7 @@
       "routes": [
         "hostEventsScreen"
       ],
-      "file": "lib/hosts/events/events_screen.dart",
+      "file": "apps/host/lib/events/events_screen.dart",
       "symbol": "_HostEventsTabScreenState",
       "family": "root",
       "expression": "CatchScreen",

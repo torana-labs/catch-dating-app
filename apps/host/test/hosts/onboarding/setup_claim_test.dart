@@ -1,9 +1,9 @@
 import 'package:catch_dating_app/contexts/organizers/data/organizer_claims_repository.dart';
 import 'package:catch_dating_app/contexts/organizers/domain/claimable_organizer.dart';
-import 'package:catch_dating_app/hosts/onboarding/onboarding_controller.dart';
-import 'package:catch_dating_app/hosts/onboarding/setup_claim_body.dart';
-import 'package:catch_dating_app/hosts/onboarding/setup_screen.dart';
-import 'package:catch_dating_app/hosts/onboarding/setup_state.dart';
+import 'package:catch_host_app/onboarding/onboarding_controller.dart';
+import 'package:catch_host_app/onboarding/setup_claim_body.dart';
+import 'package:catch_host_app/onboarding/setup_screen.dart';
+import 'package:catch_host_app/onboarding/setup_state.dart';
 import 'package:catch_kernel/brand.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/cache/app_clock.dart';

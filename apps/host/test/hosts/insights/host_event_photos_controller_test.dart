@@ -5,8 +5,8 @@ import 'package:catch_dating_app/contexts/events/data/event_host_photos_reposito
 import 'package:catch_dating_app/contexts/events/domain/event_host_photos.dart';
 import 'package:catch_dating_app/contexts/profiles/data/image_upload_repository.dart';
 import 'package:catch_dating_app/contexts/profiles/domain/image_upload_job.dart';
-import 'package:catch_dating_app/hosts/insights/host_event_photos_controller.dart';
-import 'package:catch_dating_app/hosts/insights/host_event_photos_state.dart';
+import 'package:catch_host_app/insights/host_event_photos_controller.dart';
+import 'package:catch_host_app/insights/host_event_photos_state.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

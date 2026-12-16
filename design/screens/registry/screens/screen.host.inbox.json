@@ -39,18 +39,18 @@
     }
   ],
   "source": {
-    "file": "lib/hosts/people/messages_screen.dart",
+    "file": "apps/host/lib/people/messages_screen.dart",
     "symbol": "HostMessagesScreen"
   },
   "stateController": {
     "primary": "hostPeopleOrganizerProvider + hostMessagesControllerProvider + composeHostInboxPeople + resolveHostInboxScope + hostSendsControllerProvider + hostComposeControllerProvider + HostComposeCommands",
     "files": [
       {
-        "file": "lib/hosts/people/messages_screen.dart",
+        "file": "apps/host/lib/people/messages_screen.dart",
         "symbol": "HostMessagesScreen"
       },
       {
-        "file": "lib/hosts/organizer/messaging_screen.dart",
+        "file": "apps/host/lib/organizer/messaging_screen.dart",
         "symbol": "OrganizerMessagingScreen"
       },
       {
@@ -58,31 +58,31 @@
         "symbol": "hostMessagingSetup"
       },
       {
-        "file": "lib/hosts/people/messages_controller.dart",
+        "file": "apps/host/lib/people/messages_controller.dart",
         "symbol": "hostMessagesController"
       },
       {
-        "file": "lib/hosts/people/conversation/conversation_people.dart",
+        "file": "apps/host/lib/people/conversation/conversation_people.dart",
         "symbol": "composeHostInboxPeople"
       },
       {
-        "file": "lib/hosts/people/conversation/conversation_people.dart",
+        "file": "apps/host/lib/people/conversation/conversation_people.dart",
         "symbol": "resolveHostInboxScope"
       },
       {
-        "file": "lib/hosts/people/sends/sends_screen.dart",
+        "file": "apps/host/lib/people/sends/sends_screen.dart",
         "symbol": "HostSendsScreen"
       },
       {
-        "file": "lib/hosts/people/sends/sends_controller.dart",
+        "file": "apps/host/lib/people/sends/sends_controller.dart",
         "symbol": "hostSendsController"
       },
       {
-        "file": "lib/hosts/people/compose_screen.dart",
+        "file": "apps/host/lib/people/compose_screen.dart",
         "symbol": "HostComposeScreen"
       },
       {
-        "file": "lib/hosts/people/compose_controller.dart",
+        "file": "apps/host/lib/people/compose_controller.dart",
         "symbol": "hostComposeController"
       },
       {
@@ -92,15 +92,15 @@
     ],
     "mutationOwners": [
       {
-        "file": "lib/hosts/people/compose_controller.dart",
+        "file": "apps/host/lib/people/compose_controller.dart",
         "symbol": "HostComposeCommands"
       },
       {
-        "file": "lib/hosts/people/host_audience_controller.dart",
+        "file": "apps/host/lib/people/host_audience_controller.dart",
         "symbol": "HostAudienceController"
       },
       {
-        "file": "lib/hosts/people/sends/host_organizer_post_controller.dart",
+        "file": "apps/host/lib/people/sends/host_organizer_post_controller.dart",
         "symbol": "HostOrganizerPostController"
       }
     ],
@@ -485,7 +485,7 @@
         "layer": "screen-adapter",
         "claudeComponents": [],
         "flutter": {
-          "file": "lib/hosts/people/messages_screen.dart",
+          "file": "apps/host/lib/people/messages_screen.dart",
           "symbol": "HostMessagesScreen"
         },
         "currentOwner": "HostMessagesScreen",
@@ -504,7 +504,7 @@
         "layer": "section",
         "claudeComponents": [],
         "flutter": {
-          "file": "lib/hosts/people/messages_body.dart",
+          "file": "apps/host/lib/people/messages_body.dart",
           "symbol": "HostMessagesBody"
         },
         "currentOwner": "HostMessagesBody",
@@ -547,7 +547,7 @@
         "layer": "screen-adapter",
         "claudeComponents": [],
         "flutter": {
-          "file": "lib/hosts/people/compose_screen.dart",
+          "file": "apps/host/lib/people/compose_screen.dart",
           "symbol": "HostComposeScreen"
         },
         "currentOwner": "HostComposeScreen + HostComposeCommands",
@@ -565,7 +565,7 @@
         "layer": "screen-adapter",
         "claudeComponents": [],
         "flutter": {
-          "file": "lib/hosts/people/sends/sends_screen.dart",
+          "file": "apps/host/lib/people/sends/sends_screen.dart",
           "symbol": "HostSendsScreen"
         },
         "currentOwner": "HostSendsScreen",
@@ -590,7 +590,7 @@
         "layer": "section",
         "claudeComponents": [],
         "flutter": {
-          "file": "lib/hosts/organizer/messaging_screen.dart",
+          "file": "apps/host/lib/organizer/messaging_screen.dart",
           "symbol": "OrganizerMessagingScreen"
         },
         "currentOwner": "OrganizerMessagingScreen",
@@ -608,7 +608,7 @@
         "layer": "screen-adapter",
         "claudeComponents": [],
         "flutter": {
-          "file": "lib/hosts/people/sends/campaign_screen.dart",
+          "file": "apps/host/lib/people/sends/campaign_screen.dart",
           "symbol": "HostCampaignScreen"
         },
         "currentOwner": "HostCampaignScreen",

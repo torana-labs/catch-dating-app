@@ -1,7 +1,7 @@
 {
   "owners": [
     {
-      "file": "lib/hosts/live/formats/formats_mix_screen.dart",
+      "file": "apps/host/lib/live/formats/formats_mix_screen.dart",
       "symbol": "_HostFormatsMixScreenState",
       "family": "pushed-route",
       "expression": "CatchScreen",

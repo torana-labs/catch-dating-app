@@ -6,7 +6,7 @@ import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 const _hostRoots = [
-  'lib/hosts/',
+  'apps/host/lib/',
   'lib/event_success/',
   'lib/event_rehearsal/',
   'apps/host/lib/programmes/programs/',
@@ -174,13 +174,13 @@ void main() {
       'final a = CatchSheet.standard(footer: Column(children: [CatchButton(label: save, onPressed: save)]), child: child);',
     ]) {
       expect(
-        _violations('lib/hosts/example.dart', source),
+        _violations('apps/host/lib/example.dart', source),
         isNotEmpty,
         reason: source,
       );
     }
     expect(
-      _violations('lib/hosts/example.dart', '''
+      _violations('apps/host/lib/example.dart', '''
       // showModalBottomSheet is forbidden; mentioning it is not a call.
       void f() { showCatchBottomSheet(context: c, builder: b); }
       final a = CatchSheet.standard(child: child);
@@ -202,7 +202,7 @@ void main() {
       "final a = CatchSheet.filter(child: CatchSection.fieldRows(title: 'Attendance', titleColor: Colors.white, child: chips));",
     ]) {
       expect(
-        _violations('lib/hosts/example.dart', source),
+        _violations('apps/host/lib/example.dart', source),
         isNotEmpty,
         reason: source,
       );

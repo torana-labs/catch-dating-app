@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/hosts/live/live_tools_screen.dart';
+import 'package:catch_host_app/live/live_tools_screen.dart';
 import 'package:catch_test_support/design_fixtures/host_operations_fixtures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

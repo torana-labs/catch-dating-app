@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/hosts/events/access/door_poster_sheet.dart';
+import 'package:catch_host_app/events/access/door_poster_sheet.dart';
 import 'package:catch_platform/device/external_share.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';

@@ -1,7 +1,7 @@
 {
   "owners": [
     {
-      "file": "lib/hosts/forms/response_screen.dart",
+      "file": "apps/host/lib/forms/response_screen.dart",
       "symbol": "_HostResponseScreenState",
       "family": "pushed-route",
       "expression": "CatchScreen",

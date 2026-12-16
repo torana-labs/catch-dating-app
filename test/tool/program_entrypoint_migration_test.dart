@@ -23,7 +23,7 @@ void main() {
         'lib',
         'widgetbook/lib',
         'apps/host/test/programs',
-        'test/hosts',
+        'apps/host/test',
       ]) {
         for (final file in Directory(
           root,

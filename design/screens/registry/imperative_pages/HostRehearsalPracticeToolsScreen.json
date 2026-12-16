@@ -1,7 +1,7 @@
 {
   "owners": [
     {
-      "file": "lib/hosts/events/rehearsal_practice_tools_screen.dart",
+      "file": "apps/host/lib/events/rehearsal_practice_tools_screen.dart",
       "symbol": "HostRehearsalPracticeToolsScreen",
       "family": "pushed-route",
       "expression": "CatchScreen",

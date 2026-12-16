@@ -1,9 +1,9 @@
 import 'package:catch_dating_app/contexts/account/data/auth_repository.dart';
 import 'package:catch_dating_app/contexts/events/data/manager_event_setup_defaults_repository.dart';
 import 'package:catch_dating_app/contexts/forms/data/event_offer_configuration_reads.dart';
-import 'package:catch_dating_app/hosts/forms/event_offer_preferences_controller.dart';
-import 'package:catch_dating_app/hosts/forms/host_event_offer_controller.dart';
-import 'package:catch_dating_app/hosts/forms/offer_settings_editor.dart';
+import 'package:catch_host_app/forms/event_offer_preferences_controller.dart';
+import 'package:catch_host_app/forms/host_event_offer_controller.dart';
+import 'package:catch_host_app/forms/offer_settings_editor.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 

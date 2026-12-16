@@ -1245,7 +1245,7 @@ not duplicate their state or action algorithms.
 
 The generator resolves referenced action-owner paths and symbols, verifies
 owned and handoff routes, checks data-contract and focused-test paths, and
-writes one `README.md` under each target `lib/hosts/<destination>/` root. The
+writes one `README.md` under each target `apps/host/lib/<destination>/` root. The
 generated docs state whether the vertical slice is live or whether current code
 still resides in named legacy roots. This makes migration state visible without
 letting five handwritten summaries drift.

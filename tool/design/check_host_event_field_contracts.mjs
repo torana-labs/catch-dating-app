@@ -10,7 +10,7 @@ const activityChoicePattern =
 const accordionPattern = /\bCatchAccordionController\s*\(/gu;
 const eventDisclosurePaths = [
   "apps/host/lib/presentation/event_management/",
-  "lib/hosts/create/",
+  "apps/host/lib/create/",
 ];
 
 const isCliEntrypoint =
@@ -23,7 +23,7 @@ export function scanHostEventFieldContracts({root = repoRoot} = {}) {
   const findings = [];
   let filesScanned = 0;
   // Host code lives in both places until the move into apps/host finishes.
-  for (const hostFolder of ["lib/hosts", "apps/host/lib"]) {
+  for (const hostFolder of ["apps/host/lib", "apps/host/lib"]) {
     const hostRoot = path.join(root, hostFolder);
     if (!fs.existsSync(hostRoot)) continue;
     for (const relativePath of collectDartFiles(hostRoot, root)) {

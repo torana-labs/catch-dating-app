@@ -12,14 +12,14 @@ const isCli = process.argv[1] && path.resolve(process.argv[1]) === toolPath;
 // consumers; People reads intent plans, so no presentation file selects one.
 const customerRouteConsumers = new Set();
 const savedAudienceMutationOwners = new Set([
-  "lib/hosts/people/host_audience_controller.dart",
+  "apps/host/lib/people/host_audience_controller.dart",
   // People's saved group screen is the redesigned Customers saved-audience
   // editor: it renames and deletes the group it shows.
-  "lib/hosts/people/saved_group_controller.dart",
+  "apps/host/lib/people/saved_group_controller.dart",
 ]);
 const manualQueueOwners = new Set([
-  "lib/hosts/people/sends/sends_screen.dart",
-  "lib/hosts/people/sends/sends_sheets_body.dart",
+  "apps/host/lib/people/sends/sends_screen.dart",
+  "apps/host/lib/people/sends/sends_sheets_body.dart",
 ]);
 // Contact consent (issue #2460) is read through
 // functions/src/shared/contactPermissions.ts and written only by
@@ -66,8 +66,8 @@ if (isCli) runCli();
 
 export function scanHostCrmBoundaries({root = fromRepo()} = {}) {
   const findings = [];
-  // The redesigned People, Messages and Sends screens live in lib/hosts/people.
-  const presentationFiles = ["apps/host/lib/presentation", "lib/hosts/people"]
+  // The redesigned People, Messages and Sends screens live in apps/host/lib/people.
+  const presentationFiles = ["apps/host/lib/presentation", "apps/host/lib/people"]
     .flatMap((dir) => collectFiles(path.join(root, dir), ".dart"));
   const backendFiles = collectFiles(
     path.join(root, "functions/src"),
@@ -408,7 +408,7 @@ function scanApplicationRouteOwnership(root) {
 
 function scanAudienceWorkspacePresentation(root) {
   const audienceViewPath =
-    "lib/hosts/people/host_audience_view.dart";
+    "apps/host/lib/people/host_audience_view.dart";
   const routeContractPath = "packages/platform/lib/routing/route_contract.dart";
   const paths = [audienceViewPath, routeContractPath];
   const missing = paths.filter((item) => !fs.existsSync(path.join(root, item)));
