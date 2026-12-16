@@ -85,7 +85,6 @@
 
     {"path": "apps/host/lib/today/host_today_controller.dart", "from": "lib/hosts/today/host_today_controller.dart"},
 
-    {"path": "apps/host/lib/today/host_today_requests_sheet.dart", "from": "lib/hosts/today/host_today_requests_sheet.dart"},
 
     {"path": "lib/pages/chat/widgets/event_profile_identity_section.dart", "from": "lib/chats/presentation/widgets/event_profile_identity_section.dart"},
 

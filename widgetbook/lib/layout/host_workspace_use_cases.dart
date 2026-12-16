@@ -190,13 +190,13 @@ Widget hostWorkspaceIndexScreen(BuildContext context) =>
 
 @widgetbook.UseCase(
   name: 'Retained record and lifted preview',
-  type: HostWorkspaceRouteFrame,
+  type: HostWorkspaceRouteLayout,
   path: '[Host]/Layout',
 )
 Widget hostWorkspaceRouteFrame(BuildContext context) =>
     WidgetbookViewportFrame.device(
       size: const Size(1400, 800),
-      child: HostWorkspaceRouteFrame(
+      child: HostWorkspaceRouteLayout(
         index: const HostNavigationWorkspace(
           spec: HostTaskWorkspace(
             content: CatchWorkspacePaneScaffold(
@@ -205,7 +205,7 @@ Widget hostWorkspaceRouteFrame(BuildContext context) =>
             ),
           ),
         ),
-        navigator: HostWorkspaceRouteContent(
+        navigator: HostWorkspaceRouteBody(
           id: 'editor',
           builder: (context) => const HostNavigationWorkspace(
             spec: HostEditorWorkspace(
@@ -228,7 +228,7 @@ Widget hostWorkspaceRouteFrame(BuildContext context) =>
 
 @widgetbook.UseCase(
   name: 'Selected record content',
-  type: HostWorkspaceRouteContent,
+  type: HostWorkspaceRouteBody,
   path: '[Host]/Layout',
 )
 Widget hostWorkspaceRouteContent(BuildContext context) =>
@@ -252,7 +252,7 @@ Widget hostWorkspaceRecordScope(BuildContext context) =>
 
 @widgetbook.UseCase(
   name: 'Editor contributes outer preview',
-  type: HostWorkspaceEditorPane,
+  type: HostWorkspaceEditorLayout,
   path: '[Host]/Layout',
 )
 Widget hostWorkspaceEditorPane(BuildContext context) =>

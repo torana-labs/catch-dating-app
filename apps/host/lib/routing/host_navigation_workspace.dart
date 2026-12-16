@@ -117,7 +117,7 @@ class HostNavigationWorkspace extends StatelessWidget {
         panes: [
           CatchWorkspacePane(
             id: record.id,
-            child: HostWorkspaceEditorPane(
+            child: HostWorkspaceEditorLayout(
               id: record.id,
               spec: editor,
               attachments: content.attachments,
@@ -177,8 +177,8 @@ class HostWorkspaceRouteScope extends InheritedWidget {
 /// One key per route record, shared by its Navigator page and visible ancestor.
 /// A pushed parent relinquishes its content; the ancestor pane adopts that same
 /// element in the same frame. Back returns it to the original Navigator page.
-class HostWorkspaceRouteContent extends StatelessWidget {
-  const HostWorkspaceRouteContent({
+class HostWorkspaceRouteBody extends StatelessWidget {
+  const HostWorkspaceRouteBody({
     super.key,
     required this.id,
     required this.builder,
@@ -204,8 +204,8 @@ class HostWorkspaceRouteContent extends StatelessWidget {
 }
 
 /// Router frame retaining a single content element for each logical record.
-class HostWorkspaceRouteFrame extends StatefulWidget {
-  const HostWorkspaceRouteFrame({
+class HostWorkspaceRouteLayout extends StatefulWidget {
+  const HostWorkspaceRouteLayout({
     super.key,
     required this.index,
     required this.navigator,
@@ -222,11 +222,11 @@ class HostWorkspaceRouteFrame extends StatefulWidget {
   final VoidCallback onBack;
 
   @override
-  State<HostWorkspaceRouteFrame> createState() =>
-      _HostWorkspaceRouteFrameState();
+  State<HostWorkspaceRouteLayout> createState() =>
+      _HostWorkspaceRouteLayoutState();
 }
 
-class _HostWorkspaceRouteFrameState extends State<HostWorkspaceRouteFrame> {
+class _HostWorkspaceRouteLayoutState extends State<HostWorkspaceRouteLayout> {
   final _keys = <String, GlobalKey>{};
   final _attachments = <String, ValueNotifier<Widget?>>{};
 
@@ -328,8 +328,8 @@ class HostWorkspaceRecordScope extends InheritedWidget {
 
 /// A routed editor contributes its preview to the enclosing strip. It never
 /// starts a second horizontal viewport inside an existing navigation pane.
-class HostWorkspaceEditorPane extends StatefulWidget {
-  const HostWorkspaceEditorPane({
+class HostWorkspaceEditorLayout extends StatefulWidget {
+  const HostWorkspaceEditorLayout({
     super.key,
     required this.id,
     required this.spec,
@@ -341,11 +341,11 @@ class HostWorkspaceEditorPane extends StatefulWidget {
   final Map<String, ValueNotifier<Widget?>> attachments;
   final VoidCallback onChanged;
   @override
-  State<HostWorkspaceEditorPane> createState() =>
-      _HostWorkspaceEditorPaneState();
+  State<HostWorkspaceEditorLayout> createState() =>
+      _HostWorkspaceEditorLayoutState();
 }
 
-class _HostWorkspaceEditorPaneState extends State<HostWorkspaceEditorPane> {
+class _HostWorkspaceEditorLayoutState extends State<HostWorkspaceEditorLayout> {
   @override
   void initState() {
     super.initState();
@@ -353,7 +353,7 @@ class _HostWorkspaceEditorPaneState extends State<HostWorkspaceEditorPane> {
   }
 
   @override
-  void didUpdateWidget(HostWorkspaceEditorPane oldWidget) {
+  void didUpdateWidget(HostWorkspaceEditorLayout oldWidget) {
     super.didUpdateWidget(oldWidget);
     _publish();
   }

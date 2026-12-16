@@ -97,25 +97,35 @@ class HostTodayRequestsSheet extends ConsumerWidget {
         ].any((state) => state.isPending))
           key,
     };
+    // Runs [command]; a failure shows through the mutation error notice.
+    void run(
+      Mutation<void> mutation,
+      Future<void> Function(HostEventBookingController) command,
+    ) => unawaited(
+      mutation
+          .run(
+            ref,
+            (tx) =>
+                command(tx.get(hostEventBookingControllerProvider.notifier)),
+          )
+          .then<void>((_) {}, onError: (Object _) {}),
+    );
     return HostTodayRequestsBody(
       requests: requests,
       now: ref.watch(appClockProvider).now(),
       initialFocus: focus,
       pending: pending,
-      onLetIn: (row) => _run(
-        ref,
+      onLetIn: (row) => run(
         _mutationsOf(row)[0],
         (booking) =>
             booking.approveJoinRequest(eventId: row.eventId, userId: row.uid),
       ),
-      onDecline: (row) => _run(
-        ref,
+      onDecline: (row) => run(
         _mutationsOf(row)[1],
         (booking) =>
             booking.declineJoinRequest(eventId: row.eventId, userId: row.uid),
       ),
-      onOffer: (row) => _run(
-        ref,
+      onOffer: (row) => run(
         _mutationsOf(row)[2],
         (booking) => booking.createWaitlistOffers(
           eventId: row.eventId,
@@ -147,20 +157,6 @@ class HostTodayRequestsSheet extends ConsumerWidget {
       ),
     ),
   ];
-
-  /// Runs [command]; a failure shows through the mutation error notice.
-  static void _run(
-    WidgetRef ref,
-    Mutation<void> mutation,
-    Future<void> Function(HostEventBookingController) command,
-  ) => unawaited(
-    mutation
-        .run(
-          ref,
-          (tx) => command(tx.get(hostEventBookingControllerProvider.notifier)),
-        )
-        .then<void>((_) {}, onError: (Object _) {}),
-  );
 }
 
 enum _HostTodayRequestsFilter { all, asked, waitlist }
