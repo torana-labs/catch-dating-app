@@ -56,23 +56,3 @@ Widget organizerDetailBodyComposition(BuildContext context) {
     ],
   );
 }
-
-@widgetbook.UseCase(
-  name: 'Shared sliver composition',
-  type: OrganizerDetailSliverBody,
-  path: '[Club Detail]/Sections',
-)
-Widget organizerDetailSliverBodyComposition(BuildContext context) {
-  return const WidgetbookScrollCatalogFrame(
-    title: 'OrganizerDetailSliverBody',
-    catalogId: 'screen.club.detail.sections.sliver_body',
-    children: [
-      WidgetbookPageStateCard(
-        label: 'owner read-only preview / interactions disabled',
-        child: WidgetbookOrganizerDeviceFrame(
-          child: WidgetbookOrganizerSliverBodyPreview(),
-        ),
-      ),
-    ],
-  );
-}

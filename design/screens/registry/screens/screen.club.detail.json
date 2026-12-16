@@ -270,7 +270,7 @@
       "id": "host_public_view",
       "kind": "permission",
       "status": "captured",
-      "source": "Host app role or ownership leaves followState null, so the page shows no Follow; the Host read-only preview reuses OrganizerDetailSliverBody.",
+      "source": "Host app role or ownership leaves followState null, so the page shows no Follow.",
       "captureIds": [
         "club_detail_host_public"
       ],
