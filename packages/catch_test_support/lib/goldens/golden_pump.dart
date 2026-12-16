@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 const _catchGoldenRootKey = ValueKey<String>('catch-golden-root');
 const _maximumGoldenPageHeight = 3000.0;
+const _maximumGoldenPages = 20;
 
 /// Decode a fixture before pumping. Asset image cache keys include the bundle,
 /// so preload through the same bundle used by both themed frames.
@@ -97,26 +98,34 @@ Future<void> matchCatchGolden(
           }
           tester.view.physicalSize = Size(size.width, _maximumGoldenPageHeight);
           await pumpFeatureUi(tester);
-          final scrollable = scrollables.first;
-          final position = tester.state<ScrollableState>(scrollable).position;
-          final contentHeight = _scrollableContentBottom(tester, scrollable);
-          final pageCount = (contentHeight / _maximumGoldenPageHeight).ceil();
+          final position = tester
+              .state<ScrollableState>(scrollables.first)
+              .position;
           position.jumpTo(0);
           await tester.pump();
           final mode = brightness == Brightness.light ? 'light' : 'dark';
-          for (var page = 0; page < pageCount; page += 1) {
+          // A lazy list estimates its extent from the children it has built,
+          // so the page count is unknown up front: page until the scroll
+          // position reaches an end that stops growing.
+          for (var page = 0; ; page += 1) {
             if (page > 0) {
-              position.jumpTo(
-                (page * _maximumGoldenPageHeight)
-                    .clamp(0, position.maxScrollExtent)
-                    .toDouble(),
+              await _settleScrollTo(
+                tester,
+                position,
+                page * _maximumGoldenPageHeight,
               );
-              await tester.pump();
             }
             await expectLater(
               find.byKey(_catchGoldenRootKey),
               matchesGoldenFile('baseline/$name.page-${page + 1}.$mode.png'),
             );
+            if (page >= _maximumGoldenPages - 1) {
+              throw StateError(
+                'Golden $name passed $_maximumGoldenPages pages; '
+                'split its catalog matrix.',
+              );
+            }
+            if (position.pixels >= position.maxScrollExtent) break;
           }
           continue;
         }
@@ -131,6 +140,22 @@ Future<void> matchCatchGolden(
       find.byKey(_catchGoldenRootKey),
       matchesGoldenFile('baseline/$name.$mode.png'),
     );
+  }
+}
+
+/// Jumps toward [target], clamped to the extent, until the extent stops
+/// changing: each jump builds more of a lazy list, which corrects the
+/// estimate the clamp used.
+Future<void> _settleScrollTo(
+  WidgetTester tester,
+  ScrollPosition position,
+  double target,
+) async {
+  for (var pass = 0; pass < 8; pass += 1) {
+    final extent = position.maxScrollExtent;
+    position.jumpTo(target.clamp(0, extent).toDouble());
+    await tester.pump();
+    if (position.maxScrollExtent == extent) return;
   }
 }
 
