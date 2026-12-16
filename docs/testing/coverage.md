@@ -42,7 +42,7 @@ node tool/test/check_flutter_test_size.mjs --check
 node tool/test/check_flutter_test_size.mjs --write-baseline
 ```
 
-`test/dashboard/dashboard_screen_test.dart` is the reference decomposition: its
+`apps/consumer/test/home/dashboard_screen_test.dart` is the reference decomposition: its
 full-home-shell group lives in the same Dart test library through
 `dashboard_full_home_shell_tests.dart`, preserving private fixtures while making
 the focused spec independently navigable in failures.

@@ -10,17 +10,16 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
-/// The Events tab in board order: Upcoming, Drafts and Past with their
-/// counts, then on Upcoming the event tonight, the programmes (only when the
-/// organizer has one), this week and each later month; on Drafts and Past
-/// one list each.
+/// One view of the Events screen in board order: on Upcoming the event
+/// tonight, the programmes (only when the organizer has one), this week and
+/// each later month; on Drafts and Past one list each. The screen's header
+/// carries the switcher between them.
 class HostEventsBody extends StatelessWidget {
   const HostEventsBody({
     super.key,
     required this.state,
     required this.now,
-    required this.tab,
-    required this.onTab,
+    required this.view,
     required this.onOpenEvent,
     required this.onOpenDraft,
     required this.onOpenProgramme,
@@ -32,8 +31,7 @@ class HostEventsBody extends StatelessWidget {
 
   /// The clock that decides tonight, this week and later.
   final DateTime now;
-  final HostEventsTab tab;
-  final ValueChanged<HostEventsTab> onTab;
+  final HostEventsView view;
   final ValueChanged<Event> onOpenEvent;
   final ValueChanged<PrivateEventSetupInventoryItem> onOpenDraft;
   final ValueChanged<OrganizerProgramListRow> onOpenProgramme;
@@ -58,23 +56,6 @@ class HostEventsBody extends StatelessWidget {
       case HostEventsStatus.ready:
         break;
     }
-    final tabs = CatchPageTabBar<HostEventsTab>.segmented(
-      selected: tab,
-      label: l10n.hostEventsTabsLabel,
-      onChanged: onTab,
-      options: [
-        for (final value in HostEventsTab.values)
-          CatchOption<HostEventsTab>(
-            value: value,
-            label: switch (value) {
-              HostEventsTab.upcoming => l10n.hostEventsTabUpcoming,
-              HostEventsTab.drafts => l10n.hostEventsTabDrafts,
-              HostEventsTab.past => l10n.hostEventsTabPast,
-            },
-            count: state.countFor(value),
-          ),
-      ],
-    );
     final tonight = state.tonight(now);
     final week = state.thisWeek(now);
     final later = state.later(now);
@@ -82,9 +63,8 @@ class HostEventsBody extends StatelessWidget {
       child: CatchStack(
         gap: CatchStackGap.section,
         children: [
-          tabs,
-          ...switch (tab) {
-            HostEventsTab.upcoming => [
+          ...switch (view) {
+            HostEventsView.upcoming => [
               if (tonight != null)
                 CatchSection(
                   title: l10n.hostEventsTonightTitle,
@@ -152,7 +132,7 @@ class HostEventsBody extends StatelessWidget {
                   ],
                 ),
             ],
-            HostEventsTab.drafts => [
+            HostEventsView.drafts => [
               CatchSection(
                 title: l10n.hostEventsTabDrafts,
                 note: state.historyLoading ? l10n.hostEventsStillLoading : null,
@@ -179,7 +159,7 @@ class HostEventsBody extends StatelessWidget {
                 ],
               ),
             ],
-            HostEventsTab.past => [
+            HostEventsView.past => [
               CatchSection(
                 title: l10n.hostEventsTabPast,
                 note: state.historyLoading ? l10n.hostEventsStillLoading : null,
@@ -212,7 +192,7 @@ class HostEventsBody extends StatelessWidget {
   }
 }
 
-/// The loading shape: the tabs and two event rows, drawn from the real
+/// The loading shape: two sections of event rows, drawn from the real
 /// components.
 class _HostEventsLoading extends StatelessWidget {
   const _HostEventsLoading();

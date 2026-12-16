@@ -1,6 +1,6 @@
+import 'package:catch_consumer_app/home/activity_screen.dart';
+import 'package:catch_consumer_app/home/notifications_list_state.dart';
 import 'package:catch_dating_app/contexts/safety/domain/safety_notice.dart';
-import 'package:catch_dating_app/dashboard/presentation/activity_screen.dart';
-import 'package:catch_dating_app/dashboard/presentation/notifications_list_state.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:flutter/material.dart';

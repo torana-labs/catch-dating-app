@@ -1,3 +1,4 @@
+import 'package:catch_consumer_app/home/dashboard_full_view_model.dart';
 import 'package:catch_dating_app/contexts/account/data/auth_repository.dart';
 import 'package:catch_dating_app/contexts/bookings/data/guest_event_cards_repository.dart';
 import 'package:catch_dating_app/contexts/bookings/data/health_activity_repository.dart';
@@ -10,7 +11,6 @@ import 'package:catch_dating_app/contexts/profiles/data/user_profile_repository.
 import 'package:catch_dating_app/contexts/profiles/domain/user_profile.dart';
 import 'package:catch_dating_app/contexts/reviews/data/reviews_repository.dart';
 import 'package:catch_dating_app/contexts/reviews/domain/review.dart';
-import 'package:catch_dating_app/dashboard/presentation/dashboard_full_view_model.dart';
 import 'package:catch_l10n/generated/app_localizations_en.dart';
 import 'package:catch_test_support/dashboard_test_helpers.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
@@ -117,6 +117,7 @@ void main() {
           watchAttendedEventCardsProvider(
             user.uid,
           ).overrideWithValue(const AsyncData(<GuestEventCard>[])),
+          // ignore: deprecated_member_use
           weeklyActivityProvider.overrideWith((ref) {
             healthReads++;
             throw StateError('Home must not subscribe to Health activity');
@@ -172,6 +173,7 @@ void main() {
           watchAttendedEventCardsProvider(
             user.uid,
           ).overrideWithValue(const AsyncData(<GuestEventCard>[])),
+          // ignore: deprecated_member_use
           weeklyActivityProvider.overrideWith((ref) {
             healthReads++;
             throw StateError('Home must not subscribe to Health activity');

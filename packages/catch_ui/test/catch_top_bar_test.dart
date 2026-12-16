@@ -270,6 +270,68 @@ void main() {
     expect(find.text('Pushed'), findsNothing);
   });
 
+  testWidgets('back goes through a workspace back scope before the navigator', (
+    tester,
+  ) async {
+    var scopeBacks = 0;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: CatchWorkspaceBackScope(
+          onBack: () => scopeBacks += 1,
+          child: const CatchRoot(
+            child: CatchScreen(
+              topBar: CatchTopBar(
+                variant: CatchTopBarVariant.tool,
+                title: 'Record',
+                back: CatchTopBarBack(),
+              ),
+              body: SizedBox(),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.byTooltip('Back'));
+    await tester.pumpAndSettle();
+    expect(scopeBacks, 1);
+    expect(find.text('Record'), findsOneWidget);
+  });
+
+  testWidgets('a sub-brand sets the title as a two-tone wordmark on one line', (
+    tester,
+  ) async {
+    await _pumpScreen(
+      tester,
+      const CatchTopBar(
+        variant: CatchTopBarVariant.tabHome,
+        title: 'Lantern',
+        subBrand: 'Host',
+      ),
+    );
+    final finder = find.text('Lantern Host', findRichText: true);
+    expect(finder, findsOneWidget);
+    final text = tester.widget<Text>(
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is Text && widget.textSpan?.toPlainText() == 'Lantern Host',
+      ),
+    );
+    final tokens = CatchTokens.light;
+    expect(text.maxLines, 1);
+    expect(
+      text.style!.fontSize,
+      CatchTextVariant.displaySm.style(CatchWindowSize.compact).fontSize,
+    );
+    expect(text.style!.color, tokens.ink);
+    final spans = (text.textSpan! as TextSpan).children!.cast<TextSpan>();
+    expect(spans.map((span) => span.text), ['Lantern', ' Host']);
+    expect(spans.last.style!.color, CatchTextTone.secondary.color(tokens));
+    expect(
+      tester.getSemantics(finder),
+      matchesSemantics(label: 'Lantern Host', isHeader: true),
+    );
+  });
+
   testWidgets(
     'a tab home shows its identity on phones and search on desktops',
     (tester) async {

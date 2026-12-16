@@ -1,7 +1,7 @@
+import 'package:catch_consumer_app/home/your_plans_state.dart';
 import 'package:catch_dating_app/contexts/events/domain/event_formatters.dart';
 import 'package:catch_dating_app/contexts/events/domain/guest_event_card.dart';
 import 'package:catch_dating_app/contexts/events/parts/event_catch_format.dart';
-import 'package:catch_dating_app/dashboard/presentation/your_plans_state.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';

@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/dashboard/presentation/dashboard_home_body.dart';
+import 'package:catch_consumer_app/home/dashboard_home_body.dart';
 import 'package:catch_dating_app/pages/check_in/event_check_in_qr_scanner.dart';
 import 'package:catch_test_support/app_shell/app_shell_test_binding.dart';
 import 'package:catch_test_support/event_viewer_state_fixtures.dart';
@@ -8,7 +8,7 @@ import 'package:catch_test_support/organizers_test_helpers.dart'
 import 'package:catch_test_support/profile_readiness_fixtures.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../apps/consumer/integration_test/support/consumer_app_shell.dart';
+import '../support/consumer_app_shell.dart';
 
 void main() {
   ensureAppShellTestBinding();

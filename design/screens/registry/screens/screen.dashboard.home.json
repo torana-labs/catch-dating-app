@@ -35,28 +35,28 @@
     }
   ],
   "source": {
-    "file": "lib/dashboard/presentation/dashboard_screen.dart",
+    "file": "apps/consumer/lib/home/dashboard_screen.dart",
     "symbol": "DashboardScreen"
   },
   "stateController": {
     "primary": "dashboardHomeScreenStateProvider",
     "files": [
       {
-        "file": "lib/dashboard/presentation/dashboard_full_view_model.dart",
+        "file": "apps/consumer/lib/home/dashboard_full_view_model.dart",
         "symbol": "dashboardHomeScreenState"
       },
       {
-        "file": "lib/dashboard/presentation/dashboard_full_view_model.dart",
+        "file": "apps/consumer/lib/home/dashboard_full_view_model.dart",
         "symbol": "dashboardFullViewModel"
       },
       {
-        "file": "lib/dashboard/presentation/dashboard_screen.dart",
+        "file": "apps/consumer/lib/home/dashboard_screen.dart",
         "symbol": "DashboardScreen"
       }
     ],
     "mutationOwners": [
       {
-        "file": "lib/dashboard/presentation/dashboard_event_focus_controller.dart",
+        "file": "apps/consumer/lib/home/dashboard_event_focus_controller.dart",
         "symbol": "DashboardEventFocusController"
       },
       {
@@ -194,8 +194,8 @@
       "status": "captured",
       "source": "dashboardHomeScreenStateProvider normalizes watchUserProfileProvider, watchActiveOrganizerMembershipsForUserProvider, and watchSignedUpEventCardsProvider loading waves into DashboardHomeScreenStatus.loading, rendered by DashboardScreen as a header, focus-card, stride-card, quick-action, and recommendation skeleton shell.",
       "tests": [
-        "test/dashboard/dashboard_full_view_model_test.dart",
-        "test/dashboard/dashboard_screen_test.dart"
+        "apps/consumer/test/home/dashboard_full_view_model_test.dart",
+        "apps/consumer/test/home/dashboard_screen_test.dart"
       ],
       "nextAction": "No separate profile or membership loading captures are needed unless future adapter work makes those branches visually distinct again.",
       "previewIds": [
@@ -237,7 +237,7 @@
       "status": "captured",
       "source": "watchSignedUpEventCardsProvider errors render _DashboardErrorScreen with Unable to load your booked events copy and retry invalidation.",
       "tests": [
-        "test/dashboard/dashboard_screen_test.dart"
+        "apps/consumer/test/home/dashboard_screen_test.dart"
       ],
       "nextAction": "Reconcile offline-specific copy once network/offline behavior is defined.",
       "previewIds": [
@@ -253,7 +253,7 @@
       "status": "captured",
       "source": "Signed-in user with no booked events sees the nothing-booked surface with the find-an-event action, then This week near you and From organisers you follow when they have rows.",
       "tests": [
-        "test/dashboard/dashboard_screen_test.dart"
+        "apps/consumer/test/home/dashboard_screen_test.dart"
       ],
       "nextAction": "Empty hero-shell pass improved the advisory comparison from 58.50% mismatch / 76.91 meanDelta to 54.05% mismatch / 59.13 meanDelta. Resolve remaining deterministic text rendering, bottom dock/app-shell, and journey-step copy-rhythm divergence before declaring visual parity.",
       "previewIds": [
@@ -272,7 +272,7 @@
         "dashboard_home"
       ],
       "tests": [
-        "test/dashboard/dashboard_screen_test.dart"
+        "apps/consumer/test/home/dashboard_screen_test.dart"
       ],
       "nextAction": "Run advisory reference comparison against generated.dashboard-home-full after rendering dashboard_home with the design-phone capture device, then record section-level divergence before visual refactors.",
       "previewIds": [
@@ -288,7 +288,7 @@
         "dashboard_home"
       ],
       "tests": [
-        "test/dashboard/dashboard_screen_test.dart"
+        "apps/consumer/test/home/dashboard_screen_test.dart"
       ],
       "nextAction": "Compare event focus cards against exported Dashboard references before layout parity work.",
       "previewIds": [
@@ -301,7 +301,7 @@
       "status": "captured",
       "source": "DashboardScreen maps EventBookingController.selfCheckInMutation into the next-up card's check-in action pending and error states; dashboardNowProvider lets captures pin check-in timing, and failures render through the shared Catch inline error banner with AppErrorContext.dashboard.",
       "tests": [
-        "test/dashboard/dashboard_screen_test.dart"
+        "apps/consumer/test/home/dashboard_screen_test.dart"
       ],
       "nextAction": "Compare self-check-in open/pending/error captures against exported Dashboard references before visual polish.",
       "previewIds": [
@@ -319,7 +319,7 @@
       "status": "captured",
       "source": "Attended events with an open stay-in-touch window or a missing review render CatchIndexRow prompts keyed dashboard-home-window-<id> and dashboard-home-review-<id>.",
       "tests": [
-        "test/dashboard/dashboard_screen_test.dart"
+        "apps/consumer/test/home/dashboard_screen_test.dart"
       ],
       "nextAction": "Compare the after-event focus card against exported Dashboard references and decide whether it shares section contracts with future Catches screens.",
       "previewIds": [
@@ -338,7 +338,7 @@
         "dashboard_home"
       ],
       "tests": [
-        "test/dashboard/dashboard_screen_test.dart"
+        "apps/consumer/test/home/dashboard_screen_test.dart"
       ],
       "nextAction": "Add Widgetbook state for zero, one, many, and capped 99+ notification badge counts.",
       "previewIds": [
@@ -354,7 +354,7 @@
         "dashboard_home"
       ],
       "tests": [
-        "test/dashboard/dashboard_screen_test.dart"
+        "apps/consumer/test/home/dashboard_screen_test.dart"
       ],
       "nextAction": "Move club display data resolution behind a batched dashboard seam before adding more joined-club states.",
       "previewIds": [
@@ -370,7 +370,7 @@
         "dashboard_home"
       ],
       "tests": [
-        "test/dashboard/dashboard_screen_test.dart"
+        "apps/consumer/test/home/dashboard_screen_test.dart"
       ],
       "nextAction": "Add Widgetbook states for connected, unsupported, permission-required, connecting, install Health Connect, loading, and error variants.",
       "previewIds": [
@@ -386,7 +386,7 @@
         "dashboard_home"
       ],
       "tests": [
-        "test/dashboard/dashboard_screen_test.dart"
+        "apps/consumer/test/home/dashboard_screen_test.dart"
       ],
       "nextAction": "Add section previews for recommendation count, long club/location copy, price/free states, and empty hidden state.",
       "previewIds": [
@@ -399,7 +399,7 @@
       "status": "captured",
       "source": "This week near you shows skeleton event cards while discoverable events load.",
       "tests": [
-        "test/dashboard/dashboard_screen_test.dart"
+        "apps/consumer/test/home/dashboard_screen_test.dart"
       ],
       "nextAction": "Keep recommendation loading fixture shared with Widgetbook while adapter extraction proceeds.",
       "previewIds": [
@@ -415,7 +415,7 @@
       "status": "captured",
       "source": "Recommendation load failures render CatchLocalizedErrorState (inline/compact mode) with AppErrorContext.dashboard and retry invalidation.",
       "tests": [
-        "test/dashboard/dashboard_screen_test.dart"
+        "apps/consumer/test/home/dashboard_screen_test.dart"
       ],
       "nextAction": "Decide whether recommendation-only failures stay inline once design references are exported.",
       "previewIds": [
@@ -492,7 +492,7 @@
           "CatchIconAction"
         ],
         "flutter": {
-          "file": "lib/dashboard/presentation/dashboard_screen.dart",
+          "file": "apps/consumer/lib/home/dashboard_screen.dart",
           "symbol": "DashboardScreen"
         },
         "currentOwner": "DashboardScreen",
@@ -522,7 +522,7 @@
           "DashboardHomeSkeleton"
         ],
         "flutter": {
-          "file": "lib/dashboard/presentation/dashboard_home_body.dart",
+          "file": "apps/consumer/lib/home/dashboard_home_body.dart",
           "symbol": "DashboardHomeBody"
         },
         "currentOwner": "DashboardHomeBody with typed DashboardHomeActions from DashboardScreen",
@@ -566,7 +566,7 @@
           "YourPlansSkeleton"
         ],
         "flutter": {
-          "file": "lib/dashboard/presentation/your_plans_body.dart",
+          "file": "apps/consumer/lib/home/your_plans_body.dart",
           "symbol": "YourPlansBody"
         },
         "currentOwner": "YourPlansScreen pushed from Home with Navigator",

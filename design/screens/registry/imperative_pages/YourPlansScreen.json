@@ -1,7 +1,7 @@
 {
   "owners": [
     {
-      "file": "lib/dashboard/presentation/your_plans_screen.dart",
+      "file": "apps/consumer/lib/home/your_plans_screen.dart",
       "symbol": "_YourPlansScreenState",
       "family": "pushed-route",
       "expression": "CatchScreen",

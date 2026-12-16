@@ -3043,12 +3043,12 @@ Layout only, deleted with the screen:
 
 - `action` shared shell initialization connects actual SDK stream to arrivals
 
-**`test/dashboard/cross_paths_notification_route_test.dart`** — behaviour · subject `lib/dashboard/presentation/notifications_list_state.dart` · decided by rules
+**`apps/consumer/test/home/cross_paths_notification_route_test.dart`** — behaviour · subject `apps/consumer/lib/home/notifications_list_state.dart` · decided by rules
 
 - `domain` pending invitations route to detail and accepted plans route to chat
 - `domain` organizer updates route with their organizer identity
 
-**`test/dashboard/dashboard_full_view_model_test.dart`** — behaviour · subject `lib/dashboard/presentation/dashboard_full_view_model.dart` · decided by rules
+**`apps/consumer/test/home/dashboard_full_view_model_test.dart`** — behaviour · subject `apps/consumer/lib/home/dashboard_full_view_model.dart` · decided by rules
 
 - `domain` dashboardHomeScreenStateProvider: returns the signed-out empty state without notification chrome
 - `domain` dashboardHomeScreenStateProvider: surfaces membership failures with a typed retry target
@@ -3063,12 +3063,12 @@ Layout only, deleted with the screen:
 - `domain` buildDashboardFullViewModel: surfaces unread club post notifications as a home module
 - `domain` buildDashboardFullViewModel: selects self check-in during the event check-in window
 
-**`test/dashboard/dashboard_home_catch_windows_test.dart`** — behaviour · subject `lib/dashboard/presentation/dashboard_screen.dart`, `lib/dashboard/presentation/dashboard_full_view_model.dart` · decided by rules
+**`apps/consumer/test/home/dashboard_home_catch_windows_test.dart`** — behaviour · subject `apps/consumer/lib/home/dashboard_screen.dart`, `apps/consumer/lib/home/dashboard_full_view_model.dart` · decided by rules
 
 - `journey` DashboardScreen Catch windows: logs each Home window and opens its existing catch route
 - `body` DashboardScreen Catch windows: moves an expired Catch window into the review phase
 
-**`test/dashboard/dashboard_screen_test.dart`** — mixed (7 layout cases go with the screen) · subject `lib/dashboard/presentation/dashboard_screen.dart` · decided by rules
+**`apps/consumer/test/home/dashboard_screen_test.dart`** — mixed (7 layout cases go with the screen) · subject `apps/consumer/lib/home/dashboard_screen.dart` · decided by rules
 
 - `body` Dashboard full home shell: keeps the focus list while attended enrichment is loading
 - `body` Dashboard full home shell: keeps live focus content when attended enrichment fails
@@ -3092,7 +3092,7 @@ Layout only, deleted with the screen:
 - `journey` DashboardScreen: notification row navigation failures show branded feedback
 - `body` DashboardScreen: notifications screen renders grouped notification rows
 
-**`test/dashboard/event_focus_list_test.dart`** — behaviour · subject `lib/dashboard/presentation/widgets/event_focus_list.dart` · decided by rules
+**`event_focus_list_test.dart`** (retired with the home redraw, #2770) — behaviour · subject `apps/consumer/lib/home/widgets/event_focus_list.dart` · decided by rules
 
 - `parts` renders all windows in expiry order before upcoming, with counts and CTAs
 - `parts` shows a static rounded countdown when animations are disabled
@@ -3105,7 +3105,7 @@ Layout only, deleted with the screen:
 
 Layout only, deleted with the screen:
 
-- `test/dashboard/empty_hero_card_test.dart`: 1 cases · geometry or style properties only · decided by rules and hand
+- `empty_hero_card_test.dart` (retired with the home redraw, #2770): 1 cases · geometry or style properties only · decided by rules and hand
 - `widgetbook/test/dashboard_home_previews_test.dart`: 1 cases · Widgetbook mount check: the use case renders without throwing · decided by rules · adjacent
 
 
@@ -3119,7 +3119,7 @@ Layout only, deleted with the screen:
 - `domain` keepAlive provider lifecycle: Explore search query survives listener disposal
 - `domain` keepAlive provider lifecycle: Explore filters survive listener disposal
 
-**`test/calendar/calendar_screen_state_test.dart`** — behaviour · subject `lib/events/presentation/calendar/calendar_screen_state.dart` · decided by rules
+**`test/calendar/calendar_screen_state_test.dart`** — behaviour · subject `apps/consumer/lib/calendar/calendar_screen_state.dart` · decided by rules
 
 - `domain` CalendarHomeState: uses the next event date as the default selected date
 - `domain` CalendarHomeState: preserves explicit selected date and header mode
@@ -3128,7 +3128,7 @@ Layout only, deleted with the screen:
 - `domain` CalendarEventSummary: merges joined and saved events into the calendar display policy
 - `domain` CalendarEventSummary: agenda rows classify saved-only and cancelled events
 
-**`test/calendar/calendar_screen_test.dart`** — behaviour · subject `lib/events/presentation/calendar/calendar_screen.dart` · decided by rules, 2 by hand
+**`test/calendar/calendar_screen_test.dart`** — behaviour · subject `apps/consumer/lib/calendar/calendar_screen.dart` · decided by rules, 2 by hand
 
 - `body` CalendarScreen: shows loading while the auth session resolves
 - `body` CalendarScreen: shows an auth error when the session fails to load
@@ -3155,7 +3155,7 @@ Layout only, deleted with the screen:
 - `parts` reports one impression when the lazy feed card mounts
 - `parts` pair inventory offers an invitation before booking
 
-**`test/events/calendar_screen_test.dart`** — behaviour · subject `lib/events/presentation/calendar/calendar_screen.dart` · decided by rules
+**`test/events/calendar_screen_test.dart`** — behaviour · subject `apps/consumer/lib/calendar/calendar_screen.dart` · decided by rules
 
 - `body` CalendarScreen: shows loading while the auth session resolves
 - `body` CalendarScreen: shows an auth error when the session fails to load
@@ -3349,7 +3349,7 @@ Layout only, deleted with the screen:
 - `body` Explore feed preserves canonical phases and paging ownership
 - `body` Explore recommendation phases preserve independent recovery
 
-**`test/routing/top_level_back_navigation_test.dart`** — behaviour · subject `lib/events/presentation/calendar/calendar_screen.dart` · decided by rules
+**`apps/consumer/test/calendar/top_level_back_navigation_test.dart`** — behaviour · subject `apps/consumer/lib/calendar/calendar_screen.dart` · decided by rules
 
 - `journey` calendar back button returns to dashboard
 

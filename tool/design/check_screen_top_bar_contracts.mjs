@@ -821,11 +821,14 @@ function validateManifest(manifest, findings, manifestPath) {
       message: "schemaVersion must be 2.",
     });
   }
-  if (!Array.isArray(manifest.contracts) || manifest.contracts.length === 0) {
+  // Empty, or absent with its directory, once every screen draws
+  // CatchScreen's CatchTopBar: only Scaffold app bars need a contract.
+  manifest.contracts ??= [];
+  if (!Array.isArray(manifest.contracts)) {
     findings.push({
       code: "missing-contracts",
       path: manifestPath,
-      message: "contracts must be a non-empty array.",
+      message: "contracts must be an array.",
     });
     return;
   }

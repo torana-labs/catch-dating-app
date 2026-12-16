@@ -2882,14 +2882,14 @@
   },
   "dashboardActivityScreenTitleActivity": "Activity",
   "@dashboardActivityScreenTitleActivity": {
-    "description": "Product copy used by lib/dashboard/presentation/activity_screen.dart (title).",
+    "description": "Product copy used by apps/consumer/lib/home/activity_screen.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "dashboard.presentation.activity_screen"
   },
   "dashboardActivityFromCatch": "From Outmore",
   "@dashboardActivityFromCatch": {
-    "description": "Product copy used by lib/dashboard/presentation/activity_screen.dart (safety notices section title).",
+    "description": "Product copy used by apps/consumer/lib/home/activity_screen.dart (safety notices section title).",
     "x-audience": "consumer",
     "x-owner": "safety",
     "x-surface": "dashboard.presentation.activity_screen"
@@ -3164,84 +3164,84 @@
   },
   "dashboardActivityAppeal": "Appeal",
   "@dashboardActivityAppeal": {
-    "description": "Product copy used by lib/dashboard/presentation/activity_screen.dart (opens the appeal of a safety decision).",
+    "description": "Product copy used by apps/consumer/lib/home/activity_screen.dart (opens the appeal of a safety decision).",
     "x-audience": "consumer",
     "x-owner": "safety",
     "x-surface": "dashboard.presentation.activity_screen"
   },
   "dashboardActivityAppealTitle": "Appeal this decision",
   "@dashboardActivityAppealTitle": {
-    "description": "Product copy used by lib/dashboard/presentation/activity_screen.dart (appeal sheet title).",
+    "description": "Product copy used by apps/consumer/lib/home/activity_screen.dart (appeal sheet title).",
     "x-audience": "consumer",
     "x-owner": "safety",
     "x-surface": "dashboard.presentation.activity_screen"
   },
   "dashboardActivityAppealField": "Tell us why this decision is wrong",
   "@dashboardActivityAppealField": {
-    "description": "Product copy used by lib/dashboard/presentation/activity_screen.dart (appeal text field).",
+    "description": "Product copy used by apps/consumer/lib/home/activity_screen.dart (appeal text field).",
     "x-audience": "consumer",
     "x-owner": "safety",
     "x-surface": "dashboard.presentation.activity_screen"
   },
   "dashboardActivityAppealSend": "Send appeal",
   "@dashboardActivityAppealSend": {
-    "description": "Product copy used by lib/dashboard/presentation/activity_screen.dart (appeal sheet button).",
+    "description": "Product copy used by apps/consumer/lib/home/activity_screen.dart (appeal sheet button).",
     "x-audience": "consumer",
     "x-owner": "safety",
     "x-surface": "dashboard.presentation.activity_screen"
   },
   "dashboardActivityAppealSent": "Appeal sent. Someone who didn’t make the decision will review it.",
   "@dashboardActivityAppealSent": {
-    "description": "Product copy used by lib/dashboard/presentation/activity_screen.dart (notice after an appeal is sent).",
+    "description": "Product copy used by apps/consumer/lib/home/activity_screen.dart (notice after an appeal is sent).",
     "x-audience": "consumer",
     "x-owner": "safety",
     "x-surface": "dashboard.presentation.activity_screen"
   },
   "dashboardActivityAppealClosed": "This decision can only be appealed once, or is no longer in force.",
   "@dashboardActivityAppealClosed": {
-    "description": "Product copy used by lib/dashboard/presentation/activity_screen.dart (notice when the decision cannot be appealed).",
+    "description": "Product copy used by apps/consumer/lib/home/activity_screen.dart (notice when the decision cannot be appealed).",
     "x-audience": "consumer",
     "x-owner": "safety",
     "x-surface": "dashboard.presentation.activity_screen"
   },
   "dashboardActivitySectionTitleNoActivityYet": "No activity yet",
   "@dashboardActivitySectionTitleNoActivityYet": {
-    "description": "Product copy used by lib/dashboard/presentation/widgets/activity_section.dart (title).",
+    "description": "Product copy used by apps/consumer/lib/home/widgets/activity_section.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "dashboard.presentation.widgets.activity_section"
   },
   "dashboardActivitySectionMessageSignInAndBook": "Sign in and book an event to start seeing updates here.",
   "@dashboardActivitySectionMessageSignInAndBook": {
-    "description": "Product copy used by lib/dashboard/presentation/widgets/activity_section.dart (message).",
+    "description": "Product copy used by apps/consumer/lib/home/widgets/activity_section.dart (message).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "dashboard.presentation.widgets.activity_section"
   },
   "dashboardActivitySectionTitleActivityUnavailable": "Activity unavailable",
   "@dashboardActivitySectionTitleActivityUnavailable": {
-    "description": "Product copy used by lib/dashboard/presentation/widgets/activity_section.dart (title).",
+    "description": "Product copy used by apps/consumer/lib/home/widgets/activity_section.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "dashboard.presentation.widgets.activity_section"
   },
   "dashboardActivitySectionMessageCouldNotLoadActivity": "Could not load activity.",
   "@dashboardActivitySectionMessageCouldNotLoadActivity": {
-    "description": "Product copy used by lib/dashboard/presentation/widgets/activity_section.dart (message).",
+    "description": "Product copy used by apps/consumer/lib/home/widgets/activity_section.dart (message).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "dashboard.presentation.widgets.activity_section"
   },
   "dashboardActivitySectionTitleNoNewActivity": "No new activity",
   "@dashboardActivitySectionTitleNoNewActivity": {
-    "description": "Product copy used by lib/dashboard/presentation/widgets/activity_section.dart (title).",
+    "description": "Product copy used by apps/consumer/lib/home/widgets/activity_section.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "dashboard.presentation.widgets.activity_section"
   },
   "dashboardActivitySectionMessageNewCatchesBookingsAnd": "New connections, bookings and event reminders will collect here.",
   "@dashboardActivitySectionMessageNewCatchesBookingsAnd": {
-    "description": "Product copy used by lib/dashboard/presentation/widgets/activity_section.dart (message).",
+    "description": "Product copy used by apps/consumer/lib/home/widgets/activity_section.dart (message).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "dashboard.presentation.widgets.activity_section"
@@ -11416,56 +11416,56 @@
   },
   "dashboardNotificationsListStateVisiblecopyMarking": "Marking...",
   "@dashboardNotificationsListStateVisiblecopyMarking": {
-    "description": "Product copy used by lib/dashboard/presentation/notifications_list_state.dart (visibleCopy).",
+    "description": "Product copy used by apps/consumer/lib/home/notifications_list_state.dart (visibleCopy).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "dashboard.presentation.notifications_list_state"
   },
   "dashboardNotificationsListStateVisiblecopyMarkAllRead": "Mark all read",
   "@dashboardNotificationsListStateVisiblecopyMarkAllRead": {
-    "description": "Product copy used by lib/dashboard/presentation/notifications_list_state.dart (visibleCopy).",
+    "description": "Product copy used by apps/consumer/lib/home/notifications_list_state.dart (visibleCopy).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "dashboard.presentation.notifications_list_state"
   },
   "dashboardNotificationsListStateLabelToday": "Today",
   "@dashboardNotificationsListStateLabelToday": {
-    "description": "Product copy used by lib/dashboard/presentation/notifications_list_state.dart (label).",
+    "description": "Product copy used by apps/consumer/lib/home/notifications_list_state.dart (label).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "dashboard.presentation.notifications_list_state"
   },
   "dashboardNotificationsListStateLabelYesterday": "Yesterday",
   "@dashboardNotificationsListStateLabelYesterday": {
-    "description": "Product copy used by lib/dashboard/presentation/notifications_list_state.dart (label).",
+    "description": "Product copy used by apps/consumer/lib/home/notifications_list_state.dart (label).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "dashboard.presentation.notifications_list_state"
   },
   "dashboardNotificationsListStateLabelThisWeek": "This week",
   "@dashboardNotificationsListStateLabelThisWeek": {
-    "description": "Product copy used by lib/dashboard/presentation/notifications_list_state.dart (label).",
+    "description": "Product copy used by apps/consumer/lib/home/notifications_list_state.dart (label).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "dashboard.presentation.notifications_list_state"
   },
   "dashboardNotificationsListStateLabelEarlier": "Earlier",
   "@dashboardNotificationsListStateLabelEarlier": {
-    "description": "Product copy used by lib/dashboard/presentation/notifications_list_state.dart (label).",
+    "description": "Product copy used by apps/consumer/lib/home/notifications_list_state.dart (label).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "dashboard.presentation.notifications_list_state"
   },
   "dashboardNotificationsListStateVisiblecopyNow": "Now",
   "@dashboardNotificationsListStateVisiblecopyNow": {
-    "description": "Product copy used by lib/dashboard/presentation/notifications_list_state.dart (visibleCopy).",
+    "description": "Product copy used by apps/consumer/lib/home/notifications_list_state.dart (visibleCopy).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "dashboard.presentation.notifications_list_state"
   },
   "dashboardNotificationsListStateVisiblecopyInminutesM": "{inMinutes}m",
   "@dashboardNotificationsListStateVisiblecopyInminutesM": {
-    "description": "Product copy used by lib/dashboard/presentation/notifications_list_state.dart (visibleCopy).",
+    "description": "Product copy used by apps/consumer/lib/home/notifications_list_state.dart (visibleCopy).",
     "placeholders": {
       "inMinutes": {}
     },
@@ -11475,7 +11475,7 @@
   },
   "dashboardNotificationsListStateVisiblecopyInhoursH": "{inHours}h",
   "@dashboardNotificationsListStateVisiblecopyInhoursH": {
-    "description": "Product copy used by lib/dashboard/presentation/notifications_list_state.dart (visibleCopy).",
+    "description": "Product copy used by apps/consumer/lib/home/notifications_list_state.dart (visibleCopy).",
     "placeholders": {
       "inHours": {}
     },
@@ -11485,7 +11485,7 @@
   },
   "dashboardNotificationsListStateVisiblecopyIndaysD": "{inDays}d",
   "@dashboardNotificationsListStateVisiblecopyIndaysD": {
-    "description": "Product copy used by lib/dashboard/presentation/notifications_list_state.dart (visibleCopy).",
+    "description": "Product copy used by apps/consumer/lib/home/notifications_list_state.dart (visibleCopy).",
     "placeholders": {
       "inDays": {}
     },
@@ -11733,21 +11733,21 @@
   },
   "dashboardEventFocusRailLabelViewEvent": "View event",
   "@dashboardEventFocusRailLabelViewEvent": {
-    "description": "Product copy used by lib/dashboard/presentation/widgets/event_focus_list.dart (label).",
+    "description": "Product copy used by apps/consumer/lib/home/widgets/event_focus_list.dart (label).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "dashboard.presentation.widgets.event_focus_rail"
   },
   "dashboardEventFocusRailLabelCheckIn": "Check in",
   "@dashboardEventFocusRailLabelCheckIn": {
-    "description": "Product copy used by lib/dashboard/presentation/widgets/event_focus_list.dart (label).",
+    "description": "Product copy used by apps/consumer/lib/home/widgets/event_focus_list.dart (label).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "dashboard.presentation.widgets.event_focus_rail"
   },
   "dashboardEventFocusRailLabelDirections": "Directions",
   "@dashboardEventFocusRailLabelDirections": {
-    "description": "Product copy used by lib/dashboard/presentation/widgets/event_focus_list.dart (label).",
+    "description": "Product copy used by apps/consumer/lib/home/widgets/event_focus_list.dart (label).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "dashboard.presentation.widgets.event_focus_rail"
@@ -12197,21 +12197,21 @@
   },
   "dashboardActivityScreenVisiblecopyMarkNotificationsRead": "mark notifications read",
   "@dashboardActivityScreenVisiblecopyMarkNotificationsRead": {
-    "description": "Product copy used by lib/dashboard/presentation/activity_screen.dart (visibleCopy).",
+    "description": "Product copy used by apps/consumer/lib/home/activity_screen.dart (visibleCopy).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "dashboard.presentation.activity_screen"
   },
   "dashboardActivityScreenVisiblecopyActivityScreen": "activity_screen",
   "@dashboardActivityScreenVisiblecopyActivityScreen": {
-    "description": "Product copy used by lib/dashboard/presentation/activity_screen.dart (visibleCopy).",
+    "description": "Product copy used by apps/consumer/lib/home/activity_screen.dart (visibleCopy).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "dashboard.presentation.activity_screen"
   },
   "dashboardNotificationRouteUtilVisiblecopyCouldNotOpenThis": "Could not open this activity update.",
   "@dashboardNotificationRouteUtilVisiblecopyCouldNotOpenThis": {
-    "description": "Product copy used by lib/dashboard/presentation/notification_route_util.dart (visibleCopy).",
+    "description": "Product copy used by apps/consumer/lib/home/notification_route_util.dart (visibleCopy).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "dashboard.presentation.notification_route_util"
@@ -14050,14 +14050,14 @@
   },
   "dashboardDashboardFullViewModelTitleLetSFindYour": "Let''s find your first event",
   "@dashboardDashboardFullViewModelTitleLetSFindYour": {
-    "description": "Product copy used by lib/dashboard/presentation/dashboard_full_view_model.dart (title).",
+    "description": "Product copy used by apps/consumer/lib/home/dashboard_full_view_model.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "dashboard.presentation.dashboard_full_view_model"
   },
   "dashboardDashboardFullViewModelTitleDashboardgreetingName": "{dashboardGreeting}, {name}",
   "@dashboardDashboardFullViewModelTitleDashboardgreetingName": {
-    "description": "Product copy used by lib/dashboard/presentation/dashboard_full_view_model.dart (title).",
+    "description": "Product copy used by apps/consumer/lib/home/dashboard_full_view_model.dart (title).",
     "placeholders": {
       "dashboardGreeting": {},
       "name": {}
@@ -14068,21 +14068,21 @@
   },
   "dashboardDashboardFullViewModelVisiblecopyMorning": "Morning",
   "@dashboardDashboardFullViewModelVisiblecopyMorning": {
-    "description": "Product copy used by lib/dashboard/presentation/dashboard_full_view_model.dart (visibleCopy).",
+    "description": "Product copy used by apps/consumer/lib/home/dashboard_full_view_model.dart (visibleCopy).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "dashboard.presentation.dashboard_full_view_model"
   },
   "dashboardDashboardFullViewModelVisiblecopyAfternoon": "Afternoon",
   "@dashboardDashboardFullViewModelVisiblecopyAfternoon": {
-    "description": "Product copy used by lib/dashboard/presentation/dashboard_full_view_model.dart (visibleCopy).",
+    "description": "Product copy used by apps/consumer/lib/home/dashboard_full_view_model.dart (visibleCopy).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "dashboard.presentation.dashboard_full_view_model"
   },
   "dashboardDashboardFullViewModelVisiblecopyEvening": "Evening",
   "@dashboardDashboardFullViewModelVisiblecopyEvening": {
-    "description": "Product copy used by lib/dashboard/presentation/dashboard_full_view_model.dart (visibleCopy).",
+    "description": "Product copy used by apps/consumer/lib/home/dashboard_full_view_model.dart (visibleCopy).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "dashboard.presentation.dashboard_full_view_model"

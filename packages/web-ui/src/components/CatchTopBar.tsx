@@ -67,7 +67,7 @@ export interface CatchTopBarProps {
   /** site: the phone menu's button label; under 600px the links move into this menu. */
   menuLabel?: string;
   /** site: a product line after the wordmark, such as "for hosts". */
-  subBrand?: ReactNode;
+  subBrand?: string;
   /**
    * site: the visitor's account control, "Sign in" or the signed-in avatar,
    * before the actions from 600px, where the canvas draws Sign in. Both

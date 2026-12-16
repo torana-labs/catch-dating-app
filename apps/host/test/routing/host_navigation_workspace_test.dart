@@ -482,11 +482,10 @@ void main() {
                     child: Column(
                       children: [
                         Text('Record'),
-                        CatchLegacyTopBar.route(
+                        CatchTopBar(
+                          variant: CatchTopBarVariant.tool,
                           title: 'Record',
-                          navigation: CatchTopBarNavigation(
-                            mode: CatchTopBarNavigationMode.back,
-                          ),
+                          back: CatchTopBarBack(),
                         ),
                       ],
                     ),
