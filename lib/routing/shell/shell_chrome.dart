@@ -130,6 +130,10 @@ class AppShellSideNavigation extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = CatchTokens.of(context);
     final largeText = MediaQuery.textScalerOf(context).scale(1) >= 1.6;
+    // The product name splits at its first space into the brand and the
+    // product line, which the wordmark sets in the secondary tone.
+    final productName = title;
+    final space = productName?.indexOf(' ') ?? -1;
     final destinations = Padding(
       padding: const EdgeInsets.symmetric(
         horizontal: CatchSpacing.s3,
@@ -182,7 +186,15 @@ class AppShellSideNavigation extends StatelessWidget {
                       // The sidebar heads its column the way a root tab heads
                       // its pane, so the wordmark sits on the root titles'
                       // line: the brand, then the product line after it.
-                      title: _brandTopBar(title!),
+                      title: CatchTopBar(
+                        variant: CatchTopBarVariant.tabHome,
+                        title: space < 0
+                            ? productName
+                            : productName!.substring(0, space),
+                        subBrand: space < 0
+                            ? null
+                            : productName!.substring(space + 1),
+                      ),
                       body: destinations,
                     ),
             ),
@@ -191,17 +203,6 @@ class AppShellSideNavigation extends StatelessWidget {
       ),
     );
   }
-}
-
-/// The product name as a wordmark bar: "Outmore Host" reads as the brand,
-/// then "Host" in the secondary tone.
-CatchTopBar _brandTopBar(String productName) {
-  final space = productName.indexOf(' ');
-  return CatchTopBar(
-    variant: CatchTopBarVariant.tabHome,
-    title: space < 0 ? productName : productName.substring(0, space),
-    subBrand: space < 0 ? null : productName.substring(space + 1),
-  );
 }
 
 class AppShellNavigationItem {

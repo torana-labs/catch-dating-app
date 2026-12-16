@@ -40,7 +40,7 @@ void main() {
                     AppShellSideNavigation(
                       active: 0,
                       expanded: true,
-                      title: 'Outmore Host',
+                      title: 'Harbour Host',
                       items: const [],
                       onChanged: (_) {},
                     ),
@@ -111,7 +111,7 @@ void main() {
       captureKey: captureKey,
       onBack: () => backCount++,
     );
-    expect(find.text('Outmore Host', findRichText: true), findsOneWidget);
+    expect(find.text('Harbour Host', findRichText: true), findsOneWidget);
     expect(find.text('Events'), findsOneWidget);
     const capturePath = String.fromEnvironment('HOST_WORKSPACE_CAPTURE');
     if (capturePath.isNotEmpty) {
@@ -134,37 +134,32 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets(
-    'sidebar, route and kicker titles share the root baseline',
-    (tester) async {
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.resetDevicePixelRatio);
-      addTearDown(tester.view.resetPhysicalSize);
+  testWidgets('sidebar, route and kicker titles share the root baseline', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
 
-      await pumpHostWorkspace(tester, width: 1400);
-      expect(
-        baseline(tester, 'Outmore Host'),
-        closeTo(baseline(tester, 'Events'), 0.01),
-      );
-      expect(
-        baseline(tester, 'Program'),
-        closeTo(baseline(tester, 'Events'), 0.01),
-      );
-      await pumpHostWorkspace(
-        tester,
-        width: 1400,
-        kicker: 'Wednesday, October 7, 2026',
-      );
-      expect(
-        baseline(tester, 'Events'),
-        closeTo(baseline(tester, 'Outmore Host'), 0.01),
-      );
-    },
-    // CatchTopBar's pane geometry puts a route title at 33.86, the sidebar
-    // wordmark at 40.22, a root title at 42.27 and a root title under a
-    // kicker at 64.27: issue #2860.
-    skip: true,
-  );
+    await pumpHostWorkspace(tester, width: 1400);
+    expect(
+      baseline(tester, 'Harbour Host'),
+      closeTo(baseline(tester, 'Events'), 0.01),
+    );
+    expect(
+      baseline(tester, 'Program'),
+      closeTo(baseline(tester, 'Events'), 0.01),
+    );
+    await pumpHostWorkspace(
+      tester,
+      width: 1400,
+      kicker: 'Wednesday, October 7, 2026',
+    );
+    expect(
+      baseline(tester, 'Events'),
+      closeTo(baseline(tester, 'Harbour Host'), 0.01),
+    );
+  });
 
   testWidgets(
     'navigation path uses local width and retains state across resize',
