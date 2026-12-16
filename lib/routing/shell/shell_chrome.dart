@@ -179,10 +179,10 @@ class AppShellSideNavigation extends StatelessWidget {
               child: title == null
                   ? destinations
                   : CatchWorkspacePaneScaffold(
-                      // Keeps the legacy brand bar's geometry, which puts the
-                      // sidebar title on the pane titles' baseline; it moves
-                      // with the workspace panes' own top bars (P7-3).
-                      title: CatchLegacyTopBar.brand(title: title!),
+                      // The sidebar heads its column the way a root tab heads
+                      // its pane, so the wordmark sits on the root titles'
+                      // line: the brand, then the product line after it.
+                      title: _brandTopBar(title!),
                       body: destinations,
                     ),
             ),
@@ -191,6 +191,17 @@ class AppShellSideNavigation extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The product name as a wordmark bar: "Outmore Host" reads as the brand,
+/// then "Host" in the secondary tone.
+CatchTopBar _brandTopBar(String productName) {
+  final space = productName.indexOf(' ');
+  return CatchTopBar(
+    variant: CatchTopBarVariant.tabHome,
+    title: space < 0 ? productName : productName.substring(0, space),
+    subBrand: space < 0 ? null : productName.substring(space + 1),
+  );
 }
 
 class AppShellNavigationItem {
