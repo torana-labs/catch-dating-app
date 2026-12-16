@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:catch_consumer_app/calendar/calendar_screen.dart';
 import 'package:catch_consumer_app/catches/event_host_photo_viewer_screen.dart';
 import 'package:catch_consumer_app/catches/event_recap_screen.dart';
 import 'package:catch_consumer_app/catches/event_recap_view_model.dart';
@@ -15,6 +16,10 @@ import 'package:catch_consumer_app/explore/explore_feed_providers.dart';
 import 'package:catch_consumer_app/explore/explore_feed_view_model.dart';
 import 'package:catch_consumer_app/explore/explore_map_screen.dart';
 import 'package:catch_consumer_app/explore/explore_screen.dart';
+import 'package:catch_consumer_app/home/activity_controller.dart';
+import 'package:catch_consumer_app/home/activity_screen.dart';
+import 'package:catch_consumer_app/home/dashboard_full_view_model.dart';
+import 'package:catch_consumer_app/home/dashboard_screen.dart';
 import 'package:catch_consumer_app/launch_access/launch_access_application_screen.dart';
 import 'package:catch_consumer_app/launch_access/launch_access_controller.dart';
 import 'package:catch_consumer_app/onboarding/onboarding_form_keys.dart';
@@ -108,13 +113,8 @@ import 'package:catch_dating_app/contexts/reviews/data/reviews_repository.dart';
 import 'package:catch_dating_app/contexts/reviews/domain/review.dart';
 import 'package:catch_dating_app/contexts/safety/data/safety_repository.dart';
 import 'package:catch_dating_app/contexts/safety/parts/block_user_dialog.dart';
-import 'package:catch_dating_app/dashboard/presentation/activity_controller.dart';
-import 'package:catch_dating_app/dashboard/presentation/activity_screen.dart';
-import 'package:catch_dating_app/dashboard/presentation/dashboard_full_view_model.dart';
-import 'package:catch_dating_app/dashboard/presentation/dashboard_screen.dart';
 import 'package:catch_dating_app/event_success/presentation/event_success_companion_screen.dart';
 import 'package:catch_dating_app/event_success/presentation/event_success_live_effects_controller.dart';
-import 'package:catch_dating_app/events/presentation/calendar/calendar_screen.dart';
 import 'package:catch_dating_app/events/presentation/event_location_map_screen.dart';
 import 'package:catch_dating_app/events/presentation/location_picker_screen.dart';
 import 'package:catch_dating_app/events/presentation/saved_events_screen.dart';
@@ -4222,6 +4222,7 @@ enum _OnboardingCaptureMode {
   cityLaunchingSoon,
   photos,
   photosUploadFailure,
+  prompts,
   saveProfilePending,
   saveProfileError,
   completeRunPrefsPending,
@@ -4233,16 +4234,21 @@ class _OnboardingCapture extends StatelessWidget {
     this.mode = _OnboardingCaptureMode.routeDefault,
     this.profileCompletionOnly = false,
     this.runPreferencesOnly = false,
+    this.profilePrompts = const <ProfilePromptAnswer>[],
   });
 
   final _OnboardingCaptureMode mode;
   final bool profileCompletionOnly;
   final bool runPreferencesOnly;
 
+  /// The answers the prompts step opens with, from the capture's profile.
+  final List<ProfilePromptAnswer> profilePrompts;
+
   @override
   Widget build(BuildContext context) {
     return _OnboardingCaptureSeeder(
       mode: mode,
+      profilePrompts: profilePrompts,
       child: OnboardingScreen(
         profileCompletionOnly: profileCompletionOnly,
         runPreferencesOnly: runPreferencesOnly,
@@ -4300,9 +4306,14 @@ List<Object> _onboardingUploadFailureProviderOverrides() {
 }
 
 class _OnboardingCaptureSeeder extends ConsumerStatefulWidget {
-  const _OnboardingCaptureSeeder({required this.mode, required this.child});
+  const _OnboardingCaptureSeeder({
+    required this.mode,
+    required this.profilePrompts,
+    required this.child,
+  });
 
   final _OnboardingCaptureMode mode;
+  final List<ProfilePromptAnswer> profilePrompts;
   final Widget child;
 
   @override
@@ -4385,6 +4396,18 @@ class _OnboardingCaptureSeederState
         );
         controller.goToStep(OnboardingStep.photos);
         _runAfterNextFrame(_runPhotoUploadFailure);
+        break;
+      case _OnboardingCaptureMode.prompts:
+        // Profile completion opens at prompts once the identity and enough
+        // photos are in; the step reads its answers when it first builds.
+        _seedBookingIdentity(controller);
+        controller
+          ..setGenderInterest(
+            gender: Gender.woman,
+            interestedInGenders: const [Gender.man],
+          )
+          ..setProfilePrompts(widget.profilePrompts)
+          ..goToStep(OnboardingStep.prompts);
         break;
       case _OnboardingCaptureMode.saveProfilePending:
         _seedLikes(controller);
@@ -5294,7 +5317,10 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     providerOverrides: _onboardingProviderOverrides(
       profile: _onboardingCaptureProfileNoPhotos,
     ),
-    builder: (context) => const _OnboardingCapture(profileCompletionOnly: true),
+    builder: (context) => const _OnboardingCapture(
+      mode: _OnboardingCaptureMode.photos,
+      profileCompletionOnly: true,
+    ),
   ),
   ScreenCaptureEntry(
     id: 'onboarding_photos_one_photo_disabled',
@@ -5350,7 +5376,11 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     providerOverrides: _onboardingProviderOverrides(
       profile: _onboardingCaptureProfileNoPrompts,
     ),
-    builder: (context) => const _OnboardingCapture(profileCompletionOnly: true),
+    builder: (context) => _OnboardingCapture(
+      mode: _OnboardingCaptureMode.prompts,
+      profileCompletionOnly: true,
+      profilePrompts: _onboardingCaptureProfileNoPrompts.profilePrompts,
+    ),
   ),
   ScreenCaptureEntry(
     id: 'onboarding_prompts_partial',
@@ -5359,7 +5389,11 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     providerOverrides: _onboardingProviderOverrides(
       profile: _onboardingCaptureProfilePartialPrompts,
     ),
-    builder: (context) => const _OnboardingCapture(profileCompletionOnly: true),
+    builder: (context) => _OnboardingCapture(
+      mode: _OnboardingCaptureMode.prompts,
+      profileCompletionOnly: true,
+      profilePrompts: _onboardingCaptureProfilePartialPrompts.profilePrompts,
+    ),
   ),
   ScreenCaptureEntry(
     id: 'onboarding_prompts_complete',
@@ -5368,7 +5402,11 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     providerOverrides: _onboardingProviderOverrides(
       profile: _onboardingCaptureProfileCompletePrompts,
     ),
-    builder: (context) => const _OnboardingCapture(profileCompletionOnly: true),
+    builder: (context) => _OnboardingCapture(
+      mode: _OnboardingCaptureMode.prompts,
+      profileCompletionOnly: true,
+      profilePrompts: _onboardingCaptureProfileCompletePrompts.profilePrompts,
+    ),
   ),
   ScreenCaptureEntry(
     id: 'onboarding_prompts_long_answer',
@@ -5377,7 +5415,11 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     providerOverrides: _onboardingProviderOverrides(
       profile: _onboardingCaptureProfileLongPrompts,
     ),
-    builder: (context) => const _OnboardingCapture(profileCompletionOnly: true),
+    builder: (context) => _OnboardingCapture(
+      mode: _OnboardingCaptureMode.prompts,
+      profileCompletionOnly: true,
+      profilePrompts: _onboardingCaptureProfileLongPrompts.profilePrompts,
+    ),
   ),
   ScreenCaptureEntry(
     id: 'onboarding_running_prefs',
@@ -5479,7 +5521,11 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     providerOverrides: _onboardingProviderOverrides(
       profile: _onboardingCaptureProfileLongPrompts,
     ),
-    builder: (context) => const _OnboardingCapture(profileCompletionOnly: true),
+    builder: (context) => _OnboardingCapture(
+      mode: _OnboardingCaptureMode.prompts,
+      profileCompletionOnly: true,
+      profilePrompts: _onboardingCaptureProfileLongPrompts.profilePrompts,
+    ),
   ),
   ScreenCaptureEntry(
     id: 'onboarding_running_prefs_text_scale_2',

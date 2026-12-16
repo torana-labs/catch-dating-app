@@ -436,8 +436,8 @@ is navigation only and reads nothing.
   companion screen. It reads nothing from the backend; the scanned token goes to a
   self check-in command. There is no host-side scanner today, so `RbHostDoorScan`
   has no read path to replace. The host's side of the QR is D9.
-- **`lib/dashboard`.** It has no host pieces. Its route sits in the consumer branch
-  of `lib/routing/go_router.dart`, and no host file imports it.
+- **Guest home (`apps/consumer/lib/home`).** It has no host pieces. Its route sits in the
+  consumer branch of `lib/routing/go_router.dart`, and no host file imports it.
 - **`apps/consumer/lib/routing/shell/adaptive_tab_scaffold.dart`,
   `apps/host/lib/routing/host_workspace_destination.dart`,
   `apps/host/lib/host_platform_app.dart`.** No backend reads.

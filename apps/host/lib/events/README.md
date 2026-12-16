@@ -50,8 +50,8 @@ Typed handoffs:
 
 | Owner | Source | Responsibility |
 |---|---|---|
-| `HostEventsTabScreen` | `apps/host/lib/events/events_screen.dart` | Actions: retry_host_home, create_organizer, create_event (New and saved drafts), manage_event. |
-| `HostEventsBody` | `apps/host/lib/events/events_body.dart` | Upcoming, drafts and past tabs. Actions: retry_host_events, open_program. |
+| `HostEventsTabScreen` | `apps/host/lib/events/events_screen.dart` | Upcoming, Drafts and Past as views of one screen, named in the link as view. Actions: retry_host_home, create_organizer, create_event (New and saved drafts), manage_event. |
+| `HostEventsBody` | `apps/host/lib/events/events_body.dart` | One view of Events: Upcoming, Drafts or Past; the screen header switches them. Actions: retry_host_events, open_program. |
 | `HostEventWorkspaceScreen` | `apps/host/lib/events/event_workspace_screen.dart` | Actions: repeat_event. |
 | `hostEventsController` | `apps/host/lib/events/events_controller.dart` | Events, drafts, history and programmes for one organizer. Actions: retry_host_events (retryHostEventsReads). |
 | `HostEventsTimelineController` | `apps/host/lib/events/presentation/host_events_timeline_controller.dart` | Actions: load_more_schedule, load_more_history, retry_event_history. |

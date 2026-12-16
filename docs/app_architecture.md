@@ -730,7 +730,7 @@ applied after this spec uses these owners:
   `lib/analytics` feature.
 - Explore search lives under `lib/contexts/discovery/data`; it is part of the
   Explore aggregate surface, not a standalone `search` feature.
-- The calendar route lives under `lib/events/presentation/calendar` because it
+- The calendar route lives under `apps/consumer/lib/calendar` because it
   is an event agenda surface. Do not recreate top-level `lib/calendar`.
 - Chat and host-inbox list UI lives under `lib/chats/presentation/inbox`.
   Match lifecycle data and domain behavior live in `lib/contexts/connections`;
@@ -5032,7 +5032,7 @@ Current aligned adopters:
   `EventLocationMapScreen` Widgetbook/test states are body-only states with the
   same explicit state/callback API.
 
-- `lib/events/presentation/calendar/calendar_screen.dart` uses
+- `apps/consumer/lib/calendar/calendar_screen.dart` uses
   `CalendarScreen` as the route shell. The screen owns uid/event provider
   waves, the route `Scaffold`, loading/error branches, retry invalidation,
   selected-date and expanded-header inputs, scroll-to-day behavior, and
@@ -5272,7 +5272,7 @@ Widget build(BuildContext context) {
 Reference files:
 
 - `packages/catch_ui/lib/src/components/catch_top_bar.dart`
-- `lib/dashboard/presentation/dashboard_home_screen.dart`
+- `apps/consumer/lib/home/dashboard_home_screen.dart`
 - `lib/pages/inbox/widgets/chats_sliver_header.dart`
 - `lib/explore/presentation/widgets/explore_header.dart`
 - `apps/consumer/lib/profile/profile_screen.dart`
@@ -5324,9 +5324,9 @@ CatchTopBar.route(
 
 Reference files:
 
-- `lib/events/presentation/calendar/calendar_screen_state.dart`
+- `apps/consumer/lib/calendar/calendar_screen_state.dart`
 - `test/calendar/calendar_screen_state_test.dart`
-- `lib/events/presentation/calendar/calendar_screen.dart`
+- `apps/consumer/lib/calendar/calendar_screen.dart`
 
 Current Host adopters:
 

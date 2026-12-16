@@ -1,6 +1,6 @@
+import 'package:catch_consumer_app/home/notifications_list_state.dart';
+import 'package:catch_consumer_app/home/notifications_list_view_model.dart';
 import 'package:catch_dating_app/contexts/messaging/domain/activity_notification.dart';
-import 'package:catch_dating_app/dashboard/presentation/notifications_list_state.dart';
-import 'package:catch_dating_app/dashboard/presentation/notifications_list_view_model.dart';
 import 'package:catch_l10n/generated/app_localizations_en.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

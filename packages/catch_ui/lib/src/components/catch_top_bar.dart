@@ -8,6 +8,7 @@ import 'package:catch_ui/src/components/catch_top_bar_search.dart';
 import 'package:catch_ui/src/foundations/catch_icons.dart';
 import 'package:catch_ui/src/foundations/catch_root.dart';
 import 'package:catch_ui/src/patterns/catch_screen.dart';
+import 'package:catch_ui/src/patterns/catch_workspace_back_scope.dart';
 import 'package:catch_ui/src/primitives/catch_text.dart';
 import 'package:catch_ui/src/primitives/catch_text_variant.dart';
 import 'package:flutter/material.dart';
@@ -106,6 +107,7 @@ class CatchTopBar extends StatelessWidget {
     super.key,
     required this.variant,
     this.title,
+    this.subBrand,
     this.kicker,
     this.back,
     this.action,
@@ -119,6 +121,11 @@ class CatchTopBar extends StatelessWidget {
 
   final CatchTopBarVariant variant;
   final String? title;
+
+  /// A product line after the [title], such as "Host": the title is then the
+  /// brand's wordmark, with the sub-brand in the secondary tone on the same
+  /// line and at the same size.
+  final String? subBrand;
 
   /// Above the title on compact bars (below it on `live`); a breadcrumb before
   /// it on wide bars.
@@ -177,7 +184,11 @@ class CatchTopBar extends StatelessWidget {
         (back?.close ?? false
             ? localizations.closeButtonTooltip
             : localizations.backButtonTooltip);
-    final onBack = back?.onPressed ?? () => Navigator.of(context).maybePop();
+    // A workspace pane goes back through its scope, not the Navigator.
+    final onBack =
+        back?.onPressed ??
+        CatchWorkspaceBackScope.maybeOf(context) ??
+        () => Navigator.of(context).maybePop();
     final backIcon = back?.close ?? false ? CatchIcons.close : CatchIcons.back;
     final action = this.action;
     final step = this.step;
@@ -256,15 +267,41 @@ class CatchTopBar extends StatelessWidget {
             variant == CatchTopBarVariant.subject) &&
         MediaQuery.textScalerOf(context).scale(1) >= _titleWrapTextScale;
     final titleLines = titleWraps ? 2 : 1;
+    // With a sub-brand the title is the brand's wordmark: one line that never
+    // wraps, the sub-brand in the secondary tone.
+    final subBrand = this.subBrand;
+    final wordmark = title == null || subBrand == null
+        ? null
+        : Text.rich(
+            TextSpan(
+              children: [
+                TextSpan(text: title),
+                TextSpan(
+                  text: ' $subBrand',
+                  style: TextStyle(
+                    color: CatchTextTone.secondary.color(tokens),
+                  ),
+                ),
+              ],
+            ),
+            style: CatchTextVariant.displaySm
+                .style(sizeClass)
+                .copyWith(color: tokens.ink),
+            maxLines: 1,
+            softWrap: false,
+            overflow: TextOverflow.ellipsis,
+          );
     final titleText = title == null
         ? null
         : Semantics(
             header: true,
-            child: CatchText(
-              title!,
-              variant: CatchTextVariant.titleBar,
-              maxLines: titleLines,
-            ),
+            child:
+                wordmark ??
+                CatchText(
+                  title!,
+                  variant: CatchTextVariant.titleBar,
+                  maxLines: titleLines,
+                ),
           );
     final kickerText = kicker == null
         ? null
@@ -383,10 +420,12 @@ class CatchTopBar extends StatelessWidget {
                         ? const SizedBox.shrink()
                         : Semantics(
                             header: true,
-                            child: CatchText(
-                              title!,
-                              variant: CatchTextVariant.displaySection,
-                            ),
+                            child:
+                                wordmark ??
+                                CatchText(
+                                  title!,
+                                  variant: CatchTextVariant.displaySection,
+                                ),
                           ),
                   ),
                   ?trailingRow,

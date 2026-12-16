@@ -7,8 +7,16 @@ import 'package:flutter/foundation.dart';
 /// or unable to read them.
 enum HostEventsStatus { loading, ready, error }
 
-/// The three lists the Events tab switches between.
-enum HostEventsTab { upcoming, drafts, past }
+/// The three views the Events screen switches between, named in links as
+/// `view`.
+enum HostEventsView { upcoming, drafts, past }
+
+/// The view a link names; Upcoming when it names none or an unknown one.
+HostEventsView hostEventsViewFromName(String? name) =>
+    HostEventsView.values.firstWhere(
+      (view) => view.name == name,
+      orElse: () => HostEventsView.upcoming,
+    );
 
 /// The coming events in one month after this week, for a "Later in" group.
 @immutable
@@ -58,10 +66,10 @@ class HostEventsState {
   final bool historyFailed;
   final Object? error;
 
-  int countFor(HostEventsTab tab) => switch (tab) {
-    HostEventsTab.upcoming => upcoming.length,
-    HostEventsTab.drafts => drafts.length,
-    HostEventsTab.past => past.length,
+  int countFor(HostEventsView tab) => switch (tab) {
+    HostEventsView.upcoming => upcoming.length,
+    HostEventsView.drafts => drafts.length,
+    HostEventsView.past => past.length,
   };
 
   /// The event running now or starting later today, if any.

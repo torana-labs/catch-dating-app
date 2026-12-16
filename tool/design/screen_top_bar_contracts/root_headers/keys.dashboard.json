@@ -3,7 +3,7 @@
   "routeName": "Routes.dashboardScreen.name",
   "surfaces": [
     {
-      "path": "lib/dashboard/presentation/dashboard_screen.dart",
+      "path": "apps/consumer/lib/home/dashboard_screen.dart",
       "symbol": "_DashboardScreenState",
       "owner": "CatchTopBar"
     }

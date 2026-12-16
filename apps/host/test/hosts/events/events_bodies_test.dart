@@ -53,7 +53,7 @@ void main() {
     Future<List<Object>> pumpEvents(
       WidgetTester tester,
       HostEventsState state, {
-      HostEventsTab tab = HostEventsTab.upcoming,
+      HostEventsView view = HostEventsView.upcoming,
     }) async {
       final calls = <Object>[];
       await _pump(
@@ -61,8 +61,7 @@ void main() {
         HostEventsBody(
           state: state,
           now: eventsNow,
-          tab: tab,
-          onTab: calls.add,
+          view: view,
           onOpenEvent: calls.add,
           onOpenDraft: calls.add,
           onOpenProgramme: calls.add,
@@ -76,7 +75,8 @@ void main() {
     testWidgets('upcoming shows tonight, the programme, this week and later '
         'months with counts', (tester) async {
       final calls = await pumpEvents(tester, eventsReady());
-      expect(find.text('Upcoming'), findsOneWidget);
+      // The screen header owns the switcher; the body draws one view.
+      expect(find.text('Upcoming'), findsNothing);
       expect(find.text('Tonight'), findsWidgets);
       expect(find.text('Tuesday Trivia Night'), findsOneWidget);
       expect(
@@ -105,10 +105,10 @@ void main() {
     });
 
     testWidgets('drafts and past list their events', (tester) async {
-      await pumpEvents(tester, eventsReady(), tab: HostEventsTab.drafts);
+      await pumpEvents(tester, eventsReady(), view: HostEventsView.drafts);
       expect(find.text('Diwali Quiz'), findsOneWidget);
       expect(find.text('Draft'), findsOneWidget);
-      await pumpEvents(tester, eventsReady(), tab: HostEventsTab.past);
+      await pumpEvents(tester, eventsReady(), view: HostEventsView.past);
       expect(find.text('Sunday Social Run'), findsOneWidget);
       expect(find.text('26 came'), findsOneWidget);
     });

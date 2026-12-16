@@ -585,6 +585,19 @@ test("accepts an app-bar-only ownership manifest", () => {
   assert.equal(result.rootHeaderCount, 0);
 });
 
+test("accepts a manifest with no app-bar contracts once screens draw CatchScreen", () => {
+  const root = fixtureRoot({
+    source: "CatchScreen(topBar: CatchTopBar(variant: CatchTopBarVariant.tool, title: 'Photos'));",
+    contract: null,
+    includeRootContracts: false,
+  });
+
+  const result = checkScreenTopBarContracts({root});
+
+  assert.deepEqual(result.findings, []);
+  assert.equal(result.contractCount, 0);
+});
+
 test("flags a pushed compact route that suppresses its required back action", () => {
   const root = fixtureRoot({
     source:
@@ -1316,7 +1329,7 @@ function fixtureRoot({
   `,
 }) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "catch-screen-chrome-"));
-  write(root, contract.path, source);
+  write(root, contract?.path ?? compactContract().path, source);
   write(
     root,
     "packages/catch_ui/lib/src/patterns/catch_scaffold.dart",
@@ -1366,7 +1379,7 @@ function fixtureRoot({
   const manifest = {
     schemaVersion: 2,
     logicalName: "fixture",
-    contracts: [contract],
+    contracts: contract === null ? [] : [contract],
     rawChromeExceptions,
     routePresentations,
     manualHeaders,

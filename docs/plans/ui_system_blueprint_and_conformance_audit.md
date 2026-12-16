@@ -2247,7 +2247,7 @@ symbols under the reserved `Catch` prefix) wait on the task holding
 `apps/host/lib/today/presentation/host_today_view_model.dart`;
 `DashboardFullSliverBody`'s file rename and the
 `EventCheckInQrScanner` rename both touch
-`test/dashboard/dashboard_screen_test.dart`, which another active task holds;
+`apps/consumer/test/home/dashboard_screen_test.dart`, which another active task holds;
 `HostTodayLoadedRoute`, `HostTodayOverview` and `HostTodayAttentionSection`
 wait on the task holding the Host Today files; `host_audience_view.dart` waits
 on the task holding `lib/routing/go_router.dart`; `HostEventReviewsPanel` waits

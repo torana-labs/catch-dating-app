@@ -1098,6 +1098,51 @@ DART
 expect_probe exact catch_use_canonical_feedback 0
 expect_probe exact catch_status_strip_is_layout_owned 0
 
+# Views switch through CatchViewScreen only: a tab bar over a View or Tab
+# enum in app code is a hand-built switch, in any of its shapes. A filter enum
+# narrows a list in the body and stays legal.
+probe_path="$probe_root/apps/host/lib/events/view_switch_probe_body.dart"
+stage_probe "hand-built view switch" <<'DART'
+import 'package:catch_ui/catch_ui.dart';
+import 'package:flutter/widgets.dart';
+
+enum ProbeView { first, second }
+
+enum ProbeTab { first, second }
+
+enum ProbeFilter { all, open }
+
+Widget segmentedView() => CatchPageTabBar<ProbeView>.segmented(
+  selected: ProbeView.first,
+  label: 'Views',
+  onChanged: (_) {},
+  options: const [
+    CatchOption(value: ProbeView.first, label: 'First'),
+    CatchOption(value: ProbeView.second, label: 'Second'),
+  ],
+);
+
+Widget underlinedTab() => CatchPageTabBar<ProbeTab>(
+  selected: ProbeTab.first,
+  onChanged: (_) {},
+  options: const [
+    CatchOption(value: ProbeTab.first, label: 'First'),
+    CatchOption(value: ProbeTab.second, label: 'Second'),
+  ],
+);
+
+Widget filter() => CatchPageTabBar<ProbeFilter>.segmented(
+  selected: ProbeFilter.all,
+  label: 'Filter',
+  onChanged: (_) {},
+  options: const [
+    CatchOption(value: ProbeFilter.all, label: 'All'),
+    CatchOption(value: ProbeFilter.open, label: 'Open'),
+  ],
+);
+DART
+expect_probe exact "catch_view_switch_requires_view_screen" 2
+
 # Only the exact shared text-entry primitive owns the raw TextField. Its
 # package neighbor and a same-named app file remain ordinary consumers.
 for input_scope in \
