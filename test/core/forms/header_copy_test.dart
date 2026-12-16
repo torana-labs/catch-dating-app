@@ -57,19 +57,13 @@ void main() {
 
         final visible = scale == 1 ? 'ÉTAPE 3 SUR 3' : '3/3';
         expect(find.text(visible), findsOneWidget);
-        expect(find.bySemanticsLabel('ÉTAPE 3 SUR 3'), findsOneWidget);
-        expect(
-          tester
-              .widget<FractionallySizedBox>(
-                find.descendant(
-                  of: find.byType(CatchStepHeader),
-                  matching: find.byType(FractionallySizedBox),
-                ),
-              )
-              .widthFactor,
-          1,
-        );
-        await tester.tap(find.text(visible));
+        // The meter is clamped to the last step and reads the visible counter.
+        final step = tester.widget<CatchTopBar>(find.byType(CatchTopBar)).step!;
+        expect(step.index, 3);
+        expect(step.total, 3);
+        expect(step.label, visible);
+        // The overview opens from its own control, named with the full counter.
+        await tester.tap(find.byTooltip('ÉTAPE 3 SUR 3'));
         expect(selected, isTrue);
       },
     );
