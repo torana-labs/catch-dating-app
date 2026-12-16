@@ -18,7 +18,7 @@ and cross-surface rollout. Applications remain one Forms purpose with a review
 projection; they are not the generic response model.
 
 Audience owns Host navigation and route composition. The generated [Audience
-responsibility README](../lib/hosts/audience/README.md) owns the canonical
+responsibility README](../apps/host/lib/people/audience/README.md) owns the canonical
 `/host/audience` destination, peer modes, source roots, handoffs, and exclusions.
 This contract must not create a second Customers or Forms navigation owner.
 
@@ -145,11 +145,11 @@ Forms, and Responses. The router preserves legacy deep links by redirecting
 `/host/customers` and `/host/forms` into the Audience route while retaining the
 requested mode or nested destination.
 
-The generated [Audience responsibility README](../lib/hosts/audience/README.md)
+The generated [Audience responsibility README](../apps/host/lib/people/audience/README.md)
 is the canonical source for route ownership, implementation roots, handoffs, and
 exclusions. Current Flutter implementation remains in the listed legacy
 `customers`, `forms`, and `applications` folders while the target boundary is
-`lib/hosts/audience`.
+`apps/host/lib/people/audience`.
 
 People detail includes organizer-scoped identity/provenance, attendance and
 revenue coverage, reviewed merge history, privacy actions, editable manual tags,
@@ -1044,7 +1044,7 @@ or reconcile manually. Shared-device logout clears cached PII and keys.
 
 The Delivery Snapshot and current-state audit above are the live product summary.
 The canonical source owners are the generated [Audience responsibility
-README](../lib/hosts/audience/README.md), the [Functions inventory](../functions/README.md),
+README](../apps/host/lib/people/audience/README.md), the [Functions inventory](../functions/README.md),
 and the Forms specification. They retain the roster, CRM, invitation,
 communication, attribution, deletion, and provider boundaries without repeating
 a completion receipt here.
@@ -1078,7 +1078,7 @@ imported person.
 ### Audience workspace
 
 The canonical route, peer-mode vocabulary, implementation roots, and code owners
-are maintained in the generated [Audience responsibility README](../lib/hosts/audience/README.md).
+are maintained in the generated [Audience responsibility README](../apps/host/lib/people/audience/README.md).
 This plan retains only the product-level contract:
 
 1. **Overview:** show explainable people, attendance, reachability, advocacy,
@@ -2702,7 +2702,7 @@ The standalone Host strategy is feature-complete when:
 ## Audience Workflow Requirements
 
 These product requirements cover intake, contact linking, reusable group
-inspection, and targeting in Audience. Read `lib/hosts/audience/README.md` for
+inspection, and targeting in Audience. Read `apps/host/lib/people/audience/README.md` for
 current source behavior. The requirements below do not certify completion of
 visual, release, or runtime verification.
 

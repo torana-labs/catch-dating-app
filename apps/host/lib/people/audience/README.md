@@ -48,11 +48,11 @@ Server callables enforce organizer authorization; selecting an organizer in the 
 
 | Declared constraint | Value | Source |
 |---|---|---|
-| Rule matching operators | `["all","any"]` | [organizer_saved_audiences.schema.json](../../../contracts/firestore/organizer_saved_audiences.schema.json) `/definitions/definition/properties/join/enum` |
-| Maximum predicates per definition | `8` | [organizer_saved_audiences.schema.json](../../../contracts/firestore/organizer_saved_audiences.schema.json) `/definitions/definition/properties/predicates/maxItems` |
-| Maximum explicitly selected contact IDs | `2500` | [organizer_saved_audiences.schema.json](../../../contracts/firestore/organizer_saved_audiences.schema.json) `/definitions/staticMembersPredicate/properties/contactIds/maxItems` |
-| Maximum saved-audience name length | `80` | [organizer_saved_audiences.schema.json](../../../contracts/firestore/organizer_saved_audiences.schema.json) `/properties/name/maxLength` |
-| Maximum preview page size | `25` | [preview_organizer_saved_audience_payload.schema.json](../../../contracts/callables/preview_organizer_saved_audience_payload.schema.json) `/properties/sampleLimit/maximum` |
+| Rule matching operators | `["all","any"]` | [organizer_saved_audiences.schema.json](../../../../../contracts/firestore/organizer_saved_audiences.schema.json) `/definitions/definition/properties/join/enum` |
+| Maximum predicates per definition | `8` | [organizer_saved_audiences.schema.json](../../../../../contracts/firestore/organizer_saved_audiences.schema.json) `/definitions/definition/properties/predicates/maxItems` |
+| Maximum explicitly selected contact IDs | `2500` | [organizer_saved_audiences.schema.json](../../../../../contracts/firestore/organizer_saved_audiences.schema.json) `/definitions/staticMembersPredicate/properties/contactIds/maxItems` |
+| Maximum saved-audience name length | `80` | [organizer_saved_audiences.schema.json](../../../../../contracts/firestore/organizer_saved_audiences.schema.json) `/properties/name/maxLength` |
+| Maximum preview page size | `25` | [preview_organizer_saved_audience_payload.schema.json](../../../../../contracts/callables/preview_organizer_saved_audience_payload.schema.json) `/properties/sampleLimit/maximum` |
 
 These are schema declarations, not independent proof of runtime limits.
 
@@ -61,63 +61,63 @@ These are schema declarations, not independent proof of runtime limits.
 
 **What does Audience do?**
 
-- Source: [lib/hosts/people/host_audience_view.dart](../people/host_audience_view.dart)
-- Source: [lib/hosts/people/people_screen.dart](../people/people_screen.dart)
-- Source: [lib/hosts/forms/forms_screen.dart](../forms/forms_screen.dart)
-- Source: [apps/host/lib/routing/host_router.dart](../../../apps/host/lib/routing/host_router.dart)
-- Source: [lib/routing/shell/host_shell_screen.dart](../../routing/shell/host_shell_screen.dart)
+- Source: [lib/hosts/people/host_audience_view.dart](../../../../../lib/hosts/people/host_audience_view.dart)
+- Source: [lib/hosts/people/people_screen.dart](../../../../../lib/hosts/people/people_screen.dart)
+- Source: [lib/hosts/forms/forms_screen.dart](../../../../../lib/hosts/forms/forms_screen.dart)
+- Source: [apps/host/lib/routing/host_router.dart](../../routing/host_router.dart)
+- Source: [lib/routing/shell/host_shell_screen.dart](../../../../../lib/routing/shell/host_shell_screen.dart)
 
 **What can a host do with People?**
 
-- Source: [lib/hosts/people/host_customers_controller.dart](../people/host_customers_controller.dart)
-- Source: [functions/src/organizers/organizerContacts.ts](../../../functions/src/organizers/organizerContacts.ts)
-- Source: [contracts/callables/create_organizer_contact_payload.schema.json](../../../contracts/callables/create_organizer_contact_payload.schema.json)
-- Source: [functions/src/shared/organizerContactOrigins.ts](../../../functions/src/shared/organizerContactOrigins.ts)
-- Example: [functions/src/organizers/organizerContacts.test.ts](../../../functions/src/organizers/organizerContacts.test.ts) — manual contacts require at least one identity endpoint
+- Source: [lib/hosts/people/host_customers_controller.dart](../../../../../lib/hosts/people/host_customers_controller.dart)
+- Source: [functions/src/organizers/organizerContacts.ts](../../../../../functions/src/organizers/organizerContacts.ts)
+- Source: [contracts/callables/create_organizer_contact_payload.schema.json](../../../../../contracts/callables/create_organizer_contact_payload.schema.json)
+- Source: [functions/src/shared/organizerContactOrigins.ts](../../../../../functions/src/shared/organizerContactOrigins.ts)
+- Example: [functions/src/organizers/organizerContacts.test.ts](../../../../../functions/src/organizers/organizerContacts.test.ts) — manual contacts require at least one identity endpoint
 
 **How is saved-audience membership decided?**
 
-- Source: [contracts/firestore/organizer_saved_audiences.schema.json](../../../contracts/firestore/organizer_saved_audiences.schema.json)
-- Source: [lib/hosts/people/saved_group_screen.dart](../people/saved_group_screen.dart)
-- Source: [functions/src/organizers/organizerSavedAudiences.ts](../../../functions/src/organizers/organizerSavedAudiences.ts)
-- Source: [functions/src/organizers/organizerSavedAudienceSources.ts](../../../functions/src/organizers/organizerSavedAudienceSources.ts)
-- Source: [functions/src/organizers/organizerSavedAudienceMembership.ts](../../../functions/src/organizers/organizerSavedAudienceMembership.ts)
-- Source: [functions/src/organizers/eventRosterInsights.ts](../../../functions/src/organizers/eventRosterInsights.ts)
-- Example: [functions/src/organizers/organizerSavedAudienceMembership.test.ts](../../../functions/src/organizers/organizerSavedAudienceMembership.test.ts) — spend uses completion time, current refunds, currency and ownership
-- Example: [functions/src/organizers/organizerSavedAudienceMembership.test.ts](../../../functions/src/organizers/organizerSavedAudienceMembership.test.ts) — static lists follow merges, exclude deleted people and keep empty lists
+- Source: [contracts/firestore/organizer_saved_audiences.schema.json](../../../../../contracts/firestore/organizer_saved_audiences.schema.json)
+- Source: [lib/hosts/people/saved_group_screen.dart](../../../../../lib/hosts/people/saved_group_screen.dart)
+- Source: [functions/src/organizers/organizerSavedAudiences.ts](../../../../../functions/src/organizers/organizerSavedAudiences.ts)
+- Source: [functions/src/organizers/organizerSavedAudienceSources.ts](../../../../../functions/src/organizers/organizerSavedAudienceSources.ts)
+- Source: [functions/src/organizers/organizerSavedAudienceMembership.ts](../../../../../functions/src/organizers/organizerSavedAudienceMembership.ts)
+- Source: [functions/src/organizers/eventRosterInsights.ts](../../../../../functions/src/organizers/eventRosterInsights.ts)
+- Example: [functions/src/organizers/organizerSavedAudienceMembership.test.ts](../../../../../functions/src/organizers/organizerSavedAudienceMembership.test.ts) — spend uses completion time, current refunds, currency and ownership
+- Example: [functions/src/organizers/organizerSavedAudienceMembership.test.ts](../../../../../functions/src/organizers/organizerSavedAudienceMembership.test.ts) — static lists follow merges, exclude deleted people and keep empty lists
 
 **Are audience counts and member lists live?**
 
-- Source: [functions/src/organizers/organizerSavedAudiences.ts](../../../functions/src/organizers/organizerSavedAudiences.ts)
-- Source: [functions/src/organizers/organizerSavedAudienceMembers.ts](../../../functions/src/organizers/organizerSavedAudienceMembers.ts)
-- Source: [functions/src/organizers/organizerAudienceCoverage.ts](../../../functions/src/organizers/organizerAudienceCoverage.ts)
-- Source: [lib/hosts/people/saved_group_screen.dart](../people/saved_group_screen.dart)
-- Example: [functions/src/organizers/organizerSavedAudienceMembers.test.ts](../../../functions/src/organizers/organizerSavedAudienceMembers.test.ts) — changed members, rule revision and foreign scope invalidate the cursor
+- Source: [functions/src/organizers/organizerSavedAudiences.ts](../../../../../functions/src/organizers/organizerSavedAudiences.ts)
+- Source: [functions/src/organizers/organizerSavedAudienceMembers.ts](../../../../../functions/src/organizers/organizerSavedAudienceMembers.ts)
+- Source: [functions/src/organizers/organizerAudienceCoverage.ts](../../../../../functions/src/organizers/organizerAudienceCoverage.ts)
+- Source: [lib/hosts/people/saved_group_screen.dart](../../../../../lib/hosts/people/saved_group_screen.dart)
+- Example: [functions/src/organizers/organizerSavedAudienceMembers.test.ts](../../../../../functions/src/organizers/organizerSavedAudienceMembers.test.ts) — changed members, rule revision and foreign scope invalidate the cursor
 
 **How do Forms, Responses and applications fit together?**
 
-- Source: [lib/hosts/forms](../forms)
-- Source: [functions/src/organizers/organizerForms.ts](../../../functions/src/organizers/organizerForms.ts)
-- Source: [contracts/shared/organizer_form_common.schema.json](../../../contracts/shared/organizer_form_common.schema.json)
-- Source: [contracts/shared/organizer_form_response_common.schema.json](../../../contracts/shared/organizer_form_response_common.schema.json)
-- Example: [apps/host/test/hosts/forms/host_form_test.dart](../../../apps/host/test/hosts/forms/host_form_test.dart) — response pages preserve provenance, pagination, and conversions
+- Source: [lib/hosts/forms](../../../../../lib/hosts/forms)
+- Source: [functions/src/organizers/organizerForms.ts](../../../../../functions/src/organizers/organizerForms.ts)
+- Source: [contracts/shared/organizer_form_common.schema.json](../../../../../contracts/shared/organizer_form_common.schema.json)
+- Source: [contracts/shared/organizer_form_response_common.schema.json](../../../../../contracts/shared/organizer_form_response_common.schema.json)
+- Example: [apps/host/test/hosts/forms/host_form_test.dart](../../../test/hosts/forms/host_form_test.dart) — response pages preserve provenance, pagination, and conversions
 
 **Who enforces access, and where does messaging happen?**
 
-- Source: [functions/src/organizers/organizerSavedAudiences.ts](../../../functions/src/organizers/organizerSavedAudiences.ts)
-- Source: [functions/src/shared/contactPermissions.ts](../../../functions/src/shared/contactPermissions.ts)
-- Source: [lib/hosts/people/host_customers_screen_state.dart](../people/host_customers_screen_state.dart)
-- Source: [lib/hosts/people/people_screen.dart](../people/people_screen.dart)
-- Source: [tool/architecture/check_host_crm_boundaries.mjs](../../../tool/architecture/check_host_crm_boundaries.mjs)
-- Example: [functions/src/organizers/organizerSavedAudienceMembership.test.ts](../../../functions/src/organizers/organizerSavedAudienceMembership.test.ts) — static lists reject foreign identities, cycles and mixed rules
-- Example: [apps/host/test/hosts/host_customers_screen_state_test.dart](../../../apps/host/test/hosts/host_customers_screen_state_test.dart) — campaign bridge stays hidden for all customers and live search
+- Source: [functions/src/organizers/organizerSavedAudiences.ts](../../../../../functions/src/organizers/organizerSavedAudiences.ts)
+- Source: [functions/src/shared/contactPermissions.ts](../../../../../functions/src/shared/contactPermissions.ts)
+- Source: [lib/hosts/people/host_customers_screen_state.dart](../../../../../lib/hosts/people/host_customers_screen_state.dart)
+- Source: [lib/hosts/people/people_screen.dart](../../../../../lib/hosts/people/people_screen.dart)
+- Source: [tool/architecture/check_host_crm_boundaries.mjs](../../../../../tool/architecture/check_host_crm_boundaries.mjs)
+- Example: [functions/src/organizers/organizerSavedAudienceMembership.test.ts](../../../../../functions/src/organizers/organizerSavedAudienceMembership.test.ts) — static lists reject foreign identities, cycles and mixed rules
+- Example: [apps/host/test/hosts/host_customers_screen_state_test.dart](../../../test/hosts/host_customers_screen_state_test.dart) — campaign bridge stays hidden for all customers and live search
 
 </details>
 
 ## Ownership
 
 - Primary route: `hostAudienceScreen` (`/host/audience`)
-- Target root: `lib/hosts/audience`
+- Target root: `apps/host/lib/people/audience`
 - Migration status: target boundary defined; implementation still lives in listed legacy Host roots
 - Responsibility contract updated: 2026-09-22
 - Product guide updated: 2026-09-05

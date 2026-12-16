@@ -10,7 +10,7 @@
     "packages/platform/lib/routing/route_contract.dart",
     "lib/hosts/today/README.md",
     "lib/hosts/events/README.md",
-    "lib/hosts/audience/README.md",
+    "apps/host/lib/people/audience/README.md",
     "apps/host/lib/people/inbox/README.md",
     "lib/hosts/organizer/README.md"
   ],
