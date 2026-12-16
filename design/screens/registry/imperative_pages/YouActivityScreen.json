@@ -2,7 +2,7 @@
   "owners": [
     {
       "file": "apps/consumer/lib/profile/activity/you_activity_screen.dart",
-      "symbol": "YouActivityScreen",
+      "symbol": "_YouActivityScreenState",
       "family": "pushed-route",
       "expression": "CatchScreen",
       "bodyGeometry": "standard",
