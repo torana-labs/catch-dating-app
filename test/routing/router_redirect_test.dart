@@ -195,7 +195,7 @@ void main() {
       );
     });
 
-    for (final intent in ['complete-profile', 'complete-run-preferences']) {
+    for (final intent in ['complete-profile']) {
       test(
         '$intent survives error and retry when returning to own account',
         () async {
@@ -767,39 +767,6 @@ void main() {
           matchedLocation: Routes.onboardingScreen.path,
         ),
         null,
-      );
-    });
-
-    test(
-      'run-preference onboarding is allowed until run preferences are ready',
-      () {
-        expect(
-          _redirect(
-            uidAsync: const AsyncData(_testUid),
-            userProfileAsync: AsyncData(
-              _socialReadyUser().copyWith(
-                activityPreferences: const ActivityPreferences(),
-              ),
-            ),
-            location:
-                '/onboarding?intent=complete-run-preferences&from=%2Fclubs%2Fclub-1%2Fevents%2Fevent-1',
-            matchedLocation: Routes.onboardingScreen.path,
-          ),
-          null,
-        );
-      },
-    );
-
-    test('run-preference onboarding resumes once run preferences are ready', () {
-      expect(
-        _redirect(
-          uidAsync: const AsyncData(_testUid),
-          userProfileAsync: AsyncData(_socialReadyUser()),
-          location:
-              '/onboarding?intent=complete-run-preferences&from=%2Fclubs%2Fclub-1%2Fevents%2Fevent-1',
-          matchedLocation: Routes.onboardingScreen.path,
-        ),
-        '/clubs/club-1/events/event-1',
       );
     });
 

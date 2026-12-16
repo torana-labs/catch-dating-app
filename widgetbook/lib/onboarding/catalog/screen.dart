@@ -36,14 +36,6 @@ Widget onboardingScreenRouteStates(BuildContext context) {
         ),
       ),
       WidgetbookPhoneStateCard(
-        label: 'run preferences flow',
-        child: const WidgetbookMaterialPhoneFrame(
-          child: WidgetbookOnboardingScope(
-            child: OnboardingScreen(runPreferencesOnly: true),
-          ),
-        ),
-      ),
-      WidgetbookPhoneStateCard(
         label: 'save profile pending',
         child: const WidgetbookMaterialPhoneFrame(
           child: WidgetbookOnboardingScope(
@@ -66,7 +58,7 @@ Widget onboardingScreenRouteStates(BuildContext context) {
         child: const WidgetbookMaterialPhoneFrame(
           child: WidgetbookOnboardingScope(
             mode: WidgetbookOnboardingMode.completePending,
-            child: OnboardingScreen(runPreferencesOnly: true),
+            child: OnboardingScreen(profileCompletionOnly: true),
           ),
         ),
       ),
@@ -75,7 +67,7 @@ Widget onboardingScreenRouteStates(BuildContext context) {
         child: const WidgetbookMaterialPhoneFrame(
           child: WidgetbookOnboardingScope(
             mode: WidgetbookOnboardingMode.completeError,
-            child: OnboardingScreen(runPreferencesOnly: true),
+            child: OnboardingScreen(profileCompletionOnly: true),
           ),
         ),
       ),
@@ -134,7 +126,6 @@ Widget onboardingStepBodyStates(BuildContext context) {
                   step: step,
                   frame: widgetbookSetupFrame(context, step),
                   profileCompletionOnly: false,
-                  runPreferencesOnly: false,
                 ),
               ),
             ),

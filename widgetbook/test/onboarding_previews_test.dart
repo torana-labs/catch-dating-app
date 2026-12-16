@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:widgetbook_workspace/onboarding/catalog/photos.dart';
-import 'package:widgetbook_workspace/onboarding/catalog/preferences.dart';
 import 'package:widgetbook_workspace/onboarding/catalog/prompts.dart';
 import 'package:widgetbook_workspace/onboarding/catalog/scope.dart';
 import 'package:widgetbook_workspace/onboarding/catalog/setup.dart';
@@ -18,7 +17,6 @@ void main() {
     ('setup city', setupCityStepStates),
     ('photos', photosPageStates),
     ('prompts', profilePromptsPageStates),
-    ('preferences', runningPrefsPageStates),
   ]) {
     testWidgets(
       '$name preview mounts every state without provider build writes',

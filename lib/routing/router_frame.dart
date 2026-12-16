@@ -164,7 +164,6 @@ class RouteLoadingScreen extends ConsumerWidget {
 const _fromQueryParam = routeFromQueryParam;
 const _onboardingIntentQueryParam = onboardingIntentQueryParam;
 const _completeProfileIntent = completeProfileIntent;
-const _completeRunPreferencesIntent = completeRunPreferencesIntent;
 const _initialRouteOverride = String.fromEnvironment('CATCH_INITIAL_ROUTE');
 
 String? _pendingDestination({
@@ -320,7 +319,6 @@ String? appRedirect({
   final pendingOnboardingIntent = onOnboarding || onLoading
       ? switch (uri.queryParameters[_onboardingIntentQueryParam]) {
           _completeProfileIntent => _completeProfileIntent,
-          _completeRunPreferencesIntent => _completeRunPreferencesIntent,
           _ => null,
         }
       : null;
@@ -426,22 +424,16 @@ String? appRedirect({
   // route. Resume the requested flow before considering that final destination.
   if (onLoading && pendingOnboardingIntent != null) {
     final from = uri.queryParameters[_fromQueryParam];
-    return pendingOnboardingIntent == _completeProfileIntent
-        ? profileCompletionLocation(
-            from: from,
-            eventRequirements: eventRequirementsFromUri(uri),
-          )
-        : runPreferencesCompletionLocation(from: from);
+    return profileCompletionLocation(
+      from: from,
+      eventRequirements: eventRequirementsFromUri(uri),
+    );
   }
 
   final onProfileCompletionOnboarding =
       onOnboarding &&
       uri.queryParameters[_onboardingIntentQueryParam] ==
           _completeProfileIntent;
-  final onRunPreferencesOnboarding =
-      onOnboarding &&
-      uri.queryParameters[_onboardingIntentQueryParam] ==
-          _completeRunPreferencesIntent;
   final today = DateTime.now();
 
   if (userProfile == null || !userProfile.hasBookingReadyIdentityOn(today)) {
@@ -477,11 +469,6 @@ String? appRedirect({
             cohortRestricted: requirements.contains('cohortRestricted'),
           );
     if (!ready) return null;
-    return _resumeDestination(uri);
-  }
-
-  if (onRunPreferencesOnboarding) {
-    if (!userProfile.hasCurrentRunPreferences) return null;
     return _resumeDestination(uri);
   }
 

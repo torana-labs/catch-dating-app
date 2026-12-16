@@ -1229,45 +1229,6 @@
       }
     },
     {
-      "id": "screen.onboarding.flow.running_prefs_step",
-      "stateId": "running_prefs_step",
-      "captureId": "onboarding_running_prefs",
-      "referencePath": "design/reference_screens/screen.onboarding.flow/running_prefs_step.png",
-      "notes": "Canonical Onboarding running-preferences Claude template reference for advisory comparison against onboarding_running_prefs light captures rendered on the design-phone device. Status and bottom safe-area regions are masked; completion mutation and profile-completion copy variants remain capture-backed without separate Claude exports.",
-      "screenId": "screen.onboarding.flow",
-      "theme": "light",
-      "textScale": 1,
-      "device": {
-        "id": "claude-phone-390x812",
-        "width": 390,
-        "height": 812,
-        "pixelRatio": 1
-      },
-      "maskPath": "design/reference_screens/screen.onboarding.flow/masks.json",
-      "source": {
-        "kind": "claude",
-        "id": "onboarding-handoff",
-        "path": "/Users/suvratgarg/Downloads/Catch Design System (2)/templates/catch-onboarding/OnboardingV2.dc.html",
-        "exportedAt": "2026-07-03",
-        "exportTool": "node tool/design/export_onboarding_references.mjs --write",
-        "viewport": {
-          "width": 900,
-          "height": 940
-        },
-        "crop": {
-          "x": 255,
-          "y": 37,
-          "width": 390,
-          "height": 812
-        }
-      },
-      "thresholds": {
-        "perChannelDelta": 16,
-        "maxMismatchRatio": 0.18,
-        "maxMeanDelta": 18
-      }
-    },
-    {
       "id": "screen.auth.phone_entry.phone_entry",
       "screenId": "screen.auth.phone_entry",
       "stateId": "phone_entry",

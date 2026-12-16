@@ -73,7 +73,6 @@ class OnboardingController extends _$OnboardingController {
   static const cityStep = OnboardingStep.city;
   static const photosStep = OnboardingStep.photos;
   static const promptsStep = OnboardingStep.prompts;
-  static const runningPrefsStep = OnboardingStep.runningPrefs;
 
   static final saveProfileMutation = Mutation<void>();
 
@@ -94,17 +93,14 @@ class OnboardingController extends _$OnboardingController {
 
   Future<void> initStep({
     bool profileCompletionOnly = false,
-    bool runPreferencesOnly = false,
     List<String>? eventRequirements,
   }) => syncEntryStep(
     profileCompletionOnly: profileCompletionOnly,
-    runPreferencesOnly: runPreferencesOnly,
     eventRequirements: eventRequirements,
   );
 
   Future<void> syncEntryStep({
     bool profileCompletionOnly = false,
-    bool runPreferencesOnly = false,
     List<String>? eventRequirements,
   }) async {
     final uid = ref.read(uidProvider).asData?.value;
@@ -125,19 +121,6 @@ class OnboardingController extends _$OnboardingController {
 
     _editedProfileFields.clear();
     final today = DateTime.now();
-    if (runPreferencesOnly &&
-        userProfile != null &&
-        userProfile.hasBookingReadyIdentityOn(today)) {
-      _setStateIfChanged(
-        state.copyWith(
-          step: OnboardingStep.runningPrefs,
-          phoneVerified: true,
-          profileDraft: _draftFromProfile(userProfile),
-        ),
-      );
-      return;
-    }
-
     if (profileCompletionOnly &&
         userProfile != null &&
         userProfile.hasBookingReadyIdentityOn(today)) {
@@ -170,9 +153,7 @@ class OnboardingController extends _$OnboardingController {
       );
       final draftStep = OnboardingStep.fromIndex(migratedStepIndex);
       if (draftStep != null) {
-        final entryStep = runPreferencesOnly
-            ? OnboardingStep.runningPrefs
-            : profileCompletionOnly
+        final entryStep = profileCompletionOnly
             ? draftStep
             : setupStepForDraft(draftStep);
         _setStateIfChanged(
@@ -538,59 +519,6 @@ class OnboardingController extends _$OnboardingController {
           ),
         );
     await _deleteDraftNow();
-    ref
-        .read(appAnalyticsProvider)
-        .logEvent(AnalyticsEvents.onboardingCompleted);
-    ref.invalidateSelf();
-  }
-
-  Future<void> completeRunPreferences({
-    required int paceMinSecsPerKm,
-    required int paceMaxSecsPerKm,
-    required List<PreferredDistance> preferredDistances,
-    required List<RunReason> runningReasons,
-    required List<PreferredRunTime> preferredRunTimes,
-  }) => _trackCompletion(
-    () => _completeRunPreferences(
-      paceMinSecsPerKm: paceMinSecsPerKm,
-      paceMaxSecsPerKm: paceMaxSecsPerKm,
-      preferredDistances: preferredDistances,
-      runningReasons: runningReasons,
-      preferredRunTimes: preferredRunTimes,
-    ),
-  );
-
-  Future<void> _completeRunPreferences({
-    required int paceMinSecsPerKm,
-    required int paceMaxSecsPerKm,
-    required List<PreferredDistance> preferredDistances,
-    required List<RunReason> runningReasons,
-    required List<PreferredRunTime> preferredRunTimes,
-  }) async {
-    final userProfile = ref.read(watchUserProfileProvider).asData?.value;
-    if (userProfile == null) {
-      throw const DocumentNotFoundException('users/current');
-    }
-    await ref
-        .read(userProfileRepositoryProvider)
-        .updateUserProfile(
-          uid: userProfile.uid,
-          patch: UpdateUserProfilePatch(
-            activityPreferences: userProfile.activityPreferences.copyWith(
-              running: RunningPreferences(
-                paceMinSecsPerKm: paceMinSecsPerKm,
-                paceMaxSecsPerKm: paceMaxSecsPerKm,
-                preferredDistances: preferredDistances,
-                runningReasons: runningReasons,
-                preferredRunTimes: preferredRunTimes,
-                version: currentRunPreferencesVersion,
-              ),
-            ),
-          ),
-        );
-    await _deleteDraftNow();
-    // The router will redirect away shortly.
-    // Invalidate self so its state (including OnboardingData) starts over.
     ref
         .read(appAnalyticsProvider)
         .logEvent(AnalyticsEvents.onboardingCompleted);
