@@ -77,10 +77,10 @@ runner_root="$(cd "$(dirname "${runner}")/.." && pwd)"
 # from apps/host. The headless entrypoints under test/integration/ import the
 # same suites through the fast test binding.
 native_suites=(
-  apps/consumer:apps/consumer/integration_test/home/app_shell_smoke_test.dart
+  apps/consumer:integration_test/app_shell_smoke_test.dart
   apps/consumer:integration_test/app_shell_organizer_flows_test.dart
   apps/consumer:integration_test/app_shell_event_flows_test.dart
-  apps/consumer:apps/consumer/integration_test/home/app_shell_dashboard_flows_test.dart
+  apps/consumer:integration_test/app_shell_dashboard_flows_test.dart
   apps/consumer:integration_test/app_shell_catches_flows_test.dart
   apps/consumer:integration_test/app_shell_chat_settings_review_flows_test.dart
   apps/consumer:integration_test/app_shell_regression_test.dart
@@ -88,7 +88,7 @@ native_suites=(
 )
 # The bounded native scope boots each app's runner once.
 native_smoke_suites=(
-  apps/consumer:apps/consumer/integration_test/home/app_shell_smoke_test.dart
+  apps/consumer:integration_test/app_shell_smoke_test.dart
   apps/host:integration_test/host_app_shell_journeys_test.dart
 )
 headless_suites=(
@@ -120,7 +120,7 @@ if [[ "${mode}" == "--self-test" ]]; then
     APP_SHELL_INTEGRATION_DRY_RUN=true bash "${runner}" macos smoke
   )"
   [[ "${native_plan}" == *"--dart-define=APP_SHELL_NATIVE_INTEGRATION=true"* ]]
-  [[ "${native_plan}" == *"[apps/consumer] flutter test --dart-define=APP_SHELL_NATIVE_INTEGRATION=true apps/consumer/integration_test/home/app_shell_smoke_test.dart -d macos"* ]]
+  [[ "${native_plan}" == *"[apps/consumer] flutter test --dart-define=APP_SHELL_NATIVE_INTEGRATION=true integration_test/app_shell_smoke_test.dart -d macos"* ]]
   [[ "${native_plan}" == *"[apps/host] flutter test --dart-define=APP_SHELL_NATIVE_INTEGRATION=true integration_test/host_app_shell_journeys_test.dart -d macos"* ]]
   [[ "${native_plan}" != *"app_shell_event_flows_test.dart"* ]]
 
@@ -148,7 +148,7 @@ if [[ "${mode}" == "--self-test" ]]; then
   retry_fixture="$(mktemp "${TMPDIR:-/tmp}/catch-native-smoke-self-test.XXXXXX")"
   printf '%s\n' \
     '[!] CDN: trunk URL could not be downloaded. Response: 429 429: Too Many Requests' \
-    'Failed to load apps/consumer/integration_test/home/app_shell_smoke_test.dart: Error running pod install' \
+    'Failed to load integration_test/app_shell_smoke_test.dart: Error running pod install' \
     >"${retry_fixture}"
   if ! is_retryable_native_dependency_failure "${retry_fixture}"; then
     rm -f "${retry_fixture}"
