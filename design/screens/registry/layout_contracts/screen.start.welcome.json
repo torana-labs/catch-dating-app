@@ -7,7 +7,7 @@
       "file": "lib/pages/start/start_welcome_route_screen.dart",
       "symbol": "StartWelcomeRouteScreen",
       "family": "standalone",
-      "expression": "CatchScaffold.standalone",
+      "expression": "CatchScreen.fullBleed",
       "bodyGeometry": "intrinsic",
       "topEdge": "body-owned"
     }

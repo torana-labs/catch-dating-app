@@ -263,11 +263,11 @@ re-run the
 Swift generator and `flutter_native_splash:create`. Finally run
 `dart run tool/branding/generate_native_brand_assets.dart`: it reapplies the
 Consumer splash colours and the iOS constraints that centre the 288pt
-`Outmore_` launch mark, the Welcome reel's first row, and reapplies the Host-specific centered `Catch Host` launch
-storyboard/assets on the installable Host target. Never hand-edit those
-generated storyboards or platform drawables. The Host static mark uses Archivo
-at explicit `wght: 600` / `wdth: 78`, then hands directly to Host auth/home
-routing without a Welcome reel.
+`Outmore_` launch mark, the Welcome reel's first row, and reapplies the Host-specific centered
+launch storyboard/assets on the installable Host target. Never hand-edit those
+generated storyboards or platform drawables. The Host static mark draws the
+generated wordmark outline with `host` after it (see `tool/branding/README.md`),
+then hands directly to Host auth/home routing without a Welcome reel.
 
 ## Required PR Checks
 

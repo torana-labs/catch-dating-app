@@ -1,4 +1,5 @@
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/foundation.dart' show setEquals;
@@ -458,14 +459,18 @@ Widget _responsiveGeometryShell(
       onChanged: _ignoreInt,
     ),
     child: CatchRouteScaffold(
-      topBarBuilder: (context, scrolledUnder) => CatchLegacyTopBar.route(
-        title: 'Event settings',
-        navigation: const CatchTopBarNavigation(
-          mode: CatchTopBarNavigationMode.none,
+      topBarBuilder: (context, scrolledUnder) => PreferredSize(
+        // The bar grows with the text scale; the slot grows with it.
+        preferredSize: Size.fromHeight(
+          MediaQuery.textScalerOf(context).scale(CatchLayout.topBarHeight),
         ),
-        emphasis: scrolledUnder
-            ? CatchTopBarEmphasis.divided
-            : CatchTopBarEmphasis.plain,
+        child: CatchScreenScope(
+          data: CatchScreenScopeData(scrolled: scrolledUnder),
+          child: const CatchTopBar(
+            variant: CatchTopBarVariant.tool,
+            title: 'Event settings',
+          ),
+        ),
       ),
       body: CatchRouteBody.fullBleed(
         child: CatchSectionList.page(

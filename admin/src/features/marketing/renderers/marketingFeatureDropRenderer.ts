@@ -1,4 +1,5 @@
 import {brand} from "@catch/brand";
+import {catchWordmarkOutline} from "@catch/web-ui/artwork";
 export type MarketingFeatureDropAudience = "members" | "hosts";
 export type MarketingFeatureDropRegister = "dark" | "light" | "system";
 export type MarketingFeatureDropAccent =
@@ -267,7 +268,6 @@ function drawCover(
       y: 128,
       size: 64,
       palette,
-      dot: "_",
     });
   }
 
@@ -427,7 +427,6 @@ function drawOutro(
       y: 658,
       size: 128,
       palette,
-      dot: "_",
     });
   }
 
@@ -585,33 +584,29 @@ function drawMissingCapture(
   ctx.textAlign = "left";
 }
 
+// The drawn wordmark: the outline every surface shares, never typed.
+let wordmarkPath: Path2D | null = null;
+
 function drawWordmark(
   ctx: CanvasRenderingContext2D,
   {
-    dot,
     palette,
     size,
     x,
     y,
   }: {
-    dot: "." | "_";
     palette: FeatureDropPalette;
     size: number;
     x: number;
     y: number;
   }
 ) {
-  ctx.textBaseline = "alphabetic";
-  ctx.textAlign = "left";
+  wordmarkPath ??= new Path2D(catchWordmarkOutline.path);
   ctx.save();
   ctx.translate(x, y);
-  ctx.scale(0.78, 1);
-  ctx.font = canvasFont(700, size, headlineFontFamily);
+  ctx.scale(size / 1000, size / 1000);
   ctx.fillStyle = palette.ink;
-  ctx.fillText(brand.name, 0, 0);
-  const width = ctx.measureText(brand.name).width;
-  ctx.fillStyle = palette.accent;
-  ctx.fillText(dot, width + (dot === "_" ? 16 : 0), 0);
+  ctx.fill(wordmarkPath);
   ctx.restore();
 }
 

@@ -17,10 +17,6 @@ export 'package:catch_dating_app/pages/organizer/widgets/organizer_identity_sect
 export 'package:catch_dating_app/pages/organizer/widgets/organizer_rail_section.dart'
     show OrganizerContactActionHandler;
 
-/// Where the page is drawn: its own route, or inside the Host app as the
-/// owner's read-only preview of what guests see.
-enum OrganizerDetailPresentationMode { route, embeddedReadOnlyPreview }
-
 /// The organiser page: one page model shared with the website's organiser
 /// page, the same sections in the same order, and a section with nothing to
 /// show leaves no gap. The cover, who they are, Follow and Share, the next
@@ -42,7 +38,6 @@ class OrganizerDetailBody extends StatelessWidget {
     this.onViewHostProfile,
     this.onMessageHost,
     this.onContactSelected,
-    this.presentationMode = OrganizerDetailPresentationMode.route,
   });
 
   final OrganizerDetailBodyState state;
@@ -54,15 +49,11 @@ class OrganizerDetailBody extends StatelessWidget {
   final OrganizerHostProfileHandler? onViewHostProfile;
   final OrganizerHostMessageHandler? onMessageHost;
   final OrganizerContactActionHandler? onContactSelected;
-  final OrganizerDetailPresentationMode presentationMode;
 
   @override
   Widget build(BuildContext context) {
     final organizer = state.organizer;
-    final preview =
-        presentationMode ==
-        OrganizerDetailPresentationMode.embeddedReadOnlyPreview;
-    final selectEvent = preview ? null : onEventSelected;
+    final selectEvent = onEventSelected;
     final nextEvent = state.nextEvent;
     final followState = state.followState;
     final compact =
@@ -71,12 +62,7 @@ class OrganizerDetailBody extends StatelessWidget {
     final identity = OrganizerIdentitySection(organizer: organizer);
     final follow = followState == null
         ? null
-        : OrganizerFollowSection(
-            state: followState,
-            handlers: preview
-                ? const OrganizerFollowHandlers()
-                : followHandlers,
-          );
+        : OrganizerFollowSection(state: followState, handlers: followHandlers);
     final nextUp = nextEvent == null
         ? null
         : OrganizerNextUpSection(
@@ -88,7 +74,7 @@ class OrganizerDetailBody extends StatelessWidget {
         ? null
         : OrganizerSocialsSection(
             actions: state.contactActions,
-            onSelected: preview ? null : onContactSelected,
+            onSelected: onContactSelected,
           );
     final events = OrganizerEventsSection(
       organizerName: organizer.name,
@@ -96,7 +82,7 @@ class OrganizerDetailBody extends StatelessWidget {
       onEventSelected: selectEvent,
     );
     // Guests join plans from the page; hosts manage them in the Host app.
-    final memberships = !preview && !state.isHost && state.isAuthenticated
+    final memberships = !state.isHost && state.isAuthenticated
         ? HostMembershipPlansSection(organizerId: organizer.id)
         : null;
     final moments = organizer.organizerPhotos.isEmpty
@@ -114,10 +100,10 @@ class OrganizerDetailBody extends StatelessWidget {
             organizer: organizer,
             messageableHostUids: state.messageableHostUids,
             isMessageHostPending: state.isMessageHostPending,
-            onViewHostProfile: preview || !state.isAuthenticated
+            onViewHostProfile: !state.isAuthenticated
                 ? null
                 : onViewHostProfile,
-            onMessageHost: preview ? null : onMessageHost,
+            onMessageHost: onMessageHost,
           )
         : null;
 
@@ -186,25 +172,4 @@ class OrganizerDetailBody extends StatelessWidget {
       ),
     );
   }
-}
-
-/// [OrganizerDetailBody] as a sliver, for the Host app's read-only preview,
-/// which sits in a scroll view of its own.
-class OrganizerDetailSliverBody extends StatelessWidget {
-  const OrganizerDetailSliverBody({
-    super.key,
-    required this.state,
-    this.presentationMode = OrganizerDetailPresentationMode.route,
-  });
-
-  final OrganizerDetailBodyState state;
-  final OrganizerDetailPresentationMode presentationMode;
-
-  @override
-  Widget build(BuildContext context) => SliverToBoxAdapter(
-    child: OrganizerDetailBody(
-      state: state,
-      presentationMode: presentationMode,
-    ),
-  );
 }

@@ -47,7 +47,7 @@ Flutter's normal master, test, isolated-diff, and masked-diff artifacts.
 | `adaptive_tab_bar_ios_chrome` (package) | Floating/glass `CatchTabBar` chrome, 64/48/8 dock-indicator geometry, active-label pill, badge placement, safe-area offset, and light/dark token mapping on iOS. |
 | `adaptive_tab_bar_android_chrome` (package) | Anchored `CatchTabBar` chrome, 64/48/8 dock-indicator geometry, active-label pill, badge placement, safe-area behavior, and light/dark token mapping on Android. |
 | `root_family`, `surface_family*`, `text_roles*`, `icon_family`, `stack_family*` (package) | The system Root, Surface, Text roles, Icon and Stack in day and night. |
-| `legacy_text_atoms` (package) | The kicker and metadata atoms the system Text absorbs, until P7 deletes them. |
+| `legacy_text_atoms` (package) | The kicker and metadata atoms the system Text absorbs. |
 
 Add coverage as components stabilize (ticket card, polaroid, profile sections, …).
 

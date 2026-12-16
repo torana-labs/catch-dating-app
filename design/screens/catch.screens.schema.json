@@ -78,6 +78,7 @@
         "CatchScaffold.stepFlow",
         "CatchScaffold.workspace",
         "CatchScreen",
+        "CatchScreen.fullBleed",
         "CatchViewScreen"
       ]
     },

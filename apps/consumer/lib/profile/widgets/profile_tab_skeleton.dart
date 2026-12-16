@@ -1,8 +1,9 @@
+import 'package:catch_consumer_app/profile/shared/photo_grid.dart';
 import 'package:catch_dating_app/contexts/profiles/domain/profile_photo_policy.dart';
 import 'package:catch_dating_app/contexts/profiles/domain/profile_prompts.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_tokens/catch_tokens.dart'
-    show CatchAspectRatio, CatchInsets, CatchLayout, CatchRadius, CatchStroke;
+    show CatchInsets, CatchLayout, CatchRadius, CatchStroke;
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/material.dart';
 
@@ -61,12 +62,8 @@ class ProfilePhotosSkeletonSection extends StatelessWidget {
         child: GridView.builder(
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
-          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 3,
-            mainAxisSpacing: CatchSpacing.s2,
-            crossAxisSpacing: CatchSpacing.s2,
-            childAspectRatio: CatchAspectRatio.portrait3x4,
-          ),
+          padding: ProfilePhotoGridLayout.padding,
+          gridDelegate: ProfilePhotoGridLayout.delegate,
           itemCount: maximumProfilePhotoCount,
           itemBuilder: (context, index) => CatchSkeleton.box(
             width: double.infinity,

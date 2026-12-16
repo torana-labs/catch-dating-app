@@ -69,10 +69,11 @@ Widget catchToolbarButtonContractStates(BuildContext context) {
   );
 }
 
-Widget _selectorBar(BuildContext context) => CatchLegacyTopBar.screen(
+Widget _selectorBar(BuildContext context) => CatchTopBar(
+  variant: CatchTopBarVariant.tabHome,
   title: 'Explore',
-  leading: const _ToolbarSelectorPreview(),
   actions: [
+    const _ToolbarSelectorPreview(),
     CatchIconAction.toolbar(
       icon: CatchIcons.bookmark,
       tooltip: 'Saved events',

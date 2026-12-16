@@ -185,4 +185,88 @@ void main() {
     await tester.pump();
     expect(seen.last, isTrue);
   });
+
+  group('status banner', () {
+    final offline = CatchBannerStatus(
+      id: 'offline',
+      label: 'Offline',
+      message: 'You are offline',
+      icon: CatchIcons.info,
+      color: const Color(0xFF000000),
+    );
+
+    Widget withStatus(Widget screen) =>
+        CatchBannerStatusScope(statuses: [offline], child: screen);
+
+    testWidgets('shows under the top bar and is cleared for the body', (
+      tester,
+    ) async {
+      late List<CatchBannerStatus> inner;
+      await _pump(
+        tester,
+        withStatus(
+          CatchScreen(
+            topBar: const CatchTopBar(
+              variant: CatchTopBarVariant.tool,
+              title: 'Guests',
+            ),
+            body: Builder(
+              builder: (context) {
+                inner = CatchBannerStatusScope.of(context);
+                return const SizedBox(key: ValueKey('body'), height: 100);
+              },
+            ),
+          ),
+        ),
+      );
+      expect(find.text('You are offline'), findsOneWidget);
+      final bar = tester.getRect(find.byType(CatchTopBar));
+      final message = tester.getRect(find.text('You are offline'));
+      final body = tester.getRect(find.byKey(const ValueKey('body')));
+      expect(message.top, greaterThanOrEqualTo(bar.bottom));
+      expect(body.top, greaterThanOrEqualTo(message.bottom));
+      expect(inner, isEmpty);
+    });
+
+    testWidgets('floats under a subject bar, over the hero', (tester) async {
+      await _pump(
+        tester,
+        withStatus(
+          const CatchScreen(
+            topBar: CatchTopBar(
+              variant: CatchTopBarVariant.subject,
+              title: 'Night',
+            ),
+            body: SizedBox(key: ValueKey('hero'), height: 300),
+          ),
+        ),
+      );
+      final bar = tester.getRect(find.byType(CatchTopBar));
+      expect(
+        tester.getRect(find.text('You are offline')).top,
+        greaterThanOrEqualTo(bar.bottom),
+      );
+      expect(tester.getRect(find.byKey(const ValueKey('hero'))).top, 0);
+    });
+
+    testWidgets('a full-bleed screen shows none and runs edge to edge', (
+      tester,
+    ) async {
+      tester.view.padding = const FakeViewPadding(top: 47, bottom: 34);
+      await _pump(
+        tester,
+        withStatus(
+          const CatchScreen.fullBleed(
+            body: SizedBox.expand(key: ValueKey('map')),
+          ),
+        ),
+        bottomPadding: 34,
+      );
+      expect(find.text('You are offline'), findsNothing);
+      expect(
+        tester.getRect(find.byKey(const ValueKey('map'))),
+        const Rect.fromLTWH(0, 0, 400, 800),
+      );
+    });
+  });
 }

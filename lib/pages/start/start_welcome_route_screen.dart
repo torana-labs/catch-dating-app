@@ -13,8 +13,7 @@ class StartWelcomeRouteScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return CatchScaffold.standalone(
-      safeArea: CatchScaffoldPlacement.none,
+    return CatchScreen.fullBleed(
       body: OnboardingWelcomeBody(playIntro: playIntro),
     );
   }

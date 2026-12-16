@@ -476,22 +476,22 @@ void main() {
             supportedLocales: AppLocalizations.supportedLocales,
             home: SizedBox(
               width: 320,
-              child: CatchScaffold.workspace(
-                title: CatchLegacyTopBar.route(
-                  title: 'Workspace',
-                  navigation: const CatchTopBarNavigation(
-                    mode: CatchTopBarNavigationMode.none,
+              child: CatchRoot(
+                child: CatchScreen(
+                  topBar: CatchTopBar(
+                    variant: CatchTopBarVariant.tool,
+                    title: 'Workspace',
+                    actions: [
+                      for (var i = 0; i < 3; i++)
+                        CatchIconAction.toolbar(
+                          icon: Icons.add,
+                          tooltip: 'Action $i',
+                          onPressed: () {},
+                        ),
+                    ],
                   ),
-                  actions: [
-                    for (var i = 0; i < 3; i++)
-                      CatchIconAction.toolbar(
-                        icon: Icons.add,
-                        tooltip: 'Action $i',
-                        onPressed: () {},
-                      ),
-                  ],
+                  body: const SizedBox.shrink(),
                 ),
-                body: const SizedBox.shrink(),
               ),
             ),
           ),

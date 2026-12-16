@@ -161,6 +161,24 @@ class CatchUiLintProbe extends StatelessWidget {
         const CircularProgressIndicator(strokeWidth: 1),
         const CatchLoadingIndicator(strokeWidth: 1),
         const Divider(thickness: 1),
+        const Card(
+          child: Card(child: SizedBox.shrink()),
+        ),
+        const CatchAvatar(
+          size: GeneratedCatchSizeTokens.controlSm,
+          borderWidth: 1,
+        ),
+        DecoratedBox(
+          decoration: BoxDecoration(
+            border: Border.fromBorderSide(
+              const CatchBorderSpec(
+                role: CatchBorderRole.boundary,
+                color: Colors.transparent,
+                width: 1,
+              ).side,
+            ),
+          ),
+        ),
         const ColoredBox(color: Color(0xFFFF0000), child: SizedBox.shrink()),
         const ColoredBox(
           color: Color.fromARGB(255, 255, 0, 0),
@@ -191,10 +209,6 @@ class CatchUiLintProbe extends StatelessWidget {
         const Padding(
           padding: _probeScreenPadding,
           child: SizedBox.shrink(),
-        ),
-        CatchLegacyTopBar(
-          title: 'Probe',
-          actions: const [Row(children: [SizedBox.shrink()])],
         ),
         const CatchSectionList(children: [SizedBox.shrink()]),
         const CatchField.read(title: 'Outside section'),
@@ -250,23 +264,6 @@ class CatchUiLintProbe extends StatelessWidget {
             ],
           ),
           child: const SizedBox.shrink(),
-        ),
-        const CatchLegacySurface(
-          child: CatchLegacySurface(
-            child: SizedBox.shrink(),
-          ),
-        ),
-        const CatchLegacySurface(
-          borderWidth: 1,
-          child: SizedBox.shrink(),
-        ),
-        const CatchLegacySurface(
-          borderSpec: CatchBorderSpec(
-            role: CatchBorderRole.boundary,
-            color: Colors.transparent,
-            width: 1,
-          ),
-          child: SizedBox.shrink(),
         ),
         const CatchSection(
           child: CatchField.read(title: 'Name'),
@@ -396,10 +393,6 @@ expect_code_count \
   "catch_screen_gutter_uses_semantic_insets" \
   1
 expect_code_count "seeded violation corpus" "catch_text_requires_style" 1
-expect_code_count \
-  "seeded violation corpus" \
-  "catch_top_bar_requires_action_group" \
-  1
 expect_code_count "seeded violation corpus" "catch_shell_owns_tab_scaffold" 1
 expect_code_count \
   "seeded violation corpus" \
@@ -434,44 +427,6 @@ expect_code_count \
   "seeded violation corpus" \
   "catch_no_shell_local_measurement" \
   1
-
-probe_path="$probe_root/lib/contexts/events/parts/text_migration_lint_probe.dart"
-stage_probe "CatchText steer rejects covered roles, Material slots and local aliases" <<'DART'
-import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter/material.dart' as fw;
-
-Widget textMigrationProbe(BuildContext context) {
-  final textTheme = fw.Theme.of(context).textTheme;
-  final metadataStyle = CatchTextStyles.supporting(context);
-  return Column(children: [
-    Text('Covered role', style: CatchTextStyles.supporting(context)),
-    fw.Text('Clamped role', maxLines: 1, overflow: TextOverflow.ellipsis,
-      style: CatchTextStyles.sectionTitle(context)),
-    Text('Material slot', style: fw.Theme.of(context).textTheme.titleMedium),
-    Text('Weight normalization', style: fw.Theme.of(context).textTheme.titleSmall),
-    Text('Theme alias', style: textTheme.bodySmall?.copyWith(color: Colors.red)),
-    Text('Style alias', style: metadataStyle),
-  ]);
-}
-DART
-expect_probe exact catch_text_requires_style 6
-
-stage_probe "CatchText steer leaves unsupported APIs and library text legal" <<'DART'
-import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
-
-Widget textMigrationCleanProbe(BuildContext context, TextTheme suppliedTheme) => Column(children: [
-  const CatchText('Library text'),
-  Text('Uncovered role', style: CatchTextStyles.mono(context)),
-  Text('Extra API', semanticsLabel: 'Details', style: CatchTextStyles.supporting(context)),
-  Text('Clipped text', maxLines: 1, style: CatchTextStyles.supporting(context)),
-  Text('Modified role', style: CatchTextStyles.supporting(context).copyWith(color: null)),
-  Text('Public theme', style: suppliedTheme.titleMedium),
-  Text('Modified metrics', style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 99)),
-]);
-DART
-expect_probe exact catch_text_requires_style 0
 
 probe_path="$probe_root/lib/contexts/events/parts/drawing_migration_lint_probe.dart"
 stage_probe "drawing steer rejects SDK constructors and inherited drawing" <<'DART'
@@ -807,7 +762,6 @@ class CatchUiLintProbe extends StatelessWidget {
           padding: CatchInsets.pageBody,
           child: SizedBox.shrink(),
         ),
-        CatchLegacySurface.tinted(child: SizedBox.shrink()),
       ],
     );
   }
@@ -1585,7 +1539,7 @@ cat >"$probe_root/carried_screens.json" <<'JSON'
   {"path": "apps/host/lib/carried/themed_screen.dart", "from": "lib/hosts/presentation/themed_screen.dart"},
   {"path": "apps/host/lib/carried/shared_body.dart", "from": "lib/events/shared/shared_body.dart"},
   {"path": "apps/host/lib/carried/seam_screen.dart", "from": "lib/dashboard/presentation/seam_screen.dart"},
-  {"path": "apps/host/lib/carried/legacy_text_screen.dart", "from": "lib/hosts/presentation/legacy_text_screen.dart"}
+  {"path": "apps/host/lib/carried/legacy_member_screen.dart", "from": "lib/hosts/presentation/legacy_member_screen.dart"}
 ]}
 JSON
 probe_path="$probe_root/arch/apps/host/lib/carried/stale_screen.dart"
@@ -1633,11 +1587,11 @@ DART
 expect_probe exact catch_arch_invalid_ignore 0
 expect_probe exact catch_arch_cross_feature_presentation_import 0
 expect_probe exact catch_arch_stale_carry 0
-probe_path="$probe_root/arch/apps/host/lib/carried/legacy_text_screen.dart"
+probe_path="$probe_root/arch/apps/host/lib/carried/legacy_member_screen.dart"
 stage_probe "a carried file that uses a legacy catch_ui member stays carried for the shims gate" <<'DART'
 import 'package:catch_ui/catch_ui.dart';
 
-const Type text = CatchLegacyText;
+const Type scaffold = CatchRouteScaffold;
 DART
 expect_probe exact catch_arch_stale_carry 0
 

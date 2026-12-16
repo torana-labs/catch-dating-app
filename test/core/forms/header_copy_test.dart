@@ -92,28 +92,30 @@ void main() {
     testWidgets('identity label follows caller and interaction $interactive', (
       tester,
     ) async {
+      final semantics = tester.ensureSemantics();
       var opened = false;
       await tester.pumpWidget(
         _app(
-          CatchLegacyTopBar.identity(
-            identityName: 'Camille',
-            identitySemanticLabel: 'Ouvrir le profil de Camille',
-            onIdentityTap: interactive ? () => opened = true : null,
-            navigation: const CatchTopBarNavigation(
-              mode: CatchTopBarNavigationMode.none,
+          CatchTopBar(
+            variant: CatchTopBarVariant.tabHome,
+            title: 'Profil',
+            identity: CatchTopBarIdentity(
+              name: 'Camille',
+              label: 'Ouvrir le profil de Camille',
+              onTap: interactive ? () => opened = true : null,
             ),
           ),
         ),
       );
-      expect(find.text('Camille'), findsOneWidget);
-      expect(
-        find.bySemanticsLabel(RegExp('Ouvrir le profil de Camille')),
-        interactive ? findsOneWidget : findsNothing,
+      final identity = find.bySemanticsLabel(
+        RegExp('Ouvrir le profil de Camille'),
       );
+      expect(identity, findsOneWidget);
       if (interactive) {
-        await tester.tap(find.text('Camille'));
+        await tester.tap(identity);
         expect(opened, isTrue);
       }
+      semantics.dispose();
     });
   }
 }

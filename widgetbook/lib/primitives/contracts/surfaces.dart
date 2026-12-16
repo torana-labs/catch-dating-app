@@ -1,7 +1,7 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 // The internal renderer is named for corpus coverage; the specimen below
-// reaches it through the public legacy surface.
+// draws it directly, since screens never reach it.
 // ignore: implementation_imports
 import 'package:catch_ui/src/primitives/catch_paint_surface.dart';
 import 'package:flutter/material.dart';
@@ -16,20 +16,12 @@ import '../../preview_layout_contracts.dart';
   type: CatchPaintSurface,
   path: '[Core primitives]/Surfaces',
 )
-Widget catchInternalPaintSurfaceContract(BuildContext context) =>
-    catchLegacySurfaceContractStates(context);
-
-@widgetbook.UseCase(
-  name: 'Contract states',
-  type: CatchLegacySurface,
-  path: '[Core primitives]/Legacy',
-)
-Widget catchLegacySurfaceContractStates(BuildContext context) {
+Widget catchInternalPaintSurfaceContract(BuildContext context) {
   final t = CatchTokens.of(context);
 
   return WidgetbookContractFrame(
-    title: 'CatchLegacySurface',
-    contractId: 'catch.surface.legacy',
+    title: 'CatchPaintSurface',
+    contractId: 'catch.surface.paint',
     states: const [
       'surface',
       'raised',
@@ -39,8 +31,6 @@ Widget catchLegacySurfaceContractStates(BuildContext context) {
       'semantic-border',
       'focused',
       'elevated',
-      'card',
-      'tinted',
     ],
     children: [
       WidgetbookContractStateCard(
@@ -74,7 +64,7 @@ Widget catchLegacySurfaceContractStates(BuildContext context) {
       ),
       WidgetbookContractStateCard(
         label: 'semantic-border',
-        child: CatchLegacySurface(
+        child: CatchPaintSurface(
           borderRole: CatchBorderRole.boundary,
           padding: CatchInsets.contentRelaxed,
           child: Text(
@@ -85,7 +75,7 @@ Widget catchLegacySurfaceContractStates(BuildContext context) {
       ),
       WidgetbookContractStateCard(
         label: 'focused',
-        child: CatchLegacySurface(
+        child: CatchPaintSurface(
           borderRole: CatchBorderRole.focus,
           padding: CatchInsets.contentRelaxed,
           child: Text(
@@ -108,25 +98,6 @@ Widget catchLegacySurfaceContractStates(BuildContext context) {
               emphasis: CatchSurfaceEmphasis.floating,
             ),
           ],
-        ),
-      ),
-      WidgetbookContractStateCard(
-        label: 'card',
-        child: CatchLegacySurface.card(
-          width: WidgetbookPreviewLayout.surfaceCardWidth,
-          child: Text(
-            'Default bounded group',
-            style: CatchTextStyles.bodyM(context),
-          ),
-        ),
-      ),
-      WidgetbookContractStateCard(
-        label: 'tinted',
-        child: CatchLegacySurface.tinted(
-          child: Text(
-            'Only attendees can see this matching detail.',
-            style: CatchTextStyles.supporting(context),
-          ),
         ),
       ),
     ],
@@ -268,19 +239,19 @@ Widget catchViewportContractStates(
           child: SizedBox(
             width: width,
             child: CatchViewport(
-              compactBuilder: (_) => CatchLegacySurface.card(
+              compactBuilder: (_) => CatchSurface(
                 child: Text(
                   'Compact layout',
                   style: CatchTextStyles.bodyM(context),
                 ),
               ),
-              mediumBuilder: (_) => CatchLegacySurface.card(
+              mediumBuilder: (_) => CatchSurface(
                 child: Text(
                   'Medium layout',
                   style: CatchTextStyles.bodyM(context),
                 ),
               ),
-              expandedBuilder: (_) => CatchLegacySurface.card(
+              expandedBuilder: (_) => CatchSurface(
                 child: Text(
                   'Expanded layout',
                   style: CatchTextStyles.bodyM(context),
@@ -300,14 +271,14 @@ Widget catchViewportContractStates(
           child: SizedBox(
             width: 840,
             child: CatchViewport(
-              compactBuilder: (_) => CatchLegacySurface.card(
+              compactBuilder: (_) => CatchSurface(
                 child: Text(
                   'Compact fallback',
                   style: CatchTextStyles.bodyM(context),
                 ),
               ),
               mediumBuilder: provideMedium
-                  ? (_) => CatchLegacySurface.card(
+                  ? (_) => CatchSurface(
                       child: Text(
                         'Medium fallback',
                         style: CatchTextStyles.bodyM(context),
@@ -327,13 +298,13 @@ Widget catchViewportContractStates(
             width: width,
             child: CatchViewport.atWidth(
               breakpoint: 320,
-              compactBuilder: (_) => CatchLegacySurface.card(
+              compactBuilder: (_) => CatchSurface(
                 child: Text(
                   'Compact component',
                   style: CatchTextStyles.bodyM(context),
                 ),
               ),
-              expandedBuilder: (_) => CatchLegacySurface.card(
+              expandedBuilder: (_) => CatchSurface(
                 child: Text(
                   'Expanded component',
                   style: CatchTextStyles.bodyM(context),
@@ -355,7 +326,7 @@ Widget catchViewportContractStates(
               slivers: [
                 CatchViewport.sliver(
                   sliverBuilder: (context, viewport) => SliverToBoxAdapter(
-                    child: CatchLegacySurface.card(
+                    child: CatchSurface(
                       child: Text(
                         '${viewport.width.toInt()} px · ${viewport.sizeClass.name}',
                         style: CatchTextStyles.bodyM(context),
@@ -383,7 +354,7 @@ Widget catchViewportContractStates(
                   (
                     BuildContext context,
                     CatchViewportSceneData viewport,
-                  ) => CatchLegacySurface.card(
+                  ) => CatchSurface(
                     child: Text(
                       '${viewport.width.toInt()} × ${viewport.height.toInt()}\n'
                       'Insets ${viewport.mediaPadding.top.toInt()} / '
@@ -480,7 +451,7 @@ Widget catchMotionViewportContractStates(BuildContext context) {
               child: CatchRevealViewport(
                 variant: pose.$2,
                 animation: AlwaysStoppedAnimation<double>(pose.$3),
-                child: CatchLegacySurface.card(
+                child: CatchSurface(
                   child: Text(
                     'Route content',
                     style: CatchTextStyles.bodyM(context),
@@ -516,7 +487,7 @@ class _SurfaceSpec extends StatelessWidget {
     final t = CatchTokens.of(context);
     final color = foregroundColor ?? t.ink;
 
-    return CatchLegacySurface(
+    return CatchPaintSurface(
       tone: tone,
       emphasis: emphasis,
       borderSpec: CatchBorder.resolve(
@@ -533,11 +504,7 @@ class _SurfaceSpec extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          CatchLegacyText(
-            label,
-            variant: CatchLegacyTextVariant.bodyLead,
-            color: color,
-          ),
+          Text(label, style: CatchTextStyles.bodyLead(context, color: color)),
           const SizedBox(height: CatchSpacing.s2),
           Text(
             onTap == null ? 'Static panel' : 'Tap target',

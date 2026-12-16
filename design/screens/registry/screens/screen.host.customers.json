@@ -7,7 +7,7 @@
   },
   "topBar": {
     "role": "shell",
-    "expression": "CatchLegacyTopBar.primaryRail + CatchScreenTopBar",
+    "expression": "CatchTopBar",
     "owner": "HostCustomersScreen, HostPeopleScreen (with its Forms view), HostAddPersonScreen, HostSavedAudienceEditorScreen, and HostCustomerDetailScreen",
     "reason": "Each pane owns its actions and peer tabs. Audience and person tab rows align; person selection and nested submissions remain in the root navigation path at every width."
   },

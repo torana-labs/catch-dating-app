@@ -1,6 +1,5 @@
-import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_error_state.dart';
-import 'package:catch_ui/src/patterns/catch_scaffold.dart';
+import 'package:catch_ui/src/patterns/catch_screen.dart';
 import 'package:flutter/material.dart';
 
 class CatchErrorScaffold extends StatelessWidget {
@@ -13,7 +12,6 @@ class CatchErrorScaffold extends StatelessWidget {
     this.actions = const [],
     this.footer,
     this.icon,
-    this.backgroundColor,
   }) : assert(
          onRetry == null || retryLabel != null,
          'CatchErrorScaffold requires retryLabel when onRetry is provided.',
@@ -33,13 +31,10 @@ class CatchErrorScaffold extends StatelessWidget {
   /// Defaults to [CatchErrorState]'s error icon.
   final IconData? icon;
 
-  /// Defaults to the page ground.
-  final Color? backgroundColor;
-
   @override
   Widget build(BuildContext context) {
-    return CatchScaffold.standalone(
-      backgroundColor: backgroundColor ?? CatchTokens.of(context).ground,
+    return CatchScreen(
+      bodyScrolls: false,
       body: CatchErrorState(
         title: title,
         message: message,

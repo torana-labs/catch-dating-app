@@ -367,6 +367,7 @@ class HostSignInBody extends StatelessWidget {
               ),
             ),
           ),
+          const CatchScrollTerminalGap(),
         ],
       ),
     );

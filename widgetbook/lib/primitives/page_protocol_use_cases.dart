@@ -18,14 +18,20 @@ Widget routeBodyRoleStates(BuildContext context) => WidgetbookCatalogFrame(
         size: const Size(360, 300),
         child: Builder(
           builder: (context) => CatchRouteScaffold(
-            topBarBuilder: (context, scrolledUnder) => CatchLegacyTopBar.route(
-              title: fullBleed ? 'Edge-owned route' : 'Standard route',
-              navigation: const CatchTopBarNavigation(
-                mode: CatchTopBarNavigationMode.none,
+            topBarBuilder: (context, scrolledUnder) => PreferredSize(
+              // The bar grows with the text scale; the slot grows with it.
+              preferredSize: Size.fromHeight(
+                MediaQuery.textScalerOf(
+                  context,
+                ).scale(CatchLayout.topBarHeight),
               ),
-              emphasis: scrolledUnder
-                  ? CatchTopBarEmphasis.divided
-                  : CatchTopBarEmphasis.plain,
+              child: CatchScreenScope(
+                data: CatchScreenScopeData(scrolled: scrolledUnder),
+                child: CatchTopBar(
+                  variant: CatchTopBarVariant.tool,
+                  title: fullBleed ? 'Edge-owned route' : 'Standard route',
+                ),
+              ),
             ),
             body: fullBleed
                 ? CatchRouteBody.fullBleed(
@@ -66,7 +72,8 @@ Widget rootScrollOwnerStates(BuildContext context) => WidgetbookCatalogFrame(
         child: CatchScaffold.workspace(
           body: fullBleed
               ? CatchRootScreenScrollView.fullBleed(
-                  title: const CatchLegacyTopBar.primaryRail(
+                  title: const CatchTopBar(
+                    variant: CatchTopBarVariant.tabHome,
                     title: 'Full-bleed pane',
                   ),
                   children: [
@@ -82,7 +89,8 @@ Widget rootScrollOwnerStates(BuildContext context) => WidgetbookCatalogFrame(
                   ],
                 )
               : CatchRootScreenScrollView.standard(
-                  title: const CatchLegacyTopBar.primaryRail(
+                  title: const CatchTopBar(
+                    variant: CatchTopBarVariant.tabHome,
                     title: 'Standard pane',
                   ),
                   children: [

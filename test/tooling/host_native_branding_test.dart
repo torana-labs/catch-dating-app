@@ -80,29 +80,50 @@ void main() {
     );
   });
 
-  test(
-    'Host wordmarks use the locked Archivo axes and singular product name',
-    () {
-      final generator = repoFile(
-        'tool/branding/generate_catch_icon.swift',
-      ).readAsStringSync();
+  test('Every surface draws the one generated wordmark outline', () {
+    final record =
+        jsonDecode(
+              repoFile(
+                'tool/branding/wordmark.generated.json',
+              ).readAsStringSync(),
+            )
+            as Map<String, dynamic>;
+    final brand =
+        jsonDecode(repoFile('packages/brand/brand.json').readAsStringSync())
+            as Map<String, dynamic>;
+    final outlines = record['outlines'] as Map<String, dynamic>;
+    final wordmark = outlines['wordmark'] as Map<String, dynamic>;
 
-      expect(generator, contains('private let archivoWidth: CGFloat = 78'));
-      expect(generator, contains('private let archivoWeight: CGFloat = 600'));
-      expect(
-        generator,
-        contains(
-          'private func hostFont(size: CGFloat) -> NSFont {\n'
-          '  consumerWordmarkFont(size: size)\n'
-          '}',
-        ),
-      );
-      expect(generator, contains('private let hostSubBrand = "Host"'));
-      expect(generator, contains('string: hostSubBrand'));
-      expect(generator, isNot(contains('hostSubBrand = "Hosts"')));
-      expect(generator, isNot(contains('NSFont.systemFont')));
-    },
-  );
+    expect(record['weight'], 800);
+    expect(record['widths'], [78.0, 85.8, 93.7, 101.5, 109.3, 117.2, 125.0]);
+    expect(wordmark['text'], (brand['name'] as String).toLowerCase());
+    expect(
+      '${(outlines['stackTop'] as Map<String, dynamic>)['text']}'
+      '${(outlines['stackBottom'] as Map<String, dynamic>)['text']}',
+      wordmark['text'],
+    );
+    expect((outlines['productLine'] as Map<String, dynamic>)['text'], 'host');
+
+    // Flutter and React carry the same outline the icons are drawn from.
+    final path = wordmark['path'] as String;
+    final dart = repoFile(
+      'packages/catch_ui/lib/src/brand/catch_wordmark_outline.dart',
+    ).readAsStringSync();
+    final dartPath = RegExp(
+      r"'([^']*)'",
+    ).allMatches(dart).map((match) => match[1]).join();
+    expect(dartPath, path);
+    final react = repoFile(
+      'packages/web-ui/src/components/catchWordmarkOutline.ts',
+    ).readAsStringSync();
+    expect(react, contains(jsonEncode(path)));
+
+    final generator = repoFile(
+      'tool/branding/generate_catch_icon.swift',
+    ).readAsStringSync();
+    expect(generator, contains('tool/branding/wordmark.generated.json'));
+    expect(generator, isNot(contains('NSFont.systemFont')));
+  });
 
   test('Host splash masters remain transparent and unclipped', () {
     for (final path in const [

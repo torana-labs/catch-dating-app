@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:catch_consumer_app/explore/explore_feed_providers.dart';
 import 'package:catch_consumer_app/explore/explore_feed_view_model.dart';
 import 'package:catch_consumer_app/explore/explore_screen.dart';
-import 'package:catch_consumer_app/explore/widgets/organizer_discover_list.dart';
 import 'package:catch_dating_app/contexts/account/data/auth_repository.dart';
 import 'package:catch_dating_app/contexts/events/data/event_repository.dart';
 import 'package:catch_dating_app/contexts/events/domain/event.dart';
@@ -34,76 +33,6 @@ void main() {
   tearDown(AppConfig.resetEntrypointRoleOverrideForTesting);
 
   group('Clubs flow', () {
-    testWidgets('club taps navigate with the required route param', (
-      tester,
-    ) async {
-      final organizer = _buildOrganizer();
-      final user = _buildUser(uid: 'runner-1');
-      final router = GoRouter(
-        initialLocation: Routes.exploreScreen.path,
-        routes: [
-          GoRoute(
-            path: Routes.exploreScreen.path,
-            builder: (_, _) => Scaffold(
-              body: CustomScrollView(
-                slivers: [
-                  Builder(
-                    builder: (context) => SliverMainAxisGroup(
-                      slivers: buildOrganizerDirectorySlivers(
-                        context: context,
-                        organizers: [organizer],
-                        joinedOrganizerIds: const {},
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            routes: [
-              GoRoute(
-                path: ':organizerId',
-                name: Routes.organizerDetailScreen.name,
-                builder: (_, state) => Text(
-                  'Club ${state.pathParameters['organizerId']}',
-                  textDirection: TextDirection.ltr,
-                ),
-              ),
-            ],
-          ),
-        ],
-      );
-
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            watchUserProfileProvider.overrideWith((ref) => Stream.value(user)),
-            watchOrganizersByLocationProvider(
-              'mumbai',
-            ).overrideWith((ref) => Stream.value([organizer])),
-            uidProvider.overrideWith((ref) => Stream.value(user.uid)),
-            watchActiveOrganizerFollowsForUserProvider(
-              user.uid,
-            ).overrideWith((ref) => Stream.value(const <OrganizerFollow>[])),
-            exploreFeedViewModelProvider.overrideWithValue(
-              const AsyncData(ExploreFeedViewModel(items: [])),
-            ),
-          ],
-          child: MaterialApp.router(
-            theme: AppTheme.light,
-            routerConfig: router,
-          ),
-        ),
-      );
-      await _pumpOrganizerFlow(tester);
-
-      await tester.ensureVisible(find.text(organizer.name));
-      await _pumpOrganizerFlow(tester);
-      await tester.tap(find.text(organizer.name));
-      await _pumpOrganizerFlow(tester);
-
-      expect(find.text('Club ${organizer.id}'), findsOneWidget);
-    });
-
     testWidgets('guest join CTA opens phone auth with the club as from route', (
       tester,
     ) async {

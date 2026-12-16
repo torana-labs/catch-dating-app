@@ -7421,31 +7421,7 @@
           ]
         },
         "members": [
-          {
-            "id": "catch.text.legacy",
-            "symbol": "CatchLegacyText",
-            "summary": "The pre-redesign text in one CatchLegacyTextVariant (CatchTextStyles) role with a colour override, kept for legacy callers until P7 deletes it.",
-            "states": [
-              "roles",
-              "recolored",
-              "clamped",
-              "aligned"
-            ],
-            "file": "packages/catch_ui/lib/src/primitives/catch_legacy_text.dart",
-            "governance": {
-              "conceptRole": "member",
-              "conceptId": "catch.text",
-              "parentConceptId": "catch.text",
-              "qualifier": "legacy",
-              "decisionRef": "contract-family:catch.text"
-            },
-            "level": "L2",
-            "roleNoun": "Text",
-            "naming": {
-              "useCase": "Legacy",
-              "reason": "Retired by P2.1, which gave CatchText to the system roles; legacy screens call it until their redraw."
-            }
-          }
+          
         ]
       },
       "handoff": {
@@ -7453,7 +7429,7 @@
         "notes": [
           "Pick the role that says what the text is, never a size; colour comes from the ground unless a tone is set.",
           "Family and optical sizing follow CatchTextStyles: Archivo for the display roles through CatchFonts.voice, the platform function family through CatchFonts.sans for the rest.",
-          "CatchKickerText, CatchMetadataText and CatchCountText are absorbed and stay unchanged until their last caller is redrawn. CatchLegacyText (with CatchLegacyTextVariant) is the legacy member, kept for legacy callers until P7. The web-only as and htmlFor props have no Dart counterpart."
+          "CatchKickerText, CatchMetadataText and CatchCountText are absorbed and stay unchanged until their last caller is redrawn. The web-only as and htmlFor props have no Dart counterpart."
         ]
       },
       "governance": {
@@ -11087,37 +11063,6 @@
         },
         "members": [
           {
-            "id": "catch.surface.legacy",
-            "symbol": "CatchLegacySurface",
-            "summary": "The pre-redesign surface (tone, emphasis, free radius and borders; .card and .tinted), kept for legacy callers until P7 deletes it; new screens use the system block.",
-            "states": [
-              "surface",
-              "raised",
-              "primary-soft",
-              "transparent",
-              "tappable",
-              "semantic-border",
-              "focused",
-              "elevated",
-              "card",
-              "tinted"
-            ],
-            "file": "packages/catch_ui/lib/src/primitives/catch_legacy_surface.dart",
-            "governance": {
-              "conceptRole": "member",
-              "conceptId": "catch.surface",
-              "parentConceptId": "catch.surface",
-              "qualifier": "legacy",
-              "decisionRef": "contract-family:catch.surface"
-            },
-            "level": "L2",
-            "roleNoun": "Surface",
-            "naming": {
-              "useCase": "Legacy",
-              "reason": "Retired by P2.1, which gave CatchSurface to the system block; legacy screens call it until their redraw."
-            }
-          },
-          {
             "id": "catch.surface.paint",
             "symbol": "CatchPaintSurface",
             "summary": "Internal filled-box renderer the catch_ui components draw themselves with (tone, shadow preset, radius, semantic border, tap); never exported, so screens compose with the system block.",
@@ -11244,7 +11189,7 @@
         "notes": [
           "CatchSurface owns block paint and press feedback, and hands its children their ground through a CatchRootScope: a tile in a tile is the nested block, anything in a coloured spotlight sits on colour, an ink spotlight turns night.",
           "Never draw a box by hand and never outline a block; outlines belong to controls. Surface paint must not own a second feedback renderer.",
-          "The web-only as and href props have no Dart counterpart. CatchLegacySurface (and its CatchSurfaceTone and CatchSurfaceEmphasis) is the legacy member, kept for legacy callers until P7."
+          "The web-only as and href props have no Dart counterpart."
         ]
       },
       "governance": {
@@ -11284,9 +11229,8 @@
     {
       "id": "catch.top_bar",
       "enforcement": {
-        "code": "catch_top_bar_requires_action_group",
+        "code": "catch_no_raw_material_control",
         "codes": [
-          "catch_no_raw_material_control",
           "catch_screen_top_bar_conformance",
           "catch_view_switch_requires_view_screen"
         ],
@@ -11503,40 +11447,6 @@
           "top_bar_tab_home"
         ],
         "members": [
-          {
-            "id": "catch.top_bar.legacy",
-            "symbol": "CatchLegacyTopBar",
-            "file": "packages/catch_ui/lib/src/components/catch_legacy_top_bar.dart",
-            "summary": "The pre-redesign top bar (route, identity, screen, primaryRail and brand recipes with tone, emphasis, navigation, search and footer), kept for legacy screens until their wave redraws them; redrawn screens use the system variants in a CatchScreen.",
-            "states": [
-              "compact",
-              "context",
-              "with-leading",
-              "with-action-icon",
-              "with-action-text",
-              "with-search",
-              "conversation-title",
-              "surface",
-              "divider",
-              "outlined-actions",
-              "root-title",
-              "root-subtitle-actions",
-              "primary-rail"
-            ],
-            "governance": {
-              "conceptRole": "member",
-              "conceptId": "catch.top_bar",
-              "parentConceptId": "catch.top_bar",
-              "qualifier": "legacy",
-              "decisionRef": "contract-family:catch.top_bar"
-            },
-            "level": "L3",
-            "roleNoun": "TopBar",
-            "naming": {
-              "useCase": "Legacy",
-              "reason": "Retired by P3.0, which gave CatchTopBar to the system's six app variants; legacy screens call its recipes until their redraw."
-            }
-          },
           {
             "id": "catch.top_bar.collapsed_sliver_title",
             "symbol": "CatchCollapsedHeaderTitle",
@@ -11759,8 +11669,7 @@
           "Put the top bar in CatchScreen's topBar slot; the screen tells it when the body has scrolled. A subject bar sits over the hero, transparent with its titles hidden until then.",
           "tabHome is a tab's own screen (kicker over a section title, actions at the end); tool is a sub-screen with back; step adds the position and a segmented meter; live puts the kicker under the title; moment shows close only.",
           "On medium and expanded windows every variant but moment is one 56px row that lines up with the navigation's header and every pane header: back as a small ghost icon button, the kicker as a breadcrumb, the title on one line, then the live badge, the text action and actions.",
-          "A top bar never holds search or a footer; those are body content, and a pane header (CatchWorkspaceHeader) keeps its filters.",
-          "Legacy screens keep CatchLegacyTopBar and its recipes until their wave redraws them; nothing under apps/*/lib may use it."
+          "A top bar never holds search or a footer; those are body content, and a pane header (CatchWorkspaceHeader) keeps its filters."
         ]
       },
       "governance": {
@@ -11800,7 +11709,7 @@
             "moment"
           ]
         },
-        "notes": "Design system v15 TopBar (variant, kicker, back, action, actions, step, live). Inside CatchViewport it gains a hairline once the body scrolls. The website keeps CatchSiteHeader for the site variant; Flutter's pre-redesign identity, tone, emphasis, navigation and search recipes are CatchLegacyTopBar. The Site story: variant=\"site\" is the website header: the wordmark (title) linking to homeHref, quiet page links that fold away under 600px, and actions. Site additions: account (the visitor's account control, Sign in or the signed-in avatar, last on the right after the actions from 600px), menuExtras for the built-in phone Menu, and siteMenu, a whole phone menu in place of it."
+        "notes": "Design system v15 TopBar (variant, kicker, back, action, actions, step, live). Inside CatchViewport it gains a hairline once the body scrolls. The website keeps CatchSiteHeader for the site variant. The Site story: variant=\"site\" is the website header: the wordmark (title) linking to homeHref, quiet page links that fold away under 600px, and actions. Site additions: account (the visitor's account control, Sign in or the signed-in avatar, last on the right after the actions from 600px), menuExtras for the built-in phone Menu, and siteMenu, a whole phone menu in place of it."
       },
       "system": {
         "name": "TopBar",
@@ -21963,12 +21872,13 @@
         "CatchRootScreenScaffold",
         "CatchRouteScaffold"
       ],
-      "summary": "One screen's frame, inside a CatchAppShell or alone: the top bar, the body, the dock and an overlay. It owns the scrolled state the top bar reads, keeps the dock below the body and clear of a floating bottom bar, and places a subject top bar over the hero.",
+      "summary": "One screen's frame, inside a CatchAppShell or alone: the top bar, the body, the dock and an overlay. It owns the scrolled state the top bar reads, keeps the dock below the body and clear of a floating bottom bar, and places a subject top bar over the hero. App-wide statuses (offline) show as a banner under the top bar. fullBleed draws a map, splash or welcome edge to edge with no top bar, dock or banner.",
       "dart": {
         "symbol": "CatchScreen",
         "file": "packages/catch_ui/lib/src/patterns/catch_screen.dart",
         "constructors": [
-          "CatchScreen"
+          "CatchScreen",
+          "CatchScreen.fullBleed"
         ]
       },
       "design": {

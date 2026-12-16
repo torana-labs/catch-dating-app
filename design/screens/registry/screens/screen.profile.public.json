@@ -182,7 +182,7 @@
       "id": "loading_without_initial_profile",
       "kind": "loading",
       "status": "captured",
-      "source": "watchPublicProfileProvider loading with no initialProfile renders ProfileSurfaceSkeleton under CatchLegacyTopBar.",
+      "source": "watchPublicProfileProvider loading with no initialProfile renders ProfileSurfaceSkeleton under its CatchTopBar.",
       "previewIds": [
         "PublicProfileScreen/Route states"
       ],

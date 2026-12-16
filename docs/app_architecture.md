@@ -3253,11 +3253,10 @@ with the `legacy` qualifier, the retiring implementation of its record's
 responsibility (see the Naming Grammar). Legacy status lives in the registry,
 not in `@Deprecated`; each legacy member must be exported by `catch_ui`, and the
 new roots may neither name nor import one. P2.1 gave the system names to
-`CatchSurface`, `CatchText` and `CatchTextVariant`, so the pre-redesign classes
-became `CatchLegacySurface`, `CatchLegacyText` and `CatchLegacyTextVariant`;
-the first two are the legacy members of `catch.surface` and `catch.text`, and
-`CatchMetadataText` and `CatchCountText`, which the system Text absorbs, carry
-the qualifier where they are recorded. A codemod renamed the callers and is
+`CatchSurface`, `CatchText` and `CatchTextVariant`, and the pre-redesign
+surface, text and top bar lived on under `CatchLegacy*` names until P7 deleted
+them. `CatchMetadataText` and `CatchCountText`, which the system Text absorbs,
+carry the qualifier where they are recorded. A codemod renamed the callers and is
 retired (`node tool/run.mjs list --closed`); a branch cut before that rename
 recovers it with `git show <lastCommit>:tool/design/rename_legacy_library_symbols.mjs`.
 
@@ -3343,9 +3342,9 @@ One exception keeps a retiring implementation callable while its callers are
 redrawn (redesign plan 5.8, D24): a member with the `legacy` qualifier is the
 retiring implementation of its record's responsibility, and it may lead its use
 case with `Legacy` when its parent record holds the canonical Dart symbol in the
-same role (`CatchLegacySurface` beside `CatchSurface`). A legacy member skips
+same role (`CatchLegacySheet` beside `CatchSheet`, say). A legacy member skips
 `naming.comparedWith`, its `naming.reason` names the PR that retired it, and
-`tool/design/check_library_shims.mjs` counts it until P7 deletes it.
+`tool/design/check_library_shims.mjs` counts it until it is deleted.
 
 - **Prefixes.** `Catch` is reserved for design-system symbols (L0–L4a).
   Public feature widgets are `<Feature><RoleNoun>`. Private widget classes

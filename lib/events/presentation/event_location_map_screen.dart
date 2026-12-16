@@ -191,8 +191,7 @@ class ChromelessMapScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return CatchScaffold.workspace(
-      backgroundColor: CatchTokens.of(context).bg,
+    return CatchScreen.fullBleed(
       body: Stack(
         children: [
           Positioned.fill(child: safeArea ? SafeArea(child: child) : child),

@@ -3,10 +3,10 @@ import fs from "node:fs";
 import {fileURLToPath} from "node:url";
 import {describe, expect, it} from "vitest";
 const read = (path: string) => fs.readFileSync(fileURLToPath(new URL(path, import.meta.url)), "utf8");
-// The legacy file keeps the enums and constructor defaults; the paint it
-// forwards to lives in the internal renderer.
+// Flutter's surface tones and emphasis, and the internal renderer that paints
+// them, are the native recipe this web surface mirrors.
 const dart = [
-  read("../../../catch_ui/lib/src/primitives/catch_legacy_surface.dart"),
+  read("../../../catch_ui/lib/src/primitives/catch_surface_tone.dart"),
   read("../../../catch_ui/lib/src/primitives/catch_paint_surface.dart"),
 ].join("\n");
 const css = read("./CatchLegacySurface.module.css");
@@ -25,7 +25,6 @@ describe("CatchLegacySurface native recipe parity", () => {
   });
   it("keeps constructor radii and uses existing motion tokens", () => {
     expect(dart).toContain("this.radius = CatchRadius.lg");
-    expect(dart).toContain("radius = CatchRadius.md"); expect(dart).toContain("this.radius = CatchRadius.sm");
     for (const radius of ["lg", "md", "sm"]) expect(css).toContain(`border-radius: var(--catch-radius-${radius})`);
     expect(dart).toContain("duration = CatchMotion.fast");
     expect(css).toContain("var(--catch-motion-fast) var(--catch-motion-standard-curve)");
