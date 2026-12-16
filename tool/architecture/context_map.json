@@ -91,7 +91,6 @@
 
     {"path": "lib/event_success/", "context": "live"},
 
-    {"path": "lib/hosts/audience/phone_import/", "context": "programmes"},
 
     {"path": "lib/hosts/create/", "layer": "app"},
 

@@ -2,10 +2,10 @@ import 'dart:async';
 
 import 'package:catch_dating_app/contexts/account/data/auth_repository.dart';
 import 'package:catch_dating_app/contexts/programmes/domain/program_models.dart';
-import 'package:catch_dating_app/hosts/audience/phone_import/presentation/phone_import_controller.dart';
-import 'package:catch_dating_app/hosts/audience/phone_import/presentation/phone_import_review_screen.dart';
-import 'package:catch_dating_app/hosts/audience/phone_import/presentation/phone_import_route_controller.dart';
-import 'package:catch_dating_app/hosts/audience/phone_import/presentation/phone_import_submission_controller.dart';
+import 'package:catch_host_app/programmes/phone_import/phone_import_controller.dart';
+import 'package:catch_host_app/programmes/phone_import/phone_import_review_screen.dart';
+import 'package:catch_host_app/programmes/phone_import/phone_import_route_controller.dart';
+import 'package:catch_host_app/programmes/phone_import/phone_import_submission_controller.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';

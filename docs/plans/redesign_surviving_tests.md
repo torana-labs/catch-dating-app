@@ -1981,7 +1981,7 @@ Layout only, deleted with the screen:
 - `domain` person, organizer, event and route drafts never overwrite one another
 - `domain` account reset and disposal invalidate pending completion
 
-**`apps/host/test/hosts/phone_import/phone_import_controller_test.dart`** — behaviour · subject `lib/hosts/audience/phone_import/presentation/phone_import_controller.dart` · decided by rules
+**`apps/host/test/hosts/phone_import/phone_import_controller_test.dart`** — behaviour · subject `apps/host/lib/programmes/phone_import/phone_import_controller.dart` · decided by rules
 
 - `action` multiple numbers require a chosen number; nameless guest needs reviewed name
 - `action` shared phones keep separate guests and expose review warning
@@ -1996,7 +1996,7 @@ Layout only, deleted with the screen:
 - `action` local number needs explicit country review and re-selection clears it
 - `action` invalid number cannot be substituted into a selected contact
 
-**`apps/host/test/hosts/phone_import/phone_import_live_flow_test.dart`** — mixed (1 layout cases go with the screen) · subject `lib/hosts/audience/phone_import/presentation/phone_import_screen.dart` · decided by rules
+**`apps/host/test/hosts/phone_import/phone_import_live_flow_test.dart`** — mixed (1 layout cases go with the screen) · subject `apps/host/lib/programmes/phone_import/phone_import_screen.dart` · decided by rules
 
 - `action` client uses current program access; explicit preview then share
 - `body` production exposes phone entry and reviewed route to wedding managers
@@ -2008,7 +2008,7 @@ Layout only, deleted with the screen:
 - `body` auth switch disposes an in-flight review; late receipt stays private
 - `body` work entry is hidden for cached or restricted grants
 
-**`apps/host/test/hosts/phone_import/phone_import_review_screen_test.dart`** — mixed (1 layout cases go with the screen) · subject `lib/hosts/audience/phone_import/presentation/phone_import_controller.dart` · decided by rules
+**`apps/host/test/hosts/phone_import/phone_import_review_screen_test.dart`** — mixed (1 layout cases go with the screen) · subject `apps/host/lib/programmes/phone_import/phone_import_controller.dart` · decided by rules
 
 - `body` chooses a number, edits guest grouping, and confirms the exact scope
 - `action` local chosen phone requires explicit international review
@@ -2018,7 +2018,7 @@ Layout only, deleted with the screen:
 - `body` picker pending state freezes conflicting review controls
 - `body` sharing remains reachable at {size} / text scale {scale} in both themes
 
-**`apps/host/test/hosts/phone_import/phone_import_route_controller_test.dart`** — behaviour · subject `lib/hosts/audience/phone_import/presentation/phone_import_route_controller.dart` · decided by rules
+**`apps/host/test/hosts/phone_import/phone_import_route_controller_test.dart`** — behaviour · subject `apps/host/lib/programmes/phone_import/phone_import_route_controller.dart` · decided by rules
 
 - `journey` creator opens real review using canonical program authority
 - `action` entry does not bypass a fresh destination denial
@@ -2030,7 +2030,7 @@ Layout only, deleted with the screen:
 - `action` approved access does not depend on assignment metadata: {kind}
 - `action` staff {kind} authority cannot reach metadata or a review
 
-**`apps/host/test/hosts/phone_import/phone_import_submission_controller_test.dart`** — behaviour · subject `lib/hosts/audience/phone_import/presentation/phone_import_submission_controller.dart` · decided by rules
+**`apps/host/test/hosts/phone_import/phone_import_submission_controller_test.dart`** — behaviour · subject `apps/host/lib/programmes/phone_import/phone_import_submission_controller.dart` · decided by rules
 
 - `action` preview never commits or persists and edits revoke preview and consent
 - `action` confirmed batch is durable before commit and cleared only after receipt
@@ -2627,7 +2627,7 @@ Layout only, deleted with the screen:
 - `body` not-invited badge does not rewrite RSVP selection or callback values
 - `body` pending mutation keeps localized status and hides RSVP editor
 
-**`apps/host/test/programs/program_guests_phone_import_navigation_test.dart`** — mixed (1 layout cases go with the screen) · subject `apps/host/lib/programmes/programs/presentation/program_guests_screen.dart`, `lib/hosts/audience/phone_import/presentation/phone_import_route_controller.dart` · decided by rules
+**`apps/host/test/programs/program_guests_phone_import_navigation_test.dart`** — mixed (1 layout cases go with the screen) · subject `apps/host/lib/programmes/programs/presentation/program_guests_screen.dart`, `apps/host/lib/programmes/phone_import/phone_import_route_controller.dart` · decided by rules
 
 - `journey` manager Guests opens the existing guarded phone-import route
 - `body` manager entry is hidden for {entry}

@@ -7,10 +7,10 @@ import 'package:catch_dating_app/contexts/programmes/data/program_setup_reposito
 import 'package:catch_dating_app/contexts/programmes/data/program_work_repository.dart';
 import 'package:catch_dating_app/contexts/programmes/domain/host_work_assignment.dart';
 import 'package:catch_dating_app/contexts/programmes/domain/program_models.dart';
-import 'package:catch_dating_app/hosts/audience/phone_import/presentation/phone_import_review_screen.dart';
-import 'package:catch_dating_app/hosts/audience/phone_import/presentation/phone_import_route_controller.dart';
-import 'package:catch_dating_app/hosts/audience/phone_import/presentation/phone_import_route_state.dart';
-import 'package:catch_dating_app/hosts/audience/phone_import/presentation/phone_import_screen.dart';
+import 'package:catch_host_app/programmes/phone_import/phone_import_review_screen.dart';
+import 'package:catch_host_app/programmes/phone_import/phone_import_route_controller.dart';
+import 'package:catch_host_app/programmes/phone_import/phone_import_route_state.dart';
+import 'package:catch_host_app/programmes/phone_import/phone_import_screen.dart';
 import 'package:catch_host_app/programmes/planner/programme_guests_screen.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_exception.dart';

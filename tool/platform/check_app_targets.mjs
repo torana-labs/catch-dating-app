@@ -989,7 +989,7 @@ function validateRemoteConfigOwnership({root, manifest, findings}) {
     accessSource: fs.readFileSync(path.join(root,
       "lib/contexts/programmes/domain/phone_import_access.dart"), "utf8"),
     routeSource: fs.readFileSync(path.join(root,
-      "lib/hosts/audience/phone_import/presentation/phone_import_route_controller.dart"), "utf8"),
+      "apps/host/lib/programmes/phone_import/phone_import_route_controller.dart"), "utf8"),
     workSource: fs.readFileSync(path.join(root,
       "apps/host/lib/programmes/staff/staff_jobs_state.dart"), "utf8"),
   }));
