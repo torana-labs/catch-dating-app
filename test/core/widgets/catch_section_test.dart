@@ -5,6 +5,7 @@ import 'package:catch_platform/theme/activity_palette.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
+import 'package:catch_ui/src/primitives/catch_paint_surface.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -488,12 +489,12 @@ void main() {
     expect(
       find.ancestor(
         of: find.text('Profile strength'),
-        matching: find.byType(CatchLegacySurface),
+        matching: find.byType(CatchPaintSurface),
       ),
       findsOneWidget,
     );
-    final surface = tester.widget<CatchLegacySurface>(
-      find.byType(CatchLegacySurface),
+    final surface = tester.widget<CatchPaintSurface>(
+      find.byType(CatchPaintSurface),
     );
     expect(surface.emphasis, CatchSurfaceEmphasis.flat);
   });
@@ -841,8 +842,8 @@ void main() {
     focusNode.requestFocus();
     await tester.pump();
 
-    final surface = tester.widget<CatchLegacySurface>(
-      find.byType(CatchLegacySurface),
+    final surface = tester.widget<CatchPaintSurface>(
+      find.byType(CatchPaintSurface),
     );
     expect(
       surface.borderSpec?.side,
@@ -1153,7 +1154,7 @@ void main() {
         ),
       );
 
-      final surfaceRect = tester.getRect(find.byType(CatchLegacySurface));
+      final surfaceRect = tester.getRect(find.byType(CatchPaintSurface));
       final iconRect = tester.getRect(find.byIcon(CatchIcons.help));
       final labelLeft = tester.getTopLeft(find.text('Notifications')).dx;
       final valueRight = tester.getTopRight(find.text('On')).dx;

@@ -5,6 +5,7 @@ import 'package:catch_host_app/organizer/edit/organizer_host_defaults_step.dart'
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
+import 'package:catch_ui/src/primitives/catch_paint_surface.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -37,7 +38,7 @@ void main() {
       ),
       findsWidgets,
     );
-    expect(find.byType(CatchLegacySurface, skipOffstage: false), findsWidgets);
+    expect(find.byType(CatchPaintSurface, skipOffstage: false), findsWidgets);
     final activityField = tester.widget<CatchField>(
       find.byWidgetPredicate(
         (widget) => widget is CatchField && widget.title == 'Default activity',

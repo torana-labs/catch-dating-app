@@ -1,4 +1,5 @@
 import 'package:catch_ui/catch_ui.dart';
+import 'package:catch_ui/src/primitives/catch_paint_surface.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -56,8 +57,8 @@ void main() {
             scale: scale,
             dark: dark,
           );
-          final surface = tester.widget<CatchLegacySurface>(
-            find.byType(CatchLegacySurface).first,
+          final surface = tester.widget<CatchPaintSurface>(
+            find.byType(CatchPaintSurface).first,
           );
           expect(surface.tone, CatchSurfaceTone.primarySoft);
           expect(surface.emphasis, CatchSurfaceEmphasis.flat);
