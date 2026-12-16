@@ -31,6 +31,7 @@
   ],
   "legacy": [
     {"path": "lib/event_success/event_success_companion_launcher.dart", "layer": "app"},
+
     {"path": "lib/public_profile/", "context": "profiles"},
 
     {"path": "lib/events/", "context": "events"},
