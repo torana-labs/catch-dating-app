@@ -2564,13 +2564,6 @@
     "x-owner": "product",
     "x-surface": "organizers.presentation.discovery.widgets.organizer_avatar_rail"
   },
-  "organizersOrganizerDiscoverListTitleOrganizerDirectory": "Organizer directory",
-  "@organizersOrganizerDiscoverListTitleOrganizerDirectory": {
-    "description": "Product copy used by apps/consumer/lib/explore/widgets/organizer_discover_list.dart (title).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "organizers.presentation.discovery.widgets.organizer_discover_list"
-  },
   "coreCatchAdaptivePickerTextCancel": "Cancel",
   "@coreCatchAdaptivePickerTextCancel": {
     "description": "Product copy used by lib/core/widgets/catch_adaptive_picker.dart (Text).",

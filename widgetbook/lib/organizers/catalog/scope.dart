@@ -127,36 +127,6 @@ class WidgetbookOrganizerOrganizerComposedPreview extends StatelessWidget {
   }
 }
 
-/// The shared organiser sliver body as the owner's read-only preview draws
-/// it: the public-preview state, with taps ignored.
-class WidgetbookOrganizerSliverBodyPreview extends StatelessWidget {
-  const WidgetbookOrganizerSliverBodyPreview({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      body: CustomScrollView(
-        slivers: [
-          SliverIgnorePointer(
-            sliver: OrganizerDetailSliverBody(
-              state: OrganizerDetailBodyState.publicPreview(
-                organizer: widgetbookOrganizerOrganizer,
-                upcomingEvents: widgetbookOrganizerEvents,
-                reviews: widgetbookOrganizerReviews,
-                userProfile: widgetbookOrganizerViewer,
-                uid: widgetbookOrganizerViewerUid,
-                isAuthenticated: true,
-              ),
-              presentationMode:
-                  OrganizerDetailPresentationMode.embeddedReadOnlyPreview,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 class WidgetbookOrganizerOrganizerDirectoryPreviewScope
     extends StatelessWidget {
   const WidgetbookOrganizerOrganizerDirectoryPreviewScope({

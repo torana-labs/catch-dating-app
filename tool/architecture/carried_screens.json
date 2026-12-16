@@ -5,8 +5,6 @@
 
     {"path": "apps/consumer/lib/explore/widgets/organizer_avatar_rail.dart", "from": "lib/organizers/presentation/discovery/widgets/organizer_avatar_rail.dart"},
 
-    {"path": "apps/consumer/lib/explore/widgets/organizer_discover_list.dart", "from": "lib/organizers/presentation/discovery/widgets/organizer_discover_list.dart"},
-
     {"path": "apps/consumer/lib/explore/widgets/organizer_list_tile.dart", "from": "lib/organizers/presentation/discovery/widgets/organizer_list_tile.dart"},
 
     {"path": "apps/consumer/lib/explore/widgets/organizer_list_tile_parts/avatar_chip.dart", "from": "lib/organizers/presentation/discovery/widgets/organizer_list_tile_parts/avatar_chip.dart"},
