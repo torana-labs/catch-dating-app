@@ -1,11 +1,10 @@
-import 'package:catch_dating_app/contexts/events/domain/event.dart';
-import 'package:catch_dating_app/contexts/organizers/domain/organizer.dart';
 import 'package:catch_host_app/organizer/selection/host_organizer_switcher_sheet.dart';
 import 'package:catch_host_app/today/host_today_screen.dart';
 import 'package:catch_platform/device/connectivity_service.dart';
 import 'package:catch_test_support/design_fixtures/host_operations_fixtures.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 
 import '../../support/page_preview.dart';
@@ -34,6 +33,12 @@ final _longNameEvent = HostOperationsFixtures.upcomingEvent.copyWith(
       .copyWith(name: 'Bandra West Promenade amphitheatre'),
 );
 
+// Every state renders on one fixed morning, so the date, the greeting and
+// which events count as this week stay the same from run to run. The fixture
+// events start that evening and later in the week. The shell's reads start
+// settled at that moment, so a golden captures them.
+final _todayNow = DateTime(2030, 6, 24, 10);
+
 @widgetbook.UseCase(
   name: 'Covered by host home route states',
   type: CatchEmptyState,
@@ -46,17 +51,21 @@ Widget hostHomeRouteStates(BuildContext context) {
     children: [
       WidgetbookPageStateCard(
         label: 'auth required',
-        child: const WidgetbookHostDeviceFrame(
-          child: WidgetbookHostShellScope(uid: null, child: HostTodayScreen()),
+        child: WidgetbookHostDeviceFrame(
+          child: WidgetbookHostShellScope(
+            settledAt: _todayNow,
+            uid: null,
+            child: HostTodayScreen(now: _todayNow),
+          ),
         ),
       ),
       WidgetbookPageStateCard(
         label: 'clubs loading',
         child: WidgetbookHostDeviceFrame(
           child: WidgetbookHostShellScope(
-            hostedOrganizersStream:
-                HostOperationsFixtures.loadingStream<List<Organizer>>(),
-            child: const HostTodayScreen(),
+            settledAt: _todayNow,
+            hostedOrganizersValue: const AsyncLoading(),
+            child: HostTodayScreen(now: _todayNow),
           ),
         ),
       ),
@@ -64,11 +73,12 @@ Widget hostHomeRouteStates(BuildContext context) {
         label: 'clubs error',
         child: WidgetbookHostDeviceFrame(
           child: WidgetbookHostShellScope(
-            hostedOrganizersStream:
-                HostOperationsFixtures.errorStream<List<Organizer>>(
-                  'Hosted clubs failed',
-                ),
-            child: const HostTodayScreen(),
+            settledAt: _todayNow,
+            hostedOrganizersValue: AsyncError(
+              StateError('Hosted clubs failed'),
+              StackTrace.empty,
+            ),
+            child: HostTodayScreen(now: _todayNow),
           ),
         ),
       ),
@@ -76,11 +86,12 @@ Widget hostHomeRouteStates(BuildContext context) {
         label: 'clubs offline',
         child: WidgetbookHostDeviceFrame(
           child: WidgetbookHostShellScope(
-            hostedOrganizersStream: Stream<List<Organizer>>.error(
+            settledAt: _todayNow,
+            hostedOrganizersValue: AsyncError(
               obviousOfflineException(),
               StackTrace.empty,
             ),
-            child: const HostTodayScreen(),
+            child: HostTodayScreen(now: _todayNow),
           ),
         ),
       ),
@@ -88,14 +99,15 @@ Widget hostHomeRouteStates(BuildContext context) {
         label: 'events offline',
         child: WidgetbookHostDeviceFrame(
           child: WidgetbookHostShellScope(
-            organizerEventStreams: {
-              HostOperationsFixtures.dinnerOrganizer.id:
-                  Stream<List<Event>>.error(
-                    obviousOfflineException(),
-                    StackTrace.empty,
-                  ),
+            settledAt: _todayNow,
+            organizerEventValues: {
+              HostOperationsFixtures.dinnerOrganizer.id: AsyncError(
+                obviousOfflineException(),
+                StackTrace.empty,
+              ),
             },
             child: HostTodayScreen(
+              now: _todayNow,
               initialOrganizerId: HostOperationsFixtures.dinnerOrganizer.id,
             ),
           ),
@@ -103,30 +115,36 @@ Widget hostHomeRouteStates(BuildContext context) {
       ),
       WidgetbookPageStateCard(
         label: 'empty host account',
-        child: const WidgetbookHostDeviceFrame(
+        child: WidgetbookHostDeviceFrame(
           child: WidgetbookHostShellScope(
+            settledAt: _todayNow,
             hostedOrganizers: [],
             ownedOrganizers: [],
-            child: HostTodayScreen(),
+            child: HostTodayScreen(now: _todayNow),
           ),
         ),
       ),
       WidgetbookPageStateCard(
         label: 'populated host dashboard',
-        child: const WidgetbookHostDeviceFrame(
-          child: WidgetbookHostShellScope(child: HostTodayScreen()),
+        child: WidgetbookHostDeviceFrame(
+          child: WidgetbookHostShellScope(
+            settledAt: _todayNow,
+            child: HostTodayScreen(now: _todayNow),
+          ),
         ),
       ),
       WidgetbookPageStateCard(
         label: 'owner and co-host switcher',
         child: WidgetbookHostDeviceFrame(
           child: WidgetbookHostShellScope(
+            settledAt: _todayNow,
             hostedOrganizers: HostOperationsFixtures.organizers,
             ownedOrganizers: [
               HostOperationsFixtures.primaryOrganizer,
               HostOperationsFixtures.dinnerOrganizer,
             ],
-            child: const HostTodayScreen(
+            child: HostTodayScreen(
+              now: _todayNow,
               initialOrganizerId: 'design-host-cohost-club',
             ),
           ),
@@ -136,20 +154,18 @@ Widget hostHomeRouteStates(BuildContext context) {
         label: 'long club names',
         child: WidgetbookHostDeviceFrame(
           child: WidgetbookHostShellScope(
+            settledAt: _todayNow,
             hostedOrganizers: [
               _longNameOwnerOrganizer,
               _longNameCoHostedOrganizer,
             ],
             ownedOrganizers: [_longNameOwnerOrganizer],
-            organizerEventStreams: {
-              _longNameOwnerOrganizer.id: Stream<List<Event>>.value([
-                _longNameEvent,
-              ]),
-              _longNameCoHostedOrganizer.id: Stream<List<Event>>.value(
-                const [],
-              ),
+            organizerEventValues: {
+              _longNameOwnerOrganizer.id: AsyncData([_longNameEvent]),
+              _longNameCoHostedOrganizer.id: const AsyncData([]),
             },
             child: HostTodayScreen(
+              now: _todayNow,
               initialOrganizerId: _longNameOwnerOrganizer.id,
             ),
           ),
@@ -159,9 +175,11 @@ Widget hostHomeRouteStates(BuildContext context) {
         label: 'co-host empty events',
         child: WidgetbookHostDeviceFrame(
           child: WidgetbookHostShellScope(
+            settledAt: _todayNow,
             hostedOrganizers: [HostOperationsFixtures.coHostedOrganizer],
             ownedOrganizers: const [],
-            child: const HostTodayScreen(
+            child: HostTodayScreen(
+              now: _todayNow,
               initialOrganizerId: 'design-host-cohost-club',
             ),
           ),
@@ -169,28 +187,35 @@ Widget hostHomeRouteStates(BuildContext context) {
       ),
       WidgetbookPageStateCard(
         label: 'text scale 2.0',
-        child: const WidgetbookHostDeviceFrame(
+        child: WidgetbookHostDeviceFrame(
           child: WidgetbookMediaOverride(
             textScaler: TextScaler.linear(2),
-            child: WidgetbookHostShellScope(child: HostTodayScreen()),
+            child: WidgetbookHostShellScope(
+              settledAt: _todayNow,
+              child: HostTodayScreen(now: _todayNow),
+            ),
           ),
         ),
       ),
       WidgetbookPageStateCard(
         label: 'reduced motion',
-        child: const WidgetbookHostDeviceFrame(
+        child: WidgetbookHostDeviceFrame(
           child: WidgetbookMediaOverride(
             disableAnimations: true,
-            child: WidgetbookHostShellScope(child: HostTodayScreen()),
+            child: WidgetbookHostShellScope(
+              settledAt: _todayNow,
+              child: HostTodayScreen(now: _todayNow),
+            ),
           ),
         ),
       ),
       WidgetbookPageStateCard(
         label: 'dark theme',
-        child: const WidgetbookHostDeviceFrame(
+        child: WidgetbookHostDeviceFrame(
           child: WidgetbookHostShellScope(
+            settledAt: _todayNow,
             themeMode: ThemeMode.dark,
-            child: HostTodayScreen(),
+            child: HostTodayScreen(now: _todayNow),
           ),
         ),
       ),
