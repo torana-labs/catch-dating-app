@@ -4,7 +4,7 @@ import 'package:catch_dating_app/contexts/account/data/auth_repository.dart';
 import 'package:catch_dating_app/contexts/organizers/data/organizers_repository.dart';
 import 'package:catch_dating_app/events/shared/attendance_sheet_view_model.dart';
 import 'package:catch_host_app/events/event_guests_controller.dart';
-import 'package:catch_host_app/events/event_guests_view.dart';
+import 'package:catch_host_app/events/event_guests_section.dart';
 import 'package:catch_host_app/events/event_workspace_controller.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/error_logger.dart';
@@ -89,7 +89,7 @@ void main() {
           home: CatchRoot(
             child: CatchScreen(
               bodyScrolls: false,
-              body: HostEventGuestsView(request: request),
+              body: HostEventGuestsSection(request: request),
             ),
           ),
         ),

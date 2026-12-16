@@ -11,7 +11,7 @@ import 'package:catch_host_app/events/access/event_door_screen.dart';
 import 'package:catch_host_app/events/access/event_guest_sources_screen.dart';
 import 'package:catch_host_app/events/access/event_share_screen.dart';
 import 'package:catch_host_app/events/event_close_out_screen.dart';
-import 'package:catch_host_app/events/event_guests_view.dart';
+import 'package:catch_host_app/events/event_guests_section.dart';
 import 'package:catch_host_app/events/event_plan_screen.dart';
 import 'package:catch_host_app/events/event_workspace_body.dart';
 import 'package:catch_host_app/events/event_workspace_controller.dart';
@@ -34,7 +34,7 @@ import 'package:go_router/go_router.dart';
 ///
 /// Overview is the poster, what is ready for tonight, the plan, booking and
 /// after-the-night links, the numbers, and editing, duplicating or
-/// cancelling the event. Guests is [HostEventGuestsView]. The view lives in
+/// cancelling the event. Guests is [HostEventGuestsSection]. The view lives in
 /// the link's `section` query ([openHostEventView]), so a switch never pushes
 /// a page. Live (Report once the night is over) is a drill-down in the
 /// header: it opens its own screen, with its own views.
@@ -169,7 +169,9 @@ class HostEventWorkspaceScreen extends ConsumerWidget {
             value: HostEventView.guests,
             label: l10n.hostEventsViewGuests,
             bodyScrolls: false,
-            body: denied ? deniedBody : HostEventGuestsView(request: request),
+            body: denied
+                ? deniedBody
+                : HostEventGuestsSection(request: request),
           ),
         ],
       ),

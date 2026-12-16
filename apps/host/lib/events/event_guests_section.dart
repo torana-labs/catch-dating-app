@@ -33,17 +33,18 @@ import 'package:intl/intl.dart';
 /// who asked asks Let in, Decline or See profile; tapping anyone else asks
 /// See profile, Report or Block from your events. Blocked from your events
 /// lists who the organiser has blocked, with Let them back.
-class HostEventGuestsView extends ConsumerStatefulWidget {
-  const HostEventGuestsView({super.key, required this.request});
+class HostEventGuestsSection extends ConsumerStatefulWidget {
+  const HostEventGuestsSection({super.key, required this.request});
 
   final HostEventRequest request;
 
   @override
-  ConsumerState<HostEventGuestsView> createState() =>
-      _HostEventGuestsViewState();
+  ConsumerState<HostEventGuestsSection> createState() =>
+      _HostEventGuestsSectionState();
 }
 
-class _HostEventGuestsViewState extends ConsumerState<HostEventGuestsView> {
+class _HostEventGuestsSectionState
+    extends ConsumerState<HostEventGuestsSection> {
   HostEventGuestList _list = HostEventGuestList.booked;
 
   @override
