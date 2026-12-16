@@ -1,5 +1,5 @@
+import 'package:catch_consumer_app/home/notifications_list_state.dart';
 import 'package:catch_dating_app/contexts/messaging/domain/activity_notification.dart';
-import 'package:catch_dating_app/dashboard/presentation/notifications_list_state.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

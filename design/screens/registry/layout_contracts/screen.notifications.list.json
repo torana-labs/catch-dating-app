@@ -4,7 +4,7 @@
       "routes": [
         "notificationsScreen"
       ],
-      "file": "lib/dashboard/presentation/activity_screen.dart",
+      "file": "apps/consumer/lib/home/activity_screen.dart",
       "symbol": "_ActivityScreenState",
       "family": "pushed-route",
       "expression": "CatchScreen",

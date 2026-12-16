@@ -1,10 +1,10 @@
+import 'package:catch_consumer_app/home/dashboard_full_view_model.dart';
+import 'package:catch_consumer_app/home/dashboard_home_body.dart';
+import 'package:catch_consumer_app/home/your_plans_body.dart';
+import 'package:catch_consumer_app/home/your_plans_screen.dart';
+import 'package:catch_consumer_app/home/your_plans_state.dart';
 import 'package:catch_dating_app/contexts/events/domain/event.dart';
 import 'package:catch_dating_app/contexts/events/domain/guest_event_card.dart';
-import 'package:catch_dating_app/dashboard/presentation/dashboard_full_view_model.dart';
-import 'package:catch_dating_app/dashboard/presentation/dashboard_home_body.dart';
-import 'package:catch_dating_app/dashboard/presentation/your_plans_body.dart';
-import 'package:catch_dating_app/dashboard/presentation/your_plans_screen.dart';
-import 'package:catch_dating_app/dashboard/presentation/your_plans_state.dart';
 import 'package:catch_test_support/design_fixtures/dashboard_surface_fixtures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

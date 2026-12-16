@@ -4,7 +4,7 @@
       "routes": [
         "dashboardScreen"
       ],
-      "file": "lib/dashboard/presentation/dashboard_screen.dart",
+      "file": "apps/consumer/lib/home/dashboard_screen.dart",
       "symbol": "_DashboardScreenState",
       "family": "root",
       "expression": "CatchScreen",

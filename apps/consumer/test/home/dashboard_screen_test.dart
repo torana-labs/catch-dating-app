@@ -1,5 +1,10 @@
 import 'dart:async';
 
+import 'package:catch_consumer_app/home/activity_screen.dart';
+import 'package:catch_consumer_app/home/dashboard_full_view_model.dart';
+import 'package:catch_consumer_app/home/dashboard_home_body.dart';
+import 'package:catch_consumer_app/home/dashboard_screen.dart';
+import 'package:catch_consumer_app/home/widgets/activity_section.dart';
 import 'package:catch_dating_app/contexts/account/data/auth_repository.dart';
 import 'package:catch_dating_app/contexts/bookings/data/event_check_in_location_service.dart';
 import 'package:catch_dating_app/contexts/bookings/data/guest_event_cards_repository.dart';
@@ -18,11 +23,6 @@ import 'package:catch_dating_app/contexts/profiles/data/user_profile_repository.
 import 'package:catch_dating_app/contexts/profiles/domain/user_profile.dart';
 import 'package:catch_dating_app/contexts/reviews/data/reviews_repository.dart';
 import 'package:catch_dating_app/contexts/reviews/domain/review.dart';
-import 'package:catch_dating_app/dashboard/presentation/activity_screen.dart';
-import 'package:catch_dating_app/dashboard/presentation/dashboard_full_view_model.dart';
-import 'package:catch_dating_app/dashboard/presentation/dashboard_home_body.dart';
-import 'package:catch_dating_app/dashboard/presentation/dashboard_screen.dart';
-import 'package:catch_dating_app/dashboard/presentation/widgets/activity_section.dart';
 import 'package:catch_dating_app/pages/check_in/event_check_in_qr_scanner.dart';
 import 'package:catch_platform/analytics/app_analytics.dart';
 import 'package:catch_platform/app_config.dart';

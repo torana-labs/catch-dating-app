@@ -821,7 +821,7 @@ int todayViewModel(Ref ref) => ref.watch(eventViewModelProvider);
 @riverpod
 int eventPageViewModel(Ref ref) => ref.watch(eventViewModelProvider);
 ''',
-      'lib/dashboard/presentation/dashboard_view_model.dart': '''
+      'apps/consumer/lib/home/dashboard_view_model.dart': '''
 @riverpod
 int dashboardViewModel(Ref ref) => ref.watch(eventViewModelProvider);
 ''',

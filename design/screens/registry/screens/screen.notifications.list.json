@@ -34,26 +34,26 @@
     }
   ],
   "source": {
-    "file": "lib/dashboard/presentation/activity_screen.dart",
+    "file": "apps/consumer/lib/home/activity_screen.dart",
     "symbol": "ActivityScreen"
   },
   "stateController": {
     "primary": "ActivityScreen + uidProvider + watchActivityNotificationsProvider + ActivityController.markAllRead",
     "files": [
       {
-        "file": "lib/dashboard/presentation/activity_screen.dart",
+        "file": "apps/consumer/lib/home/activity_screen.dart",
         "symbol": "ActivityScreen"
       },
       {
-        "file": "lib/dashboard/presentation/activity_controller.dart",
+        "file": "apps/consumer/lib/home/activity_controller.dart",
         "symbol": "ActivityController"
       },
       {
-        "file": "lib/dashboard/presentation/notifications_list_state.dart",
+        "file": "apps/consumer/lib/home/notifications_list_state.dart",
         "symbol": "NotificationsListState"
       },
       {
-        "file": "lib/dashboard/presentation/widgets/activity_section.dart",
+        "file": "apps/consumer/lib/home/widgets/activity_section.dart",
         "symbol": "ActivitySection"
       },
       {
@@ -63,7 +63,7 @@
     ],
     "mutationOwners": [
       {
-        "file": "lib/dashboard/presentation/activity_controller.dart",
+        "file": "apps/consumer/lib/home/activity_controller.dart",
         "symbol": "ActivityController"
       },
       {
@@ -78,7 +78,7 @@
       "id": "repo.dashboard-activity-tests",
       "kind": "repo",
       "status": "available",
-      "path": "test/dashboard/dashboard_screen_test.dart",
+      "path": "apps/consumer/test/home/dashboard_screen_test.dart",
       "notes": "Dashboard tests cover notifications Activity route grouping and manual Mark all read behavior."
     },
     {
@@ -188,7 +188,7 @@
         "notifications_uid_error"
       ],
       "tests": [
-        "test/dashboard/dashboard_screen_test.dart"
+        "apps/consumer/test/home/dashboard_screen_test.dart"
       ],
       "nextAction": "Keep identity failure visually distinct from the successfully resolved signed-out state.",
       "previewIds": [
@@ -258,7 +258,7 @@
         "notifications_activity"
       ],
       "tests": [
-        "test/dashboard/dashboard_screen_test.dart"
+        "apps/consumer/test/home/dashboard_screen_test.dart"
       ],
       "nextAction": "Notifications Activity now has a manifest-registered design reference, deterministic populated/mutation/deep-link capture set, and route-state adapter.",
       "previewIds": [
@@ -272,7 +272,7 @@
       "status": "tested",
       "source": "NotificationRow changes title/time color for unread rows and removes legacy dashboard event sections from Activity.",
       "tests": [
-        "test/dashboard/dashboard_screen_test.dart"
+        "apps/consumer/test/home/dashboard_screen_test.dart"
       ],
       "nextAction": "Add Widgetbook row states for unread/read, long copy, divider, and each notification type.",
       "previewIds": [
@@ -290,7 +290,7 @@
         "notifications_mark_all_read_error"
       ],
       "tests": [
-        "test/dashboard/dashboard_screen_test.dart"
+        "apps/consumer/test/home/dashboard_screen_test.dart"
       ],
       "nextAction": "Keep mutation lifecycle captures current while visual parity edits continue.",
       "previewIds": [
@@ -303,7 +303,7 @@
       "status": "tested",
       "source": "NotificationsListState derives chat, event detail, or club detail paths from matchId, eventId+organizerId, or organizerId before ActivitySection renders provider-free rows.",
       "tests": [
-        "test/dashboard/dashboard_screen_test.dart"
+        "apps/consumer/test/home/dashboard_screen_test.dart"
       ],
       "nextAction": "Add more malformed/deleted route-target variants only if product wants disabled rows instead of snackbar fallback.",
       "previewIds": [
@@ -319,7 +319,7 @@
         "notifications_deep_link_error"
       ],
       "tests": [
-        "test/dashboard/dashboard_screen_test.dart"
+        "apps/consumer/test/home/dashboard_screen_test.dart"
       ],
       "nextAction": "Keep failure feedback capture current while visual parity edits continue.",
       "previewIds": [
@@ -385,7 +385,7 @@
           "NotificationsListState"
         ],
         "flutter": {
-          "file": "lib/dashboard/presentation/notifications_list_state.dart",
+          "file": "apps/consumer/lib/home/notifications_list_state.dart",
           "symbol": "NotificationsListState"
         },
         "currentOwner": "NotificationsListState",
@@ -413,7 +413,7 @@
           "ActivitySection"
         ],
         "flutter": {
-          "file": "lib/dashboard/presentation/widgets/activity_section.dart",
+          "file": "apps/consumer/lib/home/widgets/activity_section.dart",
           "symbol": "ActivitySection"
         },
         "currentOwner": "ActivitySection.fromState",
@@ -441,7 +441,7 @@
           "NotificationDayList"
         ],
         "flutter": {
-          "file": "lib/dashboard/presentation/widgets/activity_section.dart",
+          "file": "apps/consumer/lib/home/widgets/activity_section.dart",
           "symbol": "NotificationDayList"
         },
         "currentOwner": "NotificationsListState + _NotificationDayGroups",
@@ -468,7 +468,7 @@
           "NotificationRow"
         ],
         "flutter": {
-          "file": "lib/dashboard/presentation/widgets/activity_section.dart",
+          "file": "apps/consumer/lib/home/widgets/activity_section.dart",
           "symbol": "NotificationRow"
         },
         "currentOwner": "NotificationRow",
