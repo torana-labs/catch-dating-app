@@ -4,7 +4,7 @@
       "routes": [
         "hostProgramMomentsScreen"
       ],
-      "file": "lib/hosts/events/presentation/moments/organizer_moments_screen.dart",
+      "file": "apps/host/lib/events/presentation/moments/organizer_moments_screen.dart",
       "symbol": "_OrganizerMomentsScreenState",
       "family": "pushed-route",
       "expression": "CatchScreen",
@@ -15,7 +15,7 @@
       "routes": [
         "hostProgramMomentsScreen"
       ],
-      "file": "lib/hosts/events/presentation/moments/organizer_moment_edit_screen.dart",
+      "file": "apps/host/lib/events/presentation/moments/organizer_moment_edit_screen.dart",
       "symbol": "_OrganizerMomentEditScreenState",
       "family": "pushed-route",
       "expression": "CatchScreen",

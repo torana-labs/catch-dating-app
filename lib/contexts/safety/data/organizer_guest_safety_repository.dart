@@ -1,4 +1,6 @@
 import 'package:catch_dating_app/contexts/safety/domain/organizer_guest_block.dart';
+import 'package:catch_dating_app/contexts/safety/domain/safety_tags.dart';
+import 'package:catch_platform/cache/cache_tags.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/errors/backend_error_util.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
@@ -117,6 +119,9 @@ OrganizerGuestSafetyRepository organizerGuestSafetyRepository(Ref ref) =>
 Future<List<OrganizerGuestBlock>> organizerGuestBlocks(
   Ref ref,
   String organizerId,
-) => ref
-    .watch(organizerGuestSafetyRepositoryProvider)
-    .listGuestBlocks(organizerId);
+) {
+  ref.providesTags({SafetyTags.guestBlocks(organizerId)});
+  return ref
+      .watch(organizerGuestSafetyRepositoryProvider)
+      .listGuestBlocks(organizerId);
+}

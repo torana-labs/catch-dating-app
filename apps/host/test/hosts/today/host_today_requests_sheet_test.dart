@@ -1,6 +1,6 @@
 import 'package:catch_dating_app/contexts/bookings/domain/host_request.dart';
-import 'package:catch_dating_app/hosts/today/host_today_requests_sheet.dart';
-import 'package:catch_dating_app/hosts/today/host_today_state.dart';
+import 'package:catch_host_app/today/host_today_requests_sheet.dart';
+import 'package:catch_host_app/today/host_today_state.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_ui/catch_ui.dart';

@@ -4,7 +4,7 @@
       "routes": [
         "hostNewMessageScreen"
       ],
-      "file": "lib/hosts/people/compose_screen.dart",
+      "file": "apps/host/lib/people/compose_screen.dart",
       "symbol": "_HostComposeScreenState",
       "family": "pushed-route",
       "expression": "CatchScreen",

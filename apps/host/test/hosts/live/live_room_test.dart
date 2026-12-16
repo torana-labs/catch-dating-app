@@ -3,11 +3,11 @@ import 'package:catch_dating_app/contexts/formats/domain/event_success_playbooks
 import 'package:catch_dating_app/contexts/formats/domain/event_success_structure.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_success_assignment.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_success_plan.dart';
-import 'package:catch_dating_app/hosts/live/live_body.dart';
-import 'package:catch_dating_app/hosts/live/live_controller.dart';
-import 'package:catch_dating_app/hosts/live/live_room_body.dart';
-import 'package:catch_dating_app/hosts/live/live_room_map_controller.dart';
-import 'package:catch_dating_app/hosts/live/live_state.dart';
+import 'package:catch_host_app/live/live_body.dart';
+import 'package:catch_host_app/live/live_controller.dart';
+import 'package:catch_host_app/live/live_room_body.dart';
+import 'package:catch_host_app/live/live_room_map_controller.dart';
+import 'package:catch_host_app/live/live_state.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_test_support/catch_test_fonts.dart';
 import 'package:catch_tokens/catch_tokens.dart';

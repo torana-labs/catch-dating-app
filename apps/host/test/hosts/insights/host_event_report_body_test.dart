@@ -1,8 +1,8 @@
 import 'package:catch_dating_app/contexts/formats/domain/event_success_feature_state.dart';
 import 'package:catch_dating_app/contexts/formats/domain/event_success_models.dart';
 import 'package:catch_dating_app/contexts/reviews/domain/review.dart';
-import 'package:catch_dating_app/hosts/insights/host_event_report_body.dart';
-import 'package:catch_dating_app/hosts/insights/host_event_report_state.dart';
+import 'package:catch_host_app/insights/host_event_report_body.dart';
+import 'package:catch_host_app/insights/host_event_report_state.dart';
 import 'package:catch_kernel/brand.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_tokens/catch_tokens.dart';

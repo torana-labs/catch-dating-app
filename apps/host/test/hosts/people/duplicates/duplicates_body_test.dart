@@ -1,8 +1,8 @@
 import 'package:catch_dating_app/contexts/audience/domain/crm/host_contact_merge.dart';
-import 'package:catch_dating_app/hosts/people/duplicates/duplicates_body.dart';
-import 'package:catch_dating_app/hosts/people/duplicates/duplicates_state.dart';
-import 'package:catch_dating_app/hosts/people/duplicates/widgets/merge_confirm_sheet.dart';
-import 'package:catch_dating_app/hosts/people/parts/people_duplicates_row.dart';
+import 'package:catch_host_app/people/duplicates/duplicates_body.dart';
+import 'package:catch_host_app/people/duplicates/duplicates_state.dart';
+import 'package:catch_host_app/people/duplicates/widgets/merge_confirm_sheet.dart';
+import 'package:catch_host_app/people/parts/people_duplicates_row.dart';
 import 'package:catch_kernel/brand.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';

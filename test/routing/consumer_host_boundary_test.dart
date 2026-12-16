@@ -7,7 +7,7 @@ void main() {
       'apps/consumer/lib/routing/consumer_router.dart',
     ).readAsStringSync();
 
-    expect(router, isNot(contains('package:catch_dating_app/hosts/')));
+    expect(router, isNot(contains('package:catch_host_app/')));
     expect(
       router,
       isNot(
@@ -28,17 +28,14 @@ void main() {
     );
     expect(
       router,
-      isNot(contains('hosts/presentation/organizer_management/create/')),
+      isNot(contains('presentation/organizer_management/create/')),
     );
+    expect(router, isNot(contains('presentation/event_management/create/')));
     expect(
       router,
-      isNot(contains('hosts/presentation/event_management/create/')),
+      contains('catch_host_app/onboarding/host_create_organizer_screen.dart'),
     );
-    expect(
-      router,
-      contains('hosts/onboarding/host_create_organizer_screen.dart'),
-    );
-    expect(router, contains('hosts/create/create_route_screen.dart'));
+    expect(router, contains('catch_host_app/create/create_route_screen.dart'));
   });
 
   test('host management implementation files live outside consumer folders', () {
@@ -65,21 +62,21 @@ void main() {
       isFalse,
     );
     expect(
-      repoFile('lib/hosts/onboarding/setup_screen.dart').existsSync(),
+      repoFile('apps/host/lib/onboarding/setup_screen.dart').existsSync(),
       isTrue,
     );
     expect(
-      repoFile('lib/hosts/create/create_screen.dart').existsSync(),
+      repoFile('apps/host/lib/create/create_screen.dart').existsSync(),
       isTrue,
     );
     expect(
       repoFile(
-        'lib/hosts/organizer/team/host_team_management_controller.dart',
+        'apps/host/lib/organizer/team/host_team_management_controller.dart',
       ).existsSync(),
       isTrue,
     );
     expect(
-      repoFile('lib/hosts/organizer/payments_screen.dart').existsSync(),
+      repoFile('apps/host/lib/organizer/payments_screen.dart').existsSync(),
       isTrue,
     );
   });

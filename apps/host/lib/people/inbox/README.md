@@ -13,7 +13,7 @@ Own organizer communication work: inquiry conversations, WhatsApp threads, outbo
 
 Current implementation roots:
 
-- `lib/hosts/people`
+- `apps/host/lib/people`
 
 ## This feature owns
 
@@ -45,20 +45,20 @@ Typed handoffs:
 
 | Owner | Source | Responsibility |
 |---|---|---|
-| `HostMessagesScreen` | `lib/hosts/people/messages_screen.dart` | Actions: retry_inbox, select_scope, select_audience_segment, search_inquiries, open_conversation, open_sends. |
-| `HostComposeScreen` | `lib/hosts/people/compose_screen.dart` | Actions: select_broadcast_audience, select_broadcast_template. |
-| `HostComposeCommands` | `lib/hosts/people/compose_controller.dart` | Actions: send_broadcast. |
-| `_HostSendsScreenState` | `lib/hosts/people/sends/sends_screen.dart` | Actions: open_event_announcement_composer. |
-| `HostManualSendSheet` | `lib/hosts/people/sends/sends_sheets_body.dart` | Actions: open_manual_send_task, open_manual_handoff, mark_manual_send_task, replan_manual_send_tasks. |
-| `showHostFollowerUpdateSheet` | `lib/hosts/people/sends/sends_sheets_body.dart` | Actions: send_follower_update. |
-| `HostCampaignScreen` | `lib/hosts/people/sends/campaign_screen.dart` | Structural owner. |
-| `HostAudienceController` | `lib/hosts/people/host_audience_controller.dart` | Actions: manage_campaign. |
+| `HostMessagesScreen` | `apps/host/lib/people/messages_screen.dart` | Actions: retry_inbox, select_scope, select_audience_segment, search_inquiries, open_conversation, open_sends. |
+| `HostComposeScreen` | `apps/host/lib/people/compose_screen.dart` | Actions: select_broadcast_audience, select_broadcast_template. |
+| `HostComposeCommands` | `apps/host/lib/people/compose_controller.dart` | Actions: send_broadcast. |
+| `_HostSendsScreenState` | `apps/host/lib/people/sends/sends_screen.dart` | Actions: open_event_announcement_composer. |
+| `HostManualSendSheet` | `apps/host/lib/people/sends/sends_sheets_body.dart` | Actions: open_manual_send_task, open_manual_handoff, mark_manual_send_task, replan_manual_send_tasks. |
+| `showHostFollowerUpdateSheet` | `apps/host/lib/people/sends/sends_sheets_body.dart` | Actions: send_follower_update. |
+| `HostCampaignScreen` | `apps/host/lib/people/sends/campaign_screen.dart` | Structural owner. |
+| `HostAudienceController` | `apps/host/lib/people/host_audience_controller.dart` | Actions: manage_campaign. |
 
 ## Shared dependencies
 
 - `lib/chats/presentation/inbox` — Shared inquiry list/search presentation remains a cross-role chat implementation seam.
-- `lib/hosts/people/host_audience_controller.dart` — Legacy campaign orchestration is relocated by A4; the responsibility remains Inbox-owned now.
-- `lib/routing/shell/host_shell_screen.dart` — The shell owns global destination navigation and organizer scope.
+- `apps/host/lib/people/host_audience_controller.dart` — Legacy campaign orchestration is relocated by A4; the responsibility remains Inbox-owned now.
+- `apps/host/lib/routing/shell/host_shell_screen.dart` — The shell owns global destination navigation and organizer scope.
 
 ## Data contracts
 

@@ -7,7 +7,7 @@
 
 import 'package:catch_dating_app/contexts/events/data/event_repository.dart';
 import 'package:catch_dating_app/contexts/events/domain/event.dart';
-import 'package:catch_dating_app/hosts/create/create_screen.dart';
+import 'package:catch_host_app/create/create_screen.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_test_support/ui_captures/fixtures/sales_demo_synthetic_fixtures.dart';
 import 'package:catch_test_support/ui_captures/shared/capture_fixtures.dart';

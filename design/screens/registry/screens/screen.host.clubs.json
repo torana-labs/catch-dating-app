@@ -70,74 +70,74 @@
     }
   ],
   "source": {
-    "file": "lib/hosts/organizer/organizer_screen.dart",
+    "file": "apps/host/lib/organizer/organizer_screen.dart",
     "symbol": "OrganizerScreen"
   },
   "stateController": {
     "primary": "watchHostOrganizerScope + organizerTabControllerProvider + HostOrganizerEditController + HostTeamManagementController + hostFormPaymentControllerProvider + hostEventDefaultsControllerProvider + HostEventCommands + HostProfileController + hostInsightsControllerProvider",
     "files": [
       {
-        "file": "lib/hosts/organizer/organizer_screen.dart",
+        "file": "apps/host/lib/organizer/organizer_screen.dart",
         "symbol": "OrganizerScreen"
       },
       {
-        "file": "lib/hosts/organizer/organizer_controller.dart",
+        "file": "apps/host/lib/organizer/organizer_controller.dart",
         "symbol": "watchHostOrganizerScope"
       },
       {
-        "file": "lib/hosts/organizer/organizer_controller.dart",
+        "file": "apps/host/lib/organizer/organizer_controller.dart",
         "symbol": "organizerTabController"
       },
       {
-        "file": "lib/hosts/organizer/page_edit_screen.dart",
+        "file": "apps/host/lib/organizer/page_edit_screen.dart",
         "symbol": "OrganizerPageEditScreen"
       },
       {
-        "file": "lib/hosts/organizer/settings_screen.dart",
+        "file": "apps/host/lib/organizer/settings_screen.dart",
         "symbol": "OrganizerSettingsScreen"
       },
       {
-        "file": "lib/hosts/organizer/team_screen.dart",
+        "file": "apps/host/lib/organizer/team_screen.dart",
         "symbol": "OrganizerTeamScreen"
       },
       {
-        "file": "lib/hosts/organizer/payments_screen.dart",
+        "file": "apps/host/lib/organizer/payments_screen.dart",
         "symbol": "OrganizerPaymentsScreen"
       },
       {
-        "file": "lib/hosts/organizer/memberships_screen.dart",
+        "file": "apps/host/lib/organizer/memberships_screen.dart",
         "symbol": "OrganizerMembershipsScreen"
       },
       {
-        "file": "lib/hosts/organizer/live_guide_screen.dart",
+        "file": "apps/host/lib/organizer/live_guide_screen.dart",
         "symbol": "OrganizerLiveGuideScreen"
       },
       {
-        "file": "lib/hosts/organizer/event_policy_screen.dart",
+        "file": "apps/host/lib/organizer/event_policy_screen.dart",
         "symbol": "OrganizerEventPolicyScreen"
       },
       {
-        "file": "lib/hosts/organizer/audience_screen.dart",
+        "file": "apps/host/lib/organizer/audience_screen.dart",
         "symbol": "OrganizerAudienceScreen"
       },
       {
-        "file": "lib/hosts/events/event_defaults_screen.dart",
+        "file": "apps/host/lib/events/event_defaults_screen.dart",
         "symbol": "HostEventDefaultsScreen"
       },
       {
-        "file": "lib/hosts/events/event_defaults_details_screen.dart",
+        "file": "apps/host/lib/events/event_defaults_details_screen.dart",
         "symbol": "HostEventDefaultsDetailsScreen"
       },
       {
-        "file": "lib/hosts/events/event_defaults_controller.dart",
+        "file": "apps/host/lib/events/event_defaults_controller.dart",
         "symbol": "hostEventDefaultsController"
       },
       {
-        "file": "lib/hosts/insights/host_insights_screen.dart",
+        "file": "apps/host/lib/insights/host_insights_screen.dart",
         "symbol": "HostInsightsScreen"
       },
       {
-        "file": "lib/hosts/organizer/edit/host_organizer_defaults_saver.dart",
+        "file": "apps/host/lib/organizer/edit/host_organizer_defaults_saver.dart",
         "symbol": "HostOrganizerDefaultsSaver"
       },
       {
@@ -147,23 +147,23 @@
     ],
     "mutationOwners": [
       {
-        "file": "lib/hosts/organizer/edit/host_organizer_edit_controller.dart",
+        "file": "apps/host/lib/organizer/edit/host_organizer_edit_controller.dart",
         "symbol": "HostOrganizerEditController"
       },
       {
-        "file": "lib/hosts/organizer/team/host_team_management_controller.dart",
+        "file": "apps/host/lib/organizer/team/host_team_management_controller.dart",
         "symbol": "HostTeamManagementController"
       },
       {
-        "file": "lib/hosts/forms/host_form_payment_controller.dart",
+        "file": "apps/host/lib/forms/host_form_payment_controller.dart",
         "symbol": "HostFormPaymentController"
       },
       {
-        "file": "lib/hosts/events/event_commands_controller.dart",
+        "file": "apps/host/lib/events/event_commands_controller.dart",
         "symbol": "HostEventCommands"
       },
       {
-        "file": "lib/hosts/organizer/host_profile_controller.dart",
+        "file": "apps/host/lib/organizer/host_profile_controller.dart",
         "symbol": "HostProfileController"
       }
     ],
@@ -859,7 +859,7 @@
         "layer": "screen-adapter",
         "claudeComponents": [],
         "flutter": {
-          "file": "lib/hosts/organizer/organizer_screen.dart",
+          "file": "apps/host/lib/organizer/organizer_screen.dart",
           "symbol": "OrganizerScreen"
         },
         "currentOwner": "OrganizerScreen",
@@ -883,7 +883,7 @@
         "layer": "screen-adapter",
         "claudeComponents": [],
         "flutter": {
-          "file": "lib/hosts/organizer/page_edit_screen.dart",
+          "file": "apps/host/lib/organizer/page_edit_screen.dart",
           "symbol": "OrganizerPageEditScreen"
         },
         "currentOwner": "OrganizerPageEditScreen",
@@ -906,7 +906,7 @@
         "layer": "screen-adapter",
         "claudeComponents": [],
         "flutter": {
-          "file": "lib/hosts/organizer/settings_screen.dart",
+          "file": "apps/host/lib/organizer/settings_screen.dart",
           "symbol": "OrganizerSettingsScreen"
         },
         "currentOwner": "OrganizerSettingsScreen",
@@ -929,7 +929,7 @@
         "layer": "screen-adapter",
         "claudeComponents": [],
         "flutter": {
-          "file": "lib/hosts/organizer/team_screen.dart",
+          "file": "apps/host/lib/organizer/team_screen.dart",
           "symbol": "OrganizerTeamScreen"
         },
         "currentOwner": "OrganizerTeamScreen",
@@ -952,7 +952,7 @@
         "layer": "screen-adapter",
         "claudeComponents": [],
         "flutter": {
-          "file": "lib/hosts/organizer/payments_screen.dart",
+          "file": "apps/host/lib/organizer/payments_screen.dart",
           "symbol": "OrganizerPaymentsScreen"
         },
         "currentOwner": "OrganizerPaymentsScreen",
@@ -976,7 +976,7 @@
         "layer": "screen-adapter",
         "claudeComponents": [],
         "flutter": {
-          "file": "lib/hosts/events/event_defaults_screen.dart",
+          "file": "apps/host/lib/events/event_defaults_screen.dart",
           "symbol": "HostEventDefaultsScreen"
         },
         "currentOwner": "HostEventDefaultsScreen",

@@ -206,7 +206,7 @@
     },
     {
       "path": "host-coverage-manifest.json",
-      "sha256": "369466b24dc4c3be9bea3c03c2758d510fd62b5ec75ec218b126c59262ff5b61"
+      "sha256": "c7f26867c51143fd2001a3becbc74fc22ae8b29900e6776748b3dd56aa3f1e39"
     },
     {
       "path": "image-slot.js",

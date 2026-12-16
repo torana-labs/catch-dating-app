@@ -83,7 +83,7 @@ owner has not yet chosen which to turn on.
 `functions/src/organizers/phoneLeads/policy.ts` holds the switches.
 1. Set `enabled`, the owner's `decisionId`, and the chosen sources.
 2. Catch Host already reads `findClaimableOrganizers` in setup step one
-   (`lib/hosts/onboarding/setup_find_screen.dart`); it needs an app release
+   (`apps/host/lib/onboarding/setup_find_screen.dart`); it needs an app release
    carrying that step before hosts see it.
 3. Index records that already exist, because triggers only see new writes.
    This needs a one-off backfill over `salesContactRelationships`.

@@ -1,5 +1,5 @@
 import 'package:catch_dating_app/contexts/organizers/domain/claimable_organizer.dart';
-import 'package:catch_dating_app/hosts/onboarding/setup_claim_body.dart';
+import 'package:catch_host_app/onboarding/setup_claim_body.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;

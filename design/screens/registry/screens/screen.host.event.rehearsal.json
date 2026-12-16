@@ -48,7 +48,7 @@
         "symbol": "eventRehearsal"
       },
       {
-        "file": "lib/hosts/events/rehearsal_practice_controller.dart",
+        "file": "apps/host/lib/events/rehearsal_practice_controller.dart",
         "symbol": "hostRehearsalPracticeController"
       }
     ],
@@ -65,7 +65,7 @@
       "id": "repo.event-rehearsal-tests",
       "kind": "repo",
       "status": "available",
-      "path": "test/event_rehearsal/host_event_rehearsal_screen_test.dart",
+      "path": "apps/host/test/events/host_event_rehearsal_screen_test.dart",
       "notes": "Focused widget coverage keeps the safety boundary, start choices, guest-phone handoff, and live virtual controls visible."
     }
   ],
@@ -77,7 +77,7 @@
       "status": "tested",
       "source": "HostEventRehearsalStartScreen sample or source-event setup",
       "tests": [
-        "test/event_rehearsal/host_event_rehearsal_screen_test.dart"
+        "apps/host/test/events/host_event_rehearsal_screen_test.dart"
       ],
       "nextAction": "Keep sample and source-event creation choices synchronized with the callable schema."
     },
@@ -87,7 +87,7 @@
       "status": "implemented",
       "source": "CatchSkeletonRows through CatchAsyncBoundary",
       "tests": [
-        "test/event_rehearsal/host_event_rehearsal_screen_test.dart"
+        "apps/host/test/events/host_event_rehearsal_screen_test.dart"
       ],
       "nextAction": "Retain the route-owned skeleton while the first isolated projection loads."
     },
@@ -97,7 +97,7 @@
       "status": "implemented",
       "source": "CatchLocalizedErrorState with retry invalidation",
       "tests": [
-        "test/event_rehearsal/host_event_rehearsal_screen_test.dart"
+        "apps/host/test/events/host_event_rehearsal_screen_test.dart"
       ],
       "nextAction": "Keep expired, unauthorized, and backend failure recovery fail closed."
     },
@@ -117,7 +117,7 @@
       "status": "tested",
       "source": "HostRehearsalPracticeScreen on the rebuilt console, with the virtual clock, simulator, guest link and synthetic roster in Practice tools",
       "tests": [
-        "test/event_rehearsal/host_event_rehearsal_screen_test.dart",
+        "apps/host/test/events/host_event_rehearsal_screen_test.dart",
         "test/event_rehearsal/event_rehearsal_domain_test.dart"
       ],
       "nextAction": "Retain deterministic seed, revision, and action history in every refresh."
@@ -148,7 +148,7 @@
       "status": "implemented",
       "source": "EventRehearsalController mutation families and listenToCatchMutationErrors",
       "tests": [
-        "test/event_rehearsal/host_event_rehearsal_screen_test.dart"
+        "apps/host/test/events/host_event_rehearsal_screen_test.dart"
       ],
       "nextAction": "Preserve bounded idempotency and stale-revision recovery for all controls."
     }
@@ -189,7 +189,7 @@
         "layer": "screen-adapter",
         "claudeComponents": [],
         "flutter": {
-          "file": "lib/hosts/events/rehearsal_practice_screen.dart",
+          "file": "apps/host/lib/events/rehearsal_practice_screen.dart",
           "symbol": "HostRehearsalPracticeScreen"
         },
         "currentOwner": "event_rehearsal.presentation",

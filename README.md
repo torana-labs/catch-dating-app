@@ -39,7 +39,7 @@ an environment through `tool/firebase_with_env.sh`; see [firebase/README.md](fir
 | Surface | Source | Typical local command |
 |---|---|---|
 | Flutter consumer app | `apps/consumer/` + shared `lib/` | `./tool/flutter_with_env.sh local --role consumer run -d chrome` |
-| Flutter host app | `apps/host/` + `lib/hosts/` | `./tool/flutter_with_env.sh local --role host run -d chrome` |
+| Flutter host app | `apps/host/` + `apps/host/lib/` | `./tool/flutter_with_env.sh local --role host run -d chrome` |
 | Marketing website | `website/` | `npm run web:marketing:dev` |
 | Admin console | `admin/` | `npm run web:admin:dev` |
 | Cloud Functions | `functions/` | `npm --prefix functions run serve` |

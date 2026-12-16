@@ -35,14 +35,14 @@
     }
   ],
   "source": {
-    "file": "lib/hosts/create/create_route_screen.dart",
+    "file": "apps/host/lib/create/create_route_screen.dart",
     "symbol": "CreateRouteScreen"
   },
   "stateController": {
     "primary": "createRouteStatus + CreateEventWizardStep + CreateEventWizardState + CreateEventDraftSnapshot + CreateEventDraftActionState + CreateEventDraftRestoreState + CreateEventScheduleState + CreateEventPhotoDraftState + CreateEventPolicyState + CreateEventScreen + CreateEventController + CreateEventDraftController",
     "files": [
       {
-        "file": "lib/hosts/create/create_route_screen.dart",
+        "file": "apps/host/lib/create/create_route_screen.dart",
         "symbol": "CreateRouteScreen"
       },
       {
@@ -50,11 +50,11 @@
         "symbol": "fetchOrganizer"
       },
       {
-        "file": "lib/hosts/create/create_route_screen.dart",
+        "file": "apps/host/lib/create/create_route_screen.dart",
         "symbol": "createRouteStatus"
       },
       {
-        "file": "lib/hosts/create/create_event_policy_state.dart",
+        "file": "apps/host/lib/create/create_event_policy_state.dart",
         "symbol": "CreateEventPolicyState"
       },
       {
@@ -62,7 +62,7 @@
         "symbol": "CreateEventController"
       },
       {
-        "file": "lib/hosts/create/create_event_draft_controller.dart",
+        "file": "apps/host/lib/create/create_event_draft_controller.dart",
         "symbol": "CreateEventDraftController"
       },
       {
@@ -76,7 +76,7 @@
         "symbol": "CreateEventController"
       },
       {
-        "file": "lib/hosts/create/create_event_draft_controller.dart",
+        "file": "apps/host/lib/create/create_event_draft_controller.dart",
         "symbol": "CreateEventDraftController"
       },
       {
@@ -345,7 +345,7 @@
           "createRouteStatus"
         ],
         "flutter": {
-          "file": "lib/hosts/create/create_route_screen.dart",
+          "file": "apps/host/lib/create/create_route_screen.dart",
           "symbol": "createRouteStatus"
         },
         "currentOwner": "createRouteStatus + CreateRouteScreen",

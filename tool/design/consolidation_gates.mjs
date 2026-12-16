@@ -186,8 +186,8 @@ export function measureAll({root = repoRoot, priorityIds = [], similarity = fals
     "web-ui": inventory["web-ui"]?.[kind] ?? 0,
   });
   const flutterFiles = ["lib", "packages/platform/lib"].flatMap((directory) => listFiles(root, directory, ".dart", flutterSkip));
-  const hostFiles = flutterFiles.filter((file) => file.startsWith("lib/hosts/"));
-  const otherFiles = flutterFiles.filter((file) => !file.startsWith("lib/hosts/"));
+  const hostFiles = flutterFiles.filter((file) => file.startsWith("apps/host/lib/"));
+  const otherFiles = flutterFiles.filter((file) => !file.startsWith("apps/host/lib/"));
   const cssLines = (files) => sumOver(root, files, (source) => source.split("\n").length - 1);
   const measures = {
     flutterTokenLints: {enforced: true, note: "flutter analyze --fatal-infos fails CI on any catch_ui_lints finding"},

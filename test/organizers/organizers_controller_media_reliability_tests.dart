@@ -1,4 +1,4 @@
-part of 'organizers_controllers_test.dart';
+part of '../../apps/host/test/onboarding/organizers_controllers_test.dart';
 
 void _registerOrganizerMediaReliabilityTests() {
   test('create cleanup removes uploads when media attachment fails', () async {

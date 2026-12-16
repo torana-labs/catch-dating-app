@@ -13,9 +13,9 @@ import 'package:catch_dating_app/contexts/insights/data/host_analytics_repositor
 import 'package:catch_dating_app/contexts/insights/parts/host_analytics_metric_tile.dart';
 import 'package:catch_dating_app/contexts/reviews/data/reviews_repository.dart';
 import 'package:catch_dating_app/contexts/reviews/domain/review.dart';
-import 'package:catch_dating_app/hosts/insights/host_event_report_state.dart';
-import 'package:catch_dating_app/hosts/insights/host_insights_controller.dart';
-import 'package:catch_dating_app/hosts/insights/host_insights_state.dart';
+import 'package:catch_host_app/insights/host_event_report_state.dart';
+import 'package:catch_host_app/insights/host_insights_controller.dart';
+import 'package:catch_host_app/insights/host_insights_state.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/cache/cache_policies.dart';
 import 'package:catch_platform/errors/provider_retry_policy.dart';
