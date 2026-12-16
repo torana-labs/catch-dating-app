@@ -1886,10 +1886,10 @@
       ],
       "evidence": [
         {
-          "path": "test/organizers/organizer_detail_read_only_preview_test.dart",
+          "path": "apps/host/test/routing/router_host_organizer_routes_test.dart",
           "contains": [
-            "loaded preview renders canonical content behind one boundary",
-            "consumer retry error state"
+            "organizer deep links open the redesigned screen that owns them",
+            "expect(preview, isA<OrganizerDetailScreen>());"
           ]
         },
         {
