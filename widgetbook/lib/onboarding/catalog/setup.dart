@@ -1,9 +1,9 @@
-import 'package:catch_dating_app/onboarding/presentation/onboarding_flow_state.dart';
-import 'package:catch_dating_app/onboarding/presentation/setup/setup_about_step.dart';
-import 'package:catch_dating_app/onboarding/presentation/setup/setup_city_step.dart';
-import 'package:catch_dating_app/onboarding/presentation/setup/setup_likes_step.dart';
-import 'package:catch_dating_app/onboarding/presentation/setup/setup_you_step.dart';
-import 'package:catch_dating_app/onboarding/shared/setup_step_screen.dart';
+import 'package:catch_consumer_app/onboarding/onboarding_flow_state.dart';
+import 'package:catch_consumer_app/onboarding/setup/setup_about_step.dart';
+import 'package:catch_consumer_app/onboarding/setup/setup_city_step.dart';
+import 'package:catch_consumer_app/onboarding/setup/setup_likes_step.dart';
+import 'package:catch_consumer_app/onboarding/setup/setup_you_step.dart';
+import 'package:catch_consumer_app/onboarding/shared/setup_step_screen.dart';
 import 'package:catch_dating_app/pages/onboarding/onboarding_step.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_ui/catch_ui.dart';

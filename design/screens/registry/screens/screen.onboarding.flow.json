@@ -32,14 +32,14 @@
     }
   ],
   "source": {
-    "file": "lib/onboarding/presentation/onboarding_screen.dart",
+    "file": "apps/consumer/lib/onboarding/onboarding_screen.dart",
     "symbol": "OnboardingScreen"
   },
   "stateController": {
     "primary": "OnboardingScreen + OnboardingController + saveProfileMutation + completeMutation",
     "files": [
       {
-        "file": "lib/onboarding/presentation/onboarding_screen.dart",
+        "file": "apps/consumer/lib/onboarding/onboarding_screen.dart",
         "symbol": "OnboardingScreen"
       },
       {
@@ -55,11 +55,11 @@
         "symbol": "OnboardingStep"
       },
       {
-        "file": "lib/onboarding/presentation/onboarding_flow_state.dart",
+        "file": "apps/consumer/lib/onboarding/onboarding_flow_state.dart",
         "symbol": "OnboardingFlowState"
       },
       {
-        "file": "lib/onboarding/presentation/onboarding_flow_state.dart",
+        "file": "apps/consumer/lib/onboarding/onboarding_flow_state.dart",
         "symbol": "OnboardingTopBarState"
       },
       {
@@ -67,71 +67,71 @@
         "symbol": "OnboardingWelcomeBody"
       },
       {
-        "file": "lib/onboarding/shared/setup_step_screen.dart",
+        "file": "apps/consumer/lib/onboarding/shared/setup_step_screen.dart",
         "symbol": "SetupStepScreen"
       },
       {
-        "file": "lib/onboarding/presentation/setup/setup_you_step.dart",
+        "file": "apps/consumer/lib/onboarding/setup/setup_you_step.dart",
         "symbol": "SetupYouStepBody"
       },
       {
-        "file": "lib/onboarding/presentation/setup/setup_you_step_state.dart",
+        "file": "apps/consumer/lib/onboarding/setup/setup_you_step_state.dart",
         "symbol": "SetupYouState"
       },
       {
-        "file": "lib/onboarding/presentation/setup/setup_about_step.dart",
+        "file": "apps/consumer/lib/onboarding/setup/setup_about_step.dart",
         "symbol": "SetupAboutStepBody"
       },
       {
-        "file": "lib/onboarding/presentation/setup/setup_about_step_state.dart",
+        "file": "apps/consumer/lib/onboarding/setup/setup_about_step_state.dart",
         "symbol": "SetupAboutState"
       },
       {
-        "file": "lib/onboarding/presentation/setup/setup_likes_step.dart",
+        "file": "apps/consumer/lib/onboarding/setup/setup_likes_step.dart",
         "symbol": "SetupLikesStepBody"
       },
       {
-        "file": "lib/onboarding/presentation/setup/setup_city_step.dart",
+        "file": "apps/consumer/lib/onboarding/setup/setup_city_step.dart",
         "symbol": "SetupCityStepBody"
       },
       {
-        "file": "lib/onboarding/presentation/setup/setup_city_step_state.dart",
+        "file": "apps/consumer/lib/onboarding/setup/setup_city_step_state.dart",
         "symbol": "SetupCityState"
       },
       {
-        "file": "lib/onboarding/presentation/pages/onboarding_photos_step.dart",
+        "file": "apps/consumer/lib/onboarding/pages/onboarding_photos_step.dart",
         "symbol": "OnboardingPhotosBody"
       },
       {
-        "file": "lib/onboarding/presentation/pages/onboarding_photos_step_state.dart",
+        "file": "apps/consumer/lib/onboarding/pages/onboarding_photos_step_state.dart",
         "symbol": "OnboardingPhotosState"
       },
       {
-        "file": "lib/onboarding/presentation/pages/onboarding_photos_step.dart",
+        "file": "apps/consumer/lib/onboarding/pages/onboarding_photos_step.dart",
         "symbol": "OnboardingPhotosStep"
       },
       {
-        "file": "lib/onboarding/presentation/pages/onboarding_profile_prompts_step.dart",
+        "file": "apps/consumer/lib/onboarding/pages/onboarding_profile_prompts_step.dart",
         "symbol": "OnboardingProfilePromptsBody"
       },
       {
-        "file": "lib/onboarding/presentation/pages/onboarding_profile_prompts_step_state.dart",
+        "file": "apps/consumer/lib/onboarding/pages/onboarding_profile_prompts_step_state.dart",
         "symbol": "OnboardingProfilePromptsState"
       },
       {
-        "file": "lib/onboarding/presentation/pages/onboarding_profile_prompts_step.dart",
+        "file": "apps/consumer/lib/onboarding/pages/onboarding_profile_prompts_step.dart",
         "symbol": "OnboardingProfilePromptsStep"
       },
       {
-        "file": "lib/onboarding/presentation/pages/onboarding_running_prefs_step.dart",
+        "file": "apps/consumer/lib/onboarding/pages/onboarding_running_prefs_step.dart",
         "symbol": "OnboardingRunningPrefsBody"
       },
       {
-        "file": "lib/onboarding/presentation/pages/onboarding_running_prefs_step_state.dart",
+        "file": "apps/consumer/lib/onboarding/pages/onboarding_running_prefs_step_state.dart",
         "symbol": "OnboardingRunningPrefsState"
       },
       {
-        "file": "lib/onboarding/presentation/pages/onboarding_running_prefs_step.dart",
+        "file": "apps/consumer/lib/onboarding/pages/onboarding_running_prefs_step.dart",
         "symbol": "OnboardingRunningPrefsStep"
       }
     ],
@@ -156,7 +156,7 @@
       "id": "repo.onboarding-widget-tests",
       "kind": "repo",
       "status": "available",
-      "path": "test/onboarding/onboarding_widgets_test.dart",
+      "path": "apps/consumer/test/onboarding/onboarding_widgets_test.dart",
       "notes": "Onboarding widget tests cover welcome entry, required-field errors, saved draft behavior, photo gate behavior, and step UI composition."
     },
     {
@@ -393,7 +393,7 @@
         "onboarding_welcome"
       ],
       "tests": [
-        "test/onboarding/onboarding_widgets_test.dart"
+        "apps/consumer/test/onboarding/onboarding_widgets_test.dart"
       ],
       "nextAction": "Onboarding welcome and the primary step references are now manifest-registered. Remaining reference work is interaction-specific: keyboard, date picker, photo picker/upload, prompt picker/copy variants, mutation feedback, accessibility, and theme variants."
     },
@@ -413,7 +413,7 @@
         "onboarding_setup_you_text_scale_2"
       ],
       "tests": [
-        "test/onboarding/onboarding_account_policy_test.dart",
+        "apps/consumer/test/onboarding/onboarding_account_policy_test.dart",
         "test/pages/onboarding/onboarding_controller_test.dart"
       ],
       "nextAction": "Captured at phone and expanded widths, with validation and text scale 2.0."
@@ -434,7 +434,7 @@
         "onboarding_setup_about_reduced_motion"
       ],
       "tests": [
-        "test/onboarding/onboarding_account_policy_test.dart",
+        "apps/consumer/test/onboarding/onboarding_account_policy_test.dart",
         "test/pages/onboarding/onboarding_controller_test.dart"
       ],
       "nextAction": "Captured empty and filled at phone and medium widths, with reduced motion."
@@ -456,7 +456,7 @@
         "onboarding_setup_likes_text_scale_2"
       ],
       "tests": [
-        "test/onboarding/onboarding_account_policy_test.dart",
+        "apps/consumer/test/onboarding/onboarding_account_policy_test.dart",
         "test/pages/onboarding/onboarding_controller_test.dart"
       ],
       "nextAction": "Captured empty and picked at every width, with text scale 2.0. Formats and free times live in the draft until a profile field exists."
@@ -476,7 +476,7 @@
         "onboarding_setup_city_expanded"
       ],
       "tests": [
-        "test/onboarding/onboarding_account_policy_test.dart",
+        "apps/consumer/test/onboarding/onboarding_account_policy_test.dart",
         "test/pages/onboarding/onboarding_controller_test.dart"
       ],
       "nextAction": "Captured with a live pick and a launching-soon pick, at phone and expanded widths."
@@ -498,7 +498,7 @@
         "onboarding_photos_upload_failure"
       ],
       "tests": [
-        "test/onboarding/onboarding_widgets_test.dart"
+        "apps/consumer/test/onboarding/onboarding_widgets_test.dart"
       ],
       "nextAction": "Deterministic route captures cover empty gate, one-photo disabled CTA, count-met CTA, upload-pending disabled CTA, and upload-failure snackbar; the production upload-failure path is covered by a focused widget test. The count-met Claude reference is exported and masked. Add picker, upload-pending, upload-failure, and disabled-count references when canonical interaction sources exist."
     },
@@ -533,7 +533,7 @@
       ],
       "tests": [
         "test/pages/onboarding/onboarding_controller_test.dart",
-        "test/onboarding/onboarding_widgets_test.dart"
+        "apps/consumer/test/onboarding/onboarding_widgets_test.dart"
       ],
       "nextAction": "Provider-free step adapter coverage validates pace label display, mode-specific copy, pending/error display, typed submit payload, and continue callback. Deterministic route captures cover run-preferences-only entry, completion pending/error, and text scale 2.0; the main Claude running-preferences reference is exported and masked. Add profile-completion, mutation, and accessibility references only if strict comparison needs them."
     },
@@ -550,7 +550,7 @@
         "onboarding_setup_you_validation_error"
       ],
       "tests": [
-        "test/onboarding/onboarding_widgets_test.dart"
+        "apps/consumer/test/onboarding/onboarding_widgets_test.dart"
       ],
       "nextAction": "Setup step 1 validation is captured; step 2 shows its requirement on the disabled dock button."
     },
@@ -567,7 +567,7 @@
       ],
       "tests": [
         "test/pages/onboarding/onboarding_controller_test.dart",
-        "test/onboarding/onboarding_widgets_test.dart"
+        "apps/consumer/test/onboarding/onboarding_widgets_test.dart"
       ],
       "nextAction": "Deterministic route capture covers a version-3 draft resuming at likes."
     },
@@ -652,7 +652,7 @@
           "OnboardingFlowState"
         ],
         "flutter": {
-          "file": "lib/onboarding/presentation/onboarding_flow_state.dart",
+          "file": "apps/consumer/lib/onboarding/onboarding_flow_state.dart",
           "symbol": "OnboardingFlowState"
         },
         "currentOwner": "OnboardingFlowState + OnboardingController",
@@ -678,7 +678,7 @@
           "OnboardingStepHeader"
         ],
         "flutter": {
-          "file": "lib/onboarding/presentation/onboarding_screen.dart",
+          "file": "apps/consumer/lib/onboarding/onboarding_screen.dart",
           "symbol": "OnboardingTopBar"
         },
         "currentOwner": "OnboardingTopBar over OnboardingTopBarState",
@@ -730,7 +730,7 @@
           "RbAppSetupCity"
         ],
         "flutter": {
-          "file": "lib/onboarding/shared/setup_step_screen.dart",
+          "file": "apps/consumer/lib/onboarding/shared/setup_step_screen.dart",
           "symbol": "SetupStepScreen"
         },
         "currentOwner": "SetupStepScreen frame (CatchScreen with the step top bar and one CatchDock) over SetupYouStepBody, SetupAboutStepBody, SetupLikesStepBody and SetupCityStepBody",
@@ -762,7 +762,7 @@
           "OnboardingPhotosStep"
         ],
         "flutter": {
-          "file": "lib/onboarding/presentation/pages/onboarding_photos_step.dart",
+          "file": "apps/consumer/lib/onboarding/pages/onboarding_photos_step.dart",
           "symbol": "OnboardingPhotosStep"
         },
         "currentOwner": "OnboardingPhotosBody adapter over OnboardingPhotosState + OnboardingPhotosStep",
@@ -787,7 +787,7 @@
           "OnboardingPromptsStep"
         ],
         "flutter": {
-          "file": "lib/onboarding/presentation/pages/onboarding_profile_prompts_step.dart",
+          "file": "apps/consumer/lib/onboarding/pages/onboarding_profile_prompts_step.dart",
           "symbol": "OnboardingProfilePromptsBody"
         },
         "currentOwner": "OnboardingProfilePromptsBody adapter over OnboardingProfilePromptsState + OnboardingProfilePromptsStep",
@@ -812,7 +812,7 @@
           "OnboardingRunningPrefsStep"
         ],
         "flutter": {
-          "file": "lib/onboarding/presentation/pages/onboarding_running_prefs_step.dart",
+          "file": "apps/consumer/lib/onboarding/pages/onboarding_running_prefs_step.dart",
           "symbol": "OnboardingRunningPrefsStep"
         },
         "currentOwner": "OnboardingRunningPrefsBody adapter over OnboardingRunningPrefsState + OnboardingRunningPrefsStep",

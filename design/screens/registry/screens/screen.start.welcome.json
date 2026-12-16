@@ -59,7 +59,7 @@
       "id": "repo.start-welcome-tests",
       "kind": "repo",
       "status": "available",
-      "path": "test/onboarding/onboarding_widgets_test.dart",
+      "path": "apps/consumer/test/onboarding/onboarding_widgets_test.dart",
       "notes": "Welcome tests cover landed capture mode, animation skip, reduced-motion behavior, and CTA composition."
     }
   ],
@@ -98,7 +98,7 @@
         "start_welcome_animated_reel"
       ],
       "tests": [
-        "test/onboarding/onboarding_widgets_test.dart"
+        "apps/consumer/test/onboarding/onboarding_widgets_test.dart"
       ],
       "nextAction": "Export animated-reel reference samples before strict visual comparison if animation timing becomes a regression risk."
     },
@@ -115,7 +115,7 @@
         "start_welcome_text_scale_2"
       ],
       "tests": [
-        "test/onboarding/onboarding_widgets_test.dart"
+        "apps/consumer/test/onboarding/onboarding_widgets_test.dart"
       ],
       "nextAction": "Landed state now has a manifest-registered design reference and deterministic start_welcome capture. Animated reel, reduced-motion, text-scale, CTA, and canonical fixed-dark captures are registered; export state-specific references only if strict visual comparison requires them."
     },
@@ -133,7 +133,7 @@
         "start_welcome_text_scale_2"
       ],
       "tests": [
-        "test/onboarding/onboarding_widgets_test.dart"
+        "apps/consumer/test/onboarding/onboarding_widgets_test.dart"
       ],
       "nextAction": "Keep route test coverage while future visual work compares CTA treatment against state-specific references."
     },
@@ -149,7 +149,7 @@
         "start_welcome_reduced_motion"
       ],
       "tests": [
-        "test/onboarding/onboarding_widgets_test.dart"
+        "apps/consumer/test/onboarding/onboarding_widgets_test.dart"
       ],
       "nextAction": "Export a reduced-motion reference if design requires a state-specific comparison."
     },

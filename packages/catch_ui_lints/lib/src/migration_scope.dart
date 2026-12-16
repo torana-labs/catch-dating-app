@@ -37,8 +37,8 @@ const _newRootPatterns = <String>[
   // Consumer screens redrawn in place (P6, #1460) until the consumer router
   // moves into apps/consumer. Add a line when a screen is redrawn, never
   // before: a listed path must already meet every new-root rule.
-  r'lib/onboarding/presentation/setup/',
-  r'lib/onboarding/shared/setup_step_screen\.dart',
+  r'apps/consumer/lib/onboarding/setup/',
+  r'apps/consumer/lib/onboarding/shared/setup_step_screen\.dart',
   r'lib/payments/presentation/payment_confirmation_',
   r'lib/payments/presentation/payment_history_',
   r'lib/payments/presentation/payment_receipt_sheet\.dart',
@@ -49,9 +49,9 @@ const _newRootPatterns = <String>[
   r'lib/safety/presentation/settings_preference_section\.dart',
   r'lib/safety/presentation/blocked_account_tile\.dart',
   r'lib/reviews/presentation/',
-  r'lib/user_profile/presentation/profile_screen\.dart',
-  r'lib/user_profile/presentation/profile_edit_screen\.dart',
-  r'lib/user_profile/presentation/you_',
+  r'apps/consumer/lib/profile/profile_screen\.dart',
+  r'apps/consumer/lib/profile/profile_edit_screen\.dart',
+  r'apps/consumer/lib/profile/you_',
   r'lib/dashboard/presentation/activity_screen\.dart',
   r'lib/dashboard/presentation/dashboard_home_body\.dart',
   r'lib/dashboard/presentation/dashboard_screen\.dart',
@@ -63,8 +63,8 @@ const _newRootPatterns = <String>[
   r'apps/consumer/lib/catches/event_(?:recap|host_photo)',
   r'lib/public_profile/',
   r'apps/consumer/lib/catches/shared/profile_surface/',
-  r'lib/user_profile/presentation/form_profiles_screen\.dart',
-  r'lib/user_profile/presentation/form_profile_review_screen\.dart',
+  r'apps/consumer/lib/profile/form_profiles_screen\.dart',
+  r'apps/consumer/lib/profile/form_profile_review_screen\.dart',
   // Explore, except three old widgets kept until their replacements land:
   // the recommendation card and section (Home's Widgetbook page) and the
   // cover story poster (catch.cover_story, retired with the event card cover).

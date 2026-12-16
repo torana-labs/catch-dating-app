@@ -4,7 +4,7 @@
       "routes": [
         "formProfilesScreen"
       ],
-      "file": "lib/user_profile/presentation/form_profiles_screen.dart",
+      "file": "apps/consumer/lib/profile/form_profiles_screen.dart",
       "symbol": "FormProfilesScreen",
       "family": "pushed-route",
       "expression": "CatchScreen",

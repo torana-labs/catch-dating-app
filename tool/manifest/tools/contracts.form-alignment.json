@@ -2,12 +2,12 @@
   "id": "contracts:form-alignment",
   "category": "contracts",
   "path": "apps/host/test/organizer/contract_alignment_test.dart",
-  "command": "node tool/test/run_flutter_tests.mjs --concurrency=1 apps/host/test/organizer/contract_alignment_test.dart test/profile/profile_contract_alignment_test.dart",
+  "command": "node tool/test/run_flutter_tests.mjs --concurrency=1 apps/host/test/organizer/contract_alignment_test.dart apps/consumer/test/profile/profile_contract_alignment_test.dart",
   "surface": "local-writes-scratch",
   "status": "active",
   "description": "Checks that consumer and host form descriptors bind to generated schema field constraints, including a seeded contradictory-limit probe.",
   "checks": [
-    "node tool/test/run_flutter_tests.mjs --concurrency=1 apps/host/test/organizer/contract_alignment_test.dart test/profile/profile_contract_alignment_test.dart"
+    "node tool/test/run_flutter_tests.mjs --concurrency=1 apps/host/test/organizer/contract_alignment_test.dart apps/consumer/test/profile/profile_contract_alignment_test.dart"
   ],
   "role": "gate",
   "rules": [
@@ -28,9 +28,9 @@
         "packages/catch_ui/lib/src/components/catch_toggle_input.dart",
         "lib/**/presentation/**",
         "apps/host/test/organizer/contract_alignment_test.dart",
-        "test/profile/profile_contract_alignment_test.dart",
+        "apps/consumer/test/profile/profile_contract_alignment_test.dart",
         "tool/contracts/generate_flutter_form_contract_inventory.test.mjs",
-        "lib/user_profile/presentation/**",
+        "apps/consumer/lib/profile/**",
         "apps/host/lib/presentation/**"
       ],
       "instruction": "Every editable canonical control and form-descriptor instance in the Consumer and Catch Host apps must bind generated CatchContractFieldConstraints instead of repeating length, required, pattern, collection, enum, format, or numeric constraints. Typed choices must declare their wire-value serializer, range controls must bind both endpoints, and genuinely non-editable disclosures must carry an explicit audited exemption."
