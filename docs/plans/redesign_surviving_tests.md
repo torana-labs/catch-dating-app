@@ -3199,7 +3199,7 @@ Layout only, deleted with the screen:
 - `body` Events widgets: agenda and action widgets render and handle selection
 - `body` Events widgets: agenda list sorts events and forwards selected-event taps
 
-**`test/events/saved_events_screen_test.dart`** — behaviour · subject `lib/events/presentation/saved_events_screen.dart` · decided by rules
+**`apps/consumer/test/calendar/saved_events_screen_test.dart`** — behaviour · subject `apps/consumer/lib/calendar/saved_events_screen.dart` · decided by rules
 
 - `domain` SavedEventsListState: orders upcoming saved events before past saved events
 - `body` SavedEventsScreen: shows loading while the auth session resolves

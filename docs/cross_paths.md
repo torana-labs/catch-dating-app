@@ -10,8 +10,8 @@ Repo: `/Users/suvratgarg/Development/catch-dating-app/catch_dating_app`
 
 Related owners: `docs/app_architecture.md`, `docs/data_contracts.md`,
 `docs/backend_operation_catalog.md`, `docs/design_language.md`,
-`docs/action_cardinality_policy.md`, `lib/user_profile/README.md`,
-`lib/safety/README.md`.
+`docs/action_cardinality_policy.md`, `lib/contexts/profiles/README.md`,
+`lib/contexts/safety/README.md`.
 
 ## Decision status
 

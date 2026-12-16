@@ -14,6 +14,7 @@ import 'package:catch_consumer_app/explore/widgets/explore_filter_rail.dart';
 import 'package:catch_dating_app/contexts/account/data/auth_repository.dart';
 import 'package:catch_dating_app/contexts/connections/domain/cross_paths_suggestion.dart';
 import 'package:catch_dating_app/contexts/discovery/data/city_repository.dart';
+import 'package:catch_dating_app/contexts/discovery/domain/explore_event_recommendation.dart';
 import 'package:catch_dating_app/contexts/events/domain/event_extensions.dart';
 import 'package:catch_dating_app/contexts/organizers/actions/organizer_follow_controller.dart';
 import 'package:catch_dating_app/contexts/organizers/data/organizers_repository.dart';
@@ -108,6 +109,9 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
       uid: uidState.value,
       crossPathsSuggestions:
           crossPathsState.value ?? const <CrossPathsSuggestion>[],
+      recommendations: catchAsyncStateFromAsyncValue(
+        ref.watch(exploreRecommendationsProvider),
+      ),
     );
     final filterButton = ExploreFilterRailState.from(
       visibleFilters.copyWith(timeFilter: defaultExploreTimeFilter),
@@ -187,6 +191,7 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
         onOpenPersonEvent: (person) => _openCrossPathsEvent(person),
         onOpenPerson: _openCrossPathsProfile,
         onPersonSeen: _logCrossPathsImpression,
+        onOpenRecommendation: _openRecommendation,
         filterActions: ExploreFilterActions(
           showJoinedOnly: showAccountControls,
           onDistanceFilterSelected: (filter) =>
@@ -230,6 +235,26 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
     ref.invalidate(exploreDiscoveryWindowProvider);
     ref.invalidate(watchOrganizersByLocationProvider(city.effectiveMarketId));
     ref.retryFailedReads(error, composition: exploreFeedViewModelProvider);
+  }
+
+  void _openRecommendation(ExploreEventRecommendation recommendation) {
+    final event = recommendation.event;
+    ref
+        .read(appAnalyticsProvider)
+        .logEvent(
+          AnalyticsEvents.exploreEventOpened,
+          parameters: {
+            AnalyticsParameters.eventId: event.id,
+            AnalyticsParameters.organizerId: event.organizerId,
+            AnalyticsParameters.exploreSource: 'for_you',
+            AnalyticsParameters.activityKind: event.activityKind.name,
+          },
+        );
+    context.pushNamed(
+      Routes.eventDetailScreen.name,
+      pathParameters: event.detailRouteParameters,
+      extra: EventDetailRouteExtra(initialEvent: event),
+    );
   }
 
   void _openEntry(ExploreEntry entry) {

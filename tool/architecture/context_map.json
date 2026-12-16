@@ -36,12 +36,6 @@
 
     {"path": "lib/public_profile/", "context": "profiles"},
 
-    {"path": "lib/user_profile/", "context": "profiles"},
-
-    {"path": "lib/safety/", "context": "safety"},
-
-    {"path": "lib/event_policies/", "context": "events"},
-
     {"path": "lib/events/", "context": "events"},
 
     {"path": "lib/explore/", "context": "discovery"},

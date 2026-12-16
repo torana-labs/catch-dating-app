@@ -226,8 +226,9 @@ void main() {
       };
       expect(byId['with-summary']!.organizerName, 'Juhu Striders');
       expect(byId['with-summary']!.organizerLocation, 'in-mh-mumbai');
-      expect(byId['empty-name']!.organizerName, 'Your organizer');
-      expect(byId['no-summary']!.organizerName, 'Your organizer');
+      // No name is left empty; the card then shows the place alone.
+      expect(byId['empty-name']!.organizerName, isEmpty);
+      expect(byId['no-summary']!.organizerName, isEmpty);
       expect(byId['no-summary']!.organizerLocation, isNull);
     });
   });
