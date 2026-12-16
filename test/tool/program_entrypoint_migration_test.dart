@@ -22,7 +22,7 @@ void main() {
       for (final root in [
         'lib',
         'widgetbook/lib',
-        'test/programs',
+        'apps/host/test/programs',
         'test/hosts',
       ]) {
         for (final file in Directory(

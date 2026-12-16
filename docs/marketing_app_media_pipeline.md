@@ -246,7 +246,7 @@ than as a define, so they share one compiled test. It holds:
   because tokens and the theme style every screen, mostly through constants;
 - the capture's entry file, `entries/<catalog id>.dart` in its catalog half
   (`test/ui_captures/catalog/` for guest and shared-page captures,
-  `test/ui_captures/host/` for Host captures);
+  `apps/host/test/ui_captures/` for Host captures);
 - every Dart file with an executed line in that render, except the catalog
   index. Lines of a `const` constructor declaration (head, asserts,
   initializer list) do not count: the JIT evaluates those when it compiles
@@ -480,7 +480,7 @@ media pipeline, not approval of a product availability claim.
 The implemented exporter maps manifest fixture keys to production screen builders
 in `entries/` (one file per marketing capture, named by catalog id). The
 catalog has two halves: guest and shared-page captures in
-`test/ui_captures/catalog/`, and Host captures in `test/ui_captures/host/`.
+`test/ui_captures/catalog/`, and Host captures in `apps/host/test/ui_captures/`.
 Review-only captures stay in each half's index,
 `screen_capture_catalog.dart` or `host_capture_catalog.dart`. To add a
 marketing capture, add its entry file to the half whose code it renders,

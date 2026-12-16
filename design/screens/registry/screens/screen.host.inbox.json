@@ -111,7 +111,7 @@
       "id": "repo.host-inbox-tests",
       "kind": "repo",
       "status": "available",
-      "path": "test/hosts/people/conversation/messages_scope_test.dart",
+      "path": "apps/host/test/hosts/people/conversation/messages_scope_test.dart",
       "notes": "Messages tests cover the event scope split into Booked and Prospective, General inquiries holding only conversations about no event, the name search in every scope and partial WhatsApp pages; conversation_people_test covers scope resolution and programme withholding."
     },
     {
@@ -222,7 +222,7 @@
         "host_inbox_uid_loading"
       ],
       "tests": [
-        "test/hosts/people/people_captures_test.dart"
+        "apps/host/test/hosts/people/people_captures_test.dart"
       ]
     },
     {
@@ -235,7 +235,7 @@
         "host_inbox_loading"
       ],
       "tests": [
-        "test/hosts/people/people_captures_test.dart"
+        "apps/host/test/hosts/people/people_captures_test.dart"
       ]
     },
     {
@@ -248,7 +248,7 @@
         "host_inbox_error"
       ],
       "tests": [
-        "test/hosts/people/conversation/messages_scope_test.dart"
+        "apps/host/test/hosts/people/conversation/messages_scope_test.dart"
       ]
     },
     {
@@ -283,8 +283,8 @@
         "host_inbox_light_dark"
       ],
       "tests": [
-        "test/hosts/people/conversation/messages_scope_test.dart",
-        "test/hosts/people/conversation/conversation_screen_test.dart"
+        "apps/host/test/hosts/people/conversation/messages_scope_test.dart",
+        "apps/host/test/hosts/people/conversation/conversation_screen_test.dart"
       ]
     },
     {
@@ -297,8 +297,8 @@
         "host_inbox_prospective"
       ],
       "tests": [
-        "test/hosts/people/conversation/messages_scope_test.dart",
-        "test/hosts/people/conversation/conversation_people_test.dart"
+        "apps/host/test/hosts/people/conversation/messages_scope_test.dart",
+        "apps/host/test/hosts/people/conversation/conversation_people_test.dart"
       ]
     },
     {
@@ -311,8 +311,8 @@
         "host_inbox_general"
       ],
       "tests": [
-        "test/hosts/people/conversation/messages_scope_test.dart",
-        "test/hosts/people/conversation/conversation_people_test.dart"
+        "apps/host/test/hosts/people/conversation/messages_scope_test.dart",
+        "apps/host/test/hosts/people/conversation/conversation_people_test.dart"
       ]
     },
     {
@@ -322,7 +322,7 @@
       "source": "A programme scope reads only that programme's verified identity and withholds conversations it cannot attribute.",
       "nextAction": "None.",
       "tests": [
-        "test/hosts/people/conversation/conversation_people_test.dart"
+        "apps/host/test/hosts/people/conversation/conversation_people_test.dart"
       ]
     },
     {
@@ -335,7 +335,7 @@
         "host_inbox_roster_no_threads"
       ],
       "tests": [
-        "test/hosts/people/conversation/messages_scope_test.dart"
+        "apps/host/test/hosts/people/conversation/messages_scope_test.dart"
       ]
     },
     {
@@ -345,7 +345,7 @@
       "source": "The name search narrows every scope.",
       "nextAction": "None.",
       "tests": [
-        "test/hosts/people/conversation/messages_scope_test.dart"
+        "apps/host/test/hosts/people/conversation/messages_scope_test.dart"
       ]
     },
     {
@@ -360,7 +360,7 @@
         "host_inbox_broadcast_error"
       ],
       "tests": [
-        "test/hosts/people/compose_request_id_test.dart",
+        "apps/host/test/hosts/people/compose_request_id_test.dart",
         "test/events/event_repository_test.dart"
       ]
     },
@@ -371,7 +371,7 @@
       "source": "Sends offers what to send: continue a conversation, a saved-audience campaign, an event announcement or a follower update, each with its own readiness.",
       "nextAction": "None.",
       "tests": [
-        "test/hosts/people/sends/sends_body_test.dart"
+        "apps/host/test/hosts/people/sends/sends_body_test.dart"
       ],
       "previewIds": [
         "HostSendsChooseBody/What to send"
@@ -387,8 +387,8 @@
         "host_messaging_campaigns"
       ],
       "tests": [
-        "test/hosts/people/sends/sends_body_test.dart",
-        "test/hosts/host_crm_repository_test.dart"
+        "apps/host/test/hosts/people/sends/sends_body_test.dart",
+        "apps/host/test/hosts/host_crm_repository_test.dart"
       ],
       "previewIds": [
         "HostSendsQueueSection/Needs your send"
@@ -401,7 +401,7 @@
       "source": "HostManualSendSheet records the opened handoff and enables Mark as sent only after WhatsApp opened.",
       "nextAction": "None.",
       "tests": [
-        "test/hosts/people/sends/sends_body_test.dart"
+        "apps/host/test/hosts/people/sends/sends_body_test.dart"
       ],
       "previewIds": [
         "HostManualSendSheet/Opened in WhatsApp"
@@ -414,7 +414,7 @@
       "source": "HostFollowerUpdateSheet shows the weekly quota, the 500-character counter and the WhatsApp switch, and keeps one request id until the copy changes.",
       "nextAction": "None.",
       "tests": [
-        "test/hosts/people/sends/follower_update_sheet_test.dart"
+        "apps/host/test/hosts/people/sends/follower_update_sheet_test.dart"
       ],
       "previewIds": [
         "HostFollowerUpdateSheet/WhatsApp unavailable"
@@ -437,7 +437,7 @@
       "source": "HostCampaignScreen edits a campaign: name, message type, schedule, saved audience, template and its values, linked event, with validation and preview.",
       "nextAction": "None.",
       "tests": [
-        "test/hosts/people/sends/campaign_body_test.dart"
+        "apps/host/test/hosts/people/sends/campaign_body_test.dart"
       ],
       "previewIds": [
         "HostCampaignScreen/Setup loading"

@@ -4622,8 +4622,8 @@ Reference files:
 - `lib/contexts/audience/data/crm/host_communication_repository.dart`
 - `lib/hosts/people/person_screen.dart`
 - `lib/hosts/people/sends/sends_sheets_body.dart`
-- `test/hosts/host_crm_repository_test.dart`
-- `test/hosts/people/sends/sends_body_test.dart`
+- `apps/host/test/hosts/host_crm_repository_test.dart`
+- `apps/host/test/hosts/people/sends/sends_body_test.dart`
 
 External handoff uses two durable phases. Before Flutter launches WhatsApp, the
 prepare callable reauthorizes the organizer manager, re-resolves the named
@@ -5332,11 +5332,11 @@ Current Host adopters:
 
 - `lib/hosts/today/host_today_state.dart`
 - `lib/hosts/today/host_today_body.dart`
-- `test/hosts/today/host_today_body_test.dart`
+- `apps/host/test/hosts/today/host_today_body_test.dart`
 - `lib/hosts/events/presentation/host_events_state.dart`
 - `lib/hosts/events/presentation/host_events_view_model.dart`
 - `lib/hosts/events/presentation/widgets/host_events_list.dart`
-- `test/hosts/organizer/organizer_screen_test.dart`
+- `apps/host/test/hosts/organizer/organizer_screen_test.dart`
 
 The host event route keeps its section and lifecycle phase helpers in
 `host_event_manage_screen_state.dart`; they receive plain data. The booking

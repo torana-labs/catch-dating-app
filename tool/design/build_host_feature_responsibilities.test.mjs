@@ -178,6 +178,18 @@ test("the schema accepts exactly the target roots the generator does", () => {
   }
 });
 
+test("the schema accepts test files and roots in the Host app package", () => {
+  const schema = JSON.parse(fs.readFileSync(
+    new URL("../../design/features/host_feature_responsibilities.schema.json", import.meta.url), "utf8"));
+  const pattern = new RegExp(schema.$defs.repoPaths.items.pattern, "u");
+  for (const repoPath of ["test/hosts/x_test.dart", "apps/host/test/hosts/x_test.dart", "apps/host/lib/today"]) {
+    assert.match(repoPath, pattern);
+  }
+  for (const repoPath of ["apps/consumer/test/x_test.dart", "apps/host/assets/x.png", "tool/x.mjs"]) {
+    assert.doesNotMatch(repoPath, pattern);
+  }
+});
+
 test("detects stale generated responsibility docs", () => {
   const outputs = [
     {path: "/tmp/today.md", content: "today\n"},

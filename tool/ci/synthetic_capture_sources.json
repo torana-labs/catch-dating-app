@@ -7,6 +7,6 @@
     {"group": "form-profile-question", "directory": "/tmp/catch-form-profile-review", "sourceTest": "test/user_profile/form_profile_review_widget_test.dart", "prefixSources": [{"prefixes": ["account-"], "sourceTest": "test/user_profile/form_profile_account_widget_test.dart"}, {"prefixes": ["core-", "activity-"], "sourceTest": "test/user_profile/profile_activity_section_widget_test.dart"}]},
     {"group": "messaging-permissions", "directory": "/tmp/catch-messaging-permissions-review", "sourceTest": "test/safety/messaging_permissions_widget_test.dart"},
     {"group": "chat-safety", "directory": "/tmp/catch-chat-safety-review", "sourceTest": "test/chats/event_chat_message_actions_widget_test.dart"},
-    {"group": "audience-response-catalog", "directory": "artifacts/response-detail-review/after", "sourceTest": "test/ui_captures/response_detail_preview_test.dart", "nested": true}
+    {"group": "audience-response-catalog", "directory": "artifacts/response-detail-review/after", "sourceTest": "apps/host/test/ui_captures/response_detail_preview_test.dart", "nested": true}
   ]
 }
