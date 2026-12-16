@@ -15,6 +15,7 @@
   "ascent": 878,
   "descent": 210,
   "wordGap": 165.1,
+  "textGap": 116.6,
   "outlines": {
     "wordmark": {
       "text": "outmore",

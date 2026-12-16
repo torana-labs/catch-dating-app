@@ -229,6 +229,14 @@ def main() -> None:
             + 2 * TRACKING,
             1,
         ),
+        # The same gap before a product line set as text, whose box starts
+        # with its first letter's own space.
+        "textGap": round(
+            _sidebearings(name[-1])[1]
+            + _instance(NARROWEST)[0][_instance(NARROWEST)[1][ord(" ")]].width
+            + 2 * TRACKING,
+            1,
+        ),
         "outlines": {
             "wordmark": _line(name, widths, plus=True),
             "stackTop": _line(name[:split], widths[:split], plus=True),
@@ -257,15 +265,17 @@ def main() -> None:
         "/// The line ascent and descent of Archivo, so the wordmark box matches a\n"
         "/// line of text at the same size.\n"
         f"const catchWordmarkLineAscent = {float(record['ascent'])};\n"
-        f"const catchWordmarkLineDescent = {float(record['descent'])};\n"
+        f"const catchWordmarkLineDescent = {float(record['descent'])};\n\n"
+        "/// The gap between the ink and a product line set as text after it.\n"
+        f"const catchWordmarkTextGap = {record['textGap']};\n"
     )
     TS_OUT.write_text(
         f"// {header}\n\n"
         "/**\n"
         " * The outline of the wordmark: one SVG path of absolute M, L, Q, C and Z\n"
         " * commands in font units (1000 to the em), y down, the baseline at y 0 and\n"
-        " * the ink starting at x 0, with the extent of the ink and the line\n"
-        " * metrics of Archivo.\n"
+        " * the ink starting at x 0, with the extent of the ink, the line\n"
+        " * metrics of Archivo and the gap before a product line set as text.\n"
         " */\n"
         "export const catchWordmarkOutline = {\n"
         f"  path: {json.dumps(mark['path'])},\n"
@@ -274,6 +284,7 @@ def main() -> None:
         f"  bottom: {mark['bottom']},\n"
         f"  ascent: {record['ascent']},\n"
         f"  descent: {record['descent']},\n"
+        f"  textGap: {record['textGap']},\n"
         "} as const;\n"
     )
     pad = 40

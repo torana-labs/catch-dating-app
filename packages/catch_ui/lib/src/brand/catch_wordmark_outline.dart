@@ -78,3 +78,6 @@ const catchWordmarkOutlineBottom = 12.0;
 /// line of text at the same size.
 const catchWordmarkLineAscent = 878.0;
 const catchWordmarkLineDescent = 210.0;
+
+/// The gap between the ink and a product line set as text after it.
+const catchWordmarkTextGap = 116.6;
