@@ -10,9 +10,7 @@ import 'package:analyzer/error/error.dart';
 import 'package:analyzer/error/listener.dart';
 
 import 'catch_drawing_migration.dart';
-import 'catch_text_migration.dart';
 import 'catch_ui_rules_tables.g.dart';
-import 'catch_ui_surface_geometry.dart';
 import 'migration_scope.dart';
 
 part 'catch_new_root_rules.dart';
@@ -54,7 +52,6 @@ const _bottomBarClassSuffixes = <String>[
   'Dock',
 ];
 const _bottomBarPaintingTypes = <String>{
-  'CatchLegacySurface',
   'ColoredBox',
   'Container',
   'DecoratedBox',
@@ -487,12 +484,6 @@ class CatchUiLayoutRules extends MultiAnalysisRule {
     severity: DiagnosticSeverity.WARNING,
   );
 
-  static const topBarRequiresActionGroup = LintCode(
-    'catch_top_bar_requires_action_group',
-    'Compose CatchLegacyTopBar actions through CatchTopBarActionRow so the primitive owns action geometry.',
-    severity: DiagnosticSeverity.INFO,
-  );
-
   static const shellOwnsTabScaffold = LintCode(
     'catch_shell_owns_tab_scaffold',
     'Only app_shell.dart may instantiate the root tab scaffold or a Scaffold with bottom navigation; the Host shell composes CatchAppShell.',
@@ -606,7 +597,6 @@ class CatchUiLayoutRules extends MultiAnalysisRule {
     noBrittlePumpTiming,
     noPositionalWidgetFinder,
     noAsyncFlushHack,
-    topBarRequiresActionGroup,
     shellOwnsTabScaffold,
     dockOwnsBottomBar,
     fieldRequiresSectionContext,
@@ -750,23 +740,10 @@ class _CatchUiLayoutVisitor extends SimpleAstVisitor<void> {
 
     final currentPath =
         ruleContext.currentUnit?.file.path.replaceAll(r'\', '/') ?? path;
-    final namedTextSites = newTextMigrationSites(node, currentPath);
-    for (final site in namedTextSites) {
-      rule.reportAtNode(
-        site.node,
-        diagnosticCode: CatchUiLayoutRules.textRequiresStyle,
-        arguments: [
-          'Use CatchLegacyText with CatchLegacyTextVariant.${site.role} instead of styling Text in place.',
-        ],
-      );
-    }
     if (isZeroDrawingPath &&
         !currentPath.endsWith('.g.dart') &&
         !currentPath.endsWith('.freezed.dart')) {
-      _reportNewRootSites(
-        node,
-        namedTextSites.map((site) => site.node).toSet(),
-      );
+      _reportNewRootSites(node);
     }
 
     final reportedDrawing = <AstNode>[];
@@ -852,10 +829,7 @@ class _CatchUiLayoutVisitor extends SimpleAstVisitor<void> {
     }
   }
 
-  void _reportNewRootSites(
-    CompilationUnit node,
-    Set<InstanceCreationExpression> namedTextSites,
-  ) {
+  void _reportNewRootSites(CompilationUnit node) {
     final sites = _NewRootSites();
     node.accept(sites);
     for (final read in sites.themeReads) {
@@ -865,7 +839,6 @@ class _CatchUiLayoutVisitor extends SimpleAstVisitor<void> {
       );
     }
     for (final text in sites.rawText) {
-      if (namedTextSites.contains(text)) continue;
       rule.reportAtNode(
         text,
         diagnosticCode: CatchUiLayoutRules.textRequiresStyle,
@@ -996,11 +969,6 @@ class _CatchUiLayoutVisitor extends SimpleAstVisitor<void> {
           '/packages/catch_ui/lib/src/primitives/catch_network_image.dart',
         )) {
       _reportAtNode(node, CatchUiLayoutRules.noRawNetworkImage);
-    }
-
-    if (typeName == 'CatchLegacyTopBar' &&
-        _topBarHasRawActionComposition(node)) {
-      _reportAtNode(node, CatchUiLayoutRules.topBarRequiresActionGroup);
     }
 
     if (!_isShellImplementationPath &&
@@ -1375,18 +1343,6 @@ class _CatchUiLayoutVisitor extends SimpleAstVisitor<void> {
     return false;
   }
 
-  bool _topBarHasRawActionComposition(InstanceCreationExpression node) {
-    for (final argument in node.argumentList.arguments) {
-      if (argument is! NamedArgument) continue;
-      final name = argument.name.lexeme;
-      if (name != 'actions' && name != 'leading') continue;
-      final text = argument.argumentExpression.toSource();
-      if (text.contains('CatchTopBarActionRow')) continue;
-      if (RegExp(r'\b(?:Row|Wrap)\s*\(').hasMatch(text)) return true;
-    }
-    return false;
-  }
-
   /// A feature bottom bar (a class named like one) whose build returns its
   /// own fill or safe-area wrapper instead of a CatchDock.
   void _checkBottomBarBuild(MethodDeclaration node) {
@@ -1710,11 +1666,8 @@ class _CatchUiLayoutVisitor extends SimpleAstVisitor<void> {
   ) {
     if (_isRoundedAffordanceConstructor(typeName)) return false;
 
-    // The legacy surface takes free radius and tone; the system CatchSurface
-    // nests by design (a tile in a tile is the nested block).
-    if (typeName == 'CatchLegacySurface') {
-      return isCatchUiDisplaySurface(node);
-    }
+    // The system CatchSurface nests by design (a tile in a tile is the
+    // nested block).
 
     if (typeName == 'CatchSection') {
       return _isContainedCatchSection(node);

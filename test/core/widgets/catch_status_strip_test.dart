@@ -169,7 +169,7 @@ void main() {
         ),
       );
       await tester.pump();
-      final topBar = tester.getRect(find.byType(CatchLegacyTopBar));
+      final topBar = tester.getRect(find.byType(CatchTopBar));
       expect(tester.getTopLeft(find.byKey(_rehearsal)).dy, topBar.bottom);
       expect(
         tester.getTopLeft(find.byKey(_body)).dy,
@@ -183,12 +183,6 @@ void main() {
       await tester.pump();
       expect(tester.getTopLeft(find.byKey(_rehearsal)).dy, topBar.bottom);
       expect(tester.takeException(), isNull);
-      expect(
-        tester
-            .widget<CatchLegacyTopBar>(find.byType(CatchLegacyTopBar))
-            .emphasis,
-        CatchTopBarEmphasis.divided,
-      );
     },
   );
 
@@ -374,13 +368,19 @@ Widget _app({
               child: pushed
                   ? CatchRouteScaffold(
                       statuses: local,
-                      topBarBuilder: (context, scrolled) =>
-                          CatchLegacyTopBar.route(
-                            title: 'Dress rehearsal',
-                            emphasis: (scrolled)
-                                ? CatchTopBarEmphasis.divided
-                                : CatchTopBarEmphasis.plain,
-                          ),
+                      // The legacy route shell still takes a preferred-size
+                      // bar; the ceiling is generous so the bar keeps its
+                      // natural height.
+                      topBarBuilder: (context, scrolled) => const PreferredSize(
+                        preferredSize: Size.fromHeight(
+                          CatchLayout.topBarHeight * 2,
+                        ),
+                        child: CatchTopBar(
+                          variant: CatchTopBarVariant.tool,
+                          title: 'Dress rehearsal',
+                          back: CatchTopBarBack(),
+                        ),
+                      ),
                       body: CatchRouteBody.standardSlivers(
                         slivers: slivers,
                         controller: controller,
@@ -423,7 +423,8 @@ Widget _app({
                       ),
                     )
                   : CatchRootScreenScaffold.standard(
-                      title: const CatchLegacyTopBar.primaryRail(
+                      title: const CatchTopBar(
+                        variant: CatchTopBarVariant.tabHome,
                         title: 'Today',
                       ),
                       controller: controller,

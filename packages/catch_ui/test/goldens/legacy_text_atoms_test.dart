@@ -8,9 +8,8 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'support/golden_pump.dart';
 
-/// The kicker and metadata atoms the system CatchLegacyText absorbs. They stay
-/// pixel-identical until P7 deletes them; text_roles_test.dart holds the
-/// system roles.
+/// The kicker and metadata atoms, kept pixel-identical; text_roles_test.dart
+/// holds the system roles.
 void main() {
   for (final scale in [1.0, 2.0]) {
     testWidgets('legacy text atoms preserve typography at scale $scale', (

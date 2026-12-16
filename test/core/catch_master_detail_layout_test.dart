@@ -251,7 +251,10 @@ void main() {
                       CatchWorkspacePane(
                         id: id,
                         child: CatchWorkspacePaneScaffold(
-                          title: CatchLegacyTopBar.primaryRail(title: id),
+                          title: CatchTopBar(
+                            variant: CatchTopBarVariant.tabHome,
+                            title: id,
+                          ),
                           actions: CatchPageTabBar<int>(
                             groupKey: ValueKey('$id-tabs'),
                             selected: 0,

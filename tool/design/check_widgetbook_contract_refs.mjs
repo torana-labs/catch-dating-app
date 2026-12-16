@@ -79,7 +79,7 @@ const requiredGeometrySpecimens = [
     sourcePath: "widgetbook/lib/geometry/specimens/navigation.dart",
   },
   {
-    component: "CatchLegacyTopBar",
+    component: "CatchTopBar",
     builder: "topBarGeometryMatrix",
     sourcePath: "widgetbook/lib/geometry/specimens/top_bars.dart",
   },

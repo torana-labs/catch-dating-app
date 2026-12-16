@@ -28,8 +28,7 @@ declare(`${ui}components/catch_section_render.dart`, section, null, ["_renderSec
 declare(`${ui}components/catch_row_section.dart`, `${ui}components/catch_row_section.dart`,
   "_CatchRowSectionState", ["_header", "_row"], ["Widget", "Widget?"]);
 // These fragments are private to an existing cataloged owner. The Section
-// factory fixes the action recipe; Banner fixes body feedback; TopBar state
-// owns its measured frame, search lifecycle and selector reflow. They expose
+// factory fixes the action recipe; Banner fixes body feedback. They expose
 // no independently callable component or feature-level rendering API.
 declare(`${ui}components/catch_action_module.dart`, section, null,
   ["_buildActionModule", "_buildSectionModule"], ["Widget"]);
@@ -37,8 +36,6 @@ declare(`${ui}components/catch_collection_section.dart`, section, null,
   ["_buildCollectionModule"], ["Widget"]);
 declare(`${ui}components/catch_banner.dart`, `${ui}components/catch_banner.dart`,
   "CatchBanner", ["_buildBodyFeedback"], ["Widget"]);
-declare(`${ui}components/catch_legacy_top_bar.dart`, `${ui}components/catch_legacy_top_bar.dart`,
-  "_CatchLegacyTopBarState", ["_buildBar", "_searchField", "_selectorControls"], ["Widget"]);
 // Typed factories return the canonical component itself, preventing an outer
 // GestureDetector, inset, or alternate interaction shell around their result.
 declare("apps/host/lib/programmes/programs/presentation/program_events_row.dart",

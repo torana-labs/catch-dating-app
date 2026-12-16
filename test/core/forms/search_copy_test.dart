@@ -1,6 +1,7 @@
 import 'package:catch_l10n/generated/app_localizations_en.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
+import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -93,30 +94,32 @@ void main() {
   testWidgets('top bar passes copy while preserving its search overrides', (
     tester,
   ) async {
+    String? changed;
     await tester.pumpWidget(
       _app(
-        const CatchLegacyTopBar.route(
-          title: 'People',
-          navigation: CatchTopBarNavigation(
-            mode: CatchTopBarNavigationMode.none,
-          ),
-          search: CatchTopBarSearch(
-            copy: _copy,
-            placeholder: 'Find people',
-            tooltip: 'Open people search',
+        CatchRoot(
+          size: CatchWindowSize.expanded,
+          child: CatchTopBar(
+            variant: CatchTopBarVariant.tabHome,
+            title: 'People',
+            search: CatchTopBarSearch(
+              copy: _copy,
+              value: 'Taylor',
+              onChanged: (value) => changed = value,
+              placeholder: 'Find people',
+              tooltip: 'Open people search',
+            ),
           ),
         ),
       ),
     );
-    await tester.tap(find.byTooltip('Open people search'));
     await pumpFeatureUi(tester);
     expect(
       tester.widget<TextField>(find.byType(TextField)).decoration?.hintText,
       'Find people',
     );
-    expect(find.byTooltip('Fermer la recherche'), findsOneWidget);
-    await tester.tap(find.byTooltip('Fermer la recherche'));
+    await tester.tap(find.byTooltip('Effacer Find people'));
     await pumpFeatureUi(tester);
-    expect(find.byTooltip('Open people search'), findsOneWidget);
+    expect(changed, '');
   });
 }

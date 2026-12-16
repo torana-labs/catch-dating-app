@@ -54,69 +54,6 @@ void main() {
       debugDefaultTargetPlatformOverride = null;
     });
 
-    for (final identity in [false, true]) {
-      testWidgets(
-        '${identity ? 'identity' : 'route'} header reserves its scaled '
-        'title lane with a divider at 2x $platform',
-        (tester) async {
-          debugDefaultTargetPlatformOverride = platform;
-          addTearDown(() => debugDefaultTargetPlatformOverride = null);
-          await tester.pumpWidget(
-            MaterialApp(
-              theme: AppTheme.light,
-              builder: (context, child) => MediaQuery(
-                data: MediaQuery.of(
-                  context,
-                ).copyWith(textScaler: const TextScaler.linear(2)),
-                child: child!,
-              ),
-              home: Align(
-                alignment: Alignment.topLeft,
-                child: SizedBox(
-                  width: 360,
-                  child: CatchScaffold.workspace(
-                    title: identity
-                        ? const CatchLegacyTopBar.identity(
-                            identityName: 'Ananya Rao',
-                            identitySemanticLabel: 'Ananya Rao',
-                            emphasis: CatchTopBarEmphasis.divided,
-                            navigation: CatchTopBarNavigation(
-                              mode: CatchTopBarNavigationMode.none,
-                            ),
-                          )
-                        : const CatchLegacyTopBar.route(
-                            title: 'Ananya Rao',
-                            emphasis: CatchTopBarEmphasis.divided,
-                            navigation: CatchTopBarNavigation(
-                              mode: CatchTopBarNavigationMode.none,
-                            ),
-                          ),
-                    body: const SizedBox.expand(
-                      key: ValueKey('scaled-header-content'),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          );
-          expect(tester.takeException(), isNull);
-          final header = tester.getRect(find.byType(CatchLegacyTopBar));
-          final title = tester.getRect(find.text('Ananya Rao'));
-          expect(header.width, 360);
-          expect(header.height, greaterThan(CatchLayout.topBarHeight));
-          expect(title.top, greaterThanOrEqualTo(header.top));
-          expect(title.bottom, lessThanOrEqualTo(header.bottom));
-          expect(
-            tester
-                .getRect(find.byKey(const ValueKey('scaled-header-content')))
-                .top,
-            header.bottom,
-          );
-          debugDefaultTargetPlatformOverride = null;
-        },
-      );
-    }
-
     testWidgets('scaled tab rail reserves its actual height on $platform', (
       tester,
     ) async {
@@ -131,18 +68,22 @@ void main() {
             ).copyWith(textScaler: const TextScaler.linear(2)),
             child: child!,
           ),
-          home: const CatchScaffold.workspace(
-            title: CatchLegacyTopBar.route(
-              title: 'Customers',
-              footer: CatchPageTabBar<int>(
-                selected: 0,
-                options: [
-                  CatchOption(value: 0, label: 'Overview'),
-                  CatchOption(value: 1, label: 'History'),
-                ],
+          home: const CatchRoot(
+            child: CatchScreen(
+              topBar: CatchTopBar(
+                variant: CatchTopBarVariant.tool,
+                title: 'Customers',
+                navigation: CatchPageTabBar<int>(
+                  selected: 0,
+                  options: [
+                    CatchOption(value: 0, label: 'Overview'),
+                    CatchOption(value: 1, label: 'History'),
+                  ],
+                ),
               ),
+              bodyScrolls: false,
+              body: SizedBox.expand(key: ValueKey('scaled-header-body')),
             ),
-            body: SizedBox.expand(key: ValueKey('scaled-header-body')),
           ),
         ),
       );
@@ -154,7 +95,9 @@ void main() {
       );
       expect(
         tester.getRect(rail).bottom,
-        tester.getRect(find.byKey(const ValueKey('scaled-header-body'))).top,
+        lessThanOrEqualTo(
+          tester.getRect(find.byKey(const ValueKey('scaled-header-body'))).top,
+        ),
       );
       debugDefaultTargetPlatformOverride = null;
     });

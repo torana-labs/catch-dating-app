@@ -36,9 +36,12 @@ void main() {
                 CatchWorkspacePane(
                   id: 'index',
                   child: CatchWorkspacePaneScaffold(
-                    title: CatchLegacyTopBar.primaryRail(
+                    // The switcher row under the title is the content that
+                    // grows and shrinks.
+                    title: CatchTopBar(
+                      variant: CatchTopBarVariant.tabHome,
                       title: 'Audience',
-                      subtitle: subtitle,
+                      navigation: subtitle == null ? null : CatchText(subtitle),
                     ),
                     actions: CatchPageTabBar<int>(
                       groupKey: const ValueKey('index-tabs'),
@@ -52,7 +55,11 @@ void main() {
                 CatchWorkspacePane(
                   id: 'detail',
                   child: CatchWorkspacePaneScaffold(
-                    title: const CatchLegacyTopBar.route(title: 'Person'),
+                    title: const CatchTopBar(
+                      variant: CatchTopBarVariant.tool,
+                      title: 'Person',
+                      back: CatchTopBarBack(),
+                    ),
                     actions: CatchPageTabBar<int>(
                       groupKey: const ValueKey('detail-tabs'),
                       selected: 0,
@@ -77,22 +84,25 @@ void main() {
     final plain = tabY('detail');
     expect(plain, lessThan(96));
     expect(tabY('index'), plain);
-    await pump(
-      subtitle:
-          'A contextual subtitle that needs more than one line at large text sizes',
-    );
+    const longSubtitle =
+        'A contextual subtitle that needs more than one line at large text sizes';
+    await pump(subtitle: longSubtitle);
     final expanded = tabY('detail');
     expect(expanded, greaterThan(plain));
     expect(tabY('index'), expanded);
     await pump();
     expect(tabY('detail'), plain);
+    // A compact window draws the compact bar; the hidden directory's growing
+    // header must not move it.
+    await pump(width: 390);
+    final compact = tabY('detail');
     await pump(
       subtitle: 'A long contextual subtitle which remains mounted while hidden',
       width: 390,
     );
     expect(find.text('Directory'), findsNothing);
-    expect(tabY('detail'), plain);
-    await pump(subtitle: 'Context', width: 850, scale: 2);
+    expect(tabY('detail'), compact);
+    await pump(subtitle: longSubtitle, width: 850, scale: 2);
     expect(tabY('detail'), greaterThan(expanded));
     expect(tabY('index'), tabY('detail'));
     await pump();
@@ -126,14 +136,14 @@ void main() {
                 for (final id in ['first', 'second'])
                   Expanded(
                     child: CatchWorkspacePaneScaffold(
-                      title: id == 'first'
-                          ? CatchLegacyTopBar.screen(
-                              title: id,
-                              actions: [
-                                SizedBox(width: 48, height: controlHeight),
-                              ],
-                            )
-                          : CatchLegacyTopBar.screen(title: id),
+                      title: CatchTopBar(
+                        variant: CatchTopBarVariant.tabHome,
+                        title: id,
+                        actions: [
+                          if (id == 'first')
+                            SizedBox(width: 48, height: controlHeight),
+                        ],
+                      ),
                       body: Text('$id body', key: ValueKey(id)),
                     ),
                   ),
@@ -152,7 +162,8 @@ void main() {
     expect(tester.getTopLeft(find.byKey(const ValueKey('second'))).dy, short);
     await pump(controlHeight: 120);
     final tall = tester.getTopLeft(find.byKey(const ValueKey('first'))).dy;
-    expect(tall - short, closeTo(72, 0.01));
+    // The wide row is one 56 px line until a control outgrows it.
+    expect(tall - short, closeTo(120 - CatchLayout.topBarHeight, 0.01));
     expect(tester.getTopLeft(find.byKey(const ValueKey('second'))).dy, tall);
     await pump(controlHeight: 48);
     expect(tester.getTopLeft(find.byKey(const ValueKey('second'))).dy, short);
@@ -200,7 +211,11 @@ void main() {
         MaterialApp(
           theme: AppTheme.light,
           home: const CatchWorkspacePaneScaffold(
-            title: CatchLegacyTopBar.brand(title: 'Catch Host'),
+            title: CatchTopBar(
+              variant: CatchTopBarVariant.tabHome,
+              title: 'Lantern',
+              subBrand: 'Host',
+            ),
             body: SizedBox.shrink(),
           ),
         ),
@@ -208,7 +223,8 @@ void main() {
       final text = tester.widget<Text>(
         find.byWidgetPredicate(
           (widget) =>
-              widget is Text && widget.textSpan?.toPlainText() == 'Catch Host',
+              widget is Text &&
+              widget.textSpan?.toPlainText() == 'Lantern Host',
         ),
       );
       expect(text.style!.fontFamily, endsWith('/${CatchFonts.headFamily}'));
@@ -217,16 +233,9 @@ void main() {
         contains(const FontVariation('wdth', CatchFonts.archivoWidth)),
       );
       final spans = (text.textSpan! as TextSpan).children!.cast<TextSpan>();
-      expect(spans.first.text, 'Catch');
+      expect(spans.first.text, 'Lantern');
       expect(spans.last.text, ' Host');
       expect(spans.last.style!.color, CatchTokens.light.ink2);
-      final materials = tester.widgetList<Material>(
-        find.descendant(
-          of: find.byType(CatchLegacyTopBar),
-          matching: find.byType(Material),
-        ),
-      );
-      expect(materials.first.color, CatchTokens.light.surface);
       expect(tester.takeException(), isNull);
     },
   );

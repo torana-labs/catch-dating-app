@@ -20,11 +20,9 @@ void main() {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: 24,
             children: [
-              CatchLegacyTopBar.route(
+              CatchTopBar(
+                variant: CatchTopBarVariant.tabHome,
                 title: 'People',
-                navigation: const CatchTopBarNavigation(
-                  mode: CatchTopBarNavigationMode.none,
-                ),
                 actions: [
                   CatchTopBarPrimaryButton(
                     label: 'Add person',

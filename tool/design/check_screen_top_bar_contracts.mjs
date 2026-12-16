@@ -10,8 +10,9 @@ import {topBarRegistrySpec} from "./lib/screen_registries.mjs";
 
 const defaultManifestPath = "tool/design/screen_top_bar_contracts.json";
 const appBarPattern = /\bappBar\s*:\s*([A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)?)/gu;
+// A CatchRouteScaffold top bar is a handwritten app bar like Scaffold.appBar.
 const routeTopBarBuilderPattern =
-  /\btopBarBuilder\s*:\s*\([^)]*\)\s*=>\s*(CatchLegacyTopBar\.(?:screen|primaryRail)|CatchLegacyTopBar(?:\.(?:route|identity))?)/gu;
+  /\btopBarBuilder\s*:\s*\([^)]*\)\s*=>\s*([A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)?)/gu;
 const canonicalRouteScaffoldPath =
   "packages/catch_ui/lib/src/patterns/catch_route_scaffold.dart";
 const canonicalScreenScaffoldPath =
@@ -24,29 +25,22 @@ const manualHeaderClassPattern =
 const screenChromeClassPattern =
   /\bclass\s+([_$A-Za-z][\w$]*(?:Screen|Scaffold|Header|TopBar|HeaderContent))\b/gu;
 const manualHeaderOwnerPattern =
-  /\b(CatchLegacyTopBar\.(?:screen|primaryRail)|CatchRootScreenHeader\.title|CatchLegacyTopBar(?:\.(?:route|identity))?|CatchTopBar|CatchStepHeader|CatchTextStyles\.(?:headline[A-Za-z]*|titleL))\s*\(/gu;
+  /\b(CatchRootScreenHeader\.title|CatchTopBar|CatchStepHeader|CatchTextStyles\.(?:headline[A-Za-z]*|titleL))\s*\(/gu;
 // `CatchTopBar` is the design system's top bar, which CatchScreen roots take.
 const canonicalRootOwners = new Set([
-  "CatchLegacyTopBar.primaryRail",
-  "CatchLegacyTopBar.screen",
   "CatchRootScreenHeader.title",
   "CatchTopBar",
 ]);
-const topBarActionOwnerPattern =
-  /\b(CatchLegacyTopBar\.(?:screen|primaryRail)|CatchRootScreenHeader\.title|CatchLegacyTopBar(?:\.(?:route|identity))?)\s*\(/gu;
+const topBarActionOwnerPattern = /\b(CatchRootScreenHeader\.title)\s*\(/gu;
 const directPillActionPattern = /\bCatchButton(?:\.(?!text\b)[A-Za-z_$][\w$]*)?\s*\(/u;
 const rootTextScaleOverridePattern =
   /\b(?:TextScaler\.|textScaler\s*:)/gu;
+// CatchTopBar is not a PreferredSizeWidget, so a handwritten app bar wraps it:
+// every contract voice is owned by CatchTopBar inside the appBar value.
 const rolePolicies = new Map([
-  [
-    "screen",
-    {expression: "CatchLegacyTopBar.screen", owner: "CatchLegacyTopBar.screen"},
-  ],
-  ["compact", {expression: "CatchLegacyTopBar.route", owner: "CatchLegacyTopBar"}],
-  [
-    "identity",
-    {expression: "CatchLegacyTopBar.identity", owner: "CatchLegacyTopBar"},
-  ],
+  ["screen", {owner: "CatchTopBar"}],
+  ["compact", {owner: "CatchTopBar"}],
+  ["identity", {owner: "CatchTopBar"}],
 ]);
 const validRoles = new Set([...rolePolicies.keys(), "workspace"]);
 const validLeadingPolicies = new Set([
@@ -57,11 +51,7 @@ const validLeadingPolicies = new Set([
 ]);
 const validSurfacePolicies = new Set(["CatchRouteScaffold"]);
 const validTitlePolicies = new Set(["sharedRoute"]);
-const canonicalWorkspaceOwners = new Set([
-  "CatchLegacyTopBar",
-  "CatchLegacyTopBar.screen",
-  "CatchLegacyTopBar.primaryRail",
-]);
+const canonicalWorkspaceOwners = new Set(["CatchTopBar"]);
 const rawHeroExpressions = new Set([
   "SliverAppBar",
   "CupertinoSliverNavigationBar",
@@ -77,13 +67,12 @@ const manualHeaderRoleOwners = new Map([
   [
     "screen",
     new Set([
-            "CatchLegacyTopBar.primaryRail",
-      "CatchLegacyTopBar.screen",
       "CatchRootScreenHeader.title",
+      "CatchTopBar",
     ]),
   ],
   ["step-flow", new Set(["CatchStepHeader"])],
-  ["workspace", new Set(["CatchLegacyTopBar.route"]) ],
+  ["workspace", new Set(["CatchTopBar"])],
   ["content", new Set(["CatchTextStyles.titleL"])],
   [
     "legacy",
@@ -460,14 +449,12 @@ function collectRawChrome(root) {
 
 // A CatchText variant delegates to the identically named foundation recipe.
 // Preserve semantic owner identities across the SDK Text -> CatchText migration.
-// Since P2.1 those recipes are the legacy roles: CatchLegacyText with a
-// CatchLegacyTextVariant (the system CatchText has no headline or titleL).
 function manualHeaderOwners(source) {
   const owners = [...source.matchAll(manualHeaderOwnerPattern)].map((match) => match[1]);
   manualHeaderOwnerPattern.lastIndex = 0;
-  for (const call of [...readCalls(source, "CatchText"), ...readCalls(source, "CatchLegacyText")]) {
+  for (const call of readCalls(source, "CatchText")) {
     const variant = readNamedArgument(call.slice(call.indexOf("(")), "variant");
-    const role = /^(?:[A-Za-z_$][\w$]*\.)?Catch(?:Legacy)?TextVariant\.(headline[A-Za-z]*|titleL)$/u.exec(variant ?? "")?.[1];
+    const role = /^(?:[A-Za-z_$][\w$]*\.)?CatchTextVariant\.(headline[A-Za-z]*|titleL)$/u.exec(variant ?? "")?.[1];
     if (role) owners.push(`CatchTextStyles.${role}`);
   }
   return [...new Set(owners)];
@@ -689,105 +676,26 @@ function checkContract({root, contract, appBars, findings}) {
         `${contract.owner} cannot be registered as an exception.`,
     });
   }
-  if (
-    policy?.expression != null &&
-    contract.expression !== policy.expression
-  ) {
-    findings.push({
-      code: "role-expression-drift",
-      path: contract.path,
-      message:
-        `${contract.role} chrome must be declared directly as ` +
-        `${policy.expression}; helper indirection and raw app bars are not allowed.`,
-    });
-  }
-
-  if (contract.role === "screen") {
-    const geometryOverrides = appBars.filter((appBar) =>
-      /\b(?:contentPadding|height)\s*:/u.test(appBar.value),
-    );
-    if (geometryOverrides.length > 0) {
-      findings.push({
-        code: "screen-chrome-geometry-override",
-        path: contract.path,
-        message:
-          "Screen-title routes cannot override contentPadding or height; " +
-          "CatchLegacyTopBar.screen owns the approved zero-inset geometry.",
-      });
-    }
-  }
-
-  if (contract.role === "compact") {
-    const geometryOverrides = appBars.filter((appBar) =>
-      /\b(?:applySafeArea|contentCrossAxisAlignment|contentPadding|gutter|height)\s*:/u.test(
-        appBar.value,
-      ),
-    );
-    if (geometryOverrides.length > 0) {
-      findings.push({
-        code: "compact-chrome-geometry-override",
-        path: contract.path,
-        message:
-          "Compact route bars cannot override safe-area, alignment, gutter, " +
-          "padding, or height geometry; CatchLegacyTopBar owns those values.",
-      });
-    }
-  }
-
-  if (
-    (contract.role === "compact" || contract.role === "workspace") &&
-    contract.owner === "CatchLegacyTopBar"
-  ) {
-    const customTitleBypasses = appBars.filter((appBar) =>
-      ['titleStyle', 'body'].some((name) => topBarArgument(appBar.value, name) != null),
-    );
-    if (customTitleBypasses.length > 0) {
-      findings.push({
-        code: "route-title-widget-bypass",
-        path: contract.path,
-        message:
-          "Compact and workspace route bars must pass a title and optional " +
-          "contextual subtitle to CatchLegacyTopBar.route. A local title " +
-          "widget or style bypasses the shared route-title typography contract.",
-      });
-    }
-
-    const legacyOverrides = appBars.filter((appBar) =>
-      ['size', 'variant', 'mode', 'eyebrow', 'kicker', 'titleMaxLines',
-       'largeHeight', 'contentCrossAxisAlignment', 'rowCrossAxisAlignment',
-       'height', 'contentPadding', 'applySafeArea', 'gutter', 'trailing']
-        .some((name) => topBarArgument(appBar.value, name) != null),
-    );
-    if (legacyOverrides.length > 0) {
-      findings.push({
-        code: "route-title-role-override",
-        path: contract.path,
-        message: "App-bar recipes own typography, hierarchy, wrapping and geometry. " +
-          "Translate legacy configurations into title/context and named recipes.",
-      });
-    }
-  }
 
   if (contract.leading === "back") {
     const appBarsWithoutBack = appBars.filter(
-      (appBar) =>
-        topBarNavigationMode(appBar.value) !== 'CatchTopBarNavigationMode.back',
+      (appBar) => !/^(?:const\s+)?CatchTopBarBack\s*\(/u.test(topBarBack(appBar.value) ?? ""),
     );
     if (appBarsWithoutBack.length > 0) {
       findings.push({
         code: "missing-required-back-navigation",
         path: contract.path,
         message:
-          "This pushed route requires an explicit back affordance; use " +
-          "navigation: CatchTopBarNavigation(mode: CatchTopBarNavigationMode.back).",
+          "This pushed route requires an explicit back affordance; pass " +
+          "back: CatchTopBarBack() to the CatchTopBar inside its appBar.",
       });
     }
   }
   if (contract.leading === "backUnlessEmbedded") {
     const conditionalBackPattern =
-      /^[\w.]*embedded\s*\?\s*CatchTopBarNavigationMode\.none\s*:\s*CatchTopBarNavigationMode\.back$/u;
+      /^[\w.]*embedded\s*\?\s*null\s*:\s*(?:const\s+)?CatchTopBarBack\s*\(/u;
     const appBarsWithoutConditionalBack = appBars.filter(
-      (appBar) => !conditionalBackPattern.test(topBarNavigationMode(appBar.value) ?? ''),
+      (appBar) => !conditionalBackPattern.test(topBarBack(appBar.value) ?? ''),
     );
     if (appBarsWithoutConditionalBack.length > 0) {
       findings.push({
@@ -801,16 +709,13 @@ function checkContract({root, contract, appBars, findings}) {
   }
 }
 
-
-function topBarArgument(value, name) {
-  const start = value.indexOf('(');
-  return start < 0 ? null : readNamedArgument(readBalanced(value, start, '(', ')'), name);
-}
-
-function topBarNavigationMode(value) {
-  const navigation = topBarArgument(value, 'navigation');
-  if (navigation == null || !/^(?:const\s+)?CatchTopBarNavigation\s*\(/u.test(navigation)) return null;
-  return topBarArgument(navigation, 'mode');
+// The back slot of the first CatchTopBar in an appBar value: its own
+// configuration, never a CatchTopBarBack nested in an action or a child.
+function topBarBack(value) {
+  const match = /\bCatchTopBar\s*\(/u.exec(value);
+  if (match == null) return null;
+  const call = readBalanced(value, match.index + match[0].lastIndexOf("("), "(", ")");
+  return readNamedArgument(call, "back");
 }
 
 function validateManifest(manifest, findings, manifestPath) {
@@ -896,7 +801,7 @@ function validateManifest(manifest, findings, manifestPath) {
         code: "title-policy-role-mismatch",
         path: contract.path ?? manifestPath,
         message:
-          "titlePolicy is only valid for compact or workspace CatchLegacyTopBar contracts.",
+          "titlePolicy is only valid for compact or workspace contracts.",
       });
     }
     if (

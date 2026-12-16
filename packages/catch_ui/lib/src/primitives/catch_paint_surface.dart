@@ -1,9 +1,8 @@
 import 'package:catch_tokens/catch_tokens.dart';
-import 'package:catch_ui/src/primitives/catch_legacy_surface.dart';
+import 'package:catch_ui/src/primitives/catch_surface_tone.dart';
 import 'package:flutter/material.dart';
 
-export 'package:catch_ui/src/primitives/catch_legacy_surface.dart'
-    show CatchSurfaceEmphasis, CatchSurfaceTone;
+export 'package:catch_ui/src/primitives/catch_surface_tone.dart';
 
 /// The filled box the catch_ui components draw themselves with: a tone or
 /// colour, a shadow preset, a radius, an optional semantic border and an
