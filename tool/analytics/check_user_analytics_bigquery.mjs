@@ -43,6 +43,7 @@ const deploy = readText("tool/analytics/deploy_user_analytics_bigquery.sh");
 const bqSource = readText("functions/src/analytics/userAnalyticsBigQuery.ts");
 const callable = readText("functions/src/analytics/userAnalytics.ts");
 const copy = readText("apps/consumer/lib/profile/activity/you_activity_body.dart");
+const screen = readText("apps/consumer/lib/profile/activity/you_activity_screen.dart");
 
 requireText(
   ddlEvents,
@@ -95,7 +96,7 @@ forbidText(
   "user-facing callable must not expose internal percentile fields",
 );
 requireText(copy, "class YouActivityBody");
-requireText(copy, "'keepShowingUp'");
+requireText(screen, "'keepShowingUp'");
 
 if (errors.length > 0) {
   console.error("User analytics BigQuery validation failed:");
