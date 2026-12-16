@@ -315,6 +315,23 @@ test("rewritePathMentions moves folder mentions and quoted leading-slash fragmen
   ].join("\n"));
 });
 
+test("rewritePathMentions leaves a line that already names the destination", () => {
+  // The Host cycle wave (#2841): lists that name the old and new roots side
+  // by side came out naming the new root twice.
+  const folders = [["lib/hosts/", "apps/host/lib/"]];
+  const {source, count} = rewritePathMentions([
+    'for (const hostFolder of ["lib/hosts", "apps/host/lib"]) {',
+    "  return [`lib/hosts/${id}`, `apps/host/lib/${appDestinations.get(id) ?? id}`];",
+    'const legacyRoot = "lib/hosts";',
+  ].join("\n"), new Map(), folders);
+  assert.equal(count, 1);
+  assert.equal(source, [
+    'for (const hostFolder of ["lib/hosts", "apps/host/lib"]) {',
+    "  return [`lib/hosts/${id}`, `apps/host/lib/${appDestinations.get(id) ?? id}`];",
+    'const legacyRoot = "apps/host/lib";',
+  ].join("\n"));
+});
+
 test("rewritePathMentions gives only lib/ folders a package URI form", () => {
   const folders = [["test/clubs/", "test/organizers/"], ["widgetbook/lib/clubs/", "widgetbook/lib/organizers/"]];
   const {source, count} = rewritePathMentions([
