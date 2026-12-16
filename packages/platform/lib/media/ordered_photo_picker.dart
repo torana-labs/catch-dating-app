@@ -530,10 +530,7 @@ class OrderedPhotoTile extends StatelessWidget {
           value1: index + 1,
         ),
         excludeFromSemantics: true,
-        child: CatchLegacySurface(
-          tone: CatchSurfaceTone.raised,
-          radius: CatchRadius.md,
-          clipBehavior: Clip.antiAlias,
+        child: _OrderedPhotoTileShell(
           child: Stack(
             fit: StackFit.expand,
             children: [
@@ -543,17 +540,11 @@ class OrderedPhotoTile extends StatelessWidget {
               else
                 CatchNetworkImage(
                   photo.imageUrl!,
-                  errorBuilder: (_, _, _) => CatchLegacySurface(
-                    duration: Duration.zero,
-                    radius: CatchRadius.none,
-                    backgroundColor: t.raised,
-                    child: Center(
-                      child: Icon(
-                        CatchIcons.imageError,
-                        size: CatchIconSize.tile,
-                        color: t.ink2,
-                      ),
-                    ),
+                  errorBuilder: (_, _, _) => CatchImageFallbackSurface(
+                    backgroundColor: t.tile,
+                    icon: CatchIcons.imageError,
+                    iconColor: t.ink2,
+                    iconSize: CatchIconSize.tile,
                   ),
                 ),
               if (onRemove != null)
@@ -594,19 +585,8 @@ class OrderedPhotoTile extends StatelessWidget {
                 Positioned(
                   top: CatchSpacing.s1,
                   left: CatchSpacing.s1,
-                  child: CatchLegacySurface.tinted(
-                    radius: CatchRadius.pill,
-                    backgroundColor: t.ink.withValues(
-                      alpha: CatchOpacity.photoSlotDeleteChrome,
-                    ),
-                    padding: CatchInsets.mediaRoleBadgeContent,
-                    child: Text(
-                      context.l10n.coreOrderedPhotoPickerTextCover,
-                      style: CatchTextStyles.monoLabel(
-                        context,
-                        color: t.surface,
-                      ),
-                    ),
+                  child: CatchBadge.onDark(
+                    label: context.l10n.coreOrderedPhotoPickerTextCover,
                   ),
                 ),
               if (canReorder &&
@@ -638,13 +618,11 @@ class OrderedPhotoTile extends StatelessWidget {
                     label: failed && onRetry != null
                         ? '$statusLabel. $retryLabel'
                         : statusLabel,
-                    child: CatchLegacySurface(
-                      backgroundColor: (failed ? t.danger : t.ink).withValues(
+                    child: _OrderedPhotoStatusScrim(
+                      color: (failed ? t.danger : t.ink).withValues(
                         alpha: CatchOpacity.hostMediaStatusScrim,
                       ),
-                      radius: CatchRadius.none,
                       onTap: failed ? onRetry : null,
-                      duration: Duration.zero,
                       child: Padding(
                         padding: const EdgeInsets.symmetric(
                           horizontal: CatchSpacing.s2,
@@ -699,11 +677,8 @@ class OrderedPhotoAddTile extends StatelessWidget {
       child: Tooltip(
         message: label,
         excludeFromSemantics: true,
-        child: CatchLegacySurface(
+        child: _OrderedPhotoTileShell(
           key: OrderedPhotoPickerKeys.addAction(label),
-          tone: CatchSurfaceTone.raised,
-          radius: CatchRadius.md,
-          clipBehavior: Clip.antiAlias,
           onTap: onTap,
           padding: CatchInsets.contentDense,
           child: LayoutBuilder(
@@ -739,4 +714,63 @@ class OrderedPhotoAddTile extends StatelessWidget {
       ),
     );
   }
+}
+
+/// A photo slot: the grey tile fill at the tile corner, clipping its photo.
+class _OrderedPhotoTileShell extends StatelessWidget {
+  const _OrderedPhotoTileShell({
+    super.key,
+    required this.child,
+    this.onTap,
+    this.padding,
+  });
+
+  final Widget child;
+  final VoidCallback? onTap;
+  final EdgeInsetsGeometry? padding;
+
+  @override
+  Widget build(BuildContext context) {
+    final padding = this.padding;
+    final content = padding == null
+        ? child
+        : Padding(padding: padding, child: child);
+    // ignore: catch_ui_lints/catch_no_raw_surface_shell -- D18 drawing debt until this moves onto a library component (CAT-227)
+    return ClipRRect(
+      // ignore: catch_ui_lints/catch_no_raw_surface_shell -- D18 drawing debt until this moves onto a library component (CAT-227)
+      borderRadius: BorderRadius.circular(CatchRadius.md),
+      // ignore: catch_ui_lints/catch_no_raw_surface_shell -- D18 drawing debt until this moves onto a library component (CAT-227)
+      child: Material(
+        color: CatchTokens.of(context).tile,
+        child: onTap == null
+            ? content
+            // ignore: catch_ui_lints/catch_no_raw_surface_shell -- D18 drawing debt until this moves onto a library component (CAT-227)
+            : InkWell(onTap: onTap, child: content),
+      ),
+    );
+  }
+}
+
+/// The upload status band across a slot's foot; a failed upload retries
+/// from it.
+class _OrderedPhotoStatusScrim extends StatelessWidget {
+  const _OrderedPhotoStatusScrim({
+    required this.color,
+    required this.child,
+    this.onTap,
+  });
+
+  final Color color;
+  final Widget child;
+  final VoidCallback? onTap;
+
+  @override
+  // ignore: catch_ui_lints/catch_no_raw_surface_shell -- D18 drawing debt until this moves onto a library component (CAT-227)
+  Widget build(BuildContext context) => Material(
+    color: color,
+    child: onTap == null
+        ? child
+        // ignore: catch_ui_lints/catch_no_raw_surface_shell -- D18 drawing debt until this moves onto a library component (CAT-227)
+        : InkWell(onTap: onTap, child: child),
+  );
 }
