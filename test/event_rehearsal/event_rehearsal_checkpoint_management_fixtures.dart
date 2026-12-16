@@ -1,9 +1,10 @@
 import 'dart:convert';
+
 import 'package:catch_dating_app/contexts/live/domain/event_rehearsal.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_rehearsal_movement.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_rehearsal_movement_command.dart';
+import 'package:catch_test_support/event_rehearsal/event_rehearsal_movement_fixtures.dart';
 import 'package:catch_test_support/repo_file.dart';
-import 'event_rehearsal_movement_fixtures.dart';
 
 Map<String, Object?> managementBootstrap(String name) {
   final samples =

@@ -3,7 +3,7 @@ import 'package:catch_dating_app/contexts/live/domain/event_rehearsal.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_rehearsal_accountability.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_rehearsal_assistance_command.dart';
 
-import 'event_rehearsal_assistance_fixtures.dart';
+import 'package:catch_test_support/event_rehearsal/event_rehearsal_assistance_fixtures.dart';
 
 // Computed by the actual Functions practiceAccountabilityProjection for
 // session-1, generation 1, virtual start 0 and these two actor IDs.

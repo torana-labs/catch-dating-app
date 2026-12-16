@@ -1,10 +1,10 @@
 import 'package:catch_dating_app/contexts/live/data/event_assistance_departure_repository.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_assistance_group_progress.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_assistance_route_change.dart';
+import 'package:catch_test_support/event_success/event_assistance_departure_fixtures.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'event_assistance_departure_fixtures.dart';
 import 'event_assistance_participation_fixtures.dart';
 
 EventAssistanceGroupProgressView _departed({

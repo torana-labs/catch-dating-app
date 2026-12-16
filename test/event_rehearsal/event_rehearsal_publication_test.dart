@@ -6,11 +6,10 @@ import 'package:catch_dating_app/contexts/live/domain/event_rehearsal.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_rehearsal_assistance_command.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_rehearsal_publication.dart';
 import 'package:catch_test_support/contract_schemas.dart';
+import 'package:catch_test_support/event_rehearsal/event_rehearsal_assistance_fixtures.dart';
+import 'package:catch_test_support/event_rehearsal/event_rehearsal_movement_fixtures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:json_schema/json_schema.dart';
-
-import 'event_rehearsal_assistance_fixtures.dart';
-import 'event_rehearsal_movement_fixtures.dart';
 
 RehearsalPublicationDraft _draft(
   RehearsalJoiningPoint point, {
