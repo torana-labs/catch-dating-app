@@ -3,6 +3,7 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_ui/catch_ui.dart';
+import 'package:catch_ui/src/primitives/catch_paint_surface.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
@@ -68,7 +69,7 @@ void main() {
           find
               .descendant(
                 of: find.byType(CatchIconAction),
-                matching: find.byType(CatchLegacySurface),
+                matching: find.byType(CatchPaintSurface),
               )
               .first,
         );
@@ -76,7 +77,7 @@ void main() {
           find
               .descendant(
                 of: find.byType(CatchSearchField),
-                matching: find.byType(CatchLegacySurface),
+                matching: find.byType(CatchPaintSurface),
               )
               .first,
         );

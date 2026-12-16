@@ -1,4 +1,5 @@
 import 'package:catch_ui/catch_ui.dart';
+import 'package:catch_ui/src/primitives/catch_paint_surface.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -38,7 +39,7 @@ void main() {
           final childRect = tester.getRect(find.byKey(childKey));
           final marker = find.ancestor(
             of: find.text(catchCountLabel(count)),
-            matching: find.byType(CatchLegacySurface),
+            matching: find.byType(CatchPaintSurface),
           );
           expect(
             tester.getRect(marker).right,
