@@ -44,8 +44,6 @@
 
     {"path": "lib/event_rehearsal/", "context": "live"},
 
-    {"path": "lib/event_success/", "context": "live"},
-
-    {"path": "lib/user_analytics/", "context": "insights"}
+    {"path": "lib/event_success/", "context": "live"}
   ]
 }
