@@ -4,7 +4,6 @@ import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_count_badge.dart';
 import 'package:catch_ui/src/components/catch_toolbar_metrics.dart';
 import 'package:catch_ui/src/components/catch_toolbar_scope.dart';
-import 'package:catch_ui/src/primitives/catch_legacy_surface.dart';
 import 'package:catch_ui/src/primitives/catch_paint_surface.dart';
 import 'package:flutter/material.dart';
 

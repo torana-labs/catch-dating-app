@@ -1,6 +1,7 @@
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
+import 'package:catch_ui/src/primitives/catch_paint_surface.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -90,7 +91,7 @@ void main() {
       expect(avatar.size, CatchLayout.noticeIconExtent);
       expect(find.text('AR'), findsOneWidget);
       expect(find.byIcon(CatchIcons.info), findsNothing);
-      expect(find.byType(CatchLegacySurface), findsOneWidget);
+      expect(find.byType(CatchPaintSurface), findsOneWidget);
     },
   );
 

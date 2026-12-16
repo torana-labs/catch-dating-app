@@ -3,6 +3,7 @@ import 'dart:ui' show CheckedState, Tristate;
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
+import 'package:catch_ui/src/primitives/catch_paint_surface.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
@@ -55,8 +56,8 @@ void main() {
         await tester.sendKeyEvent(LogicalKeyboardKey.enter);
         await tester.pump();
         expect(calls, 1);
-        final surface = tester.widget<CatchLegacySurface>(
-          find.byType(CatchLegacySurface),
+        final surface = tester.widget<CatchPaintSurface>(
+          find.byType(CatchPaintSurface),
         );
         expect(surface.borderSpec!.width, CatchStroke.focusRing);
         rebuild(() {
