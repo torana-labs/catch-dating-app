@@ -585,7 +585,7 @@ class OrderedPhotoTile extends StatelessWidget {
                 Positioned(
                   top: CatchSpacing.s1,
                   left: CatchSpacing.s1,
-                  child: CatchBadge.onDark(
+                  child: CatchBadge.solid(
                     label: context.l10n.coreOrderedPhotoPickerTextCover,
                   ),
                 ),
