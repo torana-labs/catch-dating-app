@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/chats/presentation/inbox/event_chat_directory_controller.dart';
+import 'package:catch_consumer_app/chats/event_chat_directory_controller.dart';
 import 'package:catch_dating_app/contexts/messaging/domain/event_chat.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';

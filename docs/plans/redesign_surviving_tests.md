@@ -231,7 +231,7 @@ These appear under more than one destination. Delete only your own cases.
 | `apps/host/test/onboarding/organizers_controllers_test.dart` | P5 organizer 4, P5 onboarding 9, shared lib/pages/organizer 27 |
 | `apps/host/test/host_create_event_screen_test.dart` | P3.2 events/create 30, P5 events 9 |
 | `test/events/events_widgets_test.dart` | P3.2 events/create 3, P6 explore 2, shared lib/pages/event 16 |
-| `test/chats/chat_inbox_screen_test.dart` | P5 people 6, P6 chats 13 |
+| `apps/consumer/test/chats/chat_inbox_screen_test.dart` | P5 people 6, P6 chats 13 |
 | `test/auth/presentation/auth_screen_test.dart` | P5 onboarding 2, P6 onboarding 12 |
 | `apps/consumer/test/reviews/reviews_widgets_test.dart` | shared lib/pages/event 6, P6 you 7 |
 | `test/routing/router_widgets_test.dart` | P3.2 events/create 1, P5 people 5, P6 onboarding 1, P6 chats 3 |
@@ -1715,7 +1715,7 @@ Layout only, deleted with the screen:
 
 `apps/host/lib/people`. 241 behaviours: 44 domain, 70 action, 5 parts, 87 body, 35 journey.
 
-**`test/chats/chat_inbox_screen_test.dart`** — behaviour · subject `lib/chats/presentation/inbox/chat_inbox_screen.dart` · decided by rules · also under P6 chats
+**`apps/consumer/test/chats/chat_inbox_screen_test.dart`** — behaviour · subject `apps/consumer/lib/chats/chat_inbox_screen.dart` · decided by rules · also under P6 chats
 
 - `domain` HostInboxScreenState: computes host filter, unread count, and visible rows
 - `body` host inbox empty state uses explicit attendee-query copy
@@ -4078,7 +4078,7 @@ Layout only, deleted with the screen:
 - `parts` uses event-question framing for a contacted host
 - `domain` empty inquiry copy branches on viewer role without dating language
 
-**`test/chats/chat_inbox_screen_test.dart`** — behaviour · subject `lib/chats/presentation/inbox/chat_inbox_screen.dart` · decided by rules, 1 by hand · also under P5 people
+**`apps/consumer/test/chats/chat_inbox_screen_test.dart`** — behaviour · subject `apps/consumer/lib/chats/chat_inbox_screen.dart` · decided by rules, 1 by hand · also under P5 people
 
 - `domain` HostInboxScreenState: chats view model propagates uid auth errors
 - `domain` HostInboxScreenState: maps search and unread empty states
@@ -4155,14 +4155,14 @@ Layout only, deleted with the screen:
 - `action` typing expiry uses server time even when device clock differs
 - `action` a previous account cannot replace current messages or clear its state
 
-**`test/chats/event_chat_directory_controller_test.dart`** — behaviour · subject `lib/chats/presentation/inbox/event_chat_directory_controller.dart` · decided by rules
+**`apps/consumer/test/chats/event_chat_directory_controller_test.dart`** — behaviour · subject `apps/consumer/lib/chats/event_chat_directory_controller.dart` · decided by rules
 
 - `action` empty candidate pages continue and duplicates resolve by event ID
 - `action` load more revalidates earlier entries and fences duplicate clicks
 - `action` failed refresh removes old directory entries and retries from source
 - `action` a late page cannot restore the previous account directory
 
-**`test/chats/event_chat_directory_widget_test.dart`** — behaviour · subject `lib/chats/presentation/inbox/event_chat_directory_controller.dart` · decided by rules, 1 by hand
+**`apps/consumer/test/chats/event_chat_directory_widget_test.dart`** — behaviour · subject `apps/consumer/lib/chats/event_chat_directory_controller.dart` · decided by rules, 1 by hand
 
 - `body` event inbox {dark} {scale} works without dating data
 - `body` empty scan page keeps the continuation action accessible
@@ -4240,7 +4240,7 @@ Layout only, deleted with the screen:
 
 - `action` SuvbotController: delegates demo action requests to the repository
 
-**`apps/consumer/test/routing/app_shell_guest_cta_test.dart`** — behaviour · subject `lib/chats/presentation/inbox/chat_inbox_screen.dart` · decided by rules, 1 by hand · also under P3.0 shell, P6 you
+**`apps/consumer/test/routing/app_shell_guest_cta_test.dart`** — behaviour · subject `apps/consumer/lib/chats/chat_inbox_screen.dart` · decided by rules, 1 by hand · also under P3.0 shell, P6 you
 
 - `journey` production router opens Chats for social-ready users
 

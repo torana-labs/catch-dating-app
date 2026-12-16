@@ -6152,7 +6152,7 @@
         {
           "name": "HostBroadcastComposerSheet",
           "action": "review",
-          "note": "lib/chats/presentation/inbox/chat_inbox_screen.dart: parameterless eventless blast sheet"
+          "note": "apps/consumer/lib/chats/chat_inbox_screen.dart: parameterless eventless blast sheet"
         },
         {
           "name": "HostBroadcastComposerSheet",

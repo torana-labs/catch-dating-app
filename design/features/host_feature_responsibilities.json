@@ -744,10 +744,6 @@
       ],
       "sharedDependencies": [
         {
-          "path": "lib/chats/presentation/inbox",
-          "reason": "Shared inquiry list/search presentation remains a cross-role chat implementation seam."
-        },
-        {
           "path": "apps/host/lib/people/host_audience_controller.dart",
           "reason": "Legacy campaign orchestration is relocated by A4; the responsibility remains Inbox-owned now."
         },

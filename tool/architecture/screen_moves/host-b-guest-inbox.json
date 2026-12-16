@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "group": "host-b-guest-inbox",
+  "sequence": 1797436109225,
+  "entries": [
+    {
+      "path": "lib/chats/presentation/inbox/",
+      "moveTo": "apps/consumer/lib/chats/"
+    }
+  ],
+  "moves": {
+    "lib/chats/presentation/inbox/chat_inbox_screen.dart": "apps/consumer/lib/chats/chat_inbox_screen.dart",
+    "lib/chats/presentation/inbox/event_chat_directory_controller.dart": "apps/consumer/lib/chats/event_chat_directory_controller.dart",
+    "lib/chats/presentation/inbox/event_chat_directory_controller.g.dart": "apps/consumer/lib/chats/event_chat_directory_controller.g.dart",
+    "lib/chats/presentation/inbox/event_chat_directory_section.dart": "apps/consumer/lib/chats/event_chat_directory_section.dart",
+    "test/chats/chat_inbox_screen_test.dart": "apps/consumer/test/chats/chat_inbox_screen_test.dart",
+    "test/chats/event_chat_directory_controller_test.dart": "apps/consumer/test/chats/event_chat_directory_controller_test.dart",
+    "test/chats/event_chat_directory_widget_test.dart": "apps/consumer/test/chats/event_chat_directory_widget_test.dart"
+  },
+  "folders": {
+    "lib/chats/presentation/inbox/": "apps/consumer/lib/chats/"
+  }
+}

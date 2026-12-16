@@ -119,7 +119,7 @@
       "tests": [
         "apps/consumer/test/cross_paths/cross_paths_invitation_screen_test.dart",
         "test/pages/chat/chat_screen_test.dart",
-        "test/chats/chat_inbox_screen_test.dart"
+        "apps/consumer/test/chats/chat_inbox_screen_test.dart"
       ],
       "previewIds": [
         "CrossPathsInvitationScreen/Cross Paths invitation states"

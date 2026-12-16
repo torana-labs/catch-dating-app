@@ -6,6 +6,7 @@
 /// router to `pumpAppShell` themselves.
 library;
 
+import 'package:catch_consumer_app/chats/event_chat_directory_controller.dart';
 import 'package:catch_consumer_app/explore/explore_feed_providers.dart';
 import 'package:catch_consumer_app/explore/explore_feed_view_model.dart';
 import 'package:catch_consumer_app/routing/consumer_router.dart';
@@ -31,6 +32,7 @@ Future<void> pumpCatchAppShell(
     exploreFeedViewModelProvider.overrideWithValue(
       const AsyncData(ExploreFeedViewModel(items: [])),
     ),
+    eventChatDirectoryProvider.overrideWith((ref) => Stream.value(const [])),
   ],
   routerProvider: consumerGoRouterProvider,
 );
