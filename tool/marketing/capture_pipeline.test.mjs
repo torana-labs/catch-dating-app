@@ -68,7 +68,7 @@ function fixture(t, {second = false} = {}) {
       // A coverage run writes the executed files of its one capture as lcov.
       (name === 'flutter' ? `const fs=require('node:fs'); const a=process.argv.slice(2); const cov=a.find(x=>x.startsWith('--coverage-path='));
 if (cov) { const id=process.env.CAPTURE_IDS.replace(/_screen$/,'');
-  const files=JSON.parse(fs.readFileSync('executed.json','utf8'))[id];
+  const files=JSON.parse(fs.readFileSync(${JSON.stringify(path.join(root, 'executed.json'))},'utf8'))[id];
   fs.mkdirSync(require('node:path').dirname(cov.slice(16)),{recursive:true});
   fs.writeFileSync(cov.slice(16), files.map(f=>'SF:'+f+'\\nDA:1,1\\nend_of_record\\n').join('')); }\n` : '') +
       `require('node:fs').appendFileSync(process.env.CAPTURE_TEST_CALLS, JSON.stringify({name: ${JSON.stringify(name)}, args: process.argv.slice(2)})+'\\n');\n`);
