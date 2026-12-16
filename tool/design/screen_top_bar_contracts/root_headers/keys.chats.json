@@ -3,7 +3,7 @@
   "routeName": "Routes.matchesListScreen.name",
   "surfaces": [
     {
-      "path": "lib/chats/presentation/inbox/chat_inbox_screen.dart",
+      "path": "apps/consumer/lib/chats/chat_inbox_screen.dart",
       "symbol": "_ChatsListScreenState",
       "owner": "CatchTopBar"
     }

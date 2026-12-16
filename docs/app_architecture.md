@@ -732,7 +732,7 @@ applied after this spec uses these owners:
   Explore aggregate surface, not a standalone `search` feature.
 - The calendar route lives under `apps/consumer/lib/calendar` because it
   is an event agenda surface. Do not recreate top-level `lib/calendar`.
-- Chat and host-inbox list UI lives under `lib/chats/presentation/inbox`.
+- Chat and host-inbox list UI lives under `apps/consumer/lib/chats`.
   Match lifecycle data and domain behavior live in `lib/contexts/connections`;
   `lib/pages/inbox` keeps match-specific screens such as the
   celebration dialog.

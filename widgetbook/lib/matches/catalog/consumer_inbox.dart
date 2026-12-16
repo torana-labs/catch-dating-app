@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/chats/presentation/inbox/chat_inbox_screen.dart';
+import 'package:catch_consumer_app/chats/chat_inbox_screen.dart';
 import 'package:catch_dating_app/pages/inbox/chats_list_view_model.dart';
 import 'package:catch_platform/app_config.dart';
 import 'package:catch_test_support/design_fixtures/matches_chat_surface_fixtures.dart';

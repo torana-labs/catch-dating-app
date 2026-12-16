@@ -4,7 +4,7 @@
       "routes": [
         "matchesListScreen"
       ],
-      "file": "lib/chats/presentation/inbox/chat_inbox_screen.dart",
+      "file": "apps/consumer/lib/chats/chat_inbox_screen.dart",
       "symbol": "_ChatsListScreenState",
       "family": "root",
       "expression": "CatchScreen",

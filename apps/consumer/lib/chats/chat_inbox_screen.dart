@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:catch_dating_app/chats/presentation/inbox/event_chat_directory_section.dart';
+import 'package:catch_consumer_app/chats/event_chat_directory_section.dart';
 import 'package:catch_dating_app/contexts/account/data/auth_repository.dart';
 import 'package:catch_dating_app/contexts/connections/data/match_repository.dart';
 import 'package:catch_dating_app/pages/chat/chat_screen.dart';

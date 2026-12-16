@@ -34,14 +34,14 @@
     }
   ],
   "source": {
-    "file": "lib/chats/presentation/inbox/chat_inbox_screen.dart",
+    "file": "apps/consumer/lib/chats/chat_inbox_screen.dart",
     "symbol": "ChatsListScreen"
   },
   "stateController": {
     "primary": "ChatsListScreenState + ChatsListDisplayState + chatsListViewModelProvider",
     "files": [
       {
-        "file": "lib/chats/presentation/inbox/chat_inbox_screen.dart",
+        "file": "apps/consumer/lib/chats/chat_inbox_screen.dart",
         "symbol": "ChatsListScreen"
       },
       {
@@ -190,7 +190,7 @@
         "matches_list_context"
       ],
       "tests": [
-        "test/chats/chat_inbox_screen_test.dart",
+        "apps/consumer/test/chats/chat_inbox_screen_test.dart",
         "test/core/catch_person_row_test.dart"
       ],
       "nextAction": "Compare row hierarchy and timestamp/unread treatment against exported design references.",
@@ -220,7 +220,7 @@
       "status": "captured",
       "source": "ChatsSliverHeader expands the pinned CatchBrowseHeader search field and writes chatSearchQueryProvider.",
       "tests": [
-        "test/chats/chat_inbox_screen_test.dart"
+        "apps/consumer/test/chats/chat_inbox_screen_test.dart"
       ],
       "nextAction": "Capture registered; continue with adapter extraction, interaction-specific mutation proof, design-reference export, and advisory pixel comparison.",
       "previewIds": [
@@ -236,7 +236,7 @@
       "status": "captured",
       "source": "ChatsListDisplayState maps a non-empty source with no visible query results to ChatsEmptyState.noSearchResults.",
       "tests": [
-        "test/chats/chat_inbox_screen_test.dart"
+        "apps/consumer/test/chats/chat_inbox_screen_test.dart"
       ],
       "nextAction": "Capture registered; continue with adapter extraction, interaction-specific mutation proof, design-reference export, and advisory pixel comparison.",
       "previewIds": [
@@ -252,7 +252,7 @@
       "status": "captured",
       "source": "ChatsListDisplayState maps no visible matches to ChatsEmptyState default consumer copy.",
       "tests": [
-        "test/chats/chat_inbox_screen_test.dart"
+        "apps/consumer/test/chats/chat_inbox_screen_test.dart"
       ],
       "nextAction": "Capture registered; continue with adapter extraction, interaction-specific mutation proof, design-reference export, and advisory pixel comparison.",
       "previewIds": [
@@ -268,7 +268,7 @@
       "status": "captured",
       "source": "collapseMatchesByOtherUser keeps one latest row per person and merges unread/event context.",
       "tests": [
-        "test/chats/chat_inbox_screen_test.dart",
+        "apps/consumer/test/chats/chat_inbox_screen_test.dart",
         "test/chats/match_repository_test.dart"
       ],
       "nextAction": "Keep aggregation in the view model and add fixture coverage for duplicate matches if row grouping changes.",
@@ -285,7 +285,7 @@
       "status": "captured",
       "source": "CatchPersonRow shows row-level unread treatment and hides unread count for own latest message.",
       "tests": [
-        "test/chats/chat_inbox_screen_test.dart",
+        "apps/consumer/test/chats/chat_inbox_screen_test.dart",
         "test/core/catch_person_row_test.dart"
       ],
       "nextAction": "Capture registered; continue with adapter extraction, interaction-specific mutation proof, design-reference export, and advisory pixel comparison.",
@@ -376,7 +376,7 @@
           "SearchHeader"
         ],
         "flutter": {
-          "file": "lib/chats/presentation/inbox/chat_inbox_screen.dart",
+          "file": "apps/consumer/lib/chats/chat_inbox_screen.dart",
           "symbol": "ChatsListScreen"
         },
         "currentOwner": "ChatsListScreen",
