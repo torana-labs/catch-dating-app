@@ -14,6 +14,7 @@ import 'package:catch_platform/analytics/app_analytics.dart';
 import 'package:catch_platform/errors/error_logger.dart';
 import 'package:catch_platform/push/fcm_service.dart';
 import 'package:catch_platform/routing/route_contract.dart';
+import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -122,10 +123,15 @@ class AppShell extends ConsumerWidget {
       );
     }
     // One tab bar that the shell places as a bottom bar, a rail or a sidebar
-    // by size class.
+    // by size class. The app has no CatchRoot above the shell, so the auto
+    // layout would always read compact: the shell resolves the window's size
+    // class itself, as the Host shell does.
     return CatchAppShell(
       navigation: CatchTabBar<int>(
         key: AppShellKeys.navigationBar,
+        layout: consumerShellPlacement(
+          CatchWindowSize.fromWidth(MediaQuery.sizeOf(context).width),
+        ),
         active: selectedIndex,
         onChanged: (index) => navigationShell.goBranch(
           index,
@@ -141,6 +147,15 @@ class AppShell extends ConsumerWidget {
     );
   }
 }
+
+/// Where the navigation sits for a window size class: a bottom bar on phones,
+/// a rail on tablets and a sidebar on wide windows.
+CatchTabBarPlacement consumerShellPlacement(CatchWindowSize size) =>
+    switch (size) {
+      CatchWindowSize.compact => CatchTabBarPlacement.bottom,
+      CatchWindowSize.medium => CatchTabBarPlacement.rail,
+      CatchWindowSize.expanded => CatchTabBarPlacement.sidebar,
+    };
 
 /// The guest app's destinations as tab bar items, in branch order, with the
 /// unread count on Chats.
