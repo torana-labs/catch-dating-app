@@ -8,24 +8,24 @@ import {describe, expect, it} from "vitest";
 const read = (relative: string) => fs.readFileSync(fileURLToPath(new URL(relative, import.meta.url)), "utf8");
 const preview = read("../../../../lib/pages/event/location/map_preview.dart");
 const icon = read("../../../catch_tokens/lib/src/primitives/catch_icon_size.dart");
-const insets = read("../../../catch_tokens/lib/src/semantic/catch_insets.dart");
+const surface = read("../../../catch_ui/lib/src/primitives/catch_surface.dart");
 const css = read("./MapPreview.module.css");
 const ts = read("./MapPreview.tsx");
 
 describe("MapPreview parity", () => {
-  it("draws Flutter's fallback: bg, a large ink3 glyph and the label under it", () => {
-    expect(preview).toContain("backgroundColor: t.bg");
-    expect(css).toContain("background: var(--catch-theme-bg);");
+  it("draws Flutter's fallback: a tile, a large ink3 glyph and the label under it", () => {
+    expect(preview).toMatch(/return CatchSurface\(\s*padding: CatchSurfacePadding\.md,/);
+    expect(surface).toMatch(/case CatchSurfaceBlock\.tile:[\s\S]*?fill: tokens\.tile,\s*radius: BorderRadius\.circular\(CatchRadius\.lg\)/);
+    expect(css).toMatch(/border-radius: var\(--catch-radius-lg\);\s*background: var\(--catch-theme-tile\);/);
     expect(preview).toMatch(/CatchIcons\.map,\s*color: t\.ink3,\s*size: CatchIconSize\.lg/);
     const large = Number(icon.match(/static const double lg = ([\d.]+);/)?.[1]);
     expect(css).toContain(`width: ${large}px;\n  height: ${large}px;`);
     expect(css).toContain("stroke: var(--catch-theme-ink3);");
     expect(preview).toContain("gapH6,");
     expect(css).toContain("gap: var(--catch-space-micro6);");
-    expect(insets).toContain("static const EdgeInsets content = EdgeInsets.all(CatchSpacing.s4);");
+    expect(surface).toContain("md(CatchSpacing.s4),");
     expect(css).toContain("padding: var(--catch-space-s4);");
-    expect(preview).toMatch(/maxLines: 2,\s*textAlign: TextAlign\.center,\s*variant: CatchLegacyTextVariant\.supporting,\s*color: t\.ink3,/);
-    // The web label is ink2: Flutter's ink3 is under 4.5:1 on bg (a Flutter gap).
+    expect(preview).toMatch(/maxLines: 2,\s*align: TextAlign\.center,\s*variant: CatchTextVariant\.bodySmall,\s*tone: CatchTextTone\.secondary,/);
     expect(ts).toContain('color="ink2" maxLines={2} textAlign="center" variant="supporting"');
   });
 
