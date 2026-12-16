@@ -18,10 +18,10 @@
       "file": "lib/auth/presentation/auth_screen.dart",
       "symbol": "HostAuthScaffold",
       "family": "standalone",
-      "expression": "CatchScaffold.standalone",
+      "expression": "CatchScreen",
       "bodyGeometry": "intrinsic",
       "topEdge": "safe-area"
     }
   ],
-  "reason": "Both auth frames are standalone: the app's phone and code steps draw the system CatchScreen frame with a back top bar and a docked action, and Host keeps its branded CatchScaffold.standalone frame."
+  "reason": "Both auth frames are standalone: the app's phone and code steps draw the system CatchScreen frame with a back top bar and a docked action, and Host keeps its branded frame, a CatchScreen with no top bar that scrolls the brand header and the card together."
 }

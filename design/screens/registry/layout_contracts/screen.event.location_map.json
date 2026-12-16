@@ -7,7 +7,7 @@
       "file": "lib/events/presentation/event_location_map_screen.dart",
       "symbol": "ChromelessMapScaffold",
       "family": "immersive",
-      "expression": "CatchScaffold.workspace",
+      "expression": "CatchScreen.fullBleed",
       "bodyGeometry": "full-bleed",
       "topEdge": "body-owned"
     }

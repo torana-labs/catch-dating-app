@@ -62,7 +62,8 @@ class UpdateRequiredBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = CatchTokens.of(context);
 
-    return CatchScaffold.standalone(
+    return CatchScreen(
+      bodyScrolls: false,
       body: Padding(
         padding: CatchInsets.emptyStateContent,
         child: Column(

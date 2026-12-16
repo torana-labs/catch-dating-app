@@ -88,30 +88,26 @@ class HostAuthScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = CatchTokens.of(context);
-    return CatchScaffold.standalone(
-      backgroundColor: t.bg,
-      resizeToAvoidBottomInset: true,
-      body: SingleChildScrollView(
+    // The screen is the one scroll owner, so a focused field stays in view
+    // above the keyboard.
+    return CatchScreen(
+      body: Column(
         key: contentKey,
-        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-        child: Column(
-          children: [
-            const StartupBrandHeader(appRole: AppRole.host),
-            Padding(
-              padding: CatchInsets.hostAuthStage,
-              child: Align(
-                alignment: Alignment.topCenter,
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(
-                    maxWidth: CatchLayout.maxContentWidth,
-                  ),
-                  child: _HostAuthContentEntrance(child: child),
+        children: [
+          const StartupBrandHeader(appRole: AppRole.host),
+          Padding(
+            padding: CatchInsets.hostAuthStage,
+            child: Align(
+              alignment: Alignment.topCenter,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(
+                  maxWidth: CatchLayout.maxContentWidth,
                 ),
+                child: _HostAuthContentEntrance(child: child),
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
