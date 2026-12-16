@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_avatar.dart';
 import 'package:catch_ui/src/components/catch_badge.dart';
@@ -9,6 +11,7 @@ import 'package:catch_ui/src/foundations/catch_icons.dart';
 import 'package:catch_ui/src/foundations/catch_root.dart';
 import 'package:catch_ui/src/patterns/catch_screen.dart';
 import 'package:catch_ui/src/patterns/catch_workspace_back_scope.dart';
+import 'package:catch_ui/src/patterns/catch_workspace_pane_scaffold.dart';
 import 'package:catch_ui/src/primitives/catch_text.dart';
 import 'package:catch_ui/src/primitives/catch_text_variant.dart';
 import 'package:flutter/material.dart';
@@ -170,8 +173,14 @@ class CatchTopBar extends StatelessWidget {
       CatchWindowSize.medium => GeneratedCatchLayoutTokens.gutterMedium,
       CatchWindowSize.expanded => GeneratedCatchLayoutTokens.gutterExpanded,
     };
+    // In a workspace the bar takes the window's shape, not its pane's: a
+    // narrow list pane or the sidebar beside a wide one still draws the one
+    // 56 px row, so every pane title sits on one baseline.
+    final shapeClass = CatchWorkspaceHeaderLayout.contains(context)
+        ? CatchWindowSize.fromWidth(MediaQuery.sizeOf(context).width)
+        : sizeClass;
     final wide =
-        sizeClass != CatchWindowSize.compact &&
+        shapeClass != CatchWindowSize.compact &&
         variant != CatchTopBarVariant.moment;
     final subject = variant == CatchTopBarVariant.subject;
     final transparent =
@@ -291,6 +300,29 @@ class CatchTopBar extends StatelessWidget {
             softWrap: false,
             overflow: TextOverflow.ellipsis,
           );
+    // The wide row stands its title line (breadcrumb, title or wordmark) on
+    // a one-line bar title's baseline, centred in the row, so titles of any
+    // size in neighbouring panes and the sidebar's brand share one line.
+    double? rowHeight;
+    double? rowBaseline;
+    if (wide && titleLines == 1) {
+      final painter = TextPainter(
+        text: TextSpan(
+          text: title ?? '',
+          style: DefaultTextStyle.of(context).style
+              .merge(CatchTextVariant.titleBar.style(sizeClass))
+              .copyWith(leadingDistribution: TextLeadingDistribution.even),
+        ),
+        textDirection: Directionality.of(context),
+        textScaler: MediaQuery.textScalerOf(context),
+        maxLines: 1,
+      )..layout();
+      rowHeight = math.max(CatchLayout.topBarHeight, painter.height);
+      rowBaseline =
+          (rowHeight - painter.height) / 2 +
+          painter.computeDistanceToActualBaseline(TextBaseline.alphabetic);
+      painter.dispose();
+    }
     final titleText = title == null
         ? null
         : Semantics(
@@ -337,35 +369,52 @@ class CatchTopBar extends StatelessWidget {
                   excluding: titlesHidden,
                   child: LayoutBuilder(
                     // The breadcrumb gives way before the title does.
-                    builder: (context, constraints) => Row(
-                      crossAxisAlignment: CrossAxisAlignment.baseline,
-                      textBaseline: TextBaseline.alphabetic,
-                      spacing: CatchSpacing.s2,
-                      children: [
-                        if (crumb != null) ...[
-                          Flexible(
-                            child: CatchText(
-                              crumb,
-                              tone: CatchTextTone.secondary,
-                              maxLines: 1,
+                    builder: (context, constraints) {
+                      final row = Row(
+                        crossAxisAlignment: CrossAxisAlignment.baseline,
+                        textBaseline: TextBaseline.alphabetic,
+                        spacing: CatchSpacing.s2,
+                        children: [
+                          if (crumb != null) ...[
+                            Flexible(
+                              child: CatchText(
+                                crumb,
+                                tone: CatchTextTone.secondary,
+                                maxLines: 1,
+                              ),
                             ),
-                          ),
-                          const ExcludeSemantics(
-                            child: CatchText('/', tone: CatchTextTone.tertiary),
-                          ),
+                            const ExcludeSemantics(
+                              child: CatchText(
+                                '/',
+                                tone: CatchTextTone.tertiary,
+                              ),
+                            ),
+                          ],
+                          if (titleText != null)
+                            ConstrainedBox(
+                              constraints: BoxConstraints(
+                                maxWidth: crumb == null
+                                    ? constraints.maxWidth
+                                    : constraints.maxWidth *
+                                          CatchLayout.topBarTrailingMaxRatio,
+                              ),
+                              child: titleText,
+                            ),
                         ],
-                        if (titleText != null)
-                          ConstrainedBox(
-                            constraints: BoxConstraints(
-                              maxWidth: crumb == null
-                                  ? constraints.maxWidth
-                                  : constraints.maxWidth *
-                                        CatchLayout.topBarTrailingMaxRatio,
-                            ),
-                            child: titleText,
-                          ),
-                      ],
-                    ),
+                      );
+                      final height = rowHeight;
+                      final baseline = rowBaseline;
+                      return height == null || baseline == null
+                          ? row
+                          : SizedBox(
+                              height: height,
+                              child: Baseline(
+                                baseline: baseline,
+                                baselineType: TextBaseline.alphabetic,
+                                child: row,
+                              ),
+                            );
+                    },
                   ),
                 ),
               ),
@@ -554,35 +603,43 @@ class CatchTopBar extends StatelessWidget {
       };
     }
 
-    return DecoratedBox(
-      decoration: BoxDecoration(color: transparent ? null : tokens.ground),
-      position: DecorationPosition.background,
+    // A wide row's titles split their leading evenly, as on the design
+    // canvas, whatever their ancestors set, so bars in neighbouring panes
+    // match. Compact bars keep what they inherit.
+    return DefaultTextStyle.merge(
+      style: TextStyle(
+        leadingDistribution: wide ? TextLeadingDistribution.even : null,
+      ),
       child: DecoratedBox(
-        // The hairline paints inside the bar, so it never moves the body.
-        decoration: BoxDecoration(
-          border: scrolled
-              ? Border(bottom: BorderSide(color: tokens.line))
-              : const Border(),
-        ),
-        position: DecorationPosition.foreground,
-        child: navigation == null
-            ? Padding(padding: padding, child: content)
-            : Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Padding(padding: padding, child: content),
-                  Padding(
-                    padding: EdgeInsets.fromLTRB(
-                      gutter,
-                      0,
-                      gutter,
-                      CatchSpacing.s3,
+        decoration: BoxDecoration(color: transparent ? null : tokens.ground),
+        position: DecorationPosition.background,
+        child: DecoratedBox(
+          // The hairline paints inside the bar, so it never moves the body.
+          decoration: BoxDecoration(
+            border: scrolled
+                ? Border(bottom: BorderSide(color: tokens.line))
+                : const Border(),
+          ),
+          position: DecorationPosition.foreground,
+          child: navigation == null
+              ? Padding(padding: padding, child: content)
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Padding(padding: padding, child: content),
+                    Padding(
+                      padding: EdgeInsets.fromLTRB(
+                        gutter,
+                        0,
+                        gutter,
+                        CatchSpacing.s3,
+                      ),
+                      child: navigation,
                     ),
-                    child: navigation,
-                  ),
-                ],
-              ),
+                  ],
+                ),
+        ),
       ),
     );
   }
