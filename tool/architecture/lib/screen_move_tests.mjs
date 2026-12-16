@@ -32,6 +32,15 @@ function testDependencies(graph, file, read, packages) {
     .filter(Boolean);
 }
 
+// The library a test part belongs to: from the graph, or from its part of
+// directive when the analyzer did not see it.
+function partLibrary(graph, file, read) {
+  const library = graph.libraryOf(file);
+  if (library != null) return library;
+  const uri = /^part\s+of\s+['"]([^'"]+)['"]/mu.exec(read(file) ?? "")?.[1];
+  return uri == null ? null : path.posix.normalize(path.posix.join(path.posix.dirname(file), uri));
+}
+
 function appLib(app) {
   return `apps/${app}/lib/`;
 }
@@ -98,6 +107,17 @@ export function planTestMoves({graph, files, moves, packages, folderEntries, rea
     if (!deps.some((library) => moves.has(library))) continue;
     const target = rootTestTarget({test, deps, moves, folderEntries});
     if (target != null && target !== test) testMoves.set(test, target);
+  }
+
+  // A test part goes wherever its library goes, at the same place beside it:
+  // it has no imports of its own to follow.
+  for (const part of files.filter((file) => isRootTest(file) && !moves.has(file) && !testMoves.has(file))) {
+    const library = partLibrary(graph, part, read);
+    if (library == null || library === part) continue;
+    const target = testMoves.get(library) ?? moves.get(library);
+    if (target == null) continue;
+    testMoves.set(part, path.posix.join(path.posix.dirname(target),
+      path.posix.relative(path.posix.dirname(library), part)));
   }
 
   const goldenMoves = new Map();
