@@ -82,4 +82,13 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  testWidgets('a live title keeps one line beside its badge at 200%', (
+    tester,
+  ) async {
+    await _pump(tester, textScale: 2, variant: CatchTopBarVariant.live);
+
+    expect(_titleParagraph(tester).maxLines, 1);
+    expect(tester.takeException(), isNull);
+  });
 }

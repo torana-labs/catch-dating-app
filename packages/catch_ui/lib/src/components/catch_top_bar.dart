@@ -243,11 +243,13 @@ class CatchTopBar extends StatelessWidget {
             spacing: CatchSpacing.s2,
             children: trailing,
           );
-    // Enlarged text may take a second line; the bar grows to fit it.
-    final titleLines =
-        MediaQuery.textScalerOf(context).scale(1) >= _titleWrapTextScale
-        ? 2
-        : 1;
+    // Under enlarged text a tool or subject title may take a second line and
+    // the bar grows to fit it. The live console keeps one line beside its badge.
+    final titleWraps =
+        (variant == CatchTopBarVariant.tool ||
+            variant == CatchTopBarVariant.subject) &&
+        MediaQuery.textScalerOf(context).scale(1) >= _titleWrapTextScale;
+    final titleLines = titleWraps ? 2 : 1;
     final titleText = title == null
         ? null
         : Semantics(
