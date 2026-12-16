@@ -1,9 +1,7 @@
 import 'dart:async';
 
 import 'package:catch_dating_app/auth/presentation/auth_form_keys.dart';
-import 'package:catch_dating_app/auth/presentation/auth_page_presentation.dart';
 import 'package:catch_dating_app/auth/presentation/auth_step_screen.dart';
-import 'package:catch_dating_app/auth/presentation/host_auth_card.dart';
 import 'package:catch_dating_app/pages/sign_in/auth_controller.dart';
 import 'package:catch_dating_app/pages/sign_in/auth_input.dart';
 import 'package:catch_dating_app/pages/sign_in/auth_presentation_state.dart';
@@ -12,24 +10,16 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/device/external_links.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
-import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:country_code_picker/country_code_picker.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class PhoneStep extends ConsumerStatefulWidget {
-  const PhoneStep({
-    super.key,
-    this.presentation = AuthPagePresentation.standalone,
-    this.initialPhoneNumber = '',
-  });
+  const PhoneStep({super.key, this.initialPhoneNumber = ''});
 
-  final AuthPagePresentation presentation;
   final String initialPhoneNumber;
 
   @override
@@ -37,7 +27,6 @@ class PhoneStep extends ConsumerStatefulWidget {
 }
 
 class _PhoneStepState extends ConsumerState<PhoneStep> {
-  final _formKey = GlobalKey<FormState>();
   final _phoneController = TextEditingController();
   var _showPhoneError = false;
 
@@ -58,9 +47,7 @@ class _PhoneStepState extends ConsumerState<PhoneStep> {
 
   void _submit() {
     if (ref.read(AuthController.sendOtpMutation).isPending) return;
-    final valid = widget.presentation == AuthPagePresentation.hostInline
-        ? _formKey.currentState!.validate()
-        : AuthInput.phoneNumberIssue(_phoneController.text) == null;
+    final valid = AuthInput.phoneNumberIssue(_phoneController.text) == null;
     if (!valid) {
       // The app's sign-in names the problem once, under the field.
       setState(() => _showPhoneError = true);
@@ -90,129 +77,6 @@ class _PhoneStepState extends ConsumerState<PhoneStep> {
       isSendPending: mutation.isPending,
     );
     final l10n = context.l10n;
-
-    if (widget.presentation == AuthPagePresentation.hostInline) {
-      final reflowPhoneInput = MediaQuery.textScalerOf(context).scale(1) >= 1.6;
-      final countrySelector = PhoneCountryCodePicker(
-        countryCode: viewState.countryCode,
-        enabled: viewState.requestControlsEnabled,
-        embedded: true,
-        onChanged: (code) {
-          ref.read(authControllerProvider.notifier).setCountryCode(code);
-        },
-      );
-      final phoneInput = CatchFieldLanes.single(
-        child: CatchField.input(
-          copy: catchFieldCopy(context.l10n),
-          key: AuthFormKeys.phoneField,
-          title: l10n.authPhoneFieldLabel,
-          contract: CatchContractConstraints.onboardingDraftDocumentPhoneNumber,
-          labelMode: CatchFieldLabelTextMode.hidden,
-          controller: _phoneController,
-          states: <WidgetState>{
-            if (!viewState.requestControlsEnabled) WidgetState.disabled,
-          },
-          keyboardType: TextInputType.phone,
-          textInputAction: TextInputAction.done,
-          autofillHints: const [AutofillHints.telephoneNumberNational],
-          onSubmitted: (_) => _submit(),
-          onChanged: (_) {
-            ref.read(authControllerProvider.notifier).clearSendOtpErrorIfIdle();
-            setState(() {});
-          },
-          inputFormatters: [
-            FilteringTextInputFormatter.digitsOnly,
-            LengthLimitingTextInputFormatter(AuthInput.maxPhoneDigits),
-          ],
-          placeholder: reflowPhoneInput
-              ? l10n.authPhoneFieldLabel
-              : l10n.authPhoneFieldPlaceholder,
-          variant: CatchFieldVariant.bare,
-          onValidate: (value) => AuthInput.phoneNumberIssue(value) == null
-              ? null
-              : l10n.authInvalidPhoneNumber,
-        ),
-      );
-      final canSubmit =
-          AuthInput.phoneNumberIssue(_phoneController.text) == null &&
-          viewState.requestControlsEnabled;
-      return Form(
-        key: _formKey,
-        autovalidateMode: AutovalidateMode.onUserInteraction,
-        child: HostAuthCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              HostAuthHeader(
-                title: l10n.authHostPhoneTitle,
-                subtitle: l10n.authHostPhoneSubtitle,
-              ),
-              gapH16,
-              CatchFieldLanes.custom(
-                child: CatchControlSurface(
-                  enabled: viewState.requestControlsEnabled,
-                  padding: EdgeInsets.zero,
-                  child: reflowPhoneInput
-                      ? Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Align(
-                              alignment: Alignment.centerLeft,
-                              child: countrySelector,
-                            ),
-                            const CatchDivider.section(),
-                            phoneInput,
-                          ],
-                        )
-                      : Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            countrySelector,
-                            SizedBox(
-                              height: CatchField.mdControlHeight,
-                              // ignore: catch_ui_lints/catch_no_raw_surface_shell -- D18 drawing debt until this moves onto a library component (CAT-227)
-                              child: VerticalDivider(
-                                width: CatchSpacing.s1,
-                                thickness: CatchStroke.hairline,
-                                color: CatchTokens.of(context).line2,
-                              ),
-                            ),
-                            Expanded(child: phoneInput),
-                          ],
-                        ),
-                ),
-              ),
-              if (mutation.hasError) ...[
-                gapH12,
-                CatchBanner.error(
-                  message: appErrorMessage(
-                    (mutation as MutationError).error,
-                    l10n: context.l10n,
-                    context: AppErrorContext.auth,
-                  ),
-                ),
-              ],
-              gapH12,
-              if (viewState.sendButtonLoading)
-                HostAuthProgressButton(
-                  key: AuthFormKeys.sendCode,
-                  label: l10n.authHostSendingCodeAction,
-                )
-              else
-                CatchButton(
-                  key: AuthFormKeys.sendCode,
-                  label: l10n.authSendCodeAction,
-                  onPressed: canSubmit ? _submit : null,
-                  fullWidth: true,
-                  mode: CatchButtonMode.rounded,
-                ),
-            ],
-          ),
-        ),
-      );
-    }
 
     final phoneError = _showPhoneError ? l10n.authInvalidPhoneNumber : null;
     return AuthStepScreen(

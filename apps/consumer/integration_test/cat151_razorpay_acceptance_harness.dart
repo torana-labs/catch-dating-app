@@ -59,7 +59,7 @@ class _AuthenticatedHarness extends ConsumerWidget {
     return switch (uid) {
       AsyncData(value: final signedInUid) =>
         signedInUid == null
-            ? const AuthScreen(appRole: AppRole.consumer)
+            ? const AuthScreen()
             : _Cat151AcceptanceScreen(uid: signedInUid),
       AsyncError() => const Scaffold(
         body: Center(child: Text('Authentication state failed closed.')),

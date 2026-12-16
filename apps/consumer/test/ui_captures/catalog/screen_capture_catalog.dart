@@ -139,7 +139,6 @@ import 'package:catch_dating_app/pages/organizer/organizer_detail_view_model.dar
 import 'package:catch_dating_app/pages/organizer/widgets/organizer_detail_body.dart';
 import 'package:catch_dating_app/pages/sign_in/auth_controller.dart';
 import 'package:catch_dating_app/pages/start/onboarding_welcome_body.dart';
-import 'package:catch_dating_app/pages/startup/splash_screen.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_kernel/city_catalog.dart';
 import 'package:catch_kernel/city_data.dart';
@@ -4083,13 +4082,9 @@ enum _AuthCaptureMode {
 }
 
 class _AuthCapture extends StatelessWidget {
-  const _AuthCapture({
-    this.mode = _AuthCaptureMode.phoneEntry,
-    this.appRole = AppRole.host,
-  });
+  const _AuthCapture({this.mode = _AuthCaptureMode.phoneEntry});
 
   final _AuthCaptureMode mode;
-  final AppRole appRole;
 
   @override
   Widget build(BuildContext context) {
@@ -4108,7 +4103,6 @@ class _AuthCapture extends StatelessWidget {
     return _AuthCaptureSeeder(
       mode: mode,
       child: AuthScreen(
-        appRole: appRole,
         initialPhoneNumber: initialPhoneNumber,
         initialOtpCode: initialCode,
         initialResendSeconds: mode == _AuthCaptureMode.resendReady ? 0 : null,
@@ -4135,13 +4129,6 @@ final _authAustraliaProviderOverrides = <Object>[
 ];
 
 const _authCountryFlags = <ImageProvider<Object>>[
-  AssetImage('flags/in.png', package: 'country_code_picker'),
-  AssetImage('flags/au.png', package: 'country_code_picker'),
-];
-
-const _authHostBrandImages = <ImageProvider<Object>>[
-  AssetImage(SplashScreen.hostLightIconAsset),
-  AssetImage(SplashScreen.hostDarkIconAsset),
   AssetImage('flags/in.png', package: 'country_code_picker'),
   AssetImage('flags/au.png', package: 'country_code_picker'),
 ];
@@ -4990,7 +4977,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     device: CaptureDevice.reviewPhone,
     providerOverrides: _authProviderOverrides,
     precache: _authCountryFlags,
-    builder: (context) => const _AuthCapture(appRole: AppRole.consumer),
+    builder: (context) => const _AuthCapture(),
   ),
   ScreenCaptureEntry(
     id: 'auth_app_phone_valid',
@@ -4998,10 +4985,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     device: CaptureDevice.reviewPhone,
     providerOverrides: _authProviderOverrides,
     precache: _authCountryFlags,
-    builder: (context) => const _AuthCapture(
-      mode: _AuthCaptureMode.phoneValid,
-      appRole: AppRole.consumer,
-    ),
+    builder: (context) => const _AuthCapture(mode: _AuthCaptureMode.phoneValid),
   ),
   ScreenCaptureEntry(
     id: 'auth_app_phone_validation_error',
@@ -5010,7 +4994,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     providerOverrides: _authProviderOverrides,
     precache: _authCountryFlags,
     drive: _driveAuthPhoneValidationError,
-    builder: (context) => const _AuthCapture(appRole: AppRole.consumer),
+    builder: (context) => const _AuthCapture(),
   ),
   ScreenCaptureEntry(
     id: 'auth_app_send_code_pending',
@@ -5018,10 +5002,8 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     device: CaptureDevice.reviewPhone,
     providerOverrides: _authProviderOverrides,
     precache: _authCountryFlags,
-    builder: (context) => const _AuthCapture(
-      mode: _AuthCaptureMode.sendCodePending,
-      appRole: AppRole.consumer,
-    ),
+    builder: (context) =>
+        const _AuthCapture(mode: _AuthCaptureMode.sendCodePending),
   ),
   ScreenCaptureEntry(
     id: 'auth_app_otp_partial',
@@ -5029,10 +5011,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     device: CaptureDevice.reviewPhone,
     providerOverrides: _authProviderOverrides,
     precache: _authCountryFlags,
-    builder: (context) => const _AuthCapture(
-      mode: _AuthCaptureMode.otpPartial,
-      appRole: AppRole.consumer,
-    ),
+    builder: (context) => const _AuthCapture(mode: _AuthCaptureMode.otpPartial),
   ),
   ScreenCaptureEntry(
     id: 'auth_app_resend_ready',
@@ -5040,10 +5019,8 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     device: CaptureDevice.reviewPhone,
     providerOverrides: _authProviderOverrides,
     precache: _authCountryFlags,
-    builder: (context) => const _AuthCapture(
-      mode: _AuthCaptureMode.resendReady,
-      appRole: AppRole.consumer,
-    ),
+    builder: (context) =>
+        const _AuthCapture(mode: _AuthCaptureMode.resendReady),
   ),
   ScreenCaptureEntry(
     id: 'auth_app_verify_code_error',
@@ -5051,10 +5028,8 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     device: CaptureDevice.reviewPhone,
     providerOverrides: _authProviderOverrides,
     precache: _authCountryFlags,
-    builder: (context) => const _AuthCapture(
-      mode: _AuthCaptureMode.verifyCodeError,
-      appRole: AppRole.consumer,
-    ),
+    builder: (context) =>
+        const _AuthCapture(mode: _AuthCaptureMode.verifyCodeError),
   ),
   ScreenCaptureEntry(
     id: 'auth_app_phone_text_scale_2',
@@ -5063,64 +5038,22 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     providerOverrides: _authProviderOverrides,
     precache: _authCountryFlags,
     textScale: 2,
-    builder: (context) => const _AuthCapture(appRole: AppRole.consumer),
-  ),
-  ScreenCaptureEntry(
-    id: 'auth_phone_entry',
-    routeIds: const <String>['authScreen'],
-    device: CaptureDevice.reviewPhone,
-    providerOverrides: _authProviderOverrides,
-    precache: _authHostBrandImages,
     builder: (context) => const _AuthCapture(),
-  ),
-  ScreenCaptureEntry(
-    id: 'auth_phone_valid',
-    routeIds: const <String>['authScreen'],
-    device: CaptureDevice.reviewPhone,
-    providerOverrides: _authProviderOverrides,
-    precache: _authHostBrandImages,
-    builder: (context) => const _AuthCapture(mode: _AuthCaptureMode.phoneValid),
   ),
   ScreenCaptureEntry(
     id: 'auth_otp_entry',
     routeIds: const <String>['authScreen'],
     device: CaptureDevice.reviewPhone,
     providerOverrides: _authProviderOverrides,
-    precache: _authHostBrandImages,
+    precache: _authCountryFlags,
     builder: (context) => const _AuthCapture(mode: _AuthCaptureMode.otpEntry),
-  ),
-  ScreenCaptureEntry(
-    id: 'auth_otp_partial',
-    routeIds: const <String>['authScreen'],
-    device: CaptureDevice.reviewPhone,
-    providerOverrides: _authProviderOverrides,
-    precache: _authHostBrandImages,
-    builder: (context) => const _AuthCapture(mode: _AuthCaptureMode.otpPartial),
-  ),
-  ScreenCaptureEntry(
-    id: 'auth_resend_ready',
-    routeIds: const <String>['authScreen'],
-    device: CaptureDevice.reviewPhone,
-    providerOverrides: _authProviderOverrides,
-    precache: _authHostBrandImages,
-    builder: (context) =>
-        const _AuthCapture(mode: _AuthCaptureMode.resendReady),
-  ),
-  ScreenCaptureEntry(
-    id: 'auth_phone_validation_error',
-    routeIds: const <String>['authScreen'],
-    device: CaptureDevice.reviewPhone,
-    providerOverrides: _authProviderOverrides,
-    precache: _authHostBrandImages,
-    builder: (context) => const _AuthCapture(),
-    drive: _driveAuthPhoneValidationError,
   ),
   ScreenCaptureEntry(
     id: 'auth_country_picker_open',
     routeIds: const <String>['authScreen'],
     device: CaptureDevice.reviewPhone,
     providerOverrides: _authProviderOverrides,
-    precache: _authHostBrandImages,
+    precache: _authCountryFlags,
     builder: (context) => const _AuthCapture(),
     includeOverlays: true,
     drive: _driveAuthCountryPickerOpen,
@@ -5131,25 +5064,16 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     routeIds: const <String>['authScreen'],
     device: CaptureDevice.reviewPhone,
     providerOverrides: _authAustraliaProviderOverrides,
-    precache: _authHostBrandImages,
+    precache: _authCountryFlags,
     builder: (context) =>
         const _AuthCapture(mode: _AuthCaptureMode.countryCodeAustralia),
-  ),
-  ScreenCaptureEntry(
-    id: 'auth_send_code_pending',
-    routeIds: const <String>['authScreen'],
-    device: CaptureDevice.reviewPhone,
-    providerOverrides: _authProviderOverrides,
-    precache: _authHostBrandImages,
-    builder: (context) =>
-        const _AuthCapture(mode: _AuthCaptureMode.sendCodePending),
   ),
   ScreenCaptureEntry(
     id: 'auth_send_code_error',
     routeIds: const <String>['authScreen'],
     device: CaptureDevice.reviewPhone,
     providerOverrides: _authProviderOverrides,
-    precache: _authHostBrandImages,
+    precache: _authCountryFlags,
     builder: (context) =>
         const _AuthCapture(mode: _AuthCaptureMode.sendCodeError),
   ),
@@ -5158,25 +5082,16 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     routeIds: const <String>['authScreen'],
     device: CaptureDevice.reviewPhone,
     providerOverrides: _authProviderOverrides,
-    precache: _authHostBrandImages,
+    precache: _authCountryFlags,
     builder: (context) =>
         const _AuthCapture(mode: _AuthCaptureMode.verifyCodePending),
-  ),
-  ScreenCaptureEntry(
-    id: 'auth_verify_code_error',
-    routeIds: const <String>['authScreen'],
-    device: CaptureDevice.reviewPhone,
-    providerOverrides: _authProviderOverrides,
-    precache: _authHostBrandImages,
-    builder: (context) =>
-        const _AuthCapture(mode: _AuthCaptureMode.verifyCodeError),
   ),
   ScreenCaptureEntry(
     id: 'auth_resend_pending',
     routeIds: const <String>['authScreen'],
     device: CaptureDevice.reviewPhone,
     providerOverrides: _authProviderOverrides,
-    precache: _authHostBrandImages,
+    precache: _authCountryFlags,
     builder: (context) =>
         const _AuthCapture(mode: _AuthCaptureMode.resendPending),
   ),
@@ -5185,18 +5100,9 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     routeIds: const <String>['authScreen'],
     device: CaptureDevice.reviewPhone,
     providerOverrides: _authProviderOverrides,
-    precache: _authHostBrandImages,
+    precache: _authCountryFlags,
     builder: (context) =>
         const _AuthCapture(mode: _AuthCaptureMode.resendError),
-  ),
-  ScreenCaptureEntry(
-    id: 'auth_phone_text_scale_2',
-    routeIds: const <String>['authScreen'],
-    device: CaptureDevice.reviewPhone,
-    textScale: 2,
-    providerOverrides: _authProviderOverrides,
-    precache: _authHostBrandImages,
-    builder: (context) => const _AuthCapture(),
   ),
   ScreenCaptureEntry(
     id: 'auth_otp_text_scale_2',
@@ -5204,7 +5110,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     device: CaptureDevice.reviewPhone,
     textScale: 2,
     providerOverrides: _authProviderOverrides,
-    precache: _authHostBrandImages,
+    precache: _authCountryFlags,
     builder: (context) => const _AuthCapture(mode: _AuthCaptureMode.otpEntry),
   ),
   ScreenCaptureEntry(
@@ -5213,7 +5119,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     device: CaptureDevice.reviewPhone,
     disableAnimations: true,
     providerOverrides: _authProviderOverrides,
-    precache: _authHostBrandImages,
+    precache: _authCountryFlags,
     builder: (context) => const _AuthCapture(mode: _AuthCaptureMode.otpEntry),
   ),
   ScreenCaptureEntry(

@@ -2,12 +2,10 @@ import 'dart:async';
 
 import 'package:catch_dating_app/auth/presentation/auth_screen.dart';
 import 'package:catch_dating_app/auth/presentation/auth_step_screen.dart';
-import 'package:catch_dating_app/auth/presentation/host_auth_card.dart';
 import 'package:catch_dating_app/auth/presentation/otp_step.dart';
 import 'package:catch_dating_app/auth/presentation/phone_step.dart';
 import 'package:catch_dating_app/contexts/account/data/auth_repository.dart';
 import 'package:catch_dating_app/pages/sign_in/auth_controller.dart';
-import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -33,68 +31,62 @@ Widget authScreenStates(BuildContext context) {
     children: [
       WidgetbookPageStateCard(
         label: 'phone entry',
-        child: _authFrame(child: const AuthScreen(appRole: AppRole.host)),
+        child: _authFrame(child: const AuthScreen()),
       ),
       WidgetbookPageStateCard(
         label: 'otp entry cooldown',
         child: _authFrame(
           mode: _AuthPreviewMode.otpEntry,
-          child: const AuthScreen(appRole: AppRole.host),
+          child: const AuthScreen(),
         ),
       ),
       WidgetbookPageStateCard(
         label: 'send code pending',
         child: _authFrame(
           mode: _AuthPreviewMode.sendCodePending,
-          child: const AuthScreen(appRole: AppRole.host),
+          child: const AuthScreen(),
         ),
       ),
       WidgetbookPageStateCard(
         label: 'send code error',
         child: _authFrame(
           mode: _AuthPreviewMode.sendCodeError,
-          child: const AuthScreen(appRole: AppRole.host),
+          child: const AuthScreen(),
         ),
       ),
       WidgetbookPageStateCard(
         label: 'verify code pending',
         child: _authFrame(
           mode: _AuthPreviewMode.verifyCodePending,
-          child: const AuthScreen(
-            appRole: AppRole.host,
-            initialOtpCode: '137289',
-          ),
+          child: const AuthScreen(initialOtpCode: '137289'),
         ),
       ),
       WidgetbookPageStateCard(
         label: 'verify code error',
         child: _authFrame(
           mode: _AuthPreviewMode.verifyCodeError,
-          child: const AuthScreen(
-            appRole: AppRole.host,
-            initialOtpCode: '137289',
-          ),
+          child: const AuthScreen(initialOtpCode: '137289'),
         ),
       ),
       WidgetbookPageStateCard(
         label: 'resend pending',
         child: _authFrame(
           mode: _AuthPreviewMode.resendPending,
-          child: const AuthScreen(appRole: AppRole.host),
+          child: const AuthScreen(),
         ),
       ),
       WidgetbookPageStateCard(
         label: 'resend error',
         child: _authFrame(
           mode: _AuthPreviewMode.resendError,
-          child: const AuthScreen(appRole: AppRole.host),
+          child: const AuthScreen(),
         ),
       ),
       WidgetbookPageStateCard(
         label: 'phone entry text scale 2',
         child: _authFrame(
           textScaler: const TextScaler.linear(2),
-          child: const AuthScreen(appRole: AppRole.host),
+          child: const AuthScreen(),
         ),
       ),
       WidgetbookPageStateCard(
@@ -102,7 +94,7 @@ Widget authScreenStates(BuildContext context) {
         child: _authFrame(
           mode: _AuthPreviewMode.otpEntry,
           disableAnimations: true,
-          child: const AuthScreen(appRole: AppRole.host),
+          child: const AuthScreen(),
         ),
       ),
     ],
@@ -142,119 +134,6 @@ Widget phonePageStates(BuildContext context) {
         child: _authFrame(
           textScaler: const TextScaler.linear(2),
           child: const PhoneStep(),
-        ),
-      ),
-    ],
-  );
-}
-
-@widgetbook.UseCase(
-  name: 'Scaffold states',
-  type: HostAuthScaffold,
-  path: '[P3 utility surfaces]/Auth',
-)
-Widget hostAuthScaffoldStates(BuildContext context) {
-  return const WidgetbookPageCatalogFrame(
-    title: 'HostAuthScaffold',
-    contractId: 'screen.auth.host_scaffold',
-    children: [
-      WidgetbookPageStateCard(
-        label: 'brand header over inset card',
-        child: SizedBox(
-          height: 560,
-          child: HostAuthScaffold(
-            child: HostAuthCard(
-              child: HostAuthHeader(
-                title: 'Sign in to Catch Host',
-                subtitle: 'We will text a code to your phone.',
-              ),
-            ),
-          ),
-        ),
-      ),
-    ],
-  );
-}
-
-@widgetbook.UseCase(
-  name: 'Card states',
-  type: HostAuthCard,
-  path: '[P3 utility surfaces]/Auth',
-)
-Widget hostAuthCardStates(BuildContext context) {
-  return const WidgetbookPageCatalogFrame(
-    title: 'HostAuthCard',
-    contractId: 'component.auth.host_card',
-    children: [
-      WidgetbookPageStateCard(
-        label: 'header and action',
-        child: HostAuthCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              HostAuthHeader(
-                title: 'Enter the code',
-                subtitle: 'Sent to +91 98765 43210.',
-              ),
-              SizedBox(height: CatchSpacing.s4),
-              HostAuthProgressButton(label: 'Verifying'),
-            ],
-          ),
-        ),
-      ),
-    ],
-  );
-}
-
-@widgetbook.UseCase(
-  name: 'Header states',
-  type: HostAuthHeader,
-  path: '[P3 utility surfaces]/Auth',
-)
-Widget hostAuthHeaderStates(BuildContext context) {
-  return const WidgetbookPageCatalogFrame(
-    title: 'HostAuthHeader',
-    contractId: 'component.auth.host_header',
-    children: [
-      WidgetbookPageStateCard(
-        label: 'phone step',
-        child: HostAuthHeader(
-          title: 'Sign in to Catch Host',
-          subtitle: 'We will text a code to your phone.',
-        ),
-      ),
-      WidgetbookPageStateCard(
-        label: 'long subtitle',
-        child: HostAuthHeader(
-          title: 'Enter the code',
-          subtitle:
-              'We sent a six-digit code to +91 98765 43210. It can take a '
-              'minute to arrive.',
-        ),
-      ),
-    ],
-  );
-}
-
-@widgetbook.UseCase(
-  name: 'Progress button states',
-  type: HostAuthProgressButton,
-  path: '[P3 utility surfaces]/Auth',
-)
-Widget hostAuthProgressButtonStates(BuildContext context) {
-  return const WidgetbookPageCatalogFrame(
-    title: 'HostAuthProgressButton',
-    contractId: 'component.auth.host_progress_button',
-    children: [
-      WidgetbookPageStateCard(
-        label: 'primary in flight',
-        child: HostAuthProgressButton(label: 'Sending code'),
-      ),
-      WidgetbookPageStateCard(
-        label: 'secondary in flight',
-        child: HostAuthProgressButton(
-          label: 'Resending',
-          variant: CatchButtonVariant.secondary,
         ),
       ),
     ],
