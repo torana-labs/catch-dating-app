@@ -37,7 +37,7 @@ class HostConversationBody extends StatelessWidget {
   final TextEditingController composer;
 
   /// The transcript, newest at the bottom; read markers follow it.
-  final ScrollController scroll;
+  final CatchMessageListController scroll;
   final HostConversationPresentation presentation;
 
   /// The route key a reply goes to; null until one is chosen.
@@ -175,7 +175,7 @@ class HostConversationThreadSection extends StatelessWidget {
 
   final HostConversationState state;
   final TextEditingController composer;
-  final ScrollController scroll;
+  final CatchMessageListController scroll;
   final String? selectedRoute;
   final HostConversationSending sending;
   final ValueChanged<HostConversationRoute> onSelectRoute;
@@ -240,32 +240,25 @@ class HostConversationThreadSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Expanded(
-          child: ListView.builder(
-            key: PageStorageKey<String>(
+          child: CatchMessageList<HostConversationMessage>(
+            storageKey: PageStorageKey<String>(
               'host-conversation-${state.person?.key}-'
               '${state.scope?.eventId ?? 'general'}',
             ),
             controller: scroll,
-            reverse: true,
-            padding: CatchInsets.pageBody,
-            itemCount: messages.length + 1,
-            itemBuilder: (context, index) {
-              if (index == messages.length) return notes;
-              final message = messages[messages.length - 1 - index];
-              final previous = index + 1 < messages.length
-                  ? messages[messages.length - 2 - index]
-                  : null;
-              return HostConversationMessageBubble(
-                key: ValueKey<String>(message.id),
-                message: message,
-                name: state.person?.displayName ?? '',
-                photoUrl: state.person?.photoUrl,
-                continued:
-                    previous != null &&
-                    previous.mine == message.mine &&
-                    previous.channel == message.channel,
-              );
-            },
+            messages: messages,
+            header: notes,
+            itemBuilder: (context, message, older, newer) =>
+                HostConversationMessageBubble(
+                  key: ValueKey<String>(message.id),
+                  message: message,
+                  name: state.person?.displayName ?? '',
+                  photoUrl: state.person?.photoUrl,
+                  continued:
+                      older != null &&
+                      older.mine == message.mine &&
+                      older.channel == message.channel,
+                ),
           ),
         ),
         CatchPageBody(

@@ -46,7 +46,7 @@ class _JoinPreview extends StatefulWidget {
 
 class _JoinPreviewState extends State<_JoinPreview> {
   final draft = TextEditingController();
-  final scroll = ScrollController();
+  final scroll = CatchMessageListController();
   @override
   void dispose() {
     draft.dispose();
