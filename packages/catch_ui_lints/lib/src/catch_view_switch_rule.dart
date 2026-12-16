@@ -33,12 +33,8 @@ class CatchViewSwitchRule extends AnalysisRule {
   /// Screens still to move onto CatchViewScreen, each removed by the change
   /// that moves it. Nothing is added here: a new view switch uses the frame.
   static const pending = <String>{
-    // The event workspace: overview, guests, live and report.
-    '/apps/host/lib/events/widgets/host_event_tab_bar.dart',
     // Live: now, guests, scores, format and room.
     '/apps/host/lib/live/live_body.dart',
-    // A form's responses, questions and results.
-    '/apps/host/lib/forms/responses_body.dart',
   };
 
   /// The controls that can switch views.

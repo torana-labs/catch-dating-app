@@ -23,7 +23,6 @@ export 'package:catch_dating_app/contexts/live/domain/event_success_runtime.dart
 export 'package:catch_dating_app/contexts/live/domain/event_success_standings.dart';
 export 'package:catch_dating_app/contexts/live/domain/event_success_wingman_request.dart';
 
-export 'presentation/companion/event_success_companion_loading_page_body.dart'; // public-api: shared presentation component used outside this feature
 export 'presentation/event_assistance_checkpoint_request_section.dart'; // public-api: shared live and rehearsal checkpoint request controls
 export 'presentation/event_assistance_checkpoint_section.dart'; // public-api: shared live and rehearsal checkpoint observations and request copy
 export 'presentation/event_assistance_deliveries_provider.dart'; // public-api: account-scoped Host delivery pages and reviewed actions
@@ -46,12 +45,9 @@ export 'presentation/event_assistance_runtime_copy.dart'
 export 'presentation/event_assistance_runtime_limits_section.dart'; // public-api: shared value controls without sender authority
 export 'presentation/event_assistance_sweep_section.dart'; // public-api: shared live and rehearsal sweep roster
 export 'presentation/event_assistance_visit_section.dart'; // public-api: shared live and rehearsal visit observation controls
-export 'presentation/event_success_companion_screen.dart'; // public-api: route entry point exposed to app routing
 export 'presentation/event_success_defaults_section.dart'; // public-api: shared presentation component used outside this feature
 export 'presentation/event_success_questionnaire_config_editor.dart'; // public-api: shared presentation component used outside this feature
 export 'presentation/event_success_room_setup_section.dart'; // public-api: shared create and post-creation room setup
 export 'presentation/host_components/event_success_compatibility_section.dart'; // public-api: shared presentation contract used outside this feature
 export 'presentation/host_setup/event_success_readiness_field.dart'; // public-api: Host presentation contract used outside this feature
 export 'presentation/host_setup/event_success_target_attendees_field.dart'; // public-api: Host presentation contract used outside this feature
-export 'presentation/reveal/event_success_attendee_reveal_surface.dart'; // public-api: attendee reveal component
-export 'presentation/reveal/event_success_reveal_assignment_kind.dart'; // public-api: reveal assignment contract

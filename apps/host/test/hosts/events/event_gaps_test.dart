@@ -103,7 +103,6 @@ void main() {
         HostEventGuestsBody(
           state: _waitlist(),
           list: HostEventGuestList.waitlist,
-          onView: (_) {},
           onList: (_) {},
           onLetIn: (_) {},
           onOffer: (_) {},
@@ -132,7 +131,6 @@ void main() {
         HostEventGuestsBody(
           state: _waitlist(capacity: 2),
           list: HostEventGuestList.waitlist,
-          onView: (_) {},
           onList: (_) {},
           onLetIn: (_) {},
           onOffer: (_) {},
@@ -167,7 +165,6 @@ void main() {
               arrivalReady: true,
             ),
             now: eventsNow,
-            onView: (_) {},
             onAction: actions.add,
             onRetry: () {},
           ),

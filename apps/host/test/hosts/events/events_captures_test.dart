@@ -5,11 +5,11 @@ import 'package:catch_dating_app/contexts/organizers/data/organizers_repository.
 import 'package:catch_host_app/events/event_close_out_controller.dart';
 import 'package:catch_host_app/events/event_close_out_screen.dart';
 import 'package:catch_host_app/events/event_guests_controller.dart';
-import 'package:catch_host_app/events/event_guests_screen.dart';
 import 'package:catch_host_app/events/event_plan_controller.dart';
 import 'package:catch_host_app/events/event_plan_screen.dart';
 import 'package:catch_host_app/events/event_workspace_controller.dart';
 import 'package:catch_host_app/events/event_workspace_screen.dart';
+import 'package:catch_host_app/events/event_workspace_state.dart';
 import 'package:catch_host_app/events/events_controller.dart';
 import 'package:catch_host_app/events/events_screen.dart';
 import 'package:catch_host_app/events/rehearsal_controller.dart';
@@ -68,7 +68,12 @@ void main() {
       eventId: tonightEvent.id,
       now: eventsNow,
     ),
-    'host-event-guests': (_) => HostEventGuestsScreen(request: request),
+    'host-event-guests': (_) => HostEventWorkspaceScreen(
+      organizerId: organizer.id,
+      eventId: tonightEvent.id,
+      view: HostEventView.guests,
+      now: eventsNow,
+    ),
     'host-event-close-out': (_) => HostEventCloseOutScreen(request: request),
     'host-event-plan': (_) => HostEventPlanScreen(request: request),
     'host-event-rehearsal': (_) =>
