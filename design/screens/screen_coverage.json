@@ -603,15 +603,17 @@
     },
     {
       "routeId": "hostProgramGuestsScreen",
-      "status": "excluded",
+      "status": "alias",
       "priority": "P1",
-      "reason": "Redirect only: the old Guests route opens the programme workspace's Guests view and draws nothing of its own."
+      "canonicalRouteId": "hostProgramWorkspaceScreen",
+      "reason": "The old Guests route redirects to the programme workspace's Guests view."
     },
     {
       "routeId": "hostProgramTeamScreen",
-      "status": "excluded",
+      "status": "alias",
       "priority": "P1",
-      "reason": "Redirect only: the old Team route opens the programme workspace's Team view and draws nothing of its own."
+      "canonicalRouteId": "hostProgramWorkspaceScreen",
+      "reason": "The old Team route redirects to the programme workspace's Team view."
     },
     {
       "routeId": "hostProgramImportScreen",
