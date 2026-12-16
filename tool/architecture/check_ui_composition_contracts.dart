@@ -77,6 +77,11 @@ const _screenScaffoldExpressions = <String>{
 /// such as the app's sign-in steps compose it outside the tab shell.
 const _systemScreenExpression = 'CatchScreen';
 
+/// The design system's frame for a root screen with switched views (People
+/// with Messages and Forms, an event's tabs): one header, one switcher, and
+/// each view's body. A view switch changes the view, never the page.
+const _viewScreenExpression = 'CatchViewScreen';
+
 const catchRootScreenPageScrollExpressions = <String>{
   'CatchRootScreenPageScrollView.standard',
   'CatchRootScreenPageScrollView.sections',
@@ -105,6 +110,7 @@ const catchScreenLayoutOwnerExpressions = <String>{
   'CatchRouteScaffold',
   ..._screenScaffoldExpressions,
   _systemScreenExpression,
+  _viewScreenExpression,
 };
 
 const _canonicalLayoutConstructorsByPath = <String, Map<String, Set<String>>>{
@@ -157,6 +163,7 @@ const _familyExpressions = <String, Set<String>>{
     ..._rootScrollExpressions,
     'CatchNavigationViewport',
     _systemScreenExpression,
+    _viewScreenExpression,
   },
   'pushed-route': <String>{'CatchRouteScaffold', _systemScreenExpression},
   'media-hero': <String>{'CatchScaffold.workspace'},

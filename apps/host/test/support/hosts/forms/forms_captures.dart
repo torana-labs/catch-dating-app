@@ -43,35 +43,62 @@ Widget _frame({
   ),
 );
 
-Widget hostFormsCapture() => _frame(
-  topBar: (l10n) => CatchTopBar(
-    variant: CatchTopBarVariant.tabHome,
-    kicker: 'Lantern Lane Social',
-    title: l10n.hostFormsPeopleTitle,
-    actions: [
-      CatchButton(
-        label: l10n.hostFormsNewFormShort,
-        leading: CatchIcon(CatchIcons.add),
-        size: CatchButtonSize.md,
-        onPressed: () {},
-      ),
-    ],
-  ),
-  body: HostFormsBody(
-    state: HostFormsState(
-      status: HostFormsStatus.content,
-      forms: formsList,
-      newResponseCounts: const {
-        'join-the-run': 12,
-        'quiz-enquiries': 2,
-        'supper-waitlist': 9,
-        'summer-league': 0,
-      },
-    ),
-    onView: (_) {},
-    onOpenForm: (_) {},
-    onCreate: () {},
-    onLoadMore: () {},
+/// People › Forms as the People screen draws it: one header, the People,
+/// Messages and Forms switcher, and the Forms view.
+Widget hostFormsCapture() => CatchRoot(
+  child: Builder(
+    builder: (context) {
+      final l10n = context.l10n;
+      return CatchViewScreen<String>(
+        topBar: CatchTopBar(
+          variant: CatchTopBarVariant.tabHome,
+          kicker: 'Lantern Lane Social',
+          title: l10n.hostPeopleTitle,
+        ),
+        label: l10n.hostPeopleViewsLabel,
+        selected: 'forms',
+        onSelected: (_) {},
+        views: [
+          CatchScreenView(
+            value: 'people',
+            label: l10n.hostPeopleViewPeople,
+            body: const SizedBox.shrink(),
+          ),
+          CatchScreenView(
+            value: 'messages',
+            label: l10n.hostPeopleViewMessages,
+            body: const SizedBox.shrink(),
+          ),
+          CatchScreenView(
+            value: 'forms',
+            label: l10n.hostPeopleViewForms,
+            actions: [
+              CatchButton(
+                label: l10n.hostFormsNewFormShort,
+                leading: CatchIcon(CatchIcons.add),
+                size: CatchButtonSize.md,
+                onPressed: () {},
+              ),
+            ],
+            body: HostFormsBody(
+              state: HostFormsState(
+                status: HostFormsStatus.content,
+                forms: formsList,
+                newResponseCounts: const {
+                  'join-the-run': 12,
+                  'quiz-enquiries': 2,
+                  'supper-waitlist': 9,
+                  'summer-league': 0,
+                },
+              ),
+              onOpenForm: (_) {},
+              onCreate: () {},
+              onLoadMore: () {},
+            ),
+          ),
+        ],
+      );
+    },
   ),
 );
 

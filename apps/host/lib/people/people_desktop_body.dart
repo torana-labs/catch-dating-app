@@ -7,27 +7,23 @@ import 'package:catch_host_app/people/people_state.dart';
 import 'package:catch_host_app/people/person_body.dart';
 import 'package:catch_host_app/people/person_state.dart';
 import 'package:catch_host_app/people/widgets/people_list.dart';
-import 'package:catch_host_app/people/widgets/people_tab_bar.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
-import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
 
-/// The People view on an expanded window: the list pane (pane header with
-/// the count and Message, the views, search, the kicker and selectable
-/// rows) beside the person it selects.
+/// The People view on an expanded window: the list pane (search, the
+/// kicker and selectable rows) beside the person it selects. The People
+/// screen's header carries the title, Export and Add.
 class HostPeopleDesktopBody extends StatelessWidget {
   const HostPeopleDesktopBody({
     super.key,
     required this.state,
     required this.person,
     required this.selectedContactId,
-    required this.onView,
     required this.onSearch,
     required this.onSelectPerson,
-    required this.onCompose,
     required this.onMessagePerson,
     required this.onAddTag,
     required this.onLoadMore,
@@ -38,7 +34,6 @@ class HostPeopleDesktopBody extends StatelessWidget {
     this.onUndoMerge,
     this.duplicates,
     this.onOpenDuplicates,
-    this.onExport,
   });
 
   final HostPeopleState state;
@@ -46,10 +41,8 @@ class HostPeopleDesktopBody extends StatelessWidget {
   /// The selected person; null when nobody is selected yet.
   final HostPersonState? person;
   final String? selectedContactId;
-  final ValueChanged<HostPeopleView> onView;
   final ValueChanged<String> onSearch;
   final ValueChanged<HostAudienceContact> onSelectPerson;
-  final VoidCallback onCompose;
   final VoidCallback onMessagePerson;
   final VoidCallback onAddTag;
   final VoidCallback onLoadMore;
@@ -67,10 +60,6 @@ class HostPeopleDesktopBody extends StatelessWidget {
   final HostPeopleDuplicateSummary? duplicates;
   final VoidCallback? onOpenDuplicates;
 
-  /// Exports this list (its filter and search) as a CSV; null while an
-  /// export is running.
-  final VoidCallback? onExport;
-
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -84,29 +73,6 @@ class HostPeopleDesktopBody extends StatelessWidget {
         child: CatchStack(
           gap: CatchStackGap.g16,
           children: [
-            CatchPaneHeader(
-              title: l10n.hostPeopleTitle,
-              count: total,
-              trailing: CatchStack(
-                direction: CatchStackDirection.row,
-                gap: CatchStackGap.g8,
-                children: [
-                  CatchIconAction.icon(
-                    key: const ValueKey<String>('host-people-export'),
-                    icon: CatchIcons.download,
-                    tooltip: l10n.hostsHostAudienceExport,
-                    onPressed: onExport,
-                  ),
-                  CatchButton(
-                    label: l10n.hostPeopleMessage,
-                    leading: CatchIcon(CatchIcons.chat, size: CatchIconSize.xs),
-                    size: CatchButtonSize.sm,
-                    onPressed: onCompose,
-                  ),
-                ],
-              ),
-            ),
-            HostPeopleTabBar(selected: HostPeopleView.people, onView: onView),
             CatchSearchField.expanded(
               copy: catchSearchFieldCopy(l10n),
               value: state.search,

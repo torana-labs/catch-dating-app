@@ -100,7 +100,7 @@ class CatchTopBarIdentity {
 /// hidden) until then. A `tabHome` bar ends with its [identity] on compact
 /// windows and starts its actions with the fixed [search] field on expanded
 /// ones; otherwise a top bar holds no search or footer, which belong to the
-/// body.
+/// body. A screen with switched views puts its switcher in [navigation].
 class CatchTopBar extends StatelessWidget {
   const CatchTopBar({
     super.key,
@@ -114,6 +114,7 @@ class CatchTopBar extends StatelessWidget {
     this.live,
     this.identity,
     this.search,
+    this.navigation,
   });
 
   final CatchTopBarVariant variant;
@@ -140,6 +141,10 @@ class CatchTopBar extends StatelessWidget {
   /// `tabHome` on expanded windows: a search field before the actions,
   /// 240 to 360 px wide.
   final CatchTopBarSearch? search;
+
+  /// Below the titles: the switcher between a screen's views, which stays
+  /// with the header while the body scrolls. The hairline paints under it.
+  final Widget? navigation;
 
   /// The search field's share of the window, between its 240 and 360 px.
   static const double _searchWidthRatio = 0.28;
@@ -176,6 +181,7 @@ class CatchTopBar extends StatelessWidget {
     final backIcon = back?.close ?? false ? CatchIcons.close : CatchIcons.back;
     final action = this.action;
     final step = this.step;
+    final navigation = this.navigation;
     final crumb = variant == CatchTopBarVariant.step && step != null
         ? step.label
         : kicker;
@@ -520,7 +526,24 @@ class CatchTopBar extends StatelessWidget {
               : const Border(),
         ),
         position: DecorationPosition.foreground,
-        child: Padding(padding: padding, child: content),
+        child: navigation == null
+            ? Padding(padding: padding, child: content)
+            : Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Padding(padding: padding, child: content),
+                  Padding(
+                    padding: EdgeInsets.fromLTRB(
+                      gutter,
+                      0,
+                      gutter,
+                      CatchSpacing.s3,
+                    ),
+                    child: navigation,
+                  ),
+                ],
+              ),
       ),
     );
   }

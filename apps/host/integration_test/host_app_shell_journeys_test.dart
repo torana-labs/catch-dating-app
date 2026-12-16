@@ -110,7 +110,7 @@ void main() {
     await unmountHostAppShell(tester);
   });
 
-  testWidgets('the inbox opens under People and keeps its path', (
+  testWidgets('a plain inbox link opens People on its Messages view', (
     tester,
   ) async {
     final backend = _returningHostBackend();
@@ -121,12 +121,10 @@ void main() {
       initialRoute: '/host/inbox',
     );
 
-    expect(
-      find.byType(HostMessagesScreen, skipOffstage: false),
-      findsOneWidget,
-    );
+    expect(find.byType(HostPeopleScreen), findsOneWidget);
+    expect(find.byType(HostMessagesInboxBody), findsOneWidget);
     expect(_navigation(tester).active, HostShellDestination.people);
-    expectHostSurfaceLoaded(tester, backend, surface: 'People inbox');
+    expectHostSurfaceLoaded(tester, backend, surface: 'People messages');
     await unmountHostAppShell(tester);
   });
 

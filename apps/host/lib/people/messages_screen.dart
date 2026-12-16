@@ -9,12 +9,12 @@ import 'package:catch_host_app/people/conversation/conversation_pages_controller
 import 'package:catch_host_app/people/conversation/conversation_people.dart';
 import 'package:catch_host_app/people/conversation/conversation_programme_controller.dart';
 import 'package:catch_host_app/people/conversation/conversation_screen.dart';
+import 'package:catch_host_app/people/host_audience_view.dart';
 import 'package:catch_host_app/people/messages_body.dart';
 import 'package:catch_host_app/people/messages_controller.dart';
 import 'package:catch_host_app/people/messages_state.dart';
 import 'package:catch_host_app/people/people_controller.dart';
 import 'package:catch_host_app/people/people_screen.dart';
-import 'package:catch_host_app/people/widgets/people_scope_body.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
@@ -25,17 +25,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-/// The People tab's Messages view: every conversation with the organizer,
-/// Catch and WhatsApp together, newest first, narrowed by the chips, a
-/// name search and a scope (an event with its Booked and Prospective
-/// people, a programme, or General inquiries).
+/// The inbox route's Messages: a conversation link, or a programme's
+/// conversations.
 ///
-/// It resolves the organizer, keeps the chip, scope, segment, search and
-/// the open conversation, watches [hostMessagesControllerProvider] and
-/// opens a conversation, Automatic messages or the compose screen. The open
-/// conversation ([HostConversationScreen]) replaces the list on a phone and
-/// sits beside it on a wider window; it is kept in the route as
-/// `threadId` with its `eventId`, `scope=general` or `programId`.
+/// On a phone an open conversation (`threadId`) takes the whole screen and
+/// back returns to the People tab's Messages view. Otherwise it draws the
+/// People screen on its Messages view ([HostMessagesInboxBody]), with the
+/// conversation beside the list on a wider window. A plain inbox link
+/// redirects to the People route's Messages view instead.
 class HostMessagesScreen extends ConsumerStatefulWidget {
   const HostMessagesScreen({
     super.key,
@@ -69,6 +66,119 @@ class HostMessagesScreen extends ConsumerStatefulWidget {
 }
 
 class _HostMessagesScreenState extends ConsumerState<HostMessagesScreen> {
+  /// Reply drafts for the conversation open on a phone.
+  final _drafts = HostReplyDrafts();
+
+  @override
+  void dispose() {
+    _drafts.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => CatchRoot(
+    // The size class is read below the root that measures the window.
+    child: Builder(
+      builder: (context) {
+        final threadId = widget.threadId?.trim();
+        final organizer = ref
+            .watch(hostPeopleOrganizerProvider(widget.initialOrganizerId))
+            .organizer;
+        if (!HostMessagesInboxBody.splitOf(context) &&
+            organizer != null &&
+            threadId != null &&
+            threadId.isNotEmpty) {
+          final conversation = HostConversationRequest(
+            organizerId: organizer.id,
+            selection: threadId,
+            scope: widget.threadScope,
+          );
+          // The conversation's pane header carries the person, back and
+          // the actions.
+          return CatchScreen(
+            key: const ValueKey<String>('host-messages-screen'),
+            bodyScrolls: false,
+            body: HostConversationScreen(
+              key: ValueKey<HostConversationRequest>(conversation),
+              request: conversation,
+              drafts: _drafts,
+              presentation: HostConversationPresentation.pane,
+              onBack: () => _closeThread(organizer.id),
+            ),
+          );
+        }
+        return HostPeopleScreen(
+          initialOrganizerId: widget.initialOrganizerId,
+          view: HostAudienceView.messages,
+          threadId: threadId,
+          threadScope: widget.threadScope,
+          messagesScope: widget.initialScope,
+          messagesSegment: widget.initialSegment,
+          now: widget.now,
+        );
+      },
+    ),
+  );
+
+  void _closeThread(String organizerId) {
+    if (context.canPop()) {
+      context.pop();
+      return;
+    }
+    context.goNamed(
+      Routes.hostAudienceScreen.name,
+      queryParameters: {'organizerId': organizerId, 'view': 'messages'},
+    );
+  }
+}
+
+/// The People tab's Messages view: every conversation with the organizer,
+/// Catch and WhatsApp together, newest first, narrowed by the chips, a
+/// name search and a scope (an event with its Booked and Prospective
+/// people, a programme, or General inquiries).
+///
+/// It keeps the chip, scope, segment and search, watches
+/// [hostMessagesControllerProvider] and opens a conversation, Automatic
+/// messages or Sends. On a wider window the open conversation sits beside
+/// the list, kept in the People route as `threadId` with its scope; on a
+/// phone a conversation opens on the inbox route ([HostMessagesScreen]).
+class HostMessagesInboxBody extends ConsumerStatefulWidget {
+  const HostMessagesInboxBody({
+    super.key,
+    required this.organizerId,
+    this.threadId,
+    this.threadScope,
+    this.initialScope,
+    this.initialSegment = HostInboxAudienceSegment.booked,
+    this.now,
+  });
+
+  final String organizerId;
+
+  /// The conversation open beside the list on a wider window.
+  final String? threadId;
+
+  /// The scope the open conversation is read in; null reads it from the
+  /// conversation itself.
+  final HostInboxScope? threadScope;
+
+  /// The scope the list opens on; null lists every conversation.
+  final HostInboxScope? initialScope;
+  final HostInboxAudienceSegment initialSegment;
+
+  /// A fixed clock for previews and tests; null follows the app clock.
+  final DateTime? now;
+
+  /// Whether this window shows a conversation beside the list.
+  static bool splitOf(BuildContext context) =>
+      CatchRootScope.sizeClassOf(context) != CatchWindowSize.compact;
+
+  @override
+  ConsumerState<HostMessagesInboxBody> createState() =>
+      _HostMessagesInboxBodyState();
+}
+
+class _HostMessagesInboxBodyState extends ConsumerState<HostMessagesInboxBody> {
   HostMessagesFilter _filter = HostMessagesFilter.all;
   late HostInboxScope? _scope = widget.initialScope;
   late HostInboxAudienceSegment _segment = widget.initialSegment;
@@ -86,7 +196,7 @@ class _HostMessagesScreenState extends ConsumerState<HostMessagesScreen> {
   }
 
   @override
-  void didUpdateWidget(covariant HostMessagesScreen oldWidget) {
+  void didUpdateWidget(covariant HostMessagesInboxBody oldWidget) {
     super.didUpdateWidget(oldWidget);
     final scope = widget.initialScope;
     if (scope != null && scope != oldWidget.initialScope) {
@@ -96,180 +206,129 @@ class _HostMessagesScreenState extends ConsumerState<HostMessagesScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => CatchRoot(
-    // The size class is read below the root that measures the window.
-    child: Builder(
-      builder: (context) {
-        final split =
-            CatchRootScope.sizeClassOf(context) != CatchWindowSize.compact;
-        final uid = catchAsyncStateFromAsyncValue(ref.watch(uidProvider));
-        if (!uid.isLoading) {
-          if (_accountId != null && _accountId != uid.value) {
-            // Cleared after this frame: the open conversation listens.
-            WidgetsBinding.instance.addPostFrameCallback((_) {
-              if (mounted) _drafts.clear();
-            });
-          }
-          _accountId = uid.value;
+  Widget build(BuildContext context) {
+    final split = HostMessagesInboxBody.splitOf(context);
+    final uid = catchAsyncStateFromAsyncValue(ref.watch(uidProvider));
+    if (!uid.isLoading) {
+      if (_accountId != null && _accountId != uid.value) {
+        // Cleared after this frame: the open conversation listens.
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) _drafts.clear();
+        });
+      }
+      _accountId = uid.value;
+    }
+    final l10n = context.l10n;
+    final organizerId = widget.organizerId;
+    final now = widget.now ?? ref.read(appClockProvider).now();
+    final threadId = widget.threadId?.trim();
+    final conversation = !split || threadId == null || threadId.isEmpty
+        ? null
+        : HostConversationRequest(
+            organizerId: organizerId,
+            selection: threadId,
+            scope: widget.threadScope,
+          );
+    final request = HostMessagesRequest(
+      organizerId: organizerId,
+      day: DateTime(now.year, now.month, now.day),
+      filter: _filter,
+      scope: _scope,
+      segment: _segment,
+      query: _query,
+    );
+    final list = HostMessagesBody(
+      state: ref.watch(hostMessagesControllerProvider(request)),
+      now: now,
+      selectedThreadId: conversation == null ? null : threadId,
+      onFilter: (filter) => setState(() => _filter = filter),
+      onScope: (scope) => setState(() {
+        _scope = scope;
+        _segment = HostInboxAudienceSegment.booked;
+      }),
+      onSegment: (segment) => setState(() => _segment = segment),
+      onSearch: (query) => setState(() => _query = query),
+      onMoreCatch: _loadMoreCatch,
+      onMoreWhatsapp: () => ref
+          .read(hostWhatsappThreadPagesProvider(organizerId).notifier)
+          .loadMore(),
+      onOpenThread: (thread) => _openThread(
+        split: split,
+        threadId: thread.personId,
+        scope: switch (_scope) {
+          final scope? when !scope.isProgram => scope,
+          _ => switch (thread.eventId) {
+            final eventId? => HostInboxScope.event(eventId),
+            null => const HostInboxScope.general(),
+          },
+        },
+      ),
+      // Sends is its own page: a drill-down, never a view.
+      onSends: () => context.goNamed(
+        Routes.hostInboxScreen.name,
+        queryParameters: {'organizerId': organizerId, 'workspace': 'campaigns'},
+      ),
+      onAutomations: () => context.pushNamed(
+        Routes.hostAudienceAutomationsScreen.name,
+        queryParameters: {'organizerId': organizerId},
+      ),
+      onRetry: () {
+        retryHostMessagesReads(ref, organizerId);
+        if (_scope?.programId case final programId?) {
+          ref.invalidate(
+            hostInboxProgramAudiencePagesProvider(organizerId, programId),
+          );
         }
-        final l10n = context.l10n;
-        final now = widget.now ?? ref.read(appClockProvider).now();
-        final scope = ref.watch(
-          hostPeopleOrganizerProvider(widget.initialOrganizerId),
-        );
-        final organizer = scope.organizer;
-        final threadId = widget.threadId?.trim();
-        final conversation =
-            organizer == null || threadId == null || threadId.isEmpty
-            ? null
-            : HostConversationRequest(
-                organizerId: organizer.id,
-                selection: threadId,
-                scope: widget.threadScope,
-              );
-        // On a phone the open conversation fills the screen; its pane
-        // header carries the person, back and the actions.
-        final fullConversation = conversation != null && !split;
-        final Widget body;
-        if (fullConversation) {
-          body = HostConversationScreen(
+      },
+    );
+    if (!split) return list;
+    return CatchPaneLayout(
+      pattern: CatchPaneLayoutMode.listDetail,
+      detailOpen: conversation != null,
+      children: [
+        CatchScrollView(primary: false, child: list),
+        if (conversation != null)
+          HostConversationScreen(
             key: ValueKey<HostConversationRequest>(conversation),
             request: conversation,
             drafts: _drafts,
             presentation: HostConversationPresentation.pane,
-            onBack: () => _closeThread(organizer!.id),
-          );
-        } else if (organizer == null) {
-          body = HostPeopleScopeBody(
-            organizer: scope,
-            onRetry: () => retryHostPeopleOrganizer(ref, scope.uid),
-            onSignIn: () => context.go(Routes.authScreen.path),
-          );
-        } else {
-          final request = HostMessagesRequest(
-            organizerId: organizer.id,
-            day: DateTime(now.year, now.month, now.day),
-            filter: _filter,
-            scope: _scope,
-            segment: _segment,
-            query: _query,
-          );
-          final list = HostMessagesBody(
-            state: ref.watch(hostMessagesControllerProvider(request)),
-            now: now,
-            selectedThreadId: threadId,
-            onView: (view) => openHostPeopleView(context, view, organizer.id),
-            onFilter: (filter) => setState(() => _filter = filter),
-            onScope: (scope) => setState(() {
-              _scope = scope;
-              _segment = HostInboxAudienceSegment.booked;
-            }),
-            onSegment: (segment) => setState(() => _segment = segment),
-            onSearch: (query) => setState(() => _query = query),
-            onMoreCatch: _loadMoreCatch,
-            onMoreWhatsapp: () => ref
-                .read(hostWhatsappThreadPagesProvider(organizer.id).notifier)
-                .loadMore(),
-            onOpenThread: (thread) => context.goNamed(
-              Routes.hostInboxScreen.name,
-              queryParameters: {
-                'organizerId': organizer.id,
-                'threadId': thread.personId,
-                ...hostConversationScopeQuery(switch (_scope) {
-                  final scope? when !scope.isProgram => scope,
-                  _ => switch (thread.eventId) {
-                    final eventId? => HostInboxScope.event(eventId),
-                    null => const HostInboxScope.general(),
-                  },
-                }),
-              },
+            onBack: () => _closeThread(),
+          )
+        else
+          CatchScrollView(
+            primary: false,
+            child: CatchPageBody(
+              child: CatchEmptyState(
+                icon: CatchIcons.chat,
+                title: l10n.hostInboxSelectConversationTitle,
+                message: l10n.hostInboxSelectConversationBody,
+              ),
             ),
-            onSends: () => context.goNamed(
-              Routes.hostInboxScreen.name,
-              queryParameters: {
-                'organizerId': organizer.id,
-                'workspace': 'campaigns',
-              },
-            ),
-            onAutomations: () => context.pushNamed(
-              Routes.hostAudienceAutomationsScreen.name,
-              queryParameters: {'organizerId': organizer.id},
-            ),
-            onRetry: () {
-              retryHostMessagesReads(ref, organizer.id);
-              if (_scope?.programId case final programId?) {
-                ref.invalidate(
-                  hostInboxProgramAudiencePagesProvider(
-                    organizer.id,
-                    programId,
-                  ),
-                );
-              }
-            },
-          );
-          body = split
-              ? CatchPaneLayout(
-                  pattern: CatchPaneLayoutMode.listDetail,
-                  detailOpen: conversation != null,
-                  children: [
-                    CatchScrollView(primary: false, child: list),
-                    if (conversation != null)
-                      HostConversationScreen(
-                        key: ValueKey<HostConversationRequest>(conversation),
-                        request: conversation,
-                        drafts: _drafts,
-                        presentation: HostConversationPresentation.pane,
-                        onBack: () => _closeThread(organizer.id),
-                      )
-                    else
-                      CatchScrollView(
-                        primary: false,
-                        child: CatchPageBody(
-                          child: CatchEmptyState(
-                            icon: CatchIcons.chat,
-                            title: l10n.hostInboxSelectConversationTitle,
-                            message: l10n.hostInboxSelectConversationBody,
-                          ),
-                        ),
-                      ),
-                  ],
-                )
-              : list;
-        }
-        return CatchScreen(
-          key: const ValueKey<String>('host-messages-screen'),
-          bodyScrolls: !fullConversation && (!split || organizer == null),
-          topBar: fullConversation
-              ? null
-              : CatchTopBar(
-                  variant: CatchTopBarVariant.tabHome,
-                  kicker: organizer?.name,
-                  title: l10n.hostPeopleTitle,
-                  actions: [
-                    CatchButton(
-                      label: l10n.hostPeopleMessage,
-                      leading: CatchIcon(
-                        CatchIcons.add,
-                        size: CatchIconSize.md,
-                      ),
-                      onPressed: organizer == null
-                          ? null
-                          : () => context.pushNamed(
-                              Routes.hostNewMessageScreen.name,
-                              queryParameters: {'organizerId': organizer.id},
-                            ),
-                    ),
-                  ],
-                ),
-          body: body,
-        );
-      },
-    ),
+          ),
+      ],
+    );
+  }
+
+  /// Beside the list on a wider window, in the People route; on a phone the
+  /// conversation takes the screen on the inbox route.
+  void _openThread({
+    required bool split,
+    required String threadId,
+    required HostInboxScope scope,
+  }) => context.goNamed(
+    split ? Routes.hostAudienceScreen.name : Routes.hostInboxScreen.name,
+    queryParameters: {
+      'organizerId': widget.organizerId,
+      if (split) 'view': 'messages',
+      'threadId': threadId,
+      ...hostConversationScopeQuery(scope),
+    },
   );
 
-  void _closeThread(String organizerId) => context.goNamed(
-    Routes.hostInboxScreen.name,
-    queryParameters: {'organizerId': organizerId},
+  void _closeThread() => context.goNamed(
+    Routes.hostAudienceScreen.name,
+    queryParameters: {'organizerId': widget.organizerId, 'view': 'messages'},
   );
 
   void _loadMoreCatch() {
