@@ -207,6 +207,11 @@ class YouPlaceList extends StatelessWidget {
             ? null
             : l10n.youSavedSubtitle(count: state.savedCount!),
       ),
+      (
+        YouDestination.activity,
+        l10n.youActivityTitle,
+        l10n.youActivitySubtitle,
+      ),
       (YouDestination.forms, l10n.youFormsTitle, l10n.youFormsSubtitle),
       (
         YouDestination.memberships,

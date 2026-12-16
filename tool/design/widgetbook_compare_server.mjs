@@ -2132,7 +2132,6 @@ function buildCandidates() {
         "HostAnalyticsBarTile",
         "HostAnalyticsEventList",
         "HostAnalyticsReviewsSection",
-        "UserAnalyticsSection",
       ],
     },
     {

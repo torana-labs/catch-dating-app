@@ -42,7 +42,7 @@ const refresh = readText("analytics/sql/marts/refresh_mart_user_analytics_daily.
 const deploy = readText("tool/analytics/deploy_user_analytics_bigquery.sh");
 const bqSource = readText("functions/src/analytics/userAnalyticsBigQuery.ts");
 const callable = readText("functions/src/analytics/userAnalytics.ts");
-const copy = readText("lib/user_analytics/shared/user_analytics_copy.dart");
+const copy = readText("apps/consumer/lib/profile/activity/you_activity_body.dart");
 
 requireText(
   ddlEvents,
@@ -94,8 +94,8 @@ forbidText(
   "internal_desirability_percentile",
   "user-facing callable must not expose internal percentile fields",
 );
-requireText(copy, "UserAnalyticsCopy");
-requireText(copy, "static UserAnalyticsTipCopy tip(");
+requireText(copy, "class YouActivityBody");
+requireText(copy, "'keepShowingUp'");
 
 if (errors.length > 0) {
   console.error("User analytics BigQuery validation failed:");

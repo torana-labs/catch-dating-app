@@ -13781,293 +13781,6 @@
     "x-owner": "marketing",
     "x-surface": "public_profile.quality"
   },
-  "userAnalyticsUserAnalyticsCopyVisiblecopyProfileInsights": "Profile insights",
-  "@userAnalyticsUserAnalyticsCopyVisiblecopyProfileInsights": {
-    "description": "Product copy used by lib/user_analytics/shared/user_analytics_copy.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "user_analytics.shared.user_analytics_copy"
-  },
-  "userAnalyticsUserAnalyticsCopyVisiblecopyLoadingProfileInsights": "Loading profile insights",
-  "@userAnalyticsUserAnalyticsCopyVisiblecopyLoadingProfileInsights": {
-    "description": "Product copy used by lib/user_analytics/shared/user_analytics_copy.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "user_analytics.shared.user_analytics_copy"
-  },
-  "userAnalyticsUserAnalyticsCopyEmptytitleInsightsAreWarmingUp": "Insights are warming up",
-  "@userAnalyticsUserAnalyticsCopyEmptytitleInsightsAreWarmingUp": {
-    "description": "Product copy used by lib/user_analytics/shared/user_analytics_copy.dart (emptyTitle).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "user_analytics.shared.user_analytics_copy"
-  },
-  "userAnalyticsUserAnalyticsCopyEmptybodyYouWillSeeTrends": "You will see trends here after Outmore has enough event and profile activity.",
-  "@userAnalyticsUserAnalyticsCopyEmptybodyYouWillSeeTrends": {
-    "description": "Product copy used by lib/user_analytics/shared/user_analytics_copy.dart (emptyBody).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "user_analytics.shared.user_analytics_copy"
-  },
-  "userAnalyticsUserAnalyticsCopyVisiblecopyRange": "Range",
-  "@userAnalyticsUserAnalyticsCopyVisiblecopyRange": {
-    "description": "Product copy used by lib/user_analytics/shared/user_analytics_copy.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "user_analytics.shared.user_analytics_copy"
-  },
-  "userAnalyticsUserAnalyticsCopyVisiblecopyTrend": "Trend",
-  "@userAnalyticsUserAnalyticsCopyVisiblecopyTrend": {
-    "description": "Product copy used by lib/user_analytics/shared/user_analytics_copy.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "user_analytics.shared.user_analytics_copy"
-  },
-  "userAnalyticsUserAnalyticsCopyVisiblecopySuggestions": "Suggestions",
-  "@userAnalyticsUserAnalyticsCopyVisiblecopySuggestions": {
-    "description": "Product copy used by lib/user_analytics/shared/user_analytics_copy.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "user_analytics.shared.user_analytics_copy"
-  },
-  "userAnalyticsUserAnalyticsCopyVisiblecopyDataCoverage": "Data coverage",
-  "@userAnalyticsUserAnalyticsCopyVisiblecopyDataCoverage": {
-    "description": "Product copy used by lib/user_analytics/shared/user_analytics_copy.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "user_analytics.shared.user_analytics_copy"
-  },
-  "userAnalyticsUserAnalyticsCopyVisiblecopyPartial": "Partial",
-  "@userAnalyticsUserAnalyticsCopyVisiblecopyPartial": {
-    "description": "Product copy used by lib/user_analytics/shared/user_analytics_copy.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "user_analytics.shared.user_analytics_copy"
-  },
-  "userAnalyticsUserAnalyticsCopyVisiblecopyMissing": "Missing",
-  "@userAnalyticsUserAnalyticsCopyVisiblecopyMissing": {
-    "description": "Product copy used by lib/user_analytics/shared/user_analytics_copy.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "user_analytics.shared.user_analytics_copy"
-  },
-  "userAnalyticsUserAnalyticsCopyVisiblecopyLast7Days": "Last 7 days",
-  "@userAnalyticsUserAnalyticsCopyVisiblecopyLast7Days": {
-    "description": "Product copy used by lib/user_analytics/shared/user_analytics_copy.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "user_analytics.shared.user_analytics_copy"
-  },
-  "userAnalyticsUserAnalyticsCopyVisiblecopyLast30Days": "Last 30 days",
-  "@userAnalyticsUserAnalyticsCopyVisiblecopyLast30Days": {
-    "description": "Product copy used by lib/user_analytics/shared/user_analytics_copy.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "user_analytics.shared.user_analytics_copy"
-  },
-  "userAnalyticsUserAnalyticsCopyVisiblecopyLast90Days": "Last 90 days",
-  "@userAnalyticsUserAnalyticsCopyVisiblecopyLast90Days": {
-    "description": "Product copy used by lib/user_analytics/shared/user_analytics_copy.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "user_analytics.shared.user_analytics_copy"
-  },
-  "userAnalyticsUserAnalyticsCopyVisiblecopyThisMonth": "This month",
-  "@userAnalyticsUserAnalyticsCopyVisiblecopyThisMonth": {
-    "description": "Product copy used by lib/user_analytics/shared/user_analytics_copy.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "user_analytics.shared.user_analytics_copy"
-  },
-  "userAnalyticsUserAnalyticsCopyVisiblecopyProfileViews": "Profile views",
-  "@userAnalyticsUserAnalyticsCopyVisiblecopyProfileViews": {
-    "description": "Product copy used by lib/user_analytics/shared/user_analytics_copy.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "user_analytics.shared.user_analytics_copy"
-  },
-  "userAnalyticsUserAnalyticsCopyVisiblecopyCaughtYou": "Picked you",
-  "@userAnalyticsUserAnalyticsCopyVisiblecopyCaughtYou": {
-    "description": "Product copy used by lib/user_analytics/shared/user_analytics_copy.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "user_analytics.shared.user_analytics_copy"
-  },
-  "userAnalyticsUserAnalyticsCopyVisiblecopyMutualCatches": "Mutual picks",
-  "@userAnalyticsUserAnalyticsCopyVisiblecopyMutualCatches": {
-    "description": "Product copy used by lib/user_analytics/shared/user_analytics_copy.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "user_analytics.shared.user_analytics_copy"
-  },
-  "userAnalyticsUserAnalyticsCopyVisiblecopyChatsStarted": "Chats started",
-  "@userAnalyticsUserAnalyticsCopyVisiblecopyChatsStarted": {
-    "description": "Product copy used by lib/user_analytics/shared/user_analytics_copy.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "user_analytics.shared.user_analytics_copy"
-  },
-  "userAnalyticsUserAnalyticsCopyVisiblecopyEventsAttended": "Events attended",
-  "@userAnalyticsUserAnalyticsCopyVisiblecopyEventsAttended": {
-    "description": "Product copy used by lib/user_analytics/shared/user_analytics_copy.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "user_analytics.shared.user_analytics_copy"
-  },
-  "userAnalyticsUserAnalyticsCopyVisiblecopyFollowThrough": "Follow-through",
-  "@userAnalyticsUserAnalyticsCopyVisiblecopyFollowThrough": {
-    "description": "Product copy used by lib/user_analytics/shared/user_analytics_copy.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "user_analytics.shared.user_analytics_copy"
-  },
-  "userAnalyticsUserAnalyticsCopyVisiblecopyPostEventProfileAttention": "Post-event profile attention.",
-  "@userAnalyticsUserAnalyticsCopyVisiblecopyPostEventProfileAttention": {
-    "description": "Product copy used by lib/user_analytics/shared/user_analytics_copy.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "user_analytics.shared.user_analytics_copy"
-  },
-  "userAnalyticsUserAnalyticsCopyVisiblecopyPeopleWhoShowedInterest": "People who showed interest.",
-  "@userAnalyticsUserAnalyticsCopyVisiblecopyPeopleWhoShowedInterest": {
-    "description": "Product copy used by lib/user_analytics/shared/user_analytics_copy.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "user_analytics.shared.user_analytics_copy"
-  },
-  "userAnalyticsUserAnalyticsCopyVisiblecopyMatchesWhereInterestWas": "Picks that were mutual.",
-  "@userAnalyticsUserAnalyticsCopyVisiblecopyMatchesWhereInterestWas": {
-    "description": "Product copy used by lib/user_analytics/shared/user_analytics_copy.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "user_analytics.shared.user_analytics_copy"
-  },
-  "userAnalyticsUserAnalyticsCopyVisiblecopyConversationsThatOpenedAfter": "Conversations that opened after a mutual pick.",
-  "@userAnalyticsUserAnalyticsCopyVisiblecopyConversationsThatOpenedAfter": {
-    "description": "Product copy used by lib/user_analytics/shared/user_analytics_copy.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "user_analytics.shared.user_analytics_copy"
-  },
-  "userAnalyticsUserAnalyticsCopyVisiblecopyEventsYouAttended": "Events you attended.",
-  "@userAnalyticsUserAnalyticsCopyVisiblecopyEventsYouAttended": {
-    "description": "Product copy used by lib/user_analytics/shared/user_analytics_copy.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "user_analytics.shared.user_analytics_copy"
-  },
-  "userAnalyticsUserAnalyticsCopyVisiblecopyChatsStartedFromMutual": "Chats started from mutual picks.",
-  "@userAnalyticsUserAnalyticsCopyVisiblecopyChatsStartedFromMutual": {
-    "description": "Product copy used by lib/user_analytics/shared/user_analytics_copy.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "user_analytics.shared.user_analytics_copy"
-  },
-  "userAnalyticsUserAnalyticsCopyVisiblecopyViews": "Views",
-  "@userAnalyticsUserAnalyticsCopyVisiblecopyViews": {
-    "description": "Product copy used by lib/user_analytics/shared/user_analytics_copy.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "user_analytics.shared.user_analytics_copy"
-  },
-  "userAnalyticsUserAnalyticsCopyVisiblecopyInterest": "Interest",
-  "@userAnalyticsUserAnalyticsCopyVisiblecopyInterest": {
-    "description": "Product copy used by lib/user_analytics/shared/user_analytics_copy.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "user_analytics.shared.user_analytics_copy"
-  },
-  "userAnalyticsUserAnalyticsCopyVisiblecopyMatches": "Mutual picks",
-  "@userAnalyticsUserAnalyticsCopyVisiblecopyMatches": {
-    "description": "Product copy used by lib/user_analytics/shared/user_analytics_copy.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "user_analytics.shared.user_analytics_copy"
-  },
-  "userAnalyticsUserAnalyticsCopyVisiblecopyChats": "Chats",
-  "@userAnalyticsUserAnalyticsCopyVisiblecopyChats": {
-    "description": "Product copy used by lib/user_analytics/shared/user_analytics_copy.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "user_analytics.shared.user_analytics_copy"
-  },
-  "userAnalyticsUserAnalyticsCopyVisiblecopyAttended": "Attended",
-  "@userAnalyticsUserAnalyticsCopyVisiblecopyAttended": {
-    "description": "Product copy used by lib/user_analytics/shared/user_analytics_copy.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "user_analytics.shared.user_analytics_copy"
-  },
-  "userAnalyticsUserAnalyticsCopyTitleTuneYourProfile": "Tune your profile",
-  "@userAnalyticsUserAnalyticsCopyTitleTuneYourProfile": {
-    "description": "Product copy used by lib/user_analytics/shared/user_analytics_copy.dart (title).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "user_analytics.shared.user_analytics_copy"
-  },
-  "userAnalyticsUserAnalyticsCopyBodyAFreshPromptOr": "A fresh prompt or first photo can make post-event interest easier to read.",
-  "@userAnalyticsUserAnalyticsCopyBodyAFreshPromptOr": {
-    "description": "Product copy used by lib/user_analytics/shared/user_analytics_copy.dart (body).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "user_analytics.shared.user_analytics_copy"
-  },
-  "userAnalyticsUserAnalyticsCopyTitleOpenTheLoop": "Open the loop",
-  "@userAnalyticsUserAnalyticsCopyTitleOpenTheLoop": {
-    "description": "Product copy used by lib/user_analytics/shared/user_analytics_copy.dart (title).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "user_analytics.shared.user_analytics_copy"
-  },
-  "userAnalyticsUserAnalyticsCopyBodyAShortMessageAfter": "A short message after a mutual pick is the clearest follow-through signal.",
-  "@userAnalyticsUserAnalyticsCopyBodyAShortMessageAfter": {
-    "description": "Product copy used by lib/user_analytics/shared/user_analytics_copy.dart (body).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "user_analytics.shared.user_analytics_copy"
-  },
-  "userAnalyticsUserAnalyticsCopyTitleShowUpInPerson": "Show up in person",
-  "@userAnalyticsUserAnalyticsCopyTitleShowUpInPerson": {
-    "description": "Product copy used by lib/user_analytics/shared/user_analytics_copy.dart (title).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "user_analytics.shared.user_analytics_copy"
-  },
-  "userAnalyticsUserAnalyticsCopyBodyTheStrongestProfileTrends": "The strongest profile trends start after attended events.",
-  "@userAnalyticsUserAnalyticsCopyBodyTheStrongestProfileTrends": {
-    "description": "Product copy used by lib/user_analytics/shared/user_analytics_copy.dart (body).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "user_analytics.shared.user_analytics_copy"
-  },
-  "userAnalyticsUserAnalyticsCopyTitleKeepShowingUp": "Keep showing up",
-  "@userAnalyticsUserAnalyticsCopyTitleKeepShowingUp": {
-    "description": "Product copy used by lib/user_analytics/shared/user_analytics_copy.dart (title).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "user_analytics.shared.user_analytics_copy"
-  },
-  "userAnalyticsUserAnalyticsCopyBodyRepeatedEventAttendanceGives": "Repeated event attendance gives Outmore better connection signal.",
-  "@userAnalyticsUserAnalyticsCopyBodyRepeatedEventAttendanceGives": {
-    "description": "Product copy used by lib/user_analytics/shared/user_analytics_copy.dart (body).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "user_analytics.shared.user_analytics_copy"
-  },
-  "userAnalyticsUserAnalyticsCopyTitleKeepBuildingSignal": "Keep building signal",
-  "@userAnalyticsUserAnalyticsCopyTitleKeepBuildingSignal": {
-    "description": "Product copy used by lib/user_analytics/shared/user_analytics_copy.dart (title).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "user_analytics.shared.user_analytics_copy"
-  },
-  "userAnalyticsUserAnalyticsCopyBodyInsightsGetSharperAfter": "Insights get sharper after more post-event profile views.",
-  "@userAnalyticsUserAnalyticsCopyBodyInsightsGetSharperAfter": {
-    "description": "Product copy used by lib/user_analytics/shared/user_analytics_copy.dart (body).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "user_analytics.shared.user_analytics_copy"
-  },
   "coreCatchPrivacyBadgeLabelPrivateToYou": "Private to you",
   "@coreCatchPrivacyBadgeLabelPrivateToYou": {
     "description": "Product copy supplied by packages/platform/lib/l10n/catch_ui_copy.dart (label).",
@@ -15107,41 +14820,6 @@
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "events.presentation.event_location_map_body_screen"
-  },
-  "userAnalyticsUserAnalyticsCopyVisiblecopyAvailable": "Available",
-  "@userAnalyticsUserAnalyticsCopyVisiblecopyAvailable": {
-    "description": "Fallback label for a ready Profile Insights data-coverage source whose id is not recognized by the app.",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "user_analytics.shared.user_analytics_copy"
-  },
-  "userAnalyticsUserAnalyticsCopyDataqualityParticipantSignals": "Participant signals",
-  "@userAnalyticsUserAnalyticsCopyDataqualityParticipantSignals": {
-    "description": "Stable Profile Insights label for participant-derived analytics coverage.",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "user_analytics.shared.user_analytics_copy"
-  },
-  "userAnalyticsUserAnalyticsCopyDataqualityProfileExposure": "Profile exposure",
-  "@userAnalyticsUserAnalyticsCopyDataqualityProfileExposure": {
-    "description": "Stable Profile Insights label for profile-view and photo-performance coverage.",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "user_analytics.shared.user_analytics_copy"
-  },
-  "userAnalyticsUserAnalyticsCopyDataqualityAppEngagement": "App engagement",
-  "@userAnalyticsUserAnalyticsCopyDataqualityAppEngagement": {
-    "description": "Stable Profile Insights label for app-activity analytics coverage.",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "user_analytics.shared.user_analytics_copy"
-  },
-  "userAnalyticsUserAnalyticsCopyDataqualityAnalyticsSource": "Analytics source",
-  "@userAnalyticsUserAnalyticsCopyDataqualityAnalyticsSource": {
-    "description": "Stable Profile Insights label for the aggregate analytics data source.",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "user_analytics.shared.user_analytics_copy"
   },
   "sharedSearchLabel": "Search",
   "@sharedSearchLabel": {"description": "Shared search field placeholder and accessibility label.", "x-audience": "shared", "x-owner": "product", "x-surface": "core.widgets.catch_search_field"},
@@ -22044,6 +21722,50 @@
   "@youFormsTitle": {"description": "You tab row to the forms the guest has filled in for organisers.", "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.profile_screen"},
   "youFormsSubtitle": "What you’ve shared with organisers",
   "@youFormsSubtitle": {"description": "You tab row subtitle for the forms row.", "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.profile_screen"},
+  "youActivityTitle": "Your activity",
+  "@youActivityTitle": {"description": "You tab row and screen title for the guest's own activity stats.", "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.you_activity"},
+  "youActivitySubtitle": "Events, profile views and chats",
+  "@youActivitySubtitle": {"description": "You tab row subtitle for Your activity.", "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.you_activity"},
+  "youActivityRange7": "Last 7 days",
+  "@youActivityRange7": {"description": "Your activity range chip.", "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.you_activity"},
+  "youActivityRange30": "Last 30 days",
+  "@youActivityRange30": {"description": "Your activity range chip.", "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.you_activity"},
+  "youActivityRange90": "Last 90 days",
+  "@youActivityRange90": {"description": "Your activity range chip.", "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.you_activity"},
+  "youActivityEvents": "Nights out",
+  "@youActivityEvents": {"description": "Your activity stat tile: events the guest went to in the range, called nights out as on Your plans.", "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.you_activity"},
+  "youActivityViews": "Profile views",
+  "@youActivityViews": {"description": "Your activity stat tile: times people opened the guest's profile after an event.", "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.you_activity"},
+  "youActivityViewsFrom": "{count, plural, =1{From 1 person} other{From {count} people}}",
+  "@youActivityViewsFrom": {"description": "Your activity note under profile views: how many different people viewed.", "placeholders": {"count": {"type": "int"}}, "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.you_activity"},
+  "youActivityViewsComing": "Still coming in",
+  "@youActivityViewsComing": {"description": "Your activity note under profile views while they are still being collected.", "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.you_activity"},
+  "youActivityChats": "Chats started",
+  "@youActivityChats": {"description": "Your activity stat tile: conversations the guest or someone else opened.", "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.you_activity"},
+  "youActivityByDay": "By day",
+  "@youActivityByDay": {"description": "Your activity section title over the events chart, split by day.", "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.you_activity"},
+  "youActivityByWeek": "By week",
+  "@youActivityByWeek": {"description": "Your activity section title over the events chart, split by week.", "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.you_activity"},
+  "youActivityByMonth": "By month",
+  "@youActivityByMonth": {"description": "Your activity section title over the events chart, split by month.", "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.you_activity"},
+  "youActivityChartLabel": "Nights out in each period",
+  "@youActivityChartLabel": {"description": "Spoken description of the Your activity events chart.", "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.you_activity"},
+  "youActivityEmptyTitle": "No nights out in this range",
+  "@youActivityEmptyTitle": {"description": "Your activity empty state title when the guest went to no events in the range.", "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.you_activity"},
+  "youActivityEmptyMessage": "Go to an event and your numbers show up here.",
+  "@youActivityEmptyMessage": {"description": "Your activity empty state message.", "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.you_activity"},
+  "youActivityTipFirstTitle": "Go to your first event",
+  "@youActivityTipFirstTitle": {"description": "Your activity tip title before any event.", "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.you_activity"},
+  "youActivityTipFirstBody": "Your numbers start after your first night out.",
+  "@youActivityTipFirstBody": {"description": "Your activity tip body before any event.", "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.you_activity"},
+  "youActivityTipKeepTitle": "Keep showing up",
+  "@youActivityTipKeepTitle": {"description": "Your activity tip title once the guest has been to events.", "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.you_activity"},
+  "youActivityTipKeepBody": "Regular nights out are how people get to know you.",
+  "@youActivityTipKeepBody": {"description": "Your activity tip body once the guest has been to events.", "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.you_activity"},
+  "youActivityTipStartingTitle": "Your stats are starting",
+  "@youActivityTipStartingTitle": {"description": "Your activity tip title while profile views are still zero.", "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.you_activity"},
+  "youActivityTipStartingBody": "Profile views show up after your next event.",
+  "@youActivityTipStartingBody": {"description": "Your activity tip body while profile views are still zero.", "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.you_activity"},
   "youMembershipsTitle": "Memberships",
   "@youMembershipsTitle": {"description": "You tab row to the guest's memberships.", "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.profile_screen"},
   "youMembershipsSubtitle": "Plans you’ve joined with organisers",

@@ -9,6 +9,7 @@ enum YouDestination {
   edit,
   plans,
   saved,
+  activity,
   forms,
   memberships,
   reviews,
