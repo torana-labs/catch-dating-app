@@ -6,22 +6,18 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
-/// The three People views; Forms is this tab.
-enum HostPeopleView { people, messages, forms }
-
-/// The Forms tab in board order: the People views, then Your forms.
+/// The People tab's Forms view: the organizer's forms, newest first, under
+/// the new-response and taking-answers counts.
 class HostFormsBody extends StatelessWidget {
   const HostFormsBody({
     super.key,
     required this.state,
-    required this.onView,
     required this.onOpenForm,
     required this.onCreate,
     required this.onLoadMore,
   });
 
   final HostFormsState state;
-  final ValueChanged<HostPeopleView> onView;
   final ValueChanged<HostFormSummary> onOpenForm;
   final VoidCallback onCreate;
   final VoidCallback onLoadMore;
@@ -29,27 +25,6 @@ class HostFormsBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final views = CatchPageTabBar<HostPeopleView>.segmented(
-      selected: HostPeopleView.forms,
-      label: l10n.hostFormsPeopleViews,
-      options: [
-        CatchOption(
-          value: HostPeopleView.people,
-          label: l10n.hostFormsViewPeople,
-        ),
-        CatchOption(
-          value: HostPeopleView.messages,
-          label: l10n.hostFormsViewMessages,
-        ),
-        CatchOption(
-          value: HostPeopleView.forms,
-          label: l10n.hostFormsViewForms,
-        ),
-      ],
-      onChanged: (view) {
-        if (view != HostPeopleView.forms) onView(view);
-      },
-    );
     final Widget forms;
     if (state.status == HostFormsStatus.loading) {
       final row = CatchIndexRow(
@@ -129,7 +104,6 @@ class HostFormsBody extends StatelessWidget {
       variant: CatchPageBodyVariant.fixed,
       gap: CatchPageBodyGap.tight,
       children: [
-        views,
         forms,
         if (state.canLoadMore || state.loadingMore)
           CatchButton(

@@ -605,7 +605,7 @@ the detail, acceptance criteria, and screen-by-screen state inventory.
 - [x] Broad app-wide loader audit from the 2026-06-23 source grep. Converted
   full-content/generic candidates to content-shaped skeletons in
   `apps/consumer/lib/profile/presentation/profile_photo_editor_screen.dart`,
-  `lib/safety/presentation/settings_screen.dart`,
+  `apps/consumer/lib/settings/settings_screen.dart`,
   `lib/user_analytics/presentation/user_analytics_panel.dart`,
   `apps/consumer/lib/payments/payment_confirmation_screen.dart`, and
   `apps/consumer/lib/launch_access/launch_access_application_screen.dart`.

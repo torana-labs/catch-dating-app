@@ -512,8 +512,8 @@
         {
           "id": "forms_screen",
           "file": "apps/host/lib/forms/forms_screen.dart",
-          "symbol": "HostFormsScreen",
-          "role": "The Forms tab inside People; one form, its questions, responses, one answer and offers live beside it under apps/host/lib/forms."
+          "symbol": "HostFormsDirectoryBody",
+          "role": "The Forms view of the People screen; one form, its questions, responses, one answer and offers live beside it under apps/host/lib/forms."
         },
         {
           "id": "forms_directory",
@@ -658,7 +658,13 @@
           "id": "inbox_screen",
           "file": "apps/host/lib/people/messages_screen.dart",
           "symbol": "HostMessagesScreen",
-          "role": "Actions: retry_inbox, select_scope, select_audience_segment, search_inquiries, open_conversation, open_sends."
+          "role": "The inbox route: a conversation full screen on a phone, otherwise the People screen on Messages."
+        },
+        {
+          "id": "messages_inbox_body",
+          "file": "apps/host/lib/people/messages_screen.dart",
+          "symbol": "HostMessagesInboxBody",
+          "role": "The People screen's Messages view. Actions: retry_inbox, select_scope, select_audience_segment, search_inquiries, open_conversation, open_sends."
         },
         {
           "id": "broadcast_composer",

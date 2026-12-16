@@ -242,6 +242,7 @@ export 'src/patterns/catch_sliver_error_state.dart';
 export 'src/patterns/catch_sliver_header.dart';
 export 'src/patterns/catch_state_viewport.dart';
 export 'src/patterns/catch_tab_viewport_scope.dart';
+export 'src/patterns/catch_view_screen.dart';
 export 'src/patterns/catch_viewport.dart';
 export 'src/patterns/catch_viewport_geometry.dart';
 export 'src/patterns/catch_viewport_scene_data.dart';

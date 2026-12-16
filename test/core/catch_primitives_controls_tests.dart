@@ -696,7 +696,7 @@ void _registerCatchPrimitivesControlsTests() {
           stepLabelBuilder: stepLabel,
           compactStepLabelBuilder: compactStepLabel,
           title: 'Basics',
-          subtitle: 'South Bombay Runners',
+          subtitle: 'Harbour Line Runners',
           kicker: 'Create event',
           step: 2,
           total: 5,
@@ -705,73 +705,38 @@ void _registerCatchPrimitivesControlsTests() {
       ),
     );
 
-    final progress = tester.widget<FractionallySizedBox>(
-      find.descendant(
-        of: find.byType(CatchStepHeader),
-        matching: find.byType(FractionallySizedBox),
-      ),
-    );
-
-    const contextLabel = 'Create event · South Bombay Runners';
+    const contextLabel = 'Create event · Harbour Line Runners';
     expect(find.text('CREATE EVENT'), findsNothing);
     expect(find.text('Basics'), findsOneWidget);
     expect(find.text(contextLabel), findsOneWidget);
     expect(find.text('Step 2 of 5'), findsOneWidget);
-    expect(find.byIcon(CatchIcons.arrowBackIosNewRounded), findsOneWidget);
-    expect(
-      tester
-          .getSize(
-            find.descendant(
-              of: find.byType(CatchStepHeader),
-              matching: find.byWidgetPredicate(
-                (widget) =>
-                    widget is SizedBox &&
-                    widget.height == CatchLayout.stepHeaderProgressHeight,
-              ),
-            ),
-          )
-          .height,
-      CatchLayout.stepHeaderProgressHeight,
-    );
-    expect(progress.widthFactor, 0.4);
+    expect(find.byIcon(CatchIcons.back), findsOneWidget);
 
-    final topBarSize = tester.getSize(
+    // The step top bar carries the counter, the meter and the title.
+    final bar = tester.widget<CatchTopBar>(
       find.descendant(
         of: find.byType(CatchStepHeader),
-        matching: find.byType(CatchLegacyTopBar),
+        matching: find.byType(CatchTopBar),
       ),
     );
-    expect(topBarSize.height, greaterThanOrEqualTo(CatchLayout.topBarHeight));
+    expect(bar.variant, CatchTopBarVariant.step);
+    expect(bar.step?.index, 2);
+    expect(bar.step?.total, 5);
+    expect(bar.step?.label, 'Step 2 of 5');
 
+    // Counter above the title, the context line under the bar.
+    final counterRect = tester.getRect(find.text('Step 2 of 5'));
     final titleRect = tester.getRect(find.text('Basics'));
     final subtitleRect = tester.getRect(find.text(contextLabel));
-    expect(subtitleRect.top, greaterThanOrEqualTo(titleRect.bottom));
+    final barRect = tester.getRect(find.byType(CatchTopBar));
+    expect(counterRect.bottom, lessThanOrEqualTo(titleRect.top));
+    expect(subtitleRect.top, greaterThanOrEqualTo(barRect.bottom));
     final titleStyle = tester.widget<Text>(find.text('Basics')).style!;
     final subtitleStyle = tester.widget<Text>(find.text(contextLabel)).style!;
-    expect(subtitleStyle.fontFamily, titleStyle.fontFamily);
     expect(titleStyle.fontSize, greaterThan(subtitleStyle.fontSize!));
-    final progressRect = tester.getRect(
-      find.descendant(
-        of: find.byType(CatchStepHeader),
-        matching: find.byWidgetPredicate(
-          (widget) =>
-              widget is SizedBox &&
-              widget.height == CatchLayout.stepHeaderProgressHeight,
-        ),
-      ),
-    );
-    expect(
-      progressRect.top - subtitleRect.bottom,
-      lessThanOrEqualTo(CatchSpacing.s4),
-    );
-
-    final barRect = tester.getRect(find.byType(CatchLegacyTopBar));
-    final counterRect = tester.getRect(find.text('Step 2 of 5'));
-    expect(counterRect.center.dy, closeTo(barRect.center.dy, 0.001));
-    expect(progressRect.top, closeTo(barRect.bottom, 0.001));
     expect(tester.takeException(), isNull);
 
-    await tester.tap(find.byIcon(CatchIcons.arrowBackIosNewRounded));
+    await tester.tap(find.byIcon(CatchIcons.back));
     await tester.pump();
 
     expect(backTaps, 1);
@@ -794,16 +759,9 @@ void _registerCatchPrimitivesControlsTests() {
 
     expect(find.text('Schedule'), findsOneWidget);
     expect(find.text('Step 1 of 3'), findsOneWidget);
-    final titleRect = tester.getRect(find.text('Schedule'));
-    final counterRect = tester.getRect(find.text('Step 1 of 3'));
-    final topBarSize = tester.getSize(
-      find.descendant(
-        of: find.byType(CatchStepHeader),
-        matching: find.byType(CatchLegacyTopBar),
-      ),
-    );
-    expect(topBarSize.height, CatchLayout.topBarHeight);
-    expect(counterRect.center.dy, closeTo(titleRect.center.dy, 0.001));
+    final bar = tester.widget<CatchTopBar>(find.byType(CatchTopBar));
+    expect(bar.step?.index, 1);
+    expect(bar.step?.total, 3);
     expect(tester.takeException(), isNull);
   });
 
@@ -830,17 +788,15 @@ void _registerCatchPrimitivesControlsTests() {
           ),
         );
 
-        final barRect = tester.getRect(find.byType(CatchLegacyTopBar));
+        final headerRect = tester.getRect(find.byType(CatchStepHeader));
         final titleRect = tester.getRect(find.text("What's your number?"));
         final subtitleRect = tester.getRect(find.text(subtitle));
-        heights.add(barRect.height);
-        expect(titleRect.top, greaterThanOrEqualTo(barRect.top));
+        heights.add(headerRect.height);
+        expect(titleRect.top, greaterThanOrEqualTo(headerRect.top));
         expect(subtitleRect.top, greaterThanOrEqualTo(titleRect.bottom));
-        expect(subtitleRect.bottom, lessThanOrEqualTo(barRect.bottom));
-        expect(
-          tester.widget<Text>(find.text(subtitle)).maxLines,
-          scale == 1 ? 1 : 2,
-        );
+        expect(subtitleRect.bottom, lessThanOrEqualTo(headerRect.bottom));
+        // The context line wraps rather than truncating.
+        expect(tester.widget<Text>(find.text(subtitle)).maxLines, isNull);
         expect(tester.takeException(), isNull);
       }
       expect(heights.last, greaterThan(heights.first));

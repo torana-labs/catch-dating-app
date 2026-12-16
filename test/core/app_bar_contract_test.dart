@@ -81,7 +81,7 @@ void main() {
       expect(opened, isTrue);
       expect(
         tester.getRect(find.byType(CatchStepHeader)).bottom,
-        greaterThan(tester.getRect(find.byType(CatchLegacyTopBar)).bottom),
+        greaterThanOrEqualTo(tester.getRect(find.byType(CatchTopBar)).bottom),
       );
       semantics.dispose();
       debugDefaultTargetPlatformOverride = null;

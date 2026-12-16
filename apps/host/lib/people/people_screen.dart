@@ -1,9 +1,13 @@
 import 'dart:async';
 
 import 'package:catch_dating_app/contexts/audience/domain/crm/host_audience_contact.dart';
+import 'package:catch_host_app/forms/forms_screen.dart';
+import 'package:catch_host_app/people/conversation/conversation_people.dart';
 import 'package:catch_host_app/people/duplicates/duplicates_controller.dart';
 import 'package:catch_host_app/people/duplicates/duplicates_screen.dart';
+import 'package:catch_host_app/people/host_audience_view.dart';
 import 'package:catch_host_app/people/host_customers_controller.dart';
+import 'package:catch_host_app/people/messages_screen.dart';
 import 'package:catch_host_app/people/people_body.dart';
 import 'package:catch_host_app/people/people_controller.dart';
 import 'package:catch_host_app/people/people_desktop_body.dart';
@@ -11,7 +15,6 @@ import 'package:catch_host_app/people/people_state.dart';
 import 'package:catch_host_app/people/person_controller.dart';
 import 'package:catch_host_app/people/person_screen.dart';
 import 'package:catch_host_app/people/widgets/people_scope_body.dart';
-import 'package:catch_host_app/people/widgets/people_tab_bar.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/device/external_share.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
@@ -23,25 +26,51 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-/// The People tab's People view: everyone who has come to or followed the
-/// organizer, filtered by the projection's segments and saved groups.
+/// The People tab: one screen with three views, People, Messages and Forms.
 ///
-/// On a phone it is the list and a person opens on their own page; on an
-/// expanded window the list sits beside the person it selects. It resolves
-/// the organizer, keeps the filter, search and selection, watches
-/// [hostPeopleControllerProvider] and turns the body's callbacks into
-/// navigation and the existing contact commands.
+/// It resolves the organizer once for every view and draws one header and
+/// one switcher ([CatchViewScreen]). The view lives in the route as `view`
+/// on the audience route, so switching never navigates to another page;
+/// views already shown keep their filters, search and scroll. Each view
+/// reads only its own data, and only once it is shown.
+///
+/// People: everyone who has come to or followed the organizer, filtered by
+/// the projection's segments and saved groups; on an expanded window the
+/// list sits beside the person it selects. This screen keeps its filter,
+/// search, selection and export, so the header's actions can use them.
 class HostPeopleScreen extends ConsumerStatefulWidget {
   const HostPeopleScreen({
     super.key,
     this.initialOrganizerId,
+    this.view = HostAudienceView.people,
     this.initialContactId,
+    this.threadId,
+    this.threadScope,
+    this.messagesScope,
+    this.messagesSegment = HostInboxAudienceSegment.booked,
+    this.now,
   });
 
   final String? initialOrganizerId;
 
+  /// The view the route names; views the switcher does not show open
+  /// People.
+  final HostAudienceView view;
+
   /// A person to select in the list pane on an expanded window.
   final String? initialContactId;
+
+  /// Messages: the conversation open beside the list on a wider window,
+  /// and the scope it is read in.
+  final String? threadId;
+  final HostInboxScope? threadScope;
+
+  /// Messages: the scope and segment the list opens on.
+  final HostInboxScope? messagesScope;
+  final HostInboxAudienceSegment messagesSegment;
+
+  /// A fixed clock for previews and tests; null follows the app clock.
+  final DateTime? now;
 
   @override
   ConsumerState<HostPeopleScreen> createState() => _HostPeopleScreenState();
@@ -53,28 +82,10 @@ class _HostPeopleScreenState extends ConsumerState<HostPeopleScreen> {
 
   /// An export is being prepared or shared.
   bool _exporting = false;
-  String? _selectedContactId;
-
-  @override
-  void initState() {
-    super.initState();
-    _selectedContactId = widget.initialContactId;
-  }
+  late String? _selectedContactId = widget.initialContactId;
 
   @override
   Widget build(BuildContext context) {
-    listenToCatchMutationErrors(
-      context,
-      ref,
-      mutations: [HostPeopleCommands.messageMutation],
-      errorContext: AppErrorContext.chat,
-    );
-    listenToCatchMutationErrors(
-      context,
-      ref,
-      mutations: [HostDuplicateCommands.undoMutation],
-      errorContext: AppErrorContext.organizer,
-    );
     return CatchRoot(
       // The size class is read below the root that measures the window.
       child: Builder(
@@ -86,174 +97,135 @@ class _HostPeopleScreenState extends ConsumerState<HostPeopleScreen> {
             hostPeopleOrganizerProvider(widget.initialOrganizerId),
           );
           final organizer = scope.organizer;
-
-          final CatchTopBar? topBar = expanded
+          final uid = scope.uid;
+          final topBar = CatchTopBar(
+            variant: CatchTopBarVariant.tabHome,
+            kicker: organizer?.name,
+            title: l10n.hostPeopleTitle,
+          );
+          // Until the organizer is known each view shows where it stands
+          // (loading, an error, no organizer), under the same header and
+          // switcher, so nothing moves when the lists arrive.
+          final ready = organizer != null && uid != null;
+          final pending = ready
               ? null
-              : CatchTopBar(
-                  variant: CatchTopBarVariant.tabHome,
-                  kicker: organizer?.name,
-                  title: l10n.hostPeopleTitle,
-                  actions: [
+              : HostPeopleScopeBody(
+                  organizer: scope,
+                  onRetry: () => retryHostPeopleOrganizer(ref, scope.uid),
+                  onSignIn: () => context.go(Routes.authScreen.path),
+                );
+          final organizerId = organizer?.id;
+          return CatchViewScreen<HostAudienceView>(
+            key: const ValueKey<String>('host-people-screen'),
+            topBar: topBar,
+            label: l10n.hostPeopleViewsLabel,
+            selected: widget.view.switchedView,
+            onSelected: (view) => openHostPeopleView(
+              context,
+              view,
+              organizerId ?? widget.initialOrganizerId,
+            ),
+            views: [
+              CatchScreenView(
+                value: HostAudienceView.people,
+                label: l10n.hostPeopleViewPeople,
+                bodyScrolls: !expanded || !ready,
+                actions: [
+                  if (organizerId != null) ...[
                     CatchIconAction.icon(
                       key: const ValueKey<String>('host-people-export'),
                       icon: CatchIcons.download,
                       tooltip: l10n.hostsHostAudienceExport,
-                      onPressed: organizer == null || _exporting
+                      onPressed: _exporting
                           ? null
-                          : () => unawaited(_export(organizer.id)),
+                          : () => unawaited(
+                              _export(
+                                organizerId,
+                                search: expanded ? _search : '',
+                              ),
+                            ),
                     ),
                     CatchButton(
+                      key: const ValueKey<String>('host-people-add'),
                       label: l10n.hostPeopleAdd,
                       leading: CatchIcon(
                         CatchIcons.add,
                         size: CatchIconSize.md,
                       ),
-                      onPressed: organizer == null
-                          ? null
-                          : () => unawaited(_add(organizer.id)),
+                      onPressed: () => unawaited(_add(organizerId)),
                     ),
                   ],
-                );
-
-          final Widget body;
-          if (organizer == null) {
-            body = HostPeopleScopeBody(
-              organizer: scope,
-              onRetry: () => retryHostPeopleOrganizer(ref, scope.uid),
-              onSignIn: () => context.go(Routes.authScreen.path),
-            );
-          } else {
-            final request = HostPeopleRequest(
-              organizerId: organizer.id,
-              filter: _filter,
-              search: expanded ? _search : '',
-            );
-            final state = ref.watch(hostPeopleControllerProvider(request));
-            void loadMore() => unawaited(
-              ref
-                  .read(hostPeopleDirectoryProvider(request).notifier)
-                  .loadMore(),
-            );
-            void openView(HostPeopleView view) =>
-                openHostPeopleView(context, view, organizer.id);
-            final duplicates = ref.watch(
-              hostPeopleDuplicateSummaryProvider(organizer.id),
-            );
-            void openDuplicates() => context.pushNamed(
-              Routes.hostPeopleDuplicatesScreen.name,
-              queryParameters: {'organizerId': organizer.id},
-            );
-            if (expanded) {
-              final selectedId =
-                  _selectedContactId ?? state.people.firstOrNull?.contactId;
-              final messaging = ref
-                  .watch(HostPeopleCommands.messageMutation)
-                  .isPending;
-              body = HostPeopleDesktopBody(
-                state: state,
-                selectedContactId: selectedId,
-                person: selectedId == null
-                    ? null
-                    : ref.watch(
-                        hostPersonControllerProvider(organizer.id, selectedId),
+                ],
+                body:
+                    pending ??
+                    HostPeopleListBody(
+                      organizerId: organizerId!,
+                      expanded: expanded,
+                      filter: _filter,
+                      search: _search,
+                      selectedContactId: _selectedContactId,
+                      onFilter: (filter) => setState(() => _filter = filter),
+                      onSearch: (value) => setState(() {
+                        _search = value;
+                        _selectedContactId = null;
+                      }),
+                      onSelectPerson: (contact) => setState(
+                        () => _selectedContactId = contact.contactId,
                       ),
-                messaging: messaging,
-                undoing: ref
-                    .watch(HostDuplicateCommands.undoMutation)
-                    .isPending,
-                duplicates: duplicates,
-                onOpenDuplicates: openDuplicates,
-                onExport: _exporting
-                    ? null
-                    : () => unawaited(_export(organizer.id, search: _search)),
-                onView: openView,
-                onSearch: (value) => setState(() {
-                  _search = value;
-                  _selectedContactId = null;
-                }),
-                onSelectPerson: (contact) =>
-                    setState(() => _selectedContactId = contact.contactId),
-                onCompose: () => context.pushNamed(
-                  Routes.hostNewMessageScreen.name,
-                  queryParameters: {'organizerId': organizer.id},
-                ),
-                onMessagePerson: () {
-                  if (selectedId == null) return;
-                  unawaited(
-                    messageHostPerson(
-                      context,
-                      ref,
-                      organizerId: organizer.id,
-                      contactId: selectedId,
                     ),
-                  );
-                },
-                onAddTag: () {
-                  final person = selectedId == null
-                      ? null
-                      : ref
-                            .read(
-                              hostPersonControllerProvider(
-                                organizer.id,
-                                selectedId,
-                              ),
-                            )
-                            .detail;
-                  if (person == null) return;
-                  unawaited(addHostPersonTag(context, ref, person));
-                },
-                onLoadMore: loadMore,
-                onRetry: () => retryHostPeopleReads(ref, request),
-                onRetryPerson: () {
-                  if (selectedId == null) return;
-                  refreshHostPerson(ref, organizer.id, selectedId);
-                },
-                onUndoMerge: (merge) => unawaited(
-                  confirmUndoHostMerge(
-                    context,
-                    ref,
-                    organizerId: organizer.id,
-                    merge: merge,
-                  ),
-                ),
-              );
-            } else {
-              body = HostPeopleBody(
-                state: state,
-                duplicates: duplicates,
-                onOpenDuplicates: openDuplicates,
-                onView: openView,
-                onFilter: (filter) => setState(() => _filter = filter),
-                onOpenGroup: (group) => context.pushNamed(
-                  Routes.hostSavedAudienceDetailScreen.name,
-                  pathParameters: {'audienceId': group.audienceId},
-                  queryParameters: {'organizerId': organizer.id},
-                ),
-                onOpenPerson: (contact) => _openPerson(organizer.id, contact),
-                onLoadMore: loadMore,
-                onRetry: () => retryHostPeopleReads(ref, request),
-              );
-            }
-          }
-
-          return CatchScreen(
-            key: const ValueKey<String>('host-people-screen'),
-            topBar: topBar,
-            bodyScrolls: !expanded,
-            body: body,
+              ),
+              CatchScreenView(
+                value: HostAudienceView.messages,
+                label: l10n.hostPeopleViewMessages,
+                bodyScrolls: !ready || !HostMessagesInboxBody.splitOf(context),
+                actions: [
+                  if (organizerId != null)
+                    CatchButton(
+                      key: const ValueKey<String>('host-messages-compose'),
+                      label: l10n.hostPeopleMessage,
+                      leading: CatchIcon(
+                        CatchIcons.add,
+                        size: CatchIconSize.md,
+                      ),
+                      onPressed: () => openHostCompose(context, organizerId),
+                    ),
+                ],
+                body:
+                    pending ??
+                    HostMessagesInboxBody(
+                      organizerId: organizerId!,
+                      threadId: widget.threadId,
+                      threadScope: widget.threadScope,
+                      initialScope: widget.messagesScope,
+                      initialSegment: widget.messagesSegment,
+                      now: widget.now,
+                    ),
+              ),
+              CatchScreenView(
+                value: HostAudienceView.forms,
+                label: l10n.hostPeopleViewForms,
+                actions: [
+                  if (organizerId != null)
+                    CatchButton(
+                      key: const ValueKey<String>('host-forms-create'),
+                      label: l10n.hostFormsNewFormShort,
+                      leading: CatchIcon(
+                        CatchIcons.add,
+                        size: CatchIconSize.md,
+                      ),
+                      onPressed: () => openHostNewForm(context, organizerId),
+                    ),
+                ],
+                body:
+                    pending ??
+                    HostFormsDirectoryBody(uid: uid!, organizer: organizer!),
+              ),
+            ],
           );
         },
       ),
     );
   }
-
-  void _openPerson(String organizerId, HostAudienceContact contact) =>
-      context.pushNamed(
-        Routes.hostCustomerDetailScreen.name,
-        pathParameters: {'contactId': contact.contactId},
-        queryParameters: {'organizerId': organizerId},
-        extra: contact.displayName,
-      );
 
   /// Exports the people this list shows (the chosen filter and, on wide
   /// windows, the search) as a CSV through the existing contact export, and
@@ -310,23 +282,148 @@ class _HostPeopleScreenState extends ConsumerState<HostPeopleScreen> {
   }
 }
 
-/// Moves between the People tab's views: People and Forms on the audience
-/// route, Messages on the inbox route.
+/// The People view's list: on a phone the filters and the people, each
+/// opening on their own page; on an expanded window the list beside the
+/// person it selects. It watches only People's reads, so they start when
+/// the view is first shown.
+class HostPeopleListBody extends ConsumerWidget {
+  const HostPeopleListBody({
+    super.key,
+    required this.organizerId,
+    required this.expanded,
+    required this.filter,
+    required this.search,
+    required this.selectedContactId,
+    required this.onFilter,
+    required this.onSearch,
+    required this.onSelectPerson,
+  });
+
+  final String organizerId;
+  final bool expanded;
+  final HostPeopleFilter filter;
+  final String search;
+  final String? selectedContactId;
+  final ValueChanged<HostPeopleFilter> onFilter;
+  final ValueChanged<String> onSearch;
+  final ValueChanged<HostAudienceContact> onSelectPerson;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    listenToCatchMutationErrors(
+      context,
+      ref,
+      mutations: [HostPeopleCommands.messageMutation],
+      errorContext: AppErrorContext.chat,
+    );
+    listenToCatchMutationErrors(
+      context,
+      ref,
+      mutations: [HostDuplicateCommands.undoMutation],
+      errorContext: AppErrorContext.organizer,
+    );
+    final request = HostPeopleRequest(
+      organizerId: organizerId,
+      filter: filter,
+      search: expanded ? search : '',
+    );
+    final state = ref.watch(hostPeopleControllerProvider(request));
+    void loadMore() => unawaited(
+      ref.read(hostPeopleDirectoryProvider(request).notifier).loadMore(),
+    );
+    final duplicates = ref.watch(
+      hostPeopleDuplicateSummaryProvider(organizerId),
+    );
+    void openDuplicates() => context.pushNamed(
+      Routes.hostPeopleDuplicatesScreen.name,
+      queryParameters: {'organizerId': organizerId},
+    );
+    if (!expanded) {
+      return HostPeopleBody(
+        state: state,
+        duplicates: duplicates,
+        onOpenDuplicates: openDuplicates,
+        onFilter: onFilter,
+        onOpenGroup: (group) => context.pushNamed(
+          Routes.hostSavedAudienceDetailScreen.name,
+          pathParameters: {'audienceId': group.audienceId},
+          queryParameters: {'organizerId': organizerId},
+        ),
+        onOpenPerson: (contact) => context.pushNamed(
+          Routes.hostCustomerDetailScreen.name,
+          pathParameters: {'contactId': contact.contactId},
+          queryParameters: {'organizerId': organizerId},
+          extra: contact.displayName,
+        ),
+        onLoadMore: loadMore,
+        onRetry: () => retryHostPeopleReads(ref, request),
+      );
+    }
+    final selectedId = selectedContactId ?? state.people.firstOrNull?.contactId;
+    return HostPeopleDesktopBody(
+      state: state,
+      selectedContactId: selectedId,
+      person: selectedId == null
+          ? null
+          : ref.watch(hostPersonControllerProvider(organizerId, selectedId)),
+      messaging: ref.watch(HostPeopleCommands.messageMutation).isPending,
+      undoing: ref.watch(HostDuplicateCommands.undoMutation).isPending,
+      duplicates: duplicates,
+      onOpenDuplicates: openDuplicates,
+      onSearch: onSearch,
+      onSelectPerson: onSelectPerson,
+      onMessagePerson: () {
+        if (selectedId == null) return;
+        unawaited(
+          messageHostPerson(
+            context,
+            ref,
+            organizerId: organizerId,
+            contactId: selectedId,
+          ),
+        );
+      },
+      onAddTag: () {
+        final person = selectedId == null
+            ? null
+            : ref
+                  .read(hostPersonControllerProvider(organizerId, selectedId))
+                  .detail;
+        if (person == null) return;
+        unawaited(addHostPersonTag(context, ref, person));
+      },
+      onLoadMore: loadMore,
+      onRetry: () => retryHostPeopleReads(ref, request),
+      onRetryPerson: () {
+        if (selectedId == null) return;
+        refreshHostPerson(ref, organizerId, selectedId);
+      },
+      onUndoMerge: (merge) => unawaited(
+        confirmUndoHostMerge(
+          context,
+          ref,
+          organizerId: organizerId,
+          merge: merge,
+        ),
+      ),
+    );
+  }
+}
+
+/// Switches the People tab's view: a new `view` on the same audience route,
+/// so the page, its header and its other views stay.
 void openHostPeopleView(
   BuildContext context,
-  HostPeopleView view,
-  String organizerId,
-) => switch (view) {
-  HostPeopleView.people => context.goNamed(
-    Routes.hostAudienceScreen.name,
-    queryParameters: {'organizerId': organizerId, 'view': 'people'},
-  ),
-  HostPeopleView.messages => context.goNamed(
-    Routes.hostInboxScreen.name,
-    queryParameters: {'organizerId': organizerId},
-  ),
-  HostPeopleView.forms => context.goNamed(
-    Routes.hostAudienceScreen.name,
-    queryParameters: {'organizerId': organizerId, 'view': 'forms'},
-  ),
-};
+  HostAudienceView view,
+  String? organizerId,
+) => context.goNamed(
+  Routes.hostAudienceScreen.name,
+  queryParameters: {'organizerId': ?organizerId, 'view': view.name},
+);
+
+/// Writes a new message to people the organizer picks.
+void openHostCompose(BuildContext context, String organizerId) =>
+    context.pushNamed(
+      Routes.hostNewMessageScreen.name,
+      queryParameters: {'organizerId': organizerId},
+    );

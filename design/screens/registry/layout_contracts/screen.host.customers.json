@@ -4,10 +4,10 @@
       "routes": [
         "hostAudienceScreen"
       ],
-      "file": "apps/host/lib/forms/forms_screen.dart",
-      "symbol": "_HostFormsScreenState",
+      "file": "apps/host/lib/people/people_screen.dart",
+      "symbol": "_HostPeopleScreenState",
       "family": "root",
-      "expression": "CatchScreen",
+      "expression": "CatchViewScreen",
       "bodyGeometry": "standard",
       "topEdge": "safe-area"
     },
@@ -177,5 +177,5 @@
       "topEdge": "safe-area"
     }
   ],
-  "reason": "Audience owns one primary-rail root and a complete set of canonical pushed editor, form, and customer routes."
+  "reason": "Audience owns one root, the People screen with its People, Messages and Forms views, a complete set of canonical pushed editor, form, and customer routes."
 }

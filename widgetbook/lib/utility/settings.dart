@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:catch_consumer_app/settings/settings_account_state.dart';
+import 'package:catch_consumer_app/settings/settings_screen.dart';
 import 'package:catch_dating_app/contexts/account/data/auth_repository.dart';
 import 'package:catch_dating_app/contexts/payments/data/host_membership_repository.dart';
 import 'package:catch_dating_app/contexts/profiles/data/public_profiles_lookup.dart';
@@ -9,8 +11,6 @@ import 'package:catch_dating_app/contexts/profiles/domain/user_profile.dart';
 import 'package:catch_dating_app/contexts/safety/data/safety_repository.dart';
 import 'package:catch_dating_app/pages/account/auth_session_controller.dart';
 import 'package:catch_dating_app/pages/account/settings_controller.dart';
-import 'package:catch_dating_app/safety/presentation/settings_account_state.dart';
-import 'package:catch_dating_app/safety/presentation/settings_screen.dart';
 import 'package:catch_platform/device/external_links.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_test_support/design_fixtures/utility_surface_fixtures.dart';

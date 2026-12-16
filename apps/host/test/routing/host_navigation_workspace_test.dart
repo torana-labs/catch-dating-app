@@ -206,14 +206,10 @@ void main() {
     }
   });
 
-  // Requests holds its own queue panes in CatchPaneLayout, and People (with
-  // its saved groups) its own list and detail.
-  for (final view in HostAudienceView.values.where(
-    (view) =>
-        view != HostAudienceView.requests &&
-        view != HostAudienceView.people &&
-        view != HostAudienceView.audiences,
-  )) {
+  // People, Messages and Forms are one screen with its own panes, and
+  // Requests holds its own queue panes in CatchPaneLayout; a form's
+  // responses keep the directory's detail slot.
+  for (final view in [HostAudienceView.responses]) {
     testWidgets(
       'Audience ${view.name} keeps its detail slot before data loads',
       (tester) async {
@@ -230,7 +226,7 @@ void main() {
                 root: Routes.hostAudienceScreen,
                 uri: Uri(
                   path: Routes.hostAudienceScreen.path,
-                  queryParameters: {'view': view.name},
+                  queryParameters: {'view': view.name, 'organizerId': 'org-1'},
                 ),
               ),
             ),

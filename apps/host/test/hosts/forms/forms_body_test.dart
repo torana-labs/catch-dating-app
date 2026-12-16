@@ -34,7 +34,6 @@ void main() {
       tester,
     ) async {
       final opened = <HostFormSummary>[];
-      final views = <HostPeopleView>[];
       await pumpFormsBody(
         tester,
         HostFormsBody(
@@ -42,7 +41,6 @@ void main() {
             status: HostFormsStatus.content,
             forms: formsList,
           ),
-          onView: views.add,
           onOpenForm: opened.add,
           onCreate: () {},
           onLoadMore: () {},
@@ -62,10 +60,6 @@ void main() {
 
       await tester.tap(find.text('Private quiz enquiries'));
       expect(opened.single.formId, 'quiz-enquiries');
-
-      await tester.tap(find.text('People'));
-      await tester.pump();
-      expect(views, [HostPeopleView.people]);
     });
 
     testWidgets('answers waiting show as N new and add up in the stats', (
@@ -84,7 +78,6 @@ void main() {
               'summer-league': 0,
             },
           ),
-          onView: (_) {},
           onOpenForm: (_) {},
           onCreate: () {},
           onLoadMore: () {},
@@ -133,7 +126,6 @@ void main() {
             forms: formsList,
             newResponseCounts: const {'join-the-run': 12},
           ),
-          onView: (_) {},
           onOpenForm: (_) {},
           onCreate: () {},
           onLoadMore: () {},
@@ -154,7 +146,6 @@ void main() {
         tester,
         HostFormsBody(
           state: const HostFormsState(status: HostFormsStatus.content),
-          onView: (_) {},
           onOpenForm: (_) {},
           onCreate: () => created++,
           onLoadMore: () {},
@@ -179,7 +170,6 @@ void main() {
             canLoadMore: true,
             loadMoreError: StateError('offline'),
           ),
-          onView: (_) {},
           onOpenForm: (_) {},
           onCreate: () {},
           onLoadMore: () => more++,
@@ -197,7 +187,6 @@ void main() {
         tester,
         HostFormsBody(
           state: const HostFormsState.loading(),
-          onView: (_) {},
           onOpenForm: (_) {},
           onCreate: () {},
           onLoadMore: () {},
@@ -331,7 +320,6 @@ void main() {
           status: HostFormsStatus.content,
           forms: [formSummary(status: HostFormLifecycleStatus.draft)],
         ),
-        onView: (_) {},
         onOpenForm: (_) => taps++,
         onCreate: () {},
         onLoadMore: () {},

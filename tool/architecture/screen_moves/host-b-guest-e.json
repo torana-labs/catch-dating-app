@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "group": "host-b-guest-e",
+  "sequence": 1797421226892,
+  "entries": [
+    {
+      "path": "lib/host_memberships/presentation/",
+      "moveTo": "apps/consumer/lib/memberships/"
+    },
+    {
+      "path": "lib/safety/presentation/",
+      "moveTo": "apps/consumer/lib/settings/"
+    }
+  ],
+  "moves": {
+    "integration_test/app_shell_chat_settings_review_flows_test.dart": "apps/consumer/integration_test/settings/app_shell_chat_settings_review_flows_test.dart",
+    "lib/host_memberships/presentation/host_membership_badge.dart": "apps/consumer/lib/memberships/host_membership_badge.dart",
+    "lib/host_memberships/presentation/host_membership_profile_section.dart": "apps/consumer/lib/memberships/host_membership_profile_section.dart",
+    "lib/host_memberships/presentation/host_membership_section.dart": "apps/consumer/lib/memberships/host_membership_section.dart",
+    "lib/host_memberships/presentation/my_memberships_controller.dart": "apps/consumer/lib/memberships/my_memberships_controller.dart",
+    "lib/host_memberships/presentation/my_memberships_controller.g.dart": "apps/consumer/lib/memberships/my_memberships_controller.g.dart",
+    "lib/host_memberships/presentation/my_memberships_screen.dart": "apps/consumer/lib/memberships/my_memberships_screen.dart",
+    "lib/host_memberships/presentation/my_memberships_state.dart": "apps/consumer/lib/memberships/my_memberships_state.dart",
+    "lib/host_memberships/presentation/my_memberships_view_model.dart": "apps/consumer/lib/memberships/my_memberships_view_model.dart",
+    "lib/host_memberships/presentation/my_memberships_view_model.g.dart": "apps/consumer/lib/memberships/my_memberships_view_model.g.dart",
+    "lib/safety/presentation/blocked_account_tile.dart": "apps/consumer/lib/settings/blocked_account_tile.dart",
+    "lib/safety/presentation/host_analytics_consent_dialog.dart": "apps/consumer/lib/settings/host_analytics_consent_dialog.dart",
+    "lib/safety/presentation/messaging_permissions_controller.dart": "apps/consumer/lib/settings/messaging_permissions_controller.dart",
+    "lib/safety/presentation/messaging_permissions_controller.g.dart": "apps/consumer/lib/settings/messaging_permissions_controller.g.dart",
+    "lib/safety/presentation/messaging_permissions_screen.dart": "apps/consumer/lib/settings/messaging_permissions_screen.dart",
+    "lib/safety/presentation/settings_account_state.dart": "apps/consumer/lib/settings/settings_account_state.dart",
+    "lib/safety/presentation/settings_account_view_model.dart": "apps/consumer/lib/settings/settings_account_view_model.dart",
+    "lib/safety/presentation/settings_keys.dart": "apps/consumer/lib/settings/settings_keys.dart",
+    "lib/safety/presentation/settings_preference_section.dart": "apps/consumer/lib/settings/settings_preference_section.dart",
+    "lib/safety/presentation/settings_screen.dart": "apps/consumer/lib/settings/settings_screen.dart",
+    "test/host_memberships/host_membership_domain_test.dart": "apps/consumer/test/memberships/host_membership_domain_test.dart",
+    "test/host_memberships/host_membership_widgets_test.dart": "apps/consumer/test/memberships/host_membership_widgets_test.dart",
+    "test/safety/messaging_permissions_controller_test.dart": "apps/consumer/test/settings/messaging_permissions_controller_test.dart",
+    "test/safety/messaging_permissions_widget_test.dart": "apps/consumer/test/settings/messaging_permissions_widget_test.dart",
+    "test/safety/settings_account_state_test.dart": "apps/consumer/test/settings/settings_account_state_test.dart",
+    "test/safety/settings_legal_links_test.dart": "apps/consumer/test/settings/settings_legal_links_test.dart",
+    "test/safety/settings_screen_test.dart": "apps/consumer/test/settings/settings_screen_test.dart"
+  },
+  "folders": {
+    "lib/host_memberships/presentation/": "apps/consumer/lib/memberships/",
+    "lib/safety/presentation/": "apps/consumer/lib/settings/"
+  }
+}

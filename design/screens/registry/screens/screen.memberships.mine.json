@@ -34,18 +34,18 @@
     }
   ],
   "source": {
-    "file": "lib/host_memberships/presentation/my_memberships_screen.dart",
+    "file": "apps/consumer/lib/memberships/my_memberships_screen.dart",
     "symbol": "MyMembershipsScreen"
   },
   "stateController": {
     "primary": "MyMembershipsScreen + uidProvider + myMembershipsViewModelProvider + MyMembershipsController",
     "files": [
       {
-        "file": "lib/host_memberships/presentation/my_memberships_screen.dart",
+        "file": "apps/consumer/lib/memberships/my_memberships_screen.dart",
         "symbol": "MyMembershipsScreen"
       },
       {
-        "file": "lib/host_memberships/presentation/my_memberships_view_model.dart",
+        "file": "apps/consumer/lib/memberships/my_memberships_view_model.dart",
         "symbol": "myMembershipsViewModel"
       },
       {
@@ -53,13 +53,13 @@
         "symbol": "watchMyMemberships"
       },
       {
-        "file": "lib/host_memberships/presentation/my_memberships_state.dart",
+        "file": "apps/consumer/lib/memberships/my_memberships_state.dart",
         "symbol": "MyMembershipsState"
       }
     ],
     "mutationOwners": [
       {
-        "file": "lib/host_memberships/presentation/my_memberships_controller.dart",
+        "file": "apps/consumer/lib/memberships/my_memberships_controller.dart",
         "symbol": "MyMembershipsController"
       }
     ],
@@ -138,7 +138,7 @@
           "MyMembershipsList"
         ],
         "flutter": {
-          "file": "lib/host_memberships/presentation/my_memberships_screen.dart",
+          "file": "apps/consumer/lib/memberships/my_memberships_screen.dart",
           "symbol": "MyMembershipsList"
         },
         "currentOwner": "MyMembershipsBody + MyMembershipsController",

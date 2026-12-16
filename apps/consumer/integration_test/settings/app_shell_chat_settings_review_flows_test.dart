@@ -1,8 +1,8 @@
+import 'package:catch_consumer_app/settings/settings_keys.dart';
 import 'package:catch_dating_app/contexts/connections/domain/match.dart';
 import 'package:catch_dating_app/contexts/safety/data/safety_repository.dart';
 import 'package:catch_dating_app/pages/chat/widgets/chat_input.dart';
 import 'package:catch_dating_app/pages/reviews/review_keys.dart';
-import 'package:catch_dating_app/safety/presentation/settings_keys.dart';
 import 'package:catch_test_support/app_shell/app_shell_test_binding.dart';
 import 'package:catch_test_support/events_test_helpers.dart' as event_helpers;
 import 'package:catch_test_support/organizers_test_helpers.dart'
@@ -12,7 +12,7 @@ import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/material.dart' show Scrollable, TextField, ValueKey;
 import 'package:flutter_test/flutter_test.dart';
 
-import '../apps/consumer/integration_test/support/consumer_app_shell.dart';
+import '../support/consumer_app_shell.dart';
 
 void main() {
   ensureAppShellTestBinding();

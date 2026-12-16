@@ -3,21 +3,18 @@ import 'package:catch_host_app/people/duplicates/duplicates_state.dart';
 import 'package:catch_host_app/people/parts/people_duplicates_row.dart';
 import 'package:catch_host_app/people/people_state.dart';
 import 'package:catch_host_app/people/widgets/people_list.dart';
-import 'package:catch_host_app/people/widgets/people_tab_bar.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
 
-/// The People view on a phone, in board order: the People, Messages and
-/// Forms views, the Show rail of filters and saved groups, the kicker for
-/// the list and the people it holds.
+/// The People view on a phone, in board order: the Show rail of filters
+/// and saved groups, the kicker for the list and the people it holds.
 class HostPeopleBody extends StatelessWidget {
   const HostPeopleBody({
     super.key,
     required this.state,
-    required this.onView,
     required this.onFilter,
     required this.onOpenGroup,
     required this.onOpenPerson,
@@ -28,7 +25,6 @@ class HostPeopleBody extends StatelessWidget {
   });
 
   final HostPeopleState state;
-  final ValueChanged<HostPeopleView> onView;
   final ValueChanged<HostPeopleFilter> onFilter;
   final ValueChanged<HostPeopleGroup> onOpenGroup;
   final ValueChanged<HostAudienceContact> onOpenPerson;
@@ -49,7 +45,6 @@ class HostPeopleBody extends StatelessWidget {
       variant: CatchPageBodyVariant.fixed,
       gap: CatchPageBodyGap.tight,
       children: [
-        HostPeopleTabBar(selected: HostPeopleView.people, onView: onView),
         CatchRail(
           label: l10n.hostPeopleShowLabel,
           wrap: CatchRailMode.never,

@@ -11439,6 +11439,14 @@
             "dartType": "CatchTopBarSearch?",
             "tsType": "ReactNode",
             "notes": "tabHome on expanded: a fixed search field before the actions, 240 to 360 px wide. The system passes a search Field as a child."
+          },
+          {
+            "name": "navigation",
+            "type": "widget",
+            "required": false,
+            "dartType": "Widget?",
+            "tsType": "ReactNode",
+            "notes": "Below the titles: the switcher between a screen's views, which stays with the header while the body scrolls; the hairline paints under it. CatchViewScreen fills it."
           }
         ],
         "states": [
@@ -22079,6 +22087,35 @@
               ],
               "reason": "Publishes the screen's scroll state to its top bar and body; CatchScreen owns the scroll listener and provides it."
             }
+          },
+          {
+            "id": "catch.screen.views",
+            "symbol": "CatchViewScreen",
+            "file": "packages/catch_ui/lib/src/patterns/catch_view_screen.dart",
+            "summary": "A root screen with two to five switched views (People with Messages and Forms, an event's tabs): one CatchScreen, one header whose actions follow the view, a pinned segmented switcher and every view's body kept alive with its own scroll position. A switch changes the view, never the page.",
+            "states": [
+              "first-view",
+              "other-view",
+              "view-actions",
+              "view-dock",
+              "in-shell"
+            ],
+            "governance": {
+              "conceptRole": "member",
+              "conceptId": "catch.screen",
+              "parentConceptId": "catch.screen",
+              "qualifier": "layout",
+              "decisionRef": "contract-family:catch.screen"
+            },
+            "level": "L4",
+            "roleNoun": "Screen",
+            "naming": {
+              "useCase": "View",
+              "comparedWith": [
+                "catch.screen"
+              ],
+              "reason": "CatchScreen frames one body. This member frames several peer views of one place under one header: it owns the switcher, which view is shown, each view's header actions, dock and scroll position, so a view switch never pushes a page or resets the header."
+            }
           }
         ],
         "accessibility": {
@@ -22105,7 +22142,8 @@
         "notes": [
           "Every redrawn screen is one CatchScreen: a CatchTopBar variant, a body and an optional CatchDock. Legacy screens keep CatchScaffold, CatchRouteScaffold and CatchRootScreenScaffold until their wave.",
           "Leave bodyScrolls on for a body of sections; turn it off for a pane layout, a map or a body that scrolls itself. Either way the screen hears the vertical scroll and tells the top bar.",
-          "The screen hosts its frame in the canonical Material scaffold, so snackbars, keyboard insets and Material ink behave as on every screen."
+          "The screen hosts its frame in the canonical Material scaffold, so snackbars, keyboard insets and Material ink behave as on every screen.",
+          "A root screen whose segmented switcher picks between peer views of one place is one CatchViewScreen, never a CatchScreen per view or a switcher inside each body: the views share the route, and the switch only rewrites the query that names the view."
         ]
       },
       "governance": {

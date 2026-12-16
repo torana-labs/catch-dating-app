@@ -1,10 +1,10 @@
 import 'dart:async';
 
+import 'package:catch_consumer_app/settings/messaging_permissions_controller.dart';
 import 'package:catch_dating_app/contexts/account/data/auth_repository.dart';
 import 'package:catch_dating_app/contexts/organizers/data/organizer_name_lookup.dart';
 import 'package:catch_dating_app/contexts/safety/data/messaging_permission_repository.dart';
 import 'package:catch_dating_app/contexts/safety/domain/messaging_permission.dart';
-import 'package:catch_dating_app/safety/presentation/messaging_permissions_controller.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

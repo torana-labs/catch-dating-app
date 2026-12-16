@@ -31,7 +31,6 @@ import 'package:catch_host_app/forms/form_questions_screen.dart';
 import 'package:catch_host_app/forms/form_screen.dart';
 import 'package:catch_host_app/forms/form_settings_screen.dart';
 import 'package:catch_host_app/forms/form_share_screen.dart';
-import 'package:catch_host_app/forms/forms_screen.dart';
 import 'package:catch_host_app/forms/host_form_response_query_controller.dart';
 import 'package:catch_host_app/forms/host_form_workspace_state.dart';
 import 'package:catch_host_app/forms/offer_screen.dart';
@@ -209,8 +208,8 @@ Widget hostFormScreenForUri(Uri uri, {required String formId}) {
   };
 }
 
-/// The forms and responses views of the People tab. Every other view
-/// draws People through [hostPeopleScreenForUri].
+/// A form's responses on the People tab's audience route. Every other
+/// view draws the People screen through [hostPeopleScreenForUri].
 @visibleForTesting
 Widget hostAudienceScreenForUri(Uri uri) {
   final organizerId = uri.queryParameters['organizerId'];
@@ -219,7 +218,7 @@ Widget hostAudienceScreenForUri(Uri uri) {
       organizerId: organizerId,
       formId: uri.queryParameters['formId'],
     ),
-    _ => HostFormsScreen(initialOrganizerId: organizerId),
+    _ => hostPeopleScreenForUri(uri),
   };
 }
 
@@ -1176,6 +1175,7 @@ List<GoRoute> _hostWorkspaceRootRecipes() => [
   GoRoute(
     path: Routes.hostInboxScreen.path,
     name: Routes.hostInboxScreen.name,
+    redirect: (context, state) => hostInboxRedirect(state.uri),
     builder: (context, state) => HostWorkspaceIndexScreen.route(
       root: Routes.hostInboxScreen,
       state: state,

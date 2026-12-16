@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:catch_consumer_app/settings/settings_keys.dart';
+import 'package:catch_consumer_app/settings/settings_screen.dart';
 import 'package:catch_dating_app/contexts/account/data/auth_repository.dart';
 import 'package:catch_dating_app/contexts/account/data/force_update_provider.dart';
 import 'package:catch_dating_app/contexts/payments/data/host_membership_repository.dart';
@@ -11,8 +13,6 @@ import 'package:catch_dating_app/contexts/profiles/profiles.dart'
     show UpdateUserProfilePatch;
 import 'package:catch_dating_app/contexts/safety/data/safety_repository.dart';
 import 'package:catch_dating_app/pages/account/settings_controller.dart';
-import 'package:catch_dating_app/safety/presentation/settings_keys.dart';
-import 'package:catch_dating_app/safety/presentation/settings_screen.dart';
 import 'package:catch_kernel/brand.dart';
 import 'package:catch_platform/analytics/app_analytics.dart';
 import 'package:catch_platform/analytics/host_analytics_choice.dart';

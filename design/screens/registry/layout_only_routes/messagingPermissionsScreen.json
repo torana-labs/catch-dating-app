@@ -4,7 +4,7 @@
       "routes": [
         "messagingPermissionsScreen"
       ],
-      "file": "lib/safety/presentation/messaging_permissions_screen.dart",
+      "file": "apps/consumer/lib/settings/messaging_permissions_screen.dart",
       "symbol": "MessagingPermissionsScreen",
       "family": "pushed-route",
       "expression": "CatchScreen",

@@ -1,13 +1,15 @@
 import 'package:catch_tokens/catch_tokens.dart';
-import 'package:catch_ui/src/components/catch_button.dart';
 import 'package:catch_ui/src/components/catch_icon_action.dart';
-import 'package:catch_ui/src/components/catch_legacy_top_bar.dart';
+import 'package:catch_ui/src/components/catch_top_bar.dart';
 import 'package:catch_ui/src/components/catch_top_bar_navigation.dart';
-import 'package:catch_ui/src/foundations/catch_text_styles.dart';
+import 'package:catch_ui/src/foundations/catch_icons.dart';
+import 'package:catch_ui/src/foundations/catch_root.dart';
+import 'package:catch_ui/src/primitives/catch_text.dart';
+import 'package:catch_ui/src/primitives/catch_text_variant.dart';
 import 'package:flutter/material.dart';
 
-/// Handoff `StepHeader`: wizard header built from the shared large AppBar plus
-/// a 2px progress hairline.
+/// Handoff `StepHeader`: the `step` top bar (back, the step counter and the
+/// segmented meter, then the title) with an optional context line under it.
 class CatchStepHeader extends StatelessWidget {
   const CatchStepHeader({
     super.key,
@@ -44,86 +46,76 @@ class CatchStepHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = CatchTokens.of(context);
     final hasProgress = step != null && total != null && total! > 0;
     final clampedStep = hasProgress ? step!.clamp(1, total!) : null;
-    final fraction = hasProgress
-        ? (clampedStep! / total!).clamp(0.0, 1.0)
-        : 0.0;
+    // Under very large text the counter takes its compact form.
     final stepLabel = hasProgress
-        ? stepLabelBuilder(clampedStep!, total!)
+        ? (MediaQuery.textScalerOf(context).scale(1) >= 1.6
+              ? compactStepLabelBuilder
+              : stepLabelBuilder)(clampedStep!, total!)
         : null;
-    final visibleStepLabel =
-        hasProgress && MediaQuery.textScalerOf(context).scale(1) >= 1.6
-        ? compactStepLabelBuilder(clampedStep!, total!)
-        : stepLabel;
-    final topRight =
-        trailing ??
-        (hasProgress
-            ? (onStepOverview == null
-                  ? Text(
-                      visibleStepLabel!,
-                      style: CatchTextStyles.bodyS(context, color: t.ink3),
-                    )
-                  : Semantics(
-                      button: true,
-                      label: stepOverviewSemanticsLabel ?? stepLabel,
-                      excludeSemantics: true,
-                      child: CatchButton.text(
-                        label: visibleStepLabel!,
-                        onPressed: onStepOverview,
-                        tone: CatchButtonTone.neutral,
-                        minimumSize: const Size(
-                          CatchSpacing.s0,
-                          CatchIconAction.navSize,
-                        ),
-                        padding: EdgeInsets.zero,
-                        textStyle: CatchTextStyles.bodyS(
-                          context,
-                          color: t.ink3,
-                        ),
-                      ),
-                    ))
+    final mode =
+        leadingType ??
+        (showBack
+            ? CatchTopBarNavigationMode.back
+            : CatchTopBarNavigationMode.none);
+    final contextLine = [?kicker, ?subtitle].join(' · ');
+    final overview = onStepOverview;
+    final trailing =
+        this.trailing ??
+        (hasProgress && overview != null
+            ? CatchIconAction.icon(
+                icon: CatchIcons.checklist,
+                tooltip:
+                    stepOverviewSemanticsLabel ??
+                    stepLabelBuilder(clampedStep!, total!),
+                onPressed: overview,
+                variant: CatchIconActionVariant.bordered,
+                size: GeneratedCatchSizeTokens.controlMd,
+              )
             : null);
+    final gutterWidth = switch (CatchRootScope.sizeClassOf(context)) {
+      CatchWindowSize.compact => GeneratedCatchLayoutTokens.gutterCompact,
+      CatchWindowSize.medium => GeneratedCatchLayoutTokens.gutterMedium,
+      CatchWindowSize.expanded => GeneratedCatchLayoutTokens.gutterExpanded,
+    };
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        CatchLegacyTopBar.route(
-          title: title,
-          subtitle: [?kicker, ?subtitle].join(' · '),
-          navigation: CatchTopBarNavigation(
-            mode:
-                leadingType ??
-                (showBack
-                    ? CatchTopBarNavigationMode.back
-                    : CatchTopBarNavigationMode.none),
-            onPressed: onBack,
-          ),
-
-          actions: [?topRight],
-        ),
-        if (hasProgress)
-          Padding(
-            padding: EdgeInsets.symmetric(
-              horizontal: gutter ? CatchSpacing.screenPx : CatchSpacing.s0,
-            ),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(CatchRadius.pill),
-              child: SizedBox(
-                height: CatchLayout.stepHeaderProgressHeight,
-                child: ColoredBox(
-                  color: t.line,
-                  child: FractionallySizedBox(
-                    alignment: Alignment.centerLeft,
-                    widthFactor: fraction,
-                    child: ColoredBox(color: t.ink),
-                  ),
-                ),
+    // The context line sits on the bar's own ground.
+    return ColoredBox(
+      color: CatchTokens.of(context).ground,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          CatchTopBar(
+            variant: CatchTopBarVariant.step,
+            title: title,
+            back: switch (mode) {
+              CatchTopBarNavigationMode.none => null,
+              CatchTopBarNavigationMode.close => CatchTopBarBack(
+                onPressed: onBack,
+                close: true,
               ),
-            ),
+              _ => CatchTopBarBack(onPressed: onBack),
+            },
+            step: hasProgress
+                ? CatchTopBarStep(
+                    index: clampedStep!,
+                    total: total!,
+                    label: stepLabel!,
+                  )
+                : null,
+            actions: [?trailing],
           ),
-      ],
+          if (contextLine.isNotEmpty)
+            Padding(
+              padding: EdgeInsets.symmetric(
+                horizontal: gutter ? gutterWidth : CatchSpacing.s0,
+              ),
+              child: CatchText(contextLine, tone: CatchTextTone.secondary),
+            ),
+        ],
+      ),
     );
   }
 }

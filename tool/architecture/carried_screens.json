@@ -47,6 +47,8 @@
 
     {"path": "apps/consumer/lib/routing/shell/app_shell.dart", "from": "lib/routing/shell/app_shell.dart"},
 
+    {"path": "apps/consumer/lib/settings/settings_account_state.dart", "from": "lib/safety/presentation/settings_account_state.dart"},
+
     {"path": "apps/host/lib/create/edit_event_screen.dart", "from": "lib/hosts/create/edit_event_screen.dart"},
 
     {"path": "apps/host/lib/door/door_controller.dart", "from": "lib/hosts/door/door_controller.dart"},

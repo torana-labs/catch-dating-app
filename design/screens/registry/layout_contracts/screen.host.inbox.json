@@ -34,5 +34,5 @@
       "topEdge": "safe-area"
     }
   ],
-  "reason": "Host Inbox is Messages (with the open conversation) and Sends, each a CatchScreen at the inbox root; setup remains a pushed route."
+  "reason": "The inbox route keeps a conversation on a phone and Sends, each a CatchScreen; a plain inbox link redirects to the People screen's Messages view, and setup remains a pushed route."
 }
