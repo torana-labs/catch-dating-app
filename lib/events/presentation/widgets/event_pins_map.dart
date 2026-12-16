@@ -663,109 +663,110 @@ class EventPinsFallbackMap extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = CatchTokens.of(context);
     final ringRadiusKm = distanceRingRadiusKm;
     final showDistanceRing =
         userLocation != null && ringRadiusKm != null && ringRadiusKm > 0;
-    return CatchLegacySurface(
-      duration: Duration.zero,
-      radius: CatchRadius.none,
-      backgroundColor: t.primarySoft,
-      child: Semantics(
-        container: true,
-        explicitChildNodes: true,
-        label: context.l10n.eventsEventPinsMapLabelEventMapPreview,
-        button: onMapTapped != null,
-        onTap: onMapTapped,
-        child: Stack(
-          children: [
+    return Semantics(
+      container: true,
+      explicitChildNodes: true,
+      label: context.l10n.eventsEventPinsMapLabelEventMapPreview,
+      button: onMapTapped != null,
+      onTap: onMapTapped,
+      child: Stack(
+        children: [
+          const Positioned.fill(
+            child: CatchSurface(
+              block: CatchSurfaceBlock.band,
+              color: CatchSurfaceColor.tile,
+              padding: CatchSurfacePadding.none,
+              child: SizedBox.shrink(),
+            ),
+          ),
+          Positioned.fill(
+            child: Listener(
+              behavior: HitTestBehavior.opaque,
+              onPointerUp: onMapTapped == null ? null : (_) => onMapTapped!(),
+              child: const SizedBox.expand(),
+            ),
+          ),
+          if (showDistanceRing)
             Positioned.fill(
-              child: Listener(
-                behavior: HitTestBehavior.opaque,
-                onPointerUp: onMapTapped == null ? null : (_) => onMapTapped!(),
-                child: const SizedBox.expand(),
+              child: Center(
+                child: CatchDistanceOverlay(
+                  size: _eventMapFixtureRequestedRingSize(ringRadiusKm),
+                  fitAvailable: true,
+                  label: distanceRingLabel,
+                  semanticHint: distanceRingSemanticHint,
+                  onTap: onDistanceRingTapped,
+                ),
               ),
             ),
-            if (showDistanceRing)
-              Positioned.fill(
-                child: Center(
-                  child: CatchDistanceOverlay(
-                    size: _eventMapFixtureRequestedRingSize(ringRadiusKm),
-                    fitAvailable: true,
-                    label: distanceRingLabel,
-                    semanticHint: distanceRingSemanticHint,
-                    onTap: onDistanceRingTapped,
-                  ),
-                ),
+          Positioned.fill(
+            child: CustomMultiChildLayout(
+              delegate: _EventFixturePinLayoutDelegate(
+                selected: [
+                  for (final item in items) selectedEventId == item.mapId,
+                ],
               ),
-            Positioned.fill(
-              child: CustomMultiChildLayout(
-                delegate: _EventFixturePinLayoutDelegate(
-                  selected: [
-                    for (final item in items) selectedEventId == item.mapId,
-                  ],
-                ),
-                children: [
-                  for (final indexed in items.indexed)
-                    LayoutId(
-                      id: indexed.$1,
-                      child: Semantics(
-                        button: _canSelectMapItem(
-                          indexed.$2,
-                          onEventSelected: onEventSelected,
-                          onExternalEventSelected: onExternalEventSelected,
-                        ),
-                        selected: selectedEventId == indexed.$2.mapId,
-                        label:
+              children: [
+                for (final indexed in items.indexed)
+                  LayoutId(
+                    id: indexed.$1,
+                    child: Semantics(
+                      button: _canSelectMapItem(
+                        indexed.$2,
+                        onEventSelected: onEventSelected,
+                        onExternalEventSelected: onExternalEventSelected,
+                      ),
+                      selected: selectedEventId == indexed.$2.mapId,
+                      label:
+                          !_canSelectMapItem(
+                            indexed.$2,
+                            onEventSelected: onEventSelected,
+                            onExternalEventSelected: onExternalEventSelected,
+                          )
+                          ? context.l10n
+                                .eventsEventPinsMapLabelLocationnameLocation(
+                                  locationName: indexed.$2.locationName,
+                                )
+                          : context.l10n
+                                .eventsEventPinsMapLabelSelectLocationname(
+                                  locationName: indexed.$2.locationName,
+                                ),
+                      // ignore: catch_ui_lints/catch_no_raw_surface_shell -- D18 drawing debt until this moves onto a library component (CAT-227)
+                      child: GestureDetector(
+                        onTap:
                             !_canSelectMapItem(
                               indexed.$2,
                               onEventSelected: onEventSelected,
                               onExternalEventSelected: onExternalEventSelected,
                             )
-                            ? context.l10n
-                                  .eventsEventPinsMapLabelLocationnameLocation(
-                                    locationName: indexed.$2.locationName,
-                                  )
-                            : context.l10n
-                                  .eventsEventPinsMapLabelSelectLocationname(
-                                    locationName: indexed.$2.locationName,
-                                  ),
-                        // ignore: catch_ui_lints/catch_no_raw_surface_shell -- D18 drawing debt until this moves onto a library component (CAT-227)
-                        child: GestureDetector(
-                          onTap:
-                              !_canSelectMapItem(
+                            ? null
+                            : () => _selectMapItem(
                                 indexed.$2,
                                 onEventSelected: onEventSelected,
                                 onExternalEventSelected:
                                     onExternalEventSelected,
-                              )
-                              ? null
-                              : () => _selectMapItem(
-                                  indexed.$2,
-                                  onEventSelected: onEventSelected,
-                                  onExternalEventSelected:
-                                      onExternalEventSelected,
-                                ),
-                          child: Center(
-                            child: ActivityMapPin(
-                              activityKind: indexed.$2.activityKind,
-                              selected: selectedEventId == indexed.$2.mapId,
-                              label: selectedEventId == indexed.$2.mapId
-                                  ? eventMapPinFlagLabel(indexed.$2)
-                                  : null,
-                              size: selectedEventId == indexed.$2.mapId
-                                  ? CatchLayout.activityMapPinSelectedSize
-                                  : CatchLayout.activityMapPinRestingSize,
-                            ),
+                              ),
+                        child: Center(
+                          child: ActivityMapPin(
+                            activityKind: indexed.$2.activityKind,
+                            selected: selectedEventId == indexed.$2.mapId,
+                            label: selectedEventId == indexed.$2.mapId
+                                ? eventMapPinFlagLabel(indexed.$2)
+                                : null,
+                            size: selectedEventId == indexed.$2.mapId
+                                ? CatchLayout.activityMapPinSelectedSize
+                                : CatchLayout.activityMapPinRestingSize,
                           ),
                         ),
                       ),
                     ),
-                ],
-              ),
+                  ),
+              ],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

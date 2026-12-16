@@ -186,16 +186,21 @@ Future<void> _pump(
           ).copyWith(textScaler: TextScaler.linear(scale)),
           child: child!,
         ),
-        home: CatchRouteScaffold(
-          topBarBuilder: (_, _) =>
-              const CatchLegacyTopBar.route(title: 'WhatsApp permissions'),
-          body: CatchRouteBody.standardConstrained(
-            child: MessagingPermissionsPageBody(
-              state: state,
-              onWithdraw: onWithdraw,
-              onWithdrawPurpose: onWithdrawPurpose,
-              onRefresh: () {},
-              onLoadMore: () {},
+        home: CatchRoot(
+          child: CatchScreen(
+            topBar: const CatchTopBar(
+              variant: CatchTopBarVariant.tool,
+              title: 'WhatsApp permissions',
+            ),
+            body: CatchPageBody.screen(
+              lane: CatchPageBodySize.reading,
+              child: MessagingPermissionsPageBody(
+                state: state,
+                onWithdraw: onWithdraw,
+                onWithdrawPurpose: onWithdrawPurpose,
+                onRefresh: () {},
+                onLoadMore: () {},
+              ),
             ),
           ),
         ),

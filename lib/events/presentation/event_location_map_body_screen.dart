@@ -57,29 +57,20 @@ class EventLocationMapScreen extends StatelessWidget {
           bottom: CatchSpacing.s5,
           child: SafeArea(
             top: false,
-            child: CatchLegacySurface(
-              tone: CatchSurfaceTone.raised,
-              emphasis: CatchSurfaceEmphasis.floating,
-              borderRole: CatchBorderRole.separator,
-              padding: CatchInsets.content,
+            child: CatchSurface(
+              block: CatchSurfaceBlock.floating,
+              padding: CatchSurfacePadding.md,
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Row(
                     children: [
-                      SizedBox(
-                        width: CatchLayout.eventInfoTileExtent,
-                        height: CatchLayout.eventInfoTileExtent,
-                        child: CatchLegacySurface(
-                          duration: Duration.zero,
-                          radius: CatchRadius.none,
-                          backgroundColor: t.primarySoft,
-                          child: Icon(
-                            CatchIcons.location,
-                            color: t.primary,
-                            size: CatchIconSize.row,
-                          ),
-                        ),
+                      CatchIconTile(
+                        icon: CatchIcons.location,
+                        iconColor: t.ink,
+                        backgroundColor: t.tile,
+                        size: CatchLayout.eventInfoTileExtent,
+                        iconSize: CatchIconSize.row,
                       ),
                       const SizedBox(width: CatchSpacing.s3),
                       Expanded(
@@ -87,27 +78,27 @@ class EventLocationMapScreen extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            CatchLegacyText(
+                            CatchText(
                               state.locationName,
-                              variant: CatchLegacyTextVariant.sectionTitle,
+                              variant: CatchTextVariant.titleRow,
                             ),
                             if (state.event.effectiveMeetingLocation?.address
                                     ?.trim()
                                 case final address?
                                 when address.isNotEmpty) ...[
                               gapH2,
-                              CatchLegacyText(
+                              CatchText(
                                 address,
-                                variant: CatchLegacyTextVariant.supporting,
-                                color: t.ink2,
+                                variant: CatchTextVariant.bodySmall,
+                                tone: CatchTextTone.secondary,
                               ),
                             ],
                             if (state.locationNotes != null) ...[
                               gapH2,
-                              CatchLegacyText(
+                              CatchText(
                                 state.locationNotes!,
-                                variant: CatchLegacyTextVariant.supporting,
-                                color: t.ink2,
+                                variant: CatchTextVariant.bodySmall,
+                                tone: CatchTextTone.secondary,
                               ),
                             ],
                           ],

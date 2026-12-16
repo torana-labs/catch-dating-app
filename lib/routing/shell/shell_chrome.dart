@@ -179,7 +179,10 @@ class AppShellSideNavigation extends StatelessWidget {
               child: title == null
                   ? destinations
                   : CatchWorkspacePaneScaffold(
-                      title: CatchLegacyTopBar.brand(title: title!),
+                      title: CatchTopBar(
+                        variant: CatchTopBarVariant.tool,
+                        title: title!,
+                      ),
                       body: destinations,
                     ),
             ),
