@@ -1,7 +1,6 @@
 import 'dart:math' as math;
 
 import 'package:catch_tokens/catch_tokens.dart';
-import 'package:catch_ui/catch_ui.dart';
 import 'package:catch_ui/src/primitives/catch_paint_surface.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
