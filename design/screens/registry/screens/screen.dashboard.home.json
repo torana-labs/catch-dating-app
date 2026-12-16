@@ -8,7 +8,7 @@
   "topBar": {
     "role": "shell",
     "expression": "shell-owned",
-    "owner": "AdaptiveTabScaffold",
+    "owner": "CatchAppShell",
     "reason": "The route body relies on shell chrome or a registered nested composition owner."
   },
   "statePolicy": {

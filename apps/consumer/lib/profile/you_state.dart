@@ -1,4 +1,5 @@
 import 'package:catch_dating_app/contexts/payments/domain/payment.dart';
+import 'package:catch_dating_app/contexts/profiles/domain/profile_insights.dart';
 import 'package:catch_dating_app/contexts/profiles/domain/user_profile.dart';
 
 /// Where the You tab stands.
@@ -31,6 +32,7 @@ class YouState {
     this.savedCount,
     this.lastPayment,
     this.paymentsLoaded = false,
+    this.quality,
   });
 
   const YouState.loading() : this(status: YouStatus.loading);
@@ -50,6 +52,10 @@ class YouState {
   /// Whether the payments listener has answered, so "No payments yet" is
   /// true rather than a guess.
   final bool paymentsLoaded;
+
+  /// How complete the profile is, with the next things to add; null until
+  /// the profile loads.
+  final ProfileQualitySummary? quality;
 }
 
 /// The most recent completed payment in [payments], or null.

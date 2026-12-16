@@ -37,7 +37,6 @@ import 'package:catch_consumer_app/public_profile/public_profile_controller.dart
 import 'package:catch_consumer_app/public_profile/public_profile_screen.dart';
 import 'package:catch_consumer_app/reviews/reviews_history_screen.dart';
 import 'package:catch_consumer_app/reviews/reviews_history_state.dart';
-import 'package:catch_consumer_app/routing/shell/adaptive_tab_scaffold.dart';
 import 'package:catch_consumer_app/routing/shell/app_shell.dart';
 import 'package:catch_consumer_app/settings/settings_keys.dart';
 import 'package:catch_consumer_app/settings/settings_screen.dart';
@@ -4226,21 +4225,19 @@ enum _OnboardingCaptureMode {
   prompts,
   saveProfilePending,
   saveProfileError,
-  completeRunPrefsPending,
-  completeRunPrefsError,
+  completePromptsPending,
+  completePromptsError,
 }
 
 class _OnboardingCapture extends StatelessWidget {
   const _OnboardingCapture({
     this.mode = _OnboardingCaptureMode.routeDefault,
     this.profileCompletionOnly = false,
-    this.runPreferencesOnly = false,
     this.profilePrompts = const <ProfilePromptAnswer>[],
   });
 
   final _OnboardingCaptureMode mode;
   final bool profileCompletionOnly;
-  final bool runPreferencesOnly;
 
   /// The answers the prompts step opens with, from the capture's profile.
   final List<ProfilePromptAnswer> profilePrompts;
@@ -4250,10 +4247,7 @@ class _OnboardingCapture extends StatelessWidget {
     return _OnboardingCaptureSeeder(
       mode: mode,
       profilePrompts: profilePrompts,
-      child: OnboardingScreen(
-        profileCompletionOnly: profileCompletionOnly,
-        runPreferencesOnly: runPreferencesOnly,
-      ),
+      child: OnboardingScreen(profileCompletionOnly: profileCompletionOnly),
     );
   }
 }
@@ -4401,14 +4395,7 @@ class _OnboardingCaptureSeederState
       case _OnboardingCaptureMode.prompts:
         // Profile completion opens at prompts once the identity and enough
         // photos are in; the step reads its answers when it first builds.
-        _seedBookingIdentity(controller);
-        controller
-          ..setGenderInterest(
-            gender: Gender.woman,
-            interestedInGenders: const [Gender.man],
-          )
-          ..setProfilePrompts(widget.profilePrompts)
-          ..goToStep(OnboardingStep.prompts);
+        _seedPrompts(controller);
         break;
       case _OnboardingCaptureMode.saveProfilePending:
         _seedLikes(controller);
@@ -4439,14 +4426,14 @@ class _OnboardingCaptureSeederState
           ),
         );
         break;
-      case _OnboardingCaptureMode.completeRunPrefsPending:
-        controller.goToStep(OnboardingStep.runningPrefs);
+      case _OnboardingCaptureMode.completePromptsPending:
+        _seedPrompts(controller);
         _runAfterNextFrame(
           () => _runPending(OnboardingController.completeMutation),
         );
         break;
-      case _OnboardingCaptureMode.completeRunPrefsError:
-        controller.goToStep(OnboardingStep.runningPrefs);
+      case _OnboardingCaptureMode.completePromptsError:
+        _seedPrompts(controller);
         _runAfterNextFrame(
           () => _runError(
             OnboardingController.completeMutation,
@@ -4482,6 +4469,17 @@ class _OnboardingCaptureSeederState
       formats: const [SetupFormat.quizzes, SetupFormat.suppers],
       freeTimes: const [SetupFreeTime.weekdayEvenings],
     );
+  }
+
+  void _seedPrompts(OnboardingController controller) {
+    _seedBookingIdentity(controller);
+    controller
+      ..setGenderInterest(
+        gender: Gender.woman,
+        interestedInGenders: const [Gender.man],
+      )
+      ..setProfilePrompts(widget.profilePrompts)
+      ..goToStep(OnboardingStep.prompts);
   }
 
   void _seedBookingIdentity(OnboardingController controller) {
@@ -5424,15 +5422,6 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     ),
   ),
   ScreenCaptureEntry(
-    id: 'onboarding_running_prefs',
-    routeIds: const <String>['onboardingScreen'],
-    device: CaptureDevice.reviewPhone,
-    providerOverrides: _onboardingProviderOverrides(
-      profile: ProfileSurfaceFixtures.viewer,
-    ),
-    builder: (context) => const _OnboardingCapture(runPreferencesOnly: true),
-  ),
-  ScreenCaptureEntry(
     id: 'onboarding_save_profile_pending',
     routeIds: const <String>['onboardingScreen'],
     device: CaptureDevice.reviewPhone,
@@ -5451,27 +5440,29 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     drive: _driveOnboardingSetupError,
   ),
   ScreenCaptureEntry(
-    id: 'onboarding_complete_run_prefs_pending',
+    id: 'onboarding_prompts_complete_pending',
     routeIds: const <String>['onboardingScreen'],
     device: CaptureDevice.reviewPhone,
     providerOverrides: _onboardingProviderOverrides(
-      profile: ProfileSurfaceFixtures.viewer,
+      profile: _onboardingCaptureProfileCompletePrompts,
     ),
-    builder: (context) => const _OnboardingCapture(
-      mode: _OnboardingCaptureMode.completeRunPrefsPending,
-      runPreferencesOnly: true,
+    builder: (context) => _OnboardingCapture(
+      mode: _OnboardingCaptureMode.completePromptsPending,
+      profileCompletionOnly: true,
+      profilePrompts: _onboardingCaptureProfileCompletePrompts.profilePrompts,
     ),
   ),
   ScreenCaptureEntry(
-    id: 'onboarding_complete_run_prefs_error',
+    id: 'onboarding_prompts_complete_error',
     routeIds: const <String>['onboardingScreen'],
     device: CaptureDevice.reviewPhone,
     providerOverrides: _onboardingProviderOverrides(
-      profile: ProfileSurfaceFixtures.viewer,
+      profile: _onboardingCaptureProfileCompletePrompts,
     ),
-    builder: (context) => const _OnboardingCapture(
-      mode: _OnboardingCaptureMode.completeRunPrefsError,
-      runPreferencesOnly: true,
+    builder: (context) => _OnboardingCapture(
+      mode: _OnboardingCaptureMode.completePromptsError,
+      profileCompletionOnly: true,
+      profilePrompts: _onboardingCaptureProfileCompletePrompts.profilePrompts,
     ),
     drive: _driveOnboardingRevealError,
   ),
@@ -5528,16 +5519,6 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
       profileCompletionOnly: true,
       profilePrompts: _onboardingCaptureProfileLongPrompts.profilePrompts,
     ),
-  ),
-  ScreenCaptureEntry(
-    id: 'onboarding_running_prefs_text_scale_2',
-    routeIds: const <String>['onboardingScreen'],
-    device: CaptureDevice.reviewPhone,
-    textScale: 2,
-    providerOverrides: _onboardingProviderOverrides(
-      profile: ProfileSurfaceFixtures.viewer,
-    ),
-    builder: (context) => const _OnboardingCapture(runPreferencesOnly: true),
   ),
   ScreenCaptureEntry(
     id: 'onboarding_setup_about_reduced_motion',
@@ -6852,10 +6833,9 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     routeIds: const <String>['exploreScreen'],
     device: CaptureDevice.iphone17Pro,
     providerOverrides: memberEventDiscoveryCapture.providerOverrides,
-    builder: (context) => const AdaptiveTabScaffold(
-      activeIndex: 1,
-      anchoredFallback: GuestAuthCtaBar(),
-      body: ExploreScreen(),
+    builder: (context) => CatchAppShell.withoutNavigation(
+      dock: CatchDock(primary: guestAuthCtaAction(context)),
+      child: const ExploreScreen(),
     ),
   ),
   ScreenCaptureEntry(

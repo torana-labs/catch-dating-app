@@ -12,6 +12,7 @@ import 'package:catch_dating_app/contexts/insights/data/user_analytics_repositor
 import 'package:catch_dating_app/contexts/payments/data/payment_history_repository.dart';
 import 'package:catch_dating_app/contexts/payments/domain/payment.dart';
 import 'package:catch_dating_app/contexts/profiles/data/user_profile_repository.dart';
+import 'package:catch_dating_app/contexts/profiles/domain/profile_insights.dart';
 import 'package:catch_dating_app/contexts/profiles/domain/user_profile.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_platform/theme/app_theme.dart';
@@ -214,6 +215,69 @@ void main() {
 
     expect(find.byType(ProfileEditScreen), findsOneWidget);
     expect(find.text('Your profile'), findsOneWidget);
+  });
+
+  testWidgets('shows how strong the profile is and what to add next', (
+    tester,
+  ) async {
+    await pumpYou(tester);
+
+    final strength = find.byKey(const ValueKey('you-profile-strength'));
+    expect(strength, findsOneWidget);
+    expect(
+      find.descendant(of: strength, matching: find.text('Profile strength')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: strength, matching: find.byType(CatchMeter)),
+      findsOneWidget,
+    );
+    expect(find.textContaining('of 6 done'), findsOneWidget);
+    expect(find.textContaining('looking for'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a strength suggestion opens profile editing', (tester) async {
+    await pumpYou(tester);
+    final row = find.byKey(const ValueKey('you-strength-photos'));
+    await tester.ensureVisible(row);
+    await tester.tap(row);
+    await pumpFeatureUi(tester);
+
+    expect(find.byType(ProfileEditScreen), findsOneWidget);
+  });
+
+  testWidgets('hides the strength tile once everything is done', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(390, 1400);
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light,
+        home: Scaffold(
+          body: YouBody(
+            state: YouState(
+              status: YouStatus.content,
+              user: user,
+              quality: const ProfileQualitySummary(
+                score: 100,
+                completedItems: 6,
+                totalItems: 6,
+                suggestions: [],
+              ),
+            ),
+            onOpen: (_) {},
+            onRetry: () {},
+          ),
+        ),
+      ),
+    );
+    await pumpFeatureUi(tester);
+
+    expect(find.byType(YouStrengthSection), findsNothing);
   });
 
   testWidgets('shows the skeleton while the profile loads', (tester) async {

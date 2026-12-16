@@ -13,7 +13,6 @@ void main() {
         l10n: l10n,
         data: const OnboardingData(),
         profileCompletionOnly: false,
-        runPreferencesOnly: false,
       );
 
       expect(state.entryMode, OnboardingEntryMode.standard);
@@ -29,7 +28,6 @@ void main() {
         l10n: l10n,
         data: const OnboardingData(step: OnboardingStep.you),
         profileCompletionOnly: false,
-        runPreferencesOnly: false,
       );
 
       expect(first.entryMode, OnboardingEntryMode.standard);
@@ -44,7 +42,6 @@ void main() {
         l10n: l10n,
         data: const OnboardingData(step: OnboardingStep.city),
         profileCompletionOnly: false,
-        runPreferencesOnly: false,
       );
       expect(last.previousStep, OnboardingStep.likes);
       expect(last.topBar?.stepNumber, 4);
@@ -57,7 +54,6 @@ void main() {
         l10n: l10n,
         data: const OnboardingData(step: OnboardingStep.prompts),
         profileCompletionOnly: true,
-        runPreferencesOnly: false,
       );
 
       expect(state.entryMode, OnboardingEntryMode.profileCompletion);
@@ -75,28 +71,11 @@ void main() {
           operationPending: true,
         ),
         profileCompletionOnly: true,
-        runPreferencesOnly: false,
       );
 
       expect(state.previousStep, OnboardingStep.photos);
       expect(state.operationPending, isTrue);
       expect(state.topBar?.canGoBack, isFalse);
-    });
-
-    test('locks run-preferences entry to a single-step flow', () {
-      final state = OnboardingFlowState.from(
-        l10n: l10n,
-        data: const OnboardingData(step: OnboardingStep.runningPrefs),
-        profileCompletionOnly: false,
-        runPreferencesOnly: true,
-      );
-
-      expect(state.entryMode, OnboardingEntryMode.runPreferences);
-      expect(state.previousStep, isNull);
-      expect(state.topBar?.title, 'Set your run preferences');
-      expect(state.topBar?.stepNumber, 1);
-      expect(state.topBar?.stepTotal, 1);
-      expect(state.topBar?.canGoBack, false);
     });
   });
 }

@@ -7,47 +7,22 @@
   ],
   "shells": [
     {
-      "path": "apps/consumer/lib/routing/shell/adaptive_tab_scaffold.dart",
-      "requires": [
-        {
-          "text": "final keyboardVisible = MediaQuery.viewInsetsOf(context).bottom > 0",
-          "minimumOccurrences": 1
-        },
-        {
-          "text": "final candidateTabBarFloats =",
-          "minimumOccurrences": 1
-        },
-        {
-          "text": "body: candidateTabBarFloats",
-          "minimumOccurrences": 1
-        },
-        {
-          "text": "CatchTabViewportScopePlacement.none",
-          "minimumOccurrences": 1
-        }
-      ],
-      "forbids": [
-        {
-          "text": "body: tabBarFloats"
-        },
-        {
-          "text": "final anchoredBar = tabBarFloats ?"
-        }
-      ]
-    },
-    {
       "path": "apps/consumer/lib/routing/shell/app_shell.dart",
       "requires": [
         {
-          "text": "return AdaptiveTabScaffold(",
+          "text": "return CatchAppShell(",
           "minimumOccurrences": 1
         },
         {
-          "text": "navigationBar: authenticatedNavigationBar",
+          "text": "items: consumerAppShellTabBarItems(",
           "minimumOccurrences": 1
         },
         {
-          "text": "anchoredFallback: showGuestAuthCta ? const GuestAuthCtaBar() : null",
+          "text": "return CatchAppShell.withoutNavigation(",
+          "minimumOccurrences": 1
+        },
+        {
+          "text": "primary: guestAuthCtaAction(context)",
           "minimumOccurrences": 1
         }
       ],
@@ -57,6 +32,12 @@
         },
         {
           "text": "CatchTabViewportScope("
+        },
+        {
+          "text": "AdaptiveTabScaffold("
+        },
+        {
+          "text": "Scaffold("
         }
       ]
     },

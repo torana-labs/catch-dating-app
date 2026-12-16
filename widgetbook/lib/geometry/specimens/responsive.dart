@@ -1,6 +1,3 @@
-import 'package:catch_consumer_app/routing/shell/adaptive_tab_scaffold.dart';
-import 'package:catch_dating_app/routing/shell/shell_chrome.dart'
-    show AppShellSideNavigation;
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -454,26 +451,13 @@ Widget _responsiveGeometryShell(
   BuildContext context, {
   required CatchSectionListMode composition,
 }) {
-  return AdaptiveTabScaffold(
-    activeIndex: 1,
-    navigationBar: CatchTabBar<int>(
+  return CatchAppShell(
+    navigation: CatchTabBar<int>(
       items: _responsiveNavigationItems,
       active: 1,
       onChanged: _ignoreInt,
     ),
-    mediumSideNavigation: AppShellSideNavigation(
-      active: 1,
-      items: _responsiveNavigationItems,
-      onChanged: _ignoreInt,
-    ),
-    expandedSideNavigation: AppShellSideNavigation(
-      active: 1,
-      items: _responsiveNavigationItems,
-      onChanged: _ignoreInt,
-      expanded: true,
-      title: 'Catch Hosts',
-    ),
-    body: CatchRouteScaffold(
+    child: CatchRouteScaffold(
       topBarBuilder: (context, scrolledUnder) => CatchLegacyTopBar.route(
         title: 'Event settings',
         navigation: const CatchTopBarNavigation(

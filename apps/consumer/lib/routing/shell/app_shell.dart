@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:catch_consumer_app/routing/shell/adaptive_tab_scaffold.dart';
 import 'package:catch_consumer_app/routing/shell/app_shell_active_tab.dart';
 import 'package:catch_dating_app/contexts/account/data/auth_repository.dart';
 import 'package:catch_dating_app/contexts/bookings/data/event_participation_repository.dart';
@@ -8,6 +7,7 @@ import 'package:catch_dating_app/contexts/connections/data/match_repository.dart
 import 'package:catch_dating_app/contexts/profiles/data/user_profile_repository.dart';
 import 'package:catch_dating_app/event_success/event_success_companion_launcher.dart';
 import 'package:catch_dating_app/pages/frame/notifications/foreground_notification_controller.dart';
+import 'package:catch_dating_app/routing/shell/app_shell_keys.dart';
 import 'package:catch_dating_app/routing/shell/shell_chrome.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/analytics/app_analytics.dart';
@@ -110,24 +110,66 @@ class AppShell extends ConsumerWidget {
     });
 
     final selectedIndex = navigationShell.currentIndex;
-    final authenticatedNavigationBar = isAuthenticated
-        ? AppShellNavigationBar(
-            currentIndex: selectedIndex,
-            unreadCount: unreadCount,
-            items: consumerAppShellNavigationItems(),
-            onDestinationSelected: (index) => navigationShell.goBranch(
-              index,
-              initialLocation: index == selectedIndex,
-            ),
-          )
-        : null;
-    return AdaptiveTabScaffold(
-      activeIndex: navigationShell.currentIndex,
-      navigationBar: authenticatedNavigationBar,
-      anchoredFallback: showGuestAuthCta ? const GuestAuthCtaBar() : null,
-      body: navigationShell,
+    if (!isAuthenticated) {
+      return CatchAppShell.withoutNavigation(
+        dock: showGuestAuthCta
+            ? CatchDock(
+                key: AppShellKeys.guestAuthCta,
+                primary: guestAuthCtaAction(context),
+              )
+            : null,
+        child: navigationShell,
+      );
+    }
+    // One tab bar that the shell places as a bottom bar, a rail or a sidebar
+    // by size class.
+    return CatchAppShell(
+      navigation: CatchTabBar<int>(
+        key: AppShellKeys.navigationBar,
+        active: selectedIndex,
+        onChanged: (index) => navigationShell.goBranch(
+          index,
+          initialLocation: index == selectedIndex,
+        ),
+        items: consumerAppShellTabBarItems(
+          context,
+          items: consumerAppShellNavigationItems(),
+          unreadCount: unreadCount,
+        ),
+      ),
+      child: navigationShell,
     );
   }
+}
+
+/// The guest app's destinations as tab bar items, in branch order, with the
+/// unread count on Chats.
+List<CatchTabBarItem<int>> consumerAppShellTabBarItems(
+  BuildContext context, {
+  required List<AppShellNavigationItem> items,
+  required int unreadCount,
+}) {
+  final l10n = context.l10n;
+  final cupertino = prefersCupertinoControls();
+  return [
+    for (final (fallbackIndex, item) in items.indexed)
+      CatchTabBarItem(
+        id: item.branchIndex ?? fallbackIndex,
+        icon: cupertino ? item.cupertinoIcon : item.materialIcon,
+        activeIcon: cupertino
+            ? item.cupertinoSelectedIcon
+            : item.materialSelectedIcon,
+        iconWidget: item.iconBuilder?.call(context),
+        activeIconWidget:
+            item.selectedIconBuilder?.call(context) ??
+            item.iconBuilder?.call(context),
+        label: item.destination.localizedLabel(l10n),
+        badgeCount: item.showsUnreadBadge ? unreadCount : 0,
+        onLongPress: item.onLongPress,
+        semanticValue: item.semanticValue,
+        semanticHint: item.semanticHint,
+      ),
+  ];
 }
 
 void _syncObservabilityUserId(
@@ -140,28 +182,19 @@ void _syncObservabilityUserId(
   analytics.setUserId(normalizedUid);
 }
 
-class GuestAuthCtaBar extends StatelessWidget {
-  const GuestAuthCtaBar({super.key});
+/// What a guest who has not signed in is offered across the bottom instead
+/// of the tabs: continue with a phone number, then come back here.
+CatchDockAction guestAuthCtaAction(BuildContext context) => CatchDockAction(
+  label: context.l10n.consumerAuthContinueWithPhone,
+  onPressed: () => context.go(_guestAuthLocation(context)),
+);
 
-  @override
-  Widget build(BuildContext context) {
-    return CatchDock(
-      primary: CatchDockAction(
-        label: context.l10n.consumerAuthContinueWithPhone,
-        onPressed: () => context.go(_authLocation(context)),
-      ),
-    );
-  }
-
-  String _authLocation(BuildContext context) {
-    final from = GoRouterState.of(context).uri.toString();
-    return Uri(
-      path: Routes.authScreen.path,
-      queryParameters: {
-        'from': from.isEmpty ? Routes.exploreScreen.path : from,
-      },
-    ).toString();
-  }
+String _guestAuthLocation(BuildContext context) {
+  final from = GoRouterState.of(context).uri.toString();
+  return Uri(
+    path: Routes.authScreen.path,
+    queryParameters: {'from': from.isEmpty ? Routes.exploreScreen.path : from},
+  ).toString();
 }
 
 /// The guest app's four destinations, in branch order.

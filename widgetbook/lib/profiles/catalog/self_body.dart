@@ -6,6 +6,7 @@ import 'package:catch_consumer_app/profile/widgets/profile_inline_editors.dart';
 import 'package:catch_consumer_app/profile/widgets/profile_tab_body.dart';
 import 'package:catch_consumer_app/profile/you_body.dart';
 import 'package:catch_consumer_app/profile/you_state.dart';
+import 'package:catch_dating_app/contexts/profiles/domain/profile_insights.dart';
 import 'package:catch_dating_app/contexts/profiles/domain/user_profile.dart';
 import 'package:catch_dating_app/contexts/profiles/profiles.dart'
     show UpdateUserProfilePatch;
@@ -190,6 +191,28 @@ final _youContent = YouState(
   savedCount: 1,
   lastPayment: youLastPayment(UtilitySurfaceFixtures.payments),
   paymentsLoaded: true,
+  quality: _youQuality,
+);
+
+const _youQuality = ProfileQualitySummary(
+  score: 72,
+  completedItems: 4,
+  totalItems: 6,
+  suggestions: [
+    ProfileQualitySuggestion(ProfileQualitySuggestionKind.photoPrompts),
+    ProfileQualitySuggestion(ProfileQualitySuggestionKind.lifestyleDetail),
+  ],
+);
+
+const _youQualityNew = ProfileQualitySummary(
+  score: 10,
+  completedItems: 1,
+  totalItems: 6,
+  suggestions: [
+    ProfileQualitySuggestion(ProfileQualitySuggestionKind.photos),
+    ProfileQualitySuggestion(ProfileQualitySuggestionKind.profilePrompts),
+    ProfileQualitySuggestion(ProfileQualitySuggestionKind.photoPrompts),
+  ],
 );
 
 void _ignoreDestination(YouDestination _) {}
@@ -217,6 +240,7 @@ Widget youBodyStates(BuildContext context) {
             upcomingCount: 0,
             savedCount: 0,
             paymentsLoaded: true,
+            quality: _youQualityNew,
           ),
         ),
         ('profile not finished', const YouState(status: YouStatus.unavailable)),
@@ -276,6 +300,28 @@ Widget youIdentityStates(BuildContext context) {
           age: 34,
           onEdit: _ignoreTap,
         ),
+      ),
+    ],
+  );
+}
+
+@widgetbook.UseCase(
+  name: 'Profile strength states',
+  type: YouStrengthSection,
+  path: '[P1 product surfaces]/Profiles/You',
+)
+Widget youProfileStrengthStates(BuildContext context) {
+  return const WidgetbookProfileProfileCatalog(
+    title: 'YouStrengthSection',
+    contractId: 'screen.profile.self.you_strength',
+    children: [
+      WidgetbookProfileStateCard(
+        label: 'new profile, three suggestions',
+        child: YouStrengthSection(quality: _youQualityNew, onEdit: _ignoreTap),
+      ),
+      WidgetbookProfileStateCard(
+        label: 'nearly there',
+        child: YouStrengthSection(quality: _youQuality, onEdit: _ignoreTap),
       ),
     ],
   );

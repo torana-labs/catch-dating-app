@@ -187,11 +187,13 @@ class _OnboardingPreviewSeederState extends State<_OnboardingPreviewSeeder> {
         );
         break;
       case WidgetbookOnboardingMode.completePending:
-        controller.goToStep(OnboardingStep.runningPrefs);
+        _seedGenderInterest(controller);
+        controller.goToStep(OnboardingStep.prompts);
         _runPending(OnboardingController.completeMutation);
         break;
       case WidgetbookOnboardingMode.completeError:
-        controller.goToStep(OnboardingStep.runningPrefs);
+        _seedGenderInterest(controller);
+        controller.goToStep(OnboardingStep.prompts);
         _runError(
           OnboardingController.completeMutation,
           const NetworkException(

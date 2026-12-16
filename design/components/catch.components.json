@@ -21752,7 +21752,8 @@
         "symbol": "CatchAppShell",
         "file": "packages/catch_ui/lib/src/patterns/catch_app_shell.dart",
         "constructors": [
-          "CatchAppShell"
+          "CatchAppShell",
+          "CatchAppShell.withoutNavigation"
         ]
       },
       "design": {
@@ -21865,7 +21866,7 @@
             "id": "catch.app_shell.consumer_route_shell",
             "symbol": "AppShell",
             "file": "apps/consumer/lib/routing/shell/app_shell.dart",
-            "summary": "The consumer app's route shell: the StatefulShellRoute builder with its destinations and the guest call to action, drawn on AdaptiveTabScaffold. It shares the shell's name, not its code, and moves onto CatchAppShell when the consumer's wave redraws it.",
+            "summary": "The consumer app's route shell: the StatefulShellRoute builder drawn on CatchAppShell, with the guest app's tab bar once signed in and the sign-in dock in its place before.",
             "states": [
               "signed-in",
               "guest"

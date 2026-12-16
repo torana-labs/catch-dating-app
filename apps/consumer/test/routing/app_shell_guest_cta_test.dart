@@ -4,7 +4,6 @@ import 'package:catch_consumer_app/chats/chat_inbox_screen.dart';
 import 'package:catch_consumer_app/chats/event_chat_directory_controller.dart';
 import 'package:catch_consumer_app/profile/profile_screen.dart';
 import 'package:catch_consumer_app/routing/consumer_router.dart';
-import 'package:catch_consumer_app/routing/shell/adaptive_tab_scaffold.dart';
 import 'package:catch_consumer_app/routing/shell/app_shell.dart';
 import 'package:catch_dating_app/contexts/account/data/auth_repository.dart';
 import 'package:catch_dating_app/contexts/bookings/data/event_participation_repository.dart';
@@ -254,12 +253,6 @@ void main() {
     expect(find.text('Profile screen loaded'), findsOneWidget);
     expect(
       tester
-          .widget<Scaffold>(find.byKey(AppShellKeys.scaffold))
-          .bottomNavigationBar,
-      isNotNull,
-    );
-    expect(
-      tester
           .widget<CatchTabViewportScope>(find.byType(CatchTabViewportScope))
           .bottomBarPlacement,
       CatchTabViewportScopePlacement.anchored,
@@ -274,13 +267,7 @@ void main() {
     tester.view.viewInsets = const FakeViewPadding(bottom: 318);
     addTearDown(tester.view.resetViewInsets);
     await tester.pump();
-    expect(find.byType(AppShellNavigationBar), findsNothing);
-    expect(
-      tester
-          .widget<Scaffold>(find.byKey(AppShellKeys.scaffold))
-          .bottomNavigationBar,
-      isNull,
-    );
+    expect(find.byKey(AppShellKeys.navigationBar), findsNothing);
     expect(
       tester
           .widget<CatchTabViewportScope>(find.byType(CatchTabViewportScope))
@@ -296,13 +283,7 @@ void main() {
 
     tester.view.resetViewInsets();
     await tester.pump();
-    expect(find.byType(AppShellNavigationBar), findsOneWidget);
-    expect(
-      tester
-          .widget<Scaffold>(find.byKey(AppShellKeys.scaffold))
-          .bottomNavigationBar,
-      isNotNull,
-    );
+    expect(find.byKey(AppShellKeys.navigationBar), findsOneWidget);
     expect(
       tester
           .widget<CatchTabViewportScope>(find.byType(CatchTabViewportScope))
@@ -371,8 +352,8 @@ void main() {
 
       expect(initializationStarted, isTrue);
       expect(find.text('Home screen loaded'), findsOneWidget);
-      final scaffoldBefore = tester.widget<AdaptiveTabScaffold>(
-        find.byType(AdaptiveTabScaffold),
+      final scaffoldBefore = tester.widget<CatchAppShell>(
+        find.byType(CatchAppShell),
       );
       final shellElementBefore = tester.element(
         find.byType(StatefulNavigationShell),
@@ -382,7 +363,7 @@ void main() {
       await tester.pump();
 
       expect(
-        tester.widget<AdaptiveTabScaffold>(find.byType(AdaptiveTabScaffold)),
+        tester.widget<CatchAppShell>(find.byType(CatchAppShell)),
         same(scaffoldBefore),
       );
       expect(
@@ -444,19 +425,6 @@ void main() {
       );
       await tester.pump();
       await tester.pump();
-
-      final shellScaffold = tester.widget<Scaffold>(
-        find.byKey(AppShellKeys.scaffold),
-      );
-      expect(shellScaffold.bottomNavigationBar, isNull);
-      expect(
-        find.descendant(
-          of: find.byWidget(shellScaffold.body!),
-          matching: find.byType(CatchTabViewportScope),
-          matchRoot: true,
-        ),
-        findsOneWidget,
-      );
       expect(
         find.byKey(const ValueKey('catch_tab_bar.floating_chrome')),
         findsOneWidget,
@@ -486,7 +454,7 @@ void main() {
 
       // Focus with zero viewInsets models a hardware keyboard.
       expect(tester.view.viewInsets.bottom, 0);
-      expect(find.byType(AppShellNavigationBar), findsOneWidget);
+      expect(find.byKey(AppShellKeys.navigationBar), findsOneWidget);
       expect(
         tester
             .widget<CatchTabViewportScope>(find.byType(CatchTabViewportScope))
@@ -497,21 +465,7 @@ void main() {
       tester.view.viewInsets = const FakeViewPadding(bottom: 318);
       addTearDown(tester.view.resetViewInsets);
       await tester.pump();
-
-      final keyboardScaffold = tester.widget<Scaffold>(
-        find.byKey(AppShellKeys.scaffold),
-      );
-      expect(find.byType(AppShellNavigationBar), findsNothing);
-      expect(keyboardScaffold.extendBody, isFalse);
-      expect(keyboardScaffold.bottomNavigationBar, isNull);
-      expect(
-        find.descendant(
-          of: find.byWidget(keyboardScaffold.body!),
-          matching: find.byType(CatchTabViewportScope),
-          matchRoot: true,
-        ),
-        findsOneWidget,
-      );
+      expect(find.byKey(AppShellKeys.navigationBar), findsNothing);
       expect(tester.element(editor), same(editorElement));
       expect(editorFocusNode.hasFocus, isTrue);
       expect(editorController.text, 'Runner One');
@@ -534,7 +488,7 @@ void main() {
 
       tester.view.resetViewInsets();
       await tester.pump();
-      expect(find.byType(AppShellNavigationBar), findsOneWidget);
+      expect(find.byKey(AppShellKeys.navigationBar), findsOneWidget);
       expect(
         tester
             .widget<CatchTabViewportScope>(find.byType(CatchTabViewportScope))

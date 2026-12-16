@@ -19,10 +19,4 @@ abstract final class OnboardingFormKeys {
   static const followedOrganizerUpdates = ValueKey<String>(
     'onboarding-followed-organizer-updates',
   );
-  static const runningPace = ValueKey<String>('onboarding-running-pace');
-  static const runningDistances = ValueKey<String>(
-    'onboarding-running-distances',
-  );
-  static const runningReasons = ValueKey<String>('onboarding-running-reasons');
-  static const runningTimes = ValueKey<String>('onboarding-running-times');
 }

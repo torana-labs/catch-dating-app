@@ -1,6 +1,8 @@
 import 'package:catch_consumer_app/profile/you_state.dart';
 import 'package:catch_dating_app/contexts/events/domain/event_formatters.dart';
+import 'package:catch_dating_app/contexts/profiles/domain/profile_insights.dart';
 import 'package:catch_dating_app/contexts/profiles/domain/user_profile.dart';
+import 'package:catch_dating_app/public_profile/presentation/profile_quality_copy.dart';
 import 'package:catch_kernel/brand.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
@@ -58,6 +60,11 @@ class YouBody extends StatelessWidget {
             age: state.age,
             onEdit: () => onOpen(YouDestination.edit),
           ),
+          if (state.quality case final quality? when !quality.isComplete)
+            YouStrengthSection(
+              quality: quality,
+              onEdit: () => onOpen(YouDestination.edit),
+            ),
           YouPlaceList(state: state, onOpen: onOpen),
           CatchSurface(
             key: const ValueKey<String>('you-host-spotlight'),
@@ -165,6 +172,75 @@ class YouIdentity extends StatelessWidget {
             ),
           ],
         ),
+      ],
+    );
+  }
+}
+
+/// How complete the guest's profile is, as a score on a grey tile, and the
+/// next few things to add. Each suggestion opens profile editing.
+class YouStrengthSection extends StatelessWidget {
+  const YouStrengthSection({
+    super.key,
+    required this.quality,
+    required this.onEdit,
+  });
+
+  final ProfileQualitySummary quality;
+  final VoidCallback onEdit;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final score = l10n.youStrengthScore(score: quality.score);
+    return CatchStack(
+      key: const ValueKey<String>('you-profile-strength'),
+      children: [
+        CatchSurface(
+          padding: CatchSurfacePadding.md,
+          child: CatchStack(
+            gap: CatchStackGap.g8,
+            children: [
+              CatchText(
+                l10n.youStrengthTitle,
+                variant: CatchTextVariant.titleRow,
+              ),
+              CatchText(score, variant: CatchTextVariant.displaySm),
+              CatchMeter(
+                value: quality.score,
+                label: '${l10n.youStrengthTitle}: $score',
+              ),
+              CatchText(
+                l10n.youStrengthDone(
+                  done: quality.completedItems,
+                  total: quality.totalItems,
+                ),
+                variant: CatchTextVariant.bodySmall,
+                tone: CatchTextTone.secondary,
+              ),
+            ],
+          ),
+        ),
+        if (quality.suggestions.isNotEmpty)
+          CatchSection(
+            children: [
+              for (final suggestion in quality.suggestions)
+                if (suggestion.kind.copy(l10n) case (
+                  :final title,
+                  :final detail,
+                ))
+                  CatchIndexRow(
+                    key: ValueKey<String>(
+                      'you-strength-${suggestion.kind.name}',
+                    ),
+                    title: title,
+                    body: detail,
+                    density: CatchIndexRowSize.regular,
+                    chevron: true,
+                    onTap: onEdit,
+                  ),
+            ],
+          ),
       ],
     );
   }

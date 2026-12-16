@@ -1,4 +1,3 @@
-import 'package:catch_consumer_app/routing/shell/adaptive_tab_scaffold.dart';
 import 'package:catch_consumer_app/routing/shell/app_shell.dart';
 import 'package:catch_dating_app/contexts/account/data/auth_repository.dart';
 import 'package:catch_dating_app/contexts/connections/data/match_repository.dart';
@@ -18,7 +17,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
-import 'package:widgetbook_workspace/support/contract_preview.dart';
 
 import '../preview_layout_contracts.dart';
 import '../support/widgetbook_frame.dart';
@@ -29,34 +27,6 @@ Widget appShellGuestState(BuildContext context) {
     title: 'AppShell',
     contractId: 'app.shell.consumer',
     child: _DeviceFrame(child: _ShellRouteScope()),
-  );
-}
-
-@widgetbook.UseCase(
-  name: 'Bottom navigation',
-  type: AdaptiveTabScaffold,
-  path: '[App shell]',
-)
-Widget adaptiveTabScaffoldState(BuildContext context) {
-  return _ShellCatalog(
-    title: 'AdaptiveTabScaffold',
-    contractId: 'app.shell.adaptive_tab_scaffold',
-    child: _DeviceFrame(
-      child: AdaptiveTabScaffold(
-        activeIndex: 0,
-        body: Center(
-          child: CatchMetadataText(
-            'Explore tab body',
-            color: CatchTokens.of(context).ink2,
-          ),
-        ),
-        navigationBar: CatchTabBar<String>(
-          items: widgetbookContractTabItems,
-          active: 'explore',
-          onChanged: widgetbookIgnoreString,
-        ),
-      ),
-    ),
   );
 }
 
@@ -114,15 +84,15 @@ Widget hostAppShellDesktopState(BuildContext context) {
 }
 
 @widgetbook.UseCase(
-  name: 'Guest CTA',
-  type: GuestAuthCtaBar,
+  name: 'Guest sign-in dock',
+  type: AppShell,
   path: '[App shell]',
 )
-Widget guestAuthCtaBarState(BuildContext context) {
-  return const _ShellCatalog(
-    title: 'GuestAuthCtaBar',
+Widget guestAuthCtaDockState(BuildContext context) {
+  return _ShellCatalog(
+    title: 'Guest sign-in dock',
     contractId: 'component.app_shell.guest_auth_cta',
-    child: GuestAuthCtaBar(),
+    child: CatchDock(primary: guestAuthCtaAction(context)),
   );
 }
 
