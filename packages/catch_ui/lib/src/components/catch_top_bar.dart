@@ -153,35 +153,6 @@ class CatchTopBar extends StatelessWidget {
   /// with the header while the body scrolls. The hairline paints under it.
   final Widget? navigation;
 
-  /// The [title] as the brand's wordmark when a [subBrand] follows it: one
-  /// line that never wraps, the sub-brand in the secondary tone.
-  Widget? _wordmark(
-    BuildContext context,
-    CatchTokens tokens,
-    CatchWindowSize sizeClass,
-  ) {
-    final title = this.title;
-    final subBrand = this.subBrand;
-    if (title == null || subBrand == null) return null;
-    return Text.rich(
-      TextSpan(
-        children: [
-          TextSpan(text: title),
-          TextSpan(
-            text: ' $subBrand',
-            style: TextStyle(color: CatchTextTone.secondary.color(tokens)),
-          ),
-        ],
-      ),
-      style: CatchTextVariant.displaySm
-          .style(sizeClass)
-          .copyWith(color: tokens.ink),
-      maxLines: 1,
-      softWrap: false,
-      overflow: TextOverflow.ellipsis,
-    );
-  }
-
   /// The search field's share of the window, between its 240 and 360 px.
   static const double _searchWidthRatio = 0.28;
 
@@ -296,7 +267,30 @@ class CatchTopBar extends StatelessWidget {
             variant == CatchTopBarVariant.subject) &&
         MediaQuery.textScalerOf(context).scale(1) >= _titleWrapTextScale;
     final titleLines = titleWraps ? 2 : 1;
-    final wordmark = _wordmark(context, tokens, sizeClass);
+    // With a sub-brand the title is the brand's wordmark: one line that never
+    // wraps, the sub-brand in the secondary tone.
+    final subBrand = this.subBrand;
+    final wordmark = title == null || subBrand == null
+        ? null
+        : Text.rich(
+            TextSpan(
+              children: [
+                TextSpan(text: title),
+                TextSpan(
+                  text: ' $subBrand',
+                  style: TextStyle(
+                    color: CatchTextTone.secondary.color(tokens),
+                  ),
+                ),
+              ],
+            ),
+            style: CatchTextVariant.displaySm
+                .style(sizeClass)
+                .copyWith(color: tokens.ink),
+            maxLines: 1,
+            softWrap: false,
+            overflow: TextOverflow.ellipsis,
+          );
     final titleText = title == null
         ? null
         : Semantics(

@@ -11377,6 +11377,14 @@
             "tsType": "string"
           },
           {
+            "name": "subBrand",
+            "type": "string",
+            "required": false,
+            "dartType": "String?",
+            "tsType": "string",
+            "notes": "A product line after the title, such as Host: the title becomes the brand's wordmark, one line, the sub-brand in the secondary tone. React draws it through CatchWordmark on the site header."
+          },
+          {
             "name": "kicker",
             "type": "string",
             "required": false,
@@ -11390,7 +11398,7 @@
             "required": false,
             "dartType": "CatchTopBarBack?",
             "tsType": "CatchTopBarBack",
-            "notes": "Back, or close with close: true; the label defaults to the platform's, and a null onPressed pops the navigator."
+            "notes": "Back, or close with close: true; the label defaults to the platform's, and a null onPressed goes back through the enclosing workspace back scope, else pops the navigator."
           },
           {
             "name": "action",

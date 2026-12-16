@@ -304,16 +304,16 @@ void main() {
       tester,
       const CatchTopBar(
         variant: CatchTopBarVariant.tabHome,
-        title: 'Outmore',
+        title: 'Lantern',
         subBrand: 'Host',
       ),
     );
-    final finder = find.text('Outmore Host', findRichText: true);
+    final finder = find.text('Lantern Host', findRichText: true);
     expect(finder, findsOneWidget);
     final text = tester.widget<Text>(
       find.byWidgetPredicate(
         (widget) =>
-            widget is Text && widget.textSpan?.toPlainText() == 'Outmore Host',
+            widget is Text && widget.textSpan?.toPlainText() == 'Lantern Host',
       ),
     );
     final tokens = CatchTokens.light;
@@ -324,11 +324,11 @@ void main() {
     );
     expect(text.style!.color, tokens.ink);
     final spans = (text.textSpan! as TextSpan).children!.cast<TextSpan>();
-    expect(spans.map((span) => span.text), ['Outmore', ' Host']);
+    expect(spans.map((span) => span.text), ['Lantern', ' Host']);
     expect(spans.last.style!.color, CatchTextTone.secondary.color(tokens));
     expect(
       tester.getSemantics(finder),
-      matchesSemantics(label: 'Outmore Host', isHeader: true),
+      matchesSemantics(label: 'Lantern Host', isHeader: true),
     );
   });
 
