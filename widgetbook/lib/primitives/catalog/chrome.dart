@@ -120,64 +120,6 @@ Widget catchTopBarActionsCatalogStates(BuildContext context) {
 
 @widgetbook.UseCase(
   name: 'Catalog states',
-  type: CatchTopBarActionRow,
-  path: '[Core catalog]/Navigation',
-)
-Widget catchTopBarActionGroupCatalogStates(BuildContext context) {
-  return WidgetbookCatalogFrame(
-    title: 'CatchTopBarActionRow',
-    catalogId: 'core.widgets.catch_top_bar_action_row',
-    children: [
-      WidgetbookCatalogStateCard(
-        label: 'two actions / conditional third / disabled',
-        description:
-            'The group owns one fixed gap regardless of which actions are present.',
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            CatchTopBarActionRow(
-              actions: [
-                CatchIconAction.toolbar(
-                  icon: CatchIcons.share,
-                  tooltip: 'Share',
-                  onPressed: widgetbookNoop,
-                ),
-                CatchIconAction.toolbar(
-                  icon: CatchIcons.bookmark,
-                  tooltip: 'Save',
-                  onPressed: widgetbookNoop,
-                ),
-              ],
-            ),
-            gapH12,
-            CatchTopBarActionRow(
-              actions: [
-                CatchIconAction.toolbar(
-                  icon: CatchIcons.share,
-                  tooltip: 'Share',
-                  onPressed: widgetbookNoop,
-                ),
-                CatchIconAction.toolbar(
-                  icon: CatchIcons.addToCalendar,
-                  tooltip: 'Add to calendar',
-                  onPressed: widgetbookNoop,
-                ),
-                CatchIconAction.toolbar(
-                  icon: CatchIcons.bookmark,
-                  tooltip: 'Save pending',
-                  onPressed: null,
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
-    ],
-  );
-}
-
-@widgetbook.UseCase(
-  name: 'Catalog states',
   type: CatchTopBarPrimaryButton,
   path: '[Core catalog]/Navigation',
 )

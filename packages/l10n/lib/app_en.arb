@@ -16039,8 +16039,6 @@
   "@hostFormsResponseNext": {"description": "Answer page top bar: open the answer after this one in the list.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.forms"},
   "hostFormsResponsesViewResponses": "Responses",
   "@hostFormsResponsesViewResponses": {"description": "Form view: the answers.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.forms"},
-  "hostFormsResponsesViewQuestions": "Questions",
-  "@hostFormsResponsesViewQuestions": {"description": "Form view: the question builder.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.forms"},
   "hostFormsResponsesViewResults": "Results",
   "@hostFormsResponsesViewResults": {"description": "Form view: answers counted per question.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.forms"},
   "hostFormsResponsesShow": "Show",

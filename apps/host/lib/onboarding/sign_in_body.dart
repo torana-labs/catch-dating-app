@@ -253,35 +253,35 @@ class HostSignInBody extends StatelessWidget {
             variant: CatchTextVariant.bodySmall,
             tone: CatchTextTone.secondary,
           )
-        else
-          Row(
-            children: [
-              Expanded(
-                child: CatchText(
-                  l10n.hostOnboardingCodeResendPrompt,
-                  variant: CatchTextVariant.bodySmall,
-                  tone: CatchTextTone.secondary,
-                ),
-              ),
-              if (secondsUntilResend > 0 || resending)
-                CatchText(
-                  l10n.hostOnboardingCodeResendCountdown(
-                    minutes: minutes,
-                    seconds: seconds,
-                  ),
-                  variant: CatchTextVariant.bodySmall,
-                  tone: CatchTextTone.secondary,
-                )
-              else
-                CatchButton(
-                  key: HostSignInBody.resendKey,
-                  label: l10n.hostOnboardingCodeResend,
-                  onPressed: canResend ? onResend : null,
-                  variant: CatchButtonVariant.quiet,
-                  size: CatchButtonSize.sm,
-                ),
-            ],
+        else ...[
+          // The prompt sits above its control, so either can grow with the
+          // text size without crowding the other.
+          CatchText(
+            l10n.hostOnboardingCodeResendPrompt,
+            variant: CatchTextVariant.bodySmall,
+            tone: CatchTextTone.secondary,
           ),
+          gapH4,
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: secondsUntilResend > 0 || resending
+                ? CatchText(
+                    l10n.hostOnboardingCodeResendCountdown(
+                      minutes: minutes,
+                      seconds: seconds,
+                    ),
+                    variant: CatchTextVariant.bodySmall,
+                    tone: CatchTextTone.secondary,
+                  )
+                : CatchButton(
+                    key: HostSignInBody.resendKey,
+                    label: l10n.hostOnboardingCodeResend,
+                    onPressed: canResend ? onResend : null,
+                    variant: CatchButtonVariant.quiet,
+                    size: CatchButtonSize.sm,
+                  ),
+          ),
+        ],
       ],
     );
 

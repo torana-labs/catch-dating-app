@@ -18,6 +18,7 @@ import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/routing/route_contract.dart';
+import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -33,6 +34,11 @@ import 'package:go_router/go_router.dart';
 /// itself for its title and count and, on Results, the published version's
 /// per-question counts. Opening an answer carries the filtered queue so the
 /// answer page can step through it.
+///
+/// One form's answers are one [CatchViewScreen]: Responses and Results
+/// switch in place, the view named by the link's `section` query
+/// ([openHostResponsesView]); Edit questions, in the header, opens the form
+/// builder. Every form's answers at once is one plain list.
 class HostResponsesScreen extends ConsumerStatefulWidget {
   const HostResponsesScreen({
     super.key,
@@ -45,7 +51,8 @@ class HostResponsesScreen extends ConsumerStatefulWidget {
   final String organizerId;
   final String? formId;
 
-  /// The view to open on: the answers, or the results counted.
+  /// The view when the link names none: the answers, or (on the results
+  /// link) each question's answers counted.
   final HostResponsesView initialView;
 
   /// A fixed clock for previews and tests; null reads the device clock.
@@ -58,7 +65,14 @@ class HostResponsesScreen extends ConsumerStatefulWidget {
 
 class _HostResponsesScreenState extends ConsumerState<HostResponsesScreen> {
   HostResponsesFilter? _filterChoice;
-  late HostResponsesView _view = widget.initialView;
+
+  /// The view outside a router, as in previews and tests; under one, the
+  /// link's `section` is the view.
+  HostResponsesView? _localView;
+
+  /// Results was shown once, so its counts keep reading while it waits
+  /// offstage.
+  bool _resultsShown = false;
   bool _oldestFirst = false;
 
   /// Filter by answers is open in place of the list.
@@ -86,9 +100,29 @@ class _HostResponsesScreenState extends ConsumerState<HostResponsesScreen> {
     _revision.value++;
   }
 
+  HostResponsesView _view(BuildContext context) {
+    if (GoRouter.maybeOf(context) == null) {
+      return _localView ?? widget.initialView;
+    }
+    return hostResponsesViewFromName(
+          GoRouterState.of(context).uri.queryParameters['section'],
+        ) ??
+        widget.initialView;
+  }
+
+  void _select(HostResponsesView view) {
+    if (GoRouter.maybeOf(context) == null) {
+      setState(() => _localView = view);
+      return;
+    }
+    openHostResponsesView(context, view);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final view = _view(context);
+    if (view == HostResponsesView.results) _resultsShown = true;
     final actor = catchAsyncStateFromAsyncValue(ref.watch(uidProvider));
     final uid = actor.isSettledData ? actor.value : null;
     final formId = widget.formId;
@@ -124,14 +158,11 @@ class _HostResponsesScreenState extends ConsumerState<HostResponsesScreen> {
         : null;
     final page = value?.value;
     final versionId = form?.activeVersionId;
-    final results = _view == HostResponsesView.results
-        ? _results(versionId)
-        : null;
+    final results = _resultsShown ? _results(versionId) : null;
     final state = HostResponsesState(
       status: page == null
           ? HostResponsesStatus.loading
           : HostResponsesStatus.content,
-      view: _view,
       forForm: formId != null,
       filter: filter,
       oldestFirst: _oldestFirst,
@@ -156,22 +187,66 @@ class _HostResponsesScreenState extends ConsumerState<HostResponsesScreen> {
       loadMoreError: page?.loadMoreError,
       results: results?.value?.questions ?? const [],
       resultsPending:
-          _view == HostResponsesView.results &&
+          _resultsShown &&
           versionId != null &&
           results?.value == null &&
           results?.error == null,
     );
-    final Widget body;
-    final error = value?.error;
+    final topBar = CatchTopBar(
+      variant: CatchTopBarVariant.tool,
+      title: form?.title ?? l10n.hostFormsResponsesTitle,
+      kicker: form == null
+          ? null
+          : l10n.hostFormsResponsesKicker(
+              kind: hostFormKindLabel(l10n, form.purpose),
+              count: form.submittedResponseCount,
+            ),
+      back: CatchTopBarBack(label: l10n.hostFormsBack),
+      actions: [
+        if (formId != null)
+          CatchIconAction(
+            key: const ValueKey<String>('host-responses-edit-questions'),
+            tooltip: l10n.hostFormsEditQuestions,
+            size: GeneratedCatchSizeTokens.controlMd,
+            onPressed: () => context.pushNamed(
+              Routes.hostFormBuilderScreen.name,
+              pathParameters: {'formId': formId},
+              queryParameters: {
+                'organizerId': widget.organizerId,
+                'view': 'questions',
+              },
+            ),
+            child: CatchIcon(CatchIcons.edit),
+          ),
+      ],
+      action: formId == null
+          ? null
+          : CatchTopBarAction(
+              label: l10n.hostFormsShareTitle,
+              onPressed: () => context.pushNamed(
+                Routes.hostFormShareScreen.name,
+                pathParameters: {'formId': formId},
+                queryParameters: {'organizerId': widget.organizerId},
+              ),
+            ),
+    );
     if (actor.isSettledData && uid == null) {
-      body = CatchErrorState(
-        title: l10n.hostsHostAuthRequiredScreenTitleSignInRequired,
-        message: l10n.hostsHostAuthRequiredScreenMessageSignInToManage,
-        retryLabel: l10n.hostsHostAuthRequiredScreenVisiblecopySignIn,
-        onRetry: () => context.go(Routes.authScreen.path),
+      return CatchRoot(
+        child: CatchScreen(
+          topBar: topBar,
+          body: CatchErrorState(
+            title: l10n.hostsHostAuthRequiredScreenTitleSignInRequired,
+            message: l10n.hostsHostAuthRequiredScreenMessageSignInToManage,
+            retryLabel: l10n.hostsHostAuthRequiredScreenVisiblecopySignIn,
+            onRetry: () => context.go(Routes.authScreen.path),
+          ),
+        ),
       );
-    } else if (error != null && page == null) {
-      body = CatchLocalizedErrorState(
+    }
+    final Widget responses;
+    final error = value?.error;
+    if (error != null && page == null) {
+      responses = CatchLocalizedErrorState(
         error,
         context: AppErrorContext.formResponses,
         onRetry: () => ref
@@ -179,11 +254,10 @@ class _HostResponsesScreenState extends ConsumerState<HostResponsesScreen> {
             .retry(),
       );
     } else if (_queryOpen &&
-        _view == HostResponsesView.responses &&
         formId != null &&
         versionId != null &&
         uid != null) {
-      body = HostResponsesQueryWorkspace(
+      responses = HostResponsesQueryWorkspace(
         organizerId: widget.organizerId,
         formId: formId,
         versionId: versionId,
@@ -203,23 +277,9 @@ class _HostResponsesScreenState extends ConsumerState<HostResponsesScreen> {
         ),
       );
     } else {
-      body = HostResponsesBody(
+      responses = HostResponsesBody(
         state: state,
         now: widget.now ?? DateTime.now(),
-        onView: (view) {
-          if (view == HostResponsesView.questions) {
-            context.pushNamed(
-              Routes.hostFormBuilderScreen.name,
-              pathParameters: {'formId': formId!},
-              queryParameters: {
-                'organizerId': widget.organizerId,
-                'view': 'questions',
-              },
-            );
-            return;
-          }
-          setState(() => _view = view);
-        },
         onFilter: (status) => _change(() => _filterChoice = status),
         onSort: _chooseSort,
         onFilters: formId == null ? null : _openFilters,
@@ -242,30 +302,29 @@ class _HostResponsesScreenState extends ConsumerState<HostResponsesScreen> {
         },
       );
     }
+    if (formId == null) {
+      return CatchRoot(
+        child: CatchScreen(topBar: topBar, body: responses),
+      );
+    }
     return CatchRoot(
-      child: CatchScreen(
-        topBar: CatchTopBar(
-          variant: CatchTopBarVariant.tool,
-          title: form?.title ?? l10n.hostFormsResponsesTitle,
-          kicker: form == null
-              ? null
-              : l10n.hostFormsResponsesKicker(
-                  kind: hostFormKindLabel(l10n, form.purpose),
-                  count: form.submittedResponseCount,
-                ),
-          back: CatchTopBarBack(label: l10n.hostFormsBack),
-          action: formId == null
-              ? null
-              : CatchTopBarAction(
-                  label: l10n.hostFormsShareTitle,
-                  onPressed: () => context.pushNamed(
-                    Routes.hostFormShareScreen.name,
-                    pathParameters: {'formId': formId},
-                    queryParameters: {'organizerId': widget.organizerId},
-                  ),
-                ),
-        ),
-        body: body,
+      child: CatchViewScreen<HostResponsesView>(
+        topBar: topBar,
+        label: l10n.hostFormsResponsesViews,
+        selected: view,
+        onSelected: _select,
+        views: [
+          CatchScreenView(
+            value: HostResponsesView.responses,
+            label: l10n.hostFormsResponsesViewResponses,
+            body: responses,
+          ),
+          CatchScreenView(
+            value: HostResponsesView.results,
+            label: l10n.hostFormsResponsesViewResults,
+            body: HostResponsesResultsBody(state: state),
+          ),
+        ],
       ),
     );
   }
@@ -445,4 +504,19 @@ class _HostResponsesScreenState extends ConsumerState<HostResponsesScreen> {
       );
     }
   }
+}
+
+/// Switches a form's answers between Responses and Results in place: a new
+/// `section` on the link the screen is on, replacing the page without a new
+/// one, so the header, the filters and each view's scroll stay.
+void openHostResponsesView(BuildContext context, HostResponsesView view) {
+  final router = GoRouter.of(context);
+  final uri = GoRouterState.of(context).uri;
+  router.replace(
+    uri
+        .replace(
+          queryParameters: {...uri.queryParameters, 'section': view.name},
+        )
+        .toString(),
+  );
 }

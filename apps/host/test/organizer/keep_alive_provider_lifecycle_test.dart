@@ -1,8 +1,6 @@
 import 'dart:async';
 
 import 'package:catch_dating_app/contexts/account/data/auth_repository.dart';
-import 'package:catch_dating_app/event_success/event_success_companion_launcher.dart';
-import 'package:catch_dating_app/event_success/presentation/event_success_live_effects_controller.dart';
 import 'package:catch_dating_app/explore/presentation/explore_view_model.dart';
 import 'package:catch_dating_app/pages/frame/routing/router_frame.dart';
 import 'package:catch_dating_app/pages/inbox/chats_list_view_model.dart';
@@ -34,68 +32,6 @@ void main() {
   tearDown(AppConfig.resetEntrypointRoleOverrideForTesting);
 
   group('kept-alive and session-lifetime providers', () {
-    test(
-      'companion launch registry retains de-dupe state without listeners',
-      () async {
-        final container = await _signedIn();
-        addTearDown(container.dispose);
-
-        final subscription = container.listen(
-          eventSuccessCompanionLaunchRegistryProvider,
-          (_, _) {},
-        );
-        final registry = subscription.read();
-
-        expect(
-          registry.claimLaunch(
-            eventId: 'event-1',
-            moment: EventSuccessCompanionLaunchMoment.checkedIn,
-          ),
-          isTrue,
-        );
-
-        subscription.close();
-        await container.pump();
-
-        final retainedRegistry = container.read(
-          eventSuccessCompanionLaunchRegistryProvider,
-        );
-        expect(identical(retainedRegistry, registry), isTrue);
-        expect(
-          retainedRegistry.claimLaunch(
-            eventId: 'event-1',
-            moment: EventSuccessCompanionLaunchMoment.checkedIn,
-          ),
-          isFalse,
-        );
-      },
-    );
-
-    test(
-      'live effects controller keeps imperative controller instance',
-      () async {
-        final container = ProviderContainer();
-        addTearDown(container.dispose);
-
-        final subscription = container.listen(
-          eventSuccessLiveEffectsControllerProvider,
-          (_, _) {},
-        );
-        final controller = subscription.read();
-
-        subscription.close();
-        await container.pump();
-
-        expect(
-          identical(
-            container.read(eventSuccessLiveEffectsControllerProvider),
-            controller,
-          ),
-          isTrue,
-        );
-      },
-    );
-
     test(
       'initial app location stays fixed for the container lifetime',
       () async {
@@ -312,12 +248,6 @@ void main() {
       container
           .read(hostOrganizerSelectionProvider('uid-a').notifier)
           .select('organizer-1');
-      container
-          .read(eventSuccessCompanionLaunchRegistryProvider)
-          .claimLaunch(
-            eventId: 'event-1',
-            moment: EventSuccessCompanionLaunchMoment.checkedIn,
-          );
       await container.pump();
       expect(container.read(exploreSearchQueryProvider), 'dinner');
       expect(
@@ -334,15 +264,6 @@ void main() {
       expect(
         container.read(exploreFiltersProvider).timeFilter,
         const ExploreFilterSelection().timeFilter,
-      );
-      expect(
-        container
-            .read(eventSuccessCompanionLaunchRegistryProvider)
-            .claimLaunch(
-              eventId: 'event-1',
-              moment: EventSuccessCompanionLaunchMoment.checkedIn,
-            ),
-        isTrue,
       );
     });
   });

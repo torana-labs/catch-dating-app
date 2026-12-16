@@ -2,7 +2,6 @@ import 'package:catch_dating_app/contexts/events/domain/event.dart';
 import 'package:catch_dating_app/contexts/events/domain/event_formatters.dart';
 import 'package:catch_dating_app/contexts/events/parts/host_event_poster.dart';
 import 'package:catch_host_app/events/event_workspace_state.dart';
-import 'package:catch_host_app/events/widgets/host_event_tab_bar.dart';
 import 'package:catch_kernel/country_markets.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_tokens/catch_tokens.dart';
@@ -11,6 +10,8 @@ import 'package:flutter/widgets.dart';
 
 /// What the workspace's rows and buttons open or do.
 enum HostEventWorkspaceAction {
+  live,
+  report,
   plan,
   publish,
   share,
@@ -26,8 +27,8 @@ enum HostEventWorkspaceAction {
   delete,
 }
 
-/// The event workspace's overview in board order: the poster, the views,
-/// Ready for tonight, the plan, booking, sharing, moments and
+/// The event workspace's overview in board order: the poster, Ready for
+/// tonight, the plan, booking, sharing, moments and
 /// after-the-night links, Booked and Ticket sales, Edit and the team, and
 /// Cancel this event.
 class HostEventWorkspaceBody extends StatelessWidget {
@@ -35,7 +36,6 @@ class HostEventWorkspaceBody extends StatelessWidget {
     super.key,
     required this.state,
     required this.now,
-    required this.onView,
     required this.onAction,
     required this.onRetry,
     this.cancelling = false,
@@ -45,7 +45,6 @@ class HostEventWorkspaceBody extends StatelessWidget {
 
   /// The clock the poster reads tonight or a later day from.
   final DateTime now;
-  final ValueChanged<HostEventView> onView;
   final ValueChanged<HostEventWorkspaceAction> onAction;
   final VoidCallback onRetry;
 
@@ -276,7 +275,6 @@ class HostEventWorkspaceBody extends StatelessWidget {
             newFaces: state.newFaces,
             people: state.people,
           ),
-          HostEventTabBar(selected: HostEventView.overview, onView: onView),
           if (!over && !cancelled) ready,
           links,
           stats,
