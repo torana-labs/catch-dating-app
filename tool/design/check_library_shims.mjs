@@ -35,13 +35,10 @@ export const registryPath = "design/components/catch.components.json";
 const barrelPath = "packages/catch_ui/lib/catch_ui.dart";
 const libraryRoot = "packages/catch_ui/lib";
 const carriedScreensPath = "tool/architecture/carried_screens.json";
-// apps/host/lib/today, insights and live are host destinations redrawn in place
-// (migration_scope.dart).
+// The app packages are new roots already (appPackageSourceRoots); lib/pages
+// is the one shared folder that is (migration_scope.dart).
 const newRootFolders = [
   "lib/pages",
-  "apps/host/lib/today",
-  "apps/host/lib/insights",
-  "apps/host/lib/live",
 ];
 
 /** Blanks comments and string bodies, keeping every offset and line. */
