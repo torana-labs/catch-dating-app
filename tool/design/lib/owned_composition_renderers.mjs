@@ -41,8 +41,8 @@ declare(`${ui}components/catch_legacy_top_bar.dart`, `${ui}components/catch_lega
   "_CatchLegacyTopBarState", ["_buildBar", "_searchField", "_selectorControls"], ["Widget"]);
 // Typed factories return the canonical component itself, preventing an outer
 // GestureDetector, inset, or alternate interaction shell around their result.
-declare("lib/programs/presentation/program_events_row.dart",
-  "lib/programs/presentation/program_events_row.dart", null,
+declare("apps/host/lib/programmes/programs/presentation/program_events_row.dart",
+  "apps/host/lib/programmes/programs/presentation/program_events_row.dart", null,
   ["programEventsField"], ["CatchField"]);
 declare("lib/host_memberships/presentation/host_membership_profile_section.dart",
   "lib/host_memberships/presentation/host_membership_profile_section.dart", null,

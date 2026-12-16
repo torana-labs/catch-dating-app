@@ -279,7 +279,7 @@
           "pattern": "^[a-z][a-z0-9_]*$"
         },
         "file": {
-          "pattern": "^lib/.+\\.dart$"
+          "pattern": "^(apps/host/)?lib/.+\\.dart$"
         },
         "symbol": {
           "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
@@ -299,7 +299,7 @@
       ],
       "properties": {
         "path": {
-          "pattern": "^(lib|contracts|design)/.+"
+          "pattern": "^(apps/host/lib|lib|contracts|design)/.+"
         },
         "reason": {
           "type": "string",

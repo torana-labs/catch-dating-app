@@ -30,7 +30,7 @@
         "test/core/forms/contract_alignment_test.dart",
         "tool/contracts/generate_flutter_form_contract_inventory.test.mjs",
         "lib/user_profile/presentation/**",
-        "lib/hosts/presentation/**"
+        "apps/host/lib/presentation/**"
       ],
       "instruction": "Every editable canonical control and form-descriptor instance in the Consumer and Catch Host apps must bind generated CatchContractFieldConstraints instead of repeating length, required, pattern, collection, enum, format, or numeric constraints. Typed choices must declare their wire-value serializer, range controls must bind both endpoints, and genuinely non-editable disclosures must carry an explicit audited exemption."
     }

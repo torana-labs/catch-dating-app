@@ -376,7 +376,7 @@ can move a section:
 - `body` real Host shell owns the lifecycle IA and switches branches
 - `body` Audience Forms draft survives destination changes and shell reflow
 
-**`apps/host/test/routing/host_workspace_review_regression_test.dart`** — behaviour · subject `lib/hosts/presentation/forms/host_response_offer_preferences_route_screen.dart`, `lib/pages/chat/event_chat_screen.dart` · decided by rules
+**`apps/host/test/routing/host_workspace_review_regression_test.dart`** — behaviour · subject `apps/host/lib/presentation/forms/host_response_offer_preferences_route_screen.dart`, `lib/pages/chat/event_chat_screen.dart` · decided by rules
 
 - `journey` expanded Manage can open Guests twice and retain both drafts
 - `journey` Manage Chat {destination} keeps organizer and ancestor state
@@ -522,7 +522,7 @@ Layout only, deleted with the screen:
 
 `apps/host/lib/events/create`. 138 behaviours: 40 domain, 47 action, 5 parts, 39 body, 7 journey.
 
-**`test/events/events_widgets_test.dart`** — mixed (3 layout cases go with the screen) · subject `lib/pages/event/event_detail_view_model.dart`, `lib/hosts/presentation/event_management/widgets/when_step.dart` · decided by rules · also under P6 explore, shared lib/pages/event
+**`test/events/events_widgets_test.dart`** — mixed (3 layout cases go with the screen) · subject `lib/pages/event/event_detail_view_model.dart`, `apps/host/lib/presentation/event_management/widgets/when_step.dart` · decided by rules · also under P6 explore, shared lib/pages/event
 
 - `body` Events widgets: basic input widgets render their states and handle taps
 - `body` Events widgets: when step renders schedule validation text
@@ -539,7 +539,7 @@ Layout only, deleted with the screen:
 - `body` LocationPickerScreen: uses shared offline copy when place details fail offline
 - `body` LocationPickerScreen: shows immediate feedback while loading selected place details
 
-**`apps/host/test/hosts/create_event_draft_repository_seam_test.dart`** — behaviour · subject `lib/hosts/presentation/event_management/create/create_event_draft_controller.dart` · decided by rules
+**`apps/host/test/hosts/create_event_draft_repository_seam_test.dart`** — behaviour · subject `apps/host/lib/presentation/event_management/create/create_event_draft_controller.dart` · decided by rules
 
 - `action` create uses the generated repository override and exact snapshot
 - `action` update forwards the journal request and replay receipt unchanged
@@ -547,11 +547,11 @@ Layout only, deleted with the screen:
 - `action` {operation} preserves repository errors without retrying
 - `action` disposed and replacement containers keep pending commands separate
 
-**`test/hosts/create_event_guests_section_test.dart`** — behaviour · subject `lib/hosts/presentation/event_management/widgets/create_event_guests_section.dart` · decided by rules
+**`test/hosts/create_event_guests_section_test.dart`** — behaviour · subject `apps/host/lib/presentation/event_management/widgets/create_event_guests_section.dart` · decided by rules
 
 - `parts` optional booking details remain toggleable: {source}
 
-**`apps/host/test/hosts/create_event_prefill_test.dart`** — behaviour · subject `lib/hosts/presentation/event_management/create/create_event_prefill.dart` · decided by rules
+**`apps/host/test/hosts/create_event_prefill_test.dart`** — behaviour · subject `apps/host/lib/presentation/event_management/create/create_event_prefill.dart` · decided by rules
 
 - `domain` repeat prefill copies safe form values and requires a new date
 - `domain` repeat preserves the explicit member review exemption
@@ -560,7 +560,7 @@ Layout only, deleted with the screen:
 - `domain` repeat prefill preserves composable route operations
 - `domain` lossy custom pricing policy is not exposed as repeatable
 
-**`test/hosts/create_event_saved_venue_state_test.dart`** — behaviour · subject `lib/hosts/presentation/event_management/create/create_event_location_state.dart` · decided by rules
+**`test/hosts/create_event_saved_venue_state_test.dart`** — behaviour · subject `apps/host/lib/presentation/event_management/create/create_event_location_state.dart` · decided by rules
 
 - `domain` saved venue fills exact location and suggests capacity when empty
 - `domain` saved venue never overwrites an existing draft capacity
@@ -568,26 +568,26 @@ Layout only, deleted with the screen:
 - `domain` event-specific name and directions remain editable snapshots
 - `domain` draft restore preserves saved venue provenance and exact location
 
-**`test/hosts/create_event_success_screen_test.dart`** — behaviour · subject `lib/hosts/presentation/event_management/create/create_event_success_screen.dart` · decided by rules
+**`test/hosts/create_event_success_screen_test.dart`** — behaviour · subject `apps/host/lib/presentation/event_management/create/create_event_success_screen.dart` · decided by rules
 
 - `body` dispatches the event-created celebration effect once
 
-**`apps/host/test/hosts/event_age_range_field_test.dart`** — behaviour · subject `lib/hosts/presentation/event_management/widgets/event_age_range_field.dart` · decided by rules, 1 by hand
+**`apps/host/test/hosts/event_age_range_field_test.dart`** — behaviour · subject `apps/host/lib/presentation/event_management/widgets/event_age_range_field.dart` · decided by rules, 1 by hand
 
 - `parts` event age range maps slider endpoints to policy sentinels
 - `parts` event age range follows externally restored controller values
 
-**`test/hosts/event_guest_details_section_test.dart`** — behaviour · subject `lib/hosts/presentation/event_management/widgets/event_guest_details_section.dart` · decided by rules
+**`test/hosts/event_guest_details_section_test.dart`** — behaviour · subject `apps/host/lib/presentation/event_management/widgets/event_guest_details_section.dart` · decided by rules
 
 - `parts` guest notes save, clear and reload at large text (dark={dark})
 
-**`test/hosts/event_policy_dependency_test.dart`** — mixed (1 layout cases go with the screen) · subject `lib/hosts/presentation/event_management/create/create_event_policy_state.dart`, `lib/hosts/presentation/event_management/create/create_event_form_keys.dart` · decided by rules, 1 by hand
+**`test/hosts/event_policy_dependency_test.dart`** — mixed (1 layout cases go with the screen) · subject `apps/host/lib/presentation/event_management/create/create_event_policy_state.dart`, `apps/host/lib/presentation/event_management/create/create_event_form_keys.dart` · decided by rules, 1 by hand
 
 - `body` admission and pair controls own their applicable children
 - `body` inactive invalid draft fields do not validate or disappear from controllers
 - `body` external booking removes every Catch booking descendant
 
-**`apps/host/test/hosts/host_create_event_controller_test.dart`** — behaviour · subject `lib/hosts/presentation/event_management/create/create_event_controller.dart` · decided by rules
+**`apps/host/test/hosts/host_create_event_controller_test.dart`** — behaviour · subject `apps/host/lib/presentation/event_management/create/create_event_controller.dart` · decided by rules
 
 - `action` CreateEventController.submit: creates an event with a generated id and normalized fields
 - `action` CreateEventController.submit: uploads multiple event photos in the submitted order
@@ -612,7 +612,7 @@ Layout only, deleted with the screen:
 - `action` committed event photo recovery integration: oversized unsent gallery can reselect fewer photos on the saved event
 - `action` committed event photo recovery integration: disposed create controller retains only the acknowledged receipt
 
-**`test/hosts/host_create_event_screen_test.dart`** — mixed (4 layout cases go with the screen) · subject `lib/hosts/presentation/event_management/host_create_event_screen.dart` · decided by rules, 1 by hand · also under P5 events
+**`test/hosts/host_create_event_screen_test.dart`** — mixed (4 layout cases go with the screen) · subject `apps/host/lib/presentation/event_management/host_create_event_screen.dart` · decided by rules, 1 by hand · also under P5 events
 
 - `body` activity selection stays compact and changes the saved format
 - `journey` route operations adapt across walks, crawls, and custom events
@@ -645,7 +645,7 @@ Layout only, deleted with the screen:
 - `body` external guest-list creation preserves the mapped source and removes Catch payment policy
 - `journey` stays open when save draft and exit fails
 
-**`apps/host/test/hosts/host_create_event_state_test.dart`** — behaviour · subject `lib/hosts/presentation/event_management/host_create_event_route_state.dart` · decided by rules
+**`apps/host/test/hosts/host_create_event_state_test.dart`** — behaviour · subject `apps/host/lib/presentation/event_management/host_create_event_route_state.dart` · decided by rules
 
 - `domain` CreateEventDraftSnapshot signature includes dirty-only fields
 - `domain` HostCreateEventRouteState prefers route extra club
@@ -672,11 +672,11 @@ Layout only, deleted with the screen:
 - `domain` CreateEventDraftRestoreState marks restored past schedule invalid
 - `domain` CreateEventDraftSnapshot maps serializable draft fields
 
-**`test/hosts/host_wizard_step_header_test.dart`** — behaviour · subject `lib/hosts/presentation/widgets/host_wizard_step_header.dart` · decided by rules · also under P5 onboarding
+**`test/hosts/host_wizard_step_header_test.dart`** — behaviour · subject `apps/host/lib/presentation/widgets/host_wizard_step_header.dart` · decided by rules · also under P5 onboarding
 
 - `parts` event review hides progress and keeps the close action
 
-**`test/hosts/private_event_create_screen_test.dart`** — behaviour · subject `lib/hosts/presentation/event_management/create/private_event_create_screen.dart` · decided by rules
+**`test/hosts/private_event_create_screen_test.dart`** — behaviour · subject `apps/host/lib/presentation/event_management/create/private_event_create_screen.dart` · decided by rules
 
 - `action` inline return waits for a matching manager read after receipt
 - `body` {status} past private event reopens without setup actions
@@ -688,17 +688,17 @@ Layout only, deleted with the screen:
 - `body` failed manager reread blocks stale setup until retry succeeds
 - `body` saved setup action remains reachable at 360px and 2x text
 
-**`apps/host/test/hosts/private_event_details_provider_test.dart`** — behaviour · subject `lib/hosts/presentation/event_management/create/private_event_details_controller.dart` · decided by rules
+**`apps/host/test/hosts/private_event_details_provider_test.dart`** — behaviour · subject `apps/host/lib/presentation/event_management/create/private_event_details_controller.dart` · decided by rules
 
 - `domain` state notifies subscribers and is isolated by event scope
 - `domain` account change fences the old scope even when the account returns
 - `domain` disposing during an awaited load does not write into dead state
 
-**`test/hosts/private_event_details_screen_test.dart`** — behaviour · subject `lib/hosts/presentation/event_management/create/private_event_details_screen.dart` · decided by rules
+**`test/hosts/private_event_details_screen_test.dart`** — behaviour · subject `apps/host/lib/presentation/event_management/create/private_event_details_screen.dart` · decided by rules
 
 - `body` narrow 2x details sends actual {actionKind}
 
-**`apps/host/test/hosts/private_event_details_test.dart`** — behaviour · subject `lib/hosts/presentation/event_management/create/private_event_details_controller.dart` · decided by rules
+**`apps/host/test/hosts/private_event_details_test.dart`** — behaviour · subject `apps/host/lib/presentation/event_management/create/private_event_details_controller.dart` · decided by rules
 
 - `action` photo upload locks duplicate edits and retries the exact attachment
 - `action` lost response, revocation and reopen replay one exact journaled command
@@ -715,11 +715,11 @@ Layout only, deleted with the screen:
 
 - `journey` Host organizer routes: GoRouter keeps the canonical create-event child route
 
-**`test/routing/router_widgets_test.dart`** — behaviour · subject `lib/hosts/presentation/event_management/host_create_event_screen.dart`, `lib/hosts/presentation/event_management/create/private_event_create_screen.dart` · decided by rules · also under P5 people, P6 onboarding, P6 chats
+**`test/routing/router_widgets_test.dart`** — behaviour · subject `apps/host/lib/presentation/event_management/host_create_event_screen.dart`, `apps/host/lib/presentation/event_management/create/private_event_create_screen.dart` · decided by rules · also under P5 people, P6 onboarding, P6 chats
 
 - `body` create-event route fetches the club when no extra is available
 
-**`test/ui_captures/fixtures/host_marketing_india_fixture_test.dart`** — mixed (1 layout cases go with the screen) · subject `lib/hosts/presentation/event_management/create/create_event_draft_restore_state.dart`, `lib/hosts/presentation/event_management/create/create_event_policy_state.dart` · decided by rules
+**`test/ui_captures/fixtures/host_marketing_india_fixture_test.dart`** — mixed (1 layout cases go with the screen) · subject `apps/host/lib/presentation/event_management/create/create_event_draft_restore_state.dart`, `apps/host/lib/presentation/event_management/create/create_event_policy_state.dart` · decided by rules
 
 - `domain` production draft restore preserves explicit civil date/time in the process timezone
 
@@ -752,11 +752,11 @@ Layout only, deleted with the screen:
 - `domain` event check-in QR scan classifier keeps scanner plugin details hidden
 - `domain` only a live venue-session QR yields attendance authority
 
-**`test/hosts/host_event_check_in_qr_panel_test.dart`** — behaviour · subject `lib/hosts/presentation/widgets/host_event_participants_section.dart` · decided by rules, read end to end
+**`test/hosts/host_event_check_in_qr_panel_test.dart`** — behaviour · subject `apps/host/lib/presentation/widgets/host_event_participants_section.dart` · decided by rules, read end to end
 
 - `parts` Host QR carries a live session while share remains static
 
-**`test/hosts/host_event_roster_section_test.dart`** — behaviour · subject `lib/hosts/presentation/widgets/host_event_roster_section.dart` · decided by rules
+**`test/hosts/host_event_roster_section_test.dart`** — behaviour · subject `apps/host/lib/presentation/widgets/host_event_roster_section.dart` · decided by rules
 
 - `parts` ordinary roster pane exposes content and commands at {width}
 
@@ -766,13 +766,13 @@ Layout only, deleted with the screen:
 - `parts` an all-exception file can enter saved review
 - `parts` phone import footer is reachable at text scale {scale}
 
-**`apps/host/test/hosts/host_roster_insight_filter_test.dart`** — behaviour · subject `lib/hosts/presentation/host_roster_insight_filter.dart` · decided by rules
+**`apps/host/test/hosts/host_roster_insight_filter_test.dart`** — behaviour · subject `apps/host/lib/presentation/host_roster_insight_filter.dart` · decided by rules
 
 - `domain` all includes rows while CRM filters fail closed for unavailable rows
 - `domain` advocate filter includes ordinary and high-impact advocates
 - `domain` top Catch spender never matches a merely known spender
 
-**`apps/host/test/hosts/host_roster_intake_review_sheet_test.dart`** — behaviour · subject `lib/hosts/presentation/widgets/host_roster_intake_review_sheet.dart` · decided by rules, 1 by hand
+**`apps/host/test/hosts/host_roster_intake_review_sheet_test.dart`** — behaviour · subject `apps/host/lib/presentation/widgets/host_roster_intake_review_sheet.dart` · decided by rules, 1 by hand
 
 - `parts` explicit exclusion refreshes review before apply
 - `parts` scope change immediately scrubs an open review
@@ -1162,7 +1162,7 @@ Layout only, deleted with the screen:
 - `body` tap placement exposes every outcome without precision drag
 - `body` large Host surfaces add drag without replacing tap controls
 
-**`apps/host/test/hosts/host_event_live_location_field_test.dart`** — behaviour · subject `lib/hosts/presentation/widgets/host_event_live_location_field.dart` · decided by rules
+**`apps/host/test/hosts/host_event_live_location_field_test.dart`** — behaviour · subject `apps/host/lib/presentation/widgets/host_event_live_location_field.dart` · decided by rules
 
 - `parts` sharing is explicit and disposal clears the position
 
@@ -1199,7 +1199,7 @@ Layout only, deleted with the screen:
 - `body` host report remains available for legacy module selections
 - `body` host report summarizes live signal quality
 
-**`test/hosts/host_insights_scorecard_test.dart`** — behaviour · subject `lib/hosts/presentation/host_operations_screen.dart` · decided by rules
+**`test/hosts/host_insights_scorecard_test.dart`** — behaviour · subject `apps/host/lib/presentation/host_operations_screen.dart` · decided by rules
 
 - `body` Host Insights renders the narrative scorecard hierarchy
 - `body` Host Insights handles empty trend and event ranges honestly
@@ -1212,7 +1212,7 @@ Layout only, deleted with the screen:
 - `domain` Coach repeat rule requires three complete visible event rows
 - `domain` Coach returns at most two recommendations in rule priority order
 
-**`test/hosts/host_operations_screen_test.dart`** — mixed (30 layout cases go with the screen) · subject `lib/hosts/presentation/host_operations_screen.dart` · decided by rules, 1 by hand · also under P3.1 today, P5 events, P5 people, P5 organizer
+**`test/hosts/host_operations_screen_test.dart`** — mixed (30 layout cases go with the screen) · subject `apps/host/lib/presentation/host_operations_screen.dart` · decided by rules, 1 by hand · also under P3.1 today, P5 events, P5 people, P5 organizer
 
 - `body` Host analytics trend renders every backend bucket
 - `body` Host analytics loading does not invent report sections
@@ -1233,7 +1233,7 @@ capture renders for the ads. 0 behaviours.
 
 `apps/host/lib/events`. 305 behaviours: 61 domain, 183 action, 6 parts, 45 body, 10 journey.
 
-**`test/design_system/surface_composition_test.dart`** — mixed (4 layout cases go with the screen) · subject `lib/hosts/presentation/widgets/host_event_reviews_panel.dart` · decided by rules, 2 by hand
+**`test/design_system/surface_composition_test.dart`** — mixed (4 layout cases go with the screen) · subject `apps/host/lib/presentation/widgets/host_event_reviews_panel.dart` · decided by rules, 2 by hand
 
 - `body` review failure stays in the module and retry recovers to empty
 - `body` pending reviews keep the module and do not show successful-empty copy
@@ -1487,7 +1487,7 @@ capture renders for the ads. 0 behaviours.
 - `body` edits repeat policy and activity assignment goals
 - `body` whole-group flow hides irrelevant size and count controls
 
-**`test/hosts/edit_hosted_event_screen_test.dart`** — behaviour · subject `lib/hosts/presentation/edit_hosted_event_screen.dart` · decided by rules
+**`test/hosts/edit_hosted_event_screen_test.dart`** — behaviour · subject `apps/host/lib/presentation/edit_hosted_event_screen.dart` · decided by rules
 
 - `domain` HostEventEditState maps route provider states
 - `domain` HostEventEditState maps edit locks
@@ -1505,13 +1505,13 @@ capture renders for the ads. 0 behaviours.
 - `body` disables canonical edit fields and save for cancelled events
 - `action` validates required host-editable event fields before saving
 
-**`apps/host/test/hosts/event_controller_lifecycle_test.dart`** — behaviour · subject `lib/hosts/presentation/event_management/create/event_offer_preferences_controller.dart`, `lib/hosts/presentation/event_management/create/private_event_preferences_controller.dart` · decided by rules
+**`apps/host/test/hosts/event_controller_lifecycle_test.dart`** — behaviour · subject `apps/host/lib/presentation/event_management/create/event_offer_preferences_controller.dart`, `apps/host/lib/presentation/event_management/create/private_event_preferences_controller.dart` · decided by rules
 
 - `action` {kind}: duplicate loads do not race and scopes stay isolated
 - `action` {kind}: account change permanently fences late reads
 - `action` {kind}: disposal during a load ignores late completion
 
-**`apps/host/test/hosts/event_offer_preferences_test.dart`** — behaviour · subject `lib/hosts/presentation/event_management/create/event_offer_preferences_controller.dart` · decided by rules
+**`apps/host/test/hosts/event_offer_preferences_test.dart`** — behaviour · subject `apps/host/lib/presentation/event_management/create/event_offer_preferences_controller.dart` · decided by rules
 
 - `action` published event read and write reject malformed authority receipts
 - `action` lost reply, denied retry and reopen preserve the exact command
@@ -1521,11 +1521,11 @@ capture renders for the ads. 0 behaviours.
 - `action` only an exact server stale rejection retires pending settings
 - `action` account change blocks settings preview and writes
 
-**`test/hosts/event_publication_screen_test.dart`** — behaviour · subject `lib/hosts/presentation/event_management/create/private_event_preferences_screen.dart`, `lib/hosts/presentation/event_management/create/event_offer_preferences_controller.dart` · decided by rules
+**`test/hosts/event_publication_screen_test.dart`** — behaviour · subject `apps/host/lib/presentation/event_management/create/private_event_preferences_screen.dart`, `apps/host/lib/presentation/event_management/create/event_offer_preferences_controller.dart` · decided by rules
 
 - `body` publication action remains reachable with 200% text
 
-**`apps/host/test/hosts/event_publication_test.dart`** — behaviour · subject `lib/hosts/presentation/event_management/create/event_publication_controller.dart` · decided by rules
+**`apps/host/test/hosts/event_publication_test.dart`** — behaviour · subject `apps/host/lib/presentation/event_management/create/event_publication_controller.dart` · decided by rules
 
 - `action` publication diagnostics require a new validated success receipt
 - `action` lost response replays exact intent and rereads current visibility
@@ -1533,7 +1533,7 @@ capture renders for the ads. 0 behaviours.
 - `action` readiness blocks publishing and receipt identity cannot unlock UI
 - `action` account switch discards late results and preserves original journal
 
-**`test/hosts/host_create_event_screen_test.dart`** — mixed (4 layout cases go with the screen) · subject `lib/hosts/presentation/host_event_manage_screen.dart` · decided by rules · also under P3.2 events/create
+**`test/hosts/host_create_event_screen_test.dart`** — mixed (4 layout cases go with the screen) · subject `apps/host/lib/presentation/host_event_manage_screen.dart` · decided by rules · also under P3.2 events/create
 
 - `body` host manage exposes one lifecycle workspace and roster action
 - `journey` past event opens recap without setup or live navigation
@@ -1545,7 +1545,7 @@ capture renders for the ads. 0 behaviours.
 - `action` host manage confirms and deletes an unused event
 - `body` host manage hides delete when event activity is visible
 
-**`apps/host/test/hosts/host_event_booking_controller_test.dart`** — behaviour · subject `lib/hosts/presentation/host_event_booking_controller.dart` · decided by rules
+**`apps/host/test/hosts/host_event_booking_controller_test.dart`** — behaviour · subject `apps/host/lib/presentation/host_event_booking_controller.dart` · decided by rules
 
 - `action` HostEventBookingController: cancelHostedEvent delegates to the event repository
 - `action` HostEventBookingController: deleteHostedEvent delegates to the event repository
@@ -1561,7 +1561,7 @@ capture renders for the ads. 0 behaviours.
 - `action` HostEventBookingController mutation keys: scope row operations by event and user
 - `action` HostEventBookingController mutation keys: scopes bulk waitlist offers by event
 
-**`apps/host/test/hosts/host_event_manage_controller_test.dart`** — behaviour · subject `lib/hosts/presentation/host_event_manage_controller.dart` · decided by rules
+**`apps/host/test/hosts/host_event_manage_controller_test.dart`** — behaviour · subject `apps/host/lib/presentation/host_event_manage_controller.dart` · decided by rules
 
 - `action` createInviteLink delegates to repository and copies generated URL
 - `action` copyInviteLink resolves and copies the opaque token URL
@@ -1572,7 +1572,7 @@ capture renders for the ads. 0 behaviours.
 - `action` shareRevenueReport builds and shares a revenue CSV
 - `action` shareOpsReport builds and shares an ops CSV
 
-**`apps/host/test/hosts/host_event_manage_screen_state_test.dart`** — behaviour · subject `lib/hosts/presentation/host_event_manage_screen_state.dart` · decided by rules
+**`apps/host/test/hosts/host_event_manage_screen_state_test.dart`** — behaviour · subject `apps/host/lib/presentation/host_event_manage_screen_state.dart` · decided by rules
 
 - `domain` HostEventManageScreenState resolves lifecycle workspace and roster
 - `domain` legacy Host Event Manage route sections keep stable labels
@@ -1593,7 +1593,7 @@ capture renders for the ads. 0 behaviours.
 - `domain` HostLiveRosterRowDisplayState maps live row policy
 - `domain` HostReportRosterRowDisplayState maps report row policy
 
-**`test/hosts/host_event_offer_preferences_screen_test.dart`** — mixed (1 layout cases go with the screen) · subject `lib/hosts/presentation/event_management/create/host_event_offer_preferences_screen.dart` · decided by rules
+**`test/hosts/host_event_offer_preferences_screen_test.dart`** — mixed (1 layout cases go with the screen) · subject `apps/host/lib/presentation/event_management/create/host_event_offer_preferences_screen.dart` · decided by rules
 
 - `body` settings provider rebinds for organizer, event, and actor
 - `body` fresh event shows mode choices and lists save blockers
@@ -1656,16 +1656,16 @@ capture renders for the ads. 0 behaviours.
 - `body` private {scope} failure is terminal beforeUpcoming={beforeUpcoming}
 - `body` session switch hides previous rows immediately; signout={signout}
 
-**`test/hosts/host_invite_link_dialog_test.dart`** — behaviour · subject `lib/hosts/presentation/host_invite_link_state.dart` · decided by rules
+**`test/hosts/host_invite_link_dialog_test.dart`** — behaviour · subject `apps/host/lib/presentation/host_invite_link_state.dart` · decided by rules
 
 - `action` invite link fields stay usable until the dialog closes
 
-**`test/hosts/host_operations_screen_test.dart`** — mixed (30 layout cases go with the screen) · subject `lib/hosts/presentation/host_operations_screen.dart` · decided by rules · also under P3.1 today, P3.5 insights, P5 people, P5 organizer
+**`test/hosts/host_operations_screen_test.dart`** — mixed (30 layout cases go with the screen) · subject `apps/host/lib/presentation/host_operations_screen.dart` · decided by rules · also under P3.1 today, P3.5 insights, P5 people, P5 organizer
 
 - `body` Host events unifies lifecycle rows and repeats a past event
 - `body` Host Events resumes a loaded draft without a second lookup
 
-**`apps/host/test/hosts/host_public_registration_controller_test.dart`** — behaviour · subject `lib/hosts/presentation/host_event_booking_controller.dart` · decided by rules
+**`apps/host/test/hosts/host_public_registration_controller_test.dart`** — behaviour · subject `apps/host/lib/presentation/host_event_booking_controller.dart` · decided by rules
 
 - `action` paid registration retry retains its command and newer revisions get a new identity
 - `action` free events opt in to free mode and signed-out users cannot configure
@@ -1676,22 +1676,22 @@ capture renders for the ads. 0 behaviours.
 - `parts` combined entry returns the exact older draft without another picker
 - `parts` last draft deletion retains Start new and a failed delete retains its row
 
-**`apps/host/test/hosts/manager_event_setup_defaults_journal_test.dart`** — behaviour · subject `lib/hosts/presentation/event_management/create/private_event_preferences_controller.dart`, `lib/hosts/presentation/event_management/create/event_offer_preferences_controller.dart` · decided by rules
+**`apps/host/test/hosts/manager_event_setup_defaults_journal_test.dart`** — behaviour · subject `apps/host/lib/presentation/event_management/create/private_event_preferences_controller.dart`, `apps/host/lib/presentation/event_management/create/event_offer_preferences_controller.dart` · decided by rules
 
 - `action` pending body survives reopen and is isolated by manager and club
 - `action` lost response, revocation, and reopen reuse the exact command
 - `action` failed manager reread cannot edit a stale defaults snapshot
 
-**`test/hosts/manager_event_setup_preferences_test.dart`** — mixed (1 layout cases go with the screen) · subject `lib/hosts/presentation/host_operations/host_manager_event_setup_preferences_section.dart` · decided by rules
+**`test/hosts/manager_event_setup_preferences_test.dart`** — mixed (1 layout cases go with the screen) · subject `apps/host/lib/presentation/host_operations/host_manager_event_setup_preferences_section.dart` · decided by rules
 
 - `body` new reusable page needs explicit Host confirmation
 - `body` manager-only editor labels suggestions and disables unsaved controls
 
-**`test/hosts/private_event_preferences_screen_test.dart`** — behaviour · subject `lib/hosts/presentation/event_management/create/private_event_preferences_screen.dart` · decided by rules
+**`test/hosts/private_event_preferences_screen_test.dart`** — behaviour · subject `apps/host/lib/presentation/event_management/create/private_event_preferences_screen.dart` · decided by rules
 
 - `body` preview then apply at {width}px and {scale}x text
 
-**`apps/host/test/hosts/private_event_preferences_test.dart`** — behaviour · subject `lib/hosts/presentation/event_management/create/private_event_preferences_controller.dart` · decided by rules
+**`apps/host/test/hosts/private_event_preferences_test.dart`** — behaviour · subject `apps/host/lib/presentation/event_management/create/private_event_preferences_controller.dart` · decided by rules
 
 - `action` pending event command is scoped and cannot be silently replaced
 - `action` lost receipt, revoked retry, and reopen replay exact command
@@ -1699,7 +1699,7 @@ capture renders for the ads. 0 behaviours.
 - `action` only an exact server stale rejection retires pending settings
 - `action` account change blocks settings preview and writes
 
-**`test/hosts/private_event_setup_inventory_test.dart`** — behaviour · subject `lib/hosts/presentation/event_management/host_private_event_setup_inventory_section.dart` · decided by rules
+**`test/hosts/private_event_setup_inventory_test.dart`** — behaviour · subject `apps/host/lib/presentation/event_management/host_private_event_setup_inventory_section.dart` · decided by rules
 
 - `parts` manager inventory pages and reopens the canonical id
 - `parts` stale organizer response cannot replace the current inventory
@@ -1735,17 +1735,17 @@ Layout only, deleted with the screen:
 - `journey` ChatScreen: host inquiry disables profile navigation and share card actions
 - `action` ChatScreen: disables the composer for blocked host inquiry chats
 
-**`test/hosts/host_broadcast_composer_sheet_test.dart`** — behaviour · subject `lib/hosts/presentation/inbox/host_broadcast_composer_sheet.dart` · decided by rules
+**`test/hosts/host_broadcast_composer_sheet_test.dart`** — behaviour · subject `apps/host/lib/presentation/inbox/host_broadcast_composer_sheet.dart` · decided by rules
 
 - `parts` keeps one request id across a failed retry
 - `parts` rotates the request id when the payload changes
 - `parts` keeps sending disabled before the production preflight
 
-**`test/hosts/host_campaign_editor_test.dart`** — behaviour · subject `lib/hosts/presentation/inbox/host_campaign_editor.dart` · decided by rules, 1 by hand
+**`test/hosts/host_campaign_editor_test.dart`** — behaviour · subject `apps/host/lib/presentation/inbox/host_campaign_editor.dart` · decided by rules, 1 by hand
 
 - `parts` initial audience id selects the Customers-owned audience
 
-**`test/hosts/host_customer_count_refresh_test.dart`** — behaviour · subject `lib/hosts/presentation/customers/host_customers_screen.dart`, `lib/hosts/presentation/customers/host_customers_controller.dart` · decided by rules
+**`test/hosts/host_customer_count_refresh_test.dart`** — behaviour · subject `apps/host/lib/presentation/customers/host_customers_screen.dart`, `apps/host/lib/presentation/customers/host_customers_controller.dart` · decided by rules
 
 - `journey` create acknowledgement refreshes retained People counts once
 - `action` cancelled creation does not refetch counts
@@ -1753,7 +1753,7 @@ Layout only, deleted with the screen:
 - `action` coverage refresh reloads summary and scoped New count
 - `action` summary retry refreshes its independently cached New count
 
-**`apps/host/test/hosts/host_customer_filter_summary_test.dart`** — behaviour · subject `lib/hosts/presentation/customers/host_customers_screen.dart`, `lib/hosts/presentation/customers/host_customers_screen_state.dart` · decided by rules
+**`apps/host/test/hosts/host_customer_filter_summary_test.dart`** — behaviour · subject `apps/host/lib/presentation/customers/host_customers_screen.dart`, `apps/host/lib/presentation/customers/host_customers_screen_state.dart` · decided by rules
 
 - `body` filter summary enables the exact-count campaign bridge
 - `body` filter summary qualifies counts and explains a blocked bridge
@@ -1761,13 +1761,13 @@ Layout only, deleted with the screen:
 - `body` provider unavailability explains the blocker without a CTA
 - `body` manual tag summary can become its own saved audience
 
-**`test/hosts/host_customer_hit_targets_test.dart`** — mixed (2 layout cases go with the screen) · subject `lib/hosts/presentation/customers/host_customer_detail_screen.dart`, `lib/routing/shell/host_app_shell.dart` · decided by rules
+**`test/hosts/host_customer_hit_targets_test.dart`** — mixed (2 layout cases go with the screen) · subject `apps/host/lib/presentation/customers/host_customer_detail_screen.dart`, `lib/routing/shell/host_app_shell.dart` · decided by rules
 
 - `body` Tab and {keyLabel} operate CRM menu at {scale}x
 - `journey` selected CRM record and pane scroll survive wide compact wide
 - `journey` focused real index search survives status, resize and text reflow
 
-**`test/hosts/host_customer_removal_test.dart`** — behaviour · subject `lib/hosts/presentation/customers/host_customer_detail_screen.dart` · decided by rules
+**`test/hosts/host_customer_removal_test.dart`** — behaviour · subject `apps/host/lib/presentation/customers/host_customer_detail_screen.dart` · decided by rules
 
 - `action` controller deduplicates exact requests but never changed revisions
 - `action` failed request cleans up and another organizer remains independent
@@ -1792,7 +1792,7 @@ Layout only, deleted with the screen:
 - `body` departed standalone completion cannot pop the new route
 - `body` post-ack navigation error is not reported as failed removal
 
-**`apps/host/test/hosts/host_customers_screen_state_test.dart`** — behaviour · subject `lib/hosts/presentation/customers/host_customers_screen_state.dart` · decided by rules
+**`apps/host/test/hosts/host_customers_screen_state_test.dart`** — behaviour · subject `apps/host/lib/presentation/customers/host_customers_screen_state.dart` · decided by rules
 
 - `domain` customer filters map to explainable organizer segments
 - `domain` customer SMS filters render only when SMS is available
@@ -1804,12 +1804,12 @@ Layout only, deleted with the screen:
 - `domain` segment count requests retain organizer, search and filter identity
 - `domain` directory request identity includes the server sort order
 
-**`test/hosts/host_follower_update_composer_sheet_test.dart`** — behaviour · subject `lib/hosts/presentation/inbox/host_follower_update_composer_sheet.dart` · decided by rules
+**`test/hosts/host_follower_update_composer_sheet_test.dart`** — behaviour · subject `apps/host/lib/presentation/inbox/host_follower_update_composer_sheet.dart` · decided by rules
 
 - `action` submits trimmed follower copy and closes after acceptance
 - `parts` retry reuses the request id until the copy changes
 
-**`test/hosts/host_inbox_screen_test.dart`** — mixed (5 layout cases go with the screen) · subject `lib/hosts/presentation/inbox/host_inbox_screen.dart` · decided by rules, 3 by hand
+**`test/hosts/host_inbox_screen_test.dart`** — mixed (5 layout cases go with the screen) · subject `apps/host/lib/presentation/inbox/host_inbox_screen.dart` · decided by rules, 3 by hand
 
 - `body` program screen contains shared history for selection {selection}
 - `body` account switch with late program completion stays contained
@@ -1831,7 +1831,7 @@ Layout only, deleted with the screen:
 - `journey` opened handoff remains unconfirmed but permits host assertion
 - `body` campaigns workspace restores the routed saved audience
 
-**`test/hosts/host_inbox_view_model_test.dart`** — behaviour · subject `lib/hosts/presentation/inbox/host_inbox_view_model.dart` · decided by rules
+**`test/hosts/host_inbox_view_model_test.dart`** — behaviour · subject `apps/host/lib/presentation/inbox/host_inbox_view_model.dart` · decided by rules
 
 - `domain` resolveHostInboxScope: defaults live first, then nearest upcoming
 - `domain` resolveHostInboxScope: explicit event wins and General stays explicit
@@ -1845,7 +1845,7 @@ Layout only, deleted with the screen:
 - `domain` HostInboxViewModel.compose: program scope with linked guests withholds unresolved history
 - `domain` HostInboxViewModel.compose: unverified program scope never shows general threads
 
-**`test/hosts/host_operations_screen_test.dart`** — mixed (30 layout cases go with the screen) · subject `lib/hosts/presentation/host_operations_screen.dart` · decided by rules · also under P3.1 today, P3.5 insights, P5 events, P5 organizer
+**`test/hosts/host_operations_screen_test.dart`** — mixed (30 layout cases go with the screen) · subject `apps/host/lib/presentation/host_operations_screen.dart` · decided by rules · also under P3.1 today, P3.5 insights, P5 events, P5 organizer
 
 - `body` Groups owns app-bar creation, explicit ordering and clearable filters
 - `body` Organizer audience retry preserves unknown versus measured zero
@@ -1892,7 +1892,7 @@ Layout only, deleted with the screen:
 - `action` saved audience preview failure retains the saved identity
 - `action` saved audience create retry reuses its request identity
 
-**`test/hosts/host_saved_audience_retry_test.dart`** — behaviour · subject `lib/hosts/presentation/customers/host_saved_audience_members_controller.dart` · decided by rules
+**`test/hosts/host_saved_audience_retry_test.dart`** — behaviour · subject `apps/host/lib/presentation/customers/host_saved_audience_members_controller.dart` · decided by rules
 
 - `action` Retry reloads revision and rules before restarting members
 - `action` editor refresh keeps dirty name and original save fence
@@ -1906,7 +1906,7 @@ Layout only, deleted with the screen:
 - `body` organizer switch fences the old refresh and editor state
 - `action` invalidated pending page cannot overwrite refreshed members
 
-**`test/hosts/host_saved_audience_workflows_test.dart`** — behaviour · subject `lib/hosts/presentation/customers/host_saved_audience_members_controller.dart` · decided by rules
+**`test/hosts/host_saved_audience_workflows_test.dart`** — behaviour · subject `apps/host/lib/presentation/customers/host_saved_audience_members_controller.dart` · decided by rules
 
 - `action` member controller follows the server cursor and preserves the full list
 - `body` audience overview inspects members and hands its scope to Messaging
@@ -1916,29 +1916,29 @@ Layout only, deleted with the screen:
 - `body` spend authoring stores exact minor units and a time window
 - `action` static editing removes unavailable aliases and selects from later pages
 
-**`apps/host/test/hosts/host_sdk_saved_audience_selection_test.dart`** — behaviour · subject `lib/hosts/presentation/customers/host_customers_screen.dart`, `lib/hosts/presentation/customers/host_customers_controller.dart` · decided by rules
+**`apps/host/test/hosts/host_sdk_saved_audience_selection_test.dart`** — behaviour · subject `apps/host/lib/presentation/customers/host_customers_screen.dart`, `apps/host/lib/presentation/customers/host_customers_controller.dart` · decided by rules
 
 - `action` a stale People continuation cannot overwrite a refreshed list
 - `body` latest Group selection wins when details complete out of order
 - `body` {contextChange} cancels a pending Group selection and stale error
 
-**`test/hosts/host_whatsapp_setup_pane_test.dart`** — behaviour · subject `lib/hosts/presentation/inbox/host_messaging_setup_screen.dart`, `lib/hosts/presentation/host_operations_screen.dart` · decided by rules
+**`test/hosts/host_whatsapp_setup_pane_test.dart`** — behaviour · subject `apps/host/lib/presentation/inbox/host_messaging_setup_screen.dart`, `apps/host/lib/presentation/host_operations_screen.dart` · decided by rules
 
 - `body` setup route keeps its owners and omits an unavailable sender
 - `body` hides sender connection where Embedded Signup is unavailable
 - `body` manages an already connected sender without Embedded Signup
 
-**`apps/host/test/hosts/inbox/host_conversation_history_test.dart`** — behaviour · subject `lib/hosts/presentation/inbox/host_conversation_history_controller.dart` · decided by rules
+**`apps/host/test/hosts/inbox/host_conversation_history_test.dart`** — behaviour · subject `apps/host/lib/presentation/inbox/host_conversation_history_controller.dart` · decided by rules
 
 - `action` history gets an opaque cursor before loading beyond the live window
 - `action` history failure is retryable and account changes discard late replies
 
-**`apps/host/test/hosts/inbox/host_inbox_pagination_test.dart`** — behaviour · subject `lib/hosts/presentation/inbox/host_inbox_whatsapp_pages_controller.dart`, `lib/pages/inbox/chats_list_view_model.dart` · decided by rules
+**`apps/host/test/hosts/inbox/host_inbox_pagination_test.dart`** — behaviour · subject `apps/host/lib/presentation/inbox/host_inbox_whatsapp_pages_controller.dart`, `lib/pages/inbox/chats_list_view_model.dart` · decided by rules
 
 - `action` pagination retains authorized rows after {failure} failure and retries
 - `action` refresh invalidates an in-flight older page
 
-**`apps/host/test/hosts/inbox/host_inbox_people_test.dart`** — behaviour · subject `lib/hosts/presentation/inbox/host_inbox_people.dart` · decided by rules
+**`apps/host/test/hosts/inbox/host_inbox_people_test.dart`** — behaviour · subject `apps/host/lib/presentation/inbox/host_inbox_people.dart` · decided by rules
 
 - `domain` joins only verified account ids and retains source endpoints
 - `domain` identical names and missing or conflicting links never merge
@@ -1951,14 +1951,14 @@ Layout only, deleted with the screen:
 - `domain` program scope: search still applies inside a program audience
 - `domain` audience derives linked uids only from guest contacts
 
-**`apps/host/test/hosts/inbox/host_inbox_program_audience_test.dart`** — behaviour · subject `lib/hosts/presentation/inbox/host_inbox_program_audience_controller.dart` · decided by rules
+**`apps/host/test/hosts/inbox/host_inbox_program_audience_test.dart`** — behaviour · subject `apps/host/lib/presentation/inbox/host_inbox_program_audience_controller.dart` · decided by rules
 
 - `action` direct ownership check precedes guests, including older programs
 - `action` foreign program never requests a guest page
 - `action` loads past 200 guests and keeps unlinked guests out of contacts
 - `action` page failure retains prior guests and retries the same cursor
 
-**`apps/host/test/hosts/inbox/host_inbox_purpose_containment_test.dart`** — behaviour · subject `lib/hosts/presentation/inbox/host_inbox_view_model.dart`, `lib/pages/inbox/chats_list_view_model.dart` · decided by rules
+**`apps/host/test/hosts/inbox/host_inbox_purpose_containment_test.dart`** — behaviour · subject `apps/host/lib/presentation/inbox/host_inbox_view_model.dart`, `lib/pages/inbox/chats_list_view_model.dart` · decided by rules
 
 - `body` program direct link {selection} never mounts history or actions
 - `body` late program completion after workspace switch cannot mount old history
@@ -1966,22 +1966,22 @@ Layout only, deleted with the screen:
 - `body` revoked exact-program read replaces safe state with scoped error
 - `body` canonical event detail remains available after program containment
 
-**`apps/host/test/hosts/inbox/host_new_message_screen_test.dart`** — mixed (1 layout cases go with the screen) · subject `lib/hosts/presentation/inbox/host_new_message_screen.dart` · decided by rules
+**`apps/host/test/hosts/inbox/host_new_message_screen_test.dart`** — mixed (1 layout cases go with the screen) · subject `apps/host/lib/presentation/inbox/host_new_message_screen.dart` · decided by rules
 
 - `journey` new message resolves a person and respects route availability {available}
 
-**`apps/host/test/hosts/inbox/host_person_conversation_test.dart`** — behaviour · subject `lib/hosts/presentation/inbox/host_reply_drafts.dart`, `lib/pages/chat/widgets/chat_input.dart` · decided by rules
+**`apps/host/test/hosts/inbox/host_person_conversation_test.dart`** — behaviour · subject `apps/host/lib/presentation/inbox/host_reply_drafts.dart`, `lib/pages/chat/widgets/chat_input.dart` · decided by rules
 
 - `journey` person transcript retains source identity and sends on only the selected route
 - `body` revoked membership and a changed identity link cannot leak source history
 
-**`apps/host/test/hosts/inbox/host_reply_drafts_test.dart`** — behaviour · subject `lib/hosts/presentation/inbox/host_reply_drafts.dart` · decided by rules
+**`apps/host/test/hosts/inbox/host_reply_drafts_test.dart`** — behaviour · subject `apps/host/lib/presentation/inbox/host_reply_drafts.dart` · decided by rules
 
 - `domain` retry retains its operation and duplicate activation cannot send twice
 - `domain` person, organizer, event and route drafts never overwrite one another
 - `domain` account reset and disposal invalidate pending completion
 
-**`apps/host/test/hosts/phone_import/phone_import_controller_test.dart`** — behaviour · subject `lib/hosts/audience/phone_import/presentation/phone_import_controller.dart` · decided by rules
+**`apps/host/test/hosts/phone_import/phone_import_controller_test.dart`** — behaviour · subject `apps/host/lib/programmes/phone_import/phone_import_controller.dart` · decided by rules
 
 - `action` multiple numbers require a chosen number; nameless guest needs reviewed name
 - `action` shared phones keep separate guests and expose review warning
@@ -1996,7 +1996,7 @@ Layout only, deleted with the screen:
 - `action` local number needs explicit country review and re-selection clears it
 - `action` invalid number cannot be substituted into a selected contact
 
-**`apps/host/test/hosts/phone_import/phone_import_live_flow_test.dart`** — mixed (1 layout cases go with the screen) · subject `lib/hosts/audience/phone_import/presentation/phone_import_screen.dart` · decided by rules
+**`apps/host/test/hosts/phone_import/phone_import_live_flow_test.dart`** — mixed (1 layout cases go with the screen) · subject `apps/host/lib/programmes/phone_import/phone_import_screen.dart` · decided by rules
 
 - `action` client uses current program access; explicit preview then share
 - `body` production exposes phone entry and reviewed route to wedding managers
@@ -2008,7 +2008,7 @@ Layout only, deleted with the screen:
 - `body` auth switch disposes an in-flight review; late receipt stays private
 - `body` work entry is hidden for cached or restricted grants
 
-**`apps/host/test/hosts/phone_import/phone_import_review_screen_test.dart`** — mixed (1 layout cases go with the screen) · subject `lib/hosts/audience/phone_import/presentation/phone_import_controller.dart` · decided by rules
+**`apps/host/test/hosts/phone_import/phone_import_review_screen_test.dart`** — mixed (1 layout cases go with the screen) · subject `apps/host/lib/programmes/phone_import/phone_import_controller.dart` · decided by rules
 
 - `body` chooses a number, edits guest grouping, and confirms the exact scope
 - `action` local chosen phone requires explicit international review
@@ -2018,7 +2018,7 @@ Layout only, deleted with the screen:
 - `body` picker pending state freezes conflicting review controls
 - `body` sharing remains reachable at {size} / text scale {scale} in both themes
 
-**`apps/host/test/hosts/phone_import/phone_import_route_controller_test.dart`** — behaviour · subject `lib/hosts/audience/phone_import/presentation/phone_import_route_controller.dart` · decided by rules
+**`apps/host/test/hosts/phone_import/phone_import_route_controller_test.dart`** — behaviour · subject `apps/host/lib/programmes/phone_import/phone_import_route_controller.dart` · decided by rules
 
 - `journey` creator opens real review using canonical program authority
 - `action` entry does not bypass a fresh destination denial
@@ -2030,7 +2030,7 @@ Layout only, deleted with the screen:
 - `action` approved access does not depend on assignment metadata: {kind}
 - `action` staff {kind} authority cannot reach metadata or a review
 
-**`apps/host/test/hosts/phone_import/phone_import_submission_controller_test.dart`** — behaviour · subject `lib/hosts/audience/phone_import/presentation/phone_import_submission_controller.dart` · decided by rules
+**`apps/host/test/hosts/phone_import/phone_import_submission_controller_test.dart`** — behaviour · subject `apps/host/lib/programmes/phone_import/phone_import_submission_controller.dart` · decided by rules
 
 - `action` preview never commits or persists and edits revoke preview and consent
 - `action` confirmed batch is durable before commit and cleared only after receipt
@@ -2041,7 +2041,7 @@ Layout only, deleted with the screen:
 - `action` partial response remains visible and never clears retry state
 - `action` disposed route cannot turn late receipt into visible success or delete retry
 
-**`test/routing/router_widgets_test.dart`** — behaviour · subject `lib/hosts/presentation/inbox/host_inbox_screen.dart`, `lib/hosts/presentation/inbox/host_inbox_view_model.dart` · decided by rules · also under P3.2 events/create, P6 onboarding, P6 chats
+**`test/routing/router_widgets_test.dart`** — behaviour · subject `apps/host/lib/presentation/inbox/host_inbox_screen.dart`, `apps/host/lib/presentation/inbox/host_inbox_view_model.dart` · decided by rules · also under P3.2 events/create, P6 onboarding, P6 chats
 
 - `domain` host Audience route resolves all four peer workspaces
 - `domain` host inbox route restores the campaigns saved audience
@@ -2062,7 +2062,7 @@ Layout only, deleted with the screen:
 
 `apps/host/lib/forms`. 173 behaviours: 9 domain, 99 action, 13 parts, 39 body, 13 journey.
 
-**`apps/host/test/hosts/applications/host_application_intake_test.dart`** — behaviour · subject `lib/hosts/presentation/applications/host_application_detail_screen.dart` · decided by rules, 1 by hand
+**`apps/host/test/hosts/applications/host_application_intake_test.dart`** — behaviour · subject `apps/host/lib/presentation/applications/host_application_detail_screen.dart` · decided by rules, 1 by hand
 
 - `body` imported review keeps its existing People link
 - `action` review note saves without changing status
@@ -2070,7 +2070,7 @@ Layout only, deleted with the screen:
 - `body` contact shortcuts remain reachable and answers precede review on mobile
 - `body` revoked application cannot expose review actions
 
-**`apps/host/test/hosts/forms/cat83_responses_diagnostic_test.dart`** — behaviour · subject `lib/hosts/presentation/forms/host_forms_screen.dart`, `lib/hosts/forms/host_form_operations_controller.dart` · decided by rules
+**`apps/host/test/hosts/forms/cat83_responses_diagnostic_test.dart`** — behaviour · subject `apps/host/lib/presentation/forms/host_forms_screen.dart`, `lib/hosts/forms/host_form_operations_controller.dart` · decided by rules
 
 - `action` generated equal-request family shares one actual initial read
 - `parts` real cold Responses mount starts one unresolved read
@@ -2083,13 +2083,13 @@ Layout only, deleted with the screen:
 - `action` selected form change and explicit version changes count requests
 - `domain` required absent account starts zero response requests
 
-**`apps/host/test/hosts/forms/host_audience_loading_performance_test.dart`** — behaviour · subject `lib/hosts/presentation/host_audience_view.dart`, `lib/hosts/presentation/forms/host_forms_screen.dart` · decided by rules
+**`apps/host/test/hosts/forms/host_audience_loading_performance_test.dart`** — behaviour · subject `apps/host/lib/presentation/host_audience_view.dart`, `apps/host/lib/presentation/forms/host_forms_screen.dart` · decided by rules
 
 - `body` Responses renders independently when Forms {variant}
 - `action` Forms error retry repeats the account-authorized read
 - `body` Groups does not start hidden People directory or count reads
 
-**`apps/host/test/hosts/forms/host_event_offer_review_test.dart`** — behaviour · subject `lib/hosts/presentation/forms/host_event_offer_review_section.dart` · decided by rules
+**`apps/host/test/hosts/forms/host_event_offer_review_test.dart`** — behaviour · subject `apps/host/lib/presentation/forms/host_event_offer_review_section.dart` · decided by rules
 
 - `action` Host must preview event-specific offer before commit
 
@@ -2153,7 +2153,7 @@ Layout only, deleted with the screen:
 - `action` check connection refreshes the selected fee account without changing merchants
 - `action` reconnect disconnects accounts that cannot take payments, then starts OAuth
 
-**`apps/host/test/hosts/forms/host_form_payment_settings_test.dart`** — mixed (1 layout cases go with the screen) · subject `lib/hosts/presentation/forms/host_form_payment_section.dart` · decided by rules
+**`apps/host/test/hosts/forms/host_form_payment_settings_test.dart`** — mixed (1 layout cases go with the screen) · subject `apps/host/lib/presentation/forms/host_form_payment_section.dart` · decided by rules
 
 - `body` payment setup is honest when partner setup is unavailable {dark}
 - `action` Catch collection works independently of OAuth readiness {ready}
@@ -2167,14 +2167,14 @@ Layout only, deleted with the screen:
 - `action` refresh ignores a stale page completion
 - `action` disposing a filtered query safely ignores its late result
 
-**`apps/host/test/hosts/forms/host_form_payments_section_list_test.dart`** — behaviour · subject `lib/hosts/presentation/forms/host_form_payments_section_list.dart` · decided by rules
+**`apps/host/test/hosts/forms/host_form_payments_section_list_test.dart`** — behaviour · subject `apps/host/lib/presentation/forms/host_form_payments_section_list.dart` · decided by rules
 
 - `parts` payment stages and test money are explicit {dark}
 - `action` filter uses authoritative scoped query and can refresh
 - `parts` empty records explain checkout rather than implying payment setup
 - `parts` large-text detail is readable and response is evidence based: {status}
 
-**`apps/host/test/hosts/forms/host_form_response_detail_screen_test.dart`** — mixed (2 layout cases go with the screen) · subject `lib/hosts/presentation/forms/host_form_response_detail_screen.dart` · decided by rules
+**`apps/host/test/hosts/forms/host_form_response_detail_screen_test.dart`** — mixed (2 layout cases go with the screen) · subject `apps/host/lib/presentation/forms/host_form_response_detail_screen.dart` · decided by rules
 
 - `journey` response payment {label} opens details
 - `action` native response and application identities resolve the same detail
@@ -2186,7 +2186,7 @@ Layout only, deleted with the screen:
 - `body` withdrawn response keeps authorized answers without mutations
 - `action` Next after review removal loads the next filtered page, then Previous
 
-**`apps/host/test/hosts/forms/host_form_response_filters_test.dart`** — behaviour · subject `lib/hosts/forms/host_form_operations_controller.dart`, `lib/hosts/presentation/forms/host_form_responses_section.dart` · decided by rules
+**`apps/host/test/hosts/forms/host_form_response_filters_test.dart`** — behaviour · subject `lib/hosts/forms/host_form_operations_controller.dart`, `apps/host/lib/presentation/forms/host_form_responses_section.dart` · decided by rules
 
 - `body` published version is selected and switching clears answer filters
 - `body` city filters remain available during loading and empty scan pages
@@ -2211,7 +2211,7 @@ Layout only, deleted with the screen:
 - `action` failed manager read shows error and retry discards stale page
 - `action` repeating target cursor fails closed without duplicate pagination
 
-**`apps/host/test/hosts/forms/host_form_target_concurrency_test.dart`** — behaviour · subject `lib/hosts/presentation/forms/host_form_target_section.dart` · decided by rules
+**`apps/host/test/hosts/forms/host_form_target_concurrency_test.dart`** — behaviour · subject `apps/host/lib/presentation/forms/host_form_target_section.dart` · decided by rules
 
 - `action` reload waits for sent save then newer target edit saves at fresh revision
 - `action` account rebuild waits for old save before manager read
@@ -2223,13 +2223,13 @@ Layout only, deleted with the screen:
 - `action` A to B to A cursor cycle stops without accepting repeated page
 - `parts` bound event refreshes when actor settles after first frame
 
-**`apps/host/test/hosts/forms/host_forms_screen_test.dart`** — mixed (3 layout cases go with the screen) · subject `lib/hosts/presentation/forms/host_forms_screen.dart` · decided by rules
+**`apps/host/test/hosts/forms/host_forms_screen_test.dart`** — mixed (3 layout cases go with the screen) · subject `apps/host/lib/presentation/forms/host_forms_screen.dart` · decided by rules
 
 - `action` Audience Forms and Responses use shared tabs and view-aware search at {width}
 - `journey` Response form scope survives tab changes and route updates
 - `body` account switch {variant} hides old forms
 
-**`apps/host/test/hosts/forms/host_forms_workspace_isolation_test.dart`** — behaviour · subject `lib/hosts/presentation/forms/host_forms_screen.dart` · decided by rules
+**`apps/host/test/hosts/forms/host_forms_workspace_isolation_test.dart`** — behaviour · subject `apps/host/lib/presentation/forms/host_forms_screen.dart` · decided by rules
 
 - `body` initial and same-workspace deep links retain exact filters
 - `journey` explicit valid route wins retained shell choice until shell switches
@@ -2257,7 +2257,7 @@ Layout only, deleted with the screen:
 - `journey` inline export action uses the reviewed query and opens once
 - `action` offer create action can select without a bulk review callback
 
-**`apps/host/test/hosts/forms/host_response_lifecycle_test.dart`** — behaviour · subject `lib/hosts/presentation/forms/host_form_response_detail_screen.dart`, `lib/hosts/forms/host_form_operations_controller.dart` · decided by rules
+**`apps/host/test/hosts/forms/host_response_lifecycle_test.dart`** — behaviour · subject `apps/host/lib/presentation/forms/host_form_response_detail_screen.dart`, `lib/hosts/forms/host_form_operations_controller.dart` · decided by rules
 
 - `domain` response contact links normalize E.164 and restrict social hosts
 - `body` Responses app-bar import confirms in a sheet and refreshes unfiltered inbox
@@ -2265,16 +2265,16 @@ Layout only, deleted with the screen:
 - `journey` One list routes native review, imports and ordinary responses to their details
 - `domain` review queue targets the shifted neighbor when the current row leaves
 
-**`apps/host/test/hosts/forms/host_response_offer_empty_route_test.dart`** — behaviour · subject `lib/hosts/presentation/forms/host_response_offer_screen.dart` · decided by rules
+**`apps/host/test/hosts/forms/host_response_offer_empty_route_test.dart`** — behaviour · subject `apps/host/lib/presentation/forms/host_response_offer_screen.dart` · decided by rules
 
 - `body` query route without selection keeps explicit Back navigation
 
-**`apps/host/test/hosts/forms/host_response_query_editor_test.dart`** — behaviour · subject `lib/hosts/presentation/forms/host_response_query_editor_section.dart` · decided by rules
+**`apps/host/test/hosts/forms/host_response_query_editor_test.dart`** — behaviour · subject `apps/host/lib/presentation/forms/host_response_query_editor_section.dart` · decided by rules
 
 - `parts` editor applies a typed city condition from the published catalog
 - `parts` reset clears conditions and nested groups stay bounded
 
-**`apps/host/test/hosts/forms/host_response_whatsapp_handoff_test.dart`** — behaviour · subject `lib/hosts/presentation/forms/host_form_response_detail_screen.dart` · decided by rules
+**`apps/host/test/hosts/forms/host_response_whatsapp_handoff_test.dart`** — behaviour · subject `apps/host/lib/presentation/forms/host_form_response_detail_screen.dart` · decided by rules
 
 - `domain` whatsapp handoff builds a wa.me link only for a valid E.164 phone
 - `journey` response contact row opens a prefilled WhatsApp handoff
@@ -2287,7 +2287,7 @@ Layout only, deleted with the screen:
 - `parts` pagination stays below rows and busy until the next page arrives
 - `parts` answer sorting uses value directions and clears stale selection
 
-**`apps/host/test/hosts/host_automation_workflows_test.dart`** — behaviour · subject `lib/hosts/presentation/forms/host_form_automations_screen.dart`, `lib/hosts/forms/host_form_operations_controller.dart` · decided by rules
+**`apps/host/test/hosts/host_automation_workflows_test.dart`** — behaviour · subject `apps/host/lib/presentation/forms/host_form_automations_screen.dart`, `lib/hosts/forms/host_form_operations_controller.dart` · decided by rules
 
 - `action` global editor saves an enabled acceptance webhook and retries the same request
 - `body` editing preserves a configured secret and expected revision
@@ -2335,7 +2335,7 @@ Layout only, deleted with the screen:
 
 `apps/host/lib/organizer`. 82 behaviours: 3 domain, 25 action, 16 parts, 32 body, 6 journey.
 
-**`test/core/forms/contract_alignment_test.dart`** — behaviour · subject `lib/hosts/presentation/host_operations_screen.dart` · decided by rules · also under P6 you
+**`test/core/forms/contract_alignment_test.dart`** — behaviour · subject `apps/host/lib/presentation/host_operations_screen.dart` · decided by rules · also under P6 you
 
 - `journey` host club descriptors stay aligned with patch contracts
 
@@ -2345,14 +2345,14 @@ Layout only, deleted with the screen:
 - `body` Host deletion requires confirmation and freezes account actions
 - `body` Failed Host deletion keeps the account screen available
 
-**`test/hosts/host_account_legal_links_test.dart`** — behaviour · subject `lib/hosts/presentation/host_operations_screen.dart` · decided by rules
+**`test/hosts/host_account_legal_links_test.dart`** — behaviour · subject `apps/host/lib/presentation/host_operations_screen.dart` · decided by rules
 
 - `journey` Host account menu opens {label} externally
 - `body` Host account menu hides unconfigured legal destinations
 - `body` pending Host legal launch freezes account actions
 - `body` Host legal link launch failure is visible
 
-**`test/hosts/host_operations_screen_test.dart`** — mixed (30 layout cases go with the screen) · subject `lib/hosts/presentation/host_operations_screen.dart` · decided by rules · also under P3.1 today, P3.5 insights, P5 events, P5 people
+**`test/hosts/host_operations_screen_test.dart`** — mixed (30 layout cases go with the screen) · subject `apps/host/lib/presentation/host_operations_screen.dart` · decided by rules · also under P3.1 today, P3.5 insights, P5 events, P5 people
 
 - `body` Host club photo picks stay staged until Save media
 - `body` Host image manager discards its staged draft in place
@@ -2389,12 +2389,12 @@ Layout only, deleted with the screen:
 - `body` Host team Preview renders the professional host profile projection
 - `body` Host team workspace validates required display name
 
-**`apps/host/test/hosts/host_organizer_defaults_saver_test.dart`** — behaviour · subject `lib/hosts/presentation/organizer_management/host_organizer_defaults_saver.dart` · decided by rules
+**`apps/host/test/hosts/host_organizer_defaults_saver_test.dart`** — behaviour · subject `apps/host/lib/presentation/organizer_management/host_organizer_defaults_saver.dart` · decided by rules
 
 - `action` coalesces rapid updates behind one in-flight write
 - `action` reverts to the last confirmed defaults after a terminal failure
 
-**`apps/host/test/hosts/host_organizer_identity_switcher_test.dart`** — behaviour · subject `lib/hosts/presentation/widgets/host_organizer_switcher_sheet.dart` · decided by rules
+**`apps/host/test/hosts/host_organizer_identity_switcher_test.dart`** — behaviour · subject `apps/host/lib/presentation/widgets/host_organizer_switcher_sheet.dart` · decided by rules
 
 - `action` selection is isolated per signed-in Host user
 - `action` selection resolution prefers a valid route, then state, then first
@@ -2402,17 +2402,17 @@ Layout only, deleted with the screen:
 - `parts` switcher sheet marks the current organizer and returns a choice
 - `parts` switcher sheet remains stable at 2x text
 
-**`apps/host/test/hosts/host_organizer_publication_state_test.dart`** — behaviour · subject `lib/hosts/presentation/host_organizer_publication_state.dart` · decided by rules
+**`apps/host/test/hosts/host_organizer_publication_state_test.dart`** — behaviour · subject `apps/host/lib/presentation/host_organizer_publication_state.dart` · decided by rules
 
 - `domain` legacy organizer without publicPage is visible only in Catch
 - `domain` publication state preserves the four independent channel states
 - `domain` published flag without a canonical route is not website enabled
 
-**`apps/host/test/hosts/host_team_management_controller_test.dart`** — behaviour · subject `lib/hosts/presentation/organizer_management/host_team_management_controller.dart` · decided by rules
+**`apps/host/test/hosts/host_team_management_controller_test.dart`** — behaviour · subject `apps/host/lib/presentation/organizer_management/host_team_management_controller.dart` · decided by rules
 
 - `action` HostTeamManagementController: forwards owner host-management actions to the repository
 
-**`test/hosts/host_team_management_section_test.dart`** — behaviour · subject `lib/hosts/presentation/widgets/host_team_management_section.dart` · decided by rules
+**`test/hosts/host_team_management_section_test.dart`** — behaviour · subject `apps/host/lib/presentation/widgets/host_team_management_section.dart` · decided by rules
 
 - `journey` Add host sheet follows handoff copy and submits phone number
 - `action` Remove host confirmation uses shared copy and mutation
@@ -2420,26 +2420,26 @@ Layout only, deleted with the screen:
 - `parts` Co-host can read the roster without owner mutation controls
 - `parts` Empty roster remains an explicit canonical team section
 
-**`apps/host/test/hosts/host_tracking_settings_test.dart`** — behaviour · subject `lib/hosts/presentation/host_tracking_settings_controller.dart` · decided by rules
+**`apps/host/test/hosts/host_tracking_settings_test.dart`** — behaviour · subject `apps/host/lib/presentation/host_tracking_settings_controller.dart` · decided by rules
 
 - `action` Settings saves retain displayed revision and explicit null IDs
 - `action` save errors and pending state are account and organizer scoped
 - `action` stale account or organizer cannot issue a save
 - `body` account changes reset drafts and fence late saves and reentry
 
-**`test/hosts/memberships/host_memberships_section_test.dart`** — behaviour · subject `lib/hosts/presentation/memberships/host_memberships_state.dart` · decided by rules
+**`test/hosts/memberships/host_memberships_section_test.dart`** — behaviour · subject `apps/host/lib/presentation/memberships/host_memberships_state.dart` · decided by rules
 
 - `action` enabling requires a ready payout account
 - `parts` a host-collected program names the blocker the host can fix
 - `action` an enabled program pauses billing and lists plans
 
-**`apps/host/test/hosts/organizer_form_primitives_test.dart`** — mixed (2 layout cases go with the screen) · subject `lib/hosts/presentation/organizer_management/create/widgets/organizer_basics_step.dart`, `lib/hosts/presentation/organizer_management/create/widgets/organizer_host_defaults_step.dart` · decided by rules
+**`apps/host/test/hosts/organizer_form_primitives_test.dart`** — mixed (2 layout cases go with the screen) · subject `apps/host/lib/presentation/organizer_management/create/widgets/organizer_basics_step.dart`, `apps/host/lib/presentation/organizer_management/create/widgets/organizer_host_defaults_step.dart` · decided by rules
 
 - `body` club basics accepts a city restored after first build
 - `body` club defaults rebuild cohort cap rows
 - `body` club defaults rebuild pricing rows from disclosed choices
 
-**`apps/host/test/hosts/presentation/payments/host_organizer_bills_section_test.dart`** — behaviour · subject `lib/hosts/presentation/payments/host_organizer_bills_section.dart` · decided by rules, 2 by hand
+**`apps/host/test/hosts/presentation/payments/host_organizer_bills_section_test.dart`** — behaviour · subject `apps/host/lib/presentation/payments/host_organizer_bills_section.dart` · decided by rules, 2 by hand
 
 - `parts` a month shows what it costs and where it stands
 - `parts` no bills says so
@@ -2447,7 +2447,7 @@ Layout only, deleted with the screen:
 - `parts` an unpaid statement adds up and pays from its link
 - `parts` a closed statement has nothing to pay
 
-**`apps/host/test/hosts/presentation/payments/host_razorpay_connection_section_test.dart`** — behaviour · subject `lib/hosts/presentation/payments/host_razorpay_connection_section.dart` · decided by rules
+**`apps/host/test/hosts/presentation/payments/host_razorpay_connection_section_test.dart`** — behaviour · subject `apps/host/lib/presentation/payments/host_razorpay_connection_section.dart` · decided by rules
 
 - `parts` payouts stay honest while partner setup is unavailable {dark}
 - `parts` connect discloses what Catch can do before OAuth
@@ -2455,7 +2455,7 @@ Layout only, deleted with the screen:
 - `parts` pending state blocks repeat actions
 - `parts` an account that cannot take payments asks to reconnect {dark}
 
-**`test/organizers/organizers_controllers_test.dart`** — behaviour · subject `lib/hosts/presentation/organizer_management/host_organizer_edit_controller.dart`, `lib/pages/organizer/organizer_detail_view_model.dart` · decided by rules · also under P5 onboarding, shared lib/pages/organizer
+**`test/organizers/organizers_controllers_test.dart`** — behaviour · subject `apps/host/lib/presentation/organizer_management/host_organizer_edit_controller.dart`, `lib/pages/organizer/organizer_detail_view_model.dart` · decided by rules · also under P5 onboarding, shared lib/pages/organizer
 
 - `action` CreateOrganizerController: co-host media edits update only media fields
 - `action` CreateOrganizerController: club logo removal clears both logo projections
@@ -2476,14 +2476,14 @@ Layout only, deleted with the screen:
 - `body` AuthScreen: Host short screen reveals scaled controls above keyboard in {theme}
 - `body` AuthScreen: Host reveals OTP inline and keeps the brand anchor fixed
 
-**`test/explore/explore_widgets_test.dart`** — mixed (21 layout cases go with the screen) · subject `lib/explore/presentation/explore_view_model.dart`, `lib/hosts/presentation/organizer_management/create/create_organizer_screen.dart` · decided by rules · also under P6 explore, shared lib/pages/organizer
+**`test/explore/explore_widgets_test.dart`** — mixed (21 layout cases go with the screen) · subject `lib/explore/presentation/explore_view_model.dart`, `apps/host/lib/presentation/organizer_management/create/create_organizer_screen.dart` · decided by rules · also under P6 explore, shared lib/pages/organizer
 
 - `body` CreateOrganizerScreen picks and previews club photos
 - `body` CreateOrganizerScreen shows mutation errors inline
 - `body` CreateOrganizerScreen freezes route and draft controls while submit is pending
 - `journey` CreateOrganizerScreen reviews and pops after a successful submit
 
-**`test/hosts/host_organizer_create_state_test.dart`** — behaviour · subject `lib/hosts/presentation/organizer_management/create/create_organizer_screen.dart` · decided by rules
+**`test/hosts/host_organizer_create_state_test.dart`** — behaviour · subject `apps/host/lib/presentation/organizer_management/create/create_organizer_screen.dart` · decided by rules
 
 - `domain` HostOrganizerCreateState maps create wizard display state
 - `domain` HostOrganizerCreateState maps draft restore retry and disable state
@@ -2494,18 +2494,18 @@ Layout only, deleted with the screen:
 - `domain` HostOrganizerCreateSubmitRequest trims fields and requires city
 - `domain` HostOrganizerSubmitOutcomeState closes only after pending success
 
-**`test/hosts/host_wizard_step_header_test.dart`** — behaviour · subject `lib/hosts/presentation/widgets/host_wizard_step_header.dart` · decided by rules, 1 by hand · also under P3.2 events/create
+**`test/hosts/host_wizard_step_header_test.dart`** — behaviour · subject `apps/host/lib/presentation/widgets/host_wizard_step_header.dart` · decided by rules, 1 by hand · also under P3.2 events/create
 
 - `parts` club wizard keeps nullable context and one-based progress
 
-**`test/organizers/create_organizer_photos_picker_test.dart`** — behaviour · subject `lib/hosts/presentation/organizer_management/create/widgets/create_organizer_photos_picker.dart` · decided by rules
+**`test/organizers/create_organizer_photos_picker_test.dart`** — behaviour · subject `apps/host/lib/presentation/organizer_management/create/widgets/create_organizer_photos_picker.dart` · decided by rules
 
 - `body` standard club photos picker exposes the empty add tile
 - `body` edit strip keeps cover affordance and add tile
 - `body` edit logo empty state exposes one labelled add action
 - `body` edit logo preview stays separate from replace and remove
 
-**`test/organizers/organizers_controllers_test.dart`** — behaviour · subject `lib/pages/organizer/organizer_detail_view_model.dart`, `lib/hosts/presentation/organizer_management/create/create_organizer_controller.dart` · decided by rules · also under P5 organizer, shared lib/pages/organizer
+**`test/organizers/organizers_controllers_test.dart`** — behaviour · subject `lib/pages/organizer/organizer_detail_view_model.dart`, `apps/host/lib/presentation/organizer_management/create/create_organizer_controller.dart` · decided by rules · also under P5 organizer, shared lib/pages/organizer
 
 - `action` create cleanup removes uploads when media attachment fails
 - `action` partial media retries reuse successful staged uploads
@@ -2531,13 +2531,13 @@ Layout only, deleted with the screen:
 - `body` shows the empty state when no assignments are live
 - `body` manager shell keeps the picker instead of forwarding
 
-**`apps/host/test/programs/program_attendance_report_test.dart`** — behaviour · subject `lib/programs/presentation/program_attendance_report_screen.dart` · decided by rules, 1 by hand
+**`apps/host/test/programs/program_attendance_report_test.dart`** — behaviour · subject `apps/host/lib/programmes/programs/presentation/program_attendance_report_screen.dart` · decided by rules, 1 by hand
 
 - `parts` renders program totals, joined names, and exception badges
 - `body` shows the empty state when no functions carry counts
 - `body` shows the error state and retries
 
-**`apps/host/test/programs/program_create_controller_test.dart`** — behaviour · subject `lib/programs/presentation/program_create_controller.dart` · decided by rules
+**`apps/host/test/programs/program_create_controller_test.dart`** — behaviour · subject `apps/host/lib/programmes/programs/presentation/program_create_controller.dart` · decided by rules
 
 - `action` fresh persistence failure before dispatch unlocks without rotating key
 - `action` recovered ambiguous command stays locked if retry persistence fails
@@ -2555,7 +2555,7 @@ Layout only, deleted with the screen:
 - `action` account or organizer changes during create cannot publish old scope
 - `action` disposed form ignores late completion and never refreshes another route
 
-**`apps/host/test/programs/program_create_provider_test.dart`** — behaviour · subject `lib/programs/presentation/program_create_screen.dart` · decided by rules, 1 by hand
+**`apps/host/test/programs/program_create_provider_test.dart`** — behaviour · subject `apps/host/lib/programmes/programs/presentation/program_create_screen.dart` · decided by rules, 1 by hand
 
 - `domain` a receipt without a submitted body remains locked and confirmation-only
 - `domain` a false preference write prevents dispatch and keeps the fresh draft editable
@@ -2569,15 +2569,15 @@ Layout only, deleted with the screen:
 - `domain` real recovered command stays locked and retries exact submitted body and key
 - `domain` receipt prevents empty-command recovery from unlocking a known saved ID
 
-**`apps/host/test/programs/program_create_screen_test.dart`** — behaviour · subject `lib/programs/presentation/program_create_screen.dart` · decided by rules
+**`apps/host/test/programs/program_create_screen_test.dart`** — behaviour · subject `apps/host/lib/programmes/programs/presentation/program_create_screen.dart` · decided by rules
 
 - `action` full form validates, shows loading and confirms the retained retry draft dark={dark} scale={scale}
 
-**`apps/host/test/programs/program_door_test.dart`** — behaviour · subject `lib/programs/presentation/program_door_screen.dart` · decided by rules
+**`apps/host/test/programs/program_door_test.dart`** — behaviour · subject `apps/host/lib/programmes/programs/presentation/program_door_screen.dart` · decided by rules
 
 - `body` door page body renders roster and dispatches actions
 
-**`apps/host/test/programs/program_events_controller_test.dart`** — behaviour · subject `lib/programs/presentation/program_events_controller.dart` · decided by rules
+**`apps/host/test/programs/program_events_controller_test.dart`** — behaviour · subject `apps/host/lib/programmes/programs/presentation/program_events_controller.dart` · decided by rules
 
 - `action` confirmed row is immediately visible and survives partial-read outage
 - `action` failed same-scope refresh retains known rows and exposes retry
@@ -2592,7 +2592,7 @@ Layout only, deleted with the screen:
 - `action` account or organizer interruption clears rows and ignores late page/anchor completion
 - `action` exact anchor must match its ID and does not turn first-page failure into success
 
-**`apps/host/test/programs/program_function_lead_test.dart`** — behaviour · subject `lib/programs/presentation/program_work_screen.dart`, `lib/programs/presentation/program_attention_screen.dart` · decided by rules, 3 by hand, test bodies read
+**`apps/host/test/programs/program_function_lead_test.dart`** — behaviour · subject `apps/host/lib/programmes/programs/presentation/program_work_screen.dart`, `apps/host/lib/programmes/programs/presentation/program_attention_screen.dart` · decided by rules, 3 by hand, test bodies read
 
 - `body` work shell opens Now & next and Attention for function leads
 - `body` work shell hides lead rows for other duties
@@ -2600,7 +2600,7 @@ Layout only, deleted with the screen:
 - `domain` attention feed renders duty alerts newest first
 - `body` attention feed shows the empty state without alerts
 
-**`apps/host/test/programs/program_guest_desk_test.dart`** — behaviour · subject `lib/programs/presentation/program_guest_desk_screen.dart` · decided by rules, 2 by hand
+**`apps/host/test/programs/program_guest_desk_test.dart`** — behaviour · subject `apps/host/lib/programmes/programs/presentation/program_guest_desk_screen.dart` · decided by rules, 2 by hand
 
 - `journey` guestRelations staff see the guest desk rows and open them
 - `body` greeters without the desk duty get the empty shell
@@ -2608,26 +2608,26 @@ Layout only, deleted with the screen:
 - `body` program coordinators retain roster mutations on the desk
 - `body` {scenario} gets the correct guest desk access
 
-**`apps/host/test/programs/program_guest_edit_dialog_test.dart`** — behaviour · subject `lib/programs/presentation/program_guest_edit_dialog.dart` · decided by rules
+**`apps/host/test/programs/program_guest_edit_dialog_test.dart`** — behaviour · subject `apps/host/lib/programmes/programs/presentation/program_guest_edit_dialog.dart` · decided by rules
 
 - `journey` empty guest name keeps editor open without a result
 - `body` guest editor returns trimmed fields with stable selected group order
 - `body` deselected household and blank optional fields remain null
 - `action` guest page maps the extracted editor result to the same upsert fields
 
-**`apps/host/test/programs/program_guest_group_hotel_editor_test.dart`** — behaviour · subject `lib/programs/presentation/program_guests_screen.dart` · decided by rules
+**`apps/host/test/programs/program_guest_group_hotel_editor_test.dart`** — behaviour · subject `apps/host/lib/programmes/programs/presentation/program_guests_screen.dart` · decided by rules
 
 - `action` new group selects a hotel from the program catalog
 - `action` editing a group clears its hotel with revision fence
 
-**`apps/host/test/programs/program_guests_function_row_test.dart`** — mixed (1 layout cases go with the screen) · subject `lib/programs/presentation/program_guests_screen.dart` · decided by rules
+**`apps/host/test/programs/program_guests_function_row_test.dart`** — mixed (1 layout cases go with the screen) · subject `apps/host/lib/programmes/programs/presentation/program_guests_screen.dart` · decided by rules
 
 - `body` {scenario} has accurate localized function copy
 - `body` attending choice preserves its wire value
 - `body` not-invited badge does not rewrite RSVP selection or callback values
 - `body` pending mutation keeps localized status and hides RSVP editor
 
-**`apps/host/test/programs/program_guests_phone_import_navigation_test.dart`** — mixed (1 layout cases go with the screen) · subject `lib/programs/presentation/program_guests_screen.dart`, `lib/hosts/audience/phone_import/presentation/phone_import_route_controller.dart` · decided by rules
+**`apps/host/test/programs/program_guests_phone_import_navigation_test.dart`** — mixed (1 layout cases go with the screen) · subject `apps/host/lib/programmes/programs/presentation/program_guests_screen.dart`, `apps/host/lib/programmes/phone_import/phone_import_route_controller.dart` · decided by rules
 
 - `journey` manager Guests opens the existing guarded phone-import route
 - `body` manager entry is hidden for {entry}
@@ -2635,18 +2635,18 @@ Layout only, deleted with the screen:
 - `body` refresh never retains the entry and a fresh denial hides it
 - `body` transient access failure has scoped retry and preserves Guests
 
-**`apps/host/test/programs/program_hotel_pagination_test.dart`** — behaviour · subject `lib/programs/presentation/program_hotel_desk_screen.dart` · decided by rules
+**`apps/host/test/programs/program_hotel_pagination_test.dart`** — behaviour · subject `apps/host/lib/programmes/programs/presentation/program_hotel_desk_screen.dart` · decided by rules
 
 - `action` hotel pages remain independent and refresh the mutated page
 
-**`apps/host/test/programs/program_hotel_rooms_test.dart`** — behaviour · subject `lib/programs/presentation/program_hotel_rooms_screen.dart` · decided by rules
+**`apps/host/test/programs/program_hotel_rooms_test.dart`** — behaviour · subject `apps/host/lib/programmes/programs/presentation/program_hotel_rooms_screen.dart` · decided by rules
 
 - `body` room board renders blocks, stays, and the unplaced queue
 - `action` assigning an unplaced guest writes a stay on the block
 - `action` checked-in stays lock placement and permit checkout
 - `body` empty board renders inline empty states
 
-**`apps/host/test/programs/program_lifecycle_affordances_test.dart`** — behaviour · subject `lib/programs/presentation/program_events_row.dart`, `lib/programs/presentation/program_guest_desk_screen.dart` · decided by rules, 1 by hand
+**`apps/host/test/programs/program_lifecycle_affordances_test.dart`** — behaviour · subject `apps/host/lib/programmes/programs/presentation/program_events_row.dart`, `apps/host/lib/programmes/programs/presentation/program_guest_desk_screen.dart` · decided by rules, 1 by hand
 
 - `journey` {status} setup-only row opens without lifecycle commands
 - `body` creator {status} command honors pending={pending}
@@ -2655,7 +2655,7 @@ Layout only, deleted with the screen:
 - `body` expired guest-relations grant does not expose RSVP sharing
 - `body` restore menu is disabled after grace expires before sweep
 
-**`apps/host/test/programs/program_lodging_board_test.dart`** — behaviour · subject `lib/programs/presentation/program_lodging_layout.dart` · decided by rules
+**`apps/host/test/programs/program_lodging_board_test.dart`** — behaviour · subject `apps/host/lib/programmes/programs/presentation/program_lodging_layout.dart` · decided by rules
 
 - `body` empty-room move uses the reviewed proposal and destination
 - `body` checked-in parties stay locked and invalid rooms explain why
@@ -2664,7 +2664,7 @@ Layout only, deleted with the screen:
 - `body` callback rebuild cannot overlap an unfinished move
 - `body` floor change clears the hidden room confirmation
 
-**`apps/host/test/programs/program_lodging_controller_test.dart`** — behaviour · subject `lib/programs/presentation/program_lodging_controller.dart` · decided by rules
+**`apps/host/test/programs/program_lodging_controller_test.dart`** — behaviour · subject `apps/host/lib/programmes/programs/presentation/program_lodging_controller.dart` · decided by rules
 
 - `action` membership save binds guest revision and explicit empty exclusion
 - `action` membership save without lodging setup reloads an honest empty view
@@ -2694,7 +2694,7 @@ Layout only, deleted with the screen:
 - `action` confirmation rejects missing or unallocated hotel before a write
 - `action` acknowledged hotel confirmation never republishes on failed reload
 
-**`apps/host/test/programs/program_lodging_screen_test.dart`** — mixed (1 layout cases go with the screen) · subject `lib/programs/presentation/program_lodging_screen.dart` · decided by rules
+**`apps/host/test/programs/program_lodging_screen_test.dart`** — mixed (1 layout cases go with the screen) · subject `apps/host/lib/programmes/programs/presentation/program_lodging_screen.dart` · decided by rules
 
 - `action` expired refresh retains uncertain publication receipt fence
 - `action` membership chooser can explicitly clear an existing inclusion
@@ -2712,13 +2712,13 @@ Layout only, deleted with the screen:
 - `action` recording hotel confirmation is separate from guest publication
 - `body` hotel confirmation is displayed only for the exact approved proposal
 
-**`apps/host/test/programs/program_lodging_setup_editor_test.dart`** — behaviour · subject `lib/programs/presentation/program_lodging_setup_page_body.dart` · decided by rules
+**`apps/host/test/programs/program_lodging_setup_editor_test.dart`** — behaviour · subject `apps/host/lib/programmes/programs/presentation/program_lodging_setup_page_body.dart` · decided by rules
 
 - `action` empty setup cannot save invented household sharing
 - `body` new inventory requires the host to enter a room type
 - `action` verified staged setup saves original stable identities and revision
 
-**`apps/host/test/programs/program_operations_controller_test.dart`** — behaviour · subject `lib/programs/presentation/program_operations_controller.dart` · decided by rules
+**`apps/host/test/programs/program_operations_controller_test.dart`** — behaviour · subject `apps/host/lib/programmes/programs/presentation/program_operations_controller.dart` · decided by rules
 
 - `action` offline claim, ready and departure retain chained revision fences
 - `action` a rejected departure stays visible and does not report acceptance
@@ -2728,24 +2728,24 @@ Layout only, deleted with the screen:
 - `action` failed initial storage load is exposed and can be retried
 - `action` reconnect during append flushes after save and serializes double taps
 
-**`apps/host/test/programs/program_reconciliation_test.dart`** — behaviour · subject `lib/programs/presentation/program_trips_screen.dart` · decided by rules, 1 by hand
+**`apps/host/test/programs/program_reconciliation_test.dart`** — behaviour · subject `apps/host/lib/programmes/programs/presentation/program_trips_screen.dart` · decided by rules, 1 by hand
 
 - `body` a reconciliation viewer reviews exceptions read-only
 - `body` a dispatcher still sees the void affordance
 - `action` export walks the ledger pages and shares a CSV file
 
-**`apps/host/test/programs/program_stakeholder_screen_test.dart`** — behaviour · subject `lib/programs/presentation/program_stakeholder_screen.dart` · decided by rules, 1 by hand
+**`apps/host/test/programs/program_stakeholder_screen_test.dart`** — behaviour · subject `apps/host/lib/programmes/programs/presentation/program_stakeholder_screen.dart` · decided by rules, 1 by hand
 
 - `body` renders counts with function and hotel names joined from work access
 - `body` falls back to ids when access names are absent
 - `body` renders inline empty states for a program without scope
 - `body` renders the error state when the counts read fails
 
-**`apps/host/test/programs/program_timezone_field_test.dart`** — mixed (1 layout cases go with the screen) · subject `lib/programs/presentation/program_timezone_field.dart` · decided by rules
+**`apps/host/test/programs/program_timezone_field_test.dart`** — mixed (1 layout cases go with the screen) · subject `apps/host/lib/programmes/programs/presentation/program_timezone_field.dart` · decided by rules
 
 - `parts` search selects a named zone and never submits query scale={scale}
 
-**`apps/host/test/programs/program_timezone_providers_test.dart`** — behaviour · subject `lib/programs/presentation/program_timezone_providers.dart` · decided by rules
+**`apps/host/test/programs/program_timezone_providers_test.dart`** — behaviour · subject `apps/host/lib/programmes/programs/presentation/program_timezone_providers.dart` · decided by rules
 
 - `domain` private organizer setting takes precedence over city and device
 - `domain` city fallback remains explicit when private settings cannot be read
@@ -2753,17 +2753,17 @@ Layout only, deleted with the screen:
 - `domain` unavailable device leaves an explicit manual selection
 - `action` fresh default or exact recovered timezone restored={restored} pending={pending}
 
-**`apps/host/test/programs/program_trip_pagination_test.dart`** — behaviour · subject `lib/programs/presentation/program_trips_screen.dart` · decided by rules
+**`apps/host/test/programs/program_trip_pagination_test.dart`** — behaviour · subject `apps/host/lib/programmes/programs/presentation/program_trips_screen.dart` · decided by rules
 
 - `journey` ledger navigates pages and clears a page on learned revocation
 
-**`apps/host/test/programs/program_work_invite_route_test.dart`** — behaviour · subject `lib/programs/presentation/program_work_screen.dart` · decided by rules
+**`apps/host/test/programs/program_work_invite_route_test.dart`** — behaviour · subject `apps/host/lib/programmes/programs/presentation/program_work_screen.dart` · decided by rules
 
 - `journey` a successful invite replaces its URL and reopens offline without a claim
 - `journey` a rejected invite keeps its URL for retry
 - `journey` leaving a pending invite prevents a late route replacement
 
-**`apps/host/test/programs/program_workspace_logistics_test.dart`** — mixed (1 layout cases go with the screen) · subject `lib/programs/presentation/program_workspace_screen.dart` · decided by rules
+**`apps/host/test/programs/program_workspace_logistics_test.dart`** — mixed (1 layout cases go with the screen) · subject `apps/host/lib/programmes/programs/presentation/program_workspace_screen.dart` · decided by rules
 
 - `body` empty logistics state and inactive badges render
 - `action` add pickup point submits kind, label and details
@@ -2771,20 +2771,20 @@ Layout only, deleted with the screen:
 - `action` add hotel submits name, address and reception contact
 - `action` edit hotel carries id and revision fence
 
-**`widgetbook/test/program_dispatch_sheet_test.dart`** — behaviour · subject `lib/programs/presentation/program_dispatch_screen.dart` · decided by rules · adjacent, not in the totals
+**`widgetbook/test/program_dispatch_sheet_test.dart`** — behaviour · subject `apps/host/lib/programmes/programs/presentation/program_dispatch_screen.dart` · decided by rules · adjacent, not in the totals
 
 - `action` a rejected departure stays reviewable until {change} changes
 
-**`widgetbook/test/program_journal_recovery_test.dart`** — behaviour · subject `lib/programs/presentation/program_operations_notice.dart` · decided by rules · adjacent, not in the totals
+**`widgetbook/test/program_journal_recovery_test.dart`** — behaviour · subject `apps/host/lib/programmes/programs/presentation/program_operations_notice.dart` · decided by rules · adjacent, not in the totals
 
 - `body` quarantined work exports only after explicit action and remains intact
 - `journey` an account change while preparing recovery never opens sharing
 
-**`widgetbook/test/program_operations_review_test.dart`** — behaviour · subject `lib/programs/presentation/program_operations_notice.dart` · decided by rules · adjacent, not in the totals
+**`widgetbook/test/program_operations_review_test.dart`** — behaviour · subject `apps/host/lib/programmes/programs/presentation/program_operations_notice.dart` · decided by rules · adjacent, not in the totals
 
 - `body` review identifies saved work and dismisses only the selected change
 
-**`widgetbook/test/program_trips_preview_test.dart`** — behaviour · subject `lib/programs/presentation/program_trips_screen.dart` · decided by rules · adjacent, not in the totals
+**`widgetbook/test/program_trips_preview_test.dart`** — behaviour · subject `apps/host/lib/programmes/programs/presentation/program_trips_screen.dart` · decided by rules · adjacent, not in the totals
 
 - `body` Trips catalog uses its fixture clock for active duty actions
 - `body` the same Trips fixture loses actions when its grant expires
@@ -3492,7 +3492,7 @@ Layout only, deleted with the screen:
 - `journey` EventDetailBody: route saved event button surfaces save failures
 - `journey` EventDetailBody: location tap opens the in-app event map
 
-**`test/events/event_field_optionality_test.dart`** — behaviour · subject `lib/hosts/presentation/event_management/widgets/event_itinerary_editor.dart`, `lib/pages/event/widgets/event_detail_fact_list.dart` · decided by rules, 1 by hand
+**`test/events/event_field_optionality_test.dart`** — behaviour · subject `apps/host/lib/presentation/event_management/widgets/event_itinerary_editor.dart`, `lib/pages/event/widgets/event_detail_fact_list.dart` · decided by rules, 1 by hand
 
 - `domain` explicitly skipped route stays skipped after draft serialization
 - `body` blank content omits authored plan, itinerary and photo sections
@@ -3636,7 +3636,7 @@ Layout only, deleted with the screen:
 
 - `parts` OrganizerHostSection: uses activity accent seal and established meta
 
-**`test/organizers/organizer_manager_authority_test.dart`** — behaviour · subject `lib/pages/organizer/organizer_detail_view_model.dart`, `lib/hosts/presentation/host_event_edit_screen_state.dart` · decided by rules
+**`test/organizers/organizer_manager_authority_test.dart`** — behaviour · subject `lib/pages/organizer/organizer_detail_view_model.dart`, `apps/host/lib/presentation/host_event_edit_screen_state.dart` · decided by rules
 
 - `domain` stale display profile cannot open the event edit route
 - `domain` host detail route rejects a revoked manager and consumer exposes no host affordance

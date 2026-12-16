@@ -4,7 +4,7 @@
       "routes": [
         "hostWorkHotelRoomsScreen"
       ],
-      "file": "lib/programs/presentation/program_hotel_rooms_screen.dart",
+      "file": "apps/host/lib/programmes/programs/presentation/program_hotel_rooms_screen.dart",
       "symbol": "ProgramHotelRoomsScreen",
       "family": "pushed-route",
       "expression": "CatchScreen",

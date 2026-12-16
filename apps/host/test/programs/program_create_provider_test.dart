@@ -9,8 +9,8 @@ import 'package:catch_dating_app/contexts/programmes/data/program_inventory_repo
 import 'package:catch_dating_app/contexts/programmes/data/program_setup_repository.dart';
 import 'package:catch_dating_app/contexts/programmes/domain/program_models.dart';
 import 'package:catch_dating_app/hosts/organizer/selection/host_organizer_selection_controller.dart';
-import 'package:catch_dating_app/programs/presentation/program_create_controller.dart';
-import 'package:catch_dating_app/programs/presentation/program_create_state.dart';
+import 'package:catch_host_app/programmes/programs/presentation/program_create_controller.dart';
+import 'package:catch_host_app/programmes/programs/presentation/program_create_state.dart';
 import 'package:catch_test_support/catch_test_fonts.dart';
 import 'package:catch_test_support/organizers_test_helpers.dart'
     show buildOrganizer;

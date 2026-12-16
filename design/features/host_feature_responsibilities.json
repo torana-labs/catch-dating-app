@@ -183,13 +183,13 @@
         },
         {
           "id": "program_create_screen",
-          "file": "lib/hosts/programmes/planner/programme_create_screen.dart",
+          "file": "apps/host/lib/programmes/planner/programme_create_screen.dart",
           "symbol": "HostProgrammeCreateScreen",
           "role": "Recoverable organizer-scoped Program creation route entered from Events."
         },
         {
           "id": "program_create_provider",
-          "file": "lib/programs/presentation/program_create_controller.dart",
+          "file": "apps/host/lib/programmes/programs/presentation/program_create_controller.dart",
           "symbol": "ProgramCreate",
           "role": "Generated notifier for one account and organizer's Program creation: draft recovery from the command journal, exact saved-row confirmation and actor fences."
         },
@@ -219,7 +219,7 @@
           "reason": "The shell owns global destination navigation and organizer scope."
         },
         {
-          "path": "lib/programs",
+          "path": "apps/host/lib/programmes/programs",
           "reason": "The Program domain retains creation orchestration and existing workspace behavior while Events owns the consolidated inventory entry point."
         }
       ],
@@ -793,7 +793,7 @@
       ],
       "currentRoots": [
         "lib/hosts/organizer",
-        "lib/hosts/presentation/payments",
+        "apps/host/lib/presentation/payments",
         "lib/hosts/insights"
       ],
       "additionalCodeOwners": [

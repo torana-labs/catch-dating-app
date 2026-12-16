@@ -9,7 +9,7 @@ const _hostRoots = [
   'lib/hosts/',
   'lib/event_success/',
   'lib/event_rehearsal/',
-  'lib/programs/',
+  'apps/host/lib/programmes/programs/',
 ];
 const _rawPresenters = {
   'showModalBottomSheet',

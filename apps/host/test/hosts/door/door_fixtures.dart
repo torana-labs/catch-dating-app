@@ -2,7 +2,7 @@ import 'package:catch_dating_app/contexts/audience/domain/crm/host_event_roster_
 import 'package:catch_dating_app/contexts/audience/parts/host_door_guest_row.dart';
 import 'package:catch_dating_app/contexts/bookings/domain/event_attendee.dart';
 import 'package:catch_dating_app/contexts/bookings/domain/event_participation.dart';
-import 'package:catch_dating_app/hosts/door/door_state.dart';
+import 'package:catch_host_app/door/door_state.dart';
 
 /// Doors open on a Tuesday trivia night.
 final doorNow = DateTime(2026, 10, 27, 19, 42);

@@ -6,8 +6,8 @@ import 'package:catch_dating_app/contexts/programmes/data/program_projection_lif
 import 'package:catch_dating_app/contexts/programmes/data/program_read_snapshots.dart';
 import 'package:catch_dating_app/contexts/programmes/domain/program_lodging_review.dart';
 import 'package:catch_dating_app/contexts/programmes/domain/program_lodging_setup.dart';
-import 'package:catch_dating_app/hosts/programmes/planner/lodging/programme_lodging_controller.dart';
-import 'package:catch_dating_app/hosts/programmes/planner/lodging/programme_lodging_state.dart';
+import 'package:catch_host_app/programmes/planner/lodging/programme_lodging_controller.dart';
+import 'package:catch_host_app/programmes/planner/lodging/programme_lodging_state.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/errors/backend_error_util.dart';
 import 'package:catch_test_support/programmes/program_operations_fixture.dart';

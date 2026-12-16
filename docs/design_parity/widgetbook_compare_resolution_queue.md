@@ -213,7 +213,7 @@ Reviewed decisions:
 
 Implementation target:
 
-- Keep `ParticipantTable` in `lib/hosts/presentation/widgets/participant_table.dart` as the global host-operations primitive.
+- Keep `ParticipantTable` in `apps/host/lib/presentation/widgets/participant_table.dart` as the global host-operations primitive.
 - Preserve the richer contract states: populated, empty, partial-columns, and long-copy.
 - Keep `catch.roster_tiles`, `catch.roster_row`, and `catch.roster_table`
   contract previews as the canonical review surfaces.

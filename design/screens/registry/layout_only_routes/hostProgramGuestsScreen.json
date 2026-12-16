@@ -4,7 +4,7 @@
       "routes": [
         "hostProgramGuestsScreen"
       ],
-      "file": "lib/hosts/programmes/planner/programme_guests_screen.dart",
+      "file": "apps/host/lib/programmes/planner/programme_guests_screen.dart",
       "symbol": "_HostProgrammeGuestsScreenState",
       "family": "pushed-route",
       "expression": "CatchScreen",

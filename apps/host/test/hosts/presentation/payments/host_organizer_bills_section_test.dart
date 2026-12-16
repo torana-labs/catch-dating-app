@@ -1,6 +1,6 @@
 import 'package:catch_dating_app/contexts/payments/data/host_organizer_bills_repository.dart';
 import 'package:catch_dating_app/contexts/payments/domain/host_organizer_bill.dart';
-import 'package:catch_dating_app/hosts/presentation/payments/host_organizer_bills_section.dart';
+import 'package:catch_host_app/presentation/payments/host_organizer_bills_section.dart';
 import 'package:catch_kernel/brand.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/device/external_links.dart';
