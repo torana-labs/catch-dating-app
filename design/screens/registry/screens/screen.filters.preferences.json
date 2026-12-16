@@ -7,9 +7,9 @@
   },
   "topBar": {
     "role": "compact",
-    "expression": "CatchLegacyTopBar",
-    "owner": "CatchLegacyTopBar",
-    "reason": "The source owns canonical compact route chrome."
+    "expression": "CatchTopBar",
+    "owner": "FiltersScreen",
+    "reason": "The filters route draws the system tool top bar: close, the after-event kicker, the title and Reset."
   },
   "statePolicy": {
     "requiredStates": [
@@ -371,7 +371,7 @@
           "edited_preferences",
           "reset_preferences"
         ],
-        "migration": "Route Widgetbook states now cover the shared CatchLegacyTopBar with close/reset actions across loading, default, text-scale, reduced-motion, save-error, and dark-theme review; FiltersPreferencesState owns reset enabled state while FiltersScreen owns the close/reset route callbacks.",
+        "migration": "Route Widgetbook states cover the system tool top bar with close and Reset across loading, default, text-scale, reduced-motion, save-error, and dark-theme review; FiltersPreferencesState owns reset enabled state while FiltersScreen owns the close/reset route callbacks.",
         "previewIds": [
           "FiltersScreen/Route states"
         ]
@@ -385,8 +385,8 @@
           "AgeFilterSection"
         ],
         "flutter": {
-          "file": "lib/swipes/presentation/filters_screen.dart",
-          "symbol": "FiltersSection"
+          "file": "lib/swipes/presentation/filters_body.dart",
+          "symbol": "FiltersBody"
         },
         "currentOwner": "FiltersScreen",
         "targetOwner": "provider-free age filter section",
@@ -412,8 +412,8 @@
           "InterestedInFilterSection"
         ],
         "flutter": {
-          "file": "lib/swipes/presentation/filters_screen.dart",
-          "symbol": "FiltersSection"
+          "file": "lib/swipes/presentation/filters_body.dart",
+          "symbol": "FiltersBody"
         },
         "currentOwner": "FiltersScreen",
         "targetOwner": "provider-free interested-in filter section",
@@ -439,7 +439,7 @@
           "FiltersApplyDock"
         ],
         "flutter": {
-          "file": "lib/swipes/presentation/filters_screen.dart",
+          "file": "lib/swipes/presentation/filters_body.dart",
           "symbol": "FiltersBody"
         },
         "currentOwner": "FiltersScreen",

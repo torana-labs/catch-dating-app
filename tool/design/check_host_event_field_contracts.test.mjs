@@ -11,7 +11,7 @@ import {
 test("flags activity choice fields without itemAccentBuilder", () => {
   const findings = scanHostEventFieldSource({
     relativePath:
-      "lib/hosts/presentation/event_management/widgets/event_guest_details_section.dart",
+      "apps/host/lib/presentation/event_management/widgets/event_guest_details_section.dart",
     source: [
       "CatchField<ActivityKind>.choices(",
       "  values: ActivityKind.values,",
@@ -27,7 +27,7 @@ test("flags activity choice fields without itemAccentBuilder", () => {
 test("allows activity choice fields with itemAccentBuilder", () => {
   const findings = scanHostEventFieldSource({
     relativePath:
-      "lib/hosts/presentation/event_management/widgets/event_guest_details_section.dart",
+      "apps/host/lib/presentation/event_management/widgets/event_guest_details_section.dart",
     source: [
       "CatchField<PaceLevel>.choices(",
       "  values: PaceLevel.values,",
@@ -42,7 +42,7 @@ test("allows activity choice fields with itemAccentBuilder", () => {
 test("flags initially open event create fields", () => {
   const findings = scanHostEventFieldSource({
     relativePath:
-      "lib/hosts/presentation/event_management/widgets/event_guest_details_section.dart",
+      "apps/host/lib/presentation/event_management/widgets/event_guest_details_section.dart",
     source: "CatchField<String>.choices(disclosureMode: CatchFieldMode.localExpanded)",
   });
 
@@ -52,7 +52,7 @@ test("flags initially open event create fields", () => {
 
 test("typed disclosure modes distinguish an expanded seed from interaction-owned state", () => {
   const scan = (source) => scanHostEventFieldSource({
-    relativePath: "lib/hosts/presentation/event_management/widgets/event_guest_details_section.dart",
+    relativePath: "apps/host/lib/presentation/event_management/widgets/event_guest_details_section.dart",
     source,
   });
   assert.equal(scan("CatchField.choices(disclosureMode: CatchFieldMode.controlledExpanded)").length, 1);
@@ -62,7 +62,7 @@ test("typed disclosure modes distinguish an expanded seed from interaction-owned
 
 test("commented accent builders cannot satisfy activity color ownership", () => {
   const findings = scanHostEventFieldSource({
-    relativePath: "lib/hosts/presentation/event_management/widgets/event_guest_details_section.dart",
+    relativePath: "apps/host/lib/presentation/event_management/widgets/event_guest_details_section.dart",
     source: "CatchField<ActivityKind>.choices(// itemAccentBuilder: (_) => accent,\n values: ActivityKind.values)",
   });
   assert.equal(findings.length, 1);
@@ -79,11 +79,11 @@ test("flags event accordions seeded with an expanded field", () => {
   assert.equal(findings[0].rule, "HOST-EVENT-FIELD-002");
 });
 
-test("repository scan covers all Host Dart sources", () => {
+test("repository scan covers Host Dart sources in lib/hosts and apps/host/lib", () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "catch-host-fields-"));
   const sourcePath = path.join(
     root,
-    "lib/hosts/presentation/event_management/widgets/event_guest_details_section.dart",
+    "apps/host/lib/presentation/event_management/widgets/event_guest_details_section.dart",
   );
   fs.mkdirSync(path.dirname(sourcePath), {recursive: true});
   fs.writeFileSync(
@@ -91,8 +91,12 @@ test("repository scan covers all Host Dart sources", () => {
     "CatchField<ActivityKind>.choices(itemAccentBuilder: (_) => accent)",
   );
 
+  const rootSourcePath = path.join(root, "lib/hosts/create/edit_event_screen.dart");
+  fs.mkdirSync(path.dirname(rootSourcePath), {recursive: true});
+  fs.writeFileSync(rootSourcePath, "// no fields\n");
+
   const result = scanHostEventFieldContracts({root});
 
-  assert.equal(result.filesScanned, 1);
+  assert.equal(result.filesScanned, 2);
   assert.equal(result.findings.length, 0);
 });

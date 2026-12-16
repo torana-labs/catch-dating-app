@@ -474,6 +474,8 @@ export function headingAnchors(source) {
 const machineDocumentPattern =
   /(?<![A-Za-z0-9_./-])(?:\.\.?\/)*((?:[A-Za-z0-9_.-]+\/)*[A-Za-z0-9_.-]+\.md)(?![A-Za-z0-9_-])(?:#([\p{Letter}\p{Number}_-]+))?/gu;
 
+const moveRecordPattern = /^tool\/architecture\/screen_moves\/[^/]+\.json$/u;
+
 /**
  * Registries, tools, workflows and code bind documents and headings by literal
  * path. A change that removes either must update those consumers in the same
@@ -501,6 +503,9 @@ export function machineReferenceFindings({
   const findings = [];
   const advisories = [];
   for (const {path: file, line, text} of matches) {
+    // A screen move record names each moved file's old path on purpose: it is
+    // the history the codemod replays, not a consumer bound to the document.
+    if (moveRecordPattern.test(file)) continue;
     for (const match of text.matchAll(machineDocumentPattern)) {
       const [, literal, fragment] = match;
       const target = retired.has(literal) ? literal : retiredByName.get(literal) ?? literal;

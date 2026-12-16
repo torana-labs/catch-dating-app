@@ -100,7 +100,7 @@ These are schema declarations, not independent proof of runtime limits.
 - Source: [functions/src/organizers/organizerForms.ts](../../../functions/src/organizers/organizerForms.ts)
 - Source: [contracts/shared/organizer_form_common.schema.json](../../../contracts/shared/organizer_form_common.schema.json)
 - Source: [contracts/shared/organizer_form_response_common.schema.json](../../../contracts/shared/organizer_form_response_common.schema.json)
-- Example: [test/hosts/forms/host_form_test.dart](../../../test/hosts/forms/host_form_test.dart) — response pages preserve provenance, pagination, and conversions
+- Example: [apps/host/test/hosts/forms/host_form_test.dart](../../../apps/host/test/hosts/forms/host_form_test.dart) — response pages preserve provenance, pagination, and conversions
 
 **Who enforces access, and where does messaging happen?**
 
@@ -110,7 +110,7 @@ These are schema declarations, not independent proof of runtime limits.
 - Source: [lib/hosts/people/people_screen.dart](../people/people_screen.dart)
 - Source: [tool/architecture/check_host_crm_boundaries.mjs](../../../tool/architecture/check_host_crm_boundaries.mjs)
 - Example: [functions/src/organizers/organizerSavedAudienceMembership.test.ts](../../../functions/src/organizers/organizerSavedAudienceMembership.test.ts) — static lists reject foreign identities, cycles and mixed rules
-- Example: [test/hosts/host_customers_screen_state_test.dart](../../../test/hosts/host_customers_screen_state_test.dart) — campaign bridge stays hidden for all customers and live search
+- Example: [apps/host/test/hosts/host_customers_screen_state_test.dart](../../../apps/host/test/hosts/host_customers_screen_state_test.dart) — campaign bridge stays hidden for all customers and live search
 
 </details>
 
@@ -246,12 +246,12 @@ Typed handoffs:
 
 ## Focused tests
 
-- `test/hosts/host_customers_screen_state_test.dart`
-- `test/hosts/people/duplicates/duplicates_controller_test.dart`
-- `test/hosts/people/duplicates/duplicates_body_test.dart`
-- `test/hosts/people/duplicates/duplicates_flow_test.dart`
-- `test/hosts/forms/forms_body_test.dart`
-- `test/hosts/forms/form_payments_test.dart`
+- `apps/host/test/hosts/host_customers_screen_state_test.dart`
+- `apps/host/test/hosts/people/duplicates/duplicates_controller_test.dart`
+- `apps/host/test/hosts/people/duplicates/duplicates_body_test.dart`
+- `apps/host/test/hosts/people/duplicates/duplicates_flow_test.dart`
+- `apps/host/test/hosts/forms/forms_body_test.dart`
+- `apps/host/test/hosts/forms/form_payments_test.dart`
 
 ## Maintenance
 

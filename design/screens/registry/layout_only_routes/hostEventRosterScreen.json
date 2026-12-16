@@ -4,7 +4,7 @@
       "routes": [
         "hostEventRosterScreen"
       ],
-      "file": "lib/hosts/door/door_screen.dart",
+      "file": "apps/host/lib/door/door_screen.dart",
       "symbol": "_DoorScreenState",
       "family": "pushed-route",
       "expression": "CatchScreen",

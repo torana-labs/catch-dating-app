@@ -14,7 +14,7 @@ Own the organizer as an operating entity: profile and media, publication readine
 Current implementation roots:
 
 - `lib/hosts/organizer`
-- `lib/hosts/presentation/payments`
+- `apps/host/lib/presentation/payments`
 - `lib/hosts/insights`
 
 ## This feature owns
@@ -103,21 +103,21 @@ Typed handoffs:
 
 ## Focused tests
 
-- `test/hosts/host_organizer_defaults_saver_test.dart`
-- `test/hosts/host_organizer_identity_switcher_test.dart`
-- `test/hosts/host_team_management_controller_test.dart`
-- `test/hosts/organizer/team_screen_test.dart`
+- `apps/host/test/hosts/host_organizer_defaults_saver_test.dart`
+- `apps/host/test/hosts/host_organizer_identity_switcher_test.dart`
+- `apps/host/test/hosts/host_team_management_controller_test.dart`
+- `apps/host/test/hosts/organizer/team_screen_test.dart`
 - `test/payments/host_payment_account_test.dart`
-- `test/hosts/insights/host_insights_body_test.dart`
-- `test/hosts/insights/host_event_report_body_test.dart`
-- `test/hosts/insights/host_insights_controller_test.dart`
-- `test/hosts/organizer/organizer_screen_test.dart`
-- `test/hosts/organizer/page_edit_test.dart`
-- `test/hosts/organizer/settings_screen_test.dart`
-- `test/hosts/organizer/team_settings_memberships_test.dart`
-- `test/hosts/organizer/payments_body_test.dart`
-- `test/hosts/events/event_defaults_details_test.dart`
-- `test/hosts/events/event_defaults_retry_test.dart`
+- `apps/host/test/hosts/insights/host_insights_body_test.dart`
+- `apps/host/test/hosts/insights/host_event_report_body_test.dart`
+- `apps/host/test/hosts/insights/host_insights_controller_test.dart`
+- `apps/host/test/hosts/organizer/organizer_screen_test.dart`
+- `apps/host/test/hosts/organizer/page_edit_test.dart`
+- `apps/host/test/hosts/organizer/settings_screen_test.dart`
+- `apps/host/test/hosts/organizer/team_settings_memberships_test.dart`
+- `apps/host/test/hosts/organizer/payments_body_test.dart`
+- `apps/host/test/hosts/events/event_defaults_details_test.dart`
+- `apps/host/test/hosts/events/event_defaults_retry_test.dart`
 
 ## Maintenance
 

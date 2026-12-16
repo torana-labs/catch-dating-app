@@ -103,32 +103,6 @@ Widget celebrationDetailsCardCatalogStates(BuildContext context) {
 
 @widgetbook.UseCase(
   name: 'Catalog states',
-  type: CelebrationDetailRow,
-  path: '[Core catalog]/Moments',
-)
-Widget celebrationDetailRowCatalogStates(BuildContext context) {
-  return WidgetbookCatalogFrame(
-    title: 'CelebrationDetailRow',
-    catalogId: 'core.celebration.immersive_detail_row',
-    children: [
-      WidgetbookCatalogStateCard(
-        label: 'icon detail',
-        child: _ImmersiveCelebrationFrame(
-          child: CelebrationDetailRow(detail: _whenCelebrationDetail),
-        ),
-      ),
-      WidgetbookCatalogStateCard(
-        label: 'text detail',
-        child: _ImmersiveCelebrationFrame(
-          child: CelebrationDetailRow(detail: _hostCelebrationDetail),
-        ),
-      ),
-    ],
-  );
-}
-
-@widgetbook.UseCase(
-  name: 'Catalog states',
   type: CelebrationNotice,
   path: '[Core catalog]/Moments',
 )

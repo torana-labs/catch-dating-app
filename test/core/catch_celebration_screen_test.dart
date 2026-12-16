@@ -49,46 +49,19 @@ void main() {
     await tester.pump();
 
     expect(effects.playedKinds, [CelebrationMomentKind.eventJoined]);
-    expect(find.text('BOOKING CONFIRMED'), findsOneWidget);
+    expect(find.text('Booking confirmed'), findsOneWidget);
     expect(find.text("You're in."), findsOneWidget);
     expect(find.text('Your spot is confirmed.'), findsOneWidget);
     expect(find.text('Where'), findsOneWidget);
     expect(find.text('Carter Road'), findsOneWidget);
     expect(find.text('Arrive by the meeting time.'), findsOneWidget);
-    expect(
-      tester.widget<Icon>(find.byIcon(CatchIcons.check)).color,
-      Colors.white,
-    );
-    expect(
-      tester.widget<Icon>(find.byIcon(CatchIcons.location)).color,
-      Colors.white,
-    );
-    expect(
-      tester.widget<Icon>(find.byIcon(CatchIcons.instant)).color,
-      Colors.white,
-    );
-    expect(
-      tester.widget<Text>(find.text('Where')).style?.color,
-      Colors.white.withValues(alpha: 0.74),
-    );
-    expect(
-      tester.widget<Text>(find.text('Carter Road')).style?.color,
-      Colors.white,
-    );
-    expect(
-      tester
-          .widget<Text>(find.text('Arrive by the meeting time.'))
-          .style
-          ?.color,
-      Colors.white,
-    );
+    expect(find.byIcon(CatchIcons.check), findsOneWidget);
+    expect(find.byIcon(CatchIcons.location), findsOneWidget);
+    expect(find.byIcon(CatchIcons.instant), findsOneWidget);
 
-    // The screen scrolls; the D19 display title can push actions below the
-    // 600px test window.
-    await tester.ensureVisible(find.text('View event'));
+    // The actions sit in the dock, so they stay on screen.
     await tester.tap(find.text('View event'));
     await tester.pump();
-    await tester.ensureVisible(find.text('Back to home'));
     await tester.tap(find.text('Back to home'));
     await tester.pump();
 
@@ -175,15 +148,14 @@ void main() {
     await tester.pump();
 
     expect(tester.takeException(), isNull);
-    expect(find.byType(SingleChildScrollView), findsOneWidget);
-
-    await tester.scrollUntilVisible(
-      find.text('Back to home'),
-      220,
-      scrollable: find.byType(Scrollable),
-    );
-
+    // The dock keeps the actions on screen while the content scrolls.
     expect(find.text('Back to home').hitTestable(), findsOneWidget);
+    await tester.dragUntilVisible(
+      find.text('Invite a friend'),
+      find.text("You're in."),
+      const Offset(0, -220),
+    );
+    expect(find.text('Invite a friend').hitTestable(), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

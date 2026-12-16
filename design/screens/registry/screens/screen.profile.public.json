@@ -7,9 +7,9 @@
   },
   "topBar": {
     "role": "compact",
-    "expression": "CatchLegacyTopBar",
-    "owner": "CatchLegacyTopBar",
-    "reason": "The source owns canonical compact route chrome."
+    "expression": "CatchTopBar",
+    "owner": "PublicProfileScreen",
+    "reason": "A tool top bar: back, the person's name, Report as the text action and Block as an icon action."
   },
   "statePolicy": {
     "requiredStates": [
@@ -323,7 +323,7 @@
       "id": "block_mutation",
       "kind": "mutation",
       "status": "captured",
-      "source": "PublicProfileController.blockUser delegates to SafetyRepository.blockUser; PublicProfileScreen overlays loading while pending, shows shared Catch snackbar success feedback, and pops on success.",
+      "source": "PublicProfileController.blockUser delegates to SafetyRepository.blockUser; PublicProfileScreen disables Report and Block while pending, shows shared Catch snackbar success feedback, and pops on success.",
       "tests": [
         "test/public_profile/public_profile_controller_test.dart"
       ],
@@ -334,7 +334,7 @@
       "captureIds": [
         "public_profile_block_pending"
       ],
-      "nextAction": "Pending overlay is captured; add interaction-driven success pop and failure snackbar proof."
+      "nextAction": "The pending state is captured; add interaction-driven success pop and failure snackbar proof."
     },
     {
       "id": "offline",

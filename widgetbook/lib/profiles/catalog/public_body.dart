@@ -99,17 +99,6 @@ Widget publicProfileBodyStates(BuildContext context) {
             profile: widgetbookProfileTargetProfile,
             viewerProfile: widgetbookProfileViewer,
             sharedRunTitle: 'Morning miles',
-            submitting: false,
-          ),
-        ),
-      ),
-      WidgetbookProfileStateCard(
-        label: 'submitting overlay',
-        child: WidgetbookProfileDeviceFrame(
-          child: PublicProfileBody(
-            profile: widgetbookProfileTargetProfile,
-            viewerProfile: widgetbookProfileViewer,
-            submitting: true,
           ),
         ),
       ),

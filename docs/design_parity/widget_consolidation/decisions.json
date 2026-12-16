@@ -6157,7 +6157,7 @@
         {
           "name": "HostBroadcastComposerSheet",
           "action": "review",
-          "note": "lib/hosts/presentation/inbox/host_broadcast_composer_sheet.dart: event-aware broadcast mutation"
+          "note": "apps/host/lib/presentation/inbox/host_broadcast_composer_sheet.dart: event-aware broadcast mutation"
         }
       ],
       "rationale": "The generated collision is real, not a similarity false positive: two public classes claim the same deterministic namespace while owning different inputs and workflows. The host-broadcast-composer-namespace-collision family carries the bounded owner question; no rename or workflow merge is authorized before that decision.",
@@ -8964,12 +8964,12 @@
           "note": "Original CAT-241 packet location (2026-10-24), retained until its screen rebuild; current line numbers may move. Preserve wrapping/alignment and keep counted debt."
         },
         {
-          "name": "lib/hosts/presentation/host_operations/host_organizer_media_rail.dart:56",
+          "name": "apps/host/lib/presentation/host_operations/host_organizer_media_rail.dart:56",
           "action": "defer",
           "note": "Original CAT-241 packet location (2026-10-24), retained until its screen rebuild; current line numbers may move. Preserve wrapping/alignment and keep counted debt."
         },
         {
-          "name": "lib/hosts/presentation/widgets/host_event_manage_section.dart:105",
+          "name": "apps/host/lib/presentation/widgets/host_event_manage_section.dart:105",
           "action": "defer",
           "note": "Original CAT-241 packet location (2026-10-24), retained until its screen rebuild; current line numbers may move. Preserve wrapping/alignment and keep counted debt."
         },

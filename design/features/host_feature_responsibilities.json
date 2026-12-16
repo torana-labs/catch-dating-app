@@ -103,10 +103,10 @@
         }
       ],
       "testFiles": [
-        "test/hosts/today/host_attention_item_test.dart",
-        "test/hosts/today/host_today_controller_test.dart",
-        "test/hosts/today/host_today_body_test.dart",
-        "test/hosts/today/host_today_parts_test.dart"
+        "apps/host/test/hosts/today/host_attention_item_test.dart",
+        "apps/host/test/hosts/today/host_today_controller_test.dart",
+        "apps/host/test/hosts/today/host_today_body_test.dart",
+        "apps/host/test/hosts/today/host_today_parts_test.dart"
       ]
     },
     {
@@ -183,13 +183,13 @@
         },
         {
           "id": "program_create_screen",
-          "file": "lib/hosts/programmes/planner/programme_create_screen.dart",
+          "file": "apps/host/lib/programmes/planner/programme_create_screen.dart",
           "symbol": "HostProgrammeCreateScreen",
           "role": "Recoverable organizer-scoped Program creation route entered from Events."
         },
         {
           "id": "program_create_provider",
-          "file": "lib/programs/presentation/program_create_controller.dart",
+          "file": "apps/host/lib/programmes/programs/presentation/program_create_controller.dart",
           "symbol": "ProgramCreate",
           "role": "Generated notifier for one account and organizer's Program creation: draft recovery from the command journal, exact saved-row confirmation and actor fences."
         },
@@ -219,16 +219,16 @@
           "reason": "The shell owns global destination navigation and organizer scope."
         },
         {
-          "path": "lib/programs",
+          "path": "apps/host/lib/programmes/programs",
           "reason": "The Program domain retains creation orchestration and existing workspace behavior while Events owns the consolidated inventory entry point."
         }
       ],
       "testFiles": [
-        "test/hosts/events/events_bodies_test.dart",
-        "test/hosts/events/events_controllers_test.dart",
-        "test/hosts/host_events_timeline_controller_test.dart",
-        "test/programs/program_create_controller_test.dart",
-        "test/programs/program_create_provider_test.dart"
+        "apps/host/test/hosts/events/events_bodies_test.dart",
+        "apps/host/test/hosts/events/events_controllers_test.dart",
+        "apps/host/test/hosts/host_events_timeline_controller_test.dart",
+        "apps/host/test/programs/program_create_controller_test.dart",
+        "apps/host/test/programs/program_create_provider_test.dart"
       ]
     },
     {
@@ -371,7 +371,7 @@
             ],
             "examples": [
               {
-                "path": "test/hosts/forms/host_form_test.dart",
+                "path": "apps/host/test/hosts/forms/host_form_test.dart",
                 "testName": "response pages preserve provenance, pagination, and conversions"
               }
             ]
@@ -399,7 +399,7 @@
                 "testName": "static lists reject foreign identities, cycles and mixed rules"
               },
               {
-                "path": "test/hosts/host_customers_screen_state_test.dart",
+                "path": "apps/host/test/hosts/host_customers_screen_state_test.dart",
                 "testName": "campaign bridge stays hidden for all customers and live search"
               }
             ]
@@ -615,12 +615,12 @@
         }
       ],
       "testFiles": [
-        "test/hosts/host_customers_screen_state_test.dart",
-        "test/hosts/people/duplicates/duplicates_controller_test.dart",
-        "test/hosts/people/duplicates/duplicates_body_test.dart",
-        "test/hosts/people/duplicates/duplicates_flow_test.dart",
-        "test/hosts/forms/forms_body_test.dart",
-        "test/hosts/forms/form_payments_test.dart"
+        "apps/host/test/hosts/host_customers_screen_state_test.dart",
+        "apps/host/test/hosts/people/duplicates/duplicates_controller_test.dart",
+        "apps/host/test/hosts/people/duplicates/duplicates_body_test.dart",
+        "apps/host/test/hosts/people/duplicates/duplicates_flow_test.dart",
+        "apps/host/test/hosts/forms/forms_body_test.dart",
+        "apps/host/test/hosts/forms/form_payments_test.dart"
       ]
     },
     {
@@ -635,7 +635,7 @@
         "hostChatScreen",
         "hostAudienceScreen"
       ],
-      "targetRoot": "lib/hosts/inbox",
+      "targetRoot": "apps/host/lib/people/inbox",
       "migrationStatus": "targetDefinedLegacyImplementation",
       "purpose": "Own organizer communication work: inquiry conversations, WhatsApp threads, outbound Sends, saved-audience consumption, delivery operations, and sender-readiness recovery.",
       "responsibilities": [
@@ -751,10 +751,10 @@
         }
       ],
       "testFiles": [
-        "test/hosts/people/conversation/messages_scope_test.dart",
-        "test/hosts/people/sends/sends_body_test.dart",
-        "test/hosts/people/compose_request_id_test.dart",
-        "test/hosts/people/conversation/conversation_people_test.dart"
+        "apps/host/test/hosts/people/conversation/messages_scope_test.dart",
+        "apps/host/test/hosts/people/sends/sends_body_test.dart",
+        "apps/host/test/hosts/people/compose_request_id_test.dart",
+        "apps/host/test/hosts/people/conversation/conversation_people_test.dart"
       ]
     },
     {
@@ -793,7 +793,7 @@
       ],
       "currentRoots": [
         "lib/hosts/organizer",
-        "lib/hosts/presentation/payments",
+        "apps/host/lib/presentation/payments",
         "lib/hosts/insights"
       ],
       "additionalCodeOwners": [
@@ -942,21 +942,21 @@
         }
       ],
       "testFiles": [
-        "test/hosts/host_organizer_defaults_saver_test.dart",
-        "test/hosts/host_organizer_identity_switcher_test.dart",
-        "test/hosts/host_team_management_controller_test.dart",
-        "test/hosts/organizer/team_screen_test.dart",
+        "apps/host/test/hosts/host_organizer_defaults_saver_test.dart",
+        "apps/host/test/hosts/host_organizer_identity_switcher_test.dart",
+        "apps/host/test/hosts/host_team_management_controller_test.dart",
+        "apps/host/test/hosts/organizer/team_screen_test.dart",
         "test/payments/host_payment_account_test.dart",
-        "test/hosts/insights/host_insights_body_test.dart",
-        "test/hosts/insights/host_event_report_body_test.dart",
-        "test/hosts/insights/host_insights_controller_test.dart",
-        "test/hosts/organizer/organizer_screen_test.dart",
-        "test/hosts/organizer/page_edit_test.dart",
-        "test/hosts/organizer/settings_screen_test.dart",
-        "test/hosts/organizer/team_settings_memberships_test.dart",
-        "test/hosts/organizer/payments_body_test.dart",
-        "test/hosts/events/event_defaults_details_test.dart",
-        "test/hosts/events/event_defaults_retry_test.dart"
+        "apps/host/test/hosts/insights/host_insights_body_test.dart",
+        "apps/host/test/hosts/insights/host_event_report_body_test.dart",
+        "apps/host/test/hosts/insights/host_insights_controller_test.dart",
+        "apps/host/test/hosts/organizer/organizer_screen_test.dart",
+        "apps/host/test/hosts/organizer/page_edit_test.dart",
+        "apps/host/test/hosts/organizer/settings_screen_test.dart",
+        "apps/host/test/hosts/organizer/team_settings_memberships_test.dart",
+        "apps/host/test/hosts/organizer/payments_body_test.dart",
+        "apps/host/test/hosts/events/event_defaults_details_test.dart",
+        "apps/host/test/hosts/events/event_defaults_retry_test.dart"
       ]
     }
   ]

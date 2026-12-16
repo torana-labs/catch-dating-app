@@ -136,7 +136,6 @@ import 'package:catch_dating_app/swipes/presentation/event_recap_screen.dart';
 import 'package:catch_dating_app/swipes/presentation/event_recap_view_model.dart';
 import 'package:catch_dating_app/swipes/presentation/filters_controller.dart';
 import 'package:catch_dating_app/swipes/presentation/filters_screen.dart';
-import 'package:catch_dating_app/swipes/presentation/swipe_keys.dart';
 import 'package:catch_dating_app/swipes/shared/profile_surface/profile_body.dart';
 import 'package:catch_dating_app/swipes/shared/profile_surface/profile_view.dart';
 import 'package:catch_dating_app/user_profile/presentation/profile_edit_screen.dart';
@@ -218,9 +217,7 @@ import 'shared/match_chat_fixtures.dart';
 
 export 'package:catch_test_support/ui_captures/screen_capture_entry.dart';
 
-final _profileHeroImage = FileImage(
-  repoFile('test/goldens/fixtures/portrait.jpg'),
-);
+const _profileHeroImageUrl = 'assets/fixtures/profile_portrait.jpg';
 
 const _organizerHeroPortraitAssetPath =
     'assets/fixtures/club_hero_portrait.jpg';
@@ -999,31 +996,36 @@ class _FiltersBodyCapture extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = CatchTokens.of(context);
-    return Scaffold(
-      backgroundColor: t.bg,
-      appBar: CatchLegacyTopBar.route(
-        title: 'Filters',
-        leading: CatchIconAction.toolbar(
-          icon: CatchIcons.close,
-          tooltip: 'Close filters',
-          onPressed: _noopFiltersTap,
-        ),
-        actions: [
-          CatchButton.text(
-            key: SwipeKeys.resetFiltersButton,
+    return CatchRoot(
+      child: CatchScreen(
+        topBar: CatchTopBar(
+          variant: CatchTopBarVariant.tool,
+          kicker: 'Who you see after an event',
+          title: 'Filters',
+          back: const CatchTopBarBack(close: true, label: 'Close filters'),
+          action: CatchTopBarAction(
             label: 'Reset',
             onPressed: saving ? null : _noopFiltersTap,
           ),
-        ],
-      ),
-      body: FiltersBody(
-        ageRange: ageRange,
-        interestedIn: interestedIn,
-        saving: saving,
-        onAgeRangeChanged: _ignoreFiltersRange,
-        onGenderToggled: _ignoreFiltersGender,
-        onApply: saving ? null : _noopFiltersTap,
+        ),
+        dock: CatchDock(
+          secondary: CatchDockAction(
+            label: 'Cancel',
+            onPressed: saving ? null : _noopFiltersTap,
+          ),
+          primary: CatchDockAction(
+            label: 'Apply filters',
+            onPressed: saving ? null : _noopFiltersTap,
+            loading: saving,
+          ),
+        ),
+        body: FiltersBody(
+          ageRange: ageRange,
+          interestedIn: interestedIn,
+          saving: saving,
+          onAgeRangeChanged: _ignoreFiltersRange,
+          onGenderToggled: _ignoreFiltersGender,
+        ),
       ),
     );
   }
@@ -1599,7 +1601,11 @@ class _PublicProfileReportMutationCaptureState
       if (!mounted || _started) return;
       _started = true;
       PublicProfileController.reportUserMutation.reset(ref);
+      PublicProfileController.blockUserMutation.reset(ref);
       switch (widget.mode) {
+        case _PublicProfileReportMutationMode.blockPending:
+          _runPending(PublicProfileController.blockUserMutation);
+          break;
         case _PublicProfileReportMutationMode.pending:
           _runPending(PublicProfileController.reportUserMutation);
           break;
@@ -1642,7 +1648,7 @@ class _PublicProfileReportMutationCaptureState
   Widget build(BuildContext context) => _publicProfileCapture();
 }
 
-enum _PublicProfileReportMutationMode { pending, success, error }
+enum _PublicProfileReportMutationMode { pending, blockPending, success, error }
 
 Completer<void>? _publicProfileReportPendingCompleter;
 
@@ -1651,19 +1657,6 @@ Future<void> _cleanupPublicProfileReportPending(WidgetTester tester) async {
   _publicProfileReportPendingCompleter = null;
   if (completer != null && !completer.isCompleted) {
     completer.complete();
-  }
-}
-
-class _PublicProfilePendingOverlayCapture extends StatelessWidget {
-  const _PublicProfilePendingOverlayCapture();
-
-  @override
-  Widget build(BuildContext context) {
-    return PublicProfileBody(
-      profile: _profileCaptureTargetNoNetwork,
-      submitting: true,
-      viewerProfile: ProfileSurfaceFixtures.viewer,
-    );
   }
 }
 
@@ -4792,7 +4785,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     id: 'profile_self',
     routeIds: const <String>['profileScreen'],
     device: CaptureDevice.reviewTall,
-    precache: <ImageProvider<Object>>[_profileHeroImage],
+    precache: const <ImageProvider<Object>>[AssetImage(_profileHeroImageUrl)],
     builder: (context) =>
         ProfileBody(data: _profileFixture, onReact: (target, comment) {}),
   ),
@@ -8753,7 +8746,11 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     id: 'public_profile_block_pending',
     routeIds: const <String>['publicProfileScreen'],
     device: CaptureDevice.reviewTall,
-    builder: (context) => const _PublicProfilePendingOverlayCapture(),
+    providerOverrides: _publicProfileProviderOverrides(),
+    builder: (context) => const _PublicProfileReportMutationCapture(
+      mode: _PublicProfileReportMutationMode.blockPending,
+    ),
+    cleanup: _cleanupPublicProfileReportPending,
   ),
   ScreenCaptureEntry(
     id: 'public_profile_report_pending',
@@ -9526,7 +9523,7 @@ ProfileReactionTarget _target(
 final _profileFixture = ProfileView(
   name: 'Aanya',
   age: 27,
-  heroPhoto: _profileHeroImage,
+  heroPhotoUrl: _profileHeroImageUrl,
   heroReaction: _target(
     'hero',
     SwipeReactionTargetType.heroPhoto,
@@ -9577,7 +9574,7 @@ final _profileFixture = ProfileView(
       ),
     ),
     ProfilePhotoSectionData(
-      image: _profileHeroImage,
+      imageUrl: _profileHeroImageUrl,
       caption: 'Sunday sea-face crew',
       reaction: _target('photo-2', SwipeReactionTargetType.photo, 'Photo 2'),
     ),

@@ -43,7 +43,7 @@ void main() {
     await tester.pump();
 
     expect(effects.playedKinds, [CelebrationMomentKind.match]);
-    expect(find.text('NEW CONNECTION'), findsOneWidget);
+    expect(find.text('New connection'), findsOneWidget);
     expect(find.text('You picked each other.'), findsOneWidget);
     expect(
       find.text('You and Taylor both want to stay in touch.'),

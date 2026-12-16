@@ -1490,9 +1490,9 @@ expect_probe exact catch_no_raw_ui_spacing 0
 expect_probe exact catch_no_allow_debt 0
 expect_probe exact catch_no_raw_surface_shell 0
 
-# The two files that predate D24 are carried as their own path
-# (tool/architecture/carried_screens.json): they keep what lib/ tolerates until
-# their redraw, and nothing else under lib/pages does. The scan runs on them: of
+# The splash screen predates D24 and is carried as its own path
+# (tool/architecture/carried_screens.json): it keeps what lib/ tolerates until
+# its redraw, and nothing else under lib/pages does. The scan runs on it: of
 # everything it checks, only what it found there when it first ran is held.
 probe_path="$probe_root/lib/pages/startup/splash_screen.dart"
 stage_probe "listed legacy file keeps the reasoned ignore" <<'DART'
@@ -1507,7 +1507,6 @@ DART
 expect_probe exact catch_no_allow_debt 0
 expect_probe exact catch_no_raw_surface_shell 0
 expect_probe exact catch_arch_stale_carry 0
-probe_path="$probe_root/lib/pages/celebration/celebration_screen.dart"
 stage_probe "the scan runs on a listed file" <<'DART'
 import 'package:flutter/material.dart';
 
@@ -1519,8 +1518,8 @@ expect_probe exact catch_no_raw_alpha 0
 expect_probe exact catch_no_raw_icon_size 0
 expect_probe exact catch_text_requires_style 1
 expect_probe exact catch_arch_stale_carry 0
-probe_path="$probe_root/lib/pages/celebration/celebration_confetti.dart"
-stage_probe "the rest of the celebration folder holds at zero" <<'DART'
+probe_path="$probe_root/lib/pages/celebration/celebration_screen.dart"
+stage_probe "the redrawn celebration folder holds at zero" <<'DART'
 import 'package:flutter/material.dart';
 
 Object read(BuildContext context) => Theme.of(context);

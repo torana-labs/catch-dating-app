@@ -1,6 +1,6 @@
 import 'package:catch_dating_app/contexts/profiles/data/user_profile_repository.dart';
-import 'package:catch_dating_app/contexts/profiles/domain/profile_validation.dart';
 import 'package:catch_dating_app/contexts/profiles/domain/user_profile.dart';
+import 'package:catch_dating_app/swipes/presentation/filters_body.dart';
 import 'package:catch_dating_app/swipes/presentation/filters_controller.dart';
 import 'package:catch_dating_app/swipes/presentation/filters_screen_state.dart';
 import 'package:catch_dating_app/swipes/presentation/swipe_keys.dart';
@@ -9,19 +9,16 @@ import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
-import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+export 'package:catch_dating_app/swipes/presentation/filters_body.dart';
 export 'package:catch_dating_app/swipes/presentation/filters_screen_state.dart';
 
-void _ignoreAgeRange(RangeValues _) {}
-
-void _ignoreGender(Gender _) {}
-
+/// Who someone sees in their list after an event.
 class FiltersScreen extends ConsumerStatefulWidget {
   const FiltersScreen({super.key});
 
@@ -90,291 +87,95 @@ class _FiltersScreenState extends ConsumerState<FiltersScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final profileAsync = ref.watch(watchUserProfileProvider);
     final profileState = catchAsyncStateFromAsyncValue(profileAsync);
-    final saveMutation = ref.watch(FiltersController.saveFiltersMutation);
-    final saving = saveMutation.isPending;
-    final preferencesState = _stateFor(
-      user: profileState.value,
-      saving: saving,
-    );
-    VoidCallback? onReset;
-    final resetState = preferencesState;
-    if (resetState != null && resetState.resetEnabled) {
-      onReset = () => _reset(resetState);
-    }
-    final t = CatchTokens.of(context);
+    final saving = ref.watch(FiltersController.saveFiltersMutation).isPending;
+    final preferences = _stateFor(user: profileState.value, saving: saving);
 
     ref.listen(FiltersController.saveFiltersMutation, (prev, next) {
-      if (prev?.isPending == true && next.isSuccess) {
-        context.pop();
-      }
+      if (prev?.isPending == true && next.isSuccess) context.pop();
     });
-
     listenToCatchMutationErrors(
       context,
       ref,
       mutations: [FiltersController.saveFiltersMutation],
     );
+
+    final close = saving ? null : () => context.pop();
+    final ready = preferences;
     return PopScope(
       canPop: !saving,
-      child: CatchRouteScaffold(
-        backgroundColor: t.bg,
-        topBarBuilder: (context, scrolledUnder) => CatchLegacyTopBar.route(
-          title: context.l10n.swipesFiltersScreenTitleFilters,
-          emphasis: scrolledUnder
-              ? CatchTopBarEmphasis.divided
-              : CatchTopBarEmphasis.plain,
-          leading: CatchIconAction.toolbar(
-            icon: CatchIcons.close,
-            tooltip: context.l10n.swipesFiltersScreenTooltipCloseFilters,
-            onPressed: saving ? null : () => context.pop(),
-          ),
-          actions: [
-            CatchButton.text(
-              key: SwipeKeys.resetFiltersButton,
-              label: context.l10n.swipesFiltersScreenLabelReset,
-              onPressed: onReset,
+      child: CatchRoot(
+        child: CatchScreen(
+          topBar: CatchTopBar(
+            variant: CatchTopBarVariant.tool,
+            kicker: l10n.swipesFiltersScreenKickerAfterEvent,
+            title: l10n.swipesFiltersScreenTitleFilters,
+            back: CatchTopBarBack(
+              close: true,
+              label: l10n.swipesFiltersScreenTooltipCloseFilters,
+              onPressed: close,
             ),
-          ],
-        ),
-        footer: profileState.isLoading
-            ? CatchDock.custom(
-                child: CatchSkeleton.content(
-                  child: CatchButton(
-                    label: context.l10n.swipesFiltersScreenLabelApplyFilters,
-                    onPressed: null,
-                    fullWidth: true,
+            action: CatchTopBarAction(
+              label: l10n.swipesFiltersScreenLabelReset,
+              onPressed: ready != null && ready.resetEnabled
+                  ? () => _reset(ready)
+                  : null,
+            ),
+          ),
+          dock: profileState.isLoading || ready != null
+              ? CatchDock(
+                  secondary: CatchDockAction(
+                    label: l10n.swipesFiltersScreenLabelCancel,
+                    onPressed: close,
                   ),
-                ),
-              )
-            : preferencesState == null
-            ? null
-            : CatchDock(
-                primary: CatchDockAction(
-                  key: SwipeKeys.applyFiltersButton,
-                  label: context.l10n.swipesFiltersScreenLabelApplyFilters,
-                  onPressed: preferencesState.applyEnabled
-                      ? () => _save(preferencesState)
-                      : null,
-                  loading: saving,
-                ),
-              ),
-        body: CatchRouteBody.standard(
-          child: profileAsync.when(
-            loading: () => const FiltersBody.loading(),
-            error: (error, _) => CatchLocalizedErrorState(
+                  primary: CatchDockAction(
+                    key: SwipeKeys.applyFiltersButton,
+                    label: l10n.swipesFiltersScreenLabelApplyFilters,
+                    onPressed: ready != null && ready.applyEnabled
+                        ? () => _save(ready)
+                        : null,
+                    loading: saving,
+                  ),
+                )
+              : null,
+          body: switch (profileAsync) {
+            AsyncError(:final error) => CatchLocalizedErrorState(
               error,
               context: AppErrorContext.profile,
               onRetry: _retryProfile,
             ),
-            data: (user) {
-              if (user == null) {
-                return CatchStateViewport(
-                  accountForBottomOverlay: false,
-                  child: CatchEmptyState(
-                    icon: CatchIcons.personRemoved,
-                    title: context
-                        .l10n
-                        .userProfileProfileScreenTitleProfileNotAvailable,
-                    message: context
-                        .l10n
-                        .userProfileProfileScreenMessageFinishOnboardingOrSign,
-                    actions: [
-                      CatchButton(
-                        label: context.l10n.sharedActionTryAgain,
-                        onPressed: _retryProfile,
-                        leading: Icon(CatchIcons.refresh),
-                      ),
-                    ],
+            AsyncData(value: null) => CatchEmptyState(
+              icon: CatchIcons.personRemoved,
+              title: l10n.userProfileProfileScreenTitleProfileNotAvailable,
+              message:
+                  l10n.userProfileProfileScreenMessageFinishOnboardingOrSign,
+              actions: [
+                CatchButton(
+                  label: l10n.sharedActionTryAgain,
+                  onPressed: _retryProfile,
+                  leading: CatchIcon(
+                    CatchIcons.refresh,
+                    size: CatchIconSize.md,
                   ),
-                );
-              }
-              final state = preferencesState!;
-              return FiltersBody._routeFromState(
-                state: state.content,
-                onAgeRangeChanged: (values) =>
-                    setState(() => _draftAgeRange = values),
-                onGenderToggled: (gender) => setState(() {
-                  final next = {...state.content.interestedIn};
-                  if (!next.add(gender)) next.remove(gender);
-                  _draftInterestedIn = next;
-                }),
-              );
-            },
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class FiltersBody extends StatelessWidget {
-  const FiltersBody({
-    super.key,
-    required this.ageRange,
-    required this.interestedIn,
-    required this.saving,
-    required this.onAgeRangeChanged,
-    required this.onGenderToggled,
-    required this.onApply,
-  }) : _routeOwned = false,
-       _loading = false;
-
-  /// Uses this screen's real controls and section layout as its loading shape.
-  const FiltersBody.loading({super.key})
-    : ageRange = const RangeValues(18, 40),
-      interestedIn = const {},
-      saving = true,
-      onAgeRangeChanged = _ignoreAgeRange,
-      onGenderToggled = _ignoreGender,
-      onApply = null,
-      _routeOwned = true,
-      _loading = true;
-
-  FiltersBody.fromState({
-    super.key,
-    required FiltersBodyState state,
-    required this.onAgeRangeChanged,
-    required this.onGenderToggled,
-    required this.onApply,
-  }) : ageRange = state.ageRange,
-       interestedIn = state.interestedIn,
-       saving = state.saving,
-       _routeOwned = false,
-       _loading = false;
-
-  FiltersBody._routeFromState({
-    required FiltersBodyState state,
-    required this.onAgeRangeChanged,
-    required this.onGenderToggled,
-  }) : ageRange = state.ageRange,
-       interestedIn = state.interestedIn,
-       saving = state.saving,
-       onApply = null,
-       _routeOwned = true,
-       _loading = false;
-
-  final RangeValues ageRange;
-  final Set<Gender> interestedIn;
-  final bool saving;
-  final ValueChanged<RangeValues> onAgeRangeChanged;
-  final ValueChanged<Gender> onGenderToggled;
-  final VoidCallback? onApply;
-  final bool _routeOwned;
-  final bool _loading;
-
-  @override
-  Widget build(BuildContext context) {
-    final fields = CatchSectionList.responsive(
-      emptyStateOmitted: true,
-      items: [
-        CatchSectionListItem(
-          child: FiltersSection(
-            title: context.l10n.swipesFiltersScreenTitleAge,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                FiltersValueText(
-                  value: context.l10n
-                      .swipesFiltersScreenVisiblecopyRoundFormatpreferredmatchage(
-                        round: ageRange.start.round(),
-                        formatPreferredMatchAge: formatPreferredMatchAge(
-                          ageRange.end.round(),
-                        ),
-                      ),
-                ),
-                CatchRangeInput(
-                  key: SwipeKeys.ageRangeSlider,
-                  minimumContract: CatchContractConstraints
-                      .updateUserProfilePatchMinAgePreference,
-                  maximumContract: CatchContractConstraints
-                      .updateUserProfilePatchMaxAgePreference,
-                  min: minimumProfileAge.toDouble(),
-                  max: preferredMatchAgeOpenEndedDisplayAge.toDouble(),
-                  divisions:
-                      preferredMatchAgeOpenEndedDisplayAge - minimumProfileAge,
-                  values: ageRange,
-                  onChanged: saving ? null : onAgeRangeChanged,
                 ),
               ],
             ),
-          ),
-        ),
-        CatchSectionListItem(
-          child: FiltersSection(
-            title: context.l10n.swipesFiltersScreenTitleInterestedIn,
-            child: Wrap(
-              spacing: CatchSpacing.s2,
-              runSpacing: CatchSpacing.s2,
-              children: [
-                for (final gender in Gender.values)
-                  CatchChip.selectable(
-                    key: SwipeKeys.genderFilterChip(gender.name),
-                    contract: CatchContractConstraints
-                        .updateUserProfilePatchInterestedInGenders,
-                    contractValue: gender.name,
-                    label: gender.label,
-                    selected: interestedIn.contains(gender),
-                    onChanged: (_) => onGenderToggled(gender),
-                    enabled: !saving,
-                  ),
-              ],
+            _ when ready != null => FiltersBody.fromState(
+              state: ready.content,
+              onAgeRangeChanged: (values) =>
+                  setState(() => _draftAgeRange = values),
+              onGenderToggled: (gender) => setState(() {
+                final next = {...ready.content.interestedIn};
+                if (!next.add(gender)) next.remove(gender);
+                _draftInterestedIn = next;
+              }),
             ),
-          ),
+            _ => const FiltersBody.loading(),
+          },
         ),
-      ],
-    );
-    if (_routeOwned) {
-      return _loading ? CatchSkeleton.content(child: fields) : fields;
-    }
-    return Column(
-      children: [
-        Expanded(
-          child: CatchPageBody.screen(pb: CatchSpacing.s5, child: fields),
-        ),
-        CatchDock(
-          primary: CatchDockAction(
-            key: SwipeKeys.applyFiltersButton,
-            label: context.l10n.swipesFiltersScreenLabelApplyFilters,
-            onPressed: saving ? null : onApply,
-            loading: saving,
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class FiltersSection extends StatelessWidget {
-  const FiltersSection({super.key, required this.title, required this.child});
-
-  final String title;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = CatchTokens.of(context);
-    return CatchLegacySurface(
-      padding: CatchInsets.tileVerticalCompact,
-      borderRole: CatchBorderRole.separator,
-      child: CatchSection.plain(
-        title: title.toUpperCase(),
-        titleColor: t.ink3,
-        bodyGap: CatchSpacing.micro10,
-        child: Align(alignment: AlignmentDirectional.topStart, child: child),
       ),
     );
-  }
-}
-
-class FiltersValueText extends StatelessWidget {
-  const FiltersValueText({super.key, required this.value});
-
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    return CatchLegacyText(value, variant: CatchLegacyTextVariant.titleL);
   }
 }

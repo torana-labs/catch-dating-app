@@ -11,7 +11,6 @@ import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
-import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -118,59 +117,32 @@ class PublicProfileScreen extends ConsumerWidget {
         PublicProfileController.reportUserMutation,
       ],
     );
-    return CatchRouteScaffold(
-      topBarBuilder: (context, scrolledUnder) => CatchLegacyTopBar.route(
-        title: screenState.title(context.l10n),
-        navigation: const CatchTopBarNavigation(
-          mode: CatchTopBarNavigationMode.back,
-        ),
-        emphasis: scrolledUnder
-            ? CatchTopBarEmphasis.divided
-            : CatchTopBarEmphasis.plain,
-        actions: [
-          if (screenState.showSafetyActions)
-            CatchActionMenu<String>(
-              tooltip: context
-                  .l10n
-                  .publicProfilePublicProfileScreenTooltipProfileActions,
-              enabled: screenState.enableSafetyActions,
-              onSelected: (value) {
-                if (value ==
-                    context
-                        .l10n
-                        .publicProfilePublicProfileScreenVisiblecopyReport) {
-                  report(profile!);
-                } else if (value ==
-                    context
-                        .l10n
-                        .publicProfilePublicProfileScreenVisiblecopyBlock) {
-                  confirmBlock(profile!);
-                }
-              },
-              items: [
-                CatchActionMenuItem(
-                  value: context
-                      .l10n
-                      .publicProfilePublicProfileScreenVisiblecopyReport,
+    final safety = screenState.enableSafetyActions && profile != null;
+    return CatchRoot(
+      child: CatchScreen(
+        topBar: CatchTopBar(
+          variant: CatchTopBarVariant.tool,
+          title: screenState.title(context.l10n),
+          back: const CatchTopBarBack(),
+          action: screenState.showSafetyActions
+              ? CatchTopBarAction(
                   label:
                       context.l10n.publicProfilePublicProfileScreenLabelReport,
-                  icon: CatchIcons.flag,
-                ),
-                CatchActionMenuItem(
-                  value: context
-                      .l10n
-                      .publicProfilePublicProfileScreenVisiblecopyBlock,
-                  label:
-                      context.l10n.publicProfilePublicProfileScreenLabelBlock,
-                  icon: CatchIcons.block,
-                  isDestructive: true,
-                ),
-              ],
-            ),
-        ],
-      ),
-      body: CatchRouteBody.fullBleed(
-        child: PublicProfileScreenBody(
+                  onPressed: safety ? () => report(profile) : null,
+                )
+              : null,
+          actions: [
+            if (screenState.showSafetyActions)
+              CatchIconAction.toolbar(
+                key: const ValueKey<String>('public-profile-block'),
+                tooltip:
+                    context.l10n.publicProfilePublicProfileScreenLabelBlock,
+                icon: CatchIcons.block,
+                onPressed: safety ? () => confirmBlock(profile) : null,
+              ),
+          ],
+        ),
+        body: PublicProfileScreenBody(
           state: screenState,
           onRetry:
               screenState.retryIntent == PublicProfileRetryIntent.reloadProfile
@@ -193,7 +165,7 @@ class PublicProfileScreenBody extends StatelessWidget {
   Widget build(BuildContext context) {
     switch (state.status) {
       case PublicProfileRouteStatus.loading:
-        return const ProfileSurfaceSkeleton(bottomPadding: CatchSpacing.s8);
+        return const ProfileSurfaceSkeleton();
       case PublicProfileRouteStatus.error:
         return CatchLocalizedErrorState(
           state.error!,
@@ -201,21 +173,18 @@ class PublicProfileScreenBody extends StatelessWidget {
           onRetry: onRetry,
         );
       case PublicProfileRouteStatus.unavailable:
-        return Center(
-          child: CatchEmptyState(
-            icon: CatchIcons.personRemoved,
-            title: context
-                .l10n
-                .publicProfilePublicProfileScreenTitleProfileUnavailable,
-            message: context
-                .l10n
-                .publicProfilePublicProfileScreenMessageThisProfileIsNo,
-          ),
+        return CatchEmptyState(
+          icon: CatchIcons.personRemoved,
+          title: context
+              .l10n
+              .publicProfilePublicProfileScreenTitleProfileUnavailable,
+          message: context
+              .l10n
+              .publicProfilePublicProfileScreenMessageThisProfileIsNo,
         );
       case PublicProfileRouteStatus.ready:
         return PublicProfileBody(
           profile: state.profile!,
-          submitting: state.isSubmitting,
           viewerProfile: state.viewerProfileForSurface,
           sharedRunTitle: state.sharedRunTitle,
         );
@@ -227,42 +196,21 @@ class PublicProfileBody extends StatelessWidget {
   const PublicProfileBody({
     super.key,
     required this.profile,
-    required this.submitting,
     this.viewerProfile,
     this.sharedRunTitle,
   });
 
   final PublicProfile profile;
-  final bool submitting;
   final UserProfile? viewerProfile;
   final String? sharedRunTitle;
 
   @override
   Widget build(BuildContext context) {
-    final t = CatchTokens.of(context);
-    return Stack(
-      children: [
-        Positioned.fill(
-          child: ProfileSurface(
-            profile: profile,
-            mode: ProfileSurfaceMode.publicProfile,
-            bottomPadding: CatchSpacing.s8,
-            viewerProfile: viewerProfile?.uid == profile.uid
-                ? null
-                : viewerProfile,
-            sharedRunTitle: sharedRunTitle,
-          ),
-        ),
-        if (submitting)
-          Positioned.fill(
-            child: CatchLegacySurface(
-              duration: Duration.zero,
-              radius: CatchRadius.none,
-              backgroundColor: t.overlay,
-              child: const CatchLoadingIndicator(),
-            ),
-          ),
-      ],
+    return ProfileSurface(
+      profile: profile,
+      mode: ProfileSurfaceMode.publicProfile,
+      viewerProfile: viewerProfile?.uid == profile.uid ? null : viewerProfile,
+      sharedRunTitle: sharedRunTitle,
     );
   }
 }

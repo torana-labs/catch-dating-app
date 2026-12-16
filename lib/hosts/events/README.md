@@ -56,15 +56,15 @@ Typed handoffs:
 | `hostEventsController` | `lib/hosts/events/events_controller.dart` | Events, drafts, history and programmes for one organizer. Actions: retry_host_events (retryHostEventsReads). |
 | `HostEventsTimelineController` | `lib/hosts/events/presentation/host_events_timeline_controller.dart` | Actions: load_more_schedule, load_more_history, retry_event_history. |
 | `HostShellScreen` | `lib/routing/shell/host_shell_screen.dart` | Actions: switch_organizer. |
-| `HostProgrammeCreateScreen` | `lib/hosts/programmes/planner/programme_create_screen.dart` | Recoverable organizer-scoped Program creation route entered from Events. |
-| `ProgramCreate` | `lib/programs/presentation/program_create_controller.dart` | Generated notifier for one account and organizer's Program creation: draft recovery from the command journal, exact saved-row confirmation and actor fences. |
+| `HostProgrammeCreateScreen` | `apps/host/lib/programmes/planner/programme_create_screen.dart` | Recoverable organizer-scoped Program creation route entered from Events. |
+| `ProgramCreate` | `apps/host/lib/programmes/programs/presentation/program_create_controller.dart` | Generated notifier for one account and organizer's Program creation: draft recovery from the command journal, exact saved-row confirmation and actor fences. |
 | `HostEventsProgrammeTile` | `lib/contexts/programmes/parts/host_events_programme_tile.dart` | Identifiable Program date-range, function-count, and lifecycle row inside Events. |
 
 ## Shared dependencies
 
 - `lib/contexts/events/data/event_repository.dart` — The shared repository owns canonical event queries; Events owns inventory pagination and display policy.
 - `lib/routing/shell/host_shell_screen.dart` — The shell owns global destination navigation and organizer scope.
-- `lib/programs` — The Program domain retains creation orchestration and existing workspace behavior while Events owns the consolidated inventory entry point.
+- `apps/host/lib/programmes/programs` — The Program domain retains creation orchestration and existing workspace behavior while Events owns the consolidated inventory entry point.
 
 ## Data contracts
 
@@ -78,11 +78,11 @@ Typed handoffs:
 
 ## Focused tests
 
-- `test/hosts/events/events_bodies_test.dart`
-- `test/hosts/events/events_controllers_test.dart`
-- `test/hosts/host_events_timeline_controller_test.dart`
-- `test/programs/program_create_controller_test.dart`
-- `test/programs/program_create_provider_test.dart`
+- `apps/host/test/hosts/events/events_bodies_test.dart`
+- `apps/host/test/hosts/events/events_controllers_test.dart`
+- `apps/host/test/hosts/host_events_timeline_controller_test.dart`
+- `apps/host/test/programs/program_create_controller_test.dart`
+- `apps/host/test/programs/program_create_provider_test.dart`
 
 ## Maintenance
 

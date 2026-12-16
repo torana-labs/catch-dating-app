@@ -3,7 +3,6 @@ import 'package:catch_dating_app/contexts/organizers/domain/organizer.dart';
 import 'package:catch_dating_app/hosts/create/create_basics_screen.dart';
 import 'package:catch_dating_app/hosts/create/create_tickets_screen.dart';
 import 'package:catch_dating_app/hosts/create/create_when_screen.dart';
-import 'package:catch_dating_app/hosts/door/door_screen.dart';
 import 'package:catch_dating_app/hosts/events/events_screen.dart';
 import 'package:catch_dating_app/hosts/events/widgets/host_event_tab_bar.dart';
 import 'package:catch_dating_app/hosts/live/formats/formats_run_screen.dart';
@@ -15,6 +14,10 @@ import 'package:catch_dating_app/hosts/today/host_today_screen.dart';
 import 'package:catch_dating_app/routing/shell/app_shell_keys.dart';
 import 'package:catch_dating_app/routing/shell/host_shell_navigation.dart';
 import 'package:catch_dating_app/routing/shell/host_shell_screen.dart';
+import 'package:catch_host_app/door/door_screen.dart';
+import 'package:catch_test_support/app_shell/app_shell_test_binding.dart';
+import 'package:catch_test_support/app_shell/app_shell_test_harness.dart';
+import 'package:catch_test_support/app_shell/app_shell_workflow_steps.dart';
 import 'package:catch_test_support/events_test_helpers.dart' as event_helpers;
 import 'package:catch_test_support/organizers_test_helpers.dart'
     as organizer_helpers;
@@ -24,9 +27,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../../../integration_test/support/app_shell_test_binding.dart';
-import '../../../integration_test/support/app_shell_test_harness.dart';
-import '../../../integration_test/support/app_shell_workflow_steps.dart';
 import 'support/host_app_shell_test_harness.dart';
 
 const _hostUid = 'host-journey-user';

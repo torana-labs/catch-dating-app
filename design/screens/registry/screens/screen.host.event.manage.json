@@ -83,7 +83,7 @@
       "id": "repo.host-event-route-destination-tests",
       "kind": "repo",
       "status": "available",
-      "path": "test/hosts/host_event_route_destination_test.dart",
+      "path": "apps/host/test/hosts/host_event_route_destination_test.dart",
       "notes": "Every section and lifecycle phase resolves to a rebuilt screen."
     }
   ],

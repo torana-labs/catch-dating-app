@@ -253,7 +253,7 @@ the DS Field floating caption with **zero call-site churn and no feature loss** 
 /keyboards/autofill/suffix/helper all intact) — verified across 250+ form tests + goldens.
 `CatchField`/`CatchSection` remain for read/nav/toggle rows + new fields.
 
-**Host roster primitives — built (`lib/hosts/presentation/widgets/participant_table.dart`):**
+**Host roster primitives — built (`apps/host/lib/presentation/widgets/participant_table.dart`):**
 `CatchRosterTiles` (count-tile filter row), `ParticipantRow` (avatar + condensed name +
 mono meta + signal badge + spec-driven action cell: button/decide/badge/text),
 `ParticipantTable` (5/3/3 hairline shell + empty state). Faithful to the DS with the

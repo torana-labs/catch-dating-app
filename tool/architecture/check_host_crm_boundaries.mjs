@@ -67,7 +67,7 @@ if (isCli) runCli();
 export function scanHostCrmBoundaries({root = fromRepo()} = {}) {
   const findings = [];
   // The redesigned People, Messages and Sends screens live in lib/hosts/people.
-  const presentationFiles = ["lib/hosts/presentation", "lib/hosts/people"]
+  const presentationFiles = ["apps/host/lib/presentation", "lib/hosts/people"]
     .flatMap((dir) => collectFiles(path.join(root, dir), ".dart"));
   const backendFiles = collectFiles(
     path.join(root, "functions/src"),
@@ -107,7 +107,7 @@ export function scanHostCrmBoundaries({root = fromRepo()} = {}) {
 export function scanPresentationFile({relativePath, source}) {
   const findings = [];
   const inCustomers = relativePath.startsWith(
-    "lib/hosts/presentation/customers/"
+    "apps/host/lib/presentation/customers/"
   );
   const audienceOwner = inCustomers ||
     savedAudienceMutationOwners.has(relativePath);

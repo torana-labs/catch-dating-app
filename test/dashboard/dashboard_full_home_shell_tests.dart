@@ -358,7 +358,7 @@ void _dashboardFullHomeShellTests() {
       await _pumpDashboardUi(tester);
 
       expect(events.selfCheckedInVenueSessionToken, 'signed-venue-session');
-      expect(find.text('CHECKED IN'), findsOneWidget);
+      expect(find.text('Checked in'), findsOneWidget);
       expect(find.text('Checked in.'), findsOneWidget);
       expect(
         reporter.events,

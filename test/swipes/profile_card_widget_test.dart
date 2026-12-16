@@ -1,5 +1,4 @@
 import 'package:catch_dating_app/contexts/connections/domain/swipe.dart';
-import 'package:catch_dating_app/contexts/events/parts/event_backdrop_image.dart';
 import 'package:catch_dating_app/contexts/profiles/domain/profile_prompts.dart';
 import 'package:catch_dating_app/contexts/profiles/domain/user_profile.dart';
 import 'package:catch_dating_app/swipes/shared/profile_surface/profile_body.dart';
@@ -58,18 +57,25 @@ void main() {
       await tester.pumpWidget(_profileCardHarness(theme: AppTheme.light));
       await tester.pump();
 
-      expect(find.byType(EventBackdropImage), findsOneWidget);
+      expect(find.byType(CatchImageFallbackSurface), findsOneWidget);
       expect(
-        find.text('A PERFECT EVENT WITH ME LOOKS LIKE...'),
+        find.text('A perfect event with me looks like...'),
         findsOneWidget,
       );
-      await _scrollToProfileSection(tester, 'RUNNING RHYTHM');
+      await _scrollToProfileSection(tester, 'Running rhythm');
       expect(find.text('5:00-7:00/km'), findsWidgets);
-      expect(find.text('RUNNING RHYTHM'), findsOneWidget);
-      await _scrollToProfileSection(tester, 'DETAILS');
-      expect(find.text('DETAILS'), findsOneWidget);
-      expect(find.text('LOOKING FOR'), findsNothing);
-      expect(find.text('Something casual'), findsOneWidget);
+      expect(find.text('Running rhythm'), findsOneWidget);
+      // The only detail on this profile was the relationship goal, which is
+      // never shown, so the Details section is left out entirely.
+      await tester.drag(
+        find.byKey(ProfileBody.scrollViewKey),
+        const Offset(0, -4000),
+      );
+      await tester.pump();
+      expect(find.text('Details'), findsNothing);
+      expect(find.text('Looking for'), findsNothing);
+      // The relationship goal stays on the profile but is never shown.
+      expect(find.text('Something casual'), findsNothing);
       expect(
         tester.getSemantics(find.byType(ProfileSurface)).hint,
         'Preview how your profile appears to other runners. Scroll to read the full profile.',
@@ -85,10 +91,10 @@ void main() {
     await tester.pumpWidget(_profileCardHarness(theme: AppTheme.dark));
     await tester.pump();
 
-    expect(find.byType(EventBackdropImage), findsOneWidget);
+    expect(find.byType(CatchImageFallbackSurface), findsOneWidget);
     expect(find.text('Manan, 26'), findsOneWidget);
-    await _scrollToProfileSection(tester, 'RUNNING RHYTHM');
-    expect(find.text('RUNNING RHYTHM'), findsOneWidget);
+    await _scrollToProfileSection(tester, 'Running rhythm');
+    expect(find.text('Running rhythm'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -166,7 +172,7 @@ void main() {
       await tester.pump();
 
       expect(find.text('Manan, 26'), findsOneWidget);
-      expect(find.byType(EventBackdropImage), findsOneWidget);
+      expect(find.byType(CatchImageFallbackSurface), findsOneWidget);
       expect(tester.takeException(), isNull);
     }
   });
@@ -196,8 +202,8 @@ void main() {
     );
     await tester.pump();
 
-    expect(find.text('A PERFECT EVENT WITH ME LOOKS LIKE...'), findsNothing);
-    expect(find.text('RUNNING RHYTHM'), findsOneWidget);
+    expect(find.text('A perfect event with me looks like...'), findsNothing);
+    expect(find.text('Running rhythm'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -281,11 +287,11 @@ void main() {
       await tester.pump();
 
       expect(
-        find.text('A PERFECT EVENT WITH ME LOOKS LIKE...'),
+        find.text('A perfect event with me looks like...'),
         findsOneWidget,
       );
       await tester.scrollUntilVisible(
-        find.text('DETAILS'),
+        find.text('Details'),
         300,
         scrollable: find
             .descendant(
@@ -295,7 +301,7 @@ void main() {
             .first,
       );
       await tester.pump();
-      expect(find.text('DETAILS'), findsOneWidget);
+      expect(find.text('Details'), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
   );
@@ -344,9 +350,9 @@ void main() {
       );
       await tester.pump();
 
-      expect(find.text('WHY YOU MIGHT CLICK'), findsOneWidget);
+      expect(find.text('Why you might click'), findsOneWidget);
       expect(find.text('You met at Thursday Morning Event'), findsOneWidget);
-      await _scrollToProfileSection(tester, 'RUNNING RHYTHM');
+      await _scrollToProfileSection(tester, 'Running rhythm');
       expect(find.text('Social miles'), findsOneWidget);
       expect(find.text('5K regular'), findsOneWidget);
       expect(_chip('Social miles'), findsOneWidget);

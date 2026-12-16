@@ -11,7 +11,7 @@
     "lib/hosts/today/README.md",
     "lib/hosts/events/README.md",
     "lib/hosts/audience/README.md",
-    "lib/hosts/inbox/README.md",
+    "apps/host/lib/people/inbox/README.md",
     "lib/hosts/organizer/README.md"
   ],
   "command": "node tool/design/build_host_feature_responsibilities.mjs --check",

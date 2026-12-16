@@ -24,8 +24,6 @@ class ProfileSurface extends StatelessWidget {
     this.scrollController,
     this.scrollPhysics,
     this.onLeadingOverscroll,
-    this.bottomPadding = CatchSpacing.s6,
-    this.includeTerminalPadding = false,
     this.onReact,
     this.viewerProfile,
     this.sharedRunTitle,
@@ -38,8 +36,6 @@ class ProfileSurface extends StatelessWidget {
   final ScrollController? scrollController;
   final ScrollPhysics? scrollPhysics;
   final ValueChanged<double>? onLeadingOverscroll;
-  final double bottomPadding;
-  final bool includeTerminalPadding;
   final ProfileReactionCallback? onReact;
   final UserProfile? viewerProfile;
   final String? sharedRunTitle;
@@ -81,8 +77,6 @@ class ProfileSurface extends StatelessWidget {
         scrollController: scrollController,
         scrollPhysics: scrollPhysics,
         onLeadingOverscroll: onLeadingOverscroll,
-        bottomPadding: bottomPadding,
-        includeTerminalPadding: includeTerminalPadding,
         reactionsEnabled: reactionsEnabled,
         reactionsPending: reactionsPending,
       ),
@@ -90,248 +84,42 @@ class ProfileSurface extends StatelessWidget {
   }
 }
 
-/// Content-shaped placeholder for the shared public/preview profile surface.
+/// Content-shaped placeholder for the profile body.
 class ProfileSurfaceSkeleton extends StatelessWidget {
-  const ProfileSurfaceSkeleton({
-    super.key,
-    this.scrollController,
-    this.scrollPhysics,
-    this.onLeadingOverscroll,
-    this.bottomPadding = CatchSpacing.s6,
-    this.includeTerminalPadding = false,
-  });
+  const ProfileSurfaceSkeleton({super.key});
 
   static const scrollViewKey = ValueKey<String>('profile.surface.skeleton');
 
-  final ScrollController? scrollController;
-  final ScrollPhysics? scrollPhysics;
-  final ValueChanged<double>? onLeadingOverscroll;
-  final double bottomPadding;
-  final bool includeTerminalPadding;
-
   @override
   Widget build(BuildContext context) {
-    final t = CatchTokens.of(context);
-
-    // ignore: catch_ui_lints/catch_no_raw_surface_shell -- D18 drawing debt until this moves onto a library component (CAT-227)
-    return ColoredBox(
-      color: t.bg,
-      child: NotificationListener<OverscrollNotification>(
-        onNotification: (notification) {
-          if (notification.depth == 0 &&
-              notification.overscroll < 0 &&
-              notification.metrics.pixels <=
-                  notification.metrics.minScrollExtent) {
-            onLeadingOverscroll?.call(notification.overscroll);
-          }
-          return false;
-        },
-        child: CustomScrollView(
-          key: scrollViewKey,
-          controller: scrollController,
-          physics: scrollPhysics,
-          slivers: [
-            const SliverToBoxAdapter(child: ProfileSurfaceHeroSkeleton()),
-            SliverPadding(
-              padding: CatchInsets.pageBody.copyWith(
-                top: CatchSpacing.s7,
-                bottom: bottomPadding,
-              ),
-              sliver: SliverList.list(
-                children: const [
-                  ProfileSurfaceSectionSkeleton(lines: 3),
-                  ProfileSurfaceDivider(),
-                  ProfileSurfaceRunningSkeleton(),
-                  ProfileSurfaceDivider(),
-                  ProfileSurfacePhotoSkeleton(),
-                  ProfileSurfaceDivider(),
-                  ProfileSurfaceFactsSkeleton(),
-                ],
-              ),
-            ),
-            if (includeTerminalPadding) const CatchScrollTerminalGap.sliver(),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class ProfileSurfaceHeroSkeleton extends StatelessWidget {
-  const ProfileSurfaceHeroSkeleton({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final t = CatchTokens.of(context);
-    return Padding(
-      padding: CatchInsets.pageHorizontal.copyWith(top: CatchSpacing.s3),
-      child: CatchLegacySurface(
-        borderRole: CatchBorderRole.separator,
-        radius: CatchLayout.personPolaroidRadius,
-        emphasis: CatchSurfaceEmphasis.subtle,
-        backgroundColor: t.surface,
-        padding: CatchInsets.contentDense,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          mainAxisSize: MainAxisSize.min,
+    return CatchPageBody.screen(
+      key: scrollViewKey,
+      lane: CatchPageBodySize.reading,
+      children: [
+        CatchStack(
+          gap: CatchStackGap.g8,
           children: [
             AspectRatio(
               aspectRatio: CatchAspectRatio.portrait4x5,
               child: CatchSkeleton.box(
                 width: double.infinity,
                 height: double.infinity,
-                // ignore: catch_ui_lints/catch_no_raw_surface_shell -- D18 drawing debt until this moves onto a library component (CAT-227)
-                borderRadius: BorderRadius.circular(
-                  CatchLayout.personPolaroidMediaRadius,
-                ),
+                radius: CatchRadius.md,
               ),
             ),
-            gapH10,
-            CatchSkeleton.text(width: CatchLayout.skeletonTextShortWidth),
-            gapH6,
             CatchSkeleton.text(width: CatchLayout.skeletonTextTitleWidth),
-            gapH6,
             CatchSkeleton.text(width: CatchLayout.skeletonTextShortWidth),
           ],
         ),
-      ),
-    );
-  }
-}
-
-class ProfileSurfaceSectionSkeleton extends StatelessWidget {
-  const ProfileSurfaceSectionSkeleton({super.key, required this.lines});
-
-  final int lines;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: CatchInsets.contentVertical,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          CatchSkeleton.text(width: CatchLayout.skeletonTextTitleWidth),
-          gapH10,
-          CatchSkeleton.textBlock(lines: lines),
-          gapH10,
-          Wrap(
-            spacing: CatchSpacing.s2,
-            runSpacing: CatchSpacing.s2,
+        for (final lines in const [3, 2, 4])
+          CatchStack(
+            gap: CatchStackGap.g8,
             children: [
-              for (var index = 0; index < 3; index++)
-                CatchSkeleton.box(
-                  width: CatchLayout.skeletonTextShortWidth,
-                  height: CatchLayout.countPillIconSize,
-                  radius: CatchRadius.pill,
-                ),
+              CatchSkeleton.text(width: CatchLayout.skeletonTextTitleWidth),
+              CatchSkeleton.textBlock(lines: lines),
             ],
           ),
-        ],
-      ),
-    );
-  }
-}
-
-class ProfileSurfaceRunningSkeleton extends StatelessWidget {
-  const ProfileSurfaceRunningSkeleton({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: CatchInsets.contentVertical,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          CatchSkeleton.text(width: CatchLayout.skeletonTextTitleWidth),
-          gapH10,
-          Row(
-            children: [
-              Expanded(
-                child: CatchSkeleton.card(
-                  height: CatchLayout.skeletonCardCompactHeight,
-                ),
-              ),
-              gapW12,
-              Expanded(
-                child: CatchSkeleton.card(
-                  height: CatchLayout.skeletonCardCompactHeight,
-                ),
-              ),
-            ],
-          ),
-          gapH10,
-          CatchSkeleton.text(),
-        ],
-      ),
-    );
-  }
-}
-
-class ProfileSurfacePhotoSkeleton extends StatelessWidget {
-  const ProfileSurfacePhotoSkeleton({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: CatchInsets.contentVertical,
-      child: CatchLegacySurface(
-        duration: Duration.zero,
-        tone: CatchSurfaceTone.transparent,
-        clipBehavior: Clip.antiAlias,
-        child: AspectRatio(
-          aspectRatio: CatchAspectRatio.portrait4x5,
-          child: CatchSkeleton.box(
-            width: double.infinity,
-            height: double.infinity,
-            borderRadius: BorderRadius.zero,
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class ProfileSurfaceFactsSkeleton extends StatelessWidget {
-  const ProfileSurfaceFactsSkeleton({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: CatchInsets.contentVertical,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          CatchSkeleton.text(width: CatchLayout.skeletonTextTitleWidth),
-          gapH10,
-          for (var index = 0; index < 4; index++) ...[
-            Row(
-              children: [
-                CatchSkeleton.box(
-                  width: CatchIconSize.control,
-                  height: CatchIconSize.control,
-                  radius: CatchRadius.pill,
-                ),
-                gapW12,
-                Expanded(child: CatchSkeleton.text()),
-              ],
-            ),
-            if (index < 3) gapH12,
-          ],
-        ],
-      ),
-    );
-  }
-}
-
-class ProfileSurfaceDivider extends StatelessWidget {
-  const ProfileSurfaceDivider({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return const Padding(
-      padding: CatchInsets.contentVertical,
-      child: CatchDivider.section(),
+      ],
     );
   }
 }

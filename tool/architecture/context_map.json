@@ -30,13 +30,15 @@
     {"id": "insights", "owns": "Reports, stats and the alerts that need a host's attention."}
   ],
   "legacy": [
+    {"path": "test/hosts/events/rehearsal_late_join_test.dart", "layer": "app", "moveTo": "apps/host/test/hosts/events/rehearsal_late_join_test.dart", "group": "host-tests-rehearsal"},
+
+    {"path": "test/hosts/events/rehearsal_practice_test.dart", "layer": "app", "moveTo": "apps/host/test/hosts/events/rehearsal_practice_test.dart", "group": "host-tests-rehearsal"},
+
     {"path": "lib/dashboard/", "layer": "app"},
 
     {"path": "lib/event_success/event_success_companion_launcher.dart", "layer": "app"},
 
     {"path": "lib/hosts/hosts.dart", "layer": "app"},
-
-    {"path": "lib/hosts/presentation/", "layer": "app"},
 
     {"path": "lib/routing/", "layer": "app"},
 
@@ -89,13 +91,8 @@
 
     {"path": "lib/event_success/", "context": "live"},
 
-    {"path": "lib/hosts/audience/phone_import/", "context": "programmes"},
-
-    {"path": "lib/programs/", "context": "programmes"},
 
     {"path": "lib/hosts/create/", "layer": "app"},
-
-    {"path": "lib/hosts/door/", "layer": "app"},
 
     {"path": "lib/hosts/today/", "layer": "app"},
 
@@ -110,8 +107,6 @@
     {"path": "lib/hosts/people/", "layer": "app"},
 
     {"path": "lib/hosts/forms/", "layer": "app"},
-
-    {"path": "lib/hosts/programmes/", "layer": "app"},
 
     {"path": "lib/user_analytics/", "context": "insights"}
   ]

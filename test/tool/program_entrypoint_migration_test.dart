@@ -9,7 +9,7 @@ void main() {
     () {
       expect(
         repoFile(
-          'lib/programs/presentation/program_list_screen.dart',
+          'apps/host/lib/programmes/programs/presentation/program_list_screen.dart',
         ).existsSync(),
         isFalse,
       );
@@ -22,7 +22,7 @@ void main() {
       for (final root in [
         'lib',
         'widgetbook/lib',
-        'test/programs',
+        'apps/host/test/programs',
         'test/hosts',
       ]) {
         for (final file in Directory(

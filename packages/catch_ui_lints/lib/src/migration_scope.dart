@@ -28,11 +28,11 @@ const _newRootPatterns = <String>[
   r'lib/hosts/insights/',
   r'lib/hosts/live/',
   r'lib/hosts/onboarding/',
-  r'lib/hosts/door/',
+  r'apps/host/lib/door/',
   r'lib/hosts/organizer/',
   r'lib/hosts/forms/',
   r'lib/hosts/people/',
-  r'lib/hosts/programmes/',
+  r'apps/host/lib/programmes/',
   r'lib/hosts/events/(?!presentation/)',
   // Consumer screens redrawn in place (P6, #1460) until the consumer router
   // moves into apps/consumer. Add a line when a screen is redrawn, never
@@ -58,9 +58,13 @@ const _newRootPatterns = <String>[
   r'lib/dashboard/presentation/widgets/activity_section\.dart',
   r'lib/dashboard/presentation/your_plans_body\.dart',
   r'lib/dashboard/presentation/your_plans_screen\.dart',
+  r'lib/chats/presentation/inbox/',
+  r'lib/swipes/presentation/filters_',
+  r'lib/swipes/presentation/event_(?:recap|host_photo)',
+  r'lib/public_profile/',
+  r'lib/swipes/shared/profile_surface/',
   r'lib/user_profile/presentation/form_profiles_screen\.dart',
   r'lib/user_profile/presentation/form_profile_review_screen\.dart',
-  r'lib/chats/presentation/inbox/',
   // Explore, except three old widgets kept until their replacements land:
   // the recommendation card and section (Home's Widgetbook page) and the
   // cover story poster (catch.cover_story, retired with the event card cover).
