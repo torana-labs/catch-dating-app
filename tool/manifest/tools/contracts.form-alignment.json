@@ -2,12 +2,12 @@
   "id": "contracts:form-alignment",
   "category": "contracts",
   "path": "test/core/forms/contract_alignment_test.dart",
-  "command": "flutter test --concurrency=1 test/core/forms/contract_alignment_test.dart",
+  "command": "node tool/test/run_flutter_tests.mjs --concurrency=1 test/core/forms/contract_alignment_test.dart",
   "surface": "local-writes-scratch",
   "status": "active",
   "description": "Checks that consumer and host form descriptors bind to generated schema field constraints, including a seeded contradictory-limit probe.",
   "checks": [
-    "flutter test --concurrency=1 test/core/forms/contract_alignment_test.dart"
+    "node tool/test/run_flutter_tests.mjs --concurrency=1 test/core/forms/contract_alignment_test.dart"
   ],
   "role": "gate",
   "rules": [
