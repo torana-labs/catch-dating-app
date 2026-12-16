@@ -18,6 +18,17 @@ export function appPackageSourceRoots(root) {
     .sort();
 }
 
+/** Each app package's test folders (test/, integration_test/) that exist on disk. */
+export function appPackageTestRoots(root) {
+  const apps = path.join(root, "apps");
+  if (!fs.existsSync(apps)) return [];
+  return fs.readdirSync(apps, {withFileTypes: true})
+    .filter((entry) => entry.isDirectory())
+    .flatMap((entry) => ["test", "integration_test"].map((folder) => `apps/${entry.name}/${folder}`))
+    .filter((folder) => fs.existsSync(path.join(root, folder)))
+    .sort();
+}
+
 export function screenSourceRoots(root) {
   return ["lib", ...promotedSourceRoots.filter((source) => fs.existsSync(path.join(root, source))),
     ...appPackageSourceRoots(root)];
