@@ -3,7 +3,12 @@ import fs from "node:fs";
 import {fileURLToPath} from "node:url";
 import {describe, expect, it} from "vitest";
 const read = (path: string) => fs.readFileSync(fileURLToPath(new URL(path, import.meta.url)), "utf8");
-const dart = read("../../../catch_ui/lib/src/primitives/catch_legacy_surface.dart");
+// The legacy file keeps the enums and constructor defaults; the paint it
+// forwards to lives in the internal renderer.
+const dart = [
+  read("../../../catch_ui/lib/src/primitives/catch_legacy_surface.dart"),
+  read("../../../catch_ui/lib/src/primitives/catch_paint_surface.dart"),
+].join("\n");
 const css = read("./CatchLegacySurface.module.css");
 const ts = read("./CatchLegacySurface.tsx");
 describe("CatchLegacySurface native recipe parity", () => {

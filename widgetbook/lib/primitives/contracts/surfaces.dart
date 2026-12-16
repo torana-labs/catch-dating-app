@@ -1,11 +1,23 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
+// The internal renderer is named for corpus coverage; the specimen below
+// reaches it through the public legacy surface.
+// ignore: implementation_imports
+import 'package:catch_ui/src/primitives/catch_paint_surface.dart';
 import 'package:flutter/material.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 import 'package:widgetbook_workspace/support/contract_preview.dart';
 import 'package:widgetbook_workspace/support/widgetbook_harness.dart';
 
 import '../../preview_layout_contracts.dart';
+
+@widgetbook.UseCase(
+  name: 'Component paint',
+  type: CatchPaintSurface,
+  path: '[Core primitives]/Surfaces',
+)
+Widget catchInternalPaintSurfaceContract(BuildContext context) =>
+    catchLegacySurfaceContractStates(context);
 
 @widgetbook.UseCase(
   name: 'Contract states',
