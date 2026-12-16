@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:catch_dating_app/contexts/programmes/data/program_door_live_repository.dart';
 import 'package:catch_dating_app/contexts/programmes/data/program_work_repository.dart';
 import 'package:catch_dating_app/contexts/programmes/domain/program_live_models.dart';
 import 'package:catch_dating_app/routing/host_navigation_workspace.dart';
@@ -92,7 +93,7 @@ class _StaffAlertsScreenState extends ConsumerState<StaffAlertsScreen> {
           onFilter: (value) => setState(() => _filter = value),
           onAction: (alert, action) => unawaited(_act(alert, action)),
           onRetry: () =>
-              ref.invalidate(programLiveBoardViewProvider(programId)),
+              ref.invalidate(programLiveBoardStreamProvider(programId)),
         ),
       ),
     );

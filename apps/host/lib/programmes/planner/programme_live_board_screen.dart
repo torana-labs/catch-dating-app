@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:catch_dating_app/contexts/programmes/data/program_door_live_repository.dart';
 import 'package:catch_dating_app/contexts/programmes/data/program_work_repository.dart';
 import 'package:catch_dating_app/contexts/programmes/domain/program_live_models.dart';
 import 'package:catch_host_app/programmes/planner/programme_controller.dart';
@@ -91,7 +92,7 @@ class _HostProgrammeLiveBoardScreenState
             pathParameters: {'programId': programId},
           ),
           onRetry: () =>
-              ref.invalidate(programLiveBoardViewProvider(programId)),
+              ref.invalidate(programLiveBoardStreamProvider(programId)),
         ),
       ),
     );

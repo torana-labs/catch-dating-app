@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:catch_dating_app/contexts/programmes/data/program_assistant_views_repository.dart';
 import 'package:catch_dating_app/contexts/programmes/data/program_planner_repository.dart';
 import 'package:catch_dating_app/contexts/programmes/data/program_transport_views_repository.dart';
 import 'package:catch_dating_app/contexts/programmes/domain/program_message_models.dart';
@@ -210,7 +211,7 @@ class _HostProgrammeMessageScreenState
                     programPlannedMessagesProvider(widget.programId),
                   );
                   ref.invalidate(
-                    programMessageSenderProvider(widget.programId),
+                    programSenderViewStreamProvider(widget.programId),
                   );
                 },
               )

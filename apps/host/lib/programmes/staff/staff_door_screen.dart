@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:catch_dating_app/contexts/programmes/data/program_door_live_repository.dart';
 import 'package:catch_dating_app/contexts/programmes/data/program_work_repository.dart';
 import 'package:catch_dating_app/contexts/programmes/domain/program_models.dart';
 import 'package:catch_dating_app/routing/host_navigation_workspace.dart';
@@ -151,10 +152,7 @@ class _StaffDoorScreenState extends ConsumerState<StaffDoorScreen>
           onNoShow: (guest) =>
               unawaited(_door(operations, guest, 'markNoShow')),
           onRetry: () => ref.invalidate(
-            programFunctionDoorViewProvider(
-              widget.programId,
-              widget.functionId,
-            ),
+            programDoorViewStreamProvider(widget.programId, widget.functionId),
           ),
         ),
         overlay: _addingWalkIn

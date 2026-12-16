@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math';
 
+import 'package:catch_dating_app/contexts/programmes/data/program_assistant_views_repository.dart';
 import 'package:catch_dating_app/contexts/programmes/data/program_inbox_views_repository.dart';
 import 'package:catch_dating_app/contexts/programmes/data/program_snapshot_reader.dart';
 import 'package:catch_dating_app/contexts/programmes/data/program_work_repository.dart';
@@ -66,7 +67,7 @@ class _HostProgrammeInboxScreenState
   /// A command needs no refresh: both are listeners and show its result.
   void _refresh() {
     ref.invalidate(programWhatsappThreadRowsStreamProvider(widget.programId));
-    ref.invalidate(programWhatsappSenderProvider(widget.programId));
+    ref.invalidate(programSenderViewStreamProvider(widget.programId));
     final threadId = _threadId;
     if (threadId != null) {
       ref.invalidate(

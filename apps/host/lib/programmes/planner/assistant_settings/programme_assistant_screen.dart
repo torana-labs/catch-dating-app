@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math';
 
+import 'package:catch_dating_app/contexts/programmes/data/program_assistant_views_repository.dart';
 import 'package:catch_dating_app/contexts/programmes/data/program_work_repository.dart';
 import 'package:catch_dating_app/contexts/programmes/domain/program_whatsapp_models.dart';
 import 'package:catch_host_app/programmes/planner/assistant_settings/programme_assistant_body.dart';
@@ -132,7 +133,7 @@ class _HostProgrammeAssistantScreenState
             if (settings != null) unawaited(_change(settings, change));
           },
           onRetry: () => ref.invalidate(
-            programAssistantSettingsProvider(widget.programId),
+            programAssistantSettingsStreamProvider(widget.programId),
           ),
         ),
       ),

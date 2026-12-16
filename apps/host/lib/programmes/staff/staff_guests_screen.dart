@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:catch_dating_app/contexts/programmes/data/program_guest_directory_repository.dart';
 import 'package:catch_dating_app/contexts/programmes/data/program_setup_repository.dart';
 import 'package:catch_dating_app/contexts/programmes/data/program_work_repository.dart';
 import 'package:catch_dating_app/contexts/programmes/domain/program_models.dart';
@@ -94,7 +95,7 @@ class _StaffGuestsScreenState extends ConsumerState<StaffGuestsScreen> {
     final programId = widget.programId;
     ref
       ..invalidate(programWorkEntryProvider(programId, null))
-      ..invalidate(programGuestListProvider(programId));
+      ..invalidate(programGuestDirectoryStreamProvider(programId));
   }
 
   @override
