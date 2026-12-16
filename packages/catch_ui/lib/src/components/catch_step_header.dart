@@ -80,38 +80,42 @@ class CatchStepHeader extends StatelessWidget {
       CatchWindowSize.expanded => GeneratedCatchLayoutTokens.gutterExpanded,
     };
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        CatchTopBar(
-          variant: CatchTopBarVariant.step,
-          title: title,
-          back: switch (mode) {
-            CatchTopBarNavigationMode.none => null,
-            CatchTopBarNavigationMode.close => CatchTopBarBack(
-              onPressed: onBack,
-              close: true,
-            ),
-            _ => CatchTopBarBack(onPressed: onBack),
-          },
-          step: hasProgress
-              ? CatchTopBarStep(
-                  index: clampedStep!,
-                  total: total!,
-                  label: stepLabel!,
-                )
-              : null,
-          actions: [?trailing],
-        ),
-        if (contextLine.isNotEmpty)
-          Padding(
-            padding: EdgeInsets.symmetric(
-              horizontal: gutter ? gutterWidth : CatchSpacing.s0,
-            ),
-            child: CatchText(contextLine, tone: CatchTextTone.secondary),
+    // The context line sits on the bar's own ground.
+    return ColoredBox(
+      color: CatchTokens.of(context).ground,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          CatchTopBar(
+            variant: CatchTopBarVariant.step,
+            title: title,
+            back: switch (mode) {
+              CatchTopBarNavigationMode.none => null,
+              CatchTopBarNavigationMode.close => CatchTopBarBack(
+                onPressed: onBack,
+                close: true,
+              ),
+              _ => CatchTopBarBack(onPressed: onBack),
+            },
+            step: hasProgress
+                ? CatchTopBarStep(
+                    index: clampedStep!,
+                    total: total!,
+                    label: stepLabel!,
+                  )
+                : null,
+            actions: [?trailing],
           ),
-      ],
+          if (contextLine.isNotEmpty)
+            Padding(
+              padding: EdgeInsets.symmetric(
+                horizontal: gutter ? gutterWidth : CatchSpacing.s0,
+              ),
+              child: CatchText(contextLine, tone: CatchTextTone.secondary),
+            ),
+        ],
+      ),
     );
   }
 }
