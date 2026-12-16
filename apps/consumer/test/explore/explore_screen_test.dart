@@ -8,6 +8,7 @@ import 'package:catch_consumer_app/explore/widgets/explore_filter_rail.dart';
 import 'package:catch_dating_app/contexts/account/data/auth_repository.dart';
 import 'package:catch_dating_app/contexts/connections/domain/cross_paths_suggestion.dart';
 import 'package:catch_dating_app/contexts/discovery/data/city_repository.dart';
+import 'package:catch_dating_app/contexts/discovery/domain/explore_event_recommendation.dart';
 import 'package:catch_dating_app/contexts/events/domain/external_event.dart';
 import 'package:catch_dating_app/contexts/organizers/domain/organizer.dart';
 import 'package:catch_dating_app/explore/presentation/explore_view_model.dart';
@@ -145,6 +146,7 @@ Future<_Harness> _pumpExplore(
   String? uid,
   CityData? city,
   List<CrossPathsSuggestion> people = const [],
+  AsyncValue<List<ExploreEventRecommendation>> forYou = const AsyncData([]),
   bool settle = true,
 }) async {
   final harness = _Harness();
@@ -225,6 +227,7 @@ Future<_Harness> _pumpExplore(
         exploreCrossPathsSuggestionsProvider.overrideWithValue(
           AsyncData(people),
         ),
+        exploreRecommendationsProvider.overrideWithValue(forYou),
         exploreOrganizersViewModelProvider.overrideWithValue(
           AsyncData(organizers),
         ),
@@ -246,6 +249,25 @@ Future<_Harness> _pumpExplore(
   }
   return harness;
 }
+
+ExploreEventRecommendation _pick(
+  String id,
+  DateTime start, {
+  ExploreRecommendationReason reason = ExploreRecommendationReason.nearby,
+  EventFormatSnapshot eventFormat = const EventFormatSnapshot.socialRun(),
+}) => ExploreEventRecommendation(
+  event: event_test.buildEvent(
+    id: id,
+    organizerId: 'club-followed',
+    startTime: start,
+    eventFormat: eventFormat,
+  ),
+  organizerName: 'Followed club',
+  reason: reason,
+  score: 1,
+);
+
+const _forYou = ValueKey<String>('explore-for-you');
 
 Finder _section(ExploreSectionKind kind) =>
     find.byKey(ValueKey<String>('explore-section-${kind.name}'));
@@ -619,6 +641,109 @@ void main() {
       await pumpFeatureUi(tester);
       expect(harness.pushed, contains('auth:${Routes.exploreScreen.path}'));
     });
+
+    testWidgets('For you follows Tonight with picks and why each was picked', (
+      tester,
+    ) async {
+      final organizer = buildOrganizer(id: 'club-tonight');
+      final harness = await _pumpExplore(
+        tester,
+        uid: 'viewer-1',
+        feed: AsyncData(
+          ExploreFeedViewModel(
+            items: [_item('tonight', organizer, DateTime(2026, 7, 1, 20))],
+          ),
+        ),
+        forYou: AsyncData([_pick('picked', DateTime(2026, 7, 4, 7))]),
+      );
+
+      expect(find.byKey(_forYou), findsOneWidget);
+      expect(find.text('For you'), findsOneWidget);
+      expect(find.text('Near you'), findsOneWidget);
+      expect(
+        tester.getTopLeft(_section(ExploreSectionKind.tonight)).dy,
+        lessThan(tester.getTopLeft(find.byKey(_forYou)).dy),
+      );
+
+      final card = find.byKey(const ValueKey('explore-for-you-picked'));
+      await tester.ensureVisible(card);
+      await tester.tap(card);
+      await pumpFeatureUi(tester);
+      expect(harness.pushed, contains('event:picked'));
+    });
+
+    testWidgets('For you hides when nothing is picked', (tester) async {
+      final organizer = buildOrganizer(id: 'club-tonight');
+      await _pumpExplore(
+        tester,
+        uid: 'viewer-1',
+        feed: AsyncData(
+          ExploreFeedViewModel(
+            items: [_item('tonight', organizer, DateTime(2026, 7, 1, 20))],
+          ),
+        ),
+      );
+
+      expect(find.byKey(_forYou), findsNothing);
+      expect(find.text('For you'), findsNothing);
+    });
+
+    testWidgets('signed-out viewers never see For you', (tester) async {
+      final organizer = buildOrganizer(id: 'club-tonight');
+      await _pumpExplore(
+        tester,
+        feed: AsyncData(
+          ExploreFeedViewModel(
+            items: [_item('tonight', organizer, DateTime(2026, 7, 1, 20))],
+          ),
+        ),
+        forYou: AsyncData([_pick('picked', DateTime(2026, 7, 4, 7))]),
+      );
+
+      expect(find.byKey(_forYou), findsNothing);
+    });
+
+    test(
+      'For you keeps the picked format and hides when empty or searching',
+      () {
+        final picks = [
+          _pick('run', DateTime(2026, 7, 4, 7)),
+          _pick(
+            'supper',
+            DateTime(2026, 7, 4, 20),
+            eventFormat: const EventFormatSnapshot(
+              activityKind: ActivityKind.dinner,
+              interactionModel: EventInteractionModel.seatedTable,
+            ),
+          ),
+        ];
+        final runOnly = exploreForYou(
+          picks,
+          uid: 'viewer-1',
+          filters: const ExploreFilterSelection(format: CatchFormat.run),
+          searching: false,
+        );
+        expect(runOnly!.map((pick) => pick.event.id), ['run']);
+        expect(
+          exploreForYou(
+            picks,
+            uid: 'viewer-1',
+            filters: const ExploreFilterSelection(format: CatchFormat.games),
+            searching: false,
+          ),
+          isNull,
+        );
+        expect(
+          exploreForYou(
+            picks,
+            uid: 'viewer-1',
+            filters: const ExploreFilterSelection(),
+            searching: true,
+          ),
+          isNull,
+        );
+      },
+    );
 
     testWidgets('feed errors show Explore error copy', (tester) async {
       await _pumpExplore(

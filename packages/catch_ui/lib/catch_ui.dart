@@ -102,6 +102,7 @@ export 'src/components/catch_map_pin.dart';
 export 'src/components/catch_menu.dart';
 export 'src/components/catch_menu_item.dart';
 export 'src/components/catch_menu_row.dart';
+export 'src/components/catch_message_list.dart';
 export 'src/components/catch_meta_entry.dart';
 export 'src/components/catch_meta_row.dart';
 export 'src/components/catch_meter.dart';

@@ -5039,7 +5039,7 @@ Current aligned adopters:
   merge/sort, selected date, header mode, and club-id lookup input before
   composing provider-free calendar header, stats, agenda, and state sections.
 
-- `lib/events/presentation/saved_events_screen.dart` uses
+- `apps/consumer/lib/calendar/saved_events_screen.dart` uses
   `SavedEventsScreen` as the route shell. The screen owns uid/saved-event
   provider waves, the route `Scaffold`, loading/error/empty branches, retry
   invalidation, club-name lookup, and saved-event detail navigation. It resolves
