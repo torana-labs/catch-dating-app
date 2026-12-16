@@ -55,3 +55,25 @@ class WidgetbookFrame extends StatelessWidget {
     );
   }
 }
+
+/// Gives a case the phone's dark mode when the catalog theme is dark.
+///
+/// The Widgetbook theme and the golden harness switch only [Theme]. A
+/// [CatchRoot] follows the phone's setting, as the app does, so without this a
+/// screen specimen draws day colours inside the dark catalog.
+class WidgetbookThemeBrightness extends StatelessWidget {
+  const WidgetbookThemeBrightness({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final brightness = Theme.of(context).brightness;
+    final media = MediaQuery.maybeOf(context);
+    if (media == null || media.platformBrightness == brightness) return child;
+    return MediaQuery(
+      data: media.copyWith(platformBrightness: brightness),
+      child: child,
+    );
+  }
+}
