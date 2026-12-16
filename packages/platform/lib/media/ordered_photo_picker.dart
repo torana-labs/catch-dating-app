@@ -580,19 +580,13 @@ class OrderedPhotoTile extends StatelessWidget {
                   ),
                 ),
               if (actionMenu != null)
+                // The menu's bordered trigger paints its own fill at the
+                // button corner; a circular clip here cut its corners away
+                // once buttons became rectangles (#2750).
                 Positioned(
                   top: CatchSpacing.s1,
                   right: CatchSpacing.s1,
-                  // ignore: catch_ui_lints/catch_no_raw_surface_shell -- D18 drawing debt until this moves onto a library component (CAT-227)
-                  child: Material(
-                    color: t.surface.withValues(
-                      alpha: CatchOpacity.imageEditControlFill,
-                    ),
-                    // ignore: catch_ui_lints/catch_no_raw_surface_shell -- D18 drawing debt until this moves onto a library component (CAT-227)
-                    shape: const CircleBorder(),
-                    clipBehavior: Clip.antiAlias,
-                    child: actionMenu!,
-                  ),
+                  child: actionMenu!,
                 ),
               if (showCoverBadge)
                 Positioned(
