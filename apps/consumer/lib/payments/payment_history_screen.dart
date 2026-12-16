@@ -1,12 +1,12 @@
 import 'dart:async';
 
+import 'package:catch_consumer_app/payments/payment_history_body.dart';
+import 'package:catch_consumer_app/payments/payment_history_state.dart';
+import 'package:catch_consumer_app/payments/payment_history_view_model.dart';
+import 'package:catch_consumer_app/payments/payment_receipt_sheet.dart';
 import 'package:catch_dating_app/contexts/account/data/auth_repository.dart';
 import 'package:catch_dating_app/contexts/bookings/bookings.dart';
 import 'package:catch_dating_app/contexts/payments/data/payment_history_repository.dart';
-import 'package:catch_dating_app/payments/presentation/payment_history_body.dart';
-import 'package:catch_dating_app/payments/presentation/payment_history_state.dart';
-import 'package:catch_dating_app/payments/presentation/payment_history_view_model.dart';
-import 'package:catch_dating_app/payments/presentation/payment_receipt_sheet.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';

@@ -1,5 +1,8 @@
 import 'dart:async';
 
+import 'package:catch_consumer_app/payments/payment_confirmation_controller.dart';
+import 'package:catch_consumer_app/payments/payment_confirmation_keys.dart';
+import 'package:catch_consumer_app/payments/payment_confirmation_loading_screen.dart';
 import 'package:catch_dating_app/contexts/events/data/event_repository.dart';
 import 'package:catch_dating_app/contexts/events/domain/event.dart';
 import 'package:catch_dating_app/contexts/events/domain/event_formatters.dart';
@@ -10,9 +13,6 @@ import 'package:catch_dating_app/contexts/payments/domain/payment_confirmation_d
 import 'package:catch_dating_app/pages/event/attendee_event_share_controller.dart';
 import 'package:catch_dating_app/pages/event/event_joined_celebration_screen.dart';
 import 'package:catch_dating_app/pages/event/event_share_card.dart';
-import 'package:catch_dating_app/payments/presentation/payment_confirmation_controller.dart';
-import 'package:catch_dating_app/payments/presentation/payment_confirmation_keys.dart';
-import 'package:catch_dating_app/payments/presentation/payment_confirmation_loading_screen.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/device/external_share.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
@@ -26,7 +26,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-export 'package:catch_dating_app/payments/presentation/payment_confirmation_loading_screen.dart';
+export 'package:catch_consumer_app/payments/payment_confirmation_loading_screen.dart';
 
 class PaymentConfirmationScreen extends ConsumerWidget {
   const PaymentConfirmationScreen({super.key, required this.data});

@@ -4,7 +4,7 @@
       "routes": [
         "reviewsHistoryScreen"
       ],
-      "file": "lib/reviews/presentation/reviews_history_screen.dart",
+      "file": "apps/consumer/lib/reviews/reviews_history_screen.dart",
       "symbol": "ReviewsHistoryScreen",
       "family": "pushed-route",
       "expression": "CatchScreen",

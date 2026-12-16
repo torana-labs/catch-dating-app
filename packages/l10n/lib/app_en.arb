@@ -5279,133 +5279,133 @@
   },
   "launchAccessLaunchAccessApplicationScreenTitleVerifyYourPhone": "Verify your phone",
   "@launchAccessLaunchAccessApplicationScreenTitleVerifyYourPhone": {
-    "description": "Product copy used by lib/launch_access/presentation/launch_access_application_screen.dart (title).",
+    "description": "Product copy used by apps/consumer/lib/launch_access/launch_access_application_screen.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "launch_access.presentation.launch_access_application_screen"
   },
   "launchAccessLaunchAccessApplicationScreenMessagePhoneVerificationIsRequired": "Phone verification is required before applying for access.",
   "@launchAccessLaunchAccessApplicationScreenMessagePhoneVerificationIsRequired": {
-    "description": "Product copy used by lib/launch_access/presentation/launch_access_application_screen.dart (message).",
+    "description": "Product copy used by apps/consumer/lib/launch_access/launch_access_application_screen.dart (message).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "launch_access.presentation.launch_access_application_screen"
   },
   "launchAccessLaunchAccessApplicationScreenMessageAccessIsApprovedProfile": "Access approved. You''re ready for the next Outmore city drop.",
   "@launchAccessLaunchAccessApplicationScreenMessageAccessIsApprovedProfile": {
-    "description": "Product copy used by lib/launch_access/presentation/launch_access_application_screen.dart (message).",
+    "description": "Product copy used by apps/consumer/lib/launch_access/launch_access_application_screen.dart (message).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "launch_access.presentation.launch_access_application_screen"
   },
   "launchAccessLaunchAccessApplicationScreenMessageYourApplicationIsSaved": "Your application is saved for the next launch cohort.",
   "@launchAccessLaunchAccessApplicationScreenMessageYourApplicationIsSaved": {
-    "description": "Product copy used by lib/launch_access/presentation/launch_access_application_screen.dart (message).",
+    "description": "Product copy used by apps/consumer/lib/launch_access/launch_access_application_screen.dart (message).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "launch_access.presentation.launch_access_application_screen"
   },
   "launchAccessLaunchAccessApplicationScreenTextJoinTheNextCity": "Join the next city drop",
   "@launchAccessLaunchAccessApplicationScreenTextJoinTheNextCity": {
-    "description": "Product copy used by lib/launch_access/presentation/launch_access_application_screen.dart (Text).",
+    "description": "Product copy used by apps/consumer/lib/launch_access/launch_access_application_screen.dart (Text).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "launch_access.presentation.launch_access_application_screen"
   },
   "launchAccessLaunchAccessApplicationScreenTextTellUsWhereYou": "Tell us where you fit so we can open access around real events.",
   "@launchAccessLaunchAccessApplicationScreenTextTellUsWhereYou": {
-    "description": "Product copy used by lib/launch_access/presentation/launch_access_application_screen.dart (Text).",
+    "description": "Product copy used by apps/consumer/lib/launch_access/launch_access_application_screen.dart (Text).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "launch_access.presentation.launch_access_application_screen"
   },
   "launchAccessLaunchAccessApplicationScreenTitleCity": "City",
   "@launchAccessLaunchAccessApplicationScreenTitleCity": {
-    "description": "Product copy used by lib/launch_access/presentation/launch_access_application_screen.dart (title).",
+    "description": "Product copy used by apps/consumer/lib/launch_access/launch_access_application_screen.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "launch_access.presentation.launch_access_application_screen"
   },
   "launchAccessLaunchAccessApplicationScreenHinttextSelectCity": "Select city",
   "@launchAccessLaunchAccessApplicationScreenHinttextSelectCity": {
-    "description": "Product copy used by lib/launch_access/presentation/launch_access_application_screen.dart (hintText).",
+    "description": "Product copy used by apps/consumer/lib/launch_access/launch_access_application_screen.dart (hintText).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "launch_access.presentation.launch_access_application_screen"
   },
   "launchAccessLaunchAccessApplicationScreenLabelJoiningAs": "Joining as",
   "@launchAccessLaunchAccessApplicationScreenLabelJoiningAs": {
-    "description": "Product copy used by lib/launch_access/presentation/launch_access_application_screen.dart (label).",
+    "description": "Product copy used by apps/consumer/lib/launch_access/launch_access_application_screen.dart (label).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "launch_access.presentation.launch_access_application_screen"
   },
   "launchAccessLaunchAccessApplicationScreenLabelEventsYouWouldShow": "Events you would show up for",
   "@launchAccessLaunchAccessApplicationScreenLabelEventsYouWouldShow": {
-    "description": "Product copy used by lib/launch_access/presentation/launch_access_application_screen.dart (label).",
+    "description": "Product copy used by apps/consumer/lib/launch_access/launch_access_application_screen.dart (label).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "launch_access.presentation.launch_access_application_screen"
   },
   "launchAccessLaunchAccessApplicationScreenLabelBestTimes": "Best times",
   "@launchAccessLaunchAccessApplicationScreenLabelBestTimes": {
-    "description": "Product copy used by lib/launch_access/presentation/launch_access_application_screen.dart (label).",
+    "description": "Product copy used by apps/consumer/lib/launch_access/launch_access_application_screen.dart (label).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "launch_access.presentation.launch_access_application_screen"
   },
   "launchAccessLaunchAccessApplicationScreenTitleIMightHost": "I might host",
   "@launchAccessLaunchAccessApplicationScreenTitleIMightHost": {
-    "description": "Product copy used by lib/launch_access/presentation/launch_access_application_screen.dart (title).",
+    "description": "Product copy used by apps/consumer/lib/launch_access/launch_access_application_screen.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "launch_access.presentation.launch_access_application_screen"
   },
   "launchAccessLaunchAccessApplicationScreenBodyUsefulIfYouAlready": "Useful if you already run a club, venue, or social format.",
   "@launchAccessLaunchAccessApplicationScreenBodyUsefulIfYouAlready": {
-    "description": "Product copy used by lib/launch_access/presentation/launch_access_application_screen.dart (body).",
+    "description": "Product copy used by apps/consumer/lib/launch_access/launch_access_application_screen.dart (body).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "launch_access.presentation.launch_access_application_screen"
   },
   "launchAccessLaunchAccessApplicationScreenTitleInviteCode": "Invite code",
   "@launchAccessLaunchAccessApplicationScreenTitleInviteCode": {
-    "description": "Product copy used by lib/launch_access/presentation/launch_access_application_screen.dart (title).",
+    "description": "Product copy used by apps/consumer/lib/launch_access/launch_access_application_screen.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "launch_access.presentation.launch_access_application_screen"
   },
   "launchAccessLaunchAccessApplicationScreenTitleInstagram": "Instagram",
   "@launchAccessLaunchAccessApplicationScreenTitleInstagram": {
-    "description": "Product copy used by lib/launch_access/presentation/launch_access_application_screen.dart (title).",
+    "description": "Product copy used by apps/consumer/lib/launch_access/launch_access_application_screen.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "launch_access.presentation.launch_access_application_screen"
   },
   "launchAccessLaunchAccessApplicationScreenTitleWhoReferredYou": "Who referred you?",
   "@launchAccessLaunchAccessApplicationScreenTitleWhoReferredYou": {
-    "description": "Product copy used by lib/launch_access/presentation/launch_access_application_screen.dart (title).",
+    "description": "Product copy used by apps/consumer/lib/launch_access/launch_access_application_screen.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "launch_access.presentation.launch_access_application_screen"
   },
   "launchAccessLaunchAccessApplicationScreenTitleWhyDoYouWant": "Why do you want to join?",
   "@launchAccessLaunchAccessApplicationScreenTitleWhyDoYouWant": {
-    "description": "Product copy used by lib/launch_access/presentation/launch_access_application_screen.dart (title).",
+    "description": "Product copy used by apps/consumer/lib/launch_access/launch_access_application_screen.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "launch_access.presentation.launch_access_application_screen"
   },
   "launchAccessLaunchAccessApplicationScreenLabelSubmitApplication": "Submit application",
   "@launchAccessLaunchAccessApplicationScreenLabelSubmitApplication": {
-    "description": "Product copy used by lib/launch_access/presentation/launch_access_application_screen.dart (label).",
+    "description": "Product copy used by apps/consumer/lib/launch_access/launch_access_application_screen.dart (label).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "launch_access.presentation.launch_access_application_screen"
   },
   "launchAccessLaunchAccessApplicationScreenLabelUpdateApplication": "Update application",
   "@launchAccessLaunchAccessApplicationScreenLabelUpdateApplication": {
-    "description": "Product copy used by lib/launch_access/presentation/launch_access_application_screen.dart (label).",
+    "description": "Product copy used by apps/consumer/lib/launch_access/launch_access_application_screen.dart (label).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "launch_access.presentation.launch_access_application_screen"
@@ -5527,140 +5527,140 @@
   },
   "paymentsPaymentConfirmationScreenTitlePaymentNotCompleted": "Payment not completed",
   "@paymentsPaymentConfirmationScreenTitlePaymentNotCompleted": {
-    "description": "Product copy used by lib/payments/presentation/payment_confirmation_screen.dart (title).",
+    "description": "Product copy used by apps/consumer/lib/payments/payment_confirmation_screen.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "payments.presentation.payment_confirmation_screen"
   },
   "paymentsPaymentConfirmationScreenTitleCheckoutIsWaiting": "Checkout is waiting",
   "@paymentsPaymentConfirmationScreenTitleCheckoutIsWaiting": {
-    "description": "Product copy used by lib/payments/presentation/payment_confirmation_screen.dart (title).",
+    "description": "Product copy used by apps/consumer/lib/payments/payment_confirmation_screen.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "payments.presentation.payment_confirmation_screen"
   },
   "paymentsPaymentConfirmationScreenLabelFailed": "Failed",
   "@paymentsPaymentConfirmationScreenLabelFailed": {
-    "description": "Product copy used by lib/payments/presentation/payment_confirmation_screen.dart (label).",
+    "description": "Product copy used by apps/consumer/lib/payments/payment_confirmation_screen.dart (label).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "payments.presentation.payment_confirmation_screen"
   },
   "paymentsPaymentConfirmationScreenLabelPending": "Pending",
   "@paymentsPaymentConfirmationScreenLabelPending": {
-    "description": "Product copy used by lib/payments/presentation/payment_confirmation_screen.dart (label).",
+    "description": "Product copy used by apps/consumer/lib/payments/payment_confirmation_screen.dart (label).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "payments.presentation.payment_confirmation_screen"
   },
   "paymentsPaymentConfirmationScreenLabelViewPaymentHistory": "View payment history",
   "@paymentsPaymentConfirmationScreenLabelViewPaymentHistory": {
-    "description": "Product copy used by lib/payments/presentation/payment_confirmation_screen.dart (label).",
+    "description": "Product copy used by apps/consumer/lib/payments/payment_confirmation_screen.dart (label).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "payments.presentation.payment_confirmation_screen"
   },
   "paymentsPaymentConfirmationScreenLabelBackToEvent": "Back to event",
   "@paymentsPaymentConfirmationScreenLabelBackToEvent": {
-    "description": "Product copy used by lib/payments/presentation/payment_confirmation_screen.dart (label).",
+    "description": "Product copy used by apps/consumer/lib/payments/payment_confirmation_screen.dart (label).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "payments.presentation.payment_confirmation_screen"
   },
   "paymentsPaymentConfirmationScreenLabelAddToCalendar": "Add to calendar",
   "@paymentsPaymentConfirmationScreenLabelAddToCalendar": {
-    "description": "Product copy used by lib/payments/presentation/payment_confirmation_screen.dart (label).",
+    "description": "Product copy used by apps/consumer/lib/payments/payment_confirmation_screen.dart (label).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "payments.presentation.payment_confirmation_screen"
   },
   "paymentsPaymentConfirmationScreenLabelGetDirections": "Get directions",
   "@paymentsPaymentConfirmationScreenLabelGetDirections": {
-    "description": "Product copy used by lib/payments/presentation/payment_confirmation_screen.dart (label).",
+    "description": "Product copy used by apps/consumer/lib/payments/payment_confirmation_screen.dart (label).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "payments.presentation.payment_confirmation_screen"
   },
   "paymentsPaymentConfirmationScreenLabelInviteFriend": "Invite friend",
   "@paymentsPaymentConfirmationScreenLabelInviteFriend": {
-    "description": "Product copy used by lib/payments/presentation/payment_confirmation_screen.dart (label).",
+    "description": "Product copy used by apps/consumer/lib/payments/payment_confirmation_screen.dart (label).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "payments.presentation.payment_confirmation_screen"
   },
   "paymentsPaymentConfirmationScreenTextHeadsUp": "Heads up",
   "@paymentsPaymentConfirmationScreenTextHeadsUp": {
-    "description": "Product copy used by lib/payments/presentation/payment_confirmation_screen.dart (Text).",
+    "description": "Product copy used by apps/consumer/lib/payments/payment_confirmation_screen.dart (Text).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "payments.presentation.payment_confirmation_screen"
   },
   "paymentsPaymentConfirmationScreenTextBringSomeoneYouActually": "Bring someone you actually want there",
   "@paymentsPaymentConfirmationScreenTextBringSomeoneYouActually": {
-    "description": "Product copy used by lib/payments/presentation/payment_confirmation_screen.dart (Text).",
+    "description": "Product copy used by apps/consumer/lib/payments/payment_confirmation_screen.dart (Text).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "payments.presentation.payment_confirmation_screen"
   },
   "paymentsPaymentConfirmationScreenTextTheBestInvitesHappen": "The best invites happen while the plan still feels fresh.",
   "@paymentsPaymentConfirmationScreenTextTheBestInvitesHappen": {
-    "description": "Product copy used by lib/payments/presentation/payment_confirmation_screen.dart (Text).",
+    "description": "Product copy used by apps/consumer/lib/payments/payment_confirmation_screen.dart (Text).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "payments.presentation.payment_confirmation_screen"
   },
   "paymentsPaymentHistoryScreenTitleSignInRequired": "Sign in required",
   "@paymentsPaymentHistoryScreenTitleSignInRequired": {
-    "description": "Product copy used by lib/payments/presentation/payment_history_screen.dart (title).",
+    "description": "Product copy used by apps/consumer/lib/payments/payment_history_screen.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "payments.presentation.payment_history_screen"
   },
   "paymentsPaymentHistoryScreenMessageSignInAgainTo": "Sign in again to view payment history.",
   "@paymentsPaymentHistoryScreenMessageSignInAgainTo": {
-    "description": "Product copy used by lib/payments/presentation/payment_history_screen.dart (message).",
+    "description": "Product copy used by apps/consumer/lib/payments/payment_history_screen.dart (message).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "payments.presentation.payment_history_screen"
   },
   "paymentsPaymentHistoryScreenTitleNoPaymentsYet": "No payments yet",
   "@paymentsPaymentHistoryScreenTitleNoPaymentsYet": {
-    "description": "Product copy used by lib/payments/presentation/payment_history_screen.dart (title).",
+    "description": "Product copy used by apps/consumer/lib/payments/payment_history_screen.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "payments.presentation.payment_history_screen"
   },
   "paymentsPaymentHistoryScreenMessageEventBookingsAndRefunds": "Event bookings and refunds will appear here.",
   "@paymentsPaymentHistoryScreenMessageEventBookingsAndRefunds": {
-    "description": "Product copy used by lib/payments/presentation/payment_history_screen.dart (message).",
+    "description": "Product copy used by apps/consumer/lib/payments/payment_history_screen.dart (message).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "payments.presentation.payment_history_screen"
   },
   "paymentsPaymentHistoryScreenTitlePaymentId": "Payment ID",
   "@paymentsPaymentHistoryScreenTitlePaymentId": {
-    "description": "Product copy used by lib/payments/presentation/payment_history_screen.dart (title).",
+    "description": "Product copy used by apps/consumer/lib/payments/payment_history_screen.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "payments.presentation.payment_history_screen"
   },
   "paymentsPaymentHistoryScreenTitleOrderId": "Order ID",
   "@paymentsPaymentHistoryScreenTitleOrderId": {
-    "description": "Product copy used by lib/payments/presentation/payment_history_screen.dart (title).",
+    "description": "Product copy used by apps/consumer/lib/payments/payment_history_screen.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "payments.presentation.payment_history_screen"
   },
   "paymentsPaymentHistoryScreenTitleDate": "Date",
   "@paymentsPaymentHistoryScreenTitleDate": {
-    "description": "Product copy used by lib/payments/presentation/payment_history_screen.dart (title).",
+    "description": "Product copy used by apps/consumer/lib/payments/payment_history_screen.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "payments.presentation.payment_history_screen"
   },
   "paymentsPaymentHistoryScreenLabelGetHelpWithThis": "How to get help with this booking",
   "@paymentsPaymentHistoryScreenLabelGetHelpWithThis": {
-    "description": "Product copy used by lib/payments/presentation/payment_history_screen.dart (label).",
+    "description": "Product copy used by apps/consumer/lib/payments/payment_history_screen.dart (label).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "payments.presentation.payment_history_screen"
@@ -7578,7 +7578,7 @@
   },
   "launchAccessLaunchAccessApplicationScreenTitleApplyForAccess": "Apply for access",
   "@launchAccessLaunchAccessApplicationScreenTitleApplyForAccess": {
-    "description": "Product copy used by lib/launch_access/presentation/launch_access_application_screen.dart (title).",
+    "description": "Product copy used by apps/consumer/lib/launch_access/launch_access_application_screen.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "launch_access.presentation.launch_access_application_screen"
@@ -7634,21 +7634,21 @@
   },
   "paymentsPaymentConfirmationScreenTitleEventNotFound": "Event not found",
   "@paymentsPaymentConfirmationScreenTitleEventNotFound": {
-    "description": "Product copy used by lib/payments/presentation/payment_confirmation_screen.dart (title).",
+    "description": "Product copy used by apps/consumer/lib/payments/payment_confirmation_screen.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "payments.presentation.payment_confirmation_screen"
   },
   "paymentsPaymentConfirmationScreenMessageThisEventIsNo": "This event is no longer available.",
   "@paymentsPaymentConfirmationScreenMessageThisEventIsNo": {
-    "description": "Product copy used by lib/payments/presentation/payment_confirmation_screen.dart (message).",
+    "description": "Product copy used by apps/consumer/lib/payments/payment_confirmation_screen.dart (message).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "payments.presentation.payment_confirmation_screen"
   },
   "paymentsPaymentConfirmationScreenLabelTryProviderlabelAgain": "Try {providerLabel} again",
   "@paymentsPaymentConfirmationScreenLabelTryProviderlabelAgain": {
-    "description": "Product copy used by lib/payments/presentation/payment_confirmation_screen.dart (label).",
+    "description": "Product copy used by apps/consumer/lib/payments/payment_confirmation_screen.dart (label).",
     "placeholders": {
       "providerLabel": {}
     },
@@ -7658,7 +7658,7 @@
   },
   "paymentsPaymentConfirmationScreenLabelOpenProviderlabelCheckout": "Open {providerLabel} checkout",
   "@paymentsPaymentConfirmationScreenLabelOpenProviderlabelCheckout": {
-    "description": "Product copy used by lib/payments/presentation/payment_confirmation_screen.dart (label).",
+    "description": "Product copy used by apps/consumer/lib/payments/payment_confirmation_screen.dart (label).",
     "placeholders": {
       "providerLabel": {}
     },
@@ -7668,7 +7668,7 @@
   },
   "paymentsPaymentHistoryScreenLabelPaymentForEventtitle": "Payment for {eventTitle}",
   "@paymentsPaymentHistoryScreenLabelPaymentForEventtitle": {
-    "description": "Product copy used by lib/payments/presentation/payment_history_screen.dart (label).",
+    "description": "Product copy used by apps/consumer/lib/payments/payment_history_screen.dart (label).",
     "placeholders": {
       "eventTitle": {}
     },
@@ -7688,21 +7688,21 @@
   },
   "reviewsReviewsHistoryScreenTitleSignInToSee": "Sign in to see reviews",
   "@reviewsReviewsHistoryScreenTitleSignInToSee": {
-    "description": "Product copy used by lib/reviews/presentation/reviews_history_screen.dart (title).",
+    "description": "Product copy used by apps/consumer/lib/reviews/reviews_history_screen.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "reviews.presentation.reviews_history_screen"
   },
   "reviewsReviewsHistoryScreenMessageYourPastEventReviews": "Your past event reviews will appear here.",
   "@reviewsReviewsHistoryScreenMessageYourPastEventReviews": {
-    "description": "Product copy used by lib/reviews/presentation/reviews_history_screen.dart (message).",
+    "description": "Product copy used by apps/consumer/lib/reviews/reviews_history_screen.dart (message).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "reviews.presentation.reviews_history_screen"
   },
   "reviewsReviewsHistoryScreenTitleReviewHistory": "Review history",
   "@reviewsReviewsHistoryScreenTitleReviewHistory": {
-    "description": "Product copy used by lib/reviews/presentation/reviews_history_screen.dart (title).",
+    "description": "Product copy used by apps/consumer/lib/reviews/reviews_history_screen.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "reviews.presentation.reviews_history_screen"
@@ -9871,7 +9871,7 @@
   },
   "paymentsPaymentConfirmationScreenMessageProviderlabelDidNotComplete": "{providerLabel} did not complete this booking. If money moved, it stays visible in payment history while support resolves it.",
   "@paymentsPaymentConfirmationScreenMessageProviderlabelDidNotComplete": {
-    "description": "Product copy used by lib/payments/presentation/payment_confirmation_screen.dart (message).",
+    "description": "Product copy used by apps/consumer/lib/payments/payment_confirmation_screen.dart (message).",
     "placeholders": {
       "providerLabel": {}
     },
@@ -9881,7 +9881,7 @@
   },
   "paymentsPaymentConfirmationScreenMessageFinishPaymentInProviderlabel": "Finish payment in {providerLabel}. Your spot is reserved only after {providerLabel2} confirms the payment and Outmore writes the booking.",
   "@paymentsPaymentConfirmationScreenMessageFinishPaymentInProviderlabel": {
-    "description": "Product copy used by lib/payments/presentation/payment_confirmation_screen.dart (message).",
+    "description": "Product copy used by apps/consumer/lib/payments/payment_confirmation_screen.dart (message).",
     "placeholders": {
       "providerLabel": {},
       "providerLabel2": {}
@@ -9892,7 +9892,7 @@
   },
   "paymentsPaymentConfirmationScreenTextBringAWaterBottle": "Bring a water bottle and arrive by the meeting time. After the event, you can stay in touch with the people you met, so keep your phone charged.",
   "@paymentsPaymentConfirmationScreenTextBringAWaterBottle": {
-    "description": "Product copy used by lib/payments/presentation/payment_confirmation_screen.dart (Text).",
+    "description": "Product copy used by apps/consumer/lib/payments/payment_confirmation_screen.dart (Text).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "payments.presentation.payment_confirmation_screen"
@@ -11021,70 +11021,70 @@
   },
   "paymentsPaymentHistoryScreenLabelRefunded": "Refunded",
   "@paymentsPaymentHistoryScreenLabelRefunded": {
-    "description": "Product copy used by lib/payments/presentation/payment_history_screen.dart (label).",
+    "description": "Product copy used by apps/consumer/lib/payments/payment_history_screen.dart (label).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "payments.presentation.payment_history_screen"
   },
   "paymentsPaymentHistoryScreenDetailBookingFailedButYour": "Booking failed, but your payment was refunded.",
   "@paymentsPaymentHistoryScreenDetailBookingFailedButYour": {
-    "description": "Product copy used by lib/payments/presentation/payment_history_screen.dart (detail).",
+    "description": "Product copy used by apps/consumer/lib/payments/payment_history_screen.dart (detail).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "payments.presentation.payment_history_screen"
   },
   "paymentsPaymentHistoryScreenLabelRefundPending": "Refund pending",
   "@paymentsPaymentHistoryScreenLabelRefundPending": {
-    "description": "Product copy used by lib/payments/presentation/payment_history_screen.dart (label).",
+    "description": "Product copy used by apps/consumer/lib/payments/payment_history_screen.dart (label).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "payments.presentation.payment_history_screen"
   },
   "paymentsPaymentHistoryScreenDetailNoSpotWasReserved": "No spot was reserved and the refund needs attention. Please contact support.",
   "@paymentsPaymentHistoryScreenDetailNoSpotWasReserved": {
-    "description": "Product copy used by lib/payments/presentation/payment_history_screen.dart (detail).",
+    "description": "Product copy used by apps/consumer/lib/payments/payment_history_screen.dart (detail).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "payments.presentation.payment_history_screen"
   },
   "paymentsPaymentHistoryScreenLabelBookingFailed": "Booking failed",
   "@paymentsPaymentHistoryScreenLabelBookingFailed": {
-    "description": "Product copy used by lib/payments/presentation/payment_history_screen.dart (label).",
+    "description": "Product copy used by apps/consumer/lib/payments/payment_history_screen.dart (label).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "payments.presentation.payment_history_screen"
   },
   "paymentsPaymentHistoryScreenDetailNoSpotWasReservedd0a580": "No spot was reserved. Refund may still be pending.",
   "@paymentsPaymentHistoryScreenDetailNoSpotWasReservedd0a580": {
-    "description": "Product copy used by lib/payments/presentation/payment_history_screen.dart (detail).",
+    "description": "Product copy used by apps/consumer/lib/payments/payment_history_screen.dart (detail).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "payments.presentation.payment_history_screen"
   },
   "paymentsPaymentHistoryScreenLabelPaid": "Paid",
   "@paymentsPaymentHistoryScreenLabelPaid": {
-    "description": "Product copy used by lib/payments/presentation/payment_history_screen.dart (label).",
+    "description": "Product copy used by apps/consumer/lib/payments/payment_history_screen.dart (label).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "payments.presentation.payment_history_screen"
   },
   "paymentsPaymentHistoryScreenLabelFailed": "Failed",
   "@paymentsPaymentHistoryScreenLabelFailed": {
-    "description": "Product copy used by lib/payments/presentation/payment_history_screen.dart (label).",
+    "description": "Product copy used by apps/consumer/lib/payments/payment_history_screen.dart (label).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "payments.presentation.payment_history_screen"
   },
   "paymentsPaymentHistoryScreenDetailYourRefundNeedsAttention": "Your refund needs attention. Please contact support.",
   "@paymentsPaymentHistoryScreenDetailYourRefundNeedsAttention": {
-    "description": "Product copy used by lib/payments/presentation/payment_history_screen.dart (detail).",
+    "description": "Product copy used by apps/consumer/lib/payments/payment_history_screen.dart (detail).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "payments.presentation.payment_history_screen"
   },
   "paymentsPaymentHistoryScreenLabelPending": "Pending",
   "@paymentsPaymentHistoryScreenLabelPending": {
-    "description": "Product copy used by lib/payments/presentation/payment_history_screen.dart (label).",
+    "description": "Product copy used by apps/consumer/lib/payments/payment_history_screen.dart (label).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "payments.presentation.payment_history_screen"
@@ -11168,49 +11168,49 @@
   },
   "reviewsReviewsHistoryViewModelTitleSignInToSee": "Sign in to see reviews",
   "@reviewsReviewsHistoryViewModelTitleSignInToSee": {
-    "description": "Product copy used by lib/reviews/presentation/reviews_history_view_model.dart (title).",
+    "description": "Product copy used by apps/consumer/lib/reviews/reviews_history_view_model.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "reviews.presentation.reviews_history_view_model"
   },
   "reviewsReviewsHistoryViewModelMessageYourPastEventReviews": "Your past event reviews will appear here.",
   "@reviewsReviewsHistoryViewModelMessageYourPastEventReviews": {
-    "description": "Product copy used by lib/reviews/presentation/reviews_history_view_model.dart (message).",
+    "description": "Product copy used by apps/consumer/lib/reviews/reviews_history_view_model.dart (message).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "reviews.presentation.reviews_history_view_model"
   },
   "reviewsReviewsHistoryViewModelTitleReviewsUnavailable": "Reviews unavailable",
   "@reviewsReviewsHistoryViewModelTitleReviewsUnavailable": {
-    "description": "Product copy used by lib/reviews/presentation/reviews_history_view_model.dart (title).",
+    "description": "Product copy used by apps/consumer/lib/reviews/reviews_history_view_model.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "reviews.presentation.reviews_history_view_model"
   },
   "reviewsReviewsHistoryViewModelMessageCouldNotLoadYour": "Could not load your profile.",
   "@reviewsReviewsHistoryViewModelMessageCouldNotLoadYour": {
-    "description": "Product copy used by lib/reviews/presentation/reviews_history_view_model.dart (message).",
+    "description": "Product copy used by apps/consumer/lib/reviews/reviews_history_view_model.dart (message).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "reviews.presentation.reviews_history_view_model"
   },
   "reviewsReviewsHistoryViewModelMessageCouldNotLoadYourb38403": "Could not load your reviews.",
   "@reviewsReviewsHistoryViewModelMessageCouldNotLoadYourb38403": {
-    "description": "Product copy used by lib/reviews/presentation/reviews_history_view_model.dart (message).",
+    "description": "Product copy used by apps/consumer/lib/reviews/reviews_history_view_model.dart (message).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "reviews.presentation.reviews_history_view_model"
   },
   "reviewsReviewsHistoryViewModelTitleNoReviewsYet": "No reviews yet",
   "@reviewsReviewsHistoryViewModelTitleNoReviewsYet": {
-    "description": "Product copy used by lib/reviews/presentation/reviews_history_view_model.dart (title).",
+    "description": "Product copy used by apps/consumer/lib/reviews/reviews_history_view_model.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "reviews.presentation.reviews_history_view_model"
   },
   "reviewsReviewsHistoryViewModelMessageAfterYouReviewA": "After you review a completed event, it will appear here.",
   "@reviewsReviewsHistoryViewModelMessageAfterYouReviewA": {
-    "description": "Product copy used by lib/reviews/presentation/reviews_history_view_model.dart (message).",
+    "description": "Product copy used by apps/consumer/lib/reviews/reviews_history_view_model.dart (message).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "reviews.presentation.reviews_history_view_model"

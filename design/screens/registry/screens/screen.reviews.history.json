@@ -34,18 +34,18 @@
     }
   ],
   "source": {
-    "file": "lib/reviews/presentation/reviews_history_screen.dart",
+    "file": "apps/consumer/lib/reviews/reviews_history_screen.dart",
     "symbol": "ReviewsHistoryScreen"
   },
   "stateController": {
     "primary": "ReviewsHistoryScreen + ReviewsHistoryState + uidProvider + watchUserProfileProvider + watchReviewsByUserProvider + watchOwnEventCardsForEventsProvider",
     "files": [
       {
-        "file": "lib/reviews/presentation/reviews_history_screen.dart",
+        "file": "apps/consumer/lib/reviews/reviews_history_screen.dart",
         "symbol": "ReviewsHistoryScreen"
       },
       {
-        "file": "lib/reviews/presentation/reviews_history_state.dart",
+        "file": "apps/consumer/lib/reviews/reviews_history_state.dart",
         "symbol": "ReviewsHistoryState"
       },
       {
@@ -78,7 +78,7 @@
       "id": "repo.reviews-history-tests",
       "kind": "repo",
       "status": "available",
-      "path": "test/reviews/reviews_widgets_test.dart",
+      "path": "apps/consumer/test/reviews/reviews_widgets_test.dart",
       "notes": "Review widget tests cover review-history list rendering and opening the edit sheet."
     },
     {
@@ -151,7 +151,7 @@
         "ReviewsHistoryScreen/Screen states"
       ],
       "tests": [
-        "test/reviews/reviews_widgets_test.dart"
+        "apps/consumer/test/reviews/reviews_widgets_test.dart"
       ],
       "captureIds": [
         "reviews_history_signed_out"
@@ -180,7 +180,7 @@
         "ReviewsHistoryScreen/Screen states"
       ],
       "tests": [
-        "test/reviews/reviews_widgets_test.dart"
+        "apps/consumer/test/reviews/reviews_widgets_test.dart"
       ],
       "captureIds": [
         "reviews_history_profile_error"
@@ -196,7 +196,7 @@
         "ReviewsHistoryScreen/Screen states"
       ],
       "tests": [
-        "test/reviews/reviews_widgets_test.dart"
+        "apps/consumer/test/reviews/reviews_widgets_test.dart"
       ],
       "captureIds": [
         "reviews_history_reviews_loading"
@@ -212,7 +212,7 @@
         "ReviewsHistoryScreen/Screen states"
       ],
       "tests": [
-        "test/reviews/reviews_widgets_test.dart"
+        "apps/consumer/test/reviews/reviews_widgets_test.dart"
       ],
       "captureIds": [
         "reviews_history_reviews_error"
@@ -228,7 +228,7 @@
         "ReviewsHistoryScreen/Screen states"
       ],
       "tests": [
-        "test/reviews/reviews_widgets_test.dart"
+        "apps/consumer/test/reviews/reviews_widgets_test.dart"
       ],
       "captureIds": [
         "reviews_history_empty"
@@ -243,7 +243,7 @@
         "reviews_history_list"
       ],
       "tests": [
-        "test/reviews/reviews_widgets_test.dart"
+        "apps/consumer/test/reviews/reviews_widgets_test.dart"
       ],
       "nextAction": "Compare row spacing and review-card hierarchy against exported references.",
       "previewIds": [
@@ -260,7 +260,7 @@
         "ReviewsHistoryScreen/Screen states"
       ],
       "tests": [
-        "test/reviews/reviews_widgets_test.dart"
+        "apps/consumer/test/reviews/reviews_widgets_test.dart"
       ],
       "captureIds": [
         "reviews_history_missing_event_context"
@@ -272,7 +272,7 @@
       "status": "tested",
       "source": "Event-backed own reviews open the shared Edit review sheet through showWriteReviewSheet; submit/delete pending freezes rating, comment, both write actions, and sheet dismissal while WriteReviewController returns the active write future to duplicate callers.",
       "tests": [
-        "test/reviews/reviews_widgets_test.dart",
+        "apps/consumer/test/reviews/reviews_widgets_test.dart",
         "test/pages/reviews/write_review_controller_test.dart"
       ],
       "nextAction": "Keep the frozen review snapshot intact while adding a dedicated sheet capture and later visual comparison.",
@@ -334,7 +334,7 @@
           "ReviewsHistoryState"
         ],
         "flutter": {
-          "file": "lib/reviews/presentation/reviews_history_state.dart",
+          "file": "apps/consumer/lib/reviews/reviews_history_state.dart",
           "symbol": "ReviewsHistoryState"
         },
         "currentOwner": "ReviewsHistoryState + ReviewsHistoryScreen route edge",
@@ -362,7 +362,7 @@
           "ReviewsHistoryList"
         ],
         "flutter": {
-          "file": "lib/reviews/presentation/reviews_history_screen.dart",
+          "file": "apps/consumer/lib/reviews/reviews_history_screen.dart",
           "symbol": "ReviewsHistoryList"
         },
         "currentOwner": "provider-free ReviewsHistoryList",
@@ -390,7 +390,7 @@
           "ReviewHistoryRow"
         ],
         "flutter": {
-          "file": "lib/reviews/presentation/reviews_history_screen.dart",
+          "file": "apps/consumer/lib/reviews/reviews_history_screen.dart",
           "symbol": "ReviewHistoryRow"
         },
         "currentOwner": "provider-free ReviewHistoryRow + ReviewsHistoryRow",
@@ -418,7 +418,7 @@
           "ReviewsHistoryEmpty"
         ],
         "flutter": {
-          "file": "lib/reviews/presentation/reviews_history_screen.dart",
+          "file": "apps/consumer/lib/reviews/reviews_history_screen.dart",
           "symbol": "ReviewsHistoryBody"
         },
         "currentOwner": "ReviewsHistoryEmptyState",

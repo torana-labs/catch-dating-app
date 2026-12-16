@@ -1,7 +1,7 @@
+import 'package:catch_consumer_app/launch_access/launch_access_application_screen.dart';
+import 'package:catch_consumer_app/launch_access/launch_access_controller.dart';
 import 'package:catch_dating_app/contexts/account/data/auth_repository.dart';
 import 'package:catch_dating_app/contexts/account/data/launch_access_repository.dart';
-import 'package:catch_dating_app/launch_access/presentation/launch_access_application_screen.dart';
-import 'package:catch_dating_app/launch_access/presentation/launch_access_controller.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/material.dart';

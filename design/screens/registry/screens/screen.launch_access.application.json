@@ -35,18 +35,18 @@
     }
   ],
   "source": {
-    "file": "lib/launch_access/presentation/launch_access_application_screen.dart",
+    "file": "apps/consumer/lib/launch_access/launch_access_application_screen.dart",
     "symbol": "LaunchAccessApplicationScreen"
   },
   "stateController": {
     "primary": "LaunchAccessApplicationScreen resolves current-user and application provider waves; LaunchAccessController owns one typed draft and submit mutation.",
     "files": [
       {
-        "file": "lib/launch_access/presentation/launch_access_application_screen.dart",
+        "file": "apps/consumer/lib/launch_access/launch_access_application_screen.dart",
         "symbol": "LaunchAccessApplicationScreen"
       },
       {
-        "file": "lib/launch_access/presentation/launch_access_controller.dart",
+        "file": "apps/consumer/lib/launch_access/launch_access_controller.dart",
         "symbol": "LaunchAccessController"
       },
       {
@@ -60,7 +60,7 @@
     ],
     "mutationOwners": [
       {
-        "file": "lib/launch_access/presentation/launch_access_controller.dart",
+        "file": "apps/consumer/lib/launch_access/launch_access_controller.dart",
         "symbol": "LaunchAccessController"
       },
       {
@@ -75,14 +75,14 @@
       "id": "repo.launch-access-screen-tests",
       "kind": "repo",
       "status": "available",
-      "path": "test/launch_access/launch_access_application_screen_test.dart",
+      "path": "apps/consumer/test/launch_access/launch_access_application_screen_test.dart",
       "notes": "Focused widget tests prove the form-shaped loading state and canonical CatchField host-interest control."
     },
     {
       "id": "repo.launch-access-controller-tests",
       "kind": "repo",
       "status": "available",
-      "path": "test/launch_access/launch_access_controller_test.dart",
+      "path": "apps/consumer/test/launch_access/launch_access_controller_test.dart",
       "notes": "Controller tests prove draft editing, current-user submission, and route-lifecycle reset."
     },
     {
@@ -153,7 +153,7 @@
         "LaunchAccessApplicationScreen/Screen states"
       ],
       "tests": [
-        "test/launch_access/launch_access_application_screen_test.dart",
+        "apps/consumer/test/launch_access/launch_access_application_screen_test.dart",
         "apps/consumer/test/ui_captures/capture_runner_test.dart"
       ],
       "nextAction": "Keep the form contract aligned with the live Firestore application schema."
@@ -170,7 +170,7 @@
         "LaunchAccessApplicationScreen/Screen states"
       ],
       "tests": [
-        "test/launch_access/launch_access_application_screen_test.dart",
+        "apps/consumer/test/launch_access/launch_access_application_screen_test.dart",
         "apps/consumer/test/ui_captures/capture_runner_test.dart"
       ],
       "nextAction": "Keep skeleton lanes synchronized with form-section changes."
@@ -249,7 +249,7 @@
         "launch_access_submit_pending"
       ],
       "tests": [
-        "test/launch_access/launch_access_controller_test.dart",
+        "apps/consumer/test/launch_access/launch_access_controller_test.dart",
         "test/launch_access/launch_access_repository_test.dart"
       ],
       "previewIds": [
@@ -288,7 +288,7 @@
         "layer": "section",
         "claudeComponents": [],
         "flutter": {
-          "file": "lib/launch_access/presentation/launch_access_application_screen.dart",
+          "file": "apps/consumer/lib/launch_access/launch_access_application_screen.dart",
           "symbol": "LaunchAccessApplicationForm"
         },
         "currentOwner": "LaunchAccessApplicationForm + LaunchAccessController",

@@ -79,7 +79,7 @@ runner_root="$(cd "$(dirname "${runner}")/.." && pwd)"
 native_suites=(
   apps/consumer:integration_test/app_shell_smoke_test.dart
   apps/consumer:integration_test/app_shell_organizer_flows_test.dart
-  apps/consumer:integration_test/app_shell_event_flows_test.dart
+  apps/consumer:apps/consumer/integration_test/payments/app_shell_event_flows_test.dart
   apps/consumer:integration_test/app_shell_dashboard_flows_test.dart
   apps/consumer:integration_test/app_shell_catches_flows_test.dart
   apps/consumer:integration_test/app_shell_chat_settings_review_flows_test.dart
