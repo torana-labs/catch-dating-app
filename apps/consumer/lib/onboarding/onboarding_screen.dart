@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:catch_consumer_app/onboarding/onboarding_flow_state.dart';
 import 'package:catch_consumer_app/onboarding/pages/onboarding_photos_step.dart';
 import 'package:catch_consumer_app/onboarding/pages/onboarding_profile_prompts_step.dart';
-import 'package:catch_consumer_app/onboarding/pages/onboarding_running_prefs_step.dart';
 import 'package:catch_consumer_app/onboarding/setup/setup_about_step.dart';
 import 'package:catch_consumer_app/onboarding/setup/setup_city_step.dart';
 import 'package:catch_consumer_app/onboarding/setup/setup_likes_step.dart';
@@ -23,12 +22,10 @@ class OnboardingScreen extends ConsumerStatefulWidget {
   const OnboardingScreen({
     super.key,
     this.profileCompletionOnly = false,
-    this.runPreferencesOnly = false,
     this.eventRequirements,
   });
 
   final bool profileCompletionOnly;
-  final bool runPreferencesOnly;
   final List<String>? eventRequirements;
 
   @override
@@ -48,7 +45,6 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             .read(onboardingControllerProvider.notifier)
             .initStep(
               profileCompletionOnly: widget.profileCompletionOnly,
-              runPreferencesOnly: widget.runPreferencesOnly,
               eventRequirements: widget.eventRequirements,
             ),
       );
@@ -59,7 +55,6 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   void didUpdateWidget(covariant OnboardingScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.profileCompletionOnly == widget.profileCompletionOnly &&
-        oldWidget.runPreferencesOnly == widget.runPreferencesOnly &&
         listEquals(oldWidget.eventRequirements, widget.eventRequirements)) {
       return;
     }
@@ -72,7 +67,6 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             .read(onboardingControllerProvider.notifier)
             .initStep(
               profileCompletionOnly: widget.profileCompletionOnly,
-              runPreferencesOnly: widget.runPreferencesOnly,
               eventRequirements: widget.eventRequirements,
             ),
       );
@@ -86,7 +80,6 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       l10n: context.l10n,
       data: data,
       profileCompletionOnly: widget.profileCompletionOnly,
-      runPreferencesOnly: widget.runPreferencesOnly,
       eventRequirements: widget.eventRequirements,
     );
     final onBack = flowState.operationPending || flowState.previousStep == null
@@ -107,7 +100,6 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         step: flowState.step,
         frame: frame,
         profileCompletionOnly: widget.profileCompletionOnly,
-        runPreferencesOnly: widget.runPreferencesOnly,
         eventRequirements: widget.eventRequirements,
       ),
     );
@@ -174,7 +166,6 @@ class OnboardingStepBody extends StatelessWidget {
     required this.step,
     required this.frame,
     required this.profileCompletionOnly,
-    required this.runPreferencesOnly,
     this.eventRequirements,
   });
 
@@ -183,7 +174,6 @@ class OnboardingStepBody extends StatelessWidget {
   /// The setup steps' top bar and back; null on welcome.
   final SetupStepFrame? frame;
   final bool profileCompletionOnly;
-  final bool runPreferencesOnly;
   final List<String>? eventRequirements;
 
   @override
@@ -211,10 +201,6 @@ class OnboardingStepBody extends StatelessWidget {
       ),
       OnboardingStep.prompts => OnboardingProfilePromptsBody(
         profileCompletionOnly: profileCompletionOnly,
-      ),
-      OnboardingStep.runningPrefs => OnboardingRunningPrefsBody(
-        profileCompletionOnly: profileCompletionOnly,
-        runPreferencesOnly: runPreferencesOnly,
       ),
     };
   }

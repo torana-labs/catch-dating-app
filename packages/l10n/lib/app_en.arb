@@ -5466,51 +5466,6 @@
     "x-owner": "product",
     "x-surface": "onboarding.presentation.pages.profile_prompts_page"
   },
-  "onboardingRunningPrefsPageTextTypicalPacePerKm": "TYPICAL PACE · PER KM",
-  "@onboardingRunningPrefsPageTextTypicalPacePerKm": {
-    "description": "Product copy used by apps/consumer/lib/onboarding/pages/running_prefs_page.dart (Text).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "onboarding.presentation.pages.running_prefs_page"
-  },
-  "onboardingRunningPrefsPageBodyPaceRange": "{minPace} - {maxPace}",
-  "@onboardingRunningPrefsPageBodyPaceRange": {
-    "description": "Selected running pace range shown by the onboarding pace field.",
-    "placeholders": {
-      "minPace": {
-        "type": "String",
-        "example": "5:00/km"
-      },
-      "maxPace": {
-        "type": "String",
-        "example": "7:00/km"
-      }
-    },
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "onboarding.presentation.pages.running_prefs_page"
-  },
-  "onboardingRunningPrefsPageText400Fast": "4:00 FAST",
-  "@onboardingRunningPrefsPageText400Fast": {
-    "description": "Product copy used by apps/consumer/lib/onboarding/pages/running_prefs_page.dart (Text).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "onboarding.presentation.pages.running_prefs_page"
-  },
-  "onboardingRunningPrefsPageText900Easy": "9:00 EASY",
-  "@onboardingRunningPrefsPageText900Easy": {
-    "description": "Product copy used by apps/consumer/lib/onboarding/pages/running_prefs_page.dart (Text).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "onboarding.presentation.pages.running_prefs_page"
-  },
-  "onboardingRunningPrefsPageLabelFavouriteDistances": "FAVOURITE DISTANCES",
-  "@onboardingRunningPrefsPageLabelFavouriteDistances": {
-    "description": "Product copy used by apps/consumer/lib/onboarding/pages/running_prefs_page.dart (label).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "onboarding.presentation.pages.running_prefs_page"
-  },
   "paymentsPaymentConfirmationScreenTitlePaymentNotCompleted": "Payment not completed",
   "@paymentsPaymentConfirmationScreenTitlePaymentNotCompleted": {
     "description": "Product copy used by apps/consumer/lib/payments/payment_confirmation_screen.dart (title).",
@@ -10297,48 +10252,6 @@
   },
   "onboardingOnboardingStepSubtitleAnswer3PromptsTo": "Answer 3 prompts to complete your profile.",
   "@onboardingOnboardingStepSubtitleAnswer3PromptsTo": {
-    "description": "Product copy used by lib/pages/onboarding/onboarding_step.dart (subtitle).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "onboarding.presentation.onboarding_step"
-  },
-  "onboardingOnboardingStepTitleFinishYourCatchesProfile": "Finish your profile",
-  "@onboardingOnboardingStepTitleFinishYourCatchesProfile": {
-    "description": "Product copy used by lib/pages/onboarding/onboarding_step.dart (title).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "onboarding.presentation.onboarding_step"
-  },
-  "onboardingOnboardingStepSubtitleTheseAreOptionalBut": "These are optional, but they help us suggest people you’d get on with.",
-  "@onboardingOnboardingStepSubtitleTheseAreOptionalBut": {
-    "description": "Product copy used by lib/pages/onboarding/onboarding_step.dart (subtitle).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "onboarding.presentation.onboarding_step"
-  },
-  "onboardingOnboardingStepTitleSetYourRunPreferences": "Set your run preferences",
-  "@onboardingOnboardingStepTitleSetYourRunPreferences": {
-    "description": "Product copy used by lib/pages/onboarding/onboarding_step.dart (title).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "onboarding.presentation.onboarding_step"
-  },
-  "onboardingOnboardingStepSubtitleWeOnlyAskFor": "We only ask for these before run events so hosts can plan pace groups and distances.",
-  "@onboardingOnboardingStepSubtitleWeOnlyAskFor": {
-    "description": "Product copy used by lib/pages/onboarding/onboarding_step.dart (subtitle).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "onboarding.presentation.onboarding_step"
-  },
-  "onboardingOnboardingStepTitleYourRunningStyle": "Your running style",
-  "@onboardingOnboardingStepTitleYourRunningStyle": {
-    "description": "Product copy used by lib/pages/onboarding/onboarding_step.dart (title).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "onboarding.presentation.onboarding_step"
-  },
-  "onboardingOnboardingStepSubtitleHelpUsFindCompatible": "Help us find compatible running partners.",
-  "@onboardingOnboardingStepSubtitleHelpUsFindCompatible": {
     "description": "Product copy used by lib/pages/onboarding/onboarding_step.dart (subtitle).",
     "x-audience": "consumer",
     "x-owner": "product",
@@ -15347,18 +15260,6 @@
   "@launchAccessValidationTellUsMore": {"description": "Launch-access motivation validation message.", "x-audience": "consumer", "x-owner": "product", "x-surface": "launch_access.presentation.launch_access_application_screen"},
   "matchesCelebrationLikedBack": "{name} picked you too.",
   "@matchesCelebrationLikedBack": {"description": "Match celebration detail after a mutual like.", "placeholders": {"name": {"type": "String"}}, "x-audience": "consumer", "x-owner": "product", "x-surface": "matches.shared.match_celebration_dialog"},
-  "onboardingRunningPrefsContinueBooking": "Continue booking",
-  "@onboardingRunningPrefsContinueBooking": {"description": "Action after editing run preferences during booking.", "x-audience": "consumer", "x-owner": "product", "x-surface": "onboarding.presentation.pages.running_prefs_page_state"},
-  "onboardingRunningPrefsSave": "Save run preferences",
-  "@onboardingRunningPrefsSave": {"description": "Action for saving run preferences.", "x-audience": "consumer", "x-owner": "product", "x-surface": "onboarding.presentation.pages.running_prefs_page_state"},
-  "onboardingRunningPrefsBookingReasonLabel": "Why do you run?",
-  "@onboardingRunningPrefsBookingReasonLabel": {"description": "Run-reason field label during booking.", "x-audience": "consumer", "x-owner": "product", "x-surface": "onboarding.presentation.pages.running_prefs_page_state"},
-  "onboardingRunningPrefsReasonLabel": "WHY DO YOU RUN?",
-  "@onboardingRunningPrefsReasonLabel": {"description": "Run-reason field label during onboarding.", "x-audience": "consumer", "x-owner": "product", "x-surface": "onboarding.presentation.pages.running_prefs_page_state"},
-  "onboardingRunningPrefsRunTimesLabel": "FAVOURITE RUN TIMES",
-  "@onboardingRunningPrefsRunTimesLabel": {"description": "Run-time preference label during booking.", "x-audience": "consumer", "x-owner": "product", "x-surface": "onboarding.presentation.pages.running_prefs_page_state"},
-  "onboardingRunningPrefsEventTimesLabel": "FAVOURITE EVENT TIMES",
-  "@onboardingRunningPrefsEventTimesLabel": {"description": "Event-time preference label during onboarding.", "x-audience": "consumer", "x-owner": "product", "x-surface": "onboarding.presentation.pages.running_prefs_page_state"},
   "paymentsHistorySupportMessage": "Contact Outmore support and include the payment and order IDs shown on this receipt.",
   "@paymentsHistorySupportMessage": {"description": "Actionable guidance when a payment-history booking needs support.", "x-audience": "consumer", "x-owner": "product", "x-surface": "payments.presentation.payment_history_screen"},
   "paymentsHistoryTitle": "Payments and refunds",

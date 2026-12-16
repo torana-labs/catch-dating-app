@@ -7,10 +7,10 @@ import 'package:catch_l10n/l10n.dart';
 /// formats they'd go to) and [city]. The profile document is written once, at
 /// the end of [city].
 ///
-/// [photos], [prompts] and [runningPrefs] are not part of setup. They are
-/// completion gates other surfaces open through an onboarding intent: the
-/// social profile an after-event pick needs, and the run preferences some run
-/// events ask for before booking.
+/// [photos] and [prompts] are not part of setup. They are the completion gate
+/// other surfaces open through an onboarding intent: the social profile an
+/// after-event pick needs. Run events ask their running questions in the book
+/// sheet instead.
 enum OnboardingStep {
   welcome,
   you,
@@ -18,8 +18,7 @@ enum OnboardingStep {
   likes,
   city,
   photos,
-  prompts,
-  runningPrefs;
+  prompts;
 
   static OnboardingStep? fromIndex(int index) {
     if (index < 0 || index >= OnboardingStep.values.length) return null;
@@ -50,7 +49,6 @@ extension OnboardingStepX on OnboardingStep {
   ({String title, String? subtitle}) headerCopy({
     required AppLocalizations l10n,
     required bool profileCompletionOnly,
-    required bool runPreferencesOnly,
   }) {
     return switch (this) {
       OnboardingStep.welcome => (
@@ -96,24 +94,6 @@ extension OnboardingStepX on OnboardingStep {
             : (
                 title: l10n.onboardingOnboardingStepTitleShowYourPersonality,
                 subtitle: l10n.onboardingOnboardingStepSubtitleAnswer3PromptsTo,
-              ),
-      OnboardingStep.runningPrefs =>
-        profileCompletionOnly
-            ? (
-                title:
-                    l10n.onboardingOnboardingStepTitleFinishYourCatchesProfile,
-                subtitle:
-                    l10n.onboardingOnboardingStepSubtitleTheseAreOptionalBut,
-              )
-            : runPreferencesOnly
-            ? (
-                title: l10n.onboardingOnboardingStepTitleSetYourRunPreferences,
-                subtitle: l10n.onboardingOnboardingStepSubtitleWeOnlyAskFor,
-              )
-            : (
-                title: l10n.onboardingOnboardingStepTitleYourRunningStyle,
-                subtitle:
-                    l10n.onboardingOnboardingStepSubtitleHelpUsFindCompatible,
               ),
     };
   }

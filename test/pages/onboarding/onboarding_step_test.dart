@@ -22,7 +22,7 @@ void main() {
     test('shows progress for every step after welcome', () {
       expect(OnboardingStep.welcome.showsProgress, isFalse);
       expect(OnboardingStep.you.showsProgress, isTrue);
-      expect(OnboardingStep.runningPrefs.showsProgress, isTrue);
+      expect(OnboardingStep.prompts.showsProgress, isTrue);
     });
 
     test('locks back navigation to the first setup step', () {
@@ -48,11 +48,9 @@ void main() {
     ({String title, String? subtitle}) copy(
       OnboardingStep step, {
       bool profileCompletionOnly = false,
-      bool runPreferencesOnly = false,
     }) => step.headerCopy(
       l10n: l10n,
       profileCompletionOnly: profileCompletionOnly,
-      runPreferencesOnly: runPreferencesOnly,
     );
 
     test('asks one question per setup step', () {
@@ -77,18 +75,6 @@ void main() {
       expect(
         copy(OnboardingStep.prompts, profileCompletionOnly: true).title,
         'Add prompts so people know you',
-      );
-    });
-
-    test('running prefs distinguishes completion vs run-only entry', () {
-      expect(copy(OnboardingStep.runningPrefs).title, 'Your running style');
-      expect(
-        copy(OnboardingStep.runningPrefs, profileCompletionOnly: true).title,
-        'Finish your profile',
-      );
-      expect(
-        copy(OnboardingStep.runningPrefs, runPreferencesOnly: true).title,
-        'Set your run preferences',
       );
     });
   });

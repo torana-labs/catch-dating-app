@@ -121,18 +121,6 @@
       {
         "file": "apps/consumer/lib/onboarding/pages/onboarding_profile_prompts_step.dart",
         "symbol": "OnboardingProfilePromptsStep"
-      },
-      {
-        "file": "apps/consumer/lib/onboarding/pages/onboarding_running_prefs_step.dart",
-        "symbol": "OnboardingRunningPrefsBody"
-      },
-      {
-        "file": "apps/consumer/lib/onboarding/pages/onboarding_running_prefs_step_state.dart",
-        "symbol": "OnboardingRunningPrefsState"
-      },
-      {
-        "file": "apps/consumer/lib/onboarding/pages/onboarding_running_prefs_step.dart",
-        "symbol": "OnboardingRunningPrefsStep"
       }
     ],
     "mutationOwners": [
@@ -149,7 +137,7 @@
         "symbol": "UserProfileRepository"
       }
     ],
-    "notes": "OnboardingScreen owns initStep scheduling and visible step composition. OnboardingFlowState owns flow entry mode, current step, previous-step/back boundary, welcome-vs-progress shell, and OnboardingTopBarState header/progress copy. OnboardingController owns draft hydration, profile completion/run-preferences entry decisions, saveProfileMutation, completeMutation, and draft persistence. Setup steps share SetupStepScreen; the completion gates wrap provider-free step state/section adapters for photos, prompts, and running preferences."
+    "notes": "OnboardingScreen owns initStep scheduling and visible step composition. OnboardingFlowState owns flow entry mode, current step, previous-step/back boundary, welcome-vs-progress shell, and OnboardingTopBarState header/progress copy. OnboardingController owns draft hydration, profile-completion entry decisions, saveProfileMutation, completeMutation, and draft persistence. Setup steps share SetupStepScreen; the completion gates wrap provider-free step state/section adapters for photos and prompts. Run events ask their running questions in the book sheet, and the profile edit tab edits run preferences."
   },
   "designRefs": [
     {
@@ -164,13 +152,13 @@
       "kind": "repo",
       "status": "available",
       "path": "test/pages/onboarding/onboarding_controller_test.dart",
-      "notes": "Controller tests cover entry-step selection, draft resume, profile completion mode, run-preferences mode, saveProfile, and completion mutations."
+      "notes": "Controller tests cover entry-step selection, draft resume, profile completion mode, saveProfile, and completion mutations."
     },
     {
       "id": "onboarding-handoff",
       "kind": "external",
       "status": "available",
-      "notes": "Onboarding welcome plus primary photos count-met, prompts partial, and running-preferences references are exported, masked, and manifest-registered from OnboardingV2.dc.html. Interaction-specific keyboard, picker, upload, validation, mutation, accessibility, and theme references remain future variants.",
+      "notes": "Onboarding welcome plus primary photos count-met and prompts partial references are exported, masked, and manifest-registered from OnboardingV2.dc.html. Interaction-specific keyboard, picker, upload, validation, mutation, accessibility, and theme references remain future variants.",
       "path": "/Users/suvratgarg/Downloads/Catch Design System (2)/templates/catch-onboarding/OnboardingV2.dc.html"
     },
     {
@@ -185,14 +173,14 @@
       "kind": "generated",
       "status": "available",
       "path": "design/reference_screens/screen.onboarding.flow/",
-      "notes": "390x812 Onboarding Flow PNG references for welcome_entry, photos_count_met, prompts_partial, and running_prefs_step exported from the Claude template."
+      "notes": "390x812 Onboarding Flow PNG references for welcome_entry, photos_count_met and prompts_partial exported from the Claude template."
     },
     {
       "id": "repo.onboarding-reference-exporter",
       "kind": "repo",
       "status": "available",
       "path": "tool/design/export_onboarding_references.mjs",
-      "notes": "Headless Chrome/CDP exporter that sets OnboardingV2 localStorage step state and clips the 390x812 phone viewport for steps 7-9."
+      "notes": "Headless Chrome/CDP exporter that sets OnboardingV2 localStorage step state and clips the 390x812 phone viewport for steps 7-8."
     },
     {
       "id": "generated.onboarding-flow-reference-manifest",
@@ -319,11 +307,6 @@
       "notes": "Profile-completion route capture with long prompt answers seeded."
     },
     {
-      "id": "onboarding_running_prefs",
-      "status": "captured",
-      "notes": "Run-preferences-only route capture."
-    },
-    {
       "id": "onboarding_save_profile_pending",
       "status": "captured",
       "notes": "City step capture with saveProfileMutation pending."
@@ -334,14 +317,14 @@
       "notes": "City step capture with saveProfileMutation error banner visible."
     },
     {
-      "id": "onboarding_complete_run_prefs_pending",
+      "id": "onboarding_prompts_complete_pending",
       "status": "captured",
-      "notes": "Run-preferences route capture with completeMutation pending."
+      "notes": "Prompts completion route capture with completeMutation pending."
     },
     {
-      "id": "onboarding_complete_run_prefs_error",
+      "id": "onboarding_prompts_complete_error",
       "status": "captured",
-      "notes": "Run-preferences route capture with completeMutation error banner visible."
+      "notes": "Prompts completion route capture with completeMutation error banner visible."
     },
     {
       "id": "onboarding_saved_draft",
@@ -367,11 +350,6 @@
       "id": "onboarding_prompts_text_scale_2",
       "status": "captured",
       "notes": "Prompts route capture at text scale 2.0."
-    },
-    {
-      "id": "onboarding_running_prefs_text_scale_2",
-      "status": "captured",
-      "notes": "Running preferences route capture at text scale 2.0."
     },
     {
       "id": "onboarding_setup_about_reduced_motion",
@@ -520,24 +498,6 @@
       "nextAction": "Provider-free step adapter coverage validates prompt progress, available prompt filtering, submit gating, error display, and continue callback. Deterministic route captures cover empty, partial, complete, and long-answer prompt states; the partial-prompts Claude reference is exported and masked. Add prompt-picker, keyboard, complete, and long-answer references when canonical interaction sources exist."
     },
     {
-      "id": "running_prefs_step",
-      "kind": "populated",
-      "status": "captured",
-      "source": "OnboardingRunningPrefsBody owns the route/provider edge while OnboardingRunningPrefsState and OnboardingRunningPrefsStep own pace labels, run-preference chip selections, mode-specific footer/reason/time labels, mutation error display, and typed complete-run-preferences submit intent.",
-      "previewIds": [
-        "OnboardingScreen/Route states",
-        "OnboardingRunningPrefsBody/Run preferences form"
-      ],
-      "captureIds": [
-        "onboarding_running_prefs"
-      ],
-      "tests": [
-        "test/pages/onboarding/onboarding_controller_test.dart",
-        "apps/consumer/test/onboarding/onboarding_widgets_test.dart"
-      ],
-      "nextAction": "Provider-free step adapter coverage validates pace label display, mode-specific copy, pending/error display, typed submit payload, and continue callback. Deterministic route captures cover run-preferences-only entry, completion pending/error, and text scale 2.0; the main Claude running-preferences reference is exported and masked. Add profile-completion, mutation, and accessibility references only if strict comparison needs them."
-    },
-    {
       "id": "required_field_errors",
       "kind": "error",
       "status": "captured",
@@ -596,23 +556,22 @@
       "source": "OnboardingController.completeMutation owns final completion and controller invalidation once onboarding is done.",
       "previewIds": [
         "OnboardingScreen/Route states",
-        "OnboardingProfilePromptsBody/Prompt form",
-        "OnboardingRunningPrefsBody/Run preferences form"
+        "OnboardingProfilePromptsBody/Prompt form"
       ],
       "captureIds": [
-        "onboarding_complete_run_prefs_pending",
-        "onboarding_complete_run_prefs_error"
+        "onboarding_prompts_complete_pending",
+        "onboarding_prompts_complete_error"
       ],
       "tests": [
         "test/pages/onboarding/onboarding_controller_test.dart"
       ],
-      "nextAction": "Run-preferences completion pending and visible failure captures are registered; add success-exit route assertions only if redirect behavior changes."
+      "nextAction": "Prompts completion pending and visible failure captures are registered; add success-exit route assertions only if redirect behavior changes."
     },
     {
       "id": "text_scale_2",
       "kind": "accessibility",
       "status": "captured",
-      "source": "Step-specific text-scale 2.0 captures cover setup you, setup likes, photos, prompts, and running preferences layouts.",
+      "source": "Step-specific text-scale 2.0 captures cover setup you, setup likes, photos and prompts layouts.",
       "previewIds": [
         "OnboardingScreen/Route states"
       ],
@@ -620,8 +579,7 @@
         "onboarding_setup_you_text_scale_2",
         "onboarding_setup_likes_text_scale_2",
         "onboarding_photos_text_scale_2",
-        "onboarding_prompts_text_scale_2",
-        "onboarding_running_prefs_text_scale_2"
+        "onboarding_prompts_text_scale_2"
       ],
       "nextAction": "Add more text-scale variants only where future layouts diverge from the captured step families."
     },
@@ -663,11 +621,10 @@
         "states": [
           "welcome_entry",
           "saved_draft",
-          "running_prefs_step",
           "save_profile_mutation",
           "complete_mutation"
         ],
-        "migration": "Route-shell entry-mode derivation, progress/back bounds, current-step identity, and header display data now live in OnboardingFlowState. Step pages now adapt setup, photo, prompt, and running-preference display state into provider-free step states while keeping provider watches and controller side effects at the route edge."
+        "migration": "Route-shell entry-mode derivation, progress/back bounds, current-step identity, and header display data now live in OnboardingFlowState. Step pages now adapt setup, photo and prompt display state into provider-free step states while keeping provider watches and controller side effects at the route edge."
       },
       {
         "id": "section.onboarding.step_header",
@@ -690,7 +647,7 @@
           "setup_you_step",
           "setup_about_step",
           "photos_photo_gate",
-          "running_prefs_step",
+          "prompts_step",
           "text_scale_2"
         ],
         "migration": "OnboardingTopBar now receives OnboardingTopBarState so copy, progress, and back availability are adapter-owned while CatchStepFlowHeader remains the visual primitive."
@@ -802,32 +759,6 @@
           "save_profile_mutation"
         ],
         "migration": "OnboardingProfilePromptsState owns prompt selection normalization, available prompt filtering, answer projection, footer progress, completion gating, pending/error display, and typed submit intent while OnboardingProfilePromptsBody retains provider reads, controller listeners, and completion mutation execution."
-      },
-      {
-        "id": "section.onboarding.running_prefs_step",
-        "name": "Onboarding running preferences step",
-        "status": "implemented_local",
-        "layer": "section",
-        "claudeComponents": [
-          "OnboardingRunningPrefsStep"
-        ],
-        "flutter": {
-          "file": "apps/consumer/lib/onboarding/pages/onboarding_running_prefs_step.dart",
-          "symbol": "OnboardingRunningPrefsStep"
-        },
-        "currentOwner": "OnboardingRunningPrefsBody adapter over OnboardingRunningPrefsState + OnboardingRunningPrefsStep",
-        "targetOwner": "provider-free running preferences step section",
-        "dependencies": [
-          "catch.chip",
-          "catch.field",
-          "catch.button"
-        ],
-        "states": [
-          "running_prefs_step",
-          "complete_mutation",
-          "text_scale_2"
-        ],
-        "migration": "OnboardingRunningPrefsState owns pace label display, selected run-preference chips, run-preferences-only copy variants, completion pending/error display, and typed complete-run-preferences submit intent while OnboardingRunningPrefsBody retains profile seeding, provider watches, controller mutation execution, and route side effects."
       }
     ]
   },
@@ -850,7 +781,7 @@
     {
       "id": "DS-ONBOARDING-004",
       "status": "blocked",
-      "nextAction": "Blocked/reference-only until a canonical interaction source exists: primary onboarding step references are exported and manifest-registered for welcome, photos count-met, prompts partial, and running preferences. Remaining references and masks are interaction-specific keyboard, date picker, photo picker/upload, prompt picker/copy variants, mutation feedback, accessibility, and theme variants."
+      "nextAction": "Blocked/reference-only until a canonical interaction source exists: primary onboarding step references are exported and manifest-registered for welcome, photos count-met and prompts partial. Remaining references and masks are interaction-specific keyboard, date picker, photo picker/upload, prompt picker/copy variants, mutation feedback, accessibility, and theme variants."
     },
     {
       "id": "DS-ONBOARDING-005",

@@ -5,16 +5,13 @@ import 'package:catch_l10n/l10n.dart';
 enum OnboardingEntryMode {
   standard,
   profileCompletion,
-  eventBooking,
-  runPreferences;
+  eventBooking;
 
   static OnboardingEntryMode fromFlags({
     required bool profileCompletionOnly,
-    required bool runPreferencesOnly,
     List<String>? eventRequirements,
   }) {
     if (eventRequirements != null) return OnboardingEntryMode.eventBooking;
-    if (runPreferencesOnly) return OnboardingEntryMode.runPreferences;
     if (profileCompletionOnly) return OnboardingEntryMode.profileCompletion;
     return OnboardingEntryMode.standard;
   }
@@ -43,12 +40,10 @@ class OnboardingFlowState {
     required AppLocalizations l10n,
     required OnboardingData data,
     required bool profileCompletionOnly,
-    required bool runPreferencesOnly,
     List<String>? eventRequirements,
   }) {
     final entryMode = OnboardingEntryMode.fromFlags(
       profileCompletionOnly: profileCompletionOnly,
-      runPreferencesOnly: runPreferencesOnly,
       eventRequirements: eventRequirements,
     );
     final minimumStep = entryMode.minimumBackStepFor(data.step);
@@ -81,12 +76,7 @@ extension OnboardingEntryModeX on OnboardingEntryMode {
       this == OnboardingEntryMode.profileCompletion ||
       this == OnboardingEntryMode.eventBooking;
 
-  bool get runPreferencesOnly => this == OnboardingEntryMode.runPreferences;
-
   OnboardingStep minimumBackStepFor(OnboardingStep step) {
-    if (this == OnboardingEntryMode.runPreferences) {
-      return OnboardingStep.runningPrefs;
-    }
     if (this == OnboardingEntryMode.profileCompletion &&
         step.index >= OnboardingStep.photos.index) {
       return OnboardingStep.photos;
@@ -120,10 +110,8 @@ class OnboardingTopBarState {
     List<String>? eventRequirements,
   }) {
     final profileCompletionOnly = entryMode.profileCompletionOnly;
-    final runPreferencesOnly = entryMode.runPreferencesOnly;
     // Setup counts its four steps. A booking counts the questions its event
-    // needs; the social profile counts birthday, about, photos and prompts;
-    // run preferences is one step.
+    // needs; the social profile counts birthday, about, photos and prompts.
     final progressIndex = eventRequirements != null
         ? (eventRequirements.contains('ageRestricted') &&
                   step == OnboardingStep.about
@@ -136,20 +124,15 @@ class OnboardingTopBarState {
             OnboardingStep.prompts => 3,
             _ => 0,
           }
-        : runPreferencesOnly
-        ? 0
         : (step.setupPosition ?? 1) - 1;
     final progressTotal = eventRequirements != null
         ? (eventRequirements.length > 1 ? 2 : 1)
-        : runPreferencesOnly
-        ? 1
         : profileCompletionOnly
         ? 4
         : OnboardingStep.setupSteps.length;
     final copy = step.headerCopy(
       l10n: l10n,
       profileCompletionOnly: profileCompletionOnly,
-      runPreferencesOnly: runPreferencesOnly,
     );
 
     return OnboardingTopBarState(

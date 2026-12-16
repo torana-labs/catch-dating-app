@@ -18,8 +18,9 @@ int migrateOnboardingDraftStep(int storedStep, int draftVersion) {
   }
   // Versions 1 and 2: welcome(0), nameDob(1), genderInterest(2),
   // instagram(3), photos(4), prompts(5), runningPrefs(6). Version 3 is
-  // setup's four steps: Instagram moved onto About.
-  const fromVersion2 = [0, 1, 2, 2, 5, 6, 7];
+  // setup's four steps: Instagram moved onto About. The run preferences step
+  // is gone, so a draft left there starts setup again.
+  const fromVersion2 = [0, 1, 2, 2, 5, 6];
   if (step < 0) return 0;
   if (step >= fromVersion2.length) return OnboardingStep.you.index;
   return fromVersion2[step];
