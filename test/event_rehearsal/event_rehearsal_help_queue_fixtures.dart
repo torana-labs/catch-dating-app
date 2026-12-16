@@ -3,9 +3,8 @@ import 'dart:convert';
 import 'package:catch_dating_app/contexts/live/domain/event_assistance_case_change.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_rehearsal.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_rehearsal_assistance_command.dart';
+import 'package:catch_test_support/event_rehearsal/event_rehearsal_assistance_fixtures.dart';
 import 'package:catch_test_support/repo_file.dart';
-
-import 'event_rehearsal_assistance_fixtures.dart';
 
 Map<String, Object?> practiceHelpQueueFixture(String key) =>
     Map<String, Object?>.from(

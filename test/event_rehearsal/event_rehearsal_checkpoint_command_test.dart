@@ -2,11 +2,11 @@ import 'package:catch_dating_app/contexts/live/domain/event_assistance_checkpoin
 import 'package:catch_dating_app/contexts/live/domain/event_rehearsal.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_rehearsal_movement_command.dart';
 import 'package:catch_test_support/contract_schemas.dart';
+import 'package:catch_test_support/event_rehearsal/event_rehearsal_movement_fixtures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:json_schema/json_schema.dart';
 
 import 'event_rehearsal_checkpoint_management_fixtures.dart';
-import 'event_rehearsal_movement_fixtures.dart';
 
 void main() {
   final cases = [

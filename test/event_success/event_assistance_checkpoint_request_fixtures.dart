@@ -1,8 +1,8 @@
 import 'package:catch_dating_app/contexts/live/domain/event_assistance_checkpoint_request.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_assistance_group_progress.dart';
+import 'package:catch_test_support/event_success/event_assistance_departure_fixtures.dart';
 
 import 'event_assistance_checkpoint_fixtures.dart';
-import 'event_assistance_departure_fixtures.dart';
 
 Map<String, Object?> requestReadyWire({bool resolved = true}) {
   final wire = checkpointClosedWire();

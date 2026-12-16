@@ -14,14 +14,13 @@ import 'package:catch_dating_app/hosts/events/rehearsal_practice_tools_screen.da
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/catch_test_fonts.dart';
+import 'package:catch_test_support/event_rehearsal/event_rehearsal_accountability_fixtures.dart';
 import 'package:catch_test_support/repo_file.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import 'event_rehearsal_accountability_fixtures.dart';
 
 void main() {
   setUpAll(loadCatchTestFonts);

@@ -5,7 +5,7 @@ import 'package:catch_dating_app/contexts/live/domain/event_rehearsal_assistance
 import 'package:catch_dating_app/contexts/live/domain/event_rehearsal_delivery_reviews.dart';
 import 'package:catch_platform/cryptography/sha256_digest.dart';
 
-import 'event_rehearsal_assistance_fixtures.dart';
+import 'package:catch_test_support/event_rehearsal/event_rehearsal_assistance_fixtures.dart';
 
 Map<String, Object?> practiceDeliveryRow({
   bool manual = false,
