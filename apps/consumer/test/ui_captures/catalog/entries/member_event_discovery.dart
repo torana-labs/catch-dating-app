@@ -16,6 +16,8 @@ import 'package:catch_test_support/ui_captures/shared/member_discovery_fixtures.
 import 'package:catch_test_support/ui_captures/support/capture_device.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart' show AsyncData;
 
+import '../shared/member_discovery_items.dart';
+
 final memberEventDiscoveryCapture = ScreenCaptureEntry(
   id: 'member_event_discovery',
   routeIds: const <String>['exploreScreen'],

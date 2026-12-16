@@ -214,6 +214,7 @@ import 'entries/member_event_discovery.dart';
 import 'entries/you_forms.dart';
 import 'shared/event_success_companion_capture.dart';
 import 'shared/match_chat_fixtures.dart';
+import 'shared/member_discovery_items.dart';
 
 export 'package:catch_test_support/ui_captures/screen_capture_entry.dart';
 

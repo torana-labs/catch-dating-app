@@ -2,7 +2,6 @@
 // that import this file depend on it.
 
 import 'dart:async';
-import 'package:catch_dating_app/explore/presentation/explore_feed_view_model.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_kernel/city_data.dart';
 import 'package:catch_kernel/location_coordinate.dart';
@@ -134,21 +133,6 @@ final memberDiscoveryEvents = [
     priceInPaise: 80000,
     description: 'A hosted mixer with prompts, table moves, and easy exits.',
   ),
-];
-final memberDiscoveryItems = [
-  for (final event in memberDiscoveryEvents)
-    ExploreEventItem(
-      event: event,
-      organizer: memberDiscoveryOrganizers.firstWhere(
-        (organizer) => organizer.id == event.organizerId,
-      ),
-      distanceFromUserKm: switch (event.id) {
-        'event-discovery-long-table' => 2.4,
-        'event-discovery-pickle-open' => 4.8,
-        'event-discovery-weekend-walk' => 1.3,
-        _ => 0.8,
-      },
-    ),
 ];
 
 class CaptureDeviceLocation extends DeviceLocation {
