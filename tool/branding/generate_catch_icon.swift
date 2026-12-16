@@ -25,6 +25,8 @@ private let foregroundURL = root.appendingPathComponent("assets/branding/catch_i
 private let foregroundDevURL = root.appendingPathComponent("assets/branding/catch_icon_foreground_dev.png")
 private let hostForegroundURL = root.appendingPathComponent("assets/branding/catch_hosts_icon_foreground.png")
 private let hostForegroundDevURL = root.appendingPathComponent("assets/branding/catch_hosts_icon_foreground_dev.png")
+private let wordmarkMarkLightURL = root.appendingPathComponent("assets/branding/catch_wordmark_mark_light.png")
+private let wordmarkMarkDarkURL = root.appendingPathComponent("assets/branding/catch_wordmark_mark_dark.png")
 private let maskableIconURL = root.appendingPathComponent("assets/branding/catch_icon_maskable.png")
 private let hostMaskableIconURL = root.appendingPathComponent("assets/branding/catch_hosts_icon_maskable.png")
 /// The wordmark's outlines, drawn once from Archivo by build_wordmark.py.
@@ -100,6 +102,10 @@ writePNG(renderForeground(ink: ink, productLine: deepCoral), to: hostForegroundD
 writePNG(renderHostLockup(width: iconSize, height: iconSize, fill: maxMarkWidthRatio, ink: ink, productLine: deepCoral), to: hostSplashMarkLightURL)
 writePNG(renderHostLockup(width: iconSize, height: iconSize, fill: maxMarkWidthRatio, ink: nightInk, productLine: coral), to: hostSplashMarkDarkURL)
 writePNG(renderHostLockup(width: Int(hostLogoSize.width), height: Int(hostLogoSize.height), fill: 0.92, ink: nightInk, productLine: coral), to: hostLogoURL)
+// The wordmark alone, for link-preview cards and other artwork that places
+// the brand on its own ground.
+writePNG(renderHostLockup(width: iconSize, height: iconSize, fill: maxMarkWidthRatio, ink: ink, productLine: nil), to: wordmarkMarkLightURL)
+writePNG(renderHostLockup(width: iconSize, height: iconSize, fill: maxMarkWidthRatio, ink: nightInk, productLine: nil), to: wordmarkMarkDarkURL)
 
 // The Consumer launch and splash marks still type `Outmore_`: the Welcome reel
 // rolls on from them, and it moves to the new wordmark in its own change.
@@ -218,18 +224,20 @@ private func renderForeground(ink: NSColor, productLine: NSColor?) -> NSBitmapIm
 
 /// The Host lockup on one line, the wordmark then the product line, filling
 /// `fill` of the canvas's width and centred on its ink, on a clear canvas.
-private func renderHostLockup(width: Int, height: Int, fill: CGFloat, ink: NSColor, productLine: NSColor) -> NSBitmapImageRep {
+private func renderHostLockup(width: Int, height: Int, fill: CGFloat, ink: NSColor, productLine: NSColor?) -> NSBitmapImageRep {
   let (bitmap, cg) = makeCanvas(width: width, height: height)
   defer { NSGraphicsContext.restoreGraphicsState() }
   let mark = wordmark.wordmark
   let product = wordmark.productLine
-  let lineWidth = mark.width + wordmark.wordGap + product.width
+  let lineWidth = mark.width + (productLine == nil ? 0 : wordmark.wordGap + product.width)
   let scale = CGFloat(width) * fill / lineWidth
   let left = (CGFloat(width) - lineWidth * scale) / 2
-  let inkTop = min(mark.top, product.top)
+  let inkTop = productLine == nil ? mark.top : min(mark.top, product.top)
   let baseline = CGFloat(height) / 2 - inkTop * scale / 2
   fillOutline(cg, mark, x: left, baseline: baseline, scale: scale, color: ink)
-  fillOutline(cg, product, x: left + (mark.width + wordmark.wordGap) * scale, baseline: baseline, scale: scale, color: productLine)
+  if let productLine {
+    fillOutline(cg, product, x: left + (mark.width + wordmark.wordGap) * scale, baseline: baseline, scale: scale, color: productLine)
+  }
   return bitmap
 }
 

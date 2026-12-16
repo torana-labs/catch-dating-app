@@ -48,6 +48,8 @@ outlines:
 - web manifest maskable icons on the same safe-zone stack
 - the Host splash marks and logo: the wordmark and `host` on one line, in
   ink and deep coral on light grounds and night ink and coral on dark
+- the wordmark alone in ink and night ink, which
+  `website/scripts/renderPreviewCards.mjs` sets on the link-preview cards
 
 The Consumer splash and launch marks still set the typed `Outmore_` line of
 the Welcome reel (Archivo `wght: 760`, `wdth: 78`, 46pt, -0.03em tracking,
@@ -72,6 +74,8 @@ It regenerates:
   `catch_hosts_icon_maskable.png`
 - `assets/branding/catch_host_splash_mark_light.png` and `_dark.png`
 - `assets/branding/catch_hosts_logo.png`
+- `assets/branding/catch_wordmark_mark_{light,dark}.png`: the wordmark alone,
+  for the website's link-preview cards
 - `assets/branding/catch_splash_mark_{light,dark}.png` and
   `catch_launch_mark_{light,dark}.png` (the Consumer typed marks)
 

@@ -4,49 +4,49 @@
   "cards": {
     "default": {
       "path": "/assets/og/default.png",
-      "version": "80915c06c1df",
+      "version": "352f122b7447",
       "alt": "Outmore: Find something worth showing up for",
       "capture": null,
-      "inputHash": "80915c06c1dfdaa478c8a373bf5f4e28d5a13e0da2204041c86199c1d5c30e68"
+      "inputHash": "352f122b7447005de31b92e5b292177dcf38ed3286b37765213cdba771c9fb22"
     },
     "home": {
       "path": "/assets/og/home.png",
-      "version": "ca04557201ec",
+      "version": "792a751483e6",
       "alt": "Outmore: Find something worth showing up for",
       "capture": null,
-      "inputHash": "ca04557201eccf6c3526befb3616fdf586cd0d19a1ff2463e047a02b72859b94"
+      "inputHash": "792a751483e6eda8a975f3a94b9ea2d97dbb0522c044347bc9c19bb3c0034d5c"
     },
     "host": {
       "path": "/assets/og/host.png",
-      "version": "3166e8982bdf",
+      "version": "6f294e17353e",
       "alt": "Outmore Host: Run great events. Build a business around them.",
       "capture": "host-live-console",
-      "inputHash": "3166e8982bdfa9678d58d47535f6d542e87fbdd9dc63596623980786ba3076fd"
+      "inputHash": "6f294e17353e4271fa3ebb7992b0b6eb9616a540a46cae590551755b9c3e2ee1"
     },
     "claim": {
       "path": "/assets/og/claim.png",
-      "version": "172602313419",
+      "version": "ab2f17159155",
       "alt": "Outmore: Claim your organizer page",
       "capture": null,
-      "inputHash": "172602313419aaa722e2625166fa493db0c2a450f1a6852d963b2f5282c0248e"
+      "inputHash": "ab2f17159155875e4ac2e3f45559092db085ae119338c6cbde00f14ca074b3a7"
     },
     "organizers": {
       "path": "/assets/og/organizers.png",
-      "version": "30903c2b5e4c",
+      "version": "c770fed4f80c",
       "alt": "Outmore: Organisers, clubs and communities",
       "capture": null,
-      "inputHash": "30903c2b5e4c2e7b4a8de22b67af1cd33b038d222c7138cf251a8f3763e74934"
+      "inputHash": "c770fed4f80ceea25208de3d471c97fb5a7645f06f2a7b8b6ea2ad8c9423a5f3"
     },
     "form": {
       "path": "/assets/og/form.png",
-      "version": "cd012ee22447",
+      "version": "4fcdf86a45f1",
       "alt": "Outmore: Organizer form",
       "capture": null,
-      "inputHash": "cd012ee22447fbb0d44ddb786667a1360c719d4efddafc2b30b2e0c8fc751291"
+      "inputHash": "4fcdf86a45f1811783795f13cf15dc05b8d274ec29cce943dd0b373ab6f8fbcd"
     }
   },
   "generated": {
-    "version": "0cf0781b862f",
+    "version": "a15df51447ad",
     "fontSource": "664bbeb10522dac35c174a3860aaecad7b1ad3a0fc8b0d26888e26c824ec556d",
     "colors": {
       "surface": "#FFFFFF",
@@ -120,8 +120,8 @@
     },
     "mark": {
       "path": "/assets/og/generated/mark.png",
-      "width": 751,
-      "height": 173
+      "width": 758,
+      "height": 128
     }
   }
 }
