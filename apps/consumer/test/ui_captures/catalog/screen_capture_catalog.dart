@@ -6813,6 +6813,9 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     id: 'explore_cover_contrast_floor',
     routeIds: const <String>['exploreScreen'],
     device: CaptureDevice.reviewPhone,
+    precache: const <ImageProvider<Object>>[
+      AssetImage('assets/fixtures/event_social_run.jpg'),
+    ],
     // The covers Explore shows: badges over the palest sky in the fixture
     // photos, and a title on the palest format colour.
     builder: (context) => const CatchRoot(
