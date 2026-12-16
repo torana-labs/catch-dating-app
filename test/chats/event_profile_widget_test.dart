@@ -601,14 +601,18 @@ Future<void> pumpProfile(
           ).copyWith(textScaler: TextScaler.linear(scale)),
           child: child!,
         ),
-        home: CatchRouteScaffold(
-          topBarBuilder: (_, _) => const CatchLegacyTopBar.route(
-            title: 'Event profile',
-            navigation: CatchTopBarNavigation(
-              mode: CatchTopBarNavigationMode.back,
+        home: CatchRoot(
+          child: CatchScreen(
+            topBar: const CatchTopBar(
+              variant: CatchTopBarVariant.tool,
+              title: 'Event profile',
+              back: CatchTopBarBack(),
+            ),
+            body: CatchPageBody.screen(
+              lane: CatchPageBodySize.reading,
+              child: child,
             ),
           ),
-          body: CatchRouteBody.standardConstrained(child: child),
         ),
       ),
     ),

@@ -4,7 +4,6 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
-import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -12,34 +11,33 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 class MessagingPermissionsScreen extends ConsumerWidget {
   const MessagingPermissionsScreen({super.key});
   @override
-  Widget build(BuildContext context, WidgetRef ref) => CatchRouteScaffold(
-    topBarBuilder: (context, scrolledUnder) => CatchLegacyTopBar.route(
-      title: context.l10n.messagingPermissionsTitle,
-      navigation: const CatchTopBarNavigation(
-        mode: CatchTopBarNavigationMode.back,
+  Widget build(BuildContext context, WidgetRef ref) => CatchRoot(
+    child: CatchScreen(
+      topBar: CatchTopBar(
+        variant: CatchTopBarVariant.tool,
+        title: context.l10n.messagingPermissionsTitle,
+        back: const CatchTopBarBack(),
       ),
-      emphasis: scrolledUnder
-          ? CatchTopBarEmphasis.divided
-          : CatchTopBarEmphasis.plain,
-    ),
-    body: CatchRouteBody.standardConstrained(
-      child: CatchAsyncBoundary<MessagingPermissionsState>(
-        value: ref.watch(messagingPermissionsControllerProvider),
-        retainDataOn: const {},
-        onRetry: () => ref.invalidate(messagingPermissionsControllerProvider),
-        builder: (context, state) => MessagingPermissionsPageBody(
-          state: state,
-          onRefresh: () =>
-              ref.invalidate(messagingPermissionsControllerProvider),
-          onLoadMore: () => ref
-              .read(messagingPermissionsControllerProvider.notifier)
-              .loadMore(),
-          onWithdraw: (permission) => ref
-              .read(messagingPermissionsControllerProvider.notifier)
-              .withdraw(state.uid, permission),
-          onWithdrawPurpose: (permission, purpose) => ref
-              .read(messagingPermissionsControllerProvider.notifier)
-              .withdraw(state.uid, permission, purpose: purpose),
+      body: CatchPageBody.screen(
+        lane: CatchPageBodySize.reading,
+        child: CatchAsyncBoundary<MessagingPermissionsState>(
+          value: ref.watch(messagingPermissionsControllerProvider),
+          retainDataOn: const {},
+          onRetry: () => ref.invalidate(messagingPermissionsControllerProvider),
+          builder: (context, state) => MessagingPermissionsPageBody(
+            state: state,
+            onRefresh: () =>
+                ref.invalidate(messagingPermissionsControllerProvider),
+            onLoadMore: () => ref
+                .read(messagingPermissionsControllerProvider.notifier)
+                .loadMore(),
+            onWithdraw: (permission) => ref
+                .read(messagingPermissionsControllerProvider.notifier)
+                .withdraw(state.uid, permission),
+            onWithdrawPurpose: (permission, purpose) => ref
+                .read(messagingPermissionsControllerProvider.notifier)
+                .withdraw(state.uid, permission, purpose: purpose),
+          ),
         ),
       ),
     ),
@@ -67,11 +65,7 @@ class MessagingPermissionsPageBody extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        CatchLegacyText(
-          l10n.messagingPermissionsDescription,
-          variant: CatchLegacyTextVariant.bodyM,
-          color: CatchTokens.of(context).ink,
-        ),
+        CatchText(l10n.messagingPermissionsDescription),
         gapH24,
         CatchSectionList(
           emptyStateOmitted: true,
