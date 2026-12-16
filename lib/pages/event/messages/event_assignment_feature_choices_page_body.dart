@@ -166,14 +166,16 @@ class _EventAssignmentFeatureChoicesPageBodyState
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        CatchLegacyText(
+        CatchText(
           l.eventMatchingDisclosure,
-          variant: CatchLegacyTextVariant.supporting,
+          variant: CatchTextVariant.bodySmall,
+          tone: CatchTextTone.secondary,
         ),
         gapH12,
-        CatchLegacyText(
+        CatchText(
           l.eventMatchingCoverageNote,
-          variant: CatchLegacyTextVariant.supporting,
+          variant: CatchTextVariant.bodySmall,
+          tone: CatchTextTone.secondary,
         ),
         if (_mutationError case final error?) ...[
           gapH12,
@@ -184,26 +186,29 @@ class _EventAssignmentFeatureChoicesPageBodyState
         ],
         if (_saved) ...[
           gapH12,
-          CatchLegacyText(
+          CatchText(
             l.eventMatchingSaved,
-            variant: CatchLegacyTextVariant.supportingStrong,
+            variant: CatchTextVariant.bodySmall,
+            tone: CatchTextTone.success,
           ),
         ],
         gapH12,
         if (choices.isEmpty)
-          CatchLegacyText(
+          CatchText(
             l.eventMatchingNoChoices,
-            variant: CatchLegacyTextVariant.supporting,
+            variant: CatchTextVariant.bodySmall,
+            tone: CatchTextTone.secondary,
           ),
         for (final choice in choices) ...[
-          CatchLegacyText(
+          CatchText(
             choice.questionLabel ?? l.eventMatchingUnavailable,
-            variant: CatchLegacyTextVariant.supportingStrong,
+            variant: CatchTextVariant.titleRow,
           ),
           if (choice.answerLabel case final answer?)
-            CatchLegacyText(
+            CatchText(
               '${l.eventMatchingAnswerLabel}: $answer',
-              variant: CatchLegacyTextVariant.supporting,
+              variant: CatchTextVariant.bodySmall,
+              tone: CatchTextTone.secondary,
             ),
           gapH8,
           CatchButton(
