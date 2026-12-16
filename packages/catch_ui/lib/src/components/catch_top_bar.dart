@@ -144,6 +144,9 @@ class CatchTopBar extends StatelessWidget {
   /// The search field's share of the window, between its 240 and 360 px.
   static const double _searchWidthRatio = 0.28;
 
+  /// The text scale from which a title may take two lines instead of one.
+  static const double _titleWrapTextScale = 1.3;
+
   @override
   Widget build(BuildContext context) {
     final tokens = CatchTokens.of(context);
@@ -240,6 +243,13 @@ class CatchTopBar extends StatelessWidget {
             spacing: CatchSpacing.s2,
             children: trailing,
           );
+    // Under enlarged text a tool or subject title may take a second line and
+    // the bar grows to fit it. The live console keeps one line beside its badge.
+    final titleWraps =
+        (variant == CatchTopBarVariant.tool ||
+            variant == CatchTopBarVariant.subject) &&
+        MediaQuery.textScalerOf(context).scale(1) >= _titleWrapTextScale;
+    final titleLines = titleWraps ? 2 : 1;
     final titleText = title == null
         ? null
         : Semantics(
@@ -247,7 +257,7 @@ class CatchTopBar extends StatelessWidget {
             child: CatchText(
               title!,
               variant: CatchTextVariant.titleBar,
-              maxLines: 1,
+              maxLines: titleLines,
             ),
           );
     final kickerText = kicker == null
@@ -346,38 +356,38 @@ class CatchTopBar extends StatelessWidget {
               size: GeneratedCatchSizeTokens.controlMd,
             );
       content = switch (variant) {
-        CatchTopBarVariant.tabHome => ConstrainedBox(
-          constraints: rowHeight,
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            spacing: CatchSpacing.s3,
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  spacing: CatchSpacing.s1,
-                  children: [
-                    if (kicker != null)
-                      CatchText(
-                        kicker!,
-                        variant: CatchTextVariant.labelKicker,
-                        tone: CatchTextTone.secondary,
-                      ),
-                    if (title != null)
-                      Semantics(
-                        header: true,
-                        child: CatchText(
-                          title!,
-                          variant: CatchTextVariant.displaySection,
-                        ),
-                      ),
-                  ],
-                ),
+        // The kicker takes the full width on its own line, above the title
+        // and the actions: actions of any width never wrap it.
+        CatchTopBarVariant.tabHome => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          spacing: CatchSpacing.s1,
+          children: [
+            ?kickerText,
+            // The title row is always a control tall, so the title sits
+            // in the same place with actions or without them.
+            ConstrainedBox(
+              constraints: rowHeight,
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                spacing: CatchSpacing.s3,
+                children: [
+                  Expanded(
+                    child: title == null
+                        ? const SizedBox.shrink()
+                        : Semantics(
+                            header: true,
+                            child: CatchText(
+                              title!,
+                              variant: CatchTextVariant.displaySection,
+                            ),
+                          ),
+                  ),
+                  ?trailingRow,
+                ],
               ),
-              ?trailingRow,
-            ],
-          ),
+            ),
+          ],
         ),
         CatchTopBarVariant.step => Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,

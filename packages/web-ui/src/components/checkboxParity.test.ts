@@ -12,7 +12,11 @@ describe("CatchCheckboxInput twin contract",()=>{
     expect(dart).toContain("CheckboxListTile(");expect(ts).toContain('type="checkbox"');expect(ts).not.toContain('role="switch"');
   });
   it("uses the same text roles without dropping longer descriptions",()=>{
-    for(const role of ["bodyM","bodyS"]) {expect(dart).toContain(`CatchLegacyTextVariant.${role}`);expect(ts).toContain(`variant="${role}"`);}
+    // The label is on the system text role; the description keeps the type
+    // role it had, read through CatchTextStyles in Flutter.
+    expect(dart).toContain("variant: CatchTextVariant.bodySmall");expect(dart).toContain("tone: CatchTextTone.primary");
+    expect(ts).toContain('variant="body-small" tone="primary"');
+    expect(dart).toContain("CatchTextStyles.bodyS(context)");expect(ts).toContain('variant="bodyS"');
     expect(dart).not.toContain("maxLines:");expect(ts).not.toContain("maxLines=");
     expect(ts).toContain("aria-describedby=");expect(dart).toContain("checkboxSemanticLabel: semanticLabel");
   });

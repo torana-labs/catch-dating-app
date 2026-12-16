@@ -4474,20 +4474,6 @@
     "x-owner": "product",
     "x-surface": "explore.presentation.explore_screen"
   },
-  "exploreCatchCoverStoryMessageChangeLocation": "Change location",
-  "@exploreCatchCoverStoryMessageChangeLocation": {
-    "description": "Product copy used by lib/explore/presentation/widgets/catch_cover_story.dart (message).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "explore.presentation.widgets.catch_cover_story"
-  },
-  "exploreCatchCoverStoryTooltipSearch": "Search",
-  "@exploreCatchCoverStoryTooltipSearch": {
-    "description": "Product copy used by lib/explore/presentation/widgets/catch_cover_story.dart (tooltip).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "explore.presentation.widgets.catch_cover_story"
-  },
   "exploreExploreCityPickerTextCity": "City",
   "@exploreExploreCityPickerTextCity": {
     "description": "Product copy used by apps/consumer/lib/explore/widgets/explore_city_picker.dart (Text).",
@@ -7208,16 +7194,6 @@
     "x-owner": "product",
     "x-surface": "events.presentation.widgets.event_pins_map"
   },
-  "exploreCatchCoverStoryLabelChangeLocationLocation": "Change location, {location}",
-  "@exploreCatchCoverStoryLabelChangeLocationLocation": {
-    "description": "Product copy used by lib/explore/presentation/widgets/catch_cover_story.dart (label).",
-    "placeholders": {
-      "location": {}
-    },
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "explore.presentation.widgets.catch_cover_story"
-  },
   "hostsEditHostedEventScreenTitleStepCurrencycode": "Step ({currencyCode})",
   "@hostsEditHostedEventScreenTitleStepCurrencycode": {
     "description": "Product copy used by apps/host/lib/presentation/edit_hosted_event_screen.dart (title).",
@@ -7447,37 +7423,6 @@
     "x-audience": "shared",
     "x-owner": "product",
     "x-surface": "core.widgets.ordered_photo_picker"
-  },
-  "eventsEventDateMarkerLabelDayDay2": "{day} {day2}",
-  "@eventsEventDateMarkerLabelDayDay2": {
-    "description": "Product copy used by lib/events/shared/event_tiles/event_date_marker.dart (label).",
-    "placeholders": {
-      "day": {},
-      "day2": {}
-    },
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "events.shared.event_tiles.event_date_marker"
-  },
-  "eventsEventDateMarkerTextDay": "{day}",
-  "@eventsEventDateMarkerTextDay": {
-    "description": "Product copy used by lib/events/shared/event_tiles/event_date_marker.dart (Text).",
-    "placeholders": {
-      "day": {}
-    },
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "events.shared.event_tiles.event_date_marker"
-  },
-  "eventsEventDateMarkerLabelDay": "{day}",
-  "@eventsEventDateMarkerLabelDay": {
-    "description": "Product copy used by lib/events/shared/event_tiles/event_date_marker.dart (label).",
-    "placeholders": {
-      "day": {}
-    },
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "events.shared.event_tiles.event_date_marker"
   },
   "eventsEventDateRailCardTextDay": "{day}",
   "@eventsEventDateRailCardTextDay": {

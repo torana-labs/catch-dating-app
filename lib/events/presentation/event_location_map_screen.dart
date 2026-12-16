@@ -132,11 +132,9 @@ class EventLocationMapLoadingBody extends StatelessWidget {
           bottom: CatchSpacing.s5,
           child: SafeArea(
             top: false,
-            child: CatchLegacySurface(
-              tone: CatchSurfaceTone.raised,
-              emphasis: CatchSurfaceEmphasis.floating,
-              borderRole: CatchBorderRole.separator,
-              padding: CatchInsets.content,
+            child: CatchSurface(
+              block: CatchSurfaceBlock.floating,
+              padding: CatchSurfacePadding.md,
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [

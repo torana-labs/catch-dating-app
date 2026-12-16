@@ -615,8 +615,17 @@ abstract final class CatchLayout {
   static const double exploreSheetMapSize = 0.70;
   static const double exploreSheetFullSize = 1.0;
 
-  static double tabBarReservedBottomInset(double bottomSafeArea) =>
-      tabBarExtent + tabBarFloatingBottomInset + bottomSafeArea;
+  /// The label line, and the bar, at the label's capped text scale: larger
+  /// text grows them instead of spilling out.
+  static double tabBarLabelLineFor(double labelScale) =>
+      tabBarLabelLine * math.max(1.0, labelScale);
+  static double tabBarExtentFor(double labelScale) =>
+      tabBarExtent + tabBarLabelLineFor(labelScale) - tabBarLabelLine;
+  static double tabBarReservedBottomInset(
+    double bottomSafeArea, {
+    double labelScale = 1,
+  }) =>
+      tabBarExtentFor(labelScale) + tabBarFloatingBottomInset + bottomSafeArea;
 
   static double tabBarFloatingHorizontalInsetFor(double textScale) =>
       textScale >= 1.6 ? 0 : tabBarFloatingHorizontalInset;

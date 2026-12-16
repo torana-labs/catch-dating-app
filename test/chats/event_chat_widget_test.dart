@@ -356,15 +356,15 @@ Future<void> pumpRoom(
           ).copyWith(textScaler: TextScaler.linear(scale)),
           child: child!,
         ),
-        home: CatchRouteScaffold(
-          topBarBuilder: (_, _) => const CatchLegacyTopBar.route(
-            title: 'RSVP coffee afternoon',
-            navigation: CatchTopBarNavigation(
-              mode: CatchTopBarNavigationMode.back,
+        home: CatchRoot(
+          child: CatchScreen(
+            bodyScrolls: false,
+            topBar: const CatchTopBar(
+              variant: CatchTopBarVariant.tool,
+              title: 'RSVP coffee afternoon',
+              back: CatchTopBarBack(),
             ),
-          ),
-          body: CatchRouteBody.fullBleed(
-            child: EventChatPageBody(
+            body: EventChatPageBody(
               state: state,
               draft: draft,
               scrollController: scroll,
