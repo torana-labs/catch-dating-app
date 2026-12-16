@@ -505,6 +505,22 @@ test("machine references to removed documents and headings fail; old gaps are ad
     [["unresolved-document-anchor", "never-existed"]]);
 });
 
+test("screen move records may name a moved document's old path", () => {
+  const result = machineReferenceFindings({
+    matches: [
+      {path: "tool/architecture/screen_moves/sample.json", line: 12, text: '"path": "lib/sample_feature/README.md",'},
+      {path: "tool/architecture/screen_moves_index.json", line: 2, text: '"lib/sample_feature/README.md"'},
+    ],
+    retiredPaths: ["lib/sample_feature/README.md"],
+    changedPaths: [],
+    readBase: () => "",
+    readTarget: () => "",
+  });
+  assert.deepEqual(result.findings.map((row) => [row.path, row.target]), [
+    ["tool/architecture/screen_moves_index.json", "lib/sample_feature/README.md"],
+  ]);
+});
+
 test("CLI rejects registry and code references to removed documents and headings", () => {
   const repo = fs.mkdtempSync(path.join(os.tmpdir(), "catch-doc-machine-refs-"));
   try {
