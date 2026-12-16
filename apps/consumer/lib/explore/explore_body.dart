@@ -146,43 +146,41 @@ class _ExploreBodyState extends State<ExploreBody> {
           key: const ValueKey<String>('explore-for-you'),
           title: l10n.exploreRecommendationsTitleForYou,
           dividers: CatchSectionPlacement.none,
-          empty: l10n.exploreForYouEmpty,
           children: [
-            if (forYou.isNotEmpty)
-              CatchRail(
-                label: l10n.exploreRecommendationsTitleForYou,
-                wrap: compact ? CatchRailMode.never : CatchRailMode.always,
-                itemWidth: CatchLayout.recommendationRailItemMinWidth,
-                children: [
-                  for (final recommendation in forYou)
-                    CatchEventCard(
-                      key: ValueKey<String>(
-                        'explore-for-you-${recommendation.event.id}',
-                      ),
-                      variant: CatchEventCardVariant.compact,
-                      title: recommendation.event.title,
-                      format: catchFormatForActivity(
-                        recommendation.event.activityKind,
-                      ),
-                      formatLabel: recommendation.event.eventFormat.label,
-                      when: exploreWhenLabel(
-                        l10n,
-                        recommendation.event.localStartTime,
-                        body.now,
-                      ),
-                      place: _joined([
-                        recommendation.organizerName,
-                        recommendation.event.locationName,
-                      ]),
-                      price: _forYouPrice(l10n, recommendation.event),
-                      flag: _reasonLabel(l10n, recommendation.reason),
-                      imageUrl: _forYouPhoto(recommendation.event),
-                      onTap: body.onOpenRecommendation == null
-                          ? null
-                          : () => body.onOpenRecommendation!(recommendation),
+            CatchRail(
+              label: l10n.exploreRecommendationsTitleForYou,
+              wrap: compact ? CatchRailMode.never : CatchRailMode.always,
+              itemWidth: CatchLayout.recommendationRailItemMinWidth,
+              children: [
+                for (final recommendation in forYou)
+                  CatchEventCard(
+                    key: ValueKey<String>(
+                      'explore-for-you-${recommendation.event.id}',
                     ),
-                ],
-              ),
+                    variant: CatchEventCardVariant.compact,
+                    title: recommendation.event.title,
+                    format: catchFormatForActivity(
+                      recommendation.event.activityKind,
+                    ),
+                    formatLabel: recommendation.event.eventFormat.label,
+                    when: exploreWhenLabel(
+                      l10n,
+                      recommendation.event.localStartTime,
+                      body.now,
+                    ),
+                    place: _joined([
+                      recommendation.organizerName,
+                      recommendation.event.locationName,
+                    ]),
+                    price: _forYouPrice(l10n, recommendation.event),
+                    flag: _reasonLabel(l10n, recommendation.reason),
+                    imageUrl: _forYouPhoto(recommendation.event),
+                    onTap: body.onOpenRecommendation == null
+                        ? null
+                        : () => body.onOpenRecommendation!(recommendation),
+                  ),
+              ],
+            ),
           ],
         ),
       if (state.people.isNotEmpty) people,

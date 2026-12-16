@@ -250,8 +250,8 @@ class ExploreState {
   final List<ExploreCrossPathsEntry> people;
 
   /// Events picked for a signed-in viewer from the organisers they follow.
-  /// Null hides the rail: signed out, still reading, failed or searching.
-  /// Empty shows the rail with a line on how it fills.
+  /// Null hides the rail: signed out, still reading, failed, searching, or
+  /// nothing picked.
   final List<ExploreEventRecommendation>? forYou;
 
   /// Events with a place on the map; the map opens only when there are some.
@@ -273,7 +273,8 @@ class ExploreState {
 
 /// The "For you" picks Explore shows, or null to hide the rail. A picked
 /// format keeps only its own events; the time chips do not narrow it, since
-/// the picks look ahead past the week.
+/// the picks look ahead past the week. With nothing picked the rail hides:
+/// Explore has plenty else to show.
 List<ExploreEventRecommendation>? exploreForYou(
   List<ExploreEventRecommendation>? recommendations, {
   required String? uid,
@@ -282,12 +283,13 @@ List<ExploreEventRecommendation>? exploreForYou(
 }) {
   if (uid == null || searching || recommendations == null) return null;
   final format = filters.format;
-  return List.unmodifiable([
+  final picks = [
     for (final recommendation in recommendations)
       if (format == null ||
           catchFormatForActivity(recommendation.event.activityKind) == format)
         recommendation,
-  ]);
+  ];
+  return picks.isEmpty ? null : List.unmodifiable(picks);
 }
 
 /// The feed grouped for compact and medium windows. The coming week reads as

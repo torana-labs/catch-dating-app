@@ -28132,8 +28132,6 @@
   "@explorePriceWithPlaces": {"description": "Explore event card: the price and the places left, as one line.", "x-audience": "consumer", "x-owner": "product", "x-surface": "explore.presentation", "placeholders": {"price": {"type": "String"}, "count": {"type": "int"}}},
   "exploreFlagFull": "Full",
   "@exploreFlagFull": {"description": "Explore event card: the badge on an event with no places left.", "x-audience": "consumer", "x-owner": "product", "x-surface": "explore.presentation"},
-  "exploreForYouEmpty": "Events that suit you from organisers you follow show up here.",
-  "@exploreForYouEmpty": {"description": "Explore For you rail: shown when nothing is picked for the viewer yet, whether or not they follow anyone.", "x-audience": "consumer", "x-owner": "product", "x-surface": "explore.presentation"},
   "exploreForYouReasonFollowed": "You follow them",
   "@exploreForYouReasonFollowed": {"description": "Explore For you card badge: picked because the viewer follows the organiser.", "x-audience": "consumer", "x-owner": "product", "x-surface": "explore.presentation"},
   "exploreForYouReasonDistance": "Your distance",

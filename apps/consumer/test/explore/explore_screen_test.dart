@@ -672,9 +672,7 @@ void main() {
       expect(harness.pushed, contains('event:picked'));
     });
 
-    testWidgets('For you says how it fills when nothing is picked', (
-      tester,
-    ) async {
+    testWidgets('For you hides when nothing is picked', (tester) async {
       final organizer = buildOrganizer(id: 'club-tonight');
       await _pumpExplore(
         tester,
@@ -686,13 +684,8 @@ void main() {
         ),
       );
 
-      expect(find.byKey(_forYou), findsOneWidget);
-      expect(
-        find.text(
-          'Events that suit you from organisers you follow show up here.',
-        ),
-        findsOneWidget,
-      );
+      expect(find.byKey(_forYou), findsNothing);
+      expect(find.text('For you'), findsNothing);
     });
 
     testWidgets('signed-out viewers never see For you', (tester) async {
@@ -710,35 +703,47 @@ void main() {
       expect(find.byKey(_forYou), findsNothing);
     });
 
-    test('For you keeps the picked format and hides while searching', () {
-      final picks = [
-        _pick('run', DateTime(2026, 7, 4, 7)),
-        _pick(
-          'supper',
-          DateTime(2026, 7, 4, 20),
-          eventFormat: const EventFormatSnapshot(
-            activityKind: ActivityKind.dinner,
-            interactionModel: EventInteractionModel.seatedTable,
+    test(
+      'For you keeps the picked format and hides when empty or searching',
+      () {
+        final picks = [
+          _pick('run', DateTime(2026, 7, 4, 7)),
+          _pick(
+            'supper',
+            DateTime(2026, 7, 4, 20),
+            eventFormat: const EventFormatSnapshot(
+              activityKind: ActivityKind.dinner,
+              interactionModel: EventInteractionModel.seatedTable,
+            ),
           ),
-        ),
-      ];
-      final runOnly = exploreForYou(
-        picks,
-        uid: 'viewer-1',
-        filters: const ExploreFilterSelection(format: CatchFormat.run),
-        searching: false,
-      );
-      expect(runOnly!.map((pick) => pick.event.id), ['run']);
-      expect(
-        exploreForYou(
+        ];
+        final runOnly = exploreForYou(
           picks,
           uid: 'viewer-1',
-          filters: const ExploreFilterSelection(),
-          searching: true,
-        ),
-        isNull,
-      );
-    });
+          filters: const ExploreFilterSelection(format: CatchFormat.run),
+          searching: false,
+        );
+        expect(runOnly!.map((pick) => pick.event.id), ['run']);
+        expect(
+          exploreForYou(
+            picks,
+            uid: 'viewer-1',
+            filters: const ExploreFilterSelection(format: CatchFormat.games),
+            searching: false,
+          ),
+          isNull,
+        );
+        expect(
+          exploreForYou(
+            picks,
+            uid: 'viewer-1',
+            filters: const ExploreFilterSelection(),
+            searching: true,
+          ),
+          isNull,
+        );
+      },
+    );
 
     testWidgets('feed errors show Explore error copy', (tester) async {
       await _pumpExplore(
