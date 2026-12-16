@@ -1,6 +1,6 @@
 import 'package:catch_dating_app/contexts/organizers/domain/organizer.dart';
-import 'package:catch_dating_app/hosts/organizer/selection/host_organizer_selection_controller.dart';
-import 'package:catch_dating_app/hosts/organizer/selection/host_organizer_switcher_sheet.dart';
+import 'package:catch_host_app/organizer/selection/host_organizer_selection_controller.dart';
+import 'package:catch_host_app/organizer/selection/host_organizer_switcher_sheet.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/organizers_test_helpers.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';

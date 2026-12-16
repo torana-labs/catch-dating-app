@@ -27,8 +27,8 @@
       "title": "Keep Host CRM identity, provenance, permission, intent, route, and delivery authorities separate",
       "appliesTo": [
         "apps/host/lib/presentation/customers/**",
-        "lib/hosts/people/**",
-        "lib/hosts/people/host_audience_controller.dart",
+        "apps/host/lib/people/**",
+        "apps/host/lib/people/host_audience_controller.dart",
         "packages/l10n/lib/app_en.arb",
         "apps/host/lib/routing/host_router.dart",
         "packages/platform/lib/routing/route_contract.dart",

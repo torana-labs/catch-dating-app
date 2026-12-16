@@ -1,12 +1,12 @@
 import 'dart:async';
 
 import 'package:catch_dating_app/contexts/account/data/auth_repository.dart';
-import 'package:catch_dating_app/hosts/forms/offer_settings_screen.dart';
 import 'package:catch_dating_app/pages/chat/event_chat_controller.dart';
 import 'package:catch_dating_app/pages/chat/event_chat_participants_controller.dart';
 import 'package:catch_dating_app/pages/chat/event_chat_participants_screen.dart';
 import 'package:catch_dating_app/pages/chat/event_chat_screen.dart';
-import 'package:catch_dating_app/routing/host_navigation_workspace.dart';
+import 'package:catch_host_app/forms/offer_settings_screen.dart';
+import 'package:catch_host_app/routing/host_navigation_workspace.dart';
 import 'package:catch_host_app/routing/host_router.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/analytics/app_analytics.dart';
@@ -319,7 +319,7 @@ GoRouter workspaceRouter({bool realParticipants = false}) {
             (route) => route.path == state.fullPath,
           );
           final ancestors = hostWorkspaceAncestors(routes, route, state);
-          return HostWorkspaceRouteFrame(
+          return HostWorkspaceRouteLayout(
             index: const HostNavigationWorkspace(
               spec: HostTaskWorkspace(content: Material(child: Text('Events'))),
             ),

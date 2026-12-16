@@ -1,7 +1,7 @@
 import 'package:catch_dating_app/contexts/organizers/domain/organizer_draft.dart';
 import 'package:catch_dating_app/contexts/organizers/domain/organizer_signup_source.dart';
-import 'package:catch_dating_app/hosts/onboarding/onboarding_controller.dart';
-import 'package:catch_dating_app/hosts/onboarding/setup_state.dart';
+import 'package:catch_host_app/onboarding/onboarding_controller.dart';
+import 'package:catch_host_app/onboarding/setup_state.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

@@ -1,7 +1,7 @@
 {
   "owners": [
     {
-      "file": "lib/hosts/events/access/event_door_screen.dart",
+      "file": "apps/host/lib/events/access/event_door_screen.dart",
       "symbol": "HostEventDoorScreen",
       "family": "pushed-route",
       "expression": "CatchScreen",

@@ -35,7 +35,7 @@ class HostWorkspaceDestination extends GoRoute {
   }) : super(
          builder: builder == null
              ? null
-             : (context, state) => HostWorkspaceRouteContent(
+             : (context, state) => HostWorkspaceRouteBody(
                  id: hostWorkspaceContentId(name!, path, state.pathParameters),
                  builder: (context) => builder(context, state),
                ),

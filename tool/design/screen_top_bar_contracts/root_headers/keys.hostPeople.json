@@ -3,7 +3,7 @@
   "routeName": "Routes.hostAudienceScreen.name",
   "surfaces": [
     {
-      "path": "lib/hosts/people/people_screen.dart",
+      "path": "apps/host/lib/people/people_screen.dart",
       "symbol": "_HostPeopleScreenState",
       "owner": "CatchTopBar"
     }

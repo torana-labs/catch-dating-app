@@ -7,15 +7,15 @@ import 'package:catch_dating_app/contexts/events/parts/host_event_step_row.dart'
 import 'package:catch_dating_app/contexts/live/domain/event_success_plan.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_success_runtime.dart';
 import 'package:catch_dating_app/contexts/programmes/domain/program_models.dart';
-import 'package:catch_dating_app/hosts/events/event_close_out_state.dart';
-import 'package:catch_dating_app/hosts/events/event_guests_state.dart';
-import 'package:catch_dating_app/hosts/events/event_plan_controller.dart';
-import 'package:catch_dating_app/hosts/events/event_plan_state.dart';
-import 'package:catch_dating_app/hosts/events/event_publish_state.dart';
-import 'package:catch_dating_app/hosts/events/event_workspace_controller.dart';
-import 'package:catch_dating_app/hosts/events/event_workspace_state.dart';
-import 'package:catch_dating_app/hosts/events/events_state.dart';
-import 'package:catch_dating_app/hosts/events/rehearsal_state.dart';
+import 'package:catch_host_app/events/event_close_out_state.dart';
+import 'package:catch_host_app/events/event_guests_state.dart';
+import 'package:catch_host_app/events/event_plan_controller.dart';
+import 'package:catch_host_app/events/event_plan_state.dart';
+import 'package:catch_host_app/events/event_publish_state.dart';
+import 'package:catch_host_app/events/event_workspace_controller.dart';
+import 'package:catch_host_app/events/event_workspace_state.dart';
+import 'package:catch_host_app/events/events_state.dart';
+import 'package:catch_host_app/events/rehearsal_state.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 
 import 'package:catch_test_support/events_test_helpers.dart';

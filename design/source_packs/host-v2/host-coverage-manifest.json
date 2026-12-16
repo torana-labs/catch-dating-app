@@ -37,7 +37,7 @@
       "path": "/host/today",
       "label": "Today",
       "widget": "HostTodayScreen",
-      "source": "lib/hosts/today/host_today_screen.dart",
+      "source": "apps/host/lib/today/host_today_screen.dart",
       "captureId": "host_home_dashboard"
     },
     {
@@ -46,7 +46,7 @@
       "path": "/host/events",
       "label": "Events",
       "widget": "HostEventsTabScreen",
-      "source": "lib/hosts/events/events_screen.dart",
+      "source": "apps/host/lib/events/events_screen.dart",
       "captureId": "host_home_events_list"
     },
     {
@@ -55,7 +55,7 @@
       "path": "/host/audience",
       "label": "People",
       "widget": "HostPeopleScreen + HostFormsScreen",
-      "source": "lib/hosts/people/host_audience_view.dart",
+      "source": "apps/host/lib/people/host_audience_view.dart",
       "captureId": "host_people_phone",
       "otherIndexRouteIds": [
         "hostInboxScreen"
@@ -67,7 +67,7 @@
       "path": "/host/organizer",
       "label": "Organizer",
       "widget": "OrganizerScreen",
-      "source": "lib/hosts/organizer/organizer_screen.dart",
+      "source": "apps/host/lib/organizer/organizer_screen.dart",
       "captureId": "host_clubs_management"
     }
   ],

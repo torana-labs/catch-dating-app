@@ -102,7 +102,7 @@ Catch booking when it is missing.
 
 Reminders already run on the Moments engine (`functions/src/moments/`): a
 moment has an anchor and offset, an audience and a channel, and hosts edit
-event moments in `lib/hosts/events/presentation/moments/`. The gaps:
+event moments in `apps/host/lib/events/presentation/moments/`. The gaps:
 
 - **Defaults are hard-coded.** Every eligible event gets a push 15 minutes
   before start and a feedback request 2 hours after the end

@@ -1,5 +1,5 @@
-import 'package:catch_dating_app/hosts/events/access/host_event_staff_grant_sheet.dart';
-import 'package:catch_dating_app/hosts/events/access/host_event_staff_section.dart';
+import 'package:catch_host_app/events/access/host_event_staff_grant_sheet.dart';
+import 'package:catch_host_app/events/access/host_event_staff_section.dart';
 import 'package:flutter/material.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 import 'package:widgetbook_workspace/support/page_preview.dart';

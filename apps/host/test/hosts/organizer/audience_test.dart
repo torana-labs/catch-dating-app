@@ -1,5 +1,5 @@
-import 'package:catch_dating_app/hosts/organizer/audience_body.dart';
-import 'package:catch_dating_app/hosts/organizer/audience_state.dart';
+import 'package:catch_host_app/organizer/audience_body.dart';
+import 'package:catch_host_app/organizer/audience_state.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

@@ -4,7 +4,7 @@
       "routes": [
         "hostCreateOrganizerScreen"
       ],
-      "file": "lib/hosts/onboarding/setup_details_screen.dart",
+      "file": "apps/host/lib/onboarding/setup_details_screen.dart",
       "symbol": "HostSetupDetailsScreen",
       "family": "pushed-route",
       "expression": "CatchScreen",

@@ -41,13 +41,13 @@ test("a library moves with its handwritten, cross-folder and generated parts, an
     "lib/hosts/shared/today_footer.dart": "part of '../today/today_screen.dart';\n",
     "lib/hosts/today/today_screen.g.dart": "part of 'today_screen.dart';\n",
     "lib/hosts/today/today_state.dart": "class TodayState {}\n",
-    "lib/hosts/today/README.md": "# Today\n",
+    "lib/hosts/today/NOTES.md": "# Today\n",
     "apps/host/lib/shell.dart": "import 'package:catch_dating_app/hosts/today/today_screen.dart';\n\nclass Shell {}\n",
   });
   const {plan} = planFor(root, "host-today");
   assert.deepEqual(plan.errors, []);
   assert.deepEqual(Object.fromEntries(plan.sourceMoves), {
-    "lib/hosts/today/README.md": "apps/host/lib/today/README.md",
+    "lib/hosts/today/NOTES.md": "apps/host/lib/today/NOTES.md",
     "lib/hosts/today/sections/today_header.dart": "apps/host/lib/today/sections/today_header.dart",
     "lib/hosts/shared/today_footer.dart": "apps/host/lib/shared/today_footer.dart",
     "lib/hosts/today/today_screen.g.dart": "apps/host/lib/today/today_screen.g.dart",
@@ -492,8 +492,8 @@ test("newRootMatcher reads the per-line _newRootPatterns list exactly as the old
     "apps/host/lib/today/today_screen.dart",
     "apps/consumer/lib/main.dart",
     "lib/pages/event/event_detail_screen.dart",
-    "lib/hosts/today/host_today_screen.dart",
-    "lib/hosts/events/roster/roster_screen.dart",
+    "apps/host/lib/today/host_today_screen.dart",
+    "apps/host/lib/events/roster/roster_screen.dart",
     "lib/hosts/events/presentation/moments_screen.dart",
     "lib/hosts/eventsx/a.dart",
     "lib/hosts/presentation/host_event_screen.dart",

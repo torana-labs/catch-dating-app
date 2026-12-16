@@ -1,10 +1,10 @@
 import 'package:catch_dating_app/contexts/audience/domain/crm/host_audience_contact.dart';
-import 'package:catch_dating_app/hosts/people/people_body.dart';
-import 'package:catch_dating_app/hosts/people/people_desktop_body.dart';
-import 'package:catch_dating_app/hosts/people/people_state.dart';
-import 'package:catch_dating_app/hosts/people/person_body.dart';
-import 'package:catch_dating_app/hosts/people/person_state.dart';
-import 'package:catch_dating_app/hosts/people/widgets/people_tab_bar.dart';
+import 'package:catch_host_app/people/people_body.dart';
+import 'package:catch_host_app/people/people_desktop_body.dart';
+import 'package:catch_host_app/people/people_state.dart';
+import 'package:catch_host_app/people/person_body.dart';
+import 'package:catch_host_app/people/person_state.dart';
+import 'package:catch_host_app/people/widgets/people_tab_bar.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';

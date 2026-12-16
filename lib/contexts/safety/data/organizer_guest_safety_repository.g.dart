@@ -123,7 +123,7 @@ final class OrganizerGuestBlocksProvider
 }
 
 String _$organizerGuestBlocksHash() =>
-    r'cc1fc0b8ea351adff4ecddee0dff42ebb893a115';
+    r'fe0c8c66bf8c52630a3bcfe7b88b7b49345fdb77';
 
 /// Who the organiser has stopped booking their events, newest first.
 

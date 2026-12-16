@@ -1,7 +1,7 @@
 {
   "owners": [
     {
-      "file": "lib/hosts/live/live_room_screen.dart",
+      "file": "apps/host/lib/live/live_room_screen.dart",
       "symbol": "HostLiveRoomScreen",
       "family": "pushed-route",
       "expression": "CatchScreen",

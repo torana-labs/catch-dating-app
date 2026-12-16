@@ -3,7 +3,7 @@
   "routeName": "Routes.hostOrganizerScreen.name",
   "surfaces": [
     {
-      "path": "lib/hosts/organizer/organizer_screen.dart",
+      "path": "apps/host/lib/organizer/organizer_screen.dart",
       "symbol": "OrganizerScreen",
       "owner": "CatchTopBar"
     }

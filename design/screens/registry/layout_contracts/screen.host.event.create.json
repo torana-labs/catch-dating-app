@@ -4,7 +4,7 @@
       "routes": [
         "hostCreateEventScreen"
       ],
-      "file": "lib/hosts/create/create_route_screen.dart",
+      "file": "apps/host/lib/create/create_route_screen.dart",
       "symbol": "CreateRouteScreen",
       "family": "pushed-route",
       "expression": "CatchScreen",
@@ -15,7 +15,7 @@
       "routes": [
         "hostCreateEventScreen"
       ],
-      "file": "lib/hosts/create/create_screen.dart",
+      "file": "apps/host/lib/create/create_screen.dart",
       "symbol": "_CreateScreenState",
       "family": "pushed-route",
       "expression": "CatchScreen",
@@ -26,7 +26,7 @@
       "routes": [
         "hostCreateEventScreen"
       ],
-      "file": "lib/hosts/create/widgets/create_step_layout.dart",
+      "file": "apps/host/lib/create/widgets/create_step_layout.dart",
       "symbol": "CreateStepLayout",
       "family": "pushed-route",
       "expression": "CatchScreen",

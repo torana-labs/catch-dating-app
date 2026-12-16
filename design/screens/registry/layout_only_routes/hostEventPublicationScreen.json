@@ -4,7 +4,7 @@
       "routes": [
         "hostEventPublicationScreen"
       ],
-      "file": "lib/hosts/events/event_publish_screen.dart",
+      "file": "apps/host/lib/events/event_publish_screen.dart",
       "symbol": "HostEventPublishScreen",
       "family": "pushed-route",
       "expression": "CatchScreen",
