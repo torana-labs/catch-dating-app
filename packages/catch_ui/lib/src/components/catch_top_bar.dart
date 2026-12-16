@@ -144,6 +144,9 @@ class CatchTopBar extends StatelessWidget {
   /// The search field's share of the window, between its 240 and 360 px.
   static const double _searchWidthRatio = 0.28;
 
+  /// The text scale from which a title may take two lines instead of one.
+  static const double _titleWrapTextScale = 1.3;
+
   @override
   Widget build(BuildContext context) {
     final tokens = CatchTokens.of(context);
@@ -240,6 +243,11 @@ class CatchTopBar extends StatelessWidget {
             spacing: CatchSpacing.s2,
             children: trailing,
           );
+    // Enlarged text may take a second line; the bar grows to fit it.
+    final titleLines =
+        MediaQuery.textScalerOf(context).scale(1) >= _titleWrapTextScale
+        ? 2
+        : 1;
     final titleText = title == null
         ? null
         : Semantics(
@@ -247,7 +255,7 @@ class CatchTopBar extends StatelessWidget {
             child: CatchText(
               title!,
               variant: CatchTextVariant.titleBar,
-              maxLines: 1,
+              maxLines: titleLines,
             ),
           );
     final kickerText = kicker == null
