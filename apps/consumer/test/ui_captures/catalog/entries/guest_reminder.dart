@@ -80,6 +80,9 @@ List<Object> _guestReminderOverrides() {
         ),
       ]),
     ),
+    // The provider is deprecated in the root package; captures still pin it
+    // so a screen that reads it renders the same frame.
+    // ignore: deprecated_member_use
     weeklyActivityProvider.overrideWith(
       (ref) async => WeeklyActivitySnapshot.permissionRequired(
         referenceDate: _now,

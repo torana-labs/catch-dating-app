@@ -86,7 +86,7 @@
       "id": "repo.matches-captures",
       "kind": "repo",
       "status": "available",
-      "path": "test/ui_captures/catalog/screen_capture_catalog.dart",
+      "path": "apps/consumer/test/ui_captures/catalog/screen_capture_catalog.dart",
       "notes": "matches_list_context captures the consumer list with active conversations and new matches from synthetic personas."
     },
     {

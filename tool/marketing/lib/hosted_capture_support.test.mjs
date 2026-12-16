@@ -273,10 +273,10 @@ export const webkit = {launch: async () => ({close: async () => {}, newContext: 
 export function writeCaptureCatalog(write, entries) {
   const variable = id => `${id.replace(/_([a-z0-9])/gu, (_, c) => c.toUpperCase())}Capture`;
   for (const entry of entries) {
-    write(`test/ui_captures/catalog/entries/${entry.id}.dart`, `final ${variable(entry.id)} = ScreenCaptureEntry(id: '${entry.id}', routeIds: const <String>['today'],
+    write(`apps/consumer/test/ui_captures/catalog/entries/${entry.id}.dart`, `final ${variable(entry.id)} = ScreenCaptureEntry(id: '${entry.id}', routeIds: const <String>['today'],
       marketingFixtureKeys: const <String>['${entry.fixtureKey}'], device: CaptureDevice.iphone17Pro);\n`);
   }
-  write("test/ui_captures/catalog/screen_capture_catalog.dart", `${entries.map(entry => `import 'entries/${entry.id}.dart';\n`).join("")}
+  write("apps/consumer/test/ui_captures/catalog/screen_capture_catalog.dart", `${entries.map(entry => `import 'entries/${entry.id}.dart';\n`).join("")}
 final marketingScreenCaptures = <String, ScreenCaptureEntry Function()>{
 ${entries.map(entry => `  '${entry.id}': () => ${variable(entry.id)},\n`).join("")}};\n`);
   write("packages/catch_test_support/lib/ui_captures/screen_capture_entry.dart", "class ScreenCaptureEntry {}\n");

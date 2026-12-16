@@ -245,7 +245,7 @@ than as a define, so they share one compiled test. It holds:
 - every file under `packages/catch_tokens/lib` and `packages/platform/lib/theme`,
   because tokens and the theme style every screen, mostly through constants;
 - the capture's entry file, `entries/<catalog id>.dart` in its catalog half
-  (`test/ui_captures/catalog/` for guest and shared-page captures,
+  (`apps/consumer/test/ui_captures/catalog/` for guest and shared-page captures,
   `apps/host/test/ui_captures/` for Host captures);
 - every Dart file with an executed line in that render, except the catalog
   index. Lines of a `const` constructor declaration (head, asserts,
@@ -302,7 +302,7 @@ render fields enter the hash: `id`, `status`, `device`, `fixtureKey` and
 pages, scenario pointers, facts, disclosure), is presentation and never
 invalidates a render; scenario data enters through its JSON files.
 Production screens import each other for navigation and the two app routers
-(`lib/routing/consumer_router.dart`, `apps/host/lib/routing/host_router.dart`) import
+(`apps/consumer/lib/routing/consumer_router.dart`, `apps/host/lib/routing/host_router.dart`) import
 every screen, so static import closures
 cover much of `lib/`; recording what a render executed is what keeps one
 screen's widget change from staling the others. No machine-specific font path
@@ -480,7 +480,7 @@ media pipeline, not approval of a product availability claim.
 The implemented exporter maps manifest fixture keys to production screen builders
 in `entries/` (one file per marketing capture, named by catalog id). The
 catalog has two halves: guest and shared-page captures in
-`test/ui_captures/catalog/`, and Host captures in `apps/host/test/ui_captures/`.
+`apps/consumer/test/ui_captures/catalog/`, and Host captures in `apps/host/test/ui_captures/`.
 Review-only captures stay in each half's index,
 `screen_capture_catalog.dart` or `host_capture_catalog.dart`. To add a
 marketing capture, add its entry file to the half whose code it renders,

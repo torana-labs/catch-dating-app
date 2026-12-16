@@ -1,5 +1,8 @@
 import 'dart:async';
 
+import 'package:catch_consumer_app/routing/consumer_router.dart';
+import 'package:catch_consumer_app/routing/shell/adaptive_tab_scaffold.dart';
+import 'package:catch_consumer_app/routing/shell/app_shell.dart';
 import 'package:catch_dating_app/chats/presentation/inbox/chat_inbox_screen.dart';
 import 'package:catch_dating_app/chats/presentation/inbox/event_chat_directory_controller.dart';
 import 'package:catch_dating_app/contexts/account/data/auth_repository.dart';
@@ -9,10 +12,7 @@ import 'package:catch_dating_app/contexts/discovery/data/saved_event_repository.
 import 'package:catch_dating_app/contexts/messaging/data/event_chat_repository.dart';
 import 'package:catch_dating_app/contexts/payments/data/payment_history_repository.dart';
 import 'package:catch_dating_app/contexts/profiles/data/user_profile_repository.dart';
-import 'package:catch_dating_app/routing/consumer_router.dart';
 import 'package:catch_dating_app/routing/router_frame.dart';
-import 'package:catch_dating_app/routing/shell/adaptive_tab_scaffold.dart';
-import 'package:catch_dating_app/routing/shell/app_shell.dart';
 import 'package:catch_dating_app/routing/shell/app_shell_keys.dart';
 import 'package:catch_dating_app/routing/shell/shell_chrome.dart';
 import 'package:catch_dating_app/user_profile/presentation/profile_screen.dart';

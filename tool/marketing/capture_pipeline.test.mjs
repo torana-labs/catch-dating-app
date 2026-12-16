@@ -59,7 +59,7 @@ function fixture(t, {second = false} = {}) {
   // What each capture's render executes (its coverage), by capture id. The
   // theme is not executed: it enters as a direct import of the widget.
   write('executed.json', JSON.stringify(Object.fromEntries(captures.map(entry => [entry.id,
-    [`lib/${entry.id}_widget.dart`, `test/ui_captures/catalog/entries/${entry.id}_screen.dart`]]))));
+    [`lib/${entry.id}_widget.dart`, `apps/consumer/test/ui_captures/catalog/entries/${entry.id}_screen.dart`]]))));
   const calls = path.join(root, 'calls.jsonl');
   // Stub only external render/frame executables. The actual Node wrappers run.
   const fakeCommand = name => {
@@ -104,12 +104,12 @@ if (cov) { const id=process.env.CAPTURE_IDS.replace(/_screen$/,'');
 function writeCaptureCatalog(write, entries, {index = ''} = {}) {
   const variable = id => `${id.replace(/_([a-z0-9])/gu, (_, c) => c.toUpperCase())}Capture`;
   for (const entry of entries) {
-    write(`test/ui_captures/catalog/entries/${entry.id}.dart`, `${(entry.imports ?? []).map(uri => `import '${uri}';\n`).join('')}
+    write(`apps/consumer/test/ui_captures/catalog/entries/${entry.id}.dart`, `${(entry.imports ?? []).map(uri => `import '${uri}';\n`).join('')}
 final ${variable(entry.id)} = ScreenCaptureEntry(id: '${entry.id}', routeIds: const <String>['today'],
   marketingFixtureKeys: const <String>['${entry.fixtureKey}'], device: CaptureDevice.iphone17Pro);
 `);
   }
-  write('test/ui_captures/catalog/screen_capture_catalog.dart', `${entries.map(entry => `import 'entries/${entry.id}.dart';\n`).join('')}
+  write('apps/consumer/test/ui_captures/catalog/screen_capture_catalog.dart', `${entries.map(entry => `import 'entries/${entry.id}.dart';\n`).join('')}
 final marketingScreenCaptures = <String, ScreenCaptureEntry Function()>{
 ${entries.map(entry => `  '${entry.id}': () => ${variable(entry.id)},\n`).join('')}};
 ${index}`);
@@ -220,7 +220,7 @@ test('unframed, unstamped, and altered PNGs fail before website copy', t => {
 
 test('ambiguous fixture mappings fail instead of choosing the first entry', t => {
   const f = fixture(t);
-  const catalog = 'test/ui_captures/catalog/screen_capture_catalog.dart';
+  const catalog = 'apps/consumer/test/ui_captures/catalog/screen_capture_catalog.dart';
   f.write(catalog, fs.readFileSync(path.join(f.root, catalog), 'utf8') + `ScreenCaptureEntry(id: 'duplicate', marketingFixtureKeys: const <String>['salesDemo.sample'])`);
   const result = f.run('tool/marketing/export_app_screenshots.mjs', '--check');
   assert.equal(result.status, 1); assert.match(result.stderr, /exactly one catalog entry/);
@@ -232,8 +232,8 @@ test("a screen's own widget stales only that screen; the theme stales all; the i
   f.write('lib/sample_widget.dart', "import 'theme.dart';\nconst sampleWorld = 'tool/demo/demo_seed/personas/sample.json';\nconst color = accent;\nconst title = 'Changed';\n");
   assert.deepEqual(f.stale(), {sample: true, other: false});
   f.stamp();
-  f.write('test/ui_captures/catalog/entries/other_screen.dart', fs.readFileSync(path.join(f.root,
-    'test/ui_captures/catalog/entries/other_screen.dart'), 'utf8') + '// reviewed\n');
+  f.write('apps/consumer/test/ui_captures/catalog/entries/other_screen.dart', fs.readFileSync(path.join(f.root,
+    'apps/consumer/test/ui_captures/catalog/entries/other_screen.dart'), 'utf8') + '// reviewed\n');
   assert.deepEqual(f.stale(), {sample: false, other: true});
   f.stamp();
   f.write('lib/theme.dart', 'const accent = 0x00FF00;\n');
@@ -244,7 +244,7 @@ test("a screen's own widget stales only that screen; the theme stales all; the i
   assert.deepEqual(f.stale(), {sample: true, other: true});
   f.stamp();
   // A review-only entry or a reordered index is not a render input.
-  const index = 'test/ui_captures/catalog/screen_capture_catalog.dart';
+  const index = 'apps/consumer/test/ui_captures/catalog/screen_capture_catalog.dart';
   f.write(index, fs.readFileSync(path.join(f.root, index), 'utf8') +
     "final screenCaptureCatalog = [ScreenCaptureEntry(id: 'review_only', routeIds: const <String>['today'])];\n");
   assert.deepEqual(f.stale(), {sample: false, other: false});
@@ -259,18 +259,18 @@ test("a screen's own widget stales only that screen; the theme stales all; the i
 test('a marketing entry must live alone in its entry file and be mapped by the index', t => {
   const f = fixture(t);
   const exporter = 'tool/marketing/export_app_screenshots.mjs';
-  const index = 'test/ui_captures/catalog/screen_capture_catalog.dart';
+  const index = 'apps/consumer/test/ui_captures/catalog/screen_capture_catalog.dart';
   const original = fs.readFileSync(path.join(f.root, index), 'utf8');
   f.write(index, original.replace("() => sampleScreenCapture", "() => otherCapture"));
   let result = f.run(exporter, '--check');
   assert.equal(result.status, 1);
   assert.match(result.stderr, /marketingScreenCaptures must map 'sample_screen'/);
   f.write(index, original);
-  fs.renameSync(path.join(f.root, 'test/ui_captures/catalog/entries/sample_screen.dart'),
-    path.join(f.root, 'test/ui_captures/catalog/entries/today.dart'));
+  fs.renameSync(path.join(f.root, 'apps/consumer/test/ui_captures/catalog/entries/sample_screen.dart'),
+    path.join(f.root, 'apps/consumer/test/ui_captures/catalog/entries/today.dart'));
   result = f.run(exporter, '--check');
   assert.equal(result.status, 1);
-  assert.match(result.stderr, /must be declared in test\/ui_captures\/catalog\/entries\/sample_screen\.dart/);
+  assert.match(result.stderr, /must be declared in apps\/consumer\/test\/ui_captures\/catalog\/entries\/sample_screen\.dart/);
 });
 
 test('a persona edit stales exactly the captures whose named scenarios cast it', t => {
@@ -403,11 +403,11 @@ test('the exporter renders each app capture alone and records the files that ren
   assert.equal(flutterCalls.length, 2, 'one render process per capture');
   for (const call of flutterCalls) assert.ok(call.args.some(arg => arg.startsWith('--coverage-path=')));
   const list = recordedList(f, f.capture);
-  for (const file of ['lib/sample_widget.dart', 'lib/theme.dart', 'test/ui_captures/catalog/entries/sample_screen.dart',
+  for (const file of ['lib/sample_widget.dart', 'lib/theme.dart', 'apps/consumer/test/ui_captures/catalog/entries/sample_screen.dart',
     'test/ui_captures/capture_runner_test.dart', 'lib/leaf.dart', 'tool/demo/demo_seed/personas/sample.json']) {
     assert.ok(list.includes(file), file);
   }
-  for (const file of ['lib/other_widget.dart', 'test/ui_captures/catalog/screen_capture_catalog.dart']) {
+  for (const file of ['lib/other_widget.dart', 'apps/consumer/test/ui_captures/catalog/screen_capture_catalog.dart']) {
     assert.ok(!list.includes(file), file);
   }
   assert.deepEqual(f.stale(), {sample: false, other: false});

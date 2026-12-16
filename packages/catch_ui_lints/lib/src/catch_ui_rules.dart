@@ -2181,7 +2181,7 @@ class _CatchUiLayoutVisitor extends SimpleAstVisitor<void> {
   }
 
   bool get _isShellImplementationPath {
-    return path.endsWith('/lib/routing/shell/app_shell.dart');
+    return path.endsWith('/apps/consumer/lib/routing/shell/app_shell.dart');
   }
 
   int _lineForOffset(int offset) {

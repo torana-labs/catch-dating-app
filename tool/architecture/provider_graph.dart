@@ -2003,7 +2003,13 @@ String _featureFor(String relativePath) {
 
 String _layerFor(String relativePath) {
   final parts = relativePath.split('/');
-  if (parts.first == 'apps') return 'presentation';
+  // An app's router and shell are its routing layer, as lib/routing was
+  // before the router moved into the app package; the rest is presentation.
+  if (parts.first == 'apps') {
+    return parts.length > 4 && parts[2] == 'lib' && parts[3] == 'routing'
+        ? 'routing'
+        : 'presentation';
+  }
   for (final candidate in const ['domain', 'data', 'presentation', 'shared']) {
     if (parts.contains(candidate)) return candidate;
   }

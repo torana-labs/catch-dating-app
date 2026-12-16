@@ -123,7 +123,7 @@
       "id": "repo.matches-captures",
       "kind": "repo",
       "status": "available",
-      "path": "test/ui_captures/catalog/screen_capture_catalog.dart",
+      "path": "apps/consumer/test/ui_captures/catalog/screen_capture_catalog.dart",
       "notes": "match_chat_context captures a deterministic populated consumer match chat."
     },
     {

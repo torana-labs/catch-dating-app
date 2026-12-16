@@ -2,6 +2,8 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:catch_consumer_app/routing/shell/adaptive_tab_scaffold.dart';
+import 'package:catch_consumer_app/routing/shell/app_shell.dart';
 import 'package:catch_dating_app/auth/presentation/auth_form_keys.dart';
 import 'package:catch_dating_app/auth/presentation/auth_screen.dart';
 import 'package:catch_dating_app/chats/presentation/inbox/chat_inbox_screen.dart';
@@ -127,8 +129,6 @@ import 'package:catch_dating_app/public_profile/presentation/public_profile_cont
 import 'package:catch_dating_app/public_profile/presentation/public_profile_screen.dart';
 import 'package:catch_dating_app/reviews/presentation/reviews_history_screen.dart';
 import 'package:catch_dating_app/reviews/presentation/reviews_history_state.dart';
-import 'package:catch_dating_app/routing/shell/adaptive_tab_scaffold.dart';
-import 'package:catch_dating_app/routing/shell/app_shell.dart';
 import 'package:catch_dating_app/safety/presentation/settings_keys.dart';
 import 'package:catch_dating_app/safety/presentation/settings_screen.dart';
 import 'package:catch_dating_app/swipes/presentation/event_host_photo_viewer_screen.dart';
@@ -1783,6 +1783,9 @@ List<Object> _dashboardProviderOverrides({
     watchEventsForOrganizerProvider(
       _dashboardHostOrganizer.id,
     ).overrideWithValue(AsyncData([_dashboardHostEvent])),
+    // The provider is deprecated in the root package; captures still pin it
+    // so a screen that reads it renders the same frame.
+    // ignore: deprecated_member_use
     weeklyActivityProvider.overrideWithValue(
       weeklyActivity ??
           AsyncData(

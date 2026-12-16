@@ -82,7 +82,7 @@
       "id": "repo.public-profile-captures",
       "kind": "repo",
       "status": "available",
-      "path": "test/ui_captures/catalog/screen_capture_catalog.dart",
+      "path": "apps/consumer/test/ui_captures/catalog/screen_capture_catalog.dart",
       "notes": "Public-profile captures now include loaded member, loading, initial fallback, error/offline/unavailable, own-profile, pending overlay, report sheet, block confirmation, text-scale, reduced-motion, and paired light/dark variants."
     },
     {

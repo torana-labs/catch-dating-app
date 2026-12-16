@@ -100,7 +100,7 @@
       "id": "repo.explore-capture-catalog",
       "kind": "repo",
       "status": "available",
-      "path": "test/ui_captures/catalog/screen_capture_catalog.dart",
+      "path": "apps/consumer/test/ui_captures/catalog/screen_capture_catalog.dart",
       "notes": "Current member event discovery capture fixture for the Explore feed."
     },
     {

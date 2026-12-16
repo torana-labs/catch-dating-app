@@ -218,7 +218,7 @@ test("fails closed on route constructor typedefs", () => {
   assert.throws(
     () => validateRouteSourceForInventory(
       "typedef AppRoute = GoRoute;\nAppRoute(path: '/hidden');",
-      "lib/routing/consumer_router.dart",
+      "apps/consumer/lib/routing/consumer_router.dart",
     ),
     /route constructor typedefs are not inventory-safe \(GoRoute\)/u,
   );
@@ -237,7 +237,7 @@ test("fails closed on GoRoute definitions outside the canonical graph", () => {
       "final route = router.GoRoute(path: '/hidden');",
       "lib/feature/imported_routes.dart",
     ),
-    /GoRoute construction is outside the canonical router files \(lib\/routing\/consumer_router\.dart, apps\/host\/lib\/routing\/host_router\.dart\)/u,
+    /GoRoute construction is outside the canonical router files \(apps\/consumer\/lib\/routing\/consumer_router\.dart, apps\/host\/lib\/routing\/host_router\.dart\)/u,
   );
 });
 
@@ -247,7 +247,7 @@ test("fails closed on GoRoute definitions in an app package", () => {
       "final route = GoRoute(path: '/today');",
       "apps/host/lib/today/today_screen.dart",
     ),
-    /GoRoute construction is outside the canonical router files \(lib\/routing\/consumer_router\.dart, apps\/host\/lib\/routing\/host_router\.dart\)/u,
+    /GoRoute construction is outside the canonical router files \(apps\/consumer\/lib\/routing\/consumer_router\.dart, apps\/host\/lib\/routing\/host_router\.dart\)/u,
   );
 });
 
@@ -273,13 +273,13 @@ void unrelated() { print('diagnostic'); }
 `;
 const inventory = (routerSource = router, imperativePageRoutes = []) => buildInventory({
   routeContractSource: contract,
-  routers: [{path: "lib/routing/consumer_router.dart", source: routerSource}],
+  routers: [{path: "apps/consumer/lib/routing/consumer_router.dart", source: routerSource}],
   imperativePageRoutes,
 });
 
 test("GoRoute construction is legal in every canonical router file and nowhere else", () => {
   assert.deepEqual(canonicalRouterFiles, [
-    "lib/routing/consumer_router.dart",
+    "apps/consumer/lib/routing/consumer_router.dart",
     "apps/host/lib/routing/host_router.dart",
   ]);
   const files = ["apps/host/lib/routing/host_router.dart", "apps/consumer/lib/routing/consumer_router.dart"];

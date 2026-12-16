@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/routing/shell/adaptive_tab_scaffold.dart';
+import 'package:catch_consumer_app/routing/shell/adaptive_tab_scaffold.dart';
 import 'package:catch_dating_app/routing/shell/shell_chrome.dart'
     show AppShellSideNavigation;
 import 'package:catch_l10n/l10n.dart';

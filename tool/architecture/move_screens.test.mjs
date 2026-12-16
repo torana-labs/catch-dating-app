@@ -308,6 +308,19 @@ test("a feature barrel stops exporting files that move into lib/pages or a later
   assert.equal(plan.splitBarrels, 3);
 });
 
+test("a Dart directive keeps its own relative target when a same-named root folder moves", () => {
+  const moves = new Map([["integration_test/support/shell_steps.dart", "apps/consumer/integration_test/support/shell_steps.dart"]]);
+  const folders = [["integration_test/support/", "apps/consumer/integration_test/support/"]];
+  const packages = [
+    {name: "catch_consumer_app", dir: "apps/consumer/", lib: "apps/consumer/lib/"},
+    {name: "catch_dating_app", dir: "", lib: "lib/"},
+  ];
+  const source = "import '../integration_test/support/ledger.dart';\n\n// Steps live in integration_test/support/shell_steps.dart.\n";
+  const written = rewriteMentions({texts: new Map([["apps/consumer/test/ledger_test.dart", source]]), moves, folders, packages});
+  assert.equal(written.get("apps/consumer/test/ledger_test.dart"),
+    "import '../integration_test/support/ledger.dart';\n\n// Steps live in apps/consumer/integration_test/support/shell_steps.dart.\n");
+});
+
 test("path mentions move as repo paths and package URIs, honour the exclusions, and stale folders fail", () => {
   const moves = new Map([["lib/hosts/today/today_screen.dart", "apps/host/lib/today/today_screen.dart"]]);
   const folders = [["lib/hosts/today/", "apps/host/lib/today/"]];

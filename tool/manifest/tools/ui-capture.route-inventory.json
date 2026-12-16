@@ -4,7 +4,7 @@
   "path": "tool/ui_capture/check_route_inventory.mjs",
   "impactPaths": [
     "tool/ui_capture/check_route_inventory_test.mjs",
-    "lib/routing/consumer_router.dart",
+    "apps/consumer/lib/routing/consumer_router.dart",
     "apps/host/lib/routing/host_router.dart",
     "packages/platform/lib/routing/route_contract.dart"
   ],

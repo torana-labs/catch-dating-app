@@ -6,7 +6,7 @@
 /// router to `pumpAppShell` themselves.
 library;
 
-import 'package:catch_dating_app/routing/consumer_router.dart';
+import 'package:catch_consumer_app/routing/consumer_router.dart';
 import 'package:catch_test_support/app_shell/app_shell_test_harness.dart';
 import 'package:flutter_test/flutter_test.dart';
 

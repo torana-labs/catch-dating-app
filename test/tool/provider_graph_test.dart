@@ -1039,6 +1039,38 @@ final journalProvider = Provider<int>((ref) => 1);
     expect(fixed.health['cacheFindings'], isEmpty);
   });
 
+  test('an app router is its routing layer, not presentation', () async {
+    final root = await _fixtureRoot('''
+$repository
+@riverpod
+Stream<int> watchProfile(Ref ref) => ref.watch(eventsRepositoryProvider).watchEvent();
+''');
+    addTearDown(() => root.delete(recursive: true));
+    const invalidating = '''
+class Shell {
+  void build(WidgetRef ref) { ref.invalidate(watchProfileProvider); }
+}
+''';
+    await _writeFixture(
+      root,
+      'apps/consumer/lib/routing/shell/app_shell.dart',
+      invalidating,
+    );
+    await _writeFixture(
+      root,
+      'apps/consumer/lib/profile/profile_screen.dart',
+      invalidating,
+    );
+    final graph = await buildProviderGraph(root);
+    expect(
+      [
+        for (final f in graph.cacheFindings)
+          if (f.rule == 'CACHE-INVALIDATE-001') f.path,
+      ],
+      ['apps/consumer/lib/profile/profile_screen.dart'],
+    );
+  });
+
   test('the CLI has no baseline to write', () {
     expect(
       () => parseProviderGraphCliOptions(['--write-cache-baseline']),

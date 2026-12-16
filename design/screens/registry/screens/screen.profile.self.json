@@ -102,7 +102,7 @@
       "id": "repo.profile-captures",
       "kind": "repo",
       "status": "available",
-      "path": "test/ui_captures/catalog/screen_capture_catalog.dart",
+      "path": "apps/consumer/test/ui_captures/catalog/screen_capture_catalog.dart",
       "notes": "Self-profile captures cover the You tab (content, loading, error, offline, unavailable, text scale, reduced motion, light/dark) and the pushed profile editor (edit, upload pending, upload failure, inline save pending and error)."
     },
     {

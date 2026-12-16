@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   test('the guest router imports no Host screens', () {
     final router = repoFile(
-      'lib/routing/consumer_router.dart',
+      'apps/consumer/lib/routing/consumer_router.dart',
     ).readAsStringSync();
 
     expect(router, isNot(contains('package:catch_dating_app/hosts/')));

@@ -1,6 +1,6 @@
-import 'package:catch_dating_app/routing/shell/adaptive_tab_scaffold.dart';
-import 'package:catch_dating_app/routing/shell/app_shell.dart';
-import 'package:catch_dating_app/routing/shell/app_shell_active_tab.dart';
+import 'package:catch_consumer_app/routing/shell/adaptive_tab_scaffold.dart';
+import 'package:catch_consumer_app/routing/shell/app_shell.dart';
+import 'package:catch_consumer_app/routing/shell/app_shell_active_tab.dart';
 import 'package:catch_dating_app/routing/shell/app_shell_keys.dart';
 import 'package:catch_dating_app/routing/shell/shell_chrome.dart';
 import 'package:catch_platform/device/connectivity_service.dart';
