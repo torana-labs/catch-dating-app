@@ -1,5 +1,5 @@
-import 'package:catch_dating_app/swipes/shared/profile_surface/profile_body.dart';
-import 'package:catch_dating_app/swipes/shared/profile_surface/profile_view.dart';
+import 'package:catch_consumer_app/catches/shared/profile_surface/profile_body.dart';
+import 'package:catch_consumer_app/catches/shared/profile_surface/profile_view.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/material.dart';

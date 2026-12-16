@@ -7,7 +7,7 @@ import 'package:catch_ui/src/components/catch_sheet_header.dart';
 import 'package:catch_ui/src/foundations/catch_root.dart';
 import 'package:catch_ui/src/foundations/catch_theme.dart';
 import 'package:catch_ui/src/primitives/catch_gap.dart';
-import 'package:catch_ui/src/primitives/catch_legacy_surface.dart';
+import 'package:catch_ui/src/primitives/catch_paint_surface.dart';
 import 'package:catch_ui/src/primitives/catch_sheet_drag_indicator.dart';
 import 'package:catch_ui/src/primitives/catch_text.dart';
 import 'package:catch_ui/src/primitives/catch_text_variant.dart';
@@ -235,7 +235,7 @@ class CatchSheet extends StatelessWidget {
     final hasHeader =
         (title?.isNotEmpty ?? false) || glyph != null || right != null;
 
-    final content = CatchLegacySurface(
+    final content = CatchPaintSurface(
       emphasis: CatchSurfaceEmphasis.floating,
       duration: Duration.zero,
       borderRadius: const BorderRadius.only(
@@ -311,7 +311,7 @@ class CatchSheet extends StatelessWidget {
                   top: Radius.circular(CatchLayout.sheetTopRadius),
                 ),
                 child: pinFooter && footer != null
-                    ? CatchLegacySurface(
+                    ? CatchPaintSurface(
                         emphasis: CatchSurfaceEmphasis.floating,
                         duration: Duration.zero,
                         borderRadius: content.borderRadius,

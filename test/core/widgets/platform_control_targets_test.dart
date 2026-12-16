@@ -4,6 +4,7 @@ import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
+import 'package:catch_ui/src/primitives/catch_paint_surface.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
@@ -641,17 +642,17 @@ void main() {
       ),
     );
     Color? fill() => tester
-        .widget<CatchLegacySurface>(find.byType(CatchLegacySurface))
+        .widget<CatchPaintSurface>(find.byType(CatchPaintSurface))
         .backgroundColor;
     final resting = fill();
-    final visualRect = tester.getRect(find.byType(CatchLegacySurface));
+    final visualRect = tester.getRect(find.byType(CatchPaintSurface));
     final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
     await mouse.addPointer(location: const Offset(400, 400));
     await mouse.moveTo(tester.getCenter(find.byType(CatchIconAction)));
     await tester.pump();
     final hovered = fill();
     expect(hovered, isNot(resting));
-    expect(tester.getRect(find.byType(CatchLegacySurface)), visualRect);
+    expect(tester.getRect(find.byType(CatchPaintSurface)), visualRect);
     await mouse.down(tester.getCenter(find.byType(CatchIconAction)));
     await tester.pump();
     expect(fill(), isNot(hovered));

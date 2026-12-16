@@ -45,8 +45,6 @@ import 'package:catch_dating_app/contexts/profiles/domain/user_profile.dart';
 import 'package:catch_dating_app/contexts/reviews/data/reviews_repository.dart';
 import 'package:catch_dating_app/contexts/reviews/domain/review.dart';
 import 'package:catch_dating_app/contexts/safety/data/safety_repository.dart';
-import 'package:catch_dating_app/explore/presentation/explore_feed_providers.dart';
-import 'package:catch_dating_app/explore/presentation/explore_feed_view_model.dart';
 import 'package:catch_dating_app/explore/presentation/explore_view_model.dart';
 import 'package:catch_dating_app/pages/celebration/celebration_effects_controller.dart';
 import 'package:catch_dating_app/pages/frame/app.dart';
@@ -549,9 +547,6 @@ List<Object> appShellTestOverrides({
     ),
     exploreSourceOrganizersProvider.overrideWithValue(
       AsyncData<List<Organizer>>(organizers),
-    ),
-    exploreFeedViewModelProvider.overrideWithValue(
-      const AsyncData(ExploreFeedViewModel(items: [])),
     ),
     filteredExploreOrganizersProvider.overrideWithValue(
       AsyncData<List<Organizer>>(organizers),

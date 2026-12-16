@@ -21,6 +21,7 @@ import 'package:widgetbook_workspace/support/catalog_preview.dart';
 import 'package:widgetbook_workspace/support/contract_preview.dart';
 
 import '../../preview_layout_contracts.dart';
+import '../../support/widgetbook_frame.dart';
 import '../../support/widgetbook_harness.dart';
 
 @widgetbook.UseCase(
@@ -289,12 +290,14 @@ Widget catchNoticeOverlayCatalogStates(BuildContext context) {
         child: SizedBox(
           height: WidgetbookPreviewLayout.stateViewportHeight,
           child: CatchNoticeOverlay(
-            child: CatchLegacySurface.card(
+            child: SizedBox(
               height: WidgetbookPreviewLayout.mediaPanelHeight,
-              child: Center(
-                child: Text(
-                  'App content under ambient notices',
-                  style: CatchTextStyles.bodyM(context),
+              child: WidgetbookFrame(
+                child: Center(
+                  child: Text(
+                    'App content under ambient notices',
+                    style: CatchTextStyles.bodyM(context),
+                  ),
                 ),
               ),
             ),

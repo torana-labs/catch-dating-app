@@ -181,7 +181,7 @@
       ],
       "tests": [
         "test/organizers/organizers_controllers_test.dart",
-        "test/organizers/organizers_flow_test.dart"
+        "apps/consumer/test/explore/organizers_flow_test.dart"
       ],
       "nextAction": "Use club_detail_loading and club_detail_initial_loading as the pure loading and initial-fallback baselines."
     },
@@ -229,7 +229,7 @@
         "OrganizerDetailScreen/Screen states"
       ],
       "tests": [
-        "test/organizers/organizers_flow_test.dart",
+        "apps/consumer/test/explore/organizers_flow_test.dart",
         "test/organizers/organizers_controllers_test.dart"
       ],
       "nextAction": "Compare the member capture against the Claude Club Detail V2 reference and record section-level divergence."
@@ -246,7 +246,7 @@
         "OrganizerDetailScreen/Screen states"
       ],
       "tests": [
-        "test/organizers/organizers_flow_test.dart"
+        "apps/consumer/test/explore/organizers_flow_test.dart"
       ],
       "nextAction": "Add route capture for visitor join CTA and long member-count copy."
     },
@@ -262,7 +262,7 @@
         "OrganizerDetailScreen/Screen states"
       ],
       "tests": [
-        "test/organizers/organizers_flow_test.dart"
+        "apps/consumer/test/explore/organizers_flow_test.dart"
       ],
       "nextAction": "Add route capture for guest dock, hidden reviews, and auth redirect copy."
     },

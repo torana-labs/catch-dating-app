@@ -611,7 +611,7 @@ the detail, acceptance criteria, and screen-by-screen state inventory.
   `lib/launch_access/presentation/launch_access_application_screen.dart`.
   Documented remaining exceptions:
   `lib/image_uploads/presentation/widgets/photo_slot.dart` media-slot upload
-  overlay, `lib/public_profile/presentation/public_profile_screen.dart`
+  overlay, `apps/consumer/lib/public_profile/public_profile_screen.dart`
   report/block overlay over rendered content,
   `lib/pages/chat/widgets/suvbot_dock.dart`,
   `lib/pages/chat/widgets/chat_input.dart`, and

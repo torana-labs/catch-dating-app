@@ -4,7 +4,7 @@
       "routes": [
         "filtersScreen"
       ],
-      "file": "lib/swipes/presentation/filters_screen.dart",
+      "file": "apps/consumer/lib/catches/filters_screen.dart",
       "symbol": "_FiltersScreenState",
       "family": "pushed-route",
       "expression": "CatchScreen",

@@ -3,13 +3,13 @@ import 'package:catch_dating_app/dashboard/presentation/widgets/activity_section
 import 'package:catch_dating_app/pages/chat/widgets/chat_input.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
-import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 import 'package:widgetbook_workspace/support/contract_preview.dart';
 
 import '../../preview_layout_contracts.dart';
+import '../../support/widgetbook_frame.dart';
 
 @widgetbook.UseCase(
   name: 'Localized conversation copy',
@@ -404,12 +404,9 @@ class _MessageFrame extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return CatchLegacySurface(
+    return SizedBox(
       width: WidgetbookPreviewLayout.wideContractWidth,
-      tone: CatchSurfaceTone.surface,
-      borderRole: CatchBorderRole.separator,
-      padding: const EdgeInsets.symmetric(horizontal: CatchSpacing.s4),
-      child: child,
+      child: WidgetbookFrame(padding: CatchSurfacePadding.md, child: child),
     );
   }
 }

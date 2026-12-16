@@ -3,6 +3,7 @@ import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 import 'package:widgetbook_workspace/support/widgetbook_harness.dart';
+import '../support/widgetbook_frame.dart';
 
 const _tilePreviewWidth = CatchLayout.analyticsMetricPreviewWidth;
 const _gridPreviewWidth = CatchLayout.confirmDialogMaxWidth;
@@ -182,9 +183,8 @@ class _StateCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return CatchLegacySurface(
-      borderRole: CatchBorderRole.separator,
-      padding: CatchInsets.content,
+    return WidgetbookFrame(
+      padding: CatchSurfacePadding.md,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

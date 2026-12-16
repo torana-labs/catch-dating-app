@@ -6,13 +6,19 @@
 /// router to `pumpAppShell` themselves.
 library;
 
+import 'package:catch_consumer_app/explore/explore_feed_providers.dart';
+import 'package:catch_consumer_app/explore/explore_feed_view_model.dart';
 import 'package:catch_consumer_app/routing/consumer_router.dart';
 import 'package:catch_test_support/app_shell/app_shell_test_harness.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 export 'package:catch_test_support/app_shell/app_shell_test_harness.dart';
 
 /// Pumps the guest app with the guest router.
+///
+/// The guest Explore feed boots empty here rather than in
+/// `appShellTestOverrides`, which the Host journeys share.
 Future<void> pumpCatchAppShell(
   WidgetTester tester, {
   String initialRoute = '/',
@@ -20,6 +26,11 @@ Future<void> pumpCatchAppShell(
 }) => pumpAppShell(
   tester,
   initialRoute: initialRoute,
-  overrides: overrides,
+  overrides: [
+    ...overrides,
+    exploreFeedViewModelProvider.overrideWithValue(
+      const AsyncData(ExploreFeedViewModel(items: [])),
+    ),
+  ],
   routerProvider: consumerGoRouterProvider,
 );

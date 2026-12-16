@@ -63,16 +63,22 @@ Widget eventParticipantScreenPreview(BuildContext context) =>
 )
 Widget eventProfileRevokePreview(BuildContext context) =>
     WidgetbookUtilityDeviceFrame(
-      child: CatchRouteScaffold(
-        topBarBuilder: (_, _) =>
-            const CatchLegacyTopBar.route(title: 'My event profile'),
-        body: CatchRouteBody.standardConstrained(
-          child: EventProfileEditorSection(
-            state: _state(canShare: false),
-            onSave: (_) {},
-            onChooseCard: (_) {},
-            onLoadMore: () {},
-            onReload: () {},
+      child: CatchRoot(
+        child: CatchScreen(
+          topBar: const CatchTopBar(
+            variant: CatchTopBarVariant.tool,
+            title: 'My event profile',
+            back: CatchTopBarBack(),
+          ),
+          body: CatchPageBody.screen(
+            lane: CatchPageBodySize.reading,
+            child: EventProfileEditorSection(
+              state: _state(canShare: false),
+              onSave: (_) {},
+              onChooseCard: (_) {},
+              onLoadMore: () {},
+              onReload: () {},
+            ),
           ),
         ),
       ),
@@ -85,11 +91,17 @@ Widget eventProfileRevokePreview(BuildContext context) =>
 )
 Widget eventProfileIdentityPreview(BuildContext context) =>
     WidgetbookUtilityDeviceFrame(
-      child: CatchRouteScaffold(
-        topBarBuilder: (_, _) =>
-            const CatchLegacyTopBar.route(title: 'Event profile'),
-        body: CatchRouteBody.standardConstrained(
-          child: EventProfileIdentitySection(profile: _participant()),
+      child: CatchRoot(
+        child: CatchScreen(
+          topBar: const CatchTopBar(
+            variant: CatchTopBarVariant.tool,
+            title: 'Event profile',
+            back: CatchTopBarBack(),
+          ),
+          body: CatchPageBody.screen(
+            lane: CatchPageBodySize.reading,
+            child: EventProfileIdentitySection(profile: _participant()),
+          ),
         ),
       ),
     );

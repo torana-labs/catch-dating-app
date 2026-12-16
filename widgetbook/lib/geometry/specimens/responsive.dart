@@ -3,7 +3,6 @@ import 'package:catch_dating_app/routing/shell/shell_chrome.dart'
     show AppShellSideNavigation;
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
-import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/foundation.dart' show setEquals;
 import 'package:flutter/material.dart';
@@ -11,6 +10,7 @@ import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 
 import '../../support/contract_preview.dart';
 import '../../support/geometry_preview.dart';
+import '../../support/widgetbook_frame.dart';
 
 @widgetbook.UseCase(
   name: 'Responsive page contexts',
@@ -135,11 +135,9 @@ Widget _keyboardFocusTreatmentSample(
     width: width,
     label: label,
     description: description,
-    child: CatchLegacySurface(
-      tone: CatchSurfaceTone.raised,
-      borderRole: CatchBorderRole.separator,
-      radius: CatchRadius.lg,
-      clipBehavior: Clip.antiAlias,
+    child: WidgetbookFrame(
+      padding: CatchSurfacePadding.none,
+      clip: true,
       child: CatchSectionList.inset(
         emptyStateOmitted: true,
         padding: CatchInsets.pageBody,
@@ -280,11 +278,9 @@ Widget _mixedSectionPageSample(
     width: width,
     label: label,
     description: description,
-    child: CatchLegacySurface(
-      tone: CatchSurfaceTone.raised,
-      borderRole: CatchBorderRole.separator,
-      radius: CatchRadius.lg,
-      clipBehavior: Clip.antiAlias,
+    child: WidgetbookFrame(
+      padding: CatchSurfacePadding.none,
+      clip: true,
       child: CatchSectionList.inset(
         emptyStateOmitted: true,
         padding: CatchInsets.pageBody,
@@ -442,10 +438,9 @@ Widget _scaledReviewViewport(
           child: SizedBox(
             width: viewportWidth,
             height: viewportHeight,
-            child: CatchLegacySurface(
-              tone: CatchSurfaceTone.raised,
-              borderRole: CatchBorderRole.separator,
-              clipBehavior: Clip.antiAlias,
+            child: WidgetbookFrame(
+              padding: CatchSurfacePadding.none,
+              clip: true,
               child: child,
             ),
           ),

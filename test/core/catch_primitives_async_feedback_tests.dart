@@ -611,7 +611,7 @@ void _registerCatchPrimitivesAsyncFeedbackTests() {
       );
 
       expect(find.text('Surface content'), findsOneWidget);
-      expect(tester.getSize(find.byType(CatchLegacySurface)).width, 180);
+      expect(tester.getSize(find.byType(CatchPaintSurface)).width, 180);
 
       await tester.tap(find.text('Surface content'));
       await tester.pump();
@@ -628,8 +628,8 @@ void _registerCatchPrimitivesAsyncFeedbackTests() {
       ),
     );
 
-    final panelSurface = tester.widget<CatchLegacySurface>(
-      find.byType(CatchLegacySurface),
+    final panelSurface = tester.widget<CatchPaintSurface>(
+      find.byType(CatchPaintSurface),
     );
     expect(find.text('Panel content'), findsOneWidget);
     expect(panelSurface.width, 240);
@@ -654,10 +654,10 @@ void _registerCatchPrimitivesAsyncFeedbackTests() {
     final messageSurfaceFinder = find.byType(CatchBanner);
     final renderedSurfaceFinder = find.descendant(
       of: messageSurfaceFinder,
-      matching: find.byType(CatchLegacySurface),
+      matching: find.byType(CatchPaintSurface),
     );
     final messageSurface = tester.widget<CatchBanner>(messageSurfaceFinder);
-    final renderedSurface = tester.widget<CatchLegacySurface>(
+    final renderedSurface = tester.widget<CatchPaintSurface>(
       renderedSurfaceFinder,
     );
     expect(find.text('Host tip'), findsOneWidget);
@@ -685,7 +685,7 @@ void _registerCatchPrimitivesAsyncFeedbackTests() {
       ),
     );
 
-    expect(find.byType(CatchLegacySurface), findsNothing);
+    expect(find.byType(CatchPaintSurface), findsNothing);
     expect(find.byType(CatchEmptyState), findsOneWidget);
     expect(find.byType(CatchIconTile), findsOneWidget);
 
@@ -898,7 +898,7 @@ void _registerCatchPrimitivesAsyncFeedbackTests() {
 
       final surface = tester.widget<AnimatedContainer>(
         find.descendant(
-          of: find.byType(CatchLegacySurface),
+          of: find.byType(CatchPaintSurface),
           matching: find.byType(AnimatedContainer),
         ),
       );

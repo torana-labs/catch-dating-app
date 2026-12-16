@@ -4,7 +4,7 @@
       "routes": [
         "eventRecapScreen"
       ],
-      "file": "lib/swipes/presentation/event_recap_screen.dart",
+      "file": "apps/consumer/lib/catches/event_recap_screen.dart",
       "symbol": "_EventRecapScreenState",
       "family": "pushed-route",
       "expression": "CatchScreen",

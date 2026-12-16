@@ -9,7 +9,7 @@ const designPackageRoot = "packages/catch_ui/lib";
 const generatedSuffixes = [".g.dart", ".freezed.dart", ".mocks.dart"];
 const canonicalImplementationPaths = new Set([
   "packages/catch_ui/lib/src/components/catch_section.dart",
-  "lib/organizers/presentation/discovery/widgets/organizer_avatar_rail.dart",
+  "apps/consumer/lib/explore/widgets/organizer_avatar_rail.dart",
 ]);
 const railCallPattern = /\b(CatchSection\s*\.\s*horizontal|OrganizerAvatarRail)\s*\(/gu;
 const zeroPaddingPattern =
