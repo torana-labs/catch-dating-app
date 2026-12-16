@@ -1,6 +1,6 @@
 An event as a card: a poster in its format colour, a photo-led cover, a compact card for rails, or an outside event that links out.
 
-**Registry:** `catch.event_card` · Flutter and React: `EventCard` · In this system: `Catch.EventCard`
+**Registry:** `catch.event_card · catch.cover_story` · Flutter and React: `EventCard` · In this system: `Catch.EventCard`
 
 ## When to use
 Use **poster** for the one event a screen is about (Today, a host's next night). **cover** in feeds and grids. **compact** in rails. **external** for events hosted elsewhere: they never open an event page.
