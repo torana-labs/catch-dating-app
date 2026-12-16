@@ -1,5 +1,7 @@
 import 'package:catch_dating_app/contexts/account/data/require_signed_in_uid.dart';
 import 'package:catch_dating_app/contexts/safety/data/organizer_guest_safety_repository.dart';
+import 'package:catch_dating_app/contexts/safety/domain/safety_tags.dart';
+import 'package:catch_platform/cache/cache_tags.dart';
 import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -59,9 +61,10 @@ class HostGuestSafetyCommands extends _$HostGuestSafetyCommands {
       ref,
       action: blocked ? 'block a guest' : 'let a guest back',
     );
+    final tags = ref.read(cacheTagsProvider);
     await ref
         .read(organizerGuestSafetyRepositoryProvider)
         .setGuestBlocked(organizerId: organizerId, uid: uid, blocked: blocked);
-    ref.invalidate(organizerGuestBlocksProvider(organizerId));
+    tags.invalidate({SafetyTags.guestBlocks(organizerId)});
   }
 }

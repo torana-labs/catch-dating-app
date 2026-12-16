@@ -433,6 +433,11 @@ class _HostResponseScreenState extends ConsumerState<HostResponseScreen> {
         ?.value;
     final responseId =
         widget.responseId ?? detail?.response?.response.responseId;
+    if (widget.applicationId case final applicationId?) {
+      ref.invalidate(
+        hostApplicationDetailProvider(widget.organizerId, applicationId),
+      );
+    }
     if (responseId != null) {
       ref.invalidate(
         hostFormResponseDetailProvider(
@@ -441,7 +446,6 @@ class _HostResponseScreenState extends ConsumerState<HostResponseScreen> {
         ),
       );
     }
-    ref.invalidate(hostResponseReviewDetailProvider(_key));
     ref.invalidate(hostFormResponsesControllerProvider);
   }
 

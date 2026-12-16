@@ -9,7 +9,9 @@ import 'package:catch_dating_app/contexts/insights/data/host_analytics_repositor
 import 'package:catch_dating_app/contexts/live/data/event_success_repository.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_success_runtime.dart';
 import 'package:catch_dating_app/contexts/organizers/data/host_event_staff_repository.dart';
+import 'package:catch_dating_app/contexts/organizers/domain/organizer_tags.dart';
 import 'package:catch_host_app/events/event_workspace_state.dart';
+import 'package:catch_platform/cache/cache_tags.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -41,9 +43,12 @@ class HostEventRequest {
 Future<HostEventStaffList> hostEventWorkspaceStaff(
   Ref ref,
   HostEventRequest request,
-) => ref
-    .watch(hostEventStaffRepositoryProvider)
-    .listStaff(organizerId: request.organizerId, eventId: request.eventId);
+) {
+  ref.providesTags({OrganizerTags.eventStaff(request.eventId)});
+  return ref
+      .watch(hostEventStaffRepositoryProvider)
+      .listStaff(organizerId: request.organizerId, eventId: request.eventId);
+}
 
 /// The event workspace: the event, its roster insight view and attendees,
 /// tonight's plan through their listeners; the door team from the staff

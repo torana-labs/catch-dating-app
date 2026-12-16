@@ -230,12 +230,8 @@ class _HostOfferScreenState extends ConsumerState<HostOfferScreen> {
         openHandoff: (uri) =>
             ref.read(externalLinkControllerProvider).openExternal(uri),
         targets: gateways.targets,
-        getResponseDetail: (id) => ref.refresh(
-          hostFormResponseDetailProvider(
-            organizerId: widget.organizerId,
-            responseId: id,
-          ).future,
-        ),
+        getResponseDetail: (id) =>
+            ref.read(hostFormResponseReadBackProvider(widget.organizerId))(id),
         isResponseReviewed: (detail) async {
           final id = detail.applicationId;
           if (id == null) return true;

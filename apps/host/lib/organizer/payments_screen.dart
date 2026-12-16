@@ -165,5 +165,5 @@ class OrganizerPaymentsScreen extends ConsumerWidget {
 /// Restarts the bills listener and the billing status read after a failure.
 void _retryBillReads(WidgetRef ref, String organizerId) {
   ref.invalidate(hostOrganizerBillsProvider(organizerId));
-  ref.invalidate(hostOrganizerBillingStatusProvider(organizerId));
+  ref.invalidate(hostOrganizerBillingStatusStreamProvider(organizerId));
 }
