@@ -214,6 +214,9 @@
     ],
     "catch_use_section_list": [
       "catch.section"
+    ],
+    "catch_view_switch_requires_view_screen": [
+      "catch.top_bar"
     ]
   },
   "generatedProbeMinimums": {
