@@ -220,6 +220,15 @@ def main() -> None:
         "tracking": TRACKING,
         "ascent": hhea.ascent,
         "descent": -hhea.descent,
+        # The ink gap between the wordmark and a product line on its line: the
+        # last letter's space, a word space and the product line's first space.
+        "wordGap": round(
+            _sidebearings(name[-1])[1]
+            + _instance(NARROWEST)[0][_instance(NARROWEST)[1][ord(" ")]].width
+            + _sidebearings(PRODUCT_LINE[0])[0]
+            + 2 * TRACKING,
+            1,
+        ),
         "outlines": {
             "wordmark": _line(name, widths, plus=True),
             "stackTop": _line(name[:split], widths[:split], plus=True),
@@ -235,17 +244,17 @@ def main() -> None:
     DART_OUT.parent.mkdir(parents=True, exist_ok=True)
     DART_OUT.write_text(
         f"// {header}\n\n"
-        "/// The wordmark's outline: one SVG path of absolute M, L, Q, C and Z\n"
+        "/// The outline of the wordmark: one SVG path of absolute M, L, Q, C and Z\n"
         "/// commands in font units (1000 to the em), y down, the baseline at y 0\n"
         "/// and the ink starting at x 0.\n"
         "const catchWordmarkOutlinePath =\n"
         + "\n".join(f"    '{c}'" for c in chunks)
         + ";\n\n"
-        "/// The ink's width, top and bottom, in the outline's font units.\n"
+        "/// The width, top and bottom of the ink, in font units.\n"
         f"const catchWordmarkOutlineWidth = {mark['width']};\n"
         f"const catchWordmarkOutlineTop = {mark['top']};\n"
         f"const catchWordmarkOutlineBottom = {mark['bottom']};\n\n"
-        "/// Archivo's line ascent and descent, so the wordmark's box matches a\n"
+        "/// The line ascent and descent of Archivo, so the wordmark box matches a\n"
         "/// line of text at the same size.\n"
         f"const catchWordmarkLineAscent = {float(record['ascent'])};\n"
         f"const catchWordmarkLineDescent = {float(record['descent'])};\n"
@@ -253,9 +262,10 @@ def main() -> None:
     TS_OUT.write_text(
         f"// {header}\n\n"
         "/**\n"
-        " * The wordmark's outline: one SVG path of absolute M, L, Q, C and Z\n"
+        " * The outline of the wordmark: one SVG path of absolute M, L, Q, C and Z\n"
         " * commands in font units (1000 to the em), y down, the baseline at y 0 and\n"
-        " * the ink starting at x 0, with the ink's extent and Archivo's line metrics.\n"
+        " * the ink starting at x 0, with the extent of the ink and the line\n"
+        " * metrics of Archivo.\n"
         " */\n"
         "export const catchWordmarkOutline = {\n"
         f"  path: {json.dumps(mark['path'])},\n"

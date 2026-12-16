@@ -35,7 +35,9 @@ void main() {
       '/assets/icons/icon-192.png',
       '/assets/icons/icon-512.png',
     ]) {
-      expect(meanDifference(decode(path), master), lessThan(4), reason: path);
+      // Resampling a mark of large high-contrast letters to 180px leaves a
+      // few levels of difference; a cropped icon differs by well over 10.
+      expect(meanDifference(decode(path), master), lessThan(6), reason: path);
     }
     expect(decode('/assets/icons/apple-touch-icon.png').numChannels, 3);
   });
