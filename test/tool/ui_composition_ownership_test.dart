@@ -230,8 +230,8 @@ class ExampleScreen {
     final screen = _screen();
     screen['topBar'] = <String, Object?>{
       'role': 'compact',
-      'expression': 'CatchLegacyTopBar',
-      'owner': 'CatchLegacyTopBar',
+      'expression': 'CatchTopBar',
+      'owner': 'CatchTopBar',
       'reason': 'fixture',
     };
 

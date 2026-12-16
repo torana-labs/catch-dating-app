@@ -3,6 +3,7 @@ import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/material.dart';
 
 import '../preview_layout_contracts.dart';
+import 'widgetbook_frame.dart';
 
 class WidgetbookCatalogStateCard extends StatelessWidget {
   const WidgetbookCatalogStateCard({
@@ -19,9 +20,8 @@ class WidgetbookCatalogStateCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = CatchTokens.of(context);
-    return CatchLegacySurface(
-      padding: const EdgeInsets.all(CatchSpacing.s4),
-      borderRole: CatchBorderRole.separator,
+    return WidgetbookFrame(
+      padding: CatchSurfacePadding.md,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -73,11 +73,11 @@ class WidgetbookCatalogPhoneFrame extends StatelessWidget {
 }
 
 Widget widgetbookCatalogTextData(String value) =>
-    CatchLegacySurface.card(child: Text(value));
+    WidgetbookFrame(child: Text(value));
 
 Widget widgetbookCatalogSliverTextData(String value) => SliverToBoxAdapter(
   child: Padding(
     padding: const EdgeInsets.all(CatchSpacing.s4),
-    child: CatchLegacySurface.card(child: Text(value)),
+    child: WidgetbookFrame(child: Text(value)),
   ),
 );

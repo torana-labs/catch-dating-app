@@ -21,6 +21,7 @@ import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 import 'package:widgetbook_workspace/support/contract_preview.dart';
 
 import '../preview_layout_contracts.dart';
+import '../support/widgetbook_frame.dart';
 
 @widgetbook.UseCase(name: 'Guest shell', type: AppShell, path: '[App shell]')
 Widget appShellGuestState(BuildContext context) {
@@ -353,8 +354,8 @@ class _ShellCatalog extends StatelessWidget {
                   style: CatchTextStyles.supporting(context, color: t.ink3),
                 ),
                 gapH20,
-                CatchLegacySurface(
-                  borderRole: CatchBorderRole.separator,
+                WidgetbookFrame(
+                  padding: CatchSurfacePadding.none,
                   child: child,
                 ),
               ],

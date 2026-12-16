@@ -8,6 +8,7 @@ import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 import 'package:widgetbook_workspace/support/contract_preview.dart';
 
 import '../../preview_layout_contracts.dart';
+import '../../support/widgetbook_frame.dart';
 
 @widgetbook.UseCase(
   name: 'Contract states',
@@ -617,11 +618,13 @@ Widget catchSectionContractStates(BuildContext context) {
             fullBleed: fullBleed,
             itemCount: 3,
             height: WidgetbookPreviewLayout.catalogRailHeight,
-            itemBuilder: (context, index) => CatchLegacySurface.card(
+            itemBuilder: (context, index) => SizedBox(
               width: WidgetbookPreviewLayout.catalogCardWidth,
-              child: Text(
-                'Card ${index + 1}',
-                style: CatchTextStyles.statusLabel(context),
+              child: WidgetbookFrame(
+                child: Text(
+                  'Card ${index + 1}',
+                  style: CatchTextStyles.statusLabel(context),
+                ),
               ),
             ),
           ),
@@ -638,7 +641,7 @@ Widget catchSectionContractStates(BuildContext context) {
             min: 160,
             max: 260,
           ),
-          itemBuilder: (context, index) => CatchLegacySurface.card(
+          itemBuilder: (context, index) => WidgetbookFrame(
             child: Text(
               'Club ${index + 1}',
               style: CatchTextStyles.statusLabel(context),

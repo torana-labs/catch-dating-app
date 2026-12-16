@@ -157,11 +157,7 @@ Widget _labelledSection(
   return Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      CatchLegacyText(
-        title,
-        variant: CatchLegacyTextVariant.titleS,
-        color: t.ink,
-      ),
+      CatchText(title, variant: CatchTextVariant.titleRow),
       const SizedBox(height: CatchSpacing.s1),
       Text(
         description,

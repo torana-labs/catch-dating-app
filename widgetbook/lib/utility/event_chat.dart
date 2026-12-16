@@ -55,11 +55,15 @@ class _JoinPreviewState extends State<_JoinPreview> {
   }
 
   @override
-  Widget build(BuildContext context) => CatchRouteScaffold(
-    topBarBuilder: (_, _) =>
-        const CatchLegacyTopBar.route(title: 'RSVP coffee afternoon'),
-    body: CatchRouteBody.fullBleed(
-      child: EventChatPageBody(
+  Widget build(BuildContext context) => CatchRoot(
+    child: CatchScreen(
+      bodyScrolls: false,
+      topBar: const CatchTopBar(
+        variant: CatchTopBarVariant.tool,
+        title: 'RSVP coffee afternoon',
+        back: CatchTopBarBack(),
+      ),
+      body: EventChatPageBody(
         state: _state(joined: false),
         draft: draft,
         scrollController: scroll,

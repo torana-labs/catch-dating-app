@@ -2,6 +2,7 @@ import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/material.dart';
+import '../../support/widgetbook_frame.dart';
 
 class WidgetbookFoundationSpecSection extends StatelessWidget {
   const WidgetbookFoundationSpecSection({
@@ -15,11 +16,8 @@ class WidgetbookFoundationSpecSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return CatchLegacySurface(
-      tone: CatchSurfaceTone.surface,
-      borderRole: CatchBorderRole.separator,
-      radius: CatchRadius.lg,
-      padding: CatchInsets.content,
+    return WidgetbookFrame(
+      padding: CatchSurfacePadding.md,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

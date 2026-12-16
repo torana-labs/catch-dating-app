@@ -123,10 +123,9 @@ Widget catchIndexRowContractStates(BuildContext context) {
             initials: '1',
             variant: CatchAvatarVariant.square,
           ),
-          footer: CatchLegacyText(
+          footer: const CatchText(
             '₹500 · 12 spots left',
-            variant: CatchLegacyTextVariant.supportingStrong,
-            color: t.ink,
+            variant: CatchTextVariant.labelAction,
           ),
           trailing: Icon(CatchIcons.forward, size: CatchIconSize.sm),
           onTap: widgetbookNoop,

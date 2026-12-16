@@ -17,7 +17,6 @@ import '../../support/widgetbook_harness.dart';
   path: '[Core catalog]/Event detail',
 )
 Widget eventDetailHostCardCatalogStates(BuildContext context) {
-  final t = CatchTokens.of(context);
   return WidgetbookCatalogFrame(
     title: 'Person layout with independent Field actions',
     catalogId: 'catch.person_row',
@@ -61,8 +60,10 @@ Widget eventDetailHostCardCatalogStates(BuildContext context) {
             ),
             SizedBox(
               width: WidgetbookPreviewLayout.mediaPanelWidth,
-              child: CatchLegacySurface(
-                backgroundColor: t.primary,
+              child: CatchSurface(
+                block: CatchSurfaceBlock.spotlight,
+                color: CatchSurfaceColor.run,
+                padding: CatchSurfacePadding.md,
                 child: CatchField.navigate(
                   onActivate: widgetbookNoop,
                   content: CatchPersonLayout(

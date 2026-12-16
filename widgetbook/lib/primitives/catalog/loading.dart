@@ -13,6 +13,7 @@ import 'package:widgetbook_workspace/support/catalog_preview.dart';
 import 'package:widgetbook_workspace/support/contract_preview.dart';
 
 import '../../preview_layout_contracts.dart';
+import '../../support/widgetbook_frame.dart';
 import '../../support/widgetbook_harness.dart';
 
 @widgetbook.UseCase(
@@ -86,8 +87,7 @@ Widget catchAsyncValueViewCatalogStates(BuildContext context) {
           children: [
             CatchAsyncBoundary<String>(
               value: const AsyncValue.data('3 events ready'),
-              builder: (context, value) =>
-                  CatchLegacySurface.card(child: Text(value)),
+              builder: (context, value) => WidgetbookFrame(child: Text(value)),
             ),
             gapH12,
             SizedBox(
@@ -139,7 +139,7 @@ Widget catchAsyncValueSliverCatalogStates(BuildContext context) {
                 builder: (context, value) => SliverToBoxAdapter(
                   child: Padding(
                     padding: const EdgeInsets.all(CatchSpacing.s4),
-                    child: CatchLegacySurface.card(child: Text(value)),
+                    child: WidgetbookFrame(child: Text(value)),
                   ),
                 ),
               ),

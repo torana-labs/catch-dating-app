@@ -32,14 +32,20 @@ Widget eventChatParticipantsPreview(BuildContext context) =>
 )
 Widget eventChatParticipantsListPreview(BuildContext context) =>
     WidgetbookUtilityDeviceFrame(
-      child: CatchRouteScaffold(
-        topBarBuilder: (_, _) =>
-            const CatchLegacyTopBar.route(title: 'Participants'),
-        body: CatchRouteBody.standardConstrained(
-          child: EventChatParticipantsRowList(
-            state: _state(),
-            onOpen: (_) {},
-            onLoadMore: () {},
+      child: CatchRoot(
+        child: CatchScreen(
+          topBar: const CatchTopBar(
+            variant: CatchTopBarVariant.tool,
+            title: 'Participants',
+            back: CatchTopBarBack(),
+          ),
+          body: CatchPageBody.screen(
+            lane: CatchPageBodySize.reading,
+            child: EventChatParticipantsRowList(
+              state: _state(),
+              onOpen: (_) {},
+              onLoadMore: () {},
+            ),
           ),
         ),
       ),
