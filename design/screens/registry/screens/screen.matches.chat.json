@@ -421,7 +421,7 @@
       "id": "top_bar_actions",
       "kind": "populated",
       "status": "captured",
-      "source": "CatchLegacyTopBar.identity opens profile from identity title and exposes share/report/block overflow actions without duplicating profile in menu.",
+      "source": "The chat's tool CatchTopBar opens the profile from its profile action and exposes share/report/block overflow actions without duplicating profile in menu.",
       "tests": [
         "test/pages/chat/chat_screen_test.dart"
       ],
@@ -575,7 +575,7 @@
         "status": "implemented_local",
         "layer": "section",
         "claudeComponents": [
-          "CatchLegacyTopBar.identity",
+          "CatchTopBar",
           "ChatActionsMenu"
         ],
         "flutter": {
