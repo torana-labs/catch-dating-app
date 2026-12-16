@@ -4151,9 +4151,9 @@
               "useCase": "FieldAction",
               "comparedWith": [
                 "catch.field",
-                "catch.top_bar.action_group"
+                "catch.top_bar"
               ],
-              "reason": "Field owns editing and persistence; this member owns its fixed Cancel/Done pair, caller labels, shared saving state and trailing alignment. TopBarActionRow arranges arbitrary header commands and exposes minimum-width packing, without field commit or cancel semantics."
+              "reason": "Field owns editing and persistence; this member owns its fixed Cancel/Done pair, caller labels, shared saving state and trailing alignment. CatchTopBar lays out arbitrary header commands in its own action slots, without field commit or cancel semantics."
             }
           },
           {
