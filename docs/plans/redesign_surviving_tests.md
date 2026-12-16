@@ -238,7 +238,7 @@ These appear under more than one destination. Delete only your own cases.
 | `test/architecture/keep_alive_provider_lifecycle_test.dart` | P6 onboarding 2, P6 explore 3, P6 live 2, P6 chats 2 |
 | `test/routing/router_redirect_test.dart` | P3.0 shell 8, P3.2 events/create 1 |
 | `apps/consumer/test/routing/app_shell_guest_cta_test.dart` | P3.0 shell 1, P6 chats 1, P6 you 1 |
-| `test/core/forms/contract_alignment_test.dart` | P5 organizer 1, P6 you 1 |
+| `apps/consumer/test/profile/contract_alignment_test.dart` | P5 organizer 1, P6 you 1 |
 | `test/hosts/host_wizard_step_header_test.dart` | P3.2 events/create 1, P5 onboarding 1 |
 
 
@@ -308,7 +308,7 @@ records whether hand decisions touched it.
   `Back to home button pops to root` asserting only that the button exists. That
   one is labelled layout, but others like it will have passed.
 - **Assertions in helpers are not expanded.** `_expectSomething(tester)` counts as
-  a helper call. `test/user_profile/form_profile_review_widget_test.dart` hides
+  a helper call. `apps/consumer/test/profile/form_profile_review_widget_test.dart` hides
   its whole check in `_readable`.
 - **Loops count once.** A parameterised case is one bullet however many values it
   runs. `apps/consumer/test/explore/public_surface_behavior_test.dart` is the extreme: one bullet,
@@ -341,7 +341,7 @@ can move a section:
   P3.5.
 - Create-organizer goes to P5 onboarding, edit-organizer to P5 organizer.
 - The force-update screens have no row, so they go to `lib/pages/startup`, since both
-  apps show it. `lib/image_uploads`, `lib/user_analytics` and
+  apps show it. `apps/consumer/lib/profile`, `lib/user_analytics` and
   `lib/host_memberships` go to P6 you.
 - Re-home targets follow the same rule table throughout; a controller test is
   `action` and a state or view-model test is `domain`.
@@ -2335,7 +2335,7 @@ Layout only, deleted with the screen:
 
 `apps/host/lib/organizer`. 82 behaviours: 3 domain, 25 action, 16 parts, 32 body, 6 journey.
 
-**`test/core/forms/contract_alignment_test.dart`** — behaviour · subject `apps/host/lib/presentation/host_operations_screen.dart` · decided by rules · also under P6 you
+**`apps/consumer/test/profile/contract_alignment_test.dart`** — behaviour · subject `apps/host/lib/presentation/host_operations_screen.dart` · decided by rules · also under P6 you
 
 - `journey` host club descriptors stay aligned with patch contracts
 
@@ -2928,7 +2928,7 @@ Layout only, deleted with the screen:
 - `action` LaunchAccessController: edits and submits the current user application draft
 - `action` LaunchAccessController: draft resets after route listener disposal
 
-**`test/onboarding/onboarding_account_policy_test.dart`** — behaviour · subject `lib/pages/onboarding/onboarding_controller.dart`, `lib/pages/onboarding/onboarding_step.dart` · decided by rules
+**`apps/consumer/test/onboarding/onboarding_account_policy_test.dart`** — behaviour · subject `lib/pages/onboarding/onboarding_controller.dart`, `lib/pages/onboarding/onboarding_step.dart` · decided by rules
 
 - `action` account saves a single name and optional birthday {birthday}
 - `action` account switch rejects a stale profile draft before writing
@@ -2963,7 +2963,7 @@ Layout only, deleted with the screen:
 - `action` OnboardingController.completeRunPreferences: saves running preferences without changing social completion
 - `action` OnboardingController.completeSocialProfile: saves prompts and marks the social profile complete
 
-**`test/onboarding/onboarding_flow_state_test.dart`** — behaviour · subject `lib/onboarding/presentation/onboarding_flow_state.dart` · decided by rules
+**`apps/consumer/test/onboarding/onboarding_flow_state_test.dart`** — behaviour · subject `apps/consumer/lib/onboarding/onboarding_flow_state.dart` · decided by rules
 
 - `domain` OnboardingFlowState: keeps welcome as a body-only shell with no top bar
 - `domain` OnboardingFlowState: standard account setup has one identity step
@@ -2980,7 +2980,7 @@ Layout only, deleted with the screen:
 - `domain` OnboardingStepX.headerCopy: photos/prompts switch copy in profile-completion mode
 - `domain` OnboardingStepX.headerCopy: running prefs distinguishes completion vs run-only entry
 
-**`test/onboarding/onboarding_widgets_test.dart`** — mixed (2 layout cases go with the screen) · subject `lib/onboarding/presentation/onboarding_screen.dart` · decided by rules, 4 by hand
+**`apps/consumer/test/onboarding/onboarding_widgets_test.dart`** — mixed (2 layout cases go with the screen) · subject `apps/consumer/lib/onboarding/onboarding_screen.dart` · decided by rules, 4 by hand
 
 - `domain` OnboardingProfilePromptsBody: state derives prompt progress, available prompts, and submit intent
 - `body` OnboardingProfilePromptsBody: provider-free step shows progress and forwards continue
@@ -3020,7 +3020,7 @@ Layout only, deleted with the screen:
 
 - `body` Welcome reel handoff: does not replay after the consumer cold-start reel
 
-**`test/routing/router_widgets_test.dart`** — behaviour · subject `lib/onboarding/presentation/onboarding_screen.dart`, `lib/payments/presentation/payment_history_screen.dart` · decided by rules · also under P3.2 events/create, P5 people, P6 chats
+**`test/routing/router_widgets_test.dart`** — behaviour · subject `apps/consumer/lib/onboarding/onboarding_screen.dart`, `lib/payments/presentation/payment_history_screen.dart` · decided by rules · also under P3.2 events/create, P5 people, P6 chats
 
 - `journey` production router retries profile failure before {variant}
 
@@ -3032,7 +3032,7 @@ Layout only, deleted with the screen:
 Layout only, deleted with the screen:
 
 - `test/pages/frame/consumer_bootstrap_test.dart`: 7 cases · proves composition only: finds by type or text, with no input-driven condition · decided by rules and hand
-- `test/onboarding/onboarding_composition_test.dart`: 1 cases · proves composition only: finds by type or text, with no input-driven condition · decided by rules and hand
+- `apps/consumer/test/onboarding/onboarding_composition_test.dart`: 1 cases · proves composition only: finds by type or text, with no input-driven condition · decided by rules and hand
 
 
 ### P6 home
@@ -4263,7 +4263,7 @@ Layout only, deleted with the screen:
 
 `apps/consumer/lib/you`. 138 behaviours: 25 domain, 45 action, 3 parts, 54 body, 11 journey.
 
-**`test/core/forms/contract_alignment_test.dart`** — behaviour · subject `lib/user_profile/presentation/self_profile_edit_tab_state.dart` · decided by rules · also under P5 organizer
+**`apps/consumer/test/profile/contract_alignment_test.dart`** — behaviour · subject `apps/consumer/lib/profile/self_profile_edit_tab_state.dart` · decided by rules · also under P5 organizer
 
 - `domain` consumer profile descriptors stay aligned with patch contracts
 
@@ -4280,14 +4280,14 @@ Layout only, deleted with the screen:
 - `body` HostMembershipPlansList: lists plans and marks the current one
 - `body` member badge hides for ended memberships
 
-**`test/image_uploads/photo_grid_test.dart`** — mixed (1 layout cases go with the screen) · subject `lib/image_uploads/shared/photo_grid.dart` · decided by rules
+**`apps/consumer/test/profile/shared/photo_grid_test.dart`** — mixed (1 layout cases go with the screen) · subject `apps/consumer/lib/profile/shared/photo_grid.dart` · decided by rules
 
 - `body` only active, non-loading photo slots are tappable
 - `body` the next empty photo slot adds a photo
 - `body` filled slots expose delete affordances when enabled
 - `body` main label can be hidden for embedded photo grids
 
-**`test/image_uploads/photo_upload_controller_test.dart`** — behaviour · subject `lib/image_uploads/shared/photo_upload_controller.dart` · decided by rules
+**`apps/consumer/test/profile/shared/photo_upload_controller_test.dart`** — behaviour · subject `apps/consumer/lib/profile/shared/photo_upload_controller.dart` · decided by rules
 
 - `action` rejects out-of-range photo slots before starting upload work
 - `action` serializes overlapping photo writes so newer state is preserved
@@ -4300,26 +4300,26 @@ Layout only, deleted with the screen:
 - `action` savePhoto updates an existing photo caption without uploading
 - `action` savePhoto clears the same prompt from other photos
 
-**`test/image_uploads/profile_photo_editor_screen_test.dart`** — mixed (1 layout cases go with the screen) · subject `lib/image_uploads/shared/profile_photo_editor_screen.dart` · decided by rules
+**`apps/consumer/test/profile/shared/profile_photo_editor_screen_test.dart`** — mixed (1 layout cases go with the screen) · subject `apps/consumer/lib/profile/shared/profile_photo_editor_screen.dart` · decided by rules
 
 - `action` preserves an unchanged unknown prompt and its caption on save
 
-**`test/profile/optional_height_test.dart`** — mixed (1 layout cases go with the screen) · subject `lib/user_profile/presentation/widgets/profile_inline_height_editor.dart`, `lib/user_profile/presentation/self_profile_inline_edit_patch_factory.dart` · decided by rules
+**`apps/consumer/test/profile/optional_height_test.dart`** — mixed (1 layout cases go with the screen) · subject `apps/consumer/lib/profile/widgets/profile_inline_height_editor.dart`, `apps/consumer/lib/profile/self_profile_inline_edit_patch_factory.dart` · decided by rules
 
 - `domain` height removal serializes null rather than omitting the patch key
 - `body` height clear cancels, retries and retains a confirmed null
 
-**`test/profile/profile_edit_controller_test.dart`** — behaviour · subject `lib/user_profile/presentation/profile_edit_controller.dart` · decided by rules
+**`apps/consumer/test/profile/profile_edit_controller_test.dart`** — behaviour · subject `apps/consumer/lib/profile/profile_edit_controller.dart` · decided by rules
 
 - `action` ProfileEditController: skips empty patches before enqueueing a profile save
 - `action` ProfileEditController: does not run queued profile saves after the uid changes
 - `action` ProfileEditController: latest profile saves preserve earlier nested queued edits
 
-**`test/profile/profile_prompt_disclosure_test.dart`** — behaviour · subject `lib/user_profile/presentation/widgets/profile_tab_body.dart`, `lib/user_profile/presentation/widgets/profile_inline_editors.dart` · decided by rules, 1 by hand
+**`apps/consumer/test/profile/profile_prompt_disclosure_test.dart`** — behaviour · subject `apps/consumer/lib/profile/widgets/profile_tab_body.dart`, `apps/consumer/lib/profile/widgets/profile_inline_editors.dart` · decided by rules, 1 by hand
 
 - `domain` ProfileTab reveals completed prompts plus exactly the next slot
 
-**`test/profile/profile_widgets_test.dart`** — mixed (19 layout cases go with the screen) · subject `lib/user_profile/presentation/profile_screen.dart` · decided by rules, 4 by hand
+**`apps/consumer/test/profile/profile_widgets_test.dart`** — mixed (19 layout cases go with the screen) · subject `apps/consumer/lib/profile/profile_screen.dart` · decided by rules, 4 by hand
 
 - `journey` inline prompt choices exclude questions used by other cards
 - `body` inline email edit uses the email keyboard
@@ -4361,7 +4361,7 @@ Layout only, deleted with the screen:
 - `body` ProfileScreen surfaces profile photo upload failures
 - `body` ProfileTab derives consistent empty editable-row copy
 
-**`test/profile/self_profile_edit_tab_state_test.dart`** — behaviour · subject `lib/user_profile/presentation/self_profile_edit_tab_state.dart` · decided by rules
+**`apps/consumer/test/profile/self_profile_edit_tab_state_test.dart`** — behaviour · subject `apps/consumer/lib/profile/self_profile_edit_tab_state.dart` · decided by rules
 
 - `domain` SelfProfileEditTabState maps photo grid delete and loading state
 - `domain` SelfProfileEditTabState disables delete at minimum photo count
@@ -4369,14 +4369,14 @@ Layout only, deleted with the screen:
 - `domain` SelfProfileEditTabState derives basics and profile section row descriptors
 - `domain` SelfProfilePhotoIntentFactory resolves editor and mutation intents
 
-**`test/profile/self_profile_inline_edit_patch_factory_test.dart`** — behaviour · subject `lib/user_profile/presentation/self_profile_inline_edit_patch_factory.dart` · decided by rules
+**`apps/consumer/test/profile/self_profile_inline_edit_patch_factory_test.dart`** — behaviour · subject `apps/consumer/lib/profile/self_profile_inline_edit_patch_factory.dart` · decided by rules
 
 - `domain` optional profile text patches carry an explicit null clear
 - `domain` SelfProfileInlineEditPatchFactory maps direct identity fields
 - `domain` SelfProfileInlineEditPatchFactory maps enum and list fields
 - `domain` SelfProfileInlineEditPatchFactory maps running preference patches
 
-**`test/profile/self_profile_screen_state_test.dart`** — behaviour · subject `lib/user_profile/presentation/self_profile_screen_state.dart` · decided by rules
+**`apps/consumer/test/profile/self_profile_screen_state_test.dart`** — behaviour · subject `apps/consumer/lib/profile/self_profile_screen_state.dart` · decided by rules
 
 - `domain` retained profile data is hidden during reload and refresh errors
 - `domain` SelfProfileScreenState maps loading profile state
@@ -4395,7 +4395,7 @@ Layout only, deleted with the screen:
 - `journey` review history lists own reviews and opens edit sheet
 - `body` review history falls back when event context is missing
 
-**`apps/consumer/test/routing/app_shell_guest_cta_test.dart`** — behaviour · subject `lib/user_profile/presentation/profile_screen.dart` · decided by rules, 1 by hand · also under P3.0 shell, P6 chats
+**`apps/consumer/test/routing/app_shell_guest_cta_test.dart`** — behaviour · subject `apps/consumer/lib/profile/profile_screen.dart` · decided by rules, 1 by hand · also under P3.0 shell, P6 chats
 
 - `journey` production router opens Profile for social-ready users
 
@@ -4459,26 +4459,26 @@ Layout only, deleted with the screen:
 - `parts` UserAnalyticsSection renders a report-shaped skeleton while loading
 - `parts` data coverage maps known ids and future ids to stable labels
 
-**`test/user_profile/form_profile_account_widget_test.dart`** — behaviour · subject `lib/user_profile/presentation/profile_screen.dart`, `lib/user_profile/presentation/self_profile_screen_state_provider.dart` · decided by rules, 1 by hand
+**`apps/consumer/test/profile/form_profile_account_widget_test.dart`** — behaviour · subject `apps/consumer/lib/profile/profile_screen.dart`, `apps/consumer/lib/profile/self_profile_screen_state_provider.dart` · decided by rules, 1 by hand
 
 - `body` form directory is readable without dating setup {dark} {scale}
 
-**`test/user_profile/form_profile_photo_test.dart`** — behaviour · subject `lib/user_profile/presentation/form_profile_photo_field.dart` · decided by rules, 1 by hand
+**`apps/consumer/test/profile/form_profile_photo_test.dart`** — behaviour · subject `apps/consumer/lib/profile/form_profile_photo_field.dart` · decided by rules, 1 by hand
 
 - `body` selection waits for decoding; leaving evicts the private image
 - `parts` decode failure leaves selection disabled and offers retry
 
-**`test/user_profile/form_profile_review_widget_test.dart`** — mixed (2 layout cases go with the screen) · subject `lib/user_profile/presentation/form_profile_review_screen.dart` · decided by rules, test bodies read
+**`apps/consumer/test/profile/form_profile_review_widget_test.dart`** — mixed (2 layout cases go with the screen) · subject `apps/consumer/lib/profile/form_profile_review_screen.dart` · decided by rules, test bodies read
 
 - `action` save requires acknowledgement; selection and edits reset it; retry keeps request ID
 - `action` organizer groups keep status and response actions distinct
 - `body` empty scanned page can load more without claiming no profiles exist
 
-**`test/user_profile/form_profiles_controller_test.dart`** — behaviour · subject `lib/user_profile/presentation/form_profiles_controller.dart` · decided by rules
+**`apps/consumer/test/profile/form_profiles_controller_test.dart`** — behaviour · subject `apps/consumer/lib/profile/form_profiles_controller.dart` · decided by rules
 
 - `action` pagination rejects stale account results and preserves retry cursor
 
-**`test/user_profile/profile_activity_section_widget_test.dart`** — behaviour · subject `lib/user_profile/presentation/widgets/profile_tab_body.dart` · decided by rules
+**`apps/consumer/test/profile/profile_activity_section_widget_test.dart`** — behaviour · subject `apps/consumer/lib/profile/widgets/profile_tab_body.dart` · decided by rules
 
 - `body` optional activity section stays readable {dark} {scale}
 
@@ -4494,7 +4494,7 @@ them to the context's test folder before deleting the file.
 | `test/chats/fcm_service_lifecycle_test.dart` | one subscription per session, explicit app/recipient validation, reset; logout during initial-message lookup cannot navigate afterwards; an upgraded installation rotates its previously unscoped address; logout during permission prompt cannot reattach token/tap listeners; account replacement rotates address and rejects previous recipient; unregister removes only this installation and matching legacy token; failed offline revocation blocks token reuse until rotation succeeds; backend {fixture} reminder routes through {delivery}; backend reminder rejects wrong {invalid} on {delivery}; delayed backend reminder cannot navigate after {transition}; backend event payload requires both route identifiers; Host accepts backend staff payloads and rejects Consumer payload |
 | `apps/consumer/test/routing/shell/app_shell_test.dart` | treats empty and none-only results as offline; treats any real transport as online; chat navigation badge stays inside its icon box; iOS navigation bar uses floating adaptive chrome; large-text navigation stays icon-only inside floating chrome; iOS floating navigation keeps selected end tab close to edge; navigation bar accepts host destination sets; navigation bar selection fires haptic feedback; app notice controller dedupes notices by key; queued app notices render below the safe area; ephemeral app notices dismiss after their duration |
 | `test/pages/frame/consumer_bootstrap_test.dart` | animated bootstrap is consumer mobile only; initialized app waits for both startup work and the reel; startup work can outlast the reel without exposing the router; handoff never overlaps independent MaterialApp roots; bootstrap failure is retryable and never repeats native handoff; boot reel lands without mounting logged-out actions |
-| `test/core/forms/contract_alignment_test.dart` | seeded overlong UI limit proves the alignment gate is non-vacuous; choice alignment includes values without an app label interface |
+| `apps/consumer/test/profile/contract_alignment_test.dart` | seeded overlong UI limit proves the alignment gate is non-vacuous; choice alignment includes values without an app label interface |
 | `test/core/toolbar_control_contract_test.dart` | toolbar controls share paint extent, center and gaps on {platform}; selector published size equals painted layout at both text scales; search expansion stays valid during the transition and after typing; labelled toolbar {variant} supports semantic activation and disables it; collapsed search supports semantic activation and disabled search exposes no tap; app bar rejects {entry} |
 | `apps/consumer/test/explore/public_surface_behavior_test.dart` | synthetic organizers are never publicly browseable; public surface behavior contract enumerates every registered app row |
 | `test/event_rehearsal/event_rehearsal_assistance_repository_test.dart` | uncertain retries preserve the exact reviewed payload and current response; an unconfirmed mutation response is an error, not a saved command |
@@ -4533,9 +4533,9 @@ them to the context's test folder before deleting the file.
 | `apps/host/test/hosts/private_event_details_test.dart` | optional media and itinerary survive JSON journal and explicit clearing; partial details preserve inherit, set and clear without implied values; map location survives the exact-command journal without invented coordinates; listing terms journal retains exact price and rejects invalid policies; progress rejects complete phases and fabricated occupied counts |
 | `apps/host/test/hosts/private_event_preferences_test.dart` | all ten three-state intentions serialize; amount cannot inherit |
 | `test/hosts/private_event_setup_inventory_test.dart` | manager inventory validates every returned private item and cursor |
-| `test/image_uploads/photo_upload_controller_test.dart` | image upload policies keep picked media bounded by surface |
+| `apps/consumer/test/profile/shared/photo_upload_controller_test.dart` | image upload policies keep picked media bounded by surface |
 | `test/notifications/foreground_notification_test.dart` | only match/message events with valid targets are accepted; event room arrivals derive a safe route without a match id; network URLs cannot supply navigation and avatar must be HTTPS |
-| `test/onboarding/onboarding_account_policy_test.dart` | event completion resumes booking without requiring social readiness |
+| `apps/consumer/test/onboarding/onboarding_account_policy_test.dart` | event completion resumes booking without requiring social readiness |
 | `test/organizers/organizer_manager_authority_test.dart` | revocation is not undone by a delayed owner-labelled display entry; display-only legacy records and signed-out users grant no seat; nested ownership snapshots do not grant a management seat; {entry} retains management authority without a display profile; canonical owner wins ownership while both explicit IDs remain managers |
 | `apps/host/test/programs/program_attendance_report_test.dart` | report requires program totals and per-function fields; export csv carries a program row and one row per function |
 | `apps/host/test/programs/program_door_test.dart` | parses function, counts, guests, and journal; batch results keep per-operation outcomes; scoped check-in reads only assigned functions; empty function scope means every function; non-door duties never read function rosters; expired door assignment loses function access; managers read any function; door action round-trips through the journal codec; walk-in entry validates and groups by function; persisted journal rejects corrupt door payloads |
@@ -4550,7 +4550,7 @@ them to the context's test folder before deleting the file.
 | `test/pages/account/settings_controller_test.dart` | watchBlockedUsersProvider auto-disposes settings listeners; watchBlockedUsersProvider propagates uid auth errors |
 | `test/ui_captures/fixtures/host_marketing_india_fixture_test.dart` | the Mumbai story is a capture world, not a seed world; all four phases share the same named event, venue, schedule and free/open policy; phase clocks and attendance advance without checked-in guests before the event |
 | `test/ui_captures/host_sheet_review_test.dart` | Host sheet review {entry} |
-| `test/user_profile/form_profile_photo_test.dart` | preview rejects oversized, wrong-type and non-JPEG payloads |
+| `apps/consumer/test/profile/form_profile_photo_test.dart` | preview rejects oversized, wrong-type and non-JPEG payloads |
 
 ## Appendix B. Re-run the classification
 
@@ -5613,7 +5613,7 @@ READ_END_TO_END = {
     'apps/consumer/test/cross_paths/cross_paths_explore_card_test.dart', 'test/explore/explore_recommendations_loading_test.dart',
 }
 READ_BODIES = {
-    'test/ui_captures/customer_detail_preview_test.dart', 'test/user_profile/form_profile_review_widget_test.dart',
+    'test/ui_captures/customer_detail_preview_test.dart', 'apps/consumer/test/profile/form_profile_review_widget_test.dart',
     'apps/host/test/programs/program_function_lead_test.dart', 'test/host_memberships/host_membership_widgets_test.dart',
 }
 NOISE = {'auth/presentation/auth_controller.dart', 'chats/presentation/chat_screen.dart',

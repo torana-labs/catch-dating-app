@@ -1,12 +1,12 @@
 import 'dart:async';
 
+import 'package:catch_consumer_app/profile/shared/photo_upload_controller.dart';
 import 'package:catch_dating_app/contexts/account/data/auth_repository.dart';
 import 'package:catch_dating_app/contexts/profiles/data/onboarding_draft_repository.dart';
 import 'package:catch_dating_app/contexts/profiles/data/user_profile_repository.dart';
 import 'package:catch_dating_app/contexts/profiles/domain/onboarding_draft.dart';
 import 'package:catch_dating_app/contexts/profiles/domain/photo_upload_state.dart';
 import 'package:catch_dating_app/contexts/profiles/domain/user_profile.dart';
-import 'package:catch_dating_app/image_uploads/shared/photo_upload_controller.dart';
 import 'package:catch_dating_app/pages/onboarding/onboarding_controller.dart';
 import 'package:catch_dating_app/pages/onboarding/onboarding_step.dart';
 import 'package:catch_dating_app/pages/onboarding/setup_preferences.dart';

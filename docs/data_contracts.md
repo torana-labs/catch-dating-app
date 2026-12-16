@@ -3177,7 +3177,7 @@ Run the exhaustive gate with:
 node tool/run.mjs check contracts:flutter-form-inventory
 ```
 
-`test/core/forms/contract_alignment_test.dart` additionally walks the
+`apps/consumer/test/profile/contract_alignment_test.dart` additionally walks the
 consumer-profile and host-club descriptor factories and contains a seeded
 over-limit probe, so contradictory limits remain detectable. Run it through
 `node tool/run.mjs check contracts:form-alignment`. Contract CI runs both gates

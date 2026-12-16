@@ -1,5 +1,5 @@
 {
-  "path": "lib/onboarding/presentation/onboarding_screen.dart",
+  "path": "apps/consumer/lib/onboarding/onboarding_screen.dart",
   "symbol": "OnboardingTopBar",
   "role": "step-flow",
   "owner": "CatchStepHeader",

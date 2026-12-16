@@ -1,6 +1,6 @@
-import 'package:catch_dating_app/onboarding/presentation/onboarding_flow_state.dart';
-import 'package:catch_dating_app/onboarding/presentation/onboarding_screen.dart';
-import 'package:catch_dating_app/onboarding/shared/onboarding_step_layout.dart';
+import 'package:catch_consumer_app/onboarding/onboarding_flow_state.dart';
+import 'package:catch_consumer_app/onboarding/onboarding_screen.dart';
+import 'package:catch_consumer_app/onboarding/shared/onboarding_step_layout.dart';
 import 'package:catch_dating_app/pages/onboarding/onboarding_step.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_ui/catch_ui.dart';

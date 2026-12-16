@@ -3,7 +3,7 @@
   "routeName": "Routes.profileScreen.name",
   "surfaces": [
     {
-      "path": "lib/user_profile/presentation/profile_screen.dart",
+      "path": "apps/consumer/lib/profile/profile_screen.dart",
       "symbol": "_ProfileScreenState",
       "owner": "CatchTopBar"
     }

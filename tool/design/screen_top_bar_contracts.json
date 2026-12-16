@@ -10,7 +10,7 @@
   "rawChromeExceptions": [],
   "routePresentations": [
     {
-      "path": "lib/image_uploads/shared/profile_photo_editor_screen.dart",
+      "path": "apps/consumer/lib/profile/shared/profile_photo_editor_screen.dart",
       "symbol": "openProfilePhotoEditor",
       "navigator": "root",
       "reason": "The full-screen photo editor must cover the consumer and onboarding shell chrome."

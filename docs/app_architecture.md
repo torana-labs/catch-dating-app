@@ -3698,7 +3698,7 @@ Reference implementation:
 - `packages/platform/lib/riverpod_ui/catch_notice_overlay.dart` — resolves notice dismiss copy
   at the app boundary;
 - presentation-state factories such as
-  `lib/onboarding/presentation/onboarding_flow_state.dart`,
+  `apps/consumer/lib/onboarding/onboarding_flow_state.dart`,
   `lib/pages/event/event_detail_screen_state.dart`, and
   `lib/event_success/presentation/event_success_companion_screen_state.dart`
   — receive `AppLocalizations` explicitly and return resolved display copy;
@@ -5275,7 +5275,7 @@ Reference files:
 - `lib/dashboard/presentation/dashboard_home_screen.dart`
 - `lib/pages/inbox/widgets/chats_sliver_header.dart`
 - `lib/explore/presentation/widgets/explore_header.dart`
-- `lib/user_profile/presentation/profile_screen.dart`
+- `apps/consumer/lib/profile/profile_screen.dart`
 
 Use this pattern for root tab screens and root-like shell destinations.
 Scroll-owned root titles use `CatchTopBar.primaryRail`; standalone root app bars
@@ -5483,12 +5483,12 @@ Reference files:
 
 - `packages/catch_ui/lib/src/patterns/catch_form_row_descriptor.dart`
 - `packages/catch_ui/lib/src/patterns/catch_form_list.dart` and the `CatchFormTextField`, `CatchFormChoiceField` and `CatchFormRangeField` members
-- `lib/user_profile/presentation/self_profile_edit_tab_state.dart`
-- `lib/user_profile/presentation/widgets/profile_tab_body.dart`
+- `apps/consumer/lib/profile/self_profile_edit_tab_state.dart`
+- `apps/consumer/lib/profile/widgets/profile_tab_body.dart`
 - `lib/hosts/organizer/page_edit_body.dart`
 - `test/core/forms/catch_form_descriptors_test.dart`
-- `test/core/forms/contract_alignment_test.dart`
-- `test/profile/self_profile_edit_tab_state_test.dart`
+- `apps/consumer/test/profile/contract_alignment_test.dart`
+- `apps/consumer/test/profile/self_profile_edit_tab_state_test.dart`
 - on-demand `build/reports/flutter_form_contract_inventory.json`
 - `tool/contracts/generate_flutter_form_contract_inventory.mjs`
 

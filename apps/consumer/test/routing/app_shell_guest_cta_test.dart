@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:catch_consumer_app/profile/profile_screen.dart';
 import 'package:catch_consumer_app/routing/consumer_router.dart';
 import 'package:catch_consumer_app/routing/shell/adaptive_tab_scaffold.dart';
 import 'package:catch_consumer_app/routing/shell/app_shell.dart';
@@ -15,7 +16,6 @@ import 'package:catch_dating_app/contexts/profiles/data/user_profile_repository.
 import 'package:catch_dating_app/routing/router_frame.dart';
 import 'package:catch_dating_app/routing/shell/app_shell_keys.dart';
 import 'package:catch_dating_app/routing/shell/shell_chrome.dart';
-import 'package:catch_dating_app/user_profile/presentation/profile_screen.dart';
 import 'package:catch_platform/analytics/app_analytics.dart';
 import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/device/connectivity_service.dart';

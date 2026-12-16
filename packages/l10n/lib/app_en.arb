@@ -5195,84 +5195,84 @@
   },
   "imageUploadsProfilePhotoEditorScreenTitleDeletePhoto": "Delete photo?",
   "@imageUploadsProfilePhotoEditorScreenTitleDeletePhoto": {
-    "description": "Product copy used by lib/image_uploads/shared/profile_photo_editor_screen.dart (title).",
+    "description": "Product copy used by apps/consumer/lib/profile/shared/profile_photo_editor_screen.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "image_uploads.shared.profile_photo_editor_screen"
   },
   "imageUploadsProfilePhotoEditorScreenMessageThisRemovesThePhoto": "This removes the photo from your profile.",
   "@imageUploadsProfilePhotoEditorScreenMessageThisRemovesThePhoto": {
-    "description": "Product copy used by lib/image_uploads/shared/profile_photo_editor_screen.dart (message).",
+    "description": "Product copy used by apps/consumer/lib/profile/shared/profile_photo_editor_screen.dart (message).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "image_uploads.shared.profile_photo_editor_screen"
   },
   "imageUploadsProfilePhotoEditorScreenTitleAddPhoto": "Add photo",
   "@imageUploadsProfilePhotoEditorScreenTitleAddPhoto": {
-    "description": "Product copy used by lib/image_uploads/shared/profile_photo_editor_screen.dart (title).",
+    "description": "Product copy used by apps/consumer/lib/profile/shared/profile_photo_editor_screen.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "image_uploads.shared.profile_photo_editor_screen"
   },
   "imageUploadsProfilePhotoEditorScreenTitleEditPhoto": "Edit photo",
   "@imageUploadsProfilePhotoEditorScreenTitleEditPhoto": {
-    "description": "Product copy used by lib/image_uploads/shared/profile_photo_editor_screen.dart (title).",
+    "description": "Product copy used by apps/consumer/lib/profile/shared/profile_photo_editor_screen.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "image_uploads.shared.profile_photo_editor_screen"
   },
   "imageUploadsProfilePhotoEditorScreenTitlePhotoPrompt": "Photo prompt",
   "@imageUploadsProfilePhotoEditorScreenTitlePhotoPrompt": {
-    "description": "Product copy used by lib/image_uploads/shared/profile_photo_editor_screen.dart (title).",
+    "description": "Product copy used by apps/consumer/lib/profile/shared/profile_photo_editor_screen.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "image_uploads.shared.profile_photo_editor_screen"
   },
   "imageUploadsProfilePhotoEditorScreenLabelSaving": "Saving",
   "@imageUploadsProfilePhotoEditorScreenLabelSaving": {
-    "description": "Product copy used by lib/image_uploads/shared/profile_photo_editor_screen.dart (label).",
+    "description": "Product copy used by apps/consumer/lib/profile/shared/profile_photo_editor_screen.dart (label).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "image_uploads.shared.profile_photo_editor_screen"
   },
   "imageUploadsProfilePhotoEditorScreenLabelSaveChanges": "Save changes",
   "@imageUploadsProfilePhotoEditorScreenLabelSaveChanges": {
-    "description": "Product copy used by lib/image_uploads/shared/profile_photo_editor_screen.dart (label).",
+    "description": "Product copy used by apps/consumer/lib/profile/shared/profile_photo_editor_screen.dart (label).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "image_uploads.shared.profile_photo_editor_screen"
   },
   "imageUploadsProfilePhotoEditorScreenLabelChoosePhoto": "Choose photo",
   "@imageUploadsProfilePhotoEditorScreenLabelChoosePhoto": {
-    "description": "Product copy used by lib/image_uploads/shared/profile_photo_editor_screen.dart (label).",
+    "description": "Product copy used by apps/consumer/lib/profile/shared/profile_photo_editor_screen.dart (label).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "image_uploads.shared.profile_photo_editor_screen"
   },
   "imageUploadsProfilePhotoEditorScreenLabelChangePhoto": "Change photo",
   "@imageUploadsProfilePhotoEditorScreenLabelChangePhoto": {
-    "description": "Product copy used by lib/image_uploads/shared/profile_photo_editor_screen.dart (label).",
+    "description": "Product copy used by apps/consumer/lib/profile/shared/profile_photo_editor_screen.dart (label).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "image_uploads.shared.profile_photo_editor_screen"
   },
   "imageUploadsProfilePhotoEditorScreenLabelDeleting": "Deleting",
   "@imageUploadsProfilePhotoEditorScreenLabelDeleting": {
-    "description": "Product copy used by lib/image_uploads/shared/profile_photo_editor_screen.dart (label).",
+    "description": "Product copy used by apps/consumer/lib/profile/shared/profile_photo_editor_screen.dart (label).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "image_uploads.shared.profile_photo_editor_screen"
   },
   "imageUploadsProfilePhotoEditorScreenLabelDeletePhoto": "Delete photo",
   "@imageUploadsProfilePhotoEditorScreenLabelDeletePhoto": {
-    "description": "Product copy used by lib/image_uploads/shared/profile_photo_editor_screen.dart (label).",
+    "description": "Product copy used by apps/consumer/lib/profile/shared/profile_photo_editor_screen.dart (label).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "image_uploads.shared.profile_photo_editor_screen"
   },
   "imageUploadsProfilePhotoEditorScreenCatchbuttonDeletePhotoUnavailable": "Delete photo unavailable",
   "@imageUploadsProfilePhotoEditorScreenCatchbuttonDeletePhotoUnavailable": {
-    "description": "Product copy used by lib/image_uploads/shared/profile_photo_editor_screen.dart (CatchButton).",
+    "description": "Product copy used by apps/consumer/lib/profile/shared/profile_photo_editor_screen.dart (CatchButton).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "image_uploads.shared.profile_photo_editor_screen"
@@ -5454,35 +5454,35 @@
   },
   "onboardingPhotosPageLabelContinue": "Continue",
   "@onboardingPhotosPageLabelContinue": {
-    "description": "Product copy used by lib/onboarding/presentation/pages/photos_page.dart (label).",
+    "description": "Product copy used by apps/consumer/lib/onboarding/pages/photos_page.dart (label).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "onboarding.presentation.pages.photos_page"
   },
   "onboardingProfilePromptsPageLabelContinue": "Continue",
   "@onboardingProfilePromptsPageLabelContinue": {
-    "description": "Product copy used by lib/onboarding/presentation/pages/profile_prompts_page.dart (label).",
+    "description": "Product copy used by apps/consumer/lib/onboarding/pages/profile_prompts_page.dart (label).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "onboarding.presentation.pages.profile_prompts_page"
   },
   "onboardingProfilePromptsPageTitleProfilePrompt": "Profile prompt",
   "@onboardingProfilePromptsPageTitleProfilePrompt": {
-    "description": "Product copy used by lib/onboarding/presentation/pages/profile_prompts_page.dart (title).",
+    "description": "Product copy used by apps/consumer/lib/onboarding/pages/profile_prompts_page.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "onboarding.presentation.pages.profile_prompts_page"
   },
   "onboardingProfilePromptsPageTitleAnswer": "Answer",
   "@onboardingProfilePromptsPageTitleAnswer": {
-    "description": "Product copy used by lib/onboarding/presentation/pages/profile_prompts_page.dart (title).",
+    "description": "Product copy used by apps/consumer/lib/onboarding/pages/profile_prompts_page.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "onboarding.presentation.pages.profile_prompts_page"
   },
   "onboardingRunningPrefsPageTextTypicalPacePerKm": "TYPICAL PACE · PER KM",
   "@onboardingRunningPrefsPageTextTypicalPacePerKm": {
-    "description": "Product copy used by lib/onboarding/presentation/pages/running_prefs_page.dart (Text).",
+    "description": "Product copy used by apps/consumer/lib/onboarding/pages/running_prefs_page.dart (Text).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "onboarding.presentation.pages.running_prefs_page"
@@ -5506,21 +5506,21 @@
   },
   "onboardingRunningPrefsPageText400Fast": "4:00 FAST",
   "@onboardingRunningPrefsPageText400Fast": {
-    "description": "Product copy used by lib/onboarding/presentation/pages/running_prefs_page.dart (Text).",
+    "description": "Product copy used by apps/consumer/lib/onboarding/pages/running_prefs_page.dart (Text).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "onboarding.presentation.pages.running_prefs_page"
   },
   "onboardingRunningPrefsPageText900Easy": "9:00 EASY",
   "@onboardingRunningPrefsPageText900Easy": {
-    "description": "Product copy used by lib/onboarding/presentation/pages/running_prefs_page.dart (Text).",
+    "description": "Product copy used by apps/consumer/lib/onboarding/pages/running_prefs_page.dart (Text).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "onboarding.presentation.pages.running_prefs_page"
   },
   "onboardingRunningPrefsPageLabelFavouriteDistances": "FAVOURITE DISTANCES",
   "@onboardingRunningPrefsPageLabelFavouriteDistances": {
-    "description": "Product copy used by lib/onboarding/presentation/pages/running_prefs_page.dart (label).",
+    "description": "Product copy used by apps/consumer/lib/onboarding/pages/running_prefs_page.dart (label).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "onboarding.presentation.pages.running_prefs_page"
@@ -6548,77 +6548,77 @@
   },
   "userProfileProfileScreenTitleProfileNotAvailable": "Profile not available",
   "@userProfileProfileScreenTitleProfileNotAvailable": {
-    "description": "Product copy used by lib/user_profile/presentation/profile_screen.dart (title).",
+    "description": "Product copy used by apps/consumer/lib/profile/profile_screen.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "user_profile.presentation.profile_screen"
   },
   "userProfileProfileScreenMessageFinishOnboardingOrSign": "You can review submitted details in Forms & cards before setting up the rest of your profile.",
   "@userProfileProfileScreenMessageFinishOnboardingOrSign": {
-    "description": "Product copy used by lib/user_profile/presentation/profile_screen.dart (message).",
+    "description": "Product copy used by apps/consumer/lib/profile/profile_screen.dart (message).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "user_profile.presentation.profile_screen"
   },
   "userProfileInlineEditorHeightTooltipDecreaseHeight": "Decrease height",
   "@userProfileInlineEditorHeightTooltipDecreaseHeight": {
-    "description": "Product copy used by lib/user_profile/presentation/widgets/inline_editor_height.dart (tooltip).",
+    "description": "Product copy used by apps/consumer/lib/profile/widgets/inline_editor_height.dart (tooltip).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "user_profile.presentation.widgets.inline_editor_height"
   },
   "userProfileInlineEditorHeightTooltipIncreaseHeight": "Increase height",
   "@userProfileInlineEditorHeightTooltipIncreaseHeight": {
-    "description": "Product copy used by lib/user_profile/presentation/widgets/inline_editor_height.dart (tooltip).",
+    "description": "Product copy used by apps/consumer/lib/profile/widgets/inline_editor_height.dart (tooltip).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "user_profile.presentation.widgets.inline_editor_height"
   },
   "userProfileProfileSliverHeaderTooltipSettings": "Settings",
   "@userProfileProfileSliverHeaderTooltipSettings": {
-    "description": "Product copy used by lib/user_profile/presentation/widgets/profile_sliver_header.dart (tooltip).",
+    "description": "Product copy used by apps/consumer/lib/profile/widgets/profile_sliver_header.dart (tooltip).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "user_profile.presentation.widgets.profile_sliver_header"
   },
   "userProfileProfileTabTitlePrompts": "Prompts",
   "@userProfileProfileTabTitlePrompts": {
-    "description": "Product copy used by lib/user_profile/presentation/widgets/profile_tab.dart (title).",
+    "description": "Product copy used by apps/consumer/lib/profile/widgets/profile_tab.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "user_profile.presentation.widgets.profile_tab"
   },
   "userProfileProfileTabTitleAboutYou": "About you",
   "@userProfileProfileTabTitleAboutYou": {
-    "description": "Product copy used by lib/user_profile/presentation/widgets/profile_tab.dart (title).",
+    "description": "Product copy used by apps/consumer/lib/profile/widgets/profile_tab.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "user_profile.presentation.widgets.profile_tab"
   },
   "userProfileProfileTabTitleRunning": "Running",
   "@userProfileProfileTabTitleRunning": {
-    "description": "Product copy used by lib/user_profile/presentation/widgets/profile_tab.dart (title).",
+    "description": "Product copy used by apps/consumer/lib/profile/widgets/profile_tab.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "user_profile.presentation.widgets.profile_tab"
   },
   "userProfileProfileTabTitleLifestyle": "Lifestyle",
   "@userProfileProfileTabTitleLifestyle": {
-    "description": "Product copy used by lib/user_profile/presentation/widgets/profile_tab.dart (title).",
+    "description": "Product copy used by apps/consumer/lib/profile/widgets/profile_tab.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "user_profile.presentation.widgets.profile_tab"
   },
   "userProfileProfileTabTitlePhotos": "Photos",
   "@userProfileProfileTabTitlePhotos": {
-    "description": "Product copy used by lib/user_profile/presentation/widgets/profile_tab.dart (title).",
+    "description": "Product copy used by apps/consumer/lib/profile/widgets/profile_tab.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "user_profile.presentation.widgets.profile_tab"
   },
   "userProfileProfileTabSkeletonTitlePhotos": "Photos",
   "@userProfileProfileTabSkeletonTitlePhotos": {
-    "description": "Product copy used by lib/user_profile/presentation/widgets/profile_tab_skeleton.dart (title).",
+    "description": "Product copy used by apps/consumer/lib/profile/widgets/profile_tab_skeleton.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "user_profile.presentation.widgets.profile_tab_skeleton"
@@ -7498,7 +7498,7 @@
   },
   "imageUploadsPhotoSlotLabelPhotoValue1Uploading": "Photo {value1} uploading",
   "@imageUploadsPhotoSlotLabelPhotoValue1Uploading": {
-    "description": "Product copy used by lib/image_uploads/shared/photo_slot.dart (label).",
+    "description": "Product copy used by apps/consumer/lib/profile/shared/photo_slot.dart (label).",
     "placeholders": {
       "value1": {}
     },
@@ -7508,7 +7508,7 @@
   },
   "imageUploadsPhotoSlotLabelEditPhotoValue1": "Edit photo {value1}",
   "@imageUploadsPhotoSlotLabelEditPhotoValue1": {
-    "description": "Product copy used by lib/image_uploads/shared/photo_slot.dart (label).",
+    "description": "Product copy used by apps/consumer/lib/profile/shared/photo_slot.dart (label).",
     "placeholders": {
       "value1": {}
     },
@@ -7518,7 +7518,7 @@
   },
   "imageUploadsPhotoSlotLabelAddPhotoValue1": "Add photo {value1}",
   "@imageUploadsPhotoSlotLabelAddPhotoValue1": {
-    "description": "Product copy used by lib/image_uploads/shared/photo_slot.dart (label).",
+    "description": "Product copy used by apps/consumer/lib/profile/shared/photo_slot.dart (label).",
     "placeholders": {
       "value1": {}
     },
@@ -7528,7 +7528,7 @@
   },
   "imageUploadsPhotoSlotLabelPhotoSlotValue1Unavailable": "Photo slot {value1} unavailable",
   "@imageUploadsPhotoSlotLabelPhotoSlotValue1Unavailable": {
-    "description": "Product copy used by lib/image_uploads/shared/photo_slot.dart (label).",
+    "description": "Product copy used by apps/consumer/lib/profile/shared/photo_slot.dart (label).",
     "placeholders": {
       "value1": {}
     },
@@ -7538,7 +7538,7 @@
   },
   "imageUploadsPhotoSlotMessageDeletePhotoValue1": "Delete photo {value1}",
   "@imageUploadsPhotoSlotMessageDeletePhotoValue1": {
-    "description": "Product copy used by lib/image_uploads/shared/photo_slot.dart (message).",
+    "description": "Product copy used by apps/consumer/lib/profile/shared/photo_slot.dart (message).",
     "placeholders": {
       "value1": {}
     },
@@ -7548,7 +7548,7 @@
   },
   "imageUploadsPhotoSlotTextPhotoPadleft": "PHOTO {padLeft}",
   "@imageUploadsPhotoSlotTextPhotoPadleft": {
-    "description": "Product copy used by lib/image_uploads/shared/photo_slot.dart (Text).",
+    "description": "Product copy used by apps/consumer/lib/profile/shared/photo_slot.dart (Text).",
     "placeholders": {
       "padLeft": {}
     },
@@ -7558,7 +7558,7 @@
   },
   "imageUploadsProfilePhotoEditorScreenCatchbuttonDeletePhotoValue1": "Delete photo {value1}",
   "@imageUploadsProfilePhotoEditorScreenCatchbuttonDeletePhotoValue1": {
-    "description": "Product copy used by lib/image_uploads/shared/profile_photo_editor_screen.dart (CatchButton).",
+    "description": "Product copy used by apps/consumer/lib/profile/shared/profile_photo_editor_screen.dart (CatchButton).",
     "placeholders": {
       "value1": {}
     },
@@ -7568,7 +7568,7 @@
   },
   "imageUploadsProfilePhotoEditorScreenTextKeepAtLeastMinimumprofilephotocount": "Keep at least {minimumProfilePhotoCount} photos on your profile.",
   "@imageUploadsProfilePhotoEditorScreenTextKeepAtLeastMinimumprofilephotocount": {
-    "description": "Product copy used by lib/image_uploads/shared/profile_photo_editor_screen.dart (Text).",
+    "description": "Product copy used by apps/consumer/lib/profile/shared/profile_photo_editor_screen.dart (Text).",
     "placeholders": {
       "minimumProfilePhotoCount": {}
     },
@@ -7595,7 +7595,7 @@
   },
   "onboardingProfilePromptsPageHelpertextLengthMaximumprofilepromptanswerlength": "{length} / {maximumProfilePromptAnswerLength}",
   "@onboardingProfilePromptsPageHelpertextLengthMaximumprofilepromptanswerlength": {
-    "description": "Product copy used by lib/onboarding/presentation/pages/profile_prompts_page.dart (helperText).",
+    "description": "Product copy used by apps/consumer/lib/onboarding/pages/profile_prompts_page.dart (helperText).",
     "placeholders": {
       "length": {},
       "maximumProfilePromptAnswerLength": {}
@@ -7606,7 +7606,7 @@
   },
   "onboardingWelcomePageLabelSkipWelcomeAnimation": "Skip welcome animation",
   "@onboardingWelcomePageLabelSkipWelcomeAnimation": {
-    "description": "Product copy used by lib/onboarding/presentation/pages/welcome_page.dart (label).",
+    "description": "Product copy used by apps/consumer/lib/onboarding/pages/welcome_page.dart (label).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "onboarding.presentation.pages.welcome_page"
@@ -7620,14 +7620,14 @@
   },
   "onboardingWelcomePageLabelContinueWithPhone": "Continue with phone",
   "@onboardingWelcomePageLabelContinueWithPhone": {
-    "description": "Product copy used by lib/onboarding/presentation/pages/welcome_page.dart (label).",
+    "description": "Product copy used by apps/consumer/lib/onboarding/pages/welcome_page.dart (label).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "onboarding.presentation.pages.welcome_page"
   },
   "onboardingWelcomePageLabelSeeWhatSOn": "See what''s on",
   "@onboardingWelcomePageLabelSeeWhatSOn": {
-    "description": "Product copy used by lib/onboarding/presentation/pages/welcome_page.dart (label).",
+    "description": "Product copy used by apps/consumer/lib/onboarding/pages/welcome_page.dart (label).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "onboarding.presentation.pages.welcome_page"
@@ -7894,21 +7894,21 @@
   },
   "userProfileProfileTabSkeletonTitlePrompts": "Prompts",
   "@userProfileProfileTabSkeletonTitlePrompts": {
-    "description": "Product copy used by lib/user_profile/presentation/widgets/profile_tab_skeleton.dart (title).",
+    "description": "Product copy used by apps/consumer/lib/profile/widgets/profile_tab_skeleton.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "user_profile.presentation.widgets.profile_tab_skeleton"
   },
   "userProfileProfileTabSkeletonTitleAboutYou": "About you",
   "@userProfileProfileTabSkeletonTitleAboutYou": {
-    "description": "Product copy used by lib/user_profile/presentation/widgets/profile_tab_skeleton.dart (title).",
+    "description": "Product copy used by apps/consumer/lib/profile/widgets/profile_tab_skeleton.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "user_profile.presentation.widgets.profile_tab_skeleton"
   },
   "userProfileProfileTabSkeletonTitleLifestyle": "Lifestyle",
   "@userProfileProfileTabSkeletonTitleLifestyle": {
-    "description": "Product copy used by lib/user_profile/presentation/widgets/profile_tab_skeleton.dart (title).",
+    "description": "Product copy used by apps/consumer/lib/profile/widgets/profile_tab_skeleton.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "user_profile.presentation.widgets.profile_tab_skeleton"
@@ -9864,7 +9864,7 @@
   },
   "onboardingWelcomePageTextShowUpToSomething": "Show up to something you’d do anyway — a long run, a long table, trivia night. Stay in touch with the people who were actually there.",
   "@onboardingWelcomePageTextShowUpToSomething": {
-    "description": "Product copy used by lib/onboarding/presentation/pages/welcome_page.dart (Text).",
+    "description": "Product copy used by apps/consumer/lib/onboarding/pages/welcome_page.dart (Text).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "onboarding.presentation.pages.welcome_page"
@@ -10401,21 +10401,21 @@
   },
   "userProfileSelfProfileEditTabStateLabelDisplayName": "Display name",
   "@userProfileSelfProfileEditTabStateLabelDisplayName": {
-    "description": "Product copy used by lib/user_profile/presentation/self_profile_edit_tab_state.dart (label).",
+    "description": "Product copy used by apps/consumer/lib/profile/self_profile_edit_tab_state.dart (label).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "user_profile.presentation.self_profile_edit_tab_state"
   },
   "userProfileSelfProfileEditTabStateLabelDateOfBirth": "Date of birth",
   "@userProfileSelfProfileEditTabStateLabelDateOfBirth": {
-    "description": "Product copy used by lib/user_profile/presentation/self_profile_edit_tab_state.dart (label).",
+    "description": "Product copy used by apps/consumer/lib/profile/self_profile_edit_tab_state.dart (label).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "user_profile.presentation.self_profile_edit_tab_state"
   },
   "userProfileSelfProfileEditTabStateBodyPadleftPadleft2YearAgeon": "{padLeft}/{padLeft2}/{year}  ({ageOn} years)",
   "@userProfileSelfProfileEditTabStateBodyPadleftPadleft2YearAgeon": {
-    "description": "Product copy used by lib/user_profile/presentation/self_profile_edit_tab_state.dart (body).",
+    "description": "Product copy used by apps/consumer/lib/profile/self_profile_edit_tab_state.dart (body).",
     "placeholders": {
       "padLeft": {},
       "padLeft2": {},
@@ -10428,147 +10428,147 @@
   },
   "userProfileSelfProfileEditTabStateLabelGender": "Gender",
   "@userProfileSelfProfileEditTabStateLabelGender": {
-    "description": "Product copy used by lib/user_profile/presentation/self_profile_edit_tab_state.dart (label).",
+    "description": "Product copy used by apps/consumer/lib/profile/self_profile_edit_tab_state.dart (label).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "user_profile.presentation.self_profile_edit_tab_state"
   },
   "userProfileSelfProfileEditTabStateLabelPhone": "Phone",
   "@userProfileSelfProfileEditTabStateLabelPhone": {
-    "description": "Product copy used by lib/user_profile/presentation/self_profile_edit_tab_state.dart (label).",
+    "description": "Product copy used by apps/consumer/lib/profile/self_profile_edit_tab_state.dart (label).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "user_profile.presentation.self_profile_edit_tab_state"
   },
   "userProfileSelfProfileEditTabStateLabelEmail": "Email",
   "@userProfileSelfProfileEditTabStateLabelEmail": {
-    "description": "Product copy used by lib/user_profile/presentation/self_profile_edit_tab_state.dart (label).",
+    "description": "Product copy used by apps/consumer/lib/profile/self_profile_edit_tab_state.dart (label).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "user_profile.presentation.self_profile_edit_tab_state"
   },
   "userProfileSelfProfileEditTabStateLabelInstagram": "Instagram",
   "@userProfileSelfProfileEditTabStateLabelInstagram": {
-    "description": "Product copy used by lib/user_profile/presentation/self_profile_edit_tab_state.dart (label).",
+    "description": "Product copy used by apps/consumer/lib/profile/self_profile_edit_tab_state.dart (label).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "user_profile.presentation.self_profile_edit_tab_state"
   },
   "userProfileSelfProfileEditTabStateLabelHeight": "Height",
   "@userProfileSelfProfileEditTabStateLabelHeight": {
-    "description": "Product copy used by lib/user_profile/presentation/self_profile_edit_tab_state.dart (label).",
+    "description": "Product copy used by apps/consumer/lib/profile/self_profile_edit_tab_state.dart (label).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "user_profile.presentation.self_profile_edit_tab_state"
   },
   "userProfileSelfProfileEditTabStateLabelCity": "City",
   "@userProfileSelfProfileEditTabStateLabelCity": {
-    "description": "Product copy used by lib/user_profile/presentation/self_profile_edit_tab_state.dart (label).",
+    "description": "Product copy used by apps/consumer/lib/profile/self_profile_edit_tab_state.dart (label).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "user_profile.presentation.self_profile_edit_tab_state"
   },
   "userProfileSelfProfileEditTabStateLabelJobTitle": "Job title",
   "@userProfileSelfProfileEditTabStateLabelJobTitle": {
-    "description": "Product copy used by lib/user_profile/presentation/self_profile_edit_tab_state.dart (label).",
+    "description": "Product copy used by apps/consumer/lib/profile/self_profile_edit_tab_state.dart (label).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "user_profile.presentation.self_profile_edit_tab_state"
   },
   "userProfileSelfProfileEditTabStateLabelCompany": "Company",
   "@userProfileSelfProfileEditTabStateLabelCompany": {
-    "description": "Product copy used by lib/user_profile/presentation/self_profile_edit_tab_state.dart (label).",
+    "description": "Product copy used by apps/consumer/lib/profile/self_profile_edit_tab_state.dart (label).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "user_profile.presentation.self_profile_edit_tab_state"
   },
   "userProfileSelfProfileEditTabStateLabelEducation": "Education",
   "@userProfileSelfProfileEditTabStateLabelEducation": {
-    "description": "Product copy used by lib/user_profile/presentation/self_profile_edit_tab_state.dart (label).",
+    "description": "Product copy used by apps/consumer/lib/profile/self_profile_edit_tab_state.dart (label).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "user_profile.presentation.self_profile_edit_tab_state"
   },
   "userProfileSelfProfileEditTabStateLabelReligion": "Religion",
   "@userProfileSelfProfileEditTabStateLabelReligion": {
-    "description": "Product copy used by lib/user_profile/presentation/self_profile_edit_tab_state.dart (label).",
+    "description": "Product copy used by apps/consumer/lib/profile/self_profile_edit_tab_state.dart (label).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "user_profile.presentation.self_profile_edit_tab_state"
   },
   "userProfileSelfProfileEditTabStateLabelLanguages": "Languages",
   "@userProfileSelfProfileEditTabStateLabelLanguages": {
-    "description": "Product copy used by lib/user_profile/presentation/self_profile_edit_tab_state.dart (label).",
+    "description": "Product copy used by apps/consumer/lib/profile/self_profile_edit_tab_state.dart (label).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "user_profile.presentation.self_profile_edit_tab_state"
   },
   "userProfileSelfProfileEditTabStateLabelLookingFor": "Looking for",
   "@userProfileSelfProfileEditTabStateLabelLookingFor": {
-    "description": "Product copy used by lib/user_profile/presentation/self_profile_edit_tab_state.dart (label).",
+    "description": "Product copy used by apps/consumer/lib/profile/self_profile_edit_tab_state.dart (label).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "user_profile.presentation.self_profile_edit_tab_state"
   },
   "userProfileSelfProfileEditTabStateLabelPaceRange": "Pace range",
   "@userProfileSelfProfileEditTabStateLabelPaceRange": {
-    "description": "Product copy used by lib/user_profile/presentation/self_profile_edit_tab_state.dart (label).",
+    "description": "Product copy used by apps/consumer/lib/profile/self_profile_edit_tab_state.dart (label).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "user_profile.presentation.self_profile_edit_tab_state"
   },
   "userProfileSelfProfileEditTabStateLabelPreferredDistances": "Distances",
   "@userProfileSelfProfileEditTabStateLabelPreferredDistances": {
-    "description": "Product copy used by lib/user_profile/presentation/self_profile_edit_tab_state.dart (label).",
+    "description": "Product copy used by apps/consumer/lib/profile/self_profile_edit_tab_state.dart (label).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "user_profile.presentation.self_profile_edit_tab_state"
   },
   "userProfileSelfProfileEditTabStateLabelWhyIEvent": "Motivation",
   "@userProfileSelfProfileEditTabStateLabelWhyIEvent": {
-    "description": "Product copy used by lib/user_profile/presentation/self_profile_edit_tab_state.dart (label).",
+    "description": "Product copy used by apps/consumer/lib/profile/self_profile_edit_tab_state.dart (label).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "user_profile.presentation.self_profile_edit_tab_state"
   },
   "userProfileSelfProfileEditTabStateLabelFavoriteEventTimes": "Run times",
   "@userProfileSelfProfileEditTabStateLabelFavoriteEventTimes": {
-    "description": "Product copy used by lib/user_profile/presentation/self_profile_edit_tab_state.dart (label).",
+    "description": "Product copy used by apps/consumer/lib/profile/self_profile_edit_tab_state.dart (label).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "user_profile.presentation.self_profile_edit_tab_state"
   },
   "userProfileSelfProfileEditTabStateLabelDrinking": "Drinking",
   "@userProfileSelfProfileEditTabStateLabelDrinking": {
-    "description": "Product copy used by lib/user_profile/presentation/self_profile_edit_tab_state.dart (label).",
+    "description": "Product copy used by apps/consumer/lib/profile/self_profile_edit_tab_state.dart (label).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "user_profile.presentation.self_profile_edit_tab_state"
   },
   "userProfileSelfProfileEditTabStateLabelSmoking": "Smoking",
   "@userProfileSelfProfileEditTabStateLabelSmoking": {
-    "description": "Product copy used by lib/user_profile/presentation/self_profile_edit_tab_state.dart (label).",
+    "description": "Product copy used by apps/consumer/lib/profile/self_profile_edit_tab_state.dart (label).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "user_profile.presentation.self_profile_edit_tab_state"
   },
   "userProfileSelfProfileEditTabStateLabelWorkout": "Workout",
   "@userProfileSelfProfileEditTabStateLabelWorkout": {
-    "description": "Product copy used by lib/user_profile/presentation/self_profile_edit_tab_state.dart (label).",
+    "description": "Product copy used by apps/consumer/lib/profile/self_profile_edit_tab_state.dart (label).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "user_profile.presentation.self_profile_edit_tab_state"
   },
   "userProfileSelfProfileEditTabStateLabelDiet": "Diet",
   "@userProfileSelfProfileEditTabStateLabelDiet": {
-    "description": "Product copy used by lib/user_profile/presentation/self_profile_edit_tab_state.dart (label).",
+    "description": "Product copy used by apps/consumer/lib/profile/self_profile_edit_tab_state.dart (label).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "user_profile.presentation.self_profile_edit_tab_state"
   },
   "userProfileSelfProfileEditTabStateLabelChildren": "Children",
   "@userProfileSelfProfileEditTabStateLabelChildren": {
-    "description": "Product copy used by lib/user_profile/presentation/self_profile_edit_tab_state.dart (label).",
+    "description": "Product copy used by apps/consumer/lib/profile/self_profile_edit_tab_state.dart (label).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "user_profile.presentation.self_profile_edit_tab_state"
@@ -11637,7 +11637,7 @@
   },
   "onboardingNameDobPageStateVisiblecopyFirstName": "First name",
   "@onboardingNameDobPageStateVisiblecopyFirstName": {
-    "description": "Product copy used by lib/onboarding/presentation/pages/name_dob_page_state.dart (visibleCopy).",
+    "description": "Product copy used by apps/consumer/lib/onboarding/pages/name_dob_page_state.dart (visibleCopy).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "onboarding.presentation.pages.name_dob_page_state"
@@ -13331,63 +13331,63 @@
   },
   "imageUploadsProfilePhotoEditorScreenVisiblecopyDelete": "Delete",
   "@imageUploadsProfilePhotoEditorScreenVisiblecopyDelete": {
-    "description": "Product copy used by lib/image_uploads/shared/profile_photo_editor_screen.dart (visibleCopy).",
+    "description": "Product copy used by apps/consumer/lib/profile/shared/profile_photo_editor_screen.dart (visibleCopy).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "image_uploads.shared.profile_photo_editor_screen"
   },
   "onboardingPhotosPageVisiblecopyUploadFailedPleaseTry": "Upload failed. Please try again.",
   "@onboardingPhotosPageVisiblecopyUploadFailedPleaseTry": {
-    "description": "Product copy used by lib/onboarding/presentation/pages/photos_page.dart (visibleCopy).",
+    "description": "Product copy used by apps/consumer/lib/onboarding/pages/photos_page.dart (visibleCopy).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "onboarding.presentation.pages.photos_page"
   },
   "onboardingWelcomePageVisiblecopyReducedMotion": "reduced_motion",
   "@onboardingWelcomePageVisiblecopyReducedMotion": {
-    "description": "Product copy used by lib/onboarding/presentation/pages/welcome_page.dart (visibleCopy).",
+    "description": "Product copy used by apps/consumer/lib/onboarding/pages/welcome_page.dart (visibleCopy).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "onboarding.presentation.pages.welcome_page"
   },
   "onboardingWelcomePageVisiblecopyDirect": "direct",
   "@onboardingWelcomePageVisiblecopyDirect": {
-    "description": "Product copy used by lib/onboarding/presentation/pages/welcome_page.dart (visibleCopy).",
+    "description": "Product copy used by apps/consumer/lib/onboarding/pages/welcome_page.dart (visibleCopy).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "onboarding.presentation.pages.welcome_page"
   },
   "onboardingWelcomePageVisiblecopyAnimated": "animated",
   "@onboardingWelcomePageVisiblecopyAnimated": {
-    "description": "Product copy used by lib/onboarding/presentation/pages/welcome_page.dart (visibleCopy).",
+    "description": "Product copy used by apps/consumer/lib/onboarding/pages/welcome_page.dart (visibleCopy).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "onboarding.presentation.pages.welcome_page"
   },
   "onboardingWelcomePageVisiblecopyContinuePhone": "continue_phone",
   "@onboardingWelcomePageVisiblecopyContinuePhone": {
-    "description": "Product copy used by lib/onboarding/presentation/pages/welcome_page.dart (visibleCopy).",
+    "description": "Product copy used by apps/consumer/lib/onboarding/pages/welcome_page.dart (visibleCopy).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "onboarding.presentation.pages.welcome_page"
   },
   "onboardingWelcomePageVisiblecopySeeWhatsOn": "see_whats_on",
   "@onboardingWelcomePageVisiblecopySeeWhatsOn": {
-    "description": "Product copy used by lib/onboarding/presentation/pages/welcome_page.dart (visibleCopy).",
+    "description": "Product copy used by apps/consumer/lib/onboarding/pages/welcome_page.dart (visibleCopy).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "onboarding.presentation.pages.welcome_page"
   },
   "onboardingWelcomePageVisiblecopyFrom": "from",
   "@onboardingWelcomePageVisiblecopyFrom": {
-    "description": "Product copy used by lib/onboarding/presentation/pages/welcome_page.dart (visibleCopy).",
+    "description": "Product copy used by apps/consumer/lib/onboarding/pages/welcome_page.dart (visibleCopy).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "onboarding.presentation.pages.welcome_page"
   },
   "onboardingWelcomePageVisiblecopyAuth": "/auth",
   "@onboardingWelcomePageVisiblecopyAuth": {
-    "description": "Product copy used by lib/onboarding/presentation/pages/welcome_page.dart (visibleCopy).",
+    "description": "Product copy used by apps/consumer/lib/onboarding/pages/welcome_page.dart (visibleCopy).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "onboarding.presentation.pages.welcome_page"
@@ -13537,28 +13537,28 @@
   },
   "userProfileSelfProfileEditTabStateVisiblecopyDisplayname": "displayName",
   "@userProfileSelfProfileEditTabStateVisiblecopyDisplayname": {
-    "description": "Product copy used by lib/user_profile/presentation/self_profile_edit_tab_state.dart (visibleCopy).",
+    "description": "Product copy used by apps/consumer/lib/profile/self_profile_edit_tab_state.dart (visibleCopy).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "user_profile.presentation.self_profile_edit_tab_state"
   },
   "userProfileSelfProfileEditTabStateVisiblecopyEmaile69bb2": "email",
   "@userProfileSelfProfileEditTabStateVisiblecopyEmaile69bb2": {
-    "description": "Product copy used by lib/user_profile/presentation/self_profile_edit_tab_state.dart (visibleCopy).",
+    "description": "Product copy used by apps/consumer/lib/profile/self_profile_edit_tab_state.dart (visibleCopy).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "user_profile.presentation.self_profile_edit_tab_state"
   },
   "userProfileSelfProfileEditTabStateVisiblecopyInstagramhandle71eebb": "instagramHandle",
   "@userProfileSelfProfileEditTabStateVisiblecopyInstagramhandle71eebb": {
-    "description": "Product copy used by lib/user_profile/presentation/self_profile_edit_tab_state.dart (visibleCopy).",
+    "description": "Product copy used by apps/consumer/lib/profile/self_profile_edit_tab_state.dart (visibleCopy).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "user_profile.presentation.self_profile_edit_tab_state"
   },
   "userProfileSelfProfileEditTabStateVisiblecopyHeightCm": "{height} cm",
   "@userProfileSelfProfileEditTabStateVisiblecopyHeightCm": {
-    "description": "Product copy used by lib/user_profile/presentation/self_profile_edit_tab_state.dart (visibleCopy).",
+    "description": "Product copy used by apps/consumer/lib/profile/self_profile_edit_tab_state.dart (visibleCopy).",
     "placeholders": {
       "height": {}
     },
@@ -13568,63 +13568,63 @@
   },
   "userProfileSelfProfileEditTabStateVisiblecopyHeight": "Height",
   "@userProfileSelfProfileEditTabStateVisiblecopyHeight": {
-    "description": "Product copy used by lib/user_profile/presentation/self_profile_edit_tab_state.dart (visibleCopy).",
+    "description": "Product copy used by apps/consumer/lib/profile/self_profile_edit_tab_state.dart (visibleCopy).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "user_profile.presentation.self_profile_edit_tab_state"
   },
   "userProfileSelfProfileEditTabStateVisiblecopyCity": "city",
   "@userProfileSelfProfileEditTabStateVisiblecopyCity": {
-    "description": "Product copy used by lib/user_profile/presentation/self_profile_edit_tab_state.dart (visibleCopy).",
+    "description": "Product copy used by apps/consumer/lib/profile/self_profile_edit_tab_state.dart (visibleCopy).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "user_profile.presentation.self_profile_edit_tab_state"
   },
   "userProfileSelfProfileEditTabStateVisiblecopyOccupation": "occupation",
   "@userProfileSelfProfileEditTabStateVisiblecopyOccupation": {
-    "description": "Product copy used by lib/user_profile/presentation/self_profile_edit_tab_state.dart (visibleCopy).",
+    "description": "Product copy used by apps/consumer/lib/profile/self_profile_edit_tab_state.dart (visibleCopy).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "user_profile.presentation.self_profile_edit_tab_state"
   },
   "userProfileSelfProfileEditTabStateVisiblecopyCompanyfd8aec": "company",
   "@userProfileSelfProfileEditTabStateVisiblecopyCompanyfd8aec": {
-    "description": "Product copy used by lib/user_profile/presentation/self_profile_edit_tab_state.dart (visibleCopy).",
+    "description": "Product copy used by apps/consumer/lib/profile/self_profile_edit_tab_state.dart (visibleCopy).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "user_profile.presentation.self_profile_edit_tab_state"
   },
   "userProfileSelfProfileEditTabStateVisiblecopyEducation": "education",
   "@userProfileSelfProfileEditTabStateVisiblecopyEducation": {
-    "description": "Product copy used by lib/user_profile/presentation/self_profile_edit_tab_state.dart (visibleCopy).",
+    "description": "Product copy used by apps/consumer/lib/profile/self_profile_edit_tab_state.dart (visibleCopy).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "user_profile.presentation.self_profile_edit_tab_state"
   },
   "userProfileSelfProfileEditTabStateVisiblecopyReligion": "religion",
   "@userProfileSelfProfileEditTabStateVisiblecopyReligion": {
-    "description": "Product copy used by lib/user_profile/presentation/self_profile_edit_tab_state.dart (visibleCopy).",
+    "description": "Product copy used by apps/consumer/lib/profile/self_profile_edit_tab_state.dart (visibleCopy).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "user_profile.presentation.self_profile_edit_tab_state"
   },
   "userProfileSelfProfileEditTabStateVisiblecopyLanguages": "languages",
   "@userProfileSelfProfileEditTabStateVisiblecopyLanguages": {
-    "description": "Product copy used by lib/user_profile/presentation/self_profile_edit_tab_state.dart (visibleCopy).",
+    "description": "Product copy used by apps/consumer/lib/profile/self_profile_edit_tab_state.dart (visibleCopy).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "user_profile.presentation.self_profile_edit_tab_state"
   },
   "userProfileSelfProfileEditTabStateVisiblecopyRelationshipgoal": "relationshipGoal",
   "@userProfileSelfProfileEditTabStateVisiblecopyRelationshipgoal": {
-    "description": "Product copy used by lib/user_profile/presentation/self_profile_edit_tab_state.dart (visibleCopy).",
+    "description": "Product copy used by apps/consumer/lib/profile/self_profile_edit_tab_state.dart (visibleCopy).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "user_profile.presentation.self_profile_edit_tab_state"
   },
   "userProfileSelfProfileEditTabStateVisiblecopyFormatpaceKm": "{formatPace}/km",
   "@userProfileSelfProfileEditTabStateVisiblecopyFormatpaceKm": {
-    "description": "Product copy used by lib/user_profile/presentation/self_profile_edit_tab_state.dart (visibleCopy).",
+    "description": "Product copy used by apps/consumer/lib/profile/self_profile_edit_tab_state.dart (visibleCopy).",
     "placeholders": {
       "formatPace": {}
     },
@@ -13634,63 +13634,63 @@
   },
   "userProfileSelfProfileEditTabStateVisiblecopyPreferreddistances": "preferredDistances",
   "@userProfileSelfProfileEditTabStateVisiblecopyPreferreddistances": {
-    "description": "Product copy used by lib/user_profile/presentation/self_profile_edit_tab_state.dart (visibleCopy).",
+    "description": "Product copy used by apps/consumer/lib/profile/self_profile_edit_tab_state.dart (visibleCopy).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "user_profile.presentation.self_profile_edit_tab_state"
   },
   "userProfileSelfProfileEditTabStateVisiblecopyRunningreasons": "runningReasons",
   "@userProfileSelfProfileEditTabStateVisiblecopyRunningreasons": {
-    "description": "Product copy used by lib/user_profile/presentation/self_profile_edit_tab_state.dart (visibleCopy).",
+    "description": "Product copy used by apps/consumer/lib/profile/self_profile_edit_tab_state.dart (visibleCopy).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "user_profile.presentation.self_profile_edit_tab_state"
   },
   "userProfileSelfProfileEditTabStateVisiblecopyPreferredruntimes": "preferredRunTimes",
   "@userProfileSelfProfileEditTabStateVisiblecopyPreferredruntimes": {
-    "description": "Product copy used by lib/user_profile/presentation/self_profile_edit_tab_state.dart (visibleCopy).",
+    "description": "Product copy used by apps/consumer/lib/profile/self_profile_edit_tab_state.dart (visibleCopy).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "user_profile.presentation.self_profile_edit_tab_state"
   },
   "userProfileSelfProfileEditTabStateVisiblecopyDrinking": "drinking",
   "@userProfileSelfProfileEditTabStateVisiblecopyDrinking": {
-    "description": "Product copy used by lib/user_profile/presentation/self_profile_edit_tab_state.dart (visibleCopy).",
+    "description": "Product copy used by apps/consumer/lib/profile/self_profile_edit_tab_state.dart (visibleCopy).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "user_profile.presentation.self_profile_edit_tab_state"
   },
   "userProfileSelfProfileEditTabStateVisiblecopySmoking": "smoking",
   "@userProfileSelfProfileEditTabStateVisiblecopySmoking": {
-    "description": "Product copy used by lib/user_profile/presentation/self_profile_edit_tab_state.dart (visibleCopy).",
+    "description": "Product copy used by apps/consumer/lib/profile/self_profile_edit_tab_state.dart (visibleCopy).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "user_profile.presentation.self_profile_edit_tab_state"
   },
   "userProfileSelfProfileEditTabStateVisiblecopyWorkout": "workout",
   "@userProfileSelfProfileEditTabStateVisiblecopyWorkout": {
-    "description": "Product copy used by lib/user_profile/presentation/self_profile_edit_tab_state.dart (visibleCopy).",
+    "description": "Product copy used by apps/consumer/lib/profile/self_profile_edit_tab_state.dart (visibleCopy).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "user_profile.presentation.self_profile_edit_tab_state"
   },
   "userProfileSelfProfileEditTabStateVisiblecopyDiet": "diet",
   "@userProfileSelfProfileEditTabStateVisiblecopyDiet": {
-    "description": "Product copy used by lib/user_profile/presentation/self_profile_edit_tab_state.dart (visibleCopy).",
+    "description": "Product copy used by apps/consumer/lib/profile/self_profile_edit_tab_state.dart (visibleCopy).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "user_profile.presentation.self_profile_edit_tab_state"
   },
   "userProfileSelfProfileEditTabStateVisiblecopyChildren": "children",
   "@userProfileSelfProfileEditTabStateVisiblecopyChildren": {
-    "description": "Product copy used by lib/user_profile/presentation/self_profile_edit_tab_state.dart (visibleCopy).",
+    "description": "Product copy used by apps/consumer/lib/profile/self_profile_edit_tab_state.dart (visibleCopy).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "user_profile.presentation.self_profile_edit_tab_state"
   },
   "userProfileInlineEditorHeightBodyHeightcmCm": "{heightCm} cm",
   "@userProfileInlineEditorHeightBodyHeightcmCm": {
-    "description": "Product copy used by lib/user_profile/presentation/widgets/inline_editor_height.dart (body).",
+    "description": "Product copy used by apps/consumer/lib/profile/widgets/inline_editor_height.dart (body).",
     "placeholders": {
       "heightCm": {}
     },
@@ -13700,7 +13700,7 @@
   },
   "userProfileInlineEditorRangeBodyLabeltextLabeltext2": "{labelText} - {labelText2}",
   "@userProfileInlineEditorRangeBodyLabeltextLabeltext2": {
-    "description": "Product copy used by lib/user_profile/presentation/widgets/inline_editor_range.dart (body).",
+    "description": "Product copy used by apps/consumer/lib/profile/widgets/inline_editor_range.dart (body).",
     "placeholders": {
       "labelText": {},
       "labelText2": {}
@@ -13711,7 +13711,7 @@
   },
   "userProfileProfileTabVisiblecopyCompletedpromptcountOfMaxprofilepromptanswersAnswered": "{completedPromptCount} of {maxProfilePromptAnswers} answered",
   "@userProfileProfileTabVisiblecopyCompletedpromptcountOfMaxprofilepromptanswersAnswered": {
-    "description": "Product copy used by lib/user_profile/presentation/widgets/profile_tab.dart (visibleCopy).",
+    "description": "Product copy used by apps/consumer/lib/profile/widgets/profile_tab.dart (visibleCopy).",
     "placeholders": {
       "completedPromptCount": {},
       "maxProfilePromptAnswers": {}
@@ -13722,7 +13722,7 @@
   },
   "userProfileProfileTabVisiblecopyCompletedcountOfMaximumprofilephotocountAdded": "{completedCount} of {maximumProfilePhotoCount} added",
   "@userProfileProfileTabVisiblecopyCompletedcountOfMaximumprofilephotocountAdded": {
-    "description": "Product copy used by lib/user_profile/presentation/widgets/profile_tab.dart (visibleCopy).",
+    "description": "Product copy used by apps/consumer/lib/profile/widgets/profile_tab.dart (visibleCopy).",
     "placeholders": {
       "completedCount": {},
       "maximumProfilePhotoCount": {}
@@ -13733,7 +13733,7 @@
   },
   "userProfileProfileTabSkeletonVisiblecopyLoading": "loading",
   "@userProfileProfileTabSkeletonVisiblecopyLoading": {
-    "description": "Product copy used by lib/user_profile/presentation/widgets/profile_tab_skeleton.dart (visibleCopy).",
+    "description": "Product copy used by apps/consumer/lib/profile/widgets/profile_tab_skeleton.dart (visibleCopy).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "user_profile.presentation.widgets.profile_tab_skeleton"
@@ -14539,7 +14539,7 @@
   },
   "imageUploadsProfilePhotoEditorScreenLabelNoPrompt": "No prompt",
   "@imageUploadsProfilePhotoEditorScreenLabelNoPrompt": {
-    "description": "Product copy used by lib/image_uploads/shared/profile_photo_editor_screen.dart (label).",
+    "description": "Product copy used by apps/consumer/lib/profile/shared/profile_photo_editor_screen.dart (label).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "image_uploads.shared.profile_photo_editor_screen"
@@ -14574,21 +14574,21 @@
   },
   "onboardingPhotosPageStateVisiblecopyFinishUploadingYourPhotos": "Finish uploading your photos to continue.",
   "@onboardingPhotosPageStateVisiblecopyFinishUploadingYourPhotos": {
-    "description": "Product copy used by lib/onboarding/presentation/pages/photos_page_state.dart (visibleCopy).",
+    "description": "Product copy used by apps/consumer/lib/onboarding/pages/photos_page_state.dart (visibleCopy).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "onboarding.presentation.pages.photos_page_state"
   },
   "onboardingPhotosPageStateLabel1MorePhoto": "1 more photo",
   "@onboardingPhotosPageStateLabel1MorePhoto": {
-    "description": "Product copy used by lib/onboarding/presentation/pages/photos_page_state.dart (label).",
+    "description": "Product copy used by apps/consumer/lib/onboarding/pages/photos_page_state.dart (label).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "onboarding.presentation.pages.photos_page_state"
   },
   "onboardingPhotosPageStateLabelRemainingphotosMorePhotos": "{remainingPhotos} more photos",
   "@onboardingPhotosPageStateLabelRemainingphotosMorePhotos": {
-    "description": "Product copy used by lib/onboarding/presentation/pages/photos_page_state.dart (label).",
+    "description": "Product copy used by apps/consumer/lib/onboarding/pages/photos_page_state.dart (label).",
     "placeholders": {
       "remainingPhotos": {}
     },
@@ -14598,7 +14598,7 @@
   },
   "onboardingPhotosPageStateVisiblecopyAddLabelToContinue": "Add {label} to continue.",
   "@onboardingPhotosPageStateVisiblecopyAddLabelToContinue": {
-    "description": "Product copy used by lib/onboarding/presentation/pages/photos_page_state.dart (visibleCopy).",
+    "description": "Product copy used by apps/consumer/lib/onboarding/pages/photos_page_state.dart (visibleCopy).",
     "placeholders": {
       "label": {}
     },
@@ -14608,14 +14608,14 @@
   },
   "onboardingPhotosPageStateVisiblecopyThisOnlyGatesCatches": "Photos are only needed to stay in touch after events. Booking stays available.",
   "@onboardingPhotosPageStateVisiblecopyThisOnlyGatesCatches": {
-    "description": "Product copy used by lib/onboarding/presentation/pages/photos_page_state.dart (visibleCopy).",
+    "description": "Product copy used by apps/consumer/lib/onboarding/pages/photos_page_state.dart (visibleCopy).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "onboarding.presentation.pages.photos_page_state"
   },
   "onboardingPhotosPageStateVisiblecopyRunningPhotosBoostCatches": "A photo from an event helps people recognise you.",
   "@onboardingPhotosPageStateVisiblecopyRunningPhotosBoostCatches": {
-    "description": "Product copy used by lib/onboarding/presentation/pages/photos_page_state.dart (visibleCopy).",
+    "description": "Product copy used by apps/consumer/lib/onboarding/pages/photos_page_state.dart (visibleCopy).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "onboarding.presentation.pages.photos_page_state"

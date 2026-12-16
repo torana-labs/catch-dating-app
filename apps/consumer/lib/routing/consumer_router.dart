@@ -3,6 +3,10 @@ import 'package:catch_consumer_app/catches/filters_screen.dart';
 import 'package:catch_consumer_app/cross_paths/cross_paths_invitation_screen.dart';
 import 'package:catch_consumer_app/explore/explore_map_screen.dart';
 import 'package:catch_consumer_app/explore/explore_screen.dart';
+import 'package:catch_consumer_app/onboarding/onboarding_screen.dart';
+import 'package:catch_consumer_app/profile/form_profile_review_screen.dart';
+import 'package:catch_consumer_app/profile/form_profiles_screen.dart';
+import 'package:catch_consumer_app/profile/profile_screen.dart';
 import 'package:catch_consumer_app/public_profile/public_profile_screen.dart';
 import 'package:catch_consumer_app/routing/shell/app_shell.dart';
 import 'package:catch_dating_app/auth/presentation/auth_screen.dart';
@@ -17,7 +21,6 @@ import 'package:catch_dating_app/events/presentation/event_location_map_screen.d
 import 'package:catch_dating_app/events/presentation/saved_events_screen.dart';
 import 'package:catch_dating_app/host_memberships/presentation/my_memberships_screen.dart';
 import 'package:catch_dating_app/launch_access/presentation/launch_access_application_screen.dart';
-import 'package:catch_dating_app/onboarding/presentation/onboarding_screen.dart';
 import 'package:catch_dating_app/pages/chat/chat_screen.dart';
 import 'package:catch_dating_app/pages/chat/event_chat_participants_screen.dart';
 import 'package:catch_dating_app/pages/chat/event_chat_screen.dart';
@@ -32,9 +35,6 @@ import 'package:catch_dating_app/reviews/presentation/reviews_history_screen.dar
 import 'package:catch_dating_app/routing/router_frame.dart';
 import 'package:catch_dating_app/safety/presentation/messaging_permissions_screen.dart';
 import 'package:catch_dating_app/safety/presentation/settings_screen.dart';
-import 'package:catch_dating_app/user_profile/presentation/form_profile_review_screen.dart';
-import 'package:catch_dating_app/user_profile/presentation/form_profiles_screen.dart';
-import 'package:catch_dating_app/user_profile/presentation/profile_screen.dart';
 import 'package:catch_platform/analytics/app_analytics.dart';
 import 'package:catch_platform/routing/onboarding_completion_location.dart';
 import 'package:catch_platform/routing/route_contract.dart';
