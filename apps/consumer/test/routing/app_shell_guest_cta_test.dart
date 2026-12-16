@@ -186,6 +186,11 @@ void main() {
   testWidgets('authenticated app shell loads Chats and Profile branches', (
     tester,
   ) async {
+    // A phone: from 600 px the shell moves the navigation to a rail.
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(393, 852);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
     AppConfig.configureEntrypointRole(AppRole.consumer);
     final router = GoRouter(
       initialLocation: Routes.dashboardScreen.path,
@@ -377,6 +382,11 @@ void main() {
   testWidgets('authenticated iOS shell overlays the floating tab bar', (
     tester,
   ) async {
+    // A phone: from 600 px the shell moves the navigation to a rail.
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(393, 852);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
     AppConfig.configureEntrypointRole(AppRole.consumer);
     final previousPlatformOverride = debugDefaultTargetPlatformOverride;
     debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
@@ -531,6 +541,62 @@ void main() {
     expect(find.byKey(const ValueKey<String>('you-screen')), findsOneWidget);
     expect(find.text('Continue with phone'), findsNothing);
   });
+
+  testWidgets(
+    'the signed-in shell takes its navigation place from the window',
+    (tester) async {
+      // The app has no CatchRoot above the shell, so the shell must read the
+      // window itself: a bottom bar on phones, a rail on tablets and a sidebar
+      // on wide windows.
+      AppConfig.configureEntrypointRole(AppRole.consumer);
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(393, 900);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.view.resetPhysicalSize);
+      final router = GoRouter(
+        initialLocation: Routes.dashboardScreen.path,
+        routes: [
+          StatefulShellRoute.indexedStack(
+            builder: (_, _, navigationShell) =>
+                AppShell(navigationShell: navigationShell),
+            branches: [
+              _branch(Routes.dashboardScreen.path, 'Home screen loaded'),
+              _branch(Routes.exploreScreen.path, 'Explore screen loaded'),
+              _branch(Routes.matchesListScreen.path, 'Chats screen loaded'),
+              _branch(Routes.profileScreen.path, 'Profile screen loaded'),
+            ],
+          ),
+        ],
+      );
+      addTearDown(router.dispose);
+
+      await tester.pumpWidget(
+        _authenticatedShellProviderScope(
+          child: MaterialApp.router(
+            theme: AppTheme.light,
+            routerConfig: router,
+          ),
+        ),
+      );
+      for (final (width, placement) in [
+        (393.0, CatchTabBarPlacement.bottom),
+        (720.0, CatchTabBarPlacement.rail),
+        (1180.0, CatchTabBarPlacement.sidebar),
+      ]) {
+        tester.view.physicalSize = Size(width, 900);
+        await tester.pump();
+        await tester.pump();
+        expect(
+          tester
+              .widget<CatchShellScope>(find.byType(CatchShellScope))
+              .data
+              .navigationPlacement,
+          placement,
+          reason: '$width px window',
+        );
+      }
+    },
+  );
 }
 
 StatefulShellBranch _branch(String path, String label) {
