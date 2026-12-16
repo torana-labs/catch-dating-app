@@ -13,7 +13,6 @@ import '../../support/hosts/forms/forms_fixtures.dart';
 Future<void> _pumpResponses(
   WidgetTester tester,
   HostResponsesState state, {
-  ValueChanged<HostResponsesView>? onView,
   ValueChanged<HostResponsesFilter>? onFilter,
   ValueChanged<HostFormInboxEntry>? onOpen,
 }) => pumpFormsBody(
@@ -21,7 +20,6 @@ Future<void> _pumpResponses(
   HostResponsesBody(
     state: state,
     now: formsNow,
-    onView: onView ?? (_) {},
     onFilter: onFilter ?? (_) {},
     onOpen: onOpen ?? (_) {},
     onLoadMore: () {},
@@ -30,8 +28,8 @@ Future<void> _pumpResponses(
 
 void main() {
   group('Responses', () {
-    testWidgets('an application form shows the views, the review filter and '
-        'one row per answer', (tester) async {
+    testWidgets('an application form shows the review filter and one row '
+        'per answer, with no switcher of its own', (tester) async {
       final filters = <HostResponsesFilter>[];
       final opened = <HostFormInboxEntry>[];
       await _pumpResponses(
@@ -45,9 +43,9 @@ void main() {
         onOpen: opened.add,
       );
 
-      expect(find.text('Responses'), findsOneWidget);
-      expect(find.text('Questions'), findsOneWidget);
-      expect(find.text('Results'), findsOneWidget);
+      // The switcher belongs to the screen's header.
+      expect(find.text('Results'), findsNothing);
+      expect(find.text('Questions'), findsNothing);
       expect(find.text('Reviewing'), findsOneWidget);
       expect(find.text('Not now'), findsOneWidget);
       expect(find.text('Tara Menon'), findsOneWidget);
@@ -102,28 +100,25 @@ void main() {
     });
 
     testWidgets('Results counts each question', (tester) async {
-      final views = <HostResponsesView>[];
-      await _pumpResponses(
+      await pumpFormsBody(
         tester,
-        HostResponsesState(
-          status: HostResponsesStatus.content,
-          view: HostResponsesView.results,
-          results: formAnalytics.questions,
+        HostResponsesResultsBody(
+          state: HostResponsesState(
+            status: HostResponsesStatus.content,
+            results: formAnalytics.questions,
+          ),
         ),
-        onView: views.add,
       );
 
       expect(find.text('Your easy pace'), findsOneWidget);
       expect(find.text('61 answers'), findsOneWidget);
       expect(find.text('Steady'), findsOneWidget);
       expect(find.text('32'), findsOneWidget);
-
-      await tester.tap(find.text('Questions'));
-      await tester.pump();
-      expect(views, [HostResponsesView.questions]);
     });
 
-    testWidgets('every form at once has no form views', (tester) async {
+    testWidgets('every form at once lists every form\'s answers', (
+      tester,
+    ) async {
       await _pumpResponses(
         tester,
         HostResponsesState(
@@ -133,7 +128,6 @@ void main() {
         ),
       );
 
-      expect(find.text('Results'), findsNothing);
       expect(find.text('Nikhil Rao'), findsOneWidget);
     });
   });

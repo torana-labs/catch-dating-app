@@ -6,8 +6,14 @@ import 'package:flutter/foundation.dart';
 /// Where Responses is: reading the answers, or showing them.
 enum HostResponsesStatus { loading, content }
 
-/// The form views at the top of Responses.
-enum HostResponsesView { responses, questions, results }
+/// One form's views: the answers, or each question's answers counted. The
+/// link names the view in its `section` query; editing the questions is the
+/// form builder's job, a header action away.
+enum HostResponsesView { responses, results }
+
+/// The view a link's `section` names; null when it names none.
+HostResponsesView? hostResponsesViewFromName(String? name) =>
+    HostResponsesView.values.where((view) => view.name == name).firstOrNull;
 
 /// The status filters, in board order: All, the review statuses, Offered
 /// (a live event offer, not a review status), then Withdrawn.
@@ -66,7 +72,6 @@ class HostResponsesQueue {
 class HostResponsesState {
   const HostResponsesState({
     required this.status,
-    this.view = HostResponsesView.responses,
     this.forForm = true,
     this.filter,
     this.counts = const <HostResponsesFilter, int>{},
@@ -84,10 +89,9 @@ class HostResponsesState {
   });
 
   final HostResponsesStatus status;
-  final HostResponsesView view;
 
-  /// One form's answers; false lists every form's answers, with no form
-  /// views.
+  /// One form's answers; false lists every form's answers, each row naming
+  /// its form.
   final bool forForm;
 
   /// The status filter; null hides the filter bar.
