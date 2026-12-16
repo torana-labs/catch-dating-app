@@ -152,7 +152,8 @@ void main() {
         ),
       );
       await tester.pump();
-      expect(find.text(':true'), findsOneWidget);
+      // Completion pending seeds the booking identity on the prompts step.
+      expect(find.text('Neha:true'), findsOneWidget);
       final pendingContainer = previous;
       mode.value = WidgetbookOnboardingMode.youPrefilled;
       await tester.pump();
