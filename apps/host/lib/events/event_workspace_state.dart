@@ -5,8 +5,10 @@ import 'package:flutter/foundation.dart';
 /// is gone, or it could not be read.
 enum HostEventWorkspaceStatus { loading, ready, missing, error }
 
-/// The workspace's four views, shared with the guests screen.
-enum HostEventView { overview, guests, live, report }
+/// The event screen's views, switched in place: Overview, and Guests, which
+/// an event link names as `section=guests`. Live and Report are drill-downs
+/// the header opens, not views.
+enum HostEventView { overview, guests }
 
 /// Everything the event workspace shows, as plain values.
 @immutable

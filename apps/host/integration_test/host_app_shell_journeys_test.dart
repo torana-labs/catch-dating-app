@@ -6,7 +6,6 @@ import 'package:catch_host_app/create/create_tickets_screen.dart';
 import 'package:catch_host_app/create/create_when_screen.dart';
 import 'package:catch_host_app/door/door_screen.dart';
 import 'package:catch_host_app/events/events_screen.dart';
-import 'package:catch_host_app/events/widgets/host_event_tab_bar.dart';
 import 'package:catch_host_app/live/formats/formats_run_screen.dart';
 import 'package:catch_host_app/organizer/organizer_screen.dart';
 import 'package:catch_host_app/organizer/selection/host_organizer_selection_controller.dart';
@@ -358,15 +357,10 @@ void main() {
 
     await tester.tap(find.byKey(ValueKey('host-events-tonight-${event.id}')));
     await pumpAppShellFrames(tester, frames: 30);
-    // The event workspace's Live view runs a night that is on now; a run
-    // opens the run console, whose Guests action is the door, where guests
-    // are checked in.
-    await tester.tap(
-      find.descendant(
-        of: find.byType(HostEventTabBar),
-        matching: find.text('Live'),
-      ),
-    );
+    // The event's Live action runs a night that is on now; a run opens the
+    // run console, whose Guests action is the door, where guests are
+    // checked in.
+    await tester.tap(find.byKey(const ValueKey('host-event-open-live')));
     await pumpAppShellFrames(tester, frames: 30);
     final guests = find.descendant(
       of: find.byType(HostFormatsRunScreen),

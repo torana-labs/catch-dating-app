@@ -4,7 +4,7 @@ import 'package:catch_dating_app/contexts/account/data/auth_repository.dart';
 import 'package:catch_dating_app/contexts/organizers/data/organizers_repository.dart';
 import 'package:catch_dating_app/events/shared/attendance_sheet_view_model.dart';
 import 'package:catch_host_app/events/event_guests_controller.dart';
-import 'package:catch_host_app/events/event_guests_screen.dart';
+import 'package:catch_host_app/events/event_guests_view.dart';
 import 'package:catch_host_app/events/event_workspace_controller.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/error_logger.dart';
@@ -12,6 +12,7 @@ import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/catch_test_fonts.dart';
 import 'package:catch_test_support/design_fixtures/host_operations_fixtures.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
+import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -85,7 +86,12 @@ void main() {
           theme: AppTheme.light,
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          home: HostEventGuestsScreen(request: request),
+          home: CatchRoot(
+            child: CatchScreen(
+              bodyScrolls: false,
+              body: HostEventGuestsView(request: request),
+            ),
+          ),
         ),
       ),
     );

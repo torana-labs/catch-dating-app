@@ -11,13 +11,14 @@ import 'package:catch_host_app/events/access/event_door_screen.dart';
 import 'package:catch_host_app/events/access/event_guest_sources_screen.dart';
 import 'package:catch_host_app/events/access/event_share_screen.dart';
 import 'package:catch_host_app/events/event_close_out_screen.dart';
-import 'package:catch_host_app/events/event_guests_screen.dart';
+import 'package:catch_host_app/events/event_guests_view.dart';
 import 'package:catch_host_app/events/event_plan_screen.dart';
 import 'package:catch_host_app/events/event_workspace_body.dart';
 import 'package:catch_host_app/events/event_workspace_controller.dart';
 import 'package:catch_host_app/events/event_workspace_state.dart';
 import 'package:catch_host_app/events/host_event_booking_controller.dart';
 import 'package:catch_host_app/events/host_event_manage_controller.dart';
+import 'package:catch_host_app/events/host_event_manage_screen_state.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
@@ -28,24 +29,34 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-/// One event's workspace: the poster, the views, what is ready for
-/// tonight, the plan, booking and after-the-night links, the numbers, and
-/// editing, duplicating or cancelling the event.
+/// One event's screen (RbHostEvent): one [CatchViewScreen] whose Overview
+/// and Guests views switch in place under one header.
+///
+/// Overview is the poster, what is ready for tonight, the plan, booking and
+/// after-the-night links, the numbers, and editing, duplicating or
+/// cancelling the event. Guests is [HostEventGuestsView]. The view lives in
+/// the link's `section` query ([openHostEventView]), so a switch never pushes
+/// a page. Live (Report once the night is over) is a drill-down in the
+/// header: it opens its own screen, with its own views.
 ///
 /// It watches [hostEventWorkspaceControllerProvider], checks the signed-in
 /// account hosts the organizer, and turns the body's callbacks into
 /// navigation and the existing cancel command. Every read behind it is a
-/// listener or a cached read.
+/// listener or a cached read; Guests starts its reads when first shown.
 class HostEventWorkspaceScreen extends ConsumerWidget {
   const HostEventWorkspaceScreen({
     super.key,
     required this.organizerId,
     required this.eventId,
+    this.view = HostEventView.overview,
     this.now,
   });
 
   final String organizerId;
   final String eventId;
+
+  /// The view on screen, as the link's `section` names it.
+  final HostEventView view;
 
   /// A fixed clock for previews and tests; null reads the device clock.
   final DateTime? now;
@@ -76,6 +87,7 @@ class HostEventWorkspaceScreen extends ConsumerWidget {
       errorContext: AppErrorContext.event,
     );
     final event = state.event;
+    final clock = now ?? DateTime.now();
     final denied =
         organizer != null && uid != null && !organizer.isHostedBy(uid);
     final actions = _HostEventWorkspaceActions(
@@ -85,9 +97,22 @@ class HostEventWorkspaceScreen extends ConsumerWidget {
       organizer: organizer,
       event: event,
     );
+    // Before the night is over the header opens Live; after it, the report.
+    final over =
+        event != null && (event.isCancelled || !event.endTime.isAfter(clock));
+    final deniedBody = CatchPageBody.screen(
+      child: CatchEmptyState(
+        icon: CatchIcons.block,
+        title: l10n.hostEventsDeniedTitle,
+        message: l10n.hostEventsDeniedBody,
+      ),
+    );
     return CatchRoot(
-      child: CatchScreen(
+      child: CatchViewScreen<HostEventView>(
         key: const ValueKey<String>('host-event-workspace-screen'),
+        label: l10n.hostEventsViewsLabel,
+        selected: view,
+        onSelected: (view) => openHostEventView(context, view),
         topBar: CatchTopBar(
           variant: CatchTopBarVariant.tool,
           kicker: event == null ? null : hostEventKicker(event),
@@ -97,36 +122,78 @@ class HostEventWorkspaceScreen extends ConsumerWidget {
             onPressed: actions.back,
           ),
           actions: [
-            if (event != null && !denied)
+            if (event != null && !denied) ...[
+              CatchButton(
+                key: ValueKey<String>(
+                  over ? 'host-event-open-report' : 'host-event-open-live',
+                ),
+                label: over
+                    ? l10n.hostEventsViewReport
+                    : l10n.hostEventsViewLive,
+                size: CatchButtonSize.sm,
+                leading: CatchIcon(
+                  over ? CatchIcons.insights : CatchIcons.live,
+                ),
+                onPressed: () => actions.act(
+                  over
+                      ? HostEventWorkspaceAction.report
+                      : HostEventWorkspaceAction.live,
+                ),
+              ),
               HostEventWorkspaceMenu(
                 canCancel:
                     event.status == EventLifecycleStatus.active &&
-                    event.endTime.isAfter(now ?? DateTime.now()),
+                    event.endTime.isAfter(clock),
                 canDelete: !deleting && hostEventCanDelete(event),
                 onSelected: actions.act,
               ),
+            ],
           ],
         ),
-        bodyScrolls: false,
-        body: denied
-            ? CatchPageBody.screen(
-                child: CatchEmptyState(
-                  icon: CatchIcons.block,
-                  title: l10n.hostEventsDeniedTitle,
-                  message: l10n.hostEventsDeniedBody,
-                ),
-              )
-            : HostEventWorkspaceBody(
-                state: state,
-                now: now ?? DateTime.now(),
-                cancelling: cancelling || deleting,
-                onView: actions.view,
-                onAction: actions.act,
-                onRetry: () => retryHostEventWorkspaceReads(ref, request),
-              ),
+        views: [
+          CatchScreenView(
+            value: HostEventView.overview,
+            label: l10n.hostEventsViewOverview,
+            bodyScrolls: false,
+            body: denied
+                ? deniedBody
+                : HostEventWorkspaceBody(
+                    state: state,
+                    now: clock,
+                    cancelling: cancelling || deleting,
+                    onAction: actions.act,
+                    onRetry: () => retryHostEventWorkspaceReads(ref, request),
+                  ),
+          ),
+          CatchScreenView(
+            value: HostEventView.guests,
+            label: l10n.hostEventsViewGuests,
+            bodyScrolls: false,
+            body: denied ? deniedBody : HostEventGuestsView(request: request),
+          ),
+        ],
       ),
     );
   }
+}
+
+/// Switches the event screen's view in place: a new `section` on the link
+/// the screen is on (the event route, or the Events split view it sits
+/// beside), replacing the page without a new one, so the header and the
+/// other view stay.
+void openHostEventView(BuildContext context, HostEventView view) {
+  final router = GoRouter.of(context);
+  final uri = router.routerDelegate.currentConfiguration.uri;
+  final query = {...uri.queryParameters}..remove('section');
+  if (view == HostEventView.guests) {
+    query['section'] = HostEventManageSection.guests.name;
+  }
+  router.replace(
+    Uri(
+      path: uri.path,
+      queryParameters: query.isEmpty ? null : query,
+    ).toString(),
+  );
 }
 
 /// The tool top bar's kicker: the event's day, date and start time.
@@ -207,7 +274,7 @@ class HostEventWorkspaceMenu extends StatelessWidget {
   }
 }
 
-/// What the workspace's views, rows and menu do.
+/// What the workspace's header, rows and menu do.
 class _HostEventWorkspaceActions {
   const _HostEventWorkspaceActions({
     required this.context,
@@ -241,37 +308,6 @@ class _HostEventWorkspaceActions {
     }
   }
 
-  void view(HostEventView view) {
-    final event = this.event;
-    if (event == null) return;
-    switch (view) {
-      case HostEventView.overview:
-        return;
-      case HostEventView.guests:
-        // The roster route is the door; the guest lists open beside it.
-        final request = HostEventRequest(
-          organizerId: organizerId,
-          eventId: event.id,
-        );
-        unawaited(
-          Navigator.of(context).push(
-            MaterialPageRoute<void>(
-              builder: (_) => HostEventGuestsScreen(request: request),
-            ),
-          ),
-        );
-      case HostEventView.live || HostEventView.report:
-        context.pushNamed(
-          Routes.hostAppEventManageScreen.name,
-          pathParameters: _path,
-          queryParameters: {
-            'section': view == HostEventView.live ? 'live' : 'report',
-          },
-          extra: event,
-        );
-    }
-  }
-
   void act(HostEventWorkspaceAction action) {
     final event = this.event;
     if (event == null) return;
@@ -280,6 +316,17 @@ class _HostEventWorkspaceActions {
       eventId: event.id,
     );
     switch (action) {
+      case HostEventWorkspaceAction.live || HostEventWorkspaceAction.report:
+        context.pushNamed(
+          Routes.hostAppEventManageScreen.name,
+          pathParameters: _path,
+          queryParameters: {
+            'section': action == HostEventWorkspaceAction.live
+                ? HostEventManageSection.live.name
+                : HostEventManageSection.report.name,
+          },
+          extra: event,
+        );
       case HostEventWorkspaceAction.plan:
         unawaited(
           Navigator.of(context).push(

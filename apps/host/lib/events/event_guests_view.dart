@@ -1,13 +1,10 @@
 import 'dart:async';
 
-import 'package:catch_dating_app/contexts/events/domain/event.dart';
 import 'package:catch_dating_app/events/shared/attendance_sheet_view_model.dart';
 import 'package:catch_host_app/events/event_guests_body.dart';
 import 'package:catch_host_app/events/event_guests_controller.dart';
 import 'package:catch_host_app/events/event_guests_state.dart';
 import 'package:catch_host_app/events/event_workspace_controller.dart';
-import 'package:catch_host_app/events/event_workspace_screen.dart';
-import 'package:catch_host_app/events/event_workspace_state.dart';
 import 'package:catch_host_app/events/guest_safety_commands_controller.dart';
 import 'package:catch_host_app/events/host_event_booking_controller.dart';
 import 'package:catch_host_app/events/host_event_manage_controller.dart';
@@ -24,9 +21,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
-/// The event's guests: booked, asked, waitlisted and cancelled, with Let in
-/// for a guest who asked, Offer for a guest waiting, Message all and
-/// Download the list.
+/// The event screen's Guests view: booked, asked, waitlisted and
+/// cancelled, with Let in for a guest who asked, Offer for a guest waiting,
+/// Message all and Download the list. The event screen frames it, so it
+/// draws only its body.
 ///
 /// It watches [hostEventGuestsControllerProvider] and turns the body's
 /// callbacks into the existing join-request approval and decline, waitlist
@@ -35,25 +33,23 @@ import 'package:intl/intl.dart';
 /// who asked asks Let in, Decline or See profile; tapping anyone else asks
 /// See profile, Report or Block from your events. Blocked from your events
 /// lists who the organiser has blocked, with Let them back.
-class HostEventGuestsScreen extends ConsumerStatefulWidget {
-  const HostEventGuestsScreen({super.key, required this.request});
+class HostEventGuestsView extends ConsumerStatefulWidget {
+  const HostEventGuestsView({super.key, required this.request});
 
   final HostEventRequest request;
 
   @override
-  ConsumerState<HostEventGuestsScreen> createState() =>
-      _HostEventGuestsScreenState();
+  ConsumerState<HostEventGuestsView> createState() =>
+      _HostEventGuestsViewState();
 }
 
-class _HostEventGuestsScreenState extends ConsumerState<HostEventGuestsScreen> {
+class _HostEventGuestsViewState extends ConsumerState<HostEventGuestsView> {
   HostEventGuestList _list = HostEventGuestList.booked;
 
   @override
   Widget build(BuildContext context) {
-    final l10n = context.l10n;
     final request = widget.request;
     final state = ref.watch(hostEventGuestsControllerProvider(request));
-    final event = state.event;
     // Let in and Offer run one keyed mutation per guest; a failed one shows
     // its error notice, and a running one marks the guest's row busy.
     final guestMutations = <String, List<Mutation<Object?>>>{
@@ -113,71 +109,25 @@ class _HostEventGuestsScreenState extends ConsumerState<HostEventGuestsScreen> {
     };
     final share = ref.watch(shareMutation);
     final downloading = share.isPending;
-    return CatchRoot(
-      child: CatchScreen(
-        key: const ValueKey<String>('host-event-guests-screen'),
-        topBar: CatchTopBar(
-          variant: CatchTopBarVariant.tool,
-          back: CatchTopBarBack(
-            label: l10n.hostEventsBack,
-            // Beside Today or in the split view, Back returns to that list.
-            onPressed: CatchWorkspaceBackScope.maybeOf(context),
-          ),
-          kicker: event == null ? null : hostEventKicker(event),
-          title: event?.title,
-        ),
-        bodyScrolls: false,
-        body: HostEventGuestsBody(
-          state: state,
-          list: _list,
-          pending: pending,
-          downloading: downloading,
-          onView: _view,
-          onList: (list) => setState(() => _list = list),
-          onLetIn: _letIn,
-          onOffer: _offer,
-          offeringAll: ref.watch(offerAllMutation).isPending,
-          onOfferAll: () => _offerAll(state.offerAllUids),
-          onGuest: (guest) => unawaited(_openGuest(guest)),
-          onMessageAll: () => context.pushNamed(
-            Routes.hostInboxScreen.name,
-            queryParameters: {'eventId': request.eventId},
-          ),
-          onDownload: () => unawaited(_download()),
-          onBlocked: () => unawaited(_openBlocked()),
-          onRetry: () => retryHostEventGuestsReads(ref, request),
-        ),
+    return HostEventGuestsBody(
+      state: state,
+      list: _list,
+      pending: pending,
+      downloading: downloading,
+      onList: (list) => setState(() => _list = list),
+      onLetIn: _letIn,
+      onOffer: _offer,
+      offeringAll: ref.watch(offerAllMutation).isPending,
+      onOfferAll: () => _offerAll(state.offerAllUids),
+      onGuest: (guest) => unawaited(_openGuest(guest)),
+      onMessageAll: () => context.pushNamed(
+        Routes.hostInboxScreen.name,
+        queryParameters: {'eventId': request.eventId},
       ),
+      onDownload: () => unawaited(_download()),
+      onBlocked: () => unawaited(_openBlocked()),
+      onRetry: () => retryHostEventGuestsReads(ref, request),
     );
-  }
-
-  Map<String, String> get _path => {
-    'organizerId': widget.request.organizerId,
-    'eventId': widget.request.eventId,
-  };
-
-  void _view(HostEventView view) {
-    switch (view) {
-      case HostEventView.guests:
-        return;
-      case HostEventView.overview:
-        if (context.canPop()) {
-          context.pop();
-        } else {
-          context.goNamed(
-            Routes.hostAppEventManageScreen.name,
-            pathParameters: _path,
-          );
-        }
-      case HostEventView.live || HostEventView.report:
-        context.pushNamed(
-          Routes.hostAppEventManageScreen.name,
-          pathParameters: _path,
-          queryParameters: {
-            'section': view == HostEventView.live ? 'live' : 'report',
-          },
-        );
-    }
   }
 
   void _letIn(HostEventGuest guest) {

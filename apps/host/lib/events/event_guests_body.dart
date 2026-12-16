@@ -2,13 +2,11 @@ import 'package:catch_dating_app/contexts/audience/parts/host_event_guest_row.da
 import 'package:catch_dating_app/contexts/events/domain/event.dart';
 import 'package:catch_dating_app/contexts/events/parts/event_catch_format.dart';
 import 'package:catch_host_app/events/event_guests_state.dart';
-import 'package:catch_host_app/events/event_workspace_state.dart';
-import 'package:catch_host_app/events/widgets/host_event_tab_bar.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
-/// The event's guests in board order: the views, four numbers, the lists
+/// The event's guests in board order: four numbers, the lists
 /// with their counts, the chosen list's rows with Let in or Offer, and
 /// Message all and Download the list.
 ///
@@ -21,7 +19,6 @@ class HostEventGuestsBody extends StatelessWidget {
     super.key,
     required this.state,
     required this.list,
-    required this.onView,
     required this.onList,
     required this.onLetIn,
     required this.onOffer,
@@ -38,7 +35,6 @@ class HostEventGuestsBody extends StatelessWidget {
 
   final HostEventGuestsState state;
   final HostEventGuestList list;
-  final ValueChanged<HostEventView> onView;
   final ValueChanged<HostEventGuestList> onList;
   final ValueChanged<HostEventGuest> onLetIn;
   final ValueChanged<HostEventGuest> onOffer;
@@ -93,7 +89,6 @@ class HostEventGuestsBody extends StatelessWidget {
       child: CatchStack(
         gap: CatchStackGap.g16,
         children: [
-          HostEventTabBar(selected: HostEventView.guests, onView: onView),
           CatchStack(
             direction: CatchStackDirection.row,
             equal: true,
