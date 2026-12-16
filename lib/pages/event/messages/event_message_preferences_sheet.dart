@@ -85,9 +85,10 @@ class _EventMessagePreferencesSheetState
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                CatchLegacyText(
+                CatchText(
                   l.eventMessagesUnlinked,
-                  variant: CatchLegacyTextVariant.supporting,
+                  variant: CatchTextVariant.bodySmall,
+                  tone: CatchTextTone.secondary,
                 ),
                 gapH12,
                 CatchButton(
@@ -101,9 +102,10 @@ class _EventMessagePreferencesSheetState
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                CatchLegacyText(
+                CatchText(
                   l.eventMessagesAmbiguous,
-                  variant: CatchLegacyTextVariant.supporting,
+                  variant: CatchTextVariant.bodySmall,
+                  tone: CatchTextTone.secondary,
                 ),
                 gapH12,
                 CatchButton(
@@ -117,9 +119,10 @@ class _EventMessagePreferencesSheetState
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                CatchLegacyText(
+                CatchText(
                   l.eventMessagesIntro,
-                  variant: CatchLegacyTextVariant.supporting,
+                  variant: CatchTextVariant.bodySmall,
+                  tone: CatchTextTone.secondary,
                 ),
                 gapH16,
                 CatchSection.fieldRows(

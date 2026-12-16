@@ -138,11 +138,10 @@ class EventDateRailCard extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       color: t.surface,
       shadowColor: CatchElevation.physicalShadow,
-      child: CatchLegacySurface(
-        onTap: onTap,
-        radius: CatchRadius.md,
-        backgroundColor: Colors.transparent,
-        padding: EdgeInsets.zero,
+      child: CatchSurface(
+        block: CatchSurfaceBlock.plain,
+        padding: CatchSurfacePadding.none,
+        onPress: onTap,
         child: Stack(
           children: [
             Padding(
@@ -159,20 +158,19 @@ class EventDateRailCard extends StatelessWidget {
                       uppercase: true,
                     ),
                     gapH6,
-                    CatchLegacyText(
+                    CatchText(
                       effectiveTitle,
-                      variant: CatchLegacyTextVariant.displayXs,
+                      variant: CatchTextVariant.displaySm,
                       maxLines: 1,
                     ),
                     if (effectiveSupporting != null &&
                         effectiveSupporting.isNotEmpty) ...[
                       gapH4,
-                      CatchLegacyText(
+                      CatchText(
                         effectiveSupporting,
                         maxLines: 2,
-
-                        variant: CatchLegacyTextVariant.supporting,
-                        color: t.ink2,
+                        variant: CatchTextVariant.bodySmall,
+                        tone: CatchTextTone.secondary,
                       ),
                     ],
                     if (showAttendeeSignal && data.signedUpCount > 0) ...[
@@ -575,12 +573,7 @@ class DateRail extends StatelessWidget {
       child: Stack(
         fit: StackFit.expand,
         children: [
-          CatchLegacySurface(
-            duration: Duration.zero,
-            radius: CatchRadius.none,
-            backgroundColor: color,
-            child: const SizedBox.shrink(),
-          ),
+          ColoredBox(color: color),
           Positioned(
             left: -CatchSpacing.s2,
             bottom: -CatchSpacing.micro10,
@@ -599,33 +592,35 @@ class DateRail extends StatelessWidget {
           ),
           Padding(
             padding: CatchInsets.tileVertical,
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text(
-                  EventFormatters.shortWeekday(startTime).toUpperCase(),
-                  style: CatchTextStyles.monoLabelS(
-                    context,
-                    color: mutedOnColor,
+            child: DefaultTextStyle.merge(
+              style: TextStyle(color: onColor),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    EventFormatters.shortWeekday(startTime).toUpperCase(),
+                    style: CatchTextStyles.monoLabelS(
+                      context,
+                      color: mutedOnColor,
+                    ),
                   ),
-                ),
-                gapH4,
-                CatchLegacyText(
-                  context.l10n.eventsEventDateRailCardTextDay(
-                    day: startTime.day,
+                  gapH4,
+                  CatchText(
+                    context.l10n.eventsEventDateRailCardTextDay(
+                      day: startTime.day,
+                    ),
+                    variant: CatchTextVariant.displaySection,
                   ),
-                  variant: CatchLegacyTextVariant.displayS,
-                  color: onColor,
-                ),
-                gapH3,
-                Text(
-                  EventFormatters.shortMonth(startTime).toUpperCase(),
-                  style: CatchTextStyles.monoLabelS(
-                    context,
-                    color: mutedOnColor,
+                  gapH3,
+                  Text(
+                    EventFormatters.shortMonth(startTime).toUpperCase(),
+                    style: CatchTextStyles.monoLabelS(
+                      context,
+                      color: mutedOnColor,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ],
