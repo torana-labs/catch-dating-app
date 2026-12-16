@@ -56,7 +56,6 @@ void main() {
           ),
           base.profilePhotos[2],
         ],
-        relationshipGoal: RelationshipGoal.relationship,
         activityPreferences: runningPrefs(
           preferredDistances: const [PreferredDistance.fiveK],
           runningReasons: const [RunReason.community],
@@ -82,6 +81,26 @@ void main() {
         ProfileQualitySuggestionKind.profilePrompts,
         ProfileQualitySuggestionKind.photoPrompts,
       ]);
+    });
+
+    test('leaves what someone is looking for out of the score', () {
+      final profile = buildPublicProfile();
+      final without = profileQualitySummary(profile);
+      final withGoal = profileQualitySummary(
+        profile.copyWith(relationshipGoal: RelationshipGoal.relationship),
+      );
+
+      expect(without.totalItems, 6);
+      expect(withGoal.score, without.score);
+      expect([
+        for (final suggestion in [
+          ...without.suggestions,
+          ...profileQualitySummary(
+            buildPublicProfile(photoUrls: const ['1.jpg', '2.jpg', '3.jpg']),
+          ).suggestions,
+        ])
+          suggestion.kind,
+      ], isNot(contains(ProfileQualitySuggestionKind.relationshipGoal)));
     });
   });
 

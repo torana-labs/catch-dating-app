@@ -10,6 +10,7 @@ import 'package:catch_dating_app/contexts/bookings/data/event_participation_repo
 import 'package:catch_dating_app/contexts/discovery/data/saved_event_repository.dart';
 import 'package:catch_dating_app/contexts/payments/data/payment_history_repository.dart';
 import 'package:catch_dating_app/contexts/profiles/data/user_profile_repository.dart';
+import 'package:catch_dating_app/contexts/profiles/domain/profile_insights.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/brand/live_brand.dart';
 import 'package:catch_platform/device/external_links.dart';
@@ -59,6 +60,10 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       savedCount: saved?.length,
       lastPayment: payments == null ? null : youLastPayment(payments),
       paymentsLoaded: payments != null,
+      quality: switch (profile.previewProfile) {
+        final preview? => profileQualitySummary(preview),
+        null => null,
+      },
     );
 
     return CatchRoot(

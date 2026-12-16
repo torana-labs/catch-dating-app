@@ -32,6 +32,8 @@ ProfileQualitySummary profileQualitySummary(PublicProfile profile) {
       profile.diet != null ||
       profile.children != null;
 
+  // Six items worth 100 in all. What someone is looking for stays out of the
+  // score and the suggestions: guests are never nudged to fill it in.
   final items = [
     _QualityItem(
       weight: 20,
@@ -41,14 +43,14 @@ ProfileQualitySummary profileQualitySummary(PublicProfile profile) {
       ),
     ),
     _QualityItem(
-      weight: 24,
+      weight: 28,
       isComplete: promptCount >= maxProfilePromptAnswers,
       suggestion: const ProfileQualitySuggestion(
         ProfileQualitySuggestionKind.profilePrompts,
       ),
     ),
     _QualityItem(
-      weight: 12,
+      weight: 14,
       isComplete:
           photoCount > 0 &&
           photoPromptCount >= _targetPhotoPromptCount(photoCount),
@@ -57,28 +59,21 @@ ProfileQualitySummary profileQualitySummary(PublicProfile profile) {
       ),
     ),
     _QualityItem(
-      weight: 12,
-      isComplete: profile.relationshipGoal != null,
-      suggestion: const ProfileQualitySuggestion(
-        ProfileQualitySuggestionKind.relationshipGoal,
-      ),
-    ),
-    _QualityItem(
-      weight: 16,
+      weight: 18,
       isComplete: runningDetailsComplete,
       suggestion: const ProfileQualitySuggestion(
         ProfileQualitySuggestionKind.runningIdentity,
       ),
     ),
     _QualityItem(
-      weight: 8,
+      weight: 10,
       isComplete: hasBackgroundFact,
       suggestion: const ProfileQualitySuggestion(
         ProfileQualitySuggestionKind.backgroundDetail,
       ),
     ),
     _QualityItem(
-      weight: 8,
+      weight: 10,
       isComplete: hasLifestyleFact,
       suggestion: const ProfileQualitySuggestion(
         ProfileQualitySuggestionKind.lifestyleDetail,
