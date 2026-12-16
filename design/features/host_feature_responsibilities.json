@@ -256,7 +256,7 @@
         "hostInboxScreen",
         "hostAppEventDetailScreen"
       ],
-      "targetRoot": "lib/hosts/audience",
+      "targetRoot": "apps/host/lib/people/audience",
       "migrationStatus": "targetDefinedLegacyImplementation",
       "purpose": "Own the participant relationship system as one destination: People, saved Audiences, Forms, and unified Responses review, with shared organizer scope and deliberate handoff to Inbox for delivery.",
       "guide": {

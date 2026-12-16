@@ -74,8 +74,6 @@
 
     {"path": "lib/reviews/", "context": "reviews"},
 
-    {"path": "lib/hosts/audience/", "context": "audience"},
-
     {"path": "lib/explore/", "context": "discovery"},
 
     {"path": "lib/cross_paths/", "context": "connections"},
