@@ -409,7 +409,11 @@ Widget _responsivePageContextSpecimen(
                 : EdgeInsets.zero,
             viewInsets: EdgeInsets.zero,
           ),
-          child: _responsiveGeometryShell(context, composition: composition),
+          child: _responsiveGeometryShell(
+            context,
+            viewportWidth: viewportWidth,
+            composition: composition,
+          ),
         ),
       ),
     ),
@@ -450,13 +454,22 @@ Widget _scaledReviewViewport(
 
 Widget _responsiveGeometryShell(
   BuildContext context, {
+  required double viewportWidth,
   required CatchSectionListMode composition,
 }) {
   return CatchAppShell(
+    // Nothing above the specimen is a CatchRoot, so the auto layout would
+    // read compact at every width: place the bar from the viewport, as the
+    // apps place theirs from the window.
     navigation: CatchTabBar<int>(
       items: _responsiveNavigationItems,
       active: 1,
       onChanged: _ignoreInt,
+      layout: switch (CatchWindowSize.fromWidth(viewportWidth)) {
+        CatchWindowSize.compact => CatchTabBarPlacement.bottom,
+        CatchWindowSize.medium => CatchTabBarPlacement.rail,
+        CatchWindowSize.expanded => CatchTabBarPlacement.sidebar,
+      },
     ),
     child: CatchRouteScaffold(
       topBarBuilder: (context, scrolledUnder) => PreferredSize(
