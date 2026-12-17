@@ -139,7 +139,7 @@ Widget catchTopBarButtonCatalogStates(BuildContext context) {
   );
   final next = CatchTopBarButton(
     label: 'Next',
-    icon: CatchIcons.arrowForwardRounded,
+    icon: CatchIcons.forward,
     onPressed: widgetbookNoop,
   );
   final departures = CatchTopBarButton(
