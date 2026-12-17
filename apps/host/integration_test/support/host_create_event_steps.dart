@@ -1,8 +1,8 @@
 // Create-event steps for app-shell journeys. They drive the Host create
 // flow, so they sit with the Host journeys rather than in the shared harness,
 // which names neither app.
-import 'package:catch_dating_app/events/presentation/location_picker_screen.dart';
 import 'package:catch_host_app/create/create_event_form_keys.dart';
+import 'package:catch_host_app/events/location_picker_screen.dart';
 import 'package:catch_kernel/location_coordinate.dart';
 import 'package:catch_test_support/app_shell/app_shell_test_harness.dart';
 import 'package:catch_test_support/app_shell/app_shell_workflow_steps.dart';

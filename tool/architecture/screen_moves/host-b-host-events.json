@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "group": "host-b-host-events",
+  "sequence": 1797489081106,
+  "entries": [
+    {
+      "path": "lib/events/presentation/location_picker_controller.dart",
+      "moveTo": "apps/host/lib/events/location_picker_controller.dart"
+    },
+    {
+      "path": "lib/events/presentation/location_picker_screen.dart",
+      "moveTo": "apps/host/lib/events/location_picker_screen.dart"
+    },
+    {
+      "path": "lib/events/shared/attendance_sheet_view_model.dart",
+      "moveTo": "apps/host/lib/events/attendance_sheet_view_model.dart"
+    }
+  ],
+  "moves": {
+    "lib/events/presentation/location_picker_controller.dart": "apps/host/lib/events/location_picker_controller.dart",
+    "lib/events/presentation/location_picker_controller.g.dart": "apps/host/lib/events/location_picker_controller.g.dart",
+    "lib/events/presentation/location_picker_screen.dart": "apps/host/lib/events/location_picker_screen.dart",
+    "lib/events/shared/attendance_sheet_view_model.dart": "apps/host/lib/events/attendance_sheet_view_model.dart",
+    "lib/events/shared/attendance_sheet_view_model.g.dart": "apps/host/lib/events/attendance_sheet_view_model.g.dart",
+    "test/events/location_picker_screen_test.dart": "apps/host/test/events/location_picker_screen_test.dart"
+  },
+  "folders": {
+    "lib/events/presentation/": "apps/host/lib/events/",
+    "lib/events/shared/": "apps/host/lib/events/"
+  }
+}

@@ -6,8 +6,6 @@ import 'package:catch_dating_app/contexts/events/domain/event.dart';
 import 'package:catch_dating_app/contexts/events/domain/event_itinerary.dart';
 import 'package:catch_dating_app/contexts/organizers/data/organizers_repository.dart';
 import 'package:catch_dating_app/contexts/organizers/domain/organizer.dart';
-import 'package:catch_dating_app/events/presentation/location_picker_screen.dart'
-    show LocationPickerResult, LocationPickerScreen;
 import 'package:catch_host_app/create/create_draft_values.dart';
 import 'package:catch_host_app/create/create_edit_handlers.dart';
 import 'package:catch_host_app/create/create_editor_screen.dart';
@@ -20,6 +18,8 @@ import 'package:catch_host_app/create/edit_event_state.dart';
 import 'package:catch_host_app/create/widgets/create_calendar_sheet.dart';
 import 'package:catch_host_app/create/widgets/create_plan_step_sheet.dart';
 import 'package:catch_host_app/events/host_event_booking_controller.dart';
+import 'package:catch_host_app/events/location_picker_screen.dart'
+    show LocationPickerResult, LocationPickerScreen;
 import 'package:catch_kernel/business_rules.dart';
 import 'package:catch_kernel/city_catalog.dart';
 import 'package:catch_kernel/location_coordinate.dart';

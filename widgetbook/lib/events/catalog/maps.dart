@@ -1,7 +1,6 @@
 import 'package:catch_consumer_app/explore/event_map_screen.dart';
 import 'package:catch_dating_app/contexts/events/domain/event.dart';
 import 'package:catch_dating_app/contexts/events/domain/place.dart';
-import 'package:catch_dating_app/events/presentation/location_picker_screen.dart';
 import 'package:catch_dating_app/pages/event/location/location_map.dart';
 import 'package:catch_dating_app/pages/event/tiles/event_tile_data.dart';
 import 'package:catch_dating_app/pages/event_map/event_location_map_screen.dart';
@@ -9,6 +8,7 @@ import 'package:catch_dating_app/pages/event_map/event_map_view_model.dart';
 import 'package:catch_dating_app/pages/event_map/widgets/event_map_loading_body.dart';
 import 'package:catch_dating_app/pages/event_map/widgets/event_pins_map.dart';
 import 'package:catch_dating_app/pages/event_map/widgets/map_overlay_top_bar.dart';
+import 'package:catch_host_app/events/location_picker_screen.dart';
 import 'package:catch_kernel/location_coordinate.dart';
 import 'package:catch_platform/device/device_location.dart';
 import 'package:catch_tokens/catch_tokens.dart';

@@ -3624,56 +3624,56 @@
   },
   "eventsLocationPickerScreenTitleSearchForAMeeting": "Search for a meeting point",
   "@eventsLocationPickerScreenTitleSearchForAMeeting": {
-    "description": "Product copy used by lib/events/presentation/location_picker_screen.dart (title).",
+    "description": "Product copy used by apps/host/lib/events/location_picker_screen.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "events.presentation.location_picker_screen"
   },
   "eventsLocationPickerScreenPlaceholderSearchForAMeeting": "Search for a meeting point",
   "@eventsLocationPickerScreenPlaceholderSearchForAMeeting": {
-    "description": "Product copy used by lib/events/presentation/location_picker_screen.dart (placeholder).",
+    "description": "Product copy used by apps/host/lib/events/location_picker_screen.dart (placeholder).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "events.presentation.location_picker_screen"
   },
   "eventsLocationPickerScreenTitlePinnedLocation": "Pinned location",
   "@eventsLocationPickerScreenTitlePinnedLocation": {
-    "description": "Product copy used by lib/events/presentation/location_picker_screen.dart (title).",
+    "description": "Product copy used by apps/host/lib/events/location_picker_screen.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "events.presentation.location_picker_screen"
   },
   "eventsLocationPickerScreenTitleNoLocationSelected": "No location selected",
   "@eventsLocationPickerScreenTitleNoLocationSelected": {
-    "description": "Product copy used by lib/events/presentation/location_picker_screen.dart (title).",
+    "description": "Product copy used by apps/host/lib/events/location_picker_screen.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "events.presentation.location_picker_screen"
   },
   "eventsLocationPickerScreenSubtitleConfirmThisMapPin": "Confirm this map pin or tap elsewhere to adjust.",
   "@eventsLocationPickerScreenSubtitleConfirmThisMapPin": {
-    "description": "Product copy used by lib/events/presentation/location_picker_screen.dart (subtitle).",
+    "description": "Product copy used by apps/host/lib/events/location_picker_screen.dart (subtitle).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "events.presentation.location_picker_screen"
   },
   "eventsLocationPickerScreenSubtitleConfirmThisPlaceOr": "Confirm this place or tap elsewhere to adjust.",
   "@eventsLocationPickerScreenSubtitleConfirmThisPlaceOr": {
-    "description": "Product copy used by lib/events/presentation/location_picker_screen.dart (subtitle).",
+    "description": "Product copy used by apps/host/lib/events/location_picker_screen.dart (subtitle).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "events.presentation.location_picker_screen"
   },
   "eventsLocationPickerScreenSubtitleSearchForAPlace": "Search for a place or tap the map to set the meeting point.",
   "@eventsLocationPickerScreenSubtitleSearchForAPlace": {
-    "description": "Product copy used by lib/events/presentation/location_picker_screen.dart (subtitle).",
+    "description": "Product copy used by apps/host/lib/events/location_picker_screen.dart (subtitle).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "events.presentation.location_picker_screen"
   },
   "eventsLocationPickerScreenLabelConfirmLocation": "Confirm location",
   "@eventsLocationPickerScreenLabelConfirmLocation": {
-    "description": "Product copy used by lib/events/presentation/location_picker_screen.dart (label).",
+    "description": "Product copy used by apps/host/lib/events/location_picker_screen.dart (label).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "events.presentation.location_picker_screen"
@@ -4375,7 +4375,7 @@
   },
   "eventsMapPinTileTitlePinnedLocation": "Pinned location",
   "@eventsMapPinTileTitlePinnedLocation": {
-    "description": "Product copy used by lib/events/shared/map_pin_tile.dart (title).",
+    "description": "Product copy used by apps/host/lib/events/map_pin_tile.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "events.shared.map_pin_tile"
@@ -12930,14 +12930,14 @@
   },
   "eventsLocationPickerScreenVisiblecopySelecting": "Selecting...",
   "@eventsLocationPickerScreenVisiblecopySelecting": {
-    "description": "Product copy used by lib/events/presentation/location_picker_screen.dart (visibleCopy).",
+    "description": "Product copy used by apps/host/lib/events/location_picker_screen.dart (visibleCopy).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "events.presentation.location_picker_screen"
   },
   "eventsLocationPickerScreenVisiblecopySearching": "Searching...",
   "@eventsLocationPickerScreenVisiblecopySearching": {
-    "description": "Product copy used by lib/events/presentation/location_picker_screen.dart (visibleCopy).",
+    "description": "Product copy used by apps/host/lib/events/location_picker_screen.dart (visibleCopy).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "events.presentation.location_picker_screen"

@@ -528,7 +528,7 @@ Layout only, deleted with the screen:
 - `body` Events widgets: when step renders schedule validation text
 - `body` Events widgets: stepper footer fades scrolling content without restoring dock chrome
 
-**`test/events/location_picker_screen_test.dart`** — mixed (3 layout cases go with the screen) · subject `lib/events/presentation/location_picker_screen.dart` · decided by rules
+**`apps/host/test/events/location_picker_screen_test.dart`** — mixed (3 layout cases go with the screen) · subject `apps/host/lib/events/location_picker_screen.dart` · decided by rules
 
 - `body` LocationPickerScreen: starts without a selection
 - `body` LocationPickerScreen: initial center does not count as a selected location
@@ -733,7 +733,7 @@ Layout only, deleted with the screen:
 
 `apps/host/lib/door`. 24 behaviours: 5 domain, 4 action, 8 parts, 6 body, 1 journey.
 
-**`test/events/attendance_sheet_screen_test.dart`** — behaviour · subject `lib/events/shared/attendance_sheet_view_model.dart` · decided by rules, 1 by hand
+**`test/events/attendance_sheet_screen_test.dart`** — behaviour · subject `apps/host/lib/events/attendance_sheet_view_model.dart` · decided by rules, 1 by hand
 
 - `body` live mode keeps an empty roster inside the check-in board
 - `body` setup mode keeps an empty roster inside the table
@@ -3194,7 +3194,7 @@ Layout only, deleted with the screen:
 - `domain` resolveEventMapInitialCenter: uses selected city when device location is unavailable
 - `domain` resolveEventMapInitialCenter: uses selected city when the user overrides the city
 
-**`test/events/events_widgets_test.dart`** — mixed (3 layout cases go with the screen) · subject `lib/events/shared/event_agenda_list.dart`, `lib/pages/event_map/event_tiles.dart` · decided by rules · also under P3.2 events/create, shared lib/pages/event
+**`test/events/events_widgets_test.dart`** — mixed (3 layout cases go with the screen) · subject `apps/host/lib/events/event_agenda_list.dart`, `lib/pages/event_map/event_tiles.dart` · decided by rules · also under P3.2 events/create, shared lib/pages/event
 
 - `body` Events widgets: agenda and action widgets render and handle selection
 - `body` Events widgets: agenda list sorts events and forwards selected-event taps

@@ -810,7 +810,7 @@ void _screenRootCrossFeatureTests() {
     final root = await _fixtureRoot('''
 @riverpod
 int eventViewModel(Ref ref) => 1;
-''', path: 'lib/events/presentation/event_view_model.dart');
+''', path: 'apps/host/lib/events/event_view_model.dart');
     addTearDown(() => root.delete(recursive: true));
     for (final entry in const {
       'apps/host/lib/today/today_view_model.dart': '''
