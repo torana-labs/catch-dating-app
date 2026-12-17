@@ -50,16 +50,11 @@ function fakeDb(): FakeDb {
 
 function logs() {
   const errors: Record<string, unknown>[] = [];
-  const warnings: Record<string, unknown>[] = [];
   return {
     errors,
-    warnings,
     log: {
       error: (_message: string, data: Record<string, unknown>) => {
         errors.push(data);
-      },
-      warn: (_message: string, data: Record<string, unknown>) => {
-        warnings.push(data);
       },
     } as never,
   };
@@ -284,7 +279,11 @@ test("a poison event past the max age writes one dead letter and returns",
     assert.equal((letter.data.expiresAt as Timestamp).toMillis(),
       late + DISPATCH_DEAD_LETTER_RETENTION_MS);
     assert.equal((letter.data.eventTime as Timestamp).toMillis(), NOW - 1000);
-    assert.equal(record.warnings.length, 1);
+    // One error for the failed spec, one for giving up: the give-up is ERROR
+    // so the Functions error alert reports the stale read model.
+    assert.equal(record.errors.length, 2);
+    assert.equal(record.errors[1].deadLetterCollection, DISPATCH_DEAD_LETTERS);
+    assert.deepEqual(record.errors[1].failed, ["poison"]);
   });
 
 test("a predicate that throws counts as a failure of its spec", async () => {

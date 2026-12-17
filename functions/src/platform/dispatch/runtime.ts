@@ -51,7 +51,8 @@ import type {DispatchDeadLetterDocument} from
  * `DISPATCH_MAX_EVENT_AGE_MS` gets one last run and is then acknowledged:
  * each spec that still fails gets one `dispatchDeadLetters` record (spec id,
  * event id, source path, error; deleted after 30 days) for a reconcile tool
- * to repair. Effects are never re-run from dead letters.
+ * to repair, and the give-up is logged at ERROR so the Functions error alert
+ * reports it. Effects are never re-run from dead letters.
  */
 
 /** Dead letters for events the dispatcher gave up on. Server only. */
@@ -313,7 +314,7 @@ export interface DispatchEventInput {
 export interface DispatchDependencies {
   readonly db: Firestore;
   readonly nowMillis: () => number;
-  readonly log: Pick<typeof logger, "error" | "warn">;
+  readonly log: Pick<typeof logger, "error">;
   readonly maxEventAgeMs?: number;
 }
 
@@ -386,8 +387,13 @@ export async function dispatchEvent(source: string,
     throw new DispatchFailure(source, input.id, failed);
   }
   await writeDeadLetters(source, input, eventTime, failures, deps);
-  deps.log.warn("Dispatch event past its max age; dead letters written.", {
-    source, eventId: input.id, sourcePath: input.document, failed, ageMs});
+  // ERROR, not WARN: once acknowledged nothing retries the event, so its read
+  // models stay stale until someone runs the matching backfill. The Functions
+  // error alert is what tells them.
+  deps.log.error("Dispatch gave up on an event; dead letters written. " +
+    "Its read models stay stale until the matching backfill runs.", {
+    source, eventId: input.id, sourcePath: input.document, failed, ageMs,
+    deadLetterCollection: DISPATCH_DEAD_LETTERS});
   return {matched, failed, deadLettered: true};
 }
 

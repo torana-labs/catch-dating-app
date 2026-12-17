@@ -736,7 +736,8 @@ export function createJoinWaitlistHandler(options: {
     }
 
     if (honeypot) {
-      logger.info("Waitlist honeypot tripped", {email});
+      // No email: the address may be a real person's, typed by a bot.
+      logger.info("Waitlist honeypot tripped");
       sendWaitlistJson(response, 200, {ok: true, alreadyJoined: false});
       return;
     }
