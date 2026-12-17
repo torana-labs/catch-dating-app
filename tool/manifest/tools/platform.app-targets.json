@@ -11,10 +11,11 @@
       "node"
     ]
   },
-  "description": "Validates the six Consumer/Host app targets across entrypoints, Firebase registrations, Apple schemes and entitlements, Android flavors and capabilities, deep links, force-update policy, and fastlane release ownership (Mobile Beta, Mobile Production, fastlane/Fastfile).",
+  "description": "Validates the six Consumer/Host app targets across entrypoints, Firebase registrations, Apple schemes and entitlements, Android flavors and capabilities, deep links, force-update policy, and fastlane release ownership (Mobile Beta, Mobile Production, fastlane/Fastfile) and the iOS beta's marketing version choice (fastlane/lib/beta_version.rb).",
   "checks": [
     "node --check tool/platform/resolve_app_target.mjs",
     "node --check tool/platform/check_app_targets.mjs",
+    "ruby fastlane/test/beta_version_test.rb",
     "bash tool/flutter_with_env.test.sh",
     "node --test tool/platform/check_app_targets.test.mjs",
     "node tool/platform/check_app_targets.mjs --check",
@@ -25,6 +26,8 @@
     "tool/app_targets.json",
     "tool/platform/check_app_targets.test.mjs",
     "fastlane/Fastfile",
+    "fastlane/lib/**",
+    "fastlane/test/**",
     ".github/workflows/mobile-beta.yml",
     ".github/workflows/mobile-production.yml",
     "tool/flutter_with_env.test.sh"
