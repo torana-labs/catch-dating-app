@@ -1069,49 +1069,6 @@
       "notes": "Canonical Host Edit Event prefilled event Claude template reference for advisory comparison against edit_hosted_event light captures rendered on the design-phone device. After the 2026-07-16 CatchField/CatchSection migration, a fresh capture computes within thresholds at mismatch 8.84%, meanDelta 11.09, maxDelta 240, masked 160248 using the repository comparator algorithm. The Host v2 source-pack checksum was refreshed with the current shell-coverage manifest on 2026-08-29."
     },
     {
-      "id": "screen.start.welcome.landed_direct",
-      "screenId": "screen.start.welcome",
-      "stateId": "landed_direct",
-      "captureId": "start_welcome",
-      "theme": "dark",
-      "textScale": 1,
-      "device": {
-        "id": "claude-phone-390x812",
-        "width": 390,
-        "height": 812,
-        "pixelRatio": 1
-      },
-      "referencePath": "design/reference_screens/screen.start.welcome/landed_direct.png",
-      "maskPath": "design/reference_screens/screen.start.welcome/masks.json",
-      "source": {
-        "kind": "claude",
-        "id": "splash-welcome-handoff",
-        "path": "/Users/suvratgarg/Downloads/Catch Design System (2)/splash-welcome-handoff/reference/Splash-prototype.html",
-        "exportedAt": "2026-06-22",
-        "exportTool": "Google Chrome headless screenshot + sips crop/resize",
-        "viewport": {
-          "width": 1240,
-          "height": 900
-        },
-        "crop": {
-          "x": 450,
-          "y": 203,
-          "width": 318,
-          "height": 637
-        },
-        "resize": {
-          "width": 390,
-          "height": 812
-        }
-      },
-      "thresholds": {
-        "perChannelDelta": 16,
-        "maxMismatchRatio": 0.18,
-        "maxMeanDelta": 18
-      },
-      "notes": "Canonical Start Welcome landed-direct reference exported from the splash/welcome handoff after the reel settles. Drawn phone chrome and rounded safe-area edges are masked; headline, body, and CTA stack remain visible to advisory comparison. 2026-06-25 non-host reference batch: above advisory threshold; mismatch 22.11%, meanDelta 35.96, maxDelta 229, masked 37440."
-    },
-    {
       "id": "screen.onboarding.flow.welcome_entry",
       "screenId": "screen.onboarding.flow",
       "stateId": "welcome_entry",

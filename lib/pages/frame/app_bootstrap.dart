@@ -2,7 +2,8 @@ import 'dart:async';
 
 import 'package:catch_dating_app/contexts/account/data/force_update_provider.dart';
 import 'package:catch_dating_app/contexts/account/domain/app_version_config.dart';
-import 'package:catch_dating_app/pages/frame/consumer_bootstrap.dart';
+import 'package:catch_dating_app/pages/frame/brand_handoff_overlay.dart';
+import 'package:catch_dating_app/pages/frame/consumer_bootstrap_screen.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/analytics/app_analytics.dart';
 import 'package:catch_platform/app_config.dart';
@@ -54,12 +55,14 @@ Future<void> runCatchApp({
   )) {
     final container = createCatchAppContainer(overrides: rootOverrides);
     _AppPackageInfo? appPackageInfo;
+    final handoff = StartupBrandHandoff();
     runApp(
       UncontrolledProviderScope(
         container: container,
         child: _CatchProviderContainerOwner(
           container: container,
-          child: CatchConsumerBootstrap(
+          child: ConsumerBootstrapScreen(
+            handoff: handoff,
             initialize: () async {
               appPackageInfo = await _initializeCatchServices(
                 container: container,
@@ -72,8 +75,8 @@ Future<void> runCatchApp({
                   appPackageInfoProvider.overrideWith((ref) => appPackageInfo!),
               ],
               child: StartupAnimationScope(
-                consumerWelcomeReelPlayed: true,
-                child: app,
+                handoff: handoff,
+                child: BrandHandoffOverlay(handoff: handoff, child: app),
               ),
             ),
             onNativeSplashReady: NativeSplash.remove,
@@ -112,7 +115,7 @@ Future<void> runCatchApp({
       child: _CatchProviderContainerOwner(
         container: container,
         child: StartupAnimationScope(
-          consumerWelcomeReelPlayed: false,
+          handoff: StartupBrandHandoff(),
           child: app,
         ),
       ),

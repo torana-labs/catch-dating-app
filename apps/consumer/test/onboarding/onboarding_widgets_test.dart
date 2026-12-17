@@ -1,6 +1,4 @@
 import 'dart:async';
-import 'dart:convert';
-import 'dart:io';
 
 import 'package:catch_consumer_app/onboarding/onboarding_flow_state.dart';
 import 'package:catch_consumer_app/onboarding/onboarding_screen.dart';
@@ -18,29 +16,20 @@ import 'package:catch_dating_app/contexts/profiles/domain/image_upload_job.dart'
 import 'package:catch_dating_app/contexts/profiles/domain/profile_prompts.dart';
 import 'package:catch_dating_app/pages/onboarding/onboarding_controller.dart';
 import 'package:catch_dating_app/pages/onboarding/onboarding_step.dart';
-import 'package:catch_dating_app/pages/start/onboarding_welcome_body.dart';
-import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_l10n/generated/app_localizations_en.dart';
-import 'package:catch_platform/analytics/app_analytics.dart';
 import 'package:catch_platform/device/connectivity_service.dart';
 import 'package:catch_platform/errors/error_logger.dart';
-import 'package:catch_platform/routing/route_contract.dart' as app_router;
-import 'package:catch_platform/theme/activity_palette.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
 import 'package:catch_test_support/onboarding_test_helpers.dart';
-import 'package:catch_test_support/repo_file.dart';
 import 'package:catch_test_support/tooltip_finder.dart';
-import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
 part 'onboarding_profile_prompts_tests.dart';
-part 'onboarding_welcome_page_tests.dart';
 
 final _l10n = AppLocalizationsEn();
 
@@ -58,8 +47,6 @@ SetupStepFrame _frame(OnboardingStep step) => SetupStepFrame(
 );
 
 void main() {
-  _registerWelcomePageTests();
-
   group('OnboardingScreen', () {
     testWidgets('back returns a setup step to the one before it', (
       tester,
@@ -317,61 +304,6 @@ Finder _catchFieldChoiceIn(Key fieldKey, String label) {
           widget is CatchChip && widget.mode != null && widget.label == label,
     ),
   );
-}
-
-File _welcomeStringsSource() {
-  final handoff = File(
-    '${Platform.environment['HOME']}/Downloads/Catch Design System (2)/splash-welcome-handoff/strings.json',
-  );
-  if (handoff.existsSync()) return handoff;
-  return repoFile('test/fixtures/splash_welcome_strings.json');
-}
-
-ActivityKind _welcomeActivityKind(String activity) => switch (activity) {
-  'social-run' => ActivityKind.socialRun,
-  'dinner' => ActivityKind.dinner,
-  'pub-quiz' => ActivityKind.pubQuiz,
-  'padel' => ActivityKind.padel,
-  'running' => ActivityKind.running,
-  'strength' => ActivityKind.strengthTraining,
-  'bar-crawl' => ActivityKind.barCrawl,
-  'yoga' => ActivityKind.yoga,
-  'cycling' => ActivityKind.cycling,
-  'singles' => ActivityKind.singlesMixer,
-  _ => throw StateError('Unknown welcome activity slug: $activity'),
-};
-
-Color _colorFromHex(String hex) {
-  final value = hex.replaceFirst('#', '');
-  return Color(int.parse('FF$value', radix: 16));
-}
-
-final class _AnalyticsEventCall {
-  const _AnalyticsEventCall(this.name, this.parameters);
-
-  final String name;
-  final Map<String, Object>? parameters;
-}
-
-final class _FakeAnalyticsReporter implements AnalyticsReporter {
-  final events = <_AnalyticsEventCall>[];
-
-  @override
-  Future<void> logEvent(String name, {Map<String, Object>? parameters}) async {
-    events.add(_AnalyticsEventCall(name, parameters));
-  }
-
-  @override
-  Future<void> logScreenView({
-    required String screenName,
-    String? screenClass,
-  }) async {}
-
-  @override
-  Future<void> setCollectionEnabled(bool enabled) async {}
-
-  @override
-  Future<void> setUserId(String? userId) async {}
 }
 
 class _OnboardingUploadFailureSeeder extends ConsumerStatefulWidget {

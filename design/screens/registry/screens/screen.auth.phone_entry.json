@@ -28,6 +28,11 @@
       "id": "authScreen",
       "path": "/auth",
       "role": "primary"
+    },
+    {
+      "id": "startScreen",
+      "path": "/start",
+      "role": "alias"
     }
   ],
   "source": {

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:catch_consumer_app/auth/auth_screen.dart';
 import 'package:catch_consumer_app/onboarding/onboarding_flow_state.dart';
 import 'package:catch_consumer_app/onboarding/pages/onboarding_photos_step.dart';
 import 'package:catch_consumer_app/onboarding/pages/onboarding_profile_prompts_step.dart';
@@ -10,9 +11,7 @@ import 'package:catch_consumer_app/onboarding/setup/setup_you_step.dart';
 import 'package:catch_consumer_app/onboarding/shared/setup_step_screen.dart';
 import 'package:catch_dating_app/pages/onboarding/onboarding_controller.dart';
 import 'package:catch_dating_app/pages/onboarding/onboarding_step.dart';
-import 'package:catch_dating_app/pages/start/onboarding_welcome_body.dart';
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -116,7 +115,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   }
 }
 
-/// One onboarding step in its own frame: welcome full bleed, every other step
+/// One onboarding step in its own frame: welcome is the sign-in screen, every other step
 /// in the setup step frame with its step bar and dock.
 class OnboardingStepBody extends StatelessWidget {
   const OnboardingStepBody({
@@ -137,13 +136,12 @@ class OnboardingStepBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final frame = this.frame;
+    // Welcome means the person has to sign in (again): the sign-in screen.
     if (frame == null || step == OnboardingStep.welcome) {
-      return const CatchScreen.fullBleed(body: OnboardingWelcomeBody());
+      return const AuthScreen();
     }
     return switch (step) {
-      OnboardingStep.welcome => const CatchScreen.fullBleed(
-        body: OnboardingWelcomeBody(),
-      ),
+      OnboardingStep.welcome => const AuthScreen(),
       OnboardingStep.you => SetupYouStepBody(
         frame: frame,
         completionOnly: profileCompletionOnly,

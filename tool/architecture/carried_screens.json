@@ -163,7 +163,6 @@
 
     {"path": "lib/pages/frame/app_bootstrap.dart", "from": "lib/app_bootstrap.dart"},
 
-    {"path": "lib/pages/frame/consumer_bootstrap.dart", "from": "lib/consumer_bootstrap.dart"},
 
     {"path": "lib/pages/frame/force_update/update_required_screen.dart", "from": "lib/force_update/presentation/update_required_screen.dart"},
 
@@ -189,9 +188,7 @@
 
     {"path": "lib/pages/sign_in/phone_step.dart", "from": "lib/auth/presentation/phone_step.dart"},
 
-    {"path": "lib/pages/start/onboarding_welcome_body.dart", "from": "lib/onboarding/presentation/pages/onboarding_welcome_body.dart"},
 
-    {"path": "lib/pages/start/welcome_motion.dart", "from": "lib/onboarding/presentation/pages/welcome_motion.dart"},
 
     {"path": "lib/pages/startup/splash_screen.dart", "from": "lib/pages/startup/splash_screen.dart"}
   ]

@@ -3337,7 +3337,7 @@ same role (`CatchLegacySheet` beside `CatchSheet`, say). A legacy member skips
   Overlay, Viewport, Layout, Action, Menu, Surface, Input, Text, Image, Scope,
   AsyncBoundary, Table, Card, Body, List, Step, Editor, Rail, Picker, Grid,
   Preview, Dock, Map, Pin, Thumbnail, Bubble, Form, Listener, Transition, Root,
-  Stack, AppShell, Screen, Identity, Marker, Meter, Calendar, Tooltip, Wordmark.
+  Stack, AppShell, Screen, Identity, Marker, Meter, Calendar, Tooltip, Wordmark, Reel.
 - **Predicted names (ratified 2026-10-17, blueprint D15).** Among accurate
   names, use the one an agent that has never seen the component would most
   likely write. The role-noun list follows the nouns agents actually use: a
@@ -3882,17 +3882,19 @@ Rules:
 
 ### Consumer Cold-Start Composition
 
-Consumer iOS and Android cold starts mount `CatchConsumerBootstrap` before
+Consumer iOS and Android cold starts mount `ConsumerBootstrapScreen` before
 critical asynchronous initialization. The bootstrap owns the native-to-Flutter
 handoff and keeps the real app/router tree unmounted until both its boot motion
 and initialization complete.
 
 - `CatchNativeSplash` is the idempotent platform-effect seam. Consumer removes
-  the native surface only after the matching Flutter splash mark has decoded
-  and painted; Host keeps removal in the resolved force-update gate.
-- `CatchConsumerBootScreen` is provider-free and reuses `WelcomeSceneLayout` with
-  landing actions suppressed. `/start` still owns the complete logged-out
-  Welcome composition, but it no longer owns Consumer cold-start timing.
+  the native surface after the first Flutter frame, which draws the native
+  launch screen's stack (out over more, centred on night ink) in the same
+  place; Host keeps removal in the resolved force-update gate.
+- `ConsumerBootScreen` is provider-free and draws `CatchBrandReel`. On a
+  device's first launch (`StartupReelMemory`), without reduced motion, the
+  stack runs the launch reel and joins into the one-line wordmark; a tap skips
+  to the join. Every later launch, and reduced motion, keeps the stack still.
 - Critical services initialize concurrently with the boot reel. A fast startup
   waits for the reel; a slow startup holds its deterministic landed state. An
   initialization failure becomes a retryable Catch error surface rather than a
@@ -3901,7 +3903,7 @@ and initialization complete.
   begin only after initialization and boot motion finish, so they cannot dispose
   the cold-start animation midway through the handoff.
 - The boot `MaterialApp` and initialized `MaterialApp.router` must never overlap.
-  `CatchConsumerBootstrap` replaces the process root atomically after both gates
+  `ConsumerBootstrapScreen` replaces the process root atomically after both gates
   complete; a root-level `AnimatedSwitcher` can keep router `GlobalKey`
   elements alive while the old tree deactivates and corrupt the first dashboard
   frame. Motion belongs inside the provider-free boot scene, not around
@@ -3909,11 +3911,14 @@ and initialization complete.
 - Consumer bootstrap preloads package metadata and overrides
   `appPackageInfoProvider` synchronously before mounting `ForceUpdateGate`.
   This prevents a second startup-loader frame after the reel.
-- `StartupAnimationScope` records that the process-level reel played.
-  Route-owned `OnboardingWelcomeBody` therefore renders its landed actions immediately
-  instead of replaying the same animation after routing starts.
-- Reduced-motion settings and tap-to-skip land the reel immediately. The
-  process bootstrap runs on cold launch only; app resume does not replay it.
+- The boot screen records how it leaves the wordmark (stacked or joined) in a
+  `StartupBrandHandoff`, which `StartupAnimationScope` carries into the app.
+  `BrandHandoffOverlay`, above the router, redraws that frame and, once the
+  first screen's `StartupBrandTarget` (the sign-in header's wordmark) has
+  stopped moving, folds the wordmark into it while the ink clears. Without a
+  target, or with reduced motion, it fades out instead. `/start` is sign-in.
+- The process bootstrap runs on cold launch only; app resume does not replay
+  it.
 - Host, web, and desktop retain their existing startup behavior unless their
   role-specific owner explicitly adopts a different boot composition.
 

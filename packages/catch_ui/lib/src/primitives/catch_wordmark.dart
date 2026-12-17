@@ -1,4 +1,5 @@
 import 'package:catch_tokens/catch_tokens.dart';
+import 'package:catch_ui/src/brand/catch_outline_path.dart';
 import 'package:catch_ui/src/brand/catch_wordmark_outline.dart';
 import 'package:catch_ui/src/foundations/catch_fonts.dart';
 import 'package:flutter/rendering.dart';
@@ -71,7 +72,7 @@ class RenderCatchWordmark extends RenderBox {
     required this._subBrandColor,
   });
 
-  static final Path _outline = _parseOutline(catchWordmarkOutlinePath);
+  static final Path _outline = parseCatchOutline(catchWordmarkOutlinePath);
 
   final TextPainter _subBrandPainter = TextPainter(
     textDirection: TextDirection.ltr,
@@ -231,33 +232,4 @@ class RenderCatchWordmark extends RenderBox {
     _subBrandPainter.dispose();
     super.dispose();
   }
-}
-
-/// Reads the generated outline: absolute M, L, Q, C and Z commands.
-Path _parseOutline(String data) {
-  final tokens = RegExp(
-    r'[MLQCZ]|-?[\d.]+',
-  ).allMatches(data).map((match) => match[0]!).toList();
-  final path = Path();
-  var index = 0;
-  double next() => double.parse(tokens[index++]);
-  var command = '';
-  while (index < tokens.length) {
-    if (RegExp('[MLQCZ]').hasMatch(tokens[index])) command = tokens[index++];
-    switch (command) {
-      case 'M':
-        path.moveTo(next(), next());
-      case 'L':
-        path.lineTo(next(), next());
-      case 'Q':
-        path.quadraticBezierTo(next(), next(), next(), next());
-      case 'C':
-        path.cubicTo(next(), next(), next(), next(), next(), next());
-      case 'Z':
-        path.close();
-      default:
-        throw FormatException('Unexpected outline command $command.');
-    }
-  }
-  return path;
 }

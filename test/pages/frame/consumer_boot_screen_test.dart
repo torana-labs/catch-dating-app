@@ -1,0 +1,342 @@
+import 'dart:async';
+
+import 'package:catch_dating_app/pages/frame/app_bootstrap.dart';
+import 'package:catch_dating_app/pages/frame/consumer_boot_screen.dart';
+import 'package:catch_dating_app/pages/frame/consumer_bootstrap_screen.dart';
+import 'package:catch_l10n/l10n.dart';
+import 'package:catch_platform/app_config.dart';
+import 'package:catch_platform/startup/startup_animation_scope.dart';
+import 'package:catch_platform/startup/startup_reel_memory.dart';
+import 'package:catch_platform/theme/app_theme.dart';
+import 'package:catch_test_support/test_pump_helpers.dart';
+import 'package:catch_tokens/catch_tokens.dart';
+import 'package:catch_ui/catch_ui.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+void main() {
+  test('animated bootstrap is consumer mobile only', () {
+    expect(
+      usesAnimatedConsumerBootstrap(
+        appRole: AppRole.consumer,
+        isWeb: false,
+        platform: TargetPlatform.iOS,
+      ),
+      isTrue,
+    );
+    expect(
+      usesAnimatedConsumerBootstrap(
+        appRole: AppRole.consumer,
+        isWeb: false,
+        platform: TargetPlatform.android,
+      ),
+      isTrue,
+    );
+    expect(
+      usesAnimatedConsumerBootstrap(
+        appRole: AppRole.host,
+        isWeb: false,
+        platform: TargetPlatform.iOS,
+      ),
+      isFalse,
+    );
+    expect(
+      usesAnimatedConsumerBootstrap(
+        appRole: AppRole.consumer,
+        isWeb: true,
+        platform: TargetPlatform.iOS,
+      ),
+      isFalse,
+    );
+    expect(
+      usesAnimatedConsumerBootstrap(
+        appRole: AppRole.consumer,
+        isWeb: false,
+        platform: TargetPlatform.macOS,
+      ),
+      isFalse,
+    );
+  });
+
+  testWidgets('initialized app waits for both startup work and the reel', (
+    tester,
+  ) async {
+    var nativeHandoffs = 0;
+
+    await tester.pumpWidget(
+      ConsumerBootstrapScreen(
+        initialize: () async {},
+        initializedAppBuilder: (_) =>
+            const MaterialApp(home: Text('Initialized app')),
+        onNativeSplashReady: () => nativeHandoffs += 1,
+        handoff: StartupBrandHandoff(),
+        reelMemory: InMemoryStartupReelMemory(),
+      ),
+    );
+
+    expect(find.text('Initialized app'), findsNothing);
+    expect(find.byKey(ConsumerBootstrapScreen.bootKey), findsOneWidget);
+
+    // The reel is playing; the app waits until a tap skips it to the join.
+    await tester.pump();
+    await tester.pump();
+    await pumpFeatureUiFor(tester, CatchMotion.launchReelPreRoll);
+    expect(find.text('Initialized app'), findsNothing);
+    await tester.tap(find.byKey(ConsumerBootScreen.tapTargetKey));
+    await tester.pump();
+    await pumpFeatureUiFor(tester, CatchMotion.launchReelJoin);
+    await pumpFeatureUiFor(tester, CatchMotion.launchReelSettle);
+    await pumpFeatureUiFor(tester, CatchMotion.launchReelSettle);
+    await _pumpConsumerBootstrap(tester);
+
+    expect(find.text('Initialized app'), findsOneWidget);
+    expect(nativeHandoffs, 1);
+  });
+
+  testWidgets('startup work can outlast the reel without exposing the router', (
+    tester,
+  ) async {
+    final initialization = Completer<void>();
+    var nativeHandoffs = 0;
+
+    await tester.pumpWidget(
+      ConsumerBootstrapScreen(
+        initialize: () => initialization.future,
+        initializedAppBuilder: (_) =>
+            const MaterialApp(home: Text('Initialized app')),
+        onNativeSplashReady: () => nativeHandoffs += 1,
+        playIntro: false,
+        handoff: StartupBrandHandoff(),
+        reelMemory: InMemoryStartupReelMemory(played: true),
+      ),
+    );
+    await _pumpConsumerBootstrap(tester);
+
+    expect(find.text('Initialized app'), findsNothing);
+    expect(find.byType(CatchBrandReel), findsOneWidget);
+    expect(nativeHandoffs, 1);
+
+    initialization.complete();
+    await _pumpConsumerBootstrap(tester);
+
+    expect(find.text('Initialized app'), findsOneWidget);
+  });
+
+  testWidgets('handoff never overlaps independent MaterialApp roots', (
+    tester,
+  ) async {
+    final initialization = Completer<void>();
+
+    await tester.pumpWidget(
+      ConsumerBootstrapScreen(
+        initialize: () => initialization.future,
+        initializedAppBuilder: (_) =>
+            const MaterialApp(home: Text('Initialized app')),
+        onNativeSplashReady: () {},
+        playIntro: false,
+        handoff: StartupBrandHandoff(),
+        reelMemory: InMemoryStartupReelMemory(played: true),
+      ),
+    );
+    await _pumpConsumerBootstrap(tester);
+
+    expect(find.byType(MaterialApp), findsOneWidget);
+    expect(find.byKey(ConsumerBootstrapScreen.bootKey), findsOneWidget);
+
+    initialization.complete();
+    await tester.pump();
+    await tester.pump();
+
+    expect(find.byType(MaterialApp), findsOneWidget);
+    expect(find.byKey(ConsumerBootstrapScreen.bootKey), findsNothing);
+    expect(find.byKey(ConsumerBootstrapScreen.initializedKey), findsOneWidget);
+    expect(find.text('Initialized app'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets(
+    'bootstrap failure is retryable and never repeats native handoff',
+    (tester) async {
+      var attempts = 0;
+      var nativeHandoffs = 0;
+      final reportedErrors = <(Object, StackTrace)>[];
+
+      await tester.pumpWidget(
+        ConsumerBootstrapScreen(
+          initialize: () async {
+            attempts += 1;
+            if (attempts == 1) throw StateError('startup failed');
+          },
+          onInitializationError: (error, stackTrace) {
+            reportedErrors.add((error, stackTrace));
+          },
+          initializedAppBuilder: (_) =>
+              const MaterialApp(home: Text('Initialized app')),
+          onNativeSplashReady: () => nativeHandoffs += 1,
+          playIntro: false,
+          handoff: StartupBrandHandoff(),
+          reelMemory: InMemoryStartupReelMemory(played: true),
+        ),
+      );
+      await _pumpConsumerBootstrap(tester);
+
+      expect(find.byKey(ConsumerBootstrapScreen.failureKey), findsOneWidget);
+      expect(find.widgetWithText(CatchButton, 'Try again'), findsOneWidget);
+      expect(reportedErrors, hasLength(1));
+      expect(reportedErrors.single.$1, isA<StateError>());
+      expect(reportedErrors.single.$2.toString(), isNotEmpty);
+
+      await tester.tap(find.widgetWithText(CatchButton, 'Try again'));
+      await _pumpConsumerBootstrap(tester);
+
+      expect(attempts, 2);
+      expect(reportedErrors, hasLength(1));
+      expect(nativeHandoffs, 1);
+      expect(find.text('Initialized app'), findsOneWidget);
+    },
+  );
+
+  testWidgets('a returning launch lands on the stack the native splash drew', (
+    tester,
+  ) async {
+    final handoff = StartupBrandHandoff();
+    var firstFrames = 0;
+    var completions = 0;
+    await tester.pumpWidget(
+      _bootScreen(
+        handoff: handoff,
+        memory: InMemoryStartupReelMemory(played: true),
+        onFirstFrame: () => firstFrames += 1,
+        onComplete: () => completions += 1,
+      ),
+    );
+
+    // The first frame is the launch screen's stack at its own scale.
+    final first = tester.widget<CatchBrandReel>(find.byType(CatchBrandReel));
+    expect(first.frame, same(CatchBrandReelFrame.splash));
+    expect(first.scaleBlend, 0);
+
+    await tester.pump();
+    await tester.pump();
+    expect(firstFrames, 1);
+    expect(completions, 1);
+    expect(handoff.pose, CatchBrandReelMode.stacked);
+  });
+
+  testWidgets('a first launch plays the reel once and joins the wordmark', (
+    tester,
+  ) async {
+    final handoff = StartupBrandHandoff();
+    final memory = InMemoryStartupReelMemory();
+    var completions = 0;
+    await tester.pumpWidget(
+      _bootScreen(
+        handoff: handoff,
+        memory: memory,
+        onComplete: () => completions += 1,
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+    expect(memory.played, isTrue);
+
+    await _frames(tester, CatchMotion.launchReelPreRoll);
+    await _frames(tester, const Duration(milliseconds: 2500));
+    final mid = tester.widget<CatchBrandReel>(find.byType(CatchBrandReel));
+    expect(mid.scaleBlend, 1);
+    expect(mid.frame!.topOffset, isNot(CatchBrandReelFrame.splash.topOffset));
+    expect(completions, 0);
+
+    await _frames(
+      tester,
+      CatchMotion.launchReelSpan(CatchBrandReelTimeline.durationMs),
+    );
+    await _frames(tester, CatchMotion.launchReelJoin);
+    await _frames(tester, CatchMotion.launchReelSettle * 2);
+    expect(completions, 1);
+    expect(handoff.pose, CatchBrandReelMode.joined);
+    final last = tester.widget<CatchBrandReel>(find.byType(CatchBrandReel));
+    expect(last.frame!.joinProgress, 1);
+  });
+
+  testWidgets('a tap skips the strips straight to the join', (tester) async {
+    final handoff = StartupBrandHandoff();
+    var completions = 0;
+    await tester.pumpWidget(
+      _bootScreen(
+        handoff: handoff,
+        memory: InMemoryStartupReelMemory(),
+        onComplete: () => completions += 1,
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+    await pumpFeatureUiFor(tester, CatchMotion.launchReelPreRoll);
+    await pumpFeatureUiFor(tester, const Duration(milliseconds: 800));
+
+    await tester.tap(find.byKey(ConsumerBootScreen.tapTargetKey));
+    await tester.pump();
+    await pumpFeatureUiFor(tester, CatchMotion.launchReelJoin);
+    await pumpFeatureUiFor(tester, CatchMotion.launchReelSettle);
+    await pumpFeatureUiFor(tester, CatchMotion.launchReelSettle);
+    expect(completions, 1);
+    expect(handoff.pose, CatchBrandReelMode.joined);
+  });
+
+  testWidgets('reduced motion never plays the reel', (tester) async {
+    final handoff = StartupBrandHandoff();
+    final memory = InMemoryStartupReelMemory();
+    var completions = 0;
+    await tester.pumpWidget(
+      _bootScreen(
+        handoff: handoff,
+        memory: memory,
+        onComplete: () => completions += 1,
+        reducedMotion: true,
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+    expect(completions, 1);
+    expect(memory.played, isFalse);
+    expect(handoff.pose, CatchBrandReelMode.stacked);
+  });
+}
+
+Widget _bootScreen({
+  required StartupBrandHandoff handoff,
+  required StartupReelMemory memory,
+  VoidCallback? onFirstFrame,
+  VoidCallback? onComplete,
+  bool reducedMotion = false,
+}) {
+  return MaterialApp(
+    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    supportedLocales: AppLocalizations.supportedLocales,
+    theme: AppTheme.light,
+    home: MediaQuery(
+      data: MediaQueryData(
+        size: const Size(393, 852),
+        disableAnimations: reducedMotion,
+      ),
+      child: ConsumerBootScreen(
+        handoff: handoff,
+        reelMemory: memory,
+        onFirstFlutterFrameReady: onFirstFrame ?? () {},
+        onAnimationComplete: onComplete ?? () {},
+      ),
+    ),
+  );
+}
+
+/// Pumps real frames, so each controller's first tick starts its clock.
+Future<void> _frames(WidgetTester tester, Duration span) async {
+  const frame = Duration(milliseconds: 16);
+  for (var t = Duration.zero; t < span; t += frame) {
+    await pumpFeatureUiFor(tester, frame);
+  }
+}
+
+Future<void> _pumpConsumerBootstrap(WidgetTester tester) async {
+  await pumpFeatureUi(tester);
+}

@@ -51,11 +51,14 @@ outlines:
 - the wordmark alone in ink and night ink, which
   `website/scripts/renderPreviewCards.mjs` sets on the link-preview cards
 
-The Consumer splash and launch marks still set the typed `Outmore_` line of
-the Welcome reel (Archivo `wght: 760`, `wdth: 78`, 46pt, -0.03em tracking,
-baseline 16pt below centre, in a 288pt square at 4x, Android 12's splash icon
-size), so the native splash, Flutter's first frame and the reel's first row
-stay one image until the reel moves to the drawn wordmark. Nothing here may
+The Consumer launch mark is out over more in cream, in a 288pt square at 4x
+(Android 12's splash icon size), at 0.04pt to the font unit and centred on the
+wider second line, exactly where the launch reel's first Flutter frame draws
+the stack (`CatchBrandReelLayout`), so removing the native splash changes no
+pixel. The reel's own words (run, dance, meet; tonight, together, again) come
+from `build_wordmark.py` as
+`packages/catch_ui/lib/src/brand/catch_brand_reel_outlines.dart`. The in-app
+loading screen's splash marks still type `Outmore_`. Nothing here may
 fall back to a platform system font:
 
 ```bash

@@ -6,7 +6,6 @@ import 'package:catch_dating_app/contexts/profiles/domain/profile_readiness.dart
 import 'package:catch_dating_app/contexts/profiles/domain/user_profile.dart';
 import 'package:catch_dating_app/pages/event/event_detail_route_transition.dart';
 import 'package:catch_dating_app/pages/sign_in/auth_controller.dart';
-import 'package:catch_dating_app/pages/start/onboarding_welcome_body.dart';
 import 'package:catch_dating_app/pages/startup/splash_screen.dart';
 import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
@@ -14,7 +13,6 @@ import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
 import 'package:catch_platform/routing/onboarding_completion_location.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_platform/schema_contracts/generated/profile_requirements.g.dart';
-import 'package:catch_platform/startup/startup_animation_scope.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -104,32 +102,11 @@ class RouteLoadingScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     const loading = CatchStateViewport.loading(accountForBottomOverlay: false);
     final uidAsync = ref.watch(uidProvider);
-    // The app's cold-start reel hands over here while the first auth state is
-    // still on its way. Hold its landed frame, full screen as the reel drew
-    // it, so the swap changes no pixel.
-    final holdReel =
-        !isHostApp &&
-        (StartupAnimationScope.maybeOf(context) ?? false) &&
-        uidAsync.isLoading;
     final needsProfile =
         !isHostApp && !uidAsync.isLoading && uidAsync.value != null;
     // Host holds its launch frame instead: the wordmark in the brand band on
     // white, where the native launch screen and sign-in draw it.
     final holdHostBrand = isHostApp && uidAsync.isLoading;
-    if (holdReel) {
-      return CatchScreen.fullBleed(
-        body: WelcomeSurface(
-          onSkip: null,
-          child: WelcomeSceneLayout(
-            frame: WelcomeReelFrame.landed,
-            landingValue: 0,
-            showLandingContent: false,
-            onContinue: () {},
-            onExplore: () {},
-          ),
-        ),
-      );
-    }
     return CatchScreen(
       bodyScrolls: false,
       body: holdHostBrand

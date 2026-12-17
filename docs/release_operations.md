@@ -249,25 +249,25 @@ short enough to be read before a deploy.
 
 ## Native Splash Assets
 
-The Consumer native splash is generated from the `flutter_native_splash:` block
-in `apps/consumer/pubspec.yaml`; edit that config and run
+The Consumer native splash is generated from
+`apps/consumer/flutter_native_splash.yaml`, which flutter_native_splash reads
+before the pubspec; edit that config and run
 `dart run flutter_native_splash:create` from `apps/consumer` instead of
 hand-editing platform drawables/storyboards. Host splash assets come only from
-the brand generator below. Before regenerating,
-verify the configured splash image is a transparent mark that composites cleanly
-on both `#FFFFFF` and `#141114`; a baked app-icon tile is not an acceptable
-native splash image. The native splash mark is generated as transparent output
-by `tool/branding/generate_catch_icon.swift` and is a separate asset from the
-opaque launcher icon; edit the generator and `apps/consumer/pubspec.yaml`, then
-re-run the
-Swift generator and `flutter_native_splash:create`. Finally run
+the brand generator below. The Consumer launch screen is night ink (`#141114`)
+in both themes, with out over more in cream centred on it: the same stack, in
+the same place, that the launch reel's first Flutter frame draws
+(`CatchBrandReelLayout`). The mark is a transparent 288pt square at 4x drawn by
+`tool/branding/generate_catch_icon.swift`, separate from the opaque launcher
+icon; edit the generator and the config, then re-run the Swift generator and
+`flutter_native_splash:create`. Finally run
 `dart run tool/branding/generate_native_brand_assets.dart`: it reapplies the
-Consumer splash colours and the iOS constraints that centre the 288pt
-`Outmore_` launch mark, the Welcome reel's first row, and reapplies the Host-specific centered
-launch storyboard/assets on the installable Host target. Never hand-edit those
-generated storyboards or platform drawables. The Host static mark draws the
-generated wordmark outline with `host` after it (see `tool/branding/README.md`),
-then hands directly to Host auth/home routing without a Welcome reel.
+Consumer splash colours and the iOS constraints that centre the 288pt mark, and
+reapplies the Host-specific centered launch storyboard/assets on the installable
+Host target. Never hand-edit those generated storyboards or platform drawables.
+The Host static mark draws the generated wordmark outline with `host` after it
+(see `tool/branding/README.md`), then hands directly to Host auth/home routing
+without a reel.
 
 ## Required PR Checks
 

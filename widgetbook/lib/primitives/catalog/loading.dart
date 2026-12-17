@@ -412,16 +412,44 @@ Widget startupAnimationScopeCatalogStates(BuildContext context) {
     title: 'StartupAnimationScope',
     catalogId: 'core.startup.startup_animation_scope',
     children: [
-      for (final played in const [false, true])
+      for (final pose in CatchBrandReelMode.values)
         WidgetbookCatalogStateCard(
-          label: played ? 'welcome reel played' : 'welcome reel pending',
+          label: 'wordmark left ${pose.name}',
           child: StartupAnimationScope(
-            consumerWelcomeReelPlayed: played,
+            handoff: StartupBrandHandoff()..begin(pose),
             child: Builder(
               builder: (context) => CatchMetadataText(
-                'Reel played: ${StartupAnimationScope.maybeOf(context)}',
+                'Handover from: '
+                '${StartupAnimationScope.maybeOf(context)?.pose?.name}',
                 color: CatchTokens.of(context).ink2,
               ),
+            ),
+          ),
+        ),
+    ],
+  );
+}
+
+@widgetbook.UseCase(
+  name: 'Catalog states',
+  type: StartupBrandTarget,
+  path: '[Core catalog]/Loading',
+)
+Widget startupBrandTargetCatalogStates(BuildContext context) {
+  return WidgetbookCatalogFrame(
+    title: 'StartupBrandTarget',
+    catalogId: 'core.startup.startup_brand_target',
+    children: [
+      for (final inFlight in const [false, true])
+        WidgetbookCatalogStateCard(
+          label: inFlight ? 'handover in flight: held back' : 'no handover',
+          child: StartupAnimationScope(
+            handoff: inFlight
+                ? (StartupBrandHandoff()..begin(CatchBrandReelMode.joined))
+                : StartupBrandHandoff(),
+            child: StartupBrandTarget(
+              color: CatchTokens.of(context).ink,
+              child: const CatchWordmark(label: 'Lantern'),
             ),
           ),
         ),

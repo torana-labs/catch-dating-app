@@ -34,16 +34,13 @@ private let wordmarkURL = root.appendingPathComponent("tool/branding/wordmark.ge
 
 private let iconSize = 1024
 /// The Consumer launch mark is a 288pt square at 4x: Android 12's splash icon
-/// size, which Android before 12, iOS and Flutter's first frame all match. The
-/// mark fits Android 12's 192pt icon circle and is set exactly as the Welcome
-/// reel sets its line (`CatchWelcomeTokens`), centred, with its baseline
-/// `splashMarkBaselineBelowCenter` below the square's centre.
+/// size, which Android before 12 and iOS match. The stack inside fits Android
+/// 12's 192pt icon circle and sits where the launch reel's first frame draws
+/// it (CatchBrandReelLayout.launchScale and catchBrandReelStackLead).
 private let splashMarkScale: CGFloat = 4
 private let splashMarkSize = Int(288 * splashMarkScale)
-private let splashMarkFontSize: CGFloat = 46 * splashMarkScale
-private let splashMarkTracking: CGFloat = -0.03
-private let splashMarkWeight: CGFloat = 760
-private let splashMarkBaselineBelowCenter: CGFloat = 16 * splashMarkScale
+private let launchStackScale: CGFloat = 0.04
+private let launchStackLead: CGFloat = 690
 /// The brand name the Consumer launch and splash marks type; packages/brand/brand.json `name`.
 private let brandName: String = {
   // Read from the brand record, so a rename needs only that and a rerun.
@@ -107,16 +104,14 @@ writePNG(renderHostLockup(width: Int(hostLogoSize.width), height: Int(hostLogoSi
 writePNG(renderHostLockup(width: iconSize, height: iconSize, fill: maxMarkWidthRatio, ink: ink, productLine: nil), to: wordmarkMarkLightURL)
 writePNG(renderHostLockup(width: iconSize, height: iconSize, fill: maxMarkWidthRatio, ink: nightInk, productLine: nil), to: wordmarkMarkDarkURL)
 
-// The Consumer launch and splash marks still type `Outmore_`: the Welcome reel
-// rolls on from them, and it moves to the new wordmark in its own change.
+// The Consumer splash marks (the in-app loading screen) still type `Outmore_`.
 writePNG(renderSplashMark(ink: roundInk, size: iconSize), to: splashMarkLightURL)
 writePNG(renderSplashMark(ink: squareInk, size: iconSize), to: splashMarkDarkURL)
-writePNG(renderLaunchMark(ink: NSColor(hex: 0x141114), cursor: true), to: launchMarkLightURL)
-writePNG(renderLaunchMark(ink: NSColor(hex: 0xF6EFE6), cursor: true), to: launchMarkDarkURL)
-// The Welcome reel blinks the `_` cursor once by swapping to these.
-writePNG(renderLaunchMark(ink: NSColor(hex: 0x141114), cursor: false), to: launchMarkCursorOffLightURL)
-writePNG(renderLaunchMark(ink: NSColor(hex: 0xF6EFE6), cursor: false), to: launchMarkCursorOffDarkURL)
-// Widgetbook previews the reel from its own asset bundle.
+// The launch screen is night in both themes, as the launch reel is.
+writePNG(renderLaunchMark(ink: nightInk), to: launchMarkLightURL)
+writePNG(renderLaunchMark(ink: nightInk), to: launchMarkDarkURL)
+// Widgetbook's asset bundle keeps copies; the cursor-off marks are no longer
+// drawn and go when the app's asset list drops them.
 for url in [launchMarkLightURL, launchMarkDarkURL, launchMarkCursorOffLightURL, launchMarkCursorOffDarkURL] {
   let copy = root.appendingPathComponent("widgetbook/assets/branding").appendingPathComponent(url.lastPathComponent)
   try? FileManager.default.removeItem(at: copy)
@@ -339,46 +334,23 @@ private func renderSplashMark(ink: NSColor, size: Int) -> NSBitmapImageRep {
   return bitmap
 }
 
-/// The Consumer native splash and the Welcome reel's first row.
-private func renderLaunchMark(ink: NSColor, cursor: Bool) -> NSBitmapImageRep {
+/// The Consumer native splash: out over more in night ink's cream, centred
+/// on the 288pt square as the launch reel's first frame centres it on the
+/// screen (CatchBrandReelLayout): 0.04pt to the font unit, centred on the
+/// wider second line, the block's ink centred vertically.
+private func renderLaunchMark(ink: NSColor) -> NSBitmapImageRep {
   let size = splashMarkSize
-  let bitmap = makeBitmap(size: size)
-  let context = NSGraphicsContext(bitmapImageRep: bitmap)!
-  NSGraphicsContext.saveGraphicsState()
-  NSGraphicsContext.current = context
-  defer {
-    NSGraphicsContext.restoreGraphicsState()
-  }
-
-  NSColor.clear.setFill()
-  NSRect(x: 0, y: 0, width: size, height: size).fill()
-
-  let font = consumerWordmarkFont(size: splashMarkFontSize, weight: splashMarkWeight)
-  let text = NSMutableAttributedString(
-    string: brandName + "_",
-    attributes: [
-      .font: font,
-      .foregroundColor: ink,
-      .kern: splashMarkTracking * splashMarkFontSize,
-    ]
-  )
-  text.addAttribute(
-    .foregroundColor,
-    value: cursor ? blank : NSColor.clear,
-    range: NSRange(location: text.length - 1, length: 1)
-  )
-  let line = CTLineCreateWithAttributedString(text)
-  let width = CGFloat(CTLineGetTypographicBounds(line, nil, nil, nil))
-  let canvas = CGFloat(size)
-  // AppKit's origin is bottom-left, so the baseline sits below the centre by
-  // subtracting from the vertical midpoint.
-  let cg = context.cgContext
-  cg.textPosition = CGPoint(
-    x: (canvas - width) / 2,
-    y: canvas / 2 - splashMarkBaselineBelowCenter
-  )
-  CTLineDraw(line, cg)
-
+  let (bitmap, cg) = makeCanvas(width: size, height: size)
+  defer { NSGraphicsContext.restoreGraphicsState() }
+  let top = wordmark.stackTop
+  let bottom = wordmark.stackBottom
+  let scale = launchStackScale * splashMarkScale
+  let centre = CGFloat(size) / 2
+  let inkBottom = bottom.path.boundingBox.maxY
+  let firstBaseline = centre - (top.top + launchStackLead + inkBottom) / 2 * scale
+  let x = centre - bottom.width / 2 * scale
+  fillOutline(cg, top, x: x, baseline: firstBaseline, scale: scale, color: ink)
+  fillOutline(cg, bottom, x: x, baseline: firstBaseline + launchStackLead * scale, scale: scale, color: ink)
   return bitmap
 }
 

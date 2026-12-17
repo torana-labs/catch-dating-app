@@ -3985,13 +3985,6 @@
           "disposition": "canonical",
           "preview": "required",
           "rationale": "Approved .focus and .reel material with localized String and Color presentation inputs."
-        },
-        {
-          "symbol": "WelcomeReelRow",
-          "disposition": "unify",
-          "target": "CatchWelcomeText",
-          "preview": "required",
-          "rationale": "Retain activity colors, row placement and animation calculations; delegate rich text/underline drawing."
         }
       ]
     }

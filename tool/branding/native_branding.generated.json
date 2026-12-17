@@ -1,7 +1,7 @@
 {
   "source": "design/tokens/catch.tokens.json",
   "colors": {
-    "splash_light_bg": "#FFFFFF",
+    "splash_light_bg": "#141114",
     "splash_dark_bg": "#141114",
     "web_theme": "#141114",
     "dev_ribbon": "#F3F3F1",
