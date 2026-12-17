@@ -97,7 +97,7 @@ export async function processFormRoutePaymentWebhook(receiptId: string,
   if (providerPayment.orderId) {
     if (receipt.providerOrderId &&
         receipt.providerOrderId !== providerPayment.orderId) invalid();
-    const order = await deps.provider.fetchOrder(deps.profile.keyId,
+    const order = await deps.provider.fetchCheckout(deps.profile.keyId,
       providerPayment.orderId);
     processed = await processVerifiedEventPaymentOrder({db: deps.db, order,
       providerPaymentId: receipt.providerPaymentId,

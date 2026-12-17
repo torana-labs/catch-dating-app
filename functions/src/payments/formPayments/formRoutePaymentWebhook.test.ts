@@ -37,8 +37,8 @@ async function fixture() {
       fetchPayment: async () => ({id: "pay_one", orderId: "order_one",
         amount: 10000, currency: "INR", status: "captured", captured: true,
         amountRefunded: 0}),
-      fetchOrder: async () => ({id: "order_one", amount: 10000, currency: "INR",
-        receipt: payment.receipt, status: "paid"}),
+      fetchCheckout: async () => ({id: "order_one", amount: 10000,
+        currency: "INR", receipt: payment.receipt, status: "paid"}),
     }, processor: {reconcile: async (id: string, providerId?: string) => {
       assert.equal(id, reserved.paymentId);
       assert.equal(providerId, "pay_one"); reconciled++;

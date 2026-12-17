@@ -5,9 +5,9 @@ import {paymentRoutingSnapshotsMatch, type PaymentRoutingSnapshot} from
   "../paymentRouting";
 import type {FormPaymentMerchant} from
   "../formPayments/formPaymentProcessor";
-import {FormPaymentProviderError, type FormProviderPayment,
-  providerFeesUpdate, type RazorpayPaymentProvider} from
-  "../formPayments/razorpayPaymentProvider";
+import {providerFeesUpdate} from "../formPayments/razorpayPaymentProvider";
+import {type CheckoutProvider, PaymentProviderError, type ProviderPayment} from
+  "../providerPort";
 import {decideFormPaymentObservation} from "../formPayments/formPaymentState";
 
 export interface EventPaymentAuthority {
@@ -19,16 +19,14 @@ export interface EventPaymentProcessorDeps<P extends EventPaymentState> {
   paymentId: string;
   routing: PaymentRoutingSnapshot;
   authority: EventPaymentAuthority;
-  provider: Pick<RazorpayPaymentProvider, "createOrder" | "findOrderByReceipt" |
-    "fetchOrder" | "fetchOrderPayments" | "fetchPayment" | "capturePayment" |
-    "refundPayment" | "fetchRefund" | "verifyCheckout">;
+  provider: CheckoutProvider;
   now?: () => number;
   port: EventPaymentPort<P>;
 }
 
 /** Shared financial rules; each source owns its seat and admission receipt. */
 function observeDecision(ledger: EventPaymentState,
-  observation: FormProviderPayment) {
+  observation: ProviderPayment) {
   const decision = decideFormPaymentObservation({...ledger,
     responseId: ledger.cancellation?.refundAmountPaise ?
       null : ledger.admissionReceiptId,
@@ -89,9 +87,11 @@ export class EventPaymentProcessor<P extends EventPaymentState> {
     if (!claim) return this.read();
     try {
       const token = merchant.authorizationHandle;
-      const order = claim.create ? await this.deps.provider.createOrder(token,
-        {amount: claim.payment.amountPaise, receipt: claim.payment.receipt}) :
-        await this.deps.provider.findOrderByReceipt(token,
+      const order = claim.create ?
+        await this.deps.provider.createCheckout(token, {
+          amount: claim.payment.amountPaise, currency: claim.payment.currency,
+          receipt: claim.payment.receipt}) :
+        await this.deps.provider.findCheckoutByReceipt(token,
           claim.payment.receipt);
       if (order && (order.receipt !== claim.payment.receipt ||
           order.amount !== claim.payment.amountPaise ||
@@ -121,7 +121,7 @@ export class EventPaymentProcessor<P extends EventPaymentState> {
           return false;
         }
         const rejected = claim.create &&
-          error instanceof FormPaymentProviderError &&
+          error instanceof PaymentProviderError &&
           error.disposition !== "outcomeUnknown";
         tx.update(this.ref(), {leaseUntil: null,
           status: current.reservationReleased ? "expired" :
@@ -141,7 +141,7 @@ export class EventPaymentProcessor<P extends EventPaymentState> {
   }): Promise<P> {
     const payment = await this.read();
     if (payment.recipientUid !== input.uid || !payment.providerOrderId ||
-        !this.deps.provider.verifyCheckout({
+        !this.deps.provider.verifyReturn({
           serverOrderId: payment.providerOrderId,
           paymentId: input.providerPaymentId, signature: input.signature})) {
       throw new HttpsError("permission-denied", "Payment unavailable.");
@@ -159,7 +159,7 @@ export class EventPaymentProcessor<P extends EventPaymentState> {
     }
     if (!ledger.providerOrderId) return ledger;
     const {authorizationHandle: token} = await this.deps.authority.resolve();
-    const order = await this.deps.provider.fetchOrder(token,
+    const order = await this.deps.provider.fetchCheckout(token,
       ledger.providerOrderId);
     if (order.receipt !== ledger.receipt ||
         order.amount !== ledger.amountPaise ||
@@ -168,17 +168,19 @@ export class EventPaymentProcessor<P extends EventPaymentState> {
     }
     const observations = providerPaymentId ?
       [await this.deps.provider.fetchPayment(token, providerPaymentId)] :
-      await this.deps.provider.fetchOrderPayments(token,
+      await this.deps.provider.listCheckoutPayments(token,
         ledger.providerOrderId);
     for (let observation of observations) {
       observeDecision(ledger, observation);
-      if (observation.status === "authorized" && !ledger.admissionReceiptId &&
+      if (observation.status === "authorized" &&
+          this.deps.provider.capabilities.capture === "manual" &&
+          !ledger.admissionReceiptId &&
           !ledger.capturedAt && !ledger.reservationReleased &&
           ["checkoutReady", "failed", "verifying"].includes(ledger.status) &&
           ledger.checkoutExpiresAt.toMillis() > this.now()) {
         try {
           observation = await this.deps.provider.capturePayment(token,
-            observation.id, ledger.amountPaise);
+            observation.id, ledger.amountPaise, ledger.currency);
         } catch {
           observation = await this.deps.provider.fetchPayment(token,
             observation.id);
@@ -196,7 +198,7 @@ export class EventPaymentProcessor<P extends EventPaymentState> {
     return this.read();
   }
 
-  private async observe(observation: FormProviderPayment): Promise<void> {
+  private async observe(observation: ProviderPayment): Promise<void> {
     await this.deps.db.runTransaction(async (tx) => {
       const ledger = this.bound((await tx.get(this.ref())).data());
       const {action, ...decision} = observeDecision(ledger, observation);
@@ -237,7 +239,8 @@ export class EventPaymentProcessor<P extends EventPaymentState> {
           paymentId: ledger.providerPaymentId!, amount: ledger.amountPaise,
           idempotencyKey: this.deps.port.refundIdempotencyKey});
       if (refund.paymentId !== ledger.providerPaymentId ||
-          refund.amount !== ledger.amountPaise) {
+          refund.amount !== ledger.amountPaise ||
+          refund.currency !== ledger.currency) {
         throw new Error("Refund differs from the payment.");
       }
       await this.deps.db.runTransaction(async (tx) => {

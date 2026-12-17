@@ -1,10 +1,8 @@
 import {RazorpayPaymentProvider, providerId, assertToken, assertHttps,
-  tokenValue, invalidInput, invalidResponse, FormPaymentProviderError} from
+  tokenValue, invalidInput, invalidResponse} from
   "./razorpayPaymentProvider";
-export {FormPaymentProviderError, isCapturedFormPayment} from
-  "./razorpayPaymentProvider";
-export type {FormPaymentOrder, FormProviderPayment, FormProviderRefund} from
-  "./razorpayPaymentProvider";
+import {PaymentProviderError} from "../providerPort";
+export {isCapturedProviderPayment} from "./razorpayPaymentProvider";
 
 export interface RazorpayPartnerConfig {
   clientId: string;
@@ -110,7 +108,7 @@ export class RazorpayFormProvider extends RazorpayPaymentProvider {
   private assertConfigured(): void {
     if (!this.config.clientId || !this.config.clientSecret ||
         !["test", "live"].includes(this.config.mode)) {
-      throw new FormPaymentProviderError(
+      throw new PaymentProviderError(
         "Razorpay partner connection is not configured.", "requestNotSent");
     }
     assertHttps(this.config.redirectUri, 2048);

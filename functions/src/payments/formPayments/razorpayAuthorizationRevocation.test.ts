@@ -15,7 +15,7 @@ import {
   watchRazorpayAuthorization,
   type PartnerWebhookDeps,
 } from "./razorpayAuthorizationRevocation";
-import {FormPaymentProviderError} from "./razorpayPaymentProvider";
+import {PaymentProviderError} from "../providerPort";
 
 const now = Date.UTC(2026, 10, 8, 12);
 
@@ -119,21 +119,21 @@ test("a 401 from the organizer's token marks that connection; other " +
     "organizerPaymentConnections/rpc_ready": connection() as unknown as
       FakeData});
   const provider = {
-    createOrder: async (status: number) => {
-      throw new FormPaymentProviderError("Razorpay request failed.",
+    createCheckout: async (status: number) => {
+      throw new PaymentProviderError("Razorpay request failed.",
         "rejected", status);
     },
-    verifyCheckout: () => true,
+    verifyReturn: () => true,
   };
   const watched = watchRazorpayAuthorization(provider, () =>
     markRazorpayAuthorizationRevoked(deps,
       {connectionIds: ["rpc_ready"]}));
-  assert.equal(watched.verifyCheckout(), true);
-  await assert.rejects(watched.createOrder(400), FormPaymentProviderError);
+  assert.equal(watched.verifyReturn(), true);
+  await assert.rejects(watched.createCheckout(400), PaymentProviderError);
   assert.equal((db.getDoc("organizerPaymentConnections/rpc_ready") as
     unknown as Connection).status, "ready");
-  await assert.rejects(watched.createOrder(401), (error: unknown) =>
-    error instanceof FormPaymentProviderError && error.httpStatus === 401);
+  await assert.rejects(watched.createCheckout(401), (error: unknown) =>
+    error instanceof PaymentProviderError && error.httpStatus === 401);
   const marked = db.getDoc("organizerPaymentConnections/rpc_ready") as
     unknown as Connection;
   assert.equal(marked.lastErrorCode, authorizationRevokedCode);

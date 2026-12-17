@@ -34,7 +34,7 @@ export async function eventPaymentProviderFor(input: {
         paymentAmountMinor: snapshot.amountMinor,
         destinationAccountId: snapshot.destinationAccountId!,
         transferAmountMinor: snapshot.transferAmountMinor!,
-        settlementHold: true}});
+        settlementHold: true, currency: snapshot.selection.currency}});
     resolve = async () => ({accountId: profile.platformAccountId,
       mode: profile.mode, authorizationHandle: profile.keyId,
       checkoutKey: profile.keyId, expiresAtMillis: Number.MAX_SAFE_INTEGER});

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {Timestamp} from "firebase-admin/firestore";
 import {decideFormPaymentObservation} from "./formPaymentState";
-import type {FormProviderPayment} from "./razorpayFormProvider";
+import type {ProviderPayment} from "../providerPort";
 
 const state: Parameters<typeof decideFormPaymentObservation>[0] = {
   status: "checkoutReady", providerOrderId: "order_one",
@@ -10,7 +10,7 @@ const state: Parameters<typeof decideFormPaymentObservation>[0] = {
   amountPaise: 20000, currency: "INR", refundedAmountPaise: 0,
   responseId: null, reservationReleased: false, capturedAt: null,
 };
-const payment: FormProviderPayment = {id: "pay_one", orderId: "order_one",
+const payment: ProviderPayment = {id: "pay_one", orderId: "order_one",
   amount: 20000, currency: "INR", status: "captured", captured: true,
   amountRefunded: 0};
 
