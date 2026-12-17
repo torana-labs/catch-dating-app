@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import {isCurrencyCode, PROVIDER_CAPABILITIES} from "./providerPort";
+import {type CheckoutProvider, holdsSettlement, isCurrencyCode,
+  PROVIDER_CAPABILITIES} from "./providerPort";
 import {PAYMENT_ROUTE_RULES} from "./paymentRoutes";
 
 test("every provider a route can use declares its capabilities", () => {
@@ -33,4 +34,13 @@ test("currency codes are upper-case ISO 4217 letters", () => {
   for (const code of ["inr", "IN", "INRR", "", null, 356]) {
     assert.equal(isCurrencyCode(code), false);
   }
+});
+
+test("held settlement is an ability, not a provider name", () => {
+  const plain = {capabilities: PROVIDER_CAPABILITIES.razorpay} as
+    unknown as CheckoutProvider;
+  assert.equal(holdsSettlement(plain), false);
+  const split = {...plain, inspectSettlement: async () => null,
+    releaseSettlement: async () => null} as unknown as CheckoutProvider;
+  assert.equal(holdsSettlement(split), true);
 });

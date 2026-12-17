@@ -85,6 +85,7 @@ export async function projectFormPayment(input: {
     }
   }
   return {paymentId, status: payment.status, amountPaise: payment.amountPaise,
-    currency: "INR", mode: payment.mode, refundPolicy: payment.refundPolicy,
+    currency: payment.currency, mode: payment.mode,
+    refundPolicy: payment.refundPolicy,
     refundedAmountPaise: payment.refundedAmountPaise, checkout, receipt};
 }

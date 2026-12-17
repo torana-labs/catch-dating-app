@@ -1,8 +1,8 @@
 import {RazorpayPaymentProvider, assertAmount, assertToken, invalidInput,
   invalidResponse, providerId} from
   "./razorpayPaymentProvider";
-import {isCurrencyCode, type ProviderCheckout, type ProviderPayment} from
-  "../providerPort";
+import {isCurrencyCode, type HeldSettlement, type HeldSettlementProvider,
+  type ProviderCheckout, type ProviderPayment} from "../providerPort";
 
 export interface RazorpayRouteTerms {
   paymentAmountMinor: number;
@@ -13,18 +13,14 @@ export interface RazorpayRouteTerms {
   currency: string;
 }
 
-export interface RouteTransferSettlement {
-  transferId: string;
-  orderId: string;
-  onHold: boolean;
-  settlementStatus: "on_hold" | "pending" | "settled";
-}
+export type RouteTransferSettlement = HeldSettlement;
 
 /** Platform credentials and explicit frozen transfer terms, without OAuth.
  * The token argument is the bound public key handle, never a merchant token.
  * The caller owns eligibility and durable order/refund idempotency.
  */
-export class RazorpayRouteProvider extends RazorpayPaymentProvider {
+export class RazorpayRouteProvider extends RazorpayPaymentProvider
+  implements HeldSettlementProvider {
   private readonly terms: Readonly<RazorpayRouteTerms>;
 
   constructor(input: {keyId: string; keySecret: string;
