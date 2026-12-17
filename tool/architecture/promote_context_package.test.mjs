@@ -17,6 +17,9 @@ import {
 import {
   bootstrapSteps,
   parseArgs,
+  withCoveragePackage,
+  withNxPackageInputs,
+  withScanPrefix,
   withContextPackage,
   withHostTrigger,
   withPathDependency,
@@ -276,4 +279,40 @@ test("the command line runs after every module constant is initialized", () => {
     .filter((match) => !match[0].includes("isCliEntrypoint"));
   assert.ok(entry > 0);
   for (const match of declarations) assert.ok(match.index < entry, `${match[0]} is declared after the CLI runs`);
+});
+
+test("--apply adds the package to every nx input list that names the kernel's lib/", () => {
+  const list = (extra = []) => [
+    '                "inputs": [',
+    '                  "{workspaceRoot}/lib/**/*",',
+    ...extra,
+    '                  "{workspaceRoot}/packages/kernel/lib/**/*",',
+    '                  "{workspaceRoot}/packages/platform/lib/**/*",',
+    '                  "{workspaceRoot}/contracts/**/*"',
+    "                ]",
+  ];
+  const nx = [...list(), "", '                  "{workspaceRoot}/lib/**/*",', ...list()].join("\n");
+  const added = withNxPackageInputs(nx, "packages/catch_account/");
+  const entry = '                  "{workspaceRoot}/packages/catch_account/lib/**/*",';
+  assert.equal(added, [...list([entry]), "", '                  "{workspaceRoot}/lib/**/*",', ...list([entry])].join("\n"));
+  assert.equal(withNxPackageInputs(added, "packages/catch_account/"), added);
+  assert.throws(() => withNxPackageInputs('"{workspaceRoot}/lib/**/*",', "packages/catch_account/"), /no packages\/kernel/u);
+});
+
+test("--apply adds the package to the lanes scan prefixes in order", () => {
+  const lanes = 'const a = 1;\nexport const contractsConsumerScanPrefixes = ["lib/", "packages/kernel/lib/",\n  "tool/contracts/"];\n';
+  assert.equal(withScanPrefix(lanes, "packages/catch_account/"),
+    'const a = 1;\nexport const contractsConsumerScanPrefixes = ["lib/", "packages/catch_account/lib/", "packages/kernel/lib/",\n  "tool/contracts/"];\n');
+  assert.equal(withScanPrefix(lanes, "zz/"),
+    'const a = 1;\nexport const contractsConsumerScanPrefixes = ["lib/", "packages/kernel/lib/",\n  "tool/contracts/", "zz/lib/"];\n');
+  assert.equal(withScanPrefix(lanes, "packages/kernel/"), lanes);
+  assert.throws(() => withScanPrefix("export const other = [];", "packages/catch_account/"), /no contractsConsumerScanPrefixes/u);
+});
+
+test("--apply adds the package to Flutter CI's measured packages", () => {
+  const workflow = "run: tool --coverage-package '^(catch_dating_app|catch_formats)$' x\n";
+  const added = withCoveragePackage(workflow, "catch_account");
+  assert.equal(added, "run: tool --coverage-package '^(catch_dating_app|catch_formats|catch_account)$' x\n");
+  assert.equal(withCoveragePackage(added, "catch_account"), added);
+  assert.throws(() => withCoveragePackage("run: tool\n", "catch_account"), /no --coverage-package/u);
 });

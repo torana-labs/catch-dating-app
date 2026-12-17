@@ -624,6 +624,46 @@ Delete a legacy folder and its map entries once it is empty. The rule sunsets
 when the legacy list is empty, and `lib/` then holds only `contexts/`, `pages/`
 and its README. The carried list sunsets on its own, when redraws empty it.
 
+#### Phase 6: promote each context to its own package
+
+A context leaves `lib/contexts/<id>/` for `packages/catch_<id>/lib/` once
+everything it imports from the root package is in contexts that are already
+packages. `"package": "catch_<id>"` in the map records the move, and every
+source-root reader follows the map. `formats` went first, in #2924. Its tests
+stay in the root and app suites, which also measure its coverage; a context's
+tests move into its package only when most of them use nothing else.
+
+Promote one context per pull request, on a fresh worktree of main:
+
+1. Run `node tool/architecture/promote_context_package.mjs --plan --context <id>`,
+   then `--apply`. The apply step:
+   - moves the files and writes the package's pubspec, with SDK blocks and
+     the dev dependencies of each code generator it uses;
+   - rewrites every import and path mention, and updates the workspace and
+     each importer's pubspec;
+   - adds the package to the lists that name packages by hand: the nx
+     contracts inputs, the lanes scan prefixes, Flutter CI's
+     `--coverage-package`, and, when the Host build imports it, the Host
+     website's push paths;
+   - names the package in the map and regenerates the lint mirror;
+   - runs `flutter pub get` and rebuilds Widgetbook's generated catalog.
+2. Write the two edits that take judgement. `--verify` names any that are
+   still missing:
+   - Probes in `tool/check_catch_ui_lints.sh` that place a file under the new
+     package as the context. Each layer's rules fire there (domain framework
+     import, Firestore boundary, clock, context order, upward layer), and
+     another context imports it through its barrel.
+   - The package's policy in `tool/platform/check_app_package_graph.mjs`.
+     That check fails a promoted package with no policy.
+3. Check it:
+   - `--verify` and the lint harness;
+   - `dart analyze` for the root, the new package and both apps;
+   - the root and app test suites;
+   - all six tool buckets (`node tool/ci/tool_buckets.mjs ids --bucket <n>`,
+     then `node tool/run.mjs check` with those ids). Comparing gate commands
+     alone misses the package lists that tool tests pin.
+4. Compare the gates and the lint scope before and after, as #2924 does.
+
 ### Screen state files
 
 Files ending in `_state.dart` under `lib/**/presentation/**`, `apps/*/lib/**`
