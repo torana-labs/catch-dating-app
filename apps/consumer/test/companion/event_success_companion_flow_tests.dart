@@ -650,7 +650,7 @@ void _registerEventSuccessCompanionFlowTests() {
 
       await tester.pump();
 
-      expect(find.byType(CatchScaffold), findsOneWidget);
+      expect(find.byType(CatchScreen), findsOneWidget);
       expect(find.text('Event companion'), findsOneWidget);
       expect(find.byType(EventSuccessCompanionLoadingPageBody), findsOneWidget);
       expect(find.byType(CatchSkeleton), findsNothing);

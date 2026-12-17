@@ -12375,14 +12375,6 @@
           "CatchPageBody",
           "CatchPageBody.sliver",
           "CatchPageBody.slivers",
-          "CatchScaffold",
-          "CatchRootScreenScaffold",
-          "CatchRootScreenScrollView",
-          "CatchRootScreenHeader",
-          "CatchRootScreenBody",
-          "CatchRootScreenPageSpec",
-          "CatchRootScreenPageOwner",
-          "CatchRootScreenPageScrollView",
           "CatchPageBody.formStep",
           "CatchSectionList.page"
         ],
@@ -12390,117 +12382,6 @@
           "screen_body_lane"
         ],
         "members": [
-          {
-            "id": "catch.screen_body.screen_scaffold",
-            "symbol": "CatchScaffold",
-            "summary": "Sole Material Scaffold construction, with token surface, keyboard resize, physical safe-area placement and scaled preferred-size forwarding. Root and pushed-route compositions delegate here instead of constructing a second surface owner.",
-            "states": [
-              "standalone-safe-area",
-              "step-flow-safe-area",
-              "workspace-owned-insets",
-              "keyboard-resize"
-            ],
-            "file": "packages/catch_ui/lib/src/patterns/catch_scaffold.dart",
-            "governance": {
-              "conceptRole": "member",
-              "conceptId": "catch.screen_body",
-              "parentConceptId": "catch.screen_body",
-              "qualifier": "legacy",
-              "decisionRef": "pattern-family:canonical-scaffold-and-root-scroll-owners"
-            },
-            "level": "L4",
-            "roleNoun": "Scaffold",
-            "naming": {
-              "useCase": "",
-              "reason": "Absorbed by CatchScreen in P3.0: legacy screens keep calling CatchScaffold until the wave that rewrites its last caller deletes it."
-            }
-          },
-          {
-            "id": "catch.screen_body.root_screen_scaffold",
-            "symbol": "CatchRootScreenScaffold",
-            "summary": "Single root-title screen owner whose closed standard and fullBleed constructors jointly select body geometry, responsive width, and terminal shell clearance; withPrimaryRail closes the pinned peer-navigation path over typed pages. It also owns surface, safe area, refresh, and field obstruction while privately selecting a simple CustomScrollView or overlap-safe NestedScrollView.",
-            "states": [
-              "standard",
-              "full-bleed",
-              "primary-rail",
-              "paged-primary-rail",
-              "responsive-width",
-              "floating-bottom-navigation",
-              "side-navigation"
-            ],
-            "file": "packages/catch_ui/lib/src/patterns/catch_root_screen_scaffold.dart",
-            "governance": {
-              "conceptRole": "member",
-              "conceptId": "catch.screen_body",
-              "parentConceptId": "catch.screen_body",
-              "qualifier": "legacy",
-              "decisionRef": "pattern-family:canonical-scaffold-and-root-scroll-owners"
-            },
-            "level": "L4",
-            "roleNoun": "Scaffold",
-            "naming": {
-              "useCase": "RootScreen",
-              "reason": "Absorbed by CatchScreen in P3.0: legacy screens keep calling CatchRootScreenScaffold until the wave that rewrites its last caller deletes it."
-            }
-          },
-          {
-            "id": "catch.screen_body.root_screen_scroll_view",
-            "symbol": "CatchRootScreenScrollView",
-            "file": "packages/catch_ui/lib/src/patterns/catch_root_screen_scroll_view.dart",
-            "summary": "Root scroll owner for a parent-owned surface, retaining standard/full-bleed geometry, pinned primary rails, status, safe area, nested overlap and terminal clearance.",
-            "states": [
-              "standard",
-              "full-bleed",
-              "primary-rail"
-            ],
-            "governance": {
-              "conceptRole": "member",
-              "conceptId": "catch.screen_body",
-              "parentConceptId": "catch.screen_body",
-              "qualifier": "layout",
-              "decisionRef": "pattern-family:canonical-scaffold-and-root-scroll-owners"
-            },
-            "level": "L4",
-            "roleNoun": "ScrollView",
-            "naming": {
-              "useCase": "RootScreen",
-              "comparedWith": [
-                "catch.screen_body.scroll_view",
-                "catch.screen_body.root_screen_page_scroll_view"
-              ],
-              "reason": "Owns a root destination scroll-away title, pinned rail/status overlap, refresh, shell obstruction and outer safe area when the parent already owns the surface. ScrollView scrolls one box to fill a local viewport; RootScreenPageScrollView is the paired inner page that injects overlap and preserves page offsets."
-            }
-          },
-          {
-            "id": "catch.screen_body.root_screen_page_scroll_view",
-            "symbol": "CatchRootScreenPageScrollView",
-            "summary": "Inner page scroll owner. sections gives full-width row sections their content gutters and top rhythm; standard supports legacy padded content; fullBleed supports custom surfaces; embeddedViewport delegates viewport scrolling.",
-            "states": [
-              "top",
-              "scrolled",
-              "restored",
-              "terminal-clearance",
-              "readable-width"
-            ],
-            "file": "packages/catch_ui/lib/src/patterns/catch_root_screen_page_scroll_view.dart",
-            "governance": {
-              "conceptRole": "member",
-              "conceptId": "catch.screen_body",
-              "parentConceptId": "catch.screen_body",
-              "qualifier": "adapter",
-              "decisionRef": "pattern-family:canonical-scaffold-and-root-scroll-owners"
-            },
-            "level": "L4",
-            "roleNoun": "ScrollView",
-            "naming": {
-              "useCase": "RootScreenPage",
-              "comparedWith": [
-                "catch.screen_body.scroll_view",
-                "catch.screen_body.root_screen_scroll_view"
-              ],
-              "reason": "Owns one typed inner root page: overlap injection, pager focus isolation, keep-alive offset restoration, readable sliver width and terminal clearance. RootScreenScrollView owns the outer title and pinned rail; ScrollView only scrolls a local box without that shared overlap protocol."
-            }
-          },
           {
             "id": "catch.screen_body.form_review_body",
             "symbol": "CatchFormReviewPageBody",
@@ -12718,124 +12599,6 @@
             }
           },
           {
-            "id": "catch.screen_body.route_scaffold",
-            "symbol": "CatchRouteScaffold",
-            "file": "packages/catch_ui/lib/src/patterns/catch_route_scaffold.dart",
-            "summary": "Canonical pushed-route surface, status publication and scroll-under header boundary.",
-            "states": [
-              "top",
-              "scrolled",
-              "status",
-              "bottom-navigation"
-            ],
-            "governance": {
-              "conceptRole": "member",
-              "conceptId": "catch.screen_body",
-              "parentConceptId": "catch.screen_body",
-              "qualifier": "legacy",
-              "decisionRef": "pattern-family:canonical-scaffold-and-root-scroll-owners"
-            },
-            "level": "L4",
-            "roleNoun": "Scaffold",
-            "naming": {
-              "useCase": "Route",
-              "reason": "Absorbed by CatchScreen in P3.0: legacy screens keep calling CatchRouteScaffold until the wave that rewrites its last caller deletes it."
-            }
-          },
-          {
-            "id": "catch.screen_body.route_body",
-            "symbol": "CatchRouteBody",
-            "file": "packages/catch_ui/lib/src/patterns/catch_route_scaffold.dart",
-            "summary": "Closed standard, constrained, sliver, section, paged and full-bleed body descriptors; kept with the route renderer to preserve private construction.",
-            "states": [
-              "standard",
-              "viewport",
-              "constrained",
-              "slivers",
-              "sections",
-              "paged",
-              "full-bleed"
-            ],
-            "governance": {
-              "conceptRole": "member",
-              "conceptId": "catch.screen_body",
-              "parentConceptId": "catch.screen_body",
-              "qualifier": "adapter",
-              "decisionRef": "contract-family:catch.screen_body"
-            }
-          },
-          {
-            "id": "catch.screen_body.root_screen_body",
-            "symbol": "CatchRootScreenBody",
-            "file": "packages/catch_ui/lib/src/patterns/catch_root_screen_body.dart",
-            "summary": "Closed single-page or tabbed root-body protocol with caller-owned tab control.",
-            "states": [
-              "single",
-              "paged"
-            ],
-            "governance": {
-              "conceptRole": "member",
-              "conceptId": "catch.screen_body",
-              "parentConceptId": "catch.screen_body",
-              "qualifier": "adapter",
-              "decisionRef": "contract-family:catch.screen_body"
-            }
-          },
-          {
-            "id": "catch.screen_body.root_screen_page_spec",
-            "symbol": "CatchRootScreenPageSpec",
-            "file": "packages/catch_ui/lib/src/patterns/catch_root_screen_page_spec.dart",
-            "summary": "Typed scroll-page, surface or master-detail adapter around the canonical page owner.",
-            "states": [
-              "scroll",
-              "surface",
-              "master-detail"
-            ],
-            "governance": {
-              "conceptRole": "member",
-              "conceptId": "catch.screen_body",
-              "parentConceptId": "catch.screen_body",
-              "qualifier": "adapter",
-              "decisionRef": "contract-family:catch.screen_body"
-            }
-          },
-          {
-            "id": "catch.screen_body.root_screen_page_owner",
-            "symbol": "CatchRootScreenPageOwner",
-            "file": "packages/catch_ui/lib/src/patterns/catch_root_screen_page_owner.dart",
-            "summary": "Interface identifying a canonical root-page scroll owner; feature delegates remain checked by resolved source identity.",
-            "states": [
-              "canonical-owner",
-              "feature-delegate"
-            ],
-            "governance": {
-              "conceptRole": "member",
-              "conceptId": "catch.screen_body",
-              "parentConceptId": "catch.screen_body",
-              "qualifier": "adapter",
-              "decisionRef": "contract-family:catch.screen_body"
-            }
-          },
-          {
-            "id": "catch.screen_body.root_screen_page_scroll_controller",
-            "symbol": "CatchRootScreenPageScrollController",
-            "file": "packages/catch_ui/lib/src/patterns/catch_root_screen_page_scroll_view.dart",
-            "summary": "Captures and restores one mounted page offset; shares the page widget library so private attachment and lifetime remain unchanged.",
-            "states": [
-              "attached",
-              "detached",
-              "saved",
-              "restored"
-            ],
-            "governance": {
-              "conceptRole": "member",
-              "conceptId": "catch.screen_body",
-              "parentConceptId": "catch.screen_body",
-              "qualifier": "adapter",
-              "decisionRef": "contract-family:catch.screen_body"
-            }
-          },
-          {
             "id": "catch.screen_body.row",
             "symbol": "CatchRowViewport",
             "file": "packages/catch_ui/lib/src/patterns/catch_row_viewport.dart",
@@ -13018,7 +12781,7 @@
         ],
         "notes": [
           "Use for regular non-sliver route bodies before composing ad hoc page padding.",
-          "Every full-screen composition terminates in standalone, step-flow, or workspace surface ownership through CatchScaffold. Root title destinations use CatchRootScreenScaffold or CatchRootScreenScrollView and declare standard or explicitly edge-owned full-bleed body geometry. A root with primary peer navigation uses the same owner through its withPrimaryRail constructor and typed CatchRootScreenBody pages.",
+          "Every full-screen composition is one CatchScreen (CatchViewScreen when it switches views), which hosts the one Material Scaffold: keyboard resize, safe areas, the primary scroll controller and snackbars hang off it. CatchPageBody owns the body's gutters and rhythm inside that frame.",
           "Regular root bodies may not override the 16-point standard start; specialized full-bleed or intrinsic families and named semantic primitives own any alternate rhythm.",
           "Use CatchSectionList.page when a route is composed from complete sections and must share one centered or adaptive two-column layout plus shell-aware terminal behavior.",
           "Screen-body governance covers non-sliver and sliver placement members; screens should not hand-roll page gutters or form-step padding.",
@@ -21800,9 +21563,7 @@
       "aliases": [
         "ScreenFrame",
         "PageFrame",
-        "ScreenScaffold"
-      ],
-      "absorbs": [
+        "ScreenScaffold",
         "CatchScaffold",
         "CatchRootScreenScaffold",
         "CatchRouteScaffold"
@@ -21910,8 +21671,7 @@
         "dartRoles": [
           "CatchScreenScope",
           "CatchScreenScopeData",
-          "CatchShellScope",
-          "CatchScaffold.workspace"
+          "CatchShellScope"
         ],
         "goldens": [
           "app_shell_family"
@@ -21995,7 +21755,7 @@
           "catch.pane_layout"
         ],
         "notes": [
-          "Every redrawn screen is one CatchScreen: a CatchTopBar variant, a body and an optional CatchDock. Legacy screens keep CatchScaffold, CatchRouteScaffold and CatchRootScreenScaffold until their wave.",
+          "Every screen is one CatchScreen: a CatchTopBar variant, a body and an optional CatchDock. CatchScaffold, CatchRouteScaffold and CatchRootScreenScaffold are deleted; CatchScreen hosts the one Material Scaffold.",
           "Leave bodyScrolls on for a body of sections; turn it off for a pane layout, a map or a body that scrolls itself. Either way the screen hears the vertical scroll and tells the top bar.",
           "The screen hosts its frame in the canonical Material scaffold, so snackbars, keyboard insets and Material ink behave as on every screen.",
           "A root screen whose segmented switcher picks between peer views of one place is one CatchViewScreen, never a CatchScreen per view or a switcher inside each body: the views share the route, and the switch only rewrites the query that names the view."

@@ -537,9 +537,9 @@ class ProbeRoute extends StatelessWidget {
   final bool saving;
 
   @override
-  Widget build(BuildContext context) => CatchScaffold.workspace(
+  Widget build(BuildContext context) => Scaffold(
     body: const SizedBox.shrink(),
-    footer: saving
+    bottomNavigationBar: saving
         ? const SafeArea(child: SizedBox.shrink())
         : CatchDock(primary: CatchDockAction(label: 'Save', onPressed: () {})),
   );
@@ -589,9 +589,9 @@ class ProbeRoute extends StatelessWidget {
   final bool saving;
 
   @override
-  Widget build(BuildContext context) => CatchScaffold.workspace(
+  Widget build(BuildContext context) => Scaffold(
     body: const SafeArea(child: SizedBox.shrink()),
-    footer: saving ? null : const ProbeSignInCtaBar(),
+    bottomNavigationBar: saving ? null : const ProbeSignInCtaBar(),
   );
 }
 DART
@@ -970,22 +970,17 @@ final foreground = FirebaseMessaging.onMessage;
 DART
 expect_probe exact catch_notification_delivery_is_service_owned 0
 
-for status_owner in \
-  "packages/catch_ui/lib/src/patterns/catch_root_screen_scroll_view.dart" \
-  "packages/catch_ui/lib/src/patterns/catch_route_scaffold.dart" \
-  "packages/catch_ui/lib/src/patterns/catch_scaffold.dart"; do
-  probe_path="$probe_root/$status_owner"
-  stage_probe "status owner $status_owner" <<'DART'
+probe_path="$probe_root/packages/catch_ui/lib/src/patterns/catch_screen.dart"
+stage_probe "status owner CatchScreen" <<'DART'
 import 'package:catch_ui/catch_ui.dart';
 final status = CatchBanner.statuses(statuses: const []);
 DART
-  expect_probe exact catch_status_strip_is_layout_owned 0
-done
+expect_probe exact catch_status_strip_is_layout_owned 0
 
 for non_status_owner in \
   "lib/contexts/events/parts/catch_route_scaffold.dart" \
   "lib/contexts/events/parts/catch_scaffold.dart" \
-  "packages/catch_ui/lib/src/patterns/catch_root_screen_scaffold.dart"; do
+  "packages/catch_ui/lib/src/patterns/catch_view_screen.dart"; do
   probe_path="$probe_root/$non_status_owner"
   stage_probe "retired or delegating status non-owner $non_status_owner" <<'DART'
 import 'package:catch_ui/catch_ui.dart';
@@ -1591,7 +1586,7 @@ probe_path="$probe_root/arch/apps/host/lib/carried/legacy_member_screen.dart"
 stage_probe "a carried file that uses a legacy catch_ui member stays carried for the shims gate" <<'DART'
 import 'package:catch_ui/catch_ui.dart';
 
-const Type scaffold = CatchRouteScaffold;
+const Type text = CatchCountText;
 DART
 expect_probe exact catch_arch_stale_carry 0
 

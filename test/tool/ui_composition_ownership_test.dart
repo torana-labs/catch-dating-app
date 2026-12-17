@@ -86,7 +86,7 @@ class ExampleScreen {
         'lib/pages/frame/app.dart',
         'apps/consumer/lib/consumer_platform_app.dart',
         'apps/host/lib/host_platform_app.dart',
-        'packages/catch_ui/lib/src/patterns/catch_scaffold.dart',
+        'packages/catch_ui/lib/src/patterns/catch_screen.dart',
       ],
     );
 
@@ -94,9 +94,9 @@ class ExampleScreen {
   });
 
   test(
-    'only the exact package scaffold owns the Material construction',
+    'only the exact package screen frame owns the Material construction',
     () async {
-      const source = 'packages/catch_ui/lib/src/patterns/catch_scaffold.dart';
+      const source = 'packages/catch_ui/lib/src/patterns/catch_screen.dart';
       final root = Directory.current.absolute.path;
       expect(
         await resolveScaffoldOwnershipFailuresForFile(
@@ -109,12 +109,121 @@ class ExampleScreen {
         await resolveScaffoldOwnershipFailuresForFile(
           root: root,
           relativePath: source,
-          canonicalScaffoldPath: 'lib/core/widgets/catch_scaffold.dart',
+          canonicalScaffoldPath: 'lib/core/widgets/catch_screen.dart',
         ),
         contains(contains(screenScaffoldOwnershipCode)),
       );
     },
   );
+
+  group('canonical CatchScreen scaffold owner', () {
+    late Directory fixtureDirectory;
+    final root = Directory.current.absolute.path;
+
+    setUpAll(() {
+      fixtureDirectory = Directory(
+        'test/tool/fixtures',
+      ).createTempSync('scaffold_owner_');
+    });
+
+    tearDownAll(() {
+      fixtureDirectory.deleteSync(recursive: true);
+    });
+
+    Future<List<String>> failuresFor(String name, String source) {
+      final file = File('${fixtureDirectory.path}/$name.dart')
+        ..writeAsStringSync(source);
+      final relativePath = file.path;
+      return resolveScaffoldOwnershipFailuresForFile(
+        root: root,
+        relativePath: relativePath,
+        canonicalScaffoldPath: relativePath,
+      );
+    }
+
+    test('accepts one Scaffold built by the State<CatchScreen>', () async {
+      expect(
+        await failuresFor('valid', '''
+$_catchScreenFixtureWidget
+
+class _CatchScreenState extends State<CatchScreen> {
+  @override
+  Widget build(BuildContext context) => const Scaffold(body: SizedBox());
+}
+'''),
+        isEmpty,
+      );
+    });
+
+    test('rejects a second Scaffold inside the canonical owner', () async {
+      expect(
+        await failuresFor('twice', '''
+$_catchScreenFixtureWidget
+
+class _CatchScreenState extends State<CatchScreen> {
+  bool wide = false;
+
+  @override
+  Widget build(BuildContext context) => wide
+      ? const Scaffold(body: SizedBox())
+      : const Scaffold(body: SizedBox());
+}
+'''),
+        contains(contains('exactly one analyzer-resolved Flutter Scaffold')),
+      );
+    });
+
+    test('rejects a Scaffold outside CatchScreen and its State', () async {
+      final failures = await failuresFor('outside', '''
+$_catchScreenFixtureWidget
+
+class _CatchScreenState extends State<CatchScreen> {
+  @override
+  Widget build(BuildContext context) => const SizedBox();
+}
+
+class OtherScreen extends StatefulWidget {
+  const OtherScreen({super.key});
+
+  @override
+  State<OtherScreen> createState() => _OtherScreenState();
+}
+
+class _OtherScreenState extends State<OtherScreen> {
+  @override
+  Widget build(BuildContext context) => const Scaffold(body: SizedBox());
+}
+''');
+
+      expect(
+        failures,
+        contains(contains('exactly one analyzer-resolved Flutter Scaffold')),
+      );
+      expect(
+        failures,
+        contains(contains('is outside the canonical CatchScreen owner')),
+      );
+    });
+
+    test('rejects a canonical file without the CatchScreen widget', () async {
+      expect(
+        await failuresFor('missing', '''
+import 'package:flutter/material.dart';
+
+class OtherScreen extends StatelessWidget {
+  const OtherScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) => const Scaffold(body: SizedBox());
+}
+'''),
+        allOf(
+          contains(contains('must be owned by CatchScreen')),
+          contains(contains('is outside the canonical CatchScreen owner')),
+        ),
+      );
+    });
+  });
 
   group('resolved layout terminal traversal', () {
     late Directory fixtureRoot;
@@ -139,7 +248,7 @@ class ExampleScreen {
           root: fixtureRoot.path,
           relativePath: 'lib/fixture.dart',
           symbol: 'ResolvedRootScreen',
-          acceptedSignatures: const <String>{'CatchRootScreenScaffold'},
+          acceptedSignatures: const <String>{'CatchScreen'},
         );
 
         expect(valid, isTrue);
@@ -151,7 +260,7 @@ class ExampleScreen {
         root: fixtureRoot.path,
         relativePath: 'lib/fixture.dart',
         symbol: 'RegisteredDelegateScreen',
-        acceptedSignatures: const <String>{'CatchRootScreenScaffold'},
+        acceptedSignatures: const <String>{'CatchScreen'},
         acceptedOwnerBindings: <DeclarationBinding>{
           const DeclarationBinding(
             file: 'lib/fixture.dart',
@@ -168,7 +277,7 @@ class ExampleScreen {
         root: fixtureRoot.path,
         relativePath: 'lib/fixture.dart',
         symbol: 'GenericBuilderWrapperScreen',
-        acceptedSignatures: const <String>{'CatchRootScreenScaffold'},
+        acceptedSignatures: const <String>{'CatchScreen'},
       );
 
       expect(valid, isTrue);
@@ -179,7 +288,7 @@ class ExampleScreen {
         root: fixtureRoot.path,
         relativePath: 'lib/fixture.dart',
         symbol: 'RogueAdapterScreen',
-        acceptedSignatures: const <String>{'CatchRootScreenScaffold'},
+        acceptedSignatures: const <String>{'CatchScreen'},
       );
 
       expect(valid, isFalse);
@@ -190,13 +299,13 @@ class ExampleScreen {
         root: fixtureRoot.path,
         relativePath: 'lib/fixture.dart',
         symbol: 'UnresolvedAdapterScreen',
-        acceptedSignatures: const <String>{'CatchRootScreenScaffold'},
+        acceptedSignatures: const <String>{'CatchScreen'},
       );
       final external = await resolvedLayoutOwnerOnEveryBranch(
         root: fixtureRoot.path,
         relativePath: 'lib/fixture.dart',
         symbol: 'ExternalAdapterScreen',
-        acceptedSignatures: const <String>{'CatchRootScreenScaffold'},
+        acceptedSignatures: const <String>{'CatchScreen'},
       );
 
       expect(unresolved, isFalse);
@@ -208,7 +317,7 @@ class ExampleScreen {
         root: fixtureRoot.path,
         relativePath: 'lib/fixture.dart',
         symbol: 'MixedFamilyScreen',
-        acceptedSignatures: const <String>{'CatchRootScreenScaffold'},
+        acceptedSignatures: const <String>{'CatchScreen'},
       );
 
       expect(valid, isFalse);
@@ -219,7 +328,7 @@ class ExampleScreen {
         root: fixtureRoot.path,
         relativePath: 'lib/fixture.dart',
         symbol: 'CyclicAdapterScreen',
-        acceptedSignatures: const <String>{'CatchRootScreenScaffold'},
+        acceptedSignatures: const <String>{'CatchScreen'},
       );
 
       expect(valid, isFalse);
@@ -246,40 +355,28 @@ class ExampleScreen {
       owner: <String, Object?>{
         'symbol': 'ExampleScreen',
         'family': 'root',
-        'expression': 'CatchRouteScaffold',
-        'bodyGeometry': 'standard',
-        'topEdge': 'safe-area',
+        'expression': 'CatchScreen.fullBleed',
+        'bodyGeometry': 'full-bleed',
+        'topEdge': 'body-owned',
       },
       declarationSource:
-          'class ExampleScreen { CatchRouteScaffold build() => const CatchRouteScaffold(body: SizedBox()); }',
+          'class ExampleScreen { CatchScreen build() => const CatchScreen.fullBleed(body: SizedBox()); }',
     );
 
     expect(failures, contains(contains(screenLayoutFamilyCode)));
   });
-
-  test('requires header-owned roots to declare their top edge', () {
-    final failures = evaluateLayoutOwnerContract(
-      screenId: 'screen.fixture',
-      owner: <String, Object?>{
-        'symbol': 'ExampleScreen',
-        'family': 'root',
-        'expression': 'CatchRootScreenScaffold.fullBleed',
-        'bodyGeometry': 'full-bleed',
-        'topEdge': 'header-owned',
-      },
-      declarationSource: '''
-class ExampleScreen {
-  Object build() => CatchRootScreenScaffold.fullBleed();
 }
-''',
-    );
 
-    expect(
-      failures,
-      contains(contains('CatchRootScreenScrollViewPlacement.headerOwned')),
-    );
-  });
+const _catchScreenFixtureWidget = '''
+import 'package:flutter/material.dart';
+
+class CatchScreen extends StatefulWidget {
+  const CatchScreen({super.key});
+
+  @override
+  State<CatchScreen> createState() => _CatchScreenState();
 }
+''';
 
 const _resolvedLayoutTerminalFixture = r'''
 abstract class Widget {}
@@ -296,8 +393,8 @@ abstract class State extends Widget {
   Widget build();
 }
 
-class CatchRootScreenScaffold extends Widget {}
-class CatchRouteScaffold extends Widget {}
+class CatchScreen extends Widget {}
+class CatchViewScreen extends Widget {}
 class SizedBox extends Widget {}
 
 class ResolvedRootScreen extends StatelessWidget {
@@ -310,7 +407,7 @@ class ResolvedStatefulAdapter extends StatefulWidget {
 
 class ResolvedStatefulAdapterState extends State {
   Widget build() => _buildRoot();
-  Widget _buildRoot() => CatchRootScreenScaffold();
+  Widget _buildRoot() => CatchScreen();
 }
 
 class RegisteredDelegateScreen extends StatelessWidget {
@@ -328,8 +425,8 @@ class CatchAsyncBoundary<T> extends Widget {
 
 class GenericBuilderWrapperScreen extends StatelessWidget {
   Widget build() => CatchAsyncBoundary<int>(
-    loadingBuilder: () => CatchRootScreenScaffold(),
-    builder: (_) => CatchRootScreenScaffold(),
+    loadingBuilder: () => CatchScreen(),
+    builder: (_) => CatchScreen(),
   );
 }
 
@@ -341,7 +438,7 @@ class RogueAdapter extends StatelessWidget {
   bool rogue = false;
 
   Widget build() => rogue
-      ? CatchRootScreenScaffold()
+      ? CatchScreen()
       : SizedBox();
 }
 
@@ -358,7 +455,7 @@ class MixedFamilyScreen extends StatelessWidget {
 }
 
 class MixedFamilyAdapter extends StatelessWidget {
-  Widget build() => CatchRouteScaffold();
+  Widget build() => CatchViewScreen();
 }
 
 class CyclicAdapterScreen extends StatelessWidget {

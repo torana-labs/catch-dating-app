@@ -61,7 +61,7 @@ symbol outside `catch_ui`.
 | Dock | `catch.bottom_action` | T2 | `CatchDock` | `CatchDock` | align |
 | AppShell | `catch.viewport` | T2 | `CatchViewport` | `CatchViewport` | align; absorbs: `CatchNavigationViewport` |
 | AppShell | `catch.app_shell` | T2 | `CatchAppShell` | — | port react |
-| AppShell | `catch.screen` | T2 | `CatchScreen` | — | port react; absorbs: `CatchScaffold`, `CatchRootScreenScaffold`, `CatchRouteScaffold` |
+| AppShell | `catch.screen` | T2 | `CatchScreen` | — | port react |
 | ScreenBody | `catch.screen_body` | T1 | `CatchPageBody` | `CatchPageBody` | align |
 | PaneLayout | `catch.pane_layout` | T2 | `CatchPaneLayout` | `CatchPaneLayout` | align; absorbs: `CatchWorkspacePaneScaffold` |
 | EventCard | `catch.event_card` | T2 | `CatchEventCard` | `CatchEventCard` | align; absorbs: `CatchEventPoster`, `CatchPreviewCard`, `CatchLinkTile`, `CatchPlanCard` |

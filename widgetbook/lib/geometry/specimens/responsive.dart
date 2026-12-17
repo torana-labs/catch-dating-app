@@ -471,35 +471,23 @@ Widget _responsiveGeometryShell(
         CatchWindowSize.expanded => CatchTabBarPlacement.sidebar,
       },
     ),
-    child: CatchRouteScaffold(
-      topBarBuilder: (context, scrolledUnder) => PreferredSize(
-        // The bar grows with the text scale; the slot grows with it.
-        preferredSize: Size.fromHeight(
-          MediaQuery.textScalerOf(context).scale(CatchLayout.topBarHeight),
-        ),
-        child: CatchScreenScope(
-          data: CatchScreenScopeData(scrolled: scrolledUnder),
-          child: const CatchTopBar(
-            variant: CatchTopBarVariant.tool,
-            title: 'Event settings',
-          ),
-        ),
+    child: CatchScreen(
+      topBar: const CatchTopBar(
+        variant: CatchTopBarVariant.tool,
+        title: 'Event settings',
       ),
-      body: CatchRouteBody.fullBleed(
-        child: CatchSectionList.page(
-          emptyStateOmitted: true,
-          mode: composition,
-          items: [
-            CatchSectionListItem(
-              child: _responsiveEventSettingsSection(context),
-            ),
-            CatchSectionListItem(
-              lane: CatchSectionListPlacement.secondary,
-              child: _responsiveNotificationSection(context),
-            ),
-            CatchSectionListItem(child: _responsivePrivacySection(context)),
-          ],
-        ),
+      bodyScrolls: false,
+      body: CatchSectionList.page(
+        emptyStateOmitted: true,
+        mode: composition,
+        items: [
+          CatchSectionListItem(child: _responsiveEventSettingsSection(context)),
+          CatchSectionListItem(
+            lane: CatchSectionListPlacement.secondary,
+            child: _responsiveNotificationSection(context),
+          ),
+          CatchSectionListItem(child: _responsivePrivacySection(context)),
+        ],
       ),
     ),
   );

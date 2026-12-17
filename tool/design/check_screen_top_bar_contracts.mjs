@@ -10,14 +10,6 @@ import {topBarRegistrySpec} from "./lib/screen_registries.mjs";
 
 const defaultManifestPath = "tool/design/screen_top_bar_contracts.json";
 const appBarPattern = /\bappBar\s*:\s*([A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)?)/gu;
-// A CatchRouteScaffold top bar is a handwritten app bar like Scaffold.appBar.
-const routeTopBarBuilderPattern =
-  /\btopBarBuilder\s*:\s*\([^)]*\)\s*=>\s*([A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)?)/gu;
-const canonicalRouteScaffoldPath =
-  "packages/catch_ui/lib/src/patterns/catch_route_scaffold.dart";
-const canonicalScreenScaffoldPath =
-  "packages/catch_ui/lib/src/patterns/catch_scaffold.dart";
-const canonicalScreenScaffoldSymbol = "CatchScaffold";
 const rawChromePattern =
   /\b(AppBar|SliverAppBar|CupertinoNavigationBar|CupertinoSliverNavigationBar)\s*\(/gu;
 const manualHeaderClassPattern =
@@ -25,14 +17,9 @@ const manualHeaderClassPattern =
 const screenChromeClassPattern =
   /\bclass\s+([_$A-Za-z][\w$]*(?:Screen|Scaffold|Header|TopBar|HeaderContent))\b/gu;
 const manualHeaderOwnerPattern =
-  /\b(CatchRootScreenHeader\.title|CatchTopBar|CatchStepHeader|CatchTextStyles\.(?:headline[A-Za-z]*|titleL))\s*\(/gu;
+  /\b(CatchTopBar|CatchStepHeader|CatchTextStyles\.(?:headline[A-Za-z]*|titleL))\s*\(/gu;
 // `CatchTopBar` is the design system's top bar, which CatchScreen roots take.
-const canonicalRootOwners = new Set([
-  "CatchRootScreenHeader.title",
-  "CatchTopBar",
-]);
-const topBarActionOwnerPattern = /\b(CatchRootScreenHeader\.title)\s*\(/gu;
-const directPillActionPattern = /\bCatchButton(?:\.(?!text\b)[A-Za-z_$][\w$]*)?\s*\(/u;
+const canonicalRootOwners = new Set(["CatchTopBar"]);
 const rootTextScaleOverridePattern =
   /\b(?:TextScaler\.|textScaler\s*:)/gu;
 // CatchTopBar is not a PreferredSizeWidget, so a handwritten app bar wraps it:
@@ -49,7 +36,6 @@ const validLeadingPolicies = new Set([
   "backUnlessEmbedded",
   "none",
 ]);
-const validSurfacePolicies = new Set(["CatchRouteScaffold"]);
 const validTitlePolicies = new Set(["sharedRoute"]);
 const canonicalWorkspaceOwners = new Set(["CatchTopBar"]);
 const rawHeroExpressions = new Set([
@@ -66,10 +52,7 @@ const validManualHeaderRoles = new Set([
 const manualHeaderRoleOwners = new Map([
   [
     "screen",
-    new Set([
-      "CatchRootScreenHeader.title",
-      "CatchTopBar",
-    ]),
+    new Set(["CatchTopBar"]),
   ],
   ["step-flow", new Set(["CatchStepHeader"])],
   ["workspace", new Set(["CatchTopBar"])],
@@ -122,11 +105,7 @@ export function checkScreenTopBarContracts({
   const manualHeaders = manifest.manualHeaders ?? [];
   validateManifest(manifest, findings, manifestPath);
 
-  const canonicalScreenScaffoldAppBarIndex =
-    checkCanonicalScreenScaffoldAppBar({root, findings});
-  const appBarsByPath = collectAppBars(root, {
-    canonicalScreenScaffoldAppBarIndex,
-  });
+  const appBarsByPath = collectAppBars(root);
   const rawChromeByPath = collectRawChrome(root);
   const manualHeadersByPath = collectManualHeaders(root);
   const trackedRootHeaderPaths =
@@ -184,7 +163,6 @@ export function checkScreenTopBarContracts({
     checkCanonicalScreenGeometry({root, manifest, findings});
   }
   checkRoutePresentations({root, routePresentations, findings});
-  checkTopBarActionFamilies({root, findings});
 
   return summarize(
     contracts,
@@ -198,41 +176,6 @@ export function checkScreenTopBarContracts({
   );
 }
 
-function checkTopBarActionFamilies({root, findings}) {
-  for (const absolutePath of screenDartFiles(root)) {
-    const relativePath = path.relative(root, absolutePath).split(path.sep).join("/");
-    const source = maskDartCommentsAndStrings(
-      fs.readFileSync(absolutePath, "utf8"),
-    );
-    for (const match of source.matchAll(topBarActionOwnerPattern)) {
-      const callStart = match.index ?? 0;
-      const openParen = callStart + match[0].lastIndexOf("(");
-      const call = readBalanced(source, openParen, "(", ")");
-      const actions = readNamedArgument(call, "actions");
-      if (actions == null) continue;
-
-      const inspectedActions = resolveActionExpression({
-        source,
-        expression: actions,
-        beforeIndex: callStart,
-      });
-      if (!directPillActionPattern.test(inspectedActions)) continue;
-
-      findings.push({
-        code: "top-bar-direct-pill-action",
-        path: relativePath,
-        line: lineNumberAt(source, callStart),
-        message:
-          `${match[1]} receives CatchButton as a direct top-bar action. ` +
-          "Use CatchTopBarPrimaryButton, CatchIconAction, " +
-          "CatchButton.text, or CatchActionMenu so top-bar " +
-          "geometry and compact behavior stay canonical.",
-      });
-    }
-    topBarActionOwnerPattern.lastIndex = 0;
-  }
-}
-
 function readNamedArgument(call, name) {
   const argumentsSource = call.slice(1, -1);
   for (const argument of splitTopLevelArguments(argumentsSource)) {
@@ -242,25 +185,6 @@ function readNamedArgument(call, name) {
     if (match != null) return argument.slice(match[0].length).trim();
   }
   return null;
-}
-
-function resolveActionExpression({source, expression, beforeIndex}) {
-  const identifier = /^([_$A-Za-z][\w$]*)$/u.exec(expression)?.[1];
-  if (identifier == null) return expression;
-
-  const declarationPattern = new RegExp(
-    `\\b(?:final|const|var)(?:\\s+List\\s*<[^;=]+>)?\\s+` +
-      `${escapeRegExp(identifier)}\\s*=`,
-    "gu",
-  );
-  let nearest = null;
-  for (const match of source.slice(0, beforeIndex).matchAll(declarationPattern)) {
-    nearest = match;
-  }
-  if (nearest == null) return expression;
-
-  const valueStart = (nearest.index ?? 0) + nearest[0].length;
-  return readUntilTopLevelSemicolon(source, valueStart);
 }
 
 function readUntilTopLevelSemicolon(source, start) {
@@ -285,92 +209,7 @@ function readUntilTopLevelSemicolon(source, start) {
   return source.slice(start);
 }
 
-function checkCanonicalScreenScaffoldAppBar({root, findings}) {
-  const absolutePath = path.join(root, canonicalScreenScaffoldPath);
-  if (!fs.existsSync(absolutePath)) return null;
-
-  const source = maskDartCommentsAndStrings(
-    fs.readFileSync(absolutePath, "utf8"),
-  );
-  const appBarIndex = findCanonicalScreenScaffoldAppBarIndex(source);
-  if (appBarIndex == null) {
-    findings.push({
-      code: "canonical-screen-scaffold-app-bar-drift",
-      path: canonicalScreenScaffoldPath,
-      message:
-        `${canonicalScreenScaffoldSymbol}.build must contain exactly one ` +
-        "direct or constraint-measured Scaffold whose top-level appBar argument forwards the " +
-        "class title field directly or through its canonical scaled-size adapter. " +
-        "Only that exact infrastructure " +
-        "declaration is exempt from per-screen chrome registration.",
-    });
-  }
-  return appBarIndex;
-}
-
-function findCanonicalScreenScaffoldAppBarIndex(source) {
-  const classPattern = new RegExp(
-    `\\bclass\\s+${canonicalScreenScaffoldSymbol}\\s+extends\\s+StatelessWidget\\b`,
-    "u",
-  );
-  const classMatch = classPattern.exec(source);
-  if (classMatch == null) return null;
-  const classOpenBrace = source.indexOf(
-    "{",
-    classMatch.index + classMatch[0].length,
-  );
-  if (classOpenBrace < 0) return null;
-  const classBody = readBalanced(source, classOpenBrace, "{", "}");
-  if (!/\bfinal\s+PreferredSizeWidget\?\s+title\s*;/u.test(classBody)) {
-    return null;
-  }
-
-  const buildMatches = [
-    ...classBody.matchAll(
-      /\bWidget\s+build\s*\(\s*BuildContext\s+context\s*\)\s*\{/gu,
-    ),
-  ];
-  if (buildMatches.length !== 1) return null;
-  const buildMatch = buildMatches[0];
-  const buildOpenBrace =
-    classOpenBrace + (buildMatch.index ?? 0) + buildMatch[0].lastIndexOf("{");
-  const buildBody = readBalanced(source, buildOpenBrace, "{", "}");
-  const directScaffolds = [...buildBody.matchAll(/\breturn\s+Scaffold\s*\(/gu)];
-  const constrainedScaffolds = [...buildBody.matchAll(
-    /\breturn\s+LayoutBuilder\s*\(\s*builder\s*:\s*\(\s*context\s*,\s*constraints\s*\)\s*=>\s*Scaffold\s*\(/gu,
-  )];
-  const scaffoldMatches = [...directScaffolds, ...constrainedScaffolds];
-  if (scaffoldMatches.length !== 1) return null;
-
-  const scaffoldMatch = scaffoldMatches[0];
-  const scaffoldOpenParen =
-    buildOpenBrace +
-    (scaffoldMatch.index ?? 0) +
-    scaffoldMatch[0].lastIndexOf("(");
-  const scaffoldCall = readBalanced(source, scaffoldOpenParen, "(", ")");
-  const argument = readNamedArgument(scaffoldCall, "appBar");
-  const compactArgument = argument?.replace(/\s+/gu, "");
-  const scaledForwarder =
-    "switch(title){finalCatchScaledPreferredSizescaled=>PreferredSize(" +
-    "preferredSize:scaled.preferredSizeFor(context),child:scaled,)," +
-    "finalbar=>bar,}";
-  const constrainedForwarder =
-    "switch(title){finalCatchScaledPreferredSizescaled=>PreferredSize(" +
-    "preferredSize:scaled.preferredSizeFor(context," +
-    "width:constraints.hasBoundedWidth?constraints.maxWidth:null,),child:scaled,)," +
-    "finalbar=>bar,}";
-  if (constrainedScaffolds.length === 1) {
-    if (compactArgument !== constrainedForwarder) return null;
-  } else if (argument !== "title" && compactArgument !== scaledForwarder) {
-    return null;
-  }
-
-  const appBarMatches = [...scaffoldCall.matchAll(appBarPattern)];
-  if (appBarMatches.length !== 1) return null;
-  return scaffoldOpenParen + (appBarMatches[0].index ?? 0);
-}
-
-function collectAppBars(root, {canonicalScreenScaffoldAppBarIndex = null} = {}) {
+function collectAppBars(root) {
   const result = new Map();
   const roots = [...screenSourceRoots(root), "packages/catch_ui/lib"]
     .map((relativePath) => path.join(root, relativePath))
@@ -378,16 +217,10 @@ function collectAppBars(root, {canonicalScreenScaffoldAppBarIndex = null} = {}) 
 
   for (const absolutePath of roots.flatMap((sourceRoot) => [...walkDartFiles(sourceRoot)])) {
     const relativePath = path.relative(root, absolutePath).split(path.sep).join("/");
-    if (relativePath === canonicalRouteScaffoldPath) continue;
     const source = maskDartCommentsAndStrings(
       fs.readFileSync(absolutePath, "utf8"),
     );
-    const directMatches = [...source.matchAll(appBarPattern)]
-      .filter(
-        (match) =>
-          relativePath !== canonicalScreenScaffoldPath ||
-          (match.index ?? 0) !== canonicalScreenScaffoldAppBarIndex,
-      )
+    const matches = [...source.matchAll(appBarPattern)]
       .map((match) => {
         const matchIndex = match.index ?? 0;
         const expressionOffset = match[0].lastIndexOf(match[1]);
@@ -398,34 +231,6 @@ function collectAppBars(root, {canonicalScreenScaffoldAppBarIndex = null} = {}) 
           value: readAppBarValue(source, valueStart),
         };
       });
-    const builderMatches = [...source.matchAll(routeTopBarBuilderPattern)].map(
-      (match) => {
-        const matchIndex = match.index ?? 0;
-        const expressionOffset = match[0].lastIndexOf(match[1]);
-        const valueStart = matchIndex + expressionOffset;
-        return {
-          expression: match[1],
-          line: lineNumberAt(source, matchIndex),
-          value: readAppBarValue(source, valueStart),
-        };
-      },
-    );
-    const scaffoldTitles = [...source.matchAll(/\bCatchScaffold\.workspace\s*\(/gu)]
-      .flatMap((match) => {
-        const start = match.index ?? 0;
-        const openParen = start + match[0].lastIndexOf("(");
-        const call = readBalanced(source, openParen, "(", ")");
-        // Only this canonical preferred-size slot is screen chrome. A title
-        // nested in its body or in another component is not an app bar.
-        const value = readNamedArgument(call, "title");
-        const expression = value?.match(/^([A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)?)/u)?.[1];
-        return expression == null ? [] : [{
-          expression,
-          line: lineNumberAt(source, start),
-          value,
-        }];
-      });
-    const matches = [...directMatches, ...builderMatches, ...scaffoldTitles];
     if (matches.length > 0) result.set(relativePath, matches);
   }
   return result;
@@ -651,21 +456,6 @@ function checkContract({root, contract, appBars, findings}) {
     });
   }
 
-  if (contract.surface === "CatchRouteScaffold") {
-    const source = maskDartCommentsAndStrings(
-      fs.readFileSync(absolutePath, "utf8"),
-    );
-    if (!/\bCatchRouteScaffold\s*\(/u.test(source)) {
-      findings.push({
-        code: "missing-route-scaffold-surface",
-        path: contract.path,
-        message:
-          "This pushed route must use CatchRouteScaffold so surface color and " +
-          "the scroll-under divider cannot drift by caller.",
-      });
-    }
-  }
-
   const policy = rolePolicies.get(contract.role);
   if (policy != null && contract.owner !== policy.owner) {
     findings.push({
@@ -772,14 +562,13 @@ function validateManifest(manifest, findings, manifestPath) {
         message: `Unknown screen-chrome leading policy ${contract.leading}.`,
       });
     }
-    if (
-      contract.surface != null &&
-      !validSurfacePolicies.has(contract.surface)
-    ) {
+    if (contract.surface != null) {
       findings.push({
         code: "invalid-surface-policy",
         path: contract.path ?? manifestPath,
-        message: `Unknown screen surface policy ${contract.surface}.`,
+        message:
+          `Unknown screen surface policy ${contract.surface}: CatchScreen ` +
+          "owns every screen's surface, so a contract declares none.",
       });
     }
     if (

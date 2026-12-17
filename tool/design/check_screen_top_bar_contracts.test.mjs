@@ -22,55 +22,10 @@ test("accepts registered app-bar, root-screen, geometry, and hero contracts", ()
   assert.equal(result.rawChromeCount, 1);
 });
 
-test("accepts canonical route-scaffold top-bar builders", () => {
-  const root = fixtureRoot({
-    source: `
-      CatchRouteScaffold(
-        topBarBuilder: (context, scrolledUnder) => PreferredSize(
-          preferredSize: barSize,
-          child: CatchTopBar(
-            variant: CatchTopBarVariant.tool,
-            title: 'Review history',
-            back: const CatchTopBarBack(),
-          ),
-        ),
-        body: ListView(),
-      );
-    `,
-    contract: compactContract({
-      leading: "back",
-      surface: "CatchRouteScaffold",
-    }),
-  });
-
-  const result = checkScreenTopBarContracts({root});
-
-  assert.deepEqual(result.findings, []);
-});
-
-test("flags a route contract that drops its canonical surface", () => {
-  const root = fixtureRoot({
-    source: `
-      Scaffold(
-        appBar: ${bar("variant: CatchTopBarVariant.tool, title: 'Review history', back: const CatchTopBarBack()")},
-        body: ListView(),
-      );
-    `,
-    contract: compactContract({
-      leading: "back",
-      surface: "CatchRouteScaffold",
-    }),
-  });
-
-  const result = checkScreenTopBarContracts({root});
-
-  assert.ok(hasFinding(result, "missing-route-scaffold-surface"));
-});
-
 test("accepts a workspace route bar owned by CatchTopBar", () => {
   const root = fixtureRoot({
-    source: `CatchRouteScaffold(
-      topBarBuilder: (context, scrolledUnder) => ${bar("variant: CatchTopBarVariant.tool, title: 'Rota'")},
+    source: `Scaffold(
+      appBar: ${bar("variant: CatchTopBarVariant.tool, title: 'Rota'")},
       body: ListView(),
     );`,
     contract: workspaceContract(),
@@ -105,105 +60,6 @@ test("resolves canonical root chrome owned by a StatefulWidget state", () => {
           CatchTopBar(variant: CatchTopBarVariant.tabHome, title: 'Chats');
       }
     `,
-  });
-
-  const result = checkScreenTopBarContracts({root});
-
-  assert.deepEqual(result.findings, []);
-});
-
-test("accepts the typed root header as the canonical title owner", () => {
-  const root = fixtureRoot({
-    source: screenBar("Fallback"),
-    contract: screenContract(),
-    rootSurface: rootSurface({owner: "CatchRootScreenHeader.title"}),
-    rootSource: `
-      class RootHeader {
-        Widget build() => CatchRootScreenScaffold.withPrimaryRail(
-          header: const CatchRootScreenHeader.title(title: 'Profile'),
-          actions: rail,
-          body: body,
-        );
-      }
-    `,
-  });
-
-  const result = checkScreenTopBarContracts({root});
-
-  assert.deepEqual(result.findings, []);
-});
-
-test("flags a direct pill action in canonical top-bar actions", () => {
-  const root = fixtureRoot({
-    source: rootHeaderScreen(`CatchRootScreenHeader.title(
-      title: 'Calendar',
-      actions: [CatchButton(label: 'Today', onPressed: selectToday)],
-    )`),
-    contract: null,
-  });
-
-  const result = checkScreenTopBarContracts({root});
-
-  assert.ok(hasFinding(result, "top-bar-direct-pill-action"));
-});
-
-test("flags a direct pill hidden behind a local top-bar action list", () => {
-  const root = fixtureRoot({
-    source: `Widget build() {
-      final headerActions = [
-        CatchButton(label: 'Add customer', onPressed: addCustomer),
-      ];
-      return CatchRootScreenScaffold.withPrimaryRail(
-        header: CatchRootScreenHeader.title(
-          title: 'Customers',
-          actions: headerActions,
-        ),
-        body: body,
-      );
-    }`,
-    contract: null,
-  });
-
-  const result = checkScreenTopBarContracts({root});
-
-  assert.ok(hasFinding(result, "top-bar-direct-pill-action"));
-});
-
-test("accepts the canonical text recipe in top-bar actions", () => {
-  const root = fixtureRoot({
-    source: rootHeaderScreen(`CatchRootScreenHeader.title(
-      title: 'Events',
-      actions: [CatchButton.text(label: 'Done', onPressed: save)],
-    )`),
-    contract: null,
-  });
-  assert.deepEqual(checkScreenTopBarContracts({root}).findings, []);
-});
-
-test("flags named pill recipes in top-bar actions", () => {
-  const root = fixtureRoot({
-    source: rootHeaderScreen(`CatchRootScreenHeader.title(
-      title: 'Events',
-      actions: [CatchButton.floating(label: 'Map', onPressed: showMap)],
-    )`),
-    contract: null,
-  });
-  assert.ok(hasFinding(checkScreenTopBarContracts({root}), "top-bar-direct-pill-action"));
-});
-
-test("accepts the canonical adaptive primary top-bar action", () => {
-  const root = fixtureRoot({
-    source: rootHeaderScreen(`CatchRootScreenHeader.title(
-      title: 'Events',
-      actions: [
-        CatchTopBarPrimaryButton(
-          label: 'Create event',
-          icon: CatchIcons.addRounded,
-          onPressed: createEvent,
-        ),
-      ],
-    )`),
-    contract: null,
   });
 
   const result = checkScreenTopBarContracts({root});
@@ -480,8 +336,8 @@ test("accepts an explicit back action on a pushed compact route", () => {
 
 test("accepts back navigation that is suppressed only when embedded", () => {
   const root = fixtureRoot({
-    source: `CatchRouteScaffold(
-      topBarBuilder: (context, scrolledUnder) => ${bar(`
+    source: `Scaffold(
+      appBar: ${bar(`
         variant: CatchTopBarVariant.tool,
         title: 'Customer',
         back: widget.embedded
@@ -490,10 +346,7 @@ test("accepts back navigation that is suppressed only when embedded", () => {
       `)},
       body: ListView(),
     );`,
-    contract: compactContract({
-      leading: "backUnlessEmbedded",
-      surface: "CatchRouteScaffold",
-    }),
+    contract: compactContract({leading: "backUnlessEmbedded"}),
     includeRootContracts: false,
   });
 
@@ -818,169 +671,13 @@ test("flags a tracked root Screen that drops its canonical owner", () => {
   assert.ok(hasFinding(result, "tracked-root-header-missing-owner"));
 });
 
-test("canonical scaffold title is checked as screen chrome", () => {
-  const root = fixtureRoot({
-    source: `CatchScaffold.workspace(title: ${toolTitle("Details")}, body: Text('Body'));`,
-    contract: compactContract(),
-    includeRootContracts: false,
-  });
-  assert.deepEqual(checkScreenTopBarContracts({root}).findings, []);
-});
-
 for (const source of [
-  `CatchScaffold.workspace(body: ${toolTitle("Nested title")});`,
+  `CatchScreen(body: ${toolTitle("Nested title")});`,
   `CatchSection(title: ${toolTitle("Other component")});`,
 ]) {
   test(`a nested or unrelated title does not satisfy screen chrome: ${source}`, () => {
     const root = fixtureRoot({source, contract: compactContract(), includeRootContracts: false});
     assert.ok(hasFinding(checkScreenTopBarContracts({root}), "missing-app-bar"));
-  });
-}
-
-test("unregistered canonical scaffold titles remain violations", () => {
-  const root = fixtureRoot({
-    source: `CatchScaffold.workspace(title: ${toolTitle("Details")});`,
-    contract: compactContract(),
-    includeRootContracts: false,
-  });
-  write(root, "lib/unregistered.dart", `CatchScaffold.workspace(title: ${toolTitle("Rogue")}); `);
-  const result = checkScreenTopBarContracts({root});
-  assert.ok(result.findings.some((finding) => finding.code === "unregistered-app-bar" && finding.path === "lib/unregistered.dart"));
-});
-
-test("exempts only the canonical CatchScaffold app-bar forwarder", () => {
-  const root = fixtureRoot({
-    source: toolBar("Details"),
-    contract: compactContract(),
-    includeRootContracts: false,
-    canonicalScaffoldSource: `
-      class CatchScaffold extends StatelessWidget {
-        final PreferredSizeWidget? title;
-        final Widget body;
-
-        Widget build(BuildContext context) {
-          return Scaffold(appBar: title, body: body);
-        }
-      }
-
-      class RogueInfrastructureWidget extends StatelessWidget {
-        Widget build(BuildContext context) =>
-          ${toolBar("Rogue")}
-      }
-    `,
-  });
-
-  const result = checkScreenTopBarContracts({root});
-
-  assert.ok(
-    result.findings.some(
-      (finding) =>
-        finding.code === "unregistered-app-bar" &&
-        finding.path === "packages/catch_ui/lib/src/patterns/catch_scaffold.dart",
-    ),
-  );
-  assert.equal(
-    result.findings.some(
-      (finding) =>
-        finding.code === "canonical-screen-scaffold-app-bar-drift",
-    ),
-    false,
-  );
-});
-
-test("fails closed when the canonical app-bar forwarder drifts", () => {
-  const root = fixtureRoot({
-    source: toolBar("Details"),
-    contract: compactContract(),
-    includeRootContracts: false,
-    canonicalScaffoldSource: `
-      class CatchScaffold extends StatelessWidget {
-        final PreferredSizeWidget? title;
-        final Widget body;
-
-        Widget build(BuildContext context) {
-          return Scaffold(appBar: resolveAppBar(title), body: body);
-        }
-      }
-    `,
-  });
-
-  const result = checkScreenTopBarContracts({root});
-
-  assert.ok(
-    hasFinding(result, "canonical-screen-scaffold-app-bar-drift"),
-  );
-  assert.ok(
-    result.findings.some(
-      (finding) =>
-        finding.code === "unregistered-app-bar" &&
-        finding.path === "packages/catch_ui/lib/src/patterns/catch_scaffold.dart",
-    ),
-  );
-});
-
-for (const [label, height, child, fallback, valid] of [
-  ["canonical scaled forwarding", "scaled.preferredSizeFor(context)", "scaled", "bar", true],
-  ["replacement child", "scaled.preferredSizeFor(context)", "rogueBar", "bar", false],
-  ["fixed scaled height", "const Size.fromHeight(44)", "scaled", "bar", false],
-  ["replacement fallback", "scaled.preferredSizeFor(context)", "scaled", "rogueBar", false],
-]) {
-  test(`scaled scaffold app-bar boundary: ${label}`, () => {
-    const root = fixtureRoot({
-      source: toolBar("Details"),
-      contract: compactContract(),
-      includeRootContracts: false,
-      canonicalScaffoldSource: `
-        class CatchScaffold extends StatelessWidget {
-          final PreferredSizeWidget? title;
-          Widget build(BuildContext context) {
-            return Scaffold(appBar: switch (title) {
-              final CatchScaledPreferredSize scaled => PreferredSize(
-                preferredSize: ${height}, child: ${child},
-              ),
-              final bar => ${fallback},
-            });
-          }
-        }
-      `,
-    });
-    const result = checkScreenTopBarContracts({root});
-    assert.equal(hasFinding(result, "canonical-screen-scaffold-app-bar-drift"), !valid);
-  });
-}
-
-for (const [label, width, child, valid] of [
-  ["actual bounded width", "constraints.hasBoundedWidth ? constraints.maxWidth : null", "scaled", true],
-  ["global window width", "MediaQuery.sizeOf(context).width", "scaled", false],
-  ["fixed width", "360", "scaled", false],
-  ["substituted child", "constraints.hasBoundedWidth ? constraints.maxWidth : null", "rogueBar", false],
-]) {
-  test(`constrained scaffold header measurement: ${label}`, () => {
-    const root = fixtureRoot({
-      source: toolBar("Details"),
-      contract: compactContract(),
-      includeRootContracts: false,
-      canonicalScaffoldSource: `
-        class CatchScaffold extends StatelessWidget {
-          final PreferredSizeWidget? title;
-          Widget build(BuildContext context) {
-            return LayoutBuilder(
-              builder: (context, constraints) => Scaffold(
-                appBar: switch (title) {
-                  final CatchScaledPreferredSize scaled => PreferredSize(
-                    preferredSize: scaled.preferredSizeFor(context, width: ${width},),
-                    child: ${child},
-                  ),
-                  final bar => bar,
-                },
-              ),
-            );
-          }
-        }
-      `,
-    });
-    const result = checkScreenTopBarContracts({root});
-    assert.equal(hasFinding(result, "canonical-screen-scaffold-app-bar-drift"), !valid);
   });
 }
 
@@ -1023,7 +720,6 @@ test("an app-package screen registers its chrome like any other screen", () => {
   write(root, appPath, `
     Widget build() => ${screenBar("Explore")}
     Widget hero() => SliverAppBar();
-    Widget action() => CatchRootScreenHeader.title(title: 'Saved', actions: [CatchButton(label: 'Save')]);
     class ExploreHeader extends StatelessWidget {
       Widget build(BuildContext context) => CatchTopBar(variant: CatchTopBarVariant.tool, title: 'Explore');
     }
@@ -1031,9 +727,7 @@ test("an app-package screen registers its chrome like any other screen", () => {
   const codes = checkScreenTopBarContracts({root}).findings
     .filter((finding) => finding.path === appPath)
     .map((finding) => finding.code);
-  for (const code of ["unregistered-app-bar", "top-bar-direct-pill-action"]) {
-    assert.ok(codes.includes(code), `${code} missing from ${codes.join()}`);
-  }
+  assert.ok(codes.includes("unregistered-app-bar"), `unregistered-app-bar missing from ${codes.join()}`);
   assert.ok(codes.some((code) => code.includes("raw")), `no raw-chrome finding in ${codes.join()}`);
   assert.ok(codes.some((code) => code.includes("manual")), `no manual-header finding in ${codes.join()}`);
 });
@@ -1070,9 +764,6 @@ function toolBar(title) {
   return `Scaffold(appBar: ${toolTitle(title)});`;
 }
 
-function rootHeaderScreen(header) {
-  return `CatchRootScreenScaffold.withPrimaryRail(header: ${header}, body: body);`;
-}
 
 function screenContract({
   expression = "PreferredSize",
@@ -1109,7 +800,6 @@ function workspaceContract() {
     role: "workspace",
     expression: "PreferredSize",
     owner: "CatchTopBar",
-    surface: "CatchRouteScaffold",
     reason: "The route owns a responsive operational workspace header.",
   };
 }
@@ -1149,16 +839,6 @@ function fixtureRoot({
   manualSource,
   manualHeaders = [],
   trackedRootSources = [],
-  canonicalScaffoldSource = `
-    class CatchScaffold extends StatelessWidget {
-      final PreferredSizeWidget? title;
-      final Widget body;
-
-      Widget build(BuildContext context) {
-        return Scaffold(appBar: title, body: body);
-      }
-    }
-  `,
   tokenSource = `
     static const EdgeInsets screenTitleBlock = EdgeInsets.fromLTRB(
       CatchSpacing.s5,
@@ -1170,11 +850,6 @@ function fixtureRoot({
 }) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "catch-screen-chrome-"));
   write(root, contract?.path ?? compactContract().path, source);
-  write(
-    root,
-    "packages/catch_ui/lib/src/patterns/catch_scaffold.dart",
-    canonicalScaffoldSource,
-  );
   if (includeRootContracts) {
     write(root, configuredRootSurface.path, rootSource);
     write(root, "packages/catch_tokens/lib/src/semantic/catch_insets.dart", tokenSource);

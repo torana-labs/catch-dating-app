@@ -151,8 +151,8 @@ function checkLegacyRootSymbols({root, findings}) {
         code: "legacy-root-layout-symbol",
         path: relativePath,
         message:
-          `${symbol} was replaced by the single CatchRootScreenScaffold ` +
-          "family. Use the ordinary constructor or withPrimaryRail.",
+          `${symbol} was replaced by CatchScreen. A root screen with peer ` +
+          "views switches them in place with CatchViewScreen.",
       });
     }
   }

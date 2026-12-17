@@ -1,3 +1,0 @@
-class CatchRouteScaffold {
-  CatchRouteScaffold();
-}

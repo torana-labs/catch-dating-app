@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "group": "public-profile-leaf",
+  "sequence": 1797478243028,
+  "entries": [
+    {
+      "path": "lib/public_profile/presentation/profile_quality_copy.dart",
+      "moveTo": "apps/consumer/lib/profile/profile_quality_copy.dart"
+    }
+  ],
+  "moves": {
+    "lib/public_profile/presentation/profile_quality_copy.dart": "apps/consumer/lib/profile/profile_quality_copy.dart"
+  },
+  "folders": {
+    "lib/public_profile/presentation/": "apps/consumer/lib/profile/"
+  }
+}
