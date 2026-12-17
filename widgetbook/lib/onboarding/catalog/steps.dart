@@ -5,8 +5,10 @@ import 'package:catch_consumer_app/onboarding/pages/onboarding_profile_prompts_s
 import 'package:catch_dating_app/contexts/profiles/domain/profile_prompts.dart';
 import 'package:flutter/material.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
+import 'package:catch_dating_app/pages/onboarding/onboarding_step.dart';
 
 import '../../support/phone_preview.dart';
+import 'setup.dart';
 
 // Provider-free step previews. The connected `Onboarding*Body` previews in
 // the sibling catalogs drive these same steps through the onboarding scope.
@@ -28,6 +30,7 @@ Widget onboardingPhotosStepStates(BuildContext context) {
           label: label,
           child: WidgetbookMaterialPhoneFrame(
             child: OnboardingPhotosStep(
+              frame: widgetbookSetupFrame(context, OnboardingStep.photos),
               state: OnboardingPhotosState.from(
                 profilePhotos: const [],
                 loadingIndices: loading,
@@ -64,6 +67,7 @@ Widget onboardingProfilePromptsStepStates(BuildContext context) {
         label: 'one answered',
         child: WidgetbookMaterialPhoneFrame(
           child: OnboardingProfilePromptsStep(
+            frame: widgetbookSetupFrame(context, OnboardingStep.prompts),
             state: OnboardingProfilePromptsState(
               selectedPromptIds: promptIds,
               answerTexts: answers,
