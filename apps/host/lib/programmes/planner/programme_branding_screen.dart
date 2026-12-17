@@ -120,19 +120,16 @@ class _HostProgrammeBrandingScreenState
           back: CatchTopBarBack(label: l10n.hostProgrammeBackToProgramme),
           kicker: program?.title,
           title: l10n.hostProgrammeBrandingTitle,
-          actions: [
-            CatchButton(
-              key: const ValueKey<String>('host-programme-branding-save'),
-              label: l10n.hostProgrammeSave,
-              size: CatchButtonSize.sm,
-              status: _saving
-                  ? CatchButtonStatus.loading
-                  : CatchButtonStatus.idle,
-              onPressed: program == null || _saving
-                  ? null
-                  : () => unawaited(_save(program)),
-            ),
-          ],
+          button: CatchTopBarButton(
+            key: const ValueKey<String>('host-programme-branding-save'),
+            label: l10n.hostProgrammeSave,
+            status: _saving
+                ? CatchButtonStatus.loading
+                : CatchButtonStatus.idle,
+            onPressed: program == null || _saving
+                ? null
+                : () => unawaited(_save(program)),
+          ),
         ),
         body: program == null
             ? HostProgrammeStateBody(

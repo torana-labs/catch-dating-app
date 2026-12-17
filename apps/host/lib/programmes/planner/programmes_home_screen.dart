@@ -52,16 +52,13 @@ class HostProgrammesHomeScreen extends ConsumerWidget {
           title: plannerRoot
               ? l10n.hostPlannerNavigationWeddings
               : l10n.hostProgrammesHomeTitle,
-          actions: [
-            CatchButton(
-              label: plannerRoot
-                  ? l10n.hostPlannerNavigationNewWedding
-                  : l10n.hostProgrammesHomeNew,
-              size: CatchButtonSize.sm,
-              leading: CatchIcon(CatchIcons.add),
-              onPressed: create,
-            ),
-          ],
+          button: CatchTopBarButton(
+            label: plannerRoot
+                ? l10n.hostPlannerNavigationNewWedding
+                : l10n.hostProgrammesHomeNew,
+            icon: CatchIcons.add,
+            onPressed: create,
+          ),
         ),
         body: HostProgrammesHomeBody(
           status: page.error != null

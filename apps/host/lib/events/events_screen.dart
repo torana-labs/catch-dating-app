@@ -137,18 +137,18 @@ class _HostEventsTabScreenState extends ConsumerState<HostEventsTabScreen> {
           title: l10n.hostEventsTitle,
           // The rail and sidebar carry the shell's "New event"; only the
           // bottom-bar layout needs its own.
-          actions: [
-            if (CatchShellScope.maybeOf(context)?.navigationPlacement
-                case null || CatchTabBarPlacement.bottom)
-              CatchButton(
-                label: l10n.hostEventsNew,
-                leading: CatchIcon(CatchIcons.add),
-                size: CatchButtonSize.md,
-                onPressed: organizer == null
-                    ? null
-                    : () => unawaited(_create(organizer)),
-              ),
-          ],
+          button: switch (CatchShellScope.maybeOf(
+            context,
+          )?.navigationPlacement) {
+            null || CatchTabBarPlacement.bottom => CatchTopBarButton(
+              label: l10n.hostEventsNew,
+              icon: CatchIcons.add,
+              onPressed: organizer == null
+                  ? null
+                  : () => unawaited(_create(organizer)),
+            ),
+            _ => null,
+          },
         ),
         views: [
           for (final view in HostEventsView.values)

@@ -70,17 +70,14 @@ class _HostProgrammeLiveBoardScreenState
           back: CatchTopBarBack(label: l10n.hostProgrammeBackToProgramme),
           title: programme.program?.title ?? l10n.hostProgrammeLiveTitle,
           live: l10n.hostProgrammeLiveBadge,
-          actions: [
-            CatchButton(
-              label: l10n.hostProgrammeLiveMessage,
-              size: CatchButtonSize.sm,
-              onPressed: () => openHostProgrammePage(
-                context,
-                programId,
-                HostProgrammePage.message,
-              ),
+          button: CatchTopBarButton(
+            label: l10n.hostProgrammeLiveMessage,
+            onPressed: () => openHostProgrammePage(
+              context,
+              programId,
+              HostProgrammePage.message,
             ),
-          ],
+          ),
         ),
         body: HostProgrammeLiveBoardBody(
           status: hostProgrammeStatusOf(board),

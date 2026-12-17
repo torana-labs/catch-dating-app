@@ -121,25 +121,24 @@ class HostEventWorkspaceScreen extends ConsumerWidget {
             label: l10n.hostEventsBackToEvents,
             onPressed: actions.back,
           ),
+          button: event != null && !denied
+              ? CatchTopBarButton(
+                  key: ValueKey<String>(
+                    over ? 'host-event-open-report' : 'host-event-open-live',
+                  ),
+                  label: over
+                      ? l10n.hostEventsViewReport
+                      : l10n.hostEventsViewLive,
+                  icon: over ? CatchIcons.insights : CatchIcons.live,
+                  onPressed: () => actions.act(
+                    over
+                        ? HostEventWorkspaceAction.report
+                        : HostEventWorkspaceAction.live,
+                  ),
+                )
+              : null,
           actions: [
             if (event != null && !denied) ...[
-              CatchButton(
-                key: ValueKey<String>(
-                  over ? 'host-event-open-report' : 'host-event-open-live',
-                ),
-                label: over
-                    ? l10n.hostEventsViewReport
-                    : l10n.hostEventsViewLive,
-                size: CatchButtonSize.sm,
-                leading: CatchIcon(
-                  over ? CatchIcons.insights : CatchIcons.live,
-                ),
-                onPressed: () => actions.act(
-                  over
-                      ? HostEventWorkspaceAction.report
-                      : HostEventWorkspaceAction.live,
-                ),
-              ),
               HostEventWorkspaceMenu(
                 canCancel:
                     event.status == EventLifecycleStatus.active &&

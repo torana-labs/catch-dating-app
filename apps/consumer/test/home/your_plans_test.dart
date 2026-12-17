@@ -227,7 +227,12 @@ void main() {
       await _pumpCalendar(tester, signedUp: [later]);
       expect(find.text(_title(later)), findsOneWidget);
 
-      await tester.tap(find.byKey(const ValueKey('your-plans-today')));
+      await tester.tap(
+        find.descendant(
+          of: find.byType(CatchTopBar),
+          matching: find.text('Today'),
+        ),
+      );
       await tester.pump();
 
       expect(find.text(_title(later)), findsNothing);
