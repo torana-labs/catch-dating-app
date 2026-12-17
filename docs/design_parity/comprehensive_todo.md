@@ -616,7 +616,7 @@ the detail, acceptance criteria, and screen-by-screen state inventory.
   `lib/pages/chat/widgets/suvbot_dock.dart`,
   `lib/pages/chat/widgets/chat_input.dart`, and
   `lib/pages/chat/widgets/message_bubble.dart` inline action/media
-  progress, `lib/events/presentation/location_picker_screen.dart` search
+  progress, `apps/host/lib/events/location_picker_screen.dart` search
   suffix progress, `lib/pages/organizer/widgets/catch_club_dock.dart`
   and `lib/pages/organizer/widgets/membership_button.dart`
   notification-toggle progress, Settings delete/sign-out mutation progress,

@@ -61,6 +61,8 @@
 
     {"path": "apps/host/lib/events/events_controller.dart", "from": "lib/hosts/events/events_controller.dart"},
 
+    {"path": "apps/host/lib/events/location_picker_screen.dart", "from": "lib/events/presentation/location_picker_screen.dart"},
+
     {"path": "apps/host/lib/events/rehearsal_late_join_sheet.dart", "from": "lib/hosts/events/rehearsal_late_join_sheet.dart"},
 
     {"path": "apps/host/lib/events/rehearsal_practice_actions.dart", "from": "lib/hosts/events/rehearsal_practice_actions.dart"},

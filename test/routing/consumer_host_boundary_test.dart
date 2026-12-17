@@ -46,7 +46,7 @@ void main() {
       isFalse,
     );
     expect(
-      repoFile('lib/events/presentation/create_event_screen.dart').existsSync(),
+      repoFile('apps/host/lib/events/create_event_screen.dart').existsSync(),
       isFalse,
     );
     expect(

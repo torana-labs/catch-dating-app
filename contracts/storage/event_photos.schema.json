@@ -13,7 +13,7 @@
   "x-storage-rules-test-file": "functions/test/storage.rules.test.cjs",
   "x-storage-related-collection": "events",
   "x-storage-known-consumers": [
-    "lib/events/presentation/create_event_controller.dart"
+    "apps/host/lib/presentation/event_management/create/create_event_controller.dart"
   ],
   "properties": {
     "eventId": {

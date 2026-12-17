@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:catch_dating_app/events/shared/attendance_sheet_view_model.dart';
+import 'package:catch_host_app/events/attendance_sheet_view_model.dart';
 import 'package:catch_host_app/events/event_guests_body.dart';
 import 'package:catch_host_app/events/event_guests_controller.dart';
 import 'package:catch_host_app/events/event_guests_state.dart';

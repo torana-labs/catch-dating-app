@@ -30,7 +30,6 @@
     {"id": "insights", "owns": "Reports, stats and the alerts that need a host's attention."}
   ],
   "legacy": [
-    {"path": "lib/events/", "context": "events"}
 
   ]
 }

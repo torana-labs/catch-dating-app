@@ -31,7 +31,12 @@ void main() {
           reason: path,
         );
       }
-      for (final root in ['lib/events', 'apps/host/lib/create']) {
+      for (final root in [
+        'lib/pages/event_map',
+        'apps/consumer/lib/explore',
+        'apps/host/lib/events',
+        'apps/host/lib/create',
+      ]) {
         for (final file in repoDirectory(
           root,
         ).listSync(recursive: true).whereType<File>()) {

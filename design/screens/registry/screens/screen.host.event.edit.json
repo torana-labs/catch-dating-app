@@ -70,7 +70,7 @@
         "symbol": "EventBookingController"
       },
       {
-        "file": "lib/events/presentation/location_picker_screen.dart",
+        "file": "apps/host/lib/events/location_picker_screen.dart",
         "symbol": "LocationPickerScreen"
       }
     ],
