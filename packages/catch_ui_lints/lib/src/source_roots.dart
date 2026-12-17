@@ -75,3 +75,7 @@ String contextRootOf(String id) {
       ? '$generatedContextsRoot$id/'
       : 'packages/$package/lib/';
 }
+
+/// Whether [name] is the package a promoted context lives in.
+bool isContextPackageName(String name) =>
+    generatedContextPackages.containsValue(name);

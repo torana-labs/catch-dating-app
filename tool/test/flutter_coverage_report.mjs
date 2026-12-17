@@ -3,6 +3,10 @@ import fs from "node:fs";
 import path from "node:path";
 import {fileURLToPath} from "node:url";
 import {fromRepo} from "../lib/repo_paths.mjs";
+import {contextPackageRoots} from "../lib/catch_source_roots.mjs";
+
+// Promoted context packages keep their package path, like platform and apps.
+const contextRoots = contextPackageRoots(fromRepo());
 
 const isCliEntrypoint =
   process.argv[1] != null &&
@@ -66,7 +70,8 @@ function parseLineHits(source) {
 
   return new Map([...byPath.entries()]
     .filter(([filePath]) => filePath === "lib" || filePath.startsWith("lib/") ||
-      filePath.startsWith("packages/platform/lib/") || /^apps\/[^/]+\/lib\//u.test(filePath)));
+      filePath.startsWith("packages/platform/lib/") || /^apps\/[^/]+\/lib\//u.test(filePath) ||
+      contextRoots.some((root) => filePath.startsWith(`${root}/`))));
 }
 
 // The report measures whether a line was hit, not invocation counts. Max keeps
@@ -202,6 +207,10 @@ function normalizeSourcePath(sourcePath) {
   const platform = sourcePath.replaceAll("\\", "/").match(/(?:^|\/)((?:packages\/platform|apps\/[^/]+)\/lib\/.+)$/u);
   if (platform) return platform[1];
   const normalized = sourcePath.replaceAll("\\", "/");
+  for (const root of contextRoots) {
+    const index = normalized.lastIndexOf(`${root}/`);
+    if (index === 0 || (index > 0 && normalized[index - 1] === "/")) return normalized.slice(index);
+  }
   const libIndex = normalized.lastIndexOf("/lib/");
   if (libIndex >= 0) return normalized.slice(libIndex + 1);
   return normalized.replace(/^\.?\//u, "");
@@ -209,6 +218,8 @@ function normalizeSourcePath(sourcePath) {
 
 function featureForPath(filePath) {
   if (filePath.startsWith("packages/platform/lib/")) return "platform";
+  const contextRoot = contextRoots.find((root) => filePath.startsWith(`${root}/`));
+  if (contextRoot) return contextRoot.split("/")[1];
   const app = filePath.match(/^apps\/([^/]+)\/lib\/(.+)$/u);
   if (app) return app[2].includes("/") ? `${app[1]}/${app[2].split("/", 1)[0]}` : `${app[1]} (app root)`;
   const relative = filePath.replace(/^lib\/?/u, "");

@@ -5,6 +5,7 @@ import test from "node:test";
 import {fileURLToPath} from "node:url";
 
 import {validateWidgetClassification} from "./check_widget_classification.mjs";
+import {productionWidgetGlobs} from "./lib/production_widget_roots.mjs";
 import {widgetbookComponentNames} from "./lib/widgetbook_use_cases.mjs";
 import {publicWidgetNamingProblems} from "./component_concepts.mjs";
 import {featureWidgetNamingIssues} from "./lib/component_naming.mjs";
@@ -192,7 +193,7 @@ test("rejects undeclared properties and invalid enum values", () => {
   const invalidPath = clone(classification);
   invalidPath.widgets[0].file = "widgetbook/lib/not_a_production_widget.dart";
   assert.ok(validate(invalidPath).some((failure) =>
-    failure.includes("file must be a Dart source under lib/**, packages/catch_ui/lib/**, packages/platform/lib/**, apps/consumer/lib/**, apps/host/lib/**"),
+    failure.includes(`file must be a Dart source under ${productionWidgetGlobs.join(", ")}`),
   ));
 
   const incompleteScope = clone(classification);

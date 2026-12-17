@@ -1,5 +1,5 @@
-import 'package:catch_dating_app/contexts/formats/domain/event_success_activity_profile.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_success_standings.dart';
+import 'package:catch_formats/domain/event_success_activity_profile.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';

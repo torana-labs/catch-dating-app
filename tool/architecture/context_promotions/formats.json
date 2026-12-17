@@ -1,0 +1,32 @@
+{
+  "context": "formats",
+  "package": "catch_formats",
+  "moves": {
+    "lib/contexts/formats/domain/event_success_activity_profile.dart": "packages/catch_formats/lib/domain/event_success_activity_profile.dart",
+    "lib/contexts/formats/domain/event_success_activity_profile/enums.dart": "packages/catch_formats/lib/domain/event_success_activity_profile/enums.dart",
+    "lib/contexts/formats/domain/event_success_activity_profile/phone_availability.dart": "packages/catch_formats/lib/domain/event_success_activity_profile/phone_availability.dart",
+    "lib/contexts/formats/domain/event_success_activity_profile/profile.dart": "packages/catch_formats/lib/domain/event_success_activity_profile/profile.dart",
+    "lib/contexts/formats/domain/event_success_activity_profile/recommendation.dart": "packages/catch_formats/lib/domain/event_success_activity_profile/recommendation.dart",
+    "lib/contexts/formats/domain/event_success_activity_profile/rules.dart": "packages/catch_formats/lib/domain/event_success_activity_profile/rules.dart",
+    "lib/contexts/formats/domain/event_success_coach.dart": "packages/catch_formats/lib/domain/event_success_coach.dart",
+    "lib/contexts/formats/domain/event_success_compatibility_response.dart": "packages/catch_formats/lib/domain/event_success_compatibility_response.dart",
+    "lib/contexts/formats/domain/event_success_compatibility_response/helpers.dart": "packages/catch_formats/lib/domain/event_success_compatibility_response/helpers.dart",
+    "lib/contexts/formats/domain/event_success_compatibility_response/questionnaire.dart": "packages/catch_formats/lib/domain/event_success_compatibility_response/questionnaire.dart",
+    "lib/contexts/formats/domain/event_success_compatibility_response/questionnaire_config.dart": "packages/catch_formats/lib/domain/event_success_compatibility_response/questionnaire_config.dart",
+    "lib/contexts/formats/domain/event_success_compatibility_response/questionnaire_models.dart": "packages/catch_formats/lib/domain/event_success_compatibility_response/questionnaire_models.dart",
+    "lib/contexts/formats/domain/event_success_compatibility_response/questionnaire_packs.dart": "packages/catch_formats/lib/domain/event_success_compatibility_response/questionnaire_packs.dart",
+    "lib/contexts/formats/domain/event_success_compatibility_response/response.dart": "packages/catch_formats/lib/domain/event_success_compatibility_response/response.dart",
+    "lib/contexts/formats/domain/event_success_court_time_estimate.dart": "packages/catch_formats/lib/domain/event_success_court_time_estimate.dart",
+    "lib/contexts/formats/domain/event_success_defaults.dart": "packages/catch_formats/lib/domain/event_success_defaults.dart",
+    "lib/contexts/formats/domain/event_success_defaults.freezed.dart": "packages/catch_formats/lib/domain/event_success_defaults.freezed.dart",
+    "lib/contexts/formats/domain/event_success_defaults.g.dart": "packages/catch_formats/lib/domain/event_success_defaults.g.dart",
+    "lib/contexts/formats/domain/event_success_feature_state.dart": "packages/catch_formats/lib/domain/event_success_feature_state.dart",
+    "lib/contexts/formats/domain/event_success_models.dart": "packages/catch_formats/lib/domain/event_success_models.dart",
+    "lib/contexts/formats/domain/event_success_playbooks.dart": "packages/catch_formats/lib/domain/event_success_playbooks.dart",
+    "lib/contexts/formats/domain/event_success_playbooks/library.dart": "packages/catch_formats/lib/domain/event_success_playbooks/library.dart",
+    "lib/contexts/formats/domain/event_success_playbooks/metrics.dart": "packages/catch_formats/lib/domain/event_success_playbooks/metrics.dart",
+    "lib/contexts/formats/domain/event_success_playbooks/modules.dart": "packages/catch_formats/lib/domain/event_success_playbooks/modules.dart",
+    "lib/contexts/formats/domain/event_success_structure.dart": "packages/catch_formats/lib/domain/event_success_structure.dart",
+    "lib/contexts/formats/formats.dart": "packages/catch_formats/lib/formats.dart"
+  }
+}

@@ -4,6 +4,8 @@ import fs from "node:fs";
 import path from "node:path";
 import {fileURLToPath} from "node:url";
 
+import {contextPackagesOf, readContextMap} from "../lib/catch_source_roots.mjs";
+
 const moduleDir = path.dirname(fileURLToPath(import.meta.url));
 const defaultRoot = path.resolve(moduleDir, "../..");
 
@@ -16,6 +18,19 @@ export const packageGraphPolicy = Object.freeze({
     requiredPlugins: [],
     forbiddenPlugins: [],
     boundary: "pure Dart kernel",
+  },
+  // A bounded context promoted out of the root package (#1481): pure Dart
+  // values over the kernel, l10n copy and the platform's generated shapes.
+  // A policy with `context` applies once the context map names its package.
+  catch_formats: {
+    context: "formats",
+    projectRoot: "packages/catch_formats",
+    requiredPackages: ["catch_kernel"],
+    allowedPackages: ["catch_kernel", "catch_l10n", "catch_platform", "freezed_annotation", "json_annotation", "meta"],
+    forbiddenPackages: ["flutter"],
+    requiredPlugins: [],
+    forbiddenPlugins: [],
+    boundary: "formats context",
   },
   catch_l10n: {
     projectRoot: "packages/l10n",
@@ -157,7 +172,14 @@ export function scanAppPackageGraphs({
 } = {}) {
   const findings = [];
   const reports = {};
+  const promoted = new Set(contextPackagesOf(readContextMap(root)).map((entry) => entry.package));
+  for (const name of promoted) {
+    if (policy[name] == null) {
+      findings.push(`${name}: promoted context package has no package-graph policy; add one to packageGraphPolicy.`);
+    }
+  }
   for (const [role, contract] of Object.entries(policy)) {
+    if (contract.context != null && !promoted.has(role)) continue;
     const projectRoot = path.join(root, contract.projectRoot);
     const pubspecPath = path.join(projectRoot, "pubspec.yaml");
     const pluginsPath = path.join(projectRoot, ".flutter-plugins-dependencies");

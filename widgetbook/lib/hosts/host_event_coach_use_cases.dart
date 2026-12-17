@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/contexts/formats/domain/event_success_feature_state.dart';
+import 'package:catch_formats/domain/event_success_feature_state.dart';
 import 'package:catch_host_app/insights/host_event_coach_section.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/material.dart';

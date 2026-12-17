@@ -3,9 +3,6 @@ import 'dart:math' as math;
 import 'package:catch_dating_app/contexts/bookings/domain/event_attendee.dart';
 import 'package:catch_dating_app/contexts/bookings/domain/event_participation_roster.dart';
 import 'package:catch_dating_app/contexts/events/domain/event.dart';
-import 'package:catch_dating_app/contexts/formats/domain/event_success_activity_profile.dart';
-import 'package:catch_dating_app/contexts/formats/domain/event_success_playbooks.dart';
-import 'package:catch_dating_app/contexts/formats/domain/event_success_structure.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_assistance_accountability.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_rehearsal.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_rehearsal_accountability.dart';
@@ -19,6 +16,9 @@ import 'package:catch_dating_app/contexts/live/domain/event_success_presence_pol
 import 'package:catch_dating_app/contexts/live/domain/event_success_standings.dart';
 import 'package:catch_dating_app/contexts/profiles/domain/public_profile.dart';
 import 'package:catch_dating_app/contexts/profiles/domain/user_profile.dart';
+import 'package:catch_formats/domain/event_success_activity_profile.dart';
+import 'package:catch_formats/domain/event_success_playbooks.dart';
+import 'package:catch_formats/domain/event_success_structure.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 
 /// A read-only projection of one rehearsal session into the canonical Event

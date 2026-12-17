@@ -10,6 +10,15 @@ import {contextMapPath, contextPackagesOf} from "../lib/catch_source_roots.mjs";
 // tool/architecture/context_map.json. check_context_map.mjs fails while the mirror is stale.
 export const sourceRootsDartPath = "packages/catch_ui_lints/lib/src/source_roots.g.dart";
 
+// Laid out as dart format lays it out: on one line when it fits in 80
+// columns, otherwise one element a line with a trailing comma.
+function collection(open, elements, close) {
+  const items = [...elements];
+  const oneLine = `${open}${items.join(", ")}${close}`;
+  if (oneLine.length <= 80) return oneLine;
+  return [open, ...items.map((item) => `  ${item},`), close].join("\n");
+}
+
 export function renderSourceRootsDart(map) {
   const ids = (map.contexts ?? []).map((context) => context.id);
   const packages = contextPackagesOf(map);
@@ -21,18 +30,11 @@ export function renderSourceRootsDart(map) {
     `const generatedContextsRoot = '${map.roots.contexts}';`,
     "",
     "/// Every declared context, in map order.",
-    "const generatedContextIds = <String>[",
-    ...ids.map((id) => `  '${id}',`),
-    "];",
+    collection("const generatedContextIds = <String>[", ids.map((id) => `'${id}'`), "];"),
     "",
     "/// Context id to package name, for each context promoted to a package.",
-    packages.length === 0
-      ? "const generatedContextPackages = <String, String>{};"
-      : [
-        "const generatedContextPackages = <String, String>{",
-        ...packages.map((entry) => `  '${entry.id}': '${entry.package}',`),
-        "};",
-      ].join("\n"),
+    collection("const generatedContextPackages = <String, String>{",
+      packages.map((entry) => `'${entry.id}': '${entry.package}'`), "};"),
     "",
   ];
   return lines.join("\n");

@@ -1,5 +1,5 @@
 import 'package:catch_dating_app/contexts/events/events.dart';
-import 'package:catch_dating_app/contexts/formats/formats.dart';
+import 'package:catch_formats/formats.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 

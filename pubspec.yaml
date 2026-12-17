@@ -24,6 +24,7 @@ environment:
 workspace:
   - apps/consumer
   - apps/host
+  - packages/catch_formats
   - packages/catch_test_support
   - packages/catch_tokens
   - packages/catch_ui
@@ -38,6 +39,8 @@ workspace:
 # the latest version available on pub.dev. To see which dependencies have newer
 # versions available, run `flutter pub outdated`.
 dependencies:
+  catch_formats:
+    path: packages/catch_formats
   catch_ui:
     path: packages/catch_ui
   catch_tokens:

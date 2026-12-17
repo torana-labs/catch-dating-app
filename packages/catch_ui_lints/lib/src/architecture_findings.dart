@@ -360,6 +360,7 @@ List<ArchitectureFinding> dependencyDirectionFindings({
     if (layer == 'domain' &&
         target.startsWith('package:') &&
         !_allowedDomainPackages.contains(_packageName(target)) &&
+        !isContextPackageName(_packageName(target)) &&
         !_allowedDomainImports.contains(target)) {
       addNode(
         ArchitectureCodes.domainFrameworkImport,

@@ -1,9 +1,9 @@
 // GENERATED CODE - DO NOT EDIT.
 // Source: copy/structured_domain_copy_en.json and tool/copy/templates/structured_domain_copy/library.dart.template
 
-import 'package:catch_dating_app/contexts/formats/domain/event_success_models.dart';
-import 'package:catch_dating_app/contexts/formats/domain/event_success_playbooks/metrics.dart';
-import 'package:catch_dating_app/contexts/formats/domain/event_success_playbooks/modules.dart';
+import 'package:catch_formats/domain/event_success_models.dart';
+import 'package:catch_formats/domain/event_success_playbooks/metrics.dart';
+import 'package:catch_formats/domain/event_success_playbooks/modules.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 
 abstract final class EventSuccessPlaybookLibrary {
