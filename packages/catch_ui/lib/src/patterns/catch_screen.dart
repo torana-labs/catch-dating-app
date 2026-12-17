@@ -5,7 +5,7 @@ import 'package:catch_ui/src/components/catch_banner_status_scope.dart';
 import 'package:catch_ui/src/components/catch_dock.dart';
 import 'package:catch_ui/src/components/catch_top_bar.dart';
 import 'package:catch_ui/src/patterns/catch_app_shell.dart';
-import 'package:catch_ui/src/patterns/catch_scaffold.dart';
+import 'package:catch_ui/src/patterns/catch_row_viewport.dart';
 import 'package:flutter/foundation.dart' show precisionErrorTolerance;
 import 'package:flutter/material.dart';
 
@@ -248,17 +248,21 @@ class _CatchScreenState extends State<CatchScreen> {
           ),
       ],
     );
-    return CatchScaffold.workspace(
+    // The one Material scaffold in the app: snackbars, keyboard insets, the
+    // primary scroll controller and Material ink all hang off it.
+    return Scaffold(
       backgroundColor: tokens.ground,
-      body: CatchScreenScope(
-        data: _data,
-        // One stack whether or not an overlay shows, so a toast coming and
-        // going never rebuilds the frame or loses its scroll position.
-        child: Stack(
-          children: [
-            Positioned.fill(child: frame),
-            if (overlay != null) Positioned.fill(child: overlay),
-          ],
+      body: CatchRowViewport(
+        child: CatchScreenScope(
+          data: _data,
+          // One stack whether or not an overlay shows, so a toast coming and
+          // going never rebuilds the frame or loses its scroll position.
+          child: Stack(
+            children: [
+              Positioned.fill(child: frame),
+              if (overlay != null) Positioned.fill(child: overlay),
+            ],
+          ),
         ),
       ),
     );

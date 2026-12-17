@@ -1168,7 +1168,7 @@ do not invent a second durable engine or a tracked evidence registry.
 
 | Need | Reuse first | New feature-level piece / extension rule |
 |---|---|---|
-| Phone/tablet station | `AdaptiveTabScaffold`, `CatchWindowSize`, `CatchScaffold`, root/route scaffolds | New `HostWorkShell`; do not add hidden manager branch indices |
+| Phone/tablet station | `AdaptiveTabScaffold`, `CatchWindowSize`, `CatchScreen`, `CatchViewScreen` | New `HostWorkShell`; do not add hidden manager branch indices |
 | Header/search | `CatchTopBar`, `CatchSearchField`, canonical search capability | Program/airport/hotel context in semantic title/subtitle; no custom typography knobs |
 | Time-band roster | `CatchSection`, `CatchFieldLanes`, canonical field/content rows | `ArrivalGuestRow` composes flight, readiness, party and destination; not a CRM row with hidden private fields |
 | Filter and status controls | `CatchSection.controls`, `CatchChip`, `CatchBadge` | Typed flight/transport view state, text/icon plus color; no color-only delay signal |

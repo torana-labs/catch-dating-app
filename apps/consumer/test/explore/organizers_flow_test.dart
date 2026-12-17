@@ -128,7 +128,7 @@ void main() {
         );
         await tester.pump();
 
-        expect(find.byType(CatchScaffold), findsOneWidget);
+        expect(find.byType(CatchScreen), findsOneWidget);
         expect(find.byType(CatchStateViewport), findsOneWidget);
         expect(find.byType(CatchSkeleton), findsNothing);
         expect(find.byType(CircularProgressIndicator), findsOneWidget);

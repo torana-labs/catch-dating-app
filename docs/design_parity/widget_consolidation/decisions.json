@@ -5841,10 +5841,10 @@
           "action": "keep"
         }
       ],
-      "rationale": "Name-family review (batch 2, canonicalized): section-type dispatcher inside the shared profile surface vs the shared tab-page scroll owner; different abstraction levels.",
+      "rationale": "Name-family review (batch 2, canonicalized): section-type dispatcher inside the shared profile surface vs the shared tab-page scroll owner; different abstraction levels. The 2026-12-17 scaffold retirement deleted CatchRootScreenPageScrollView: profile tabs switch through CatchViewScreen, so this keep boundary is superseded.",
       "decidedBy": "claude",
       "date": "2026-07-04",
-      "status": "recorded"
+      "status": "superseded-2026-12-17"
     },
     {
       "clusterId": "n185-club-list",
@@ -8409,10 +8409,10 @@
           "action": "absorb"
         }
       ],
-      "rationale": "K1 preserves the root and route compositions that delegate to the sole Material scaffold renderer, and the paired outer/inner root scroll owners. The base responsibility receives the unqualified Scaffold name. Canonical title, children and footer slots replace framework-specific public labels; typed placement options name their actual renderer owner. Keep header pinning, safe areas, status consumption, refresh, scroll offsets, keyboard resizing and scaled preferred-size forwarding unchanged.",
+      "rationale": "K1 preserves the root and route compositions that delegate to the sole Material scaffold renderer, and the paired outer/inner root scroll owners. The base responsibility receives the unqualified Scaffold name. Canonical title, children and footer slots replace framework-specific public labels; typed placement options name their actual renderer owner. Keep header pinning, safe areas, status consumption, refresh, scroll offsets, keyboard resizing and scaled preferred-size forwarding unchanged. Retired 2026-12-17 (rule 3): every screen draws CatchScreen, which builds the one Material Scaffold, so CatchScaffold, CatchRouteScaffold, CatchRootScreenScaffold, CatchRootScreenScrollView and CatchRootScreenPageScrollView are deleted. Safe areas, keyboard resizing, the primary scroll view, status consumption and shell clearance moved to CatchScreen; peer views switch through CatchViewScreen.",
       "decidedBy": "owner-delegated -> codex",
       "date": "2026-09-09",
-      "status": "implemented"
+      "status": "superseded-2026-12-17"
     },
     {
       "clusterId": "pattern-family:validated-selection-field-owner",
@@ -8515,7 +8515,7 @@
           "action": "refactor"
         }
       ],
-      "rationale": "One typed CatchRouteScaffold factory per screen removes duplicate chrome without changing async boundary ownership or state-specific CatchRouteBody specifications. Titles, subtitles, retry, timeout, access and domain operations remain unchanged.",
+      "rationale": "One typed CatchRouteScaffold factory per screen removes duplicate chrome without changing async boundary ownership or state-specific CatchRouteBody specifications. Titles, subtitles, retry, timeout, access and domain operations remain unchanged. These screens now draw CatchScreen; CatchRouteScaffold and CatchRouteBody were deleted on 2026-12-17.",
       "decidedBy": "owner-approved -> codex",
       "date": "2026-09-24",
       "status": "implemented"

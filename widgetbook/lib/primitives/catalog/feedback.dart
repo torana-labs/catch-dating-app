@@ -463,14 +463,12 @@ Widget catchStatusStripScopeCatalogStates(BuildContext context) {
               color: CatchTokens.of(context).warning,
             ),
           ],
-          child: CatchRootScreenScaffold.standard(
-            title: const CatchTopBar(
+          child: const CatchScreen(
+            topBar: CatchTopBar(
               variant: CatchTopBarVariant.tabHome,
               title: 'Today',
             ),
-            children: const [
-              SliverToBoxAdapter(child: Text('Content below status')),
-            ],
+            body: CatchPageBody.screen(child: Text('Content below status')),
           ),
         ),
       ),

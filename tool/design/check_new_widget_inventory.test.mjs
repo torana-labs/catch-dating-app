@@ -58,14 +58,12 @@ test("composition renderer recognition stays bound to real owner methods", () =>
     {file: `${ui}catch_banner.dart`, library: `${ui}catch_banner.dart`,
       owner: "CatchBanner", name: "_buildBodyFeedback", returnType: "Widget"},
   ];
-  const routeDeclarations = collectClassDeclarations(fs.readFileSync(path.join(
-    repoRoot, "packages/catch_ui/lib/src/patterns/catch_route_scaffold.dart"), "utf8"));
   for (const entry of entries) {
     const source = fs.readFileSync(path.join(repoRoot, entry.file), "utf8");
     const starts = buildLineStarts(source);
     const helpers = collectWidgetHelpers(source, starts,
       collectClassRanges(source, starts),
-      resolveWidgetTypeNames([...collectClassDeclarations(source, starts), ...routeDeclarations]));
+      resolveWidgetTypeNames(collectClassDeclarations(source, starts)));
     assert.equal(helpers.filter(({owner, name, returnType}) =>
       owner === entry.owner && name === entry.name && returnType === entry.returnType).length,
     1, `${entry.file}:${entry.owner ?? "library"}.${entry.name} must still exist`);
@@ -621,53 +619,6 @@ Object fieldAlias() {
     "constructed", "reassigned", "shadowed", "patternShadowed",
     "typedChild", "castChild", "fieldAlias",
   ]);
-});
-
-test("exempts only exact canonical closed descriptor renderers", () => {
-  const source = `
-final class CatchRouteBody {
-  Widget _build() => const SizedBox();
-  Widget _buildStandard() => const SizedBox();
-  Widget _buildStandardSlivers() => const SizedBox();
-  Widget _unexpectedRenderer() => const SizedBox();
-}
-
-final class CatchRootScreenPageSpec {
-  Widget build() => const SizedBox();
-  Widget anotherHelper() => const SizedBox();
-}
-
-final class CatchRootScreenBody {
-  Widget build() => const SizedBox();
-}
-
-final class CatchRootScreenHeader {
-  Widget _build() => const SizedBox();
-  Widget anotherHeaderHelper() => const SizedBox();
-}
-
-final class UnrelatedDescriptor {
-  Widget _build() => const SizedBox();
-}
-`;
-  const widgetTypes = new Set(["Widget"]);
-  const lineStarts = buildLineStarts(source);
-  const helpers = collectWidgetHelpers(
-    source,
-    lineStarts,
-    collectClassRanges(source, lineStarts),
-    widgetTypes,
-  );
-
-  assert.deepEqual(
-    helpers.map(({owner, name}) => ({owner, name})),
-    [
-      {owner: "CatchRouteBody", name: "_unexpectedRenderer"},
-      {owner: "CatchRootScreenPageSpec", name: "anotherHelper"},
-      {owner: "CatchRootScreenHeader", name: "anotherHeaderHelper"},
-      {owner: "UnrelatedDescriptor", name: "_build"},
-    ],
-  );
 });
 
 test("moved widget classes and helpers remain blocking inventory items", () => {
