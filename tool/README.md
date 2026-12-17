@@ -686,7 +686,10 @@ stage, after index readiness and before either rules stage.
 `tool/firebase/check_rules_deployment_drift.mjs` is the read-only postcondition
 for those rules stages. It compares normalized SHA-256 hashes of the exact
 committed Firestore and Storage sources with the immutable ruleset source named
-by each applicable active release. Missing credentials skip explicitly; once a
+by each applicable active release. With `--env` it compares against the commit
+of the environment's last delivered `deploy:backend` record, so a merged rules
+change reads as pending until the daily deploy delivers it; the deploy workflow
+verifies with `--against tree`. Missing credentials skip explicitly; once a
 credential is present, authorization failures, missing releases, and drift fail.
 The promotion workflow checks the exact approved source checkout rather than the
 newer control-plane checkout.

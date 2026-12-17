@@ -176,6 +176,18 @@ does not discard comments or parse and rewrite the Rules language: a transparent
 content comparison is deterministic, while a home-grown semantic parser could
 hide a meaningful source change.
 
+With `--env`, the check compares the live rules with the commit named by the
+environment's last delivered `deploy:backend` record (read with `gh`), not with
+the checkout. Deploy backend delivers rules once a day, so a rules change merged
+since then reports `pending-deploy` and passes while the live rules still match
+the deployed commit. It fails as `undelivered` once that delivery is more than
+30 hours old (`--max-deploy-age-hours`), because the daily deploy is then not
+delivering. Live rules that differ from the deployed commit fail as drift:
+they were changed outside the workflow (a console edit or a hand deploy). Deploy
+backend's own verification uses `--against tree`, which compares with the commit
+it just deployed. Without `gh` access the check compares with the checkout and
+says so.
+
 Authentication uses `FIREBASE_RULES_ACCESS_TOKEN`,
 `GOOGLE_OAUTH_ACCESS_TOKEN`, or an authenticated `gcloud` session. A machine
 with no credentials prints a clear skip and exits zero so untrusted CI remains

@@ -521,14 +521,15 @@ jobs:
         run: ./tool/deploy_firebase_targets.sh "$DEPLOY_ENVIRONMENT" firestore:rules,storage --config firebase.deploy.json
 
       # Live Firestore and Storage rules must equal this commit's sources before
-      # the record claims the environment received it.
+      # the record claims the environment received it. --against tree: compare
+      # with this commit, not with the previous record.
       - name: Verify the active rules match this commit
         if: ${{ steps.guard.outputs.skip != 'true' && steps.platform.outputs.available != 'false' && steps.choose.outputs.mode != 'named' }}
         env:
           DEPLOY_ENVIRONMENT: ${{ inputs.environment }}
         run: >-
           node tool/firebase/check_rules_deployment_drift.mjs
-          --env "$DEPLOY_ENVIRONMENT" --wait-seconds 180 --poll-seconds 10
+          --env "$DEPLOY_ENVIRONMENT" --against tree --wait-seconds 180 --poll-seconds 10
 
       # A GitHub deployment, not a tag: GITHUB_TOKEN may create one for any
       # commit, while GitHub refuses it a tag on a commit whose history changes
