@@ -64,15 +64,11 @@ import 'package:catch_dating_app/contexts/discovery/data/explore_recommendations
 import 'package:catch_dating_app/contexts/discovery/data/saved_event_repository.dart';
 import 'package:catch_dating_app/contexts/discovery/domain/explore_event_recommendation.dart';
 import 'package:catch_dating_app/contexts/discovery/domain/saved_event.dart';
-import 'package:catch_dating_app/contexts/events/data/event_draft_repository.dart';
 import 'package:catch_dating_app/contexts/events/data/event_host_photos_repository.dart';
 import 'package:catch_dating_app/contexts/events/data/event_repository.dart';
-import 'package:catch_dating_app/contexts/events/data/organizer_event_venue_repository.dart';
 import 'package:catch_dating_app/contexts/events/domain/event.dart';
-import 'package:catch_dating_app/contexts/events/domain/event_draft.dart';
 import 'package:catch_dating_app/contexts/events/domain/event_host_photos.dart';
 import 'package:catch_dating_app/contexts/events/domain/guest_event_card.dart';
-import 'package:catch_dating_app/contexts/events/domain/organizer_event_venue.dart';
 import 'package:catch_dating_app/contexts/formats/domain/event_success_playbooks/modules.dart';
 import 'package:catch_dating_app/contexts/insights/data/user_analytics_repository.dart';
 import 'package:catch_dating_app/contexts/live/data/event_success_companion_clock.dart';
@@ -115,7 +111,6 @@ import 'package:catch_dating_app/contexts/reviews/domain/review.dart';
 import 'package:catch_dating_app/contexts/safety/data/safety_repository.dart';
 import 'package:catch_dating_app/contexts/safety/parts/block_user_dialog.dart';
 import 'package:catch_dating_app/events/presentation/event_location_map_screen.dart';
-import 'package:catch_dating_app/events/presentation/location_picker_screen.dart';
 import 'package:catch_dating_app/explore/presentation/explore_view_model.dart';
 import 'package:catch_dating_app/pages/account/auth_session_controller.dart';
 import 'package:catch_dating_app/pages/account/settings_controller.dart';
@@ -153,8 +148,6 @@ import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/errors/error_logger.dart';
 import 'package:catch_platform/media/ordered_photo_picker.dart';
 import 'package:catch_platform/media/uploaded_photo.dart';
-import 'package:catch_platform/persistence/command_journal_provider.dart';
-import 'package:catch_platform/persistence/memory_command_journal_storage.dart';
 import 'package:catch_platform/riverpod_ui/catch_external_share_sheet.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_overlay.dart';
@@ -2206,42 +2199,6 @@ Uint8List _createOrganizerPngBytes() {
     'iVBORw0KGgoAAAANSUhEUgAAAAwAAAAMCAYAAABWdVznAAAAFkl'
     'EQVR42mO4Y+DwnxTMMKphVAN2DAApmUpA0AfJaAAAAABJRU5ErkJggg==',
   );
-}
-
-List<Object> _hostCreateEventProviderOverrides({
-  Organizer? organizer,
-  AsyncValue<Organizer?>? organizerValue,
-  List<EventDraft> drafts = const <EventDraft>[],
-  String? uid = captureViewerUid,
-}) {
-  final resolvedOrganizer = organizer ?? _dashboardHostOrganizer;
-  return [
-    uidProvider.overrideWithValue(AsyncData<String?>(uid)),
-    watchUserProfileProvider.overrideWith((ref) => Stream.value(captureViewer)),
-    fetchOrganizerProvider(resolvedOrganizer.id).overrideWithValue(
-      organizerValue ?? AsyncData<Organizer?>(resolvedOrganizer),
-    ),
-    watchOrganizerProvider(resolvedOrganizer.id).overrideWithValue(
-      organizerValue ?? AsyncData<Organizer?>(resolvedOrganizer),
-    ),
-    deviceLocationProvider.overrideWith(CaptureDeviceLocation.new),
-    watchOrganizerEventVenuesProvider(
-      resolvedOrganizer.id,
-    ).overrideWith((ref) => Stream.value(const <OrganizerEventVenue>[])),
-    watchOrganizerEventSuccessLayoutsProvider(
-      resolvedOrganizer.id,
-    ).overrideWith((ref) => Stream.value(const <EventSuccessLayout>[])),
-    eventDraftRepositoryProvider.overrideWithValue(
-      HostFixtureEventDraftRepository(drafts: drafts),
-    ),
-    eventRepositoryProvider.overrideWith((ref) => FakeEventRepository()),
-    // Saved-event photo recovery restores before the wizard renders; captures
-    // start from an empty in-memory journal instead of device storage.
-    commandJournalStorageProvider.overrideWith((ref) {
-      final storage = MemoryCommandJournalStorage();
-      return () async => storage;
-    }),
-  ];
 }
 
 List<Object> _hostOrganizerDetailProviderOverrides({
@@ -7121,20 +7078,6 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
       onReorderPhoto: (_, _) {},
       onRetryPhoto: (_) {},
       canAdd: true,
-    ),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_create_map_picker_offline',
-    routeIds: const <String>['hostCreateEventScreen'],
-    device: CaptureDevice.iphone17Pro,
-    providerOverrides: _hostCreateEventProviderOverrides(),
-    builder: (context) => LocationPickerScreen(
-      countryIsoCode: 'IN',
-      initialCenter: const LocationCoordinate(19.076, 72.8777),
-      initialSearchQuery: 'Harbour Line Social',
-      initialSearchError: obviousOfflineException(),
-      usePlatformMapView: false,
-      loadMapTiles: false,
     ),
   ),
   ScreenCaptureEntry(

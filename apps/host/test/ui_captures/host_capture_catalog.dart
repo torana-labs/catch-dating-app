@@ -55,6 +55,7 @@ import 'package:catch_dating_app/contexts/profiles/data/user_profile_repository.
 import 'package:catch_dating_app/contexts/profiles/domain/public_profile.dart';
 import 'package:catch_dating_app/contexts/reviews/data/reviews_repository.dart';
 import 'package:catch_dating_app/contexts/reviews/domain/review.dart';
+import 'package:catch_dating_app/events/presentation/location_picker_screen.dart';
 import 'package:catch_dating_app/events/shared/attendance_sheet_view_model.dart';
 import 'package:catch_dating_app/pages/account/auth_session_controller.dart';
 import 'package:catch_dating_app/pages/startup/splash_screen.dart';
@@ -117,6 +118,7 @@ import 'package:catch_host_app/presentation/event_management/create/create_event
 import 'package:catch_host_app/today/host_today_screen.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_kernel/brand.dart';
+import 'package:catch_kernel/location_coordinate.dart';
 import 'package:catch_l10n/generated/app_localizations_en.dart';
 import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/device/connectivity_service.dart';
@@ -3987,6 +3989,20 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
       arguments: HostCreateEventRouteArguments(
         initialOrganizer: _dashboardHostOrganizer,
       ),
+    ),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_create_map_picker_offline',
+    routeIds: const <String>['hostCreateEventScreen'],
+    device: CaptureDevice.iphone17Pro,
+    providerOverrides: _hostCreateEventProviderOverrides(),
+    builder: (context) => LocationPickerScreen(
+      countryIsoCode: 'IN',
+      initialCenter: const LocationCoordinate(19.076, 72.8777),
+      initialSearchQuery: 'Harbour Line Social',
+      initialSearchError: obviousOfflineException(),
+      usePlatformMapView: false,
+      loadMapTiles: false,
     ),
   ),
   ScreenCaptureEntry(
