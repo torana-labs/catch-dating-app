@@ -4,6 +4,7 @@ import {HttpsError} from "firebase-functions/v2/https";
 import type {OrganizerPaymentConnectionDocument as Connection} from
   "../shared/generated/firestoreAdminTypes";
 import {requireDoc} from "../shared/validation";
+import {PAYMENT_ROUTE_RULES} from "./paymentRoutes";
 import {PaymentRoutingRegistry, readPaymentRoute, assertPaymentRouteCurrent,
   assertPaymentRouteSnapshot,
   type PaymentPurpose, type PaymentRoutingSnapshot} from "./paymentRouting";
@@ -81,7 +82,7 @@ export async function prepareRazorpayCollectionRouting(input: {
   const selected = await readPaymentRoute({db, organizerId, purpose,
     legacySelection: purpose === "formFee" && connection ? {
       route: "razorpayOAuth", mode: connection.mode,
-      currency: "INR", merchantCountry: "IN"} :
+      ...PAYMENT_ROUTE_RULES.razorpayOAuth.domestic!} :
       undefined});
   if (purpose === "eventAdmission" && !connectionId &&
       selected.selection.route === "razorpayOAuth") {
@@ -144,11 +145,14 @@ export async function prepareRazorpayCollectionRouting(input: {
       resume: async (snapshot) => snapshot,
     },
   });
+  // The route rule ties each route to its market; the payment charges in the
+  // currency the organizer's selected route serves.
+  const {currency} = selected.selection;
   const prepared = await registry.prepare({organizerId, purpose,
-    currency: "INR", amountMinor, selected});
+    currency, amountMinor, selected});
   if (!commercialTerms) return prepared.snapshot;
   const snapshot = {...prepared.snapshot, commercialTerms};
-  assertPaymentRouteSnapshot(snapshot, {organizerId, purpose, currency: "INR"});
+  assertPaymentRouteSnapshot(snapshot, {organizerId, purpose, currency});
   return snapshot;
 }
 
@@ -172,7 +176,9 @@ export async function eventAdmissionCollectionReady(input: {
     // No legacy selection: an event with no policy has no collection route.
     const {selection} = await readPaymentRoute({db, organizerId,
       purpose: "eventAdmission"});
-    if (selection.currency !== "INR" || selection.merchantCountry !== "IN") {
+    const market = PAYMENT_ROUTE_RULES[selection.route].domestic;
+    if (!market || selection.currency !== market.currency ||
+        selection.merchantCountry !== market.merchantCountry) {
       return false;
     }
     if (selection.route === "razorpayOAuth") {
@@ -208,7 +214,7 @@ export async function assertRazorpayCollectionRoutingCurrent(params: {
 }): Promise<void> {
   const {snapshot} = params;
   assertPaymentRouteSnapshot(snapshot, {organizerId: snapshot.organizerId,
-    purpose: snapshot.purpose, currency: "INR"});
+    purpose: snapshot.purpose, currency: snapshot.selection.currency});
   await assertPaymentRouteCurrent(params);
   if (snapshot.purpose === "eventAdmission" &&
       snapshot.selection.route === "razorpayOAuth") {
@@ -230,7 +236,7 @@ export async function assertRazorpayCollectionBindingReady(params: {
 }): Promise<void> {
   const {db, tx, snapshot, nowMillis} = params;
   assertPaymentRouteSnapshot(snapshot, {organizerId: snapshot.organizerId,
-    purpose: snapshot.purpose, currency: "INR"});
+    purpose: snapshot.purpose, currency: snapshot.selection.currency});
   if (snapshot.selection.route === "razorpayRoute") {
     const {account} = await readReadyRouteAccount({db, tx,
       organizerId: snapshot.organizerId,

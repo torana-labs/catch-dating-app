@@ -4,8 +4,8 @@ import type {ProviderPayment} from "../providerPort";
 
 type Ledger = OrganizerFormPaymentDocument;
 type State = Pick<Ledger, "status" | "providerOrderId" | "providerPaymentId" |
-  "amountPaise" | "currency" | "refundedAmountPaise" | "responseId" |
-  "reservationReleased" | "capturedAt">;
+  "amountPaise" | "refundedAmountPaise" | "responseId" |
+  "reservationReleased" | "capturedAt"> & {currency: string};
 
 export interface FormPaymentDecision {
   action: "none" | "finalize" | "refund" | "review";
