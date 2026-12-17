@@ -2620,7 +2620,7 @@ Reference files:
 
 - `lib/pages/sign_in/auth_controller.dart`
 - `lib/pages/sign_in/auth_presentation_state.dart`
-- `lib/pages/sign_in/phone_step.dart`
+- `lib/pages/sign_in/sign_in_screen.dart`
 - `test/pages/sign_in/auth_controller_test.dart`
 - `apps/consumer/test/auth/auth_screen_test.dart`
 
