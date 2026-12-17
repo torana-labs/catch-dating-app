@@ -21563,9 +21563,7 @@
       "aliases": [
         "ScreenFrame",
         "PageFrame",
-        "ScreenScaffold"
-      ],
-      "absorbs": [
+        "ScreenScaffold",
         "CatchScaffold",
         "CatchRootScreenScaffold",
         "CatchRouteScaffold"

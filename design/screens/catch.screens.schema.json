@@ -144,9 +144,7 @@
           "enum": [
             "root",
             "pushed-route",
-            "media-hero",
             "immersive",
-            "adaptive-workspace",
             "standalone",
             "step-flow"
           ]
@@ -212,9 +210,7 @@
           "enum": [
             "root",
             "pushed-route",
-            "media-hero",
             "immersive",
-            "adaptive-workspace",
             "standalone",
             "step-flow"
           ]

@@ -5,7 +5,6 @@ import 'package:catch_dating_app/contexts/discovery/actions/profile_location_ini
 import 'package:catch_dating_app/pages/frame/app.dart';
 import 'package:catch_platform/device/connectivity_service.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
-import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
