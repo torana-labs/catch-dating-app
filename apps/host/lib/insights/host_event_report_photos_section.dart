@@ -19,13 +19,22 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 ///
 /// A failed load, or a viewer who cannot manage the album, leaves the
 /// section out rather than taking the report down with it.
-class HostEventReportPhotosSection extends ConsumerWidget {
+class HostEventReportPhotosSection extends ConsumerStatefulWidget {
   const HostEventReportPhotosSection({super.key, required this.eventId});
 
   final String eventId;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<HostEventReportPhotosSection> createState() =>
+      _HostEventReportPhotosSectionState();
+}
+
+class _HostEventReportPhotosSectionState
+    extends ConsumerState<HostEventReportPhotosSection> {
+  String get eventId => widget.eventId;
+
+  @override
+  Widget build(BuildContext context) {
     final provider = hostEventPhotosControllerProvider(eventId);
     final photos = catchAsyncStateFromAsyncValue(ref.watch(provider));
     if (photos.isTerminalError) return const SizedBox.shrink();
@@ -63,7 +72,7 @@ class HostEventReportPhotosSection extends ConsumerWidget {
       ),
       onRetry: (photoId) => unawaited(controller.retry(photoId)),
       onDismiss: controller.dismiss,
-      onRemove: (photo) => unawaited(_remove(context, ref, photo)),
+      onRemove: (photo) => unawaited(_remove(context, photo)),
     );
   }
 
@@ -75,11 +84,7 @@ class HostEventReportPhotosSection extends ConsumerWidget {
         ),
       );
 
-  Future<void> _remove(
-    BuildContext context,
-    WidgetRef ref,
-    EventHostPhoto photo,
-  ) async {
+  Future<void> _remove(BuildContext context, EventHostPhoto photo) async {
     final l10n = context.l10n;
     final confirmed = await showCatchConfirmDialog(
       context: context,

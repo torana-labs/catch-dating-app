@@ -208,3 +208,56 @@ final class HostLiveScoresControllerFamily extends $Family
   @override
   String toString() => r'hostLiveScoresControllerProvider';
 }
+
+/// The live console's command on its reads.
+
+@ProviderFor(hostLiveReadActions)
+final hostLiveReadActionsProvider = HostLiveReadActionsProvider._();
+
+/// The live console's command on its reads.
+
+final class HostLiveReadActionsProvider
+    extends
+        $FunctionalProvider<
+          HostLiveReadActions,
+          HostLiveReadActions,
+          HostLiveReadActions
+        >
+    with $Provider<HostLiveReadActions> {
+  /// The live console's command on its reads.
+  HostLiveReadActionsProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'hostLiveReadActionsProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$hostLiveReadActionsHash();
+
+  @$internal
+  @override
+  $ProviderElement<HostLiveReadActions> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  HostLiveReadActions create(Ref ref) {
+    return hostLiveReadActions(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(HostLiveReadActions value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<HostLiveReadActions>(value),
+    );
+  }
+}
+
+String _$hostLiveReadActionsHash() =>
+    r'0df66e24f7edeb6fff433c19c51142b814b42ab8';

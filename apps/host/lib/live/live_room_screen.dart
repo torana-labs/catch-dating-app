@@ -15,13 +15,21 @@ import 'package:material_ui/material_ui.dart';
 /// seated where and who still needs a place, with the seat map and its
 /// moves when the night has a saved layout. The console's screen draws the
 /// frame around it.
-class HostLiveRoomSection extends ConsumerWidget {
+class HostLiveRoomSection extends ConsumerStatefulWidget {
   const HostLiveRoomSection({super.key, required this.event});
 
   final Event event;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<HostLiveRoomSection> createState() =>
+      _HostLiveRoomSectionState();
+}
+
+class _HostLiveRoomSectionState extends ConsumerState<HostLiveRoomSection> {
+  Event get event => widget.event;
+
+  @override
+  Widget build(BuildContext context) {
     final state = ref.watch(hostLiveControllerProvider(event));
     listenToCatchMutationErrors(
       context,
@@ -39,31 +47,21 @@ class HostLiveRoomSection extends ConsumerWidget {
           profiles: map.profiles,
           activityKind: event.activityKind,
           onPreview: (assignment) => _move(
-            ref,
             map,
             EventSuccessSpatialAction.previewReassignment,
             assignment,
           ).then((result) => result.destinations),
           onReassign: (assignment, unitId, scope) => _move(
-            ref,
             map,
             EventSuccessSpatialAction.reassign,
             assignment,
             destinationUnitId: unitId,
             scope: scope,
           ),
-          onConfirmPosition: (assignment) => _move(
-            ref,
-            map,
-            EventSuccessSpatialAction.confirmPosition,
-            assignment,
-          ),
-          onReleasePinned: (assignment) => _move(
-            ref,
-            map,
-            EventSuccessSpatialAction.releasePinned,
-            assignment,
-          ),
+          onConfirmPosition: (assignment) =>
+              _move(map, EventSuccessSpatialAction.confirmPosition, assignment),
+          onReleasePinned: (assignment) =>
+              _move(map, EventSuccessSpatialAction.releasePinned, assignment),
         ),
         _ => null,
       },
@@ -73,7 +71,6 @@ class HostLiveRoomSection extends ConsumerWidget {
   /// One seat move through the existing spatial control, fenced on the
   /// plan's live-control revision.
   Future<EventSuccessSpatialActionResult> _move(
-    WidgetRef ref,
     HostLiveRoomMap map,
     EventSuccessSpatialAction action,
     EventSuccessAssignment assignment, {

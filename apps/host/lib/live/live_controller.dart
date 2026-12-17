@@ -26,7 +26,6 @@ import 'package:catch_host_app/live/live_scores_state.dart';
 import 'package:catch_host_app/live/live_state.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'live_controller.g.dart';
@@ -340,20 +339,34 @@ HostLiveScoresState hostLiveScoresState({
   );
 }
 
-/// Starts again the reads behind the console after one failed.
-void retryHostLiveReads(WidgetRef ref, Event event) {
-  ref.invalidate(watchEventSuccessPlanProvider(event.id));
-  final cases = eventAssistanceCasesProvider(
-    EventAssistanceCaseQuery(organizerId: event.organizerId, eventId: event.id),
-  );
-  if (ref.read(cases.exists)) ref.read(cases.notifier).reload();
-  final deliveries = eventAssistanceDeliveriesProvider(
-    EventAssistanceDeliveryQuery(
-      organizerId: event.organizerId,
-      eventId: event.id,
-    ),
-  );
-  if (ref.read(deliveries.exists)) ref.read(deliveries.notifier).reload();
+/// The live console's command on its reads.
+@riverpod
+HostLiveReadActions hostLiveReadActions(Ref ref) => HostLiveReadActions(ref);
+
+/// Starts the console's reads again after a failure.
+class HostLiveReadActions {
+  HostLiveReadActions(this._ref);
+
+  final Ref _ref;
+
+  /// Starts again the reads behind the console after one failed.
+  void retry(Event event) {
+    _ref.invalidate(watchEventSuccessPlanProvider(event.id));
+    final cases = eventAssistanceCasesProvider(
+      EventAssistanceCaseQuery(
+        organizerId: event.organizerId,
+        eventId: event.id,
+      ),
+    );
+    if (_ref.read(cases.exists)) _ref.read(cases.notifier).reload();
+    final deliveries = eventAssistanceDeliveriesProvider(
+      EventAssistanceDeliveryQuery(
+        organizerId: event.organizerId,
+        eventId: event.id,
+      ),
+    );
+    if (_ref.read(deliveries.exists)) _ref.read(deliveries.notifier).reload();
+  }
 }
 
 /// The plan's teams or tables, each with the guests placed in it.

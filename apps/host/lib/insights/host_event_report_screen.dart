@@ -27,7 +27,7 @@ import 'package:material_ui/material_ui.dart';
 /// callbacks into the existing commands: messages to the event's guests,
 /// the audience picker, the event's workspace for every review, and the
 /// guest-list and payments exports.
-class HostEventReportScreen extends ConsumerWidget {
+class HostEventReportScreen extends ConsumerStatefulWidget {
   const HostEventReportScreen({
     super.key,
     required this.organizer,
@@ -46,12 +46,18 @@ class HostEventReportScreen extends ConsumerWidget {
   final DateTime? now;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<HostEventReportScreen> createState() =>
+      _HostEventReportScreenState();
+}
+
+class _HostEventReportScreenState extends ConsumerState<HostEventReportScreen> {
+  @override
+  Widget build(BuildContext context) {
     final l10n = context.l10n;
     final request = HostEventReportRequest(
-      event: event,
-      now: now ?? DateTime.now(),
-      cityName: organizer.location,
+      event: widget.event,
+      now: widget.now ?? DateTime.now(),
+      cityName: widget.organizer.location,
     );
     final state = ref.watch(hostEventReportControllerProvider(request));
     listenToCatchMutationErrors(
@@ -68,14 +74,14 @@ class HostEventReportScreen extends ConsumerWidget {
         key: const ValueKey<String>('host-event-report-scroll-view'),
         topBar: CatchTopBar(
           variant: CatchTopBarVariant.tool,
-          back: CatchTopBarBack(onPressed: onBack),
+          back: CatchTopBarBack(onPressed: widget.onBack),
           actions: [
             CatchIconAction.toolbar(
               key: const ValueKey<String>('host-event-report-share'),
               icon: CatchIcons.share,
               tooltip: l10n.hostEventReportShare,
               onPressed: state.status == HostEventReportStatus.content
-                  ? () => unawaited(_share(context, ref, state))
+                  ? () => unawaited(_share(context, state))
                   : null,
             ),
           ],
@@ -84,51 +90,49 @@ class HostEventReportScreen extends ConsumerWidget {
             ? CatchLocalizedErrorState(
                 state.error!,
                 context: AppErrorContext.event,
-                onRetry: () => retryHostEventReport(ref, request),
+                onRetry: () => ref
+                    .read(hostInsightsActionsProvider)
+                    .retryEventReport(request),
               )
             : HostEventReportBody(
                 state: state,
                 onAllReviews: () => context.pushNamed(
                   Routes.hostEventReviewsScreen.name,
                   pathParameters: {
-                    'organizerId': organizer.id,
-                    'eventId': event.id,
+                    'organizerId': widget.organizer.id,
+                    'eventId': widget.event.id,
                   },
-                  extra: event,
+                  extra: widget.event,
                 ),
                 onReview: (review) => unawaited(
                   showReviewResponseSheet(context: context, review: review),
                 ),
                 onInviteAll: () => context.pushNamed(
                   Routes.hostInboxScreen.name,
-                  queryParameters: {'eventId': event.id},
-                  extra: organizer,
+                  queryParameters: {'eventId': widget.event.id},
+                  extra: widget.organizer,
                 ),
                 onChoose: () => context.pushNamed(
                   Routes.hostAudienceScreen.name,
-                  queryParameters: {'organizerId': organizer.id},
+                  queryParameters: {'organizerId': widget.organizer.id},
                 ),
                 onDownload: (download) =>
-                    unawaited(_download(context, ref, download)),
-                photos: HostEventReportPhotosSection(eventId: event.id),
+                    unawaited(_download(context, download)),
+                photos: HostEventReportPhotosSection(eventId: widget.event.id),
               ),
       ),
     );
   }
 
-  Future<void> _share(
-    BuildContext context,
-    WidgetRef ref,
-    HostEventReportState state,
-  ) {
+  Future<void> _share(BuildContext context, HostEventReportState state) {
     final l10n = context.l10n;
     final origin = _origin(context);
     return ref
         .read(externalShareControllerProvider)
         .shareText(
-          subject: event.title,
+          subject: widget.event.title,
           text: l10n.hostEventReportShareText(
-            event: event.title,
+            event: widget.event.title,
             came: state.came ?? 0,
             newFaces: state.newFaces ?? 0,
           ),
@@ -138,12 +142,11 @@ class HostEventReportScreen extends ConsumerWidget {
 
   Future<void> _download(
     BuildContext context,
-    WidgetRef ref,
     HostEventReportDownload download,
   ) async {
     final origin = _origin(context);
     final viewModel = AttendanceSheetViewModel(
-      event: event,
+      event: widget.event,
       attendeeIds: const [],
       attendedIds: const {},
       waitlistedIds: const [],

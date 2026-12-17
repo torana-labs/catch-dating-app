@@ -112,6 +112,59 @@ final class HostInsightsControllerFamily extends $Family
   String toString() => r'hostInsightsControllerProvider';
 }
 
+/// The commands Insights and the event report run on their reads.
+
+@ProviderFor(hostInsightsActions)
+final hostInsightsActionsProvider = HostInsightsActionsProvider._();
+
+/// The commands Insights and the event report run on their reads.
+
+final class HostInsightsActionsProvider
+    extends
+        $FunctionalProvider<
+          HostInsightsActions,
+          HostInsightsActions,
+          HostInsightsActions
+        >
+    with $Provider<HostInsightsActions> {
+  /// The commands Insights and the event report run on their reads.
+  HostInsightsActionsProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'hostInsightsActionsProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$hostInsightsActionsHash();
+
+  @$internal
+  @override
+  $ProviderElement<HostInsightsActions> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  HostInsightsActions create(Ref ref) {
+    return hostInsightsActions(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(HostInsightsActions value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<HostInsightsActions>(value),
+    );
+  }
+}
+
+String _$hostInsightsActionsHash() =>
+    r'c54d5782360f325f8d3611069749a2a0f097bb3c';
+
 /// The report for one past event, composed from its read owners: the
 /// participation roster (who booked and came), the roster view (new faces),
 /// the attendees (the faces), the reviews, the organizer's coming events,

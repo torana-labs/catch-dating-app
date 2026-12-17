@@ -25,7 +25,6 @@ import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart' show DateUtils;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -93,10 +92,30 @@ HostInsightsState hostInsightsController(Ref ref, HostInsightsRequest request) {
   );
 }
 
-/// Starts the report read again after it failed.
-void retryHostInsights(WidgetRef ref, HostInsightsRequest request) {
-  final read = _readNow(ref, request.cityName, _query(request));
-  if (read != null) ref.invalidate(hostAnalyticsProvider(read));
+/// The commands Insights and the event report run on their reads.
+@riverpod
+HostInsightsActions hostInsightsActions(Ref ref) => HostInsightsActions(ref);
+
+/// Starts the reports' reads again after a failure.
+class HostInsightsActions {
+  HostInsightsActions(this._ref);
+
+  final Ref _ref;
+
+  /// Starts the report read again after it failed.
+  void retryInsights(HostInsightsRequest request) {
+    final read = _readNow(_ref, request.cityName, _query(request));
+    if (read != null) _ref.invalidate(hostAnalyticsProvider(read));
+  }
+
+  /// Starts again the reads behind the event report after the roster failed.
+  void retryEventReport(HostEventReportRequest request) {
+    _ref.invalidate(watchEventParticipationRosterProvider(request.event.id));
+    final read = _readNow(_ref, request.cityName, request.query);
+    if (read != null && _ref.read(hostAnalyticsProvider(read)).hasError) {
+      _ref.invalidate(hostAnalyticsProvider(read));
+    }
+  }
 }
 
 /// One report as the Insights state.
@@ -205,7 +224,7 @@ HostAnalyticsRead? _read(Ref ref, String? cityName, HostAnalyticsQuery query) {
 }
 
 HostAnalyticsRead? _readNow(
-  WidgetRef ref,
+  Ref ref,
   String? cityName,
   HostAnalyticsQuery query,
 ) {
@@ -396,13 +415,4 @@ HostEventReportState hostEventReportController(
         DateUtils.isSameDay(event.startTime, request.now) ||
         DateUtils.isSameDay(event.endTime, request.now),
   );
-}
-
-/// Starts again the reads behind the report after the roster failed.
-void retryHostEventReport(WidgetRef ref, HostEventReportRequest request) {
-  ref.invalidate(watchEventParticipationRosterProvider(request.event.id));
-  final read = _readNow(ref, request.cityName, request.query);
-  if (read != null && ref.read(hostAnalyticsProvider(read)).hasError) {
-    ref.invalidate(hostAnalyticsProvider(read));
-  }
 }

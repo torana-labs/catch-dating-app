@@ -67,18 +67,6 @@
 
     {"path": "apps/host/lib/events/rehearsal_practice_actions.dart", "from": "lib/hosts/events/rehearsal_practice_actions.dart"},
 
-    {"path": "apps/host/lib/insights/host_event_report_photos_section.dart", "from": "lib/hosts/insights/host_event_report_photos_section.dart"},
-
-    {"path": "apps/host/lib/insights/host_event_report_screen.dart", "from": "lib/hosts/insights/host_event_report_screen.dart"},
-
-    {"path": "apps/host/lib/insights/host_insights_controller.dart", "from": "lib/hosts/insights/host_insights_controller.dart"},
-
-    {"path": "apps/host/lib/live/formats/formats_sweep_screen.dart", "from": "lib/hosts/live/formats/formats_sweep_screen.dart"},
-
-    {"path": "apps/host/lib/live/live_controller.dart", "from": "lib/hosts/live/live_controller.dart"},
-
-    {"path": "apps/host/lib/live/live_room_screen.dart", "from": "lib/hosts/live/live_room_screen.dart"},
-
     {"path": "apps/host/lib/organizer/memberships_screen.dart", "from": "lib/hosts/organizer/memberships_screen.dart"},
 
     {"path": "apps/host/lib/organizer/organizer_controller.dart", "from": "lib/hosts/organizer/organizer_controller.dart"},
