@@ -115,7 +115,8 @@ void main() {
 
       expect(find.byType(CatchSkeleton), findsNothing);
       expect(find.text('Your plans'), findsOneWidget);
-      expect(find.text('Nothing booked yet'), findsOneWidget);
+      expect(find.text('Nothing planned yet'), findsOneWidget);
+      expect(find.byKey(const ValueKey('your-plans-days')), findsNothing);
     });
 
     testWidgets('shows bookings, saves and what is planned', (tester) async {
@@ -155,8 +156,15 @@ void main() {
       expect(find.textContaining('1 planned'), findsOneWidget);
     });
 
+    // The calendar shows once there is a plan; with none at all Your plans is
+    // one empty state.
+    final july = buildEvent(
+      id: 'july',
+      startTime: _now.add(const Duration(days: 2)),
+    );
+
     testWidgets('switches between two weeks and the month', (tester) async {
-      await _pumpCalendar(tester);
+      await _pumpCalendar(tester, signedUp: [july]);
 
       expect(find.byKey(const ValueKey('your-plans-month')), findsNothing);
       await tester.tap(find.text('Month'));
@@ -177,6 +185,7 @@ void main() {
     testWidgets('steps the month view a month at a time', (tester) async {
       await _pumpCalendar(
         tester,
+        signedUp: [july],
         child: CalendarScreen(referenceNow: _now, initialExpanded: true),
       );
       expect(find.text('July 2026'), findsOneWidget);
@@ -209,6 +218,7 @@ void main() {
     testWidgets('opens on the month and day it is given', (tester) async {
       await _pumpCalendar(
         tester,
+        signedUp: [july],
         child: CalendarScreen(
           referenceNow: _now,
           initialSelectedDate: DateTime(2026, 8, 20),
