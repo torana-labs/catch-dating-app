@@ -85,7 +85,7 @@ lib/contexts/<id>/, no file names its old package: URI, the map and workspace
 name the package, and every reader in manualSourceRootReaders
 (tool/lib/catch_source_roots.mjs) sees packages/catch_<id>/lib/.
 
-Runbook for one promotion:
+Runbook for one promotion (docs/app_architecture.md, Phase 6, is the full one):
   1. --plan, then --apply, on a fresh worktree of main.
   2. By hand, where --verify still names them:
      - tool/check_catch_ui_lints.sh: probes that place a file under the new
