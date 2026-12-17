@@ -46,7 +46,9 @@ void main() {
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: CatchRoot(
-            child: CatchScaffold.standalone(
+            child: CatchScreen(
+              bodyScrolls: false,
+
               body: HostSignInBody(
                 countryCode: '+91',
                 phoneController: phone,

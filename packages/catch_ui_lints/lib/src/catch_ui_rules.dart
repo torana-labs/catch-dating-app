@@ -33,8 +33,6 @@ const _testSupportPackage = '/packages/catch_test_support/';
 // dock owns the fill, the hairline and the home-indicator inset.
 const _bottomBarSlotHosts = <String>{
   'AdaptiveTabScaffold',
-  'CatchRouteScaffold',
-  'CatchScaffold',
   'CatchScreen',
   'Scaffold',
 };

@@ -173,7 +173,9 @@ React's `CatchViewport` is already the shell: `register`, `sizeClass`, `fill`,
 - `frame` and `height` stay canvas-only and are not ported to Dart.
 - `CatchScaffold`, `CatchRootScreenScaffold` and `CatchRouteScaffold` become internals,
   or `@Deprecated` shims under the shim ratchet (§5.8) until their callers are redrawn.
-- `CatchRouteBody` folds into `CatchPageBody`.
+  Done in December 2026: every screen draws `CatchScreen`, which builds the one
+  Material `Scaffold`, and all three scaffolds are deleted.
+- `CatchRouteBody` folds into `CatchPageBody`. Done: deleted with `CatchRouteScaffold`.
 - `CatchNavigationViewport` and `CatchWorkspacePaneScaffold` become PaneLayout's internals.
 
 ### Open for the reviewer

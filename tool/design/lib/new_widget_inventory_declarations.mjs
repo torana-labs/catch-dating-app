@@ -21,19 +21,6 @@ const widgetBaseTypes = new Set([
   "StatefulHookConsumerWidget",
 ]);
 
-// These final, non-Widget descriptor types are the closed input protocols for
-// the canonical route/root scaffolds. Keep this exact owner+method allowlist so
-// unrelated Widget-returning helpers on the same types still fail inventory.
-const canonicalClosedDescriptorRendererMethods = new Map([
-  [
-    "CatchRouteBody",
-    new Set(["_build", "_buildStandard", "_buildStandardSlivers"]),
-  ],
-  ["CatchRootScreenPageSpec", new Set(["build"])],
-  ["CatchRootScreenBody", new Set(["build"])],
-  ["CatchRootScreenHeader", new Set(["_build"])],
-]);
-
 export function unresolvedInventoryItems({
   addedWidgets = [],
   addedWidgetHelpers = [],
@@ -166,8 +153,7 @@ export function collectWidgetHelpers(
       // composition helpers that can drift outside a cataloged widget owner.
       if (
         owner?.name === "CatchFormRowDescriptor" ||
-        owner?.baseClass === "CatchFormRowDescriptor" ||
-        isCanonicalClosedDescriptorRenderer(owner?.name, name)
+        owner?.baseClass === "CatchFormRowDescriptor"
       ) {
         continue;
       }
@@ -211,8 +197,7 @@ export function collectWidgetHelpers(
       if (
         name === "build" ||
         owner?.name === "CatchFormRowDescriptor" ||
-        owner?.baseClass === "CatchFormRowDescriptor" ||
-        isCanonicalClosedDescriptorRenderer(owner?.name, name)
+        owner?.baseClass === "CatchFormRowDescriptor"
       ) {
         continue;
       }
@@ -541,12 +526,6 @@ const nonWidgetValueKeywords = new Set([
   "this",
   "true",
 ]);
-
-function isCanonicalClosedDescriptorRenderer(ownerName, methodName) {
-  return canonicalClosedDescriptorRendererMethods
-    .get(ownerName)
-    ?.has(methodName) === true;
-}
 
 export function collectClassRanges(source, lineStarts = buildLineStarts(source)) {
   const code = maskNonCode(source);

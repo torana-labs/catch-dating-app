@@ -87,8 +87,8 @@ class _RowVisitor extends SimpleAstVisitor<void> {
         '/lib/src/components/catch_index_row.dart',
       },
       'CatchRowViewport' => const {
-        '/lib/src/patterns/catch_scaffold.dart',
         '/lib/src/patterns/catch_navigation_viewport.dart',
+        '/lib/src/patterns/catch_screen.dart',
         '/lib/src/patterns/catch_section_list.dart',
       },
       'CatchRowSection' || 'CatchDependentRowSection' => const {

@@ -130,7 +130,7 @@ void main() {
           ],
         );
 
-        expect(find.byType(CatchScaffold), findsOneWidget);
+        expect(find.byType(CatchScreen), findsOneWidget);
         expect(find.byType(EventLocationMapLoadingBody), findsOneWidget);
         expect(find.byType(CatchSkeleton), findsWidgets);
         expect(find.byType(CircularProgressIndicator), findsNothing);

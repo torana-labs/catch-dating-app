@@ -20,11 +20,14 @@ Future<void> _pump(
   WidgetTester tester,
   Widget screen, {
   double width = 400,
+  double topPadding = 0,
   double bottomPadding = 0,
+  double keyboard = 0,
 }) async {
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = Size(width, 800);
-  tester.view.padding = FakeViewPadding(bottom: bottomPadding);
+  tester.view.padding = FakeViewPadding(top: topPadding, bottom: bottomPadding);
+  tester.view.viewInsets = FakeViewPadding(bottom: keyboard);
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
     MaterialApp(
@@ -32,6 +35,12 @@ Future<void> _pump(
     ),
   );
 }
+
+const _bodyKey = ValueKey('body');
+
+EdgeInsetsGeometry? _bodyPadding(WidgetTester tester) => tester
+    .widget<SingleChildScrollView>(find.byType(SingleChildScrollView))
+    .padding;
 
 const _dock = CatchDock(
   key: ValueKey('dock'),
@@ -266,6 +275,74 @@ void main() {
       expect(
         tester.getRect(find.byKey(const ValueKey('map'))),
         const Rect.fromLTWH(0, 0, 400, 800),
+      );
+    });
+  });
+
+  group('frame', () {
+    testWidgets('without a top bar the body starts below the status bar', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        const CatchScreen(body: SizedBox(key: _bodyKey, height: 100)),
+        topPadding: 47,
+      );
+      expect(tester.getTopLeft(find.byKey(_bodyKey)).dy, 47);
+    });
+
+    testWidgets('a scrolling body ends clear of the device inset', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        const CatchScreen(body: SizedBox(key: _bodyKey, height: 2000)),
+        bottomPadding: 34,
+      );
+      expect(_bodyPadding(tester), const EdgeInsets.only(bottom: 34));
+    });
+
+    testWidgets('inside a shell the body clears the floating bar once', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        const CatchShellScope(
+          data: CatchShellScopeData(
+            navigationPlacement: CatchTabBarPlacement.bottom,
+            bottomInset: 90,
+          ),
+          child: CatchScreen(body: SizedBox(key: _bodyKey, height: 2000)),
+        ),
+        bottomPadding: 34,
+      );
+      expect(_bodyPadding(tester), const EdgeInsets.only(bottom: 90));
+    });
+
+    testWidgets('the dock rides above the keyboard', (tester) async {
+      await _pump(
+        tester,
+        const CatchScreen(body: SizedBox(height: 2000), dock: _dock),
+        keyboard: 300,
+      );
+      expect(tester.getRect(find.byKey(const ValueKey('dock'))).bottom, 500);
+    });
+
+    testWidgets('the scrolling body is the primary scroll view', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        const CatchScreen(body: SizedBox(key: _bodyKey, height: 2000)),
+      );
+      // The scroll view hides the primary controller from its own children,
+      // so read it where the scroll view does.
+      final scrollView = tester.element(find.byType(SingleChildScrollView));
+      final primary = PrimaryScrollController.of(scrollView);
+      expect(primary.hasClients, isTrue);
+      expect(
+        primary.position,
+        same(Scrollable.of(tester.element(find.byKey(_bodyKey))).position),
       );
     });
   });
