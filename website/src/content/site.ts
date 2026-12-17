@@ -189,7 +189,7 @@ export const siteHeaderCopy = {
           {href: hostTypeHref("creators"), label: "Creators"},
           {href: hostTypeHref("brands"), label: "Brands"},
         ]},
-        {title: "Programmes", links: [weddingsLink, {href: programmesHref, label: "Offsites, retreats and birthdays"}]},
+        {title: "Programs", links: [weddingsLink, {href: programmesHref, label: "Offsites, retreats and birthdays"}]},
         {title: "Where you are", links: [
           {href: firstEventHref, label: "Plan your first event"},
           {href: switchHref, label: "Switch from WhatsApp"},
@@ -273,7 +273,7 @@ export const siteFooterCopy = {
         {href: firstEventHref, label: "Your first event"},
         {href: switchHref, label: `Switch to ${brand.name}`},
         {href: hostDemoHref, label: "Try a demo night"},
-        {href: programmesHref, label: "Programmes"},
+        {href: programmesHref, label: "Programs"},
       ]},
       {title: "Resources", links: [
         productPageLinks.forms, hostPlaybooksLink, noShowCalculatorLink, eventPageFromLinkLink,

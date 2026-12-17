@@ -4,8 +4,8 @@
   "route": "host_walkthrough",
   "meta": {
     "title": "Book a 15-minute walkthrough | {{brand.stores.hostAppName}}",
-    "description": "For venues, studios, companies and programmes: we’ll look at how you run your nights today and set {{brand.name}} up with you, guest list and all.",
-    "socialDescription": "A 15-minute walkthrough of {{brand.name}} for venues, studios, companies and programmes.",
+    "description": "For venues, studios, companies and programs: we’ll look at how you run your nights today and set {{brand.name}} up with you, guest list and all.",
+    "socialDescription": "A 15-minute walkthrough of {{brand.name}} for venues, studios, companies and programs.",
     "noindex": true
   },
   "header": {
@@ -19,7 +19,7 @@
       "id": "book",
       "ground": "indigo",
       "pageTitle": true,
-      "kicker": "For venues, studios, companies and programmes",
+      "kicker": "For venues, studios, companies and programs",
       "title": "Book a 15-minute walkthrough.",
       "lead": "We’ll look at how you run your nights today and set {{brand.name}} up with you, guest list and all.",
       "ticks": [

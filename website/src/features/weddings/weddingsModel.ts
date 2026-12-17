@@ -10,7 +10,7 @@ const stepTwoCopy = weddingsCopy.stepTwo;
 export interface WeddingsStepOneDraft {
   /** "A wedding planner" or "The couple or family". */
   who: string;
-  /** "A wedding" or "Another multi-day programme". */
+  /** "A wedding" or "Another multi-day program". */
   what: string;
   name: string;
   /** Optional. */
