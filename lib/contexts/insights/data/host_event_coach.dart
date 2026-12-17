@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/contexts/formats/formats.dart';
+import 'package:catch_formats/formats.dart';
 
 /// Whether an event report's coach figures can show.
 enum HostEventCoachStatus {

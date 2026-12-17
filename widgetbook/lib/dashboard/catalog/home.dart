@@ -135,6 +135,23 @@ Widget yourPlansBodyReview(BuildContext context) {
           ),
         ),
       ),
+      WidgetbookPageStateCard(
+        label: 'nothing planned',
+        child: WidgetbookDashboardDeviceFrame(
+          child: YourPlansBody(
+            state: buildYourPlansState(
+              signedUp: const <GuestEventCard>[],
+              savedCards: const <GuestEventCard>[],
+              attended: null,
+              now: _now,
+            ),
+            onSelectDay: _ignore,
+            onOpenEvent: _ignore,
+            onAllSaved: () {},
+            onExplore: () {},
+          ),
+        ),
+      ),
     ],
   );
 }

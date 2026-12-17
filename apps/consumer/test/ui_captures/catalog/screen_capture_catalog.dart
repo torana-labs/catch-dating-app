@@ -70,7 +70,6 @@ import 'package:catch_dating_app/contexts/events/data/event_repository.dart';
 import 'package:catch_dating_app/contexts/events/domain/event.dart';
 import 'package:catch_dating_app/contexts/events/domain/event_host_photos.dart';
 import 'package:catch_dating_app/contexts/events/domain/guest_event_card.dart';
-import 'package:catch_dating_app/contexts/formats/domain/event_success_playbooks/modules.dart';
 import 'package:catch_dating_app/contexts/insights/data/user_analytics_repository.dart';
 import 'package:catch_dating_app/contexts/live/data/event_success_companion_clock.dart';
 import 'package:catch_dating_app/contexts/live/data/event_success_repository.dart';
@@ -133,6 +132,7 @@ import 'package:catch_dating_app/pages/organizer/widgets/organizer_detail_body.d
 import 'package:catch_dating_app/pages/sign_in/auth_controller.dart';
 import 'package:catch_dating_app/pages/sign_in/auth_form_keys.dart';
 import 'package:catch_dating_app/pages/start/onboarding_welcome_body.dart';
+import 'package:catch_formats/domain/event_success_playbooks/modules.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_kernel/city_catalog.dart';
 import 'package:catch_kernel/city_data.dart';

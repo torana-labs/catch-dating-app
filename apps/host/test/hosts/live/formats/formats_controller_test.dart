@@ -1,7 +1,7 @@
-import 'package:catch_dating_app/contexts/formats/domain/event_success_structure.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_success_assignment.dart';
 import 'package:catch_dating_app/contexts/live/parts/formats_rule_row.dart';
 import 'package:catch_dating_app/contexts/live/parts/live_plan_step_row.dart';
+import 'package:catch_formats/domain/event_success_structure.dart';
 import 'package:catch_host_app/live/formats/formats_courts_controller.dart';
 import 'package:catch_host_app/live/formats/formats_courts_setup_state.dart';
 import 'package:catch_host_app/live/formats/formats_courts_state.dart';

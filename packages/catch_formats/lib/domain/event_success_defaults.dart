@@ -1,8 +1,8 @@
-import 'package:catch_dating_app/contexts/formats/domain/event_success_activity_profile.dart';
-import 'package:catch_dating_app/contexts/formats/domain/event_success_compatibility_response.dart';
-import 'package:catch_dating_app/contexts/formats/domain/event_success_feature_state.dart';
-import 'package:catch_dating_app/contexts/formats/domain/event_success_playbooks.dart';
-import 'package:catch_dating_app/contexts/formats/domain/event_success_structure.dart';
+import 'package:catch_formats/domain/event_success_activity_profile.dart';
+import 'package:catch_formats/domain/event_success_compatibility_response.dart';
+import 'package:catch_formats/domain/event_success_feature_state.dart';
+import 'package:catch_formats/domain/event_success_playbooks.dart';
+import 'package:catch_formats/domain/event_success_structure.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_l10n/generated/structured_domain_copy.g.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';

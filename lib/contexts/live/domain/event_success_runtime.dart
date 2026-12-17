@@ -2,8 +2,8 @@ import 'dart:math' as math;
 
 import 'package:catch_dating_app/contexts/bookings/bookings.dart';
 import 'package:catch_dating_app/contexts/events/events.dart';
-import 'package:catch_dating_app/contexts/formats/formats.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_success_plan.dart';
+import 'package:catch_formats/formats.dart';
 
 enum EventSuccessAttendeeMomentKind {
   none,

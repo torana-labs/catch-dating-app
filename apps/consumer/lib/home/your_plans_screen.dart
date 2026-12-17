@@ -89,6 +89,7 @@ class _YourPlansScreenState extends ConsumerState<YourPlansScreen> {
         onSelectDay: (_) {},
         onOpenEvent: (_) {},
         onAllSaved: () {},
+        onExplore: _openExplore,
       );
     } else {
       final state = ref.watch(
@@ -128,6 +129,7 @@ class _YourPlansScreenState extends ConsumerState<YourPlansScreen> {
               onOpenEvent: _openEvent,
               onAllSaved: () =>
                   context.pushNamed(Routes.savedEventsScreen.name),
+              onExplore: _openExplore,
             );
     }
 
@@ -150,6 +152,8 @@ class _YourPlansScreenState extends ConsumerState<YourPlansScreen> {
       ),
     );
   }
+
+  void _openExplore() => context.go(Routes.exploreScreen.path);
 
   void _openEvent(GuestEventCard event) {
     context.pushNamed(

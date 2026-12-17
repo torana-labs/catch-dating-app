@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/contexts/formats/domain/event_success_defaults.dart';
+import 'package:catch_formats/domain/event_success_defaults.dart';
 import 'package:catch_host_app/live/assistance/event_success_setup_body.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_l10n/l10n.dart';

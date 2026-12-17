@@ -3684,7 +3684,7 @@ rather than embedded in event-type logic.
 
 | Surface | Path |
 |---|---|
-| Domain/runtime/playbooks | `lib/contexts/live/domain/` (runtime), `lib/contexts/formats/domain/` (playbooks, structures, questionnaires, defaults) |
+| Domain/runtime/playbooks | `lib/contexts/live/domain/` (runtime), `packages/catch_formats/lib/domain/` (playbooks, structures, questionnaires, defaults) |
 | Repository/providers | `lib/contexts/live/data/event_success_repository.dart` |
 | Host live consoles and practice | Live nights run on the rebuilt console under `apps/host/lib/live/` (one room, run, crawl). Rehearsal practice (`apps/host/lib/events/rehearsal_practice_*.dart`) renders the same console bodies from the rehearsal projection; every practice command is a rehearsal command, and Practice tools reuse the rehearsal's own sections. |
 | Host setup components | `apps/host/lib/live/assistance/host_setup/` owns the readiness and attendee target fields the plan screen uses. The event report lives under `apps/host/lib/`. Host presentation has no handwritten part files. |
@@ -3937,7 +3937,7 @@ moment renders the target and answer options. If First Hello is unavailable, the
 runtime falls back to the normal questionnaire/self-check-in/pre-arrival flow.
 
 Activity recommendations live in
-`lib/contexts/formats/domain/event_success_activity_profile.dart`. Do not add
+`packages/catch_formats/lib/domain/event_success_activity_profile.dart`. Do not add
 activity-specific toggles directly in screens.
 
 ## External Booking Overlay Runtime Implementation Contract

@@ -24,6 +24,7 @@ environment:
 workspace:
   - apps/consumer
   - apps/host
+  - packages/catch_formats
   - packages/catch_test_support
   - packages/catch_tokens
   - packages/catch_ui
@@ -40,6 +41,8 @@ workspace:
 dependencies:
   material_ui: ^1.14.0
   cupertino_ui: ^1.1.8
+  catch_formats:
+    path: packages/catch_formats
   catch_ui:
     path: packages/catch_ui
   catch_tokens:

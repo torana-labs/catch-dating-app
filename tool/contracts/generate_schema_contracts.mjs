@@ -3495,7 +3495,7 @@ const DART_CALLABLE_FIELD_OVERRIDES = new Map([
     {
       dartType: "EventSuccessDefaults",
       imports: [
-        "import 'package:catch_dating_app/contexts/formats/domain/event_success_defaults.dart';",
+        "import 'package:catch_formats/domain/event_success_defaults.dart';",
       ],
       jsonExpression: (name) => `${name}.toJson()`,
       nullableJsonExpression: (name) => `${name}?.toJson()`,

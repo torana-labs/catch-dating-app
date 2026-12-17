@@ -23,6 +23,7 @@ class YourPlansBody extends StatelessWidget {
     required this.onSelectDay,
     required this.onOpenEvent,
     required this.onAllSaved,
+    this.onExplore,
     this.selectedDay,
     this.organizerNames = const <String, String>{},
     this.monthView = false,
@@ -38,6 +39,10 @@ class YourPlansBody extends StatelessWidget {
   final ValueChanged<DateTime> onSelectDay;
   final ValueChanged<GuestEventCard> onOpenEvent;
   final VoidCallback onAllSaved;
+
+  /// Opens Explore from the empty plans; null leaves the empty state without
+  /// a button.
+  final VoidCallback? onExplore;
   final Map<String, String> organizerNames;
 
   /// Whether the whole month shows in place of the two-week strip.
@@ -59,6 +64,27 @@ class YourPlansBody extends StatelessWidget {
       return const CatchPageBody(child: YourPlansSkeleton());
     }
     final l10n = context.l10n;
+    // Nothing booked, saved or gone to: one centred empty state, not an empty
+    // calendar over two empty sections.
+    if (state.booked.isEmpty && state.saved.isEmpty && state.history.isEmpty) {
+      final onExplore = this.onExplore;
+      return CatchPageBody(
+        child: CatchEmptyState(
+          key: const ValueKey<String>('your-plans-empty'),
+          icon: CatchIcons.event,
+          title: l10n.dashboardPlansEmptyTitle,
+          message: l10n.dashboardPlansEmptyBody,
+          actions: [
+            if (onExplore != null)
+              CatchButton(
+                key: const ValueKey<String>('your-plans-explore'),
+                label: l10n.dashboardHomeFindSomething,
+                onPressed: onExplore,
+              ),
+          ],
+        ),
+      );
+    }
     final locale = Localizations.localeOf(context).toLanguageTag();
     final day = selectedDay;
     bool onDay(GuestEventCard event) =>

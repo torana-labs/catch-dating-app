@@ -1,13 +1,13 @@
 import 'package:catch_consumer_app/companion/event_success_live_effects_controller.dart';
 import 'package:catch_consumer_app/companion/event_success_moment_presentation_state.dart';
 import 'package:catch_dating_app/contexts/bookings/domain/event_participation.dart';
-import 'package:catch_dating_app/contexts/formats/domain/event_success_activity_profile.dart';
-import 'package:catch_dating_app/contexts/formats/domain/event_success_feature_state.dart';
-import 'package:catch_dating_app/contexts/formats/domain/event_success_models.dart';
-import 'package:catch_dating_app/contexts/formats/domain/event_success_playbooks.dart';
-import 'package:catch_dating_app/contexts/formats/domain/event_success_structure.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_success_plan.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_success_runtime.dart';
+import 'package:catch_formats/domain/event_success_activity_profile.dart';
+import 'package:catch_formats/domain/event_success_feature_state.dart';
+import 'package:catch_formats/domain/event_success_models.dart';
+import 'package:catch_formats/domain/event_success_playbooks.dart';
+import 'package:catch_formats/domain/event_success_structure.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_l10n/generated/app_localizations_en.dart';
 import 'package:catch_test_support/events_test_helpers.dart' show buildEvent;

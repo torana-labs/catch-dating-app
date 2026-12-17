@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/contexts/formats/formats.dart';
+import 'package:catch_formats/formats.dart';
 import 'package:catch_platform/firebase/firestore_converters.dart';
 
 final class EventSuccessOutcomeUnit {

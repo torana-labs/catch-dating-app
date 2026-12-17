@@ -1,0 +1,302 @@
+#!/usr/bin/env node
+// Promotes a bounded context from lib/contexts/<id>/ into its own package,
+// packages/catch_<id>/ (#1481). See --help.
+import {execFileSync} from "node:child_process";
+import fs from "node:fs";
+import path from "node:path";
+import {fileURLToPath} from "node:url";
+import {fromRepo} from "../lib/repo_paths.mjs";
+import {loadContextMap} from "./check_context_map.mjs";
+import {
+  git,
+  packageRoots,
+  rewriteDartDirectives,
+  rewritePathMentions,
+  sortDirectives,
+  sortPackages,
+  trackedFiles,
+} from "./lib/dart_moves.mjs";
+import {isMentionText} from "./lib/screen_move_rewrite.mjs";
+import {renderSourceRootsDart, sourceRootsDartPath} from "./generate_source_roots.mjs";
+import {
+  analysisOptions,
+  contextFolders,
+  contextLayers,
+  escapeRegExp,
+  importedPackages,
+  packageDirOf,
+  packageNameOf,
+  promotionMoves,
+  promotionProblems,
+  renderPubspec,
+} from "./lib/context_promotion.mjs";
+
+const contextMapPath = "tool/architecture/context_map.json";
+export const promotionsDir = "tool/architecture/context_promotions/";
+
+const isCliEntrypoint =
+  process.argv[1] != null &&
+  path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+
+if (isCliEntrypoint) {
+  try {
+    process.exitCode = runCli(process.argv.slice(2));
+  } catch (error) {
+    console.error(error.message);
+    process.exitCode = 1;
+  }
+}
+
+export function parseArgs(argv) {
+  const args = {mode: null, context: null, root: null};
+  for (let index = 0; index < argv.length; index += 1) {
+    const arg = argv[index];
+    const value = () => {
+      const next = argv[(index += 1)];
+      if (next == null || next.startsWith("--")) throw new Error(`${arg} needs a value.`);
+      return next;
+    };
+    if (["--plan", "--apply", "--verify"].includes(arg)) {
+      if (args.mode != null) throw new Error(`Choose one mode, not --${args.mode} and ${arg}.`);
+      args.mode = arg.slice(2);
+    } else if (arg === "--context") args.context = value();
+    else if (arg === "--root") args.root = value();
+    else if (arg === "--help" || arg === "-h") args.mode = "help";
+    else throw new Error(`Unknown argument: ${arg}`);
+  }
+  if (args.mode == null) throw new Error("Choose a mode: --plan, --apply or --verify.");
+  if (["plan", "apply"].includes(args.mode) && args.context == null) {
+    throw new Error(`--${args.mode} needs --context <id>.`);
+  }
+  if (args.context != null && !/^[a-z][a-z0-9_]*$/u.test(args.context)) {
+    throw new Error(`--context takes a context id such as formats, not ${args.context}.`);
+  }
+  return args;
+}
+
+function printHelp() {
+  console.log(`Usage:
+  node tool/architecture/promote_context_package.mjs --plan --context <id>
+  node tool/architecture/promote_context_package.mjs --apply --context <id>
+  node tool/architecture/promote_context_package.mjs --verify [--context <id>]
+
+--plan prints what --apply would do. --apply moves lib/contexts/<id>/ into
+packages/catch_<id>/lib/, writes the package's pubspec, analysis options and
+build options, rewrites every import and path mention, adds the package to the
+workspace and to each pubspec that now imports it, names it in
+${contextMapPath} and regenerates ${sourceRootsDartPath}. It does not commit.
+
+--verify checks every promoted context (or only <id>): nothing is left under
+lib/contexts/<id>/, no file names its old package: URI, the map and workspace
+name the package, and every reader in manualSourceRootReaders
+(tool/lib/catch_source_roots.mjs) sees packages/catch_<id>/lib/.`);
+}
+
+function read(root) {
+  return (file) => {
+    const absolute = path.join(root, file);
+    return fs.existsSync(absolute) ? fs.readFileSync(absolute, "utf8") : null;
+  };
+}
+
+export function runCli(argv) {
+  const args = parseArgs(argv);
+  if (args.mode === "help") {
+    printHelp();
+    return 0;
+  }
+  const root = args.root ? path.resolve(args.root) : fromRepo();
+  const files = trackedFiles(root);
+  const map = loadContextMap(fs.readFileSync(path.join(root, contextMapPath), "utf8"));
+  if (args.mode === "verify") return runVerify({root, files, map, only: args.context});
+  const plan = buildPlan({root, files, map, id: args.context});
+  if (args.mode === "plan") {
+    console.log(JSON.stringify({...plan, moves: plan.moves.size, pubspec: plan.pubspec}, null, 2));
+    return 0;
+  }
+  applyPlan({root, files, plan});
+  return 0;
+}
+
+function runVerify({root, files, map, only}) {
+  const ids = only != null ? [only] : map.contexts.filter((context) => context.package != null)
+    .map((context) => context.id);
+  const problems = ids.flatMap((id) => promotionProblems({map, id, files, read: read(root)}));
+  if (problems.length > 0) {
+    console.error(`Context promotion check failed (${problems.length} problem(s)):`);
+    for (const problem of problems) console.error(`- ${problem}`);
+    return 1;
+  }
+  console.log(ids.length === 0
+    ? "No context is promoted to a package yet."
+    : `Promoted contexts ${ids.join(", ")} live wholly in their packages and every source-root reader sees them.`);
+  return 0;
+}
+
+export function buildPlan({root, files, map, id}) {
+  const context = map.contexts.find((candidate) => candidate.id === id);
+  if (context == null) throw new Error(`${id} is not a context in ${contextMapPath}.`);
+  if (context.package != null) throw new Error(`${id} already lives in ${context.package}.`);
+  const moves = promotionMoves(map, id, files);
+  if (moves.size === 0) throw new Error(`Nothing is tracked under ${contextFolders(map, id).from}.`);
+  const reader = read(root);
+  const name = packageNameOf(id);
+  const sources = [...moves.keys()].filter((file) => file.endsWith(".dart") &&
+    !/\.(?:g|freezed)\.dart$/u.test(file)).map((file) => reader(file));
+  const ownUri = `package:catch_dating_app/${contextFolders(map, id).from.slice("lib/".length)}`;
+  const rootImports = sources.flatMap((source) => [...source.matchAll(
+    /^(?:import|export)\s+['"](package:catch_dating_app\/[^'"]+)['"]/gmu)].map((match) => match[1]))
+    .filter((uri) => !uri.startsWith(ownUri));
+  if (rootImports.length > 0) {
+    throw new Error(`${id} imports the root package outside itself, so it cannot leave it: ${rootImports[0]}`);
+  }
+  const imports = importedPackages(sources, [name, "catch_dating_app"]);
+  const codegen = {
+    json: [...moves.keys()].some((file) => file.endsWith(".g.dart")),
+    freezed: [...moves.keys()].some((file) => file.endsWith(".freezed.dart")),
+  };
+  const workspacePackages = packageRoots(root, files);
+  const pubspec = renderPubspec({id, owns: context.owns, imports, workspacePackages,
+    rootPubspec: reader("pubspec.yaml"), codegen});
+  return {id, package: name, dir: packageDirOf(id), moves, imports, codegen,
+    layers: [...contextLayers(map, id, files)].sort(), pubspec};
+}
+
+// Adds a path dependency to a pubspec's dependencies block, before the first
+// key that sorts after it.
+export function withPathDependency(pubspec, name, relativePath) {
+  if (new RegExp(`^  ${escapeRegExp(name)}:`, "mu").test(pubspec)) return pubspec;
+  const lines = pubspec.split("\n");
+  const start = lines.indexOf("dependencies:");
+  if (start < 0) throw new Error(`A pubspec has no dependencies block for ${name}.`);
+  let insert = start + 1;
+  for (let index = start + 1; index < lines.length; index += 1) {
+    const line = lines[index];
+    if (line !== "" && !line.startsWith(" ") && !line.startsWith("#")) {
+      insert = index;
+      while (insert > start + 1 && lines[insert - 1].trim() === "") insert -= 1;
+      break;
+    }
+    const key = /^ {2}([A-Za-z_][A-Za-z0-9_]*):/u.exec(line)?.[1];
+    if (key != null && key > name) {
+      insert = index;
+      break;
+    }
+    insert = index + 1;
+  }
+  lines.splice(insert, 0, `  ${name}:`, `    path: ${relativePath}`);
+  return lines.join("\n");
+}
+
+export function withWorkspaceMember(pubspec, dir) {
+  if (pubspec.includes(`\n  - ${dir}\n`)) return pubspec;
+  const lines = pubspec.split("\n");
+  const start = lines.indexOf("workspace:");
+  let insert = start + 1;
+  while (lines[insert]?.startsWith("  - ") && lines[insert].slice(4) < dir) insert += 1;
+  lines.splice(insert, 0, `  - ${dir}`);
+  return lines.join("\n");
+}
+
+export const hostWorkflowPath = ".github/workflows/host-website.yml";
+
+// Adds a package to the Host website's push paths, among the package lines,
+// so a change to a package in the Host build releases the Host website.
+export function withHostTrigger(workflow, dir) {
+  const line = `      - "${dir}**"`;
+  if (workflow.split("\n").includes(line)) return workflow;
+  const lines = workflow.split("\n");
+  const packageLine = /^ {6}- "packages\/[^"]+\/\*\*"$/u;
+  const block = lines.flatMap((text, index) => (packageLine.test(text) ? [index] : []));
+  if (block.length === 0) throw new Error(`${hostWorkflowPath} lists no package push paths to join.`);
+  const after = block.find((index) => lines[index] > line);
+  lines.splice(after ?? block.at(-1) + 1, 0, line);
+  return lines.join("\n");
+}
+
+export function withContextPackage(mapSource, id, name) {
+  const pattern = new RegExp(`(\\{"id": "${escapeRegExp(id)}", "owns": "(?:[^"\\\\]|\\\\.)*")\\}`, "u");
+  if (!pattern.test(mapSource)) throw new Error(`Cannot find the ${id} context line in ${contextMapPath}.`);
+  return mapSource.replace(pattern, `$1, "package": "${name}"}`);
+}
+
+function applyPlan({root, files, plan}) {
+  const write = (file, text) => {
+    fs.mkdirSync(path.dirname(path.join(root, file)), {recursive: true});
+    fs.writeFileSync(path.join(root, file), text);
+  };
+  // The formatter never splits a directive, so only a path mention that
+  // lengthens a line past 80 columns needs formatting. Generated Dart keeps
+  // its generator's layout otherwise.
+  const overlong = new Set();
+  const longLines = (text) => new Set(text.split("\n").filter((line) => line.length > 80));
+  const reader = read(root);
+  const {id, dir, moves} = plan;
+  const name = plan.package;
+
+  // 1. The package and its files.
+  write(`${dir}pubspec.yaml`, plan.pubspec);
+  write(`${dir}analysis_options.yaml`, analysisOptions);
+  if (plan.codegen.json) write(`${dir}build.yaml`, reader("build.yaml"));
+  for (const [from, to] of moves) {
+    fs.mkdirSync(path.dirname(path.join(root, to)), {recursive: true});
+    git(["mv", from, to], root);
+  }
+
+  // 2. Every directive, read from where each file now lives.
+  const packages = sortPackages([...packageRoots(root, files),
+    {name, dir, lib: `${dir}lib/`}]);
+  const importers = new Set();
+  for (const file of files.filter((candidate) => candidate.endsWith(".dart"))) {
+    const now = moves.get(file) ?? file;
+    const source = reader(now);
+    if (source == null) continue;
+    const {source: next, changed} = rewriteDartDirectives({file, source, moves, packages});
+    if (changed) write(now, next);
+    if (next.includes(`package:${name}/`)) importers.add(now);
+  }
+
+  // 3. Whole-path and folder mentions in text.
+  const {from, to} = {from: `lib/contexts/${id}/`, to: `${dir}lib/`};
+  for (const file of trackedFiles(root).filter((candidate) => isMentionText(candidate))) {
+    if (file === contextMapPath) continue;
+    const source = reader(file);
+    if (source == null) continue;
+    const {source: next, count} = rewritePathMentions(source, moves, [[from, to]], packages);
+    if (count === 0) continue;
+    write(file, next);
+    const before = longLines(source);
+    if (file.endsWith(".dart") && [...longLines(next)].some((line) => !before.has(line))) overlong.add(file);
+  }
+
+  // 4. Pubspecs: the workspace, and every package that now imports the context.
+  write("pubspec.yaml", withWorkspaceMember(reader("pubspec.yaml"), dir.slice(0, -1)));
+  const owners = new Set([...importers].map((file) =>
+    packages.find((candidate) => file.startsWith(candidate.dir))).filter((owner) =>
+    owner != null && owner.name !== name));
+  for (const owner of owners) {
+    const pubspecPath = `${owner.dir}pubspec.yaml`;
+    const relative = path.posix.relative(owner.dir === "" ? "." : owner.dir.slice(0, -1), dir.slice(0, -1));
+    write(pubspecPath, withPathDependency(reader(pubspecPath), name, relative));
+  }
+
+  // The root package and the Host app are both in the Host build, so a
+  // package either imports changes the Host website.
+  if ([...owners].some((owner) => owner.dir === "" || owner.dir === "apps/host/")) {
+    write(hostWorkflowPath, withHostTrigger(reader(hostWorkflowPath), dir));
+  }
+
+  // 5. The map, the lint mirror, and a record of the moves.
+  const mapSource = withContextPackage(reader(contextMapPath), id, name);
+  write(contextMapPath, mapSource);
+  write(sourceRootsDartPath, renderSourceRootsDart(JSON.parse(mapSource)));
+  write(`${promotionsDir}${id}.json`, `${JSON.stringify({context: id, package: name,
+    moves: Object.fromEntries(moves)}, null, 2)}\n`);
+
+  sortDirectives(root, [...owners].map((owner) => owner.dir || ".").concat(dir.slice(0, -1)));
+  if (overlong.size > 0) {
+    execFileSync("dart", ["format", ...[...overlong].sort()], {cwd: root, stdio: "ignore"});
+  }
+  console.log(JSON.stringify({context: id, package: name, moved: moves.size,
+    importers: importers.size, pubspecs: [...owners].map((owner) => `${owner.dir}pubspec.yaml`)}, null, 2));
+}
