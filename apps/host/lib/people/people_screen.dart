@@ -112,7 +112,9 @@ class _HostPeopleScreenState extends ConsumerState<HostPeopleScreen> {
               ? null
               : HostPeopleScopeBody(
                   organizer: scope,
-                  onRetry: () => retryHostPeopleOrganizer(ref, scope.uid),
+                  onRetry: () => ref
+                      .read(hostPeopleReadActionsProvider)
+                      .retryHostPeopleOrganizer(scope.uid),
                   onSignIn: () => context.go(Routes.authScreen.path),
                 );
           final organizerId = organizer?.id;
@@ -271,10 +273,11 @@ class _HostPeopleScreenState extends ConsumerState<HostPeopleScreen> {
       queryParameters: {'organizerId': organizerId},
     );
     if (!mounted || created == null) return;
-    retryHostPeopleReads(
-      ref,
-      HostPeopleRequest(organizerId: organizerId, filter: _filter),
-    );
+    ref
+        .read(hostPeopleReadActionsProvider)
+        .retryHostPeopleReads(
+          HostPeopleRequest(organizerId: organizerId, filter: _filter),
+        );
   }
 }
 
@@ -352,7 +355,9 @@ class HostPeopleListBody extends ConsumerWidget {
           extra: contact.displayName,
         ),
         onLoadMore: loadMore,
-        onRetry: () => retryHostPeopleReads(ref, request),
+        onRetry: () => ref
+            .read(hostPeopleReadActionsProvider)
+            .retryHostPeopleReads(request),
       );
     }
     final selectedId = selectedContactId ?? state.people.firstOrNull?.contactId;
@@ -389,10 +394,13 @@ class HostPeopleListBody extends ConsumerWidget {
         unawaited(addHostPersonTag(context, ref, person));
       },
       onLoadMore: loadMore,
-      onRetry: () => retryHostPeopleReads(ref, request),
+      onRetry: () =>
+          ref.read(hostPeopleReadActionsProvider).retryHostPeopleReads(request),
       onRetryPerson: () {
         if (selectedId == null) return;
-        refreshHostPerson(ref, organizerId, selectedId);
+        ref
+            .read(hostPersonReadActionsProvider)
+            .refreshHostPerson(organizerId, selectedId);
       },
       onUndoMerge: (merge) => unawaited(
         confirmUndoHostMerge(

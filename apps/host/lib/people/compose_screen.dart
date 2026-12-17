@@ -150,7 +150,11 @@ class _HostComposeScreenState extends ConsumerState<HostComposeScreen> {
             _requestId = null;
           }),
           onRetry: () {
-            if (organizerId != null) retryHostComposeReads(ref, organizerId);
+            if (organizerId != null) {
+              ref
+                  .read(hostComposeReadActionsProvider)
+                  .retryHostComposeReads(organizerId);
+            }
           },
         ),
         dock: state.status == HostComposeStatus.ready

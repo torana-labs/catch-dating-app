@@ -7,7 +7,6 @@ import 'package:catch_platform/firebase/live_pages.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/experimental/mutation.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'duplicates_controller.g.dart';
@@ -141,10 +140,6 @@ HostPeopleDuplicateSummary? hostPeopleDuplicateSummary(
   );
 }
 
-/// Opens the duplicate review again after it failed to load.
-void retryHostDuplicates(WidgetRef ref, String organizerId) =>
-    ref.invalidate(hostDuplicateReviewPagesProvider(organizerId));
-
 /// The merge commands the People pages run: merge a pair, mark it as
 /// different people, show it again, and undo a merge.
 @riverpod
@@ -209,3 +204,19 @@ class HostDuplicateCommands {
 
 String _idempotencyKey(String operation, String subjectId) =>
     '$operation-$subjectId-${DateTime.now().microsecondsSinceEpoch}';
+
+/// The commands that start this screen's reads again.
+@riverpod
+HostDuplicatesReadActions hostDuplicatesReadActions(Ref ref) =>
+    HostDuplicatesReadActions(ref);
+
+/// Starts the screen's reads again after a failure.
+class HostDuplicatesReadActions {
+  HostDuplicatesReadActions(this._ref);
+
+  final Ref _ref;
+
+  /// Opens the duplicate review again after it failed to load.
+  void retryHostDuplicates(String organizerId) =>
+      _ref.invalidate(hostDuplicateReviewPagesProvider(organizerId));
+}

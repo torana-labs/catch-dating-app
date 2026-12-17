@@ -273,7 +273,9 @@ class _HostMessagesInboxBodyState extends ConsumerState<HostMessagesInboxBody> {
         queryParameters: {'organizerId': organizerId},
       ),
       onRetry: () {
-        retryHostMessagesReads(ref, organizerId);
+        ref
+            .read(hostMessagesReadActionsProvider)
+            .retryHostMessagesReads(organizerId);
         if (_scope?.programId case final programId?) {
           ref.invalidate(
             hostInboxProgramAudiencePagesProvider(organizerId, programId),

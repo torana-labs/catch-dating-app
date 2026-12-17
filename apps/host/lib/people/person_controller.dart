@@ -4,7 +4,6 @@ import 'package:catch_dating_app/contexts/audience/domain/crm/host_customer_memo
 import 'package:catch_host_app/people/person_state.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:flutter_riverpod/experimental/mutation.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'person_controller.g.dart';
@@ -52,14 +51,6 @@ HostPersonState hostPersonController(
       notesTruncated: latest.truncated,
     ),
   );
-}
-
-/// Restarts a person's listeners after a failure (the error retry).
-void refreshHostPerson(WidgetRef ref, String organizerId, String contactId) {
-  ref
-    ..invalidate(hostContactSummaryRowProvider(organizerId, contactId))
-    ..invalidate(hostContactDetailFactsProvider(organizerId, contactId))
-    ..invalidate(hostContactNotesProvider(organizerId, contactId));
 }
 
 /// The existing contact commands the People pages use: add a note, set the
@@ -113,4 +104,24 @@ class HostPeopleCommands {
     organizerId: organizerId,
     contactId: contactId,
   );
+}
+
+/// The commands that start this screen's reads again.
+@riverpod
+HostPersonReadActions hostPersonReadActions(Ref ref) =>
+    HostPersonReadActions(ref);
+
+/// Starts the screen's reads again after a failure.
+class HostPersonReadActions {
+  HostPersonReadActions(this._ref);
+
+  final Ref _ref;
+
+  /// Restarts a person's listeners after a failure (the error retry).
+  void refreshHostPerson(String organizerId, String contactId) {
+    _ref
+      ..invalidate(hostContactSummaryRowProvider(organizerId, contactId))
+      ..invalidate(hostContactDetailFactsProvider(organizerId, contactId))
+      ..invalidate(hostContactNotesProvider(organizerId, contactId));
+  }
 }

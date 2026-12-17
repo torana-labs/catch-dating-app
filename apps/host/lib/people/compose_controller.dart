@@ -7,7 +7,6 @@ import 'package:catch_host_app/people/compose_state.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/experimental/mutation.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'compose_controller.g.dart';
@@ -77,10 +76,6 @@ HostComposeState hostComposeController(Ref ref, HostComposeRequest request) {
   );
 }
 
-/// Reads the compose screen again after a failure.
-void retryHostComposeReads(WidgetRef ref, String organizerId) =>
-    ref.invalidate(watchEventsForOrganizerProvider(organizerId));
-
 /// The existing event broadcast command: one message to an event's booked
 /// guests, waitlist or both, idempotent by its request id.
 @riverpod
@@ -111,4 +106,20 @@ class HostComposeCommands {
     },
     body: body,
   );
+}
+
+/// The commands that start this screen's reads again.
+@riverpod
+HostComposeReadActions hostComposeReadActions(Ref ref) =>
+    HostComposeReadActions(ref);
+
+/// Starts the screen's reads again after a failure.
+class HostComposeReadActions {
+  HostComposeReadActions(this._ref);
+
+  final Ref _ref;
+
+  /// Reads the compose screen again after a failure.
+  void retryHostComposeReads(String organizerId) =>
+      _ref.invalidate(watchEventsForOrganizerProvider(organizerId));
 }

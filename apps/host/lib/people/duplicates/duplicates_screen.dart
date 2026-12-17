@@ -93,7 +93,9 @@ class _HostPeopleDuplicatesScreenState
           onLoadMore: () => ref
               .read(hostDuplicateReviewPagesProvider(organizerId).notifier)
               .loadMore(),
-          onRetry: () => retryHostDuplicates(ref, organizerId),
+          onRetry: () => ref
+              .read(hostDuplicatesReadActionsProvider)
+              .retryHostDuplicates(organizerId),
         ),
       ),
     );

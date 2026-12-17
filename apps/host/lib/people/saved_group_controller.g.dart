@@ -398,3 +398,56 @@ final class HostSavedGroupCommandsProvider
 
 String _$hostSavedGroupCommandsHash() =>
     r'aeafc48f89dd198d580c32c2af6a0e2d2ba7bc8c';
+
+/// The commands that start this screen's reads again.
+
+@ProviderFor(hostSavedGroupReadActions)
+final hostSavedGroupReadActionsProvider = HostSavedGroupReadActionsProvider._();
+
+/// The commands that start this screen's reads again.
+
+final class HostSavedGroupReadActionsProvider
+    extends
+        $FunctionalProvider<
+          HostSavedGroupReadActions,
+          HostSavedGroupReadActions,
+          HostSavedGroupReadActions
+        >
+    with $Provider<HostSavedGroupReadActions> {
+  /// The commands that start this screen's reads again.
+  HostSavedGroupReadActionsProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'hostSavedGroupReadActionsProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$hostSavedGroupReadActionsHash();
+
+  @$internal
+  @override
+  $ProviderElement<HostSavedGroupReadActions> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  HostSavedGroupReadActions create(Ref ref) {
+    return hostSavedGroupReadActions(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(HostSavedGroupReadActions value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<HostSavedGroupReadActions>(value),
+    );
+  }
+}
+
+String _$hostSavedGroupReadActionsHash() =>
+    r'd2206d5c0c6d6195ec70a16801929151fcf6959b';

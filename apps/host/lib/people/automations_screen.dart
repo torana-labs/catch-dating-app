@@ -75,7 +75,9 @@ class _HostAutomationsScreenState extends ConsumerState<HostAutomationsScreen> {
             Routes.hostNewMessageScreen.name,
             queryParameters: {'organizerId': widget.organizerId},
           ),
-          onRetry: () => refreshHostAutomations(ref, widget.organizerId),
+          onRetry: () => ref
+              .read(hostAutomationsReadActionsProvider)
+              .refreshHostAutomations(widget.organizerId),
         ),
       ),
     );

@@ -97,7 +97,9 @@ class _HostSendsScreenState extends ConsumerState<HostSendsScreen> {
         if (organizer == null) {
           body = HostPeopleScopeBody(
             organizer: scope,
-            onRetry: () => retryHostPeopleOrganizer(ref, scope.uid),
+            onRetry: () => ref
+                .read(hostPeopleReadActionsProvider)
+                .retryHostPeopleOrganizer(scope.uid),
             onSignIn: () => context.go(Routes.authScreen.path),
           );
         } else {
@@ -127,7 +129,9 @@ class _HostSendsScreenState extends ConsumerState<HostSendsScreen> {
               onLoadMoreTasks: () => ref
                   .read(hostManualSendTaskPagesProvider(organizer.id).notifier)
                   .loadMore(),
-              onRetry: () => retryHostSendsReads(ref, organizer.id),
+              onRetry: () => ref
+                  .read(hostSendsReadActionsProvider)
+                  .retryHostSendsReads(organizer.id),
             ),
           );
           final detail = flow == null
