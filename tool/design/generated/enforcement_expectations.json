@@ -200,6 +200,9 @@
     "catch_text_requires_style": [
       "catch.typography"
     ],
+    "catch_top_bar_button_uses_slot": [
+      "catch.top_bar"
+    ],
     "catch_use_canonical_feedback": [
       "catch.notice"
     ],

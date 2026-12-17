@@ -5209,15 +5209,17 @@ The scaffold passes its actual constrained width to `preferredSizeFor`; a wider
 window MediaQuery must not make a narrow route reserve fewer title lines.
 Action measurement includes accessible wrappers and native text-button targets.
 
-Top-bar action slots accept only the top-bar action family. Use
-`CatchTopBarPrimaryButton` for a primary root-screen action: it renders the
-quiet icon target with the platform minimum hit extent on compact phones
-and preserves the labelled small button on medium and expanded layouts. Use `CatchIconAction`,
-`CatchButton.text`, or `CatchActionMenu` for icon-only, semantic text,
-or overflow behavior. The explicit `CatchButton.text` recipe is permitted;
-other `CatchButton` recipes are page/body CTA chrome. The
-`design:screen-top-bar-contracts` gate rejects direct pills in inline
-action lists and simple local action-list variables.
+A top bar has three action slots, in this order. `action` is the one quiet
+text action (`CatchTopBarAction`). `button` is the one labelled button
+(`CatchTopBarButton`): the bar sizes it as it does the text action, medium on
+compact windows and small on the wide 56 px row, and the screen picks only its
+label, icon, variant and status. `actions` holds icon actions and menus
+(`CatchIconAction`, `CatchActionMenu`), so an overflow menu stays last. The
+`catch_top_bar_button_uses_slot` lint rejects a `CatchButton` of any
+constructor built inside `actions`, in any branch. A `CatchViewScreen` view adds
+to the same bar: its button goes in `CatchScreenView.button`, which takes the
+slot while the view shows, and its `actions` follow the same lint. React's
+`CatchTopBar` takes the same `button` prop with the same sizing.
 
 Use `.route` for compact detail, edit and utility titles. It shares the root
 font family but uses the smaller semantic title scale. A new configuration must

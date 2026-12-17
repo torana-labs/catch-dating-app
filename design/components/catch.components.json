@@ -11231,7 +11231,8 @@
         "code": "catch_no_raw_material_control",
         "codes": [
           "catch_screen_top_bar_conformance",
-          "catch_view_switch_requires_view_screen"
+          "catch_view_switch_requires_view_screen",
+          "catch_top_bar_button_uses_slot"
         ],
         "vehicle": "plugin",
         "replaces": [
@@ -11264,7 +11265,8 @@
         "HeaderBar",
         "TitleBar",
         "CatchSiteHeader",
-        "CatchPrimaryRail"
+        "CatchPrimaryRail",
+        "CatchTopBarPrimaryButton"
       ],
       "absorbs": [
         "CatchStepHeader",
@@ -11352,13 +11354,21 @@
             "notes": "The one text action, drawn as a quiet button."
           },
           {
+            "name": "button",
+            "type": "object",
+            "required": false,
+            "dartType": "CatchTopBarButton?",
+            "tsType": "CatchTopBarButton",
+            "notes": "The one labelled button, after the text action. The bar sizes it, medium on compact windows and small on the wide row; the screen picks its label, icon, variant and status."
+          },
+          {
             "name": "actions",
             "type": "list",
             "required": false,
             "default": "const []",
             "dartType": "List<Widget>",
             "tsType": "ReactNode",
-            "notes": "Icon buttons or a button after the text action."
+            "notes": "Icon actions and menus after the button. A labelled button goes in button and a quiet text button in action."
           },
           {
             "name": "step",
@@ -11472,35 +11482,6 @@
                 "catch.top_bar"
               ],
               "reason": "Reveals a toolbar title from inherited flexible-header collapse progress; it owns no screen header/action layout and returns a box title, not a sliver."
-            }
-          },
-          {
-            "id": "catch.top_bar.primary_action",
-            "symbol": "CatchTopBarPrimaryButton",
-            "file": "packages/catch_ui/lib/src/components/catch_top_bar_primary_button.dart",
-            "summary": "Adaptive primary top-bar action: an outlined icon on compact phones and an outlined labelled toolbar control on wider viewports.",
-            "states": [
-              "compact",
-              "medium",
-              "expanded",
-              "disabled"
-            ],
-            "governance": {
-              "conceptRole": "member",
-              "conceptId": "catch.top_bar",
-              "parentConceptId": "catch.top_bar",
-              "qualifier": "variant",
-              "decisionRef": "contract-family:catch.top_bar"
-            },
-            "level": "L3",
-            "roleNoun": "Button",
-            "naming": {
-              "useCase": "TopBarPrimary",
-              "comparedWith": [
-                "catch.top_bar",
-                "catch.button"
-              ],
-              "reason": "This top-bar member owns the responsive icon or labelled action recipe, shared control border, breakpoint, target allocation, callback and accessible label."
             }
           },
           {
@@ -11637,6 +11618,7 @@
             "compact",
             "with-leading",
             "with-action-text",
+            "with-button",
             "wide-row",
             "tab-home",
             "step",
@@ -21729,7 +21711,7 @@
               "comparedWith": [
                 "catch.screen"
               ],
-              "reason": "CatchScreen frames one body. This member frames several peer views of one place under one header: it owns the switcher, which view is shown, each view's header actions, dock and scroll position, so a view switch never pushes a page or resets the header."
+              "reason": "CatchScreen frames one body. This member frames several peer views of one place under one header: it owns the switcher, which view is shown, each view's header button, icon actions, dock and scroll position, so a view switch never pushes a page or resets the header."
             }
           }
         ],
@@ -21758,7 +21740,8 @@
           "Every screen is one CatchScreen: a CatchTopBar variant, a body and an optional CatchDock. CatchScaffold, CatchRouteScaffold and CatchRootScreenScaffold are deleted; CatchScreen hosts the one Material Scaffold.",
           "Leave bodyScrolls on for a body of sections; turn it off for a pane layout, a map or a body that scrolls itself. Either way the screen hears the vertical scroll and tells the top bar.",
           "The screen hosts its frame in the canonical Material scaffold, so snackbars, keyboard insets and Material ink behave as on every screen.",
-          "A root screen whose segmented switcher picks between peer views of one place is one CatchViewScreen, never a CatchScreen per view or a switcher inside each body: the views share the route, and the switch only rewrites the query that names the view."
+          "A root screen whose segmented switcher picks between peer views of one place is one CatchViewScreen, never a CatchScreen per view or a switcher inside each body: the views share the route, and the switch only rewrites the query that names the view.",
+          "A view's labelled button goes in CatchScreenView.button, which takes the bar's one button slot while the view shows; its actions hold icon actions and menus only (catch_top_bar_button_uses_slot)."
         ]
       },
       "governance": {

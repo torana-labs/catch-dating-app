@@ -66,13 +66,11 @@ Widget workspacePaneScaffold(BuildContext context) =>
                       title: CatchTopBar(
                         variant: CatchTopBarVariant.tabHome,
                         title: 'Events',
-                        actions: [
-                          CatchTopBarPrimaryButton(
-                            label: 'Create event',
-                            icon: CatchIcons.add,
-                            onPressed: () {},
-                          ),
-                        ],
+                        button: CatchTopBarButton(
+                          label: 'Create event',
+                          icon: CatchIcons.add,
+                          onPressed: () {},
+                        ),
                       ),
                       body: const CatchEmptyState(title: 'Events directory'),
                     ),

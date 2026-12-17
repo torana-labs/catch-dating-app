@@ -23,13 +23,16 @@ void main() {
               CatchTopBar(
                 variant: CatchTopBarVariant.tabHome,
                 title: 'People',
+                action: const CatchTopBarAction(
+                  label: 'Done',
+                  onPressed: _noop,
+                ),
+                button: const CatchTopBarButton(
+                  label: 'Add person',
+                  icon: CatchIcons.add,
+                  onPressed: _noop,
+                ),
                 actions: [
-                  CatchTopBarPrimaryButton(
-                    label: 'Add person',
-                    icon: CatchIcons.add,
-                    onPressed: _noop,
-                  ),
-                  const CatchButton.text(label: 'Done', onPressed: _noop),
                   const CatchActionMenu<String>(
                     tooltip: 'More',
                     items: [

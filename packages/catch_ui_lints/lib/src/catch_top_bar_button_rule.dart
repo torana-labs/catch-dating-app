@@ -9,7 +9,9 @@ import 'package:analyzer/error/error.dart';
 /// A top bar's labelled button goes in its `button` slot, where the bar sizes
 /// it for the window and keeps it to one; a quiet text button is its `action`.
 /// `actions` holds icon actions and menus only, so a `CatchButton` built
-/// anywhere inside it, in any branch, is a hand-sized second button.
+/// anywhere inside it, in any branch, is a hand-sized second button. A view of
+/// a `CatchViewScreen` adds to the same bar, so its `actions` follow the same
+/// rule and its button goes in `CatchScreenView.button`.
 class CatchTopBarButtonRule extends AnalysisRule {
   CatchTopBarButtonRule()
     : super(
@@ -19,10 +21,10 @@ class CatchTopBarButtonRule extends AnalysisRule {
 
   static const code = LintCode(
     'catch_top_bar_button_uses_slot',
-    "Put a top bar's labelled button in CatchTopBar.button "
-        '(CatchTopBarButton), which sizes it for the window and allows one, '
-        'or a quiet text button in CatchTopBar.action. actions holds icon '
-        'actions and menus only.',
+    "Put a top bar's labelled button in CatchTopBar.button or "
+        'CatchScreenView.button (CatchTopBarButton), which the bar sizes for '
+        'the window and allows one, or a quiet text button in '
+        'CatchTopBar.action. actions holds icon actions and menus only.',
     severity: DiagnosticSeverity.WARNING,
   );
 
@@ -60,13 +62,13 @@ class _Visitor extends SimpleAstVisitor<void> {
   void visitInstanceCreationExpression(InstanceCreationExpression node) {
     final constructor = node.constructorName.element?.baseElement;
     if (constructor is! ConstructorElement ||
-        !_isCatchUi(constructor, 'CatchTopBar')) {
+        !(_isCatchUi(constructor, 'CatchTopBar') ||
+            _isCatchUi(constructor, 'CatchScreenView'))) {
       return;
     }
     for (final argument in node.argumentList.arguments) {
-      if (argument is NamedExpression &&
-          argument.name.label.name == 'actions') {
-        argument.expression.accept(_ButtonFinder(rule));
+      if (argument is NamedArgument && argument.name.lexeme == 'actions') {
+        argument.argumentExpression.accept(_ButtonFinder(rule));
       }
     }
   }

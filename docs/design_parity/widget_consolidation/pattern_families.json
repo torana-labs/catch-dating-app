@@ -1725,26 +1725,32 @@
     {
       "id": "top-bar-primary-button",
       "title": "Responsive primary toolbar button",
-      "intent": "Retain the breakpoint-owning primary control under a meaningful Button role and reviewed TopBarPrimary use case.",
+      "intent": "The top bar owns its one labelled button and that button's breakpoint through its button slot, so no screen sizes a top-bar button itself.",
       "priority": "P1",
-      "status": "approved",
+      "status": "implemented",
       "targetContract": "catch.top_bar",
-      "qualityReference": "CatchTopBarPrimaryButton",
+      "qualityReference": "CatchTopBar",
       "decisionSource": "owner-delegated:2026-09-08 source and rendered review",
       "acceptedVisualDelta": [
         "None. The compact icon target and wider labelled button keep their existing geometry, palette and callback."
       ],
       "members": [
         {
-          "symbol": "CatchTopBarPrimaryButton",
+          "symbol": "CatchTopBar",
           "disposition": "canonical",
           "preview": "required",
-          "rationale": "The shared Button renders one chosen control recipe. This top-bar member switches between a quiet icon target on compact windows and a labelled small button on wider windows, owning the breakpoint and toolbar allocation while preserving one callback and accessible label. That responsive chrome contract is distinct from choosing another Button style."
+          "rationale": "The bar owns its one labelled button through the button slot, sized medium on compact windows and small on the wide row, after its text action and before its icon actions and menus."
+        },
+        {
+          "symbol": "CatchTopBarPrimaryButton",
+          "disposition": "discard",
+          "preview": "not-applicable",
+          "rationale": "Deleted with the top-bar button slot. CatchTopBar's button slot (CatchTopBarButton) now owns the breakpoint, sizing its one labelled button medium on compact windows and small on the wide row, as it does its text action; no app screen ever used this outlined icon-on-phones recipe, only Widgetbook and tests."
         },
         {
           "symbol": "CatchTopBarPrimaryAction",
           "disposition": "unify",
-          "target": "CatchTopBarPrimaryButton",
+          "target": "CatchTopBar",
           "preview": "not-applicable",
           "rationale": "Rename the existing responsive control; do not duplicate its breakpoint behavior in consumers."
         }

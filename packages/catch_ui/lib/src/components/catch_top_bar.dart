@@ -12,6 +12,7 @@ import 'package:catch_ui/src/foundations/catch_root.dart';
 import 'package:catch_ui/src/patterns/catch_screen.dart';
 import 'package:catch_ui/src/patterns/catch_workspace_back_scope.dart';
 import 'package:catch_ui/src/patterns/catch_workspace_pane_scaffold.dart';
+import 'package:catch_ui/src/primitives/catch_icon.dart';
 import 'package:catch_ui/src/primitives/catch_text.dart';
 import 'package:catch_ui/src/primitives/catch_text_variant.dart';
 import 'package:flutter/material.dart';
@@ -47,6 +48,33 @@ class CatchTopBarAction {
 
   /// Null disables the action.
   final VoidCallback? onPressed;
+}
+
+/// The one labelled button of a top bar, such as "New event" or "Save
+/// changes". The bar sizes it for the window, as it does its text action:
+/// medium on compact windows and small on the wide 56 px row. The screen picks
+/// only its label, icon, variant and status.
+@immutable
+class CatchTopBarButton {
+  const CatchTopBarButton({
+    this.key,
+    required this.label,
+    this.onPressed,
+    this.icon,
+    this.variant = CatchButtonVariant.primary,
+    this.status = CatchButtonStatus.idle,
+  });
+
+  final Key? key;
+  final String label;
+
+  /// Null disables the button.
+  final VoidCallback? onPressed;
+
+  /// An icon before the label.
+  final IconData? icon;
+  final CatchButtonVariant variant;
+  final CatchButtonStatus status;
 }
 
 /// Where a step top bar is in its flow.
@@ -94,7 +122,7 @@ class CatchTopBarIdentity {
 /// On medium and expanded windows every variant but [CatchTopBarVariant.moment]
 /// is one 56 px row: back or close as a small ghost icon button, the kicker as a
 /// muted breadcrumb before a one-line title, then the live badge, the text
-/// action and [actions]. On compact windows each variant has its own shape:
+/// action, the [button] and [actions]. On compact windows each variant has its own shape:
 /// `tabHome` puts the kicker over a section-size title, `step` adds a
 /// segmented meter, `moment` shows close only, and `tool`, `subject` and
 /// `live` are a three-column row of back, titles and actions.
@@ -114,6 +142,7 @@ class CatchTopBar extends StatelessWidget {
     this.kicker,
     this.back,
     this.action,
+    this.button,
     this.actions = const <Widget>[],
     this.step,
     this.live,
@@ -136,7 +165,11 @@ class CatchTopBar extends StatelessWidget {
   final CatchTopBarBack? back;
   final CatchTopBarAction? action;
 
-  /// Icon buttons or a button after the text action.
+  /// The one labelled button, after the text action; the bar sizes it.
+  final CatchTopBarButton? button;
+
+  /// Icon actions and menus, after the [button]. A labelled button goes in
+  /// [button] and a quiet text button in [action].
   final List<Widget> actions;
 
   /// `step` only: the position, the meter and the breadcrumb.
@@ -241,6 +274,16 @@ class CatchTopBar extends StatelessWidget {
           label: action.label,
           onPressed: action.onPressed,
           variant: CatchButtonVariant.quiet,
+          size: wide ? CatchButtonSize.sm : CatchButtonSize.md,
+        ),
+      if (button case final button?)
+        CatchButton(
+          key: button.key,
+          label: button.label,
+          onPressed: button.onPressed,
+          variant: button.variant,
+          status: button.status,
+          leading: button.icon == null ? null : CatchIcon(button.icon!),
           size: wide ? CatchButtonSize.sm : CatchButtonSize.md,
         ),
       ...actions,

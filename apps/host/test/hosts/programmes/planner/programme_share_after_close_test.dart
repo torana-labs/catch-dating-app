@@ -35,7 +35,8 @@ void main() {
     (
       'guests share with family',
       plannerGuestsCapture,
-      null,
+      // On a wide window the grid's Share sits in the header's More menu.
+      find.byKey(const ValueKey<String>('host-programme-more')),
       find.text('Share with the family'),
     ),
   ]) {

@@ -69,11 +69,15 @@ void main() {
     expect(find.bySemanticsLabel('Settings'), findsOneWidget);
   });
 
-  testWidgets(
-    'CatchTopBarPrimaryButton compacts to the icon action on phones',
-    (tester) async {
+  for (final (width, size) in [
+    (390.0, CatchButtonSize.md),
+    (800.0, CatchButtonSize.sm),
+  ]) {
+    testWidgets('The top bar sizes its button $size at ${width.toInt()} px', (
+      tester,
+    ) async {
       tester.view.devicePixelRatio = 1;
-      tester.view.physicalSize = const Size(390, 800);
+      tester.view.physicalSize = Size(width, 800);
       addTearDown(tester.view.resetDevicePixelRatio);
       addTearDown(tester.view.resetPhysicalSize);
       var taps = 0;
@@ -81,59 +85,39 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           theme: AppTheme.light,
-          home: Scaffold(
-            body: Center(
-              child: CatchTopBarPrimaryButton(
-                label: 'Create event',
-                icon: CatchIcons.add,
-                onPressed: () => taps += 1,
+          home: CatchRoot(
+            child: Scaffold(
+              body: CatchTopBar(
+                variant: CatchTopBarVariant.tabHome,
+                title: 'Events',
+                button: CatchTopBarButton(
+                  label: 'Create event',
+                  icon: CatchIcons.add,
+                  onPressed: () => taps += 1,
+                ),
+                actions: [
+                  CatchIconAction.toolbar(
+                    icon: CatchIcons.filters,
+                    tooltip: 'Filters',
+                    onPressed: () {},
+                  ),
+                ],
               ),
             ),
           ),
         ),
       );
 
-      expect(find.byType(CatchIconAction), findsOneWidget);
-      expect(find.byType(CatchButton), findsNothing);
+      final button = find.widgetWithText(CatchButton, 'Create event');
+      expect(tester.widget<CatchButton>(button).size, size);
       expect(
-        tester.getSize(find.byType(CatchIconAction)),
-        Size.square(CatchIconAction.targetExtentFor(CatchIconAction.navSize)),
+        tester.getRect(button).right,
+        lessThan(tester.getRect(find.byType(CatchIconAction)).left),
       );
-      expect(find.byTooltip('Create event'), findsOneWidget);
-      await tester.tap(find.byType(CatchIconAction));
-      await tester.pump();
+      await tester.tap(button);
       expect(taps, 1);
-    },
-  );
-
-  testWidgets('CatchTopBarPrimaryButton keeps its label beyond phone width', (
-    tester,
-  ) async {
-    tester.view.devicePixelRatio = 1;
-    tester.view.physicalSize = const Size(800, 800);
-    addTearDown(tester.view.resetDevicePixelRatio);
-    addTearDown(tester.view.resetPhysicalSize);
-
-    await tester.pumpWidget(
-      MaterialApp(
-        theme: AppTheme.light,
-        home: Scaffold(
-          body: Center(
-            child: CatchTopBarPrimaryButton(
-              label: 'Create event',
-              icon: CatchIcons.add,
-            ),
-          ),
-        ),
-      ),
-    );
-
-    expect(
-      find.widgetWithText(CatchToolbarButton, 'Create event'),
-      findsOneWidget,
-    );
-    expect(find.byType(CatchIconAction), findsNothing);
-  });
+    });
+  }
 
   testWidgets('CatchSliverHeader naturally sizes title above pinned bottom', (
     tester,
