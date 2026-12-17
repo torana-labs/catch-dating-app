@@ -394,6 +394,8 @@ class HostLiveActions {
     switch (format) {
       case HostLiveFormatView.courts:
         _push(
+          // page-route: in-place -- takes the live event and its callbacks;
+          // it gets a named route once it loads the event by id.
           MaterialPageRoute<void>(
             settings: const RouteSettings(name: hostLiveSubscreenRouteName),
             builder: (_) => HostFormatsCourtsScreen(event: event, now: now),
@@ -401,6 +403,8 @@ class HostLiveActions {
         );
       case HostLiveFormatView.mix:
         _push(
+          // page-route: in-place -- takes the live event and its callbacks;
+          // it gets a named route once it loads the event by id.
           MaterialPageRoute<void>(
             settings: const RouteSettings(name: hostLiveSubscreenRouteName),
             builder: (_) => HostFormatsMixScreen(event: event, now: now),
@@ -408,6 +412,8 @@ class HostLiveActions {
         );
       case HostLiveFormatView.crawl:
         _push(
+          // page-route: in-place -- takes the live event and its callbacks;
+          // it gets a named route once it loads the event by id.
           MaterialPageRoute<void>(
             settings: const RouteSettings(name: hostLiveSubscreenRouteName),
             builder: (_) => HostFormatsCrawlScreen(
@@ -419,6 +425,8 @@ class HostLiveActions {
         );
       case HostLiveFormatView.pods:
         _push(
+          // page-route: in-place -- takes the live event and its callbacks;
+          // it gets a named route once it loads the event by id.
           MaterialPageRoute<void>(
             settings: const RouteSettings(name: hostLiveSubscreenRouteName),
             builder: (_) => HostFormatsPodsScreen(event: event),
@@ -428,6 +436,8 @@ class HostLiveActions {
   }
 
   void openNeeds() => _push(
+    // page-route: in-place -- takes the live event and its callbacks;
+    // it gets a named route once it loads the event by id.
     MaterialPageRoute<void>(
       settings: const RouteSettings(name: hostLiveSubscreenRouteName),
       builder: (_) => HostLiveNeedsScreen(

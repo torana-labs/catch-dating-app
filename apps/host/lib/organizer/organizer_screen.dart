@@ -1,9 +1,7 @@
 import 'dart:async';
 
 import 'package:catch_dating_app/contexts/organizers/domain/organizer.dart';
-import 'package:catch_host_app/organizer/audience_screen.dart';
 import 'package:catch_host_app/organizer/host_organizer_journey_section.dart';
-import 'package:catch_host_app/organizer/live_guide_screen.dart';
 import 'package:catch_host_app/organizer/organizer_body.dart';
 import 'package:catch_host_app/organizer/organizer_controller.dart';
 import 'package:catch_host_app/organizer/organizer_state.dart';
@@ -156,10 +154,9 @@ class OrganizerScreen extends ConsumerWidget {
           queryParameters: {...query, 'tab': 'insights'},
         );
       case OrganizerAction.audience:
-        await Navigator.of(context).push<void>(
-          MaterialPageRoute<void>(
-            builder: (_) => OrganizerAudienceScreen(organizerId: organizer.id),
-          ),
+        await context.pushNamed<void>(
+          Routes.hostOrganizerAudienceScreen.name,
+          queryParameters: query,
         );
       case OrganizerAction.payments:
         await context.pushNamed<void>(
@@ -182,10 +179,9 @@ class OrganizerScreen extends ConsumerWidget {
           queryParameters: query,
         );
       case OrganizerAction.liveGuide:
-        await Navigator.of(context).push<void>(
-          MaterialPageRoute<void>(
-            builder: (_) => OrganizerLiveGuideScreen(organizerId: organizer.id),
-          ),
+        await context.pushNamed<void>(
+          Routes.hostOrganizerLiveGuideScreen.name,
+          queryParameters: query,
         );
       case OrganizerAction.journey:
         await showCatchBottomSheet<void>(

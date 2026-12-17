@@ -12,8 +12,10 @@ import 'package:catch_host_app/organizer/event_policy_screen.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
+import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The organizer's event defaults: what every new event starts with. It
@@ -144,6 +146,8 @@ class _HostEventDefaultsScreenState
               : () => unawaited(_send(unresolved)),
           onEdit: () => unawaited(
             Navigator.of(context).push(
+              // page-route: in-place -- edits this screen's draft through
+              // onChange, so it has no link of its own.
               MaterialPageRoute<void>(
                 builder: (_) => HostEventDefaultsDetailsScreen(
                   organizerId: organizerId,
@@ -152,13 +156,9 @@ class _HostEventDefaultsScreenState
               ),
             ),
           ),
-          onEditPolicy: () => unawaited(
-            Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) =>
-                    OrganizerEventPolicyScreen(organizerId: organizerId),
-              ),
-            ),
+          onEditPolicy: () => context.pushNamed(
+            Routes.hostOrganizerEventPolicyScreen.name,
+            queryParameters: {'organizerId': organizerId},
           ),
           onRetry: () => ref.invalidate(
             managerEventSetupDefaultsViewProvider(organizerId),

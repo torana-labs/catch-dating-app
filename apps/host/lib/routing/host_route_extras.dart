@@ -30,6 +30,12 @@ PublicProfile? _routePublicProfileExtra(GoRouterState state) =>
       _ => null,
     };
 
+/// The event a workspace page under `/events/:eventId` acts on.
+HostEventRequest _eventRequest(GoRouterState state) => HostEventRequest(
+  organizerId: state.pathParameters['organizerId']!,
+  eventId: state.pathParameters['eventId']!,
+);
+
 OrganizerMomentScope _eventMomentScope(GoRouterState state) =>
     OrganizerMomentScope.event(state.pathParameters['eventId']!);
 

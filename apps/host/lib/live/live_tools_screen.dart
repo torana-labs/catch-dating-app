@@ -151,6 +151,8 @@ class HostLiveToolsScreen extends ConsumerWidget {
 /// Opens night tools over the console or board.
 void openHostLiveTools(BuildContext context, Event event) => unawaited(
   Navigator.of(context).push(
+    // page-route: in-place -- takes the live event and its callbacks;
+    // it gets a named route once it loads the event by id.
     MaterialPageRoute<void>(builder: (_) => HostLiveToolsScreen(event: event)),
   ),
 );

@@ -18,8 +18,9 @@ import 'package:material_ui/material_ui.dart';
 /// Your plans: what the guest booked and saved over the next two weeks or
 /// the month, the bookings gone by, and their nights out so far.
 ///
-/// Home pushes it in place, and the calendar route shows it through
-/// CalendarScreen. It resolves who is signed in, watches
+/// The calendar route shows it through CalendarScreen, opened from Home's
+/// Plans and the You tab alike; a tapped plan opens its event page under that
+/// route. It resolves who is signed in, watches
 /// [yourPlansStateProvider], keeps the picked day and the two weeks / month
 /// switch, and turns the body's callbacks into navigation.
 class YourPlansScreen extends ConsumerStatefulWidget {
@@ -28,7 +29,6 @@ class YourPlansScreen extends ConsumerStatefulWidget {
     required this.now,
     this.initialDay,
     this.initialMonthView = false,
-    this.eventRoute = Routes.dashboardEventDetailScreen,
   });
 
   /// The moment the plans are read as of: Home's clock when it opened them.
@@ -39,16 +39,6 @@ class YourPlansScreen extends ConsumerStatefulWidget {
 
   /// Whether the screen opens on the whole month.
   final bool initialMonthView;
-
-  /// The route a tapped plan opens, so each entry point keeps its own
-  /// back stack.
-  final Routes eventRoute;
-
-  /// Pushes Your plans over Home.
-  static Future<void> open(BuildContext context, {required DateTime now}) =>
-      Navigator.of(context).push(
-        MaterialPageRoute<void>(builder: (_) => YourPlansScreen(now: now)),
-      );
 
   @override
   ConsumerState<YourPlansScreen> createState() => _YourPlansScreenState();
@@ -157,7 +147,7 @@ class _YourPlansScreenState extends ConsumerState<YourPlansScreen> {
 
   void _openEvent(GuestEventCard event) {
     context.pushNamed(
-      widget.eventRoute.name,
+      Routes.calendarEventDetailScreen.name,
       pathParameters: {
         'organizerId': event.organizerId,
         'eventId': event.eventId,

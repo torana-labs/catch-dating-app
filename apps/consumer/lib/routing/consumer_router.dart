@@ -15,8 +15,10 @@ import 'package:catch_consumer_app/memberships/my_memberships_screen.dart';
 import 'package:catch_consumer_app/onboarding/onboarding_screen.dart';
 import 'package:catch_consumer_app/payments/payment_confirmation_screen.dart';
 import 'package:catch_consumer_app/payments/payment_history_screen.dart';
+import 'package:catch_consumer_app/profile/activity/you_activity_screen.dart';
 import 'package:catch_consumer_app/profile/form_profile_review_screen.dart';
 import 'package:catch_consumer_app/profile/form_profiles_screen.dart';
+import 'package:catch_consumer_app/profile/profile_edit_screen.dart';
 import 'package:catch_consumer_app/profile/profile_screen.dart';
 import 'package:catch_consumer_app/public_profile/public_profile_screen.dart';
 import 'package:catch_consumer_app/reviews/reviews_history_screen.dart';
@@ -32,6 +34,7 @@ import 'package:catch_dating_app/pages/chat/event_profile_screen.dart';
 import 'package:catch_dating_app/pages/event/event_detail_route_transition.dart';
 import 'package:catch_dating_app/pages/event/event_detail_screen.dart';
 import 'package:catch_dating_app/pages/event_map/event_location_map_screen.dart';
+import 'package:catch_dating_app/pages/frame/routing/route_not_found_screen.dart';
 import 'package:catch_dating_app/pages/frame/routing/router_frame.dart';
 import 'package:catch_dating_app/pages/organizer/organizer_detail_screen.dart';
 import 'package:catch_platform/analytics/app_analytics.dart';
@@ -63,6 +66,8 @@ GoRouter consumerGoRouter(Ref ref) {
     refreshListenable: refresh,
     observers: [AnalyticsRouteObserver(analytics)],
     redirect: (context, state) => appRedirectFor(ref, state, isHostApp: false),
+    errorBuilder: (context, state) =>
+        const RouteNotFoundScreen(isHostApp: false),
     routes: [
       GoRoute(
         path: Routes.loadingScreen.path,
@@ -153,8 +158,15 @@ GoRouter consumerGoRouter(Ref ref) {
       GoRoute(
         path: Routes.paymentConfirmationScreen.path,
         name: Routes.paymentConfirmationScreen.name,
+        // The receipt rides only in memory, so a restored or typed link has
+        // none; it lands on Payment history, which lists every receipt.
+        redirect: (context, state) =>
+            routeExtraOf<PaymentConfirmationData>(state) == null
+            ? Routes.paymentHistoryScreen.path
+            : null,
+        // The redirect above means a receipt is always here.
         builder: (context, state) => PaymentConfirmationScreen(
-          data: state.extra! as PaymentConfirmationData,
+          data: routeExtraOf<PaymentConfirmationData>(state)!,
         ),
       ),
       ..._eventChatRoutes(),
@@ -317,6 +329,16 @@ GoRouter consumerGoRouter(Ref ref) {
                 name: Routes.profileScreen.name,
                 builder: (context, state) => const ProfileScreen(),
                 routes: [
+                  GoRoute(
+                    path: 'edit',
+                    name: Routes.profileEditScreen.name,
+                    builder: (context, state) => const ProfileEditScreen(),
+                  ),
+                  GoRoute(
+                    path: 'activity',
+                    name: Routes.youActivityScreen.name,
+                    builder: (context, state) => const YouActivityScreen(),
+                  ),
                   GoRoute(
                     path: 'forms',
                     name: Routes.formProfilesScreen.name,

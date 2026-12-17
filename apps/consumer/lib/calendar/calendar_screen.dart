@@ -1,5 +1,4 @@
 import 'package:catch_consumer_app/home/your_plans_screen.dart';
-import 'package:catch_platform/routing/route_contract.dart';
 import 'package:flutter/widgets.dart';
 
 /// The calendar route: Your plans, the same screen Home opens, with plans
@@ -26,6 +25,5 @@ class CalendarScreen extends StatelessWidget {
     now: referenceNow ?? DateTime.now(),
     initialDay: initialSelectedDate,
     initialMonthView: initialExpanded,
-    eventRoute: Routes.calendarEventDetailScreen,
   );
 }
