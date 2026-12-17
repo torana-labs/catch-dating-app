@@ -39,7 +39,9 @@ Future<T?> showCatchBottomSheet<T>({
     isDismissible: isDismissible,
     enableDrag: enableDrag,
     routeSettings: routeSettings,
-    barrierColor: barrierColor,
+    // The SDK's sheet fell back to black54 when no theme set a barrier;
+    // material_ui's Material 3 default is a lighter scrim. Keep Catch's.
+    barrierColor: barrierColor ?? Colors.black54,
     constraints: constraints,
     shape: shape,
     clipBehavior: clipBehavior,
