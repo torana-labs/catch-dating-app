@@ -1,6 +1,6 @@
 import 'package:catch_dating_app/pages/frame/brand_handoff_overlay.dart';
-import 'package:catch_dating_app/pages/frame/consumer_boot_screen.dart';
-import 'package:catch_dating_app/pages/frame/consumer_bootstrap_screen.dart';
+import 'package:catch_dating_app/pages/frame/launch_boot_screen.dart';
+import 'package:catch_dating_app/pages/frame/launch_bootstrap_screen.dart';
 import 'package:catch_platform/startup/startup_animation_scope.dart';
 import 'package:catch_platform/startup/startup_reel_memory.dart';
 import 'package:catch_tokens/catch_tokens.dart';
@@ -12,18 +12,18 @@ import '../../support/contract_preview.dart';
 import '../../support/phone_preview.dart';
 
 @widgetbook.UseCase(
-  name: 'Consumer cold-start states',
-  type: ConsumerBootScreen,
+  name: 'Cold-start states',
+  type: LaunchBootScreen,
   path: '[P1 product surfaces]/Onboarding/Pages',
 )
-Widget consumerColdStartStates(BuildContext context) {
+Widget coldStartStates(BuildContext context) {
   return WidgetbookWrapCatalogFrame(
-    title: 'ConsumerBootScreen',
+    title: 'LaunchBootScreen',
     children: [
       WidgetbookPhoneStateCard(
         label: 'first launch: the reel',
         child: WidgetbookMaterialPhoneFrame(
-          child: ConsumerBootScreen(
+          child: LaunchBootScreen(
             handoff: StartupBrandHandoff(),
             reelMemory: InMemoryStartupReelMemory(),
             onFirstFlutterFrameReady: widgetbookNoop,
@@ -34,9 +34,20 @@ Widget consumerColdStartStates(BuildContext context) {
       WidgetbookPhoneStateCard(
         label: 'later launches / reduced motion',
         child: WidgetbookMaterialPhoneFrame(
-          child: ConsumerBootScreen(
+          child: LaunchBootScreen(
             handoff: StartupBrandHandoff(),
             reelMemory: InMemoryStartupReelMemory(played: true),
+            onFirstFlutterFrameReady: widgetbookNoop,
+            onAnimationComplete: widgetbookNoop,
+          ),
+        ),
+      ),
+      WidgetbookPhoneStateCard(
+        label: 'Host: the lockup, no reel',
+        child: WidgetbookMaterialPhoneFrame(
+          child: LaunchBootScreen(
+            handoff: StartupBrandHandoff(variant: CatchBrandReelVariant.host),
+            reelMemory: InMemoryStartupReelMemory(),
             onFirstFlutterFrameReady: widgetbookNoop,
             onAnimationComplete: widgetbookNoop,
           ),
@@ -47,12 +58,12 @@ Widget consumerColdStartStates(BuildContext context) {
 }
 
 @widgetbook.UseCase(
-  name: 'Consumer bootstrap lifecycle',
-  type: ConsumerBootstrapScreen,
+  name: 'Bootstrap lifecycle',
+  type: LaunchBootstrapScreen,
   path: '[P1 product surfaces]/Onboarding/Pages',
 )
-Widget consumerBootstrapLifecycle(BuildContext context) {
-  return consumerColdStartStates(context);
+Widget bootstrapLifecycle(BuildContext context) {
+  return coldStartStates(context);
 }
 
 @widgetbook.UseCase(
@@ -61,6 +72,7 @@ Widget consumerBootstrapLifecycle(BuildContext context) {
   path: '[P1 product surfaces]/Onboarding/Pages',
 )
 Widget brandHandoffOverlayStates(BuildContext context) {
+  final tokens = CatchTokens.of(context);
   Widget header(StartupBrandHandoff handoff) => WidgetbookMaterialPhoneFrame(
     child: StartupAnimationScope(
       handoff: handoff,
@@ -71,8 +83,14 @@ Widget brandHandoffOverlayStates(BuildContext context) {
           child: Padding(
             padding: const EdgeInsets.all(CatchSpacing.s5),
             child: StartupBrandTarget(
-              color: CatchTokens.of(context).ink,
-              child: const CatchWordmark(label: 'Lantern'),
+              color: tokens.ink,
+              hostColor: tokens.deepCoral,
+              child: CatchWordmark(
+                label: 'Lantern',
+                subBrand: handoff.variant == CatchBrandReelVariant.host
+                    ? 'host'
+                    : null,
+              ),
             ),
           ),
         ),
@@ -89,6 +107,13 @@ Widget brandHandoffOverlayStates(BuildContext context) {
       WidgetbookPhoneStateCard(
         label: 'from the launch screen',
         child: header(StartupBrandHandoff()..begin(CatchBrandReelMode.stacked)),
+      ),
+      WidgetbookPhoneStateCard(
+        label: 'Host: folds into the Host header',
+        child: header(
+          StartupBrandHandoff(variant: CatchBrandReelVariant.host)
+            ..begin(CatchBrandReelMode.stacked),
+        ),
       ),
       WidgetbookPhoneStateCard(
         label: 'no handover',

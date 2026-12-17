@@ -10,6 +10,7 @@ const _roundIconPath = 'assets/branding/catch_icon_round.png';
 const _hostIconPath = 'assets/branding/catch_hosts_icon.png';
 const _hostSplashLightPath = 'assets/branding/catch_host_splash_mark_light.png';
 const _hostSplashDarkPath = 'assets/branding/catch_host_splash_mark_dark.png';
+const _hostLaunchMarkPath = 'assets/branding/catch_host_launch_mark.png';
 const _brandRecordPath = 'packages/brand/brand.json';
 // Android adaptive icon foregrounds (generate_catch_icon.swift): the mark on
 // a clear 108dp square, white for production and ink for dev builds.
@@ -30,30 +31,17 @@ const _consumerLaunchScreenPath =
 const _hostLaunchScreenPath =
     'apps/host/ios/Runner/Base.lproj/LaunchScreen.storyboard';
 
-// Host launch geometry mirrors CatchStartupTokens.hostStartupLogo* and the shared
-// maxContentWidth. A clamped reading lane preserves the same transparent mark
-// canvas and safe-area anchor across native launch, Flutter startup and auth.
-// The insets are negative: the square's transparent margin runs past the safe
-// area so its glyphs land in the 56pt brand band, on the 20pt page gutter.
-const _hostLaunchImageExtent = 224;
-const _hostLaunchImageTopInset = -84;
-const _hostLaunchImageLeadingInset = -9;
-const _hostLaunchReadingLaneWidth = 600;
-const _hostLaunchImageCenterOffset =
-    _hostLaunchImageLeadingInset +
-    _hostLaunchImageExtent / 2 -
-    _hostLaunchReadingLaneWidth / 2;
+// Each app's LaunchImage is the 288pt transparent square generate_catch_icon
+// .swift draws: out over more, with host under it for Host. 288dp is Android
+// 12's splash icon size. Every platform centres it on the screen at that
+// size, and the boot screen's first frame draws the same lockup at the same
+// place (CatchBrandReelLayout).
+const _launchImageExtent = 288;
 
-// Consumer LaunchImage is the 288pt transparent square of out over more that
-// generate_catch_icon.swift draws: Android 12's splash icon size. Every
-// platform centres it on the screen at that size, and the launch reel's first
-// frame draws the same stack at the same place (CatchBrandReelLayout).
-const _consumerLaunchImageExtent = 288;
-
-// The Consumer splash is night in both themes, as the launch reel is: the
+// Both apps' splashes are night in both themes, as the launch screen is: the
 // dark theme's ground.
-const _consumerSplashColorToken = 'ground';
-const _consumerSplashMode = 'dark';
+const _splashColorToken = 'ground';
+const _splashMode = 'dark';
 
 const _androidIconSizes = <String, int>{
   'mipmap-mdpi': 48,
@@ -73,14 +61,14 @@ const _androidForegroundSizes = <String, int>{
 };
 
 const _androidSplashSizes = <String, int>{
-  'drawable-mdpi': 256,
-  'drawable-hdpi': 384,
-  'drawable-xhdpi': 512,
-  'drawable-xxhdpi': 768,
-  'drawable-xxxhdpi': 1024,
+  'drawable-mdpi': 288,
+  'drawable-hdpi': 432,
+  'drawable-xhdpi': 576,
+  'drawable-xxhdpi': 864,
+  'drawable-xxxhdpi': 1152,
 };
 
-const _iosSplashSizes = <String, int>{'': 256, '@2x': 512, '@3x': 768};
+const _iosSplashSizes = <String, int>{'': 288, '@2x': 576, '@3x': 864};
 
 // The marketing website reuses the Consumer launcher icon. Browser tabs draw
 // it at 16-48px, where the launcher padding leaves the wordmark unreadable, so
@@ -134,18 +122,7 @@ void main() {
   if (hostIcon == null) {
     throw StateError('Could not decode $_hostIconPath.');
   }
-  final hostSplashLight = image.decodePng(
-    File(_hostSplashLightPath).readAsBytesSync(),
-  );
-  if (hostSplashLight == null) {
-    throw StateError('Could not decode $_hostSplashLightPath.');
-  }
-  final hostSplashDark = image.decodePng(
-    File(_hostSplashDarkPath).readAsBytesSync(),
-  );
-  if (hostSplashDark == null) {
-    throw StateError('Could not decode $_hostSplashDarkPath.');
-  }
+  final hostLaunchMark = _decode(_hostLaunchMarkPath);
 
   final foregrounds = {
     for (final path in [
@@ -167,10 +144,11 @@ void main() {
     projectRoot: _consumerProjectRoot,
   );
   _writeConsumerProductionIosIconSet(baseIcon);
-  _writeConsumerLaunchScreen();
+  _writeLaunchScreen(_consumerLaunchScreenPath);
   _writeHostLaunchBackground(tokens);
-  _writeHostSplashAssets(hostSplashLight, hostSplashDark);
-  _writeHostLaunchScreen();
+  _writeHostSplashAssets(hostLaunchMark);
+  _writeHostAndroidLaunchBackground(tokens);
+  _writeLaunchScreen(_hostLaunchScreenPath);
   _writeWebsiteIcons(baseIcon, tokens);
 
   for (final entry in _iconVariants.entries) {
@@ -466,25 +444,57 @@ void _writeConsumerProductionIosIconSet(image.Image source) {
   }
 }
 
-/// The one-pixel backgrounds the Host launch screen stretches behind its mark.
+/// The one-pixel backgrounds the Host launch screen stretches behind its
+/// mark: night ink in both appearances.
 void _writeHostLaunchBackground(_NativeBrandTokens tokens) {
   const directory =
       '$_hostProjectRoot/ios/Runner/Assets.xcassets/LaunchBackground.imageset';
-  for (final (filename, mode) in const [
-    ('background.png', 'light'),
-    ('darkbackground.png', 'dark'),
-  ]) {
+  for (final filename in const ['background.png', 'darkbackground.png']) {
     _writePng(
       '$directory/$filename',
       image.fill(
         image.Image(width: 1, height: 1),
-        color: tokens.color('ground', mode),
+        color: tokens.color(_splashColorToken, _splashMode),
       ),
     );
   }
 }
 
-void _writeHostSplashAssets(image.Image light, image.Image dark) {
+/// Host's Android launch ground, night in both themes: the stretched
+/// background drawables and the Android 12 splash colour.
+void _writeHostAndroidLaunchBackground(_NativeBrandTokens tokens) {
+  const res = '$_hostProjectRoot/android/app/src/main/res';
+  for (final directory in const [
+    'drawable',
+    'drawable-v21',
+    'drawable-night',
+    'drawable-night-v21',
+  ]) {
+    _writePng(
+      '$res/$directory/background.png',
+      image.fill(
+        image.Image(width: 1, height: 1),
+        color: tokens.color(_splashColorToken, _splashMode),
+      ),
+    );
+  }
+  final hex = tokens.colorHex(_splashColorToken, _splashMode);
+  for (final directory in const ['values-v31', 'values-night-v31']) {
+    final file = File('$res/$directory/styles.xml');
+    file.writeAsStringSync(
+      file.readAsStringSync().replaceAllMapped(
+        RegExp(
+          r'(<item name="android:windowSplashScreenBackground">)#[0-9A-Fa-f]{6}(</item>)',
+        ),
+        (match) => '${match[1]}$hex${match[2]}',
+      ),
+    );
+  }
+}
+
+void _writeHostSplashAssets(image.Image launchMark) {
+  final light = launchMark;
+  final dark = launchMark;
   final iosPath =
       '$_hostProjectRoot/ios/Runner/Assets.xcassets/LaunchImage.imageset';
   for (final entry in _iosSplashSizes.entries) {
@@ -584,8 +594,10 @@ int _applePixelSize(Map<String, dynamic> item) {
   return (double.parse(logicalSize) * double.parse(scale)).round();
 }
 
-void _writeConsumerLaunchScreen() {
-  final file = File(_consumerLaunchScreenPath);
+/// A launch storyboard that centres the 288pt launch mark on the launch
+/// background.
+void _writeLaunchScreen(String path) {
+  final file = File(path);
   file.parent.createSync(recursive: true);
   file.writeAsStringSync(
     '''<?xml version="1.0" encoding="UTF-8" standalone="no"?>
@@ -614,8 +626,8 @@ void _writeConsumerLaunchScreen() {
                         <constraints>
                             <constraint firstItem="YRO-k0-Ey4" firstAttribute="centerX" secondItem="Ze5-6b-2t3" secondAttribute="centerX" id="6hC-xM-max"/>
                             <constraint firstItem="YRO-k0-Ey4" firstAttribute="centerY" secondItem="Ze5-6b-2t3" secondAttribute="centerY" id="CtP-no-pref"/>
-                            <constraint firstItem="YRO-k0-Ey4" firstAttribute="width" constant="$_consumerLaunchImageExtent" id="8Lw-Wd-256"/>
-                            <constraint firstItem="YRO-k0-Ey4" firstAttribute="height" constant="$_consumerLaunchImageExtent" id="9Lh-Ht-256"/>
+                            <constraint firstItem="YRO-k0-Ey4" firstAttribute="width" constant="$_launchImageExtent" id="8Lw-Wd-256"/>
+                            <constraint firstItem="YRO-k0-Ey4" firstAttribute="height" constant="$_launchImageExtent" id="9Lh-Ht-256"/>
                             <constraint firstItem="tWc-Dq-wcI" firstAttribute="bottom" secondItem="Ze5-6b-2t3" secondAttribute="bottom" id="RPx-PI-7Xg"/>
                             <constraint firstItem="tWc-Dq-wcI" firstAttribute="top" secondItem="Ze5-6b-2t3" secondAttribute="top" id="SdS-ul-q2q"/>
                             <constraint firstAttribute="trailing" secondItem="tWc-Dq-wcI" secondAttribute="trailing" id="Swv-Gf-Rwn"/>
@@ -630,63 +642,7 @@ void _writeConsumerLaunchScreen() {
         </scene>
     </scenes>
     <resources>
-        <image name="LaunchImage" width="$_consumerLaunchImageExtent" height="$_consumerLaunchImageExtent"/>
-        <image name="LaunchBackground" width="1" height="1"/>
-    </resources>
-</document>
-''',
-  );
-}
-
-void _writeHostLaunchScreen() {
-  final file = File(_hostLaunchScreenPath);
-  file.parent.createSync(recursive: true);
-  file.writeAsStringSync(
-    '''<?xml version="1.0" encoding="UTF-8" standalone="no"?>
-<!-- Generated by tool/branding/generate_native_brand_assets.dart. -->
-<document type="com.apple.InterfaceBuilder3.CocoaTouch.Storyboard.XIB" version="3.0" toolsVersion="12121" systemVersion="16G29" targetRuntime="iOS.CocoaTouch" propertyAccessControl="none" useAutolayout="YES" launchScreen="YES" colorMatched="YES" initialViewController="01J-lp-oVM">
-    <dependencies>
-        <deployment identifier="iOS"/>
-        <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="12089"/>
-    </dependencies>
-    <scenes>
-        <!--View Controller-->
-        <scene sceneID="EHf-IW-A2E">
-            <objects>
-                <viewController id="01J-lp-oVM" sceneMemberID="viewController">
-                    <layoutGuides>
-                        <viewControllerLayoutGuide type="top" id="Ydg-fD-yQy"/>
-                        <viewControllerLayoutGuide type="bottom" id="xbc-2k-c8Z"/>
-                    </layoutGuides>
-                    <view key="view" contentMode="scaleToFill" id="Ze5-6b-2t3">
-                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
-                        <subviews>
-                            <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleToFill" image="LaunchBackground" translatesAutoresizingMaskIntoConstraints="NO" id="tWc-Dq-wcI"/>
-                            <imageView opaque="NO" clipsSubviews="YES" contentMode="scaleAspectFit" image="LaunchImage" translatesAutoresizingMaskIntoConstraints="NO" id="YRO-k0-Ey4"/>
-                        </subviews>
-                        <color key="backgroundColor" red="1" green="1" blue="1" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
-                        <constraints>
-                            <constraint firstItem="tWc-Dq-wcI" firstAttribute="leading" secondItem="Ze5-6b-2t3" secondAttribute="leading" id="1Lw-Bg-Ld"/>
-                            <constraint firstAttribute="trailing" secondItem="tWc-Dq-wcI" secondAttribute="trailing" id="2Lw-Bg-Tr"/>
-                            <constraint firstItem="tWc-Dq-wcI" firstAttribute="top" secondItem="Ze5-6b-2t3" secondAttribute="top" id="3Lw-Bg-Tp"/>
-                            <constraint firstAttribute="bottom" secondItem="tWc-Dq-wcI" secondAttribute="bottom" id="4Lw-Bg-Bt"/>
-                            <constraint firstItem="YRO-k0-Ey4" firstAttribute="leading" relation="greaterThanOrEqual" secondItem="6Tk-OE-BBY" secondAttribute="leading" constant="$_hostLaunchImageLeadingInset" id="5Hs-Lmin"/>
-                            <constraint firstItem="YRO-k0-Ey4" firstAttribute="leading" secondItem="6Tk-OE-BBY" secondAttribute="leading" constant="$_hostLaunchImageLeadingInset" priority="749" id="5Hs-Ledge"/>
-                            <constraint firstItem="YRO-k0-Ey4" firstAttribute="centerX" secondItem="6Tk-OE-BBY" secondAttribute="centerX" constant="$_hostLaunchImageCenterOffset" priority="750" id="5Hs-Cx"/>
-                            <constraint firstItem="YRO-k0-Ey4" firstAttribute="top" secondItem="6Tk-OE-BBY" secondAttribute="top" constant="$_hostLaunchImageTopInset" id="6Hs-Tp"/>
-                            <constraint firstItem="YRO-k0-Ey4" firstAttribute="width" constant="$_hostLaunchImageExtent" id="7Hs-Wd"/>
-                            <constraint firstItem="YRO-k0-Ey4" firstAttribute="height" constant="$_hostLaunchImageExtent" id="8Hs-Ht"/>
-                        </constraints>
-                        <viewLayoutGuide key="safeArea" id="6Tk-OE-BBY"/>
-                    </view>
-                </viewController>
-                <placeholder placeholderIdentifier="IBFirstResponder" id="iYj-Kq-Ea1" userLabel="First Responder" sceneMemberID="firstResponder"/>
-            </objects>
-            <point key="canvasLocation" x="53" y="375"/>
-        </scene>
-    </scenes>
-    <resources>
-        <image name="LaunchImage" width="256" height="256"/>
+        <image name="LaunchImage" width="$_launchImageExtent" height="$_launchImageExtent"/>
         <image name="LaunchBackground" width="1" height="1"/>
     </resources>
 </document>
@@ -698,14 +654,8 @@ void _writeNativeBrandManifest(_NativeBrandTokens tokens) {
   _writeJson('tool/branding/native_branding.generated.json', {
     'source': _tokenPath,
     'colors': {
-      'splash_light_bg': tokens.colorHex(
-        _consumerSplashColorToken,
-        _consumerSplashMode,
-      ),
-      'splash_dark_bg': tokens.colorHex(
-        _consumerSplashColorToken,
-        _consumerSplashMode,
-      ),
+      'splash_light_bg': tokens.colorHex(_splashColorToken, _splashMode),
+      'splash_dark_bg': tokens.colorHex(_splashColorToken, _splashMode),
       'web_theme': tokens.colorHex('ink', 'light'),
       'dev_ribbon': tokens.colorHex('tile', 'light'),
       'ribbon_ink': tokens.colorHex('ink', 'light'),
@@ -714,6 +664,7 @@ void _writeNativeBrandManifest(_NativeBrandTokens tokens) {
       _hostIconPath,
       _hostSplashLightPath,
       _hostSplashDarkPath,
+      _hostLaunchMarkPath,
       for (final variant in _iconVariants.values)
         'assets/branding/generated/${variant.generatedName}',
       for (final variant in _iconVariants.values)
@@ -747,6 +698,9 @@ void _writeNativeBrandManifest(_NativeBrandTokens tokens) {
       'apps/host/android/app/src/hostProd/res/**/ic_launcher_round.png',
       'apps/host/android/app/src/main/res/**/splash.png',
       'apps/host/android/app/src/main/res/**/android12splash.png',
+      'apps/host/android/app/src/main/res/drawable*/background.png',
+      'apps/host/android/app/src/main/res/values*-v31/styles.xml',
+      'apps/host/ios/Runner/Assets.xcassets/LaunchBackground.imageset',
       'apps/host/ios/Runner/Assets.xcassets/AppIcon-host-dev.appiconset',
       'apps/host/ios/Runner/Assets.xcassets/AppIcon-host-prod.appiconset',
       'apps/host/ios/Runner/Assets.xcassets/LaunchImage.imageset',
@@ -876,10 +830,7 @@ String _projectPath(String projectRoot, String relativePath) {
 
 void _syncPubspecTokens(_NativeBrandTokens tokens) {
   final file = File(_consumerSplashPubspecPath);
-  final splashLight = tokens.colorHex(
-    _consumerSplashColorToken,
-    _consumerSplashMode,
-  );
+  final splashLight = tokens.colorHex(_splashColorToken, _splashMode);
   final splashDark = splashLight;
   var pubspec = file.readAsStringSync();
 
@@ -930,7 +881,7 @@ String _replaceRequiredLine(String source, RegExp pattern, String replacement) {
 
 void _verifyPubspecTokens(_NativeBrandTokens tokens) {
   final pubspec = File(_consumerSplashPubspecPath).readAsStringSync();
-  final night = tokens.colorHex(_consumerSplashColorToken, _consumerSplashMode);
+  final night = tokens.colorHex(_splashColorToken, _splashMode);
   final expected = <String>[
     'color: "$night"',
     'color_web: "$night"',

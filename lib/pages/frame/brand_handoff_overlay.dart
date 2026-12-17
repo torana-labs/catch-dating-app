@@ -84,6 +84,7 @@ class _BrandHandoffOverlayState extends State<BrandHandoffOverlay>
                 box.getDryBaseline(box.constraints, TextBaseline.alphabetic) ??
                 rect.height,
             color: widget.handoff.targetColor ?? CatchTokens.light.ink,
+            hostColor: widget.handoff.targetHostColor,
           );
           _run(_Phase.folding);
         }
@@ -128,9 +129,13 @@ class _BrandHandoffOverlayState extends State<BrandHandoffOverlay>
               child: AnimatedBuilder(
                 animation: _motion,
                 builder: (context, _) => _phase == _Phase.holding
-                    ? CatchBrandReel.handover(from: widget.handoff.pose!)
+                    ? CatchBrandReel.handover(
+                        from: widget.handoff.pose!,
+                        variant: widget.handoff.variant,
+                      )
                     : CatchBrandReel.handoverAt(
                         from: widget.handoff.pose!,
+                        variant: widget.handoff.variant,
                         landing: _phase == _Phase.folding ? _landing : null,
                         t: _motion.value,
                       ),

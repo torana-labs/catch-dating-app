@@ -13,6 +13,7 @@ private let splashMarkLightURL = root.appendingPathComponent("assets/branding/ca
 private let splashMarkDarkURL = root.appendingPathComponent("assets/branding/catch_splash_mark_dark.png")
 private let launchMarkLightURL = root.appendingPathComponent("assets/branding/catch_launch_mark_light.png")
 private let launchMarkDarkURL = root.appendingPathComponent("assets/branding/catch_launch_mark_dark.png")
+private let hostLaunchMarkURL = root.appendingPathComponent("assets/branding/catch_host_launch_mark.png")
 private let hostSplashMarkLightURL = root.appendingPathComponent("assets/branding/catch_host_splash_mark_light.png")
 private let hostSplashMarkDarkURL = root.appendingPathComponent("assets/branding/catch_host_splash_mark_dark.png")
 private let hostLogoURL = root.appendingPathComponent("assets/branding/catch_hosts_logo.png")
@@ -39,6 +40,11 @@ private let splashMarkScale: CGFloat = 4
 private let splashMarkSize = Int(288 * splashMarkScale)
 private let launchStackScale: CGFloat = 0.04
 private let launchStackLead: CGFloat = 690
+/// The Host line under the stack: its baseline this far below the second
+/// line's, in the stack's font units, at this share of the stack's size
+/// (build_wordmark.py's PRODUCT_LEAD and PRODUCT_SCALE).
+private let productLead: CGFloat = 500
+private let productScale: CGFloat = 0.6
 /// The brand name the Consumer launch and splash marks type; packages/brand/brand.json `name`.
 private let brandName: String = {
   // Read from the brand record, so a rename needs only that and a rerun.
@@ -108,6 +114,8 @@ writePNG(renderSplashMark(ink: squareInk, size: iconSize), to: splashMarkDarkURL
 // The launch screen is night in both themes, as the launch reel is.
 writePNG(renderLaunchMark(ink: nightInk), to: launchMarkLightURL)
 writePNG(renderLaunchMark(ink: nightInk), to: launchMarkDarkURL)
+// The Host launch screen: the Host icon's lockup, night in both themes too.
+writePNG(renderLaunchMark(ink: nightInk, productLine: coral), to: hostLaunchMarkURL)
 
 print("Generated the \(brandName) launcher icons, adaptive icon layers, and host marks.")
 
@@ -235,7 +243,7 @@ private func drawStack(_ cg: CGContext, stack: StackLayout, tile: CGRect, ink: N
   let bottom = wordmark.stackBottom
   let lead: CGFloat = 690
   let cap: CGFloat = 640
-  let productGap: CGFloat = 500
+  let productGap = productLead
   let scale = (stack.right - stack.left) / max(top.width, bottom.width)
   let total = cap + lead + (productLine == nil ? 0 : productGap)
   let firstBaseline = (1000 - total * scale) / 2 + cap * scale
@@ -250,7 +258,7 @@ private func drawStack(_ cg: CGContext, stack: StackLayout, tile: CGRect, ink: N
       wordmark.productLine,
       x: x,
       baseline: baseline + (lead + productGap) * scale * unit,
-      scale: scale * 0.6 * unit,
+      scale: scale * productScale * unit,
       color: productLine
     )
   }
@@ -325,23 +333,38 @@ private func renderSplashMark(ink: NSColor, size: Int) -> NSBitmapImageRep {
   return bitmap
 }
 
-/// The Consumer native splash: out over more in night ink's cream, centred
-/// on the 288pt square as the launch reel's first frame centres it on the
-/// screen (CatchBrandReelLayout): 0.04pt to the font unit, centred on the
-/// wider second line, the block's ink centred vertically.
-private func renderLaunchMark(ink: NSColor) -> NSBitmapImageRep {
+/// The native launch screen's mark: out over more in night ink's cream,
+/// centred on the 288pt square as the launch screen's first Flutter frame
+/// centres it on the screen (CatchBrandReelLayout): 0.04pt to the font unit,
+/// centred on the wider second line, the block's ink centred vertically.
+/// With a `productLine` colour it adds the Host line under the stack, as the
+/// Host icon sets it, and centres the whole block.
+private func renderLaunchMark(ink: NSColor, productLine: NSColor? = nil) -> NSBitmapImageRep {
   let size = splashMarkSize
   let (bitmap, cg) = makeCanvas(width: size, height: size)
   defer { NSGraphicsContext.restoreGraphicsState() }
   let top = wordmark.stackTop
   let bottom = wordmark.stackBottom
+  let product = wordmark.productLine
   let scale = launchStackScale * splashMarkScale
   let centre = CGFloat(size) / 2
-  let inkBottom = bottom.path.boundingBox.maxY
-  let firstBaseline = centre - (top.top + launchStackLead + inkBottom) / 2 * scale
+  let inkBelow = productLine == nil
+    ? launchStackLead + bottom.path.boundingBox.maxY
+    : launchStackLead + productLead + product.path.boundingBox.maxY * productScale
+  let firstBaseline = centre - (top.top + inkBelow) / 2 * scale
   let x = centre - bottom.width / 2 * scale
   fillOutline(cg, top, x: x, baseline: firstBaseline, scale: scale, color: ink)
   fillOutline(cg, bottom, x: x, baseline: firstBaseline + launchStackLead * scale, scale: scale, color: ink)
+  if let productLine {
+    fillOutline(
+      cg,
+      product,
+      x: x,
+      baseline: firstBaseline + (launchStackLead + productLead) * scale,
+      scale: scale * productScale,
+      color: productLine
+    )
+  }
   return bitmap
 }
 

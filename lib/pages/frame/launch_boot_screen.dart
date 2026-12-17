@@ -7,18 +7,19 @@ import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The Consumer cold-start surface shown above auth and routing.
+/// The cold-start surface shown above auth and routing in both apps.
 ///
-/// Its first Flutter frame draws the launch screen's stack, out over more,
-/// where the native launch screen centres it on night ink, so removing the
-/// native splash changes no pixel. On a device's first launch the stack then
-/// runs the reel ([CatchBrandReelTimeline]) and the second line rises to
-/// join the first, the wordmark whole; on every later launch, and with
-/// reduced motion, it stays as it is. Either way it records how it leaves
-/// the wordmark in the [StartupBrandHandoff], whose overlay carries it on
-/// into the first screen.
-class ConsumerBootScreen extends StatefulWidget {
-  const ConsumerBootScreen({
+/// Its first Flutter frame draws the launch screen's lockup where the native
+/// launch screen centres it on night ink, so removing the native splash
+/// changes no pixel: out over more, with host under it in the Host app (the
+/// handoff's [StartupBrandHandoff.variant]). On a Consumer device's first
+/// launch the stack then runs the reel ([CatchBrandReelTimeline]) and the
+/// second line rises to join the first, the wordmark whole; on every later
+/// launch, in the Host app, and with reduced motion, it stays as it is.
+/// Either way it records how it leaves the wordmark in the
+/// [StartupBrandHandoff], whose overlay carries it on into the first screen.
+class LaunchBootScreen extends StatefulWidget {
+  const LaunchBootScreen({
     super.key,
     required this.onFirstFlutterFrameReady,
     required this.onAnimationComplete,
@@ -27,8 +28,8 @@ class ConsumerBootScreen extends StatefulWidget {
     this.reelMemory = const SharedPreferencesStartupReelMemory(),
   });
 
-  static const reelKey = ValueKey<String>('consumer-boot-reel');
-  static const tapTargetKey = ValueKey<String>('consumer-boot-tap-target');
+  static const reelKey = ValueKey<String>('launch-boot-reel');
+  static const tapTargetKey = ValueKey<String>('launch-boot-tap-target');
 
   final VoidCallback onFirstFlutterFrameReady;
   final VoidCallback onAnimationComplete;
@@ -37,12 +38,12 @@ class ConsumerBootScreen extends StatefulWidget {
   final StartupReelMemory reelMemory;
 
   @override
-  State<ConsumerBootScreen> createState() => _ConsumerBootScreenState();
+  State<LaunchBootScreen> createState() => _LaunchBootScreenState();
 }
 
 enum _BootPhase { splash, preRoll, reel, joining, landed }
 
-class _ConsumerBootScreenState extends State<ConsumerBootScreen>
+class _LaunchBootScreenState extends State<LaunchBootScreen>
     with TickerProviderStateMixin {
   late final AnimationController _preRoll = AnimationController(
     vsync: this,
@@ -77,13 +78,18 @@ class _ConsumerBootScreenState extends State<ConsumerBootScreen>
   }
 
   @override
-  void didUpdateWidget(covariant ConsumerBootScreen oldWidget) {
+  void didUpdateWidget(covariant LaunchBootScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.playIntro && !widget.playIntro) _skip();
   }
 
+  bool get _isHost => widget.handoff.variant == CatchBrandReelVariant.host;
+
   Future<void> _start() async {
-    if (!widget.playIntro || MediaQuery.disableAnimationsOf(context)) {
+    // The reel is the Consumer app's; Host keeps its lockup still.
+    if (!widget.playIntro ||
+        _isHost ||
+        MediaQuery.disableAnimationsOf(context)) {
       _land();
       return;
     }
@@ -182,15 +188,18 @@ class _ConsumerBootScreenState extends State<ConsumerBootScreen>
   Widget build(BuildContext context) {
     final skippable = _phase == _BootPhase.preRoll || _phase == _BootPhase.reel;
     return Semantics(
-      key: ConsumerBootScreen.reelKey,
+      key: LaunchBootScreen.reelKey,
       container: true,
-      label: context.l10n.appTitleConsumer,
+      label: _isHost
+          ? context.l10n.appTitleHost
+          : context.l10n.appTitleConsumer,
       child: AnimatedBuilder(
         animation: _scene,
         builder: (context, _) => CatchBrandReel(
-          key: ConsumerBootScreen.tapTargetKey,
+          key: LaunchBootScreen.tapTargetKey,
           frame: _frame(),
           scaleBlend: _scaleBlend(),
+          variant: widget.handoff.variant,
           onTap: skippable ? _skip : null,
         ),
       ),

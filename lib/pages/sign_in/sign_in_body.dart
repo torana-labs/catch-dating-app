@@ -294,6 +294,7 @@ class SignInBody extends StatelessWidget {
     // here: the target hides this one until it has.
     final wordmark = StartupBrandTarget(
       color: CatchTokens.of(context).ink,
+      hostColor: CatchTokens.of(context).deepCoral,
       child: CatchWordmark(
         label: space < 0 ? title : title.substring(0, space),
         subBrand: space < 0 ? null : title.substring(space + 1),
