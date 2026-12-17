@@ -23,6 +23,7 @@ import 'package:catch_kernel/brand.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
+import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -135,9 +136,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('score rehearsal reuses the rebuilt scores screen', (
-    tester,
-  ) async {
+  testWidgets('score rehearsal reuses the rebuilt scores view', (tester) async {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(430, 1400);
     addTearDown(tester.view.resetDevicePixelRatio);
@@ -148,10 +147,14 @@ void main() {
     expect(state.scores.status, HostLiveScoresStatus.ready);
     await tester.pumpWidget(
       _app(
-        HostRehearsalPracticeScoresScreen(
-          organizerId: 'club-1',
-          sessionId: 'session-1',
-          onGuests: () {},
+        const CatchRoot(
+          theme: CatchThemeMode.night,
+          child: CatchScreen(
+            body: HostRehearsalPracticeScoresSection(
+              organizerId: 'club-1',
+              sessionId: 'session-1',
+            ),
+          ),
         ),
         overrides: [
           eventRehearsalProvider(

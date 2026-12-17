@@ -9,7 +9,6 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../support/hosts/live/live_fixtures.dart';
 
 class _Calls {
-  final views = <HostLiveView>[];
   final needs = <HostLiveNeed>[];
   int next = 0;
   int back = 0;
@@ -42,7 +41,6 @@ Future<_Calls> _pump(
           body: HostLiveBody(
             state: state,
             now: now,
-            onView: calls.views.add,
             onNext: () => calls.next++,
             onBack: () => calls.back++,
             onFinish: () => calls.finish++,
@@ -115,8 +113,6 @@ void main() {
     await tester.tap(find.text('Place'));
     await tester.ensureVisible(find.text('Message everyone in the room'));
     await tester.tap(find.text('Message everyone in the room'));
-    await tester.tap(find.text('Guests'));
-    await tester.tap(find.text('Scores'));
     expect(calls.next, 1);
     expect(calls.back, 1);
     expect(calls.needs.map((need) => need.id), [
@@ -124,7 +120,6 @@ void main() {
       'arrival-guest-rhea',
     ]);
     expect(calls.message, 1);
-    expect(calls.views, [HostLiveView.guests, HostLiveView.scores]);
   });
 
   testWidgets('before doors the first step waits for its start time', (
@@ -226,8 +221,6 @@ void main() {
     expect(find.byType(CatchPaneLayout), findsOneWidget);
     expect(find.text('Scores after round 1'), findsOneWidget);
     expect(find.text('Quizzy Rascals'), findsOneWidget);
-    expect(find.text('Room'), findsOneWidget);
-    expect(find.text('Scores'), findsNothing);
     expect(
       tester.getTopLeft(find.text('Scores after round 1')).dx,
       lessThan(tester.getTopLeft(find.text('Needs you now')).dx),
@@ -236,8 +229,6 @@ void main() {
     await tester.ensureVisible(find.text('Enter round 2'));
     await tester.pump();
     await tester.tap(find.text('Enter round 2'));
-    await tester.tap(find.text('Room'));
     expect(calls.scores, 1);
-    expect(calls.views, [HostLiveView.room]);
   });
 }

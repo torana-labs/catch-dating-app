@@ -1,6 +1,6 @@
+import 'package:catch_host_app/live/live_body.dart';
 import 'package:catch_host_app/live/live_controller.dart';
 import 'package:catch_host_app/live/live_needs_screen.dart';
-import 'package:catch_host_app/live/live_scores_screen.dart';
 import 'package:catch_host_app/live/live_scores_state.dart';
 import 'package:catch_host_app/live/live_screen.dart';
 import 'package:catch_host_app/live/live_state.dart';
@@ -69,9 +69,11 @@ Widget hostLiveNeedsCapture() => HostLiveNeedsScreen(
   now: hostLiveCaptureNow,
 );
 
-Widget hostLiveScoresCapture() => HostLiveScoresScreen(
+Widget hostLiveScoresCapture() => HostLiveScreen(
   organizer: HostOperationsFixtures.primaryOrganizer,
   event: liveEvent,
+  onBack: () {},
   onOpenGuests: () {},
+  initialView: HostLiveView.scores,
   now: hostLiveCaptureNow,
 );

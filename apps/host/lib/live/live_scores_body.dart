@@ -1,13 +1,12 @@
 import 'package:catch_dating_app/contexts/live/domain/event_success_standings.dart';
 import 'package:catch_dating_app/contexts/live/parts/live_score_row.dart';
-import 'package:catch_host_app/live/live_body.dart';
 import 'package:catch_host_app/live/live_scores_state.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
 
-/// Entering a round: the views, the round as a title, a stepper per team,
+/// Entering a round: the round as a title, a stepper per team,
 /// the standings if the host saves now (hidden from guests), Save and
 /// Reveal to everyone, and what the reveal does on guests' phones.
 class HostLiveScoresBody extends StatelessWidget {
@@ -19,7 +18,6 @@ class HostLiveScoresBody extends StatelessWidget {
     required this.onSave,
     required this.onReveal,
     this.onStopCountdown,
-    required this.onView,
     required this.onRetry,
     this.saving = false,
     this.revealing = false,
@@ -36,7 +34,6 @@ class HostLiveScoresBody extends StatelessWidget {
   /// Stops a running reveal countdown so the round can be revealed again;
   /// null hides the button.
   final VoidCallback? onStopCountdown;
-  final ValueChanged<HostLiveView> onView;
   final VoidCallback onRetry;
   final bool saving;
   final bool revealing;
@@ -77,17 +74,11 @@ class HostLiveScoresBody extends StatelessWidget {
           final byTotal = b.total.compareTo(a.total);
           return byTotal != 0 ? byTotal : a.unit.label.compareTo(b.unit.label);
         });
-    final views = HostLiveViewTabBar(
-      selected: HostLiveView.scores,
-      scores: true,
-      onView: onView,
-    );
     if (state.units.isEmpty) {
       return CatchPageBody(
         child: CatchStack(
           gap: CatchStackGap.section,
           children: [
-            views,
             CatchEmptyState(
               icon: CatchIcons.people,
               title: l10n.hostLiveScoresTitle,
@@ -103,7 +94,6 @@ class HostLiveScoresBody extends StatelessWidget {
       child: CatchStack(
         gap: CatchStackGap.section,
         children: [
-          views,
           CatchStack(
             gap: CatchStackGap.g4,
             children: [
