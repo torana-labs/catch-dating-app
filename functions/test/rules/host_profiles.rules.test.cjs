@@ -1,5 +1,6 @@
 // Firestore rules: hostProfiles/{uid}. The host owns their display name, role
-// title and bio. `verified`, `linkedOrganizerIds` and `avatarUrl` are
+// title and bio. `status` starts active and only the server changes it;
+// `verified`, `linkedOrganizerIds` and `avatarUrl` are
 // server-owned (FIX-11): organizer callables seed the avatar from the host's
 // own photo, and nothing on a client writes the other two. Shared fixtures and
 // the emulator lifecycle live in rulesHarness.cjs.
@@ -104,6 +105,38 @@ describe("firestore.rules", () => {
           merge: true,
         }),
       );
+    });
+
+    it("denies the host choosing or changing their own status", async () => {
+      await assertFails(
+        setDoc(hostProfileRef(authedDb("host-1")),
+          ensureWrite({status: "pending"}), {merge: true}),
+      );
+      await seed(["hostProfiles", "host-1"],
+        seededHostProfile({status: "suspended"}));
+      const db = authedDb("host-1");
+
+      await assertFails(
+        setDoc(hostProfileRef(db), ensureWrite(), {merge: true}),
+      );
+      await assertFails(updateDoc(hostProfileRef(db), {status: "active"}));
+      await assertSucceeds(
+        setDoc(hostProfileRef(db), saveWrite(), {merge: true}),
+      );
+    });
+
+    it("holds the role title and bio to the contract's lengths", async () => {
+      await seed(["hostProfiles", "host-1"], seededHostProfile());
+      const db = authedDb("host-1");
+
+      await assertSucceeds(setDoc(hostProfileRef(db), saveWrite({
+        roleTitle: "r".repeat(80),
+        bio: "b".repeat(500),
+      }), {merge: true}));
+      await assertFails(setDoc(hostProfileRef(db),
+        saveWrite({roleTitle: "r".repeat(81)}), {merge: true}));
+      await assertFails(setDoc(hostProfileRef(db),
+        saveWrite({bio: "b".repeat(501)}), {merge: true}));
     });
 
     it("denies another user writing the profile", async () => {

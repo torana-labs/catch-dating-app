@@ -685,6 +685,8 @@ service cloud.firestore {
     // FIX-11: the host owns their name, title and bio. Verification,
     // organizer links and the avatar are server-owned: organizer callables
     // seed the avatar from the host's own photo with Admin credentials.
+    // Status is set once to active on create and only the server changes it,
+    // so a host cannot lift a suspension.
     function hostProfileServerOwnedFields() {
       return ['verified', 'linkedOrganizerIds', 'avatarUrl'];
     }
@@ -712,7 +714,11 @@ service cloud.firestore {
         && data.displayName.size() <= 80
         && optionalString(data, 'avatarUrl')
         && optionalString(data, 'roleTitle')
+        && (!hasField(data, 'roleTitle') || data.roleTitle == null
+          || data.roleTitle.size() <= 80)
         && optionalString(data, 'bio')
+        && (!hasField(data, 'bio') || data.bio == null
+          || data.bio.size() <= 500)
         && data.status in ['active', 'pending', 'suspended']
         && (!hasField(data, 'verified') || data.verified is bool)
         && (!hasField(data, 'linkedOrganizerIds') ||
@@ -912,13 +918,14 @@ service cloud.firestore {
       allow create: if isAuthed()
         && request.auth.uid == uid
         && isValidHostProfile(request.resource.data)
+        && request.resource.data.status == 'active'
         && !request.resource.data.keys()
           .hasAny(hostProfileServerOwnedFields());
       allow update: if isAuthed()
         && request.auth.uid == uid
         && isValidHostProfile(request.resource.data)
         && !request.resource.data.diff(resource.data).affectedKeys()
-          .hasAny(hostProfileServerOwnedFields());
+          .hasAny(hostProfileServerOwnedFields().concat(['status']));
       allow delete: if false;
     }
 
@@ -1572,8 +1579,12 @@ service cloud.firestore {
       allow read, write: if false;
     }
 
+    // Followers receive a post as their own Activity item and push, so the
+    // post documents are read only by the organiser's managers (the Host
+    // app's weekly quota). They name the author's uid and are not public.
     match /organizers/{organizerId}/posts/{postId} {
-      allow read: if isAuthed();
+      allow read: if isAuthed() && !isDeletedUser(request.auth.uid)
+        && isOrganizerManagerOf(organizerId);
       allow write: if false;
     }
 
