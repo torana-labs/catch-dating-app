@@ -970,15 +970,12 @@ final foreground = FirebaseMessaging.onMessage;
 DART
 expect_probe exact catch_notification_delivery_is_service_owned 0
 
-for status_owner in \
-  "packages/catch_ui/lib/src/patterns/catch_screen.dart"; do
-  probe_path="$probe_root/$status_owner"
-  stage_probe "status owner $status_owner" <<'DART'
+probe_path="$probe_root/packages/catch_ui/lib/src/patterns/catch_screen.dart"
+stage_probe "status owner CatchScreen" <<'DART'
 import 'package:catch_ui/catch_ui.dart';
 final status = CatchBanner.statuses(statuses: const []);
 DART
-  expect_probe exact catch_status_strip_is_layout_owned 0
-done
+expect_probe exact catch_status_strip_is_layout_owned 0
 
 for non_status_owner in \
   "lib/contexts/events/parts/catch_route_scaffold.dart" \
