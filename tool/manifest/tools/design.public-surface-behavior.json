@@ -40,7 +40,7 @@
         "lib/pages/frame/routing/**",
         "apps/consumer/lib/explore/**",
         "lib/organizers/**",
-        "lib/events/**",
+        "lib/pages/event_map/**",
         "lib/organizers/**",
         "website/src/features/claims/**",
         "website/src/features/organizers/**",
