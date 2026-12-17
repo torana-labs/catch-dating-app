@@ -86,7 +86,7 @@
             "label": {"type": "string", "minLength": 1, "maxLength": 120},
             "unit": {"$ref": "../shared/organizer_entitlement_common.schema.json#/definitions/entitlementUnit"},
             "priceMinor": {"type": ["integer", "null"], "minimum": 0, "maximum": 100000000},
-            "currency": {"type": "string", "const": "INR"},
+            "currency": {"$ref": "../shared/payment_routing.schema.json#/definitions/paymentCurrency"},
             "limits": {
               "type": "object",
               "additionalProperties": false,

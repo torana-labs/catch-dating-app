@@ -22,8 +22,8 @@
       }
     },
     "paymentCurrency": {
-      "description": "Currency a guest checkout charges in: Indian or Nepali rupees. Both divide into 100 paise, so every amountPaise field holds minor units either way.",
-      "enum": ["INR", "NPR"]
+      "description": "The ISO 4217 code of the currency a payment, price or fee is in. Amount fields hold that currency's minor units (paise, cents), whatever their name says. The selected route's market decides which currency a new payment may use; the contract never pins one.",
+      "type": "string", "pattern": "^[A-Z]{3}$"
     },
     "nepalProvider": {
       "description": "The Nepali wallet gateway a nepalDirect payment runs through, chosen by the guest at checkout.",

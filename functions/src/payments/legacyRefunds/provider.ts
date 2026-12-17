@@ -108,7 +108,8 @@ export class NativeCancellationRefundProvider implements LegacyRefundProvider {
         paymentId: intent.providerPaymentId, amount: attempt.amountMinor,
         idempotencyKey: attempt.idempotencyKey}));
       return {id: result.id, paymentId: result.paymentId,
-        amountMinor: result.amount, currency: "INR", state: result.status};
+        amountMinor: result.amount, currency: result.currency,
+        state: result.status};
     }
     const body = new URLSearchParams({payment_intent: intent.providerPaymentId,
       amount: String(attempt.amountMinor), reverse_transfer: "true",
@@ -130,7 +131,8 @@ export class NativeCancellationRefundProvider implements LegacyRefundProvider {
         refundAuthorization, client, token);
       const result = await razorpayResult(client.fetchRefund(token, id));
       return {id: result.id, paymentId: result.paymentId,
-        amountMinor: result.amount, currency: "INR", state: result.status};
+        amountMinor: result.amount, currency: result.currency,
+        state: result.status};
     }
     if (!/^re_[A-Za-z0-9]+$/u.test(id)) review();
     return stripeRefund(await this.stripe(`/v1/refunds/${id}`));

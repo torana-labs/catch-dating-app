@@ -63,7 +63,7 @@ export function membershipUnavailable(
  */
 export async function resolveMembershipMode(params: {
   db: Db; tx?: Tx; organizerId: string;
-}): Promise<{moneyFlow: MoneyFlow; mode: "test" | "live"}> {
+}): Promise<{moneyFlow: MoneyFlow; mode: "test" | "live"; currency: string}> {
   let selected;
   try {
     selected = await readPaymentRoute({...params, purpose: "hostMembership"});
@@ -75,7 +75,7 @@ export async function resolveMembershipMode(params: {
   // Only Razorpay in India is implemented; Stripe routes stay unavailable.
   if (!moneyFlow || !route.startsWith("razorpay") || currency !== "INR" ||
       merchantCountry !== "IN") membershipUnavailable("notOffered");
-  return {moneyFlow, mode: selected.selection.mode};
+  return {moneyFlow, mode: selected.selection.mode, currency};
 }
 
 /**
@@ -113,7 +113,7 @@ export async function readReadyMembershipConnection(params: {
 /** Throws termsNotConfigured unless Catch's terms resolve for memberships. */
 export async function requireMembershipTerms(params: {
   db: Db; tx?: Tx; organizerId: string; moneyFlow: MoneyFlow;
-  nowMillis: number;
+  currency: string; nowMillis: number;
 }) {
   try {
     return await resolveCommercialTerms({...params,
@@ -151,8 +151,9 @@ export async function membershipReadiness(runtime: Pick<
     return "providerUnavailable";
   };
   let mode: "test" | "live";
+  let currency: string;
   try {
-    ({moneyFlow: result.moneyFlow, mode} =
+    ({moneyFlow: result.moneyFlow, mode, currency} =
       await resolveMembershipMode({db, organizerId}));
   } catch (error) {
     return {...result, reason: reason(error)};
@@ -181,7 +182,8 @@ export async function membershipReadiness(runtime: Pick<
     result.reason = reason(error);
   }
   try {
-    await requireMembershipTerms({db, organizerId, moneyFlow, nowMillis});
+    await requireMembershipTerms({db, organizerId, moneyFlow, currency,
+      nowMillis});
     result.termsConfigured = true;
   } catch (error) {
     result.reason ??= reason(error);
