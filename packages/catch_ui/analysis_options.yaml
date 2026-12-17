@@ -4,7 +4,7 @@ include: package:flutter_lints/flutter.yaml
 # ignored this nested plugins block inside the workspace, so the library was
 # never held to these rules; 3.14 honours it and reports findings in unchanged
 # library code. Turning it on, and clearing those findings, is its own change
-# (ISSUE_REF).
+# (issue #2926).
 # plugins:
 #   catch_ui_lints:
 #     path: ../catch_ui_lints
