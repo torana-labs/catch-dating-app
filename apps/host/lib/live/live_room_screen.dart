@@ -29,6 +29,30 @@ class HostLiveRoomSection extends ConsumerWidget {
       mutations: [EventSuccessController.spatialControlMutation],
       errorContext: AppErrorContext.event,
     );
+
+    // One seat move through the existing spatial control, fenced on the
+    // plan's live-control revision.
+    Future<EventSuccessSpatialActionResult> move(
+      HostLiveRoomMap map,
+      EventSuccessSpatialAction action,
+      EventSuccessAssignment assignment, {
+      String? destinationUnitId,
+      EventSuccessSpatialScope? scope,
+    }) => EventSuccessController.spatialControlMutation.run(
+      ref,
+      (tx) => tx
+          .get(eventSuccessControllerProvider.notifier)
+          .controlSpatialPlacement(
+            eventId: event.id,
+            expectedRevision: map.revision,
+            action: action,
+            moduleId: assignment.moduleId,
+            uid: assignment.uid,
+            destinationUnitId: destinationUnitId,
+            scope: scope,
+          ),
+    );
+
     return HostLiveRoomBody(
       state: state,
       seatMap: switch (ref.watch(hostLiveRoomMapProvider(event))) {
@@ -38,59 +62,25 @@ class HostLiveRoomSection extends ConsumerWidget {
           assignments: map.assignments,
           profiles: map.profiles,
           activityKind: event.activityKind,
-          onPreview: (assignment) => _move(
-            ref,
+          onPreview: (assignment) => move(
             map,
             EventSuccessSpatialAction.previewReassignment,
             assignment,
           ).then((result) => result.destinations),
-          onReassign: (assignment, unitId, scope) => _move(
-            ref,
+          onReassign: (assignment, unitId, scope) => move(
             map,
             EventSuccessSpatialAction.reassign,
             assignment,
             destinationUnitId: unitId,
             scope: scope,
           ),
-          onConfirmPosition: (assignment) => _move(
-            ref,
-            map,
-            EventSuccessSpatialAction.confirmPosition,
-            assignment,
-          ),
-          onReleasePinned: (assignment) => _move(
-            ref,
-            map,
-            EventSuccessSpatialAction.releasePinned,
-            assignment,
-          ),
+          onConfirmPosition: (assignment) =>
+              move(map, EventSuccessSpatialAction.confirmPosition, assignment),
+          onReleasePinned: (assignment) =>
+              move(map, EventSuccessSpatialAction.releasePinned, assignment),
         ),
         _ => null,
       },
     );
   }
-
-  /// One seat move through the existing spatial control, fenced on the
-  /// plan's live-control revision.
-  Future<EventSuccessSpatialActionResult> _move(
-    WidgetRef ref,
-    HostLiveRoomMap map,
-    EventSuccessSpatialAction action,
-    EventSuccessAssignment assignment, {
-    String? destinationUnitId,
-    EventSuccessSpatialScope? scope,
-  }) => EventSuccessController.spatialControlMutation.run(
-    ref,
-    (tx) => tx
-        .get(eventSuccessControllerProvider.notifier)
-        .controlSpatialPlacement(
-          eventId: event.id,
-          expectedRevision: map.revision,
-          action: action,
-          moduleId: assignment.moduleId,
-          uid: assignment.uid,
-          destinationUnitId: destinationUnitId,
-          scope: scope,
-        ),
-  );
 }

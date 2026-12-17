@@ -192,7 +192,7 @@ class _HostLiveScreenState extends ConsumerState<HostLiveScreen> {
             onTools: () => openHostLiveTools(context, event),
             onEnterScores: () => _select(HostLiveView.scores),
             onMessage: actions.messageEveryone,
-            onRetry: () => retryHostLiveReads(ref, event),
+            onRetry: () => ref.read(hostLiveReadActionsProvider).retry(event),
             alerts: ref.watch(
               hostLiveNightAlertsProvider(event, hostLiveAlertMinute(_now)),
             ),

@@ -24,33 +24,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Marks [person] accounted for: back at the start, or home. The existing
-/// accountability resolution, returned; its error shows as a notice where
-/// the screen listens to [EventSuccessController.accountabilityResolutionMutation].
-Future<void> markHostFormatsAccounted(
-  WidgetRef ref, {
-  required Event event,
-  required HostFormatsOut person,
-}) => EventSuccessController.accountabilityResolutionMutation
-    .run(
-      ref,
-      (tx) => tx
-          .get(eventSuccessControllerProvider.notifier)
-          .setAccountabilityResolution(
-            eventId: event.id,
-            attendeeId: person.attendeeId,
-            resolution: EventSuccessAccountabilityResolution.returned,
-          ),
-    )
-    .then<void>((_) {}, onError: (Object _) {});
-
-/// Calls a guest on the number they gave.
-void callHostFormatsGuest(WidgetRef ref, String phone) => unawaited(
-  ref
-      .read(externalLinkControllerProvider)
-      .open(Uri(scheme: 'tel', path: phone)),
-);
-
 /// The return sweep at the end of a night that moves, on the night theme:
 /// who is back (a run) or home (a crawl), who is still out, the
 /// after-the-night switches and Close the night.
@@ -155,11 +128,29 @@ class _HostFormatsSweepScreenState
 
   Future<void> _markAccounted(HostFormatsOut person) async {
     setState(() => _marking.add(person.attendeeId));
-    await markHostFormatsAccounted(ref, event: widget.event, person: person);
+    // The existing accountability resolution, returned; its error shows as
+    // a notice where this screen listens to the mutation.
+    await EventSuccessController.accountabilityResolutionMutation
+        .run(
+          ref,
+          (tx) => tx
+              .get(eventSuccessControllerProvider.notifier)
+              .setAccountabilityResolution(
+                eventId: widget.event.id,
+                attendeeId: person.attendeeId,
+                resolution: EventSuccessAccountabilityResolution.returned,
+              ),
+        )
+        .then<void>((_) {}, onError: (Object _) {});
     if (mounted) setState(() => _marking.remove(person.attendeeId));
   }
 
-  void _call(String phone) => callHostFormatsGuest(ref, phone);
+  /// Calls a guest on the number they gave.
+  void _call(String phone) => unawaited(
+    ref
+        .read(externalLinkControllerProvider)
+        .open(Uri(scheme: 'tel', path: phone)),
+  );
 
   void _message() => context.pushNamed(
     Routes.hostInboxScreen.name,

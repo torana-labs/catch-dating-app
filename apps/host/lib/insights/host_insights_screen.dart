@@ -110,11 +110,13 @@ class _HostInsightsScreenState extends ConsumerState<HostInsightsScreen> {
         body = CatchLocalizedErrorState(
           state.error!,
           context: AppErrorContext.organizer,
-          onRetry: () => retryHostInsights(ref, request),
+          onRetry: () =>
+              ref.read(hostInsightsActionsProvider).retryInsights(request),
         );
       } else {
         insights = state;
-        retryRefresh = () => retryHostInsights(ref, request);
+        retryRefresh = () =>
+            ref.read(hostInsightsActionsProvider).retryInsights(request);
       }
     }
 

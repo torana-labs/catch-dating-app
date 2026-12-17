@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:catch_dating_app/contexts/bookings/data/event_attendee_repository.dart';
+import 'package:catch_dating_app/contexts/bookings/domain/event_attendee.dart';
 import 'package:catch_dating_app/contexts/events/domain/event.dart';
 import 'package:catch_dating_app/contexts/live/actions/event_success_controller.dart';
 import 'package:catch_dating_app/contexts/live/data/event_success_repository.dart';
@@ -15,6 +16,7 @@ import 'package:catch_host_app/live/formats/formats_top_bar.dart';
 import 'package:catch_host_app/live/formats/host_event_live_location_field.dart';
 import 'package:catch_host_app/live/live_tools_screen.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_platform/device/external_links.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_tokens/catch_tokens.dart';
@@ -97,7 +99,7 @@ class _HostFormatsRunScreenState extends ConsumerState<HostFormatsRunScreen>
           now: now,
           marking: _marking,
           onAccounted: (person) => unawaited(_markAccounted(person)),
-          onCall: (phone) => callHostFormatsGuest(ref, phone),
+          onCall: _call,
           onGuests: widget.onOpenGuests,
           onTools: () => openHostLiveTools(context, widget.event),
           onClose: () => unawaited(
@@ -126,7 +128,27 @@ class _HostFormatsRunScreenState extends ConsumerState<HostFormatsRunScreen>
 
   Future<void> _markAccounted(HostFormatsOut person) async {
     setState(() => _marking.add(person.attendeeId));
-    await markHostFormatsAccounted(ref, event: widget.event, person: person);
+    // The existing accountability resolution, returned; its error shows as
+    // a notice where this screen listens to the mutation.
+    await EventSuccessController.accountabilityResolutionMutation
+        .run(
+          ref,
+          (tx) => tx
+              .get(eventSuccessControllerProvider.notifier)
+              .setAccountabilityResolution(
+                eventId: widget.event.id,
+                attendeeId: person.attendeeId,
+                resolution: EventSuccessAccountabilityResolution.returned,
+              ),
+        )
+        .then<void>((_) {}, onError: (Object _) {});
     if (mounted) setState(() => _marking.remove(person.attendeeId));
   }
+
+  /// Calls a guest on the number they gave.
+  void _call(String phone) => unawaited(
+    ref
+        .read(externalLinkControllerProvider)
+        .open(Uri(scheme: 'tel', path: phone)),
+  );
 }

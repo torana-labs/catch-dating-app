@@ -77,7 +77,7 @@ class _HostLiveScoresSectionState extends ConsumerState<HostLiveScoresSection> {
               ),
         ),
       ),
-      onRetry: () => retryHostLiveReads(ref, event),
+      onRetry: () => ref.read(hostLiveReadActionsProvider).retry(event),
     );
   }
 

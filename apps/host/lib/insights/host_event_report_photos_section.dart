@@ -45,6 +45,30 @@ class HostEventReportPhotosSection extends ConsumerWidget {
       );
       if (ref.watch(removeMutation).isPending) removing.add(photo.photoId);
     }
+    Future<void> remove(EventHostPhoto photo) async {
+      final l10n = context.l10n;
+      final confirmed = await showCatchConfirmDialog(
+        context: context,
+        title: l10n.hostEventPhotosRemoveTitle,
+        copy: catchDialogCopy(l10n),
+        message: l10n.hostEventPhotosRemoveBody,
+        confirmLabel: l10n.hostEventPhotosRemoveConfirm,
+        cancelLabel: l10n.hostEventPhotosRemoveKeep,
+        danger: true,
+      );
+      if (confirmed != true || !context.mounted) return;
+      try {
+        await _removeMutation(photo.photoId).run(
+          ref,
+          (tx) => tx
+              .get(hostEventPhotosControllerProvider(eventId).notifier)
+              .remove(photo.photoId),
+        );
+      } on Object {
+        // listenToCatchMutationErrors in build shows the failure.
+      }
+    }
+
     return HostEventPhotosSection(
       state: state,
       removing: removing,
@@ -63,7 +87,7 @@ class HostEventReportPhotosSection extends ConsumerWidget {
       ),
       onRetry: (photoId) => unawaited(controller.retry(photoId)),
       onDismiss: controller.dismiss,
-      onRemove: (photo) => unawaited(_remove(context, ref, photo)),
+      onRemove: (photo) => unawaited(remove(photo)),
     );
   }
 
@@ -74,32 +98,4 @@ class HostEventReportPhotosSection extends ConsumerWidget {
           photoId: photoId,
         ),
       );
-
-  Future<void> _remove(
-    BuildContext context,
-    WidgetRef ref,
-    EventHostPhoto photo,
-  ) async {
-    final l10n = context.l10n;
-    final confirmed = await showCatchConfirmDialog(
-      context: context,
-      title: l10n.hostEventPhotosRemoveTitle,
-      copy: catchDialogCopy(l10n),
-      message: l10n.hostEventPhotosRemoveBody,
-      confirmLabel: l10n.hostEventPhotosRemoveConfirm,
-      cancelLabel: l10n.hostEventPhotosRemoveKeep,
-      danger: true,
-    );
-    if (confirmed != true || !context.mounted) return;
-    try {
-      await _removeMutation(photo.photoId).run(
-        ref,
-        (tx) => tx
-            .get(hostEventPhotosControllerProvider(eventId).notifier)
-            .remove(photo.photoId),
-      );
-    } on Object {
-      // listenToCatchMutationErrors in build shows the failure.
-    }
-  }
 }
