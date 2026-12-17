@@ -1931,7 +1931,7 @@ pause/undo, non-grouping content, and measured contrast.
 **Selected on 2026-08-11:** Quiet Command Console is the approved Direction 3.
 It is adapted, not copied, inside the canonical Host Event Manage Live section.
 The production reference keeps the existing route and Event Success controller
-boundary; uses `CatchRouteScaffold`, a pinned `CatchBottomAction`,
+boundary; uses `CatchScreen`, a pinned `CatchBottomAction`,
 `CatchTokens`, activity pigment, semantic text roles, and canonical icons; and
 makes the operational `eventAttendees` projection authoritative for checked-in
 and expected counts. The full roster moves behind `Guests` and recovery guidance
