@@ -4,12 +4,16 @@ import {
   CatchDialog,
   CatchField,
   CatchGap,
+  CatchIconAction,
   CatchIndexRow,
+  CatchMenu,
   CatchMetaRow,
   CatchSection,
   CatchStack,
   CatchLegacyText,
+  type CatchMenuItem,
   type CatchMetaEntry,
+  type CatchTopBarProps,
   useCatchViewport,
 } from "@catch/web-ui";
 import {useState, type ReactNode} from "react";
@@ -361,16 +365,46 @@ function OrganizerPageEditorSide({editor}: {editor: OrganizerPageEditorControlle
   );
 }
 
-/** Discard, Save and Publish for the top bar. Publishing asks for the four confirmations first. */
-function OrganizerPageEditorActions({editor}: {editor: OrganizerPageEditorController}) {
+/** The top bar's slots while editing: Save changes is its button, Discard its text action. */
+function organizerPageEditorTopBar(editor: OrganizerPageEditorController): Pick<CatchTopBarProps, "action" | "button"> {
+  return {
+    action: {label: "Discard", onPressed: editor.diffRows.length > 0 && !editor.isBusy ? editor.discard : null},
+    button: {
+      label: "Save changes",
+      onPressed: editor.canSave ? () => void editor.save() : null,
+      status: editor.isBusy ? "loading" : "idle",
+    },
+  };
+}
+
+type OrganizerPageMenuChoice = "publish" | "publicPage";
+
+/**
+ * The top bar's More menu while editing: Publish, which asks for the four confirmations first,
+ * and the public page once there is one.
+ */
+function OrganizerPageEditorMenu({editor, publicPageHref}: {editor: OrganizerPageEditorController; publicPageHref?: string | null}) {
   const [open, setOpen] = useState(false);
   const {checklist, setChecklist} = editor;
   const complete = publishChecklistItems.every((item) => checklist[item.key]);
+  const items: CatchMenuItem<OrganizerPageMenuChoice>[] = [
+    {value: "publish", label: "Publish", enabled: editor.canPublish},
+    ...(publicPageHref ? [{value: "publicPage" as const, label: "Public page", sublabel: "Opens in a new tab"}] : []),
+  ];
   return (
     <>
-      <CatchButton label="Discard" onPressed={editor.diffRows.length > 0 && !editor.isBusy ? editor.discard : null} {...smallButton} />
-      <CatchButton label="Publish" onPressed={editor.canPublish ? () => setOpen(true) : null} {...smallButton} />
-      <CatchButton label={editor.isBusy ? "Saving" : "Save changes"} onPressed={editor.canSave ? () => void editor.save() : null} size="sm" />
+      <CatchMenu
+        align="end"
+        builder={({triggerProps}) => <CatchIconAction icon="more" label="More" shape="square" size="md" {...triggerProps} />}
+        items={items}
+        label="Page actions"
+        onSelected={(choice) => {
+          if (choice === "publish") setOpen(true);
+          else if (publicPageHref) window.open(publicPageHref, "_blank", "noopener");
+        }}
+        recipe="anchored"
+        width={240}
+      />
       <CatchDialog
         confirm={{
           label: "Save and publish",
@@ -401,4 +435,4 @@ function OrganizerPageEditorActions({editor}: {editor: OrganizerPageEditorContro
   );
 }
 
-export const organizerPageEditorPanels = {OrganizerPageEditorForm, OrganizerPageEditorSide, OrganizerPageEditorActions};
+export const organizerPageEditorPanels = {OrganizerPageEditorForm, OrganizerPageEditorSide, organizerPageEditorTopBar, OrganizerPageEditorMenu};

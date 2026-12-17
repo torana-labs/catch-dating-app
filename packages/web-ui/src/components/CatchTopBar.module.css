@@ -144,8 +144,13 @@
   cursor: pointer;
 }
 
+.textAction:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
 @media (hover: hover) {
-  .textAction:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .textAction:not(:disabled):hover { text-decoration: underline; text-underline-offset: 3px; }
 }
 
 .iconButton:focus-visible,

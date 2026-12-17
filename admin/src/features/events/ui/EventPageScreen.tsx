@@ -11,6 +11,7 @@ import {
   CatchTopBar,
   CatchViewport,
   type CatchMetaEntry,
+  type CatchTopBarProps,
 } from "@catch/web-ui";
 import {eventWhenLabel} from "../../../shared/domain/recordDates";
 import {
@@ -130,8 +131,8 @@ export function EventPageScreen({
   onBack: () => void;
   onOpenOrganizer: (organizerId: string) => void;
   onTabChanged: (tab: EventPageTab) => void;
-  /** The Page tab of a Catch event: its form, what sits beside it, and Save and Discard. */
-  editor?: {main: ReactNode; aside: ReactNode; actions: ReactNode} | null;
+  /** The Page tab of a Catch event: its form, what sits beside it, and the top bar's Save and Discard. */
+  editor?: {main: ReactNode; aside: ReactNode; topBar: Pick<CatchTopBarProps, "action" | "button">} | null;
   /** The Takedown tab's review for an imported event. */
   pageEditor: ReactNode;
   /** Overview's pilot review for a Catch event. */
@@ -142,8 +143,8 @@ export function EventPageScreen({
   const sourceUrl = record?.source === "imported" ? record.event.primaryExternalUrl ?? record.event.eventUrl : null;
   const top = (
     <CatchTopBar
-      actions={tab === "page" && editor ? editor.actions : undefined}
-      button={tab === "page" && editor ? undefined : sourceUrl ? {
+      action={tab === "page" && editor ? editor.topBar.action : undefined}
+      button={tab === "page" && editor ? editor.topBar.button : sourceUrl ? {
         href: sourceUrl,
         label: eventOriginLabel({source: "imported",
           platform: record?.source === "imported" ? record.event.platform : null}).replace("From", "Open on"),
