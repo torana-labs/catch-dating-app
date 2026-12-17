@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_banner.dart';
 import 'package:catch_ui/src/components/catch_banner_status.dart';
@@ -178,14 +180,25 @@ class _CatchScreenState extends State<CatchScreen> {
     final bottomClearance = shellInset > 0
         ? shellInset
         : MediaQuery.paddingOf(context).bottom;
+    final bodyClearance = dock == null ? bottomClearance : 0.0;
+    // The scrolling body is held open to the visible height above any shell
+    // bar, as CatchScrollView holds a page body, so a page's sole empty state
+    // centres in it without the page scrolling.
     final body = widget.bodyScrolls
-        ? SingleChildScrollView(
-            primary: true,
-            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-            padding: EdgeInsets.only(
-              bottom: dock == null ? bottomClearance : 0,
+        ? LayoutBuilder(
+            builder: (context, viewport) => SingleChildScrollView(
+              primary: true,
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+              padding: EdgeInsets.only(bottom: bodyClearance),
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  minHeight: viewport.hasBoundedHeight
+                      ? math.max(0, viewport.maxHeight - bodyClearance)
+                      : 0,
+                ),
+                child: widget.body,
+              ),
             ),
-            child: widget.body,
           )
         : widget.body;
     final fullBleed = widget._fullBleed;
