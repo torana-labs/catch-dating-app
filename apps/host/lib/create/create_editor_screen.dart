@@ -68,17 +68,14 @@ class CreateEditorScreen extends StatelessWidget {
             close: true,
             onPressed: state.working ? null : handlers.onBack,
           ),
-          actions: [
-            CatchButton(
-              key: const ValueKey<String>('edit-event-save'),
-              label: context.l10n.hostsEventEditSaveChanges,
-              size: CatchButtonSize.md,
-              status: state.working
-                  ? CatchButtonStatus.loading
-                  : CatchButtonStatus.idle,
-              onPressed: state.canChange ? edit.onSave : null,
-            ),
-          ],
+          button: CatchTopBarButton(
+            key: const ValueKey<String>('edit-event-save'),
+            label: context.l10n.hostsEventEditSaveChanges,
+            status: state.working
+                ? CatchButtonStatus.loading
+                : CatchButtonStatus.idle,
+            onPressed: state.canChange ? edit.onSave : null,
+          ),
         ),
         body: CatchPageBody(
           child: CatchPaneLayout(
@@ -109,27 +106,20 @@ class CreateEditorScreen extends StatelessWidget {
           close: true,
           onPressed: state.working ? null : handlers.onBack,
         ),
-        actions: [
-          CatchButton(
-            key: const ValueKey<String>('create-editor-save-draft'),
-            label: context.l10n.hostCreateSaveDraft,
-            variant: CatchButtonVariant.quiet,
-            size: CatchButtonSize.md,
-            status: state.savingDraft
-                ? CatchButtonStatus.loading
-                : CatchButtonStatus.idle,
-            onPressed: busy ? null : handlers.onSaveDraft,
-          ),
-          CatchButton(
-            key: const ValueKey<String>('create-editor-next'),
-            label: nextLabel,
-            size: CatchButtonSize.md,
-            status: state.working
-                ? CatchButtonStatus.loading
-                : CatchButtonStatus.idle,
-            onPressed: busy ? null : handlers.onNext,
-          ),
-        ],
+        // Save draft is the bar's quiet text action; closing the editor also
+        // offers to save the draft.
+        action: CatchTopBarAction(
+          label: context.l10n.hostCreateSaveDraft,
+          onPressed: busy ? null : handlers.onSaveDraft,
+        ),
+        button: CatchTopBarButton(
+          key: const ValueKey<String>('create-editor-next'),
+          label: nextLabel,
+          status: state.working
+              ? CatchButtonStatus.loading
+              : CatchButtonStatus.idle,
+          onPressed: busy ? null : handlers.onNext,
+        ),
       ),
       body: CatchPageBody(
         child: CatchPaneLayout(

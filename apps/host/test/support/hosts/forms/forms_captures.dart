@@ -73,14 +73,11 @@ Widget hostFormsCapture() => CatchRoot(
           CatchScreenView(
             value: 'forms',
             label: l10n.hostPeopleViewForms,
-            actions: [
-              CatchButton(
-                label: l10n.hostFormsNewFormShort,
-                leading: CatchIcon(CatchIcons.add),
-                size: CatchButtonSize.md,
-                onPressed: () {},
-              ),
-            ],
+            button: CatchTopBarButton(
+              label: l10n.hostFormsNewFormShort,
+              icon: CatchIcons.add,
+              onPressed: () {},
+            ),
             body: HostFormsBody(
               state: HostFormsState(
                 status: HostFormsStatus.content,

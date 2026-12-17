@@ -64,20 +64,18 @@ class _HostProgrammeTripsScreenState
           back: CatchTopBarBack(label: l10n.hostProgrammeBackToProgramme),
           kicker: program?.title,
           title: l10n.hostProgrammeTravelTrips,
-          actions: [
-            if (vendor != null && vendorId != null)
-              CatchButton(
-                key: const ValueKey<String>('host-programme-trips-bill'),
-                label: l10n.hostProgrammeBillOpen(vendor: vendor),
-                size: CatchButtonSize.sm,
-                onPressed: () => openHostProgrammePage(
-                  context,
-                  widget.programId,
-                  HostProgrammePage.reconcile,
-                  id: vendorId,
-                ),
-              ),
-          ],
+          button: vendor != null && vendorId != null
+              ? CatchTopBarButton(
+                  key: const ValueKey<String>('host-programme-trips-bill'),
+                  label: l10n.hostProgrammeBillOpen(vendor: vendor),
+                  onPressed: () => openHostProgrammePage(
+                    context,
+                    widget.programId,
+                    HostProgrammePage.reconcile,
+                    id: vendorId,
+                  ),
+                )
+              : null,
         ),
         body: HostProgrammeTripsBody(
           state: state,

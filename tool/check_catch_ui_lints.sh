@@ -1092,6 +1092,73 @@ Widget filter() => CatchPageTabBar<ProbeFilter>.segmented(
 DART
 expect_probe exact "catch_view_switch_requires_view_screen" 2
 
+# A top bar's labelled button goes in its button slot, which sizes it for the
+# window and holds one; a quiet text button is its action. A CatchButton built
+# anywhere in actions, in any branch or constructor, is a second, hand-sized
+# button. Icon actions and menus beside the slot stay legal.
+probe_path="$probe_root/apps/host/lib/events/top_bar_button_probe.dart"
+stage_probe "button in top-bar actions" <<'DART'
+import 'package:catch_ui/catch_ui.dart';
+import 'package:flutter/widgets.dart';
+
+Widget bar(bool wide) => CatchTopBar(
+  variant: CatchTopBarVariant.tool,
+  title: 'Events',
+  actions: [
+    CatchButton(label: 'New event', onPressed: () {}),
+    if (wide)
+      CatchButton.text(label: 'Done', onPressed: () {})
+    else
+      CatchIconAction.toolbar(
+        icon: CatchIcons.add,
+        tooltip: 'New event',
+        onPressed: () {},
+      ),
+  ],
+);
+
+Widget slot() => CatchTopBar(
+  variant: CatchTopBarVariant.tool,
+  title: 'Events',
+  action: CatchTopBarAction(label: 'Done', onPressed: () {}),
+  button: CatchTopBarButton(label: 'New event', onPressed: () {}),
+  actions: [
+    CatchIconAction.toolbar(
+      icon: CatchIcons.filters,
+      tooltip: 'Filters',
+      onPressed: () {},
+    ),
+    CatchActionMenu<String>(
+      tooltip: 'More',
+      onSelected: (_) {},
+      items: const [CatchActionMenuItem(value: 'share', label: 'Share')],
+    ),
+  ],
+);
+
+Widget view() => CatchViewScreen<String>(
+  topBar: const CatchTopBar(variant: CatchTopBarVariant.tabHome, title: 'People'),
+  label: 'People views',
+  selected: 'people',
+  onSelected: (_) {},
+  views: [
+    CatchScreenView(
+      value: 'people',
+      label: 'People',
+      actions: [CatchButton(label: 'Add', onPressed: () {})],
+      body: const SizedBox(),
+    ),
+    CatchScreenView(
+      value: 'forms',
+      label: 'Forms',
+      button: CatchTopBarButton(label: 'New form', onPressed: () {}),
+      body: const SizedBox(),
+    ),
+  ],
+);
+DART
+expect_probe exact "catch_top_bar_button_uses_slot" 3
+
 # Only the exact shared text-entry primitive owns the raw TextField. Its
 # package neighbor and a same-named app file remain ordinary consumers.
 for input_scope in \

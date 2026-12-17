@@ -27616,8 +27616,6 @@
   "@exploreTitle": {"description": "Explore tab: top bar title.", "x-audience": "consumer", "x-owner": "product", "x-surface": "explore.presentation"},
   "exploreSearchPlaceholder": "Events, organisers, places",
   "@exploreSearchPlaceholder": {"description": "Explore search field placeholder.", "x-audience": "consumer", "x-owner": "product", "x-surface": "explore.presentation"},
-  "exploreShowOnMap": "Show on a map",
-  "@exploreShowOnMap": {"description": "Explore top bar: tooltip for the map button.", "x-audience": "consumer", "x-owner": "product", "x-surface": "explore.presentation"},
   "exploreMap": "Map",
   "@exploreMap": {"description": "Explore top bar on wide screens: label of the map button.", "x-audience": "consumer", "x-owner": "product", "x-surface": "explore.presentation"},
   "exploreCityButtonSemantics": "City: {city}. Change city",

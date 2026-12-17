@@ -79,11 +79,15 @@ void main() {
       tooltip: 'Go',
       onPressed: activate,
     ),
-    'top-bar primary': (activate) => CatchTopBarPrimaryButton(
-      key: _controlKey,
-      icon: Icons.add,
-      label: 'Go',
-      onPressed: activate,
+    'top-bar button': (activate) => CatchTopBar(
+      variant: CatchTopBarVariant.tool,
+      title: 'Title',
+      button: CatchTopBarButton(
+        key: _controlKey,
+        icon: Icons.add,
+        label: 'Go',
+        onPressed: activate,
+      ),
     ),
     'text button with compact overrides': (activate) => CatchButton.text(
       key: _controlKey,

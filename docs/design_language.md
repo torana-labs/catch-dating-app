@@ -669,13 +669,15 @@ not rebuild the family as local `Row`, `Stack`, padding, or divider recipes.
   form viewport. The fade reaches the page background above the controls so
   body text cannot bleed through transparent actions. Form-step terminal
   padding clears the fade; callers do not estimate action or safe-area heights.
-- Top-bar actions go in `CatchTopBar`'s `action` and `actions` slots, which
-  own their gaps; callers do not compose parallel header rows. A primary root-screen action uses
-  `CatchTopBarPrimaryButton`, which owns a compact quiet icon target with the
-  platform minimum hit extent and wider labelled-button variants. Semantic text, icon-only, and overflow
-  actions use `CatchButton.text`, `CatchIconAction`, and
-  `CatchActionMenu`. Do not pass a body-style `CatchButton` directly into
-  any top-bar `actions` slot.
+- Top-bar actions go in `CatchTopBar`'s slots, which own their gaps and
+  sizes; callers do not compose parallel header rows. A quiet text action
+  goes in `action`, the one labelled button in `button` (`CatchTopBarButton`,
+  sized by the bar for the window, or drawn as a labelled icon on a compact
+  row when it asks for `CatchTopBarButtonMode.icon`), and icon actions and
+  menus in `actions`,
+  with overflow last. A `CatchViewScreen` view puts its button in
+  `CatchScreenView.button`. A `CatchButton` inside either `actions` fails the
+  `catch_top_bar_button_uses_slot` lint.
 - Screen hierarchy follows one control per level. Shell destinations express
   product-level navigation; `CatchViewScreen` switches peer views within one
   destination. A small fixed set of terse,

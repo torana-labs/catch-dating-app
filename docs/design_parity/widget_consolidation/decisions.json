@@ -7281,10 +7281,10 @@
           "target": "CatchTopBarPrimaryButton"
         }
       ],
-      "rationale": "The shared Button renders one chosen control recipe. This top-bar member switches between a quiet icon target on compact windows and a labelled small button on wider windows, owning the breakpoint and toolbar allocation while preserving one callback and accessible label. That responsive chrome contract is distinct from choosing another Button style. Compared with both TopBar and Button, it remains a complementary layout-aware operation; all painting stays delegated to the existing button and icon recipes.",
+      "rationale": "The shared Button renders one chosen control recipe. This top-bar member switches between a quiet icon target on compact windows and a labelled small button on wider windows, owning the breakpoint and toolbar allocation while preserving one callback and accessible label. That responsive chrome contract is distinct from choosing another Button style. Compared with both TopBar and Button, it remains a complementary layout-aware operation; all painting stays delegated to the existing button and icon recipes. Superseded 2026-12-17: CatchTopBarPrimaryButton is deleted, and CatchTopBar's button slot (CatchTopBarButton) owns the one labelled button and its compact-medium, wide-small sizing.",
       "decidedBy": "owner-delegated:2026-09-08 -> codex source and rendered review",
       "date": "2026-09-09",
-      "status": "implemented-source-pending-phase-4-ci"
+      "status": "superseded-2026-12-17"
     },
     {
       "clusterId": "pattern-family:error-back-button",

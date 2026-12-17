@@ -25,13 +25,15 @@ function In({label, size, children}: {label: string; size: "compact" | "expanded
   );
 }
 
-/** catch.top_bar on the web: the wide 56px row, then the phone tool, tab-home, step, live and moment shapes. */
+/** catch.top_bar on the web: the wide 56px row, then the phone tool, tab-home, step, live and moment shapes, with the bar-sized button on both. */
 export const Contract: Story = {
   render: () => (
     <div style={{display: "grid", gap: 16}}>
       <In label="Wide row" size="expanded"><CatchTopBar action={{label: "Preview", onPressed: noop}} back={{label: "Back", onPressed: noop}} kicker="Settings" title="Intake" /></In>
       <In label="Phone tool" size="compact"><CatchTopBar action={{label: "Save", onPressed: noop}} back={{label: "Back", onPressed: noop}} kicker="Used by 3 events" title="Booking questions" /></In>
       <In label="Phone tab home" size="compact"><CatchTopBar kicker="Saturday" title="Tonight" variant="tab-home" /></In>
+      <In label="Wide row with button" size="expanded"><CatchTopBar action={{label: "Save draft", onPressed: noop}} back={{label: "Close", close: true, onPressed: noop}} button={{label: "Next", onPressed: noop}} kicker="Lantern Lane Social" title="New event" /></In>
+      <In label="Phone tab home with button" size="compact"><CatchTopBar button={{label: "New event", icon: "add", onPressed: noop}} kicker="Lantern Lane Social" title="Events" variant="tab-home" /></In>
       <In label="Phone step" size="compact"><CatchTopBar back={{label: "Back", onPressed: noop}} step={{index: 2, total: 4}} title="Your page" variant="step" /></In>
       <In label="Phone live" size="compact"><CatchTopBar back={{label: "Back", onPressed: noop}} live="Live · 9:04 PM" title="Door" variant="live" /></In>
       <In label="Phone moment" size="compact"><CatchTopBar back={{label: "Close", onPressed: noop}} variant="moment" /></In>

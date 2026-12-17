@@ -172,7 +172,6 @@ export 'src/components/catch_toolbar_button.dart';
 export 'src/components/catch_toolbar_metrics.dart';
 export 'src/components/catch_top_bar.dart';
 export 'src/components/catch_top_bar_navigation.dart';
-export 'src/components/catch_top_bar_primary_button.dart';
 export 'src/components/catch_top_bar_search.dart';
 export 'src/components/catch_welcome_text.dart';
 export 'src/components/catch_wheel_picker_sheet.dart';

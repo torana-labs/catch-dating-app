@@ -15,6 +15,7 @@ class CatchScreenView<V> {
     required this.label,
     required this.body,
     this.count,
+    this.button,
     this.actions = const <Widget>[],
     this.dock,
     this.bodyScrolls = true,
@@ -33,7 +34,11 @@ class CatchScreenView<V> {
   /// filters, search and scroll position survive a switch.
   final Widget body;
 
-  /// Header actions for this view, after the screen's own.
+  /// This view's labelled button in the top bar, in place of the screen's
+  /// own; the bar sizes it. A screen and its view never both set one.
+  final CatchTopBarButton? button;
+
+  /// Header icon actions and menus for this view, after the screen's own.
   final List<Widget> actions;
   final CatchDock? dock;
 
@@ -136,6 +141,10 @@ class _CatchViewScreenState<V> extends State<CatchViewScreen<V>> {
     final current = widget.views[index];
     _shown.add(current.value);
     final topBar = widget.topBar;
+    assert(
+      current.button == null || topBar.button == null,
+      'A top bar holds one button: set it on the screen or on its view.',
+    );
     final shellInset = CatchShellScope.maybeOf(context)?.bottomInset ?? 0;
     final bottomClearance = shellInset > 0
         ? shellInset
@@ -163,9 +172,11 @@ class _CatchViewScreenState<V> extends State<CatchViewScreen<V>> {
         key: topBar.key,
         variant: topBar.variant,
         title: topBar.title,
+        subBrand: topBar.subBrand,
         kicker: topBar.kicker,
         back: topBar.back,
         action: topBar.action,
+        button: current.button ?? topBar.button,
         actions: [...topBar.actions, ...current.actions],
         step: topBar.step,
         live: topBar.live,

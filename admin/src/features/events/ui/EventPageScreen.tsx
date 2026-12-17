@@ -1,7 +1,6 @@
 import {brand} from "@catch/brand";
 import type {ReactNode} from "react";
 import {
-  CatchButton,
   CatchGap,
   CatchIndexRow,
   CatchMetaRow,
@@ -143,11 +142,14 @@ export function EventPageScreen({
   const sourceUrl = record?.source === "imported" ? record.event.primaryExternalUrl ?? record.event.eventUrl : null;
   const top = (
     <CatchTopBar
-      actions={tab === "page" && editor ? editor.actions : sourceUrl ? (
-        <CatchButton href={sourceUrl} label={eventOriginLabel({source: "imported",
-          platform: record?.source === "imported" ? record.event.platform : null}).replace("From", "Open on")}
-        newTab onPressed={() => undefined} size="sm" variant="secondary" />
-      ) : undefined}
+      actions={tab === "page" && editor ? editor.actions : undefined}
+      button={tab === "page" && editor ? undefined : sourceUrl ? {
+        href: sourceUrl,
+        label: eventOriginLabel({source: "imported",
+          platform: record?.source === "imported" ? record.event.platform : null}).replace("From", "Open on"),
+        newTab: true,
+        variant: "secondary",
+      } : undefined}
       back={{label: "Back to events", onPressed: onBack}}
       kicker="Events"
       title={record?.event.title ?? "Event"}

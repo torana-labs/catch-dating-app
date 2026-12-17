@@ -138,18 +138,13 @@ class _YourPlansScreenState extends ConsumerState<YourPlansScreen> {
           variant: CatchTopBarVariant.tool,
           title: l10n.dashboardHomeYourPlans,
           back: const CatchTopBarBack(),
-          actions: [
-            CatchButton(
-              key: const ValueKey<String>('your-plans-today'),
-              label: l10n.dashboardPlansToday,
-              variant: CatchButtonVariant.quiet,
-              size: CatchButtonSize.sm,
-              onPressed: () => setState(() {
-                _selectedDay = DateUtils.dateOnly(widget.now);
-                _month = null;
-              }),
-            ),
-          ],
+          action: CatchTopBarAction(
+            label: l10n.dashboardPlansToday,
+            onPressed: () => setState(() {
+              _selectedDay = DateUtils.dateOnly(widget.now);
+              _month = null;
+            }),
+          ),
         ),
         body: body,
       ),

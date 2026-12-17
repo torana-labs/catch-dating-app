@@ -119,37 +119,51 @@ Widget catchTopBarActionsCatalogStates(BuildContext context) {
 }
 
 @widgetbook.UseCase(
-  name: 'Catalog states',
-  type: CatchTopBarPrimaryButton,
+  name: 'Button slot',
+  type: CatchTopBar,
   path: '[Core catalog]/Navigation',
 )
-Widget catchTopBarPrimaryActionCatalogStates(BuildContext context) {
-  final mediaQuery = MediaQuery.of(context);
+Widget catchTopBarButtonCatalogStates(BuildContext context) {
+  Widget bar(CatchTopBarButton button) => CatchTopBar(
+    variant: CatchTopBarVariant.tool,
+    title: 'Lakeview Haveli',
+    back: const CatchTopBarBack(close: true, onPressed: widgetbookNoop),
+    button: button,
+    actions: [
+      CatchActionMenu<String>(
+        tooltip: 'More',
+        onSelected: widgetbookIgnoreString,
+        items: const [CatchActionMenuItem(value: 'delete', label: 'Delete')],
+      ),
+    ],
+  );
+  final next = CatchTopBarButton(
+    label: 'Next',
+    icon: CatchIcons.forward,
+    onPressed: widgetbookNoop,
+  );
+  final departures = CatchTopBarButton(
+    label: 'Departures',
+    icon: CatchIcons.directions,
+    variant: CatchButtonVariant.secondary,
+    compact: CatchTopBarButtonMode.icon,
+    onPressed: widgetbookNoop,
+  );
   return WidgetbookCatalogFrame(
-    title: 'CatchTopBarPrimaryButton',
-    catalogId: 'core.widgets.catch_top_bar_primary_button',
+    title: 'CatchTopBar button',
+    catalogId: 'core.widgets.catch_top_bar_button',
     children: [
       WidgetbookCatalogStateCard(
-        label: 'compact phone / icon action',
-        child: MediaQuery(
-          data: mediaQuery.copyWith(size: const Size(390, 844)),
-          child: CatchTopBarPrimaryButton(
-            label: 'Create event',
-            icon: CatchIcons.add,
-            onPressed: widgetbookNoop,
-          ),
-        ),
+        label: 'compact phone / medium button',
+        child: CatchRoot(size: CatchWindowSize.compact, child: bar(next)),
       ),
       WidgetbookCatalogStateCard(
-        label: 'medium viewport / labelled action',
-        child: MediaQuery(
-          data: mediaQuery.copyWith(size: const Size(800, 900)),
-          child: CatchTopBarPrimaryButton(
-            label: 'Create event',
-            icon: CatchIcons.add,
-            onPressed: widgetbookNoop,
-          ),
-        ),
+        label: 'compact phone / icon mode',
+        child: CatchRoot(size: CatchWindowSize.compact, child: bar(departures)),
+      ),
+      WidgetbookCatalogStateCard(
+        label: 'medium window / small button',
+        child: CatchRoot(size: CatchWindowSize.medium, child: bar(departures)),
       ),
     ],
   );

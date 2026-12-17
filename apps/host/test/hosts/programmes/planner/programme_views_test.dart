@@ -152,12 +152,13 @@ void main() {
         find.byType(HostProgrammeGuestsBody),
         desktop ? findsNothing : findsOneWidget,
       );
-      // The wide grid's actions move into the header.
+      // The wide grid's actions move into the header: Add guests as the
+      // bar's button, the rest in its More menu.
       expect(
         find.descendant(
           of: find.byType(CatchTopBar),
           matching: find.byKey(
-            const ValueKey<String>('host-programme-guests-add'),
+            const ValueKey<String>('host-programme-guests-import'),
           ),
         ),
         desktop ? findsOneWidget : findsNothing,

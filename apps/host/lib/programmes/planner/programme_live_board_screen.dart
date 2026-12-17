@@ -70,17 +70,18 @@ class _HostProgrammeLiveBoardScreenState
           back: CatchTopBarBack(label: l10n.hostProgrammeBackToProgramme),
           title: programme.program?.title ?? l10n.hostProgrammeLiveTitle,
           live: l10n.hostProgrammeLiveBadge,
-          actions: [
-            CatchButton(
-              label: l10n.hostProgrammeLiveMessage,
-              size: CatchButtonSize.sm,
-              onPressed: () => openHostProgrammePage(
-                context,
-                programId,
-                HostProgrammePage.message,
-              ),
+          button: CatchTopBarButton(
+            key: const ValueKey<String>('host-programme-live-message'),
+            label: l10n.hostProgrammeLiveMessage,
+            icon: CatchIcons.send,
+            // A phone keeps the programme's title whole.
+            compact: CatchTopBarButtonMode.icon,
+            onPressed: () => openHostProgrammePage(
+              context,
+              programId,
+              HostProgrammePage.message,
             ),
-          ],
+          ),
         ),
         body: HostProgrammeLiveBoardBody(
           status: hostProgrammeStatusOf(board),

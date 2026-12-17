@@ -100,10 +100,22 @@ class HostProgrammeGuestsViewBody extends StatelessWidget {
     );
   }
 
-  /// The view's header actions on an expanded window, where the grid leaves
-  /// no room for them: Add a guest, Choose phone contacts, Share with the
-  /// family and Add guests.
-  static List<Widget> headerActions(
+  /// The view's header button on an expanded window, where the grid leaves
+  /// no room for actions: Add guests.
+  static CatchTopBarButton headerButton(
+    BuildContext context, {
+    required HostProgrammeGuestsActions actions,
+  }) => CatchTopBarButton(
+    key: const ValueKey<String>('host-programme-guests-import'),
+    label: context.l10n.hostProgrammeAddGuests,
+    icon: CatchIcons.add,
+    onPressed: actions.onImport,
+  );
+
+  /// The view's other header actions on an expanded window, first in the
+  /// screen's More menu: Add a guest, Choose phone contacts and Share with the
+  /// family. Each item runs its own action.
+  static List<CatchMenuItem<Object>> headerMenuItems(
     BuildContext context, {
     required HostProgrammeState state,
     required HostProgrammeGuestsReads reads,
@@ -112,28 +124,24 @@ class HostProgrammeGuestsViewBody extends StatelessWidget {
     final l10n = context.l10n;
     return [
       if (state.program?.status != ProgramStatus.archived)
-        CatchButton(
-          key: const ValueKey<String>('host-programme-guests-add'),
+        CatchMenuItem<Object>(
+          value: 'host-programme-guests-add',
           label: l10n.programsGuestsAddGuest,
-          variant: CatchButtonVariant.secondary,
-          onPressed: actions.onAddGuest,
+          icon: CatchIcons.addPerson,
+          onSelected: (_) => actions.onAddGuest(),
         ),
       if (reads.phoneImport)
-        CatchButton(
-          key: const ValueKey<String>('program-guests-phone-import'),
+        CatchMenuItem<Object>(
+          value: 'program-guests-phone-import',
           label: l10n.phoneImportChooseContacts,
-          variant: CatchButtonVariant.secondary,
-          onPressed: actions.onImportContacts,
+          icon: CatchIcons.phone,
+          onSelected: (_) => actions.onImportContacts(),
         ),
-      CatchButton(
+      CatchMenuItem<Object>(
+        value: 'host-programme-share-family',
         label: l10n.hostProgrammeShareFamily,
-        variant: CatchButtonVariant.secondary,
-        onPressed: actions.onShareWithFamily,
-      ),
-      CatchButton(
-        label: l10n.hostProgrammeAddGuests,
-        leading: CatchIcon(CatchIcons.add),
-        onPressed: actions.onImport,
+        icon: CatchIcons.share,
+        onSelected: (_) => actions.onShareWithFamily(),
       ),
     ];
   }

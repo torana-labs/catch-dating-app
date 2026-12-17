@@ -295,6 +295,21 @@ class _HostProgrammeScreenState extends ConsumerState<HostProgrammeScreen> {
           final guestActions = guestReads == null
               ? null
               : _guestActions(state, guestReads);
+          // Only the wide grid moves its actions into the header: Add guests
+          // as the bar's button and the rest first in the More menu. A phone
+          // keeps them in the list.
+          final guestHeader =
+              expanded &&
+              widget.view == HostProgrammeView.guests &&
+              guestReads != null;
+          final guestItems = guestHeader
+              ? HostProgrammeGuestsViewBody.headerMenuItems(
+                  context,
+                  state: state,
+                  reads: guestReads,
+                  actions: guestActions!,
+                )
+              : const <CatchMenuItem<Object>>[];
           return CatchViewScreen<HostProgrammeView>(
             key: const ValueKey<String>('host-programme-screen'),
             label: l10n.hostProgrammeViewsLabel,
@@ -311,27 +326,33 @@ class _HostProgrammeScreenState extends ConsumerState<HostProgrammeScreen> {
               ),
               title: program?.title,
               actions: [
-                // The setup pages sit behind one More menu.
-                CatchMenu<HostProgrammePage>.anchored(
+                // The setup pages sit behind one More menu, after the guest
+                // grid's own actions while it shows.
+                CatchMenu<Object>.anchored(
                   items: [
-                    CatchMenuItem(
+                    ...guestItems,
+                    CatchMenuItem<Object>(
                       value: HostProgrammePage.branding,
                       label: l10n.hostProgrammeBrandingTitle,
                       icon: CatchIcons.brand,
+                      startsSection: guestItems.isNotEmpty,
                     ),
-                    CatchMenuItem(
+                    CatchMenuItem<Object>(
                       value: HostProgrammePage.photos,
                       label: l10n.hostProgrammePhotosTitle,
                       icon: CatchIcons.photos,
                     ),
-                    CatchMenuItem(
+                    CatchMenuItem<Object>(
                       value: HostProgrammePage.idTracker,
                       label: l10n.hostProgrammeIdsTitle,
                       icon: CatchIcons.protected,
                     ),
                   ],
-                  onSelected: (page, _) =>
-                      openHostProgrammePage(context, programId, page),
+                  onSelected: (value, _) {
+                    if (value is HostProgrammePage) {
+                      openHostProgrammePage(context, programId, value);
+                    }
+                  },
                   builder: (context, controller, _) => CatchIconAction(
                     key: const ValueKey<String>('host-programme-more'),
                     tooltip: l10n.hostPeopleMoreActions,
@@ -357,16 +378,12 @@ class _HostProgrammeScreenState extends ConsumerState<HostProgrammeScreen> {
                 value: HostProgrammeView.guests,
                 label: l10n.hostProgrammeViewGuests,
                 bodyScrolls: false,
-                // Only the wide grid moves its actions into the header; a
-                // phone keeps them in the list.
-                actions: expanded && guestReads != null
-                    ? HostProgrammeGuestsViewBody.headerActions(
+                button: expanded && guestReads != null
+                    ? HostProgrammeGuestsViewBody.headerButton(
                         context,
-                        state: state,
-                        reads: guestReads,
                         actions: guestActions!,
                       )
-                    : const <Widget>[],
+                    : null,
                 body: guestReads == null
                     ? const SizedBox.shrink()
                     : HostProgrammeGuestsViewBody(
@@ -387,17 +404,14 @@ class _HostProgrammeScreenState extends ConsumerState<HostProgrammeScreen> {
                 value: HostProgrammeView.team,
                 label: l10n.hostProgrammeViewTeam,
                 bodyScrolls: false,
-                actions: [
-                  CatchButton(
-                    key: const ValueKey<String>('host-programme-team-invite'),
-                    label: l10n.hostProgrammeTeamInviteShort,
-                    size: CatchButtonSize.sm,
-                    leading: CatchIcon(CatchIcons.addPerson),
-                    onPressed: program == null || archived
-                        ? null
-                        : () => unawaited(_invite(program.endsAt)),
-                  ),
-                ],
+                button: CatchTopBarButton(
+                  key: const ValueKey<String>('host-programme-team-invite'),
+                  label: l10n.hostProgrammeTeamInviteShort,
+                  icon: CatchIcons.addPerson,
+                  onPressed: program == null || archived
+                      ? null
+                      : () => unawaited(_invite(program.endsAt)),
+                ),
                 body: HostProgrammeTeamViewBody(programId: programId),
               ),
             ],
