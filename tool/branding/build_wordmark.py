@@ -12,6 +12,8 @@ and writes them where each surface reads them:
 - packages/catch_ui/lib/src/brand/catch_wordmark_outline.dart (Flutter)
 - packages/web-ui/src/components/catchWordmarkOutline.ts (React)
 - assets/branding/outmore_wordmark.svg, a preview for people
+- packages/catch_ui/lib/src/brand/catch_brand_reel_outlines.dart, the two
+  stacked lines and the words the launch reel turns them into (Flutter)
 
 Every outline is one SVG path of absolute M, L, Q, C and Z commands in font
 units (1000 to the em), y down, the baseline at y 0 and the ink starting at
@@ -39,6 +41,7 @@ JSON_OUT = ROOT / "tool/branding/wordmark.generated.json"
 DART_OUT = ROOT / "packages/catch_ui/lib/src/brand/catch_wordmark_outline.dart"
 TS_OUT = ROOT / "packages/web-ui/src/components/catchWordmarkOutline.ts"
 SVG_OUT = ROOT / "assets/branding/outmore_wordmark.svg"
+REEL_OUT = ROOT / "packages/catch_ui/lib/src/brand/catch_brand_reel_outlines.dart"
 
 WEIGHT = 800
 NARROWEST = 78.0  # the first letter's width, and the width the spacing comes from
@@ -46,6 +49,14 @@ WIDEST = 125.0  # the last letter's width
 TRACKING = -30  # -0.03em, the wordmark's tracking since the first rebrand
 PLUS_ARM = 1.31  # each plus arm, against the t's own crossbar reach
 PRODUCT_LINE = "host"
+# The launch reel's other words. Each line keeps its own word count's worth of
+# the wordmark's widening: a word in the top line widens as the top of the
+# stack does, a word in the bottom line as the bottom does. Only the
+# wordmark's own t is crossed into a plus.
+REEL_TOP_WORDS = ["run", "dance", "meet"]
+REEL_BOTTOM_WORDS = ["tonight", "together", "again"]
+# The lead from the first line's baseline to the second's, as the icon sets it.
+STACK_LEAD = 690
 
 _instances: dict[float, tuple] = {}
 _NUM = r"(-?[\d.]+)"
@@ -203,6 +214,79 @@ def _widths(count: int) -> list[float]:
     return [NARROWEST + (WIDEST - NARROWEST) * i / (count - 1) for i in range(count)]
 
 
+def _ramp(count: int, first: float, last: float) -> list[float]:
+    if count == 1:
+        return [first]
+    return [first + (last - first) * i / (count - 1) for i in range(count)]
+
+
+def _dart_string(path: str, indent: str = "    ") -> str:
+    chunks = [path[i : i + 60] for i in range(0, len(path), 60)]
+    return "\n".join(f"{indent}'{c}'" for c in chunks)
+
+
+def _write_reel(record: dict, widths: list[float], split: int, header: str) -> None:
+    top = record["outlines"]["stackTop"]
+    bottom = record["outlines"]["stackBottom"]
+    top_words = [_line(w, _ramp(len(w), widths[0], widths[split - 1]), plus=False) for w in REEL_TOP_WORDS]
+    bottom_words = [_line(w, _ramp(len(w), widths[split], widths[-1]), plus=False) for w in REEL_BOTTOM_WORDS]
+
+    def entry(o: dict) -> str:
+        return (
+            "  CatchBrandReelWord(\n"
+            f"    text: '{o['text']}',\n"
+            f"    width: {o['width']},\n"
+            "    path:\n"
+            + _dart_string(o["path"], "        ")
+            + ",\n  ),\n"
+        )
+
+    REEL_OUT.write_text(
+        f"// {header}\n\n"
+        "import 'package:flutter/foundation.dart';\n\n"
+        "/// One word of the launch reel drawn as an outline: an SVG path of\n"
+        "/// absolute M, L, Q, C and Z commands in font units (1000 to the em),\n"
+        "/// y down, the baseline at y 0 and the ink starting at x 0.\n"
+        "@immutable\n"
+        "class CatchBrandReelWord {\n"
+        "  const CatchBrandReelWord({\n"
+        "    required this.text,\n"
+        "    required this.width,\n"
+        "    required this.path,\n"
+        "  });\n\n"
+        "  final String text;\n\n"
+        "  /// The width of the ink, in font units.\n"
+        "  final double width;\n\n"
+        "  final String path;\n"
+        "}\n\n"
+        "/// The wordmark's first line in the stack, as the app icon sets it.\n"
+        "const catchBrandReelStackTop = CatchBrandReelWord(\n"
+        f"  text: '{top['text']}',\n"
+        f"  width: {top['width']},\n"
+        "  path:\n" + _dart_string(top["path"]) + ",\n);\n\n"
+        "/// The wordmark's second line in the stack.\n"
+        "const catchBrandReelStackBottom = CatchBrandReelWord(\n"
+        f"  text: '{bottom['text']}',\n"
+        f"  width: {bottom['width']},\n"
+        "  path:\n" + _dart_string(bottom["path"]) + ",\n);\n\n"
+        "/// The words the top line turns into, in the order the reel shows them.\n"
+        "const catchBrandReelTopWords = <CatchBrandReelWord>[\n"
+        + "".join(entry(o) for o in top_words)
+        + "];\n\n"
+        "/// The words the bottom line turns into, in the order the reel shows them.\n"
+        "const catchBrandReelBottomWords = <CatchBrandReelWord>[\n"
+        + "".join(entry(o) for o in bottom_words)
+        + "];\n\n"
+        "/// From the first line's baseline to the second's, in font units.\n"
+        f"const catchBrandReelStackLead = {float(STACK_LEAD)};\n\n"
+        "/// The line ascent of Archivo, from the top of a wordmark's box to its\n"
+        "/// baseline, in font units.\n"
+        f"const catchBrandReelLineAscent = {float(record['ascent'])};\n\n"
+        "/// Where the second line starts on the wordmark's one line, in font units.\n"
+        f"const catchBrandReelJoinOffset = {round(record['outlines']['wordmark']['width'] - bottom['width'], 1)};\n"
+    )
+
+
 def main() -> None:
     name = json.loads(BRAND.read_text())["name"].lower()
     if " " in name:
@@ -293,6 +377,7 @@ def main() -> None:
         f'{mark["width"] + 2 * pad:.1f} {mark["bottom"] - mark["top"] + 2 * pad:.1f}">'
         f'<path fill="#141114" d="{mark["path"]}"/></svg>\n'
     )
+    _write_reel(record, widths, split, header)
     print(f"Wordmark {name!r}: widths {record['widths']}, ink {mark['width']} wide.")
 
 

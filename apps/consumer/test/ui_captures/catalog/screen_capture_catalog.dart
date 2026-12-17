@@ -131,7 +131,6 @@ import 'package:catch_dating_app/pages/organizer/organizer_detail_view_model.dar
 import 'package:catch_dating_app/pages/organizer/widgets/organizer_detail_body.dart';
 import 'package:catch_dating_app/pages/sign_in/auth_controller.dart';
 import 'package:catch_dating_app/pages/sign_in/auth_form_keys.dart';
-import 'package:catch_dating_app/pages/start/onboarding_welcome_body.dart';
 import 'package:catch_formats/domain/event_success_playbooks/modules.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_kernel/city_catalog.dart';
@@ -4068,13 +4067,6 @@ class _AuthCapture extends StatelessWidget {
   }
 }
 
-const _welcomeLaunchMarks = <ImageProvider<Object>>[
-  AssetImage(WelcomeLaunchImage.lightAsset),
-  AssetImage(WelcomeLaunchImage.darkAsset),
-  AssetImage(WelcomeLaunchImage.lightCursorOffAsset),
-  AssetImage(WelcomeLaunchImage.darkCursorOffAsset),
-];
-
 final _authProviderOverrides = <Object>[
   authRepositoryProvider.overrideWithValue(const _CaptureAuthRepository()),
   authInitialCountryDialCodeProvider.overrideWithValue('+91'),
@@ -4896,40 +4888,8 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     builder: (context) => _selfProfileCapture(),
   ),
   ScreenCaptureEntry(
-    id: 'start_welcome',
-    routeIds: const <String>['startScreen'],
-    device: CaptureDevice.reviewPhone,
-    providerOverrides: [captureAnalyticsOverride],
-    builder: (context) => const OnboardingWelcomeBody(playIntro: false),
-  ),
-  ScreenCaptureEntry(
-    id: 'start_welcome_animated_reel',
-    routeIds: const <String>['startScreen'],
-    device: CaptureDevice.reviewPhone,
-    providerOverrides: [captureAnalyticsOverride],
-    precache: _welcomeLaunchMarks,
-    builder: (context) => const OnboardingWelcomeBody(),
-  ),
-  ScreenCaptureEntry(
-    id: 'start_welcome_reduced_motion',
-    routeIds: const <String>['startScreen'],
-    device: CaptureDevice.reviewPhone,
-    disableAnimations: true,
-    providerOverrides: [captureAnalyticsOverride],
-    precache: _welcomeLaunchMarks,
-    builder: (context) => const OnboardingWelcomeBody(),
-  ),
-  ScreenCaptureEntry(
-    id: 'start_welcome_text_scale_2',
-    routeIds: const <String>['startScreen'],
-    device: CaptureDevice.reviewPhone,
-    textScale: 2,
-    providerOverrides: [captureAnalyticsOverride],
-    builder: (context) => const OnboardingWelcomeBody(playIntro: false),
-  ),
-  ScreenCaptureEntry(
     id: 'auth_app_phone_entry',
-    routeIds: const <String>['authScreen'],
+    routeIds: const <String>['authScreen', 'startScreen'],
     device: CaptureDevice.reviewPhone,
     providerOverrides: _authProviderOverrides,
     precache: _authCountryFlags,

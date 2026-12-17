@@ -7393,34 +7393,6 @@
     "x-owner": "product",
     "x-surface": "onboarding.presentation.pages.profile_prompts_page"
   },
-  "onboardingWelcomePageLabelSkipWelcomeAnimation": "Skip welcome animation",
-  "@onboardingWelcomePageLabelSkipWelcomeAnimation": {
-    "description": "Product copy used by apps/consumer/lib/onboarding/pages/welcome_page.dart (label).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "onboarding.presentation.pages.welcome_page"
-  },
-  "onboardingWelcomePageTextCatch": "Get",
-  "@onboardingWelcomePageTextCatch": {
-    "description": "Lead verb of every welcome reel line (\"Get running.\", landing on \"Get out more.\"). The static splash mark uses the brand name instead.",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "onboarding.presentation.pages.welcome_page"
-  },
-  "onboardingWelcomePageLabelContinueWithPhone": "Continue with phone",
-  "@onboardingWelcomePageLabelContinueWithPhone": {
-    "description": "Product copy used by apps/consumer/lib/onboarding/pages/welcome_page.dart (label).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "onboarding.presentation.pages.welcome_page"
-  },
-  "onboardingWelcomePageLabelSeeWhatSOn": "See what''s on",
-  "@onboardingWelcomePageLabelSeeWhatSOn": {
-    "description": "Product copy used by apps/consumer/lib/onboarding/pages/welcome_page.dart (label).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "onboarding.presentation.pages.welcome_page"
-  },
   "paymentsPaymentConfirmationScreenTitleEventNotFound": "Event not found",
   "@paymentsPaymentConfirmationScreenTitleEventNotFound": {
     "description": "Product copy used by apps/consumer/lib/payments/payment_confirmation_screen.dart (title).",
@@ -9650,13 +9622,6 @@
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "force_update.presentation.update_required_screen"
-  },
-  "onboardingWelcomePageTextShowUpToSomething": "Show up to something you’d do anyway — a long run, a long table, trivia night. Stay in touch with the people who were actually there.",
-  "@onboardingWelcomePageTextShowUpToSomething": {
-    "description": "Product copy used by apps/consumer/lib/onboarding/pages/welcome_page.dart (Text).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "onboarding.presentation.pages.welcome_page"
   },
   "paymentsPaymentConfirmationScreenMessageProviderlabelDidNotComplete": "{providerLabel} did not complete this booking. If money moved, it stays visible in payment history while support resolves it.",
   "@paymentsPaymentConfirmationScreenMessageProviderlabelDidNotComplete": {
@@ -13089,55 +13054,6 @@
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "onboarding.presentation.pages.photos_page"
-  },
-  "onboardingWelcomePageVisiblecopyReducedMotion": "reduced_motion",
-  "@onboardingWelcomePageVisiblecopyReducedMotion": {
-    "description": "Product copy used by apps/consumer/lib/onboarding/pages/welcome_page.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "onboarding.presentation.pages.welcome_page"
-  },
-  "onboardingWelcomePageVisiblecopyDirect": "direct",
-  "@onboardingWelcomePageVisiblecopyDirect": {
-    "description": "Product copy used by apps/consumer/lib/onboarding/pages/welcome_page.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "onboarding.presentation.pages.welcome_page"
-  },
-  "onboardingWelcomePageVisiblecopyAnimated": "animated",
-  "@onboardingWelcomePageVisiblecopyAnimated": {
-    "description": "Product copy used by apps/consumer/lib/onboarding/pages/welcome_page.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "onboarding.presentation.pages.welcome_page"
-  },
-  "onboardingWelcomePageVisiblecopyContinuePhone": "continue_phone",
-  "@onboardingWelcomePageVisiblecopyContinuePhone": {
-    "description": "Product copy used by apps/consumer/lib/onboarding/pages/welcome_page.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "onboarding.presentation.pages.welcome_page"
-  },
-  "onboardingWelcomePageVisiblecopySeeWhatsOn": "see_whats_on",
-  "@onboardingWelcomePageVisiblecopySeeWhatsOn": {
-    "description": "Product copy used by apps/consumer/lib/onboarding/pages/welcome_page.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "onboarding.presentation.pages.welcome_page"
-  },
-  "onboardingWelcomePageVisiblecopyFrom": "from",
-  "@onboardingWelcomePageVisiblecopyFrom": {
-    "description": "Product copy used by apps/consumer/lib/onboarding/pages/welcome_page.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "onboarding.presentation.pages.welcome_page"
-  },
-  "onboardingWelcomePageVisiblecopyAuth": "/auth",
-  "@onboardingWelcomePageVisiblecopyAuth": {
-    "description": "Product copy used by apps/consumer/lib/onboarding/pages/welcome_page.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "onboarding.presentation.pages.welcome_page"
   },
   "publicProfilePublicProfileScreenVisiblecopyNameHasBeenBlocked": "{name} has been blocked.",
   "@publicProfilePublicProfileScreenVisiblecopyNameHasBeenBlocked": {

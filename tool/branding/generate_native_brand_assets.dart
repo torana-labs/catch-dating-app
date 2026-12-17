@@ -22,7 +22,9 @@ const _generatedIconDir = 'assets/branding/generated';
 const _consumerProjectRoot = 'apps/consumer';
 const _hostProjectRoot = 'apps/host';
 // The consumer's flutter_native_splash config, whose colors follow the tokens.
-const _consumerSplashPubspecPath = '$_consumerProjectRoot/pubspec.yaml';
+// flutter_native_splash reads it before pubspec.yaml.
+const _consumerSplashPubspecPath =
+    '$_consumerProjectRoot/flutter_native_splash.yaml';
 const _consumerLaunchScreenPath =
     'apps/consumer/ios/Runner/Base.lproj/LaunchScreen.storyboard';
 const _hostLaunchScreenPath =
@@ -42,15 +44,16 @@ const _hostLaunchImageCenterOffset =
     _hostLaunchImageExtent / 2 -
     _hostLaunchReadingLaneWidth / 2;
 
-// Consumer LaunchImage is the 288pt transparent `Outmore_` square that
+// Consumer LaunchImage is the 288pt transparent square of out over more that
 // generate_catch_icon.swift draws: Android 12's splash icon size. Every
-// platform centres it on the screen at that size, and the Welcome reel's first
-// frame draws the same image at the same rect (CatchWelcomeTokens.splashMark*).
+// platform centres it on the screen at that size, and the launch reel's first
+// frame draws the same stack at the same place (CatchBrandReelLayout).
 const _consumerLaunchImageExtent = 288;
 
-// The Consumer splash shares the first-run canvas: the theme's ground (white
-// in light, ink in dark), not the grey tile.
+// The Consumer splash is night in both themes, as the launch reel is: the
+// dark theme's ground.
 const _consumerSplashColorToken = 'ground';
+const _consumerSplashMode = 'dark';
 
 const _androidIconSizes = <String, int>{
   'mipmap-mdpi': 48,
@@ -695,8 +698,14 @@ void _writeNativeBrandManifest(_NativeBrandTokens tokens) {
   _writeJson('tool/branding/native_branding.generated.json', {
     'source': _tokenPath,
     'colors': {
-      'splash_light_bg': tokens.colorHex(_consumerSplashColorToken, 'light'),
-      'splash_dark_bg': tokens.colorHex(_consumerSplashColorToken, 'dark'),
+      'splash_light_bg': tokens.colorHex(
+        _consumerSplashColorToken,
+        _consumerSplashMode,
+      ),
+      'splash_dark_bg': tokens.colorHex(
+        _consumerSplashColorToken,
+        _consumerSplashMode,
+      ),
       'web_theme': tokens.colorHex('ink', 'light'),
       'dev_ribbon': tokens.colorHex('tile', 'light'),
       'ribbon_ink': tokens.colorHex('ink', 'light'),
@@ -867,8 +876,11 @@ String _projectPath(String projectRoot, String relativePath) {
 
 void _syncPubspecTokens(_NativeBrandTokens tokens) {
   final file = File(_consumerSplashPubspecPath);
-  final splashLight = tokens.colorHex(_consumerSplashColorToken, 'light');
-  final splashDark = tokens.colorHex(_consumerSplashColorToken, 'dark');
+  final splashLight = tokens.colorHex(
+    _consumerSplashColorToken,
+    _consumerSplashMode,
+  );
+  final splashDark = splashLight;
   var pubspec = file.readAsStringSync();
 
   pubspec = _replaceRequiredLine(
@@ -918,11 +930,12 @@ String _replaceRequiredLine(String source, RegExp pattern, String replacement) {
 
 void _verifyPubspecTokens(_NativeBrandTokens tokens) {
   final pubspec = File(_consumerSplashPubspecPath).readAsStringSync();
+  final night = tokens.colorHex(_consumerSplashColorToken, _consumerSplashMode);
   final expected = <String>[
-    "color: \"${tokens.colorHex(_consumerSplashColorToken, 'light')}\"",
-    "color_web: \"${tokens.colorHex(_consumerSplashColorToken, 'light')}\"",
-    "color_dark: \"${tokens.colorHex(_consumerSplashColorToken, 'dark')}\"",
-    "color_dark_web: \"${tokens.colorHex(_consumerSplashColorToken, 'dark')}\"",
+    'color: "$night"',
+    'color_web: "$night"',
+    'color_dark: "$night"',
+    'color_dark_web: "$night"',
   ];
   final missing = expected.where((line) => !pubspec.contains(line)).toList();
   if (missing.isNotEmpty) {

@@ -3,6 +3,7 @@ import 'package:catch_dating_app/pages/sign_in/auth_step_screen.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
+import 'package:catch_platform/startup/startup_animation_scope.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
@@ -289,15 +290,19 @@ class SignInBody extends StatelessWidget {
     final title = role.isHost ? l10n.appTitleHost : l10n.appTitleConsumer;
     final space = title.indexOf(' ');
     // The wordmark heads the screen at a section display line's size, larger
-    // than a top bar's, as the launch screen hands it over.
-    final wordmark = CatchWordmark(
-      label: space < 0 ? title : title.substring(0, space),
-      subBrand: space < 0 ? null : title.substring(space + 1),
-      fontSize:
-          CatchTextVariant.displaySection
-              .style(CatchRootScope.sizeClassOf(context))
-              .fontSize ??
-          CatchWordmark.defaultFontSize,
+    // than a top bar's. On a cold start the launch screen's wordmark lands
+    // here: the target hides this one until it has.
+    final wordmark = StartupBrandTarget(
+      color: CatchTokens.of(context).ink,
+      child: CatchWordmark(
+        label: space < 0 ? title : title.substring(0, space),
+        subBrand: space < 0 ? null : title.substring(space + 1),
+        fontSize:
+            CatchTextVariant.displaySection
+                .style(CatchRootScope.sizeClassOf(context))
+                .fontSize ??
+            CatchWordmark.defaultFontSize,
+      ),
     );
     final headerAction = CatchButton(
       key: AuthFormKeys.headerAction,

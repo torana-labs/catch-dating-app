@@ -2,9 +2,10 @@ import 'dart:async';
 
 import 'package:catch_dating_app/pages/frame/app_bootstrap.dart';
 import 'package:catch_dating_app/pages/frame/consumer_bootstrap.dart';
-import 'package:catch_dating_app/pages/start/onboarding_welcome_body.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/app_config.dart';
+import 'package:catch_platform/startup/startup_animation_scope.dart';
+import 'package:catch_platform/startup/startup_reel_memory.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_tokens/catch_tokens.dart';
@@ -67,14 +68,24 @@ void main() {
         initializedAppBuilder: (_) =>
             const MaterialApp(home: Text('Initialized app')),
         onNativeSplashReady: () => nativeHandoffs += 1,
-        prepareFirstFrame: _prepareFirstFrame,
+        handoff: StartupBrandHandoff(),
+        reelMemory: InMemoryStartupReelMemory(),
       ),
     );
 
     expect(find.text('Initialized app'), findsNothing);
     expect(find.byKey(CatchConsumerBootstrap.bootKey), findsOneWidget);
 
+    // The reel is playing; the app waits until a tap skips it to the join.
+    await tester.pump();
+    await tester.pump();
+    await pumpFeatureUiFor(tester, CatchMotion.launchReelPreRoll);
+    expect(find.text('Initialized app'), findsNothing);
     await tester.tap(find.byKey(CatchConsumerBootScreen.tapTargetKey));
+    await tester.pump();
+    await pumpFeatureUiFor(tester, CatchMotion.launchReelJoin);
+    await pumpFeatureUiFor(tester, CatchMotion.launchReelSettle);
+    await pumpFeatureUiFor(tester, CatchMotion.launchReelSettle);
     await _pumpConsumerBootstrap(tester);
 
     expect(find.text('Initialized app'), findsOneWidget);
@@ -94,13 +105,14 @@ void main() {
             const MaterialApp(home: Text('Initialized app')),
         onNativeSplashReady: () => nativeHandoffs += 1,
         playIntro: false,
-        prepareFirstFrame: _prepareFirstFrame,
+        handoff: StartupBrandHandoff(),
+        reelMemory: InMemoryStartupReelMemory(played: true),
       ),
     );
     await _pumpConsumerBootstrap(tester);
 
     expect(find.text('Initialized app'), findsNothing);
-    expect(_landedLine(), findsOneWidget);
+    expect(find.byType(CatchBrandReel), findsOneWidget);
     expect(nativeHandoffs, 1);
 
     initialization.complete();
@@ -121,7 +133,8 @@ void main() {
             const MaterialApp(home: Text('Initialized app')),
         onNativeSplashReady: () {},
         playIntro: false,
-        prepareFirstFrame: _prepareFirstFrame,
+        handoff: StartupBrandHandoff(),
+        reelMemory: InMemoryStartupReelMemory(played: true),
       ),
     );
     await _pumpConsumerBootstrap(tester);
@@ -160,7 +173,8 @@ void main() {
               const MaterialApp(home: Text('Initialized app')),
           onNativeSplashReady: () => nativeHandoffs += 1,
           playIntro: false,
-          prepareFirstFrame: _prepareFirstFrame,
+          handoff: StartupBrandHandoff(),
+          reelMemory: InMemoryStartupReelMemory(played: true),
         ),
       );
       await _pumpConsumerBootstrap(tester);
@@ -181,163 +195,146 @@ void main() {
     },
   );
 
-  testWidgets('boot reel lands without mounting logged-out actions', (
+  testWidgets('a returning launch lands on the stack the native splash drew', (
     tester,
   ) async {
+    final handoff = StartupBrandHandoff();
     var firstFrames = 0;
     var completions = 0;
-
     await tester.pumpWidget(
-      MaterialApp(
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        theme: AppTheme.light,
-        darkTheme: AppTheme.dark,
-        home: CatchConsumerBootScreen(
-          playIntro: false,
-          onFirstFlutterFrameReady: () => firstFrames += 1,
-          onAnimationComplete: () => completions += 1,
-          prepareFirstFrame: _prepareFirstFrame,
-        ),
+      _bootScreen(
+        handoff: handoff,
+        memory: InMemoryStartupReelMemory(played: true),
+        onFirstFrame: () => firstFrames += 1,
+        onComplete: () => completions += 1,
       ),
     );
-    await _pumpConsumerBootstrap(tester);
 
+    // The first frame is the launch screen's stack at its own scale.
+    final first = tester.widget<CatchBrandReel>(find.byType(CatchBrandReel));
+    expect(first.frame, same(CatchBrandReelFrame.splash));
+    expect(first.scaleBlend, 0);
+
+    await tester.pump();
+    await tester.pump();
     expect(firstFrames, 1);
     expect(completions, 1);
-    expect(_landedLine(), findsOneWidget);
-    expect(
-      find.widgetWithText(CatchButton, 'Continue with phone'),
-      findsNothing,
-    );
-    expect(find.widgetWithText(CatchButton, 'See what\'s on'), findsNothing);
+    expect(handoff.pose, CatchBrandReelMode.stacked);
   });
 
-  testWidgets('first frame redraws the native launch mark at the native rect', (
+  testWidgets('a first launch plays the reel once and joins the wordmark', (
     tester,
   ) async {
-    tester.view.physicalSize = const Size(393, 852);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
-
-    var firstFrames = 0;
-    await tester.pumpWidget(
-      MaterialApp(
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        theme: AppTheme.light,
-        darkTheme: AppTheme.dark,
-        home: CatchConsumerBootScreen(
-          onFirstFlutterFrameReady: () => firstFrames += 1,
-          onAnimationComplete: () {},
-          prepareFirstFrame: _prepareFirstFrame,
-        ),
-      ),
-    );
-
-    // The native splash centres a launchMarkExtent square on the ground
-    // colour; the first Flutter frame must draw the same picture.
-    final mark = find.byKey(WelcomeReelViewport.markKey);
-    expect(mark, findsOneWidget);
-    expect(
-      tester.getRect(find.descendant(of: mark, matching: find.byType(Image))),
-      Rect.fromCenter(
-        center: const Offset(393 / 2, 852 / 2),
-        width: CatchWelcomeTokens.launchMarkExtent,
-        height: CatchWelcomeTokens.launchMarkExtent,
-      ),
-    );
-    final image = tester.widget<Image>(
-      find.descendant(of: mark, matching: find.byType(Image)),
-    );
-    expect(
-      (image.image as AssetImage).assetName,
-      WelcomeLaunchImage.lightAsset,
-    );
-    final canvas = tester.widget<ColoredBox>(
-      find
-          .descendant(
-            of: find.byKey(CatchConsumerBootScreen.reelKey),
-            matching: find.byType(ColoredBox),
-          )
-          .first,
-    );
-    expect(canvas.color, CatchTokens.light.surface);
-
-    // The reel then rolls the mark away and lands on the centred line.
-    await tester.pump();
-    expect(firstFrames, 1);
-    await tester.pump();
-    await tester.pump(WelcomeReelTimeline.duration);
-    await tester.pump();
-    expect(_landedLine(), findsOneWidget);
-    expect(
-      tester.getCenter(find.byKey(WelcomeSceneLayout.lineKey)).dy,
-      closeTo(852 / 2, 0.1),
-    );
-    expect(tester.takeException(), isNull);
-  });
-
-  testWidgets('reduced motion cross-fades the mark into the landed line', (
-    tester,
-  ) async {
+    final handoff = StartupBrandHandoff();
+    final memory = InMemoryStartupReelMemory();
     var completions = 0;
     await tester.pumpWidget(
-      MaterialApp(
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        theme: AppTheme.light,
-        home: MediaQuery(
-          data: const MediaQueryData(
-            size: Size(393, 852),
-            disableAnimations: true,
-          ),
-          child: CatchConsumerBootScreen(
-            onFirstFlutterFrameReady: () {},
-            onAnimationComplete: () => completions += 1,
-            prepareFirstFrame: _prepareFirstFrame,
-          ),
-        ),
+      _bootScreen(
+        handoff: handoff,
+        memory: memory,
+        onComplete: () => completions += 1,
       ),
     );
-    // Hand over the first frame, then let the controller's ticker start.
     await tester.pump();
     await tester.pump();
-    await tester.pump(CatchMotion.welcomeReducedCrossfade ~/ 2);
+    expect(memory.played, isTrue);
 
-    // Mid fade both the mark and the landed line are on screen, in place.
-    expect(find.byKey(WelcomeReelViewport.markKey), findsOneWidget);
-    expect(
-      find.descendant(
-        of: find.byKey(WelcomeSceneLayout.lineKey),
-        matching: find.text('out more.'),
-      ),
-      findsOneWidget,
-    );
-    expect(
-      find.descendant(
-        of: find.byKey(WelcomeSceneLayout.lineKey),
-        matching: find.text('running.'),
-      ),
-      findsNothing,
-    );
+    await _frames(tester, CatchMotion.launchReelPreRoll);
+    await _frames(tester, const Duration(milliseconds: 2500));
+    final mid = tester.widget<CatchBrandReel>(find.byType(CatchBrandReel));
+    expect(mid.scaleBlend, 1);
+    expect(mid.frame!.topOffset, isNot(CatchBrandReelFrame.splash.topOffset));
+    expect(completions, 0);
 
-    await tester.pump(CatchMotion.welcomeReducedCrossfade);
+    await _frames(
+      tester,
+      CatchMotion.launchReelSpan(CatchBrandReelTimeline.durationMs),
+    );
+    await _frames(tester, CatchMotion.launchReelJoin);
+    await _frames(tester, CatchMotion.launchReelSettle * 2);
+    expect(completions, 1);
+    expect(handoff.pose, CatchBrandReelMode.joined);
+    final last = tester.widget<CatchBrandReel>(find.byType(CatchBrandReel));
+    expect(last.frame!.joinProgress, 1);
+  });
+
+  testWidgets('a tap skips the strips straight to the join', (tester) async {
+    final handoff = StartupBrandHandoff();
+    var completions = 0;
+    await tester.pumpWidget(
+      _bootScreen(
+        handoff: handoff,
+        memory: InMemoryStartupReelMemory(),
+        onComplete: () => completions += 1,
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+    await pumpFeatureUiFor(tester, CatchMotion.launchReelPreRoll);
+    await pumpFeatureUiFor(tester, const Duration(milliseconds: 800));
+
+    await tester.tap(find.byKey(CatchConsumerBootScreen.tapTargetKey));
+    await tester.pump();
+    await pumpFeatureUiFor(tester, CatchMotion.launchReelJoin);
+    await pumpFeatureUiFor(tester, CatchMotion.launchReelSettle);
+    await pumpFeatureUiFor(tester, CatchMotion.launchReelSettle);
+    expect(completions, 1);
+    expect(handoff.pose, CatchBrandReelMode.joined);
+  });
+
+  testWidgets('reduced motion never plays the reel', (tester) async {
+    final handoff = StartupBrandHandoff();
+    final memory = InMemoryStartupReelMemory();
+    var completions = 0;
+    await tester.pumpWidget(
+      _bootScreen(
+        handoff: handoff,
+        memory: memory,
+        onComplete: () => completions += 1,
+        reducedMotion: true,
+      ),
+    );
+    await tester.pump();
     await tester.pump();
     expect(completions, 1);
-    expect(_landedLine(), findsOneWidget);
+    expect(memory.played, isFalse);
+    expect(handoff.pose, CatchBrandReelMode.stacked);
   });
 }
 
-Finder _landedLine() => find.byWidgetPredicate(
-  (widget) =>
-      widget is Semantics &&
-      widget.properties.label == 'Get out more.' &&
-      widget.key == WelcomeSceneLayout.lineKey,
-);
+Widget _bootScreen({
+  required StartupBrandHandoff handoff,
+  required StartupReelMemory memory,
+  VoidCallback? onFirstFrame,
+  VoidCallback? onComplete,
+  bool reducedMotion = false,
+}) {
+  return MaterialApp(
+    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    supportedLocales: AppLocalizations.supportedLocales,
+    theme: AppTheme.light,
+    home: MediaQuery(
+      data: MediaQueryData(
+        size: const Size(393, 852),
+        disableAnimations: reducedMotion,
+      ),
+      child: CatchConsumerBootScreen(
+        handoff: handoff,
+        reelMemory: memory,
+        onFirstFlutterFrameReady: onFirstFrame ?? () {},
+        onAnimationComplete: onComplete ?? () {},
+      ),
+    ),
+  );
+}
 
-Future<void> _prepareFirstFrame(BuildContext context, String asset) async {}
+/// Pumps real frames, so each controller's first tick starts its clock.
+Future<void> _frames(WidgetTester tester, Duration span) async {
+  const frame = Duration(milliseconds: 16);
+  for (var t = Duration.zero; t < span; t += frame) {
+    await pumpFeatureUiFor(tester, frame);
+  }
+}
 
 Future<void> _pumpConsumerBootstrap(WidgetTester tester) async {
   await pumpFeatureUi(tester);

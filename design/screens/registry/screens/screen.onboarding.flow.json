@@ -63,8 +63,8 @@
         "symbol": "OnboardingTopBarState"
       },
       {
-        "file": "lib/pages/start/onboarding_welcome_body.dart",
-        "symbol": "OnboardingWelcomeBody"
+        "file": "apps/consumer/lib/auth/auth_screen.dart",
+        "symbol": "AuthScreen"
       },
       {
         "file": "apps/consumer/lib/onboarding/shared/setup_step_screen.dart",
@@ -362,10 +362,9 @@
       "id": "welcome_entry",
       "kind": "populated",
       "status": "captured",
-      "source": "OnboardingScreen starts at OnboardingStep.welcome when no signed-in profile/draft entry is available and renders OnboardingWelcomeBody.",
+      "source": "OnboardingScreen starts at OnboardingStep.welcome when no signed-in profile/draft entry is available and shows AuthScreen, the shared sign-in.",
       "previewIds": [
-        "OnboardingScreen/Route states",
-        "OnboardingWelcomeBody/Splash states"
+        "OnboardingScreen/Route states"
       ],
       "captureIds": [
         "onboarding_welcome"
@@ -661,11 +660,11 @@
           "OnboardingWelcomeStep"
         ],
         "flutter": {
-          "file": "lib/pages/start/onboarding_welcome_body.dart",
-          "symbol": "OnboardingWelcomeBody"
+          "file": "apps/consumer/lib/auth/auth_screen.dart",
+          "symbol": "AuthScreen"
         },
-        "currentOwner": "OnboardingWelcomeBody",
-        "targetOwner": "shared welcome/start step section",
+        "currentOwner": "AuthScreen",
+        "targetOwner": "AuthScreen",
         "dependencies": [
           "catch.button"
         ],
@@ -673,7 +672,7 @@
           "welcome_entry",
           "reduced_motion"
         ],
-        "migration": "Decide whether onboarding welcome aliases screen.start.welcome or keeps its own route-state fixtures."
+        "migration": "The welcome step is the shared sign-in, screen.auth.phone_entry; nothing left to migrate."
       },
       {
         "id": "section.onboarding.setup_steps",

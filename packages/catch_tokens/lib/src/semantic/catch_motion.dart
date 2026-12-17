@@ -54,45 +54,45 @@ abstract final class CatchMotion {
   /// above it.
   static const Duration authContentStagger = Duration(milliseconds: 70);
 
-  /// The launch mark holds while its cursor blinks once, before the reel.
-  static const Duration welcomeMarkHold = Duration(milliseconds: 600);
+  /// The launch stack holds as the launch screen drew it before its strips
+  /// start to move.
+  static const Duration launchReelPreRoll = Duration(milliseconds: 500);
 
-  /// The cursor's one blink inside [welcomeMarkHold].
-  static const Duration welcomeCursorOff = Duration(milliseconds: 230);
-  static const Duration welcomeCursorOn = Duration(milliseconds: 390);
+  /// The second line's rise onto the first once the strips stop.
+  static const Duration launchReelJoin = Duration(milliseconds: 440);
 
-  /// `Get` fades in as the mark rolls away.
-  static const Duration welcomeGetFade = Duration(milliseconds: 300);
+  /// The joined wordmark holds this long before the app takes over.
+  static const Duration launchReelSettle = Duration(milliseconds: 160);
 
-  /// Each reel step: a slide, then a dwell. Dwell is longest for the first
-  /// and last verbs and shortest mid-reel, so the reel reads as it starts,
-  /// quickens, then slows before it lands.
-  static const Duration welcomeStepSlide = Duration(milliseconds: 160);
-  static const Duration welcomeStepDwellLongest = Duration(milliseconds: 200);
-  static const Duration welcomeStepDwellShortest = Duration(milliseconds: 60);
-
-  /// The final, slower slide onto `out more.`.
-  static const Duration welcomeLandingSlide = Duration(milliseconds: 480);
-
-  /// Reduced motion: one cross-fade from the mark to the landed line.
-  static const Duration welcomeReducedCrossfade = Duration(milliseconds: 300);
-
-  static const Duration welcomeLandingReveal = Duration(milliseconds: 900);
-  static const Duration welcomeRevealSettle = Duration(milliseconds: 500);
-  static const Duration welcomeRevealStart = Duration(milliseconds: 120);
-  static const Duration welcomeRevealStagger = Duration(milliseconds: 80);
-
-  /// The Welcome reel's total length, summed from its named steps.
-  static Duration welcomeReelSpan(int milliseconds) =>
+  /// The launch reel's strips, from first movement to the last word fading.
+  static Duration launchReelSpan(int milliseconds) =>
       Duration(milliseconds: milliseconds);
+
+  /// The wordmark's fold into the first screen's header, and the night
+  /// ground clearing under it.
+  static const Duration launchHandoverFold = Duration(milliseconds: 680);
+  static const Duration launchHandoverClear = Duration(milliseconds: 560);
+
+  /// The wordmark fading out instead, where the first screen has no header
+  /// for it or motion is reduced.
+  static const Duration launchHandoverFade = Duration(milliseconds: 320);
+
+  /// How long the handover waits for a header to land in, and for one that
+  /// is still moving into place.
+  static const Duration launchHandoverTargetWait = Duration(milliseconds: 600);
+  static const Duration launchHandoverSettleWait = Duration(milliseconds: 1600);
 
   static Duration eventSuccessCountdown(int seconds) =>
       Duration(seconds: seconds);
 
   static Duration eventSuccessPulsePeriod(int milliseconds) =>
       Duration(milliseconds: milliseconds);
-  static const Curve welcomeRevealCurve = Curves.easeOutCubic;
-  static const Curve welcomeStepCurve = Cubic(0.32, 0, 0.18, 1);
+
+  /// The second line's rise: a touch past the first line and back.
+  static const Curve launchReelJoinCurve = Cubic(0.5, 0, 0.2, 1.15);
+
+  /// The fold into the header.
+  static const Curve launchHandoverFoldCurve = Cubic(0.45, 0, 0.15, 1);
 
   static const Curve standardCurve = GeneratedCatchMotionTokens.standardCurve;
   static const Curve linearCurve = Curves.linear;

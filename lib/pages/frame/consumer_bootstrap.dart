@@ -1,25 +1,25 @@
 import 'dart:async';
 
-import 'package:catch_dating_app/pages/start/onboarding_welcome_body.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_scaffold.dart';
+import 'package:catch_platform/startup/startup_animation_scope.dart';
+import 'package:catch_platform/startup/startup_reel_memory.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_tokens/catch_tokens.dart';
+import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
 typedef CatchBootstrapInitializer = Future<void> Function();
 typedef CatchBootstrapErrorReporter =
     void Function(Object error, StackTrace stackTrace);
 typedef CatchInitializedAppBuilder = Widget Function(BuildContext context);
-typedef CatchBootFramePreparer =
-    Future<void> Function(BuildContext context, String asset);
 
 /// Consumer-only process bootstrap.
 ///
-/// The boot reel and critical initialization start concurrently. The real app
-/// mounts only after both complete, so router/auth changes cannot dispose the
-/// startup animation midway through a cold launch.
+/// The boot screen and critical initialization start concurrently. The real
+/// app mounts only after both complete, so router/auth changes cannot dispose
+/// the launch reel midway through a cold launch.
 class CatchConsumerBootstrap extends StatefulWidget {
   const CatchConsumerBootstrap({
     super.key,
@@ -27,8 +27,9 @@ class CatchConsumerBootstrap extends StatefulWidget {
     required this.initializedAppBuilder,
     required this.onNativeSplashReady,
     this.onInitializationError,
+    required this.handoff,
     this.playIntro = true,
-    this.prepareFirstFrame,
+    this.reelMemory = const SharedPreferencesStartupReelMemory(),
   });
 
   static const bootKey = ValueKey<String>('consumer-bootstrap-boot');
@@ -42,7 +43,12 @@ class CatchConsumerBootstrap extends StatefulWidget {
   final VoidCallback onNativeSplashReady;
   final CatchBootstrapErrorReporter? onInitializationError;
   final bool playIntro;
-  final CatchBootFramePreparer? prepareFirstFrame;
+
+  /// Where the boot screen leaves the wordmark for the app's first frame.
+  final StartupBrandHandoff handoff;
+
+  /// Whether this device has played the reel already.
+  final StartupReelMemory reelMemory;
 
   @override
   State<CatchConsumerBootstrap> createState() => _CatchConsumerBootstrapState();
@@ -131,7 +137,8 @@ class _CatchConsumerBootstrapState extends State<CatchConsumerBootstrap> {
           playIntro: widget.playIntro && !_animationComplete,
           onFirstFlutterFrameReady: _handleNativeSplashReady,
           onAnimationComplete: _handleAnimationComplete,
-          prepareFirstFrame: widget.prepareFirstFrame,
+          handoff: widget.handoff,
+          reelMemory: widget.reelMemory,
         );
       }
 
@@ -161,20 +168,24 @@ class _CatchConsumerBootstrapState extends State<CatchConsumerBootstrap> {
   }
 }
 
-/// The animated Consumer cold-start surface shown above auth and routing.
+/// The Consumer cold-start surface shown above auth and routing.
 ///
-/// Its first Flutter frame draws the native launch mark at the native rect
-/// (centred, [CatchWelcomeTokens.launchMarkExtent] square) on the native
-/// splash colour, so removing the native splash changes no pixel. The mark is
-/// then the reel's first row: it rolls away and the reel lands on the same
-/// line the Welcome route shows, without mounting the Welcome actions.
+/// Its first Flutter frame draws the launch screen's stack, out over more,
+/// where the native launch screen centres it on night ink, so removing the
+/// native splash changes no pixel. On a device's first launch the stack then
+/// runs the reel ([CatchBrandReelTimeline]) and the second line rises to
+/// join the first, the wordmark whole; on every later launch, and with
+/// reduced motion, it stays as it is. Either way it records how it leaves
+/// the wordmark in the [StartupBrandHandoff], whose overlay carries it on
+/// into the first screen.
 class CatchConsumerBootScreen extends StatefulWidget {
   const CatchConsumerBootScreen({
     super.key,
     required this.onFirstFlutterFrameReady,
     required this.onAnimationComplete,
+    required this.handoff,
     this.playIntro = true,
-    this.prepareFirstFrame,
+    this.reelMemory = const SharedPreferencesStartupReelMemory(),
   });
 
   static const reelKey = ValueKey<String>('consumer-boot-reel');
@@ -182,175 +193,167 @@ class CatchConsumerBootScreen extends StatefulWidget {
 
   final VoidCallback onFirstFlutterFrameReady;
   final VoidCallback onAnimationComplete;
+  final StartupBrandHandoff handoff;
   final bool playIntro;
-  final CatchBootFramePreparer? prepareFirstFrame;
+  final StartupReelMemory reelMemory;
 
   @override
   State<CatchConsumerBootScreen> createState() =>
       _CatchConsumerBootScreenState();
 }
 
+enum _BootPhase { splash, preRoll, reel, joining, landed }
+
 class _CatchConsumerBootScreenState extends State<CatchConsumerBootScreen>
     with TickerProviderStateMixin {
-  late final AnimationController _reelController;
-  late final AnimationController _crossfadeController;
-  late final Listenable _sceneListenable;
+  late final AnimationController _preRoll = AnimationController(
+    vsync: this,
+    duration: CatchMotion.launchReelPreRoll,
+  );
+  late final AnimationController _reel = AnimationController(
+    vsync: this,
+    duration: CatchMotion.launchReelSpan(CatchBrandReelTimeline.durationMs),
+  );
+  late final AnimationController _join = AnimationController(
+    vsync: this,
+    duration: CatchMotion.launchReelJoin,
+  );
+  late final Listenable _scene = Listenable.merge([_preRoll, _reel, _join]);
 
-  var _assetPreparationStarted = false;
-  var _animationStarted = false;
-  var _reducedMotion = false;
-  var _landed = false;
-  var _skipRequested = false;
+  var _phase = _BootPhase.splash;
+  var _firstFrameScheduled = false;
+  var _joined = false;
   var _completionSent = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _reelController = AnimationController(
-      vsync: this,
-      duration: WelcomeReelTimeline.duration,
-    )..addStatusListener(_handleStatus);
-    _crossfadeController = AnimationController(
-      vsync: this,
-      duration: CatchMotion.welcomeReducedCrossfade,
-    )..addStatusListener(_handleStatus);
-    _sceneListenable = Listenable.merge([
-      _reelController,
-      _crossfadeController,
-    ]);
-  }
+  Timer? _settle;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (_assetPreparationStarted) return;
-    _assetPreparationStarted = true;
-    unawaited(_prepareMatchingFirstFrame());
+    if (_firstFrameScheduled) return;
+    _firstFrameScheduled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      widget.onFirstFlutterFrameReady();
+      unawaited(_start());
+    });
   }
 
   @override
   void didUpdateWidget(covariant CatchConsumerBootScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.playIntro && !widget.playIntro) {
-      _land();
-    }
+    if (oldWidget.playIntro && !widget.playIntro) _skip();
   }
 
-  Future<void> _prepareMatchingFirstFrame() async {
-    final brightness = Theme.of(context).brightness;
-    final assets = [
-      WelcomeLaunchImage.assetFor(brightness),
-      WelcomeLaunchImage.assetFor(brightness, cursorVisible: false),
-    ];
+  Future<void> _start() async {
+    if (!widget.playIntro || MediaQuery.disableAnimationsOf(context)) {
+      _land();
+      return;
+    }
+    final played = await widget.reelMemory.hasPlayed();
+    if (!mounted || _phase != _BootPhase.splash) return;
+    if (played) {
+      _land();
+      return;
+    }
+    unawaited(widget.reelMemory.markPlayed());
+    setState(() => _phase = _BootPhase.preRoll);
+    if (!await _completes(_preRoll) || _phase != _BootPhase.preRoll) return;
+    setState(() => _phase = _BootPhase.reel);
+    if (!await _completes(_reel) || _phase != _BootPhase.reel) return;
+    _rise();
+  }
+
+  /// Runs [controller] to its end; false if it was stopped or this screen
+  /// went away first.
+  Future<bool> _completes(AnimationController controller) async {
     try {
-      final prepareFirstFrame = widget.prepareFirstFrame;
-      for (final asset in assets) {
-        if (prepareFirstFrame == null) {
-          await precacheImage(AssetImage(asset), context);
-        } else {
-          await prepareFirstFrame(context, asset);
-        }
-        if (!mounted) return;
-      }
-    } catch (error, stackTrace) {
-      FlutterError.reportError(
-        FlutterErrorDetails(
-          exception: error,
-          stack: stackTrace,
-          library: 'Catch consumer bootstrap',
-          context: ErrorDescription('while decoding the launch mark'),
-        ),
-      );
+      await controller.forward().orCancel;
+    } on TickerCanceled {
+      return false;
     }
-    if (!mounted) return;
-
-    setState(() {});
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      widget.onFirstFlutterFrameReady();
-      _startAnimation();
-    });
+    return mounted;
   }
 
-  void _startAnimation() {
-    if (_animationStarted) return;
-    _animationStarted = true;
-    if (!widget.playIntro || _skipRequested) {
-      _land();
-      return;
-    }
-    if (MediaQuery.of(context).disableAnimations) {
-      setState(() => _reducedMotion = true);
-      _crossfadeController.forward();
-      return;
-    }
-    _reelController.forward();
-  }
-
-  void _handleStatus(AnimationStatus status) {
-    if (status == AnimationStatus.completed) _land();
+  void _rise() {
+    setState(() => _phase = _BootPhase.joining);
+    _joined = true;
+    unawaited(
+      _completes(_join).then((completed) {
+        if (completed) _settle = Timer(CatchMotion.launchReelSettle, _land);
+      }),
+    );
   }
 
   void _skip() {
-    if (_landed) return;
-    // Until the first frame is handed over, landing could unmount this screen
-    // before the native splash is removed; land as soon as it is.
-    if (!_animationStarted) {
-      _skipRequested = true;
-      return;
+    switch (_phase) {
+      case _BootPhase.preRoll:
+      case _BootPhase.reel:
+        _preRoll.stop();
+        _reel
+          ..stop()
+          ..value = 1;
+        _rise();
+      case _BootPhase.splash:
+      case _BootPhase.joining:
+      case _BootPhase.landed:
+        break;
     }
-    _land();
   }
 
   void _land() {
-    if (_landed) return;
-    _landed = true;
-    _reelController.stop();
-    _crossfadeController.stop();
-    if (mounted) setState(() {});
-    _sendCompletion();
-  }
-
-  void _sendCompletion() {
-    if (_completionSent) return;
+    if (!mounted || _completionSent) return;
+    setState(() => _phase = _BootPhase.landed);
     _completionSent = true;
+    widget.handoff.begin(
+      _joined ? CatchBrandReelMode.joined : CatchBrandReelMode.stacked,
+    );
     widget.onAnimationComplete();
   }
 
+  double _scaleBlend() => switch (_phase) {
+    _BootPhase.splash => 0,
+    _BootPhase.preRoll => CatchMotion.easeInOutCurve.transform(_preRoll.value),
+    _BootPhase.landed when !_joined => 0,
+    _ => 1,
+  };
+
+  CatchBrandReelFrame _frame() => switch (_phase) {
+    _BootPhase.splash || _BootPhase.preRoll => CatchBrandReelFrame.splash,
+    _BootPhase.reel => CatchBrandReelTimeline.frameAt(
+      _reel.value * CatchBrandReelTimeline.durationMs,
+    ),
+    _BootPhase.joining => CatchBrandReelFrame.settled.withJoin(
+      CatchMotion.launchReelJoinCurve.transform(_join.value),
+    ),
+    _BootPhase.landed =>
+      _joined
+          ? CatchBrandReelFrame.settled.withJoin(1)
+          : CatchBrandReelFrame.splash,
+  };
+
   @override
   void dispose() {
-    _reelController
-      ..removeStatusListener(_handleStatus)
-      ..dispose();
-    _crossfadeController
-      ..removeStatusListener(_handleStatus)
-      ..dispose();
+    _settle?.cancel();
+    _preRoll.dispose();
+    _reel.dispose();
+    _join.dispose();
     super.dispose();
-  }
-
-  WelcomeReelFrame _frame() {
-    if (_landed) return WelcomeReelFrame.landed;
-    if (_reducedMotion) {
-      return WelcomeReelFrame.crossfade(_crossfadeController.value);
-    }
-    if (!_animationStarted) return WelcomeReelFrame.mark;
-    return WelcomeReelTimeline.frameAtProgress(_reelController.value);
   }
 
   @override
   Widget build(BuildContext context) {
-    return WelcomeSurface(
+    final skippable = _phase == _BootPhase.preRoll || _phase == _BootPhase.reel;
+    return Semantics(
       key: CatchConsumerBootScreen.reelKey,
-      tapTargetKey: CatchConsumerBootScreen.tapTargetKey,
-      onSkip: _landed ? null : _skip,
+      container: true,
+      label: context.l10n.appTitleConsumer,
       child: AnimatedBuilder(
-        animation: _sceneListenable,
-        builder: (context, _) => WelcomeSceneLayout(
+        animation: _scene,
+        builder: (context, _) => CatchBrandReel(
+          key: CatchConsumerBootScreen.tapTargetKey,
           frame: _frame(),
-          landingValue: 0,
-          showLandingContent: false,
-          onContinue: _skip,
-          onExplore: _skip,
+          scaleBlend: _scaleBlend(),
+          onTap: skippable ? _skip : null,
         ),
       ),
     );

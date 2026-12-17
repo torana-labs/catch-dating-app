@@ -11,7 +11,6 @@ import 'package:catch_dating_app/pages/event/event_detail_screen.dart';
 import 'package:catch_dating_app/pages/event_map/event_location_map_screen.dart';
 import 'package:catch_dating_app/pages/frame/routing/router_frame.dart';
 import 'package:catch_dating_app/pages/organizer/organizer_detail_screen.dart';
-import 'package:catch_dating_app/pages/start/start_welcome_route_screen.dart';
 import 'package:catch_host_app/create/create_route_screen.dart';
 import 'package:catch_host_app/create/edit_event_screen.dart';
 import 'package:catch_host_app/door/door_screen.dart';
@@ -245,7 +244,7 @@ GoRouter hostGoRouter(Ref ref) {
       GoRoute(
         path: Routes.startScreen.path,
         name: Routes.startScreen.name,
-        builder: (context, state) => const StartWelcomeRouteScreen(),
+        builder: (context, state) => const HostSignInScreen(),
       ),
       GoRoute(
         path: Routes.authScreen.path,

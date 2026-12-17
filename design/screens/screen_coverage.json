@@ -15,8 +15,8 @@
       "routeId": "startScreen",
       "status": "contracted",
       "priority": "P2",
-      "reason": "Covered by screen.start.welcome as the logged-out Start Welcome route.",
-      "screenId": "screen.start.welcome"
+      "reason": "Covered by screen.auth.phone_entry: the logged-out start route shows sign-in.",
+      "screenId": "screen.auth.phone_entry"
     },
     {
       "routeId": "authScreen",

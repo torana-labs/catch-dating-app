@@ -72,7 +72,14 @@ class FoundationStrokeMotionTokens extends StatelessWidget {
               _CurveSpec('easeOutCubicCurve', CatchMotion.easeOutCubicCurve),
               _CurveSpec('easeOutBackCurve', CatchMotion.easeOutBackCurve),
               _CurveSpec('elasticOutCurve', CatchMotion.elasticOutCurve),
-              _CurveSpec('welcomeRevealCurve', CatchMotion.welcomeRevealCurve),
+              _CurveSpec(
+                'launchReelJoinCurve',
+                CatchMotion.launchReelJoinCurve,
+              ),
+              _CurveSpec(
+                'launchHandoverFoldCurve',
+                CatchMotion.launchHandoverFoldCurve,
+              ),
             ],
           ),
         ),

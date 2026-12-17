@@ -7448,6 +7448,34 @@
               ],
               "reason": "No font sets the wordmark, so it paints a generated outline; the site header draws the same outline through the React CatchWordmark."
             }
+          },
+          {
+            "id": "catch.text.brand_reel",
+            "symbol": "CatchBrandReel",
+            "summary": "The launch reel on night ink: the wordmark's two stacked lines drawn from generated outlines as strips of words that drift in opposite directions, lighting one phrase at a time on the seam, then rising into the one-line wordmark; its handover form carries that wordmark into a header's CatchWordmark while the ground clears.",
+            "states": [
+              "launch",
+              "mid-reel",
+              "joined",
+              "fold"
+            ],
+            "file": "packages/catch_ui/lib/src/primitives/catch_brand_reel.dart",
+            "governance": {
+              "conceptRole": "member",
+              "conceptId": "catch.text",
+              "parentConceptId": "catch.text",
+              "qualifier": "variant",
+              "decisionRef": "contract-family:catch.text"
+            },
+            "level": "L2",
+            "roleNoun": "Reel",
+            "naming": {
+              "useCase": "Brand",
+              "comparedWith": [
+                "catch.text"
+              ],
+              "reason": "The launch screen and its reel draw the wordmark's own outlines at sizes and positions no text style sets, so it paints them as CatchWordmark does."
+            }
           }
         ]
       },
