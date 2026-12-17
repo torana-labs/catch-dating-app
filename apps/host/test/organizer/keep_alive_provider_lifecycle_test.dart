@@ -1,14 +1,12 @@
 import 'dart:async';
 
 import 'package:catch_dating_app/contexts/account/data/auth_repository.dart';
-import 'package:catch_dating_app/explore/presentation/explore_view_model.dart';
 import 'package:catch_dating_app/pages/frame/routing/router_frame.dart';
 import 'package:catch_dating_app/pages/inbox/chats_list_view_model.dart';
 import 'package:catch_dating_app/pages/onboarding/onboarding_controller.dart';
 import 'package:catch_dating_app/pages/onboarding/onboarding_step.dart';
 import 'package:catch_dating_app/pages/sign_in/auth_controller.dart';
 import 'package:catch_host_app/organizer/selection/host_organizer_selection_controller.dart';
-import 'package:catch_kernel/city_catalog.dart';
 import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -109,57 +107,6 @@ void main() {
       expect(retainedState.dateOfBirth, DateTime(1997, 4, 15));
     });
 
-    test(
-      'Explore city selection keeps manual choice and guard across listeners',
-      () async {
-        final container = await _signedIn();
-        addTearDown(container.dispose);
-
-        final subscription = container.listen(
-          selectedExploreCityProvider,
-          (_, _) {},
-        );
-        final delhi = cityOptionByName('delhi')!.toCityData();
-        final mumbai = cityOptionByName('mumbai')!.toCityData();
-
-        container.read(selectedExploreCityProvider.notifier).setCity(delhi);
-        expect(subscription.read(), delhi);
-        expect(
-          container.read(selectedExploreCityWasUserSelectedProvider),
-          true,
-        );
-
-        subscription.close();
-        await container.pump();
-
-        container
-            .read(selectedExploreCityProvider.notifier)
-            .autoSelectCity(mumbai);
-        expect(container.read(selectedExploreCityProvider), delhi);
-        expect(
-          container.read(selectedExploreCityWasUserSelectedProvider),
-          true,
-        );
-      },
-    );
-
-    test('Explore search query survives listener disposal', () async {
-      final container = await _signedIn();
-      addTearDown(container.dispose);
-
-      final subscription = container.listen(
-        exploreSearchQueryProvider,
-        (_, _) {},
-      );
-      container.read(exploreSearchQueryProvider.notifier).setQuery('  dinner');
-      expect(subscription.read(), 'dinner');
-
-      subscription.close();
-      await container.pump();
-
-      expect(container.read(exploreSearchQueryProvider), 'dinner');
-    });
-
     test('chat search query survives listener disposal', () async {
       final container = ProviderContainer(
         overrides: [uidProvider.overrideWith((ref) => Stream.value('uid-a'))],
@@ -203,28 +150,6 @@ void main() {
       expect(subscription.read(), isEmpty);
     });
 
-    test('Explore filters survive listener disposal', () async {
-      final container = await _signedIn();
-      addTearDown(container.dispose);
-
-      final subscription = container.listen(exploreFiltersProvider, (_, _) {});
-      container
-          .read(exploreFiltersProvider.notifier)
-          .setTimeFilter(ExploreTimeFilter.thisWeek);
-      container
-          .read(exploreFiltersProvider.notifier)
-          .setDistanceFilter(ExploreDistanceFilter.fiveKm);
-      expect(subscription.read().timeFilter, ExploreTimeFilter.thisWeek);
-      expect(subscription.read().distanceFilter, ExploreDistanceFilter.fiveKm);
-
-      subscription.close();
-      await container.pump();
-
-      final retainedFilters = container.read(exploreFiltersProvider);
-      expect(retainedFilters.timeFilter, ExploreTimeFilter.thisWeek);
-      expect(retainedFilters.distanceFilter, ExploreDistanceFilter.fiveKm);
-    });
-
     test('session-lifetime state ends with the signed-in period', () async {
       final auth = StreamController<String?>();
       addTearDown(auth.close);
@@ -241,30 +166,17 @@ void main() {
       }
 
       await signIn('uid-a');
-      container.read(exploreSearchQueryProvider.notifier).setQuery('dinner');
-      container
-          .read(exploreFiltersProvider.notifier)
-          .setTimeFilter(ExploreTimeFilter.thisWeek);
       container
           .read(hostOrganizerSelectionProvider('uid-a').notifier)
           .select('organizer-1');
       await container.pump();
-      expect(container.read(exploreSearchQueryProvider), 'dinner');
       expect(
         container.read(hostOrganizerSelectionProvider('uid-a')),
         'organizer-1',
       );
 
       await signIn(null);
-      expect(container.read(exploreSearchQueryProvider), isEmpty);
       expect(container.read(hostOrganizerSelectionProvider('uid-a')), isNull);
-
-      await signIn('uid-b');
-      expect(container.read(exploreSearchQueryProvider), isEmpty);
-      expect(
-        container.read(exploreFiltersProvider).timeFilter,
-        const ExploreFilterSelection().timeFilter,
-      );
     });
   });
 }

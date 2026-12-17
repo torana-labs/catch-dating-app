@@ -5,4 +5,4 @@
 ///
 library;
 
-export 'presentation/explore_view_model.dart'; // public-api: read-model seam for route composition
+export 'explore_view_model.dart'; // public-api: read-model seam for route composition

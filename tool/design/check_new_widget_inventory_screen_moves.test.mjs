@@ -22,6 +22,7 @@ test("widgets a recorded screen move carried leave the gate; an unrecorded move 
     "tool/design/lib/new_widget_inventory_declarations.mjs",
     "tool/design/lib/owned_composition_renderers.mjs",
     "tool/design/lib/production_widget_roots.mjs",
+    "tool/lib/catch_source_roots.mjs",
     "tool/design/lib/widgetbook_use_cases.mjs",
   ]) {
     fs.mkdirSync(path.dirname(path.join(root, file)), {recursive: true});

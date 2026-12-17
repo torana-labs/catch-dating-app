@@ -2,13 +2,13 @@
 import 'package:catch_consumer_app/cross_paths/cross_paths_explore_card.dart';
 import 'package:catch_consumer_app/explore/explore_organizer_display_state.dart';
 import 'package:catch_consumer_app/explore/explore_state.dart';
+import 'package:catch_consumer_app/explore/explore_view_model.dart';
 import 'package:catch_consumer_app/explore/widgets/explore_filter_rail.dart';
 import 'package:catch_dating_app/contexts/discovery/domain/explore_event_recommendation.dart';
 import 'package:catch_dating_app/contexts/events/domain/event.dart';
 import 'package:catch_dating_app/contexts/events/domain/event_formatters.dart';
 import 'package:catch_dating_app/contexts/events/parts/event_catch_format.dart';
 import 'package:catch_dating_app/contexts/organizers/domain/organizer.dart';
-import 'package:catch_dating_app/explore/presentation/explore_view_model.dart';
 import 'package:catch_dating_app/pages/event/event_price_copy.dart';
 import 'package:catch_dating_app/pages/event/tiles/event_tile_data.dart';
 import 'package:catch_l10n/l10n.dart';

@@ -50,19 +50,19 @@
         "symbol": "exploreFeedViewModel"
       },
       {
-        "file": "lib/explore/presentation/explore_view_model.dart",
+        "file": "apps/consumer/lib/explore/explore_view_model.dart",
         "symbol": "exploreOrganizersViewModel"
       },
       {
-        "file": "lib/explore/presentation/explore_view_model.dart",
+        "file": "apps/consumer/lib/explore/explore_view_model.dart",
         "symbol": "SelectedExploreCity"
       },
       {
-        "file": "lib/explore/presentation/explore_view_model.dart",
+        "file": "apps/consumer/lib/explore/explore_view_model.dart",
         "symbol": "ExploreSearchQuery"
       },
       {
-        "file": "lib/explore/presentation/explore_view_model.dart",
+        "file": "apps/consumer/lib/explore/explore_view_model.dart",
         "symbol": "ExploreFilters"
       },
       {

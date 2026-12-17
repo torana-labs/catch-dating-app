@@ -33,18 +33,18 @@
     }
   ],
   "source": {
-    "file": "lib/events/presentation/event_location_map_screen.dart",
+    "file": "lib/pages/event_map/event_location_map_screen.dart",
     "symbol": "EventLocationMapRouteScreen"
   },
   "stateController": {
     "primary": "EventLocationMapRouteScreen + eventDetailViewModelProvider + EventLocationMapState + EventLocationMapScreen + externalLinkControllerProvider",
     "files": [
       {
-        "file": "lib/events/presentation/event_location_map_screen.dart",
+        "file": "lib/pages/event_map/event_location_map_screen.dart",
         "symbol": "EventLocationMapRouteScreen"
       },
       {
-        "file": "lib/events/presentation/event_location_map_state.dart",
+        "file": "lib/pages/event_map/event_location_map_state.dart",
         "symbol": "EventLocationMapState"
       },
       {
@@ -52,7 +52,7 @@
         "symbol": "EventDetailViewModel"
       },
       {
-        "file": "lib/events/presentation/widgets/event_pins_map.dart",
+        "file": "lib/pages/event_map/widgets/event_pins_map.dart",
         "symbol": "EventPinsMap"
       },
       {
@@ -302,7 +302,7 @@
           "EventLocationMapState"
         ],
         "flutter": {
-          "file": "lib/events/presentation/event_location_map_screen.dart",
+          "file": "lib/pages/event_map/event_location_map_screen.dart",
           "symbol": "EventLocationMapRouteScreen"
         },
         "currentOwner": "EventLocationMapRouteScreen + eventDetailViewModelProvider",
@@ -330,7 +330,7 @@
           "EventPinsMap"
         ],
         "flutter": {
-          "file": "lib/events/presentation/widgets/event_pins_map.dart",
+          "file": "lib/pages/event_map/widgets/event_pins_map.dart",
           "symbol": "EventPinsMap"
         },
         "currentOwner": "EventLocationMapScreen + EventPinsMap",
@@ -357,7 +357,7 @@
           "EventLocationSummaryCard"
         ],
         "flutter": {
-          "file": "lib/events/presentation/event_location_map_screen.dart",
+          "file": "lib/pages/event_map/event_location_map_screen.dart",
           "symbol": "EventLocationMapScreen"
         },
         "currentOwner": "EventLocationMapScreen",
@@ -385,7 +385,7 @@
           "MapOverlayTopBar"
         ],
         "flutter": {
-          "file": "lib/events/presentation/widgets/map_overlay_top_bar.dart",
+          "file": "lib/pages/event_map/widgets/map_overlay_top_bar.dart",
           "symbol": "MapOverlayTopBar"
         },
         "currentOwner": "MapOverlayTopBar",

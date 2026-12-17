@@ -1,5 +1,5 @@
+import 'package:catch_consumer_app/explore/explore_view_model.dart';
 import 'package:catch_dating_app/contexts/organizers/domain/organizer.dart';
-import 'package:catch_dating_app/explore/presentation/explore_view_model.dart';
 
 /// Minimum club rating that counts as "high rated" for the Explore filters.
 /// Shared by the club list and the events feed so the two surfaces can never
