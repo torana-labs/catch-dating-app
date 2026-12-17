@@ -175,6 +175,10 @@
 
     {"path": "lib/pages/reviews/write_review_sheet.dart", "from": "lib/reviews/shared/write_review_sheet.dart"},
 
+    {"path": "lib/pages/sign_in/auth_step_screen.dart", "from": "lib/auth/presentation/auth_step_screen.dart"},
+
+    {"path": "lib/pages/sign_in/phone_step.dart", "from": "lib/auth/presentation/phone_step.dart"},
+
     {"path": "lib/pages/start/onboarding_welcome_body.dart", "from": "lib/onboarding/presentation/pages/onboarding_welcome_body.dart"},
 
     {"path": "lib/pages/start/welcome_motion.dart", "from": "lib/onboarding/presentation/pages/welcome_motion.dart"},

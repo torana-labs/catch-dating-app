@@ -1,16 +1,10 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
-
-import 'package:catch_platform/cache/callable_read.dart';
-
-import 'package:catch_dating_app/contexts/bookings/data/host_attendance_outbox.dart';
-
-import 'package:catch_dating_app/contexts/account/data/authenticated_session.dart';
-
 import 'package:catch_dating_app/contexts/account/data/auth_repository.dart';
+import 'package:catch_dating_app/contexts/account/data/authenticated_session.dart';
 import 'package:catch_dating_app/contexts/audience/data/crm/host_contacts_repository.dart';
 import 'package:catch_dating_app/contexts/audience/domain/crm/host_crm_summary.dart';
+import 'package:catch_dating_app/contexts/bookings/data/host_attendance_outbox.dart';
 import 'package:catch_dating_app/contexts/bookings/data/host_requests_repository.dart';
 import 'package:catch_dating_app/contexts/bookings/domain/host_request.dart';
 import 'package:catch_dating_app/contexts/events/data/event_repository.dart';
@@ -32,9 +26,11 @@ import 'package:catch_host_app/organizer/edit/host_organizer_edit_controller.dar
 import 'package:catch_host_app/organizer/selection/host_organizer_selection_controller.dart';
 import 'package:catch_host_app/today/host_today_controller.dart';
 import 'package:catch_platform/app_config.dart';
+import 'package:catch_platform/cache/callable_read.dart';
 import 'package:catch_platform/schema_contracts/generated/callable_request_dtos.g.dart';
 import 'package:catch_platform/schema_contracts/generated/host_attention_policies.g.dart';
 import 'package:catch_test_support/design_fixtures/host_operations_fixtures.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 

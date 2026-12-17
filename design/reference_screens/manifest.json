@@ -1232,7 +1232,7 @@
       "id": "screen.auth.phone_entry.phone_entry",
       "screenId": "screen.auth.phone_entry",
       "stateId": "phone_entry",
-      "captureId": "auth_phone_entry",
+      "captureId": "auth_app_phone_entry",
       "theme": "light",
       "textScale": 1,
       "device": {
@@ -1266,7 +1266,7 @@
         "maxMismatchRatio": 0.18,
         "maxMeanDelta": 18
       },
-      "notes": "Canonical Auth phone-entry Claude template reference for advisory comparison against auth_phone_entry light captures rendered on the claude-phone-390x812 device. 2026-07-03 reference refresh: regenerated from the current 02 Phone handoff panel with tool/design/export_reference_screen.mjs using onboarding_v2.step=2 and the established 390x812 clip. The current production capture is above advisory threshold at 11.09% mismatch / 22.89 meanDelta, maxDelta 240, masked 47608, because the app uses a vertically centered production auth frame and current labeled phone field while the handoff still models top chrome/back button and a compact field row."
+      "notes": "Canonical Auth phone-entry Claude template reference for advisory comparison against auth_app_phone_entry light captures rendered on the claude-phone-390x812 device. 2026-07-03 reference refresh: regenerated from the current 02 Phone handoff panel with tool/design/export_reference_screen.mjs using onboarding_v2.step=2 and the established 390x812 clip. The current production capture is above advisory threshold at 11.09% mismatch / 22.89 meanDelta, maxDelta 240, masked 47608, because the app uses a vertically centered production auth frame and current labeled phone field while the handoff still models top chrome/back button and a compact field row."
     },
     {
       "id": "screen.auth.phone_entry.otp_entry",

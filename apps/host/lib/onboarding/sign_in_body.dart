@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/auth/presentation/auth_step_screen.dart';
+import 'package:catch_dating_app/pages/sign_in/auth_step_screen.dart';
 import 'package:catch_dating_app/pages/startup/splash_screen.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/app_config.dart';

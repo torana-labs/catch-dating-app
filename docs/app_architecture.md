@@ -2686,9 +2686,9 @@ Reference files:
 
 - `lib/pages/sign_in/auth_controller.dart`
 - `lib/pages/sign_in/auth_presentation_state.dart`
-- `lib/auth/presentation/phone_step.dart`
+- `lib/pages/sign_in/phone_step.dart`
 - `test/pages/sign_in/auth_controller_test.dart`
-- `test/auth/presentation/auth_screen_test.dart`
+- `apps/consumer/test/auth/auth_screen_test.dart`
 
 An in-flight request owns the exact input snapshot that was submitted. A
 loading button is feedback, not request integrity. Every control that can

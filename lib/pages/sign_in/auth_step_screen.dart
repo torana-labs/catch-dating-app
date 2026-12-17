@@ -1,7 +1,10 @@
-import 'package:catch_dating_app/auth/presentation/phone_step.dart';
+import 'dart:math' as math;
+
 import 'package:catch_dating_app/pages/sign_in/auth_input.dart';
+import 'package:catch_dating_app/pages/sign_in/phone_step.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/routing/route_contract.dart' as app_router;
+import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/gestures.dart';
@@ -119,6 +122,14 @@ class AuthPhoneNumberField extends StatefulWidget {
 }
 
 class _AuthPhoneNumberFieldState extends State<AuthPhoneNumberField> {
+  // Onboarding copies this number into the draft, so the draft's schema
+  // limit caps the input along with the sign-in rule, whichever is lower.
+  static final int _maxPhoneInputLength = math.min(
+    AuthInput.maxPhoneDigits,
+    CatchContractConstraints.onboardingDraftDocumentPhoneNumber.maxLength ??
+        AuthInput.maxPhoneDigits,
+  );
+
   final _focusNode = FocusNode();
 
   @override
@@ -162,7 +173,7 @@ class _AuthPhoneNumberFieldState extends State<AuthPhoneNumberField> {
         autofillHints: const [AutofillHints.telephoneNumberNational],
         inputFormatters: [
           FilteringTextInputFormatter.digitsOnly,
-          LengthLimitingTextInputFormatter(AuthInput.maxPhoneDigits),
+          LengthLimitingTextInputFormatter(_maxPhoneInputLength),
         ],
         textAlignVertical: TextAlignVertical.center,
         style: CatchTextStyles.fieldRowValue(context, color: t.ink),

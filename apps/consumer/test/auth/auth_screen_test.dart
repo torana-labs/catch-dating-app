@@ -1,12 +1,10 @@
 import 'dart:async';
 
-import 'package:catch_dating_app/auth/presentation/auth_form_keys.dart';
-import 'package:catch_dating_app/auth/presentation/auth_screen.dart';
-import 'package:catch_dating_app/auth/presentation/auth_step_screen.dart';
-import 'package:catch_dating_app/auth/presentation/host_auth_card.dart';
+import 'package:catch_consumer_app/auth/auth_screen.dart';
 import 'package:catch_dating_app/contexts/account/data/auth_repository.dart';
 import 'package:catch_dating_app/pages/sign_in/auth_controller.dart';
-import 'package:catch_dating_app/pages/startup/splash_screen.dart';
+import 'package:catch_dating_app/pages/sign_in/auth_form_keys.dart';
+import 'package:catch_dating_app/pages/sign_in/auth_step_screen.dart';
 import 'package:catch_kernel/brand.dart';
 import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/device/external_links.dart';
@@ -26,7 +24,6 @@ Future<void> pumpAuthScreen(
   WidgetTester tester, {
   required ProviderContainer container,
   ThemeMode themeMode = ThemeMode.light,
-  AppRole? appRole,
   double textScale = 1,
   double keyboardInset = 0,
   bool disableAnimations = false,
@@ -46,7 +43,7 @@ Future<void> pumpAuthScreen(
           ),
           child: child!,
         ),
-        home: AuthScreen(appRole: appRole),
+        home: const AuthScreen(),
       ),
     ),
   );
@@ -55,284 +52,57 @@ Future<void> pumpAuthScreen(
 
 void main() {
   group('AuthScreen', () {
-    for (final size in [const Size(390, 844), const Size(1024, 1366)]) {
-      for (final theme in [ThemeMode.light, ThemeMode.dark]) {
-        testWidgets(
-          'Host card and brand stay anchored at $size in ${theme.name}',
-          (tester) async {
-            tester.view.devicePixelRatio = 1;
-            tester.view.physicalSize = size;
-            addTearDown(tester.view.resetDevicePixelRatio);
-            addTearDown(tester.view.resetPhysicalSize);
-            final repository = FakeAuthRepository();
-            final container = _authControllerContainer(repository);
-            addTearDown(repository.dispose);
-            addTearDown(container.dispose);
-            await pumpAuthScreen(
-              tester,
-              container: container,
-              appRole: AppRole.host,
-              themeMode: theme,
-              disableAnimations: true,
-            );
-            final brand = tester.getRect(
-              find.byKey(StartupBrandHeader.markKey),
-            );
-            final card = tester.getRect(find.byType(HostAuthCard));
-            final laneLeft = size.width > CatchLayout.maxContentWidth
-                ? (size.width - CatchLayout.maxContentWidth) / 2
-                : 0.0;
-            expect(
-              brand.left,
-              laneLeft + CatchStartupTokens.hostStartupLogoLeadingInset,
-            );
-            expect(brand.top, CatchStartupTokens.hostStartupLogoTopInset);
-            expect(brand.width, CatchStartupTokens.hostStartupLogoExtent);
-            expect(
-              card.top,
-              CatchStartupTokens.hostStartupBrandStageExtent +
-                  CatchInsets.hostAuthStage.top,
-            );
-            expect(card.left, greaterThan(0));
-            expect(card.right, lessThan(size.width));
-            container
-                .read(authControllerProvider.notifier)
-                .goToStep(AuthStep.otp);
-            await tester.pump();
-            expect(
-              tester.getRect(find.byKey(StartupBrandHeader.markKey)),
-              brand,
-            );
-            expect(tester.getRect(find.byType(HostAuthCard)).top, card.top);
-            expect(find.text('Sign in with your phone'), findsNothing);
-            expect(find.text('Enter the 6-digit code'), findsOneWidget);
-            expect(tester.takeException(), isNull);
-            await tester.pumpWidget(const SizedBox.shrink());
-          },
-        );
-      }
-    }
-
     for (final theme in [ThemeMode.light, ThemeMode.dark]) {
-      testWidgets(
-        'Host short screen reveals scaled controls above keyboard in ${theme.name}',
-        (tester) async {
-          tester.view.devicePixelRatio = 1;
-          tester.view.physicalSize = const Size(320, 480);
-          addTearDown(tester.view.resetDevicePixelRatio);
-          addTearDown(tester.view.resetPhysicalSize);
-          final repository = FakeAuthRepository()
-            ..onVerifyPhoneNumber =
-                ({
-                  required verificationCompleted,
-                  required verificationFailed,
-                  required codeSent,
-                  required codeAutoRetrievalTimeout,
-                }) => codeSent('short-screen', 11);
-          final container = _authControllerContainer(repository);
-          addTearDown(repository.dispose);
-          addTearDown(container.dispose);
-          await pumpAuthScreen(
-            tester,
-            container: container,
-            appRole: AppRole.host,
-            themeMode: theme,
-            textScale: 2,
-            keyboardInset: 220,
-            disableAnimations: true,
-          );
-          final phone = find.descendant(
+      testWidgets('large text keeps auth usable in ${theme.name}', (
+        tester,
+      ) async {
+        tester.view.devicePixelRatio = 1;
+        tester.view.physicalSize = const Size(320, 700);
+        addTearDown(tester.view.resetDevicePixelRatio);
+        addTearDown(tester.view.resetPhysicalSize);
+        final repository = FakeAuthRepository()
+          ..onVerifyPhoneNumber =
+              ({
+                required verificationCompleted,
+                required verificationFailed,
+                required codeSent,
+                required codeAutoRetrievalTimeout,
+              }) => codeSent('large-text-verification', 11);
+        final container = _authControllerContainer(repository);
+        addTearDown(repository.dispose);
+        addTearDown(container.dispose);
+        await pumpAuthScreen(
+          tester,
+          container: container,
+          themeMode: theme,
+          textScale: 2,
+          keyboardInset: 260,
+        );
+        await tester.pump(CatchMotion.authContentEntrance);
+        expect(tester.takeException(), isNull);
+        await tester.ensureVisible(find.byKey(AuthFormKeys.phoneField));
+        await tester.enterText(
+          find.descendant(
             of: find.byKey(AuthFormKeys.phoneField),
             matching: find.byType(EditableText),
-          );
-          await tester.ensureVisible(phone);
-          expect(tester.getRect(phone).top, greaterThanOrEqualTo(0));
-          expect(tester.getRect(phone).bottom, lessThanOrEqualTo(260));
-          await tester.enterText(phone, '9999999999');
-          await tester.pump();
-          await tester.ensureVisible(find.byKey(AuthFormKeys.sendCode));
-          final send = tester.getRect(find.byKey(AuthFormKeys.sendCode));
-          expect(send.top, greaterThanOrEqualTo(0));
-          expect(send.bottom, lessThanOrEqualTo(260));
-          await tester.tap(find.byKey(AuthFormKeys.sendCode));
-          await pumpFeatureUi(tester);
-          expect(container.read(authControllerProvider).step, AuthStep.otp);
-          await tester.ensureVisible(find.byType(CatchCodeInput));
-          final code = tester.getRect(find.byType(CatchCodeInput));
-          expect(code.top, greaterThanOrEqualTo(0));
-          expect(code.bottom, lessThanOrEqualTo(260));
-          await tester.ensureVisible(find.byKey(AuthFormKeys.changeNumber));
-          await tester.tap(find.byKey(AuthFormKeys.changeNumber));
-          await pumpFeatureUi(tester);
-          expect(container.read(authControllerProvider).step, AuthStep.phone);
-          expect(tester.takeException(), isNull);
-          await tester.pumpWidget(const SizedBox.shrink());
-        },
-      );
-    }
-
-    for (final role in [AppRole.host, AppRole.consumer]) {
-      for (final theme in [ThemeMode.light, ThemeMode.dark]) {
-        testWidgets(
-          'large text keeps ${role.name} auth usable in ${theme.name}',
-          (tester) async {
-            tester.view.devicePixelRatio = 1;
-            tester.view.physicalSize = const Size(320, 700);
-            addTearDown(tester.view.resetDevicePixelRatio);
-            addTearDown(tester.view.resetPhysicalSize);
-            final repository = FakeAuthRepository()
-              ..onVerifyPhoneNumber =
-                  ({
-                    required verificationCompleted,
-                    required verificationFailed,
-                    required codeSent,
-                    required codeAutoRetrievalTimeout,
-                  }) => codeSent('large-text-verification', 11);
-            final container = _authControllerContainer(repository);
-            addTearDown(repository.dispose);
-            addTearDown(container.dispose);
-            await pumpAuthScreen(
-              tester,
-              container: container,
-              appRole: role,
-              themeMode: theme,
-              textScale: 2,
-              keyboardInset: 260,
-            );
-            await tester.pump(CatchMotion.authContentEntrance);
-            expect(tester.takeException(), isNull);
-            await tester.ensureVisible(find.byKey(AuthFormKeys.phoneField));
-            await tester.enterText(
-              find.descendant(
-                of: find.byKey(AuthFormKeys.phoneField),
-                matching: find.byType(EditableText),
-              ),
-              '9999999999',
-            );
-            await tester.pump();
-            await tester.ensureVisible(find.byKey(AuthFormKeys.sendCode));
-            await tester.tap(find.byKey(AuthFormKeys.sendCode));
-            await pumpFeatureUi(tester);
-            expect(container.read(authControllerProvider).step, AuthStep.otp);
-            expect(tester.takeException(), isNull);
-            await tester.ensureVisible(find.byKey(AuthFormKeys.changeNumber));
-            await tester.tap(find.byKey(AuthFormKeys.changeNumber));
-            await pumpFeatureUi(tester);
-            expect(container.read(authControllerProvider).step, AuthStep.phone);
-            expect(find.text('+91'), findsOneWidget);
-            expect(tester.takeException(), isNull);
-            await tester.pumpWidget(const SizedBox.shrink());
-          },
+          ),
+          '9999999999',
         );
-      }
+        await tester.pump();
+        await tester.ensureVisible(find.byKey(AuthFormKeys.sendCode));
+        await tester.tap(find.byKey(AuthFormKeys.sendCode));
+        await pumpFeatureUi(tester);
+        expect(container.read(authControllerProvider).step, AuthStep.otp);
+        expect(tester.takeException(), isNull);
+        await tester.ensureVisible(find.byKey(AuthFormKeys.changeNumber));
+        await tester.tap(find.byKey(AuthFormKeys.changeNumber));
+        await pumpFeatureUi(tester);
+        expect(container.read(authControllerProvider).step, AuthStep.phone);
+        expect(find.text('+91'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+        await tester.pumpWidget(const SizedBox.shrink());
+      });
     }
-
-    testWidgets('Host uses the selected inline phone presentation', (
-      tester,
-    ) async {
-      final repository = FakeAuthRepository();
-      final container = _authControllerContainer(repository);
-      addTearDown(repository.dispose);
-      addTearDown(container.dispose);
-
-      await pumpAuthScreen(tester, container: container, appRole: AppRole.host);
-
-      expect(find.byType(CatchScaffold), findsOneWidget);
-      expect(find.byType(HostAuthScaffold), findsOneWidget);
-      expect(find.byType(StartupBrandHeader), findsOneWidget);
-      expect(find.byType(HostAuthCard), findsOneWidget);
-      expect(find.text('Sign in with your phone'), findsOneWidget);
-      expect(
-        find.text("We'll send a one-time code to verify your account."),
-        findsOneWidget,
-      );
-      expect(find.byType(CatchStepHeader), findsNothing);
-      expect(find.byType(CatchDock), findsNothing);
-
-      final sendButton = tester.widget<CatchButton>(
-        find.byKey(AuthFormKeys.sendCode),
-      );
-      expect(sendButton.onPressed, isNull);
-      expect(sendButton.mode, CatchButtonMode.rounded);
-    });
-
-    testWidgets('Host reveals OTP inline and keeps the brand anchor fixed', (
-      tester,
-    ) async {
-      final repository = FakeAuthRepository()
-        ..onVerifyPhoneNumber =
-            ({
-              required verificationCompleted,
-              required verificationFailed,
-              required codeSent,
-              required codeAutoRetrievalTimeout,
-            }) {
-              codeSent('verification-id', 11);
-            };
-      final container = _authControllerContainer(repository);
-      addTearDown(repository.dispose);
-      addTearDown(container.dispose);
-
-      await pumpAuthScreen(tester, container: container, appRole: AppRole.host);
-      final logoBefore = tester.getCenter(
-        find.byKey(StartupBrandHeader.markKey),
-      );
-
-      await tester.enterText(
-        find.descendant(
-          of: find.byKey(AuthFormKeys.phoneField),
-          matching: find.byType(EditableText),
-        ),
-        '9999999999',
-      );
-      await tester.pump();
-      final sendButton = tester.widget<CatchButton>(
-        find.byKey(AuthFormKeys.sendCode),
-      );
-      expect(sendButton.onPressed, isNotNull);
-
-      await tester.tap(find.byKey(AuthFormKeys.sendCode));
-      await tester.pump();
-      await tester.pump(CatchMotion.pageStep);
-      await tester.pump(CatchMotion.fast);
-
-      expect(find.byType(HostAuthScaffold), findsOneWidget);
-      expect(find.text('Enter the 6-digit code'), findsOneWidget);
-      expect(find.text('+91'), findsOneWidget);
-      expect(find.text('•••••• 9999'), findsOneWidget);
-      expect(find.text('Edit number'), findsOneWidget);
-      expect(find.textContaining('Resend code in'), findsOneWidget);
-      expect(find.text('Verify'), findsNothing);
-      expect(
-        tester.getCenter(find.byKey(StartupBrandHeader.markKey)),
-        logoBefore,
-      );
-    });
-
-    testWidgets('Host startup and auth share the exact brand anchor', (
-      tester,
-    ) async {
-      AppConfig.configureEntrypointRole(AppRole.host);
-      addTearDown(AppConfig.resetEntrypointRoleOverrideForTesting);
-      await tester.pumpWidget(
-        MaterialApp(theme: AppTheme.light, home: const SplashScreen()),
-      );
-      await tester.pump();
-      final startupLogo = tester.getCenter(
-        find.byKey(StartupBrandHeader.markKey),
-      );
-
-      final repository = FakeAuthRepository();
-      final container = _authControllerContainer(repository);
-      addTearDown(repository.dispose);
-      addTearDown(container.dispose);
-      await pumpAuthScreen(tester, container: container, appRole: AppRole.host);
-
-      expect(
-        tester.getCenter(find.byKey(StartupBrandHeader.markKey)),
-        startupLogo,
-      );
-    });
 
     testWidgets('starts on phone entry view', (tester) async {
       final repository = FakeAuthRepository();
