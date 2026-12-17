@@ -2,7 +2,8 @@
   "owners": [
     {
       "routes": [
-        "authScreen"
+        "authScreen",
+        "startScreen"
       ],
       "file": "lib/pages/sign_in/sign_in_screen.dart",
       "symbol": "_SignInScreenState",
@@ -12,5 +13,5 @@
       "topEdge": "safe-area"
     }
   ],
-  "reason": "Both apps sign in on one standalone CatchScreen with no top bar: the wordmark row heads the body, and the number and its code share the screen."
+  "reason": "Both apps sign in on one standalone CatchScreen with no top bar, at /auth and at the logged-out /start: the wordmark row heads the body, and the number and its code share the screen."
 }

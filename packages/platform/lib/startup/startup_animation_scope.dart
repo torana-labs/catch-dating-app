@@ -1,6 +1,7 @@
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
+// provider-graph: ownership-listenable:StartupBrandHandoff:reactive-state accepted-exception -- Launch animation mechanics, not business state: the boot screen creates and begins it before initialization finishes and any ProviderScope exists, and the overlay above the router completes it, so no Riverpod container spans both ends. It holds only the pose the launch screen left, the target key and an in-flight flag for one cold start.
 /// The wordmark's handover from the launch screen to the first screen.
 ///
 /// The launch screen leaves the wordmark on night ink and records how in

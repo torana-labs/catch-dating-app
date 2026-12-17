@@ -1,6 +1,8 @@
 /// Catch shared presentation foundations, primitives, and components.
 library;
 
+export 'src/brand/catch_brand_reel_motion.dart';
+export 'src/brand/catch_brand_reel_outlines.dart' show CatchBrandReelWord;
 export 'src/components/catch_accordion_controller.dart';
 export 'src/components/catch_action_menu.dart';
 export 'src/components/catch_action_menu_item.dart';
@@ -234,8 +236,6 @@ export 'src/patterns/catch_viewport_geometry.dart';
 export 'src/patterns/catch_viewport_scene_data.dart';
 export 'src/patterns/catch_workspace_back_scope.dart';
 export 'src/patterns/catch_workspace_pane_scaffold.dart';
-export 'src/brand/catch_brand_reel_motion.dart';
-export 'src/brand/catch_brand_reel_outlines.dart' show CatchBrandReelWord;
 export 'src/primitives/catch_brand_reel.dart';
 export 'src/primitives/catch_clock_indicator.dart';
 export 'src/primitives/catch_code_caret_indicator.dart';

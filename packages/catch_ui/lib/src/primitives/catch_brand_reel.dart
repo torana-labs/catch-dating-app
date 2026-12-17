@@ -165,7 +165,7 @@ abstract final class _Night {
   static Color get words => _tokens.ink;
 
   /// A top-line word that names a format takes its colour.
-  static Color tintFor(CatchBrandReelWord word) => switch (word.text) {
+  static Color tintFor(CatchBrandReelWord word) => switch (word.slug) {
     'run' => _tokens.formatRun,
     'dance' => _tokens.formatNightsOut,
     'meet' => _tokens.indigo,
@@ -195,7 +195,7 @@ class _BrandReelPainter extends CustomPainter {
   static final Map<String, ui.Path> _paths = {};
 
   static ui.Path _pathFor(CatchBrandReelWord word) =>
-      _paths.putIfAbsent(word.text, () => parseCatchOutline(word.path));
+      _paths.putIfAbsent(word.slug, () => parseCatchOutline(word.path));
 
   @override
   void paint(Canvas canvas, Size size) {

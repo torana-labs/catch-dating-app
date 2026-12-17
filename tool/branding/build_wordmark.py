@@ -26,6 +26,7 @@ x 0. Run it from the repository root after the brand name or the font changes:
 from __future__ import annotations
 
 import json
+import subprocess
 import re
 from pathlib import Path
 
@@ -234,7 +235,7 @@ def _write_reel(record: dict, widths: list[float], split: int, header: str) -> N
     def entry(o: dict) -> str:
         return (
             "  CatchBrandReelWord(\n"
-            f"    text: '{o['text']}',\n"
+            f"    slug: '{o['text']}',\n"
             f"    width: {o['width']},\n"
             "    path:\n"
             + _dart_string(o["path"], "        ")
@@ -250,23 +251,25 @@ def _write_reel(record: dict, widths: list[float], split: int, header: str) -> N
         "@immutable\n"
         "class CatchBrandReelWord {\n"
         "  const CatchBrandReelWord({\n"
-        "    required this.text,\n"
+        "    required this.slug,\n"
         "    required this.width,\n"
         "    required this.path,\n"
         "  });\n\n"
-        "  final String text;\n\n"
+        "  /// Which word this outline draws: an identifier, never shown as text\n"
+        "  /// (the reel's semantics carry the app's name).\n"
+        "  final String slug;\n\n"
         "  /// The width of the ink, in font units.\n"
         "  final double width;\n\n"
         "  final String path;\n"
         "}\n\n"
         "/// The wordmark's first line in the stack, as the app icon sets it.\n"
         "const catchBrandReelStackTop = CatchBrandReelWord(\n"
-        f"  text: '{top['text']}',\n"
+        f"  slug: '{top['text']}',\n"
         f"  width: {top['width']},\n"
         "  path:\n" + _dart_string(top["path"]) + ",\n);\n\n"
         "/// The wordmark's second line in the stack.\n"
         "const catchBrandReelStackBottom = CatchBrandReelWord(\n"
-        f"  text: '{bottom['text']}',\n"
+        f"  slug: '{bottom['text']}',\n"
         f"  width: {bottom['width']},\n"
         "  path:\n" + _dart_string(bottom["path"]) + ",\n);\n\n"
         "/// The words the top line turns into, in the order the reel shows them.\n"
@@ -378,6 +381,8 @@ def main() -> None:
         f'<path fill="#141114" d="{mark["path"]}"/></svg>\n'
     )
     _write_reel(record, widths, split, header)
+    # Commit hooks run dart format; match them so a regeneration is a no-op.
+    subprocess.run(["dart", "format", str(DART_OUT), str(REEL_OUT)], check=True, capture_output=True)
     print(f"Wordmark {name!r}: widths {record['widths']}, ink {mark['width']} wide.")
 
 

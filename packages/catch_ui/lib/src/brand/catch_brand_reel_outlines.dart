@@ -8,12 +8,14 @@ import 'package:flutter/foundation.dart';
 @immutable
 class CatchBrandReelWord {
   const CatchBrandReelWord({
-    required this.text,
+    required this.slug,
     required this.width,
     required this.path,
   });
 
-  final String text;
+  /// Which word this outline draws: an identifier, never shown as text
+  /// (the reel's semantics carry the app's name).
+  final String slug;
 
   /// The width of the ink, in font units.
   final double width;
@@ -23,7 +25,7 @@ class CatchBrandReelWord {
 
 /// The wordmark's first line in the stack, as the app icon sets it.
 const catchBrandReelStackTop = CatchBrandReelWord(
-  text: 'out',
+  slug: 'out',
   width: 1383.6,
   path:
       'M224.5 12Q151.2 12 101.3 -17.2Q51.3 -46.4 25.6 -107.5Q0 -168'
@@ -54,7 +56,7 @@ const catchBrandReelStackTop = CatchBrandReelWord(
 
 /// The wordmark's second line in the stack.
 const catchBrandReelStackBottom = CatchBrandReelWord(
-  text: 'more',
+  slug: 'more',
   width: 2612.5,
   path:
       'M0 0L0 -527.1L136.1 -527.1L147.8 -451.4L154.9 -451.4Q173.5 -'
@@ -106,7 +108,7 @@ const catchBrandReelStackBottom = CatchBrandReelWord(
 /// The words the top line turns into, in the order the reel shows them.
 const catchBrandReelTopWords = <CatchBrandReelWord>[
   CatchBrandReelWord(
-    text: 'run',
+    slug: 'run',
     width: 1290.2,
     path:
         'M0 0L0 -527.4L123.1 -527.4L132.7 -452.3L138 -452.3Q147.4 -47'
@@ -131,7 +133,7 @@ const catchBrandReelTopWords = <CatchBrandReelWord>[
         '-307.6L969.1 0Z',
   ),
   CatchBrandReelWord(
-    text: 'dance',
+    slug: 'dance',
     width: 2516.5,
     path:
         'M166.2 12Q110.8 12 73.7 -18.2Q36.6 -48.3 18.3 -110.3Q0 -172.'
@@ -201,7 +203,7 @@ const catchBrandReelTopWords = <CatchBrandReelWord>[
         '319.9Z',
   ),
   CatchBrandReelWord(
-    text: 'meet',
+    slug: 'meet',
     width: 2026.1,
     path:
         'M0 0L0 -527.4L124.9 -527.4L134.5 -459.8L139.7 -459.8Q154 -48'
@@ -255,7 +257,7 @@ const catchBrandReelTopWords = <CatchBrandReelWord>[
 /// The words the bottom line turns into, in the order the reel shows them.
 const catchBrandReelBottomWords = <CatchBrandReelWord>[
   CatchBrandReelWord(
-    text: 'tonight',
+    slug: 'tonight',
     width: 3627.1,
     path:
         'M231.5 12Q178.9 12 143 -3.6Q107.1 -19.3 89.1 -50.4Q71 -81.6 '
@@ -325,7 +327,7 @@ const catchBrandReelBottomWords = <CatchBrandReelWord>[
         '3495.4 12Z',
   ),
   CatchBrandReelWord(
-    text: 'together',
+    slug: 'together',
     width: 4450.2,
     path:
         'M231.5 12Q178.9 12 143 -3.6Q107.1 -19.3 89.1 -50.4Q71 -81.6 '
@@ -418,7 +420,7 @@ const catchBrandReelBottomWords = <CatchBrandReelWord>[
         '.3 0Z',
   ),
   CatchBrandReelWord(
-    text: 'again',
+    slug: 'again',
     width: 2777.7,
     path:
         'M180.2 12Q146.8 12 114.7 5.4Q82.5 -1.3 56.5 -17.7Q30.5 -34.1'

@@ -97,14 +97,14 @@ abstract final class CatchBrandReelScript {
   static List<String> get phrases {
     var t = 0;
     var b = 0;
-    final out = ['${top[t].text} ${bottom[b].text}'];
+    final out = ['${top[t].slug} ${bottom[b].slug}'];
     for (final beat in beats) {
       if (beat.line == CatchBrandReelPlacement.top) {
         t += 1;
       } else {
         b += 1;
       }
-      out.add('${top[t].text} ${bottom[b].text}');
+      out.add('${top[t].slug} ${bottom[b].slug}');
     }
     return out;
   }

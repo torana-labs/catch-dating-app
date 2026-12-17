@@ -4,17 +4,6 @@
       "routes": [
         "onboardingScreen"
       ],
-      "file": "apps/consumer/lib/onboarding/onboarding_screen.dart",
-      "symbol": "OnboardingStepBody",
-      "family": "step-flow",
-      "expression": "CatchScreen.fullBleed",
-      "bodyGeometry": "full-bleed",
-      "topEdge": "body-owned"
-    },
-    {
-      "routes": [
-        "onboardingScreen"
-      ],
       "file": "apps/consumer/lib/onboarding/shared/setup_step_screen.dart",
       "symbol": "SetupStepScreen",
       "family": "step-flow",
@@ -23,5 +12,5 @@
       "topEdge": "body-owned"
     }
   ],
-  "reason": "Onboarding is a route-level multi-step flow. Welcome draws full bleed; every other step, photos and prompts included, draws the system CatchScreen frame through SetupStepScreen."
+  "reason": "Onboarding is a route-level multi-step flow. Its welcome step is the shared sign-in (screen.auth.phone_entry owns that layout); every other step, photos and prompts included, draws the system CatchScreen frame through SetupStepScreen."
 }
