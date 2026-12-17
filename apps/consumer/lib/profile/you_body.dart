@@ -4,6 +4,7 @@ import 'package:catch_dating_app/contexts/events/domain/event_formatters.dart';
 import 'package:catch_dating_app/contexts/profiles/domain/profile_insights.dart';
 import 'package:catch_dating_app/contexts/profiles/domain/user_profile.dart';
 import 'package:catch_kernel/brand.dart';
+import 'package:catch_kernel/city_catalog.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
@@ -108,15 +109,20 @@ class YouIdentity extends StatelessWidget {
         ? null
         : (first.thumbnailUrl.isEmpty ? first.url : first.thumbnailUrl);
     final gender = user.gender?.label;
-    final city = user.city?.trim();
+    // The profile stores the city's market id ("in-mp-indore"); people read
+    // its name.
+    final city = cityLabel(user.city?.trim());
     final meta = switch ((age, gender)) {
-      (final int age, final String gender) when city != null && city != '' =>
-        l10n.youMeta(age: age, gender: gender, city: city),
+      (final int age, final String gender) when city.isNotEmpty => l10n.youMeta(
+        age: age,
+        gender: gender,
+        city: city,
+      ),
       (final int age, final String gender) => l10n.youMetaNoCity(
         age: age,
         gender: gender,
       ),
-      _ => city,
+      _ => city.isEmpty ? null : city,
     };
     final about = [
       for (final prompt in user.profilePrompts)
@@ -296,11 +302,6 @@ class YouPlaceList extends StatelessWidget {
       ),
       (YouDestination.reviews, l10n.youReviewsTitle, l10n.youReviewsSubtitle),
       (YouDestination.payments, l10n.youPaymentsTitle, payments),
-      (
-        YouDestination.settings,
-        l10n.youSettingsTitle,
-        l10n.youSettingsSubtitle,
-      ),
     ];
     return CatchSection(
       children: [
