@@ -3221,6 +3221,38 @@ min_build_android = 2
 min_build_macos = 2
 ```
 
+### Marketing version on iOS betas
+
+The pubspec marketing version is a floor for iOS betas, not a promise.
+TestFlight refuses a build whose marketing version Apple has already approved,
+or that is no higher than the last approved one ("must contain a higher
+version than that of the previously approved version", "Invalid Pre-Release
+Train"). Before building, the iOS beta lane reads every iOS version of the app
+in App Store Connect. When one is waiting for or in review, approved, pending
+release or live (including replaced and removed ones) at or above the pubspec
+version, the lane builds the next patch version after the highest of them:
+pubspec `1.0.7` with `1.0.7` live builds `1.0.8`; with `1.0.8` also in review
+it builds `1.0.9`. Rejected and in-preparation versions stay open and do not
+count. The job summary's "Marketing version" line says which version the
+build used and why. Logic and tests: `fastlane/lib/beta_version.rb`,
+`ruby fastlane/test/beta_version_test.rb` (part of `platform:app-targets`).
+
+The iOS release lane submits the version the TestFlight build carries, read
+from App Store Connect, so a build that moved past the pubspec still releases
+under its own version; the lane logs when that differs from the pubspec.
+
+When a beta moved past the pubspec, `Mobile Beta` opens (or updates) one
+issue per app, "Mobile Beta: <app> pubspec version is behind App Store
+Connect", asking for a PR that sets the app's `pubspec.yaml` to the version
+the beta used and updates its `release_notes.txt`. Until that merges, Android
+builds keep the old versionName and the store listing lanes default to the old
+version. The issue closes on the first iOS beta whose pubspec version is ahead
+of App Store Connect again. The workflow cannot open the PR itself: the
+repository does not let Actions create pull requests, and a pull request made
+with the Actions token would start no CI. Host failed every nightly for days
+after 1.0.6 and again after 1.0.7 were approved, until #2549 and #2914 bumped
+the pubspec by hand (17 Dec 2026).
+
 Keep `min_version` broad unless the release intentionally changes the public
 marketing version. Use the platform build gates for schema/API compatibility
 work because they are less ambiguous than semantic version strings.
@@ -4635,10 +4667,21 @@ so a new app's record and its first bundle are made by hand in Play Console
 before the app is added there. For that first bundle, run `Mobile Beta` for the
 app with `android_upload` off: it builds, verifies and signs the bundle without
 uploading and keeps it in the run's `android-<app>-…` artifact. iOS build numbers come from the latest TestFlight build
-plus one. Android version codes come from the highest code on any Play track
+plus one. The iOS marketing version is the pubspec version, or the next patch
+version when App Store Connect already has that version in review or approved
+(see "Marketing version on iOS betas" under App Version And Force-Update
+Gate). Android version codes come from the highest code on any Play track
 plus one, and never go below 100000. Each run attests its IPA or AAB with
 GitHub build provenance and keeps the file and its verification records as a
 30-day workflow artifact.
+
+A nightly with a failed build job opens the "Mobile Beta nightly failed" issue
+(labelled `status: todo` and `priority: high`; opening it notifies repository
+watchers) or comments on the open one, naming each failed job. The next
+nightly that builds without a failure closes it. Manual runs do not touch it,
+and a nightly that never started is the Scheduled run watchdog's "Scheduled
+run missed" issue. A failed nightly also rebuilds the next night, because the
+nightly path gate compares against the last successful run.
 
 Run a lane locally with `bundle exec fastlane ios beta role:host` or
 `bundle exec fastlane android beta role:consumer`, given the same environment
