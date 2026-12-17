@@ -1,3 +1,4 @@
+import {CatchTopBar} from "@catch/web-ui";
 import {cleanup, fireEvent, render, screen} from "@testing-library/react";
 import {afterEach, describe, expect, it, vi} from "vitest";
 import {sampleOrganizerDetails} from "../../../shared/api/sampleData";
@@ -105,10 +106,20 @@ describe("OrganizerPageEditor", () => {
     expect(screen.getByText("Ready to publish")).toBeTruthy();
   });
 
-  it("asks for all four confirmations before publishing", () => {
+  it("puts Save changes in the bar's button and Discard in its text action", () => {
+    const can = editor({canSave: true, diffRows: [{field: "Name", before: "a", after: "b"}]});
+    render(<CatchTopBar title="Organizer" {...organizerPageEditorPanels.organizerPageEditorTopBar(can)} />);
+    fireEvent.click(screen.getByRole("button", {name: "Save changes"}));
+    expect(can.save).toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", {name: "Discard"}));
+    expect(can.discard).toHaveBeenCalled();
+  });
+
+  it("asks for all four confirmations before publishing from the More menu", () => {
     const unchecked = editor();
-    const {rerender} = render(<organizerPageEditorPanels.OrganizerPageEditorActions editor={unchecked} />);
-    fireEvent.click(screen.getByRole("button", {name: "Publish"}));
+    const {rerender} = render(<organizerPageEditorPanels.OrganizerPageEditorMenu editor={unchecked} />);
+    fireEvent.click(screen.getByRole("button", {name: "More"}));
+    fireEvent.click(screen.getByRole("menuitem", {name: "Publish"}));
     expect(screen.getByText("Media rights verified")).toBeTruthy();
     const confirm = screen.getByRole("button", {name: "Save and publish"}) as HTMLButtonElement;
     expect(confirm.disabled).toBe(true);
@@ -116,13 +127,23 @@ describe("OrganizerPageEditor", () => {
     const checked = editor({checklist: {
       sourceEvidenceVerified: true, mediaRightsVerified: true, cadenceVerified: true, ownerContactVerified: true,
     }});
-    rerender(<organizerPageEditorPanels.OrganizerPageEditorActions editor={checked} />);
+    rerender(<organizerPageEditorPanels.OrganizerPageEditorMenu editor={checked} />);
     fireEvent.click(screen.getByRole("button", {name: "Save and publish"}));
     expect(checked.saveAndPublish).toHaveBeenCalled();
   });
 
   it("won't open publishing while something blocks it", () => {
-    render(<organizerPageEditorPanels.OrganizerPageEditorActions editor={editor({canPublish: false})} />);
-    expect((screen.getByRole("button", {name: "Publish"}) as HTMLButtonElement).disabled).toBe(true);
+    render(<organizerPageEditorPanels.OrganizerPageEditorMenu editor={editor({canPublish: false})} />);
+    fireEvent.click(screen.getByRole("button", {name: "More"}));
+    expect((screen.getByRole("menuitem", {name: "Publish"}) as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it("opens the public page from the More menu once there is one", () => {
+    const open = vi.spyOn(window, "open").mockReturnValue(null);
+    render(<organizerPageEditorPanels.OrganizerPageEditorMenu editor={editor()} publicPageHref="https://example.test/o/lakeview" />);
+    fireEvent.click(screen.getByRole("button", {name: "More"}));
+    fireEvent.click(screen.getByRole("menuitem", {name: /Public page/}));
+    expect(open).toHaveBeenCalledWith("https://example.test/o/lakeview", "_blank", "noopener");
+    open.mockRestore();
   });
 });

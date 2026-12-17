@@ -9,10 +9,10 @@ import {
   CatchSection,
   CatchLegacyText,
   CatchTopBar,
+  type CatchTopBarProps,
   CatchViewport,
   type CatchMetaEntry,
   type CatchSectionStep,
-  useCatchViewport,
 } from "@catch/web-ui";
 import type {ReactNode} from "react";
 import {eventWhenLabel, stepTimeLabel} from "../../../shared/domain/recordDates";
@@ -241,25 +241,32 @@ export function OrganizerPageScreen({
   links: OrganizerPageLinks;
   loadError: string | null;
   overview: OrganizerOverview | null;
-  /** The Page tab: its form, what sits beside it, and Discard, Save and Publish. */
-  editor: {main: ReactNode; aside: ReactNode; actions: ReactNode} | null;
+  /**
+   * The Page tab: its form, what sits beside it, the top bar's Save changes and Discard, and its
+   * More menu (Publish, and the public page once there is one).
+   */
+  editor: {
+    main: ReactNode;
+    aside: ReactNode;
+    topBar: Pick<CatchTopBarProps, "action" | "button">;
+    menu: (publicPageHref: string | null) => ReactNode;
+  } | null;
   tab: OrganizerPageTab;
 }) {
-  const {sizeClass} = useCatchViewport();
   const canonicalPath = overview?.organizer.publishStatus === "published" ? overview.organizer.canonicalPath : null;
-  // A phone has no room for it beside the editor's three actions; Overview still links it.
-  const showPublicPage = canonicalPath && !(tab === "page" && editor && sizeClass === "compact");
+  const publicPageHref = canonicalPath ? links.publicPageUrl(canonicalPath) : null;
+  // While editing, Save changes holds the bar's one button and the public page joins the More menu.
+  const editing = tab === "page" && editor ? editor : null;
   const top = (
     <CatchTopBar
-      actions={(
-        <>
-          {showPublicPage ? (
-            <CatchButton href={links.publicPageUrl(canonicalPath)} label="Public page" newTab
-              onPressed={() => undefined} size="sm" variant="secondary" />
-          ) : null}
-          {tab === "page" ? editor?.actions : null}
-        </>
-      )}
+      action={editing?.topBar.action}
+      actions={editing ? editing.menu(publicPageHref) : undefined}
+      button={editing ? editing.topBar.button : publicPageHref ? {
+        href: publicPageHref,
+        label: "Public page",
+        newTab: true,
+        variant: "secondary",
+      } : undefined}
       back={{label: "Back to organizers", onPressed: links.onBack}}
       kicker="Organizers"
       title={overview?.organizer.name ?? "Organizer"}

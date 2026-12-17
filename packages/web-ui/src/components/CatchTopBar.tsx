@@ -14,7 +14,8 @@ import styles from "./CatchTopBar.module.css";
 export interface CatchTopBarAction {
   label: string;
   href?: string;
-  onPressed?: () => void;
+  /** Null disables a button action, as in Flutter. */
+  onPressed?: (() => void) | null;
   /**
    * site: a dropdown drawn in this link's place among the links, such as a
    * CatchNavMenu with the link appearance (the canvas's "For hosts ▾"). The
@@ -129,21 +130,23 @@ export interface CatchTopBarProps {
 function BarIconButton({action, icon}: {action: CatchTopBarAction; icon: "back" | "close"}) {
   const content = <CatchLegacyIcon icon={icon} size="control" />;
   return action.href
-    ? <a aria-label={action.label} className={styles.iconButton} href={action.href} onClick={action.onPressed}>{content}</a>
-    : <button aria-label={action.label} className={styles.iconButton} onClick={action.onPressed} type="button">{content}</button>;
+    ? <a aria-label={action.label} className={styles.iconButton} href={action.href} onClick={action.onPressed ?? undefined}>{content}</a>
+    : <button aria-label={action.label} className={styles.iconButton} onClick={action.onPressed ?? undefined} type="button">{content}</button>;
 }
 
 function TextAction({action}: {action: CatchTopBarAction}) {
+  const onPressed = action.onPressed ?? undefined;
   return action.href
-    ? <a className={styles.textAction} href={action.href} onClick={action.onPressed}>{action.label}</a>
-    : <button className={styles.textAction} onClick={action.onPressed} type="button">{action.label}</button>;
+    ? <a className={styles.textAction} href={action.href} onClick={onPressed}>{action.label}</a>
+    : <button className={styles.textAction} disabled={action.onPressed === null} onClick={onPressed} type="button">{action.label}</button>;
 }
 
 /** site: a page link as the canvas sets it, plain text in the header's link type. */
 function SiteLink({action}: {action: CatchTopBarAction}) {
+  const onPressed = action.onPressed ?? undefined;
   return action.href
-    ? <a className={styles.siteLink} href={action.href} onClick={action.onPressed}>{action.label}</a>
-    : <button className={styles.siteLink} onClick={action.onPressed} type="button">{action.label}</button>;
+    ? <a className={styles.siteLink} href={action.href} onClick={onPressed}>{action.label}</a>
+    : <button className={styles.siteLink} onClick={onPressed} type="button">{action.label}</button>;
 }
 
 /**

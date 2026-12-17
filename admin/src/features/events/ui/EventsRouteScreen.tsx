@@ -44,7 +44,7 @@ function PageRoute({eventId, onNavigate, source, tab}: {
       editor={source === "catch" ? {
         main: <eventPageEditorPanels.EventPageEditorForm editor={editor} />,
         aside: <eventPageEditorPanels.EventPageEditorSide editor={editor} />,
-        actions: <eventPageEditorPanels.EventPageEditorActions editor={editor} />,
+        topBar: eventPageEditorPanels.eventPageEditorTopBar(editor),
       } : null}
       loadError={controller.loadError}
       onBack={() => onNavigate("/events")}

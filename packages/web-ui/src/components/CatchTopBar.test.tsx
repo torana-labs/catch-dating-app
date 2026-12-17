@@ -7,6 +7,15 @@ import {CatchViewport} from "./CatchViewport";
 afterEach(cleanup);
 
 describe("CatchTopBar", () => {
+  it("disables a text action whose onPressed is null, as Flutter does", () => {
+    const discard = vi.fn();
+    const {rerender} = render(<CatchTopBar action={{label: "Discard", onPressed: discard}} title="Page" />);
+    fireEvent.click(screen.getByRole("button", {name: "Discard"}));
+    expect(discard).toHaveBeenCalledTimes(1);
+    rerender(<CatchTopBar action={{label: "Discard", onPressed: null}} title="Page" />);
+    expect((screen.getByRole("button", {name: "Discard"}) as HTMLButtonElement).disabled).toBe(true);
+  });
+
   it("is one wide row with the kicker as a breadcrumb on desktops", () => {
     const onBack = vi.fn();
     render(
