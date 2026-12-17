@@ -1,15 +1,17 @@
 ---
 doc_id: host_team_access_spec
 owner: host_tooling
-status: proposed
+status: approved
 ---
 
 # Host Team Access: One Number, Several Organisers
 
-Proposed 17 Dec 2026. This compares how Catch Host handles phone accounts,
-organiser teams and switching today with the owner's rules for the new
-first-run flow. It then recommends one design and a phased plan. Measured at
-`origin/main` `96c957eba6`. Every `path:line` is at that commit.
+Proposed 17 Dec 2026, and approved the same day: the owner answered the open
+questions (see [Decisions](#decisions-17-dec-2026)). This compares how Catch
+Host handles phone accounts, organiser teams and switching today with the
+owner's rules for the new first-run flow. It then sets out one design and a
+phased plan. Measured at `origin/main` `96c957eba6`. Every `path:line` is at
+that commit.
 
 The redesigned Host first run shows the same phone and code screen as the guest
 app. After the code, it shows "How will you host?". That screen offers "Start
@@ -44,6 +46,9 @@ added this number.
   number. The invitee accepts it in Host, and acceptance writes the grant in
   the same transaction. Ship the screens that need no schema change first. Put
   the invite schema in the dedicated schema pass.
+- The invitee hears about an invite two ways. The owner's share sheet always
+  works. A WhatsApp template from Catch's own number follows. SMS comes only
+  once an SMS provider and its Indian DLT registration exist.
 
 ## What works today
 
@@ -164,6 +169,9 @@ The other two staff paths work differently:
 | A recycled number reaches a stranger | n/a | The invite expires, it names the organiser and who it was meant for, and "Not me" declines it |
 | The invitee's account was deleted | `deletedUsers` blocks the add | Accepting checks `deletedUsers`. Account deletion scrubs pending invites sent to that number |
 | Removed, then invited again | The team doc goes back to active | A new invite. Accepting it makes the grant active again |
+| The invited number sent STOP to Catch's WhatsApp | n/a | No WhatsApp message. The owner's share sheet still works, and the invite still shows in Host |
+| The invited number is not on WhatsApp | n/a | WhatsApp refuses the send. SMS is tried only when an SMS sender is set up; otherwise the share sheet is the only way |
+| An owner sends invites to many strangers | n/a | Invite limits per organiser and per day, one message from Catch per invite, and at most one Catch invite message per number in any 7 days, whichever organiser sends it |
 
 ## Recommended design
 
@@ -193,6 +201,8 @@ The id is a random `inv_…`, so the phone never appears in a document path.
 | `phoneLastFour` | Kept after the scrub, so the team list can show "•••• 0015" |
 | `inviteeLabel` | The name the owner typed. It prefills the invitee's host name |
 | `status` | `pending`, `accepted`, `declined`, `revoked` or `expired` |
+| `messageConsent` | Whether the owner confirmed the person expects a message from Catch, with the consent copy's version. A message from Catch is sent only when this is set |
+| `notice` | The message from Catch: channel (`whatsapp` or `sms`), state (`claimed`, `accepted`, `failed`, `unknown`, `skipped` and why), provider message id or error code, and when. Server-only. See [Telling the invitee](#telling-the-invitee) |
 | `createdBy`, `createdAt`, `expiresAt`, `respondedByUid`, `respondedAt`, `revokedBy`, `revokedAt`, `updatedAt`, `revision` | Lifecycle, as on `programStaffInvites` |
 
 **Why store the number itself rather than a keyed hash.** The phone-lead
@@ -222,7 +232,7 @@ is cleared as soon as the invite stops being pending.
 
 | Callable | Who | Does |
 |---|---|---|
-| `inviteToOrganizerTeam {organizerId, phoneNumber, label}` | Owner | Normalises the number. Refuses the owner's own number and current members. Creates or refreshes the one pending invite. Rate-limited, with up to 50 pending invites per organiser |
+| `inviteToOrganizerTeam {organizerId, phoneNumber, label, messageConsent}` | Owner | Normalises the number. Refuses the owner's own number and current members. Creates or refreshes the one pending invite (a refresh restarts the 30 days). Rate-limited, with up to 50 pending invites per organiser. Takes `messageConsent`; once the invite is saved, it starts the message from Catch, which never fails the invite |
 | `revokeAccessInvite {inviteId}` | Owner | Pending to revoked, and scrubs the number |
 | `respondToAccessInvite {inviteId, decision, displayName?}` | Invitee | Checks that the invite is pending, not expired, and that its `phoneE164` equals the token phone. Checks the organiser is active and the caller is not deleted. Accept writes what `addOrganizerManagerHandler` writes today, in one transaction: the manager fields and snapshot, `stageOrganizerAccessGrants`, the team doc until step 4, and `hostProfiles` from `displayName`. Decline only closes the invite. A repeat call is a no-op |
 
@@ -239,8 +249,9 @@ is cleared as soon as the invite stops being pending.
   and their pending invites. The screen lists:
   - the pending invites first, each with Join and Not me;
   - Start your own, which opens today's setup with its "Is this you?" step;
-  - Join a team, which shows the person's own number to share with the owner
-    and waits for the invite to arrive live.
+  - Join a team, which says "Ask your organiser to add this number", shows
+    the person's own number with a share button, and waits for the invite to
+    arrive live. There is no way to ask to join without an invite.
   It is a screen to route to, not a lock. Leaving it lands on Today's empty
   state, as now.
 - **Switcher.** Each organiser shows its role (Owner or Host). Pending invites
@@ -250,10 +261,102 @@ is cleared as soon as the invite stops being pending.
   pending invite, not only with two organisers.
 - **Today.** With organisers, a new invite shows as a banner that opens the
   same Join or Not me sheet.
-- **Team screen.** "Add as a host" becomes "Send invite". It shows a pending
-  section with the label, "•••• last four", the expiry, and Revoke. After
-  sending, it offers the system share sheet with a Host link and the
-  invitee's number.
+- **Team screen.** "Add as a host" becomes "Send invite". The form asks for
+  the number and the name, and has one checkbox: "They expect a WhatsApp
+  from Catch about this". After sending, it always opens the system share
+  sheet with a Host link and the invitee's number. Below the sheet it says
+  whether Catch is also messaging them ("We'll also send a WhatsApp" or
+  "Share this so they know"). The pending section shows the label,
+  "•••• last four", the expiry, whether Catch's message was sent, and
+  Revoke.
+
+### Telling the invitee
+
+The owner chose both ways: the owner's share sheet, and a message from Catch.
+The invite itself never depends on either. It appears in Host the moment it
+is saved, for anyone who signs in with that number.
+
+**1. The share sheet (always).** After sending, Host opens the phone's share
+sheet with a Host app link and the line "Sign in with {number} to join
+{organiser}". It is free, it comes from someone the invitee knows, and it
+works whatever Catch's messaging setup is.
+
+**2. WhatsApp from Catch's own number (first).** This is ready to use today:
+
+- Catch's number already sends approved templates in production. The
+  `host_app_link`, `host_lead_welcome` and `host_walkthrough_booked`
+  templates go out through `catchTemplateSender`
+  (`functions/src/catchMessaging/catchSender.ts`) with
+  `CATCH_WHATSAPP_REPLIES_ENABLED` on.
+- The existing pattern does the rest:
+  - it claims one attempt before calling WhatsApp;
+  - it never sends after STOP (`catchWhatsappEndpointStops`);
+  - it records the send as Catch's automatic message in the person's Support
+    thread;
+  - a refused or unconfirmed send is logged and never retried.
+  The invite message reuses it as `functions/src/organizers/teamInviteWhatsapp.ts`,
+  behind a new `CATCH_WHATSAPP_TEAM_INVITE_ENABLED` gate (default off). The
+  gate needs `CATCH_WHATSAPP_REPLIES_ENABLED` too.
+- **The template to get approved.** It is a new entry in
+  `functions/src/catchMessaging/catchTemplates.ts`, approved in Meta Business
+  Manager on Catch's WhatsApp account before the gate is turned on:
+  - Name `host_team_invite`, language `en`, category Utility.
+  - Body: "{{1}} added you to their team on {Host app name}. Sign in to
+    {Host app name} with this number to accept. The invite lasts 30 days. Not
+    expecting this? You can ignore it."
+  - `{{1}}` is the organiser's name, cleaned of links and cut to 60
+    characters.
+  - Two static URL buttons, iPhone and Android, the same as
+    `host_app_link`.
+  - The owner's name is not in the message, and neither is the inviter's
+    label.
+  - Meta may re-file an invite to someone who is not yet a customer as
+    Marketing. If it does, the template still works, but it costs the
+    Marketing rate and Meta's limits on Marketing messages per person apply.
+    Submit it as Utility first.
+- **Cost.** Meta charges per delivered template message. From Meta's India
+  rates as quoted on 17 Dec 2026, a Utility message costs about ₹0.115 and a
+  Marketing message about ₹0.86, before GST. Third-party quotes disagree a
+  little, so confirm against Meta's own rate card before setting a budget.
+  At pilot volumes (a few hundred invites a month) this is well under ₹100 a
+  month. A `CATCH_WHATSAPP_TEAM_INVITE_DAILY_CAP` parameter caps the daily
+  number.
+- **Consent.** Meta's policy is that a business messages someone only after
+  that person agreed to hear from it. Here the owner, not the invitee, typed
+  the number. So Catch sends only when the owner ticks "They expect a
+  WhatsApp from Catch about this" (`messageConsent`, versioned like the lead
+  forms' consent). Catch sends one message per invite, with no reminders. A
+  STOP reply blocks every later Catch message to that number. Without the
+  tick, the share sheet is the only notice.
+- **Limits.** Catch sends one message per invite. Sending the invite again
+  restarts the 30 days but sends no second message within 7 days. Catch sends
+  at most one invite message per number in any 7 days, whichever organiser
+  sends the invite. The usual six-hour freshness and internal-test skips
+  apply.
+
+**3. SMS (second, later).** No SMS sender is live:
+
+- `GupshupSmsProvider` (`functions/src/eventSuccess/operations/`) is a
+  dormant adapter. Its account, DLT approvals and delivery reports are
+  unconfirmed (`docs/event_success.md`).
+- Before any SMS can go to an Indian number, Catch needs four things:
+  - a provider account;
+  - a DLT principal entity registration;
+  - a sender header;
+  - an approved "service" content template.
+- The link in the SMS must also be on the DLT link allow-list. Expect a few
+  weeks of paperwork.
+- Cost is roughly ₹0.12 to ₹0.30 for each 160-character part, plus GST and
+  any DLT fees. The rate depends on the contract.
+- SMS is used only when WhatsApp refused the send (for example, the number
+  is not on WhatsApp). It is never used when WhatsApp accepted the message,
+  or when the outcome is unknown, so nobody gets two messages. The same
+  `messageConsent` tick covers it.
+
+**When neither is set up.** The invite is saved, Host shows it live, and the
+Team screen says "Share this so they know". `notice.state` is `skipped` with
+the reason (`not_configured`, `no_consent`, `stopped` or `limit`), so
+the reason is visible later.
 
 ### Other backend work
 
@@ -267,6 +370,11 @@ is cleared as soon as the invite stops being pending.
 - Update `docs/data_contracts.md`, `docs/backend_operation_catalog.md`, and
   the Team actions in `design/features/host_feature_responsibilities.json`.
   Run `./tool/check_data_contract.sh`.
+- The new WhatsApp parameters go through
+  `tool/firebase/prepare_functions_params_for_deploy.mjs` and
+  `tool/firebase/environment_difference_policy.json`, like the other
+  `CATCH_WHATSAPP_*` gates. The send is listed in
+  `docs/backend_operation_catalog/functions/`.
 - Migration: none for data. No invites exist, and every current team member
   is already an active grant. The clean-schema mandate covers the removed
   callable and, in step 4, the deleted `organizerTeamMemberships`.
@@ -275,33 +383,62 @@ is cleared as soon as the invite stops being pending.
 
 ### Phase 0: screens with no schema change (fits the redesign)
 
+Phase 0 waits for the sign-in screen rebuild that was in progress on 17 Dec
+2026. It routes from the end of that flow, so it starts once that PR lands.
+
 1. Add the `/host/start` chooser and its redirect, using the organiser and
-   duty reads Host already has. "Join a team" explains how to be added and
-   shows the person's number.
+   duty reads Host already has. "Join a team" says "Ask your organiser to add
+   this number" and shows the person's number with a share button.
 2. Switcher: show the role, add "Start another organiser" there and on the
    Organizer tab, and remember the last choice on the device.
 3. Send someone with duties only to `/host/work` instead of the Create empty
    state.
-4. `addOrganizerManager`: look the number up through Firebase Auth, as
-   `grantEventStaff` does, and use `normalizeRosterPhone`. A Host-only
-   account can then be added. This changes behaviour, not schema. It still
-   adds without asking, until phase 1.
+4. `addOrganizerManager`: stop copying the guest name and photo into
+   `hostProfiles`. Host asks a member with no host profile for their name the
+   next time they open that team. The phone lookup is not widened: Host-only
+   accounts join through invites in phase 1, so the add-without-asking path
+   does not grow.
 
-Done when rules 1, 3 and 4 hold for people who already have an account, and
-the Host tests cover the chooser, the redirect and the switcher.
+Done when rules 3 and 4 hold, rule 1 holds for "Start your own", and the
+Host tests cover the chooser, the redirect and the switcher.
 
-### Phase 1: invites (the dedicated schema pass)
+### Phase 1: invites and the share sheet (the dedicated schema pass)
 
 1. The `accessInvites` contract, rules, indexes and the three callables, with
-   rules tests and handler tests for every edge case above.
+   rules tests and handler tests for every edge case above. `messageConsent`
+   and `notice` are in the contract from the start, so phase 2 needs no
+   schema change.
 2. Host: invites in the chooser, the switcher and the Today banner. Join or
-   Not me, with a name step. The Team screen's pending list and Revoke.
+   Not me, with a name step prefilled from the owner's label. The Team
+   screen sends invites, opens the share sheet every time, and shows the
+   pending list with Revoke.
 3. Release Host, raise the minimum build, then delete `addOrganizerManager`.
 
 Done when rule 2 holds for a number that has never signed in, and an invited
-Host-only account can join, see its role, and switch.
+Host-only account can join, see its role, and switch. The share sheet is the
+only notice so far, and `notice.state` records `not_configured`.
 
-### Phase 2: one access read (with #2474 step 4)
+### Phase 2: WhatsApp from Catch's number
+
+1. Submit `host_team_invite` to Meta as a Utility template on Catch's
+   WhatsApp account. An owner or operator step, because code cannot do it.
+2. Add the template to `catchTemplates.ts`, and `teamInviteWhatsapp.ts` on
+   the existing claim, STOP and Support-thread pattern. Add the daily cap and
+   the 7-day per-number limit. Turn `CATCH_WHATSAPP_TEAM_INVITE_ENABLED` on in
+   dev, then prod, once Meta approves the template.
+
+Done when an invite with the consent tick reaches a WhatsApp number once.
+STOP, no tick, or the limits must each skip with a recorded reason.
+
+### Phase 3: SMS when WhatsApp refuses (needs a provider)
+
+Start only after the SMS sender exists for any use: a provider account, the
+DLT entity, header and an approved service template, plus the link
+allow-list. Then add the invite template and send SMS only after WhatsApp
+refused the message. This phase is not needed for launch, because the share
+sheet covers anyone WhatsApp cannot reach.
+
+### Phase 4: one access read (with #2474 step 4)
 
 1. Host lists organisers, events and programmes from the person's own
    `accessGrants`, instead of the manager-field queries and
@@ -309,25 +446,33 @@ Host-only account can join, see its role, and switch.
 2. Programme staff invites move into `accessInvites`. Delete
    `programStaffInvites` and `organizerTeamMemberships`.
 
-## Open product questions for the owner
+## Decisions (17 Dec 2026)
 
-1. **Must everyone accept an invite, including people who already have an
-   account?** Recommended yes. Today they are added without being asked, and
-   their guest name and photo are copied to the team.
-2. **How does the invitee hear about it?** Recommended for now: the owner's
-   phone share sheet, with a link and the number. It is free, and it comes
-   from someone the invitee knows. An SMS or WhatsApp from Catch would cost
-   money per message and needs an approved template.
-3. **How long does an invite last?** Recommended 30 days. Sending again
-   restarts the 30 days.
-4. **Which roles at launch?** Recommended owner and Host only. Check-in staff
-   stay event grants. Analyst (insights only) waits until someone asks.
-5. **Can someone ask to join an organiser without an invite?** Recommended
-   no: joining is by invite only. "Join a team" shows your number to share.
-6. **What name does a joining member show?** Recommended: ask in Host,
-   prefilled with the name the owner typed. Never copy the guest profile.
-7. **Can Hosts invite, or only the owner?** Today only the owner manages the
-   team. Recommended: keep it that way.
+The owner answered the open questions on 17 Dec 2026.
+
+1. **Everyone accepts.** Every new member accepts the invite in Host,
+   including people who already have an account. Catch stops copying the
+   guest name and photo onto the team.
+2. **The invitee hears both ways.** The owner's share sheet, with a link and
+   the number, is the path that always works. Catch also sends a message:
+   WhatsApp first, SMS later. See [Telling the invitee](#telling-the-invitee)
+   for the template, cost, consent and fallback.
+3. **Invites last 30 days.** Sending one again restarts the 30 days.
+4. **Only the owner invites,** as today.
+5. **"Join a team" is invite-only.** With no invite, Host shows "Ask your
+   organiser to add this number" with the person's number to share. The
+   invite appears the moment the owner sends it.
+6. **Owner and Host are the only roles at launch.** Check-in staff stay event
+   grants. Analyst waits.
+7. **A new member's name is asked in Host.** It is prefilled with the name
+   the owner typed, and never copied from the guest profile.
+8. **No requests to join** without an invite.
+
+One point is left to confirm before phase 2 turns on: the consent tick. Meta
+lets a business message only people who agreed to hear from it. This design
+relies on the owner confirming that the invitee expects the message. If the
+owner prefers no tick, Catch would message only numbers that already opted in
+to Catch's WhatsApp, and most invitees would get only the share sheet.
 
 ## Out of scope
 
