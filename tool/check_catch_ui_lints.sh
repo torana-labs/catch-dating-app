@@ -971,9 +971,7 @@ DART
 expect_probe exact catch_notification_delivery_is_service_owned 0
 
 for status_owner in \
-  "packages/catch_ui/lib/src/patterns/catch_root_screen_scroll_view.dart" \
-  "packages/catch_ui/lib/src/patterns/catch_route_scaffold.dart" \
-  "packages/catch_ui/lib/src/patterns/catch_scaffold.dart"; do
+  "packages/catch_ui/lib/src/patterns/catch_screen.dart"; do
   probe_path="$probe_root/$status_owner"
   stage_probe "status owner $status_owner" <<'DART'
 import 'package:catch_ui/catch_ui.dart';
@@ -985,7 +983,7 @@ done
 for non_status_owner in \
   "lib/contexts/events/parts/catch_route_scaffold.dart" \
   "lib/contexts/events/parts/catch_scaffold.dart" \
-  "packages/catch_ui/lib/src/patterns/catch_root_screen_scaffold.dart"; do
+  "packages/catch_ui/lib/src/patterns/catch_view_screen.dart"; do
   probe_path="$probe_root/$non_status_owner"
   stage_probe "retired or delegating status non-owner $non_status_owner" <<'DART'
 import 'package:catch_ui/catch_ui.dart';
