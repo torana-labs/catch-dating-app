@@ -131,4 +131,6 @@ maskable ones of `catch_icon_maskable.png`), as is the Consumer macOS
 `AppIcon` catalogs are static copies of `generated/catch_icon_host_prod.png`
 (the maskable web icons of `catch_hosts_icon_maskable.png`),
 and the Host web splash images of the Host splash marks; resize them from
-those sources after the generators run.
+those sources after the generators run, with an area-averaging (box) filter.
+A cubic or nearest-neighbour shrink leaves the letter edges stair-stepped at
+home-screen sizes.

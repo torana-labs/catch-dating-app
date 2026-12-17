@@ -291,6 +291,11 @@ List<image.Point> _topLeftRibbonVertices(int depth, int band) {
   ];
 }
 
+// Every icon is drawn once, large, and shrunk to each launcher size here.
+// Shrinking averages every source pixel a target pixel covers: cubic
+// sampling reads only a few neighbours, so a five-fold shrink leaves the
+// letter edges stair-stepped on the home screen.
+
 void _writeAndroidIcons(
   String sourceSet,
   image.Image source, {
@@ -301,7 +306,7 @@ void _writeAndroidIcons(
       source,
       width: entry.value,
       height: entry.value,
-      interpolation: image.Interpolation.cubic,
+      interpolation: image.Interpolation.average,
     );
     _writePng(
       _projectPath(
@@ -343,7 +348,7 @@ void _writeAdaptiveIcon(
         foreground,
         width: entry.value,
         height: entry.value,
-        interpolation: image.Interpolation.cubic,
+        interpolation: image.Interpolation.average,
       ),
     );
   }
@@ -402,7 +407,7 @@ void _writeIosIconSet(
         opaqueSource,
         width: pixelSize,
         height: pixelSize,
-        interpolation: image.Interpolation.cubic,
+        interpolation: image.Interpolation.average,
       ),
     );
   }
@@ -421,7 +426,7 @@ void _writeConsumerProductionAndroidIcons(
         squareIcon,
         width: entry.value,
         height: entry.value,
-        interpolation: image.Interpolation.cubic,
+        interpolation: image.Interpolation.average,
       ),
     );
     _writePng(
@@ -430,7 +435,7 @@ void _writeConsumerProductionAndroidIcons(
         roundIcon,
         width: entry.value,
         height: entry.value,
-        interpolation: image.Interpolation.cubic,
+        interpolation: image.Interpolation.average,
       ),
     );
   }
@@ -452,7 +457,7 @@ void _writeConsumerProductionIosIconSet(image.Image source) {
         opaqueSource,
         width: pixelSize,
         height: pixelSize,
-        interpolation: image.Interpolation.cubic,
+        interpolation: image.Interpolation.average,
       ),
     );
   }
@@ -488,7 +493,7 @@ void _writeHostSplashAssets(image.Image light, image.Image dark) {
         light,
         width: size,
         height: size,
-        interpolation: image.Interpolation.cubic,
+        interpolation: image.Interpolation.average,
       ),
     );
     _writePng(
@@ -497,7 +502,7 @@ void _writeHostSplashAssets(image.Image light, image.Image dark) {
         dark,
         width: size,
         height: size,
-        interpolation: image.Interpolation.cubic,
+        interpolation: image.Interpolation.average,
       ),
     );
   }
@@ -511,13 +516,13 @@ void _writeHostSplashAssets(image.Image light, image.Image dark) {
       light,
       width: entry.value,
       height: entry.value,
-      interpolation: image.Interpolation.cubic,
+      interpolation: image.Interpolation.average,
     );
     final resizedDark = image.copyResize(
       dark,
       width: entry.value,
       height: entry.value,
-      interpolation: image.Interpolation.cubic,
+      interpolation: image.Interpolation.average,
     );
     for (final filename in const ['splash.png', 'android12splash.png']) {
       _writePng('$lightPath/$filename', resizedLight);
@@ -556,7 +561,7 @@ void _writeMacosIconSet(
         source,
         width: pixelSize,
         height: pixelSize,
-        interpolation: image.Interpolation.cubic,
+        interpolation: image.Interpolation.average,
       ),
     );
   }
@@ -852,9 +857,7 @@ image.Image _resizeSquare(image.Image source, int size) {
     source,
     width: size,
     height: size,
-    interpolation: size <= 48
-        ? image.Interpolation.average
-        : image.Interpolation.cubic,
+    interpolation: image.Interpolation.average,
   );
 }
 
