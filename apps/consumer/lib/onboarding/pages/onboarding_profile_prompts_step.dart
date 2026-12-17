@@ -1,5 +1,5 @@
 import 'package:catch_consumer_app/onboarding/pages/onboarding_profile_prompts_step_state.dart';
-import 'package:catch_consumer_app/onboarding/shared/onboarding_step_layout.dart';
+import 'package:catch_consumer_app/onboarding/shared/setup_step_screen.dart';
 import 'package:catch_dating_app/contexts/profiles/data/user_profile_repository.dart';
 import 'package:catch_dating_app/contexts/profiles/domain/profile_prompts.dart';
 import 'package:catch_dating_app/contexts/profiles/domain/profile_validation.dart';
@@ -17,9 +17,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 class OnboardingProfilePromptsBody extends ConsumerStatefulWidget {
   const OnboardingProfilePromptsBody({
     super.key,
+    required this.frame,
     this.profileCompletionOnly = false,
   });
 
+  final SetupStepFrame frame;
   final bool profileCompletionOnly;
 
   @override
@@ -110,6 +112,7 @@ class _OnboardingProfilePromptsBodyState
     );
 
     return OnboardingProfilePromptsStep(
+      frame: widget.frame,
       state: state,
       controllers: OnboardingProfilePromptsTextControllers(
         answers: _controllers,
@@ -131,11 +134,13 @@ class _OnboardingProfilePromptsBodyState
 class OnboardingProfilePromptsStep extends StatelessWidget {
   const OnboardingProfilePromptsStep({
     super.key,
+    required this.frame,
     required this.state,
     required this.controllers,
     required this.callbacks,
   });
 
+  final SetupStepFrame frame;
   final OnboardingProfilePromptsState state;
   final OnboardingProfilePromptsTextControllers controllers;
   final OnboardingProfilePromptsCallbacks callbacks;
@@ -144,24 +149,18 @@ class OnboardingProfilePromptsStep extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = CatchTokens.of(context);
 
-    return OnboardingStepLayout(
-      footer: Row(
-        children: [
-          Expanded(
-            child: Text(
-              state.progressLabel,
-              style: CatchTextStyles.monoLabel(context, color: t.ink3),
-            ),
-          ),
-          gapW12,
-          CatchButton(
-            label: context.l10n.onboardingProfilePromptsPageLabelContinue,
-            onPressed: state.canSubmit ? callbacks.onContinue : null,
-            status: (state.isCompleting)
-                ? CatchButtonStatus.loading
-                : CatchButtonStatus.idle,
-          ),
-        ],
+    return SetupStepScreen(
+      frame: frame,
+      dock: CatchDock(
+        summary: Text(
+          state.progressLabel,
+          style: CatchTextStyles.monoLabel(context, color: t.ink3),
+        ),
+        primary: CatchDockAction(
+          label: context.l10n.onboardingProfilePromptsPageLabelContinue,
+          onPressed: state.canSubmit ? callbacks.onContinue : null,
+          loading: state.isCompleting,
+        ),
       ),
       children: [
         CatchSectionList(

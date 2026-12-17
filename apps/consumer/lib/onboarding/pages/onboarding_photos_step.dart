@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:catch_consumer_app/onboarding/pages/onboarding_photos_step_state.dart';
-import 'package:catch_consumer_app/onboarding/shared/onboarding_step_layout.dart';
+import 'package:catch_consumer_app/onboarding/shared/setup_step_screen.dart';
 import 'package:catch_consumer_app/profile/shared/photo_grid.dart';
 import 'package:catch_consumer_app/profile/shared/photo_upload_controller.dart';
 import 'package:catch_consumer_app/profile/shared/profile_photo_editor_screen.dart';
@@ -17,8 +17,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class OnboardingPhotosBody extends ConsumerWidget {
-  const OnboardingPhotosBody({super.key, this.profileCompletionOnly = false});
+  const OnboardingPhotosBody({
+    super.key,
+    required this.frame,
+    this.profileCompletionOnly = false,
+  });
 
+  final SetupStepFrame frame;
   final bool profileCompletionOnly;
 
   @override
@@ -47,6 +52,7 @@ class OnboardingPhotosBody extends ConsumerWidget {
     });
 
     return OnboardingPhotosStep(
+      frame: frame,
       state: state,
       callbacks: OnboardingPhotosCallbacks(
         onContinue: state.canContinue
@@ -91,37 +97,35 @@ class OnboardingPhotosBody extends ConsumerWidget {
 class OnboardingPhotosStep extends StatelessWidget {
   const OnboardingPhotosStep({
     super.key,
+    required this.frame,
     required this.state,
     required this.callbacks,
   });
 
+  final SetupStepFrame frame;
   final OnboardingPhotosState state;
   final OnboardingPhotosCallbacks callbacks;
 
   @override
   Widget build(BuildContext context) {
     final t = CatchTokens.of(context);
+    final continueHint = state.continueHint(context.l10n);
 
-    return OnboardingStepLayout(
-      footer: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          CatchButton(
-            label: context.l10n.onboardingPhotosPageLabelContinue,
-            onPressed: callbacks.onContinue,
-            fullWidth: true,
-          ),
-          if (state.continueHint(context.l10n) case final continueHint?) ...[
-            gapH12,
-            CatchText(
-              continueHint,
-              variant: CatchTextVariant.bodySmall,
-              tone: CatchTextTone.secondary,
-              align: TextAlign.center,
-            ),
-          ],
-        ],
+    return SetupStepScreen(
+      frame: frame,
+      dock: CatchDock(
+        primary: CatchDockAction(
+          label: context.l10n.onboardingPhotosPageLabelContinue,
+          onPressed: callbacks.onContinue,
+        ),
+        footer: continueHint == null
+            ? null
+            : CatchText(
+                continueHint,
+                variant: CatchTextVariant.bodySmall,
+                tone: CatchTextTone.secondary,
+                align: TextAlign.center,
+              ),
       ),
       children: [
         CatchSectionList(

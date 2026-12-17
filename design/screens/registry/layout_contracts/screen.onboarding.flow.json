@@ -5,10 +5,10 @@
         "onboardingScreen"
       ],
       "file": "apps/consumer/lib/onboarding/onboarding_screen.dart",
-      "symbol": "_OnboardingScreenState",
+      "symbol": "OnboardingStepBody",
       "family": "step-flow",
-      "expression": "CatchScaffold.stepFlow",
-      "bodyGeometry": "intrinsic",
+      "expression": "CatchScreen.fullBleed",
+      "bodyGeometry": "full-bleed",
       "topEdge": "body-owned"
     },
     {
@@ -23,5 +23,5 @@
       "topEdge": "body-owned"
     }
   ],
-  "reason": "Onboarding is a route-level multi-step flow. Welcome and the completion gates keep the step-flow scaffold; the four setup steps draw the system CatchScreen frame through SetupStepScreen."
+  "reason": "Onboarding is a route-level multi-step flow. Welcome draws full bleed; every other step, photos and prompts included, draws the system CatchScreen frame through SetupStepScreen."
 }

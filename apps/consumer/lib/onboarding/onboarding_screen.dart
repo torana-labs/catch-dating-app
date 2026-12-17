@@ -12,7 +12,6 @@ import 'package:catch_dating_app/pages/onboarding/onboarding_controller.dart';
 import 'package:catch_dating_app/pages/onboarding/onboarding_step.dart';
 import 'package:catch_dating_app/pages/start/onboarding_welcome_body.dart';
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -94,16 +93,6 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             topBar: topBar,
             onBack: topBar.canGoBack ? onBack : null,
           );
-    final currentStep = KeyedSubtree(
-      key: ValueKey(flowState.step),
-      child: OnboardingStepBody(
-        step: flowState.step,
-        frame: frame,
-        profileCompletionOnly: widget.profileCompletionOnly,
-        eventRequirements: widget.eventRequirements,
-      ),
-    );
-    final stepKey = ValueKey(flowState.step);
 
     return PopScope(
       canPop: false,
@@ -116,50 +105,19 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
               .goToStep(previousStep);
         }
       },
-      // Setup steps own their frame; welcome and the completion gates share
-      // the step-flow scaffold.
-      child: switch (flowState.step) {
-        OnboardingStep.you when frame != null => SetupYouStepBody(
-          key: stepKey,
-          frame: frame,
-          completionOnly: widget.profileCompletionOnly,
-          eventRequirements: widget.eventRequirements,
-        ),
-        OnboardingStep.about when frame != null => SetupAboutStepBody(
-          key: stepKey,
-          frame: frame,
-          completionOnly: widget.profileCompletionOnly,
-          eventRequirements: widget.eventRequirements,
-        ),
-        OnboardingStep.likes when frame != null => SetupLikesStepBody(
-          key: stepKey,
-          frame: frame,
-        ),
-        OnboardingStep.city when frame != null => SetupCityStepBody(
-          key: stepKey,
-          frame: frame,
-        ),
-        _ => CatchScaffold.stepFlow(
-          safeArea: flowState.showsWelcome
-              ? CatchScaffoldPlacement.none
-              : CatchScaffoldPlacement.all,
-          body: flowState.showsWelcome
-              ? currentStep
-              : Column(
-                  children: [
-                    if (topBar != null) ...[
-                      OnboardingTopBar(state: topBar, onBack: onBack),
-                      gapH8,
-                    ],
-                    Expanded(child: currentStep),
-                  ],
-                ),
-        ),
-      },
+      child: OnboardingStepBody(
+        key: ValueKey(flowState.step),
+        step: flowState.step,
+        frame: frame,
+        profileCompletionOnly: widget.profileCompletionOnly,
+        eventRequirements: widget.eventRequirements,
+      ),
     );
   }
 }
 
+/// One onboarding step in its own frame: welcome full bleed, every other step
+/// in the setup step frame with its step bar and dock.
 class OnboardingStepBody extends StatelessWidget {
   const OnboardingStepBody({
     super.key,
@@ -180,10 +138,12 @@ class OnboardingStepBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final frame = this.frame;
     if (frame == null || step == OnboardingStep.welcome) {
-      return const OnboardingWelcomeBody();
+      return const CatchScreen.fullBleed(body: OnboardingWelcomeBody());
     }
     return switch (step) {
-      OnboardingStep.welcome => const OnboardingWelcomeBody(),
+      OnboardingStep.welcome => const CatchScreen.fullBleed(
+        body: OnboardingWelcomeBody(),
+      ),
       OnboardingStep.you => SetupYouStepBody(
         frame: frame,
         completionOnly: profileCompletionOnly,
@@ -197,35 +157,13 @@ class OnboardingStepBody extends StatelessWidget {
       OnboardingStep.likes => SetupLikesStepBody(frame: frame),
       OnboardingStep.city => SetupCityStepBody(frame: frame),
       OnboardingStep.photos => OnboardingPhotosBody(
+        frame: frame,
         profileCompletionOnly: profileCompletionOnly,
       ),
       OnboardingStep.prompts => OnboardingProfilePromptsBody(
+        frame: frame,
         profileCompletionOnly: profileCompletionOnly,
       ),
     };
-  }
-}
-
-class OnboardingTopBar extends StatelessWidget {
-  const OnboardingTopBar({
-    super.key,
-    required this.state,
-    required this.onBack,
-  });
-
-  final OnboardingTopBarState state;
-  final VoidCallback? onBack;
-
-  @override
-  Widget build(BuildContext context) {
-    return CatchStepHeader(
-      stepLabelBuilder: catchStepHeaderLabelBuilder(context.l10n),
-      compactStepLabelBuilder: catchStepHeaderCompactLabelBuilder(context.l10n),
-      title: state.title,
-      subtitle: state.subtitle,
-      step: state.stepNumber,
-      total: state.stepTotal,
-      onBack: state.canGoBack ? onBack : null,
-    );
   }
 }
