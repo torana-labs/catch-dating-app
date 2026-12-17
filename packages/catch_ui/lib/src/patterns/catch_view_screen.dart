@@ -54,8 +54,9 @@ class CatchScreenView<V> {
 /// [topBar], with each view's actions after its own), one switcher in the
 /// header's [CatchTopBar.navigation] slot, so it stays put and the scroll
 /// hairline paints under it, and one body per view. Switching only changes [selected]:
-/// the caller keeps the view in its route (`?view=`) on a single route, so
-/// a switch never navigates, never slides and never rebuilds the header.
+/// the caller keeps the view in its link through its `RouteView` and
+/// `switchRouteView` (`catch_platform/routing/route_view.dart`), so a switch
+/// never navigates, never slides and never rebuilds the header.
 /// Views already shown stay alive, offstage, with their tickers off.
 ///
 /// Moving to a different thing (a person, a form, a conversation) is a

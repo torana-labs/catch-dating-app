@@ -1433,6 +1433,7 @@ test("app builds fail fast on structure and fan iOS roles out in parallel", () =
     "audit:context-map",
     "audit:mutation-error-surfaces",
     "audit:route-string-literals",
+    "audit:route-view-switch",
     "audit:widget-cleanup",
   ]) {
     assert.match(structural, new RegExp(checkId, "u"));

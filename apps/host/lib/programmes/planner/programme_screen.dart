@@ -29,6 +29,7 @@ import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/routing/route_contract.dart';
+import 'package:catch_platform/routing/route_view.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
@@ -38,7 +39,7 @@ import 'package:go_router/go_router.dart';
 /// The programme workspace (RbHostProgram): one [CatchViewScreen] whose
 /// Schedule, Guests, Travel and Team views switch in place under one header.
 ///
-/// The view lives in the route's `view` query ([openHostProgrammeView]), so
+/// The view lives in the route's `view` query ([hostProgrammeRouteView]), so
 /// a switch never pushes a page; the old Guests and Team routes redirect
 /// here. Drill-downs (a function, a household, the setup pages) still push.
 ///
@@ -315,7 +316,7 @@ class _HostProgrammeScreenState extends ConsumerState<HostProgrammeScreen> {
             label: l10n.hostProgrammeViewsLabel,
             selected: widget.view,
             onSelected: (view) =>
-                openHostProgrammeView(context, programId, view),
+                switchRouteView(context, hostProgrammeRouteView, view),
             topBar: CatchTopBar(
               variant: CatchTopBarVariant.tool,
               back: CatchTopBarBack(
@@ -452,11 +453,11 @@ class HostProgrammeScheduleViewBody extends ConsumerWidget {
           : () => unawaited(
               editHostProgrammeFunction(context, ref, program: program),
             ),
-      onWaiting: () => openHostProgrammeView(
+      onWaiting: () => switchRouteView(
         context,
-        programId,
+        hostProgrammeRouteView,
         HostProgrammeView.guests,
-        filter: HostProgrammeGuestFilter.noReply,
+        also: {'filter': HostProgrammeGuestFilter.noReply.name},
       ),
       onRetry: () => refreshHostProgramme(ref, programId),
       messages: messages.value,

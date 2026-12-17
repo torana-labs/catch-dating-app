@@ -19,6 +19,7 @@ import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/riverpod_ui/failed_reads.dart';
 import 'package:catch_platform/routing/route_contract.dart';
+import 'package:catch_platform/routing/route_view.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -29,11 +30,18 @@ import 'package:go_router/go_router.dart';
 /// The two views of Chats.
 enum ChatsView { people, groups }
 
-/// The view a link names; People when it names none or an unknown one.
-ChatsView chatsViewFromName(String? name) => ChatsView.values.firstWhere(
-  (view) => view.name == name,
-  orElse: () => ChatsView.people,
+/// Where Chats keeps its view: `view`, People when the link names none. A
+/// switch drops the rest of the link.
+const chatsRouteView = RouteView<ChatsView>(
+  key: 'view',
+  values: ChatsView.values,
+  home: ChatsView.people,
+  keeps: {},
 );
+
+/// The view a link names; People when it names none or an unknown one.
+ChatsView chatsViewFromName(String? name) =>
+    chatsRouteView.parse(name) ?? ChatsView.people;
 
 /// The Chats tab: People (the one-to-one conversations with people the
 /// guest met) and Groups (the event groups they are in), switched in place
@@ -177,12 +185,8 @@ class _ChatsListScreenState extends ConsumerState<ChatsListScreen> {
             key: const ValueKey<String>('chats-screen'),
             label: l.chatsViewsLabel,
             selected: widget.view,
-            onSelected: (view) => context.goNamed(
-              Routes.matchesListScreen.name,
-              queryParameters: {
-                if (view != ChatsView.people) 'view': view.name,
-              },
-            ),
+            onSelected: (view) =>
+                switchRouteView(context, chatsRouteView, view),
             topBar: CatchTopBar(
               variant: CatchTopBarVariant.tabHome,
               title: l.consumerChatsTitle,

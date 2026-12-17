@@ -233,6 +233,8 @@ class _HostRehearsalPracticeScreenState
                 overlay: overlay,
               );
             }
+            // view-switch: local -- a rehearsal is a practice run with no
+            // link of its own, so its views live in this state.
             return CatchViewScreen<HostLiveView>(
               key: const ValueKey<String>('host-rehearsal-practice-screen'),
               topBar: topBar,

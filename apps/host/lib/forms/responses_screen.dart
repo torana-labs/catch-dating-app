@@ -18,6 +18,7 @@ import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/routing/route_contract.dart';
+import 'package:catch_platform/routing/route_view.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
@@ -37,7 +38,7 @@ import 'package:go_router/go_router.dart';
 ///
 /// One form's answers are one [CatchViewScreen]: Responses and Results
 /// switch in place, the view named by the link's `section` query
-/// ([openHostResponsesView]); Edit questions, in the header, opens the form
+/// ([hostResponsesRouteView]); Edit questions, in the header, opens the form
 /// builder. Every form's answers at once is one plain list.
 class HostResponsesScreen extends ConsumerStatefulWidget {
   const HostResponsesScreen({
@@ -100,22 +101,15 @@ class _HostResponsesScreenState extends ConsumerState<HostResponsesScreen> {
     _revision.value++;
   }
 
-  HostResponsesView _view(BuildContext context) {
-    if (GoRouter.maybeOf(context) == null) {
-      return _localView ?? widget.initialView;
-    }
-    return hostResponsesViewFromName(
-          GoRouterState.of(context).uri.queryParameters['section'],
-        ) ??
-        widget.initialView;
-  }
+  HostResponsesView _view(BuildContext context) =>
+      routeViewOf(context, hostResponsesRouteView) ??
+      _localView ??
+      widget.initialView;
 
   void _select(HostResponsesView view) {
-    if (GoRouter.maybeOf(context) == null) {
+    if (!switchRouteView(context, hostResponsesRouteView, view)) {
       setState(() => _localView = view);
-      return;
     }
-    openHostResponsesView(context, view);
   }
 
   @override
@@ -506,17 +500,10 @@ class _HostResponsesScreenState extends ConsumerState<HostResponsesScreen> {
   }
 }
 
-/// Switches a form's answers between Responses and Results in place: a new
-/// `section` on the link the screen is on, replacing the page without a new
-/// one, so the header, the filters and each view's scroll stay.
-void openHostResponsesView(BuildContext context, HostResponsesView view) {
-  final router = GoRouter.of(context);
-  final uri = GoRouterState.of(context).uri;
-  router.replace(
-    uri
-        .replace(
-          queryParameters: {...uri.queryParameters, 'section': view.name},
-        )
-        .toString(),
-  );
-}
+/// Where a form's answers keep their view: `section`, since they can sit
+/// beside People, whose views own `view`. Every switch writes it, because
+/// the route picks the opening view.
+const hostResponsesRouteView = RouteView<HostResponsesView>(
+  key: 'section',
+  values: HostResponsesView.values,
+);
