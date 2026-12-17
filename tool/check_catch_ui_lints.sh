@@ -91,7 +91,6 @@ expect_probe() {
 }
 
 stage_probe "seeded violation corpus" <<'DART'
-import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:catch_ui/catch_ui.dart' as spacing;
 import 'package:catch_tokens/catch_tokens.dart';
@@ -100,8 +99,6 @@ import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_scaffold.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_sliver_error_state.dart';
-import 'package:catch_dating_app/contexts/events/parts/event_activity_visuals.dart';
-import 'package:catch_dating_app/contexts/events/parts/event_backdrop_image.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -154,9 +151,6 @@ class CatchUiLintProbe extends StatelessWidget {
         const Chip(label: Text('raw')),
         TextButton(onPressed: null, child: const Text('raw')),
         const IconButton(onPressed: null, icon: Icon(Icons.close)),
-        EventBackdropImage(
-          visual: eventActivityVisual(ActivityKind.running),
-        ),
         Image.asset('assets/branding/catch_icon.png'),
         const CircularProgressIndicator(strokeWidth: 1),
         const CatchLoadingIndicator(strokeWidth: 1),
@@ -332,10 +326,6 @@ expect_code_count "seeded violation corpus" "catch_no_raw_ui_spacing" 1
 expect_code_count "seeded violation corpus" "catch_use_section_list" 1
 expect_code_count "seeded violation corpus" "catch_no_token_arithmetic" 1
 expect_code_count "seeded violation corpus" "catch_prefer_semantic_insets" 1
-expect_code_count \
-  "seeded violation corpus" \
-  "catch_event_detail_prefers_photo_thumbnail" \
-  1
 expect_code_count "seeded violation corpus" "catch_no_raw_material_control" 1
 expect_code_count "seeded violation corpus" "catch_no_raw_button_control" 1
 expect_code_count "seeded violation corpus" "catch_no_widget_returning_method" 1
@@ -696,6 +686,20 @@ expect_code_count \
   "raw menu anchor bypass" \
   "catch_no_raw_button_control" \
   1
+
+# The Event Detail page draws event photos as thumbnails, not the full-bleed
+# backdrop. The rule covers the page's event_detail_ files.
+probe_path="$probe_root/lib/pages/event/event_detail_photo_lint_probe.dart"
+stage_probe "event detail backdrop image" <<'DART'
+import 'package:catch_dating_app/contexts/events/parts/event_activity_visuals.dart';
+import 'package:catch_dating_app/contexts/events/parts/event_backdrop_image.dart';
+import 'package:catch_kernel/activity_taxonomy.dart';
+import 'package:flutter/widgets.dart';
+
+Widget backdrop() =>
+    EventBackdropImage(visual: eventActivityVisual(ActivityKind.running));
+DART
+expect_probe exact "catch_event_detail_prefers_photo_thumbnail" 1
 
 probe_path="$probe_root/lib/events/presentation/widgets/event_detail_lint_probe.dart"
 
