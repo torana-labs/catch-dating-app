@@ -44,6 +44,27 @@ test("stale refunds and review records are issues; admitted ones are not",
       status: "admitted"}, now), null);
   });
 
+test("a refund the sweep keeps retrying still surfaces after a day", () => {
+  // The sweep stamps updatedAt every attempt; the refund clock ignores it.
+  const retried = {status: "refundPending", amountPaise: 50_000,
+    updatedAt: at(now - 60_000), createdAt: at(now - 9 * 86_400_000),
+    cancellation: {reason: "guestCancelled",
+      requestedAtMillis: now - 2 * 86_400_000}};
+  const issue = checkoutIssue("publicEvent", "pp_2", retried, now);
+  assert.equal(issue?.kind, "refund");
+  assert.equal(issue?.waitingSinceMillis, now - 2 * 86_400_000);
+  // A cancellation asked an hour ago is not late, however old the payment.
+  assert.equal(checkoutIssue("publicEvent", "pp_2", {...retried,
+    cancellation: {requestedAtMillis: now - 3_600_000}}, now), null);
+  // A capture that came after its place was released owes it from capture.
+  const lateCapture = {status: "refundPending", updatedAt: at(now - 60_000),
+    capturedAt: at(now - 2 * 86_400_000)};
+  assert.equal(checkoutIssue("offer", "op_2", lateCapture, now)?.kind,
+    "refund");
+  assert.equal(checkoutIssue("offer", "op_2",
+    {...lateCapture, capturedAt: at(now - 3_600_000)}, now), null);
+});
+
 test("native and bill issues", () => {
   assert.equal(nativeIssue("pay_9", {signUpFailed: true, amount: 30_000,
     status: "completed", eventId: "ev"})?.kind, "payment");

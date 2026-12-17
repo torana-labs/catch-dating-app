@@ -67,6 +67,22 @@ const millisOf = (value: unknown) => value instanceof Timestamp ?
   value.toMillis() : typeof value === "number" ? value : null;
 
 /**
+ * When a checkout's refund became due. Not updatedAt: the 5-minute recovery
+ * sweep stamps updatedAt on every attempt, so a refund that keeps failing
+ * would never look a day old. A cancellation records when it asked; a
+ * capture that arrived after its place was released owes the refund from
+ * the capture.
+ * @param {Raw} data Payment record.
+ * @return {number|null} Millis, or null when the record says nothing.
+ */
+export function refundDueSinceMillis(data: Raw): number | null {
+  const cancellation = data.cancellation as Raw | null | undefined;
+  return millisOf(cancellation?.requestedAtMillis) ??
+    millisOf(data.capturedAt) ?? millisOf(data.createdAt) ??
+    millisOf(data.updatedAt);
+}
+
+/**
  * A website or offer checkout as an issue, or null when nothing waits.
  * @param {CheckoutSource} source Guest payment purpose.
  * @param {string} id Payment id.
@@ -79,6 +95,7 @@ export function checkoutIssue(source: CheckoutSource, id: string, data: Raw,
   const status = String(data.status);
   const updated = millisOf(data.updatedAt) ?? millisOf(data.createdAt) ?? 0;
   const captured = millisOf(data.capturedAt);
+  const refundDue = refundDueSinceMillis(data) ?? 0;
   let kind: Issue["kind"];
   let title: string;
   const amount = Number(data.amountPaise) || 0;
@@ -88,7 +105,7 @@ export function checkoutIssue(source: CheckoutSource, id: string, data: Raw,
     kind = "payment";
     title = `${rupees} paid, booking not confirmed`;
   } else if (status === "refundPending" &&
-      nowMillis - updated >= refundGraceMillis) {
+      nowMillis - refundDue >= refundGraceMillis) {
     kind = "refund";
     title = "Refund asked, not sent";
   } else if (status === "reviewRequired") {
@@ -105,7 +122,8 @@ export function checkoutIssue(source: CheckoutSource, id: string, data: Raw,
     subtitle: `${guest} · ${event}`.slice(0, 200),
     organizerId: typeof data.organizerId === "string" ? data.organizerId : null,
     organizerName: null, amountMinor: amount,
-    waitingSinceMillis: kind === "payment" ? captured! : updated, status,
+    waitingSinceMillis: kind === "payment" ? captured! :
+      kind === "refund" ? refundDue : updated, status,
     lastErrorCode: typeof data.lastErrorCode === "string" ?
       data.lastErrorCode : null,
     providerPaymentId: typeof data.providerPaymentId === "string" ?
@@ -176,7 +194,11 @@ export async function openIssues(db: FirebaseFirestore.Firestore,
     Promise.all(checkoutSources.map(async (source) => (await db
       .collection(GUEST_PAYMENTS).where("purpose", "==", source)
       .where("status", "in",
-        ["captured", "refundPending", "reviewRequired"]).limit(300).get())
+        ["captured", "refundPending", "reviewRequired"])
+      // Least recently touched first, so a backlog past the limit drops the
+      // newest records, not an arbitrary page. The recovery sweep's
+      // purpose, status, updatedAt index serves this.
+      .orderBy("updatedAt").limit(300).get())
       .docs.map((doc) => checkoutIssue(source, doc.id, doc.data(),
         nowMillis)))),
     bookingPayments(db).where("signUpFailed", "==", true).limit(100)
