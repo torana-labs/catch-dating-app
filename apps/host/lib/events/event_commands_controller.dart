@@ -1,6 +1,6 @@
 import 'dart:math';
 
-import 'package:catch_dating_app/contexts/account/data/require_signed_in_uid.dart';
+import 'package:catch_account/data/require_signed_in_uid.dart';
 import 'package:catch_dating_app/contexts/bookings/data/host_attendance_outbox.dart';
 import 'package:catch_dating_app/contexts/bookings/domain/event_attendee.dart';
 import 'package:catch_dating_app/contexts/events/data/event_publication_repository.dart';

@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:catch_dating_app/contexts/account/account.dart';
+import 'package:catch_account/account.dart';
 import 'package:catch_dating_app/contexts/programmes/data/program_access_repository.dart';
 import 'package:catch_dating_app/contexts/programmes/data/program_work_shell_repository.dart';
 import 'package:catch_dating_app/contexts/programmes/domain/program_access_view.dart';

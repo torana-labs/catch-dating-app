@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_consumer_app/profile/profile_edit_screen.dart';
 import 'package:catch_consumer_app/profile/profile_screen.dart';
 import 'package:catch_consumer_app/profile/self_profile_screen_state.dart';
@@ -7,7 +8,6 @@ import 'package:catch_consumer_app/profile/self_profile_screen_state_provider.da
 import 'package:catch_consumer_app/profile/shared/photo_upload_controller.dart';
 import 'package:catch_consumer_app/public_profile/public_profile_controller.dart';
 import 'package:catch_consumer_app/public_profile/public_profile_screen.dart';
-import 'package:catch_dating_app/contexts/account/data/auth_repository.dart';
 import 'package:catch_dating_app/contexts/bookings/data/event_participation_repository.dart';
 import 'package:catch_dating_app/contexts/bookings/domain/event_participation.dart';
 import 'package:catch_dating_app/contexts/discovery/data/saved_event_repository.dart';

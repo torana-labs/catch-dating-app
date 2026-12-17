@@ -1,6 +1,6 @@
+import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_consumer_app/calendar/calendar_screen.dart';
 import 'package:catch_consumer_app/home/your_plans_state.dart';
-import 'package:catch_dating_app/contexts/account/data/auth_repository.dart';
 import 'package:catch_dating_app/contexts/bookings/bookings.dart'
     show
         watchAttendedEventCardsProvider,

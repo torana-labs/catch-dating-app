@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:catch_dating_app/contexts/account/data/auth_repository.dart';
+import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_host_app/forms/host_forms_controller.dart';
 import 'package:catch_host_app/forms/responses_body.dart';
 import 'package:catch_host_app/forms/responses_screen.dart';

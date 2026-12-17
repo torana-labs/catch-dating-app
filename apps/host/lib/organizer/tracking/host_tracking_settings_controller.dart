@@ -1,6 +1,6 @@
-import 'package:catch_dating_app/contexts/account/data/auth_repository.dart';
-import 'package:catch_dating_app/contexts/account/data/authenticated_session.dart';
-import 'package:catch_dating_app/contexts/account/data/require_signed_in_uid.dart';
+import 'package:catch_account/data/auth_repository.dart';
+import 'package:catch_account/data/authenticated_session.dart';
+import 'package:catch_account/data/require_signed_in_uid.dart';
 import 'package:catch_dating_app/contexts/organizers/data/host_tracking_settings_repository.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/schema_contracts/generated/callable_request_dtos.g.dart';

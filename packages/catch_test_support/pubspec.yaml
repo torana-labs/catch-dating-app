@@ -12,6 +12,8 @@ environment:
 # resolves that cycle because the reverse edges are dev dependencies (and
 # Widgetbook sits outside the workspace).
 dependencies:
+  catch_account:
+    path: ../catch_account
   material_ui: ^1.14.0
   catch_dating_app:
     path: ../..

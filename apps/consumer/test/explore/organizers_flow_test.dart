@@ -1,9 +1,9 @@
 import 'dart:async';
 
+import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_consumer_app/explore/explore_feed_providers.dart';
 import 'package:catch_consumer_app/explore/explore_feed_view_model.dart';
 import 'package:catch_consumer_app/explore/explore_screen.dart';
-import 'package:catch_dating_app/contexts/account/data/auth_repository.dart';
 import 'package:catch_dating_app/contexts/events/data/event_repository.dart';
 import 'package:catch_dating_app/contexts/events/domain/event.dart';
 import 'package:catch_dating_app/contexts/organizers/data/organizer_follow_repository.dart';

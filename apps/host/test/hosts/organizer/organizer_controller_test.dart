@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/contexts/account/data/authenticated_session.dart';
+import 'package:catch_account/data/authenticated_session.dart';
 import 'package:catch_dating_app/contexts/payments/data/host_organizer_bills_repository.dart';
 import 'package:catch_dating_app/contexts/profiles/data/user_profile_repository.dart';
 import 'package:catch_host_app/organizer/organizer_controller.dart';

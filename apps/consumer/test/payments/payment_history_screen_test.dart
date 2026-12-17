@@ -1,9 +1,9 @@
 import 'dart:async';
 
+import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_consumer_app/payments/payment_history_body.dart';
 import 'package:catch_consumer_app/payments/payment_history_keys.dart';
 import 'package:catch_consumer_app/payments/payment_history_screen.dart';
-import 'package:catch_dating_app/contexts/account/data/auth_repository.dart';
 import 'package:catch_dating_app/contexts/bookings/bookings.dart';
 import 'package:catch_dating_app/contexts/events/domain/event.dart';
 import 'package:catch_dating_app/contexts/events/events.dart'

@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/contexts/account/data/app_version_config_provider.dart';
+import 'package:catch_account/data/app_version_config_provider.dart';
 import 'package:catch_dating_app/pages/frame/force_update/update_required_controller.dart';
 import 'package:catch_dating_app/pages/frame/force_update/update_required_keys.dart';
 import 'package:catch_kernel/brand.dart';

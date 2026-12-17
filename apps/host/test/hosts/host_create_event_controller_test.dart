@@ -2,8 +2,8 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:math' as math;
 
-import 'package:catch_dating_app/contexts/account/data/auth_repository.dart';
-import 'package:catch_dating_app/contexts/account/data/authenticated_session.dart';
+import 'package:catch_account/data/auth_repository.dart';
+import 'package:catch_account/data/authenticated_session.dart';
 import 'package:catch_dating_app/contexts/events/data/event_draft_repository.dart';
 import 'package:catch_dating_app/contexts/events/data/event_photo_recovery_journal.dart';
 import 'package:catch_dating_app/contexts/events/data/event_photo_recovery_service.dart';

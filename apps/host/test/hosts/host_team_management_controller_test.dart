@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/contexts/account/data/auth_repository.dart';
+import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_dating_app/contexts/organizers/data/organizers_repository.dart';
 import 'package:catch_host_app/organizer/team/host_team_management_controller.dart';
 import 'package:catch_test_support/organizers_test_helpers.dart';

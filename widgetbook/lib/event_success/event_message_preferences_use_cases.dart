@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/contexts/account/data/auth_repository.dart';
+import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_dating_app/contexts/live/data/event_participant_context_repository.dart';
 import 'package:catch_dating_app/contexts/live/data/event_sender_preference_repository.dart';
 import 'package:catch_dating_app/contexts/live/data/event_sms_preference_repository.dart';

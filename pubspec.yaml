@@ -24,6 +24,7 @@ environment:
 workspace:
   - apps/consumer
   - apps/host
+  - packages/catch_account
   - packages/catch_formats
   - packages/catch_test_support
   - packages/catch_tokens
@@ -39,6 +40,8 @@ workspace:
 # the latest version available on pub.dev. To see which dependencies have newer
 # versions available, run `flutter pub outdated`.
 dependencies:
+  catch_account:
+    path: packages/catch_account
   material_ui: ^1.14.0
   cupertino_ui: ^1.1.8
   catch_formats:

@@ -26,4 +26,7 @@ const generatedContextIds = <String>[
 ];
 
 /// Context id to package name, for each context promoted to a package.
-const generatedContextPackages = <String, String>{'formats': 'catch_formats'};
+const generatedContextPackages = <String, String>{
+  'account': 'catch_account',
+  'formats': 'catch_formats',
+};

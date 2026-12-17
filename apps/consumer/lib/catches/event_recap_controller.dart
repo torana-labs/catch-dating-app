@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/contexts/account/data/require_signed_in_uid.dart';
+import 'package:catch_account/data/require_signed_in_uid.dart';
 import 'package:catch_dating_app/contexts/connections/data/swipe_repository.dart';
 import 'package:catch_dating_app/contexts/connections/domain/swipe.dart';
 import 'package:catch_dating_app/contexts/events/domain/event.dart';

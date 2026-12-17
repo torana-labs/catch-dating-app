@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:catch_dating_app/contexts/account/account.dart';
+import 'package:catch_account/account.dart';
 import 'package:catch_dating_app/contexts/programmes/data/program_access_repository.dart';
 import 'package:catch_dating_app/contexts/programmes/domain/program_models.dart';
 import 'package:catch_platform/errors/app_exception.dart';

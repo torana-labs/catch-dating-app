@@ -1,5 +1,5 @@
-import 'package:catch_dating_app/contexts/account/data/app_version_config_provider.dart';
-import 'package:catch_dating_app/contexts/account/domain/app_version_config.dart';
+import 'package:catch_account/data/app_version_config_provider.dart';
+import 'package:catch_account/domain/app_version_config.dart';
 import 'package:catch_dating_app/pages/frame/app.dart';
 import 'package:catch_dating_app/pages/frame/force_update/update_required_screen.dart';
 import 'package:catch_platform/device/external_links.dart';

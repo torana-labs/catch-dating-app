@@ -1,6 +1,6 @@
-import 'package:catch_dating_app/contexts/account/data/app_version_config_provider.dart';
-import 'package:catch_dating_app/contexts/account/domain/platform_build_resolver.dart';
-import 'package:catch_dating_app/contexts/account/domain/version.dart';
+import 'package:catch_account/data/app_version_config_provider.dart';
+import 'package:catch_account/domain/platform_build_resolver.dart';
+import 'package:catch_account/domain/version.dart';
 import 'package:flutter/foundation.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';

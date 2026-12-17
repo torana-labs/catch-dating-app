@@ -1,5 +1,5 @@
+import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_consumer_app/companion/event_success_companion_screen.dart';
-import 'package:catch_dating_app/contexts/account/data/auth_repository.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_success_plan.dart';
 import 'package:catch_test_support/design_fixtures/event_success_companion_fixtures.dart';
 import 'package:catch_tokens/catch_tokens.dart';

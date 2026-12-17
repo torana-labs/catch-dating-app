@@ -1,10 +1,10 @@
 import 'dart:async';
 
+import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_consumer_app/profile/self_profile_screen_state.dart';
 import 'package:catch_consumer_app/profile/self_profile_screen_state_provider.dart';
 import 'package:catch_consumer_app/profile/you_body.dart';
 import 'package:catch_consumer_app/profile/you_state.dart';
-import 'package:catch_dating_app/contexts/account/data/auth_repository.dart';
 import 'package:catch_dating_app/contexts/bookings/data/event_participation_repository.dart';
 import 'package:catch_dating_app/contexts/discovery/data/saved_event_repository.dart';
 import 'package:catch_dating_app/contexts/payments/data/payment_history_repository.dart';

@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:catch_dating_app/contexts/account/data/auth_repository.dart';
+import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_dating_app/contexts/live/data/event_assistance_departure_history_repository.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_departure_history_provider.dart';
 import 'package:catch_platform/errors/app_exception.dart';

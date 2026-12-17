@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:catch_dating_app/contexts/account/data/auth_repository.dart';
+import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_dating_app/pages/sign_in/auth_input.dart';
 import 'package:catch_kernel/country_markets.dart';
 import 'package:catch_platform/app_config.dart';

@@ -1,7 +1,7 @@
 import 'dart:async';
 
-import 'package:catch_dating_app/contexts/account/data/force_update_provider.dart';
-import 'package:catch_dating_app/contexts/account/domain/app_version_config.dart';
+import 'package:catch_account/data/force_update_provider.dart';
+import 'package:catch_account/domain/app_version_config.dart';
 import 'package:catch_dating_app/pages/frame/brand_handoff_overlay.dart';
 import 'package:catch_dating_app/pages/frame/launch_bootstrap_screen.dart';
 import 'package:catch_l10n/l10n.dart';

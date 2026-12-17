@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/contexts/account/data/auth_repository.dart';
+import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:firebase_auth/firebase_auth.dart';

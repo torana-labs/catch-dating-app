@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/contexts/account/domain/app_version_config.dart';
+import 'package:catch_account/domain/app_version_config.dart';
 import 'package:catch_platform/device/external_links.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';

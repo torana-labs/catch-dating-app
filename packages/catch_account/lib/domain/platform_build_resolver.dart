@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/contexts/account/domain/app_version_config.dart';
+import 'package:catch_account/domain/app_version_config.dart';
 
 enum AppBuildPlatform { android, ios, web, macos, other }
 

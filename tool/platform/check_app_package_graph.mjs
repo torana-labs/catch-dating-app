@@ -32,6 +32,19 @@ export const packageGraphPolicy = Object.freeze({
     forbiddenPlugins: [],
     boundary: "formats context",
   },
+  // Sign-in, session, app role, launch access and forced updates: domain and
+  // data over Firebase Auth, Firestore and Remote Config. It draws nothing,
+  // so no UI library may join it.
+  catch_account: {
+    context: "account",
+    projectRoot: "packages/catch_account",
+    requiredPackages: ["catch_kernel", "catch_platform"],
+    allowedPackages: ["catch_kernel", "catch_platform", "cloud_firestore", "firebase_auth", "firebase_remote_config", "flutter", "freezed_annotation", "json_annotation", "package_info_plus", "pub_semver", "riverpod_annotation"],
+    forbiddenPackages: ["catch_ui", "cupertino_ui", "material_ui"],
+    requiredPlugins: [],
+    forbiddenPlugins: [],
+    boundary: "account context",
+  },
   catch_l10n: {
     projectRoot: "packages/l10n",
     requiredPackages: ["flutter", "flutter_localizations", "intl"],

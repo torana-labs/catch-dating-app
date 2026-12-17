@@ -1,5 +1,5 @@
+import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_consumer_app/reviews/reviews_history_screen.dart';
-import 'package:catch_dating_app/contexts/account/data/auth_repository.dart';
 import 'package:catch_dating_app/contexts/bookings/bookings.dart'
     show watchOwnEventCardsForEventsProvider;
 import 'package:catch_dating_app/contexts/events/domain/event.dart';
