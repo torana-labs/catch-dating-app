@@ -467,6 +467,8 @@ String? appRedirect({
 
 bool _isOwnAccountRoute(String path) =>
     path == Routes.profileScreen.path ||
+    path == Routes.profileEditScreen.path ||
+    path == Routes.youActivityScreen.path ||
     path == Routes.matchesListScreen.path ||
     path == Routes.settingsScreen.path ||
     path == Routes.messagingPermissionsScreen.path ||
