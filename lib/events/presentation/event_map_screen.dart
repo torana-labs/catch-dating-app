@@ -2,6 +2,7 @@ import 'package:catch_dating_app/contexts/events/domain/event.dart';
 import 'package:catch_dating_app/contexts/events/domain/external_event.dart';
 import 'package:catch_dating_app/events/presentation/event_map_center.dart';
 import 'package:catch_dating_app/events/presentation/event_map_view_model.dart';
+import 'package:catch_dating_app/events/presentation/widgets/event_map_loading_body.dart';
 import 'package:catch_dating_app/events/presentation/widgets/event_pins_map.dart';
 import 'package:catch_dating_app/explore/explore.dart'
     show
@@ -14,7 +15,6 @@ import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
-import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -192,45 +192,4 @@ class _EventMapState extends ConsumerState<EventMap> {
 
   String? get _effectiveSelectedEventId =>
       _usesExternalSelection ? widget.selectedEventId : _selectedEventId;
-}
-
-class EventMapLoadingBody extends StatelessWidget {
-  const EventMapLoadingBody({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final t = CatchTokens.of(context);
-
-    return Stack(
-      children: [
-        Positioned.fill(
-          child: CatchSkeleton.box(
-            width: double.infinity,
-            height: double.infinity,
-            borderRadius: BorderRadius.zero,
-          ),
-        ),
-        Center(
-          child: CatchSkeleton.circle(
-            size: CatchLayout.eventMapLoadingPinExtent,
-          ),
-        ),
-        Positioned(
-          left: CatchSpacing.s5,
-          top: CatchSpacing.s5,
-          child: CatchSkeleton.box(
-            width: CatchLayout.eventMapLoadingLabelWidth,
-            height: CatchSpacing.s9,
-            radius: CatchRadius.pill,
-            borderColor: t.line,
-          ),
-        ),
-        Positioned(
-          right: CatchSpacing.s5,
-          bottom: CatchSpacing.s5,
-          child: CatchSkeleton.circle(),
-        ),
-      ],
-    );
-  }
 }
