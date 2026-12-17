@@ -1,3 +1,7 @@
+// The legacy-defaults tests read the deprecated stored-schema flags on purpose:
+// they check that old documents hydrate the platform-owned modules as on.
+// ignore_for_file: deprecated_member_use
+
 import 'package:catch_dating_app/contexts/live/domain/event_success_plan.dart';
 import 'package:catch_formats/domain/event_success_activity_profile.dart';
 import 'package:catch_formats/domain/event_success_coach.dart';
