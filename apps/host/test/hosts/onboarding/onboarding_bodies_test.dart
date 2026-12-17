@@ -6,7 +6,6 @@ import 'package:catch_host_app/onboarding/setup_payments_body.dart';
 import 'package:catch_host_app/onboarding/setup_state.dart';
 import 'package:catch_kernel/brand.dart';
 import 'package:catch_kernel/city_catalog.dart';
-import 'package:catch_l10n/l10n.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
