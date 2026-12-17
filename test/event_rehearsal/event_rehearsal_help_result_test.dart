@@ -5,9 +5,8 @@ import 'package:catch_dating_app/contexts/live/domain/event_rehearsal.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_rehearsal_assistance_command.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_rehearsal_help_requests.dart';
 import 'package:catch_platform/cryptography/sha256_digest.dart';
+import 'package:catch_test_support/event_rehearsal/event_rehearsal_help_queue_fixtures.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import 'event_rehearsal_help_queue_fixtures.dart';
 
 void main() {
   test(

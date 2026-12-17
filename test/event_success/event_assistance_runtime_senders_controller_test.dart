@@ -8,10 +8,10 @@ import 'package:catch_dating_app/contexts/live/domain/event_assistance_runtime_s
 import 'package:catch_dating_app/event_success/presentation/event_assistance_runtime_editor.dart';
 import 'package:catch_dating_app/event_success/presentation/event_assistance_runtime_provider.dart';
 import 'package:catch_dating_app/event_success/presentation/event_assistance_runtime_senders.dart';
+import 'package:catch_test_support/event_success/event_assistance_runtime_sender_fixtures.dart'
+    as fixtures;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import 'event_assistance_runtime_sender_test.dart' as fixtures;
 
 AssistanceRuntimeView _page({
   String? cursor = 'page-1',

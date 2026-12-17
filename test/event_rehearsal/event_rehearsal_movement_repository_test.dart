@@ -2,11 +2,10 @@ import 'package:catch_dating_app/contexts/live/data/event_rehearsal_repository.d
 import 'package:catch_dating_app/contexts/live/domain/event_assistance_accountability.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_rehearsal_movement_command.dart';
 import 'package:catch_platform/errors/app_exception.dart';
+import 'package:catch_test_support/event_rehearsal/event_rehearsal_checkpoint_visit_fixtures.dart';
 import 'package:catch_test_support/event_rehearsal/event_rehearsal_movement_fixtures.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import 'event_rehearsal_checkpoint_visit_fixtures.dart';
 
 void main() {
   test(

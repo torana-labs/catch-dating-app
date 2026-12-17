@@ -7,9 +7,8 @@ import 'package:catch_dating_app/contexts/live/domain/event_assistance_delivery_
 import 'package:catch_dating_app/contexts/live/domain/event_assistance_delivery_scope.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_rehearsal.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_rehearsal_assistance_command.dart';
+import 'package:catch_test_support/event_success/event_assistance_delivery_queue_fixtures.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import 'event_assistance_delivery_queue_fixtures.dart';
 
 class DeliveryUiLive extends Fake
     implements EventAssistanceDeliveriesRepository {

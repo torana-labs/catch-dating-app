@@ -1,10 +1,9 @@
 import 'package:catch_dating_app/contexts/live/data/event_rehearsal_repository.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_assistance_delivery.dart';
 import 'package:catch_platform/errors/app_exception.dart';
+import 'package:catch_test_support/event_rehearsal/event_rehearsal_delivery_fixtures.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import 'event_rehearsal_delivery_fixtures.dart';
 
 void main() {
   test(
