@@ -31,6 +31,28 @@ describe("CatchTopBar", () => {
   });
 });
 
+describe("CatchTopBar button", () => {
+  it("sizes the one button for the window, md on phones and sm on the wide row", () => {
+    const bar = <CatchTopBar button={{label: "New event", icon: "add", onPressed: () => undefined}} title="Events" variant="tab-home" />;
+    render(<CatchViewport sizeClass="compact" topBar={bar} />);
+    expect(screen.getByRole("button", {name: "New event"}).dataset.size).toBe("md");
+    cleanup();
+    render(<CatchViewport sizeClass="expanded" topBar={bar} />);
+    expect(screen.getByRole("button", {name: "New event"}).dataset.size).toBe("sm");
+  });
+
+  it("puts the button after the text action and before the icon actions", () => {
+    render(
+      <CatchViewport
+        sizeClass="expanded"
+        topBar={<CatchTopBar action={{label: "Save draft", onPressed: () => undefined}} actions={<button aria-label="More" type="button" />} button={{label: "Next", onPressed: () => undefined}} title="New event" />}
+      />,
+    );
+    const names = screen.getAllByRole("button").map((element) => element.getAttribute("aria-label") ?? element.textContent);
+    expect(names.slice(-3)).toEqual(["Save draft", "Next", "More"]);
+  });
+});
+
 describe("CatchTopBar site", () => {
   it("links the wordmark home, names its page links and keeps actions", () => {
     render(<CatchTopBar actions={<a href="/app">Get the app</a>} homeHref="/" links={[{label: "Explore", href: "/explore/"}, {label: "For hosts", href: "/host/"}]} title="Catch" variant="site" />);
