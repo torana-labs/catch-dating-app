@@ -3,7 +3,7 @@
   "shell": {
     "owner": "consumer",
     "nestedScaffoldAllowed": false,
-    "reason": "The pushed Consumer route uses CatchRouteScaffold so route chrome, scroll-under behavior, and surface ownership remain canonical."
+    "reason": "The pushed Consumer route draws CatchScreen so route chrome, scroll-under behavior, and surface ownership remain canonical."
   },
   "topBar": {
     "role": "compact",
@@ -278,7 +278,7 @@
     }
   ],
   "composition": {
-    "currentLayout": "CatchRouteScaffold with one provider-aware route adapter and a scrollable CatchFieldLanes application form.",
+    "currentLayout": "CatchScreen with one provider-aware route adapter and a scrollable CatchFieldLanes application form.",
     "targetLayout": "The current layout is canonical: route ownership stays at the screen, while the form remains a reusable typed section driven by LaunchAccessController state.",
     "sections": [
       {

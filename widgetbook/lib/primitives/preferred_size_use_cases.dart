@@ -26,7 +26,7 @@ Widget scaledHeaderReservationStates(BuildContext context) =>
                 data: MediaQuery.of(
                   context,
                 ).copyWith(textScaler: TextScaler.linear(scale)),
-                child: CatchScaffold.workspace(
+                child: CatchWorkspacePaneScaffold(
                   title: CatchPageTabBar<String>(
                     selected: 'people',
                     options: const [

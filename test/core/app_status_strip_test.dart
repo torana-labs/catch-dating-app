@@ -23,30 +23,23 @@ void main() {
         routes: [
           GoRoute(
             path: '/',
-            builder: (context, state) => CatchRootScreenScaffold.standard(
-              title: const CatchTopBar(
+            builder: (context, state) => const CatchScreen(
+              topBar: CatchTopBar(
                 variant: CatchTopBarVariant.tabHome,
                 title: 'Today',
               ),
-              children: const [SliverToBoxAdapter(child: Text('Root content'))],
+              body: Text('Root content'),
             ),
           ),
           GoRoute(
             path: '/detail',
-            builder: (context, state) => CatchRouteScaffold(
-              // The legacy route shell still takes a preferred-size bar; the
-              // ceiling is generous so the bar keeps its natural height.
-              topBarBuilder: (context, scrolled) => const PreferredSize(
-                preferredSize: Size.fromHeight(CatchLayout.topBarHeight * 2),
-                child: CatchTopBar(
-                  variant: CatchTopBarVariant.tool,
-                  title: 'Detail',
-                  back: CatchTopBarBack(),
-                ),
+            builder: (context, state) => const CatchScreen(
+              topBar: CatchTopBar(
+                variant: CatchTopBarVariant.tool,
+                title: 'Detail',
+                back: CatchTopBarBack(),
               ),
-              body: const CatchRouteBody.standard(
-                child: Text('Detail content'),
-              ),
+              body: Text('Detail content'),
             ),
           ),
         ],

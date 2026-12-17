@@ -48,19 +48,16 @@ fail closed rather than bypassing the inventory. New screen contracts must add
 all three enforcement columns in the same change.
 
 For each registered layout owner, `family` plus `bodyGeometry` deterministically
-selects the body boundary; there is no second body-owner field to drift. Root
-owners explicitly select `CatchPageBodyMode`, pushed routes select the
-matching `CatchRouteBody` variant, and roots with a primary rail select
-`CatchRootScreenBody` with an explicit `bodyLayout` on every
-`CatchRootScreenPageSpec`. The analyzer follows the owner declaration's actual
-build/return tree and requires branch-universal static proof across every
-statically reachable widget-producing terminal. It treats every reachable
-conditional or switch arm as possible, follows approved builder callbacks and
-local helpers/values, and accepts only registered same-family delegates. A
-canonical scaffold or page hidden in an unused helper cannot satisfy the
-contract, and a behavior callback cannot disguise a rogue branch. Semantic
-root-page wrappers must expose and forward the same body role to
-`CatchRootScreenPageScrollView`.
+selects the body boundary; there is no second body-owner field to drift. Every
+owner draws `CatchScreen` (or `CatchViewScreen`, which switches peer views
+inside one `CatchScreen`), and the body picks its `CatchPageBody` recipe. The
+analyzer follows the owner declaration's actual build/return tree and requires
+branch-universal static proof across every statically reachable
+widget-producing terminal. It treats every reachable conditional or switch arm
+as possible, follows approved builder callbacks and local helpers/values, and
+accepts only registered same-family delegates. A canonical screen hidden in an
+unused helper cannot satisfy the contract, and a behavior callback cannot
+disguise a rogue branch.
 
 The complementary widget-classification and new-widget gates scan `lib/**`,
 `apps/consumer/lib/**`, and `apps/host/lib/**` as one production namespace.

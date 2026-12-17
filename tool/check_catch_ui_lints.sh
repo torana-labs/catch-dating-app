@@ -537,9 +537,9 @@ class ProbeRoute extends StatelessWidget {
   final bool saving;
 
   @override
-  Widget build(BuildContext context) => CatchScaffold.workspace(
+  Widget build(BuildContext context) => Scaffold(
     body: const SizedBox.shrink(),
-    footer: saving
+    bottomNavigationBar: saving
         ? const SafeArea(child: SizedBox.shrink())
         : CatchDock(primary: CatchDockAction(label: 'Save', onPressed: () {})),
   );
@@ -589,9 +589,9 @@ class ProbeRoute extends StatelessWidget {
   final bool saving;
 
   @override
-  Widget build(BuildContext context) => CatchScaffold.workspace(
+  Widget build(BuildContext context) => Scaffold(
     body: const SafeArea(child: SizedBox.shrink()),
-    footer: saving ? null : const ProbeSignInCtaBar(),
+    bottomNavigationBar: saving ? null : const ProbeSignInCtaBar(),
   );
 }
 DART
@@ -1591,7 +1591,7 @@ probe_path="$probe_root/arch/apps/host/lib/carried/legacy_member_screen.dart"
 stage_probe "a carried file that uses a legacy catch_ui member stays carried for the shims gate" <<'DART'
 import 'package:catch_ui/catch_ui.dart';
 
-const Type scaffold = CatchRouteScaffold;
+const Type text = CatchCountText;
 DART
 expect_probe exact catch_arch_stale_carry 0
 
