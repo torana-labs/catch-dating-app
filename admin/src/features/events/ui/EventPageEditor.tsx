@@ -227,6 +227,9 @@ function eventPageEditorTopBar(editor: EventPageEditorController): Pick<CatchTop
   return {
     action: {label: "Discard", onPressed: editor.diffRows.length > 0 && !editor.isSaving ? editor.discard : null},
     button: {
+      // A phone row keeps the title readable: the bar draws Save as an icon that announces its label.
+      compact: "icon",
+      icon: "saveChanges",
       label: "Save changes",
       onPressed: editor.canSave ? () => void editor.save() : null,
       status: editor.isSaving ? "loading" : "idle",

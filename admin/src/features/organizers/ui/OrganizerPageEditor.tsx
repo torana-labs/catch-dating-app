@@ -370,6 +370,9 @@ function organizerPageEditorTopBar(editor: OrganizerPageEditorController): Pick<
   return {
     action: {label: "Discard", onPressed: editor.diffRows.length > 0 && !editor.isBusy ? editor.discard : null},
     button: {
+      // A phone row keeps the title readable: the bar draws Save as an icon that announces its label.
+      compact: "icon",
+      icon: "saveChanges",
       label: "Save changes",
       onPressed: editor.canSave ? () => void editor.save() : null,
       status: editor.isBusy ? "loading" : "idle",
