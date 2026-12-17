@@ -30,8 +30,6 @@
     {"id": "insights", "owns": "Reports, stats and the alerts that need a host's attention."}
   ],
   "legacy": [
-    {"path": "lib/public_profile/presentation/profile_quality_copy.dart", "context": "profiles", "moveTo": "apps/consumer/lib/profile/profile_quality_copy.dart", "group": "public-profile-leaf"},
-
     {"path": "lib/events/", "context": "events"},
 
     {"path": "lib/explore/", "context": "discovery"}
