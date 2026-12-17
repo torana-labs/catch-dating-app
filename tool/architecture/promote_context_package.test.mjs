@@ -3,6 +3,7 @@ import test from "node:test";
 import {manualSourceRootReaders} from "../lib/catch_source_roots.mjs";
 import {
   contextLayers,
+  escapeRegExp,
   importedPackages,
   promotionMoves,
   promotionProblems,
@@ -11,7 +12,9 @@ import {
   renderPubspec,
 } from "./lib/context_promotion.mjs";
 import {
+  parseArgs,
   withContextPackage,
+  withHostTrigger,
   withPathDependency,
   withWorkspaceMember,
 } from "./promote_context_package.mjs";
@@ -61,7 +64,7 @@ function assertEachSkippedReaderFails(files, expectedCount) {
     const problems = promotionProblems({map, id: "formats", files,
       read: reading({blindTo: new Set([reader.path])})});
     assert.equal(problems.length, 1, reader.path);
-    assert.match(problems[0], new RegExp(`^${reader.path.replace(/[.]/gu, "\\.")} does not see packages/catch_formats/lib/`, "u"));
+    assert.ok(problems[0].startsWith(`${reader.path} does not see packages/catch_formats/lib/`), problems[0]);
   }
 }
 
@@ -151,4 +154,32 @@ test("pubspec and map edits are textual and in place", () => {
     "workspace:\n  - apps/host\n  - packages/catch_formats\n  - packages/kernel\n\n");
   assert.equal(withContextPackage('    {"id": "formats", "owns": "A \\"b\\" c."},\n', "formats", "catch_formats"),
     '    {"id": "formats", "owns": "A \\"b\\" c.", "package": "catch_formats"},\n');
+});
+
+test("the Host website's push paths gain the package among the package lines", () => {
+  const workflow = [
+    "on:",
+    "  push:",
+    "    paths:",
+    '      - "lib/**"',
+    '      - "packages/catch_tokens/**"',
+    '      - "packages/kernel/**"',
+    '      - "pubspec.yaml"',
+    "",
+  ].join("\n");
+  const added = withHostTrigger(workflow, "packages/catch_formats/");
+  assert.equal(added, workflow.replace('      - "packages/catch_tokens/**"',
+    '      - "packages/catch_formats/**"\n      - "packages/catch_tokens/**"'));
+  assert.equal(withHostTrigger(added, "packages/catch_formats/"), added);
+  assert.equal(withHostTrigger(workflow, "packages/catch_zed/"),
+    workflow.replace('      - "packages/catch_tokens/**"', '      - "packages/catch_tokens/**"\n      - "packages/catch_zed/**"'));
+  assert.throws(() => withHostTrigger("on:\n  push:\n", "packages/catch_formats/"), /no package push paths/u);
+});
+
+test("a context id is a plain identifier, and regexes built from it match it literally", () => {
+  assert.equal(parseArgs(["--plan", "--context", "formats"]).context, "formats");
+  assert.throws(() => parseArgs(["--plan", "--context", "../formats"]), /context id/u);
+  assert.throws(() => parseArgs(["--plan", "--context", "a.b"]), /context id/u);
+  assert.equal(escapeRegExp("a.b*(c)[d]\\"), "a\\.b\\*\\(c\\)\\[d\\]\\\\");
+  assert.equal(readerSeesPackage("catch_aXb", "a.b"), false);
 });

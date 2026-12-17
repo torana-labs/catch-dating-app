@@ -14,6 +14,7 @@
   "role": "gate",
   "impactPaths": [
     ".github/workflows/flutter-ci.yml",
+    ".github/workflows/host-website.yml",
     "nx.json",
     "packages/catch_formats/pubspec.yaml",
     "packages/catch_ui_lints/lib/src/catch_ui_rules.dart",
@@ -45,6 +46,5 @@
     "setup": [
       "node"
     ]
-  },
-  "queueGate": "always"
+  }
 }

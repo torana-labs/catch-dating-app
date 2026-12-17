@@ -13,6 +13,7 @@ import {planAffectedToolChecks, toolsOwnUiLintSmoke, toolsOwnDesignChecks, uniqu
 import {planAffected} from "./lib/component_graph.mjs";
 import {createRepositorySnapshot} from "../lib/repository_snapshot.mjs";
 import {extractSteps} from "./lib/workflow_steps.mjs";
+import {contextPackagesOf, readContextMap} from "../lib/catch_source_roots.mjs";
 import {parse as parseYaml} from "yaml";
 import {isToolsManifestPath, loadToolsManifestFromSnapshot} from "../lib/tools_manifest.mjs";
 
@@ -399,7 +400,11 @@ test("Flutter analysis covers every pubspec and empty test selections fail close
   assert.match(shard, /flutter test[^\n]*--coverage/u);
   // Without this the report measures nothing under packages/platform or the
   // app packages and still passes.
-  assert.match(shard, /--coverage-package '\^catch_\(dating_app\|platform\|host_app\|consumer_app\)\$'/u);
+  // Promoted context packages (tool/architecture/context_map.json) join the measured packages.
+  const measured = ["catch_dating_app", "catch_platform", "catch_host_app", "catch_consumer_app",
+    ...contextPackagesOf(readContextMap(repositoryRoot)).map((entry) => entry.package)];
+  assert.ok(shard.includes(`--coverage-package '^(${measured.join("|")})$'`),
+    `flutter-ci.yml must measure ${measured.join(", ")}`);
   const coverage = namedStep(flutter, "Merge coverage without rerunning tests");
   assert.match(coverage, /--merge-shards coverage\/shards/u);
   assert.match(coverage, /--expected-shards "\$SHARD_TOTAL"/u);

@@ -6,6 +6,11 @@ import path from "node:path";
 import {manualSourceRootReaders} from "../../lib/catch_source_roots.mjs";
 import {mentionExcluded} from "./screen_move_rewrite.mjs";
 
+/** [text] with every regular-expression metacharacter escaped. */
+export function escapeRegExp(text) {
+  return text.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&");
+}
+
 export const sourceRootModules = Object.freeze([
   "catch_source_roots.mjs",
   "package:catch_ui_lints/source_roots.dart",
@@ -64,7 +69,7 @@ export function importedPackages(sources, selfNames) {
 
 /** The version constraint a pubspec gives [name] in its dependency blocks. */
 export function pubspecConstraint(pubspec, name) {
-  const match = new RegExp(`^  ${name}:[ \\t]*(\\S.*)$`, "mu").exec(pubspec);
+  const match = new RegExp(`^  ${escapeRegExp(name)}:[ \\t]*(\\S.*)$`, "mu").exec(pubspec);
   return match == null ? null : match[1].trim();
 }
 
@@ -120,7 +125,7 @@ export const analysisOptions = "include: ../../analysis_options.yaml\n\nanalyzer
  */
 export function readerSeesPackage(text, id) {
   return sourceRootModules.some((module) => text.includes(module)) ||
-    new RegExp(`(?<![A-Za-z0-9_])${packageNameOf(id)}(?![A-Za-z0-9_])`, "u").test(text);
+    new RegExp(`(?<![A-Za-z0-9_])${escapeRegExp(packageNameOf(id))}(?![A-Za-z0-9_])`, "u").test(text);
 }
 
 export function readerCoverageProblems({id, layers, readers = manualSourceRootReaders, read}) {
@@ -153,7 +158,7 @@ export function promotionProblems({map, id, files, read, readers = manualSourceR
   if (!files.includes(`${dir}pubspec.yaml`)) problems.push(`${dir}pubspec.yaml is missing.`);
   if (!files.includes(`${dir}lib/${id}.dart`)) problems.push(`${dir}lib/${id}.dart, the public API, is missing.`);
   const workspace = read("pubspec.yaml") ?? "";
-  if (!new RegExp(`^  - ${dir.slice(0, -1)}$`, "mu").test(workspace)) {
+  if (!new RegExp(`^  - ${escapeRegExp(dir.slice(0, -1))}$`, "mu").test(workspace)) {
     problems.push(`The root pubspec's workspace must list ${dir.slice(0, -1)}.`);
   }
   const oldUri = `package:catch_dating_app/${from.slice("lib/".length)}`;

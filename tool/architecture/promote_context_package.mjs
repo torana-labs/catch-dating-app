@@ -22,6 +22,7 @@ import {
   analysisOptions,
   contextFolders,
   contextLayers,
+  escapeRegExp,
   importedPackages,
   packageDirOf,
   packageNameOf,
@@ -66,6 +67,9 @@ export function parseArgs(argv) {
   if (args.mode == null) throw new Error("Choose a mode: --plan, --apply or --verify.");
   if (["plan", "apply"].includes(args.mode) && args.context == null) {
     throw new Error(`--${args.mode} needs --context <id>.`);
+  }
+  if (args.context != null && !/^[a-z][a-z0-9_]*$/u.test(args.context)) {
+    throw new Error(`--context takes a context id such as formats, not ${args.context}.`);
   }
   return args;
 }
@@ -161,7 +165,7 @@ export function buildPlan({root, files, map, id}) {
 // Adds a path dependency to a pubspec's dependencies block, before the first
 // key that sorts after it.
 export function withPathDependency(pubspec, name, relativePath) {
-  if (new RegExp(`^  ${name}:`, "mu").test(pubspec)) return pubspec;
+  if (new RegExp(`^  ${escapeRegExp(name)}:`, "mu").test(pubspec)) return pubspec;
   const lines = pubspec.split("\n");
   const start = lines.indexOf("dependencies:");
   if (start < 0) throw new Error(`A pubspec has no dependencies block for ${name}.`);
@@ -194,8 +198,24 @@ export function withWorkspaceMember(pubspec, dir) {
   return lines.join("\n");
 }
 
+export const hostWorkflowPath = ".github/workflows/host-website.yml";
+
+// Adds a package to the Host website's push paths, among the package lines,
+// so a change to a package in the Host build releases the Host website.
+export function withHostTrigger(workflow, dir) {
+  const line = `      - "${dir}**"`;
+  if (workflow.split("\n").includes(line)) return workflow;
+  const lines = workflow.split("\n");
+  const packageLine = /^ {6}- "packages\/[^"]+\/\*\*"$/u;
+  const block = lines.flatMap((text, index) => (packageLine.test(text) ? [index] : []));
+  if (block.length === 0) throw new Error(`${hostWorkflowPath} lists no package push paths to join.`);
+  const after = block.find((index) => lines[index] > line);
+  lines.splice(after ?? block.at(-1) + 1, 0, line);
+  return lines.join("\n");
+}
+
 export function withContextPackage(mapSource, id, name) {
-  const pattern = new RegExp(`(\\{"id": "${id}", "owns": "(?:[^"\\\\]|\\\\.)*")\\}`, "u");
+  const pattern = new RegExp(`(\\{"id": "${escapeRegExp(id)}", "owns": "(?:[^"\\\\]|\\\\.)*")\\}`, "u");
   if (!pattern.test(mapSource)) throw new Error(`Cannot find the ${id} context line in ${contextMapPath}.`);
   return mapSource.replace(pattern, `$1, "package": "${name}"}`);
 }
@@ -258,6 +278,12 @@ function applyPlan({root, files, plan}) {
     const pubspecPath = `${owner.dir}pubspec.yaml`;
     const relative = path.posix.relative(owner.dir === "" ? "." : owner.dir.slice(0, -1), dir.slice(0, -1));
     write(pubspecPath, withPathDependency(reader(pubspecPath), name, relative));
+  }
+
+  // The root package and the Host app are both in the Host build, so a
+  // package either imports changes the Host website.
+  if ([...owners].some((owner) => owner.dir === "" || owner.dir === "apps/host/")) {
+    write(hostWorkflowPath, withHostTrigger(reader(hostWorkflowPath), dir));
   }
 
   // 5. The map, the lint mirror, and a record of the moves.

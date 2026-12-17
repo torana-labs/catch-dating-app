@@ -37,6 +37,7 @@ export const manualSourceRootReaders = Object.freeze([
   {path: "tool/ci/check_flutter_workspace_analysis.mjs", reason: "per-package analyze commands are listed"},
   {path: ".github/workflows/flutter-ci.yml", reason: "--coverage-package names the measured packages"},
   {path: "tool/platform/check_app_package_graph.mjs", reason: "pins each package's allowed dependencies"},
+  {path: ".github/workflows/host-website.yml", reason: "push paths list the packages the Host build depends on"},
 ]);
 
 const cache = new Map();
