@@ -1,8 +1,8 @@
 import 'package:catch_platform/routing/route_view.dart';
 import 'package:catch_test_support/app_shell/app_shell_test_harness.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
 enum _View { list, map, stats }
 
