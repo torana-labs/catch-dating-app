@@ -140,6 +140,64 @@ void main() {
     });
   });
 
+  group('CatchBrandReelVariant.host', () {
+    const size = Size(393, 852);
+
+    test('sets the Host line under the stack as the Host icon does', () {
+      final halves = CatchBrandReelLayout.halvesFor(
+        size,
+        CatchBrandReelMode.stacked,
+        variant: CatchBrandReelVariant.host,
+      );
+      const s = CatchBrandReelLayout.launchScale;
+      expect(halves.hostLine!.dx, closeTo(halves.first.dx, 1e-9));
+      expect(halves.hostLine!.dy, closeTo(halves.second.dy + 500 * s, 1e-9));
+      expect(halves.hostScale, closeTo(s * 0.6, 1e-12));
+    });
+
+    test('centres the whole lockup, stack and Host line, on the screen', () {
+      final halves = CatchBrandReelLayout.halvesFor(
+        size,
+        CatchBrandReelMode.stacked,
+        variant: CatchBrandReelVariant.host,
+      );
+      const s = CatchBrandReelLayout.launchScale;
+      final inkTop = halves.first.dy - 664.5 * s;
+      final inkBottom =
+          halves.hostLine!.dy + catchBrandReelHostInkBottom * halves.hostScale;
+      expect((inkTop + inkBottom) / 2, closeTo(size.height / 2, 1e-9));
+      // The stack keeps its own horizontal place.
+      final alone = CatchBrandReelLayout.halvesFor(
+        size,
+        CatchBrandReelMode.stacked,
+      );
+      expect(halves.first.dx, closeTo(alone.first.dx, 1e-9));
+      expect(alone.hostLine, isNull);
+    });
+
+    test('lands the Host line after the wordmark, a word space on', () {
+      final joined = CatchBrandHalves.joinedAt(
+        const Offset(24, 80),
+        0.04,
+        variant: CatchBrandReelVariant.host,
+      );
+      expect(joined.hostLine!.dx, closeTo(24 + 4202.4 * 0.04, 1e-9));
+      expect(joined.hostLine!.dy, 80);
+      expect(joined.hostScale, 0.04);
+      final halfway = CatchBrandHalves.lerp(
+        CatchBrandReelLayout.halvesFor(
+          size,
+          CatchBrandReelMode.stacked,
+          variant: CatchBrandReelVariant.host,
+        ),
+        joined,
+        1,
+      );
+      expect(halfway.hostLine, joined.hostLine);
+      expect(halfway.hostScale, closeTo(0.04, 1e-12));
+    });
+  });
+
   testWidgets('CatchBrandReel paints a frame and a handover', (tester) async {
     await tester.pumpWidget(
       CatchBrandReel(frame: CatchBrandReelTimeline.frameAt(2500)),
@@ -155,6 +213,27 @@ void main() {
         ),
         progress: 0.5,
         ground: 0.5,
+      ),
+    );
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(
+      CatchBrandReel(
+        frame: CatchBrandReelFrame.splash,
+        scaleBlend: 0,
+        variant: CatchBrandReelVariant.host,
+      ),
+    );
+    await tester.pumpWidget(
+      CatchBrandReel.handoverAt(
+        from: CatchBrandReelMode.stacked,
+        variant: CatchBrandReelVariant.host,
+        landing: const CatchBrandLanding(
+          origin: Offset(24, 80),
+          scale: 0.03,
+          color: Color(0xFF141114),
+          hostColor: Color(0xFFB5451F),
+        ),
+        t: 0.5,
       ),
     );
     expect(tester.takeException(), isNull);

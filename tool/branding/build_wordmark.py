@@ -50,6 +50,11 @@ WIDEST = 125.0  # the last letter's width
 TRACKING = -30  # -0.03em, the wordmark's tracking since the first rebrand
 PLUS_ARM = 1.31  # each plus arm, against the t's own crossbar reach
 PRODUCT_LINE = "host"
+# Under the stack the Host icon sets the product line this far below the
+# second line's baseline, at this share of the stack's size;
+# generate_catch_icon.swift's drawStack draws the same.
+PRODUCT_LEAD = 500
+PRODUCT_SCALE = 0.6
 # The launch reel's other words. Each line keeps its own word count's worth of
 # the wordmark's widening: a word in the top line widens as the top of the
 # stack does, a word in the bottom line as the bottom does. Only the
@@ -229,6 +234,7 @@ def _dart_string(path: str, indent: str = "    ") -> str:
 def _write_reel(record: dict, widths: list[float], split: int, header: str) -> None:
     top = record["outlines"]["stackTop"]
     bottom = record["outlines"]["stackBottom"]
+    host = record["outlines"]["productLine"]
     top_words = [_line(w, _ramp(len(w), widths[0], widths[split - 1]), plus=False) for w in REEL_TOP_WORDS]
     bottom_words = [_line(w, _ramp(len(w), widths[split], widths[-1]), plus=False) for w in REEL_BOTTOM_WORDS]
 
@@ -286,7 +292,21 @@ def _write_reel(record: dict, widths: list[float], split: int, header: str) -> N
         "/// baseline, in font units.\n"
         f"const catchBrandReelLineAscent = {float(record['ascent'])};\n\n"
         "/// Where the second line starts on the wordmark's one line, in font units.\n"
-        f"const catchBrandReelJoinOffset = {round(record['outlines']['wordmark']['width'] - bottom['width'], 1)};\n"
+        f"const catchBrandReelJoinOffset = {round(record['outlines']['wordmark']['width'] - bottom['width'], 1)};\n\n"
+        "/// The Host product line, as the Host icon and the Host wordmark set it.\n"
+        "const catchBrandReelHostLine = CatchBrandReelWord(\n"
+        f"  slug: '{host['text']}',\n"
+        f"  width: {host['width']},\n"
+        "  path:\n" + _dart_string(host["path"]) + ",\n);\n\n"
+        "/// The lowest ink of the Host line below its baseline, in font units.\n"
+        f"const catchBrandReelHostInkBottom = {float(host['bottom'])};\n\n"
+        "/// Where the Host line's ink starts on the wordmark's one line, after a\n"
+        "/// word space, in font units.\n"
+        f"const catchBrandReelHostOffset = {round(record['outlines']['wordmark']['width'] + record['wordGap'], 1)};\n\n"
+        "/// Under the stack: the Host line's baseline below the second line's, in\n"
+        "/// the stack's font units, and its size against the stack's.\n"
+        f"const catchBrandReelHostLead = {float(PRODUCT_LEAD)};\n"
+        f"const catchBrandReelHostScale = {PRODUCT_SCALE};\n"
     )
 
 

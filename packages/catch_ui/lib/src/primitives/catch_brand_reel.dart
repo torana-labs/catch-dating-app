@@ -15,11 +15,17 @@ import 'package:flutter/widgets.dart';
 /// (1), or between. [CatchBrandReel.handover] draws the wordmark leaving a
 /// [CatchBrandReelMode] for a [landing] such as a sign-in header's wordmark,
 /// over a ground that clears as [ground] falls to 0.
+///
+/// [variant] [CatchBrandReelVariant.host] adds the Host product line: under
+/// the stack in the Host icon's coral, as the Host launch screen sets it,
+/// and after the wordmark on its line once landed, as the Host wordmark
+/// sets it. The reel itself plays the wordmark alone.
 class CatchBrandReel extends StatelessWidget {
   const CatchBrandReel({
     super.key,
     required CatchBrandReelFrame this.frame,
     this.scaleBlend = 1,
+    this.variant = CatchBrandReelVariant.wordmark,
     this.onTap,
   }) : from = null,
        landing = null,
@@ -30,6 +36,7 @@ class CatchBrandReel extends StatelessWidget {
   const CatchBrandReel.handover({
     super.key,
     required CatchBrandReelMode this.from,
+    this.variant = CatchBrandReelVariant.wordmark,
     this.landing,
     this.progress = 0,
     this.ground = 1,
@@ -45,6 +52,7 @@ class CatchBrandReel extends StatelessWidget {
   factory CatchBrandReel.handoverAt({
     Key? key,
     required CatchBrandReelMode from,
+    CatchBrandReelVariant variant = CatchBrandReelVariant.wordmark,
     CatchBrandLanding? landing,
     required double t,
   }) {
@@ -52,6 +60,7 @@ class CatchBrandReel extends StatelessWidget {
       return CatchBrandReel.handover(
         key: key,
         from: from,
+        variant: variant,
         ground: 1 - t,
         opacity: 1 - t,
       );
@@ -62,6 +71,7 @@ class CatchBrandReel extends StatelessWidget {
     return CatchBrandReel.handover(
       key: key,
       from: from,
+      variant: variant,
       landing: landing,
       progress: CatchMotion.launchHandoverFoldCurve.transform(t),
       ground: 1 - CatchMotion.easeCurve.transform((t / clearShare).clamp(0, 1)),
@@ -74,6 +84,9 @@ class CatchBrandReel extends StatelessWidget {
   /// 0 for the launch screen's scale, 1 for the scale that fits the widest
   /// phrase on this width.
   final double scaleBlend;
+
+  /// The wordmark alone, or with the Host product line.
+  final CatchBrandReelVariant variant;
 
   /// Where [CatchBrandReel.handover] starts.
   final CatchBrandReelMode? from;
@@ -101,6 +114,7 @@ class CatchBrandReel extends StatelessWidget {
         painter: _BrandReelPainter(
           frame: frame,
           scaleBlend: scaleBlend,
+          variant: variant,
           from: from,
           landing: landing,
           progress: progress,
@@ -120,14 +134,15 @@ class CatchBrandReel extends StatelessWidget {
 }
 
 /// Where a handover lands: a one-line wordmark's baseline start, in the
-/// handover's own coordinates, its scale in pixels to a font unit, and its
-/// colour.
+/// handover's own coordinates, its scale in pixels to a font unit, its
+/// colour, and the colour of a Host line after it.
 @immutable
 class CatchBrandLanding {
   const CatchBrandLanding({
     required this.origin,
     required this.scale,
     required this.color,
+    this.hostColor,
   });
 
   /// The landing for a [CatchWordmark]'s box at [rect], whose baseline is
@@ -136,25 +151,31 @@ class CatchBrandLanding {
     required Rect rect,
     required double baseline,
     required Color color,
+    Color? hostColor,
   }) => CatchBrandLanding(
     origin: Offset(rect.left, rect.top + baseline),
     scale: baseline / catchBrandReelLineAscent,
     color: color,
+    hostColor: hostColor,
   );
 
   final Offset origin;
   final double scale;
   final Color color;
 
+  /// The Host line's colour where it lands, [color] when null.
+  final Color? hostColor;
+
   @override
   bool operator ==(Object other) =>
       other is CatchBrandLanding &&
       other.origin == origin &&
       other.scale == scale &&
-      other.color == color;
+      other.color == color &&
+      other.hostColor == hostColor;
 
   @override
-  int get hashCode => Object.hash(origin, scale, color);
+  int get hashCode => Object.hash(origin, scale, color, hostColor);
 }
 
 /// The reel's colours: night, as the launch screen is.
@@ -163,6 +184,9 @@ abstract final class _Night {
 
   static Color get ground => _tokens.ground;
   static Color get words => _tokens.ink;
+
+  /// The Host line, in the Host icon's coral.
+  static Color get hostLine => _tokens.deepCoral;
 
   /// A top-line word that names a format takes its colour.
   static Color tintFor(CatchBrandReelWord word) => switch (word.slug) {
@@ -177,6 +201,7 @@ class _BrandReelPainter extends CustomPainter {
   _BrandReelPainter({
     required this.frame,
     required this.scaleBlend,
+    required this.variant,
     required this.from,
     required this.landing,
     required this.progress,
@@ -186,6 +211,7 @@ class _BrandReelPainter extends CustomPainter {
 
   final CatchBrandReelFrame? frame;
   final double scaleBlend;
+  final CatchBrandReelVariant variant;
   final CatchBrandReelMode? from;
   final CatchBrandLanding? landing;
   final double progress;
@@ -213,16 +239,26 @@ class _BrandReelPainter extends CustomPainter {
     }
     final from = this.from;
     if (from == null || opacity <= 0) return;
-    var halves = CatchBrandReelLayout.halvesFor(size, from);
+    var halves = CatchBrandReelLayout.halvesFor(size, from, variant: variant);
     var color = _Night.words;
+    var hostColor = _Night.hostLine;
     final landing = this.landing;
     if (landing != null) {
       halves = CatchBrandHalves.lerp(
         halves,
-        CatchBrandHalves.joinedAt(landing.origin, landing.scale),
+        CatchBrandHalves.joinedAt(
+          landing.origin,
+          landing.scale,
+          variant: variant,
+        ),
         progress,
       );
       color = Color.lerp(color, landing.color, progress)!;
+      hostColor = Color.lerp(
+        hostColor,
+        landing.hostColor ?? landing.color,
+        progress,
+      )!;
     }
     color = color.withValues(alpha: color.a * opacity);
     _draw(canvas, catchBrandReelStackTop, halves.first, halves.scale, color);
@@ -233,6 +269,16 @@ class _BrandReelPainter extends CustomPainter {
       halves.scale,
       color,
     );
+    final hostLine = halves.hostLine;
+    if (hostLine != null) {
+      _draw(
+        canvas,
+        catchBrandReelHostLine,
+        hostLine,
+        halves.hostScale,
+        hostColor.withValues(alpha: hostColor.a * opacity),
+      );
+    }
   }
 
   void _paintFrame(Canvas canvas, Size size, CatchBrandReelFrame frame) {
@@ -241,8 +287,23 @@ class _BrandReelPainter extends CustomPainter {
     final layout = CatchBrandReelLayout.forSize(
       size,
       scale: ui.lerpDouble(launch, fitted, scaleBlend),
+      variant: variant,
     );
     final s = layout.scale;
+    // The Host line stays under the stack, leaving as the lines join.
+    final hostAlpha = 1 - frame.joinProgress;
+    if (variant == CatchBrandReelVariant.host && hostAlpha > 0.004) {
+      _draw(
+        canvas,
+        catchBrandReelHostLine,
+        Offset(
+          layout.seamX - catchBrandReelStackTop.width * s,
+          layout.hostBaselineY,
+        ),
+        s * catchBrandReelHostScale,
+        _Night.hostLine.withValues(alpha: hostAlpha),
+      );
+    }
     final top = CatchBrandReelScript.top;
     for (var i = 0; i < top.length; i += 1) {
       final alpha = frame.topOpacity[i];
@@ -308,6 +369,7 @@ class _BrandReelPainter extends CustomPainter {
   bool shouldRepaint(_BrandReelPainter oldDelegate) =>
       oldDelegate.frame != frame ||
       oldDelegate.scaleBlend != scaleBlend ||
+      oldDelegate.variant != variant ||
       oldDelegate.from != from ||
       oldDelegate.landing != landing ||
       oldDelegate.progress != progress ||

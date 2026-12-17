@@ -13,7 +13,14 @@ Widget catchBrandReelContractStates(BuildContext context) {
   return WidgetbookContractFrame(
     title: 'CatchBrandReel',
     contractId: 'catch.text.brand_reel',
-    states: const ['launch', 'mid-reel', 'joined', 'fold'],
+    states: const [
+      'launch',
+      'mid-reel',
+      'joined',
+      'fold',
+      'host launch',
+      'host fold',
+    ],
     children: [
       WidgetbookContractStateCard(
         label: 'launch',
@@ -49,6 +56,39 @@ Widget catchBrandReelContractStates(BuildContext context) {
               origin: Offset(24, 96),
               scale: 0.032,
               color: Color(0xFF141114),
+            ),
+            progress: 0.5,
+            ground: 0.4,
+          ),
+        ),
+      ),
+      WidgetbookContractStateCard(
+        label: 'host launch',
+        description:
+            'The Host launch screen: the stack with host under it in coral, '
+            'as the Host icon sets it.',
+        child: _Phone(
+          child: CatchBrandReel(
+            frame: CatchBrandReelFrame.splash,
+            scaleBlend: 0,
+            variant: CatchBrandReelVariant.host,
+          ),
+        ),
+      ),
+      const WidgetbookContractStateCard(
+        label: 'host fold',
+        description:
+            'Halfway from the Host stack into the Host header, host '
+            'moving onto the line.',
+        child: _Phone(
+          child: CatchBrandReel.handover(
+            from: CatchBrandReelMode.stacked,
+            variant: CatchBrandReelVariant.host,
+            landing: CatchBrandLanding(
+              origin: Offset(24, 96),
+              scale: 0.032,
+              color: Color(0xFF141114),
+              hostColor: Color(0xFFB5451F),
             ),
             progress: 0.5,
             ground: 0.4,

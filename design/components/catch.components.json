@@ -7452,12 +7452,14 @@
           {
             "id": "catch.text.brand_reel",
             "symbol": "CatchBrandReel",
-            "summary": "The launch reel on night ink: the wordmark's two stacked lines drawn from generated outlines as strips of words that drift in opposite directions, lighting one phrase at a time on the seam, then rising into the one-line wordmark; its handover form carries that wordmark into a header's CatchWordmark while the ground clears.",
+            "summary": "The launch reel on night ink: the wordmark's two stacked lines drawn from generated outlines as strips of words that drift in opposite directions, lighting one phrase at a time on the seam, then rising into the one-line wordmark; its handover form carries that wordmark into a header's CatchWordmark while the ground clears. Its host variant sets the Host product line under the stack, as the Host icon does, and after the wordmark once landed.",
             "states": [
               "launch",
               "mid-reel",
               "joined",
-              "fold"
+              "fold",
+              "host launch",
+              "host fold"
             ],
             "file": "packages/catch_ui/lib/src/primitives/catch_brand_reel.dart",
             "governance": {
