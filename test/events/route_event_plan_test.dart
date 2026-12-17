@@ -24,6 +24,21 @@ void main() {
       );
     });
 
+    test('measures the drawn path point to point', () {
+      expect(RouteEventPlan.socialRun.pathDistanceMeters, 0);
+      final plan = RouteEventPlan.socialRun.copyWith(
+        path: const [
+          RoutePoint(latitude: 0, longitude: 0),
+          RoutePoint(latitude: 0, longitude: 0.01),
+          RoutePoint(latitude: 0.01, longitude: 0.01),
+        ],
+      );
+
+      // 0.01 degrees is about 1.11 km at the equator, in each direction.
+      expect(plan.pathDistanceMeters, closeTo(2224, 2));
+      expect(plan.pathCoordinates, hasLength(3));
+    });
+
     test('round-trips a photography walk composed from shared axes', () {
       final photographyWalk = RouteEventPlan.customWalk.copyWith(
         routeShape: RouteShape.pointToPoint,

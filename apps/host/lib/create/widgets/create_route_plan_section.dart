@@ -266,8 +266,11 @@ class _CreateRoutePlanSectionState extends State<CreateRoutePlanSection> {
                         labelCopy: catchFieldLabelTextCopy(context.l10n),
                         title: context.l10n.hostsRouteEventPlanPathTitle,
                         body: plan.path.length >= 2
-                            ? context.l10n.hostsRouteEventPlanPathCount(
+                            ? context.l10n.hostsRouteEventPlanPathSummary(
                                 count: plan.path.length,
+                                distance: routeDistanceKmLabel(
+                                  plan.pathDistanceMeters,
+                                ),
                               )
                             : context.l10n.hostsRouteEventPlanPathEmpty,
                       ),

@@ -41,3 +41,7 @@ String routeStopLabel(AppLocalizations l10n, RouteStopKind value) =>
       RouteStopKind.hazard => l10n.hostsRouteEventPlanStopHazard,
       RouteStopKind.turnaround => l10n.hostsRouteEventPlanStopTurnaround,
     };
+
+/// A route length in kilometres with one decimal, for "about {distance} km".
+String routeDistanceKmLabel(double meters) =>
+    (meters / 1000).toStringAsFixed(1);

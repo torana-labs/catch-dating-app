@@ -1,4 +1,5 @@
 import 'package:catch_kernel/activity_taxonomy.dart';
+import 'package:catch_kernel/location_coordinate.dart';
 import 'package:collection/collection.dart';
 
 enum RouteMovementMode { run, walk, ride, mixed }
@@ -319,6 +320,23 @@ class RouteEventPlan {
   final List<RoutePoint> path;
   final List<RoutePaceGroup> paceGroups;
   final RouteLiveTrackingPolicy liveTrackingPolicy;
+
+  /// The drawn path as coordinates, start to finish.
+  List<LocationCoordinate> get pathCoordinates => [
+    for (final point in path)
+      LocationCoordinate(point.latitude, point.longitude),
+  ];
+
+  /// The length of the drawn path in metres, point to point in a straight
+  /// line. Zero until at least two points are drawn.
+  double get pathDistanceMeters {
+    final points = pathCoordinates;
+    var total = 0.0;
+    for (var i = 1; i < points.length; i++) {
+      total += points[i - 1].distanceTo(points[i]);
+    }
+    return total;
+  }
 
   RouteEventPlan copyWith({
     int? version,
