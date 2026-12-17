@@ -110,32 +110,32 @@ class _CatchFeedbackVisitor extends SimpleAstVisitor<void> {
     }
     final constructor =
         element is ConstructorElement &&
-            uri == 'package:flutter/src/material/snack_bar.dart' &&
+            isMaterialLibraryFile(uri, 'snack_bar.dart') &&
             const {
               'SnackBar',
               'SnackBarAction',
             }.contains(element.enclosingElement.name) ||
         element is ConstructorElement &&
-            uri == 'package:flutter/src/material/snack_bar_theme.dart' &&
+            isMaterialLibraryFile(uri, 'snack_bar_theme.dart') &&
             const {
               'SnackBarThemeData',
               'SnackBarTheme',
             }.contains(element.enclosingElement.name) ||
         element is ConstructorElement &&
-            uri == 'package:flutter/src/material/banner.dart' &&
+            isMaterialLibraryFile(uri, 'banner.dart') &&
             element.enclosingElement.name == 'MaterialBanner' ||
         element is ConstructorElement &&
-            uri == 'package:flutter/src/material/scaffold.dart' &&
+            isMaterialLibraryFile(uri, 'scaffold.dart') &&
             element.enclosingElement.name == 'ScaffoldMessenger';
     final messengerLookup =
         element is MethodElement &&
         element.enclosingElement?.name == 'ScaffoldMessenger' &&
-        uri == 'package:flutter/src/material/scaffold.dart' &&
+        isMaterialLibraryFile(uri, 'scaffold.dart') &&
         const {'of', 'maybeOf'}.contains(element.name);
     final publisher =
         element is MethodElement &&
         element.enclosingElement?.name == 'ScaffoldMessengerState' &&
-        uri == 'package:flutter/src/material/scaffold.dart' &&
+        isMaterialLibraryFile(uri, 'scaffold.dart') &&
         const {
           'showSnackBar',
           'showMaterialBanner',
@@ -152,16 +152,16 @@ class _CatchFeedbackVisitor extends SimpleAstVisitor<void> {
           'ScaffoldMessenger',
           'ScaffoldMessengerState',
         }.contains(element.name) &&
-        uri == 'package:flutter/src/material/scaffold.dart';
+        isMaterialLibraryFile(uri, 'scaffold.dart');
     final snackbarThemeType =
         element is InterfaceElement &&
         const {'SnackBarThemeData', 'SnackBarTheme'}.contains(element.name) &&
-        uri == 'package:flutter/src/material/snack_bar_theme.dart';
+        isMaterialLibraryFile(uri, 'snack_bar_theme.dart');
     final materialAppMessengerKey =
         element is FormalParameterElement &&
         element.name == 'scaffoldMessengerKey' &&
         element.enclosingElement?.name == 'MaterialApp' &&
-        uri == 'package:flutter/src/material/app.dart';
+        isMaterialLibraryFile(uri, 'app.dart');
     if (constructor ||
         messengerLookup ||
         publisher ||
