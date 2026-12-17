@@ -3,11 +3,11 @@ import 'dart:math';
 
 import 'package:catch_consumer_app/explore/explore_feed_providers.dart';
 import 'package:catch_consumer_app/explore/explore_feed_view_model.dart';
+import 'package:catch_consumer_app/explore/explore_view_model.dart';
 import 'package:catch_dating_app/contexts/account/data/auth_repository.dart';
 import 'package:catch_dating_app/contexts/bookings/domain/viewer_event_availability.dart';
 import 'package:catch_dating_app/contexts/connections/data/cross_paths_repository.dart';
 import 'package:catch_dating_app/contexts/connections/domain/cross_paths_suggestion.dart';
-import 'package:catch_dating_app/explore/presentation/explore_view_model.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 

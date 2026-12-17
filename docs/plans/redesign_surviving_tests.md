@@ -2476,7 +2476,7 @@ Layout only, deleted with the screen:
 - `body` AuthScreen: Host short screen reveals scaled controls above keyboard in {theme}
 - `body` AuthScreen: Host reveals OTP inline and keeps the brand anchor fixed
 
-**`test/explore/explore_widgets_test.dart`** — mixed (21 layout cases go with the screen) · subject `lib/explore/presentation/explore_view_model.dart`, `apps/host/lib/presentation/organizer_management/create/create_organizer_screen.dart` · decided by rules · also under P6 explore, shared lib/pages/organizer
+**`test/explore/explore_widgets_test.dart`** — mixed (21 layout cases go with the screen) · subject `apps/consumer/lib/explore/explore_view_model.dart`, `apps/host/lib/presentation/organizer_management/create/create_organizer_screen.dart` · decided by rules · also under P6 explore, shared lib/pages/organizer
 
 - `body` CreateOrganizerScreen picks and previews club photos
 - `body` CreateOrganizerScreen shows mutation errors inline
@@ -3113,7 +3113,7 @@ Layout only, deleted with the screen:
 
 `apps/consumer/lib/explore`. 189 behaviours: 86 domain, 8 action, 5 parts, 81 body, 9 journey.
 
-**`apps/host/test/organizer/keep_alive_provider_lifecycle_test.dart`** — behaviour · subject `lib/explore/presentation/explore_view_model.dart` · decided by rules · also under P6 onboarding, P6 live, P6 chats
+**`apps/host/test/organizer/keep_alive_provider_lifecycle_test.dart`** — behaviour · subject `apps/consumer/lib/explore/explore_view_model.dart` · decided by rules · also under P6 onboarding, P6 live, P6 chats
 
 - `domain` keepAlive provider lifecycle: Explore city selection keeps manual choice and guard across listeners
 - `domain` keepAlive provider lifecycle: Explore search query survives listener disposal
@@ -3167,7 +3167,7 @@ Layout only, deleted with the screen:
 - `body` DateTicket uses activity art and a trailing price decision
 - `parts` DateTicket exposes veiled attendee proof without identities
 
-**`test/events/event_map_screen_test.dart`** — mixed (3 layout cases go with the screen) · subject `lib/events/presentation/event_map_screen.dart` · decided by rules, 1 by hand
+**`apps/consumer/test/explore/event_map_screen_test.dart`** — mixed (3 layout cases go with the screen) · subject `apps/consumer/lib/explore/event_map_screen.dart` · decided by rules, 1 by hand
 
 - `domain` distance-ring geography projects a northern radius edge
 - `domain` distance-ring geography exposes all camera-fit bounds
@@ -3221,7 +3221,7 @@ Layout only, deleted with the screen:
 - `domain` callable context includes only booked or bookable events
 - `domain` mixed feed stays event-majority and separates people
 
-**`apps/consumer/test/explore/explore_cross_paths_qa_test.dart`** — behaviour · subject `lib/explore/presentation/explore_view_model.dart`, `apps/consumer/lib/explore/explore_feed_providers.dart` · decided by rules
+**`apps/consumer/test/explore/explore_cross_paths_qa_test.dart`** — behaviour · subject `apps/consumer/lib/explore/explore_view_model.dart`, `apps/consumer/lib/explore/explore_feed_providers.dart` · decided by rules
 
 - `domain` signed-in synthetic viewer can see only its hidden-organizer QA event
 
@@ -3230,7 +3230,7 @@ Layout only, deleted with the screen:
 - `action` loadNext accumulates the active query window without duplicates
 - `action` loadNext restores the current page and rethrows failures
 
-**`apps/consumer/test/explore/explore_view_model_test.dart`** — behaviour · subject `lib/explore/explore.dart`, `lib/pages/event_map/event_tiles.dart` · decided by rules
+**`apps/consumer/test/explore/explore_view_model_test.dart`** — behaviour · subject `apps/consumer/lib/explore/explore.dart`, `lib/pages/event_map/event_tiles.dart` · decided by rules
 
 - `domain` Explore state: ExploreDiscoveryEmptyState derives provider-free empty actions
 - `domain` Explore state: ExploreEventsEmptyState derives provider-free event actions
@@ -3593,7 +3593,7 @@ Layout only, deleted with the screen:
 
 `lib/pages/organizer`. 68 behaviours: 25 domain, 8 action, 10 parts, 20 body, 5 journey.
 
-**`test/explore/explore_widgets_test.dart`** — mixed (21 layout cases go with the screen) · subject `lib/explore/presentation/explore_view_model.dart`, `lib/pages/event_map/event_tiles.dart` · decided by rules · also under P5 onboarding, P6 explore
+**`test/explore/explore_widgets_test.dart`** — mixed (21 layout cases go with the screen) · subject `apps/consumer/lib/explore/explore_view_model.dart`, `lib/pages/event_map/event_tiles.dart` · decided by rules · also under P5 onboarding, P6 explore
 
 - `body` OrganizerDetailScreen uses initialOrganizer while live data is still loading
 - `body` OrganizerDetailScreen shows detail-provider errors

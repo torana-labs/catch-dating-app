@@ -1,9 +1,9 @@
 import 'dart:typed_data';
 
+import 'package:catch_consumer_app/explore/event_map_screen.dart';
+import 'package:catch_consumer_app/explore/explore_view_model.dart';
 import 'package:catch_dating_app/contexts/events/domain/external_event.dart';
 import 'package:catch_dating_app/contexts/events/parts/activity_map_pin.dart';
-import 'package:catch_dating_app/events/presentation/event_map_screen.dart';
-import 'package:catch_dating_app/explore/presentation/explore_view_model.dart';
 import 'package:catch_dating_app/pages/event/location/location_map.dart';
 import 'package:catch_dating_app/pages/event/tiles/event_tile_data.dart';
 import 'package:catch_dating_app/pages/event_map/event_map_view_model.dart';

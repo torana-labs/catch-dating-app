@@ -8959,7 +8959,7 @@
           "note": "Original CAT-241 packet location (2026-10-24), retained until its screen rebuild; current line numbers may move. Preserve wrapping/alignment and keep counted debt."
         },
         {
-          "name": "lib/explore/presentation/widgets/featured_event_poster.dart:343",
+          "name": "apps/consumer/lib/explore/widgets/featured_event_poster.dart:343",
           "action": "defer",
           "note": "Original CAT-241 packet location (2026-10-24), retained until its screen rebuild; current line numbers may move. Preserve wrapping/alignment and keep counted debt."
         },

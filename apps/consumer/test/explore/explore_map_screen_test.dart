@@ -1,10 +1,10 @@
 import 'package:catch_consumer_app/explore/explore_feed_providers.dart';
 import 'package:catch_consumer_app/explore/explore_feed_view_model.dart';
 import 'package:catch_consumer_app/explore/explore_map_screen.dart';
+import 'package:catch_consumer_app/explore/explore_view_model.dart';
 import 'package:catch_dating_app/contexts/discovery/data/city_repository.dart';
 import 'package:catch_dating_app/contexts/events/domain/external_event.dart';
 import 'package:catch_dating_app/contexts/organizers/domain/organizer.dart';
-import 'package:catch_dating_app/explore/presentation/explore_view_model.dart';
 import 'package:catch_dating_app/pages/event/event_detail_route_transition.dart';
 import 'package:catch_dating_app/pages/event/tiles/event_tile_data.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';

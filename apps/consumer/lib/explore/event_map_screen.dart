@@ -1,10 +1,10 @@
-import 'package:catch_dating_app/contexts/events/domain/event.dart';
-import 'package:catch_dating_app/contexts/events/domain/external_event.dart';
-import 'package:catch_dating_app/events/presentation/event_map_center.dart';
-import 'package:catch_dating_app/explore/explore.dart'
+import 'package:catch_consumer_app/explore/event_map_center.dart';
+import 'package:catch_consumer_app/explore/explore_view_model.dart'
     show
         selectedExploreCityProvider,
         selectedExploreCityWasUserSelectedProvider;
+import 'package:catch_dating_app/contexts/events/domain/event.dart';
+import 'package:catch_dating_app/contexts/events/domain/external_event.dart';
 import 'package:catch_dating_app/pages/event_map/event_map_view_model.dart';
 import 'package:catch_dating_app/pages/event_map/widgets/event_map_loading_body.dart';
 import 'package:catch_dating_app/pages/event_map/widgets/event_pins_map.dart';

@@ -4778,7 +4778,7 @@ Reference files:
 
 - `packages/catch_ui/lib/src/components/catch_poster.dart`
 - `packages/catch_ui/lib/src/components/catch_polaroid.dart`
-- `lib/explore/presentation/widgets/organizer_card.dart`
+- `apps/consumer/lib/explore/widgets/organizer_card.dart`
 - `apps/consumer/lib/catches/shared/profile_surface/profile_body.dart`
 - `design/components/catch.components.json`
 - `widgetbook/lib/organizers/catalog/poster.dart`
@@ -5269,7 +5269,7 @@ Reference files:
 - `packages/catch_ui/lib/src/components/catch_top_bar.dart`
 - `apps/consumer/lib/home/dashboard_home_screen.dart`
 - `lib/pages/inbox/widgets/chats_sliver_header.dart`
-- `lib/explore/presentation/widgets/explore_header.dart`
+- `apps/consumer/lib/explore/widgets/explore_header.dart`
 - `apps/consumer/lib/profile/profile_screen.dart`
 
 Use this pattern for root tab screens and root-like shell destinations.

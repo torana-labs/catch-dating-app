@@ -1,8 +1,8 @@
 // architecture: provider-free
+import 'package:catch_consumer_app/explore/explore_filter_logic.dart';
 import 'package:catch_consumer_app/explore/explore_filter_state.dart';
+import 'package:catch_consumer_app/explore/explore_view_model.dart';
 import 'package:catch_dating_app/contexts/events/parts/event_activity_visuals.dart';
-import 'package:catch_dating_app/explore/presentation/explore_filter_logic.dart';
-import 'package:catch_dating_app/explore/presentation/explore_view_model.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';

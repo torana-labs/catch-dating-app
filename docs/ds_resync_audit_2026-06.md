@@ -166,7 +166,7 @@ skin-in-place. Analyze-clean project-wide; explore (57) + clubs (62) + routing (
   selected-lead path (`buildExploreMapSheetLeadSlivers`) intentionally KEEPS `CatchEventSpotlightCard`.
   Owner QA: the cover is now CTA-only (no tap-anywhere) and opens without the card morph — confirm
   visually. (2) **Motion-reveal cleanup:** deleted `lib/core/device_motion.dart`,
-  `lib/explore/presentation/explore_map_motion_reveal.dart`, `test/organizers/explore_map_motion_reveal_test.dart`;
+  `apps/consumer/lib/explore/explore_map_motion_reveal.dart`, `test/organizers/explore_map_motion_reveal_test.dart`;
   stripped `DeviceMotionSource` mocks from `screen_capture_catalog.dart` + `app_shell_test_harness.dart`;
   dropped `sensors_plus` from `pubspec.yaml`/`pubspec.lock` and regenerated `ios/Podfile.lock` via
   `pod install` (the 6 `sensors_plus` pod entries removed; no other pods touched). Verified: explore
@@ -233,10 +233,10 @@ screens after). New primitives, all analyze-clean:**
   validation/keyboard/autofill machinery is preserved. **Current status:** active app
   field rows now compose `CatchField`/`CatchSection`; `CatchToggle` remains the low-level
   switch leaf and standalone control for non-field surfaces.
-- **`CatchCrossPathsCard`** (`lib/explore/presentation/widgets/`) — DS person-in-feed
+- **`CatchCrossPathsCard`** (`apps/consumer/lib/explore/widgets/`) — DS person-in-feed
   postcard + photo variants (the Explore leaf; `crossPaths*` tokens). Built but **not
   wired** (owner: omit CrossPaths from the feed until a crossed-paths data source exists).
-- **`FeaturedEventPoster`** (`lib/explore/presentation/widgets/`) — DS dark wow cover
+- **`FeaturedEventPoster`** (`apps/consumer/lib/explore/widgets/`) — DS dark wow cover
   (activity radial glow, ghost glyph, condensed headline, paper CTA, optional
   location/search chrome; `coverStory*` tokens). Ready for the Explore feed header.
 

@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/events/presentation/event_map_center.dart';
+import 'package:catch_consumer_app/explore/event_map_center.dart';
 import 'package:catch_kernel/city_data.dart';
 import 'package:catch_kernel/location_coordinate.dart';
 import 'package:flutter_test/flutter_test.dart';

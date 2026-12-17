@@ -3610,14 +3610,14 @@
   },
   "eventsEventMapScreenTitleNoMappedEventsYet": "No mapped events yet",
   "@eventsEventMapScreenTitleNoMappedEventsYet": {
-    "description": "Product copy used by lib/events/presentation/event_map_screen.dart (title).",
+    "description": "Product copy used by apps/consumer/lib/explore/event_map_screen.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "events.presentation.event_map_screen"
   },
   "eventsEventMapScreenMessageJoinOrganizersBookEvents": "Follow organizers, book events, or save future events to see starting points here.",
   "@eventsEventMapScreenMessageJoinOrganizersBookEvents": {
-    "description": "Product copy used by lib/events/presentation/event_map_screen.dart (message).",
+    "description": "Product copy used by apps/consumer/lib/explore/event_map_screen.dart (message).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "events.presentation.event_map_screen"
@@ -4382,21 +4382,21 @@
   },
   "exploreExploreScreenLabelClearSearchAndFilters": "Clear search and filters",
   "@exploreExploreScreenLabelClearSearchAndFilters": {
-    "description": "Product copy used by lib/explore/presentation/widgets/explore_clear_button.dart (label).",
+    "description": "Product copy used by apps/consumer/lib/explore/widgets/explore_clear_button.dart (label).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "explore.presentation.explore_screen"
   },
   "exploreExploreScreenLabelClearFilters": "Clear filters",
   "@exploreExploreScreenLabelClearFilters": {
-    "description": "Product copy used by lib/explore/presentation/widgets/explore_clear_button.dart (label).",
+    "description": "Product copy used by apps/consumer/lib/explore/widgets/explore_clear_button.dart (label).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "explore.presentation.explore_screen"
   },
   "exploreExploreScreenLabelClear": "Clear",
   "@exploreExploreScreenLabelClear": {
-    "description": "Product copy used by lib/explore/presentation/widgets/explore_clear_button.dart (label).",
+    "description": "Product copy used by apps/consumer/lib/explore/widgets/explore_clear_button.dart (label).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "explore.presentation.explore_screen"
