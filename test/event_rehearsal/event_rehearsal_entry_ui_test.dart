@@ -16,7 +16,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'event_rehearsal_configuration_test.dart' show rehearsalSourceEvent;
+import 'event_rehearsal_source_event_fixtures.dart';
 
 void main() {
   setUpAll(loadCatchTestFonts);

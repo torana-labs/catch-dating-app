@@ -11,7 +11,7 @@ import 'package:catch_dating_app/event_success/presentation/event_assistance_run
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'event_assistance_runtime_sender_test.dart' as fixtures;
+import 'event_assistance_runtime_sender_fixtures.dart' as fixtures;
 
 AssistanceRuntimeView _page({
   String? cursor = 'page-1',

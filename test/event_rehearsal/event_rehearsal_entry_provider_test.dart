@@ -9,7 +9,7 @@ import 'package:catch_test_support/organizers_test_helpers.dart'
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'event_rehearsal_configuration_test.dart' show rehearsalSourceEvent;
+import 'event_rehearsal_source_event_fixtures.dart';
 
 void main() {
   test(

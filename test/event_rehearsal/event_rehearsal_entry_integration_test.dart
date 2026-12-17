@@ -18,7 +18,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
-import 'event_rehearsal_configuration_test.dart' show rehearsalSourceEvent;
+import 'event_rehearsal_source_event_fixtures.dart';
 
 void main() {
   testWidgets(
