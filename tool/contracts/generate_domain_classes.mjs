@@ -766,7 +766,7 @@ const SPECS = [
   {
     className: "Review",
     schema: "firestore/reviews.schema.json",
-    output: "lib/contexts/reviews/domain/review.dart",
+    output: "packages/catch_reviews/lib/domain/review.dart",
     imports: [IMPORT_CONVERTERS],
     classes: [
       {

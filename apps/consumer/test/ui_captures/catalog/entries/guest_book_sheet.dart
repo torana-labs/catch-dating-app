@@ -24,11 +24,11 @@ import 'package:catch_dating_app/contexts/payments/domain/host_membership_entitl
 import 'package:catch_dating_app/contexts/payments/domain/host_membership_plan.dart';
 import 'package:catch_dating_app/contexts/profiles/data/user_profile_repository.dart';
 import 'package:catch_dating_app/contexts/profiles/domain/user_profile.dart';
-import 'package:catch_dating_app/contexts/reviews/data/reviews_repository.dart';
-import 'package:catch_dating_app/contexts/reviews/domain/review.dart';
 import 'package:catch_dating_app/pages/event/event_detail_screen.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/errors/app_exception.dart';
+import 'package:catch_reviews/data/reviews_repository.dart';
+import 'package:catch_reviews/domain/review.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
 import 'package:catch_test_support/ui_captures/fixtures/sales_demo_synthetic_fixtures.dart';
 import 'package:catch_test_support/ui_captures/screen_capture_entry.dart';

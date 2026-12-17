@@ -1,6 +1,6 @@
-import 'package:catch_dating_app/contexts/reviews/domain/review.dart';
 import 'package:catch_platform/schema_contracts/generated/callable_request_dtos.g.dart'
     show CreateEventReviewCallableRequest, UpdateEventReviewCallableRequest;
+import 'package:catch_reviews/domain/review.dart';
 
 CreateEventReviewCallableRequest createEventReviewCallableRequestFromReview(
   Review review, {

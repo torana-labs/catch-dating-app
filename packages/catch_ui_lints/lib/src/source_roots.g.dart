@@ -29,4 +29,5 @@ const generatedContextIds = <String>[
 const generatedContextPackages = <String, String>{
   'account': 'catch_account',
   'formats': 'catch_formats',
+  'reviews': 'catch_reviews',
 };

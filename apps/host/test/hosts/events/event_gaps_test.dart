@@ -1,5 +1,4 @@
 import 'package:catch_dating_app/contexts/events/domain/event_invite_link.dart';
-import 'package:catch_dating_app/contexts/reviews/domain/review.dart';
 import 'package:catch_host_app/events/access/event_share_body.dart';
 import 'package:catch_host_app/events/event_guests_body.dart';
 import 'package:catch_host_app/events/event_guests_state.dart';
@@ -12,6 +11,7 @@ import 'package:catch_host_app/insights/host_event_reviews_screen.dart';
 import 'package:catch_host_app/live/live_scores_body.dart';
 import 'package:catch_host_app/live/live_scores_state.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_reviews/domain/review.dart';
 import 'package:catch_test_support/catch_test_fonts.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
 import 'package:catch_tokens/catch_tokens.dart';

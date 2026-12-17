@@ -9,6 +9,8 @@ environment:
 dependencies:
   catch_account:
     path: ../packages/catch_account
+  catch_reviews:
+    path: ../packages/catch_reviews
   material_ui: ^1.14.0
   cupertino_ui: ^1.1.8
   catch_formats:

@@ -49,7 +49,7 @@
         "symbol": "ReviewsHistoryState"
       },
       {
-        "file": "lib/contexts/reviews/data/reviews_repository.dart",
+        "file": "packages/catch_reviews/lib/data/reviews_repository.dart",
         "symbol": "watchReviewsByUser"
       },
       {
@@ -67,7 +67,7 @@
         "symbol": "showWriteReviewSheet"
       },
       {
-        "file": "lib/contexts/reviews/data/reviews_repository.dart",
+        "file": "packages/catch_reviews/lib/data/reviews_repository.dart",
         "symbol": "ReviewsRepository"
       }
     ],
