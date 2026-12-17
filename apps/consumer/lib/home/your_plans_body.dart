@@ -225,26 +225,21 @@ class YourPlansBody extends StatelessWidget {
             : l10n.dashboardPlansNothingThatDay,
         children: rows[0],
       ),
-      CatchStack(
-        align: CatchStackAlign.start,
-        children: [
-          CatchSection(
-            key: const ValueKey<String>('your-plans-saved'),
-            title: l10n.dashboardPlansSavedTitle,
-            empty: day == null
-                ? l10n.dashboardPlansSavedEmpty
-                : l10n.dashboardPlansNothingThatDay,
-            children: rows[1],
-          ),
-          CatchButton(
-            key: const ValueKey<String>('your-plans-all-saved'),
-            label: l10n.dashboardPlansAllSaved,
-            variant: CatchButtonVariant.quiet,
-            size: CatchButtonSize.sm,
-            trailing: CatchIcon(CatchIcons.forward),
-            onPressed: onAllSaved,
-          ),
-        ],
+      // "All saved" is the section's own link, beside its title, and only
+      // when there is something saved to see.
+      CatchSection(
+        key: const ValueKey<String>('your-plans-saved'),
+        title: l10n.dashboardPlansSavedTitle,
+        action: state.saved.isEmpty
+            ? null
+            : CatchSectionAction(
+                label: l10n.dashboardPlansAllSaved,
+                onPressed: onAllSaved,
+              ),
+        empty: day == null
+            ? l10n.dashboardPlansSavedEmpty
+            : l10n.dashboardPlansNothingThatDay,
+        children: rows[1],
       ),
     ];
 

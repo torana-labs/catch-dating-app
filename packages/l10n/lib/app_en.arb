@@ -21612,8 +21612,6 @@
   "@youPaymentsLastPaid": {"description": "You tab payments row subtitle: the latest payment's amount and date.", "placeholders": {"amount": {"type": "String"}, "date": {"type": "String"}}, "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.profile_screen"},
   "youPaymentsNone": "No payments yet",
   "@youPaymentsNone": {"description": "You tab payments row subtitle when the guest has paid for nothing.", "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.profile_screen"},
-  "youSettingsTitle": "Settings",
-  "@youSettingsTitle": {"description": "You tab row to settings.", "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.profile_screen"},
   "youSettingsSubtitle": "Notifications, WhatsApp updates, privacy",
   "@youSettingsSubtitle": {"description": "You tab settings row subtitle.", "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.profile_screen"},
   "youHostTitle": "Host your own nights",
