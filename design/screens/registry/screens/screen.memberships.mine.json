@@ -126,8 +126,8 @@
     }
   ],
   "composition": {
-    "currentLayout": "Savings summary and a membership row list inside CatchRouteScaffold.",
-    "targetLayout": "Savings summary and a membership row list inside CatchRouteScaffold.",
+    "currentLayout": "Savings summary and a membership row list inside CatchScreen.",
+    "targetLayout": "Savings summary and a membership row list inside CatchScreen.",
     "sections": [
       {
         "id": "section.memberships.mine.list",

@@ -677,8 +677,8 @@ not rebuild the family as local `Row`, `Stack`, padding, or divider recipes.
   `CatchActionMenu`. Do not pass a body-style `CatchButton` directly into
   any top-bar `actions` slot.
 - Screen hierarchy follows one control per level. Shell destinations express
-  product-level navigation; pinned `CatchPageTabBar` / `CatchRootScreenScaffold.withPrimaryRail`
-  tabs switch peer views within one destination. A small fixed set of terse,
+  product-level navigation; `CatchViewScreen` switches peer views within one
+  destination. A small fixed set of terse,
   mutually-exclusive filters uses `CatchChoiceInput.segmented`; longer, numerous, or
   dynamic mutually-exclusive filters use `CatchSelectionMenu.control` so
   options do not disappear beyond the viewport. Selectable chips express
@@ -692,7 +692,7 @@ not rebuild the family as local `Row`, `Stack`, padding, or divider recipes.
   route semantics; rail buttons expose a screen-reader tap action. Icon counts
   use `CatchCountBadge.navigationIcon` in both placements.
 - Pushed utility/list and identity chrome routes through
-  `CatchRouteScaffold`; it owns the page surface and shows a divider only when
+  `CatchScreen`; it owns the page surface and shows a divider only when
   vertical content has actually scrolled beneath the compact bar. Outside navigation workspaces, root tab titles remain scroll content.
   Within a workspace, each pane keeps its own title and peer rail fixed.
   `CatchTopBar` shares an anchored title baseline across root, route, identity
@@ -705,24 +705,16 @@ not rebuild the family as local `Row`, `Stack`, padding, or divider recipes.
   uses only its own content height. The sidebar uses `CatchWorkspacePaneScaffold`
   too; screens must not add their own header padding or compensating spacers. Back is shown when the parent pane is
   hidden; a visible parent column provides that navigation context.
-- Root title screens route through `CatchRootScreenScaffold.standard` or
-  `.fullBleed` (or the corresponding parent-scaffold
-  `CatchRootScreenScrollView` role). The constructor jointly owns geometry,
-  responsive width, and shell clearance. Roots with pinned peer
-  navigation use `CatchRootScreenScaffold.withPrimaryRail` plus
-  a closed `CatchRootScreenPageScrollView.standard`, `.fullBleed`, or
-  `.embeddedViewport` role. Standard owns the 20 pt phone gutter, 16 pt body
-  start, responsive lane, and shell clearance; full bleed retains shell
-  clearance without outer body geometry; embedded viewport delegates scrolling
-  and clearance to its fill-remaining child. Feature screens do not
+- Root screens draw `CatchScreen` with a `tabHome` `CatchTopBar`, or
+  `CatchViewScreen` when they switch between peer views. `CatchScreen` owns
+  shell clearance and the device insets; `CatchPageBody` owns the 20 pt phone
+  gutter, 16 pt body start and responsive lane. Feature screens do not
   reconstruct title gaps, page gutters, terminal navigation clearance,
-  responsive content lanes, or state-viewport placement. Primary-rail roots use a
-  8 pt title-to-rail handoff, a minimum 44 pt iOS / 48 dp Android rail that
-  grows with text scale, and the same 16 pt body start.
-  `CatchInsets.pageBody`, `CatchInsets.primaryRailTitleBlock`, and
-  `CatchPageTabBar.minimumHeight` / `heightFor` own those values. Full bleed removes only the
-  outer inset; named nested lanes such as `CatchInsets.chatListGutter` keep
-  Consumer Chats and Host Inbox on the same 20 pt horizontal rhythm.
+  responsive content lanes, or state-viewport placement.
+  `CatchInsets.pageBody` and `CatchPageTabBar.minimumHeight` / `heightFor` own
+  those values. Full bleed removes only the outer inset; named nested lanes
+  such as `CatchInsets.chatListGutter` keep Consumer Chats and Host Inbox on
+  the same 20 pt horizontal rhythm.
 - Host navigation depth uses `CatchNavigationViewport` and the same pane
   widgets at every device width. Each pane owns its full-height header, actions,
   tabs and scrolling body through `CatchWorkspacePaneScaffold`; a directory's
@@ -738,10 +730,8 @@ not rebuild the family as local `Row`, `Stack`, padding, or divider recipes.
   to the Host adapter instead of building panes themselves. Root and detail
   rails share the header
   boundary; Today uses the same header rhythm even without peer tabs.
-- Every full-screen composition terminates in
-  `CatchScaffold.standalone`, `.stepFlow`, or `.workspace`; higher-level
-  root, tabbed, and pushed-route owners delegate to that role. Only the
-  canonical primitive may construct a Material `Scaffold`. The composition gate
+- Every full-screen composition is one `CatchScreen` (or `CatchViewScreen`).
+  Only `CatchScreen` may construct a Material `Scaffold`. The composition gate
   reconciles route, coverage, and registry membership; resolves declared
   owners; verifies an allowed family expression and selected explicit body and
   top-edge arguments; rejects unauthorized raw `Scaffold` construction; and
@@ -835,11 +825,9 @@ not rebuild the family as local `Row`, `Stack`, padding, or divider recipes.
   placeholder actions or labels. `CatchSkeleton.content` wraps an actual
   content composition when a card or form is already known; only unknown leaf
   assets use explicit box/text/circle skeleton shapes.
-- `CatchRootScreenScaffold.sections` and
-  `CatchRootScreenScrollView.sections` keep the standard title-to-body rhythm
-  while ordinary rows remain full width. One screen chooses that scaffold
-  outside its async branches, so loaded, loading, empty, and error use the
-  same horizontal plane and starting rhythm.
+- A section screen chooses its `CatchPageBody` recipe outside its async
+  branches, so loaded, loading, empty, and error use the same horizontal
+  plane and starting rhythm while ordinary rows remain full width.
 - A typed form section owns one text-commit model for all of its sibling rows.
   Explicit confirmation with Cancel and Done is the default for new
   `CatchFormList` sections. An existing surface may opt the complete section

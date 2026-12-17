@@ -64,19 +64,7 @@
     "layoutExpression": {
       "description": "Canonical layout expressions understood by the executable UI composition checker.",
       "enum": [
-        "CatchRootScreenScaffold.standard",
-        "CatchRootScreenScaffold.sections",
-        "CatchRootScreenScaffold.fullBleed",
-        "CatchRootScreenScaffold.withPrimaryRail",
-        "CatchRootScreenScrollView.standard",
-        "CatchRootScreenScrollView.sections",
-        "CatchRootScreenScrollView.fullBleed",
-        "CatchRootScreenScrollView.withPrimaryRail",
         "CatchNavigationViewport",
-        "CatchRouteScaffold",
-        "CatchScaffold.standalone",
-        "CatchScaffold.stepFlow",
-        "CatchScaffold.workspace",
         "CatchScreen",
         "CatchScreen.fullBleed",
         "CatchViewScreen"
@@ -156,9 +144,7 @@
           "enum": [
             "root",
             "pushed-route",
-            "media-hero",
             "immersive",
-            "adaptive-workspace",
             "standalone",
             "step-flow"
           ]
@@ -224,9 +210,7 @@
           "enum": [
             "root",
             "pushed-route",
-            "media-hero",
             "immersive",
-            "adaptive-workspace",
             "standalone",
             "step-flow"
           ]

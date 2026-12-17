@@ -317,7 +317,7 @@
       "id": "upcoming_events",
       "kind": "populated",
       "status": "captured",
-      "source": "HostEventsWorkspaceState excludes cancelled events, groups Upcoming by day and Past by month/year, and feeds HostEventLifecycleRow. CatchRootScreenScaffold owns the sticky Upcoming/Past rail; CatchRecordRow owns natural-height activity-led rows and semantic facts.",
+      "source": "HostEventsWorkspaceState excludes cancelled events, groups Upcoming by day and Past by month/year, and feeds HostEventLifecycleRow. CatchViewScreen owns the Upcoming/Drafts/Past switch; CatchRecordRow owns natural-height activity-led rows and semantic facts.",
       "tests": [
         "apps/host/test/hosts/organizer/organizer_screen_test.dart"
       ],

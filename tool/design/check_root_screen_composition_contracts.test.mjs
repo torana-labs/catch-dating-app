@@ -156,7 +156,7 @@ test("accepts the directory contract and rejects a removed required owner", () =
 
 test("app-package screens cannot bring back legacy root symbols or raw state slivers", () => {
   const root = fixtureRoot({
-    ownerSource: "return CatchRootScreenScaffold(child: Text('Home'));",
+    ownerSource: "return CatchScreen(body: Text('Home'));",
   });
   write(root, "apps/host/lib/today/today_screen.dart", `
     Widget build() => CatchTabbedScreenScaffold(

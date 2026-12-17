@@ -3,8 +3,6 @@ import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-const _ground = Color(0xFFFFFFFF);
-const _shellGround = Color(0xFFEEEEEE);
 const _bottomInset = 34.0;
 
 Future<void> _pump(WidgetTester tester, Widget child) async {
@@ -21,18 +19,17 @@ Future<void> _pump(WidgetTester tester, Widget child) async {
   await tester.pump();
 }
 
-Widget _page({required double contentHeight, Color ground = _ground}) =>
-    CatchScaffold.workspace(
-      backgroundColor: ground,
-      footer: const CatchDock(
-        primary: CatchDockAction(label: 'Continue with phone'),
-      ),
-      body: ListView(
-        children: [
-          SizedBox(key: const ValueKey('content'), height: contentHeight),
-        ],
-      ),
-    );
+Widget _page({required double contentHeight}) => CatchScreen(
+  bodyScrolls: false,
+  dock: const CatchDock(primary: CatchDockAction(label: 'Continue with phone')),
+  body: ListView(
+    children: [SizedBox(key: const ValueKey('content'), height: contentHeight)],
+  ),
+);
+
+/// The page ground the screen paints.
+Color _ground(WidgetTester tester) =>
+    CatchTokens.of(tester.element(find.byType(CatchScreen).first)).ground;
 
 BoxDecoration _surface(WidgetTester tester) =>
     tester
@@ -48,7 +45,7 @@ void main() {
   ) async {
     await _pump(tester, _page(contentHeight: 100));
 
-    expect(_surface(tester).color, _ground);
+    expect(_surface(tester).color, _ground(tester));
     final bar = tester.getRect(
       find.byKey(const ValueKey<String>('catch_dock.bar')),
     );
@@ -79,8 +76,9 @@ void main() {
     var bodyBuilds = 0;
     await _pump(
       tester,
-      CatchScaffold.workspace(
-        footer: const CatchDock(
+      CatchScreen(
+        bodyScrolls: false,
+        dock: const CatchDock(
           primary: CatchDockAction(label: 'Continue with phone'),
         ),
         body: Builder(
@@ -106,12 +104,11 @@ void main() {
   ) async {
     await _pump(
       tester,
-      CatchScaffold.workspace(
-        backgroundColor: _shellGround,
-        footer: const CatchDock(
+      CatchAppShell.withoutNavigation(
+        dock: const CatchDock(
           primary: CatchDockAction(label: 'Continue with phone'),
         ),
-        body: _page(contentHeight: 3000),
+        child: _page(contentHeight: 3000),
       ),
     );
 
@@ -121,7 +118,10 @@ void main() {
         )
         .map((box) => box.decoration as BoxDecoration)
         .toList();
-    expect(surfaces.map((surface) => surface.color), everyElement(_ground));
+    expect(
+      surfaces.map((surface) => surface.color),
+      everyElement(_ground(tester)),
+    );
     expect(surfaces.map((surface) => surface.border), everyElement(isNotNull));
   });
 
@@ -130,9 +130,9 @@ void main() {
   ) async {
     await _pump(
       tester,
-      CatchScaffold.workspace(
+      CatchScreen(
         body: const SizedBox.shrink(),
-        footer: CatchDock(
+        dock: CatchDock(
           primary: const CatchDockAction(label: 'Confirm'),
           footer: Column(
             children: [
@@ -156,14 +156,14 @@ void main() {
   testWidgets('custom content sits on the same surface', (tester) async {
     await _pump(
       tester,
-      CatchScaffold.workspace(
-        backgroundColor: _ground,
+      CatchScreen(
+        bodyScrolls: false,
         body: ListView(children: const [SizedBox(height: 100)]),
-        footer: const CatchDock.custom(child: Text('Demo controls')),
+        dock: const CatchDock.custom(child: Text('Demo controls')),
       ),
     );
 
-    expect(_surface(tester).color, _ground);
+    expect(_surface(tester).color, _ground(tester));
     expect(find.text('Demo controls'), findsOneWidget);
   });
 }

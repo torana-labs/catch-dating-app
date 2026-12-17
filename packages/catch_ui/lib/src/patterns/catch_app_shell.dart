@@ -148,22 +148,27 @@ class CatchAppShell extends StatelessWidget {
         ),
       ),
     );
-    return Stack(
-      children: [
-        Positioned.fill(
-          child: Flex(
-            direction: bottom ? Axis.vertical : Axis.horizontal,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (!bottom && bar != null) bar,
-              screen,
-              if (anchored) bar,
-            ],
+    // The shell reports its screen's scrolling to a dock across the bottom, as
+    // a scaffold does for its own dock, so the dock takes the ground of the
+    // page above it and its hairline while that page runs on beneath.
+    return ScrollNotificationObserver(
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: Flex(
+              direction: bottom ? Axis.vertical : Axis.horizontal,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (!bottom && bar != null) bar,
+                screen,
+                if (anchored) bar,
+              ],
+            ),
           ),
-        ),
-        if (floats) Positioned(left: 0, right: 0, bottom: 0, child: bar),
-        if (overlay != null) Positioned.fill(child: overlay),
-      ],
+          if (floats) Positioned(left: 0, right: 0, bottom: 0, child: bar),
+          if (overlay != null) Positioned.fill(child: overlay),
+        ],
+      ),
     );
   }
 }

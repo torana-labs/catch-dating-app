@@ -6,7 +6,10 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   Widget screen(CatchField field) => MaterialApp(
     theme: AppTheme.light,
-    home: CatchScaffold.standalone(body: CatchSection.rows(children: [field])),
+    home: CatchScreen(
+      bodyScrolls: false,
+      body: CatchSection.rows(children: [field]),
+    ),
   );
 
   testWidgets(

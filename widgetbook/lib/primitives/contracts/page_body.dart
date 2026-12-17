@@ -1,4 +1,3 @@
-import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
@@ -6,68 +5,6 @@ import 'package:widgetbook_workspace/support/contract_preview.dart';
 import 'package:widgetbook_workspace/support/widgetbook_harness.dart';
 
 import '../../preview_layout_contracts.dart';
-
-@widgetbook.UseCase(
-  name: 'Contract states',
-  type: CatchScaffold,
-  path: '[Core primitives]/Sections',
-)
-Widget catchScreenScaffoldContractStates(BuildContext context) {
-  final mediaQuery = MediaQuery.of(context);
-  final t = CatchTokens.of(context);
-
-  return CatchScaffold.standalone(
-    body: WidgetbookContractFrame(
-      title: 'CatchScaffold',
-      contractId: 'catch.screen_body.screen_scaffold',
-      states: const [
-        'standalone-safe-area',
-        'step-flow-safe-area',
-        'workspace-owned-insets',
-        'keyboard-resize',
-      ],
-      children: [
-        const WidgetbookContractStateCard(
-          label: 'role-owned surface',
-          child: WidgetbookContractBodySpec(
-            label: 'The named constructor owns surface and safe-area policy.',
-          ),
-        ),
-        WidgetbookContractStateCard(
-          label: 'keyboard-resize',
-          description:
-              'A simulated keyboard inset shortens the scaffold body so its '
-              'bottom action remains above the obstruction.',
-          child: WidgetbookContractBodyFrame(
-            child: MediaQuery(
-              data: mediaQuery.copyWith(
-                viewInsets: const EdgeInsets.only(
-                  bottom: WidgetbookPreviewLayout.compactPanelHeight,
-                ),
-              ),
-              child: CatchScaffold.standalone(
-                safeArea: CatchScaffoldPlacement.none,
-                resizeToAvoidBottomInset: true,
-                body: ColoredBox(
-                  color: t.surface,
-                  child: const Align(
-                    alignment: Alignment.bottomCenter,
-                    child: Padding(
-                      padding: CatchInsets.content,
-                      child: WidgetbookContractBodySpec(
-                        label: 'Bottom action clears the keyboard inset.',
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-      ],
-    ),
-  );
-}
 
 @widgetbook.UseCase(
   name: 'Contract states',
