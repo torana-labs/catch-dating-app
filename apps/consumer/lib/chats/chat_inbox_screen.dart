@@ -186,8 +186,7 @@ class _ChatsListScreenState extends ConsumerState<ChatsListScreen> {
                 count: peopleCount == 0 ? null : peopleCount,
                 bodyScrolls: false,
                 body: split
-                    ? _paneLayout(
-                        l,
+                    ? _ChatsPanes(
                         list: people,
                         detail: switch (_matchId) {
                           final matchId? => ChatScreen(
@@ -206,8 +205,7 @@ class _ChatsListScreenState extends ConsumerState<ChatsListScreen> {
                 count: groupCount == 0 ? null : groupCount,
                 bodyScrolls: false,
                 body: split
-                    ? _paneLayout(
-                        l,
+                    ? _ChatsPanes(
                         list: groups,
                         detail: switch (_eventId) {
                           final eventId? => EventChatScreen(
@@ -226,26 +224,6 @@ class _ChatsListScreenState extends ConsumerState<ChatsListScreen> {
       ),
     );
   }
-
-  /// A view's list with its open conversation beside it, or "Pick a chat".
-  Widget _paneLayout(
-    AppLocalizations l, {
-    required Widget list,
-    required Widget? detail,
-  }) => CatchPaneLayout(
-    pattern: CatchPaneLayoutMode.listDetail,
-    detailOpen: detail != null,
-    children: [
-      list,
-      detail ??
-          CatchEmptyState(
-            key: const ValueKey<String>('chats-pick'),
-            icon: CatchIcons.chat,
-            title: l.chatsPickTitle,
-            message: l.chatsPickBody,
-          ),
-    ],
-  );
 
   void _openPerson(String matchId, {required bool split}) {
     if (split) {
@@ -268,6 +246,34 @@ class _ChatsListScreenState extends ConsumerState<ChatsListScreen> {
         Routes.eventChatScreen.name,
         pathParameters: {'eventId': eventId},
       ),
+    );
+  }
+}
+
+/// A view's list with its open conversation beside it on a wider window, or
+/// "Pick a chat" until one is chosen.
+class _ChatsPanes extends StatelessWidget {
+  const _ChatsPanes({required this.list, required this.detail});
+
+  final Widget list;
+  final Widget? detail;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    return CatchPaneLayout(
+      pattern: CatchPaneLayoutMode.listDetail,
+      detailOpen: detail != null,
+      children: [
+        list,
+        detail ??
+            CatchEmptyState(
+              key: const ValueKey<String>('chats-pick'),
+              icon: CatchIcons.chat,
+              title: l.chatsPickTitle,
+              message: l.chatsPickBody,
+            ),
+      ],
     );
   }
 }
