@@ -1,6 +1,7 @@
 import {HttpsError} from "firebase-functions/v2/https";
 import {defineSecret} from "firebase-functions/params";
 import * as logger from "firebase-functions/logger";
+import {canonicalMarkets} from "../locations/marketConfig";
 
 export const googleMapsPlacesApiKey = defineSecret(
   "GOOGLE_MAPS_PLACES_API_KEY"
@@ -9,7 +10,13 @@ export const googleMapsPlacesApiKey = defineSecret(
 const autocompleteEndpoint =
   "https://places.googleapis.com/v1/places:autocomplete";
 const detailsEndpoint = "https://places.googleapis.com/v1/places";
-const supportedRegionCodes = ["in", "np", "au", "us"];
+// Place search covers the countries the market catalog serves
+// (contracts/catalogs/markets.json), so a new country needs no edit here.
+const supportedRegionCodes = [
+  ...new Set(
+    canonicalMarkets.map((market) => market.countryIsoCode.toLowerCase())
+  ),
+];
 
 export interface PlaceAutocompleteResult {
   placeId: string;

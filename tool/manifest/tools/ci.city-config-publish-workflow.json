@@ -1,0 +1,25 @@
+{
+  "id": "ci:city-config-publish-workflow",
+  "category": "ci",
+  "path": "tool/ci/city_config_publish_workflow.test.mjs",
+  "command": "node --test tool/ci/city_config_publish_workflow.test.mjs",
+  "surface": "local-read",
+  "status": "active",
+  "ciRequirements": {
+    "repositoryView": "full",
+    "setup": [
+      "node"
+    ]
+  },
+  "impactPaths": [
+    ".github/workflows/city-config-publish.yml",
+    ".github/workflows/_city-config-publish.yml",
+    "tool/ci/city_config_publish_workflow.test.mjs"
+  ],
+  "description": "Keeps config/cities publishing on main only, prod after dev, keyless and least-privileged, and never writing a stale market catalog.",
+  "checks": [
+    "node --check tool/ci/city_config_publish_workflow.test.mjs",
+    "node --test tool/ci/city_config_publish_workflow.test.mjs"
+  ],
+  "role": "gate"
+}

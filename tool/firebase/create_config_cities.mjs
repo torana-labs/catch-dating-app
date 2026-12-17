@@ -34,33 +34,47 @@ if (args.json) {
   }, null, 2));
 } else {
   console.log("Config/cities plan");
-  console.log(`Mode: ${args.apply ? "apply" : "dry-run"}`);
+  console.log(`Mode: ${args.verify ? "verify" : args.apply ? "apply" : "dry-run"}`);
   console.log(`Targets: ${targets.map((target) => target.env).join(", ")}`);
   console.log(`Markets: ${canonicalMarkets.length}`);
   console.log(`Launched: ${launchedMarketIds.join(", ")}`);
 }
 
-if (!args.apply) {
-  console.log("\nDry run only. Re-run with --apply to write config/cities.");
+if (!args.apply && !args.verify) {
+  console.log(
+    "\nDry run only. Re-run with --apply to write config/cities, or --verify to compare it."
+  );
   process.exit(0);
 }
 
 applyFirestoreEmulatorHost(args.emulatorHost);
+let drifted = false;
 for (const target of targets) {
-  assertProdWriteAllowed({
-    env: target.env,
-    projectId: target.projectId,
-    apply: args.apply,
-    allowProd: args.allowProd,
-    action: "write config/cities to",
-  });
-  await writeConfigDoc(target);
+  if (args.apply) {
+    assertProdWriteAllowed({
+      env: target.env,
+      projectId: target.projectId,
+      apply: args.apply,
+      allowProd: args.allowProd,
+      action: "write config/cities to",
+    });
+    await writeConfigDoc(target);
+  } else if (!(await verifyConfigDoc(target))) {
+    drifted = true;
+  }
 }
-console.log("\nConfig/cities writes applied.");
+if (args.apply) console.log("\nConfig/cities writes applied.");
+if (drifted) {
+  console.error(
+    "\nconfig/cities differs from contracts/catalogs/markets.json. Run with --apply to publish it."
+  );
+  process.exitCode = 1;
+}
 
 function parseArgs(argv) {
-  const parsed = parseCommonArgs(argv, {booleanFlags: ["--all"]});
+  const parsed = parseCommonArgs(argv, {booleanFlags: ["--all", "--verify"]});
   parsed.all = parsed.all ?? false;
+  parsed.verify = parsed.verify ?? false;
   return parsed;
 }
 
@@ -95,14 +109,42 @@ async function writeConfigDoc({env, projectId}) {
   await app.delete();
 }
 
+/** Reads the live document and reports whether it equals the catalog's. */
+async function verifyConfigDoc({env, projectId}) {
+  const app = admin.initializeApp({projectId}, `config-cities-verify-${env}`);
+  const snap = await app.firestore().collection("config").doc("cities").get();
+  // Firestore drops undefined fields, so compare the JSON forms.
+  const expected = JSON.parse(JSON.stringify(citiesDoc));
+  const same = snap.exists && sameRecord(snap.data(), expected);
+  const state = same ? "matches" : snap.exists ? "differs from" : "is missing; expected";
+  console.log(`  ${same ? "OK" : "DRIFT"}  ${env}: config/cities ${state} the catalog`);
+  await app.delete();
+  return same;
+}
+
+function sameRecord(a, b) {
+  return JSON.stringify(canonical(a)) === JSON.stringify(canonical(b));
+}
+
+function canonical(value) {
+  if (Array.isArray(value)) return value.map(canonical);
+  if (value === null || typeof value !== "object") return value;
+  return Object.fromEntries(
+    Object.keys(value).sort().map((key) => [key, canonical(value[key])])
+  );
+}
+
 function printHelp() {
   console.log(`Usage: node tool/firebase/create_config_cities.mjs [options]
 
 Writes config/cities for one Firebase environment. The tool is dry-run by
-default; use --all intentionally for dev and prod.
+default; use --all intentionally for dev and prod. The City config publish
+workflow runs it on every merge that changes the catalog, so nobody needs to
+run it by hand.
 
 Options:
   --apply                 Write the config doc. Default is dry-run.
+  --verify                Read the live doc and fail if it differs from the catalog.
   --allow-prod            Required when --apply targets prod.
   --all                   Target dev and prod.
   --json                  Print compact summary as JSON.

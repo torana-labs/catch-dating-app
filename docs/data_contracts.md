@@ -81,7 +81,12 @@ Never edit a copy. Edit the catalog, then run
 | The launch-market block in `firestore.rules` | `isDefaultCity` |
 
 Tools read the catalog directly through `tool/lib/market_catalog.mjs`;
-`tool/firebase/create_config_cities.mjs` writes `config/cities` from it.
+`tool/firebase/create_config_cities.mjs` writes `config/cities` from it. The
+**City config publish** workflow (`.github/workflows/city-config-publish.yml`)
+runs that writer on every merge to `main` that changes the catalog: dev, then
+prod, then a `--verify` read-back. A city's lifecycle therefore reaches the
+apps and the rules without an app release or a hand-run script. Dispatch the
+workflow once after changing the workflow files themselves.
 From `config/cities` version 3, every city and market entry also carries
 `lifecycle`, `websiteListed` and, for a launching city, `launchDate`, and the
 document carries a `countries` array. The fields are optional in the schema
