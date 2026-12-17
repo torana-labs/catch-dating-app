@@ -14829,14 +14829,6 @@
     "x-owner": "product",
     "x-surface": "events.shared.event_price_copy"
   },
-  "coreCatchCountCopyEvents": "{count, plural, =0{No events} =1{1 event} other{{count} events}}",
-  "@coreCatchCountCopyEvents": {
-    "description": "Shared localized event-count copy for indexes and semantic labels.",
-    "placeholders": {"count": {"type": "int"}},
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "core.formatters.catch_count_copy"
-  },
   "coreCatchDistanceFormatterMetersAway": "{meters} m away",
   "@coreCatchDistanceFormatterMetersAway": {
     "description": "Shared distance label for a place less than one kilometre away.",

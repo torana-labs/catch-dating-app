@@ -17,8 +17,8 @@ void main() {
   });
 
   test('uses ICU plural rules for counts', () {
-    expect(l10n.coreCatchCountCopyEvents(count: 0), 'No events');
-    expect(l10n.coreCatchCountCopyEvents(count: 1), '1 event');
-    expect(l10n.coreCatchCountCopyEvents(count: 4), '4 events');
+    expect(l10n.hostFormQuestionCount(count: 0), 'No questions');
+    expect(l10n.hostFormQuestionCount(count: 1), '1 question');
+    expect(l10n.hostFormQuestionCount(count: 4), '4 questions');
   });
 }
