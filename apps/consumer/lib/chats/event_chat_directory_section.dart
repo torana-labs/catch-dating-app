@@ -29,7 +29,7 @@ class EventChatDirectorySection extends ConsumerWidget {
         retainDataOn: const {},
         onRetry: () => ref.invalidate(eventChatDirectoryProvider),
         builder: (context, rooms) => rooms.isEmpty
-            ? const EventChatDirectoryEmpty()
+            ? const EventChatDirectoryEmptyState()
             : CatchPageBody.screen(
                 child: EventChatDirectoryRowList(
                   rooms: rooms,
@@ -42,8 +42,8 @@ class EventChatDirectorySection extends ConsumerWidget {
 
 /// What the Groups view says before the guest is in any event group: the
 /// same empty state, type and alignment as the People view's.
-class EventChatDirectoryEmpty extends StatelessWidget {
-  const EventChatDirectoryEmpty({super.key});
+class EventChatDirectoryEmptyState extends StatelessWidget {
+  const EventChatDirectoryEmptyState({super.key});
 
   @override
   Widget build(BuildContext context) {

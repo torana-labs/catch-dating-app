@@ -97,7 +97,7 @@ void main() {
         theme: AppTheme.light,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
-        home: const Scaffold(body: EventChatDirectoryEmpty()),
+        home: const Scaffold(body: EventChatDirectoryEmptyState()),
       ),
     );
     await pumpFeatureUi(tester);
