@@ -63,6 +63,8 @@ GoRouter consumerGoRouter(Ref ref) {
     refreshListenable: refresh,
     observers: [AnalyticsRouteObserver(analytics)],
     redirect: (context, state) => appRedirectFor(ref, state, isHostApp: false),
+    errorBuilder: (context, state) =>
+        appRouteNotFound(context, isHostApp: false),
     routes: [
       GoRoute(
         path: Routes.loadingScreen.path,
@@ -153,9 +155,18 @@ GoRouter consumerGoRouter(Ref ref) {
       GoRoute(
         path: Routes.paymentConfirmationScreen.path,
         name: Routes.paymentConfirmationScreen.name,
-        builder: (context, state) => PaymentConfirmationScreen(
-          data: state.extra! as PaymentConfirmationData,
-        ),
+        // The receipt rides only in memory, so a restored or typed link has
+        // none; it lands on Payment history, which lists every receipt.
+        redirect: (context, state) =>
+            routeExtraOf<PaymentConfirmationData>(state) == null
+            ? Routes.paymentHistoryScreen.path
+            : null,
+        builder: (context, state) =>
+            switch (routeExtraOf<PaymentConfirmationData>(state)) {
+              final data? => PaymentConfirmationScreen(data: data),
+              // The redirect above leaves no way here.
+              null => const SizedBox.shrink(),
+            },
       ),
       ..._eventChatRoutes(),
       GoRoute(

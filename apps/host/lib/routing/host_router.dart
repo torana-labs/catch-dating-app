@@ -235,6 +235,8 @@ GoRouter hostGoRouter(Ref ref) {
     refreshListenable: refresh,
     observers: [AnalyticsRouteObserver(analytics)],
     redirect: (context, state) => appRedirectFor(ref, state, isHostApp: true),
+    errorBuilder: (context, state) =>
+        appRouteNotFound(context, isHostApp: true),
     routes: [
       GoRoute(
         path: Routes.loadingScreen.path,
@@ -419,9 +421,7 @@ List<HostWorkspaceDestination> _hostWorkspaceDestinationRoutes() => [
     builder: (context, state) => HostOfferScreen.query(
       organizerId: _routeOrganizerQueryId(state)!,
       formId: state.pathParameters['formId']!,
-      query: state.extra is HostResponseQueryController
-          ? state.extra! as HostResponseQueryController
-          : null,
+      query: routeExtraOf<HostResponseQueryController>(state),
     ),
   ),
 
@@ -849,9 +849,7 @@ List<HostWorkspaceDestination> _hostWorkspaceDestinationRoutes() => [
     builder: (context, state) => HostResponseScreen.application(
       organizerId: state.uri.queryParameters['organizerId'] ?? '',
       applicationId: state.pathParameters['applicationId']!,
-      queue: state.extra is HostResponsesQueue
-          ? state.extra! as HostResponsesQueue
-          : null,
+      queue: routeExtraOf<HostResponsesQueue>(state),
     ),
   ),
   HostWorkspaceDestination(
@@ -903,9 +901,7 @@ List<HostWorkspaceDestination> _hostWorkspaceDestinationRoutes() => [
     builder: (context, state) => HostResponseScreen(
       organizerId: state.uri.queryParameters['organizerId'] ?? '',
       responseId: state.pathParameters['responseId']!,
-      queue: state.extra is HostResponsesQueue
-          ? state.extra! as HostResponsesQueue
-          : null,
+      queue: routeExtraOf<HostResponsesQueue>(state),
     ),
   ),
   HostWorkspaceDestination(
