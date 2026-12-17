@@ -13,7 +13,9 @@ final _now = DateTime(2026, 7, 8, 12);
 Future<void> _pump(
   WidgetTester tester,
   List<GuestEventCard> saved, {
+  List<GuestEventCard> signedUp = const <GuestEventCard>[],
   VoidCallback? onAllSaved,
+  VoidCallback? onExplore,
 }) async {
   tester.view.physicalSize = const Size(390, 1600);
   tester.view.devicePixelRatio = 1;
@@ -27,7 +29,7 @@ Future<void> _pump(
         body: SingleChildScrollView(
           child: YourPlansBody(
             state: buildYourPlansState(
-              signedUp: const <GuestEventCard>[],
+              signedUp: signedUp,
               savedCards: saved,
               attended: null,
               now: _now,
@@ -35,6 +37,7 @@ Future<void> _pump(
             onSelectDay: (_) {},
             onOpenEvent: (_) {},
             onAllSaved: onAllSaved ?? () {},
+            onExplore: onExplore,
           ),
         ),
       ),
@@ -66,8 +69,27 @@ void main() {
   });
 
   testWidgets('nothing saved, no All saved link', (tester) async {
-    await _pump(tester, const <GuestEventCard>[]);
+    await _pump(
+      tester,
+      const <GuestEventCard>[],
+      signedUp: guestEventCardsOf([
+        buildEvent(id: 'run', startTime: _now.add(const Duration(days: 1))),
+      ]),
+    );
     expect(find.text('All saved'), findsNothing);
     expect(find.text('Save events on Explore to keep them here'), findsOne);
+  });
+
+  testWidgets('no plans at all is one empty state that opens Explore', (
+    tester,
+  ) async {
+    var explored = 0;
+    await _pump(tester, const <GuestEventCard>[], onExplore: () => explored++);
+    expect(find.text('Nothing planned yet'), findsOneWidget);
+    expect(find.byKey(const ValueKey('your-plans-days')), findsNothing);
+    expect(find.byKey(const ValueKey('your-plans-booked')), findsNothing);
+    expect(find.byKey(const ValueKey('your-plans-saved')), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('your-plans-explore')));
+    expect(explored, 1);
   });
 }

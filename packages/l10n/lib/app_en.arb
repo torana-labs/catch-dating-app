@@ -3049,6 +3049,20 @@
     "x-owner": "product",
     "x-surface": "dashboard.presentation.your_plans"
   },
+  "dashboardPlansEmptyTitle": "Nothing planned yet",
+  "@dashboardPlansEmptyTitle": {
+    "description": "Your plans title when nothing is booked, saved or gone to.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "dashboard.presentation.your_plans"
+  },
+  "dashboardPlansEmptyBody": "Book or save an event and it shows up here, on the day it happens.",
+  "@dashboardPlansEmptyBody": {
+    "description": "Your plans message when nothing is booked, saved or gone to.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "dashboard.presentation.your_plans"
+  },
   "dashboardPlansAllSaved": "All saved",
   "@dashboardPlansAllSaved": {
     "description": "Your plans link under the saved events that opens every save.",
