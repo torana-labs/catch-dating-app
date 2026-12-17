@@ -38,6 +38,8 @@ workspace:
 # the latest version available on pub.dev. To see which dependencies have newer
 # versions available, run `flutter pub outdated`.
 dependencies:
+  material_ui: ^1.14.0
+  cupertino_ui: ^1.1.8
   catch_ui:
     path: packages/catch_ui
   catch_tokens:
@@ -61,7 +63,7 @@ dependencies:
   flutter_riverpod: '>=3.5.0 <3.6.0'
   riverpod_annotation: ^4.0.8
   firebase_auth: ^6.7.1
-  go_router: ^17.1.0
+  go_router: ^18.2.1
   cloud_functions: ^6.5.1
   archive: ^4.7.1
   crypto: ^3.0.8
@@ -119,8 +121,8 @@ dev_dependencies:
   # package. See that file for information about deactivating specific lint
   # rules and activating additional ones.
   flutter_lints: ^6.0.0
-  build_runner: ^2.16.1
-  analyzer: ^13.0.0
+  build_runner: ^2.17.2
+  analyzer: ^14.8.0
   riverpod_generator: ^4.0.10
   riverpod_lint: ^3.2.0
   catch_ui_lints:
