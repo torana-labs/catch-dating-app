@@ -725,7 +725,9 @@ void main() {
     expect(conversationRepository.markReadCalls, [('match-1', 'runner-1')]);
   });
 
-  testWidgets('lists event groups beside the people you met', (tester) async {
+  testWidgets('People and Groups switch in place under one header', (
+    tester,
+  ) async {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(390, 844);
     addTearDown(tester.view.resetDevicePixelRatio);
@@ -733,6 +735,18 @@ void main() {
     final match = _buildMatch();
     final publicProfileRepository = FakePublicProfileRepository()
       ..profiles = [buildPublicProfile(uid: 'runner-2', name: 'Taylor')];
+    final router = GoRouter(
+      initialLocation: Routes.matchesListScreen.path,
+      routes: [
+        GoRoute(
+          path: Routes.matchesListScreen.path,
+          name: Routes.matchesListScreen.name,
+          builder: (_, state) => ChatsListScreen(
+            view: chatsViewFromName(state.uri.queryParameters['view']),
+          ),
+        ),
+      ],
+    );
 
     await tester.pumpWidget(
       ProviderScope(
@@ -754,24 +768,69 @@ void main() {
             'runner-1',
           ).overrideWith((ref) => Stream.value([match])),
         ],
-        child: MaterialApp(
-          theme: AppTheme.light,
-          home: const ChatsListScreen(),
-        ),
+        child: MaterialApp.router(theme: AppTheme.light, routerConfig: router),
       ),
     );
     await pumpFeatureUi(tester);
 
-    expect(find.text('People you met'), findsOneWidget);
-    expect(find.text('Event groups'), findsOneWidget);
+    // Chats opens on People; the group is in the other view.
+    expect(find.text('People'), findsOneWidget);
+    expect(find.text('Groups'), findsOneWidget);
     expect(find.text('Taylor'), findsOneWidget);
+    expect(find.text('Sunday river run'), findsNothing);
+
+    await tester.tap(find.text('Groups'));
+    await pumpFeatureUi(tester);
+
+    expect(router.state.uri.queryParameters['view'], 'groups');
     expect(find.text('Sunday river run'), findsOneWidget);
     expect(find.text('You joined this conversation'), findsOneWidget);
-    // A phone leads with people; the groups follow.
-    expect(
-      tester.getTopLeft(find.text('People you met')).dy,
-      lessThan(tester.getTopLeft(find.text('Event groups')).dy),
-    );
+    expect(find.text('Taylor').hitTestable(), findsNothing);
+  });
+
+  testWidgets('each view centres its empty state', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(390, 844);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
+    for (final view in ChatsView.values) {
+      await tester.pumpWidget(
+        ProviderScope(
+          key: ValueKey<ChatsView>(view),
+          overrides: [
+            uidProvider.overrideWith((ref) => Stream.value('runner-1')),
+            eventChatDirectoryProvider.overrideWith(
+              (ref) => Stream.value(const <EventChatAccess>[]),
+            ),
+            matchRepositoryProvider.overrideWithValue(
+              _FakeMatchRepository(matches: const []),
+            ),
+            conversationRepositoryProvider.overrideWithValue(
+              _FakeConversationRepository(),
+            ),
+            watchMatchesForUserProvider(
+              'runner-1',
+            ).overrideWith((ref) => Stream.value(const [])),
+          ],
+          child: MaterialApp(
+            theme: AppTheme.light,
+            home: ChatsListScreen(view: view),
+          ),
+        ),
+      );
+      await pumpFeatureUi(tester);
+
+      final title = find.text(switch (view) {
+        ChatsView.people => 'No messages yet',
+        ChatsView.groups => 'No event groups yet',
+      });
+      expect(title, findsOneWidget);
+      // Centred across the window and well below the switcher, not pinned
+      // under it.
+      final centre = tester.getCenter(title);
+      expect(centre.dx, moreOrLessEquals(195, epsilon: 1));
+      expect(centre.dy, greaterThan(300));
+    }
   });
 
   testWidgets('a wide window opens the chat beside the list', (tester) async {
@@ -821,18 +880,13 @@ void main() {
     await pumpFeatureUi(tester);
 
     expect(find.text('Pick a chat'), findsOneWidget);
-    // The desktop board leads with the groups.
-    expect(
-      tester.getTopLeft(find.text('Event groups')).dy,
-      lessThan(tester.getTopLeft(find.text('People you met')).dy),
-    );
 
     await tester.tap(find.byKey(ValueKey<String>(match.id)));
     await pumpFeatureUi(tester);
 
     expect(find.text('Pick a chat'), findsNothing);
     expect(tester.widget<ChatScreen>(find.byType(ChatScreen)).embedded, isTrue);
-    expect(find.text('People you met'), findsOneWidget);
+    expect(find.text('Taylor'), findsWidgets);
     expect(conversationRepository.markReadCalls, [('match-1', 'runner-1')]);
   });
 }

@@ -6,6 +6,7 @@ import 'package:catch_consumer_app/chats/event_chat_directory_controller.dart';
 import 'package:catch_consumer_app/chats/event_chat_directory_section.dart';
 import 'package:catch_dating_app/contexts/account/data/auth_repository.dart';
 import 'package:catch_dating_app/contexts/connections/data/match_repository.dart';
+import 'package:catch_dating_app/contexts/messaging/domain/event_chat.dart';
 import 'package:catch_dating_app/pages/inbox/chats_list_view_model.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/app_config.dart';
@@ -65,7 +66,7 @@ void main() {
                   ).copyWith(textScaler: TextScaler.linear(scale)),
                   child: child!,
                 ),
-                home: const ChatsListScreen(),
+                home: const ChatsListScreen(view: ChatsView.groups),
               ),
             ),
           ),
@@ -73,8 +74,7 @@ void main() {
         await pumpFeatureUi(tester);
         expect(find.text('Demo event'), findsOneWidget);
         expect(find.text('Ready to join'), findsOneWidget);
-        expect(find.text('Event groups'), findsOneWidget);
-        expect(find.text('No messages yet'), findsOneWidget);
+        expect(find.text('Groups'), findsOneWidget);
         expect(tester.takeException(), isNull);
         final boundary = tester.renderObject<RenderRepaintBoundary>(
           find.byKey(const ValueKey('capture')),
@@ -94,29 +94,25 @@ void main() {
   }
   testWidgets('an empty directory explains itself', (tester) async {
     await tester.pumpWidget(
-      MaterialApp(
-        theme: AppTheme.light,
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: Scaffold(
-          body: SingleChildScrollView(
-            child: EventChatDirectoryRowList(
-              rooms: const [],
-              onSelected: (_) {},
-            ),
+      ProviderScope(
+        overrides: [
+          eventChatDirectoryProvider.overrideWith(
+            (_) => Stream.value(const <EventChatAccess>[]),
           ),
+        ],
+        child: MaterialApp(
+          theme: AppTheme.light,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(body: EventChatDirectorySection(onSelected: (_) {})),
         ),
       ),
     );
     await pumpFeatureUi(tester);
     expect(find.byType(CatchButton), findsNothing);
-    expect(find.text('Event groups'), findsOneWidget);
-    expect(
-      find.textContaining(
-        'Event chats appear here when you are on the attendee',
-      ),
-      findsOneWidget,
-    );
+    expect(find.byType(CatchEmptyState), findsOneWidget);
+    expect(find.text('No event groups yet'), findsOneWidget);
+    expect(find.textContaining('its group chat appears here'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

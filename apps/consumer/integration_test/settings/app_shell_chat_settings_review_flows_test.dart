@@ -52,8 +52,8 @@ void main() {
     );
 
     await openAppTab(tester, 'Chats');
-    // People you met and event groups share one page.
-    expect(find.text('Your event conversations'), findsOneWidget);
+    // Chats opens on People.
+    expect(find.text('Groups'), findsOneWidget);
     expect(find.text('Taylor'), findsOneWidget);
     expect(find.text('See you at the event'), findsOneWidget);
 

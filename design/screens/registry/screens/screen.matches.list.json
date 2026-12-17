@@ -439,7 +439,7 @@
           "symbol": "ChatConversationsList"
         },
         "currentOwner": "ChatConversationsList + EventChatDirectorySection",
-        "targetOwner": "provider-free sections: People you met and Event groups",
+        "targetOwner": "provider-free views: People and Groups",
         "dependencies": [
           "catch.section",
           "catch.index_row"
@@ -449,7 +449,7 @@
           "new_matches",
           "unread_threads"
         ],
-        "migration": "One page holds People you met and Event groups (RbAppChats); new and unread chats are row-level emphasis. From the medium size class the open chat sits beside the list (RbAppChatsDesktop).",
+        "migration": "A CatchViewScreen switches People and Groups in place (?view=), like the host Events and People tabs; each view centres one CatchEmptyState when it has nothing. New and unread chats are row-level emphasis. From the medium size class each view keeps its open chat beside its list (RbAppChatsDesktop).",
         "previewIds": [
           "ChatsListScreen/Consumer route states"
         ]

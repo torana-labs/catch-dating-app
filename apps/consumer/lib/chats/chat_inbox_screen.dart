@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:catch_consumer_app/chats/event_chat_directory_controller.dart';
 import 'package:catch_consumer_app/chats/event_chat_directory_section.dart';
 import 'package:catch_dating_app/contexts/account/data/auth_repository.dart';
 import 'package:catch_dating_app/contexts/connections/data/match_repository.dart';
@@ -25,21 +26,35 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-/// The Chats tab: the people the guest met and the event groups they are in,
-/// on one page.
+/// The two views of Chats.
+enum ChatsView { people, groups }
+
+/// The view a link names; People when it names none or an unknown one.
+ChatsView chatsViewFromName(String? name) => ChatsView.values.firstWhere(
+  (view) => view.name == name,
+  orElse: () => ChatsView.people,
+);
+
+/// The Chats tab: People (the one-to-one conversations with people the
+/// guest met) and Groups (the event groups they are in), switched in place
+/// under one header like every other multi-view screen. The view lives in
+/// the link (`?view=`).
 ///
 /// On a phone a row opens its conversation as its own screen. On a wider
-/// window the list stays on the left and the open conversation sits beside
-/// it, with "Pick a chat" until one is chosen.
+/// window each view keeps its list on the left and the open conversation
+/// beside it, with "Pick a chat" until one is chosen.
 class ChatsListScreen extends ConsumerStatefulWidget {
-  const ChatsListScreen({super.key});
+  const ChatsListScreen({super.key, this.view = ChatsView.people});
+
+  /// The view the link names.
+  final ChatsView view;
 
   @override
   ConsumerState<ChatsListScreen> createState() => _ChatsListScreenState();
 }
 
 class _ChatsListScreenState extends ConsumerState<ChatsListScreen> {
-  /// The conversation open beside the list on a wider window.
+  /// The conversation open beside each view's list on a wider window.
   String? _matchId, _eventId;
 
   @override
@@ -64,6 +79,7 @@ class _ChatsListScreenState extends ConsumerState<ChatsListScreen> {
       uid: catchAsyncStateFromAsyncValue(ref.watch(uidProvider)),
       query: searchValue.trim(),
     );
+    final groupCount = ref.watch(eventChatDirectoryProvider).value?.length;
     return CatchRoot(
       // The size class is read below the root that measures the window.
       child: Builder(
@@ -71,53 +87,6 @@ class _ChatsListScreenState extends ConsumerState<ChatsListScreen> {
           final l = context.l10n;
           final split =
               CatchRootScope.sizeClassOf(context) != CatchWindowSize.compact;
-          // People you met: loading rows, the error, an empty state or rows.
-          final people = switch (screenState.displayState) {
-            ChatsListLoading() => CatchSkeleton.content(
-              child: CatchSection(
-                title: l.chatsPeopleYouMet,
-                children: [
-                  for (var row = 0; row < 4; row++)
-                    CatchIndexRow(
-                      leading: CatchAvatar.system(
-                        size: CatchAvatarSize.md,
-                        name: l.chatsPeopleYouMet,
-                      ),
-                      title: l.chatsPeopleYouMet,
-                      subtitle: l.chatsEmptyStateNoCatchesTitle,
-                      density: CatchIndexRowSize.regular,
-                      onTap: null,
-                    ),
-                ],
-              ),
-            ),
-            ChatsListError(:final error) => CatchLocalizedErrorState(
-              error,
-              context: AppErrorContext.chat,
-              mode: CatchErrorStateMode.inline,
-              onRetry: () => ref.retryFailedReads(
-                error,
-                composition: chatsListViewModelProvider,
-              ),
-            ),
-            ChatsListEmpty(:final kind) => switch (kind) {
-              ChatsListEmptyKind.noSearchResults =>
-                const ChatsEmptyState.noSearchResults(),
-              ChatsListEmptyKind.noThreads => const ChatsEmptyState(),
-            },
-            ChatsListContent(:final viewModel) => ChatConversationsList(
-              title: l.chatsPeopleYouMet,
-              note: '${viewModel.visibleThreadCount}',
-              matches: [...viewModel.newMatches, ...viewModel.conversations],
-              selectedMatchId: split ? _matchId : null,
-              onThreadSelected: (preview) =>
-                  _openPerson(preview.matchId, split: split),
-            ),
-          };
-          final groups = EventChatDirectorySection(
-            selectedEventId: split ? _eventId : null,
-            onSelected: (eventId) => _openGroup(eventId, split: split),
-          );
           final search = screenState.showSearchAction || searchValue.isNotEmpty
               ? CatchSearchField(
                   key: const ValueKey<String>('chats-search'),
@@ -132,55 +101,140 @@ class _ChatsListScreenState extends ConsumerState<ChatsListScreen> {
                       .setQuery,
                 )
               : null;
-          // The desktop board leads with the groups, the phone with people.
-          final list = CatchPageBody.screen(
-            variant: split
-                ? CatchPageBodyVariant.fixed
-                : CatchPageBodyVariant.scrolling,
-            children: [
-              ?search,
-              if (split) ...[groups, people] else ...[people, groups],
-            ],
+          // People: loading rows, the error, the empty state or the rows.
+          final Widget people = switch (screenState.displayState) {
+            // With nothing to search, the empty state is centred in the
+            // view, as the Groups view's is.
+            ChatsListEmpty(kind: ChatsListEmptyKind.noThreads)
+                when search == null =>
+              const ChatsEmptyState(),
+            final display => CatchPageBody.screen(
+              primary: split ? false : null,
+              children: [
+                ?search,
+                switch (display) {
+                  ChatsListLoading() => CatchSkeleton.content(
+                    child: CatchSection(
+                      children: [
+                        for (var row = 0; row < 4; row++)
+                          CatchIndexRow(
+                            leading: CatchAvatar.system(
+                              size: CatchAvatarSize.md,
+                              name: l.chatsViewPeople,
+                            ),
+                            title: l.chatsViewPeople,
+                            subtitle: l.chatsEmptyStateNoCatchesTitle,
+                            density: CatchIndexRowSize.regular,
+                            onTap: null,
+                          ),
+                      ],
+                    ),
+                  ),
+                  ChatsListError(:final error) => CatchLocalizedErrorState(
+                    error,
+                    context: AppErrorContext.chat,
+                    mode: CatchErrorStateMode.inline,
+                    onRetry: () => ref.retryFailedReads(
+                      error,
+                      composition: chatsListViewModelProvider,
+                    ),
+                  ),
+                  ChatsListEmpty(:final kind) => switch (kind) {
+                    ChatsListEmptyKind.noSearchResults =>
+                      const ChatsEmptyState.noSearchResults(),
+                    ChatsListEmptyKind.noThreads => const ChatsEmptyState(),
+                  },
+                  ChatsListContent(:final viewModel) => ChatConversationsList(
+                    matches: [
+                      ...viewModel.newMatches,
+                      ...viewModel.conversations,
+                    ],
+                    selectedMatchId: split ? _matchId : null,
+                    onThreadSelected: (preview) =>
+                        _openPerson(preview.matchId, split: split),
+                  ),
+                },
+              ],
+            ),
+          };
+          final groups = EventChatDirectorySection(
+            selectedEventId: split ? _eventId : null,
+            onSelected: (eventId) => _openGroup(eventId, split: split),
           );
-          return CatchScreen(
+          final peopleCount = switch (screenState.displayState) {
+            ChatsListContent(:final viewModel) => viewModel.visibleThreadCount,
+            _ => null,
+          };
+          // On a wider window each view's list keeps its open conversation
+          // beside it, or "Pick a chat" until one is chosen.
+          final pick = CatchEmptyState(
+            key: const ValueKey<String>('chats-pick'),
+            icon: CatchIcons.chat,
+            title: l.chatsPickTitle,
+            message: l.chatsPickBody,
+          );
+          return CatchViewScreen<ChatsView>(
             key: const ValueKey<String>('chats-screen'),
-            bodyScrolls: !split,
+            label: l.chatsViewsLabel,
+            selected: widget.view,
+            onSelected: (view) => context.goNamed(
+              Routes.matchesListScreen.name,
+              queryParameters: {
+                if (view != ChatsView.people) 'view': view.name,
+              },
+            ),
             topBar: CatchTopBar(
               variant: CatchTopBarVariant.tabHome,
               title: l.consumerChatsTitle,
             ),
-            body: split
-                ? CatchPaneLayout(
-                    pattern: CatchPaneLayoutMode.listDetail,
-                    detailOpen: _matchId != null || _eventId != null,
-                    children: [
-                      CatchScrollView(primary: false, child: list),
-                      switch ((_matchId, _eventId)) {
-                        (final matchId?, _) => ChatScreen(
-                          key: ValueKey<String>('chats-detail-$matchId'),
-                          matchId: matchId,
-                          embedded: true,
-                        ),
-                        (_, final eventId?) => EventChatScreen(
-                          key: ValueKey<String>('chats-detail-$eventId'),
-                          eventId: eventId,
-                          embedded: true,
-                        ),
-                        _ => CatchScrollView(
-                          primary: false,
-                          child: CatchPageBody(
-                            child: CatchEmptyState(
-                              key: const ValueKey<String>('chats-pick'),
-                              icon: CatchIcons.chat,
-                              title: l.chatsPickTitle,
-                              message: l.chatsPickBody,
+            views: [
+              CatchScreenView(
+                value: ChatsView.people,
+                label: l.chatsViewPeople,
+                count: peopleCount == 0 ? null : peopleCount,
+                bodyScrolls: false,
+                body: split
+                    ? CatchPaneLayout(
+                        pattern: CatchPaneLayoutMode.listDetail,
+                        detailOpen: _matchId != null,
+                        children: [
+                          people,
+                          switch (_matchId) {
+                            final matchId? => ChatScreen(
+                              key: ValueKey<String>('chats-detail-$matchId'),
+                              matchId: matchId,
+                              embedded: true,
                             ),
-                          ),
-                        ),
-                      },
-                    ],
-                  )
-                : list,
+                            null => pick,
+                          },
+                        ],
+                      )
+                    : people,
+              ),
+              CatchScreenView(
+                value: ChatsView.groups,
+                label: l.chatsViewGroups,
+                count: groupCount == 0 ? null : groupCount,
+                bodyScrolls: false,
+                body: split
+                    ? CatchPaneLayout(
+                        pattern: CatchPaneLayoutMode.listDetail,
+                        detailOpen: _eventId != null,
+                        children: [
+                          groups,
+                          switch (_eventId) {
+                            final eventId? => EventChatScreen(
+                              key: ValueKey<String>('chats-detail-$eventId'),
+                              eventId: eventId,
+                              embedded: true,
+                            ),
+                            null => pick,
+                          },
+                        ],
+                      )
+                    : groups,
+              ),
+            ],
           );
         },
       ),
@@ -189,10 +243,7 @@ class _ChatsListScreenState extends ConsumerState<ChatsListScreen> {
 
   void _openPerson(String matchId, {required bool split}) {
     if (split) {
-      setState(() {
-        _matchId = matchId;
-        _eventId = null;
-      });
+      setState(() => _matchId = matchId);
       return;
     }
     context.goNamed(
@@ -203,10 +254,7 @@ class _ChatsListScreenState extends ConsumerState<ChatsListScreen> {
 
   void _openGroup(String eventId, {required bool split}) {
     if (split) {
-      setState(() {
-        _eventId = eventId;
-        _matchId = null;
-      });
+      setState(() => _eventId = eventId);
       return;
     }
     unawaited(

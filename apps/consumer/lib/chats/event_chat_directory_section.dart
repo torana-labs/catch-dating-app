@@ -7,8 +7,9 @@ import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// The "Event groups" section of Chats: one row for every event group the
-/// guest is admitted to, including groups that have not opened yet.
+/// The Groups view of Chats: one row for every event group the guest is
+/// admitted to, including groups that have not opened yet, or the empty
+/// state centred in the view when there are none.
 class EventChatDirectorySection extends ConsumerWidget {
   const EventChatDirectorySection({
     super.key,
@@ -27,11 +28,22 @@ class EventChatDirectorySection extends ConsumerWidget {
         value: ref.watch(eventChatDirectoryProvider),
         retainDataOn: const {},
         onRetry: () => ref.invalidate(eventChatDirectoryProvider),
-        builder: (context, rooms) => EventChatDirectoryRowList(
-          rooms: rooms,
-          selectedEventId: selectedEventId,
-          onSelected: onSelected,
-        ),
+        // Before the guest is in any event group: the same empty state, type
+        // and alignment as the People view's.
+        builder: (context, rooms) => rooms.isEmpty
+            ? CatchEmptyState(
+                key: const ValueKey<String>('chats-event-groups-empty'),
+                icon: CatchIcons.people,
+                title: context.l10n.eventChatsEmptyTitle,
+                message: context.l10n.eventChatsEmptyBody,
+              )
+            : CatchPageBody.screen(
+                child: EventChatDirectoryRowList(
+                  rooms: rooms,
+                  selectedEventId: selectedEventId,
+                  onSelected: onSelected,
+                ),
+              ),
       );
 }
 
@@ -54,16 +66,7 @@ class EventChatDirectoryRowList extends StatelessWidget {
     final l = context.l10n;
     return CatchSection(
       key: const ValueKey<String>('chats-event-groups'),
-      title: l.chatsEventGroups,
       children: [
-        if (rooms.isEmpty)
-          CatchNotice.inline(
-            key: const ValueKey<String>('chats-event-groups-empty'),
-            tone: CatchNoticeTone.neutral,
-            icon: CatchIcons.people,
-            title: l.eventChatsEmptyTitle,
-            body: l.eventChatsEmptyBody,
-          ),
         for (final room in rooms)
           CatchIndexRow(
             key: ValueKey<String>('event-chat-${room.eventId}'),

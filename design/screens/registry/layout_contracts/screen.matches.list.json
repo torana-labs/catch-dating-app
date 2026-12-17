@@ -7,10 +7,10 @@
       "file": "apps/consumer/lib/chats/chat_inbox_screen.dart",
       "symbol": "_ChatsListScreenState",
       "family": "root",
-      "expression": "CatchScreen",
+      "expression": "CatchViewScreen",
       "bodyGeometry": "standard",
       "topEdge": "safe-area"
     }
   ],
-  "reason": "Chats is a tab root: a CatchScreen with the tab-home top bar, the people you met and your event groups. From the medium size class the open chat sits beside the list (RbAppChats, RbAppChatsDesktop)."
+  "reason": "Chats is a tab root: a CatchViewScreen with the tab-home top bar that switches People and Groups in place. From the medium size class each view keeps its open chat beside its list (RbAppChats, RbAppChatsDesktop)."
 }
