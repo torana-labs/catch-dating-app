@@ -66,6 +66,8 @@ import {
   rosterFromEvent,
   rosterWithReservedWaitlistOffersInTransaction,
 } from "./eventPolicy";
+import {heldSeatCount} from "./seatAuthority/seatAuthority";
+import {requireEventSeatLedger} from "./seatAuthority/eventSeatLedgers";
 import {signUpUserForEvent} from "./signUpUserForEvent";
 import {validateCallableWithAjv, requireDoc} from "../shared/validation";
 import {readEventWithCohortCounts} from
@@ -194,16 +196,17 @@ export async function createEventWaitlistOffersHandler(
         "signedUp",
         "attended",
       ]);
-    const signedUpCount = activeParticipations
-      .filter((edge) => edge.data.status === "signedUp")
-      .length;
+    // The seat ledger, as signup counts it: admitted places plus checkout
+    // and temporary holds. bookedCount leaves the holds out, so an offer
+    // could promise a place a paying guest already holds.
+    const seatLedger = await requireEventSeatLedger({db, tx, eventId});
     let projectedRoster = await rosterWithReservedWaitlistOffersInTransaction(
       tx,
       db,
       eventId,
       {
         ...rosterFromEvent(event),
-        totalBooked: event.bookedCount ?? signedUpCount,
+        totalBooked: seatLedger.occupied + heldSeatCount(seatLedger),
       },
       {nowMillis}
     );
@@ -504,16 +507,16 @@ export async function acceptEventWaitlistOfferHandler(
       (typeof offer.cohortAtOffer === "string" ? offer.cohortAtOffer : null) ??
       storedBookingCohort(privateFacts, eventId, uid) ??
       legacyBookingCohort(participation) ?? cohortIdForUser(user);
-    const signedUpCount = activeParticipations
-      .filter((edge) => edge.data.status === "signedUp")
-      .length;
+    // Same count signup uses, so an accept that passes here does not fail
+    // as full in the booking that follows.
+    const seatLedger = await requireEventSeatLedger({db, tx, eventId});
     const roster = await rosterWithReservedWaitlistOffersInTransaction(
       tx,
       db,
       eventId,
       {
         ...rosterFromEvent(event),
-        totalBooked: event.bookedCount ?? signedUpCount,
+        totalBooked: seatLedger.occupied + heldSeatCount(seatLedger),
       },
       {excludeUid: uid, nowMillis}
     );

@@ -195,6 +195,29 @@ test(
   }
 );
 
+test("an approval counts places held at checkout, not just bookedCount",
+  async () => {
+    // bookedCount says a place is free; checkout holds fill the event.
+    const h = harness({
+      "events/event-1": event({priceInPaise: 25000, waitlistedCount: 1,
+        capacityLimit: 12, bookedCount: 10}),
+      "eventSeatLedgers/event-1": {eventId: "event-1", state: "ready",
+        capacity: 12, occupied: 10, checkoutHeld: 2, temporaryHeld: 0,
+        revision: 3, capacityRevision: 1, policyVersion: "v2",
+        policyHash: "test", migrationRevision: 1},
+      "eventBookings/event-1_runner-2": participation("runner-2"),
+    });
+
+    await assert.rejects(decideEventJoinRequestHandler(
+      request({eventId: "event-1", userId: "runner-2", decision: "approve"}),
+      h.deps
+    ), (error: unknown) => error instanceof HttpsError);
+    assert.notEqual(
+      h.firestore.get("eventBookings/event-1_runner-2")?.hostApprovalStatus,
+      "approved"
+    );
+  });
+
 test("decideEventJoinRequestHandler books approved free requests", async () => {
   const h = harness({
     "events/event-1": event({priceInPaise: 0, waitlistedCount: 1}),
@@ -280,8 +303,23 @@ test("decideEventJoinRequestHandler rejects non-hosts", async () => {
   );
 });
 
+/** The event's ready seat ledger, built from its fixture's counters. */
+function seatLedgerFor(
+  docs: Record<string, FakeData | undefined>,
+  eventId = "event-1"
+): Record<string, FakeData> {
+  const key = `eventSeatLedgers/${eventId}`;
+  if (key in docs) return {};
+  const eventDoc = docs[`events/${eventId}`] ?? {};
+  return {[key]: {eventId, state: "ready",
+    capacity: eventDoc.capacityLimit ?? null,
+    occupied: Number(eventDoc.bookedCount ?? 0), checkoutHeld: 0,
+    temporaryHeld: 0, revision: 1, capacityRevision: 1,
+    policyVersion: "v2", policyHash: "test", migrationRevision: 1}};
+}
+
 function harness(overrides: Record<string, FakeData | undefined> = {}) {
-  const firestore = new FakeFirestore({
+  const docs: Record<string, FakeData | undefined> = {
     "events/event-1": event(),
     "organizers/club-1": {
       hostUserId: "host-1",
@@ -294,7 +332,8 @@ function harness(overrides: Record<string, FakeData | undefined> = {}) {
       prefsRunStatusUpdates: true,
     },
     ...overrides,
-  });
+  };
+  const firestore = new FakeFirestore({...docs, ...seatLedgerFor(docs)});
   const signUpCalls: Array<{
     eventId: string;
     userId: string;
