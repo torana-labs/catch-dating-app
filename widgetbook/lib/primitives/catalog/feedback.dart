@@ -468,7 +468,7 @@ Widget catchStatusStripScopeCatalogStates(BuildContext context) {
               variant: CatchTopBarVariant.tabHome,
               title: 'Today',
             ),
-            body: Text('Content below status'),
+            body: CatchPageBody.screen(child: Text('Content below status')),
           ),
         ),
       ),
