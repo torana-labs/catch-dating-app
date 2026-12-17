@@ -30,7 +30,7 @@ void main() {
     name: 'Asha Rao',
     gender: Gender.woman,
     bio: 'Quiz team captain and slow runner.',
-  ).copyWith(city: 'Bandra', instagramHandle: '@asha.runs');
+  ).copyWith(city: 'in-mp-indore', instagramHandle: '@asha.runs');
   final event = buildEvent();
 
   Payment payment(String id, int amount, DateTime at, PaymentStatus status) =>
@@ -122,7 +122,9 @@ void main() {
 
     expect(find.text('You'), findsOneWidget);
     expect(find.text('Asha Rao'), findsOneWidget);
-    expect(find.textContaining('Woman · Bandra'), findsOneWidget);
+    // The stored market id reads as the city's name.
+    expect(find.textContaining('Woman · Indore'), findsOneWidget);
+    expect(find.textContaining('in-mp-indore'), findsNothing);
     expect(find.text('Quiz team captain and slow runner.'), findsOneWidget);
     expect(find.textContaining('Instagram @asha.runs · your age'), findsOne);
     expect(find.byKey(const ValueKey('you-host-spotlight')), findsOneWidget);
@@ -171,7 +173,6 @@ void main() {
     (YouDestination.memberships, Routes.myMembershipsScreen),
     (YouDestination.reviews, Routes.reviewsHistoryScreen),
     (YouDestination.payments, Routes.paymentHistoryScreen),
-    (YouDestination.settings, Routes.settingsScreen),
   ]) {
     testWidgets('the ${destination.name} row opens ${route.name}', (
       tester,
@@ -186,8 +187,9 @@ void main() {
     });
   }
 
-  testWidgets('the settings button opens settings', (tester) async {
+  testWidgets('settings opens from the top bar only', (tester) async {
     await pumpYou(tester);
+    expect(find.byKey(const ValueKey('you-row-settings')), findsNothing);
     await tester.tap(find.byKey(const ValueKey('you-settings')));
     await pumpFeatureUi(tester);
 
@@ -296,7 +298,8 @@ void main() {
     await pumpYou(tester, profile: Stream<UserProfile?>.value(null));
 
     expect(find.byType(CatchEmptyState), findsOneWidget);
-    expect(find.byKey(const ValueKey('you-row-settings')), findsOneWidget);
+    expect(find.byKey(const ValueKey('you-row-payments')), findsOneWidget);
+    expect(find.byKey(const ValueKey('you-settings')), findsOneWidget);
   });
 
   test('the last payment is the newest one that went through', () {
