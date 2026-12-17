@@ -20,7 +20,8 @@ export const packageGraphPolicy = Object.freeze({
   catch_l10n: {
     projectRoot: "packages/l10n",
     requiredPackages: ["flutter", "flutter_localizations", "intl"],
-    allowedPackages: ["flutter", "flutter_localizations", "intl"],
+    // material_ui carries the Material localizations that gen-l10n imports.
+    allowedPackages: ["flutter", "flutter_localizations", "intl", "material_ui"],
     forbiddenPackages: [],
     requiredPlugins: [],
     forbiddenPlugins: [],
@@ -29,7 +30,7 @@ export const packageGraphPolicy = Object.freeze({
   catch_platform: {
     projectRoot: "packages/platform",
     requiredPackages: ["catch_kernel", "catch_l10n", "flutter"],
-    allowedPackages: ["catch_kernel", "catch_l10n", "catch_tokens", "catch_ui", "cloud_firestore", "cloud_functions", "collection", "connectivity_plus", "crypto", "firebase_analytics", "firebase_auth", "firebase_core", "firebase_crashlytics", "firebase_messaging", "firebase_remote_config", "firebase_storage", "flutter", "flutter_native_splash", "flutter_reorderable_grid_view", "flutter_riverpod", "freezed_annotation", "geolocator", "go_router", "idb_shim", "intl", "package_info_plus", "path_provider", "riverpod_annotation", "share_plus", "shared_preferences", "sqlite3", "timezone", "url_launcher"],
+    allowedPackages: ["catch_kernel", "catch_l10n", "catch_tokens", "catch_ui", "cloud_firestore", "cloud_functions", "collection", "connectivity_plus", "crypto", "firebase_analytics", "firebase_auth", "firebase_core", "firebase_crashlytics", "firebase_messaging", "firebase_remote_config", "firebase_storage", "flutter", "flutter_native_splash", "flutter_reorderable_grid_view", "flutter_riverpod", "freezed_annotation", "geolocator", "go_router", "idb_shim", "intl", "material_ui", "package_info_plus", "path_provider", "riverpod_annotation", "share_plus", "shared_preferences", "sqlite3", "timezone", "url_launcher"],
     forbiddenPackages: [],
     requiredPlugins: [],
     forbiddenPlugins: [],
@@ -38,7 +39,8 @@ export const packageGraphPolicy = Object.freeze({
   catch_tokens: {
     projectRoot: "packages/catch_tokens",
     requiredPackages: ["flutter"],
-    allowedPackages: ["flutter"],
+    // Flutter's Material library ships as material_ui, outside the SDK.
+    allowedPackages: ["flutter", "material_ui"],
     forbiddenPackages: [],
     requiredPlugins: [],
     forbiddenPlugins: [],
@@ -49,7 +51,9 @@ export const packageGraphPolicy = Object.freeze({
     requiredPackages: ["flutter", "catch_tokens", "skeletonizer"],
     // Pure drawing packages only: skeletonizer paints loading states and
     // qr_flutter paints a ticket's code. Neither does I/O or adds a plugin.
-    allowedPackages: ["flutter", "catch_tokens", "skeletonizer", "qr_flutter"],
+    // Flutter's Material and Cupertino libraries ship as material_ui and
+    // cupertino_ui, outside the SDK.
+    allowedPackages: ["flutter", "catch_tokens", "cupertino_ui", "material_ui", "skeletonizer", "qr_flutter"],
     requiredVersions: {skeletonizer: "2.1.3"},
     forbiddenPackages: [],
     requiredPlugins: [],
