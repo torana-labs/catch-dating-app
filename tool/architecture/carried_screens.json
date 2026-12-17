@@ -19,8 +19,6 @@
 
     {"path": "apps/consumer/lib/launch_access/launch_access_application_screen.dart", "from": "lib/launch_access/presentation/launch_access_application_screen.dart"},
 
-    {"path": "apps/consumer/lib/onboarding/onboarding_screen.dart", "from": "lib/onboarding/presentation/onboarding_screen.dart"},
-
     {"path": "apps/consumer/lib/onboarding/pages/onboarding_photos_step.dart", "from": "lib/onboarding/presentation/pages/onboarding_photos_step.dart"},
 
     {"path": "apps/consumer/lib/onboarding/pages/onboarding_profile_prompts_step.dart", "from": "lib/onboarding/presentation/pages/onboarding_profile_prompts_step.dart"},
