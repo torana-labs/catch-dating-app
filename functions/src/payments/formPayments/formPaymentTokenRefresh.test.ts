@@ -5,7 +5,7 @@ import {createFormPaymentFixture} from "./formPaymentTestStore";
 import {FormPaymentCredentials} from "./formPaymentCredentials";
 import {requireReadyFormPaymentConnection} from
   "./formPaymentConnectionPolicy";
-import {FormPaymentProviderError} from "./razorpayFormProvider";
+import {PaymentProviderError} from "../providerPort";
 import type {RazorpayStoredCredential} from "./razorpayCredentialVault";
 import {formPaymentTokenRefreshWindowMillis as window,
   refreshOrganizerFormPaymentTokensHandler as sweep} from
@@ -103,7 +103,7 @@ test("only ready connections in the runtime's mode are refreshed",
 test("an uncertain refresh is recorded once and never sent again",
   async () => {
     for (const failure of [new Error("lost response"),
-      new FormPaymentProviderError("Rejected", "rejected")]) {
+      new PaymentProviderError("Rejected", "rejected")]) {
       const h = harness(500);
       let attempts = 0;
       h.provider.refreshToken = async () => {
@@ -112,7 +112,7 @@ test("an uncertain refresh is recorded once and never sent again",
       assert.equal((await h.run()).failed, 1);
       assert.equal(h.record().status, "needsAttention");
       assert.equal(h.record().lastErrorCode, failure instanceof
-        FormPaymentProviderError ? "refreshRejected" : "refreshOutcomeUnknown");
+        PaymentProviderError ? "refreshRejected" : "refreshOutcomeUnknown");
       for (const later of [2000, 3600_000, 30 * day]) {
         h.setNow(later);
         await h.run();
@@ -161,7 +161,7 @@ test("an early refresh that was never sent keeps the connection ready",
     const h = harness(1000 + day);
     const refresh = h.provider.refreshToken;
     h.provider.refreshToken = async () => {
-      throw new FormPaymentProviderError("Not sent", "requestNotSent");
+      throw new PaymentProviderError("Not sent", "requestNotSent");
     };
     assert.equal((await h.run()).failed, 1);
     assert.equal(h.record().lastErrorCode, null);

@@ -1,11 +1,7 @@
 import {verifyRazorpayWebhookSignature} from "../payments/razorpay";
-import {
-  FormPaymentProviderError,
-  RazorpayPaymentProvider,
-  assertHttps,
-  assertToken,
-  providerId,
-} from "../payments/formPayments/razorpayPaymentProvider";
+import {RazorpayPaymentProvider, assertHttps, assertToken, providerId} from
+  "../payments/formPayments/razorpayPaymentProvider";
+import {PaymentProviderError} from "../payments/providerPort";
 import {
   HostMembershipProviderError,
   type HostMembershipBillingProvider,
@@ -213,7 +209,7 @@ implements HostMembershipBillingProvider {
     try {
       return await this.transport.call(this.handle, path, method, body);
     } catch (error) {
-      if (error instanceof FormPaymentProviderError) {
+      if (error instanceof PaymentProviderError) {
         throw new HostMembershipProviderError(error.message,
           error.disposition, error.httpStatus);
       }

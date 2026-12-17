@@ -1,6 +1,7 @@
 import type {PaymentDocument} from "../../shared/generated/firestoreAdminTypes";
-import {RazorpayPaymentProvider, FormPaymentProviderError} from
+import {RazorpayPaymentProvider} from
   "../formPayments/razorpayPaymentProvider";
+import {PaymentProviderError} from "../providerPort";
 import {razorpayKeyId, razorpayKeySecret} from "../razorpay";
 import {stripeSecretKey} from "../stripe";
 import {assertLegacyRazorpayRefundAuthorization,
@@ -345,7 +346,7 @@ async function razorpayResult<T>(request: Promise<T>): Promise<T> {
   try {
     return await request;
   } catch (error) {
-    if (error instanceof FormPaymentProviderError &&
+    if (error instanceof PaymentProviderError &&
         error.httpStatus !== null && permanentRejection(error.httpStatus)) {
       review();
     }
