@@ -4463,6 +4463,8 @@
       "routeIds": [
         "matchesListScreen",
         "profileScreen",
+        "profileEditScreen",
+        "youActivityScreen",
         "settingsScreen",
         "formProfilesScreen",
         "formProfileReviewScreen",

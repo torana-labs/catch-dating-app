@@ -1,6 +1,9 @@
 {
   "owners": [
     {
+      "routes": [
+        "hostEventRehearsalPracticeScreen"
+      ],
       "file": "apps/host/lib/events/rehearsal_practice_screen.dart",
       "symbol": "_HostRehearsalPracticeScreenState",
       "family": "pushed-route",
@@ -9,5 +12,5 @@
       "topEdge": "safe-area"
     }
   ],
-  "reason": "The rehearsal's practice door pushes the rebuilt console on the rehearsal's made-up guests."
+  "reason": "A rehearsal opens its practice console by name under the rehearsal session."
 }

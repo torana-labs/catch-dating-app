@@ -7,7 +7,6 @@ import 'package:catch_dating_app/contexts/profiles/domain/user_profile.dart';
 import 'package:catch_dating_app/pages/event/event_detail_route_transition.dart';
 import 'package:catch_dating_app/pages/sign_in/auth_controller.dart';
 import 'package:catch_dating_app/pages/startup/splash_screen.dart';
-import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
@@ -68,26 +67,6 @@ String? appRedirectFor(
 // provider-graph: ownership-listenable:_RouterRefreshNotifier:reactive-state accepted-exception -- GoRouter requires a Listenable refresh bridge. This exact class bridges routing invalidation, owns no feature loaded/business state, and must retain listener cleanup; it is not a business controller migration.
 class _RouterRefreshNotifier extends ChangeNotifier {
   void notify() => notifyListeners();
-}
-
-/// The page a link the route table does not know opens, in either app: it
-/// says the page is not here and offers the app's home, rather than a blank
-/// or a crash.
-Widget appRouteNotFound(BuildContext context, {required bool isHostApp}) {
-  final l10n = context.l10n;
-  return CatchErrorScaffold(
-    icon: CatchIcons.noResults,
-    title: l10n.sharedRouteNotFoundTitle,
-    message: l10n.sharedRouteNotFoundBody,
-    actions: [
-      CatchErrorBackButton(
-        label: l10n.sharedRouteNotFoundGoHome,
-        onPressed: () => context.go(
-          isHostApp ? Routes.hostTodayScreen.path : Routes.dashboardScreen.path,
-        ),
-      ),
-    ],
-  );
 }
 
 /// The route's in-memory payload when it is a [T], else null. A payload

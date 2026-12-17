@@ -21,9 +21,11 @@ import 'package:catch_host_app/live/rehearsal/widgets/event_rehearsal_simulator_
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
+import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Practice tools, on the night theme: what a rehearsal adds to the
@@ -201,12 +203,8 @@ void openHostRehearsalPracticeTools(
   required String organizerId,
   required String sessionId,
 }) => unawaited(
-  Navigator.of(context).push(
-    MaterialPageRoute<void>(
-      builder: (_) => HostRehearsalPracticeToolsScreen(
-        organizerId: organizerId,
-        sessionId: sessionId,
-      ),
-    ),
+  context.pushNamed(
+    Routes.hostEventRehearsalPracticeToolsScreen.name,
+    pathParameters: {'organizerId': organizerId, 'sessionId': sessionId},
   ),
 );

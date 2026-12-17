@@ -1,0 +1,38 @@
+{
+  "id": "audit:imperative-pages-modal",
+  "category": "audit",
+  "path": "tool/architecture/check_imperative_pages_modal.mjs",
+  "command": "node tool/architecture/check_imperative_pages_modal.mjs",
+  "surface": "local-read",
+  "status": "active",
+  "description": "Checks every raw MaterialPageRoute is a modal moment (a full-screen dialog or the root navigator) or says why it stays in place; pages that belong in the app's map open by name.",
+  "checks": [
+    "node --test tool/architecture/check_imperative_pages_modal.test.mjs",
+    "node --check tool/architecture/check_imperative_pages_modal.mjs",
+    "node tool/architecture/check_imperative_pages_modal.mjs"
+  ],
+  "role": "gate",
+  "rules": [
+    {
+      "id": "PAGE-ROUTE-001",
+      "title": "Pages open by name; raw page routes are modal",
+      "appliesTo": [
+        "lib/**",
+        "apps/*/lib/**",
+        "packages/platform/lib/**",
+        "tool/architecture/check_imperative_pages_modal.mjs"
+      ],
+      "instruction": "A page that belongs in the app's map gets a Routes entry and opens with pushNamed or goNamed, so a link, a restore and Back all reach it. Push a raw MaterialPageRoute only for a modal moment: fullscreenDialog: true, or Navigator.of(context, rootNavigator: true). A page that must stay in place (it takes live objects or callbacks) says `// page-route: in-place -- <why>` within three lines above the MaterialPageRoute."
+    }
+  ],
+  "impactPaths": [
+    "tool/architecture/check_imperative_pages_modal.test.mjs",
+    "tool/architecture/check_imperative_pages_modal.mjs"
+  ],
+  "ciRequirements": {
+    "repositoryView": "full",
+    "setup": [
+      "node"
+    ]
+  }
+}

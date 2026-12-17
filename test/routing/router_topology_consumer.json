@@ -37,6 +37,8 @@
     {"name":"matchesListScreen","path":"/chats","parent":null,"shell":"stateful shell 0, branch 2"},
     {"name":"chatScreen","path":"/chats/:matchId","parent":"/chats","shell":"stateful shell 0, branch 2"},
     {"name":"profileScreen","path":"/you","parent":null,"shell":"stateful shell 0, branch 3"},
+    {"name":"profileEditScreen","path":"/you/edit","parent":"/you","shell":"stateful shell 0, branch 3"},
+    {"name":"youActivityScreen","path":"/you/activity","parent":"/you","shell":"stateful shell 0, branch 3"},
     {"name":"formProfilesScreen","path":"/you/forms","parent":"/you","shell":"stateful shell 0, branch 3"},
     {"name":"formProfileReviewScreen","path":"/you/forms/:responseId","parent":"/you/forms","shell":"stateful shell 0, branch 3"}
   ]

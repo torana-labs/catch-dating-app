@@ -7,7 +7,6 @@ import 'package:catch_consumer_app/home/dashboard_event_focus_controller.dart';
 import 'package:catch_consumer_app/home/dashboard_full_view_model.dart';
 import 'package:catch_consumer_app/home/dashboard_home_body.dart';
 import 'package:catch_consumer_app/home/event_check_in_celebration_screen.dart';
-import 'package:catch_consumer_app/home/your_plans_screen.dart';
 import 'package:catch_dating_app/contexts/bookings/data/guest_event_cards_repository.dart';
 import 'package:catch_dating_app/contexts/discovery/data/event_discovery_repository.dart';
 import 'package:catch_dating_app/contexts/discovery/data/explore_recommendations_repository.dart';
@@ -176,7 +175,6 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
 
   DashboardHomeActions _actions(DashboardHomeScreenState state) {
     final user = state.user!;
-    final now = ref.read(dashboardNowProvider);
     return DashboardHomeActions(
       onOpenBooking: (event) {
         _logAction(_moduleFor(state, event), 'view_event');
@@ -243,7 +241,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
       },
       onOpenPlans: () {
         _logAction('header', 'plans');
-        unawaited(YourPlansScreen.open(context, now: now));
+        unawaited(context.pushNamed(Routes.calendarScreen.name));
       },
       onExplore: _openExplore,
       onRetryNearYou: () => ref.invalidate(discoverableEventsProvider),

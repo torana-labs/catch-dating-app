@@ -1,6 +1,9 @@
 {
   "owners": [
     {
+      "routes": [
+        "hostEventReviewsScreen"
+      ],
       "file": "apps/host/lib/insights/host_event_reviews_screen.dart",
       "symbol": "HostEventReviewsScreen",
       "family": "pushed-route",
@@ -9,5 +12,5 @@
       "topEdge": "safe-area"
     }
   ],
-  "reason": "The event report pushes every review of the event as a system pushed screen."
+  "reason": "The event report opens every review by name; the event rides along only to title the first frame."
 }

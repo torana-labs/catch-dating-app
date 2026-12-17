@@ -204,6 +204,18 @@
       "screenId": "screen.profile.self"
     },
     {
+      "routeId": "profileEditScreen",
+      "status": "excluded",
+      "priority": "P2",
+      "reason": "The You tab’s Edit chip opens the profile editor by name under the You tab, with a tool top bar and Back. It reuses the page’s existing content owner."
+    },
+    {
+      "routeId": "youActivityScreen",
+      "status": "excluded",
+      "priority": "P2",
+      "reason": "The You tab’s Your activity row opens the activity page by name under the You tab. It reuses the page’s existing content owner."
+    },
+    {
       "routeId": "formProfilesScreen",
       "status": "excluded",
       "priority": "P3",
@@ -321,6 +333,42 @@
       "status": "excluded",
       "priority": "P2",
       "reason": "Named Host workspace continuation reuses the existing content owner; route metadata supplies its ancestors and preserves push results."
+    },
+    {
+      "routeId": "hostEventPlanScreen",
+      "status": "excluded",
+      "priority": "P2",
+      "reason": "The event workspace opens the plan by name, so a link reopens the same event plan. It reuses the page’s existing content owner."
+    },
+    {
+      "routeId": "hostEventShareScreen",
+      "status": "excluded",
+      "priority": "P2",
+      "reason": "The event workspace opens sharing by name, so a link reopens the same event’s share page. It reuses the page’s existing content owner."
+    },
+    {
+      "routeId": "hostEventGuestSourcesScreen",
+      "status": "excluded",
+      "priority": "P2",
+      "reason": "The event workspace opens guest sources by name, so a link reopens the same event’s sources. It reuses the page’s existing content owner."
+    },
+    {
+      "routeId": "hostEventCloseOutScreen",
+      "status": "excluded",
+      "priority": "P2",
+      "reason": "The event workspace opens close-out by name, so a link reopens the same event’s close-out. It reuses the page’s existing content owner."
+    },
+    {
+      "routeId": "hostEventDoorAccessScreen",
+      "status": "excluded",
+      "priority": "P2",
+      "reason": "The event workspace’s Team action opens door access by name, so a link reopens the same event’s grants. It reuses the page’s existing content owner."
+    },
+    {
+      "routeId": "hostEventReviewsScreen",
+      "status": "excluded",
+      "priority": "P2",
+      "reason": "The event report opens every review by name; the event rides along only to title the first frame. It reuses the page’s existing content owner."
     },
     {
       "routeId": "hostResponseOfferScreen",
@@ -685,6 +733,18 @@
       "screenId": "screen.host.clubs"
     },
     {
+      "routeId": "hostOrganizerAudienceScreen",
+      "status": "excluded",
+      "priority": "P2",
+      "reason": "The organizer page opens its all-time figures and audience by name with the organizer in the link. It reuses the page’s existing content owner."
+    },
+    {
+      "routeId": "hostOrganizerEventPolicyScreen",
+      "status": "excluded",
+      "priority": "P2",
+      "reason": "Event defaults open the organizer’s event policy by name with the organizer in the link. It reuses the page’s existing content owner."
+    },
+    {
       "routeId": "hostOrganizerMembershipsScreen",
       "status": "contracted",
       "priority": "P2",
@@ -725,6 +785,18 @@
       "priority": "P1",
       "reason": "Covered by screen.host.event.rehearsal as the isolated virtual event control room and recap route.",
       "screenId": "screen.host.event.rehearsal"
+    },
+    {
+      "routeId": "hostEventRehearsalPracticeScreen",
+      "status": "excluded",
+      "priority": "P2",
+      "reason": "A rehearsal opens its practice console by name under the rehearsal session. It reuses the page’s existing content owner."
+    },
+    {
+      "routeId": "hostEventRehearsalPracticeToolsScreen",
+      "status": "excluded",
+      "priority": "P2",
+      "reason": "The practice console opens its tools by name under the same rehearsal session. It reuses the page’s existing content owner."
     },
     {
       "routeId": "hostAppEventDetailScreen",

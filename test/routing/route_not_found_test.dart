@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/pages/frame/routing/router_frame.dart';
+import 'package:catch_dating_app/pages/frame/routing/route_not_found_screen.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_platform/theme/app_theme.dart';
@@ -18,7 +18,7 @@ void main() {
       final router = GoRouter(
         initialLocation: '/no-such-page',
         errorBuilder: (context, state) =>
-            appRouteNotFound(context, isHostApp: isHostApp),
+            RouteNotFoundScreen(isHostApp: isHostApp),
         routes: [GoRoute(path: home, builder: (_, _) => const Text('home'))],
       );
       addTearDown(router.dispose);
