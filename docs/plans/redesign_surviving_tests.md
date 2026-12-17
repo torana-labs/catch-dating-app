@@ -225,7 +225,7 @@ These appear under more than one destination. Delete only your own cases.
 |---|---|
 | `apps/host/test/host_operations_screen_test.dart` | P3.1 today 6, P3.5 insights 4, P5 events 2, P5 people 44, P5 organizer 34 |
 | `test/explore/explore_widgets_test.dart` | P5 onboarding 4, P6 explore 52, shared lib/pages/organizer 17 |
-| `test/event_success/event_success_live_screens_test.dart` | P3.4 live 15, P3.5 insights 4, P5 events 3, P5 live/formats 9, P6 live 25 |
+| `apps/consumer/test/companion/event_success_live_screens_test.dart` | P3.4 live 15, P3.5 insights 4, P5 events 3, P5 live/formats 9, P6 live 25 |
 | `test/pages/chat/chat_screen_test.dart` | P5 people 8, P6 chats 34 |
 | `test/pages/sign_in/auth_controller_test.dart` | P5 onboarding 1, P6 onboarding 39 |
 | `apps/host/test/onboarding/organizers_controllers_test.dart` | P5 organizer 4, P5 onboarding 9, shared lib/pages/organizer 27 |
@@ -786,7 +786,7 @@ Layout only, deleted with the screen:
 
 `apps/host/lib/live`. 242 behaviours: 54 domain, 149 action, 8 parts, 26 body, 5 journey; 2 more in `widgetbook/test`.
 
-**`test/event_success/event_assistance_accountability_controller_test.dart`** — behaviour · subject `lib/event_success/presentation/event_assistance_accountability_controller.dart` · decided by rules
+**`apps/host/test/live/assistance/event_assistance_accountability_controller_test.dart`** — behaviour · subject `apps/host/lib/live/assistance/event_assistance_accountability_controller.dart` · decided by rules
 
 - `action` rate limiting preserves an earlier uncertain request
 - `action` no implicit disposition; clearing the choice and stale reviews prevent submission
@@ -802,7 +802,7 @@ Layout only, deleted with the screen:
 - `domain` loading, account changes and failed reads never expose old accountability
 - `domain` equal scopes share a read and a later reload wins over an older completion
 
-**`test/event_success/event_assistance_case_editor_test.dart`** — behaviour · subject `lib/event_success/presentation/event_assistance_case_editor.dart` · decided by rules
+**`apps/host/test/live/assistance/event_assistance_case_editor_test.dart`** — behaviour · subject `apps/host/lib/live/assistance/event_assistance_case_editor.dart` · decided by rules
 
 - `action` starts without a decision and only exposes a legal submission
 - `action` duplicate submits share one frozen command and lock the form
@@ -814,7 +814,7 @@ Layout only, deleted with the screen:
 - `action` an observed request remains alive through its pending commit
 - `action` a new page review replaces only an unsubmitted draft
 
-**`test/event_success/event_assistance_case_pending_test.dart`** — behaviour · subject `lib/event_success/presentation/event_assistance_case_editor.dart` · decided by rules
+**`apps/host/test/live/assistance/event_assistance_case_pending_test.dart`** — behaviour · subject `apps/host/lib/live/assistance/event_assistance_case_editor.dart` · decided by rules
 
 - `action` closure and refreshed pages retain the same unresolved case decision
 - `action` pending discovery survives an empty open queue
@@ -824,7 +824,7 @@ Layout only, deleted with the screen:
 - `action` a detached uncertain request loses authority after {mode}
 - `action` a foreign typed result stays uncertain instead of confirming this case
 
-**`test/event_success/event_assistance_cases_provider_test.dart`** — behaviour · subject `lib/event_success/presentation/event_assistance_cases_provider.dart` · decided by rules
+**`apps/host/test/live/assistance/event_assistance_cases_provider_test.dart`** — behaviour · subject `apps/host/lib/live/assistance/event_assistance_cases_provider.dart` · decided by rules
 
 - `domain` loading, sign-out and auth errors never expose prior private data
 - `domain` manager choices for another caller never enter the queue
@@ -834,7 +834,7 @@ Layout only, deleted with the screen:
 - `domain` explicit reload wins over an older completion
 - `domain` read errors persist until explicit reload, without automatic retries
 
-**`test/event_success/event_assistance_checkpoint_controller_test.dart`** — behaviour · subject `lib/event_success/presentation/event_assistance_checkpoint_controller.dart` · decided by rules
+**`apps/host/test/live/assistance/event_assistance_checkpoint_controller_test.dart`** — behaviour · subject `apps/host/lib/live/assistance/event_assistance_checkpoint_controller.dart` · decided by rules
 
 - `action` rate limiting preserves an earlier uncertain request
 - `action` no implicit choice; invalid and obsolete selections cannot be submitted
@@ -850,11 +850,11 @@ Layout only, deleted with the screen:
 - `domain` loading, account changes and failed reads never expose old checkpoint
 - `domain` equal scopes share a read and a later reload wins over an older completion
 
-**`test/event_success/event_assistance_checkpoint_reporter_widgets_test.dart`** — behaviour · subject `lib/event_success/presentation/event_assistance_checkpoint_sheet.dart` · decided by rules
+**`apps/host/test/live/assistance/event_assistance_checkpoint_reporter_widgets_test.dart`** — behaviour · subject `apps/host/lib/live/assistance/event_assistance_checkpoint_sheet.dart` · decided by rules
 
 - `action` verified reporter selection retains the exact pending choice: practice={practice} scale={scale}
 
-**`test/event_success/event_assistance_checkpoint_request_controller_test.dart`** — behaviour · subject `lib/event_success/presentation/event_assistance_checkpoint_request_controller.dart` · decided by rules
+**`apps/host/test/live/assistance/event_assistance_checkpoint_request_controller_test.dart`** — behaviour · subject `apps/host/lib/live/assistance/event_assistance_checkpoint_request_controller.dart` · decided by rules
 
 - `action` explicit reload retires an unsubmitted request review
 - `action` rate limiting preserves an earlier uncertain request
@@ -870,25 +870,25 @@ Layout only, deleted with the screen:
 - `action` observer data readiness never creates manager or responsible reporter authority
 - `domain` checkpoint refresh retires management review while shared arrival reads remain available
 
-**`test/event_success/event_assistance_checkpoint_request_widgets_test.dart`** — behaviour · subject `lib/event_success/presentation/event_assistance_checkpoint_request_section.dart` · decided by rules
+**`apps/host/test/live/assistance/event_assistance_checkpoint_request_widgets_test.dart`** — behaviour · subject `apps/host/lib/live/assistance/event_assistance_checkpoint_request_section.dart` · decided by rules
 
 - `action` original request closes and reopens with exact retry: practice={practice} scale={scale}
 
-**`test/event_success/event_assistance_checkpoint_section_test.dart`** — behaviour · subject `lib/event_success/presentation/event_assistance_checkpoint_section.dart` · decided by rules
+**`apps/host/test/live/assistance/event_assistance_checkpoint_section_test.dart`** — behaviour · subject `apps/host/lib/live/assistance/event_assistance_checkpoint_section.dart` · decided by rules
 
 - `parts` removing a saved observation requires an explicit correction
 - `parts` unavailable names keep original observations without editable identity
 - `parts` empty recorded roster is reportable; absent roster is unavailable
 
-**`test/event_success/event_assistance_checkpoint_visit_widgets_test.dart`** — behaviour · subject `lib/event_success/presentation/event_assistance_checkpoint_sheet.dart` · decided by rules
+**`apps/host/test/live/assistance/event_assistance_checkpoint_visit_widgets_test.dart`** — behaviour · subject `apps/host/lib/live/assistance/event_assistance_checkpoint_sheet.dart` · decided by rules
 
 - `action` original checkpoint guest outcome preserves arrivals and exact retry: practice={practice} scale={scale}
 
-**`test/event_success/event_assistance_checkpoint_widgets_test.dart`** — behaviour · subject `lib/event_success/presentation/event_assistance_checkpoint_section.dart` · decided by rules
+**`apps/host/test/live/assistance/event_assistance_checkpoint_widgets_test.dart`** — behaviour · subject `apps/host/lib/live/assistance/event_assistance_checkpoint_section.dart` · decided by rules
 
 - `journey` history opens original report and retains unknown save: practice={practice} scale={scale}
 
-**`test/event_success/event_assistance_deliveries_provider_test.dart`** — behaviour · subject `lib/event_success/presentation/event_assistance_deliveries_provider.dart` · decided by rules
+**`apps/host/test/live/assistance/event_assistance_deliveries_provider_test.dart`** — behaviour · subject `apps/host/lib/live/assistance/event_assistance_deliveries_provider.dart` · decided by rules
 
 - `domain` loading, sign-out and auth errors never expose prior private data
 - `domain` old-account reads cannot publish into a different account
@@ -897,7 +897,7 @@ Layout only, deleted with the screen:
 - `domain` explicit reload wins over an older completion
 - `domain` read errors persist until explicit reload, without automatic retries
 
-**`test/event_success/event_assistance_delivery_controller_test.dart`** — behaviour · subject `lib/event_success/presentation/event_assistance_delivery_controller.dart` · decided by rules
+**`apps/host/test/live/assistance/event_assistance_delivery_controller_test.dart`** — behaviour · subject `apps/host/lib/live/assistance/event_assistance_delivery_controller.dart` · decided by rules
 
 - `action` only a current page can open a review, and opening never submits
 - `action` duplicate triggers share one frozen command and refresh the page after success
@@ -912,19 +912,19 @@ Layout only, deleted with the screen:
 - `action` a retry triggered by the visible error receives a new active future
 - `action` a result for another message cannot clear the pending handoff
 
-**`test/event_success/event_assistance_delivery_pagination_test.dart`** — behaviour · subject `lib/event_success/presentation/event_assistance_delivery_queue_sheet.dart` · decided by rules
+**`apps/host/test/live/assistance/event_assistance_delivery_pagination_test.dart`** — behaviour · subject `apps/host/lib/live/assistance/event_assistance_delivery_queue_sheet.dart` · decided by rules
 
 - `body` delivery cursor history ignores repeated and stale navigation taps
 
-**`test/event_success/event_assistance_delivery_privacy_test.dart`** — behaviour · subject `lib/event_success/presentation/event_assistance_delivery_sheet.dart` · decided by rules
+**`apps/host/test/live/assistance/event_assistance_delivery_privacy_test.dart`** — behaviour · subject `apps/host/lib/live/assistance/event_assistance_delivery_sheet.dart` · decided by rules
 
 - `action` new source redaction and access loss override a frozen delivery review
 
-**`test/event_success/event_assistance_delivery_widgets_test.dart`** — behaviour · subject `lib/event_success/presentation/event_assistance_live_delivery_section.dart` · decided by rules
+**`apps/host/test/live/assistance/event_assistance_delivery_widgets_test.dart`** — behaviour · subject `apps/host/lib/live/assistance/event_assistance_live_delivery_section.dart` · decided by rules
 
 - `journey` delivery evidence, detached handoff and late receipt: practice={practice} scale={scale}
 
-**`test/event_success/event_assistance_departure_editor_lifecycle_test.dart`** — behaviour · subject `lib/event_success/presentation/event_assistance_departure_editor.dart` · decided by rules
+**`apps/host/test/live/assistance/event_assistance_departure_editor_lifecycle_test.dart`** — behaviour · subject `apps/host/lib/live/assistance/event_assistance_departure_editor.dart` · decided by rules
 
 - `action` reentrant submitting notification shares the same future
 - `action` reentrant roster-review notification shares the same future
@@ -935,7 +935,7 @@ Layout only, deleted with the screen:
 - `action` roster review completing after a refresh cannot enable confirmation
 - `action` malformed receipt remains unresolved and retries the original request
 
-**`test/event_success/event_assistance_departure_editor_retry_test.dart`** — behaviour · subject `lib/event_success/presentation/event_assistance_departure_editor.dart` · decided by rules
+**`apps/host/test/live/assistance/event_assistance_departure_editor_retry_test.dart`** — behaviour · subject `apps/host/lib/live/assistance/event_assistance_departure_editor.dart` · decided by rules
 
 - `action` one pending save freezes all controls and deduplicates submissions
 - `action` ambiguous failure retries the exact reviewed roster and checkpoint
@@ -945,7 +945,7 @@ Layout only, deleted with the screen:
 - `action` switching away and back cannot revive or retry an old decision
 - `action` a refreshed page preserves the unresolved departure until receipt
 
-**`test/event_success/event_assistance_departure_editor_test.dart`** — behaviour · subject `lib/event_success/presentation/event_assistance_departure_editor.dart` · decided by rules
+**`apps/host/test/live/assistance/event_assistance_departure_editor_test.dart`** — behaviour · subject `apps/host/lib/live/assistance/event_assistance_departure_editor.dart` · decided by rules
 
 - `action` no destination or roster is inferred from opening the form
 - `action` a reviewed empty roster remains explicit and enables checkpoint setup
@@ -956,7 +956,7 @@ Layout only, deleted with the screen:
 - `action` roster conflict requires new progress review without dropping selected people
 - `action` an account switch during review removes the form and rejects completion
 
-**`test/event_success/event_assistance_departure_history_provider_test.dart`** — behaviour · subject `lib/event_success/presentation/event_assistance_departure_history_provider.dart` · decided by rules
+**`apps/host/test/live/assistance/event_assistance_departure_history_provider_test.dart`** — behaviour · subject `apps/host/lib/live/assistance/event_assistance_departure_history_provider.dart` · decided by rules
 
 - `domain` auth loading, failures and sign-out hide all history
 - `domain` late old-account and same-UID sign-in completions cannot restore history
@@ -964,18 +964,18 @@ Layout only, deleted with the screen:
 - `domain` equal queries share a read and older pages remain separate
 - `domain` foreign account results are rejected even from a repository override
 
-**`test/event_success/event_assistance_departure_provider_test.dart`** — behaviour · subject `lib/event_success/presentation/event_assistance_departure_provider.dart` · decided by rules
+**`apps/host/test/live/assistance/event_assistance_departure_provider_test.dart`** — behaviour · subject `apps/host/lib/live/assistance/event_assistance_departure_provider.dart` · decided by rules
 
 - `domain` loading and auth failures never expose departure controls
 - `domain` equal scopes share a read; other groups have independent snapshots
 - `domain` explicit reload wins over an older completion without automatic retry
 - `domain` failed reads remain errors until an explicit reload
 
-**`test/event_success/event_assistance_departure_section_test.dart`** — behaviour · subject `lib/event_success/presentation/event_assistance_departure_section.dart` · decided by rules
+**`apps/host/test/live/assistance/event_assistance_departure_section_test.dart`** — behaviour · subject `apps/host/lib/live/assistance/event_assistance_departure_section.dart` · decided by rules
 
 - `action` omitted and explicitly empty rosters stay different: record={record}
 
-**`apps/host/test/events/event_assistance_departure_widgets_test.dart`** — behaviour · subject `lib/event_success/presentation/event_assistance_departure_section.dart` · decided by rules
+**`apps/host/test/events/event_assistance_departure_widgets_test.dart`** — behaviour · subject `apps/host/lib/live/assistance/event_assistance_departure_section.dart` · decided by rules
 
 - `action` actual rehearsal runtime exposes group departure without a parallel runtime
 - `action` departure freezes reviewed choices across closure: practice={practice} scale={scale}
@@ -996,16 +996,16 @@ Layout only, deleted with the screen:
 - `domain` loading, account changes and failed reads never expose old staff
 - `domain` equal scopes share a read and a later reload wins over an older completion
 
-**`test/event_success/event_assistance_help_pagination_test.dart`** — behaviour · subject `lib/event_success/presentation/event_assistance_help_queue_sheet.dart` · decided by rules
+**`apps/host/test/live/assistance/event_assistance_help_pagination_test.dart`** — behaviour · subject `apps/host/lib/live/assistance/event_assistance_help_queue_sheet.dart` · decided by rules
 
 - `parts` cursor history is bounded by status and ignores repeated stale taps
 
-**`test/event_success/event_assistance_help_privacy_test.dart`** — behaviour · subject `lib/event_success/presentation/event_assistance_help_sheet.dart` · decided by rules
+**`apps/host/test/live/assistance/event_assistance_help_privacy_test.dart`** — behaviour · subject `apps/host/lib/live/assistance/event_assistance_help_sheet.dart` · decided by rules
 
 - `action` new source redaction and access loss override a frozen help review
 - `journey` indistinguishable manager names cannot form a handoff
 
-**`test/event_success/event_assistance_help_widgets_test.dart`** — behaviour · subject `lib/event_success/presentation/event_assistance_live_help_section.dart` · decided by rules
+**`apps/host/test/live/assistance/event_assistance_help_widgets_test.dart`** — behaviour · subject `apps/host/lib/live/assistance/event_assistance_live_help_section.dart` · decided by rules
 
 - `journey` named help handoff, detached retry and resolution: practice={practice} scale={scale}
 
@@ -1020,11 +1020,11 @@ Layout only, deleted with the screen:
 - `domain` unavailable reads stay visible and explicit reload recovers
 - `domain` successful participation commands refresh the assistance read
 
-**`test/event_success/event_assistance_late_join_configuration_test.dart`** — behaviour · subject `lib/event_success/presentation/event_assistance_late_join_sheet.dart` · decided by rules
+**`apps/host/test/live/assistance/event_assistance_late_join_configuration_test.dart`** — behaviour · subject `apps/host/lib/live/assistance/event_assistance_late_join_sheet.dart` · decided by rules
 
 - `action` custom controls update the exact typed preference only on save
 
-**`test/event_success/event_assistance_late_join_setting_controller_test.dart`** — behaviour · subject `lib/event_success/presentation/event_assistance_late_join_setting_provider.dart` · decided by rules
+**`apps/host/test/live/assistance/event_assistance_late_join_setting_controller_test.dart`** — behaviour · subject `apps/host/lib/live/assistance/event_assistance_late_join_setting_provider.dart` · decided by rules
 
 - `domain` loading, sign-out and authentication failures remove private state
 - `domain` delayed old-account reads and same-UID re-entry cannot restore a prior review
@@ -1041,12 +1041,12 @@ Layout only, deleted with the screen:
 - `action` a receipt naming another manager cannot acknowledge this host
 - `action` retry from the visible error starts a new active future
 
-**`test/event_success/event_assistance_late_join_widgets_test.dart`** — behaviour · subject `lib/event_success/presentation/event_assistance_late_join_section.dart` · decided by rules
+**`apps/host/test/live/assistance/event_assistance_late_join_widgets_test.dart`** — behaviour · subject `apps/host/lib/live/assistance/event_assistance_late_join_section.dart` · decided by rules
 
 - `action` custom rules survive mode changes and a closed uncertain save at {scale}
 - `parts` sign-out hides an uncertain settings review and its recovery entry
 
-**`test/event_success/event_assistance_membership_controller_test.dart`** — behaviour · subject `lib/event_success/presentation/event_assistance_membership_controller.dart` · decided by rules
+**`apps/host/test/live/assistance/event_assistance_membership_controller_test.dart`** — behaviour · subject `apps/host/lib/live/assistance/event_assistance_membership_controller.dart` · decided by rules
 
 - `action` no implicit choice; invalid and obsolete selections cannot be submitted
 - `action` reentrant and repeated triggers share one request and its verified result
@@ -1059,12 +1059,12 @@ Layout only, deleted with the screen:
 - `domain` loading, account changes and failed reads never expose old membership
 - `domain` equal scopes share a read and a later reload wins over an older completion
 
-**`test/event_success/event_assistance_membership_section_test.dart`** — behaviour · subject `lib/event_success/presentation/event_assistance_membership_section.dart` · decided by rules
+**`apps/host/test/live/assistance/event_assistance_membership_section_test.dart`** — behaviour · subject `apps/host/lib/live/assistance/event_assistance_membership_section.dart` · decided by rules
 
 - `parts` unidentified or absent receivers cannot form a handover
 - `action` only reviewed {action} can be confirmed; scale={scale}
 
-**`test/event_success/event_assistance_membership_widgets_test.dart`** — behaviour · subject `lib/event_success/presentation/event_assistance_membership_sheet.dart` · decided by rules
+**`apps/host/test/live/assistance/event_assistance_membership_widgets_test.dart`** — behaviour · subject `apps/host/lib/live/assistance/event_assistance_membership_sheet.dart` · decided by rules
 
 - `action` membership keeps its exact retry across dismissal: practice={practice} scale={scale}
 
@@ -1084,7 +1084,7 @@ Layout only, deleted with the screen:
 - `domain` loading, account changes and failed reads never expose old participation
 - `domain` equal scopes share a read and a later reload wins over an older completion
 
-**`test/event_success/event_assistance_runtime_controller_test.dart`** — behaviour · subject `lib/event_success/presentation/event_assistance_runtime_provider.dart` · decided by rules
+**`apps/host/test/live/assistance/event_assistance_runtime_controller_test.dart`** — behaviour · subject `apps/host/lib/live/assistance/event_assistance_runtime_provider.dart` · decided by rules
 
 - `domain` loading, sign-out and authentication failures remove private state
 - `domain` delayed old-account reads and same-UID re-entry cannot restore a prior review
@@ -1100,21 +1100,21 @@ Layout only, deleted with the screen:
 - `action` a receipt naming another manager cannot acknowledge this host
 - `action` retry from the visible error starts a new active future
 
-**`test/event_success/event_assistance_runtime_senders_controller_test.dart`** — behaviour · subject `lib/event_success/presentation/event_assistance_runtime_senders.dart` · decided by rules
+**`apps/host/test/live/assistance/event_assistance_runtime_senders_controller_test.dart`** — behaviour · subject `apps/host/lib/live/assistance/event_assistance_runtime_senders.dart` · decided by rules
 
 - `action` explicit pages merge only their channel and become reviewed commands
 - `domain` a {fault} change clears choices and requires a full review
 - `domain` an empty filtered page retains its advancing continuation
 - `domain` {transition} retires the directory and ignores delayed pages
 
-**`test/event_success/event_assistance_runtime_widgets_test.dart`** — behaviour · subject `lib/event_success/presentation/event_assistance_runtime_section.dart` · decided by rules, 1 by hand
+**`apps/host/test/live/assistance/event_assistance_runtime_widgets_test.dart`** — behaviour · subject `apps/host/lib/live/assistance/event_assistance_runtime_section.dart` · decided by rules, 1 by hand
 
 - `body` a replayed pause displays newer configured state honestly
 - `journey` channels, optional limits and exact retry remain usable at {scale}
 - `action` pause remains available with no eligible senders
 - `body` sign-out removes a private pending review and recovery prompt
 
-**`test/event_success/event_assistance_visit_widgets_test.dart`** — behaviour · subject `lib/event_success/presentation/event_assistance_visit_sheet.dart` · decided by rules
+**`apps/host/test/live/assistance/event_assistance_visit_widgets_test.dart`** — behaviour · subject `apps/host/lib/live/assistance/event_assistance_visit_sheet.dart` · decided by rules
 
 - `action` visit keeps its exact retry across dismissal: practice={practice} scale={scale}
 
@@ -1125,7 +1125,7 @@ Layout only, deleted with the screen:
 - `body` Room forwards initial selection and typed spatial actions
 - `body` real Host room fixture forwards spatial callbacks through its shell
 
-**`test/event_success/event_success_duration_shape_test.dart`** — behaviour · subject `lib/event_success/presentation/host_live/event_success_step_action_row.dart` · decided by rules, 1 by hand
+**`test/event_success/event_success_duration_shape_test.dart`** — behaviour · subject `apps/host/lib/live/assistance/host_live/event_success_step_action_row.dart` · decided by rules, 1 by hand
 
 - `parts` live navigation uses each duration shape vocabulary
 
@@ -1134,7 +1134,7 @@ Layout only, deleted with the screen:
 - `body` control room alert uses the configured threshold
 - `body` control room stays quiet immediately before threshold
 
-**`test/event_success/event_success_live_screens_test.dart`** — mixed (1 layout cases go with the screen) · subject `lib/event_success/presentation/event_success_live_effects_controller.dart` · decided by rules, 2 by hand · also under P3.5 insights, P5 events, P5 live/formats, P6 live
+**`apps/consumer/test/companion/event_success_live_screens_test.dart`** — mixed (1 layout cases go with the screen) · subject `apps/consumer/lib/companion/event_success_live_effects_controller.dart` · decided by rules, 2 by hand · also under P3.5 insights, P5 events, P5 live/formats, P6 live
 
 - `body` host hides phase navigation during the actual event window
 - `body` host live keeps running and names a failed local resource
@@ -1152,7 +1152,7 @@ Layout only, deleted with the screen:
 - `body` reveal callbacks retain arguments and await their effects
 - `body` unresolved sweep warns while review and finish-anyway stay available
 
-**`test/event_success/event_success_progress_cues_test.dart`** — mixed (1 layout cases go with the screen) · subject `lib/event_success/presentation/event_success_progress_status.dart` · decided by rules
+**`apps/consumer/test/companion/event_success_progress_cues_test.dart`** — mixed (1 layout cases go with the screen) · subject `apps/consumer/lib/companion/event_success_progress_status.dart` · decided by rules
 
 - `domain` progress cue state resolves complete, current, and future positions
 
@@ -1166,11 +1166,11 @@ Layout only, deleted with the screen:
 
 - `parts` sharing is explicit and disposal clears the position
 
-**`widgetbook/test/event_assistance_previews_test.dart`** — behaviour · subject `lib/event_success/presentation/event_assistance_membership_section.dart`, `lib/event_rehearsal/presentation/widgets/event_rehearsal_staff_edit_section.dart` · decided by rules · adjacent, not in the totals
+**`widgetbook/test/event_assistance_previews_test.dart`** — behaviour · subject `apps/host/lib/live/assistance/event_assistance_membership_section.dart`, `apps/host/lib/live/rehearsal/widgets/event_rehearsal_staff_edit_section.dart` · decided by rules · adjacent, not in the totals
 
 - `parts` backend fixture asset mounts real staff, visit and group previews without Firebase
 
-**`widgetbook/test/event_departure_previews_test.dart`** — behaviour · subject `lib/event_success/presentation/event_assistance_departure_section.dart`, `lib/event_success/presentation/event_assistance_departure_roster_section.dart` · decided by rules · adjacent, not in the totals
+**`widgetbook/test/event_departure_previews_test.dart`** — behaviour · subject `apps/host/lib/live/assistance/event_assistance_departure_section.dart`, `apps/host/lib/live/assistance/event_assistance_departure_roster_section.dart` · decided by rules · adjacent, not in the totals
 
 - `parts` departure previews mount actual shared controls without Firebase
 
@@ -1192,7 +1192,7 @@ Layout only, deleted with the screen:
 
 - `body` help and delivery review survive every report availability state after the event
 
-**`test/event_success/event_success_live_screens_test.dart`** — mixed (1 layout cases go with the screen) · subject `apps/host/lib/live/assistance/event_success_host_screen.dart`, `apps/consumer/lib/companion/event_success_companion_screen_state.dart` · decided by rules, 2 by hand · also under P3.4 live, P5 events, P5 live/formats, P6 live
+**`apps/consumer/test/companion/event_success_live_screens_test.dart`** — mixed (1 layout cases go with the screen) · subject `apps/host/lib/live/assistance/event_success_host_screen.dart`, `apps/consumer/lib/companion/event_success_companion_screen_state.dart` · decided by rules, 2 by hand · also under P3.4 live, P5 events, P5 live/formats, P6 live
 
 - `body` host screen exposes setup live mode and report tabs
 - `body` ended host report skips live streams and keeps scorecard data
@@ -1238,7 +1238,7 @@ capture renders for the ads. 0 behaviours.
 - `body` review failure stays in the module and retry recovers to empty
 - `body` pending reviews keep the module and do not show successful-empty copy
 
-**`test/event_rehearsal/event_rehearsal_accountability_controller_test.dart`** — behaviour · subject `lib/event_rehearsal/presentation/event_rehearsal_accountability_controller.dart` · decided by rules
+**`apps/host/test/live/rehearsal/event_rehearsal_accountability_controller_test.dart`** — behaviour · subject `apps/host/lib/live/rehearsal/event_rehearsal_accountability_controller.dart` · decided by rules
 
 - `action` one reviewed visit owns reentrant taps and confirmed completion
 - `action` refresh and sheet closure preserve an uncertain request verbatim
@@ -1252,7 +1252,7 @@ capture renders for the ads. 0 behaviours.
 - `action` a rate limit during an exact retry retains the uncertain decision
 - `action` late completion cannot restore private state after an account change
 
-**`test/event_rehearsal/event_rehearsal_assistance_controller_test.dart`** — behaviour · subject `lib/event_rehearsal/presentation/event_rehearsal_assistance_editor.dart` · decided by rules
+**`apps/host/test/live/rehearsal/event_rehearsal_assistance_controller_test.dart`** — behaviour · subject `apps/host/lib/live/rehearsal/event_rehearsal_assistance_editor.dart` · decided by rules
 
 - `action` unverified provider success stays pending until a verified receipt
 - `action` a detached pending owner observes sign-out and same-account sign-in
@@ -1271,17 +1271,17 @@ capture renders for the ads. 0 behaviours.
 - `action` refresh does not discard a verified receipt for the original command
 - `action` invalid actor selection clears the draft without a backend call
 
-**`test/event_rehearsal/event_rehearsal_assistance_repository_test.dart`** — behaviour · subject `lib/event_rehearsal/presentation/event_rehearsal_controller.dart` · decided by rules
+**`apps/host/test/live/rehearsal/event_rehearsal_assistance_repository_test.dart`** — behaviour · subject `apps/host/lib/live/rehearsal/event_rehearsal_controller.dart` · decided by rules
 
 - `action` the existing action controller forwards the frozen practice change
 
-**`test/event_rehearsal/event_rehearsal_connection_test.dart`** — behaviour · subject `lib/event_rehearsal/presentation/event_rehearsal_runtime_adapter.dart` · decided by rules
+**`apps/host/test/live/rehearsal/event_rehearsal_connection_test.dart`** — behaviour · subject `apps/host/lib/live/rehearsal/event_rehearsal_runtime_adapter.dart` · decided by rules
 
 - `domain` a disconnected guest retains check-in and confirmed Room placement
 - `domain` a connected phone cannot make expected or absent guests present
 - `domain` legacy disconnected records do not regain attendance from a connection
 
-**`test/event_rehearsal/event_rehearsal_delivery_controller_test.dart`** — behaviour · subject `lib/event_rehearsal/presentation/event_rehearsal_delivery_controller.dart` · decided by rules
+**`apps/host/test/live/rehearsal/event_rehearsal_delivery_controller_test.dart`** — behaviour · subject `apps/host/lib/live/rehearsal/event_rehearsal_delivery_controller.dart` · decided by rules
 
 - `action` one reviewed message owns reentrant taps and confirmed completion
 - `action` refresh and sheet closure preserve an uncertain request verbatim
@@ -1293,30 +1293,30 @@ capture renders for the ads. 0 behaviours.
 - `action` closed pending sheet revokes its request after {transition}
 - `action` late completion cannot restore private state after an account change
 
-**`test/event_rehearsal/event_rehearsal_domain_test.dart`** — behaviour · subject `lib/event_rehearsal/presentation/event_rehearsal_runtime_adapter.dart` · decided by rules
+**`apps/host/test/live/rehearsal/event_rehearsal_domain_test.dart`** — behaviour · subject `apps/host/lib/live/rehearsal/event_rehearsal_runtime_adapter.dart` · decided by rules
 
 - `domain` projects selected format, structure and copied roster into Host runtime
 - `domain` parses a bounded isolated rehearsal projection
 - `domain` projects rehearsal state into the canonical Host runtime
 
-**`test/event_rehearsal/event_rehearsal_entry_integration_test.dart`** — behaviour · subject `lib/event_rehearsal/presentation/event_rehearsal_controller.dart`, `lib/event_rehearsal/presentation/host_event_rehearsal_start_screen.dart` · decided by rules, 1 by hand
+**`apps/host/test/live/rehearsal/event_rehearsal_entry_integration_test.dart`** — behaviour · subject `apps/host/lib/live/rehearsal/event_rehearsal_controller.dart`, `apps/host/lib/live/rehearsal/host_event_rehearsal_start_screen.dart` · decided by rules, 1 by hand
 
 - `journey` Start submits the source configuration once and opens its runtime
 - `action` custom guest count and event details reach creation and survive a failure
 - `body` custom entry starts from organizer defaults
 
-**`test/event_rehearsal/event_rehearsal_entry_provider_test.dart`** — behaviour · subject `lib/event_rehearsal/presentation/event_rehearsal_entry_view_model.dart` · decided by rules
+**`apps/host/test/live/rehearsal/event_rehearsal_entry_provider_test.dart`** — behaviour · subject `apps/host/lib/live/rehearsal/event_rehearsal_entry_view_model.dart` · decided by rules
 
 - `domain` custom practice never reads an unrelated upcoming event roster
 - `domain` explicit event failure remains an error, not sample defaults
 - `domain` another organizer event is rejected before reading roster
 
-**`test/event_rehearsal/event_rehearsal_entry_ui_test.dart`** — mixed (3 layout cases go with the screen) · subject `lib/event_rehearsal/presentation/widgets/event_rehearsal_entry_scaffold.dart` · decided by rules
+**`apps/host/test/live/rehearsal/event_rehearsal_entry_ui_test.dart`** — mixed (3 layout cases go with the screen) · subject `apps/host/lib/live/rehearsal/widgets/event_rehearsal_entry_scaffold.dart` · decided by rules
 
 - `body` edits survive Done and reset restores the selected source
 - `body` invalid count stays in settings with a visible correction
 
-**`test/event_rehearsal/event_rehearsal_help_controller_test.dart`** — behaviour · subject `lib/event_rehearsal/presentation/event_rehearsal_help_controller.dart` · decided by rules
+**`apps/host/test/live/rehearsal/event_rehearsal_help_controller_test.dart`** — behaviour · subject `apps/host/lib/live/rehearsal/event_rehearsal_help_controller.dart` · decided by rules
 
 - `action` only reviewed managers are selectable and duplicate taps apply once
 - `action` missing open rows and closed sheets preserve one exact uncertain retry
@@ -1324,7 +1324,7 @@ capture renders for the ads. 0 behaviours.
 - `action` exact retry retains a later resolution instead of restoring its handoff
 - `action` detached sign-out and same-UID return cannot restore old authority
 
-**`test/event_rehearsal/event_rehearsal_membership_controller_test.dart`** — behaviour · subject `lib/event_rehearsal/presentation/event_rehearsal_membership_controller.dart` · decided by rules
+**`apps/host/test/live/rehearsal/event_rehearsal_membership_controller_test.dart`** — behaviour · subject `apps/host/lib/live/rehearsal/event_rehearsal_membership_controller.dart` · decided by rules
 
 - `action` {action} freezes its reviewed decision and verifies the exact receipt
 - `action` reentrant state callbacks cannot submit a second group decision
@@ -1336,7 +1336,7 @@ capture renders for the ads. 0 behaviours.
 - `action` pending and error state is independent for each guest
 - `action` completion retains explicit group cleanup without permitting a new placement
 
-**`test/event_rehearsal/event_rehearsal_membership_pending_test.dart`** — behaviour · subject `lib/event_rehearsal/presentation/event_rehearsal_membership_controller.dart` · decided by rules
+**`apps/host/test/live/rehearsal/event_rehearsal_membership_pending_test.dart`** — behaviour · subject `apps/host/lib/live/rehearsal/event_rehearsal_membership_controller.dart` · decided by rules
 
 - `action` closure and refresh preserve the exact uncertain request and later membership
 - `action` a callback can retry before the failed async stack unwinds
@@ -1348,7 +1348,7 @@ capture renders for the ads. 0 behaviours.
 - `action` late {outcome} cannot restore private state after an account change
 - `action` reset generation gets a distinct controller and cannot replace the old pending request
 
-**`test/event_rehearsal/event_rehearsal_movement_controller_test.dart`** — behaviour · subject `lib/event_rehearsal/presentation/event_rehearsal_movement_controller.dart` · decided by rules
+**`apps/host/test/live/rehearsal/event_rehearsal_movement_controller_test.dart`** — behaviour · subject `apps/host/lib/live/rehearsal/event_rehearsal_movement_controller.dart` · decided by rules
 
 - `action` one group owns repeated and reentrant taps until its receipt is verified
 - `action` closed sheet and refreshed history retain an uncertain request exactly
@@ -1363,7 +1363,7 @@ capture renders for the ads. 0 behaviours.
 - `domain` auth loss between the two deliberate reads withholds the movement page
 - `action` {after} retains the exact pending command through refresh
 
-**`test/event_rehearsal/event_rehearsal_publication_controller_test.dart`** — behaviour · subject `lib/event_rehearsal/presentation/event_rehearsal_assistance_editor.dart`, `lib/event_rehearsal/presentation/event_rehearsal_assistance_view_model.dart` · decided by rules
+**`apps/host/test/live/rehearsal/event_rehearsal_publication_controller_test.dart`** — behaviour · subject `apps/host/lib/live/rehearsal/event_rehearsal_assistance_editor.dart`, `apps/host/lib/live/rehearsal/event_rehearsal_assistance_view_model.dart` · decided by rules
 
 - `action` publication binds current confirmed movement and the reviewed generation
 - `action` predeparture automation freezes routes, plan and script through an uncertain retry
@@ -1371,13 +1371,13 @@ capture renders for the ads. 0 behaviours.
 - `action` refreshing movement retires a selected, unsubmitted instruction
 - `action` a refreshed page cannot select a new plan from retired movement
 
-**`test/event_rehearsal/event_rehearsal_runtime_operation_controller_test.dart`** — behaviour · subject `lib/event_rehearsal/presentation/event_rehearsal_runtime_operation_controller.dart` · decided by rules
+**`apps/host/test/live/rehearsal/event_rehearsal_runtime_operation_controller_test.dart`** — behaviour · subject `apps/host/lib/live/rehearsal/event_rehearsal_runtime_operation_controller.dart` · decided by rules
 
 - `action` an uncertain outcome round resumes the exact unit command
 - `action` a reveal retry preserves its decision and action ids
 - `action` an invalid typed round is rejected before any unit is written
 
-**`test/event_rehearsal/event_rehearsal_settings_controller_test.dart`** — behaviour · subject `lib/event_rehearsal/presentation/event_rehearsal_settings_controller.dart` · decided by rules
+**`apps/host/test/live/rehearsal/event_rehearsal_settings_controller_test.dart`** — behaviour · subject `apps/host/lib/live/rehearsal/event_rehearsal_settings_controller.dart` · decided by rules
 
 - `action` double taps share one decision and success verifies its exact receipt
 - `action` unknown save survives dismissal and cannot be replaced by another group
@@ -1386,13 +1386,13 @@ capture renders for the ads. 0 behaviours.
 - `action` a detached pending owner observes same-UID sign-out and rejects old callbacks
 - `action` the error callback can immediately start the exact retry
 
-**`test/event_rehearsal/event_rehearsal_settings_widgets_test.dart`** — behaviour · subject `lib/event_rehearsal/presentation/widgets/event_rehearsal_settings_section.dart` · decided by rules, 1 by hand
+**`apps/host/test/live/rehearsal/event_rehearsal_settings_widgets_test.dart`** — behaviour · subject `apps/host/lib/live/rehearsal/widgets/event_rehearsal_settings_section.dart` · decided by rules, 1 by hand
 
 - `action` practice defaults, optional controls and exact retry at {scale}
 - `action` practice deadline prerequisite is visible before Save: {withDeadline}
 - `action` read-only practice cannot configure or pause
 
-**`test/event_rehearsal/event_rehearsal_staff_controller_test.dart`** — behaviour · subject `lib/event_rehearsal/presentation/event_rehearsal_staff_controller.dart` · decided by rules
+**`apps/host/test/live/rehearsal/event_rehearsal_staff_controller_test.dart`** — behaviour · subject `apps/host/lib/live/rehearsal/event_rehearsal_staff_controller.dart` · decided by rules
 
 - `action` staff edit coalesces double taps and verifies the actual duty receipt
 - `action` unknown outcome survives dismissal, refresh and another staff selection
@@ -1405,18 +1405,18 @@ capture renders for the ads. 0 behaviours.
 - `domain` role queries do not share Host data and reject an impersonated response
 - `action` staff editor rejects a role-scoped review even for the real Host
 
-**`test/event_rehearsal/event_rehearsal_staff_widgets_test.dart`** — behaviour · subject `lib/event_rehearsal/presentation/widgets/event_rehearsal_staff_section.dart` · decided by rules, 1 by hand
+**`apps/host/test/live/rehearsal/event_rehearsal_staff_widgets_test.dart`** — behaviour · subject `apps/host/lib/live/rehearsal/widgets/event_rehearsal_staff_section.dart` · decided by rules, 1 by hand
 
 - `action` practice team configures group, duty and expiry {dark} {scale}
 
-**`apps/host/test/events/event_rehearsal_visit_runtime_test.dart`** — behaviour · subject `lib/event_rehearsal/presentation/event_rehearsal_runtime_adapter.dart` · decided by rules, 2 by hand
+**`apps/host/test/events/event_rehearsal_visit_runtime_test.dart`** — behaviour · subject `apps/host/lib/live/rehearsal/event_rehearsal_runtime_adapter.dart` · decided by rules, 2 by hand
 
 - `domain` projection preserves recorded visits and never promotes messages into return proof
 - `journey` real rehearsal runtime opens the shared visit action and retains sweep completion warning
 - `journey` real rehearsal runtime opens one guest group review without changing attendance
 - `journey` selected expired practice duty opens read-only controls and stays visible in the rehearsal strip
 
-**`apps/host/test/events/host_event_rehearsal_screen_test.dart`** — mixed (1 layout cases go with the screen) · subject `lib/event_rehearsal/presentation/host_event_rehearsal_screen.dart` · decided by rules, 2 by hand
+**`apps/host/test/events/host_event_rehearsal_screen_test.dart`** — mixed (1 layout cases go with the screen) · subject `apps/host/lib/live/rehearsal/host_event_rehearsal_screen.dart` · decided by rules, 2 by hand
 
 - `body` start screen makes the practice boundary and choices explicit
 - `body` host console renders an isolated live rehearsal projection
@@ -1458,7 +1458,7 @@ capture renders for the ads. 0 behaviours.
 - `domain` only a confirmed decision refreshes its event report, with no optimistic totals
 - `domain` a late old-account commit cannot refresh the new account report
 
-**`test/event_success/event_success_assignment_features_test.dart`** — behaviour · subject `lib/event_success/presentation/host_setup/event_success_assignment_features_section.dart` · decided by rules, 1 by hand
+**`test/event_success/event_success_assignment_features_test.dart`** — behaviour · subject `apps/host/lib/live/assistance/host_setup/event_success_assignment_features_section.dart` · decided by rules, 1 by hand
 
 - `action` Host sees only aggregate usable roster coverage and saves a removal
 - `body` account change discards an in-flight published catalog
@@ -1466,23 +1466,23 @@ capture renders for the ads. 0 behaviours.
 - `body` save in flight disables form and question edits
 - `body` background hides the catalog until a fresh preview completes
 
-**`test/event_success/event_success_live_screens_test.dart`** — mixed (1 layout cases go with the screen) · subject `lib/contexts/live/actions/event_success_controller.dart`, `apps/host/lib/live/assistance/event_success_host_workspace_page_body.dart` · decided by rules · also under P3.4 live, P3.5 insights, P5 live/formats, P6 live
+**`apps/consumer/test/companion/event_success_live_screens_test.dart`** — mixed (1 layout cases go with the screen) · subject `lib/contexts/live/actions/event_success_controller.dart`, `apps/host/lib/live/assistance/event_success_host_workspace_page_body.dart` · decided by rules · also under P3.4 live, P3.5 insights, P5 live/formats, P6 live
 
 - `body` host setup collapses to a read-only plan after bookings start
 - `action` host setup preserves custom format interaction model on save
 - `action` post-creation setup persists the selected room layout
 
-**`test/event_success/event_success_questionnaire_config_editor_test.dart`** — behaviour · subject `lib/event_success/presentation/event_success_questionnaire_config_editor.dart` · decided by rules
+**`apps/host/test/live/assistance/event_success_questionnaire_config_editor_test.dart`** — behaviour · subject `apps/host/lib/live/assistance/event_success_questionnaire_config_editor.dart` · decided by rules
 
 - `body` previews every question pack before an explicit commit
 - `body` custom questions use one collapsed field editor at a time
 
-**`test/event_success/event_success_setup_body_test.dart`** — behaviour · subject `lib/event_success/presentation/event_success_setup_body.dart` · decided by rules
+**`apps/host/test/live/assistance/event_success_setup_body_test.dart`** — behaviour · subject `apps/host/lib/live/assistance/event_success_setup_body.dart` · decided by rules
 
 - `body` setup body uses explanatory cards for live guide choices
 - `body` grouping stays hidden for a whole-group guide without grouping tools
 
-**`test/event_success/event_success_structure_config_editor_test.dart`** — behaviour · subject `lib/event_success/presentation/event_success_structure_config_editor.dart` · decided by rules
+**`apps/host/test/live/assistance/event_success_structure_config_editor_test.dart`** — behaviour · subject `apps/host/lib/live/assistance/event_success_structure_config_editor.dart` · decided by rules
 
 - `body` edits repeat policy and activity assignment goals
 - `body` whole-group flow hides irrelevant size and count controls
@@ -2805,7 +2805,7 @@ Layout only, deleted with the screen:
 - `domain` EventSuccessRevealActionState: uses the first available action error in display order
 - `domain` EventSuccessRevealActionState: falls back to later action errors when earlier actions are clean
 
-**`test/event_success/event_success_live_screens_test.dart`** — mixed (1 layout cases go with the screen) · subject `apps/host/lib/live/assistance/event_success_host_screen.dart`, `apps/consumer/lib/companion/event_success_companion_screen_state.dart` · decided by rules, 3 by hand · also under P3.4 live, P3.5 insights, P5 events, P6 live
+**`apps/consumer/test/companion/event_success_live_screens_test.dart`** — mixed (1 layout cases go with the screen) · subject `apps/host/lib/live/assistance/event_success_host_screen.dart`, `apps/consumer/lib/companion/event_success_companion_screen_state.dart` · decided by rules, 3 by hand · also under P3.4 live, P3.5 insights, P5 events, P6 live
 
 - `body` host live mode excludes opted-out stale rotations
 - `body` host skips rotation drafts when the saved plan does not use them
@@ -2817,18 +2817,18 @@ Layout only, deleted with the screen:
 - `journey` host live mode opens rotation override editor
 - `body` host live mode requires generation before rotation edits
 
-**`test/event_success/event_success_live_standings_test.dart`** — behaviour · subject `lib/event_success/presentation/reveal/event_success_attendee_reveal_surface.dart`, `lib/event_success/presentation/reveal/event_success_reveal_assignment_kind.dart` · decided by rules, 1 by hand
+**`apps/consumer/test/companion/event_success_live_standings_test.dart`** — behaviour · subject `apps/consumer/lib/companion/reveal/event_success_attendee_reveal_surface.dart`, `apps/consumer/lib/companion/reveal/event_success_reveal_assignment_kind.dart` · decided by rules, 1 by hand
 
 - `body` standings reuse the assignment reveal visibility gate
 - `action` Host records a complete score round inside the reveal card
 
-**`test/event_success/event_success_motion_contract_test.dart`** — behaviour · subject `lib/event_success/presentation/event_success_motion_contract.dart` · decided by rules
+**`apps/consumer/test/companion/event_success_motion_contract_test.dart`** — behaviour · subject `apps/consumer/lib/companion/event_success_motion_contract.dart` · decided by rules
 
 - `domain` three portable assets cover every generated stage motif
 - `domain` Dart resolves the shared parity fixture and deterministic geometry
 - `domain` server clock owns every ceremony phase boundary
 
-**`test/event_success/event_success_reveal_clock_test.dart`** — behaviour · subject `lib/event_success/presentation/reveal/event_success_reveal_clock_mixin.dart` · decided by rules
+**`apps/consumer/test/companion/event_success_reveal_clock_test.dart`** — behaviour · subject `apps/consumer/lib/companion/reveal/event_success_reveal_clock_mixin.dart` · decided by rules
 
 - `body` reveal clock starts, pauses, resumes, and cancels on disposal
 - `body` a parent refresh with the same clock state retains its cadence
@@ -3788,7 +3788,7 @@ Layout only, deleted with the screen:
 
 `apps/consumer/lib/live`. 84 behaviours: 18 domain, 36 action, 6 parts, 23 body, 1 journey.
 
-**`apps/host/test/organizer/keep_alive_provider_lifecycle_test.dart`** — behaviour · subject `lib/event_success/event_success_companion_launcher.dart`, `lib/event_success/presentation/event_success_live_effects_controller.dart` · decided by rules · also under P6 onboarding, P6 explore, P6 chats
+**`apps/host/test/organizer/keep_alive_provider_lifecycle_test.dart`** — behaviour · subject `apps/consumer/lib/companion/event_success_companion_launcher.dart`, `apps/consumer/lib/companion/event_success_live_effects_controller.dart` · decided by rules · also under P6 onboarding, P6 explore, P6 chats
 
 - `domain` keepAlive provider lifecycle: companion launch registry retains de-dupe state without listeners
 - `action` keepAlive provider lifecycle: live effects controller keeps imperative controller instance
@@ -3849,7 +3849,7 @@ Layout only, deleted with the screen:
 - `action` the state owner rejects a receipt from a different participant
 - `action` a retry from the error state receives a fresh active future
 
-**`test/event_success/event_success_companion_launcher_test.dart`** — behaviour · subject `lib/event_success/event_success_companion_launcher.dart` · decided by rules
+**`apps/consumer/test/companion/event_success_companion_launcher_test.dart`** — behaviour · subject `apps/consumer/lib/companion/event_success_companion_launcher.dart` · decided by rules
 
 - `domain` EventSuccessCompanionLaunchRegistry: does not launch from an initial attended snapshot
 - `domain` EventSuccessCompanionLaunchRegistry: detects a signed-up to attended transition once
@@ -3860,11 +3860,11 @@ Layout only, deleted with the screen:
 - `body` launchEventSuccessCompanionIfAvailable: launches ended events with always-on attendee surfaces
 - `body` launchEventSuccessCompanionIfAvailable: fetches the event for a foreground attendance transition
 
-**`test/event_success/event_success_companion_route_state_test.dart`** — behaviour · subject `lib/event_success/presentation/event_success_companion_screen_state.dart` · decided by rules
+**`apps/consumer/test/companion/event_success_companion_route_state_test.dart`** — behaviour · subject `apps/consumer/lib/companion/event_success_companion_screen_state.dart` · decided by rules
 
 - `domain` companion route state maps moment loading and retry intent
 
-**`test/event_success/event_success_companion_screen_state_test.dart`** — behaviour · subject `lib/event_success/presentation/event_success_companion_screen_state.dart` · decided by rules
+**`apps/consumer/test/companion/event_success_companion_screen_state_test.dart`** — behaviour · subject `apps/consumer/lib/companion/event_success_companion_screen_state.dart` · decided by rules
 
 - `domain` EventSuccessCompanionScreenState: derives pre-arrival moment and paper shell state
 - `domain` EventSuccessCompanionScreenState: derives First Hello moment when mission start is available
@@ -3875,7 +3875,7 @@ Layout only, deleted with the screen:
 - `domain` WingmanRequestActionState: defaults to idle and can represent saving
 - `domain` EventSuccessFeedbackActionState: defaults to idle and can represent saving
 
-**`test/event_success/event_success_live_screens_test.dart`** — mixed (1 layout cases go with the screen) · subject `lib/event_success/presentation/event_success_live_effects_controller.dart` · decided by rules, 8 by hand · also under P3.4 live, P3.5 insights, P5 events, P5 live/formats
+**`apps/consumer/test/companion/event_success_live_screens_test.dart`** — mixed (1 layout cases go with the screen) · subject `apps/consumer/lib/companion/event_success_live_effects_controller.dart` · decided by rules, 8 by hand · also under P3.4 live, P3.5 insights, P5 events, P5 live/formats
 
 - `body` companion screen lets checked-in attendees ask the host for help
 - `body` companion filters host-help candidates to the attendee interested-in genders
@@ -4497,14 +4497,14 @@ them to the context's test folder before deleting the file.
 | `apps/host/test/organizer/contract_alignment_test.dart` | seeded overlong UI limit proves the alignment gate is non-vacuous; choice alignment includes values without an app label interface |
 | `test/core/toolbar_control_contract_test.dart` | toolbar controls share paint extent, center and gaps on {platform}; selector published size equals painted layout at both text scales; search expansion stays valid during the transition and after typing; labelled toolbar {variant} supports semantic activation and disables it; collapsed search supports semantic activation and disabled search exposes no tap; app bar rejects {entry} |
 | `apps/consumer/test/explore/public_surface_behavior_test.dart` | synthetic organizers are never publicly browseable; public surface behavior contract enumerates every registered app row |
-| `test/event_rehearsal/event_rehearsal_assistance_repository_test.dart` | uncertain retries preserve the exact reviewed payload and current response; an unconfirmed mutation response is an error, not a saved command |
-| `test/event_rehearsal/event_rehearsal_connection_test.dart` | wire connection state stays independent and malformed values fail |
-| `test/event_rehearsal/event_rehearsal_domain_test.dart` | rejects malformed callable projections; maps reserved behavior wire values explicitly |
-| `test/event_success/event_assistance_departure_provider_test.dart` | switching accounts hides loaded progress before the next response; an old account read cannot complete into the new account; switching away and back produces a new review identity; a sign-out during read cannot later publish the response |
+| `apps/host/test/live/rehearsal/event_rehearsal_assistance_repository_test.dart` | uncertain retries preserve the exact reviewed payload and current response; an unconfirmed mutation response is an error, not a saved command |
+| `apps/host/test/live/rehearsal/event_rehearsal_connection_test.dart` | wire connection state stays independent and malformed values fail |
+| `apps/host/test/live/rehearsal/event_rehearsal_domain_test.dart` | rejects malformed callable projections; maps reserved behavior wire values explicitly |
+| `apps/host/test/live/assistance/event_assistance_departure_provider_test.dart` | switching accounts hides loaded progress before the next response; an old account read cannot complete into the new account; switching away and back produces a new review identity; a sign-out during read cannot later publish the response |
 | `test/event_success/event_participant_context_test.dart` | reads actual server projections without inventing a selected attendee; foreign identity, extra candidate data and inconsistent shapes fail |
 | `test/event_success/event_success_assignment_features_test.dart` | published option identity and explicit ordinal order survive mapping; number mapping requires finite distinct bounds |
 | `test/event_success/event_success_exclusion_ledger_test.dart` | alert boundary is inclusive at the configured threshold; next alert delay includes time until event tracking starts; next alert delay pauses while a timed assignment is active; ledger starts at check-in and unions overlapping engagement; static peer assignment does not accrue exclusion; static assignment preserves exclusion accrued before generation |
-| `test/event_success/event_success_motion_contract_test.dart` | portable asset documents are valid Lottie vector animations; superseded Event Success painters stay deleted |
+| `apps/consumer/test/companion/event_success_motion_contract_test.dart` | portable asset documents are valid Lottie vector animations; superseded Event Success painters stay deleted |
 | `test/event_success/event_success_runtime_test.dart` | gates capabilities from selected modules and feature toggles; gates compatibility questionnaire and ranking opt-in separately; prioritizes assigned First Hello mission during arrival; requires a booked arrival state for First Hello mission; prioritizes unanswered questionnaire during check-in arrival; does not interrupt active reveal for unanswered questionnaire; gates live reveal behind assignment modules; allows quiz standings reveal without generated assignments; keeps booked attendees in pre-arrival planning state; maps checked-in attendee content to the host active step; keeps idle reveal steps as context until countdown starts; filters run-of-show steps to selected live modules; keeps platform-owned live steps when host tools are absent; always exposes the platform-owned post-event surface |
 | `test/events/event_check_in_qr_payload_test.dart` | event check-in QR payload round trips event id; event check-in QR payload rejects unrelated codes |
 | `test/events/event_field_optionality_test.dart` | event-local time uses stored zone and preserves legacy fallback |

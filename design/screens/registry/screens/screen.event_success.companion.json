@@ -35,18 +35,18 @@
     }
   ],
   "source": {
-    "file": "lib/event_success/presentation/event_success_companion_screen.dart",
+    "file": "apps/consumer/lib/companion/event_success_companion_screen.dart",
     "symbol": "EventSuccessCompanionRouteScreen"
   },
   "stateController": {
     "primary": "EventSuccessRuntime",
     "files": [
       {
-        "file": "lib/event_success/presentation/event_success_companion_screen.dart",
+        "file": "apps/consumer/lib/companion/event_success_companion_screen.dart",
         "symbol": "EventSuccessCompanionRouteScreen"
       },
       {
-        "file": "lib/event_success/presentation/event_success_companion_screen.dart",
+        "file": "apps/consumer/lib/companion/event_success_companion_screen.dart",
         "symbol": "EventSuccessCompanionScreen"
       },
       {
@@ -54,7 +54,7 @@
         "symbol": "EventSuccessRuntime"
       },
       {
-        "file": "lib/event_success/event_success_companion_launcher.dart",
+        "file": "apps/consumer/lib/companion/event_success_companion_launcher.dart",
         "symbol": "launchEventSuccessCompanionIfAvailable"
       }
     ],
@@ -327,7 +327,7 @@
       "status": "captured",
       "source": "EventSuccessCompanionRouteScreen renders EventSuccessCompanionLoadingPageBody inside stable companion chrome while event, profile, participation, plan, arrival mission, compatibility, preference, feedback, assignment, rotation, or wingman data resolves.",
       "tests": [
-        "test/event_success/event_success_live_screens_test.dart"
+        "apps/consumer/test/companion/event_success_live_screens_test.dart"
       ],
       "nextAction": "Event, profile, and plan loading branches are captured and now use a companion-stage skeleton; add wave-2 assignment/wingman loading captures if those branches diverge visually.",
       "previewIds": [
@@ -384,7 +384,7 @@
       "status": "captured",
       "source": "Null event success plan renders Companion not available until the host saves setup.",
       "tests": [
-        "test/event_success/event_success_live_screens_test.dart"
+        "apps/consumer/test/companion/event_success_live_screens_test.dart"
       ],
       "nextAction": "Route capture is registered; keep the existing route test as behavior proof.",
       "previewIds": [
@@ -422,7 +422,7 @@
         "event_success_companion"
       ],
       "tests": [
-        "test/event_success/event_success_live_screens_test.dart"
+        "apps/consumer/test/companion/event_success_live_screens_test.dart"
       ],
       "nextAction": "Default live guide now has a manifest-registered design reference and deterministic paper-shell capture. 2026-06-25 advisory comparison improved from 75.47% to 22.94% mismatch, but remains above threshold; add stage-by-stage companion references and masks for dynamic countdown, animation, profile, opener, reveal, afterglow, feedback, accessibility, and theme variants."
     },
@@ -432,7 +432,7 @@
       "status": "captured",
       "source": "Booked attendees before the event stay in pre-arrival mode and do not see checked-in prompts, reveal, or partner names.",
       "tests": [
-        "test/event_success/event_success_live_screens_test.dart"
+        "apps/consumer/test/companion/event_success_live_screens_test.dart"
       ],
       "nextAction": "Pre-arrival planning capture is registered; export a stage-specific reference and mask dynamic countdown regions before pixel comparison.",
       "previewIds": [
@@ -462,7 +462,7 @@
       "status": "captured",
       "source": "First Hello start state renders Start First Hello and Use normal check-in actions before a mission exists.",
       "tests": [
-        "test/event_success/event_success_live_screens_test.dart"
+        "apps/consumer/test/companion/event_success_live_screens_test.dart"
       ],
       "nextAction": "First Hello start and start-pending captures are registered; add failure proof only if mutation error UI diverges beyond the shared listener.",
       "previewIds": [
@@ -479,7 +479,7 @@
       "status": "captured",
       "source": "Assigned First Hello mission renders target context, question, answer options, and Complete check-in action.",
       "tests": [
-        "test/event_success/event_success_live_screens_test.dart"
+        "apps/consumer/test/companion/event_success_live_screens_test.dart"
       ],
       "nextAction": "Assigned First Hello and completion-pending captures are registered; add failure proof only if mutation error UI diverges beyond the shared listener.",
       "previewIds": [
@@ -496,7 +496,7 @@
       "status": "captured",
       "source": "Compatibility questionnaire renders answer selection and persists match clue answers via EventSuccessController.compatibilityResponseMutation.",
       "tests": [
-        "test/event_success/event_success_live_screens_test.dart"
+        "apps/consumer/test/companion/event_success_live_screens_test.dart"
       ],
       "nextAction": "Questionnaire, saved, and save-pending states are captured; add failed questionnaire variants if mutation error UI diverges beyond the shared listener.",
       "previewIds": [
@@ -514,7 +514,7 @@
       "status": "captured",
       "source": "Checked-in attendees without a more specific module see the current host-led live step context.",
       "tests": [
-        "test/event_success/event_success_live_screens_test.dart"
+        "apps/consumer/test/companion/event_success_live_screens_test.dart"
       ],
       "nextAction": "Live step context capture is registered; add long-copy reference/mask variants before pixel comparison.",
       "previewIds": [
@@ -530,7 +530,7 @@
       "status": "captured",
       "source": "Runtime surfaces live conversation cues and post-event opener suggestions when configured modules are active; copied cue/opener feedback uses the shared Catch snackbar helper.",
       "tests": [
-        "test/event_success/event_success_live_screens_test.dart"
+        "apps/consumer/test/companion/event_success_live_screens_test.dart"
       ],
       "nextAction": "Social prompt and conversation cues captures are registered; add copied-opener/action feedback variants when adapters land.",
       "previewIds": [
@@ -547,7 +547,7 @@
       "status": "captured",
       "source": "Assigned micro-pod and group-rotation slots render group labels, peer rows, table/round details, and handoff CatchToggleInput opt-in controls.",
       "tests": [
-        "test/event_success/event_success_live_screens_test.dart"
+        "apps/consumer/test/companion/event_success_live_screens_test.dart"
       ],
       "nextAction": "Micro-pod, peer-loading, and table-rotation captures are registered; add empty/no-assignment variants if product introduces them.",
       "previewIds": [
@@ -565,7 +565,7 @@
       "status": "captured",
       "source": "Guided rotation assignment renders round schedule, partner profile rows, and a handoff CatchToggleInput Include me control.",
       "tests": [
-        "test/event_success/event_success_live_screens_test.dart"
+        "apps/consumer/test/companion/event_success_live_screens_test.dart"
       ],
       "nextAction": "Rotation schedule and peer-loading captures are registered; add no-assignment variants if product introduces them.",
       "previewIds": [
@@ -582,7 +582,7 @@
       "status": "captured",
       "source": "Live reveal countdown hides partner identity until the host reveal unlocks the assignment.",
       "tests": [
-        "test/event_success/event_success_live_screens_test.dart"
+        "apps/consumer/test/companion/event_success_live_screens_test.dart"
       ],
       "nextAction": "Live reveal countdown capture is registered; mask timer/dynamic animation regions before pixel comparison.",
       "previewIds": [
@@ -598,7 +598,7 @@
       "status": "captured",
       "source": "Revealed live assignment shows the unlocked partner and dispatches one stable reveal effect.",
       "tests": [
-        "test/event_success/event_success_live_screens_test.dart"
+        "apps/consumer/test/companion/event_success_live_screens_test.dart"
       ],
       "nextAction": "Unlocked live reveal capture is registered; compare with reduced-motion capture before visual refactors.",
       "previewIds": [
@@ -614,7 +614,7 @@
       "status": "captured",
       "source": "Host-help request filters candidates by attendee interests and persists consented wingman request documents.",
       "tests": [
-        "test/event_success/event_success_live_screens_test.dart"
+        "apps/consumer/test/companion/event_success_live_screens_test.dart"
       ],
       "nextAction": "Wingman request, saving, and submitted states are captured; add no-candidates and failed request variants if product copy diverges from the shared mutation listener.",
       "previewIds": [
@@ -632,7 +632,7 @@
       "status": "captured",
       "source": "Attended ended events render private afterglow recap, post-event openers, and decomposed feedback form when modules are enabled.",
       "tests": [
-        "test/event_success/event_success_live_screens_test.dart"
+        "apps/consumer/test/companion/event_success_live_screens_test.dart"
       ],
       "nextAction": "Afterglow feedback and submit-pending captures are registered; add safety concern and blank/new feedback variants when reference exports land.",
       "previewIds": [
@@ -649,7 +649,7 @@
       "status": "captured",
       "source": "Micro-pod and guided-rotation opt-out states hide stale assignments and show Include me recovery actions.",
       "tests": [
-        "test/event_success/event_success_live_screens_test.dart"
+        "apps/consumer/test/companion/event_success_live_screens_test.dart"
       ],
       "nextAction": "Micro-pod and guided-rotation opted-out plus preference-pending captures are registered; add failure include-me variants only if mutation error UI diverges beyond the shared listener.",
       "previewIds": [
@@ -668,7 +668,7 @@
       "status": "tested",
       "source": "EventSuccessCompanionLaunchRegistry and launchEventSuccessCompanionIfAvailable avoid host launches, missing plans, ended events without attendee surfaces, and duplicate launches.",
       "tests": [
-        "test/event_success/event_success_companion_launcher_test.dart"
+        "apps/consumer/test/companion/event_success_companion_launcher_test.dart"
       ],
       "nextAction": "Add route-level documentation and tests for foreground attendance transition launch telemetry."
     },
@@ -739,7 +739,7 @@
           "TopBar"
         ],
         "flutter": {
-          "file": "lib/event_success/presentation/event_success_companion_screen.dart",
+          "file": "apps/consumer/lib/companion/event_success_companion_screen.dart",
           "symbol": "CompanionScaffold"
         },
         "currentOwner": "EventSuccessCompanionRouteScreen",
@@ -771,7 +771,7 @@
           "PrivacyLine"
         ],
         "flutter": {
-          "file": "lib/event_success/presentation/companion_parts/event_success_companion_stage_viewport.dart",
+          "file": "apps/consumer/lib/companion/companion_parts/event_success_companion_stage_viewport.dart",
           "symbol": "CompanionStageScaffold"
         },
         "currentOwner": "EventSuccessCompanionScreen",
@@ -804,7 +804,7 @@
           "ArrivalMission"
         ],
         "flutter": {
-          "file": "lib/event_success/presentation/companion_parts/event_success_companion_arrival_card.dart",
+          "file": "apps/consumer/lib/companion/companion_parts/event_success_companion_arrival_card.dart",
           "symbol": "FirstHelloCheckInCard"
         },
         "currentOwner": "EventSuccessCompanionScreen",
@@ -834,7 +834,7 @@
           "PreArrivalPlan"
         ],
         "flutter": {
-          "file": "lib/event_success/presentation/companion_parts/event_success_companion_live_card.dart",
+          "file": "apps/consumer/lib/companion/companion_parts/event_success_companion_live_card.dart",
           "symbol": "PreCheckInPlanningCard"
         },
         "currentOwner": "EventSuccessCompanionScreen",
@@ -865,7 +865,7 @@
           "MatchClues"
         ],
         "flutter": {
-          "file": "lib/event_success/presentation/companion_parts/event_success_companion_questionnaire_section.dart",
+          "file": "apps/consumer/lib/companion/companion_parts/event_success_companion_questionnaire_section.dart",
           "symbol": "CompatibilityQuestionnaireSection"
         },
         "currentOwner": "EventSuccessCompanionScreen",
@@ -897,7 +897,7 @@
           "SocialPrompt"
         ],
         "flutter": {
-          "file": "lib/event_success/presentation/companion_parts/event_success_companion_live_card.dart",
+          "file": "apps/consumer/lib/companion/companion_parts/event_success_companion_live_card.dart",
           "symbol": "LiveStepContextCard"
         },
         "currentOwner": "EventSuccessCompanionScreen",
@@ -928,7 +928,7 @@
           "PeopleRows"
         ],
         "flutter": {
-          "file": "lib/event_success/presentation/companion_parts/event_success_companion_live_card.dart",
+          "file": "apps/consumer/lib/companion/companion_parts/event_success_companion_live_card.dart",
           "symbol": "MicroPodCard"
         },
         "currentOwner": "EventSuccessCompanionScreen",
@@ -960,7 +960,7 @@
           "RevealCountdown"
         ],
         "flutter": {
-          "file": "lib/event_success/presentation/reveal/event_success_attendee_reveal_surface.dart",
+          "file": "apps/consumer/lib/companion/reveal/event_success_attendee_reveal_surface.dart",
           "symbol": "EventSuccessAttendeeRevealSurface"
         },
         "currentOwner": "EventSuccessCompanionScreen",
@@ -991,7 +991,7 @@
           "CandidateList"
         ],
         "flutter": {
-          "file": "lib/event_success/presentation/companion_parts/event_success_companion_wingman_section.dart",
+          "file": "apps/consumer/lib/companion/companion_parts/event_success_companion_wingman_section.dart",
           "symbol": "WingmanRequestSection"
         },
         "currentOwner": "EventSuccessCompanionScreen",
@@ -1023,7 +1023,7 @@
           "PostEventOpeners"
         ],
         "flutter": {
-          "file": "lib/event_success/presentation/companion_parts/event_success_companion_afterglow_card.dart",
+          "file": "apps/consumer/lib/companion/companion_parts/event_success_companion_afterglow_card.dart",
           "symbol": "PrivateAfterglowRecapCard"
         },
         "currentOwner": "EventSuccessCompanionScreen",
@@ -1054,7 +1054,7 @@
           "SafetyConcern"
         ],
         "flutter": {
-          "file": "lib/event_success/presentation/companion_parts/event_success_companion_feedback_form.dart",
+          "file": "apps/consumer/lib/companion/companion_parts/event_success_companion_feedback_form.dart",
           "symbol": "EventSuccessFeedbackForm"
         },
         "currentOwner": "EventSuccessCompanionScreen",

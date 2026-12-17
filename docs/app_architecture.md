@@ -3699,7 +3699,7 @@ Reference implementation:
 - presentation-state factories such as
   `apps/consumer/lib/onboarding/onboarding_flow_state.dart`,
   `lib/pages/event/event_detail_screen_state.dart`, and
-  `lib/event_success/presentation/event_success_companion_screen_state.dart`
+  `apps/consumer/lib/companion/event_success_companion_screen_state.dart`
   — receive `AppLocalizations` explicitly and return resolved display copy;
 - `lib/contexts/events/parts/event_activity_visuals.dart` — resolves semantic taxonomy
   labels from localization at the render boundary while domain activity kinds

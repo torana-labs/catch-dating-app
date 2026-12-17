@@ -57,7 +57,7 @@ use it today. **Partial** means part of it exists or it is unreachable.
 
 | Surface | Status | Where | Gap |
 |---|---|---|---|
-| Unit-shape picker | Partial | `lib/event_success/presentation/event_success_structure_config_editor.dart` (unit kind, size, count) inside `event_success_setup_body.dart` "How the room is grouped" | No courts × seats or "tables of 4–6" range. Size is clamped to 3–8. |
+| Unit-shape picker | Partial | `apps/host/lib/live/assistance/event_success_structure_config_editor.dart` (unit kind, size, count) inside `event_success_setup_body.dart` "How the room is grouped" | No courts × seats or "tables of 4–6" range. Size is clamped to 3–8. |
 | Courts setup | Partial | `apps/host/lib/live/formats/formats_courts_setup_*` | Courts, minutes and aim. `seatsPerUnit` (singles or doubles) is not editable. |
 | Balance / cluster on activity attributes | Built | structure editor | — |
 | Cover on activity attributes | Missing | structure editor reads `coverActivityAttributes` but no row writes it | Editor row |

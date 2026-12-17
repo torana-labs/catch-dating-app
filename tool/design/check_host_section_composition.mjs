@@ -4,8 +4,8 @@ import {scanDartSource} from '../lib/dart_source.mjs';
 
 // These are the migrated operational surfaces, not a global ban on form cards.
 export const hostSectionSources = [
-  'lib/event_success/presentation/event_assistance_help_entry_section.dart',
-  'lib/event_success/presentation/event_assistance_delivery_entry_section.dart',
+  'apps/host/lib/live/assistance/event_assistance_help_entry_section.dart',
+  'apps/host/lib/live/assistance/event_assistance_delivery_entry_section.dart',
 ];
 
 export function hostSectionCompositionProblems(source, file) {

@@ -1,5 +1,5 @@
 import 'package:catch_dating_app/contexts/live/parts/formats_table_row.dart';
-import 'package:catch_dating_app/event_success/presentation/host_components/event_success_compatibility_section.dart';
+import 'package:catch_host_app/live/assistance/host_components/event_success_compatibility_section.dart';
 import 'package:catch_host_app/live/formats/formats_mix_state.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';

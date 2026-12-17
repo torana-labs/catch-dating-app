@@ -80,7 +80,7 @@ Findings from a 2026-08-13 read of the tree. Do not re-derive these.
    co-presence rings, audio beds) lives in
    [apps/consumer/lib/companion/](../../apps/consumer/lib/companion/),
    driven by `EventSuccessMomentPresentation.forMoment`
-   ([event_success_companion_screen_state.dart:698](../../lib/event_success/presentation/event_success_companion_screen_state.dart)).
+   ([event_success_companion_screen_state.dart:698](../../apps/consumer/lib/companion/event_success_companion_screen_state.dart)).
    The web runtime at
    [website/src/features/eventRuntime/EventRuntimePage.tsx](../../website/src/features/eventRuntime/EventRuntimePage.tsx)
    renders assignments as plain `<article>` markup. It correctly gates on
@@ -398,7 +398,7 @@ and CSS/Canvas. That is the failure mode this section exists to prevent.
 ## B.2 Layer 1 — contract the choreography (required)
 
 Promote `EventSuccessMomentPresentation`
-([event_success_companion_screen_state.dart:698](../../lib/event_success/presentation/event_success_companion_screen_state.dart))
+([event_success_companion_screen_state.dart:698](../../apps/consumer/lib/companion/event_success_companion_screen_state.dart))
 from a Dart-only presentation class into a generated contract under
 `contracts/catalogs/`, emitted to both `lib/platform/schema_contracts/generated/`
 and `functions/src/shared/generated/`, and consumed by the web runtime through
@@ -818,7 +818,7 @@ warning; review does not complete; explicit `Finish anyway` acknowledgement
 does complete.
 
 **T12 — Presentation contract and parity foundation.** `effort: standard`
-Owner: `contracts/catalogs/`, `lib/event_success/presentation/event_success_companion_screen_state.dart`, `website/src/features/eventRuntime/`.
+Owner: `contracts/catalogs/`, `apps/consumer/lib/companion/event_success_companion_screen_state.dart`, `website/src/features/eventRuntime/`.
 Promote `EventSuccessMomentPresentation` to a generated contract per B.2. Both
 runtimes derive timing and seed from it. Sequenced here rather than first
 because it is foundational for parity only, and delivers nothing observable on

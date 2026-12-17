@@ -8894,22 +8894,22 @@
           "note": "Original CAT-241 packet location (2026-10-24), retained until its screen rebuild; current line numbers may move. Preserve wrapping/alignment and keep counted debt."
         },
         {
-          "name": "lib/event_success/presentation/host_live/event_success_control_room_stage_section.dart:68",
+          "name": "apps/host/lib/live/assistance/host_live/event_success_control_room_stage_section.dart:68",
           "action": "defer",
           "note": "Original CAT-241 packet location (2026-10-24), retained until its screen rebuild; current line numbers may move. Preserve wrapping/alignment and keep counted debt."
         },
         {
-          "name": "lib/event_success/presentation/host_live/event_success_control_room_stage_section.dart:114",
+          "name": "apps/host/lib/live/assistance/host_live/event_success_control_room_stage_section.dart:114",
           "action": "defer",
           "note": "Original CAT-241 packet location (2026-10-24), retained until its screen rebuild; current line numbers may move. Preserve wrapping/alignment and keep counted debt."
         },
         {
-          "name": "lib/event_success/presentation/reveal/event_success_reveal_round_row_list.dart:38",
+          "name": "apps/consumer/lib/companion/reveal/event_success_reveal_round_row_list.dart:38",
           "action": "defer",
           "note": "Original CAT-241 packet location (2026-10-24), retained until its screen rebuild; current line numbers may move. Preserve wrapping/alignment and keep counted debt."
         },
         {
-          "name": "lib/event_success/presentation/reveal/event_success_reveal_round_row_list.dart:126",
+          "name": "apps/consumer/lib/companion/reveal/event_success_reveal_round_row_list.dart:126",
           "action": "defer",
           "note": "Original CAT-241 packet location (2026-10-24), retained until its screen rebuild; current line numbers may move. Preserve wrapping/alignment and keep counted debt."
         },

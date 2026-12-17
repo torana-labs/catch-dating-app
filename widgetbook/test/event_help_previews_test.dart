@@ -1,6 +1,6 @@
-import 'package:catch_dating_app/event_success/presentation/event_assistance_help_decision_section.dart';
-import 'package:catch_dating_app/event_success/presentation/event_assistance_help_entry_section.dart';
-import 'package:catch_dating_app/event_success/presentation/event_assistance_help_queue_section.dart';
+import 'package:catch_host_app/live/assistance/event_assistance_help_decision_section.dart';
+import 'package:catch_host_app/live/assistance/event_assistance_help_entry_section.dart';
+import 'package:catch_host_app/live/assistance/event_assistance_help_queue_section.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:flutter/material.dart';

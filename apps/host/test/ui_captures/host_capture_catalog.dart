@@ -55,8 +55,6 @@ import 'package:catch_dating_app/contexts/profiles/data/user_profile_repository.
 import 'package:catch_dating_app/contexts/profiles/domain/public_profile.dart';
 import 'package:catch_dating_app/contexts/reviews/data/reviews_repository.dart';
 import 'package:catch_dating_app/contexts/reviews/domain/review.dart';
-import 'package:catch_dating_app/event_rehearsal/presentation/event_rehearsal_entry_view_model.dart';
-import 'package:catch_dating_app/event_rehearsal/presentation/host_event_rehearsal_start_screen.dart';
 import 'package:catch_dating_app/events/shared/attendance_sheet_view_model.dart';
 import 'package:catch_dating_app/pages/account/auth_session_controller.dart';
 import 'package:catch_dating_app/pages/startup/splash_screen.dart';
@@ -102,6 +100,8 @@ import 'package:catch_host_app/insights/host_insights_screen.dart';
 import 'package:catch_host_app/insights/host_insights_state.dart';
 import 'package:catch_host_app/live/live_body.dart';
 import 'package:catch_host_app/live/live_screen.dart';
+import 'package:catch_host_app/live/rehearsal/event_rehearsal_entry_view_model.dart';
+import 'package:catch_host_app/live/rehearsal/host_event_rehearsal_start_screen.dart';
 import 'package:catch_host_app/onboarding/create_organizer_controller.dart';
 import 'package:catch_host_app/onboarding/create_organizer_draft_controller.dart';
 import 'package:catch_host_app/onboarding/setup_state.dart';

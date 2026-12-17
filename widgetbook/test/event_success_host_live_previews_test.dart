@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/event_success/presentation/host_components/event_success_compatibility_section.dart';
+import 'package:catch_host_app/live/assistance/host_components/event_success_compatibility_section.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';

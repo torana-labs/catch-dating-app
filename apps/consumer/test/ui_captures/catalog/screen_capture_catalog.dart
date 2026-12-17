@@ -14,6 +14,8 @@ import 'package:catch_consumer_app/catches/shared/profile_surface/profile_body.d
 import 'package:catch_consumer_app/catches/shared/profile_surface/profile_view.dart';
 import 'package:catch_consumer_app/chats/chat_inbox_screen.dart';
 import 'package:catch_consumer_app/chats/event_chat_directory_controller.dart';
+import 'package:catch_consumer_app/companion/event_success_companion_screen.dart';
+import 'package:catch_consumer_app/companion/event_success_live_effects_controller.dart';
 import 'package:catch_consumer_app/cross_paths/cross_paths_explore_card.dart';
 import 'package:catch_consumer_app/explore/explore_cross_paths_provider.dart';
 import 'package:catch_consumer_app/explore/explore_feed_providers.dart';
@@ -113,8 +115,6 @@ import 'package:catch_dating_app/contexts/reviews/data/reviews_repository.dart';
 import 'package:catch_dating_app/contexts/reviews/domain/review.dart';
 import 'package:catch_dating_app/contexts/safety/data/safety_repository.dart';
 import 'package:catch_dating_app/contexts/safety/parts/block_user_dialog.dart';
-import 'package:catch_dating_app/event_success/presentation/event_success_companion_screen.dart';
-import 'package:catch_dating_app/event_success/presentation/event_success_live_effects_controller.dart';
 import 'package:catch_dating_app/events/presentation/event_location_map_screen.dart';
 import 'package:catch_dating_app/events/presentation/location_picker_screen.dart';
 import 'package:catch_dating_app/explore/presentation/explore_view_model.dart';

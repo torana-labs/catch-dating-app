@@ -1,5 +1,5 @@
 import 'package:catch_dating_app/contexts/organizers/domain/organizer_host_defaults.dart';
-import 'package:catch_dating_app/event_success/presentation/event_success_defaults_section.dart'
+import 'package:catch_host_app/live/assistance/event_success_defaults_section.dart'
     show EventSuccessDefaultsSection, EventSuccessDefaultsUpdate;
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';

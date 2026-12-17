@@ -75,18 +75,18 @@ const _newRootPatterns = <String>[
   r'apps/consumer/lib/calendar/',
   // Host live mode and rehearsal (P6, #1460): the guest companion, reveal,
   // overrides and assistance sections live mode composes.
-  r'lib/event_success/presentation/reveal/',
-  r'lib/event_success/presentation/assignments/',
-  r'lib/event_success/presentation/host_setup/',
-  r'lib/event_success/presentation/host_components/',
-  r'lib/event_success/presentation/host_live/',
+  r'apps/consumer/lib/companion/reveal/',
+  r'apps/host/lib/live/assistance/assignments/',
+  r'apps/host/lib/live/assistance/host_setup/',
+  r'apps/host/lib/live/assistance/host_components/',
+  r'apps/host/lib/live/assistance/host_live/',
   // The reveal cinematic (event_success_reveal_cinematic_overlay.dart)
   // keeps its recorded drawing debt (CAT-227) until the library has a
   // cinematic component, so it stays off this list.
-  r'lib/event_success/presentation/companion',
+  r'apps/consumer/lib/companion',
   // Rehearsal: the sections and sheets that read providers sit beside the
   // screens; widgets/ holds only provider-free drawing.
-  r'lib/event_rehearsal/presentation/',
+  r'apps/host/lib/live/rehearsal/',
 ];
 
 final _newRoot = RegExp('^(?:${_newRootPatterns.join('|')})');

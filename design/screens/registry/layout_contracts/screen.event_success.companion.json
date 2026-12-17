@@ -4,7 +4,7 @@
       "routes": [
         "eventSuccessCompanionScreen"
       ],
-      "file": "lib/event_success/presentation/event_success_companion_screen.dart",
+      "file": "apps/consumer/lib/companion/event_success_companion_screen.dart",
       "symbol": "CompanionScaffold",
       "family": "pushed-route",
       "expression": "CatchScreen",

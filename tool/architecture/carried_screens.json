@@ -1,6 +1,10 @@
 {
   "description": "Files under apps/*/lib and lib/pages that keep the rules of the legacy path in from until their redraw: the Catch lints evaluate a carried file as that path, so its reasoned ignores and drawing stay legal. Only tool/architecture/move_screens.mjs adds entries, for moved files whose old path was not under a new root; the two screens that predate D24 carry their own path. catch_arch_stale_carry reports an entry whose file already meets the new-root rules, and the entry then goes. Keep entries sorted by path, one per line with a blank line between them, so parallel moves merge cleanly. See docs/app_architecture.md, Carried screens.",
   "carried": [
+    {"path": "apps/consumer/lib/companion/event_success_companion_launcher.dart", "from": "lib/event_success/event_success_companion_launcher.dart"},
+
+    {"path": "apps/consumer/lib/companion/event_success_reveal_cinematic_overlay.dart", "from": "lib/event_success/presentation/event_success_reveal_cinematic_overlay.dart"},
+
     {"path": "apps/consumer/lib/cross_paths/cross_paths_explore_card.dart", "from": "lib/cross_paths/presentation/cross_paths_explore_card.dart"},
 
     {"path": "apps/consumer/lib/explore/widgets/organizer_avatar_rail.dart", "from": "lib/organizers/presentation/discovery/widgets/organizer_avatar_rail.dart"},
@@ -116,7 +120,6 @@
     {"path": "apps/host/lib/programmes/planner/programme_rooms_controller.dart", "from": "lib/hosts/programmes/planner/programme_rooms_controller.dart"},
 
     {"path": "apps/host/lib/programmes/planner/programme_team_controller.dart", "from": "lib/hosts/programmes/planner/programme_team_controller.dart"},
-
 
     {"path": "apps/host/lib/programmes/planner/programme_travel_controller.dart", "from": "lib/hosts/programmes/planner/programme_travel_controller.dart"},
 
