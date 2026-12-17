@@ -11,6 +11,7 @@ import 'package:catch_kernel/brand.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
+import 'package:catch_test_support/tooltip_finder.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -170,7 +171,7 @@ void main() {
       );
       await pumpFeatureUi(tester);
 
-      await tester.tap(find.byTooltip('Block'));
+      await tester.tap(findByTooltip('Block'));
       await pumpFeatureUi(tester);
       await tester.tap(find.widgetWithText(CatchButton, 'Block'));
       await pumpFeatureUi(tester);
@@ -197,7 +198,7 @@ void main() {
       );
       await pumpFeatureUi(tester);
 
-      await tester.tap(find.byTooltip('Block'));
+      await tester.tap(findByTooltip('Block'));
       await pumpFeatureUi(tester);
       await tester.tap(find.widgetWithText(CatchButton, 'Block'));
       await pumpFeatureUi(tester);

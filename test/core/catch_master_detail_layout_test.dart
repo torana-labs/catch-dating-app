@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 import 'package:catch_dating_app/pages/frame/routing/shell/shell_chrome.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/catch_test_fonts.dart';
+import 'package:catch_test_support/tooltip_finder.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/rendering.dart';
@@ -128,8 +129,8 @@ void main() {
 
     await pumpHostWorkspace(tester, width: 390, onBack: () => backCount++);
     expect(find.text('Events'), findsNothing);
-    expect(find.byTooltip('Back'), findsOneWidget);
-    await tester.tap(find.byTooltip('Back'));
+    expect(findByTooltip('Back'), findsOneWidget);
+    await tester.tap(findByTooltip('Back'));
     expect(backCount, 1);
     expect(tester.takeException(), isNull);
   });

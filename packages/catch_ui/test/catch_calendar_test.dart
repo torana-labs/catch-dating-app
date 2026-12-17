@@ -1,6 +1,7 @@
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'support/tooltip_finder.dart';
 
 void main() {
   testWidgets('picks a day, refuses one before min, and steps months', (
@@ -23,7 +24,7 @@ void main() {
     await tester.tap(find.text('3'));
     await tester.tap(find.text('12'));
     expect(picked, [DateTime(2026, 11, 12)]);
-    await tester.tap(find.byTooltip('Next month'));
+    await tester.tap(findByTooltip('Next month'));
     await tester.pump();
     expect(find.text('December 2026'), findsOneWidget);
   });

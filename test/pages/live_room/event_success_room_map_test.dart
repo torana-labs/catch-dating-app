@@ -2,6 +2,7 @@ import 'package:catch_dating_app/contexts/live/domain/event_success_assignment.d
 import 'package:catch_dating_app/contexts/live/domain/event_success_layout.dart';
 import 'package:catch_dating_app/pages/live_room/event_success_room_map.dart';
 import 'package:catch_platform/theme/app_theme.dart';
+import 'package:catch_test_support/tooltip_finder.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -115,7 +116,7 @@ void main() {
 
     // Invalid destinations say why as text on the tile, without hover, and
     // take no tap.
-    expect(find.byTooltip('This unit is at capacity.'), findsNothing);
+    expect(findByTooltip('This unit is at capacity.'), findsNothing);
     expect(_unitText('rect', 'This unit is at capacity.'), findsOneWidget);
     expect(
       _unitText(
@@ -129,11 +130,11 @@ void main() {
     expect(_unitTile(tester, 'zone').selected, isTrue);
     expect(find.byType(Draggable<String>), findsNothing);
 
-    await tester.tap(find.byTooltip('More'));
+    await tester.tap(findByTooltip('More'));
     await tester.pump();
     await tester.tap(find.text('Confirm position'));
     await tester.pump();
-    await tester.tap(find.byTooltip('More'));
+    await tester.tap(findByTooltip('More'));
     await tester.pump();
     await tester.tap(find.text('Release pinned placement'));
     await tester.pump();

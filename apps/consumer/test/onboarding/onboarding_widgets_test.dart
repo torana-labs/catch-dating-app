@@ -30,6 +30,7 @@ import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
 import 'package:catch_test_support/onboarding_test_helpers.dart';
 import 'package:catch_test_support/repo_file.dart';
+import 'package:catch_test_support/tooltip_finder.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -78,7 +79,7 @@ void main() {
       await pumpOnboardingUi(tester);
 
       expect(find.text('What would you go to?'), findsOneWidget);
-      await tester.tap(find.byTooltip('Back'));
+      await tester.tap(findByTooltip('Back'));
       await pumpOnboardingUi(tester);
 
       expect(

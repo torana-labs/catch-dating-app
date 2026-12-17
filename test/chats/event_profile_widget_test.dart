@@ -20,6 +20,7 @@ import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/catch_test_fonts.dart';
 import 'package:catch_test_support/repo_file.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
+import 'package:catch_test_support/tooltip_finder.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -113,7 +114,7 @@ void main() {
         onViewProfile: () => opened = true,
       ),
     );
-    final menu = find.byTooltip('Message actions');
+    final menu = findByTooltip('Message actions');
     expect(tester.getSize(menu).height, greaterThanOrEqualTo(44));
     await tester.tap(menu);
     await pumpFeatureUi(tester);

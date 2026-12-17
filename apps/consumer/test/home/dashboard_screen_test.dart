@@ -36,6 +36,7 @@ import 'package:catch_test_support/events_test_helpers.dart';
 import 'package:catch_test_support/organizers_test_helpers.dart'
     as organizer_test;
 import 'package:catch_test_support/test_pump_helpers.dart';
+import 'package:catch_test_support/tooltip_finder.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
@@ -97,7 +98,7 @@ void main() {
         find.descendant(of: bell, matching: find.text('2')),
         findsOneWidget,
       );
-      expect(find.byTooltip('Activity, 2 new'), findsOneWidget);
+      expect(findByTooltip('Activity, 2 new'), findsOneWidget);
 
       await tester.tap(bell);
       await _pumpDashboardUi(tester);
@@ -560,7 +561,7 @@ void main() {
       expect(find.text('Morning, Tee'), findsOneWidget);
       expect(find.text('Morning, Tara'), findsNothing);
       expect(find.byType(TabBar), findsNothing);
-      expect(find.byTooltip('Activity'), findsOneWidget);
+      expect(findByTooltip('Activity'), findsOneWidget);
       expect(find.byKey(DashboardHomeBody.actionKey('checkIn')), findsNothing);
 
       await tester.tap(find.byKey(DashboardHomeBody.actionKey('viewEvent')));
@@ -607,7 +608,7 @@ void main() {
       expect(find.byType(TabBar), findsNothing);
       expect(find.text('Dashboard'), findsNothing);
       expect(find.text('Activity'), findsNothing);
-      expect(find.byTooltip('Activity, 2 new'), findsOneWidget);
+      expect(findByTooltip('Activity, 2 new'), findsOneWidget);
       expect(find.text('2'), findsOneWidget);
       expect(find.text('Nothing booked yet'), findsOneWidget);
     });

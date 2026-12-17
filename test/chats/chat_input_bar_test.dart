@@ -1,6 +1,7 @@
 import 'package:catch_dating_app/pages/chat/widgets/chat_input.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
+import 'package:catch_test_support/tooltip_finder.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -9,7 +10,7 @@ void main() {
   CatchIconAction action(WidgetTester tester, String tooltip) =>
       tester.widget<CatchIconAction>(
         find.ancestor(
-          of: find.byTooltip(tooltip),
+          of: findByTooltip(tooltip),
           matching: find.byType(CatchIconAction),
         ),
       );
@@ -25,8 +26,8 @@ void main() {
     expect(find.byType(CatchComposerInput), findsOneWidget);
     expect(find.byKey(ChatInput.fieldLaneKey), findsOneWidget);
     expect(find.byKey(ChatInput.imageButtonKey), findsOneWidget);
-    expect(find.byTooltip('Send an image'), findsOneWidget);
-    expect(find.byTooltip('Send message'), findsOneWidget);
+    expect(findByTooltip('Send an image'), findsOneWidget);
+    expect(findByTooltip('Send message'), findsOneWidget);
     expect(find.text('Message...'), findsOneWidget);
   });
 
@@ -43,7 +44,7 @@ void main() {
       action(tester, 'Send message').status,
       CatchIconActionStatus.disabled,
     );
-    await tester.tap(find.byTooltip('Send message'));
+    await tester.tap(findByTooltip('Send message'));
     expect(sends, 0);
 
     await tester.enterText(find.byType(TextField), '   ');
@@ -59,7 +60,7 @@ void main() {
       action(tester, 'Send message').status,
       CatchIconActionStatus.enabled,
     );
-    await tester.tap(find.byTooltip('Send message'));
+    await tester.tap(findByTooltip('Send message'));
     await tester.pump();
     expect(sends, 1);
     // The screen clears the draft once the send lands, so a failure keeps it.

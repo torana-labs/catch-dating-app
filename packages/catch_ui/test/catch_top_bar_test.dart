@@ -2,6 +2,7 @@ import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'support/tooltip_finder.dart';
 
 /// A screen of [width] holding [topBar] over a long body.
 Future<void> _pumpScreen(
@@ -265,7 +266,7 @@ void main() {
     await tester.tap(find.text('Open'));
     await tester.pumpAndSettle();
     expect(find.text('Pushed'), findsOneWidget);
-    await tester.tap(find.byTooltip('Back'));
+    await tester.tap(findByTooltip('Back'));
     await tester.pumpAndSettle();
     expect(find.text('Pushed'), findsNothing);
   });
@@ -291,7 +292,7 @@ void main() {
         ),
       ),
     );
-    await tester.tap(find.byTooltip('Back'));
+    await tester.tap(findByTooltip('Back'));
     await tester.pumpAndSettle();
     expect(scopeBacks, 1);
     expect(find.text('Record'), findsOneWidget);

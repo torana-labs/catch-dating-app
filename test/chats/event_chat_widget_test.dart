@@ -10,6 +10,7 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/catch_test_fonts.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
+import 'package:catch_test_support/tooltip_finder.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -133,12 +134,12 @@ void main() {
             expect(find.text('Alex typing…'), findsOneWidget);
             final button = find.descendant(
               of: find.byKey(const ValueKey('reply')),
-              matching: find.byTooltip('Message actions'),
+              matching: findByTooltip('Message actions'),
             );
             await tester.tap(button);
             await pumpFeatureUi(tester);
             expect(find.text('Reply'), findsOneWidget);
-            expect(find.byTooltip('React'), findsWidgets);
+            expect(findByTooltip('React'), findsWidgets);
           }
           expect(tester.takeException(), isNull);
         });

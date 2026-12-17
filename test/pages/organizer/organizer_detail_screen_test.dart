@@ -19,6 +19,7 @@ import 'package:catch_test_support/dashboard_test_helpers.dart';
 import 'package:catch_test_support/organizers_test_helpers.dart';
 import 'package:catch_test_support/profile_readiness_fixtures.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
+import 'package:catch_test_support/tooltip_finder.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -305,13 +306,13 @@ void main() {
     expect(find.text('Rated Club'), findsWidgets);
     expect(find.textContaining('Bandra'), findsOneWidget);
 
-    await tester.tap(find.byTooltip('Share'));
+    await tester.tap(findByTooltip('Share'));
     await pumpFeatureUi(tester);
     expect(find.byType(OrganizerShareCard), findsOneWidget);
     await tester.tapAt(const Offset(195, 40));
     await pumpFeatureUi(tester);
 
-    await tester.tap(find.byTooltip('Back'));
+    await tester.tap(findByTooltip('Back'));
     await pumpFeatureUi(tester);
     expect(find.text('Open organiser'), findsOneWidget);
   });
@@ -365,7 +366,7 @@ void main() {
 
     expect(find.byKey(OrganizerActionKeys.joinButton), findsNothing);
     expect(find.byKey(OrganizerActionKeys.leaveButton), findsNothing);
-    expect(find.byTooltip('Share'), findsOneWidget);
+    expect(findByTooltip('Share'), findsOneWidget);
     await tester.scrollUntilVisible(find.text('Co Host'), 300);
     for (final tool in [
       'Edit organizer',
@@ -377,7 +378,7 @@ void main() {
     ]) {
       expect(find.text(tool), findsNothing, reason: tool);
     }
-    expect(find.byTooltip('Add host'), findsNothing);
+    expect(findByTooltip('Add host'), findsNothing);
   });
 
   testWidgets('host rows name each role and message a host', (tester) async {

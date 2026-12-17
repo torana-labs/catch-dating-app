@@ -16,6 +16,7 @@ import 'package:catch_dating_app/pages/event/event_share_card.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
+import 'package:catch_test_support/tooltip_finder.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -142,7 +143,7 @@ void main() {
       expect(find.text('Pending'), findsOneWidget);
       expect(find.text('Open Stripe checkout'), findsOneWidget);
       expect(find.text('View payment history'), findsOneWidget);
-      expect(find.byTooltip('Back to event'), findsOneWidget);
+      expect(findByTooltip('Back to event'), findsOneWidget);
       expect(find.text(event.title), findsWidgets);
       expect(find.text('₹600'), findsOneWidget);
     });

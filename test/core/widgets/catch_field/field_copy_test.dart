@@ -1,6 +1,7 @@
 import 'package:catch_l10n/generated/app_localizations_en.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
+import 'package:catch_test_support/tooltip_finder.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -32,7 +33,7 @@ void main() {
     final state = tester.state(find.byKey(const ValueKey('name')));
     final before = tester.widget<EditableText>(find.byType(EditableText));
     expect(before.focusNode.hasFocus, isTrue);
-    expect(find.byTooltip('First clear Name'), findsOneWidget);
+    expect(findByTooltip('First clear Name'), findsOneWidget);
 
     copy.value = _copy('Next');
     await pumpFeatureUi(tester);
@@ -42,8 +43,8 @@ void main() {
     expect(after.controller.text, 'Uncommitted draft');
     expect(after.focusNode, same(before.focusNode));
     expect(after.focusNode.hasFocus, isTrue);
-    expect(find.byTooltip('Next clear Name'), findsOneWidget);
-    expect(find.byTooltip('First clear Name'), findsNothing);
+    expect(findByTooltip('Next clear Name'), findsOneWidget);
+    expect(findByTooltip('First clear Name'), findsNothing);
     expect(find.text(' · Next optional'), findsOneWidget);
   });
 

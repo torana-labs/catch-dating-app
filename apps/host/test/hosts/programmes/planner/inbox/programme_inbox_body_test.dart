@@ -2,6 +2,7 @@ import 'package:catch_dating_app/contexts/programmes/domain/program_whatsapp_mod
 import 'package:catch_host_app/programmes/planner/inbox/programme_inbox_body.dart';
 import 'package:catch_host_app/programmes/planner/programme_state.dart';
 import 'package:catch_test_support/catch_test_fonts.dart';
+import 'package:catch_test_support/tooltip_finder.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -107,9 +108,9 @@ void main() {
       ),
       'Yes, at the staff rate.',
     );
-    await tester.ensureVisible(find.byTooltip('Send'));
+    await tester.ensureVisible(findByTooltip('Send'));
     await tester.pump();
-    await tester.tap(find.byTooltip('Send'));
+    await tester.tap(findByTooltip('Send'));
     await tester.pump();
     expect(sent, 'Yes, at the staff rate.');
   });

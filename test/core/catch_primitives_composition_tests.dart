@@ -116,7 +116,7 @@ void _registerCatchPrimitivesCompositionTests() {
 
     expect(find.text('170 cm'), findsOneWidget);
 
-    await tester.tap(find.byTooltip('Increase height'));
+    await tester.tap(findByTooltip('Increase height'));
     await tester.pump();
     expect(find.text('171 cm'), findsOneWidget);
 
@@ -125,7 +125,7 @@ void _registerCatchPrimitivesCompositionTests() {
     );
     expect(disabledIncrease.enabled, isFalse);
 
-    await tester.tap(find.byTooltip('Decrease height'));
+    await tester.tap(findByTooltip('Decrease height'));
     await tester.pump();
     expect(find.text('170 cm'), findsOneWidget);
   });

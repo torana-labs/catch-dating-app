@@ -44,7 +44,7 @@ void _registerProfileShellLayoutTests() {
     );
     await tester.pump();
 
-    await tester.tap(find.byTooltip('Settings'));
+    await tester.tap(findByTooltip('Settings'));
     await pumpFeatureUi(tester);
 
     expect(find.text('Settings route reached'), findsOneWidget);

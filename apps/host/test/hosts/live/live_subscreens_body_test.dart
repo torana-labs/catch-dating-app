@@ -4,6 +4,7 @@ import 'package:catch_host_app/live/live_scores_body.dart';
 import 'package:catch_host_app/live/live_scores_state.dart';
 import 'package:catch_host_app/live/live_state.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_test_support/tooltip_finder.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -108,7 +109,7 @@ void main() {
     await tester.tap(
       find.descendant(
         of: find.byKey(const ValueKey<String>('host-live-scores-qr')),
-        matching: find.byTooltip('More points for Quizzy Rascals'),
+        matching: findByTooltip('More points for Quizzy Rascals'),
       ),
     );
     await tester.tap(find.text('Save round 2'));

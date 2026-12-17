@@ -5,6 +5,7 @@ import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/catch_test_fonts.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
+import 'package:catch_test_support/tooltip_finder.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -119,7 +120,7 @@ void main() {
         },
       );
       await _open(t, 'Name');
-      await t.tap(find.byTooltip(_copy.clearTooltip('Name')));
+      await t.tap(findByTooltip(_copy.clearTooltip('Name')));
       await pumpFeatureUi(t);
       final owner = find.byKey(const ValueKey('catch-form-text-Name'));
       final height = t.getSize(owner).height;

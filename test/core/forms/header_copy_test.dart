@@ -1,5 +1,6 @@
 import 'package:catch_l10n/generated/app_localizations_en.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
+import 'package:catch_test_support/tooltip_finder.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -63,7 +64,7 @@ void main() {
         expect(step.total, 3);
         expect(step.label, visible);
         // The overview opens from its own control, named with the full counter.
-        await tester.tap(find.byTooltip('ÉTAPE 3 SUR 3'));
+        await tester.tap(findByTooltip('ÉTAPE 3 SUR 3'));
         expect(selected, isTrue);
       },
     );
