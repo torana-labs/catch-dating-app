@@ -7,12 +7,7 @@ import 'package:catch_dating_app/contexts/organizers/data/organizers_repository.
 import 'package:catch_dating_app/contexts/organizers/domain/organizer.dart';
 import 'package:catch_host_app/create/create_event_prefill.dart';
 import 'package:catch_host_app/create/create_route_screen.dart';
-import 'package:catch_host_app/events/access/event_door_screen.dart';
-import 'package:catch_host_app/events/access/event_guest_sources_screen.dart';
-import 'package:catch_host_app/events/access/event_share_screen.dart';
-import 'package:catch_host_app/events/event_close_out_screen.dart';
 import 'package:catch_host_app/events/event_guests_section.dart';
-import 'package:catch_host_app/events/event_plan_screen.dart';
 import 'package:catch_host_app/events/event_workspace_body.dart';
 import 'package:catch_host_app/events/event_workspace_controller.dart';
 import 'package:catch_host_app/events/event_workspace_state.dart';
@@ -304,10 +299,6 @@ class _HostEventWorkspaceActions {
   void act(HostEventWorkspaceAction action) {
     final event = this.event;
     if (event == null) return;
-    final request = HostEventRequest(
-      organizerId: organizerId,
-      eventId: event.id,
-    );
     switch (action) {
       case HostEventWorkspaceAction.live || HostEventWorkspaceAction.report:
         context.pushNamed(
@@ -321,12 +312,9 @@ class _HostEventWorkspaceActions {
           extra: event,
         );
       case HostEventWorkspaceAction.plan:
-        unawaited(
-          Navigator.of(context).push(
-            MaterialPageRoute<void>(
-              builder: (_) => HostEventPlanScreen(request: request),
-            ),
-          ),
+        context.pushNamed(
+          Routes.hostEventPlanScreen.name,
+          pathParameters: _path,
         );
       case HostEventWorkspaceAction.publish:
         context.pushNamed(
@@ -334,20 +322,14 @@ class _HostEventWorkspaceActions {
           pathParameters: _path,
         );
       case HostEventWorkspaceAction.share:
-        unawaited(
-          Navigator.of(context).push(
-            MaterialPageRoute<void>(
-              builder: (_) => HostEventShareScreen(request: request),
-            ),
-          ),
+        context.pushNamed(
+          Routes.hostEventShareScreen.name,
+          pathParameters: _path,
         );
       case HostEventWorkspaceAction.sources:
-        unawaited(
-          Navigator.of(context).push(
-            MaterialPageRoute<void>(
-              builder: (_) => HostEventGuestSourcesScreen(request: request),
-            ),
-          ),
+        context.pushNamed(
+          Routes.hostEventGuestSourcesScreen.name,
+          pathParameters: _path,
         );
       case HostEventWorkspaceAction.moments:
         context.pushNamed(
@@ -362,12 +344,9 @@ class _HostEventWorkspaceActions {
           queryParameters: {'organizerId': organizerId},
         );
       case HostEventWorkspaceAction.closeOut:
-        unawaited(
-          Navigator.of(context).push(
-            MaterialPageRoute<void>(
-              builder: (_) => HostEventCloseOutScreen(request: request),
-            ),
-          ),
+        context.pushNamed(
+          Routes.hostEventCloseOutScreen.name,
+          pathParameters: _path,
         );
       case HostEventWorkspaceAction.edit:
         context.pushNamed(
@@ -391,12 +370,9 @@ class _HostEventWorkspaceActions {
         );
       case HostEventWorkspaceAction.team:
         // A grant made there shows on the Team row through its cache tag.
-        unawaited(
-          Navigator.of(context).push(
-            MaterialPageRoute<void>(
-              builder: (_) => HostEventDoorScreen(request: request),
-            ),
-          ),
+        context.pushNamed(
+          Routes.hostEventDoorAccessScreen.name,
+          pathParameters: _path,
         );
       case HostEventWorkspaceAction.practise:
         context.pushNamed(

@@ -79,6 +79,7 @@ async function executionForSnapshot(db: FirebaseFirestore.Firestore,
       destinationAccountId: snapshot.destinationAccountId!,
       transferAmountMinor: snapshot.transferAmountMinor!,
       settlementHold: snapshot.settlementHold!,
+      currency: snapshot.selection.currency,
     }});
   return {authority, processor: new FormPaymentProcessor({db, provider,
     authority, boundPaymentId: paymentId, expectedRouting: snapshot})};

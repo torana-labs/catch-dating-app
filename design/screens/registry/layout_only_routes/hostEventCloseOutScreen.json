@@ -1,6 +1,9 @@
 {
   "owners": [
     {
+      "routes": [
+        "hostEventCloseOutScreen"
+      ],
       "file": "apps/host/lib/events/event_close_out_screen.dart",
       "symbol": "_HostEventCloseOutScreenState",
       "family": "pushed-route",
@@ -9,5 +12,5 @@
       "topEdge": "safe-area"
     }
   ],
-  "reason": "The event workspace pushes close out as a system pushed screen."
+  "reason": "The event workspace opens close-out by name, so a link reopens the same event’s close-out."
 }

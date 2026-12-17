@@ -1,6 +1,9 @@
 {
   "owners": [
     {
+      "routes": [
+        "youActivityScreen"
+      ],
       "file": "apps/consumer/lib/profile/activity/you_activity_screen.dart",
       "symbol": "_YouActivityScreenState",
       "family": "pushed-route",
@@ -9,5 +12,5 @@
       "topEdge": "safe-area"
     }
   ],
-  "reason": "Your activity is a system screen pushed from the You tab's activity row, with a tool top bar and Back."
+  "reason": "The You tab’s Your activity row opens the activity page by name under the You tab."
 }

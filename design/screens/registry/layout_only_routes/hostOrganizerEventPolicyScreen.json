@@ -1,6 +1,9 @@
 {
   "owners": [
     {
+      "routes": [
+        "hostOrganizerEventPolicyScreen"
+      ],
       "file": "apps/host/lib/organizer/event_policy_screen.dart",
       "symbol": "OrganizerEventPolicyScreen",
       "family": "pushed-route",
@@ -9,5 +12,5 @@
       "topEdge": "safe-area"
     }
   ],
-  "reason": "Event defaults push the organizer's event policy (activity, admission, ages and cancellation) as a system pushed screen."
+  "reason": "Event defaults open the organizer’s event policy by name with the organizer in the link."
 }

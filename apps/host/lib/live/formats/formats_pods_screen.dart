@@ -58,6 +58,8 @@ class _HostFormatsPodsScreenState extends ConsumerState<HostFormatsPodsScreen> {
           onPlace: (runner, pod) => unawaited(_place(runner, pod)),
           onRules: () => unawaited(
             Navigator.of(context).push(
+              // page-route: in-place -- takes the live event and its callbacks;
+              // it gets a named route once it loads the event by id.
               MaterialPageRoute<void>(
                 builder: (_) => HostFormatsRulesScreen(event: event),
               ),

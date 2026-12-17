@@ -8,37 +8,67 @@ import 'package:flutter/foundation.dart';
 /// draws it, or joined on one line once the reel has played.
 enum CatchBrandReelMode { stacked, joined }
 
+/// Which lockup the reel draws: the wordmark alone, or with the Host product
+/// line, as the Host icon sets it under the stack and the Host wordmark sets
+/// it after the name.
+enum CatchBrandReelVariant { wordmark, host }
+
 /// The wordmark's two halves on a screen: each half's baseline start, at
-/// [scale] pixels to a font unit.
+/// [scale] pixels to a font unit, and the Host line's start and scale when
+/// the lockup has one.
 @immutable
 class CatchBrandHalves {
   const CatchBrandHalves({
     required this.scale,
     required this.first,
     required this.second,
+    this.hostLine,
+    this.hostScale = 0,
   });
 
   final double scale;
   final Offset first;
   final Offset second;
 
-  /// The halves of a one-line wordmark whose baseline starts at [origin].
-  factory CatchBrandHalves.joinedAt(Offset origin, double scale) =>
-      CatchBrandHalves(
-        scale: scale,
-        first: origin,
-        second: origin.translate(catchBrandReelJoinOffset * scale, 0),
-      );
+  /// The Host line's baseline start, or null for the wordmark alone.
+  final Offset? hostLine;
+
+  /// Pixels to a font unit for the Host line.
+  final double hostScale;
+
+  /// The halves of a one-line wordmark whose baseline starts at [origin],
+  /// with the Host line after it for [CatchBrandReelVariant.host].
+  factory CatchBrandHalves.joinedAt(
+    Offset origin,
+    double scale, {
+    CatchBrandReelVariant variant = CatchBrandReelVariant.wordmark,
+  }) => CatchBrandHalves(
+    scale: scale,
+    first: origin,
+    second: origin.translate(catchBrandReelJoinOffset * scale, 0),
+    hostLine: variant == CatchBrandReelVariant.host
+        ? origin.translate(catchBrandReelHostOffset * scale, 0)
+        : null,
+    hostScale: variant == CatchBrandReelVariant.host ? scale : 0,
+  );
 
   static CatchBrandHalves lerp(
     CatchBrandHalves a,
     CatchBrandHalves b,
     double t,
-  ) => CatchBrandHalves(
-    scale: lerpDouble(a.scale, b.scale, t)!,
-    first: Offset.lerp(a.first, b.first, t)!,
-    second: Offset.lerp(a.second, b.second, t)!,
-  );
+  ) {
+    final aHost = a.hostLine;
+    final bHost = b.hostLine;
+    return CatchBrandHalves(
+      scale: lerpDouble(a.scale, b.scale, t)!,
+      first: Offset.lerp(a.first, b.first, t)!,
+      second: Offset.lerp(a.second, b.second, t)!,
+      hostLine: aHost == null || bHost == null
+          ? null
+          : Offset.lerp(aHost, bHost, t),
+      hostScale: lerpDouble(a.hostScale, b.hostScale, t)!,
+    );
+  }
 }
 
 /// Which line of the stack a word sits on.
@@ -556,13 +586,17 @@ class CatchBrandReelLayout {
     required this.baselineY,
   });
 
-  factory CatchBrandReelLayout.forSize(Size size, {double? scale}) {
+  factory CatchBrandReelLayout.forSize(
+    Size size, {
+    double? scale,
+    CatchBrandReelVariant variant = CatchBrandReelVariant.wordmark,
+  }) {
     final s = scale ?? fittedScale(size.width);
     final centre = size.center(Offset.zero);
     return CatchBrandReelLayout(
       scale: s,
       seamX: centre.dx + stackSeamOffset * s,
-      baselineY: centre.dy - stackBaselineAboveCentre * s,
+      baselineY: centre.dy - baselineAboveCentre(variant) * s,
     );
   }
 
@@ -580,6 +614,19 @@ class CatchBrandReelLayout {
   /// From the stack's centre up to the first baseline, in font units.
   static final double stackBaselineAboveCentre =
       (_stackInkTop + catchBrandReelStackLead + _stackInkBottom) / 2;
+
+  /// From the lockup's centre up to the first baseline, in font units: the
+  /// stack's, or with the Host line under it the whole block's.
+  static double baselineAboveCentre(CatchBrandReelVariant variant) =>
+      switch (variant) {
+        CatchBrandReelVariant.wordmark => stackBaselineAboveCentre,
+        CatchBrandReelVariant.host =>
+          (_stackInkTop +
+                  catchBrandReelStackLead +
+                  catchBrandReelHostLead +
+                  catchBrandReelHostInkBottom * catchBrandReelHostScale) /
+              2,
+      };
 
   // The ink above the first baseline (the t) and below the second.
   static const double _stackInkTop = -664.5;
@@ -608,14 +655,23 @@ class CatchBrandReelLayout {
   /// The second line's baseline.
   double get bottomBaselineY => baselineY + catchBrandReelStackLead * scale;
 
+  /// The Host line's baseline under the stack.
+  double get hostBaselineY => bottomBaselineY + catchBrandReelHostLead * scale;
+
   /// Where the wordmark's halves sit in [pose] on a screen of [size]: the
   /// stack at the launch screen's scale, or the joined wordmark where the
-  /// reel ends.
-  static CatchBrandHalves halvesFor(Size size, CatchBrandReelMode pose) {
+  /// reel ends; the Host line under the stack or after the joined wordmark
+  /// for [CatchBrandReelVariant.host].
+  static CatchBrandHalves halvesFor(
+    Size size,
+    CatchBrandReelMode pose, {
+    CatchBrandReelVariant variant = CatchBrandReelVariant.wordmark,
+  }) {
     final joined = pose == CatchBrandReelMode.joined;
     final layout = CatchBrandReelLayout.forSize(
       size,
       scale: joined ? null : launchScale,
+      variant: variant,
     );
     final frame = joined
         ? CatchBrandReelFrame.settled
@@ -632,16 +688,28 @@ class CatchBrandReelLayout {
                 frame.bottomOffset +
                 CatchBrandReelScript.bottomSeats[bottom]) *
             s;
+    final first = Offset(
+      topRight - catchBrandReelStackTop.width * s,
+      layout.baselineY,
+    );
+    final host = variant == CatchBrandReelVariant.host;
     return CatchBrandHalves(
       scale: s,
-      first: Offset(
-        topRight - catchBrandReelStackTop.width * s,
-        layout.baselineY,
-      ),
+      first: first,
       second: Offset(
         bottomLeft,
         joined ? layout.baselineY : layout.bottomBaselineY,
       ),
+      hostLine: !host
+          ? null
+          : joined
+          ? first.translate(catchBrandReelHostOffset * s, 0)
+          : Offset(first.dx, layout.hostBaselineY),
+      hostScale: !host
+          ? 0
+          : joined
+          ? s
+          : s * catchBrandReelHostScale,
     );
   }
 }

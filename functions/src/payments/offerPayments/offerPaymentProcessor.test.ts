@@ -7,8 +7,8 @@ import {eventId, offerId} from
 import {CHECKOUT_HOLD_MILLIS} from "../../domain/payments/checkoutHold";
 import {OfferPaymentProcessor, type OfferPaymentProcessorDeps} from
   "./offerPaymentProcessor";
-import type {FormProviderPayment, FormPaymentOrder} from
-  "../formPayments/razorpayPaymentProvider";
+import type {ProviderPayment, ProviderCheckout} from "../providerPort";
+import {PROVIDER_CAPABILITIES} from "../providerPort";
 
 import {cancelPaidOfferForCancelledEvent} from "./offerPaymentCancellation";
 
@@ -16,28 +16,29 @@ async function processorFixture() {
   const h = await setup();
   const {paymentId} = await h.reserve();
   let time = now + 10;
-  let order: FormPaymentOrder | null = null;
+  let order: ProviderCheckout | null = null;
   let lostOrderResponse = false;
   let lostRefundResponse = false;
   let offline = false;
-  let observations: FormProviderPayment[] = [];
+  let observations: ProviderPayment[] = [];
   const calls = {create: 0, find: 0, capture: 0, refund: [] as string[],
     ready: 0, fetchRefund: 0};
   const provider: OfferPaymentProcessorDeps["provider"] = {
-    createOrder: async (_token, input) => {
+    capabilities: PROVIDER_CAPABILITIES.razorpay,
+    createCheckout: async (_token, input) => {
       calls.create++;
       order = {id: "order_one", ...input, currency: "INR", status: "created"};
       if (lostOrderResponse) throw new Error("Lost response");
       return order;
     },
-    findOrderByReceipt: async () => {
+    findCheckoutByReceipt: async () => {
       calls.find++; return order;
     },
-    fetchOrder: async () => {
+    fetchCheckout: async () => {
       if (offline) throw new Error("Provider offline");
       assert.ok(order); return order;
     },
-    fetchOrderPayments: async () => observations,
+    listCheckoutPayments: async () => observations,
     fetchPayment: async (_token, id) => {
       const payment = observations.find((item) => item.id === id);
       assert.ok(payment); return payment;
@@ -56,14 +57,16 @@ async function processorFixture() {
         throw new Error("Lost refund response");
       }
       return {id: "rfnd_one", paymentId: input.paymentId,
-        amount: input.amount, status: "processed"};
+        amount: input.amount, currency: "INR",
+        status: "processed"};
     },
     fetchRefund: async () => {
       calls.fetchRefund++;
       return {id: "rfnd_one", paymentId: "pay_one", amount: 10000,
+        currency: "INR",
         status: "processed"};
     },
-    verifyCheckout: (input) => input.signature === "valid",
+    verifyReturn: (input) => input.signature === "valid",
   };
   const processor = new OfferPaymentProcessor({db: h.store.db(), paymentId,
     routing: h.routing, provider, now: () => time,
@@ -74,7 +77,7 @@ async function processorFixture() {
     assertReady: async () => {
       calls.ready++;
     }}});
-  const observe = (patch: Partial<FormProviderPayment> = {}) => {
+  const observe = (patch: Partial<ProviderPayment> = {}) => {
     observations = [{id: "pay_one", orderId: "order_one", amount: 10000,
       currency: "INR", status: "captured", captured: true, amountRefunded: 0,
       ...patch}];

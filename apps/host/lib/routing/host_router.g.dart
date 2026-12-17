@@ -48,4 +48,4 @@ final class HostGoRouterProvider
   }
 }
 
-String _$hostGoRouterHash() => r'241bc44952a2db23d4abd2fc76f6db6777172166';
+String _$hostGoRouterHash() => r'47154271a47684ec26d4cb4ed797089283a6a6b1';

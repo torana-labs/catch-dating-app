@@ -1,8 +1,6 @@
 import 'dart:async';
 
 import 'package:catch_account/data/auth_repository.dart';
-import 'package:catch_consumer_app/profile/activity/you_activity_screen.dart';
-import 'package:catch_consumer_app/profile/profile_edit_screen.dart';
 import 'package:catch_consumer_app/profile/self_profile_screen_state.dart';
 import 'package:catch_consumer_app/profile/self_profile_screen_state_provider.dart';
 import 'package:catch_consumer_app/profile/you_body.dart';
@@ -100,28 +98,12 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       YouDestination.reviews => Routes.reviewsHistoryScreen,
       YouDestination.payments => Routes.paymentHistoryScreen,
       YouDestination.settings => Routes.settingsScreen,
-      YouDestination.edit ||
-      YouDestination.activity ||
+      YouDestination.edit => Routes.profileEditScreen,
+      YouDestination.activity => Routes.youActivityScreen,
       YouDestination.hostApp => null,
     };
     if (route != null) {
       unawaited(context.pushNamed(route.name));
-      return;
-    }
-    if (destination == YouDestination.edit) {
-      unawaited(
-        Navigator.of(context).push(
-          MaterialPageRoute<void>(builder: (_) => const ProfileEditScreen()),
-        ),
-      );
-      return;
-    }
-    if (destination == YouDestination.activity) {
-      unawaited(
-        Navigator.of(context).push(
-          MaterialPageRoute<void>(builder: (_) => const YouActivityScreen()),
-        ),
-      );
       return;
     }
     unawaited(_openHostApp());

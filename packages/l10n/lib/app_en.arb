@@ -621,6 +621,12 @@
     "x-surface": "app.root",
     "x-max-chars": 24
   },
+  "sharedRouteNotFoundTitle": "This page isn’t here",
+  "@sharedRouteNotFoundTitle": {"description": "Title when a link opens a page the app does not have.", "x-audience": "shared", "x-owner": "product", "x-surface": "app.routing"},
+  "sharedRouteNotFoundBody": "The link may be old or mistyped. Everything else is where you left it.",
+  "@sharedRouteNotFoundBody": {"description": "Body when a link opens a page the app does not have.", "x-audience": "shared", "x-owner": "product", "x-surface": "app.routing"},
+  "sharedRouteNotFoundGoHome": "Go home",
+  "@sharedRouteNotFoundGoHome": {"description": "Button that leaves a missing page for the app's home.", "x-audience": "shared", "x-owner": "product", "x-surface": "app.routing"},
   "sharedActionTryAgain": "Try again",
   "@sharedActionTryAgain": {
     "description": "Primary retry action used when an operation can safely be attempted again.",

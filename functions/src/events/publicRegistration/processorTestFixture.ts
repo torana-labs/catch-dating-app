@@ -1,10 +1,8 @@
-import {FormPaymentProviderError} from
-  "../../payments/formPayments/razorpayPaymentProvider";
+import {PaymentProviderError, PROVIDER_CAPABILITIES} from
+  "../../payments/providerPort";
 import assert from "node:assert/strict";
-import type {
-  FormPaymentOrder,
-  FormProviderPayment,
-} from "../../payments/formPayments/razorpayPaymentProvider";
+import type {ProviderCheckout, ProviderPayment} from
+  "../../payments/providerPort";
 import {PublicPaymentProcessor} from "./paymentProcessor";
 import {publicFixture, now} from "./testFixture";
 import {
@@ -19,8 +17,8 @@ import {publicCheckoutDefaults} from "./callables";
 export async function processorFixture() {
   const h = await publicFixture();
   let time = now + 20;
-  let order: FormPaymentOrder | null = null;
-  let observation: FormProviderPayment | null = null;
+  let order: ProviderCheckout | null = null;
+  let observation: ProviderPayment | null = null;
   let lostOrder = false;
   let rejectOrder = false;
   let lostRefund = false;
@@ -89,11 +87,12 @@ export async function processorFixture() {
         assertReady: async () => undefined,
       },
       provider: {
-        createOrder: async (_token, input) => {
+        capabilities: PROVIDER_CAPABILITIES.razorpay,
+        createCheckout: async (_token, input) => {
           calls.orders++;
           if (rejectOrder) {
             rejectOrder = false;
-            throw new FormPaymentProviderError("Rejected order", "rejected");
+            throw new PaymentProviderError("Rejected order", "rejected");
           }
           order = {
             ...input,
@@ -107,12 +106,12 @@ export async function processorFixture() {
           }
           return order;
         },
-        findOrderByReceipt: async () => order,
-        fetchOrder: async () => {
+        findCheckoutByReceipt: async () => order,
+        fetchCheckout: async () => {
           assert.ok(order);
           return order;
         },
-        fetchOrderPayments: async () => (observation ? [observation] : []),
+        listCheckoutPayments: async () => (observation ? [observation] : []),
         fetchPayment: async () => {
           assert.ok(observation);
           return observation;
@@ -126,7 +125,7 @@ export async function processorFixture() {
           };
           return observation;
         },
-        verifyCheckout: (input) => input.signature === "b".repeat(64),
+        verifyReturn: (input) => input.signature === "b".repeat(64),
         refundPayment: async (_token, input) => {
           calls.refunds.push(input.idempotencyKey);
           if (lostRefund) {
@@ -137,6 +136,7 @@ export async function processorFixture() {
             id: "rfnd_one",
             paymentId: input.paymentId,
             amount: input.amount,
+            currency: "INR",
             status: "processed",
           };
         },
@@ -144,6 +144,7 @@ export async function processorFixture() {
           id: "rfnd_one",
           paymentId: "pay_one",
           amount: 10000,
+          currency: "INR",
           status: "processed",
         }),
       },
@@ -174,7 +175,7 @@ export async function processorFixture() {
     deps,
     calls,
     execution,
-    observe: (patch: Partial<FormProviderPayment> = {}) => {
+    observe: (patch: Partial<ProviderPayment> = {}) => {
       observation = {
         id: "pay_one",
         orderId: "order_one",

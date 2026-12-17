@@ -13,8 +13,6 @@ private let splashMarkLightURL = root.appendingPathComponent("assets/branding/ca
 private let splashMarkDarkURL = root.appendingPathComponent("assets/branding/catch_splash_mark_dark.png")
 private let launchMarkLightURL = root.appendingPathComponent("assets/branding/catch_launch_mark_light.png")
 private let launchMarkDarkURL = root.appendingPathComponent("assets/branding/catch_launch_mark_dark.png")
-private let launchMarkCursorOffLightURL = root.appendingPathComponent("assets/branding/catch_launch_mark_cursor_off_light.png")
-private let launchMarkCursorOffDarkURL = root.appendingPathComponent("assets/branding/catch_launch_mark_cursor_off_dark.png")
 private let hostSplashMarkLightURL = root.appendingPathComponent("assets/branding/catch_host_splash_mark_light.png")
 private let hostSplashMarkDarkURL = root.appendingPathComponent("assets/branding/catch_host_splash_mark_dark.png")
 private let hostLogoURL = root.appendingPathComponent("assets/branding/catch_hosts_logo.png")
@@ -110,13 +108,6 @@ writePNG(renderSplashMark(ink: squareInk, size: iconSize), to: splashMarkDarkURL
 // The launch screen is night in both themes, as the launch reel is.
 writePNG(renderLaunchMark(ink: nightInk), to: launchMarkLightURL)
 writePNG(renderLaunchMark(ink: nightInk), to: launchMarkDarkURL)
-// Widgetbook's asset bundle keeps copies; the cursor-off marks are no longer
-// drawn and go when the app's asset list drops them.
-for url in [launchMarkLightURL, launchMarkDarkURL, launchMarkCursorOffLightURL, launchMarkCursorOffDarkURL] {
-  let copy = root.appendingPathComponent("widgetbook/assets/branding").appendingPathComponent(url.lastPathComponent)
-  try? FileManager.default.removeItem(at: copy)
-  try! FileManager.default.copyItem(at: url, to: copy)
-}
 
 print("Generated the \(brandName) launcher icons, adaptive icon layers, and host marks.")
 

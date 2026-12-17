@@ -8,7 +8,6 @@ import 'package:catch_host_app/events/host_event_manage_controller.dart';
 import 'package:catch_host_app/insights/host_event_report_body.dart';
 import 'package:catch_host_app/insights/host_event_report_photos_section.dart';
 import 'package:catch_host_app/insights/host_event_report_state.dart';
-import 'package:catch_host_app/insights/host_event_reviews_screen.dart';
 import 'package:catch_host_app/insights/host_insights_controller.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/device/external_share.dart';
@@ -89,15 +88,13 @@ class HostEventReportScreen extends ConsumerWidget {
               )
             : HostEventReportBody(
                 state: state,
-                onAllReviews: () => unawaited(
-                  Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => HostEventReviewsScreen(
-                        eventId: event.id,
-                        eventTitle: event.title,
-                      ),
-                    ),
-                  ),
+                onAllReviews: () => context.pushNamed(
+                  Routes.hostEventReviewsScreen.name,
+                  pathParameters: {
+                    'organizerId': organizer.id,
+                    'eventId': event.id,
+                  },
+                  extra: event,
                 ),
                 onReview: (review) => unawaited(
                   showReviewResponseSheet(context: context, review: review),

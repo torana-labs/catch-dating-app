@@ -1225,9 +1225,8 @@ record may remain for design evidence after its route becomes a redirect, but
 coverage models that route as an alias with no rendered layout owner. The
 composition gate verifies that the alias names a typed canonical target, but it
 does not traverse the redirect expression; focused router tests prove the
-actual redirect result. The same baseline contains 11 imperative page
-construction sites across 7 registered targets; each site must remain present
-in the generated inventory and analyzer-resolve to its target's typed owner.
+actual redirect result. Each imperative page construction site must remain present in the generated
+inventory and analyzer-resolve to its target's typed owner.
 
 The shell-branch manifest at `tool/design/root_screen_composition_contracts.json`
 records every `StatefulShellBranch` and the adaptive shell invariants. Its
@@ -4181,6 +4180,19 @@ Rules:
   or handled by the screen/controller boundary.
 - Legacy/deep-link aliases should delegate to canonical screens rather than
   duplicate product behavior.
+- A page that belongs in the app's map gets a `Routes` entry and opens with
+  `pushNamed` or `goNamed`, so a link, a restore and Back all reach it. A
+  raw `MaterialPageRoute` is only for a modal moment: `fullscreenDialog: true`
+  or `Navigator.of(context, rootNavigator: true)`. A page that must stay in
+  place because it takes live objects or callbacks says
+  `// page-route: in-place -- <why>` just above the route;
+  `audit:imperative-pages-modal` enforces this.
+- A route's `state.extra` is only a first-frame hint: it never survives a
+  restored or typed link. Read it with `routeExtraOf<T>(state)` and load the
+  rest by id; a route that cannot render without it redirects somewhere
+  that can, as payment confirmation does to Payment history.
+- A link neither route table knows opens `RouteNotFoundScreen`, each
+  router's `errorBuilder`, which offers that app's home.
 
 ### Public route decision contract
 

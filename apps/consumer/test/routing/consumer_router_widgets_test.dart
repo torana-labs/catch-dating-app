@@ -18,6 +18,7 @@ import 'package:catch_test_support/profile_readiness_fixtures.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 // The guest router's own route behaviour; moves with consumer_router into
@@ -51,7 +52,69 @@ Future<void> _pumpProfileRoute(WidgetTester tester) async {
   await tester.pump();
 }
 
+/// The production router, signed in as a guest whose profile is ready,
+/// opened at [location].
+Future<GoRouter> _pumpSignedInAt(WidgetTester tester, String location) async {
+  final profiles = _ControlledProfileRepository();
+  final auth = onboarding_helpers.FakeAuthRepository()
+    ..currentUserValue = onboarding_helpers.TestUser(
+      uid: 'runner-1',
+      phoneNumber: '+919876543210',
+    );
+  final container = onboarding_helpers.createOnboardingTestContainer(
+    overrides: [
+      app_router.initialAppLocationProvider.overrideWith((ref) => location),
+      uidProvider.overrideWithValue(const AsyncData('runner-1')),
+      authRepositoryProvider.overrideWithValue(auth),
+      userProfileRepositoryProvider.overrideWithValue(profiles),
+      onboardingDraftRepositoryProvider.overrideWithValue(
+        onboarding_helpers.FakeOnboardingDraftRepository(),
+      ),
+      watchPaymentsForUserProvider(
+        'runner-1',
+      ).overrideWith((ref) => Stream.value(const [])),
+    ],
+  );
+  addTearDown(() async {
+    await tester.pumpWidget(const SizedBox.shrink());
+    container.dispose();
+    await profiles.dispose();
+    await auth.dispose();
+  });
+  final router = container.read(app_router.consumerGoRouterProvider);
+  await tester.pumpWidget(
+    UncontrolledProviderScope(
+      container: container,
+      child: MaterialApp.router(theme: AppTheme.light, routerConfig: router),
+    ),
+  );
+  await _pumpProfileRoute(tester);
+  profiles.attempts.single.add(buildSocialReadyUser());
+  await _pumpProfileRoute(tester);
+  return router;
+}
+
 void main() {
+  testWidgets('a payment confirmation link without its receipt opens '
+      'Payment history instead of crashing', (tester) async {
+    final router = await _pumpSignedInAt(tester, '/payment-confirmation');
+
+    expect(router.routeInformationProvider.value.uri.path, '/payment-history');
+    expect(find.byType(PaymentHistoryScreen), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('an unknown link shows the not-found page', (tester) async {
+    final router = await _pumpSignedInAt(tester, '/no-such-page');
+
+    final shown = router.routerDelegate.currentConfiguration;
+    expect(shown.uri.path, '/no-such-page');
+    expect(shown.isError, isTrue);
+    expect(find.text('This page isn’t here'), findsOneWidget);
+    expect(find.text('Go home'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   for (final profileExists in [true, false]) {
     testWidgets(
       'production router retries profile failure before '

@@ -19,7 +19,7 @@ import {processVerifiedEventPaymentOrder} from
 interface WebhookDeps {
   db: FirebaseFirestore.Firestore;
   vault: Pick<RazorpayCredentialVault, "access">;
-  provider: Pick<RazorpayFormProvider, "fetchPayment" | "fetchOrder">;
+  provider: Pick<RazorpayFormProvider, "fetchPayment" | "fetchCheckout">;
   processor: Pick<FormPaymentProcessor, "reconcile">;
   credentials?: Pick<FormPaymentCredentials, "access">;
   now?: () => number;
@@ -108,7 +108,7 @@ export async function processFormPaymentWebhook(receiptId: string,
   }
   if (receipt.providerOrderId &&
       receipt.providerOrderId !== providerPayment.orderId) invalid();
-  const order = await deps.provider.fetchOrder(credential.token.accessToken,
+  const order = await deps.provider.fetchCheckout(credential.token.accessToken,
     providerPayment.orderId);
   const offerProcessed = await processVerifiedEventPaymentOrder({db: deps.db,
     order, providerPaymentId: receipt.providerPaymentId,

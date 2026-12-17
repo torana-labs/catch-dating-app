@@ -11,9 +11,9 @@ import {paymentRoutingSnapshotsMatch, assertPaymentRouteSnapshot,
   "../paymentRouting";
 import type {RazorpayCredentialVault} from "./razorpayCredentialVault";
 import type {FormPaymentCredentials} from "./formPaymentCredentials";
-import {FormPaymentProviderError, type FormProviderPayment,
-  providerFeesUpdate, type RazorpayPaymentProvider} from
-  "./razorpayPaymentProvider";
+import {providerFeesUpdate} from "./razorpayPaymentProvider";
+import {type CheckoutProvider, PaymentProviderError, type ProviderPayment} from
+  "../providerPort";
 import {requireReadyFormPaymentConnection} from "./formPaymentConnectionPolicy";
 import {decideFormPaymentObservation} from "./formPaymentState";
 import {expireFormPaymentReservation, finalizeCapturedFormPayment} from
@@ -37,9 +37,7 @@ interface ProcessorDeps {
   db: FirebaseFirestore.Firestore;
   boundPaymentId?: string;
   expectedRouting?: PaymentRoutingSnapshot;
-  provider: Pick<RazorpayPaymentProvider, "createOrder" | "findOrderByReceipt" |
-    "fetchOrder" | "fetchOrderPayments" | "fetchPayment" | "capturePayment" |
-    "refundPayment" | "fetchRefund" | "verifyCheckout">;
+  provider: CheckoutProvider;
   vault?: Pick<RazorpayCredentialVault, "access">;
   authority?: FormPaymentAuthority;
   credentials?: Pick<FormPaymentCredentials, "access">;
@@ -106,10 +104,10 @@ export class FormPaymentProcessor {
     });
     if (!claim) return this.read(paymentId);
     try {
-      const order = claim.create ? await this.deps.provider.createOrder(
+      const order = claim.create ? await this.deps.provider.createCheckout(
         credential.authorizationHandle, {amount: claim.payment.amountPaise,
-          receipt: claim.payment.receipt}) :
-        await this.deps.provider.findOrderByReceipt(
+          currency: claim.payment.currency, receipt: claim.payment.receipt}) :
+        await this.deps.provider.findCheckoutByReceipt(
           credential.authorizationHandle,
           claim.payment.receipt);
       if (order && (order.amount !== claim.payment.amountPaise ||
@@ -135,7 +133,7 @@ export class FormPaymentProcessor {
           "OrganizerFormPaymentDocument");
         if (current.leaseUntil?.toMillis() !== leaseUntil.toMillis()) return;
         const rejected = claim.create &&
-          error instanceof FormPaymentProviderError &&
+          error instanceof PaymentProviderError &&
           error.disposition !== "outcomeUnknown";
         tx.update(ref, {leaseUntil: null,
           status: current.status === "expired" ? "expired" :
@@ -157,7 +155,7 @@ export class FormPaymentProcessor {
     if (payment.respondentUid !== input.respondentUid) {
       throw new HttpsError("permission-denied", "Payment unavailable.");
     }
-    if (!payment.providerOrderId || !this.deps.provider.verifyCheckout({
+    if (!payment.providerOrderId || !this.deps.provider.verifyReturn({
       serverOrderId: payment.providerOrderId,
       paymentId: input.providerPaymentId,
       signature: input.signature})) {
@@ -178,7 +176,7 @@ export class FormPaymentProcessor {
     }
     const {credential} = await this.merchant(ledger);
     const token = credential.authorizationHandle;
-    const order = await this.deps.provider.fetchOrder(token,
+    const order = await this.deps.provider.fetchCheckout(token,
       ledger.providerOrderId);
     if (order.receipt !== ledger.receipt ||
         order.amount !== ledger.amountPaise ||
@@ -187,18 +185,20 @@ export class FormPaymentProcessor {
     }
     const observations = providerPaymentId ?
       [await this.deps.provider.fetchPayment(token, providerPaymentId)] :
-      await this.deps.provider.fetchOrderPayments(token,
+      await this.deps.provider.listCheckoutPayments(token,
         ledger.providerOrderId);
     for (let payment of observations) {
       // Validate before attempting capture. No unrelated payment is mutated.
       decideFormPaymentObservation(ledger, payment);
-      if (payment.status === "authorized" && !ledger.responseId &&
+      if (payment.status === "authorized" &&
+          this.deps.provider.capabilities.capture === "manual" &&
+          !ledger.responseId &&
           !ledger.capturedAt && !ledger.reservationReleased &&
           ["checkoutReady", "failed", "verifying"].includes(ledger.status) &&
           ledger.checkoutExpiresAt.toMillis() > this.now()) {
         try {
           payment = await this.deps.provider.capturePayment(token, payment.id,
-            ledger.amountPaise);
+            ledger.amountPaise, ledger.currency);
         } catch {
           payment = await this.deps.provider.fetchPayment(token, payment.id);
         }
@@ -247,7 +247,7 @@ export class FormPaymentProcessor {
     return payment;
   }
 
-  private async observe(paymentId: string, observation: FormProviderPayment):
+  private async observe(paymentId: string, observation: ProviderPayment):
     Promise<void> {
     await this.deps.db.runTransaction(async (tx) => {
       const ref = this.ref(paymentId);
@@ -278,7 +278,8 @@ export class FormPaymentProcessor {
         idempotencyKey: `form_refund_${paymentId}`,
       });
     if (refund.paymentId !== ledger.providerPaymentId ||
-        refund.amount !== ledger.amountPaise) {
+        refund.amount !== ledger.amountPaise ||
+        refund.currency !== ledger.currency) {
       throw new Error("Refund does not match the form payment.");
     }
     await this.deps.db.runTransaction(async (tx) => {

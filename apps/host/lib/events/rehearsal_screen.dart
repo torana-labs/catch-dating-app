@@ -8,9 +8,11 @@ import 'package:catch_host_app/live/rehearsal/event_rehearsal_controller.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
+import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// A rehearsal of one night, always on the night theme: the practice
@@ -62,15 +64,12 @@ class HostRehearsalScreen extends ConsumerWidget {
           body: HostRehearsalBody(
             state: state,
             ending: ending,
-            onOpenDoor: () => unawaited(
-              Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => HostRehearsalPracticeScreen(
-                    organizerId: organizerId,
-                    sessionId: sessionId,
-                  ),
-                ),
-              ),
+            onOpenDoor: () => context.pushNamed(
+              Routes.hostEventRehearsalPracticeScreen.name,
+              pathParameters: {
+                'organizerId': organizerId,
+                'sessionId': sessionId,
+              },
             ),
             onEnd: () => unawaited(
               EventRehearsalController.completeMutation

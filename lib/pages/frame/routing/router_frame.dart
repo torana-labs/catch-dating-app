@@ -69,6 +69,14 @@ class _RouterRefreshNotifier extends ChangeNotifier {
   void notify() => notifyListeners();
 }
 
+/// The route's in-memory payload when it is a [T], else null. A payload
+/// never survives a restored or typed link, so every route reads it as
+/// optional; never force it with `state.extra!`.
+T? routeExtraOf<T extends Object>(GoRouterState state) => switch (state.extra) {
+  final T extra => extra,
+  _ => null,
+};
+
 /// Shared `state.extra` casts for routes that accept typed payloads for
 /// initial screen state.
 Event? routeEventExtra(GoRouterState state) => switch (state.extra) {
@@ -459,6 +467,8 @@ String? appRedirect({
 
 bool _isOwnAccountRoute(String path) =>
     path == Routes.profileScreen.path ||
+    path == Routes.profileEditScreen.path ||
+    path == Routes.youActivityScreen.path ||
     path == Routes.matchesListScreen.path ||
     path == Routes.settingsScreen.path ||
     path == Routes.messagingPermissionsScreen.path ||

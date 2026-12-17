@@ -65,6 +65,16 @@ void main() {
           name: Routes.profileScreen.name,
           builder: (context, state) => const ProfileScreen(),
         ),
+        GoRoute(
+          path: Routes.profileEditScreen.path,
+          name: Routes.profileEditScreen.name,
+          builder: (context, state) => const ProfileEditScreen(),
+        ),
+        GoRoute(
+          path: Routes.youActivityScreen.path,
+          name: Routes.youActivityScreen.name,
+          builder: (context, state) => const YouActivityScreen(),
+        ),
         for (final route in [
           Routes.calendarScreen,
           Routes.savedEventsScreen,

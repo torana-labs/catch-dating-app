@@ -13,7 +13,7 @@ import type {
   OrganizerPaymentConnectionDocument as Connection,
 } from "../../shared/generated/firestoreAdminTypes";
 import {formPaymentPartnerWebhookConfig} from "./formPaymentRuntime";
-import {FormPaymentProviderError} from "./razorpayPaymentProvider";
+import {PaymentProviderError} from "../providerPort";
 
 /**
  * An organizer revoking Catch's Razorpay access (#1255). Razorpay reports it
@@ -101,7 +101,7 @@ export async function markRazorpayAuthorizationRevoked(deps: RevocationDeps,
 export function watchRazorpayAuthorization<T extends object>(provider: T,
   onUnauthorized: () => Promise<unknown>): T {
   const flag = (error: unknown) => {
-    if (error instanceof FormPaymentProviderError &&
+    if (error instanceof PaymentProviderError &&
         error.httpStatus === 401) {
       return onUnauthorized().catch((markError) => {
         logger.warn("A 401 from Razorpay was not recorded.", {

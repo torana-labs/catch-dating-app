@@ -3,7 +3,8 @@ import test from "node:test";
 import {Timestamp} from "firebase-admin/firestore";
 import {createFormPaymentFixture} from "./formPaymentTestStore";
 import {FormPaymentProcessor} from "./formPaymentProcessor";
-import type {FormProviderPayment} from "./razorpayFormProvider";
+import type {ProviderPayment} from "../providerPort";
+import {PROVIDER_CAPABILITIES} from "../providerPort";
 import {expireFormPaymentReservation} from "./formPaymentSubmission";
 
 async function harness() {
@@ -17,17 +18,18 @@ async function harness() {
   const order = {id: "order_one", amount: ledger.amountPaise,
     currency: "INR" as const, receipt: ledger.receipt,
     status: "created" as const};
-  let payment: FormProviderPayment = {id: "pay_one", orderId: order.id,
+  let payment: ProviderPayment = {id: "pay_one", orderId: order.id,
     amount: order.amount, currency: "INR", status: "authorized",
     captured: false,
     amountRefunded: 0};
   const provider = {
-    createOrder: async () => {
+    capabilities: PROVIDER_CAPABILITIES.razorpay,
+    createCheckout: async () => {
       createCalls++; return order;
     },
-    findOrderByReceipt: async () => createCalls ? order : null,
-    fetchOrder: async () => order,
-    fetchOrderPayments: async () => [payment],
+    findCheckoutByReceipt: async () => createCalls ? order : null,
+    fetchCheckout: async () => order,
+    listCheckoutPayments: async () => [payment],
     fetchPayment: async () => payment,
     capturePayment: async () => {
       captured = true;
@@ -37,11 +39,13 @@ async function harness() {
     refundPayment: async (_token: string, input: {idempotencyKey: string}) => {
       refundKeys.push(input.idempotencyKey);
       return {id: "rfnd_one", paymentId: payment.id, amount: payment.amount,
+        currency: "INR",
         status: "processed" as const};
     },
     fetchRefund: async () => ({id: "rfnd_one", paymentId: payment.id,
-      amount: payment.amount, status: "processed" as const}),
-    verifyCheckout: () => true,
+      amount: payment.amount, currency: "INR",
+      status: "processed" as const}),
+    verifyReturn: () => true,
   };
   const processor = new FormPaymentProcessor({db: h.db, provider,
     vault: {access: async (_version, binding) => ({...binding,
@@ -58,7 +62,7 @@ async function harness() {
   return {...h, ledger, paymentId, processor, provider, refundKeys,
     responseCount,
     createCalls: () => createCalls, captured: () => captured,
-    setPayment: (value: Partial<FormProviderPayment>) => {
+    setPayment: (value: Partial<ProviderPayment>) => {
       payment = {...payment, ...value};
     }, setNow: (value: number) => {
       now = value;
@@ -80,8 +84,8 @@ test("provider reconciliation captures and submits without a browser callback",
 test("uncertain order creation recovers by receipt without a second POST",
   async () => {
     const h = await harness();
-    const original = h.provider.createOrder;
-    h.provider.createOrder = async () => {
+    const original = h.provider.createCheckout;
+    h.provider.createCheckout = async () => {
       await original();
       throw new Error("Lost provider reply");
     };
@@ -117,7 +121,7 @@ test("foreign order, amount or caller cannot cause capture or submission",
     await assert.rejects(h.processor.verifyClientCallback({
       paymentId: h.paymentId,
       respondentUid: "other", providerPaymentId: "pay_one", signature: "any"}));
-    h.provider.verifyCheckout = () => false;
+    h.provider.verifyReturn = () => false;
     await assert.rejects(h.processor.verifyClientCallback({
       paymentId: h.paymentId,
       respondentUid: "person", providerPaymentId: "pay_one",
