@@ -3376,7 +3376,7 @@ Layout only, deleted with the screen:
 - `journey` Cross Paths Event Detail integration: renders route-owned consent when eligible
 - `body` Cross Paths Event Detail integration: keeps an existing consent revocable
 
-**`apps/consumer/test/explore/public_surface_behavior_test.dart`** — behaviour · subject `lib/explore/presentation/explore_chrome_state.dart`, `apps/consumer/lib/explore/explore_map_screen.dart` · decided by rules
+**`apps/consumer/test/explore/public_surface_behavior_test.dart`** — behaviour · subject `apps/consumer/lib/explore/explore_state.dart`, `apps/consumer/lib/explore/explore_map_screen.dart` · decided by rules
 
 - `domain` every app row of design/public_surface_behavior.json holds: authority, Explore, the map, organizer and event detail, event location and route guards match the matrix (92 rows)
 

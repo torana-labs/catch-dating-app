@@ -64,12 +64,9 @@ const _newRootPatterns = <String>[
   r'apps/consumer/lib/catches/shared/profile_surface/',
   r'apps/consumer/lib/profile/form_profiles_screen\.dart',
   r'apps/consumer/lib/profile/form_profile_review_screen\.dart',
-  // Explore, except three old widgets kept until their replacements land:
-  // the recommendation card and section (Home's Widgetbook page) and the
-  // cover story poster (catch.cover_story, retired with the event card cover).
-  r'lib/explore/explore\.dart',
-  r'lib/explore/presentation/(?!widgets/)',
-  r'lib/explore/presentation/widgets/explore_(?:city_picker|filter_rail)\.dart',
+  // Explore's browse state and filters.
+  r'apps/consumer/lib/explore/explore\.dart',
+  r'apps/consumer/lib/explore/explore_(?:view_model|filter_logic)\.',
   r'lib/events/presentation/saved_events_',
   r'apps/consumer/lib/calendar/',
   // Host live mode and rehearsal (P6, #1460): the guest companion, reveal,
