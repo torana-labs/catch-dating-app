@@ -5,9 +5,11 @@ import 'package:catch_dating_app/contexts/account/data/auth_repository.dart';
 import 'package:catch_dating_app/pages/sign_in/auth_controller.dart';
 import 'package:catch_dating_app/pages/sign_in/auth_form_keys.dart';
 import 'package:catch_dating_app/pages/sign_in/auth_step_screen.dart';
+import 'package:catch_dating_app/pages/sign_in/sign_in_body.dart';
 import 'package:catch_kernel/brand.dart';
 import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/device/external_links.dart';
+import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/onboarding_test_helpers.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
@@ -18,6 +20,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 Future<void> pumpAuthScreen(
@@ -48,6 +51,7 @@ Future<void> pumpAuthScreen(
     ),
   );
   await tester.pump();
+  await tester.pump(SignInBody.entranceDuration);
 }
 
 void main() {
@@ -90,11 +94,13 @@ void main() {
         );
         await tester.pump();
         await tester.ensureVisible(find.byKey(AuthFormKeys.sendCode));
+        await tester.pump();
         await tester.tap(find.byKey(AuthFormKeys.sendCode));
         await pumpFeatureUi(tester);
         expect(container.read(authControllerProvider).step, AuthStep.otp);
         expect(tester.takeException(), isNull);
         await tester.ensureVisible(find.byKey(AuthFormKeys.changeNumber));
+        await tester.pump();
         await tester.tap(find.byKey(AuthFormKeys.changeNumber));
         await pumpFeatureUi(tester);
         expect(container.read(authControllerProvider).step, AuthStep.phone);
@@ -113,12 +119,90 @@ void main() {
       await pumpAuthScreen(tester, container: container);
 
       expect(find.byType(CatchScreen), findsOneWidget);
-      expect(find.byType(CatchTopBar), findsOneWidget);
+      expect(find.byType(CatchTopBar), findsNothing);
+      expect(find.byType(CatchWordmark), findsOneWidget);
+      expect(find.text('Look around first'), findsOneWidget);
       expect(find.byKey(AuthFormKeys.sendCode), findsOneWidget);
       expect(find.byType(AuthPhoneNumberField), findsOneWidget);
-      expect(find.text("What's your number?"), findsOneWidget);
-      expect(find.text("We'll text you a code to sign in."), findsOneWidget);
+      expect(find.text('Your mobile number'), findsOneWidget);
+      expect(
+        find.text(
+          'We’ll text you a code. New here? The same code creates your '
+          'account.',
+        ),
+        findsOneWidget,
+      );
       expect(find.text('Send code'), findsOneWidget);
+    });
+
+    testWidgets('Look around first goes back to the screen before', (
+      tester,
+    ) async {
+      final repository = FakeAuthRepository();
+      final container = _authControllerContainer(repository);
+      addTearDown(repository.dispose);
+      addTearDown(container.dispose);
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: MaterialApp(
+            theme: AppTheme.light,
+            home: Builder(
+              builder: (context) => CatchButton(
+                label: 'Sign in to follow',
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(builder: (_) => const AuthScreen()),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('Sign in to follow'));
+      await pumpFeatureUi(tester);
+      expect(find.byType(AuthScreen), findsOneWidget);
+
+      await tester.tap(find.byKey(AuthFormKeys.headerAction));
+      await pumpFeatureUi(tester);
+      expect(find.byType(AuthScreen), findsNothing);
+      expect(find.text('Sign in to follow'), findsOneWidget);
+    });
+
+    testWidgets('Look around first opens Explore when sign-in came first', (
+      tester,
+    ) async {
+      final repository = FakeAuthRepository();
+      final container = _authControllerContainer(repository);
+      addTearDown(repository.dispose);
+      addTearDown(container.dispose);
+      final router = GoRouter(
+        initialLocation: Routes.authScreen.path,
+        routes: [
+          GoRoute(
+            path: Routes.authScreen.path,
+            builder: (context, state) => const AuthScreen(),
+          ),
+          GoRoute(
+            path: Routes.exploreScreen.path,
+            builder: (context, state) => const CatchText('Explore'),
+          ),
+        ],
+      );
+      addTearDown(router.dispose);
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: MaterialApp.router(
+            theme: AppTheme.light,
+            routerConfig: router,
+          ),
+        ),
+      );
+      await pumpFeatureUi(tester);
+
+      await tester.tap(find.byKey(AuthFormKeys.headerAction));
+      await pumpFeatureUi(tester);
+      expect(find.text('Explore'), findsOneWidget);
     });
 
     testWidgets('sign-up carries the terms line and no separate ad notice', (
@@ -220,12 +304,14 @@ void main() {
 
       await pumpAuthScreen(tester, container: container);
 
-      expect(find.text("What's your number?"), findsOneWidget);
+      expect(find.byKey(AuthFormKeys.phoneField), findsOneWidget);
 
       container.read(authControllerProvider.notifier).goToStep(AuthStep.otp);
-      await tester.pump();
+      await pumpFeatureUi(tester);
 
-      expect(find.text('Enter the 6-digit code'), findsOneWidget);
+      expect(find.byKey(AuthFormKeys.otpField), findsOneWidget);
+      expect(find.byKey(AuthFormKeys.phoneField), findsNothing);
+      expect(find.byKey(AuthFormKeys.sendCode), findsNothing);
     });
 
     testWidgets('change number returns to phone step', (tester) async {
@@ -267,13 +353,16 @@ void main() {
         ),
         '9999999999',
       );
+      await tester.pump();
       await tester.tap(find.byKey(AuthFormKeys.sendCode));
       await tester.pump();
       await tester.pump();
 
       expect(repository.verifiedPhoneNumber, '+919999999999');
       expect(container.read(authControllerProvider).step, AuthStep.otp);
-      expect(find.text('Enter the 6-digit code'), findsOneWidget);
+      await pumpFeatureUi(tester);
+      expect(find.byKey(AuthFormKeys.otpField), findsOneWidget);
+      expect(find.textContaining('Sent by text. Resend in'), findsOneWidget);
     });
 
     testWidgets(
@@ -304,6 +393,7 @@ void main() {
           ),
           '9999999999',
         );
+        await tester.pump();
         await tester.tap(find.byKey(AuthFormKeys.sendCode));
         await tester.pump();
 
@@ -357,10 +447,16 @@ void main() {
         ),
         '123',
       );
+      await tester.pump();
+      expect(find.text("That number doesn't look right."), findsNothing);
+      // The keyboard's done key names the problem under the field.
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pump();
+      expect(find.text("That number doesn't look right."), findsOneWidget);
+
+      // Send code waits for a plausible number.
       await tester.tap(find.byKey(AuthFormKeys.sendCode));
       await tester.pump();
-
-      expect(find.text("That number doesn't look right."), findsOneWidget);
       expect(repository.verifyPhoneNumberCallCount, 0);
       expect(container.read(authControllerProvider).step, AuthStep.phone);
     });

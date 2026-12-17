@@ -3,87 +3,12 @@ import 'dart:math' as math;
 import 'package:catch_dating_app/pages/sign_in/auth_input.dart';
 import 'package:catch_dating_app/pages/sign_in/phone_step.dart';
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/routing/route_contract.dart' as app_router;
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:go_router/go_router.dart';
-
-/// One step of the app's sign-in: back at the top, a display title over its
-/// explanation, the step's controls, and the step's one action pinned in the
-/// dock above the keyboard. White ground, the Welcome surface's colour.
-class AuthStepScreen extends StatelessWidget {
-  const AuthStepScreen({
-    super.key,
-    required this.title,
-    required this.subtitle,
-    required this.children,
-    required this.dock,
-    required this.onBack,
-  });
-
-  static const titleKey = ValueKey<String>('auth-step-title');
-
-  final String title;
-  final Widget subtitle;
-  final List<Widget> children;
-  final CatchDock dock;
-  final VoidCallback onBack;
-
-  @override
-  Widget build(BuildContext context) {
-    return CatchRoot(
-      child: CatchScreen(
-        topBar: CatchTopBar(
-          variant: CatchTopBarVariant.tool,
-          back: CatchTopBarBack(onPressed: onBack),
-        ),
-        dock: dock,
-        body: Padding(
-          padding: CatchInsets.authStepBody,
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(
-                maxWidth: CatchLayout.maxContentWidth,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Semantics(
-                    header: true,
-                    child: CatchText(
-                      title,
-                      key: titleKey,
-                      variant: CatchTextVariant.displaySection,
-                    ),
-                  ),
-                  gapH8,
-                  subtitle,
-                  gapH28,
-                  ...children,
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Leaves sign-in for the screen before it, or the Welcome screen when sign-in
-/// was opened directly.
-void leaveAuth(BuildContext context) {
-  final navigator = Navigator.of(context);
-  if (navigator.canPop()) {
-    navigator.pop();
-    return;
-  }
-  GoRouter.maybeOf(context)?.go(app_router.Routes.startScreen.path);
-}
 
 /// The phone number as one control, the website's phone recipe: a grey chip
 /// with the dial code that opens the country list, then the national number at

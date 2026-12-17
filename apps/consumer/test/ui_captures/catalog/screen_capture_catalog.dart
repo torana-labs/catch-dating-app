@@ -4062,6 +4062,7 @@ class _AuthCapture extends StatelessWidget {
         initialPhoneNumber: initialPhoneNumber,
         initialOtpCode: initialCode,
         initialResendSeconds: mode == _AuthCaptureMode.resendReady ? 0 : null,
+        animateEntrance: false,
       ),
     );
   }
@@ -4627,7 +4628,9 @@ Future<void> _driveAuthPhoneValidationError(WidgetTester tester) async {
     ),
     '123',
   );
-  await tester.tap(find.byKey(AuthFormKeys.sendCode));
+  // Send code waits for a plausible number; the keyboard's done key names
+  // the problem under the field.
+  await tester.testTextInput.receiveAction(TextInputAction.done);
   await tester.pump();
 }
 

@@ -68,13 +68,17 @@ void main() {
     await tapCatchButton(tester, 'Sign in to follow');
 
     await tester.enterText(find.byKey(AuthFormKeys.phoneField), '9876543210');
+    // Send code turns on once the screen rebuilds with a plausible number.
+    await pumpAppShellFrames(tester);
+    await tester.ensureVisible(find.byKey(AuthFormKeys.sendCode));
+    await tester.pump();
     await tester.tap(find.byKey(AuthFormKeys.sendCode));
     await flushAppShellCallbacks(tester);
     await pumpAppShellFrames(tester);
 
     expect(authRepository.verifyPhoneNumberCallCount, 1);
     expect(authRepository.verifiedPhoneNumber, '+19876543210');
-    expect(find.text('Enter the 6-digit code'), findsOneWidget);
+    expect(find.byKey(AuthFormKeys.otpField), findsOneWidget);
 
     await tester.enterText(find.byKey(AuthFormKeys.otpField), '123456');
     await flushAppShellCallbacks(tester);

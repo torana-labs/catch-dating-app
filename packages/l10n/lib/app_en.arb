@@ -789,34 +789,8 @@
     "x-surface": "host.navigation",
     "x-max-chars": 16
   },
-  "hostOnboardingSignInTitle": "Run nights people come back to.",
-  "@hostOnboardingSignInTitle": {"description": "Host sign-in page title.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.onboarding"},
-  "hostOnboardingSignInLead": "Tickets, the door, the live night and your regulars in one app. Free for 30 days from your first event.",
-  "@hostOnboardingSignInLead": {"description": "Host sign-in lead under the title.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.onboarding"},
-  "hostOnboardingSignInPhoneLabel": "Your phone number",
-  "@hostOnboardingSignInPhoneLabel": {"description": "Host sign-in phone field label.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.onboarding"},
-  "hostOnboardingSignInPhonePlaceholder": "Mobile number",
-  "@hostOnboardingSignInPhonePlaceholder": {"description": "Host sign-in phone field placeholder, shown in grey until a number is typed.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.onboarding"},
-  "hostOnboardingSignInSendCode": "Text me a code",
-  "@hostOnboardingSignInSendCode": {"description": "Host sign-in button that sends the SMS code.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.onboarding"},
-  "hostOnboardingSignInGuestPrompt": "Going to events, not hosting?",
-  "@hostOnboardingSignInGuestPrompt": {"description": "Host sign-in line pointing guests to the Outmore app.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.onboarding"},
   "hostOnboardingSignInGetCatch": "Get Outmore",
-  "@hostOnboardingSignInGetCatch": {"description": "Host sign-in button that opens the Outmore app download page.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.onboarding"},
-  "hostOnboardingCodeSentToLabel": "Code sent to",
-  "@hostOnboardingCodeSentToLabel": {"description": "Host sign-in label over the number a code went to.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.onboarding"},
-  "hostOnboardingCodeChange": "Change",
-  "@hostOnboardingCodeChange": {"description": "Host sign-in button beside the number a code went to: go back and edit the number.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.onboarding"},
-  "hostOnboardingCodeResendCountdown": "Send again in {minutes}:{seconds}",
-  "@hostOnboardingCodeResendCountdown": {"description": "Host sign-in countdown until a new code can be sent, beside Didn’t get it?.", "placeholders": {"minutes": {"type": "int"}, "seconds": {"type": "String"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.onboarding"},
-  "hostOnboardingCodeChecking": "Checking the code",
-  "@hostOnboardingCodeChecking": {"description": "Host sign-in line while the six digits are being checked.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.onboarding"},
-  "hostOnboardingCodeLabel": "6-digit code",
-  "@hostOnboardingCodeLabel": {"description": "Host sign-in label over the six code boxes, also read by screen readers.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.onboarding"},
-  "hostOnboardingCodeResendPrompt": "Didn’t get it?",
-  "@hostOnboardingCodeResendPrompt": {"description": "Host code step line before Send again.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.onboarding"},
-  "hostOnboardingCodeResend": "Send again",
-  "@hostOnboardingCodeResend": {"description": "Host code step button that sends a new code.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.onboarding"},
+  "@hostOnboardingSignInGetCatch": {"description": "Quiet button on the wordmark line of the Host sign-in screen that opens the Outmore app download page.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.onboarding"},
   "hostOnboardingSetupStep": "Step {index} of {total}",
   "@hostOnboardingSetupStep": {"description": "Organiser setup top bar step label.", "placeholders": {"index": {"type": "int"}, "total": {"type": "int"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.onboarding"},
   "hostOnboardingSetupBack": "Back",
@@ -2009,37 +1983,37 @@
     "x-surface": "hosts.today",
     "x-max-chars": 12
   },
-  "authPhoneTitle": "What''s your number?",
-  "@authPhoneTitle": {
-    "description": "Heading on the phone-number sign-in step.",
-    "x-audience": "shared",
-    "x-owner": "product",
-    "x-surface": "auth.phone",
-    "x-max-chars": 32
-  },
-  "authPhoneSubtitle": "We''ll text you a code to sign in.",
-  "@authPhoneSubtitle": {
-    "description": "Explanation below the phone-number sign-in heading.",
-    "x-audience": "shared",
-    "x-owner": "product",
-    "x-surface": "auth.phone",
-    "x-max-chars": 72
-  },
-  "authPhoneFieldLabel": "Mobile number",
+  "authPhoneFieldLabel": "Your mobile number",
   "@authPhoneFieldLabel": {
-    "description": "Label for the sign-in phone number field.",
+    "description": "Label over the sign-in phone field in both apps, also read by screen readers.",
     "x-audience": "shared",
     "x-owner": "product",
     "x-surface": "auth.phone",
     "x-max-chars": 24
   },
-  "authPhoneFieldPlaceholder": "Enter your mobile number",
+  "authPhoneFieldPlaceholder": "Mobile number",
   "@authPhoneFieldPlaceholder": {
-    "description": "Placeholder for an empty phone number field.",
+    "description": "Placeholder for an empty sign-in phone field, shown in grey until a number is typed.",
     "x-audience": "shared",
     "x-owner": "product",
     "x-surface": "auth.phone",
     "x-max-chars": 32
+  },
+  "authPhoneHelper": "We’ll text you a code. New here? The same code creates your account.",
+  "@authPhoneHelper": {
+    "description": "Helper line under the sign-in phone field in both apps: one code signs in or creates the account.",
+    "x-audience": "shared",
+    "x-owner": "product",
+    "x-surface": "auth.phone",
+    "x-max-chars": 80
+  },
+  "authLookAroundAction": "Look around first",
+  "@authLookAroundAction": {
+    "description": "Quiet button on the wordmark line of the guest sign-in screen: leave sign-in and browse first.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "auth.phone",
+    "x-max-chars": 24
   },
   "authSearchCountryHint": "Search country",
   "@authSearchCountryHint": {
@@ -2099,63 +2073,17 @@
     "x-surface": "auth.phone.legal",
     "x-max-chars": 24
   },
-  "authOtpTitle": "Enter the 6-digit code",
-  "@authOtpTitle": {
-    "description": "Heading on the one-time-code verification step.",
-    "x-audience": "shared",
-    "x-owner": "product",
-    "x-surface": "auth.otp",
-    "x-max-chars": 28
-  },
-  "authHostSendingCodeAction": "Sending code...",
-  "@authHostSendingCodeAction": {
-    "description": "Outmore Host resend action label while another code is being sent.",
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "auth.otp",
-    "x-max-chars": 24
-  },
-  "authOtpSentTo": "Sent to {phoneNumber}.",
-  "@authOtpSentTo": {
-    "description": "Explains which phone number received the one-time code.",
-    "placeholders": {
-      "phoneNumber": {
-        "type": "String",
-        "example": "+91 98765 43210"
-      }
-    },
-    "x-audience": "shared",
-    "x-owner": "product",
-    "x-surface": "auth.otp",
-    "x-max-chars": 40
-  },
-  "authYourNumber": "your number",
-  "@authYourNumber": {
-    "description": "Fallback phone-number phrase if the OTP step has no displayable number.",
-    "x-audience": "shared",
-    "x-owner": "product",
-    "x-surface": "auth.otp",
-    "x-max-chars": 20
-  },
-  "authVerifyAction": "Verify",
-  "@authVerifyAction": {
-    "description": "Primary action that verifies the one-time code.",
-    "x-audience": "shared",
-    "x-owner": "product",
-    "x-surface": "auth.otp",
-    "x-max-chars": 18
-  },
-  "authChangeNumberAction": "Change number",
+  "authChangeNumberAction": "Change",
   "@authChangeNumberAction": {
-    "description": "Action that returns to phone-number entry.",
+    "description": "Quiet button at the end of the grey row with the number a code went to: back to the number to edit it.",
     "x-audience": "shared",
     "x-owner": "product",
     "x-surface": "auth.otp",
-    "x-max-chars": 24
+    "x-max-chars": 16
   },
-  "authResendCountdownStatus": "Resend code in {minutes}:{seconds}",
+  "authResendCountdownStatus": "Sent by text. Resend in {minutes}:{seconds}",
   "@authResendCountdownStatus": {
-    "description": "Countdown until another one-time code can be requested. Seconds are already zero-padded.",
+    "description": "Status line under the code boxes until another one-time code can be requested. Seconds are already zero-padded.",
     "placeholders": {
       "minutes": {
         "type": "int",
@@ -2169,11 +2097,11 @@
     "x-audience": "shared",
     "x-owner": "product",
     "x-surface": "auth.otp",
-    "x-max-chars": 24
+    "x-max-chars": 40
   },
-  "authResendCodeAction": "Resend code",
+  "authResendCodeAction": "Send again",
   "@authResendCodeAction": {
-    "description": "Action that requests another one-time code.",
+    "description": "Quiet button under the code boxes, once the countdown ends, that sends another one-time code.",
     "x-audience": "shared",
     "x-owner": "product",
     "x-surface": "auth.otp",
@@ -2182,6 +2110,14 @@
   "authSendingCodeAction": "Sending code…",
   "@authSendingCodeAction": {
     "description": "Disabled action label while another one-time code is being sent.",
+    "x-audience": "shared",
+    "x-owner": "product",
+    "x-surface": "auth.otp",
+    "x-max-chars": 24
+  },
+  "authSigningIn": "Signing in…",
+  "@authSigningIn": {
+    "description": "Status line under the code boxes while the six digits are checked and the person is signed in.",
     "x-audience": "shared",
     "x-owner": "product",
     "x-surface": "auth.otp",

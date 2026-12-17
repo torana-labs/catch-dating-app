@@ -1,9 +1,12 @@
 import 'package:catch_dating_app/contexts/account/data/auth_repository.dart';
 import 'package:catch_dating_app/pages/sign_in/auth_controller.dart';
-import 'package:catch_dating_app/pages/startup/splash_screen.dart';
-import 'package:catch_host_app/onboarding/sign_in_body.dart';
+import 'package:catch_dating_app/pages/sign_in/auth_form_keys.dart';
+import 'package:catch_dating_app/pages/sign_in/sign_in_body.dart';
 import 'package:catch_host_app/onboarding/sign_in_screen.dart';
+import 'package:catch_kernel/brand.dart';
 import 'package:catch_platform/app_config.dart';
+import 'package:catch_platform/brand/live_brand.dart';
+import 'package:catch_platform/device/external_links.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/onboarding_test_helpers.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
@@ -11,54 +14,72 @@ import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:url_launcher/url_launcher.dart';
 
-// The sign-in route under the conditions the guest sign-in's retired Host
-// branch was held to: the brand where startup left it, large text, a short
-// screen under the keyboard, and reduced motion.
+// The Host sign-in route at phone, tablet and desktop widths, large text, a
+// short screen under the keyboard, and reduced motion.
 void main() {
   setUp(() => AppConfig.configureEntrypointRole(AppRole.host));
   tearDown(AppConfig.resetEntrypointRoleOverrideForTesting);
 
-  for (final size in [const Size(390, 844), const Size(1024, 1366)]) {
+  for (final size in [
+    const Size(393, 852),
+    const Size(720, 1024),
+    const Size(1180, 820),
+  ]) {
     for (final theme in [ThemeMode.light, ThemeMode.dark]) {
       testWidgets(
-        'the wordmark stays where startup left it at $size in ${theme.name}',
+        'the wordmark heads the number and its code at $size in ${theme.name}',
         (tester) async {
           _surface(tester, size);
-          await tester.pumpWidget(
-            MaterialApp(
-              theme: AppTheme.light,
-              darkTheme: AppTheme.dark,
-              themeMode: theme,
-              home: const SplashScreen(),
-            ),
-          );
-          await tester.pump();
-          final startup = tester.getRect(
-            find.byKey(StartupBrandHeader.markKey),
-          );
-
           final container = _container(_codeSender('anchor'));
           addTearDown(container.dispose);
           await _pumpSignIn(tester, container, theme: theme);
           expect(
-            tester.getRect(find.byKey(StartupBrandHeader.markKey)),
-            startup,
+            find.bySemanticsLabel(Brand.storesHostAppName),
+            findsOneWidget,
           );
+          expect(find.text('Get ${Brand.name}'), findsOneWidget);
+          final wordmark = tester.getRect(find.byType(CatchWordmark));
 
           await _sendCode(tester);
           expect(container.read(authControllerProvider).step, AuthStep.otp);
-          expect(find.byKey(HostSignInBody.codeKey), findsOneWidget);
-          expect(
-            tester.getRect(find.byKey(StartupBrandHeader.markKey)),
-            startup,
-          );
+          expect(find.byKey(AuthFormKeys.otpField), findsOneWidget);
+          expect(find.byKey(AuthFormKeys.sendCode), findsNothing);
+          expect(tester.getRect(find.byType(CatchWordmark)), wordmark);
           expect(tester.takeException(), isNull);
           await tester.pumpWidget(const SizedBox.shrink());
         },
       );
     }
   }
+
+  testWidgets('Get the guest app opens its download page', (tester) async {
+    _surface(tester, const Size(393, 852));
+    final opened = <Uri>[];
+    final repository = FakeAuthRepository();
+    addTearDown(repository.dispose);
+    final container = ProviderContainer(
+      overrides: [
+        authRepositoryProvider.overrideWithValue(repository),
+        authInitialCountryDialCodeProvider.overrideWithValue('+91'),
+        liveBrandProvider.overrideWith((ref) async => LiveBrand.generated),
+        externalUrlLauncherProvider.overrideWithValue((
+          uri, {
+          mode = LaunchMode.platformDefault,
+        }) async {
+          opened.add(uri);
+          return true;
+        }),
+      ],
+    );
+    addTearDown(container.dispose);
+    await _pumpSignIn(tester, container);
+
+    await tester.tap(find.byKey(AuthFormKeys.headerAction));
+    await pumpFeatureUi(tester);
+    expect(opened, hasLength(1));
+  });
 
   for (final theme in [ThemeMode.light, ThemeMode.dark]) {
     testWidgets('large text keeps sign-in usable in ${theme.name}', (
@@ -80,8 +101,10 @@ void main() {
       expect(container.read(authControllerProvider).step, AuthStep.otp);
       expect(tester.takeException(), isNull);
 
-      await tester.ensureVisible(find.byKey(HostSignInBody.changeKey));
-      await tester.tap(find.byKey(HostSignInBody.changeKey));
+      await tester.ensureVisible(find.byKey(AuthFormKeys.changeNumber));
+
+      await tester.pump();
+      await tester.tap(find.byKey(AuthFormKeys.changeNumber));
       await pumpFeatureUi(tester);
       expect(container.read(authControllerProvider).step, AuthStep.phone);
       expect(tester.takeException(), isNull);
@@ -112,17 +135,17 @@ void main() {
           expect(rect.bottom, lessThanOrEqualTo(visibleBottom));
         }
 
-        final phone = find.byKey(HostSignInBody.phoneKey);
+        final phone = find.byKey(AuthFormKeys.phoneField);
         await expectAboveKeyboard(phone);
         await tester.enterText(phone, '9999999999');
         await tester.pump();
-        await expectAboveKeyboard(find.byKey(HostSignInBody.sendKey));
-        await tester.tap(find.byKey(HostSignInBody.sendKey));
+        await expectAboveKeyboard(find.byKey(AuthFormKeys.sendCode));
+        await tester.tap(find.byKey(AuthFormKeys.sendCode));
         await pumpFeatureUi(tester);
         expect(container.read(authControllerProvider).step, AuthStep.otp);
 
         await expectAboveKeyboard(find.byType(CatchCodeInput));
-        await expectAboveKeyboard(find.byKey(HostSignInBody.changeKey));
+        await expectAboveKeyboard(find.byKey(AuthFormKeys.changeNumber));
         expect(tester.takeException(), isNull);
         await tester.pumpWidget(const SizedBox.shrink());
       },
@@ -138,7 +161,7 @@ void main() {
     await _pumpSignIn(tester, container, disableAnimations: true);
 
     expect(tester.hasRunningAnimations, isFalse);
-    final send = find.byKey(HostSignInBody.sendKey);
+    final send = find.byKey(AuthFormKeys.sendCode);
     final opacity = tester.widgetList<FadeTransition>(
       find.ancestor(of: send, matching: find.byType(FadeTransition)),
     );
@@ -202,15 +225,16 @@ Future<void> _pumpSignIn(
     ),
   );
   await tester.pump();
-  await tester.pump(HostSignInBody.entranceDuration);
+  await tester.pump(SignInBody.entranceDuration);
 }
 
 Future<void> _sendCode(WidgetTester tester) async {
-  final phone = find.byKey(HostSignInBody.phoneKey);
+  final phone = find.byKey(AuthFormKeys.phoneField);
   await tester.ensureVisible(phone);
   await tester.enterText(phone, '9999999999');
   await tester.pump();
-  await tester.ensureVisible(find.byKey(HostSignInBody.sendKey));
-  await tester.tap(find.byKey(HostSignInBody.sendKey));
+  await tester.ensureVisible(find.byKey(AuthFormKeys.sendCode));
+  await tester.pump();
+  await tester.tap(find.byKey(AuthFormKeys.sendCode));
   await pumpFeatureUi(tester);
 }
