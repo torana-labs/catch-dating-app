@@ -1,3 +1,4 @@
+import 'package:catch_dating_app/contexts/events/domain/route_event_plan.dart';
 import 'package:catch_host_app/create/create_basics_body.dart';
 import 'package:catch_host_app/create/create_edit_handlers.dart';
 import 'package:catch_host_app/create/create_flow_state.dart';
@@ -97,10 +98,10 @@ class CreateStepForm extends StatelessWidget {
         onPlanVisible: edit == null ? handlers.onPlanVisible : null,
         trailing: [
           if (edit != null && facts != null)
-            // The route plan of a moving event, or of any event that
-            // already has one.
-            if (facts.event.eventFormat.activityKind ==
-                    ActivityKind.openActivity ||
+            // The route plan of a moving event (a run, walk, ride or
+            // crawl, or a custom activity), or of any event that already
+            // has one.
+            if (_offersRoutePlan(facts.event.eventFormat.activityKind) ||
                 editRoutePlanOf(state.draft) != null)
               CreateRoutePlanSection(
                 activityKind: facts.event.eventFormat.activityKind,
@@ -123,3 +124,9 @@ LocationCoordinate _routeCenter(CreateFlowState state) {
   final city = defaultCityDataForMarket();
   return LocationCoordinate(city.latitude, city.longitude);
 }
+
+/// Whether an event of [activityKind] offers a route plan: every activity
+/// with a route preset (runs, walks, rides and crawls) and custom activities.
+bool _offersRoutePlan(ActivityKind activityKind) =>
+    activityKind == ActivityKind.openActivity ||
+    RouteEventPlan.defaultForActivity(activityKind) != null;

@@ -4009,6 +4009,18 @@
     "x-owner": "product",
     "x-surface": "pages.event"
   },
+  "eventPageRouteDistance": "About {distance} km route",
+  "@eventPageRouteDistance": {
+    "description": "Event page: the length of the host's drawn route in kilometres, one decimal, under the meeting point.",
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      }
+    },
+    "x-audience": "shared",
+    "x-owner": "product",
+    "x-surface": "pages.event"
+  },
   "eventPageGoingTitle": "{going} going · {left, plural, =1{1 place left} other{{left} places left}}",
   "@eventPageGoingTitle": {
     "description": "Event page who's going line: how many have booked and how many places are left.",
@@ -17297,8 +17309,8 @@
   "@hostsRouteEventPlanPathTitle": {"description": "Route path field title.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.event_management.widgets.route_event_plan_editor"},
   "hostsRouteEventPlanPathEmpty": "Draw the attendee-facing path on the map.",
   "@hostsRouteEventPlanPathEmpty": {"description": "Empty route path guidance.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.event_management.widgets.route_event_plan_editor"},
-  "hostsRouteEventPlanPathCount": "{count} mapped points",
-  "@hostsRouteEventPlanPathCount": {"description": "Mapped route point count.", "placeholders": {"count": {"type": "int"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.event_management.widgets.route_event_plan_editor"},
+  "hostsRouteEventPlanPathSummary": "{count} mapped points · about {distance} km",
+  "@hostsRouteEventPlanPathSummary": {"description": "Mapped route point count and the drawn route's length in kilometres, one decimal.", "placeholders": {"count": {"type": "int"}, "distance": {"type": "String"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.event_management.widgets.route_event_plan_editor"},
   "hostsRouteEventPlanPathAction": "Edit map",
   "@hostsRouteEventPlanPathAction": {"description": "Open route builder action.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.event_management.widgets.route_event_plan_editor"},
   "hostsRouteEventPlanPaceGroupsTitle": "Pace groups",

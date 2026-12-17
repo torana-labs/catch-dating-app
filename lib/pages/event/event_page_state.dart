@@ -1,10 +1,12 @@
 import 'package:catch_dating_app/contexts/events/domain/event.dart';
 import 'package:catch_dating_app/contexts/events/domain/event_formatters.dart';
+import 'package:catch_dating_app/contexts/events/domain/route_event_plan.dart';
 import 'package:catch_dating_app/contexts/events/parts/event_catch_format.dart';
 import 'package:catch_dating_app/contexts/organizers/domain/organizer.dart';
 import 'package:catch_dating_app/contexts/reviews/domain/review.dart';
 import 'package:catch_dating_app/pages/event/event_detail_information_state.dart';
 import 'package:catch_dating_app/pages/event/event_price_copy.dart';
+import 'package:catch_dating_app/pages/event/event_route_labels.dart';
 import 'package:catch_kernel/brand.dart';
 import 'package:catch_kernel/location_coordinate.dart';
 import 'package:catch_l10n/l10n.dart';
@@ -129,12 +131,20 @@ class EventPagePlace {
     required this.note,
     required this.coordinate,
     required this.mapLabel,
+    this.routePath = const [],
+    this.routeDistance,
   });
 
   final String name;
   final String? note;
   final LocationCoordinate? coordinate;
   final String mapLabel;
+
+  /// The host's drawn route, start to finish; empty when there is none.
+  final List<LocationCoordinate> routePath;
+
+  /// The route's length line ("About 5.2 km route"), when one is drawn.
+  final String? routeDistance;
 }
 
 /// The colour a Good to know tile's kicker takes: the board's colours for
@@ -284,6 +294,8 @@ EventPageState eventPageStateFrom({
   final hasAddress =
       address != null && address.isNotEmpty && address != placeName;
   final placeNote = event.locationNotes?.trim();
+  final routePlan = event.eventFormat.routePlan;
+  final routePath = routePlan?.pathCoordinates ?? const <LocationCoordinate>[];
   final description = event.description.trim();
   final information = eventDetailInformationStateFrom(event: event, l10n: l10n);
   return EventPageState(
@@ -333,6 +345,12 @@ EventPageState eventPageStateFrom({
         longitude: event.effectiveStartingPointLng,
       ),
       mapLabel: l10n.eventPageMapLabel(place: placeName),
+      routePath: routePath,
+      routeDistance: routePath.length < 2
+          ? null
+          : l10n.eventPageRouteDistance(
+              distance: routeDistanceKmLabel(routePlan!.pathDistanceMeters),
+            ),
     ),
     goodToKnow: [
       for (final row in information.goodToKnowRows)

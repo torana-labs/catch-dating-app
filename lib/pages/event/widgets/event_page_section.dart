@@ -245,6 +245,7 @@ class EventWhereSection extends StatelessWidget {
             child: CatchPosterImage(
               media: MapPreview(
                 coordinate: coordinate,
+                path: place.routePath,
                 fallbackLabel: place.mapLabel,
                 enableNetworkTiles: enableNetworkTiles,
               ),
@@ -252,7 +253,10 @@ class EventWhereSection extends StatelessWidget {
           ),
         CatchIndexRow(
           title: place.name,
-          subtitle: place.note,
+          subtitle: switch ((place.note, place.routeDistance)) {
+            (final note?, final route?) => '$note · $route',
+            (final note, final route) => note ?? route,
+          },
           titleMaxLines: 3,
           density: CatchIndexRowSize.compact,
           chevron: onOpenMap != null,
