@@ -49,7 +49,10 @@ import {
   eventPolicyFromEvent,
   quotePriceInPaise,
   rosterFromEvent,
+  rosterWithReservedWaitlistOffersInTransaction,
 } from "./eventPolicy";
+import {heldSeatCount} from "./seatAuthority/seatAuthority";
+import {requireEventSeatLedger} from "./seatAuthority/eventSeatLedgers";
 import {
   normalizeEventJoinRequestDecisionPayload,
 } from "./eventPayloadNormalization";
@@ -258,13 +261,20 @@ export async function decideEventJoinRequestHandler(
       );
     }
 
-    const signedUpCount = activeParticipations
-      .filter((edge) => edge.data.status === "signedUp")
-      .length;
-    const roster = {
-      ...rosterFromEvent(event),
-      totalBooked: event.bookedCount ?? signedUpCount,
-    };
+    // Count as signup does: admitted places and holds from the seat ledger,
+    // plus places live waitlist offers reserve, so an approval does not
+    // promise a place that is already spoken for.
+    const seatLedger = await requireEventSeatLedger({db, tx, eventId});
+    const roster = await rosterWithReservedWaitlistOffersInTransaction(
+      tx,
+      db,
+      eventId,
+      {
+        ...rosterFromEvent(event),
+        totalBooked: seatLedger.occupied + heldSeatCount(seatLedger),
+      },
+      {excludeUid: userId}
+    );
     assertPolicyAllowsSignup({
       policy,
       cohortId,

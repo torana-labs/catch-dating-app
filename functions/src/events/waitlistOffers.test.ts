@@ -251,6 +251,43 @@ test("createEventWaitlistOffersHandler creates balanced capacity offers",
     assert.deepEqual(h.pushes.map((push) => push.token), ["token-2"]);
   });
 
+test("an offer counts places held at checkout, not just bookedCount",
+  async () => {
+    // bookedCount says one place is free; a paying guest holds it.
+    const h = harness({
+      "events/event-1": event({capacityLimit: 2, bookedCount: 1}),
+      "eventSeatLedgers/event-1": {eventId: "event-1", state: "ready",
+        capacity: 2, occupied: 1, checkoutHeld: 1, temporaryHeld: 0,
+        revision: 3, capacityRevision: 1, policyVersion: "v2",
+        policyHash: "test", migrationRevision: 1},
+      "organizers/organizer-1": {
+        hostUserId: "host-1",
+        hostUserIds: ["host-1"],
+        ownerUserId: "host-1",
+        hostProfiles: [],
+      },
+      "users/runner-1": user(),
+      "users/runner-2": user({
+        gender: "woman",
+        interestedInGenders: ["man"],
+      }),
+      "eventBookings/event-1_runner-1":
+        participation("runner-1", "signedUp"),
+      "eventBookings/event-1_runner-2":
+        participation("runner-2", "waitlisted", "womenInterestedInMen"),
+    });
+
+    const result = await createEventWaitlistOffersHandler(
+      request({eventId: "event-1", userIds: ["runner-2"],
+        expiresInMinutes: 60}),
+      h.deps
+    );
+
+    assert.equal(result.createdCount, 0);
+    assert.equal(h.firestore.get("eventWaitlistOffers/event-1_runner-2"),
+      undefined);
+  });
+
 test("acceptEventWaitlistOfferHandler books free offers", async () => {
   const h = harness({
     "events/event-1": event({priceInPaise: 0, capacityLimit: 2}),
@@ -372,13 +409,29 @@ test("expireEventWaitlistOffersHandler expires stale offers", async () => {
   );
 });
 
+/** The event's ready seat ledger, built from its fixture's counters. */
+function seatLedgerFor(
+  docs: Record<string, FakeData | undefined>,
+  eventId = "event-1"
+): Record<string, FakeData> {
+  const key = `eventSeatLedgers/${eventId}`;
+  if (key in docs) return {};
+  const eventDoc = docs[`events/${eventId}`] ?? {};
+  return {[key]: {eventId, state: "ready",
+    capacity: eventDoc.capacityLimit ?? null,
+    occupied: Number(eventDoc.bookedCount ?? 0), checkoutHeld: 0,
+    temporaryHeld: 0, revision: 1, capacityRevision: 1,
+    policyVersion: "v2", policyHash: "test", migrationRevision: 1}};
+}
+
 function harness(initialDocs: Record<string, FakeData | undefined> = {}) {
-  const firestore = new FakeFirestore({
+  const docs: Record<string, FakeData | undefined> = {
     "events/event-1": event(),
     "clubs/club-1": {hostUserId: "host-1"},
     "users/host-1": user(),
     ...initialDocs,
-  });
+  };
+  const firestore = new FakeFirestore({...docs, ...seatLedgerFor(docs)});
   const signUps: Array<{
     eventId: string;
     uid: string;
