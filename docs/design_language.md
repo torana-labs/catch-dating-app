@@ -672,7 +672,9 @@ not rebuild the family as local `Row`, `Stack`, padding, or divider recipes.
 - Top-bar actions go in `CatchTopBar`'s slots, which own their gaps and
   sizes; callers do not compose parallel header rows. A quiet text action
   goes in `action`, the one labelled button in `button` (`CatchTopBarButton`,
-  sized by the bar for the window), and icon actions and menus in `actions`,
+  sized by the bar for the window, or drawn as a labelled icon on a compact
+  row when it asks for `CatchTopBarButtonMode.icon`), and icon actions and
+  menus in `actions`,
   with overflow last. A `CatchViewScreen` view puts its button in
   `CatchScreenView.button`. A `CatchButton` inside either `actions` fails the
   `catch_top_bar_button_uses_slot` lint.

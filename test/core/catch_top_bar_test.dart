@@ -119,6 +119,65 @@ void main() {
     });
   }
 
+  testWidgets('A compact row draws an icon button as an icon that announces '
+      'its label', (tester) async {
+    final semantics = tester.ensureSemantics();
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
+    tester.view.devicePixelRatio = 1;
+    var taps = 0;
+    Future<void> pump(double width) async {
+      tester.view.physicalSize = Size(width, 800);
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light,
+          home: CatchRoot(
+            child: Scaffold(
+              body: CatchTopBar(
+                variant: CatchTopBarVariant.tool,
+                title: 'Lakeview Haveli',
+                button: CatchTopBarButton(
+                  key: const ValueKey<String>('departures'),
+                  label: 'Departures',
+                  icon: CatchIcons.directions,
+                  compact: CatchTopBarButtonMode.icon,
+                  onPressed: () => taps += 1,
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    await pump(390);
+    final key = find.byKey(const ValueKey<String>('departures'));
+    expect(tester.widget(key), isA<CatchIconAction>());
+    expect(find.text('Departures'), findsNothing);
+    final announced = find.bySemanticsLabel('Departures');
+    expect(announced, findsOneWidget);
+    expect(
+      tester.getSemantics(announced),
+      matchesSemantics(
+        label: 'Departures',
+        isButton: true,
+        isEnabled: true,
+        hasEnabledState: true,
+        hasTapAction: true,
+        isFocusable: true,
+        hasFocusAction: true,
+      ),
+    );
+    await tester.tap(key);
+    expect(taps, 1);
+
+    await pump(800);
+    expect(tester.widget(key), isA<CatchButton>());
+    expect(tester.widget<CatchButton>(key).size, CatchButtonSize.sm);
+    expect(find.text('Departures'), findsOneWidget);
+    semantics.dispose();
+  });
+
   testWidgets('CatchSliverHeader naturally sizes title above pinned bottom', (
     tester,
   ) async {

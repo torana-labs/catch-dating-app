@@ -53,7 +53,7 @@ class CatchTopBarAction {
 /// The one labelled button of a top bar, such as "New event" or "Save
 /// changes". The bar sizes it for the window, as it does its text action:
 /// medium on compact windows and small on the wide 56 px row. The screen picks
-/// only its label, icon, variant and status.
+/// only its label, icon, variant, status and how it shows on a compact row.
 @immutable
 class CatchTopBarButton {
   const CatchTopBarButton({
@@ -63,7 +63,11 @@ class CatchTopBarButton {
     this.icon,
     this.variant = CatchButtonVariant.primary,
     this.status = CatchButtonStatus.idle,
-  });
+    this.compact = CatchTopBarButtonMode.button,
+  }) : assert(
+         compact == CatchTopBarButtonMode.button || icon != null,
+         'An icon on a compact row needs the icon.',
+       );
 
   final Key? key;
   final String label;
@@ -75,6 +79,20 @@ class CatchTopBarButton {
   final IconData? icon;
   final CatchButtonVariant variant;
   final CatchButtonStatus status;
+
+  /// How the bar shows the button on a compact row. A bar whose title would
+  /// be cut asks for [CatchTopBarButtonMode.icon]; the label becomes the
+  /// icon's tooltip and screen-reader label.
+  final CatchTopBarButtonMode compact;
+}
+
+/// How a [CatchTopBarButton] shows on a compact top bar row.
+enum CatchTopBarButtonMode {
+  /// The labelled button, sized medium.
+  button,
+
+  /// The bordered icon action, with the label as its tooltip and semantics.
+  icon,
 }
 
 /// Where a step top bar is in its flow.
@@ -276,7 +294,17 @@ class CatchTopBar extends StatelessWidget {
           variant: CatchButtonVariant.quiet,
           size: wide ? CatchButtonSize.sm : CatchButtonSize.md,
         ),
-      if (button case final button?)
+      if (button case final button?
+          when !wide && button.compact == CatchTopBarButtonMode.icon)
+        CatchIconAction.toolbar(
+          key: button.key,
+          icon: button.icon!,
+          tooltip: button.label,
+          onPressed: button.status == CatchButtonStatus.idle
+              ? button.onPressed
+              : null,
+        )
+      else if (button case final button?)
         CatchButton(
           key: button.key,
           label: button.label,

@@ -51,6 +51,22 @@ describe("CatchTopBar button", () => {
     const names = screen.getAllByRole("button").map((element) => element.getAttribute("aria-label") ?? element.textContent);
     expect(names.slice(-3)).toEqual(["Save draft", "Next", "More"]);
   });
+
+  it("draws an icon button as an icon on a compact row that announces its label", () => {
+    let taps = 0;
+    const bar = <CatchTopBar button={{label: "Departures", icon: "directions", compact: "icon", onPressed: () => { taps += 1; }}} title="Lakeview Haveli" variant="tool" />;
+    render(<CatchViewport sizeClass="compact" topBar={bar} />);
+    const icon = screen.getByRole("button", {name: "Departures"});
+    expect(icon.textContent).toBe("");
+    expect(icon.getAttribute("title")).toBe("Departures");
+    icon.click();
+    expect(taps).toBe(1);
+    cleanup();
+    render(<CatchViewport sizeClass="expanded" topBar={bar} />);
+    const button = screen.getByRole("button", {name: "Departures"});
+    expect(button.textContent).toContain("Departures");
+    expect(button.dataset.size).toBe("sm");
+  });
 });
 
 describe("CatchTopBar site", () => {

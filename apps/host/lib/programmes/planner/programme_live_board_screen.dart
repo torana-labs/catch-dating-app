@@ -60,56 +60,41 @@ class _HostProgrammeLiveBoardScreenState
       ref.watch(programLiveBoardViewProvider(programId)),
     );
     final loaded = board.value?.value;
-    void openMessage() =>
-        openHostProgrammePage(context, programId, HostProgrammePage.message);
     return CatchRoot(
       theme: CatchThemeMode.night,
       format: CatchFormat.nightsOut,
-      child: Builder(
-        builder: (context) {
-          // A phone keeps the whole title: the action becomes an icon.
-          final compact =
-              CatchRootScope.sizeClassOf(context) == CatchWindowSize.compact;
-          return CatchScreen(
-            key: const ValueKey<String>('host-programme-live-board-screen'),
-            topBar: CatchTopBar(
-              variant: CatchTopBarVariant.live,
-              back: CatchTopBarBack(label: l10n.hostProgrammeBackToProgramme),
-              title: programme.program?.title ?? l10n.hostProgrammeLiveTitle,
-              live: l10n.hostProgrammeLiveBadge,
-              button: compact
-                  ? null
-                  : CatchTopBarButton(
-                      key: const ValueKey<String>(
-                        'host-programme-live-message',
-                      ),
-                      label: l10n.hostProgrammeLiveMessage,
-                      onPressed: openMessage,
-                    ),
-              actions: [
-                if (compact)
-                  CatchIconAction.toolbar(
-                    key: const ValueKey<String>('host-programme-live-message'),
-                    icon: CatchIcons.send,
-                    tooltip: l10n.hostProgrammeLiveMessage,
-                    onPressed: openMessage,
-                  ),
-              ],
+      child: CatchScreen(
+        key: const ValueKey<String>('host-programme-live-board-screen'),
+        topBar: CatchTopBar(
+          variant: CatchTopBarVariant.live,
+          back: CatchTopBarBack(label: l10n.hostProgrammeBackToProgramme),
+          title: programme.program?.title ?? l10n.hostProgrammeLiveTitle,
+          live: l10n.hostProgrammeLiveBadge,
+          button: CatchTopBarButton(
+            key: const ValueKey<String>('host-programme-live-message'),
+            label: l10n.hostProgrammeLiveMessage,
+            icon: CatchIcons.send,
+            // A phone keeps the programme's title whole.
+            compact: CatchTopBarButtonMode.icon,
+            onPressed: () => openHostProgrammePage(
+              context,
+              programId,
+              HostProgrammePage.message,
             ),
-            body: HostProgrammeLiveBoardBody(
-              status: hostProgrammeStatusOf(board),
-              board: loaded,
-              busyAlertId: _busy,
-              onAction: (alert, action) => unawaited(_act(alert, action)),
-              onAllAlerts: () => context.pushNamed(
-                Routes.hostWorkAttentionScreen.name,
-                pathParameters: {'programId': programId},
-              ),
-              onRetry: () =>
-                  ref.invalidate(programLiveBoardStreamProvider(programId)),
-            ),
-          );
-        },
+          ),
+        ),
+        body: HostProgrammeLiveBoardBody(
+          status: hostProgrammeStatusOf(board),
+          board: loaded,
+          busyAlertId: _busy,
+          onAction: (alert, action) => unawaited(_act(alert, action)),
+          onAllAlerts: () => context.pushNamed(
+            Routes.hostWorkAttentionScreen.name,
+            pathParameters: {'programId': programId},
+          ),
+          onRetry: () =>
+              ref.invalidate(programLiveBoardStreamProvider(programId)),
+        ),
       ),
     );
   }

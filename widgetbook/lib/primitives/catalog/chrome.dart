@@ -124,15 +124,11 @@ Widget catchTopBarActionsCatalogStates(BuildContext context) {
   path: '[Core catalog]/Navigation',
 )
 Widget catchTopBarButtonCatalogStates(BuildContext context) {
-  Widget bar() => CatchTopBar(
+  Widget bar(CatchTopBarButton button) => CatchTopBar(
     variant: CatchTopBarVariant.tool,
-    title: 'New event',
+    title: 'Lakeview Haveli',
     back: const CatchTopBarBack(close: true, onPressed: widgetbookNoop),
-    action: const CatchTopBarAction(
-      label: 'Save draft',
-      onPressed: widgetbookNoop,
-    ),
-    button: const CatchTopBarButton(label: 'Next', onPressed: widgetbookNoop),
+    button: button,
     actions: [
       CatchActionMenu<String>(
         tooltip: 'More',
@@ -141,17 +137,33 @@ Widget catchTopBarButtonCatalogStates(BuildContext context) {
       ),
     ],
   );
+  final next = CatchTopBarButton(
+    label: 'Next',
+    icon: CatchIcons.arrowForwardRounded,
+    onPressed: widgetbookNoop,
+  );
+  final departures = CatchTopBarButton(
+    label: 'Departures',
+    icon: CatchIcons.directions,
+    variant: CatchButtonVariant.secondary,
+    compact: CatchTopBarButtonMode.icon,
+    onPressed: widgetbookNoop,
+  );
   return WidgetbookCatalogFrame(
     title: 'CatchTopBar button',
     catalogId: 'core.widgets.catch_top_bar_button',
     children: [
       WidgetbookCatalogStateCard(
         label: 'compact phone / medium button',
-        child: CatchRoot(size: CatchWindowSize.compact, child: bar()),
+        child: CatchRoot(size: CatchWindowSize.compact, child: bar(next)),
+      ),
+      WidgetbookCatalogStateCard(
+        label: 'compact phone / icon mode',
+        child: CatchRoot(size: CatchWindowSize.compact, child: bar(departures)),
       ),
       WidgetbookCatalogStateCard(
         label: 'medium window / small button',
-        child: CatchRoot(size: CatchWindowSize.medium, child: bar()),
+        child: CatchRoot(size: CatchWindowSize.medium, child: bar(departures)),
       ),
     ],
   );

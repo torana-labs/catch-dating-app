@@ -11359,7 +11359,7 @@
             "required": false,
             "dartType": "CatchTopBarButton?",
             "tsType": "CatchTopBarButton",
-            "notes": "The one labelled button, after the text action. The bar sizes it, medium on compact windows and small on the wide row; the screen picks its label, icon, variant and status."
+            "notes": "The one labelled button, after the text action. The bar sizes it, medium on compact windows and small on the wide row; the screen picks its label, icon, variant and status. compact: icon (CatchTopBarButtonMode) shows it on a compact row as an icon action whose tooltip and accessible name are the label, for a bar whose title would otherwise be cut."
           },
           {
             "name": "actions",

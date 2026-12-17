@@ -141,15 +141,14 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
               onChanged: setQuery,
             )
           : null,
-      button: expanded
-          ? CatchTopBarButton(
-              key: const ValueKey<String>('explore-map'),
-              label: l10n.exploreMap,
-              variant: CatchButtonVariant.secondary,
-              icon: CatchIcons.map,
-              onPressed: canOpenMap ? openMap : null,
-            )
-          : null,
+      button: CatchTopBarButton(
+        key: const ValueKey<String>('explore-map'),
+        label: l10n.exploreMap,
+        variant: CatchButtonVariant.secondary,
+        icon: CatchIcons.map,
+        compact: CatchTopBarButtonMode.icon,
+        onPressed: canOpenMap ? openMap : null,
+      ),
       actions: [
         if (state.status != ExploreStatus.launching)
           CatchIconAction.counted(
@@ -158,13 +157,6 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
             count: filterButton.activeCount,
             tooltip: filterButton.filterButtonSemanticLabel,
             onPressed: _openFilters,
-          ),
-        if (!expanded)
-          CatchIconAction.toolbar(
-            key: const ValueKey<String>('explore-map'),
-            icon: CatchIcons.map,
-            tooltip: l10n.exploreShowOnMap,
-            onPressed: canOpenMap ? openMap : null,
           ),
         ExploreCityButton(state: cityPicker, onSelected: selectCity),
       ],

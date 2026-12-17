@@ -92,94 +92,78 @@ class _StaffHotelDeskScreenState extends ConsumerState<StaffHotelDeskScreen> {
       CatchAsyncState(hasError: true) => const StaffHotelDeskState.error(),
       _ => const StaffHotelDeskState.loading(),
     };
-    void openDepartures() => context.pushNamed(
-      Routes.hostWorkHotelScreen.name,
-      pathParameters: {
-        'programId': widget.programId,
-        'hotelId': widget.hotelId,
-      },
-      queryParameters: {'view': 'departures'},
-    );
     return CatchRoot(
       theme: CatchThemeMode.night,
       format: CatchFormat.nightsOut,
-      child: Builder(
-        builder: (context) {
-          // A phone keeps the whole title: the action becomes an icon.
-          final compact =
-              CatchRootScope.sizeClassOf(context) == CatchWindowSize.compact;
-          return CatchScreen(
-            key: const ValueKey<String>('staff-hotel-desk-screen'),
-            topBar: CatchTopBar(
-              variant: CatchTopBarVariant.live,
-              title: state.hotelName ?? l10n.hostStaffDutyHotel,
-              kicker: switch (state.generatedAt) {
-                final at? => l10n.hostStaffHotelKicker(
-                  time: AppTimeFormatters.time(at.toLocal()),
-                ),
-                null => l10n.hostStaffHotelKickerPlain,
-              },
-              back: CatchTopBarBack(
-                label: l10n.hostStaffBackToJobs,
-                onPressed: () => hostWorkspaceBack(
-                  context,
-                  fallback: Routes.hostWorkScreen.path,
-                ),
-              ),
-              live: l10n.hostStaffHotelLive,
-              button: compact
-                  ? null
-                  : CatchTopBarButton(
-                      key: const ValueKey<String>('staff-hotel-departures'),
-                      label: l10n.hostStaffDeparturesOpen,
-                      variant: CatchButtonVariant.secondary,
-                      onPressed: openDepartures,
-                    ),
-              actions: [
-                if (compact)
-                  CatchIconAction.toolbar(
-                    key: const ValueKey<String>('staff-hotel-departures'),
-                    icon: CatchIcons.directions,
-                    tooltip: l10n.hostStaffDeparturesOpen,
-                    onPressed: openDepartures,
-                  ),
-              ],
+      child: CatchScreen(
+        key: const ValueKey<String>('staff-hotel-desk-screen'),
+        topBar: CatchTopBar(
+          variant: CatchTopBarVariant.live,
+          title: state.hotelName ?? l10n.hostStaffDutyHotel,
+          kicker: switch (state.generatedAt) {
+            final at? => l10n.hostStaffHotelKicker(
+              time: AppTimeFormatters.time(at.toLocal()),
             ),
-            body: StaffHotelDeskBody(
-              state: state,
-              now: now,
-              busy: _busy,
-              error: switch (_error) {
-                final error? => appErrorMessage(error, l10n: l10n),
-                null => null,
-              },
-              onArrived: (trip) => unawaited(_arrived(trip)),
-              onGiveKeys: (stay) => unawaited(_giveKeys(stay)),
-              onRooms: () => context.pushNamed(
-                Routes.hostWorkHotelRoomsScreen.name,
-                pathParameters: {
-                  'programId': widget.programId,
-                  'hotelId': widget.hotelId,
-                },
-              ),
-              onRoomList: () => context.pushNamed(
-                Routes.hostWorkHotelScreen.name,
-                pathParameters: {
-                  'programId': widget.programId,
-                  'hotelId': widget.hotelId,
-                },
-                queryParameters: {'view': 'rooms'},
-              ),
-              onMoreCars: () => setState(() => _carsShown += _step),
-              onMoreExpected: () => setState(() => _expectedShown += _step),
-              onFirstPage: () => setState(() {
-                _carsShown = _step;
-                _expectedShown = _step;
-              }),
-              onRetry: () => ref.invalidate(_inbound),
+            null => l10n.hostStaffHotelKickerPlain,
+          },
+          back: CatchTopBarBack(
+            label: l10n.hostStaffBackToJobs,
+            onPressed: () => hostWorkspaceBack(
+              context,
+              fallback: Routes.hostWorkScreen.path,
             ),
-          );
-        },
+          ),
+          live: l10n.hostStaffHotelLive,
+          button: CatchTopBarButton(
+            key: const ValueKey<String>('staff-hotel-departures'),
+            label: l10n.hostStaffDeparturesOpen,
+            icon: CatchIcons.directions,
+            variant: CatchButtonVariant.secondary,
+            // A phone keeps the whole title and the desk's time.
+            compact: CatchTopBarButtonMode.icon,
+            onPressed: () => context.pushNamed(
+              Routes.hostWorkHotelScreen.name,
+              pathParameters: {
+                'programId': widget.programId,
+                'hotelId': widget.hotelId,
+              },
+              queryParameters: {'view': 'departures'},
+            ),
+          ),
+        ),
+        body: StaffHotelDeskBody(
+          state: state,
+          now: now,
+          busy: _busy,
+          error: switch (_error) {
+            final error? => appErrorMessage(error, l10n: l10n),
+            null => null,
+          },
+          onArrived: (trip) => unawaited(_arrived(trip)),
+          onGiveKeys: (stay) => unawaited(_giveKeys(stay)),
+          onRooms: () => context.pushNamed(
+            Routes.hostWorkHotelRoomsScreen.name,
+            pathParameters: {
+              'programId': widget.programId,
+              'hotelId': widget.hotelId,
+            },
+          ),
+          onRoomList: () => context.pushNamed(
+            Routes.hostWorkHotelScreen.name,
+            pathParameters: {
+              'programId': widget.programId,
+              'hotelId': widget.hotelId,
+            },
+            queryParameters: {'view': 'rooms'},
+          ),
+          onMoreCars: () => setState(() => _carsShown += _step),
+          onMoreExpected: () => setState(() => _expectedShown += _step),
+          onFirstPage: () => setState(() {
+            _carsShown = _step;
+            _expectedShown = _step;
+          }),
+          onRetry: () => ref.invalidate(_inbound),
+        ),
       ),
     );
   }

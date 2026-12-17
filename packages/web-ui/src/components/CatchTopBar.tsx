@@ -3,6 +3,7 @@ import type {CatchIconName} from "../icons/catchIconRoles";
 import {CatchButton} from "./CatchButton";
 import type {CatchButtonStatus, CatchButtonVariant} from "./CatchButton";
 import {CatchIcon} from "./CatchIcon";
+import {CatchIconAction} from "./CatchIconAction";
 import {CatchLegacyIcon} from "./CatchLegacyIcon";
 import {CatchMenu} from "./CatchMenu";
 import {CatchWordmark} from "./CatchWordmark";
@@ -51,7 +52,16 @@ export interface CatchTopBarButton {
   icon?: CatchIconName;
   variant?: CatchButtonVariant;
   status?: CatchButtonStatus;
+  /**
+   * How the bar shows the button on a compact row: the labelled button, or
+   * the icon with the label as its accessible name and tooltip. `icon` needs
+   * an icon.
+   */
+  compact?: CatchTopBarButtonMode;
 }
+
+/** How a CatchTopBarButton shows on a compact top bar row. */
+export type CatchTopBarButtonMode = "button" | "icon";
 
 export interface CatchTopBarBack extends CatchTopBarAction {
   /** Draw a close mark instead of a back arrow. */
@@ -197,7 +207,18 @@ export function CatchTopBar({variant = "tool", title, kicker, back, action, butt
   }
   const stepLabel = step ? `Step ${step.index} of ${step.total}` : undefined;
   const liveBadge = live ? <span className={styles.live}><span aria-hidden="true" className={styles.liveDot} />{live}</span> : null;
-  const barButton = button ? (
+  const barButton = button && sizeClass === "compact" && button.compact === "icon" && button.icon ? (
+    <CatchIconAction
+      disabled={button.status === "loading" ? true : undefined}
+      href={button.href}
+      icon={button.icon}
+      label={button.label}
+      onPressed={button.onPressed}
+      shape="square"
+      size="md"
+      title={button.label}
+    />
+  ) : button ? (
     <CatchButton
       href={button.href}
       label={button.label}
