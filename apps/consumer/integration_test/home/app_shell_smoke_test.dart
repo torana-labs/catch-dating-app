@@ -68,6 +68,10 @@ void main() {
     await tapCatchButton(tester, 'Sign in to follow');
 
     await tester.enterText(find.byKey(AuthFormKeys.phoneField), '9876543210');
+    // Send code turns on once the screen rebuilds with a plausible number.
+    await pumpAppShellFrames(tester);
+    await tester.ensureVisible(find.byKey(AuthFormKeys.sendCode));
+    await tester.pump();
     await tester.tap(find.byKey(AuthFormKeys.sendCode));
     await flushAppShellCallbacks(tester);
     await pumpAppShellFrames(tester);
