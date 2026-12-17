@@ -7,14 +7,13 @@ import {validateEventAttendeeDocument} from
 import {validateEventSuccessPlanDocument} from
   "../../shared/generated/validators/eventSuccessPlanDocument";
 import {paymentRoutingSnapshotsMatch} from "../paymentRouting";
-import {RazorpayRouteProvider, type RouteTransferSettlement} from
-  "../formPayments/razorpayRouteProvider";
+import {holdsSettlement, type HeldSettlement} from "../providerPort";
 import {eventPaymentProviderFor} from "./eventPaymentRuntime";
 
 type Settlement = EventPaymentSettlement;
 export type EventSettlementBinding = {
-  inspect(): Promise<RouteTransferSettlement>;
-  release(transferId: string): Promise<RouteTransferSettlement>;
+  inspect(): Promise<HeldSettlement>;
+  release(transferId: string): Promise<HeldSettlement>;
 };
 const retryMillis = 15 * 60_000;
 const waitingMillis = 6 * 3600_000;
@@ -25,11 +24,11 @@ async function bindingFor(input: {
 }): Promise<EventSettlementBinding> {
   const runtime = await eventPaymentProviderFor({db: input.db,
     ...input.payment});
-  if (!(runtime.provider instanceof RazorpayRouteProvider) ||
+  const {provider} = runtime;
+  if (!holdsSettlement(provider) ||
       !paymentRoutingSnapshotsMatch(runtime.routing, input.payment.routing)) {
     throw new Error("Settlement route is unavailable.");
   }
-  const {provider} = runtime;
   const {authorizationHandle} = await runtime.authority.resolve();
   const {payment} = input;
   const terms = {orderId: payment.providerOrderId!,

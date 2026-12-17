@@ -143,3 +143,34 @@ export interface CheckoutProvider {
 export function isCurrencyCode(value: unknown): value is string {
   return typeof value === "string" && /^[A-Z]{3}$/u.test(value);
 }
+
+/** The provider's view of the organizer's share of a marketplace payment. */
+export interface HeldSettlement {
+  transferId: string;
+  orderId: string;
+  onHold: boolean;
+  settlementStatus: "on_hold" | "pending" | "settled";
+}
+
+/**
+ * A provider that splits a payment at capture and holds the organizer's
+ * share until the platform releases it (Razorpay Route today; Stripe
+ * destination charges later). Settlement asks for this ability, never for a
+ * provider by name.
+ */
+export interface HeldSettlementProvider extends CheckoutProvider {
+  inspectSettlement(handle: string, input: {
+    orderId: string; paymentId: string; receipt: string;
+  }): Promise<HeldSettlement>;
+  releaseSettlement(handle: string, input: {
+    orderId: string; paymentId: string; receipt: string; transferId: string;
+  }): Promise<HeldSettlement>;
+}
+
+/** Whether a checkout provider can hold and release a marketplace split. */
+export function holdsSettlement(provider: CheckoutProvider):
+  provider is HeldSettlementProvider {
+  const candidate = provider as Partial<HeldSettlementProvider>;
+  return typeof candidate.inspectSettlement === "function" &&
+    typeof candidate.releaseSettlement === "function";
+}
