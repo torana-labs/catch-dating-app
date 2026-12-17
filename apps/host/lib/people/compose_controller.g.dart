@@ -160,3 +160,56 @@ final class HostComposeCommandsProvider
 
 String _$hostComposeCommandsHash() =>
     r'3960d25bbe3a0e2ec558a24ad2973a87b4179255';
+
+/// The commands that start this screen's reads again.
+
+@ProviderFor(hostComposeReadActions)
+final hostComposeReadActionsProvider = HostComposeReadActionsProvider._();
+
+/// The commands that start this screen's reads again.
+
+final class HostComposeReadActionsProvider
+    extends
+        $FunctionalProvider<
+          HostComposeReadActions,
+          HostComposeReadActions,
+          HostComposeReadActions
+        >
+    with $Provider<HostComposeReadActions> {
+  /// The commands that start this screen's reads again.
+  HostComposeReadActionsProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'hostComposeReadActionsProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$hostComposeReadActionsHash();
+
+  @$internal
+  @override
+  $ProviderElement<HostComposeReadActions> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  HostComposeReadActions create(Ref ref) {
+    return hostComposeReadActions(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(HostComposeReadActions value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<HostComposeReadActions>(value),
+    );
+  }
+}
+
+String _$hostComposeReadActionsHash() =>
+    r'bd034edafb9245c4f573360ce92635ec529c77b1';

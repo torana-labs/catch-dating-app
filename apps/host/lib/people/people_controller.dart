@@ -10,7 +10,6 @@ import 'package:catch_platform/firebase/live_pages.dart';
 import 'package:catch_platform/firebase/read_limit_policy.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'people_controller.g.dart';
@@ -64,15 +63,6 @@ HostPeopleOrganizer hostPeopleOrganizer(Ref ref, String? preferredOrganizerId) {
     uid: uid,
     organizer: organizer,
   );
-}
-
-/// Reads the account and its organizers again after a failure.
-void retryHostPeopleOrganizer(WidgetRef ref, String? uid) {
-  if (uid == null) {
-    ref.invalidate(uidProvider);
-    return;
-  }
-  hostOperableOrganizerReads(uid).forEach(ref.invalidate);
 }
 
 /// Which directory slice the People list asks for.
@@ -267,10 +257,31 @@ HostPeopleState hostPeopleController(Ref ref, HostPeopleRequest request) {
   );
 }
 
-/// Reads the People list again after a failure.
-void retryHostPeopleReads(WidgetRef ref, HostPeopleRequest request) {
-  ref
-    ..invalidate(hostContactDirectoryProvider(request.organizerId))
-    ..invalidate(hostPeopleContactPagesProvider(request))
-    ..invalidate(hostAllSavedAudienceSummariesProvider(request.organizerId));
+/// The commands that start this screen's reads again.
+@riverpod
+HostPeopleReadActions hostPeopleReadActions(Ref ref) =>
+    HostPeopleReadActions(ref);
+
+/// Starts the screen's reads again after a failure.
+class HostPeopleReadActions {
+  HostPeopleReadActions(this._ref);
+
+  final Ref _ref;
+
+  /// Reads the account and its organizers again after a failure.
+  void retryHostPeopleOrganizer(String? uid) {
+    if (uid == null) {
+      _ref.invalidate(uidProvider);
+      return;
+    }
+    hostOperableOrganizerReads(uid).forEach(_ref.invalidate);
+  }
+
+  /// Reads the People list again after a failure.
+  void retryHostPeopleReads(HostPeopleRequest request) {
+    _ref
+      ..invalidate(hostContactDirectoryProvider(request.organizerId))
+      ..invalidate(hostPeopleContactPagesProvider(request))
+      ..invalidate(hostAllSavedAudienceSummariesProvider(request.organizerId));
+  }
 }

@@ -75,27 +75,9 @@
 
     {"path": "apps/host/lib/organizer/payments_screen.dart", "from": "lib/hosts/organizer/payments_screen.dart"},
 
-    {"path": "apps/host/lib/people/automations_controller.dart", "from": "lib/hosts/people/automations_controller.dart"},
-
-    {"path": "apps/host/lib/people/compose_controller.dart", "from": "lib/hosts/people/compose_controller.dart"},
-
-    {"path": "apps/host/lib/people/conversation/conversation_controller.dart", "from": "lib/hosts/people/conversation/conversation_controller.dart"},
-
-    {"path": "apps/host/lib/people/duplicates/duplicates_controller.dart", "from": "lib/hosts/people/duplicates/duplicates_controller.dart"},
-
     {"path": "apps/host/lib/people/duplicates/duplicates_screen.dart", "from": "lib/hosts/people/duplicates/duplicates_screen.dart"},
 
-    {"path": "apps/host/lib/people/messages_controller.dart", "from": "lib/hosts/people/messages_controller.dart"},
-
-    {"path": "apps/host/lib/people/people_controller.dart", "from": "lib/hosts/people/people_controller.dart"},
-
-    {"path": "apps/host/lib/people/person_controller.dart", "from": "lib/hosts/people/person_controller.dart"},
-
     {"path": "apps/host/lib/people/person_screen.dart", "from": "lib/hosts/people/person_screen.dart"},
-
-    {"path": "apps/host/lib/people/saved_group_controller.dart", "from": "lib/hosts/people/saved_group_controller.dart"},
-
-    {"path": "apps/host/lib/people/sends/sends_controller.dart", "from": "lib/hosts/people/sends/sends_controller.dart"},
 
     {"path": "apps/host/lib/programmes/planner/programme_commands.dart", "from": "lib/hosts/programmes/planner/programme_commands.dart"},
 

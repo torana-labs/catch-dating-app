@@ -5,7 +5,6 @@ import 'package:catch_dating_app/contexts/forms/domain/forms/host_form_automatio
 import 'package:catch_host_app/people/automations_state.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:flutter_riverpod/experimental/mutation.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'automations_controller.g.dart';
@@ -103,13 +102,6 @@ HostAutomationsState hostAutomationsController(
   );
 }
 
-/// Reads Automatic messages again after a failure: the automation
-/// listeners open again, and so does the WhatsApp setup read.
-void refreshHostAutomations(WidgetRef ref, String organizerId) => ref
-  ..invalidate(hostFormAutomationRulesProvider(organizerId, null))
-  ..invalidate(hostFormAutomationRunPagesProvider(organizerId, null))
-  ..invalidate(hostMessagingSetupProvider(organizerId));
-
 /// The existing automation command: turn one rule on or off, fenced by its
 /// revision.
 @riverpod
@@ -144,4 +136,23 @@ class HostAutomationsCommands {
     onSaved?.call(saved);
     return saved;
   }
+}
+
+/// The commands that start this screen's reads again.
+@riverpod
+HostAutomationsReadActions hostAutomationsReadActions(Ref ref) =>
+    HostAutomationsReadActions(ref);
+
+/// Starts the screen's reads again after a failure.
+class HostAutomationsReadActions {
+  HostAutomationsReadActions(this._ref);
+
+  final Ref _ref;
+
+  /// Reads Automatic messages again after a failure: the automation
+  /// listeners open again, and so does the WhatsApp setup read.
+  void refreshHostAutomations(String organizerId) => _ref
+    ..invalidate(hostFormAutomationRulesProvider(organizerId, null))
+    ..invalidate(hostFormAutomationRunPagesProvider(organizerId, null))
+    ..invalidate(hostMessagingSetupProvider(organizerId));
 }

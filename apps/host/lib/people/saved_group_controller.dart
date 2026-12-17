@@ -8,7 +8,6 @@ import 'package:catch_host_app/people/saved_group_state.dart';
 import 'package:catch_platform/firebase/read_limit_policy.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:flutter_riverpod/experimental/mutation.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'saved_group_controller.g.dart';
@@ -155,19 +154,6 @@ HostSavedGroupState _handPicked(
   );
 }
 
-/// Reads a saved group again after a failure. A save needs no reread: the
-/// group's listener delivers the new revision, and its preview follows.
-void refreshHostSavedGroup(
-  WidgetRef ref,
-  String organizerId,
-  String audienceId,
-) {
-  ref
-    ..invalidate(hostSavedAudienceDetailProvider(organizerId, audienceId))
-    ..invalidate(hostSavedGroupPreviewProvider(organizerId, audienceId))
-    ..invalidate(hostAllSavedAudienceSummariesProvider(organizerId));
-}
-
 /// The existing saved group commands: save (create or update) and delete
 /// (archive), each fenced by the group's revision.
 @riverpod
@@ -228,4 +214,25 @@ class HostSavedGroupCommands {
     organizerId: organizerId,
     audience: audience,
   );
+}
+
+/// The commands that start this screen's reads again.
+@riverpod
+HostSavedGroupReadActions hostSavedGroupReadActions(Ref ref) =>
+    HostSavedGroupReadActions(ref);
+
+/// Starts the screen's reads again after a failure.
+class HostSavedGroupReadActions {
+  HostSavedGroupReadActions(this._ref);
+
+  final Ref _ref;
+
+  /// Reads a saved group again after a failure. A save needs no reread: the
+  /// group's listener delivers the new revision, and its preview follows.
+  void refreshHostSavedGroup(String organizerId, String audienceId) {
+    _ref
+      ..invalidate(hostSavedAudienceDetailProvider(organizerId, audienceId))
+      ..invalidate(hostSavedGroupPreviewProvider(organizerId, audienceId))
+      ..invalidate(hostAllSavedAudienceSummariesProvider(organizerId));
+  }
 }

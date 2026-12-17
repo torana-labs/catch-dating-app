@@ -22,7 +22,6 @@ import 'package:catch_host_app/people/messages_state.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'messages_controller.g.dart';
@@ -370,15 +369,27 @@ class _HostThreadBuilder {
 bool _sameDay(DateTime a, DateTime b) =>
     a.year == b.year && a.month == b.month && a.day == b.day;
 
-/// Reads Messages again after a failure.
-void retryHostMessagesReads(WidgetRef ref, String organizerId) => ref
-  ..invalidate(uidProvider)
-  ..invalidate(watchMatchesForUserProvider)
-  ..invalidate(matchStreamProvider)
-  ..invalidate(publicProfilesByIdsProvider)
-  ..invalidate(watchOrganizersForMessagingByIdsProvider)
-  ..invalidate(organizerProgramSummariesStreamProvider(organizerId))
-  ..invalidate(hostWhatsappThreadPagesProvider(organizerId))
-  ..invalidate(watchEventsForOrganizerProvider(organizerId))
-  ..invalidate(hostFormAutomationRulesProvider(organizerId, null))
-  ..invalidate(hostFormAutomationRunPagesProvider(organizerId, null));
+/// The commands that start this screen's reads again.
+@riverpod
+HostMessagesReadActions hostMessagesReadActions(Ref ref) =>
+    HostMessagesReadActions(ref);
+
+/// Starts the screen's reads again after a failure.
+class HostMessagesReadActions {
+  HostMessagesReadActions(this._ref);
+
+  final Ref _ref;
+
+  /// Reads Messages again after a failure.
+  void retryHostMessagesReads(String organizerId) => _ref
+    ..invalidate(uidProvider)
+    ..invalidate(watchMatchesForUserProvider)
+    ..invalidate(matchStreamProvider)
+    ..invalidate(publicProfilesByIdsProvider)
+    ..invalidate(watchOrganizersForMessagingByIdsProvider)
+    ..invalidate(organizerProgramSummariesStreamProvider(organizerId))
+    ..invalidate(hostWhatsappThreadPagesProvider(organizerId))
+    ..invalidate(watchEventsForOrganizerProvider(organizerId))
+    ..invalidate(hostFormAutomationRulesProvider(organizerId, null))
+    ..invalidate(hostFormAutomationRunPagesProvider(organizerId, null));
+}

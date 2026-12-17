@@ -131,7 +131,11 @@ class _HostSavedGroupScreenState extends ConsumerState<HostSavedGroupScreen> {
           ),
           onRetry: () {
             final id = widget.audienceId;
-            if (id != null) refreshHostSavedGroup(ref, widget.organizerId, id);
+            if (id != null) {
+              ref
+                  .read(hostSavedGroupReadActionsProvider)
+                  .refreshHostSavedGroup(widget.organizerId, id);
+            }
           },
         ),
         dock: ready

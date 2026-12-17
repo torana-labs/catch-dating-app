@@ -529,3 +529,56 @@ final class HostPeopleControllerFamily extends $Family
   @override
   String toString() => r'hostPeopleControllerProvider';
 }
+
+/// The commands that start this screen's reads again.
+
+@ProviderFor(hostPeopleReadActions)
+final hostPeopleReadActionsProvider = HostPeopleReadActionsProvider._();
+
+/// The commands that start this screen's reads again.
+
+final class HostPeopleReadActionsProvider
+    extends
+        $FunctionalProvider<
+          HostPeopleReadActions,
+          HostPeopleReadActions,
+          HostPeopleReadActions
+        >
+    with $Provider<HostPeopleReadActions> {
+  /// The commands that start this screen's reads again.
+  HostPeopleReadActionsProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'hostPeopleReadActionsProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$hostPeopleReadActionsHash();
+
+  @$internal
+  @override
+  $ProviderElement<HostPeopleReadActions> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  HostPeopleReadActions create(Ref ref) {
+    return hostPeopleReadActions(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(HostPeopleReadActions value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<HostPeopleReadActions>(value),
+    );
+  }
+}
+
+String _$hostPeopleReadActionsHash() =>
+    r'98eaeee8686944238d46f68b0958e51af97838e5';

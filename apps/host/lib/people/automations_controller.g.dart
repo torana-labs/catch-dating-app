@@ -393,3 +393,57 @@ final class HostAutomationsCommandsProvider
 
 String _$hostAutomationsCommandsHash() =>
     r'db71baba677350ff453e54d59ddcc55e394654cd';
+
+/// The commands that start this screen's reads again.
+
+@ProviderFor(hostAutomationsReadActions)
+final hostAutomationsReadActionsProvider =
+    HostAutomationsReadActionsProvider._();
+
+/// The commands that start this screen's reads again.
+
+final class HostAutomationsReadActionsProvider
+    extends
+        $FunctionalProvider<
+          HostAutomationsReadActions,
+          HostAutomationsReadActions,
+          HostAutomationsReadActions
+        >
+    with $Provider<HostAutomationsReadActions> {
+  /// The commands that start this screen's reads again.
+  HostAutomationsReadActionsProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'hostAutomationsReadActionsProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$hostAutomationsReadActionsHash();
+
+  @$internal
+  @override
+  $ProviderElement<HostAutomationsReadActions> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  HostAutomationsReadActions create(Ref ref) {
+    return hostAutomationsReadActions(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(HostAutomationsReadActions value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<HostAutomationsReadActions>(value),
+    );
+  }
+}
+
+String _$hostAutomationsReadActionsHash() =>
+    r'12958a4695b524e6f45461202f80f8ba396138a1';

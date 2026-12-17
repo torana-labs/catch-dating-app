@@ -12,7 +12,6 @@ import 'package:catch_host_app/people/sends/sends_state.dart';
 import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'sends_controller.g.dart';
@@ -137,10 +136,21 @@ HostSendsAnnouncement _announcement(Ref ref, HostSendsRequest request) {
   );
 }
 
-/// Reads Sends again after a failure.
-void retryHostSendsReads(WidgetRef ref, String organizerId) => ref
-  ..invalidate(hostSendPagesProvider(organizerId))
-  ..invalidate(hostManualSendTaskPagesProvider(organizerId))
-  ..invalidate(hostMessagingSetupProvider(organizerId))
-  ..invalidate(watchOrganizerPostRemainingWeeklyQuotaProvider(organizerId))
-  ..invalidate(watchEventsForOrganizerProvider(organizerId));
+/// The commands that start this screen's reads again.
+@riverpod
+HostSendsReadActions hostSendsReadActions(Ref ref) => HostSendsReadActions(ref);
+
+/// Starts the screen's reads again after a failure.
+class HostSendsReadActions {
+  HostSendsReadActions(this._ref);
+
+  final Ref _ref;
+
+  /// Reads Sends again after a failure.
+  void retryHostSendsReads(String organizerId) => _ref
+    ..invalidate(hostSendPagesProvider(organizerId))
+    ..invalidate(hostManualSendTaskPagesProvider(organizerId))
+    ..invalidate(hostMessagingSetupProvider(organizerId))
+    ..invalidate(watchOrganizerPostRemainingWeeklyQuotaProvider(organizerId))
+    ..invalidate(watchEventsForOrganizerProvider(organizerId));
+}

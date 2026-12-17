@@ -17,7 +17,6 @@ import 'package:catch_host_app/people/conversation/conversation_state.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'conversation_controller.g.dart';
@@ -476,49 +475,6 @@ HostConversationState _composeConversation(
 /// A message still waiting for its server time sorts last.
 final _unsent = DateTime(9999);
 
-/// Reads a conversation again after a failure: the programme, or the
-/// conversation lists, or each source document, its messages and each
-/// WhatsApp thread.
-void retryHostConversationReads(
-  WidgetRef ref,
-  HostConversationRequest request,
-  HostConversationState state,
-) {
-  final organizerId = request.organizerId;
-  if (request.scope?.programId case final programId?) {
-    ref.invalidate(
-      hostInboxProgramAudiencePagesProvider(organizerId, programId),
-    );
-    return;
-  }
-  final person = state.person;
-  if (person == null) {
-    ref
-      ..invalidate(watchEventsForOrganizerProvider(organizerId))
-      ..invalidate(watchMatchesForUserProvider)
-      ..invalidate(publicProfilesByIdsProvider)
-      ..invalidate(watchOrganizersForMessagingByIdsProvider)
-      ..invalidate(hostWhatsappThreadPagesProvider(organizerId));
-    final selection = request.selection;
-    if (!selection.startsWith('uid:') && !selection.startsWith('contact:')) {
-      ref
-        ..invalidate(matchStreamProvider(selection))
-        ..invalidate(hostPersonWhatsappDetailProvider(organizerId, selection));
-    }
-    return;
-  }
-  for (final source in person.catchThreads) {
-    ref
-      ..invalidate(matchStreamProvider(source.matchId))
-      ..invalidate(watchConversationMessagesProvider(source.matchId));
-  }
-  for (final source in person.whatsappThreads) {
-    ref.invalidate(
-      hostPersonWhatsappDetailProvider(organizerId, source.threadId),
-    );
-  }
-}
-
 /// The conversation commands: mark a Catch conversation read and reply on
 /// a WhatsApp thread. Catch replies and photos go through the shared chat
 /// controller.
@@ -549,4 +505,60 @@ class HostConversationCommands {
         body: body,
         idempotencyKey: idempotencyKey,
       );
+}
+
+/// The commands that start this screen's reads again.
+@riverpod
+HostConversationReadActions hostConversationReadActions(Ref ref) =>
+    HostConversationReadActions(ref);
+
+/// Starts the screen's reads again after a failure.
+class HostConversationReadActions {
+  HostConversationReadActions(this._ref);
+
+  final Ref _ref;
+
+  /// Reads a conversation again after a failure: the programme, or the
+  /// conversation lists, or each source document, its messages and each
+  /// WhatsApp thread.
+  void retryHostConversationReads(
+    HostConversationRequest request,
+    HostConversationState state,
+  ) {
+    final organizerId = request.organizerId;
+    if (request.scope?.programId case final programId?) {
+      _ref.invalidate(
+        hostInboxProgramAudiencePagesProvider(organizerId, programId),
+      );
+      return;
+    }
+    final person = state.person;
+    if (person == null) {
+      _ref
+        ..invalidate(watchEventsForOrganizerProvider(organizerId))
+        ..invalidate(watchMatchesForUserProvider)
+        ..invalidate(publicProfilesByIdsProvider)
+        ..invalidate(watchOrganizersForMessagingByIdsProvider)
+        ..invalidate(hostWhatsappThreadPagesProvider(organizerId));
+      final selection = request.selection;
+      if (!selection.startsWith('uid:') && !selection.startsWith('contact:')) {
+        _ref
+          ..invalidate(matchStreamProvider(selection))
+          ..invalidate(
+            hostPersonWhatsappDetailProvider(organizerId, selection),
+          );
+      }
+      return;
+    }
+    for (final source in person.catchThreads) {
+      _ref
+        ..invalidate(matchStreamProvider(source.matchId))
+        ..invalidate(watchConversationMessagesProvider(source.matchId));
+    }
+    for (final source in person.whatsappThreads) {
+      _ref.invalidate(
+        hostPersonWhatsappDetailProvider(organizerId, source.threadId),
+      );
+    }
+  }
 }

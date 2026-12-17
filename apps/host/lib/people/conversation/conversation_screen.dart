@@ -235,7 +235,9 @@ class _HostConversationScreenState
       ),
       onRetry: () {
         setState(_readFailures.clear);
-        retryHostConversationReads(ref, widget.request, state);
+        ref
+            .read(hostConversationReadActionsProvider)
+            .retryHostConversationReads(widget.request, state);
       },
       trailing: actions,
     );
