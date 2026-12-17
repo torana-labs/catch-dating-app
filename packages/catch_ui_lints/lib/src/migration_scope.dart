@@ -1,11 +1,13 @@
 import 'dart:convert';
 import 'dart:io';
+import 'source_roots.dart';
 
 bool migrationScope(String relative) =>
     (relative.startsWith('lib/') ||
         relative.startsWith('packages/platform/lib/') ||
         RegExp(r'^apps/[^/]+/lib/').hasMatch(relative) ||
-        relative.startsWith('tool/catch_ui_lints_probe/')) &&
+        relative.startsWith('tool/catch_ui_lints_probe/') ||
+        isContextPackageSource(relative)) &&
     !relative.startsWith('packages/platform/lib/theme/') &&
     !relative.startsWith('packages/platform/lib/schema_contracts/generated/') &&
     !relative.endsWith('.g.dart') &&

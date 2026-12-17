@@ -3,6 +3,7 @@ import fs from "node:fs";
 import {createRequire} from "node:module";
 import path from "node:path";
 import {fileURLToPath} from "node:url";
+import {contextPackageRoots} from "../lib/catch_source_roots.mjs";
 
 const toolDir = path.dirname(fileURLToPath(import.meta.url));
 const defaultRepoRoot = path.resolve(toolDir, "../..");
@@ -399,7 +400,8 @@ export function validateFunctionsReadLimits(sources, sweeps, ts) {
 }
 
 function repositorySources(repoRoot) {
-  const dartRoots = ["lib", "packages/platform/lib"].map((root) => path.join(repoRoot, root))
+  const dartRoots = ["lib", "packages/platform/lib", ...contextPackageRoots(repoRoot)]
+    .map((root) => path.join(repoRoot, root))
     .filter((root) => fs.existsSync(root));
   return dartRoots.flatMap((root) => walk(root))
     .filter((file) => file.endsWith(".dart"))

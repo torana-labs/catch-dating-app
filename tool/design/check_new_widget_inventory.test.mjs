@@ -91,6 +91,7 @@ test("new-widget gate uses exact registry and Widgetbook identities without read
     "tool/design/lib/new_widget_inventory_declarations.mjs",
     "tool/design/lib/owned_composition_renderers.mjs",
     "tool/design/lib/production_widget_roots.mjs",
+    "tool/lib/catch_source_roots.mjs",
     "tool/design/lib/widgetbook_use_cases.mjs",
   ]) {
     fs.mkdirSync(path.dirname(path.join(root, file)), {recursive: true});
@@ -185,6 +186,7 @@ test("context domain and data layers stay out of the new-widget inventory", (t) 
     "tool/design/lib/new_widget_inventory_declarations.mjs",
     "tool/design/lib/owned_composition_renderers.mjs",
     "tool/design/lib/production_widget_roots.mjs",
+    "tool/lib/catch_source_roots.mjs",
     "tool/design/lib/widgetbook_use_cases.mjs",
   ]) {
     fs.mkdirSync(path.dirname(path.join(root, file)), {recursive: true});
@@ -229,6 +231,7 @@ test("a scaffolded screen under an app package passes with no use case, and a ca
     "tool/design/lib/new_widget_inventory_declarations.mjs",
     "tool/design/lib/owned_composition_renderers.mjs",
     "tool/design/lib/production_widget_roots.mjs",
+    "tool/lib/catch_source_roots.mjs",
     "tool/design/lib/widgetbook_use_cases.mjs",
   ]) {
     fs.mkdirSync(path.dirname(path.join(root, file)), {recursive: true});

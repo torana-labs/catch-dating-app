@@ -5,6 +5,7 @@ import 'package:analyzer/dart/ast/ast.dart';
 
 import 'architecture_findings.dart';
 import 'migration_scope.dart' show migrationRepositoryRoot;
+import 'source_roots.dart';
 
 const _contextMapPath = 'tool/architecture/context_map.json';
 
@@ -94,10 +95,9 @@ class ContextMap {
   /// Target roots win; otherwise the longest legacy prefix decides. Legacy UI
   /// under presentation/ and shared/ is app composition until it is redrawn.
   ContextPlace? place(String relativePath) {
-    final contexts = roots['contexts']!;
-    if (relativePath.startsWith(contexts)) {
-      final context = relativePath.substring(contexts.length).split('/').first;
-      return ContextPlace('context', context, legacy: false);
+    final context = placeContextPath(relativePath);
+    if (context != null) {
+      return ContextPlace('context', context.context, legacy: false);
     }
     for (final layer in const ['pages', 'kernel', 'platform']) {
       if (relativePath.startsWith(roots[layer]!)) {
@@ -130,7 +130,10 @@ List<ArchitectureFinding> contextMapFindings({
   required CompilationUnit unit,
   required ContextMap map,
 }) {
-  if (!relativePath.startsWith('lib/')) return const [];
+  if (!relativePath.startsWith('lib/') &&
+      !isContextPackageSource(relativePath)) {
+    return const [];
+  }
   final fileHead = unit.beginToken;
   final from = map.place(relativePath);
   if (from == null) {
@@ -162,7 +165,7 @@ List<ArchitectureFinding> contextMapFindings({
         ArchitectureCodes.legacyContextFile,
         fileHead.offset,
         fileHead.length,
-        'Domain and data code for ${from.context} lives under ${map.roots['contexts']}${from.context}/; legacy folders keep only screens and their barrel.',
+        'Domain and data code for ${from.context} lives under ${contextRootOf(from.context!)}; legacy folders keep only screens and their barrel.',
       ),
   ];
   if (from.layer == 'app') return findings;
@@ -212,7 +215,7 @@ List<ArchitectureFinding> contextMapFindings({
     );
   }
   if (!from.legacy && !to.legacy) {
-    final barrel = '${map.roots['contexts']}${to.context}/${to.context}.dart';
+    final barrel = '${contextRootOf(to.context!)}${to.context}.dart';
     if (target != barrel) {
       return (
         code: ArchitectureCodes.contextBarrelBypass,

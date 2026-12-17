@@ -5,6 +5,7 @@ import path from "node:path";
 import {fileURLToPath} from "node:url";
 import {findBalancedEnd} from "../lib/dart_call_blocks.mjs";
 import {fromRepo, relativeToRepo} from "../lib/repo_paths.mjs";
+import {contextPackageRoots} from "../lib/catch_source_roots.mjs";
 
 /**
  * The files that build the apps' GoRouter graphs, in inventory order. Each
@@ -22,7 +23,8 @@ const routeContractPath = fromRepo("packages/platform/lib/routing/route_contract
 // --update writes this ignored copy for people, agents and non-Node readers.
 export const routeInventoryOutputPath = "build/generated/route_inventory.json";
 const inventoryPath = fromRepo(routeInventoryOutputPath);
-const productionDartRoots = ["lib", "packages/platform/lib", "apps/consumer/lib", "apps/host/lib"];
+const productionDartRoots = ["lib", "packages/platform/lib", ...contextPackageRoots(fromRepo()),
+  "apps/consumer/lib", "apps/host/lib"];
 const args = process.argv.slice(2);
 const command = args[0] ?? "--help";
 const isCliEntrypoint =

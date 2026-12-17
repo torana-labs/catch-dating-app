@@ -3,6 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import {fileURLToPath} from "node:url";
 import {indexSignature} from "../firebase/wait_firestore_indexes_ready.mjs";
+import {contextPackageRoots} from "../lib/catch_source_roots.mjs";
 
 const toolDir = path.dirname(fileURLToPath(import.meta.url));
 const defaultRepoRoot = path.resolve(toolDir, "../..");
@@ -216,7 +217,8 @@ export function typeScriptQueryShapes(source) {
 }
 
 function repositorySources(repoRoot) {
-  const dartRoots = ["lib", "packages/platform/lib"].map((root) => path.join(repoRoot, root))
+  const dartRoots = ["lib", "packages/platform/lib", ...contextPackageRoots(repoRoot)]
+    .map((root) => path.join(repoRoot, root))
     .filter((root) => fs.existsSync(root));
   const dart = dartRoots.length > 0 ? dartRoots.flatMap((root) => walk(root))
     .filter((file) => file.endsWith(".dart"))

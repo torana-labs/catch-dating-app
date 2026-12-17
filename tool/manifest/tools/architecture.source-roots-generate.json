@@ -1,0 +1,26 @@
+{
+  "id": "architecture:source-roots-generate",
+  "category": "architecture",
+  "path": "tool/architecture/generate_source_roots.mjs",
+  "command": "node tool/architecture/generate_source_roots.mjs --check",
+  "surface": "local-writes-repo",
+  "status": "active",
+  "description": "Generates the catch_ui_lints mirror of each context's source root (source_roots.g.dart) from tool/architecture/context_map.json, so the lints place a context promoted to its own package.",
+  "checks": [
+    "node --check tool/architecture/generate_source_roots.mjs",
+    "node tool/architecture/generate_source_roots.mjs --check"
+  ],
+  "impactPaths": [
+    "packages/catch_ui_lints/lib/src/source_roots.g.dart",
+    "tool/architecture/context_map.json",
+    "tool/architecture/generate_source_roots.mjs",
+    "tool/lib/catch_source_roots.mjs"
+  ],
+  "role": "generator",
+  "ciRequirements": {
+    "repositoryView": "full",
+    "setup": [
+      "node"
+    ]
+  }
+}

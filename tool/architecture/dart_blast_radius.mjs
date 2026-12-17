@@ -16,6 +16,7 @@ import {execFileSync} from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import {fileURLToPath} from "node:url";
+import {contextPackageRoots} from "../lib/catch_source_roots.mjs";
 
 const directivePattern = /^\s*(import|export|part)\s+(?!of\b)((?:'[^']*'|"[^"]*")(?:\s+if\s*\([^)]*\)\s*(?:'[^']*'|"[^"]*"))*)/gmu;
 const uriPattern = /'([^']*)'|"([^"]*)"/gu;
@@ -81,7 +82,10 @@ export function closure(graph, start, cuts = new Set()) {
   return seen;
 }
 
-const isLibrary = (graph, file) => file.startsWith("lib/") && !graph.partOf.has(file);
+const contextRoots = contextPackageRoots(path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..")).map((root) => `${root}/`);
+const isLibrary = (graph, file) =>
+  (file.startsWith("lib/") || contextRoots.some((root) => file.startsWith(root))) &&
+  !graph.partOf.has(file);
 
 /** Tests reaching each lib/ library, and the average per test. */
 export function measure(graph, cuts = new Set()) {
