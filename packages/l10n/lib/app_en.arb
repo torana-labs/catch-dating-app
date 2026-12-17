@@ -3182,49 +3182,49 @@
   },
   "eventSuccessEventSuccessFeatureBlocksTitlePostEventHostReport": "Post-event host report",
   "@eventSuccessEventSuccessFeatureBlocksTitlePostEventHostReport": {
-    "description": "Product copy used by lib/event_success/presentation/event_success_feature_blocks.dart (title).",
+    "description": "Product copy used by apps/host/lib/insights/host_event_coach_section.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "event_success.presentation.event_success_feature_blocks"
   },
   "eventSuccessEventSuccessFeatureBlocksLabelCheckIn16e104": "Check-in",
   "@eventSuccessEventSuccessFeatureBlocksLabelCheckIn16e104": {
-    "description": "Product copy used by lib/event_success/presentation/event_success_feature_blocks.dart (label).",
+    "description": "Product copy used by apps/host/lib/insights/host_event_coach_section.dart (label).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "event_success.presentation.event_success_feature_blocks"
   },
   "eventSuccessEventSuccessFeatureBlocksLabelIntroCoverage": "Intro coverage",
   "@eventSuccessEventSuccessFeatureBlocksLabelIntroCoverage": {
-    "description": "Product copy used by lib/event_success/presentation/event_success_feature_blocks.dart (label).",
+    "description": "Product copy used by apps/host/lib/insights/host_event_coach_section.dart (label).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "event_success.presentation.event_success_feature_blocks"
   },
   "eventSuccessEventSuccessFeatureBlocksLabelCaughtSomeone": "Picked someone",
   "@eventSuccessEventSuccessFeatureBlocksLabelCaughtSomeone": {
-    "description": "Product copy used by lib/event_success/presentation/event_success_feature_blocks.dart (label).",
+    "description": "Product copy used by apps/host/lib/insights/host_event_coach_section.dart (label).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "event_success.presentation.event_success_feature_blocks"
   },
   "eventSuccessEventSuccessFeatureBlocksLabelHostHelp": "Host help",
   "@eventSuccessEventSuccessFeatureBlocksLabelHostHelp": {
-    "description": "Product copy used by lib/event_success/presentation/event_success_feature_blocks.dart (label).",
+    "description": "Product copy used by apps/host/lib/insights/host_event_coach_section.dart (label).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "event_success.presentation.event_success_feature_blocks"
   },
   "eventSuccessEventSuccessFeatureBlocksLabelChatStart": "Chat start",
   "@eventSuccessEventSuccessFeatureBlocksLabelChatStart": {
-    "description": "Product copy used by lib/event_success/presentation/event_success_feature_blocks.dart (label).",
+    "description": "Product copy used by apps/host/lib/insights/host_event_coach_section.dart (label).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "event_success.presentation.event_success_feature_blocks"
   },
   "eventSuccessEventSuccessFeatureBlocksTextWorkingWell": "Working well",
   "@eventSuccessEventSuccessFeatureBlocksTextWorkingWell": {
-    "description": "Product copy used by lib/event_success/presentation/event_success_feature_blocks.dart (Text).",
+    "description": "Product copy used by apps/host/lib/insights/host_event_coach_section.dart (Text).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "event_success.presentation.event_success_feature_blocks"
@@ -6976,7 +6976,7 @@
   },
   "eventSuccessEventSuccessFeatureBlocksLabelRound": "{round}%",
   "@eventSuccessEventSuccessFeatureBlocksLabelRound": {
-    "description": "Product copy used by lib/event_success/presentation/event_success_feature_blocks.dart (label).",
+    "description": "Product copy used by apps/host/lib/insights/host_event_coach_section.dart (label).",
     "placeholders": {
       "round": {}
     },

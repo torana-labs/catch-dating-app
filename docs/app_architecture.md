@@ -669,7 +669,7 @@ redraw; no other entry may carry itself.
 
 ### Event Dress Rehearsal Boundary
 
-`lib/event_rehearsal/` is the first-class Host practice capability, placed in
+`apps/host/lib/live/rehearsal/` is the first-class Host practice capability, placed in
 the `live` context as the practice mode of live formats. Its two
 Host routes create a room and operate preparation, virtual live controls,
 synthetic guest behavior, issue simulation, and recap. The feature follows the

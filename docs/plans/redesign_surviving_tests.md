@@ -331,7 +331,7 @@ Where the plan's rows do not settle it, these were chosen, and a packet writer
 can move a section:
 
 - `event_assistance_*` goes to P3.4 live (the `LiveNeeds` board). Its twins in
-  `lib/event_rehearsal` go to P5 events with the rest of Rehearsal.
+  `apps/host/lib/live/rehearsal` go to P5 events with the rest of Rehearsal.
 - `event_attendance_*` goes to P5 events (`EventAttendance`), not the door.
 - Attendee message consent (`event_sms_preference`, `event_sender_preference`,
   `event_message_preferences`) goes to P6 live.
@@ -980,7 +980,7 @@ Layout only, deleted with the screen:
 - `action` actual rehearsal runtime exposes group departure without a parallel runtime
 - `action` departure freezes reviewed choices across closure: practice={practice} scale={scale}
 
-**`test/event_success/event_assistance_group_staff_controller_test.dart`** — behaviour · subject `lib/event_success/presentation/event_assistance_group_staff_controller.dart` · decided by rules
+**`test/event_success/event_assistance_group_staff_controller_test.dart`** — behaviour · subject `apps/host/lib/live/assistance/event_assistance_group_staff_controller.dart` · decided by rules
 
 - `action` rate limiting preserves an earlier uncertain request
 - `action` no implicit choice; invalid and obsolete selections cannot be submitted
@@ -1009,7 +1009,7 @@ Layout only, deleted with the screen:
 
 - `journey` named help handoff, detached retry and resolution: practice={practice} scale={scale}
 
-**`test/event_success/event_assistance_host_guests_provider_test.dart`** — behaviour · subject `lib/event_success/presentation/event_assistance_host_guests_provider.dart` · decided by rules
+**`test/event_success/event_assistance_host_guests_provider_test.dart`** — behaviour · subject `apps/host/lib/live/assistance/event_assistance_host_guests_provider.dart` · decided by rules
 
 - `domain` loading, sign-out and auth failures do not read or retain guest data
 - `domain` account changes immediately hide a loaded previous account
@@ -1068,7 +1068,7 @@ Layout only, deleted with the screen:
 
 - `action` membership keeps its exact retry across dismissal: practice={practice} scale={scale}
 
-**`test/event_success/event_assistance_participation_editor_test.dart`** — behaviour · subject `lib/event_success/presentation/event_assistance_participation_editor.dart` · decided by rules
+**`test/event_success/event_assistance_participation_editor_test.dart`** — behaviour · subject `apps/host/lib/live/assistance/event_assistance_participation_editor.dart` · decided by rules
 
 - `action` return points belong only to an explicit temporary break
 - `action` ineligible guests cannot stage a participation change
@@ -1129,7 +1129,7 @@ Layout only, deleted with the screen:
 
 - `parts` live navigation uses each duration shape vocabulary
 
-**`test/event_success/event_success_exclusion_ledger_test.dart`** — behaviour · subject `lib/event_success/presentation/event_success_host_screen.dart`, `lib/event_success/presentation/event_success_host_workspace_page_body.dart` · decided by rules, 1 by hand
+**`test/event_success/event_success_exclusion_ledger_test.dart`** — behaviour · subject `apps/host/lib/live/assistance/event_success_host_screen.dart`, `apps/host/lib/live/assistance/event_success_host_workspace_page_body.dart` · decided by rules, 1 by hand
 
 - `body` control room alert uses the configured threshold
 - `body` control room stays quiet immediately before threshold
@@ -1188,11 +1188,11 @@ Layout only, deleted with the screen:
 
 `apps/host/lib/insights`. 19 behaviours: 5 domain, 14 body.
 
-**`test/event_success/event_assistance_help_runtime_test.dart`** — behaviour · subject `lib/event_success/presentation/host_report/event_success_host_report_page_body.dart` · decided by rules
+**`test/event_success/event_assistance_help_runtime_test.dart`** — behaviour · subject `apps/host/lib/live/assistance/host_report/event_success_host_report_page_body.dart` · decided by rules
 
 - `body` help and delivery review survive every report availability state after the event
 
-**`test/event_success/event_success_live_screens_test.dart`** — mixed (1 layout cases go with the screen) · subject `lib/event_success/presentation/event_success_host_screen.dart`, `lib/event_success/presentation/event_success_companion_screen_state.dart` · decided by rules, 2 by hand · also under P3.4 live, P5 events, P5 live/formats, P6 live
+**`test/event_success/event_success_live_screens_test.dart`** — mixed (1 layout cases go with the screen) · subject `apps/host/lib/live/assistance/event_success_host_screen.dart`, `apps/consumer/lib/companion/event_success_companion_screen_state.dart` · decided by rules, 2 by hand · also under P3.4 live, P5 events, P5 live/formats, P6 live
 
 - `body` host screen exposes setup live mode and report tabs
 - `body` ended host report skips live streams and keeps scorecard data
@@ -1425,11 +1425,11 @@ capture renders for the ads. 0 behaviours.
 - `journey` placement Coach task opens Room on the real guest control
 - `body` issue injection follows the virtual event lifecycle
 
-**`test/event_success/event_assistance_settings_runtime_test.dart`** — behaviour · subject `lib/event_success/presentation/event_success_host_screen_state.dart`, `lib/event_success/presentation/host_setup/event_success_host_setup_page_body.dart` · decided by rules
+**`test/event_success/event_assistance_settings_runtime_test.dart`** — behaviour · subject `apps/host/lib/live/assistance/event_success_host_screen_state.dart`, `apps/host/lib/live/assistance/host_setup/event_success_host_setup_page_body.dart` · decided by rules
 
 - `body` late arrival settings remain available when event format setup is locked
 
-**`test/event_success/event_attendance_disposition_editor_test.dart`** — behaviour · subject `lib/event_success/presentation/event_attendance_disposition_editor.dart` · decided by rules
+**`test/event_success/event_attendance_disposition_editor_test.dart`** — behaviour · subject `apps/host/lib/live/assistance/event_attendance_disposition_editor.dart` · decided by rules
 
 - `action` starts without a default and rejects unsupported choices
 - `action` duplicate taps share a frozen action without optimistic attendance
@@ -1442,14 +1442,14 @@ capture renders for the ads. 0 behaviours.
 - `action` a pending commit survives dismissal of its last observer
 - `action` reloading creates a new review without inheriting the draft
 
-**`test/event_success/event_attendance_disposition_provider_test.dart`** — behaviour · subject `lib/event_success/presentation/event_attendance_disposition_provider.dart` · decided by rules
+**`test/event_success/event_attendance_disposition_provider_test.dart`** — behaviour · subject `apps/host/lib/live/assistance/event_attendance_disposition_provider.dart` · decided by rules
 
 - `domain` loading and sign-out expose no previous guest review
 - `domain` a response for the previous account cannot surface after switching
 - `domain` unavailable reads stay errors without automatic retries
 - `domain` each attendee scope has its own reviewed source and reload
 
-**`test/event_success/event_attendance_report_provider_test.dart`** — behaviour · subject `lib/event_success/presentation/event_attendance_report_provider.dart` · decided by rules
+**`test/event_success/event_attendance_report_provider_test.dart`** — behaviour · subject `apps/host/lib/live/assistance/event_attendance_report_provider.dart` · decided by rules
 
 - `domain` loading, reload, errors and sign-out never expose old totals
 - `domain` late reads cannot cross accounts or restore an earlier login period
@@ -1466,7 +1466,7 @@ capture renders for the ads. 0 behaviours.
 - `body` save in flight disables form and question edits
 - `body` background hides the catalog until a fresh preview completes
 
-**`test/event_success/event_success_live_screens_test.dart`** — mixed (1 layout cases go with the screen) · subject `lib/contexts/live/actions/event_success_controller.dart`, `lib/event_success/presentation/event_success_host_workspace_page_body.dart` · decided by rules · also under P3.4 live, P3.5 insights, P5 live/formats, P6 live
+**`test/event_success/event_success_live_screens_test.dart`** — mixed (1 layout cases go with the screen) · subject `lib/contexts/live/actions/event_success_controller.dart`, `apps/host/lib/live/assistance/event_success_host_workspace_page_body.dart` · decided by rules · also under P3.4 live, P3.5 insights, P5 live/formats, P6 live
 
 - `body` host setup collapses to a read-only plan after bookings start
 - `action` host setup preserves custom format interaction model on save
@@ -2794,18 +2794,18 @@ Layout only, deleted with the screen:
 
 `apps/host/lib/live/formats`. 21 behaviours: 6 domain, 2 action, 11 body, 2 journey.
 
-**`test/event_success/event_success_live_control_guard_test.dart`** — behaviour · subject `lib/event_success/presentation/event_success_host_screen.dart`, `lib/event_success/presentation/reveal/event_success_host_reveal_surface.dart` · decided by rules
+**`test/event_success/event_success_live_control_guard_test.dart`** — behaviour · subject `apps/host/lib/live/assistance/event_success_host_screen.dart`, `apps/consumer/lib/companion/reveal/event_success_host_reveal_surface.dart` · decided by rules
 
 - `action` reveal requires confirmation and published reveal has no reset
 - `body` rotation publish requires confirmation
 
-**`test/event_success/event_success_live_reveal_card_state_test.dart`** — behaviour · subject `lib/event_success/presentation/event_success_live_reveal_card_state.dart` · decided by rules
+**`test/event_success/event_success_live_reveal_card_state_test.dart`** — behaviour · subject `apps/host/lib/live/assistance/event_success_live_reveal_card_state.dart` · decided by rules
 
 - `domain` EventSuccessRevealActionState: reports loading when any reveal mutation is pending
 - `domain` EventSuccessRevealActionState: uses the first available action error in display order
 - `domain` EventSuccessRevealActionState: falls back to later action errors when earlier actions are clean
 
-**`test/event_success/event_success_live_screens_test.dart`** — mixed (1 layout cases go with the screen) · subject `lib/event_success/presentation/event_success_host_screen.dart`, `lib/event_success/presentation/event_success_companion_screen_state.dart` · decided by rules, 3 by hand · also under P3.4 live, P3.5 insights, P5 events, P6 live
+**`test/event_success/event_success_live_screens_test.dart`** — mixed (1 layout cases go with the screen) · subject `apps/host/lib/live/assistance/event_success_host_screen.dart`, `apps/consumer/lib/companion/event_success_companion_screen_state.dart` · decided by rules, 3 by hand · also under P3.4 live, P3.5 insights, P5 events, P6 live
 
 - `body` host live mode excludes opted-out stale rotations
 - `body` host skips rotation drafts when the saved plan does not use them

@@ -492,7 +492,7 @@ Door:   apps/host/lib/presentation/host_operational_roster*, host_roster*, host_
         host_event_operator_screen.dart, widgets/host_operational_roster*, widgets/host_roster*,
         widgets/host_event_roster*, widgets/host_event_manage*, widgets/host_event_participants*,
         widgets/host_event_check_in_qr_section.dart
-Live:   lib/event_success/presentation/event_success_host_*, host_live/, host_report/,
+Live:   apps/host/lib/live/assistance/event_success_host_*, host_live/, host_report/,
         host_components/, event_assistance_*, event_attendance_*
 Report: apps/host/lib/presentation/widgets/host_event_reviews_panel.dart, host_report/
 Insights: apps/host/lib/presentation/host_operations/**, apps/host/lib/presentation/host_operations_screen*

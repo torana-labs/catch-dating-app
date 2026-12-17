@@ -10,8 +10,8 @@ This is the source of truth for the live-wired but still evolving event-success
 layer. It replaces the separate event-success completion, hardening, in-
 development, runtime, manual-QA, and participant-metrics trackers.
 
-Read this before deleting, moving, auditing, or changing `lib/event_success/**`,
-`test/event_success/**`, event-success Firestore collections, event-success
+Read this before deleting, moving, auditing, or changing `apps/host/lib/live/assistance/**`,
+`apps/consumer/lib/companion/**`, their tests, event-success Firestore collections, event-success
 Functions, production review coverage, event-success scorecards, or participant
 metrics.
 

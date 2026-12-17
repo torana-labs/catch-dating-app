@@ -7,8 +7,8 @@ import 'package:flutter_test/flutter_test.dart';
 
 const _hostRoots = [
   'apps/host/lib/',
-  'lib/event_success/',
-  'lib/event_rehearsal/',
+  // The guest companion keeps the sheet policy it had beside live mode.
+  'apps/consumer/lib/companion/',
   'apps/host/lib/programmes/programs/',
 ];
 const _rawPresenters = {
