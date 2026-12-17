@@ -15,21 +15,13 @@ import 'package:material_ui/material_ui.dart';
 /// seated where and who still needs a place, with the seat map and its
 /// moves when the night has a saved layout. The console's screen draws the
 /// frame around it.
-class HostLiveRoomSection extends ConsumerStatefulWidget {
+class HostLiveRoomSection extends ConsumerWidget {
   const HostLiveRoomSection({super.key, required this.event});
 
   final Event event;
 
   @override
-  ConsumerState<HostLiveRoomSection> createState() =>
-      _HostLiveRoomSectionState();
-}
-
-class _HostLiveRoomSectionState extends ConsumerState<HostLiveRoomSection> {
-  Event get event => widget.event;
-
-  @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(hostLiveControllerProvider(event));
     listenToCatchMutationErrors(
       context,
@@ -37,6 +29,30 @@ class _HostLiveRoomSectionState extends ConsumerState<HostLiveRoomSection> {
       mutations: [EventSuccessController.spatialControlMutation],
       errorContext: AppErrorContext.event,
     );
+
+    // One seat move through the existing spatial control, fenced on the
+    // plan's live-control revision.
+    Future<EventSuccessSpatialActionResult> move(
+      HostLiveRoomMap map,
+      EventSuccessSpatialAction action,
+      EventSuccessAssignment assignment, {
+      String? destinationUnitId,
+      EventSuccessSpatialScope? scope,
+    }) => EventSuccessController.spatialControlMutation.run(
+      ref,
+      (tx) => tx
+          .get(eventSuccessControllerProvider.notifier)
+          .controlSpatialPlacement(
+            eventId: event.id,
+            expectedRevision: map.revision,
+            action: action,
+            moduleId: assignment.moduleId,
+            uid: assignment.uid,
+            destinationUnitId: destinationUnitId,
+            scope: scope,
+          ),
+    );
+
     return HostLiveRoomBody(
       state: state,
       seatMap: switch (ref.watch(hostLiveRoomMapProvider(event))) {
@@ -46,12 +62,12 @@ class _HostLiveRoomSectionState extends ConsumerState<HostLiveRoomSection> {
           assignments: map.assignments,
           profiles: map.profiles,
           activityKind: event.activityKind,
-          onPreview: (assignment) => _move(
+          onPreview: (assignment) => move(
             map,
             EventSuccessSpatialAction.previewReassignment,
             assignment,
           ).then((result) => result.destinations),
-          onReassign: (assignment, unitId, scope) => _move(
+          onReassign: (assignment, unitId, scope) => move(
             map,
             EventSuccessSpatialAction.reassign,
             assignment,
@@ -59,35 +75,12 @@ class _HostLiveRoomSectionState extends ConsumerState<HostLiveRoomSection> {
             scope: scope,
           ),
           onConfirmPosition: (assignment) =>
-              _move(map, EventSuccessSpatialAction.confirmPosition, assignment),
+              move(map, EventSuccessSpatialAction.confirmPosition, assignment),
           onReleasePinned: (assignment) =>
-              _move(map, EventSuccessSpatialAction.releasePinned, assignment),
+              move(map, EventSuccessSpatialAction.releasePinned, assignment),
         ),
         _ => null,
       },
     );
   }
-
-  /// One seat move through the existing spatial control, fenced on the
-  /// plan's live-control revision.
-  Future<EventSuccessSpatialActionResult> _move(
-    HostLiveRoomMap map,
-    EventSuccessSpatialAction action,
-    EventSuccessAssignment assignment, {
-    String? destinationUnitId,
-    EventSuccessSpatialScope? scope,
-  }) => EventSuccessController.spatialControlMutation.run(
-    ref,
-    (tx) => tx
-        .get(eventSuccessControllerProvider.notifier)
-        .controlSpatialPlacement(
-          eventId: event.id,
-          expectedRevision: map.revision,
-          action: action,
-          moduleId: assignment.moduleId,
-          uid: assignment.uid,
-          destinationUnitId: destinationUnitId,
-          scope: scope,
-        ),
-  );
 }

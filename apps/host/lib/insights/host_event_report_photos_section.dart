@@ -19,22 +19,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 ///
 /// A failed load, or a viewer who cannot manage the album, leaves the
 /// section out rather than taking the report down with it.
-class HostEventReportPhotosSection extends ConsumerStatefulWidget {
+class HostEventReportPhotosSection extends ConsumerWidget {
   const HostEventReportPhotosSection({super.key, required this.eventId});
 
   final String eventId;
 
   @override
-  ConsumerState<HostEventReportPhotosSection> createState() =>
-      _HostEventReportPhotosSectionState();
-}
-
-class _HostEventReportPhotosSectionState
-    extends ConsumerState<HostEventReportPhotosSection> {
-  String get eventId => widget.eventId;
-
-  @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final provider = hostEventPhotosControllerProvider(eventId);
     final photos = catchAsyncStateFromAsyncValue(ref.watch(provider));
     if (photos.isTerminalError) return const SizedBox.shrink();
@@ -54,6 +45,30 @@ class _HostEventReportPhotosSectionState
       );
       if (ref.watch(removeMutation).isPending) removing.add(photo.photoId);
     }
+    Future<void> remove(EventHostPhoto photo) async {
+      final l10n = context.l10n;
+      final confirmed = await showCatchConfirmDialog(
+        context: context,
+        title: l10n.hostEventPhotosRemoveTitle,
+        copy: catchDialogCopy(l10n),
+        message: l10n.hostEventPhotosRemoveBody,
+        confirmLabel: l10n.hostEventPhotosRemoveConfirm,
+        cancelLabel: l10n.hostEventPhotosRemoveKeep,
+        danger: true,
+      );
+      if (confirmed != true || !context.mounted) return;
+      try {
+        await _removeMutation(photo.photoId).run(
+          ref,
+          (tx) => tx
+              .get(hostEventPhotosControllerProvider(eventId).notifier)
+              .remove(photo.photoId),
+        );
+      } on Object {
+        // listenToCatchMutationErrors in build shows the failure.
+      }
+    }
+
     return HostEventPhotosSection(
       state: state,
       removing: removing,
@@ -72,7 +87,7 @@ class _HostEventReportPhotosSectionState
       ),
       onRetry: (photoId) => unawaited(controller.retry(photoId)),
       onDismiss: controller.dismiss,
-      onRemove: (photo) => unawaited(_remove(context, photo)),
+      onRemove: (photo) => unawaited(remove(photo)),
     );
   }
 
@@ -83,28 +98,4 @@ class _HostEventReportPhotosSectionState
           photoId: photoId,
         ),
       );
-
-  Future<void> _remove(BuildContext context, EventHostPhoto photo) async {
-    final l10n = context.l10n;
-    final confirmed = await showCatchConfirmDialog(
-      context: context,
-      title: l10n.hostEventPhotosRemoveTitle,
-      copy: catchDialogCopy(l10n),
-      message: l10n.hostEventPhotosRemoveBody,
-      confirmLabel: l10n.hostEventPhotosRemoveConfirm,
-      cancelLabel: l10n.hostEventPhotosRemoveKeep,
-      danger: true,
-    );
-    if (confirmed != true || !context.mounted) return;
-    try {
-      await _removeMutation(photo.photoId).run(
-        ref,
-        (tx) => tx
-            .get(hostEventPhotosControllerProvider(eventId).notifier)
-            .remove(photo.photoId),
-      );
-    } on Object {
-      // listenToCatchMutationErrors in build shows the failure.
-    }
-  }
 }

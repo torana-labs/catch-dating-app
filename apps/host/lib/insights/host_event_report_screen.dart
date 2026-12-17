@@ -27,7 +27,7 @@ import 'package:material_ui/material_ui.dart';
 /// callbacks into the existing commands: messages to the event's guests,
 /// the audience picker, the event's workspace for every review, and the
 /// guest-list and payments exports.
-class HostEventReportScreen extends ConsumerStatefulWidget {
+class HostEventReportScreen extends ConsumerWidget {
   const HostEventReportScreen({
     super.key,
     required this.organizer,
@@ -46,18 +46,12 @@ class HostEventReportScreen extends ConsumerStatefulWidget {
   final DateTime? now;
 
   @override
-  ConsumerState<HostEventReportScreen> createState() =>
-      _HostEventReportScreenState();
-}
-
-class _HostEventReportScreenState extends ConsumerState<HostEventReportScreen> {
-  @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final request = HostEventReportRequest(
-      event: widget.event,
-      now: widget.now ?? DateTime.now(),
-      cityName: widget.organizer.location,
+      event: event,
+      now: now ?? DateTime.now(),
+      cityName: organizer.location,
     );
     final state = ref.watch(hostEventReportControllerProvider(request));
     listenToCatchMutationErrors(
@@ -69,19 +63,75 @@ class _HostEventReportScreenState extends ConsumerState<HostEventReportScreen> {
       ],
       errorContext: AppErrorContext.event,
     );
+    Future<void> share(HostEventReportState state) {
+      final l10n = context.l10n;
+      final origin = _origin(context);
+      return ref
+          .read(externalShareControllerProvider)
+          .shareText(
+            subject: event.title,
+            text: l10n.hostEventReportShareText(
+              event: event.title,
+              came: state.came ?? 0,
+              newFaces: state.newFaces ?? 0,
+            ),
+            origin: origin,
+          );
+    }
+
+    Future<void> downloadReport(HostEventReportDownload download) async {
+      final origin = _origin(context);
+      final viewModel = AttendanceSheetViewModel(
+        event: event,
+        attendeeIds: const [],
+        attendedIds: const {},
+        waitlistedIds: const [],
+        profileIds: const [],
+        participationsByUid: const {},
+      );
+      try {
+        switch (download) {
+          case HostEventReportDownload.guestList:
+            await HostEventManageController.shareOpsReportMutation.run(
+              ref,
+              (tx) => tx
+                  .get(hostEventManageActionsProvider)
+                  .shareOpsReport(
+                    viewModel: viewModel,
+                    profiles: const {},
+                    origin: origin,
+                  ),
+            );
+          case HostEventReportDownload.payments:
+            await HostEventManageController.shareRevenueReportMutation.run(
+              ref,
+              (tx) => tx
+                  .get(hostEventManageActionsProvider)
+                  .shareRevenueReport(
+                    viewModel: viewModel,
+                    profiles: const {},
+                    origin: origin,
+                  ),
+            );
+        }
+      } on Object {
+        // listenToCatchMutationErrors shows the failure.
+      }
+    }
+
     return CatchRoot(
       child: CatchScreen(
         key: const ValueKey<String>('host-event-report-scroll-view'),
         topBar: CatchTopBar(
           variant: CatchTopBarVariant.tool,
-          back: CatchTopBarBack(onPressed: widget.onBack),
+          back: CatchTopBarBack(onPressed: onBack),
           actions: [
             CatchIconAction.toolbar(
               key: const ValueKey<String>('host-event-report-share'),
               icon: CatchIcons.share,
               tooltip: l10n.hostEventReportShare,
               onPressed: state.status == HostEventReportStatus.content
-                  ? () => unawaited(_share(context, state))
+                  ? () => unawaited(share(state))
                   : null,
             ),
           ],
@@ -99,88 +149,28 @@ class _HostEventReportScreenState extends ConsumerState<HostEventReportScreen> {
                 onAllReviews: () => context.pushNamed(
                   Routes.hostEventReviewsScreen.name,
                   pathParameters: {
-                    'organizerId': widget.organizer.id,
-                    'eventId': widget.event.id,
+                    'organizerId': organizer.id,
+                    'eventId': event.id,
                   },
-                  extra: widget.event,
+                  extra: event,
                 ),
                 onReview: (review) => unawaited(
                   showReviewResponseSheet(context: context, review: review),
                 ),
                 onInviteAll: () => context.pushNamed(
                   Routes.hostInboxScreen.name,
-                  queryParameters: {'eventId': widget.event.id},
-                  extra: widget.organizer,
+                  queryParameters: {'eventId': event.id},
+                  extra: organizer,
                 ),
                 onChoose: () => context.pushNamed(
                   Routes.hostAudienceScreen.name,
-                  queryParameters: {'organizerId': widget.organizer.id},
+                  queryParameters: {'organizerId': organizer.id},
                 ),
-                onDownload: (download) =>
-                    unawaited(_download(context, download)),
-                photos: HostEventReportPhotosSection(eventId: widget.event.id),
+                onDownload: (download) => unawaited(downloadReport(download)),
+                photos: HostEventReportPhotosSection(eventId: event.id),
               ),
       ),
     );
-  }
-
-  Future<void> _share(BuildContext context, HostEventReportState state) {
-    final l10n = context.l10n;
-    final origin = _origin(context);
-    return ref
-        .read(externalShareControllerProvider)
-        .shareText(
-          subject: widget.event.title,
-          text: l10n.hostEventReportShareText(
-            event: widget.event.title,
-            came: state.came ?? 0,
-            newFaces: state.newFaces ?? 0,
-          ),
-          origin: origin,
-        );
-  }
-
-  Future<void> _download(
-    BuildContext context,
-    HostEventReportDownload download,
-  ) async {
-    final origin = _origin(context);
-    final viewModel = AttendanceSheetViewModel(
-      event: widget.event,
-      attendeeIds: const [],
-      attendedIds: const {},
-      waitlistedIds: const [],
-      profileIds: const [],
-      participationsByUid: const {},
-    );
-    try {
-      switch (download) {
-        case HostEventReportDownload.guestList:
-          await HostEventManageController.shareOpsReportMutation.run(
-            ref,
-            (tx) => tx
-                .get(hostEventManageActionsProvider)
-                .shareOpsReport(
-                  viewModel: viewModel,
-                  profiles: const {},
-                  origin: origin,
-                ),
-          );
-        case HostEventReportDownload.payments:
-          await HostEventManageController.shareRevenueReportMutation.run(
-            ref,
-            (tx) => tx
-                .get(hostEventManageActionsProvider)
-                .shareRevenueReport(
-                  viewModel: viewModel,
-                  profiles: const {},
-                  origin: origin,
-                ),
-          );
-      }
-    } on Object {
-      // listenToCatchMutationErrors shows the failure.
-    }
   }
 
   Rect? _origin(BuildContext context) {
