@@ -23,5 +23,5 @@
     "auth_otp_text_scale_2",
     "auth_otp_reduced_motion"
   ],
-  "reason": "host_onboarding_* cover Host's sign-in; auth_app_* cover the app's phone and code steps, and the other auth_* captures add the app's OTP entry, country picker, non-default country code, send/verify/resend pending and error states, OTP text scale 2.0 and OTP reduced motion."
+  "reason": "host_onboarding_* cover the Host app on the shared sign-in screen; auth_app_* cover the guest app's number and code states, and the other auth_* captures add the code entry, country picker, non-default country code, send/verify/resend pending and error states, code text scale 2.0 and code reduced motion."
 }

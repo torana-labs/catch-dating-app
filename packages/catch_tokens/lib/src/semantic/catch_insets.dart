@@ -126,30 +126,23 @@ abstract final class CatchInsets {
     horizontal: CatchSpacing.s6,
   );
 
-  /// Inset Host authentication card below the shared brand stage. The whole
-  /// stage scrolls when needed to keep focused controls clear of the keyboard.
-  /// The app's sign-in step body, under its back-only top bar.
-  static const EdgeInsets authStepBody = EdgeInsets.fromLTRB(
+  /// Sign-in's page: the wordmark row on a top bar's line, the form under
+  /// it, and the terms and Send code low, above the keyboard.
+  static const EdgeInsets signInBody = EdgeInsets.fromLTRB(
     CatchSpacing.screenPx,
-    CatchSpacing.s2,
-    CatchSpacing.screenPx,
-    CatchSpacing.s6,
-  );
-
-  /// Host sign-in's page under the brand band: the promise at the top, the
-  /// form low, the guest prompt above the home indicator.
-  static const EdgeInsets hostSignInBody = EdgeInsets.fromLTRB(
-    CatchSpacing.screenPx,
-    CatchSpacing.s2,
+    0,
     CatchSpacing.screenPx,
     CatchSpacing.s4,
   );
 
-  /// The number the code went to, with Change at its end.
-  static const EdgeInsetsDirectional hostSignInSentToRow =
-      EdgeInsetsDirectional.only(
-        start: CatchSpacing.micro14,
-        end: CatchSpacing.s1,
+  /// The number the code went to, with Change at its end; the number starts
+  /// where the phone field's digits did.
+  static const EdgeInsetsDirectional signInSentToRow =
+      EdgeInsetsDirectional.fromSTEB(
+        CatchSpacing.micro14,
+        CatchSpacing.s1,
+        CatchSpacing.s1,
+        CatchSpacing.s1,
       );
 
   static const EdgeInsets hostAuthStage = EdgeInsets.fromLTRB(

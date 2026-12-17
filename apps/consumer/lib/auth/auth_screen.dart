@@ -1,32 +1,31 @@
-import 'package:catch_consumer_app/auth/otp_step.dart';
-import 'package:catch_dating_app/pages/sign_in/auth_controller.dart';
-import 'package:catch_dating_app/pages/sign_in/phone_step.dart';
+import 'package:catch_dating_app/pages/sign_in/sign_in_screen.dart';
+import 'package:catch_platform/app_config.dart';
 import 'package:flutter/widgets.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// The guest app's sign-in route: the phone step, then the code step, each
-/// its own screen with a back top bar, its controls and a docked action.
-class AuthScreen extends ConsumerWidget {
+/// The guest app's sign-in route: the shared one-screen sign-in, with Look
+/// around first as its way out.
+class AuthScreen extends StatelessWidget {
   const AuthScreen({
     super.key,
     this.initialPhoneNumber = '',
     this.initialOtpCode = '',
     this.initialResendSeconds,
+    this.animateEntrance = true,
   });
 
   final String initialPhoneNumber;
   final String initialOtpCode;
   final int? initialResendSeconds;
 
+  /// Off in captures, which want the settled screen.
+  final bool animateEntrance;
+
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final step = ref.watch(authControllerProvider.select((s) => s.step));
-    return switch (step) {
-      AuthStep.phone => PhoneStep(initialPhoneNumber: initialPhoneNumber),
-      AuthStep.otp => OtpStep(
-        initialCode: initialOtpCode,
-        initialSecondsUntilResend: initialResendSeconds,
-      ),
-    };
-  }
+  Widget build(BuildContext context) => SignInScreen(
+    role: AppRole.consumer,
+    initialPhoneNumber: initialPhoneNumber,
+    initialOtpCode: initialOtpCode,
+    initialResendSeconds: initialResendSeconds,
+    animateEntrance: animateEntrance,
+  );
 }

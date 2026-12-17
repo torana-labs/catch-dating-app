@@ -1,15 +1,6 @@
-import 'dart:async';
-
-import 'package:catch_dating_app/pages/sign_in/auth_controller.dart';
 import 'package:catch_dating_app/pages/sign_in/auth_form_keys.dart';
-import 'package:catch_dating_app/pages/sign_in/auth_input.dart';
-import 'package:catch_dating_app/pages/sign_in/auth_presentation_state.dart';
-import 'package:catch_dating_app/pages/sign_in/auth_step_screen.dart';
 import 'package:catch_kernel/country_markets.dart';
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/app_config.dart';
-import 'package:catch_platform/device/external_links.dart';
-import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:country_code_picker/country_code_picker.dart';
@@ -21,139 +12,9 @@ import 'package:country_code_picker/country_code_picker.dart';
 import 'package:flutter/material.dart'
     as legacy
     show InputDecoration, Material, MaterialType, OutlineInputBorder;
-import 'package:flutter_riverpod/experimental/mutation.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-class PhoneStep extends ConsumerStatefulWidget {
-  const PhoneStep({super.key, this.initialPhoneNumber = ''});
-
-  final String initialPhoneNumber;
-
-  @override
-  ConsumerState<PhoneStep> createState() => _PhoneStepState();
-}
-
-class _PhoneStepState extends ConsumerState<PhoneStep> {
-  final _phoneController = TextEditingController();
-  var _showPhoneError = false;
-
-  @override
-  void initState() {
-    super.initState();
-    final storedPhoneNumber = ref.read(authControllerProvider).phoneNumber;
-    _phoneController.text = storedPhoneNumber.isEmpty
-        ? widget.initialPhoneNumber
-        : storedPhoneNumber;
-  }
-
-  @override
-  void dispose() {
-    _phoneController.dispose();
-    super.dispose();
-  }
-
-  void _submit() {
-    if (ref.read(AuthController.sendOtpMutation).isPending) return;
-    final valid = AuthInput.phoneNumberIssue(_phoneController.text) == null;
-    if (!valid) {
-      // The app's sign-in names the problem once, under the field.
-      setState(() => _showPhoneError = true);
-      return;
-    }
-    final countryCode = ref.read(authControllerProvider).countryCode;
-    unawaited(
-      AuthController.sendOtpMutation
-          .run(ref, (tx) async {
-            await tx
-                .get(authControllerProvider.notifier)
-                .sendOtp(_phoneController.text.trim(), countryCode);
-          })
-          .catchError((Object _) {}),
-    );
-  }
-
-  void _openLink(Uri uri) =>
-      unawaited(ref.read(externalLinkControllerProvider).openExternal(uri));
-
-  @override
-  Widget build(BuildContext context) {
-    final data = ref.watch(authControllerProvider);
-    final mutation = ref.watch(AuthController.sendOtpMutation);
-    final viewState = AuthPhoneEntryViewState.from(
-      data: data,
-      isSendPending: mutation.isPending,
-    );
-    final l10n = context.l10n;
-
-    final phoneError = _showPhoneError ? l10n.authInvalidPhoneNumber : null;
-    return AuthStepScreen(
-      onBack: () => leaveAuth(context),
-      dock: CatchDock(
-        key: AuthFormKeys.sendCode,
-        primary: CatchDockAction(
-          label: viewState.sendButtonLoading
-              ? l10n.authHostSendingCodeAction
-              : l10n.authSendCodeAction,
-          onPressed: viewState.requestControlsEnabled ? _submit : null,
-          loading: viewState.sendButtonLoading,
-        ),
-      ),
-      title: l10n.authPhoneTitle,
-      subtitle: CatchText(
-        l10n.authPhoneSubtitle,
-        tone: CatchTextTone.secondary,
-      ),
-      children: [
-        AuthPhoneNumberField(
-          inputKey: AuthFormKeys.phoneField,
-          label: l10n.authPhoneFieldLabel,
-          placeholder: l10n.authPhoneFieldPlaceholder,
-          controller: _phoneController,
-          countryCode: viewState.countryCode,
-          enabled: viewState.requestControlsEnabled,
-          hasError: phoneError != null,
-          autofocus: viewState.shouldAutofocus,
-          onCountryChanged: (code) {
-            ref.read(authControllerProvider.notifier).setCountryCode(code);
-          },
-          onSubmitted: (_) => _submit(),
-          onChanged: (_) {
-            ref.read(authControllerProvider.notifier).clearSendOtpErrorIfIdle();
-            if (_showPhoneError) setState(() => _showPhoneError = false);
-          },
-        ),
-        if (phoneError != null) ...[
-          gapH8,
-          CatchText(
-            phoneError,
-            key: AuthFormKeys.phoneError,
-            variant: CatchTextVariant.bodySmall,
-            tone: CatchTextTone.danger,
-          ),
-        ],
-        if (mutation.hasError) ...[
-          gapH16,
-          CatchBanner.error(
-            message: appErrorMessage(
-              (mutation as MutationError).error,
-              l10n: context.l10n,
-              context: AppErrorContext.auth,
-            ),
-          ),
-        ],
-        gapH16,
-        AuthLegalText(
-          key: const ValueKey<String>('auth-legal-notice'),
-          termsUri: AppConfig.termsUrl,
-          privacyUri: AppConfig.privacyPolicyUrl,
-          onOpen: _openLink,
-        ),
-      ],
-    );
-  }
-}
-
+/// The dial code in the sign-in phone field: it opens the country list.
 class PhoneCountryCodePicker extends StatelessWidget {
   const PhoneCountryCodePicker({
     super.key,

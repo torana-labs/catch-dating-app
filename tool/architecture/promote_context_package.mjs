@@ -20,6 +20,7 @@ import {isMentionText} from "./lib/screen_move_rewrite.mjs";
 import {renderSourceRootsDart, sourceRootsDartPath} from "./generate_source_roots.mjs";
 import {
   analysisOptions,
+  codegenOf,
   contextFolders,
   contextLayers,
   escapeRegExp,
@@ -34,21 +35,9 @@ import {
 const contextMapPath = "tool/architecture/context_map.json";
 export const promotionsDir = "tool/architecture/context_promotions/";
 
-const isCliEntrypoint =
-  process.argv[1] != null &&
-  path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
-
-if (isCliEntrypoint) {
-  try {
-    process.exitCode = runCli(process.argv.slice(2));
-  } catch (error) {
-    console.error(error.message);
-    process.exitCode = 1;
-  }
-}
 
 export function parseArgs(argv) {
-  const args = {mode: null, context: null, root: null};
+  const args = {mode: null, context: null, root: null, bootstrap: true};
   for (let index = 0; index < argv.length; index += 1) {
     const arg = argv[index];
     const value = () => {
@@ -61,6 +50,7 @@ export function parseArgs(argv) {
       args.mode = arg.slice(2);
     } else if (arg === "--context") args.context = value();
     else if (arg === "--root") args.root = value();
+    else if (arg === "--no-bootstrap") args.bootstrap = false;
     else if (arg === "--help" || arg === "-h") args.mode = "help";
     else throw new Error(`Unknown argument: ${arg}`);
   }
@@ -77,14 +67,16 @@ export function parseArgs(argv) {
 function printHelp() {
   console.log(`Usage:
   node tool/architecture/promote_context_package.mjs --plan --context <id>
-  node tool/architecture/promote_context_package.mjs --apply --context <id>
+  node tool/architecture/promote_context_package.mjs --apply --context <id> [--no-bootstrap]
   node tool/architecture/promote_context_package.mjs --verify [--context <id>]
 
 --plan prints what --apply would do. --apply moves lib/contexts/<id>/ into
 packages/catch_<id>/lib/, writes the package's pubspec, analysis options and
 build options, rewrites every import and path mention, adds the package to the
 workspace and to each pubspec that now imports it, names it in
-${contextMapPath} and regenerates ${sourceRootsDartPath}. It does not commit.
+${contextMapPath} and regenerates ${sourceRootsDartPath}. Then it runs
+flutter pub get and rebuilds Widgetbook's generated catalog (--no-bootstrap
+skips both). It does not commit.
 
 --verify checks every promoted context (or only <id>): nothing is left under
 lib/contexts/<id>/, no file names its old package: URI, the map and workspace
@@ -115,7 +107,23 @@ export function runCli(argv) {
     return 0;
   }
   applyPlan({root, files, plan});
+  if (args.bootstrap) bootstrap(root);
   return 0;
+}
+
+// After a move the workspace must resolve the new package, and Widgetbook's
+// ignored generated catalog (lib/main.directories.g.dart) must be rebuilt: a
+// stale one still names deleted symbols and fails every Widgetbook test.
+export const bootstrapSteps = Object.freeze([
+  {cwd: ".", command: "flutter", args: ["pub", "get"]},
+  {cwd: "widgetbook", command: "dart", args: ["run", "build_runner", "build", "--delete-conflicting-outputs"]},
+]);
+
+function bootstrap(root) {
+  for (const step of bootstrapSteps) {
+    console.log(`$ (cd ${step.cwd} && ${step.command} ${step.args.join(" ")})`);
+    execFileSync(step.command, step.args, {cwd: path.join(root, step.cwd), stdio: "inherit"});
+  }
 }
 
 function runVerify({root, files, map, only}) {
@@ -151,10 +159,7 @@ export function buildPlan({root, files, map, id}) {
     throw new Error(`${id} imports the root package outside itself, so it cannot leave it: ${rootImports[0]}`);
   }
   const imports = importedPackages(sources, [name, "catch_dating_app"]);
-  const codegen = {
-    json: [...moves.keys()].some((file) => file.endsWith(".g.dart")),
-    freezed: [...moves.keys()].some((file) => file.endsWith(".freezed.dart")),
-  };
+  const codegen = codegenOf([...moves.keys()], reader);
   const workspacePackages = packageRoots(root, files);
   const pubspec = renderPubspec({id, owns: context.owns, imports, workspacePackages,
     rootPubspec: reader("pubspec.yaml"), codegen});
@@ -299,4 +304,19 @@ function applyPlan({root, files, plan}) {
   }
   console.log(JSON.stringify({context: id, package: name, moved: moves.size,
     importers: importers.size, pubspecs: [...owners].map((owner) => `${owner.dir}pubspec.yaml`)}, null, 2));
+}
+
+// Last, so every module constant (hostWorkflowPath, bootstrapSteps) is
+// initialized before a command reads it.
+const isCliEntrypoint =
+  process.argv[1] != null &&
+  path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+
+if (isCliEntrypoint) {
+  try {
+    process.exitCode = runCli(process.argv.slice(2));
+  } catch (error) {
+    console.error(error.message);
+    process.exitCode = 1;
+  }
 }
