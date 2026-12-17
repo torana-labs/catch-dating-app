@@ -18,9 +18,9 @@ import 'package:catch_platform/device/external_links.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The You tab: who the guest is and the places that are theirs, redrawn
 /// from RbAppYou. Profile editing is pushed from its Edit link.

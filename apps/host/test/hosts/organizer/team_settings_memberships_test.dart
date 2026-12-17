@@ -9,8 +9,8 @@ import 'package:catch_host_app/organizer/team_body.dart';
 import 'package:catch_host_app/organizer/team_state.dart';
 import 'package:catch_kernel/brand.dart';
 import 'package:catch_test_support/host_membership_fixtures.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../support/hosts/organizer/organizer_fixtures.dart';
 

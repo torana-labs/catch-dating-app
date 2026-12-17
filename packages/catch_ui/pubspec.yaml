@@ -8,6 +8,8 @@ environment:
   sdk: ^3.12.0
 
 dependencies:
+  material_ui: ^1.14.0
+  cupertino_ui: ^1.1.8
   flutter:
     sdk: flutter
   catch_tokens:

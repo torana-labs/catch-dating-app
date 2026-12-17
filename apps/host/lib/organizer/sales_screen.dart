@@ -10,8 +10,8 @@ import 'package:catch_host_app/organizer/sales_state.dart';
 import 'package:catch_kernel/city_catalog.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The organizer's own sales, a month at a time: what guests paid, what was
 /// refunded, the provider's fees and the net, the six months before, and each

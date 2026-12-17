@@ -2,7 +2,7 @@ import 'package:catch_dating_app/contexts/programmes/domain/phone_import_batch.d
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Read-only confirmed command, including after a process restart. No native
 /// contact identifiers, unused numbers or draft data are rendered here.

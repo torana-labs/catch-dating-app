@@ -1,6 +1,7 @@
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'support/tooltip_finder.dart';
 
 void main() {
   testWidgets('number stepper uses caller tooltips and keeps range controls', (
@@ -23,11 +24,11 @@ void main() {
         ),
       ),
     );
-    expect(find.byTooltip('Réduire'), findsOneWidget);
-    expect(find.byTooltip('Augmenter'), findsOneWidget);
-    await tester.tap(find.byTooltip('Réduire'));
+    expect(findByTooltip('Réduire'), findsOneWidget);
+    expect(findByTooltip('Augmenter'), findsOneWidget);
+    await tester.tap(findByTooltip('Réduire'));
     expect(changes, isEmpty);
-    await tester.tap(find.byTooltip('Augmenter'));
+    await tester.tap(findByTooltip('Augmenter'));
     expect(changes, [1]);
   });
 

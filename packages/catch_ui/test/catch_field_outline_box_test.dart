@@ -1,7 +1,8 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'support/tooltip_finder.dart';
 
 const _boxKey = ValueKey<String>('catch-field-input-box');
 
@@ -149,7 +150,7 @@ void main() {
       isTrue,
     );
     expect(
-      boxRect.contains(tester.getCenter(find.byTooltip('Clear Venue'))),
+      boxRect.contains(tester.getCenter(findByTooltip('Clear Venue'))),
       isTrue,
     );
   });

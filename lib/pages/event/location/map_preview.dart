@@ -2,7 +2,7 @@ import 'package:catch_dating_app/pages/event/location/location_map.dart';
 import 'package:catch_kernel/location_coordinate.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A read-only, attribution-safe Google Maps viewport for compact previews.
 ///

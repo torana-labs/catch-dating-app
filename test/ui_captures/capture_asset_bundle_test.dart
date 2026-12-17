@@ -5,9 +5,9 @@ import 'dart:ui' as ui;
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_test_support/ui_captures/support/capture_asset_bundle.dart';
 import 'package:catch_test_support/ui_captures/support/capture_pump.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

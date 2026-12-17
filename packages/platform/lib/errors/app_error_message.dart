@@ -5,7 +5,7 @@ import 'package:catch_platform/errors/write_outcome.dart';
 import 'package:catch_platform/firebase/listener_first_value.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:firebase_core/firebase_core.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 enum AppErrorContext {
   generic,

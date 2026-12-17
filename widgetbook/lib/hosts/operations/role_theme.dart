@@ -1,6 +1,6 @@
 import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/theme/app_theme.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class WidgetbookThemedHostPreview extends StatelessWidget {
   const WidgetbookThemedHostPreview({

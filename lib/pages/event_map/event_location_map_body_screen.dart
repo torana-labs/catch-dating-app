@@ -6,7 +6,7 @@ import 'package:catch_dating_app/pages/event_map/widgets/event_pins_map.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class EventLocationMapScreen extends StatelessWidget {
   const EventLocationMapScreen({

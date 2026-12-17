@@ -5,7 +5,7 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Optional timing and delivery limits preserve the rest of the configuration.
 class EventAssistanceRuntimeLimitsSection extends StatelessWidget {

@@ -8,12 +8,13 @@ import 'package:catch_platform/device/connectivity_service.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
+import 'package:catch_test_support/tooltip_finder.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart' as gmaps;
+import 'package:material_ui/material_ui.dart';
 
 void main() {
   group('LocationPickerScreen', () {
@@ -34,7 +35,7 @@ void main() {
 
         expect(find.byType(CatchScreen), findsOneWidget);
         expect(find.text('Pick starting point'), findsNothing);
-        expect(find.byTooltip('Back'), findsOneWidget);
+        expect(findByTooltip('Back'), findsOneWidget);
         expect(find.text('Choose meeting location'), findsNothing);
         expect(find.text('No location selected'), findsOneWidget);
         expect(

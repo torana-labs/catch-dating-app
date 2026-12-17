@@ -11,7 +11,7 @@ import 'package:catch_ui/src/primitives/catch_paint_surface.dart';
 import 'package:catch_ui/src/primitives/catch_sheet_drag_indicator.dart';
 import 'package:catch_ui/src/primitives/catch_text.dart';
 import 'package:catch_ui/src/primitives/catch_text_variant.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 Future<T?> showCatchBottomSheet<T>({
   required BuildContext context,
@@ -39,7 +39,9 @@ Future<T?> showCatchBottomSheet<T>({
     isDismissible: isDismissible,
     enableDrag: enableDrag,
     routeSettings: routeSettings,
-    barrierColor: barrierColor,
+    // The SDK's sheet fell back to black54 when no theme set a barrier;
+    // material_ui's Material 3 default is a lighter scrim. Keep Catch's.
+    barrierColor: barrierColor ?? Colors.black54,
     constraints: constraints,
     shape: shape,
     clipBehavior: clipBehavior,

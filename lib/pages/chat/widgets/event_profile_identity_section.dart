@@ -5,7 +5,7 @@ import 'package:catch_dating_app/pages/chat/event_profile_copy.dart';
 import 'package:catch_dating_app/pages/chat/widgets/event_profile_answer_field.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Renders the protected event projection with an ephemeral in-memory photo.
 class EventProfileIdentitySection extends StatefulWidget {

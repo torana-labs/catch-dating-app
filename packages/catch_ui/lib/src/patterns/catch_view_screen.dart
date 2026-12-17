@@ -4,7 +4,7 @@ import 'package:catch_ui/src/components/catch_page_tab_bar.dart';
 import 'package:catch_ui/src/components/catch_top_bar.dart';
 import 'package:catch_ui/src/patterns/catch_app_shell.dart';
 import 'package:catch_ui/src/patterns/catch_screen.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// One view of a [CatchViewScreen]: its name in the switcher, its body and
 /// the header actions that belong to it.

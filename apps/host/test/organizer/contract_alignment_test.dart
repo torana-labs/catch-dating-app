@@ -8,8 +8,8 @@ import 'package:catch_platform/schema_contracts/generated/field_constraints.g.da
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/organizers_test_helpers.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() {
   final l10n = AppLocalizationsEn();

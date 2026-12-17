@@ -11,11 +11,12 @@ import 'package:catch_platform/riverpod_ui/catch_notice_overlay.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/catch_test_fonts.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
+import 'package:catch_test_support/tooltip_finder.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'event_chat_message_actions_controller_test.dart' show messagePage;
 import 'event_chat_participants_widget_test.dart' show RoomFixtureController;
@@ -135,7 +136,7 @@ void main() {
         tester,
       ) async {
         final fixture = await pumpSafety(tester, dark: dark, scale: scale);
-        await tester.tap(find.byTooltip('Message actions'));
+        await tester.tap(findByTooltip('Message actions'));
         await pumpFeatureUi(tester);
         expect(find.text('Report message'), findsOneWidget);
         expect(find.text('Remove message'), findsOneWidget);
@@ -167,7 +168,7 @@ void main() {
   }
   testWidgets('a member can block; cancelling writes nothing', (tester) async {
     final fixture = await pumpSafety(tester, manage: false);
-    await tester.tap(find.byTooltip('Message actions'));
+    await tester.tap(findByTooltip('Message actions'));
     await pumpFeatureUi(tester);
     expect(find.text('Remove message'), findsNothing);
     await tester.tap(find.text('Block sender'));
@@ -182,7 +183,7 @@ void main() {
 
   testWidgets('a host removes a message only after confirming', (tester) async {
     final fixture = await pumpSafety(tester);
-    await tester.tap(find.byTooltip('Message actions'));
+    await tester.tap(findByTooltip('Message actions'));
     await pumpFeatureUi(tester);
     await tester.tap(find.text('Remove message'));
     await pumpFeatureUi(tester);

@@ -9,7 +9,7 @@ import 'package:catch_ui/src/components/catch_avatar_viewport.dart';
 import 'package:catch_ui/src/foundations/catch_icons.dart';
 import 'package:catch_ui/src/foundations/catch_text_styles.dart';
 import 'package:catch_ui/src/primitives/catch_network_image.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The dot at an avatar's corner: [online] and [checkedIn] (at the door)
 /// in green, [away] in yellow.

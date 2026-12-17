@@ -1,6 +1,6 @@
 import 'package:catch_tokens/catch_tokens.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Stops descendant focus/caret reveal requests at a horizontal pager page.
 class CatchPagerFocusViewport extends SingleChildRenderObjectWidget {

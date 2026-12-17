@@ -3,7 +3,7 @@ import 'dart:math' as math;
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/patterns/catch_viewport_geometry.dart';
 import 'package:catch_ui/src/patterns/catch_viewport_scene_data.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Local viewport measurement and caller-owned layout selection.
 ///

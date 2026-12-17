@@ -17,10 +17,12 @@ import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:country_code_picker/country_code_picker.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:flutter/material.dart';
+// ignore: deprecated_member_use
+import 'package:flutter/material.dart' as legacy show Dialog;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 Future<void> pumpAuthScreen(
@@ -44,7 +46,9 @@ Future<void> pumpAuthScreen(
             viewInsets: EdgeInsets.only(bottom: keyboardInset),
             disableAnimations: disableAnimations,
           ),
-          child: child!,
+          // As MyApp does: the country picker still uses SDK Material.
+          // ignore: deprecated_member_use
+          child: MaterialUiCompatibilityBridge(child: child!),
         ),
         home: const AuthScreen(),
       ),
@@ -293,7 +297,7 @@ void main() {
       await pumpFeatureUi(tester);
 
       expect(find.text('Select Country'), findsOneWidget);
-      expect(find.byType(Dialog), findsOneWidget);
+      expect(find.byType(legacy.Dialog), findsOneWidget);
     });
 
     testWidgets('switch between phone and OTP views', (tester) async {

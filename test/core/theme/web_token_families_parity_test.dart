@@ -1,8 +1,8 @@
 import 'package:catch_test_support/repo_file.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The web reads gaps, strokes, window sizes, the web type profile, the brand
 /// text roles and theme roles from generated CSS. These checks pin the CSS to

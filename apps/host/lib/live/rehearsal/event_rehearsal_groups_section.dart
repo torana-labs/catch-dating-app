@@ -4,8 +4,8 @@ import 'package:catch_host_app/live/assistance/event_assistance_group_roster_sec
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_assistance_view_model.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_membership_sheet.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 class EventRehearsalGroupsSection extends ConsumerWidget {
   const EventRehearsalGroupsSection({

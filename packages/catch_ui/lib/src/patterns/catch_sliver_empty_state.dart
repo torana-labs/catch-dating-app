@@ -3,7 +3,7 @@ import 'package:catch_ui/src/components/catch_empty_state.dart';
 import 'package:catch_ui/src/components/catch_empty_state_variant.dart';
 import 'package:catch_ui/src/patterns/catch_state_viewport.dart';
 import 'package:catch_ui/src/primitives/catch_icon_tile.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Canonical sliver placement for a full-region empty success state.
 class CatchSliverEmptyState extends StatelessWidget {

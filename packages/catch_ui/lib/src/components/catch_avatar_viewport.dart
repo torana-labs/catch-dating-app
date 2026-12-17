@@ -2,7 +2,7 @@ import 'dart:ui';
 
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_avatar_variant.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 enum CatchAvatarViewportMode { clip, label, obscured }
 

@@ -8,9 +8,11 @@ import 'package:catch_test_support/events_test_helpers.dart' as event_helpers;
 import 'package:catch_test_support/organizers_test_helpers.dart'
     as organizer_helpers;
 import 'package:catch_test_support/profile_readiness_fixtures.dart';
+import 'package:catch_test_support/tooltip_finder.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart' show Scrollable, TextField, ValueKey;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart'
+    show Scrollable, TextField, ValueKey;
 
 import '../support/consumer_app_shell.dart';
 
@@ -89,7 +91,7 @@ void main() {
       ),
     );
 
-    await tester.tap(find.byTooltip('Chat actions'));
+    await tester.tap(findByTooltip('Chat actions'));
     await pumpAppShellFrames(tester);
     await tester.tap(find.text('Report'));
     await flushAppShellCallbacks(tester);
@@ -101,11 +103,11 @@ void main() {
 
     // The notice temporarily covers the top-bar action; close it before
     // opening the next menu, just as a person would in the app.
-    await tester.tap(find.byTooltip('Dismiss'));
+    await tester.tap(findByTooltip('Dismiss'));
     await pumpAppShellFrames(tester);
     expect(find.text('Report submitted for Taylor.'), findsNothing);
 
-    await tester.tap(find.byTooltip('Chat actions'));
+    await tester.tap(findByTooltip('Chat actions'));
     await pumpAppShellFrames(tester);
     await tester.tap(find.text('Block'));
     await pumpAppShellFrames(tester);
@@ -125,7 +127,7 @@ void main() {
     );
 
     await openAppTab(tester, 'You');
-    await tester.tap(find.byTooltip('Settings'));
+    await tester.tap(findByTooltip('Settings'));
     await pumpAppShellFrames(tester);
 
     expect(find.text('Settings'), findsOneWidget);
@@ -148,7 +150,7 @@ void main() {
     );
 
     await openAppTab(tester, 'You');
-    await tester.tap(find.byTooltip('Settings'));
+    await tester.tap(findByTooltip('Settings'));
     await pumpAppShellFrames(tester);
 
     await tester.ensureVisible(find.byKey(SettingsKeys.reviewHistoryRow));
@@ -253,7 +255,7 @@ void main() {
     );
 
     await openAppTab(tester, 'You');
-    await tester.tap(find.byTooltip('Settings'));
+    await tester.tap(findByTooltip('Settings'));
     await pumpAppShellFrames(tester);
     await tester.ensureVisible(find.byKey(SettingsKeys.reviewHistoryRow));
     await tester.pump();
@@ -299,7 +301,7 @@ void main() {
     );
 
     await openAppTab(tester, 'You');
-    await tester.tap(find.byTooltip('Settings'));
+    await tester.tap(findByTooltip('Settings'));
     await pumpAppShellFrames(tester);
 
     expect(find.text('Settings'), findsOneWidget);
@@ -346,7 +348,7 @@ void main() {
       );
 
       await openAppTab(tester, 'You');
-      await tester.tap(find.byTooltip('Settings'));
+      await tester.tap(findByTooltip('Settings'));
       await pumpAppShellFrames(tester);
       await tester.scrollUntilVisible(
         find.byKey(SettingsKeys.weeklyDigestSwitch),
@@ -392,7 +394,7 @@ void main() {
     );
 
     await openAppTab(tester, 'You');
-    await tester.tap(find.byTooltip('Settings'));
+    await tester.tap(findByTooltip('Settings'));
     await pumpAppShellFrames(tester);
     await tester.scrollUntilVisible(
       find.byKey(SettingsKeys.deleteAccountRow),

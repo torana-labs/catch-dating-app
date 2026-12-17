@@ -14,9 +14,9 @@ import 'package:catch_kernel/brand.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Wraps [child] in a MaterialApp with an iPhone SE-sized surface so that
 /// bottom sheets don't overflow during tests.

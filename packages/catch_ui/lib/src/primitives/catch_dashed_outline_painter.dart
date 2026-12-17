@@ -1,5 +1,5 @@
 import 'package:catch_tokens/catch_tokens.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A dashed edge inside a rounded rectangle: the add card of a
 /// CatchChoiceTile and an outline CatchBadge (something still waiting).

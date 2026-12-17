@@ -92,4 +92,4 @@ bool _isNotZero(Literal literal) => switch (literal) {
 };
 
 bool _isFlutterElement(Element? element) =>
-    element?.library?.uri.toString().startsWith('package:flutter/') ?? false;
+    isFlutterLibraryUri(element?.library?.uri.toString());

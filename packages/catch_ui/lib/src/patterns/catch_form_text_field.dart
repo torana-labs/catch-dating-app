@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:catch_ui/catch_ui.dart';
 import 'package:catch_ui/src/patterns/catch_form_list.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Form-owned text draft, normalization and validation with list-owned commit policy.
 class CatchFormTextField<P> extends StatefulWidget {

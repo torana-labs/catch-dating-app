@@ -327,7 +327,7 @@ void _registerProfileEditingPromptsTests() {
     final expandedHeight = tester.getSize(heightTile).height;
     expect(openingHeight, lessThan(expandedHeight));
 
-    expect(find.byTooltip('Increase height'), findsOneWidget);
+    expect(findByTooltip('Increase height'), findsOneWidget);
     expect(find.byKey(const ValueKey('catch-field-done')), findsOneWidget);
     expect(
       find.descendant(
@@ -352,7 +352,7 @@ void _registerProfileEditingPromptsTests() {
       Duration(milliseconds: CatchFieldTokens.reveal.inMilliseconds ~/ 2),
     );
 
-    expect(find.byTooltip('Increase height'), findsNothing);
+    expect(findByTooltip('Increase height'), findsNothing);
     expect(tester.getSize(heightTile).height, closeTo(collapsedHeight, 0.1));
     expect(tester.takeException(), isNull);
   });

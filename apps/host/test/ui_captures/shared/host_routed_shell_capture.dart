@@ -32,10 +32,10 @@ import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_overlay.dart';
 import 'package:catch_platform/schema_contracts/generated/host_attention_policies.g.dart';
 import 'package:catch_test_support/design_fixtures/host_operations_fixtures.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart'
     show AsyncData, AsyncError, AsyncLoading, AsyncValue;
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
 class HostRoutedShellCapture extends StatefulWidget {
   const HostRoutedShellCapture({

@@ -4,8 +4,8 @@ import 'package:catch_dating_app/contexts/insights/data/user_analytics_repositor
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Your activity, pushed from the You tab: the guest's nights out, profile
 /// views and chats over a range, read from getUserAnalytics.

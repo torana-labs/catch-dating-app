@@ -1,5 +1,5 @@
 import 'package:catch_tokens/generated/catch_design_tokens.g.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Shared motion tokens for hover/tap feedback, standard transitions, and
 /// celebratory success moments.

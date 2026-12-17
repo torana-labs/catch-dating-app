@@ -5,8 +5,8 @@ import 'package:catch_ui/src/components/catch_contract_field_policy.dart';
 import 'package:catch_ui/src/foundations/catch_text_styles.dart';
 import 'package:catch_ui/src/primitives/catch_code_input_status.dart';
 import 'package:catch_ui/src/primitives/catch_text_input.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Canonical editable one-time-code input with synchronized visual digits.
 ///

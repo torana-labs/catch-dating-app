@@ -2,8 +2,8 @@ import 'package:catch_consumer_app/companion/event_success_progress_status.dart'
 import 'package:catch_consumer_app/companion/reveal/event_success_countdown_stepper.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() {
   test(

@@ -4,7 +4,7 @@ import 'package:catch_dating_app/contexts/live/domain/event_assistance_departure
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Searchable, bounded observation choices. Nothing is selected by attendance.
 class EventAssistanceDepartureRosterSection extends StatefulWidget {

@@ -31,8 +31,8 @@ import 'package:catch_platform/schema_contracts/generated/callable_request_dtos.
 import 'package:catch_platform/schema_contracts/generated/host_attention_policies.g.dart';
 import 'package:catch_test_support/design_fixtures/host_operations_fixtures.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../support/widgetbook_harness.dart';
 import 'fixtures.dart';

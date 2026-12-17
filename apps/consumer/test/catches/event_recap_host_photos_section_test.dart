@@ -3,9 +3,10 @@ import 'package:catch_consumer_app/catches/event_recap_host_photos_section.dart'
 import 'package:catch_dating_app/contexts/events/domain/event_host_photos.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
+import 'package:catch_test_support/tooltip_finder.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 EventHostPhoto _photo(int index) => EventHostPhoto(
   photoId: 'photo-$index',
@@ -121,7 +122,7 @@ void main() {
     await pumpFeatureUi(tester);
     expect(find.text('3 of 3'), findsOneWidget);
 
-    await tester.tap(find.byTooltip('Close photos'));
+    await tester.tap(findByTooltip('Close photos'));
     await pumpFeatureUi(tester);
     expect(
       find.byKey(const ValueKey('after-event-photo-viewer')),

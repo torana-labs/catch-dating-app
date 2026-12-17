@@ -3,7 +3,7 @@ import 'package:catch_host_app/events/event_defaults_state.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The text and number event defaults as editable field rows: usual length,
 /// time zone and usual venue, how long an offer holds and its message, and

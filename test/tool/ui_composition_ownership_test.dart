@@ -208,7 +208,7 @@ class _OtherScreenState extends State<OtherScreen> {
     test('rejects a canonical file without the CatchScreen widget', () async {
       expect(
         await failuresFor('missing', '''
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class OtherScreen extends StatelessWidget {
   const OtherScreen({super.key});
@@ -368,7 +368,7 @@ class OtherScreen extends StatelessWidget {
 }
 
 const _catchScreenFixtureWidget = '''
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class CatchScreen extends StatefulWidget {
   const CatchScreen({super.key});

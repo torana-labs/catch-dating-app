@@ -11,6 +11,7 @@ import 'package:analyzer/error/listener.dart';
 
 import 'catch_drawing_migration.dart';
 import 'catch_ui_rules_tables.g.dart';
+import 'flutter_libraries.dart';
 import 'migration_scope.dart';
 
 part 'catch_new_root_rules.dart';

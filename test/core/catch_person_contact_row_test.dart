@@ -1,11 +1,12 @@
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_platform/theme/activity_palette.dart';
 import 'package:catch_platform/theme/app_theme.dart';
+import 'package:catch_test_support/tooltip_finder.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() {
   testWidgets('derives navigation and message affordances from callbacks', (
@@ -136,7 +137,7 @@ void main() {
           mark.color,
           CatchTokens.of(tester.element(find.byType(CatchAvatar))).positiveText,
         );
-        expect(find.byTooltip('Écrire à Mira'), findsOneWidget);
+        expect(findByTooltip('Écrire à Mira'), findsOneWidget);
         expect(tester.takeException(), isNull);
       }
     },
