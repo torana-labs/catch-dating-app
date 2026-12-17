@@ -20,6 +20,7 @@ import 'package:catch_platform/device/external_share.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/routing/route_contract.dart';
+import 'package:catch_platform/routing/route_view.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/material.dart';
@@ -120,11 +121,15 @@ class _HostPeopleScreenState extends ConsumerState<HostPeopleScreen> {
             topBar: topBar,
             label: l10n.hostPeopleViewsLabel,
             selected: widget.view.switchedView,
-            onSelected: (view) => openHostPeopleView(
-              context,
-              view,
-              organizerId ?? widget.initialOrganizerId,
-            ),
+            onSelected: (view) {
+              final scope = organizerId ?? widget.initialOrganizerId;
+              switchRouteView(
+                context,
+                hostPeopleRouteView,
+                view,
+                also: {'organizerId': ?scope},
+              );
+            },
             views: [
               CatchScreenView(
                 value: HostAudienceView.people,
@@ -401,15 +406,13 @@ class HostPeopleListBody extends ConsumerWidget {
   }
 }
 
-/// Switches the People tab's view: a new `view` on the same audience route,
-/// so the page, its header and its other views stay.
-void openHostPeopleView(
-  BuildContext context,
-  HostAudienceView view,
-  String? organizerId,
-) => context.goNamed(
-  Routes.hostAudienceScreen.name,
-  queryParameters: {'organizerId': ?organizerId, 'view': view.name},
+/// Where the People screen keeps its view: `view` on the audience route,
+/// written on every switch. A switch keeps only the organizer, so a person
+/// open beside the list closes.
+const hostPeopleRouteView = RouteView<HostAudienceView>(
+  key: 'view',
+  values: HostAudienceView.values,
+  keeps: {'organizerId'},
 );
 
 /// Writes a new message to people the organizer picks.

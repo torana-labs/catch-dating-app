@@ -15,6 +15,7 @@ import 'package:catch_host_app/programmes/planner/programme_setup_screen.dart';
 import 'package:catch_host_app/programmes/planner/programme_setup_state.dart';
 import 'package:catch_host_app/programmes/planner/programme_state.dart';
 import 'package:catch_platform/routing/route_contract.dart';
+import 'package:catch_platform/routing/route_view.dart';
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
@@ -136,21 +137,14 @@ void openHostProgrammePage(
   queryParameters: {'view': page.name, 'id': ?id},
 );
 
-/// Switches the programme's view: a new `view` on the same workspace route,
-/// so the page, its header and its other views stay. A [filter] opens Guests
-/// on that filter.
-void openHostProgrammeView(
-  BuildContext context,
-  String programId,
-  HostProgrammeView view, {
-  HostProgrammeGuestFilter? filter,
-}) => context.goNamed(
-  Routes.hostProgramWorkspaceScreen.name,
-  pathParameters: {'programId': programId},
-  queryParameters: {
-    if (view != HostProgrammeView.schedule) 'view': view.name,
-    'filter': ?filter?.name,
-  },
+/// Where the program workspace keeps its view: `view`, Schedule when the
+/// link names none. A switch drops the rest of the link, such as a Guests
+/// filter, unless the switch sets it again.
+const hostProgrammeRouteView = RouteView<HostProgrammeView>(
+  key: 'view',
+  values: HostProgrammeView.values,
+  home: HostProgrammeView.schedule,
+  keeps: {},
 );
 
 /// The old Guests and Team routes land on their view of the workspace,

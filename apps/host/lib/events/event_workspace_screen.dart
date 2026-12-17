@@ -23,6 +23,7 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/routing/route_contract.dart';
+import 'package:catch_platform/routing/route_view.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/material.dart';
@@ -35,7 +36,7 @@ import 'package:go_router/go_router.dart';
 /// Overview is the poster, what is ready for tonight, the plan, booking and
 /// after-the-night links, the numbers, and editing, duplicating or
 /// cancelling the event. Guests is [HostEventGuestsSection]. The view lives in
-/// the link's `section` query ([openHostEventView]), so a switch never pushes
+/// the link's `section` query ([hostEventRouteView]), so a switch never pushes
 /// a page. Live (Report once the night is over) is a drill-down in the
 /// header: it opens its own screen, with its own views.
 ///
@@ -112,7 +113,8 @@ class HostEventWorkspaceScreen extends ConsumerWidget {
         key: const ValueKey<String>('host-event-workspace-screen'),
         label: l10n.hostEventsViewsLabel,
         selected: view,
-        onSelected: (view) => openHostEventView(context, view),
+        onSelected: (view) =>
+            switchRouteView(context, hostEventRouteView, view),
         topBar: CatchTopBar(
           variant: CatchTopBarVariant.tool,
           kicker: event == null ? null : hostEventKicker(event),
@@ -178,24 +180,14 @@ class HostEventWorkspaceScreen extends ConsumerWidget {
   }
 }
 
-/// Switches the event screen's view in place: a new `section` on the link
-/// the screen is on (the event route, or the Events split view it sits
-/// beside), replacing the page without a new one, so the header and the
-/// other view stay.
-void openHostEventView(BuildContext context, HostEventView view) {
-  final router = GoRouter.of(context);
-  final uri = router.routerDelegate.currentConfiguration.uri;
-  final query = {...uri.queryParameters}..remove('section');
-  if (view == HostEventView.guests) {
-    query['section'] = HostEventManageSection.guests.name;
-  }
-  router.replace(
-    Uri(
-      path: uri.path,
-      queryParameters: query.isEmpty ? null : query,
-    ).toString(),
-  );
-}
+/// Where the event screen keeps its view: `section`, since the event can
+/// sit beside the Events list, whose views own `view`. Overview is the link
+/// with no section; Live and Report are pages the same key opens, not views.
+const hostEventRouteView = RouteView<HostEventView>(
+  key: 'section',
+  values: HostEventView.values,
+  home: HostEventView.overview,
+);
 
 /// The tool top bar's kicker: the event's day, date and start time.
 String hostEventKicker(Event event) {

@@ -15,6 +15,7 @@ import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/routing/route_contract.dart';
+import 'package:catch_platform/routing/route_view.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
@@ -126,11 +127,15 @@ class _HostEventsTabScreenState extends ConsumerState<HostEventsTabScreen> {
         key: const ValueKey<String>('host-events-screen'),
         label: l10n.hostEventsTabsLabel,
         selected: widget.view,
-        onSelected: (view) => openHostEventsView(
-          context,
-          view,
-          organizerId: organizer?.id ?? widget.initialOrganizerId,
-        ),
+        onSelected: (view) {
+          final organizerId = organizer?.id ?? widget.initialOrganizerId;
+          switchRouteView(
+            context,
+            hostEventsRouteView,
+            view,
+            also: {'organizerId': ?organizerId},
+          );
+        },
         topBar: CatchTopBar(
           variant: CatchTopBarVariant.tabHome,
           kicker: organizer?.name,
@@ -237,17 +242,12 @@ class _HostEventsTabScreenState extends ConsumerState<HostEventsTabScreen> {
   }
 }
 
-/// Switches the Events screen's view: a new `view` on the same route, so the
-/// page, its header and its other views stay. Upcoming is the link with no
-/// view.
-void openHostEventsView(
-  BuildContext context,
-  HostEventsView view, {
-  String? organizerId,
-}) => context.goNamed(
-  Routes.hostEventsScreen.name,
-  queryParameters: {
-    'organizerId': ?organizerId,
-    if (view != HostEventsView.upcoming) 'view': view.name,
-  },
+/// Where the Events screen keeps its view: `view`, Upcoming when the link
+/// names none. A switch keeps only the organizer, so an event open beside the
+/// list closes.
+const hostEventsRouteView = RouteView<HostEventsView>(
+  key: 'view',
+  values: HostEventsView.values,
+  home: HostEventsView.upcoming,
+  keeps: {'organizerId'},
 );

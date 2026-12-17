@@ -27,6 +27,7 @@ import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/routing/route_contract.dart';
+import 'package:catch_platform/routing/route_view.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -232,48 +233,23 @@ class _HostLiveScreenState extends ConsumerState<HostLiveScreen> {
     );
   }
 
-  HostLiveView _view(BuildContext context) {
-    if (GoRouter.maybeOf(context) == null) return _localView;
-    return hostLiveViewFromName(
-          GoRouterState.of(context).uri.queryParameters[hostLiveViewQuery],
-        ) ??
-        widget.initialView;
-  }
+  HostLiveView _view(BuildContext context) =>
+      routeViewOf(context, hostLiveRouteView) ?? _localView;
 
   void _select(HostLiveView view) {
-    if (GoRouter.maybeOf(context) == null) {
+    if (!switchRouteView(context, hostLiveRouteView, view)) {
       setState(() => _localView = view);
-      return;
     }
-    openHostLiveView(context, view);
   }
 }
 
-/// The query that names the live console's view; the event route's
-/// `section` already says the console is open.
-const hostLiveViewQuery = 'liveView';
-
-/// The view a link names, or null for none or an unknown one.
-HostLiveView? hostLiveViewFromName(String? name) =>
-    HostLiveView.values.where((view) => view.name == name).firstOrNull;
-
-/// Switches the live console's view in place: a new `liveView` on the link
-/// the console is on, replacing the page without a new one, so the header
-/// and each view's scroll stay.
-void openHostLiveView(BuildContext context, HostLiveView view) {
-  final router = GoRouter.of(context);
-  final uri = GoRouterState.of(context).uri;
-  router.replace(
-    uri
-        .replace(
-          queryParameters: {
-            ...uri.queryParameters,
-            hostLiveViewQuery: view.name,
-          },
-        )
-        .toString(),
-  );
-}
+/// Where the live console keeps its view: `liveView`, since the console
+/// opens on an event's link, whose `section` says the console is open and
+/// whose list beside it owns `view`. Every switch writes it.
+const hostLiveRouteView = RouteView<HostLiveView>(
+  key: 'liveView',
+  values: HostLiveView.values,
+);
 
 /// [now] to the minute, so the night alerts reread once a minute rather
 /// than on every tick.
