@@ -379,6 +379,7 @@ export const pageSeeds = [
   {page: "start", files: ["lib/pages/start/start_welcome_route_screen.dart"]},
   {page: "sign_in", files: ["lib/pages/sign_in/auth_step_screen.dart"]},
   {page: "event", files: ["lib/pages/event/event_detail_screen.dart"]},
+  {page: "event_map", files: ["lib/pages/event_map/event_location_map_screen.dart"]},
   {page: "organizer", files: ["lib/pages/organizer/organizer_detail_screen.dart"]},
   {page: "chat", files: [
     "lib/pages/chat/chat_screen.dart",

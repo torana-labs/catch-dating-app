@@ -9,6 +9,7 @@ import 'package:catch_consumer_app/explore/explore_feed_providers.dart';
 import 'package:catch_consumer_app/explore/explore_filter_state.dart';
 import 'package:catch_consumer_app/explore/explore_organizer_display_state.dart';
 import 'package:catch_consumer_app/explore/explore_state.dart';
+import 'package:catch_consumer_app/explore/explore_view_model.dart';
 import 'package:catch_consumer_app/explore/widgets/explore_city_picker.dart';
 import 'package:catch_consumer_app/explore/widgets/explore_filter_rail.dart';
 import 'package:catch_dating_app/contexts/account/data/auth_repository.dart';
@@ -18,7 +19,6 @@ import 'package:catch_dating_app/contexts/discovery/domain/explore_event_recomme
 import 'package:catch_dating_app/contexts/events/domain/event_extensions.dart';
 import 'package:catch_dating_app/contexts/organizers/actions/organizer_follow_controller.dart';
 import 'package:catch_dating_app/contexts/organizers/data/organizers_repository.dart';
-import 'package:catch_dating_app/explore/presentation/explore_view_model.dart';
 import 'package:catch_dating_app/pages/event/event_detail_route_transition.dart';
 import 'package:catch_kernel/city_data.dart';
 import 'package:catch_l10n/l10n.dart';

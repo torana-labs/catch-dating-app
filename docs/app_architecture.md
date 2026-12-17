@@ -4702,7 +4702,7 @@ Reference files:
 
 - `packages/catch_ui/lib/src/components/catch_poster.dart`
 - `packages/catch_ui/lib/src/components/catch_polaroid.dart`
-- `lib/explore/presentation/widgets/organizer_card.dart`
+- `apps/consumer/lib/explore/widgets/organizer_card.dart`
 - `apps/consumer/lib/catches/shared/profile_surface/profile_body.dart`
 - `design/components/catch.components.json`
 - `widgetbook/lib/organizers/catalog/poster.dart`
@@ -4941,7 +4941,7 @@ provider fallbacks for route side effects.
 
 Current aligned adopters:
 
-- `lib/events/presentation/event_location_map_screen.dart` uses
+- `lib/pages/event_map/event_location_map_screen.dart` uses
   `EventLocationMapRouteScreen` as the route shell. The route watches
   `EventDetailViewModel`, owns the chromeless `Scaffold`, floating back
   controls, loading/error/not-found branches, exact-coordinate gate, retry
@@ -5193,7 +5193,7 @@ Reference files:
 - `packages/catch_ui/lib/src/components/catch_top_bar.dart`
 - `apps/consumer/lib/home/dashboard_home_screen.dart`
 - `lib/pages/inbox/widgets/chats_sliver_header.dart`
-- `lib/explore/presentation/widgets/explore_header.dart`
+- `apps/consumer/lib/explore/widgets/explore_header.dart`
 - `apps/consumer/lib/profile/profile_screen.dart`
 
 Use this pattern for root tab screens and root-like shell destinations.

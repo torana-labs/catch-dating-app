@@ -4,7 +4,7 @@
       "routes": [
         "eventLocationMapScreen"
       ],
-      "file": "lib/events/presentation/event_location_map_screen.dart",
+      "file": "lib/pages/event_map/event_location_map_screen.dart",
       "symbol": "ChromelessMapScaffold",
       "family": "immersive",
       "expression": "CatchScreen.fullBleed",
