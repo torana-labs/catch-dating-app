@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:catch_dating_app/contexts/account/data/auth_repository.dart';
+import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_dating_app/contexts/programmes/data/host_work_repository.dart';
 import 'package:catch_dating_app/contexts/programmes/data/phone_contact_picker.dart';
 import 'package:catch_dating_app/contexts/programmes/data/phone_import_adapter.dart';

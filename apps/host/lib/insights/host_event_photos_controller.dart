@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:catch_dating_app/contexts/account/data/require_signed_in_uid.dart';
+import 'package:catch_account/data/require_signed_in_uid.dart';
 import 'package:catch_dating_app/contexts/events/data/event_host_photos_repository.dart';
 import 'package:catch_dating_app/contexts/events/domain/event_host_photos.dart';
 import 'package:catch_dating_app/contexts/profiles/data/image_upload_repository.dart';

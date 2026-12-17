@@ -1,12 +1,12 @@
 import 'dart:async';
 
+import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_consumer_app/home/activity_controller.dart';
 import 'package:catch_consumer_app/home/notification_route_util.dart';
 import 'package:catch_consumer_app/home/notifications_list_state.dart';
 import 'package:catch_consumer_app/home/notifications_list_view_model.dart';
 import 'package:catch_consumer_app/home/safety_appeal_controller.dart';
 import 'package:catch_consumer_app/home/widgets/activity_section.dart';
-import 'package:catch_dating_app/contexts/account/data/auth_repository.dart';
 import 'package:catch_dating_app/contexts/messaging/data/activity_notification_repository.dart';
 import 'package:catch_dating_app/contexts/messaging/domain/activity_notification.dart';
 import 'package:catch_dating_app/contexts/safety/data/safety_notice_repository.dart';

@@ -85,7 +85,7 @@
         "symbol": "AuthController"
       },
       {
-        "file": "lib/contexts/account/data/auth_repository.dart",
+        "file": "packages/catch_account/lib/data/auth_repository.dart",
         "symbol": "AuthRepository"
       }
     ],

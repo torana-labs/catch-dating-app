@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:catch_dating_app/contexts/account/data/auth_repository.dart';
+import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_dating_app/contexts/live/data/event_assignment_feature_choice_repository.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_assignment_feature_choice.dart';
 import 'package:catch_dating_app/pages/event/messages/event_assignment_feature_sheet.dart';

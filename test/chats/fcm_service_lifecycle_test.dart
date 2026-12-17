@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:catch_dating_app/contexts/account/data/auth_repository.dart';
+import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_dating_app/pages/frame/notifications/foreground_notification_controller.dart';
 import 'package:catch_dating_app/pages/frame/routing/shell/shell_chrome.dart';
 import 'package:catch_platform/app_config.dart';

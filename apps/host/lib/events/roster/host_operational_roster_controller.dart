@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/contexts/account/data/require_signed_in_uid.dart';
+import 'package:catch_account/data/require_signed_in_uid.dart';
 import 'package:catch_dating_app/contexts/audience/data/host_provider_repository.dart';
 import 'package:catch_dating_app/contexts/audience/data/host_roster_file_service.dart';
 import 'package:catch_dating_app/contexts/audience/data/host_roster_intake_repository.dart';

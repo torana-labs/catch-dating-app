@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/contexts/account/data/authenticated_session.dart';
+import 'package:catch_account/data/authenticated_session.dart';
 import 'package:catch_dating_app/pages/event/messages/event_assignment_feature_choices_page_body.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';

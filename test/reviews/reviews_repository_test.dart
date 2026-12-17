@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/contexts/account/account.dart';
+import 'package:catch_account/account.dart';
 import 'package:catch_dating_app/contexts/reviews/data/reviews_repository.dart';
 import 'package:catch_dating_app/contexts/reviews/domain/review.dart';
 import 'package:cloud_functions/cloud_functions.dart';

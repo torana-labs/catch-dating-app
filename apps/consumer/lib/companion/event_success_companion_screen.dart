@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io' show Platform;
 import 'dart:math' as math;
 
+import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_consumer_app/companion/event_success_companion_loading_page_body.dart';
 import 'package:catch_consumer_app/companion/event_success_companion_screen_state.dart';
 import 'package:catch_consumer_app/companion/event_success_live_effects_controller.dart';
@@ -10,7 +11,6 @@ import 'package:catch_consumer_app/companion/event_success_motion_contract.dart'
 import 'package:catch_consumer_app/companion/event_success_reveal_cinematic_overlay.dart';
 import 'package:catch_consumer_app/companion/reveal/event_success_attendee_reveal_surface.dart';
 import 'package:catch_consumer_app/companion/reveal/event_success_reveal_assignment_kind.dart';
-import 'package:catch_dating_app/contexts/account/data/auth_repository.dart';
 import 'package:catch_dating_app/contexts/bookings/actions/event_booking_controller.dart';
 import 'package:catch_dating_app/contexts/bookings/data/event_participation_repository.dart';
 import 'package:catch_dating_app/contexts/bookings/data/event_ticket_code_repository.dart';

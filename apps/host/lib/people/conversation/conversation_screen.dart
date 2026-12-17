@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:catch_dating_app/contexts/account/data/auth_repository.dart';
+import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_dating_app/contexts/safety/parts/block_user_dialog.dart';
 import 'package:catch_dating_app/pages/chat/chat_controller.dart';
 import 'package:catch_dating_app/pages/chat/widgets/chat_share_card.dart';

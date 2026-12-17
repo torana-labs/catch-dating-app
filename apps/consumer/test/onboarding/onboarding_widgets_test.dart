@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_consumer_app/onboarding/onboarding_flow_state.dart';
 import 'package:catch_consumer_app/onboarding/onboarding_screen.dart';
 import 'package:catch_consumer_app/onboarding/pages/onboarding_photos_step.dart';
@@ -9,7 +10,6 @@ import 'package:catch_consumer_app/onboarding/pages/onboarding_profile_prompts_s
 import 'package:catch_consumer_app/onboarding/shared/setup_step_screen.dart';
 import 'package:catch_consumer_app/profile/shared/photo_grid_keys.dart';
 import 'package:catch_consumer_app/profile/shared/photo_upload_controller.dart';
-import 'package:catch_dating_app/contexts/account/data/auth_repository.dart';
 import 'package:catch_dating_app/contexts/profiles/data/image_upload_repository.dart';
 import 'package:catch_dating_app/contexts/profiles/data/user_profile_repository.dart';
 import 'package:catch_dating_app/contexts/profiles/domain/image_upload_job.dart';

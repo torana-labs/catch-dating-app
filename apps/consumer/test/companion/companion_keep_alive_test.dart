@@ -1,8 +1,8 @@
 import 'dart:async';
 
+import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_consumer_app/companion/event_success_companion_launcher.dart';
 import 'package:catch_consumer_app/companion/event_success_live_effects_controller.dart';
-import 'package:catch_dating_app/contexts/account/data/auth_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 

@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/contexts/account/domain/app_version_config.dart';
+import 'package:catch_account/domain/app_version_config.dart';
 import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
 import 'package:firebase_remote_config/firebase_remote_config.dart';

@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:catch_dating_app/contexts/account/account.dart';
+import 'package:catch_account/account.dart';
 import 'package:catch_platform/errors/app_error_context.dart';
 import 'package:catch_platform/persistence/async_keyed_lock.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';

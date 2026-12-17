@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/contexts/account/account.dart';
+import 'package:catch_account/account.dart';
 import 'package:catch_dating_app/contexts/profiles/data/generated/update_user_profile_patch.g.dart'
     show UpdateUserProfilePatch;
 import 'package:catch_dating_app/contexts/profiles/domain/profile_photo.dart';

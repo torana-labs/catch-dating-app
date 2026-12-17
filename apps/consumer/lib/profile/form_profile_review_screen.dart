@@ -1,10 +1,10 @@
 import 'dart:convert';
 import 'dart:math';
 
+import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_consumer_app/profile/form_profile_photo_field.dart';
 import 'package:catch_consumer_app/profile/form_profiles_controller.dart';
 import 'package:catch_consumer_app/profile/widgets/form_profile_value_field.dart';
-import 'package:catch_dating_app/contexts/account/data/auth_repository.dart';
 import 'package:catch_dating_app/contexts/profiles/domain/form_profile.dart';
 import 'package:catch_dating_app/contexts/profiles/domain/form_profile_draft.dart';
 import 'package:catch_l10n/l10n.dart';

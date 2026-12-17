@@ -1,6 +1,6 @@
+import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_consumer_app/calendar/saved_events_screen.dart';
 import 'package:catch_consumer_app/calendar/saved_events_state.dart';
-import 'package:catch_dating_app/contexts/account/data/auth_repository.dart';
 import 'package:catch_dating_app/contexts/bookings/bookings.dart'
     show watchSavedEventCardsProvider;
 import 'package:catch_dating_app/contexts/events/domain/event.dart';

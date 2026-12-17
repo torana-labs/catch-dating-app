@@ -12,6 +12,8 @@ environment:
 # depend_on_referenced_packages fails an undeclared import and a mechanical
 # move commit must not edit this file.
 dependencies:
+  catch_account:
+    path: ../../packages/catch_account
   material_ui: ^1.14.0
   cupertino_ui: ^1.1.8
   audioplayers: ^6.6.0

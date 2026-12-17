@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/contexts/account/data/auth_repository.dart';
+import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_dating_app/contexts/live/data/event_assistance_accountability_repository.dart';
 import 'package:catch_dating_app/contexts/live/data/event_assistance_checkpoint_repository.dart';
 import 'package:catch_dating_app/contexts/live/data/event_assistance_departure_history_repository.dart';

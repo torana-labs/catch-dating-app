@@ -1,6 +1,6 @@
+import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_consumer_app/cross_paths/cross_paths_explore_card.dart';
 import 'package:catch_consumer_app/explore/explore_feed_view_model.dart';
-import 'package:catch_dating_app/contexts/account/data/auth_repository.dart';
 import 'package:catch_dating_app/contexts/connections/data/cross_paths_repository.dart';
 import 'package:catch_dating_app/contexts/connections/domain/cross_paths_invitation.dart';
 import 'package:catch_dating_app/contexts/connections/domain/cross_paths_suggestion.dart';

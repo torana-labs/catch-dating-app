@@ -50,11 +50,11 @@
         "symbol": "LaunchAccessController"
       },
       {
-        "file": "lib/contexts/account/data/launch_access_repository.dart",
+        "file": "packages/catch_account/lib/data/launch_access_repository.dart",
         "symbol": "LaunchAccessRepository"
       },
       {
-        "file": "lib/contexts/account/domain/launch_access_application.dart",
+        "file": "packages/catch_account/lib/domain/launch_access_application.dart",
         "symbol": "LaunchAccessApplication"
       }
     ],
@@ -64,7 +64,7 @@
         "symbol": "LaunchAccessController"
       },
       {
-        "file": "lib/contexts/account/data/launch_access_repository.dart",
+        "file": "packages/catch_account/lib/data/launch_access_repository.dart",
         "symbol": "LaunchAccessRepository"
       }
     ],

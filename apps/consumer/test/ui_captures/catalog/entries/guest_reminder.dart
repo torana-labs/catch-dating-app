@@ -1,8 +1,8 @@
 // Marketing capture `guest_reminder`. One file per marketing capture keeps each
 // capture's inputs to its own imports; see docs/marketing_app_media_pipeline.md.
 
+import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_consumer_app/home/dashboard_screen.dart';
-import 'package:catch_dating_app/contexts/account/data/auth_repository.dart';
 import 'package:catch_dating_app/contexts/bookings/data/guest_event_cards_repository.dart';
 import 'package:catch_dating_app/contexts/bookings/data/health_activity_repository.dart';
 import 'package:catch_dating_app/contexts/bookings/domain/weekly_activity_summary.dart';

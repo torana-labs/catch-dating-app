@@ -959,7 +959,7 @@ function validateDeepLinkOwnership({root, manifest, findings}) {
 
 function validateRemoteConfigOwnership({root, manifest, findings}) {
   const templatePath = path.join(root, "firebase/remote_config.template.json");
-  const providerPath = path.join(root, "lib/contexts/account/data/app_version_config_provider.dart");
+  const providerPath = path.join(root, "packages/catch_account/lib/data/app_version_config_provider.dart");
   if (!fs.existsSync(templatePath) || !fs.existsSync(providerPath)) {
     findings.push("missing force-update source files");
     return;

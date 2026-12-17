@@ -392,7 +392,7 @@ CandidateDisposition _dispositionFor({
     );
   }
 
-  if (path == 'lib/contexts/account/data/launch_access_repository.dart' &&
+  if (path == 'packages/catch_account/lib/data/launch_access_repository.dart' &&
       rule.id == 'direct_firestore_write') {
     return const CandidateDisposition(
       status: CandidateStatus.verified,

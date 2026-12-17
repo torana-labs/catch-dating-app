@@ -1,7 +1,7 @@
 // size-exemption: the legacy roster section stays whole until its redraw splits it.
 import 'dart:async';
 
-import 'package:catch_dating_app/contexts/account/data/auth_repository.dart';
+import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_dating_app/contexts/audience/data/crm/host_contacts_repository.dart';
 import 'package:catch_dating_app/contexts/audience/data/host_provider_repository.dart';
 import 'package:catch_dating_app/contexts/audience/data/host_roster_file_parser.dart';

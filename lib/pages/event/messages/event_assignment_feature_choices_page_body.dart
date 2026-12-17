@@ -1,6 +1,6 @@
 import 'dart:math';
 
-import 'package:catch_dating_app/contexts/account/data/authenticated_session.dart';
+import 'package:catch_account/data/authenticated_session.dart';
 import 'package:catch_dating_app/contexts/live/data/event_assignment_feature_choice_repository.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_assignment_feature_choice.dart';
 import 'package:catch_l10n/l10n.dart';
