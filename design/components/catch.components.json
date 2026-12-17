@@ -7431,7 +7431,7 @@
               "squeezed",
               "night"
             ],
-            "file": "packages/catch_ui/lib/src/brand/catch_wordmark.dart",
+            "file": "packages/catch_ui/lib/src/primitives/catch_wordmark.dart",
             "governance": {
               "conceptRole": "member",
               "conceptId": "catch.text",
@@ -7440,9 +7440,9 @@
               "decisionRef": "contract-family:catch.text"
             },
             "level": "L2",
-            "roleNoun": "Text",
+            "roleNoun": "Wordmark",
             "naming": {
-              "useCase": "Wordmark",
+              "useCase": "",
               "comparedWith": [
                 "catch.text"
               ],

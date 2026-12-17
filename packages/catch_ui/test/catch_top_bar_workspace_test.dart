@@ -1,6 +1,5 @@
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// A desktop workspace as the Host shell builds it: the sidebar's wordmark
