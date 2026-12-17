@@ -191,6 +191,46 @@ void main() {
       );
     },
   );
+
+  test('Home-screen icons are shrunk with smooth letter edges', () {
+    // A cubic or nearest-neighbour shrink of the 1024 master samples a few
+    // pixels and leaves the edges stair-stepped; an area average keeps them
+    // smooth. Each home-screen icon must match an area-averaged master.
+    const sets = {
+      'apps/consumer/ios/Runner/Assets.xcassets/AppIcon.appiconset':
+          'Icon-App-',
+      'apps/host/ios/Runner/Assets.xcassets/AppIcon-host-prod.appiconset':
+          'Icon-App-host-prod-',
+      'apps/host/ios/Runner/Assets.xcassets/AppIcon.appiconset': 'Icon-App-',
+    };
+    for (final MapEntry(key: directory, value: prefix) in sets.entries) {
+      final master = image.decodePng(
+        repoFile('$directory/${prefix}1024x1024@1x.png').readAsBytesSync(),
+      )!;
+      final iconPath = '$directory/${prefix}60x60@3x.png';
+      final icon = image.decodePng(repoFile(iconPath).readAsBytesSync())!;
+      final averaged = image.copyResize(
+        master,
+        width: icon.width,
+        height: icon.height,
+        interpolation: image.Interpolation.average,
+      );
+      var difference = 0.0;
+      for (final pixel in icon) {
+        final expected = averaged.getPixel(pixel.x, pixel.y);
+        difference +=
+            ((pixel.r - expected.r).abs() +
+                (pixel.g - expected.g).abs() +
+                (pixel.b - expected.b).abs()) /
+            3;
+      }
+      expect(
+        difference / (icon.width * icon.height),
+        lessThan(1.5),
+        reason: '$iconPath is not an area-averaged shrink of its master',
+      );
+    }
+  });
 }
 
 ({int minX, int minY, int maxX, int maxY}) _alphaBounds(image.Image source) {
