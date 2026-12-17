@@ -21,7 +21,7 @@ part 'catch_ui_feedback_rules.dart';
 part 'catch_ui_text_rules.dart';
 
 const _eventDetailPathFragments = <String>[
-  '/apps/host/lib/events/widgets/event_detail_',
+  '/lib/events/presentation/widgets/event_detail_',
 ];
 
 // Shared test support (pump helpers, golden support, design fixtures) is test

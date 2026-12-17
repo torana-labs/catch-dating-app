@@ -69,7 +69,6 @@ const _newRootPatterns = <String>[
   // Explore's browse state and filters.
   r'apps/consumer/lib/explore/explore\.dart',
   r'apps/consumer/lib/explore/explore_(?:view_model|filter_logic)\.',
-  r'apps/host/lib/events/saved_events_',
   r'apps/consumer/lib/calendar/',
   // Host live mode and rehearsal (P6, #1460): the guest companion, reveal,
   // overrides and assistance sections live mode composes.
