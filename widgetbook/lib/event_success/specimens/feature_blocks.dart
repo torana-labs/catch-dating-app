@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/event_success/presentation/event_success_conversation_cue_card.dart';
+import 'package:catch_host_app/live/assistance/event_success_conversation_cue_card.dart';
 import 'package:flutter/material.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 

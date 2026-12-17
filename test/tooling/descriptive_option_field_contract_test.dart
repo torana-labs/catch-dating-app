@@ -32,7 +32,7 @@ void main() {
     }
 
     final structureEditor = repoFile(
-      'lib/event_success/presentation/event_success_structure_config_editor.dart',
+      'apps/host/lib/live/assistance/event_success_structure_config_editor.dart',
     ).readAsStringSync();
     expect(
       structureEditor,
@@ -48,7 +48,7 @@ void main() {
     );
 
     final questionnaireEditor = repoFile(
-      'lib/event_success/presentation/event_success_questionnaire_config_editor.dart',
+      'apps/host/lib/live/assistance/event_success_questionnaire_config_editor.dart',
     ).readAsStringSync();
     expect(
       questionnaireEditor,

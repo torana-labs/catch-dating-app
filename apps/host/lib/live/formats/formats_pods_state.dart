@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/event_success/presentation/event_assistance_membership_provider.dart';
+import 'package:catch_host_app/live/assistance/event_assistance_membership_provider.dart';
 import 'package:flutter/foundation.dart';
 
 /// Where pace pods are: still reading, a run with no pods on its route,

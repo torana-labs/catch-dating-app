@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/event_success/presentation/reveal/event_success_countdown_stepper.dart'
+import 'package:catch_consumer_app/companion/reveal/event_success_countdown_stepper.dart'
     show EventSuccessCountdownStepper;
 import 'package:catch_host_app/organizer/selection/host_organizer_switcher_sheet.dart'
     show HostOrganizerSwitcherSheet;

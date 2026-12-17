@@ -669,7 +669,7 @@ redraw; no other entry may carry itself.
 
 ### Event Dress Rehearsal Boundary
 
-`lib/event_rehearsal/` is the first-class Host practice capability, placed in
+`apps/host/lib/live/rehearsal/` is the first-class Host practice capability, placed in
 the `live` context as the practice mode of live formats. Its two
 Host routes create a room and operate preparation, virtual live controls,
 synthetic guest behavior, issue simulation, and recap. The feature follows the
@@ -3699,7 +3699,7 @@ Reference implementation:
 - presentation-state factories such as
   `apps/consumer/lib/onboarding/onboarding_flow_state.dart`,
   `lib/pages/event/event_detail_screen_state.dart`, and
-  `lib/event_success/presentation/event_success_companion_screen_state.dart`
+  `apps/consumer/lib/companion/event_success_companion_screen_state.dart`
   — receive `AppLocalizations` explicitly and return resolved display copy;
 - `lib/contexts/events/parts/event_activity_visuals.dart` — resolves semantic taxonomy
   labels from localization at the render boundary while domain activity kinds

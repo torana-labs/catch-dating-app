@@ -17,7 +17,7 @@
     }
   ],
   "source": {
-    "file": "lib/event_rehearsal/presentation/host_event_rehearsal_start_screen.dart",
+    "file": "apps/host/lib/live/rehearsal/host_event_rehearsal_start_screen.dart",
     "symbol": "HostEventRehearsalStartScreen"
   },
   "shell": {
@@ -54,7 +54,7 @@
     ],
     "mutationOwners": [
       {
-        "file": "lib/event_rehearsal/presentation/event_rehearsal_controller.dart",
+        "file": "apps/host/lib/live/rehearsal/event_rehearsal_controller.dart",
         "symbol": "EventRehearsalController"
       }
     ],
@@ -107,7 +107,7 @@
       "status": "tested",
       "source": "EventRehearsalSetupSection while the session is draft or ready",
       "tests": [
-        "test/event_rehearsal/event_rehearsal_domain_test.dart"
+        "apps/host/test/live/rehearsal/event_rehearsal_domain_test.dart"
       ],
       "nextAction": "Preserve setup immutability after start."
     },
@@ -118,7 +118,7 @@
       "source": "HostRehearsalPracticeScreen on the rebuilt console, with the virtual clock, simulator, guest link and synthetic roster in Practice tools",
       "tests": [
         "apps/host/test/events/host_event_rehearsal_screen_test.dart",
-        "test/event_rehearsal/event_rehearsal_domain_test.dart"
+        "apps/host/test/live/rehearsal/event_rehearsal_domain_test.dart"
       ],
       "nextAction": "Retain deterministic seed, revision, and action history in every refresh."
     },
@@ -128,7 +128,7 @@
       "status": "implemented",
       "source": "EventRehearsalRunSection paused lifecycle controls",
       "tests": [
-        "test/event_rehearsal/event_rehearsal_domain_test.dart"
+        "apps/host/test/live/rehearsal/event_rehearsal_domain_test.dart"
       ],
       "nextAction": "Keep resume and previous-step recovery available without changing setup."
     },
@@ -138,7 +138,7 @@
       "status": "implemented",
       "source": "EventRehearsalRecapSection deterministic action history",
       "tests": [
-        "test/event_rehearsal/event_rehearsal_domain_test.dart"
+        "apps/host/test/live/rehearsal/event_rehearsal_domain_test.dart"
       ],
       "nextAction": "Keep reset, fork, and reproduction export usable after completion."
     },
@@ -164,7 +164,7 @@
         "layer": "screen-adapter",
         "claudeComponents": [],
         "flutter": {
-          "file": "lib/event_rehearsal/presentation/host_event_rehearsal_start_screen.dart",
+          "file": "apps/host/lib/live/rehearsal/host_event_rehearsal_start_screen.dart",
           "symbol": "HostEventRehearsalStartScreen"
         },
         "currentOwner": "event_rehearsal.presentation",

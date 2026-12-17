@@ -48,11 +48,11 @@ be folded into it when the tranches close.
 Findings from a 2026-08-13 read of the tree. Do not re-derive these.
 
 1. **The variable model already exists and is good.**
-   [lib/contexts/formats/domain/event_success_activity_profile/enums.dart](../../lib/event_success/domain/event_success_activity_profile/enums.dart)
+   [lib/contexts/formats/domain/event_success_activity_profile/enums.dart](../../lib/contexts/formats/domain/event_success_activity_profile/enums.dart)
    declares `EventSuccessPhoneAvailability`, `EventSuccessRotationSuitability`,
    `EventSuccessAssignmentAlgorithm`, `EventSuccessCompatibilityPolicy`, and
    `EventSuccessRecommendationLevel` (including `unsupported`).
-   [event_success_structure.dart](../../lib/event_success/domain/event_success_structure.dart)
+   [event_success_structure.dart](../../lib/contexts/formats/domain/event_success_structure.dart)
    declares `EventSuccessUnitKind`, `EventSuccessRotationRepeatStrategy`, and
    `EventSuccessActivityAssignmentAttribute` with distinct `balanceLabel`
    (spread) and `clusterLabel` (cluster) semantics.
@@ -78,9 +78,9 @@ Findings from a 2026-08-13 read of the tree. Do not re-derive these.
 4. **The theatrical layer is Flutter-only.** The kinetic work (animated
    motifs, idle pulse, reveal cinematic with deterministic particle seed,
    co-presence rings, audio beds) lives in
-   [lib/event_success/presentation/](../../lib/event_success/presentation/),
+   [apps/consumer/lib/companion/](../../apps/consumer/lib/companion/),
    driven by `EventSuccessMomentPresentation.forMoment`
-   ([event_success_companion_screen_state.dart:698](../../lib/event_success/presentation/event_success_companion_screen_state.dart)).
+   ([event_success_companion_screen_state.dart:698](../../apps/consumer/lib/companion/event_success_companion_screen_state.dart)).
    The web runtime at
    [website/src/features/eventRuntime/EventRuntimePage.tsx](../../website/src/features/eventRuntime/EventRuntimePage.tsx)
    renders assignments as plain `<article>` markup. It correctly gates on
@@ -398,7 +398,7 @@ and CSS/Canvas. That is the failure mode this section exists to prevent.
 ## B.2 Layer 1 — contract the choreography (required)
 
 Promote `EventSuccessMomentPresentation`
-([event_success_companion_screen_state.dart:698](../../lib/event_success/presentation/event_success_companion_screen_state.dart))
+([event_success_companion_screen_state.dart:698](../../apps/consumer/lib/companion/event_success_companion_screen_state.dart))
 from a Dart-only presentation class into a generated contract under
 `contracts/catalogs/`, emitted to both `lib/platform/schema_contracts/generated/`
 and `functions/src/shared/generated/`, and consumed by the web runtime through
@@ -738,7 +738,7 @@ docs are updated. Update this table in the same commit as the tranche.
 - [x] T15 Pre-event moment and escalating disclosure
 
 **T1 — `matchingObjective` and the `coverage` default.** `effort: high`
-Owner: `functions/src/eventSuccess/compatibilityPolicy.ts`, `assignmentOptimizer.ts`, `formatPrimitives.ts`, `lib/event_success/domain/event_success_activity_profile/`.
+Owner: `functions/src/eventSuccess/compatibilityPolicy.ts`, `assignmentOptimizer.ts`, `formatPrimitives.ts`, `lib/contexts/formats/domain/event_success_activity_profile/`.
 Add the enum per A.3, leave `compatibilityPolicy` semantics untouched per A.2,
 implement `coverage` as the default objective, and prove a meaningful assignment
 with zero profile and zero questionnaire data. The objectives must compose with
@@ -765,7 +765,7 @@ before T5 because the map introduces a second live writer. Tests: restart
 mid-round resumes the correct beat; publish is idempotent.
 
 **T5 — Spatial layout model and control room.** `effort: high`
-Owner: `contracts/catalogs/`, organizer layout assets, host control room, `lib/event_success/presentation/`, `website/src/features/eventRuntime/`.
+Owner: `contracts/catalogs/`, organizer layout assets, host control room, `apps/host/lib/live/assistance/`, `website/src/features/eventRuntime/`.
 A.11 parametric layouts plus D.2. Ship in this order; each step is
 independently shippable and step 2 alone delivers spatial dead-zone detection:
 
@@ -818,7 +818,7 @@ warning; review does not complete; explicit `Finish anyway` acknowledgement
 does complete.
 
 **T12 — Presentation contract and parity foundation.** `effort: standard`
-Owner: `contracts/catalogs/`, `lib/event_success/presentation/event_success_companion_screen_state.dart`, `website/src/features/eventRuntime/`.
+Owner: `contracts/catalogs/`, `apps/consumer/lib/companion/event_success_companion_screen_state.dart`, `website/src/features/eventRuntime/`.
 Promote `EventSuccessMomentPresentation` to a generated contract per B.2. Both
 runtimes derive timing and seed from it. Sequenced here rather than first
 because it is foundational for parity only, and delivers nothing observable on
@@ -827,7 +827,7 @@ asserting both runtimes compute the same phase boundaries and seed for the same
 server anchor.
 
 **T13 — Marquee visual parity.** `effort: high for the spike, standard after`
-Owner: assets, `lib/event_success/presentation/`, `website/src/features/eventRuntime/`, `packages/web-ui`.
+Owner: assets, `apps/consumer/lib/companion/`, `website/src/features/eventRuntime/`, `packages/web-ui`.
 Run the B.3 spike first and record its result in this document before
 implementing. Delete the superseded `CustomPainter` motifs rather than leaving
 both. Tests: visual capture on both runtimes at identical contracted inputs.

@@ -7,7 +7,7 @@ import 'package:catch_dating_app/contexts/live/domain/event_assistance_membershi
 import 'package:catch_dating_app/contexts/live/domain/event_assistance_participation.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_success_plan.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_success_runtime.dart';
-import 'package:catch_dating_app/event_success/presentation/event_assistance_membership_provider.dart';
+import 'package:catch_host_app/live/assistance/event_assistance_membership_provider.dart';
 import 'package:catch_host_app/live/formats/formats_run_state.dart';
 import 'package:catch_host_app/live/formats/formats_sweep_controller.dart';
 import 'package:catch_host_app/live/formats/formats_sweep_state.dart';
