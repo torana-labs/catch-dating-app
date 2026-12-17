@@ -95,6 +95,7 @@ jobs:
           audit:context-map
           audit:mutation-error-surfaces
           audit:route-string-literals
+          audit:route-view-switch
           audit:widget-cleanup
 
       - name: Check app target contracts

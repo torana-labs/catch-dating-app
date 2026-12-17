@@ -45,6 +45,5 @@
     "setup": [
       "node"
     ]
-  },
-  "queueGate": "always"
+  }
 }
