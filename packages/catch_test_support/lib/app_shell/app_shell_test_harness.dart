@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:collection';
 
 import 'package:catch_dating_app/contexts/account/data/auth_repository.dart';
 import 'package:catch_dating_app/contexts/account/data/force_update_provider.dart';
@@ -44,7 +45,6 @@ import 'package:catch_dating_app/contexts/profiles/domain/user_profile.dart';
 import 'package:catch_dating_app/contexts/reviews/data/reviews_repository.dart';
 import 'package:catch_dating_app/contexts/reviews/domain/review.dart';
 import 'package:catch_dating_app/contexts/safety/data/safety_repository.dart';
-import 'package:catch_dating_app/explore/presentation/explore_view_model.dart';
 import 'package:catch_dating_app/pages/celebration/celebration_effects_controller.dart';
 import 'package:catch_dating_app/pages/frame/app.dart';
 import 'package:catch_dating_app/pages/frame/routing/router_frame.dart';
@@ -298,7 +298,7 @@ Future<void> openAppTab(WidgetTester tester, String label) async {
 /// New providers required to boot [MyApp] should get a deterministic fake or
 /// no-op default here so provider additions fail in this support file instead
 /// of in every feature-flow test.
-List<Object> appShellTestOverrides({
+AppShellTestOverrides appShellTestOverrides({
   required String? uid,
   required UserProfile? user,
   List<Organizer> organizers = const [],
@@ -330,9 +330,6 @@ List<Object> appShellTestOverrides({
   FcmService? fcmService,
   bool initializeFcm = false,
 }) {
-  final joinedOrganizers = organizers
-      .where((organizer) => joinedOrganizerIds.contains(organizer.id))
-      .toList(growable: false);
   final knownEventsById = <String, Event>{
     for (final event in signedUpEvents) event.id: event,
     for (final event in attendedEvents) event.id: event,
@@ -383,264 +380,300 @@ List<Object> appShellTestOverrides({
           ?uid: participationsByEventId.values.toList(),
         });
 
-  return [
-    // Canonical observations are explicit test inputs, independent of local
-    // membership, participation and capacity fixtures. Missing reads fail closed.
-    if (uid != null)
-      for (final viewer in eventViewerStates)
-        eventViewerStateProvider(
-          viewer.eventId,
-          uid,
-        ).overrideWithValue(AsyncData(viewer)),
-    forceUpdateRequiredProvider.overrideWithValue(const AsyncData(false)),
-    forceUpdateRefreshProvider.overrideWithValue(
-      (ref, {required invalidatePackageInfo, shouldInvalidate}) async {},
-    ),
-    profileLocationInitializerProvider.overrideWith(
-      _NoopProfileLocationInitializer.new,
-    ),
-    appAnalyticsProvider.overrideWithValue(
-      analytics ??
-          AppAnalytics(
-            reporter: const NoopAnalyticsReporter(),
-            shouldCollect: false,
-          ),
-    ),
-    errorLoggerProvider.overrideWithValue(errorLogger ?? ErrorLogger.silent()),
-    appConnectivityProvider.overrideWith(
-      (ref) => Stream.value(const [ConnectivityResult.wifi]),
-    ),
-    deviceLocationProvider.overrideWith(_NoDeviceLocation.new),
-    cityListProvider.overrideWith((ref) async => const [testShellCity]),
-    onboardingDraftRepositoryProvider.overrideWithValue(
-      onboarding_helpers.FakeOnboardingDraftRepository(),
-    ),
-    authRepositoryProvider.overrideWithValue(
-      authRepository ??
-          FakeShellAuthRepository(uid: uid, phoneNumber: user?.phoneNumber),
-    ),
-    userProfileRepositoryProvider.overrideWithValue(
-      userProfileRepository ?? FakeShellUserProfileRepository(user: user),
-    ),
-    uidProvider.overrideWith((ref) => Stream.value(uid)),
-    watchUserProfileProvider.overrideWith((ref) => Stream.value(user)),
-    // Organizer pages show signed-in guests the organizer's membership plans.
-    watchPublishedHostMembershipPlansProvider.overrideWith(
-      (ref, _) => Stream.value(const []),
-    ),
-    watchMyHostMembershipsProvider.overrideWith(
-      (ref, _) => Stream.value(const []),
-    ),
-    watchOrganizersByLocationProvider(
-      testShellCity.name,
-    ).overrideWith((ref) => Stream.value(organizers)),
-    reviewsRepositoryProvider.overrideWithValue(
-      reviewsRepository ??
-          FakeShellReviewsRepository(
-            organizerReviews: organizerReviews,
-            eventReviews: eventReviews,
-            reviewsByUser: reviewsByUser,
-          ),
-    ),
-    organizersRepositoryProvider.overrideWithValue(
-      resolvedOrganizersRepository,
-    ),
-    organizerDraftRepositoryProvider.overrideWithValue(
-      FakeShellOrganizerDraftRepository(),
-    ),
-    swipeCandidateRepositoryProvider.overrideWithValue(
-      FakeShellSwipeCandidateRepository(candidates: swipeCandidates),
-    ),
-    swipeRepositoryProvider.overrideWithValue(
-      swipeRepository ?? FakeShellSwipeRepository(),
-    ),
-    safetyRepositoryProvider.overrideWithValue(
-      safetyRepository ?? FakeShellSafetyRepository(),
-    ),
-    publicProfileRepositoryProvider.overrideWithValue(
-      FakeShellPublicProfileRepository(publicProfiles),
-    ),
-    eventDiscoveryRepositoryProvider.overrideWithValue(
-      // Discovery returns events as the triggers leave them: each carries
-      // its organizer's summary, which Explore reads instead of the organizer.
-      FakeShellEventDiscoveryRepository([
-        for (final event in knownEventsById.values)
-          if (organizersById[event.organizerId] case final organizer?)
-            ...eventsCarrying(organizer, [event])
-          else
-            event,
-      ]),
-    ),
-    eventSuccessRepositoryProvider.overrideWithValue(
-      EventSuccessRepository(FakeFirebaseFirestore()),
-    ),
-    eventTicketCodeProvider.overrideWith(
-      (ref, eventId) =>
-          EventTicketQrPayload(eventId: eventId, ticketCode: 'TK-0001-AA'),
-    ),
-    if (imageUploadRepository != null)
-      imageUploadRepositoryProvider.overrideWithValue(imageUploadRepository),
-    fcmServiceProvider.overrideWithValue(
-      initializeFcm && fcmService != null
-          ? fcmService
-          : UnsupportedTestFcmService(),
-    ),
-    for (final organizer in organizers) ...[
-      watchOrganizerProvider(
-        organizer.id,
-      ).overrideWith((ref) => Stream.value(organizer)),
-      watchEventsForOrganizerProvider(organizer.id).overrideWithValue(
-        AsyncData<List<Event>>(organizerEvents[organizer.id] ?? const []),
-      ),
-      watchReviewsForOrganizerProvider(organizer.id).overrideWithValue(
-        AsyncData<List<Review>>(organizerReviews[organizer.id] ?? const []),
-      ),
+  return AppShellTestOverrides._(
+    organizers: organizers,
+    joinedOrganizerIds: joinedOrganizerIds,
+    [
+      // Canonical observations are explicit test inputs, independent of local
+      // membership, participation and capacity fixtures. Missing reads fail closed.
       if (uid != null)
-        watchOrganizerFollowProvider(organizer.id, uid).overrideWith(
-          (ref) => Stream.value(
-            joinedOrganizerIds.contains(organizer.id)
-                ? OrganizerFollow(
-                    id: organizerFollowId(organizerId: organizer.id, uid: uid),
-                    organizerId: organizer.id,
-                    uid: uid,
-                    status: OrganizerFollowStatus.active,
-                    followedAt: DateTime(2026),
-                  )
-                : null,
-          ),
-        ),
-    ],
-    for (final organizerId in knownOrganizerIds)
-      fetchOrganizerProvider(
-        organizerId,
-      ).overrideWith((ref) async => _organizerById(organizers, organizerId)),
-    for (final event in knownEventsById.values) ...[
-      watchEventProvider(event.id).overrideWith((ref) => Stream.value(event)),
-      watchReviewsForEventProvider(event.id).overrideWithValue(
-        AsyncData<List<Review>>(eventReviews[event.id] ?? const []),
+        for (final viewer in eventViewerStates)
+          eventViewerStateProvider(
+            viewer.eventId,
+            uid,
+          ).overrideWithValue(AsyncData(viewer)),
+      forceUpdateRequiredProvider.overrideWithValue(const AsyncData(false)),
+      forceUpdateRefreshProvider.overrideWithValue(
+        (ref, {required invalidatePackageInfo, shouldInvalidate}) async {},
       ),
-      watchEventParticipationsForEventProvider(event.id).overrideWithValue(
-        AsyncData<List<EventParticipation>>(
-          eventParticipations[event.id] ?? const [],
-        ),
+      profileLocationInitializerProvider.overrideWith(
+        _NoopProfileLocationInitializer.new,
       ),
-      if (uid != null) ...[
-        watchSavedEventProvider(
-          uid,
-          event.id,
-        ).overrideWithValue(const AsyncData(null)),
-        watchEventParticipationProvider(
-          event.id,
-          uid,
-        ).overrideWithValue(AsyncData(participationsByEventId[event.id])),
-      ],
-    ],
-    exploreOrganizersViewModelProvider.overrideWithValue(
-      AsyncData(
-        ExploreViewModel(
-          joinedOrganizers: joinedOrganizers,
-          allOrganizers: organizers,
-          joinedOrganizerIds: joinedOrganizerIds,
-        ),
-      ),
-    ),
-    exploreSourceOrganizersProvider.overrideWithValue(
-      AsyncData<List<Organizer>>(organizers),
-    ),
-    filteredExploreOrganizersProvider.overrideWithValue(
-      AsyncData<List<Organizer>>(organizers),
-    ),
-    eventRepositoryProvider.overrideWithValue(
-      eventRepository ?? event_helpers.FakeEventRepository(),
-    ),
-    eventParticipationRepositoryProvider.overrideWithValue(
-      participationRepository,
-    ),
-    eventDraftRepositoryProvider.overrideWithValue(
-      FakeShellEventDraftRepository(),
-    ),
-    paymentRepositoryProvider.overrideWithValue(
-      paymentRepository ?? event_helpers.FakePaymentRepository(),
-    ),
-    celebrationEffectsControllerProvider.overrideWithValue(
-      _NoopCelebrationEffectsController(),
-    ),
-    eventCheckInLocationServiceProvider.overrideWithValue(
-      const _FakeEventCheckInLocationService(),
-    ),
-    if (uid != null) ...[
-      watchSignedUpEventCardsProvider(
-        uid,
-      ).overrideWithValue(AsyncData(guestEventCardsOf(signedUpEvents))),
-      watchAttendedEventCardsProvider(
-        uid,
-      ).overrideWithValue(AsyncData(guestEventCardsOf(attendedEvents))),
-      watchActivityNotificationsProvider(
-        uid,
-      ).overrideWithValue(const AsyncData([])),
-      watchEventParticipationsForUserProvider(uid).overrideWith(
-        (ref) => Stream.value(participationsByEventId.values.toList()),
-      ),
-      watchSavedEventsForUserProvider(
-        uid,
-      ).overrideWith((ref) => Stream.value(const [])),
-      watchPaymentsForUserProvider(
-        uid,
-      ).overrideWith((ref) => Stream.value(const [])),
-      watchReviewsByUserProvider(
-        uid,
-      ).overrideWith((ref) => Stream.value(reviewsByUser)),
-      watchActiveOrganizerFollowsForUserProvider(uid).overrideWith(
-        (ref) => Stream.value([
-          for (final organizerId in joinedOrganizerIds)
-            OrganizerFollow(
-              id: organizerFollowId(organizerId: organizerId, uid: uid),
-              organizerId: organizerId,
-              uid: uid,
-              status: OrganizerFollowStatus.active,
-              followedAt: DateTime(2026),
+      appAnalyticsProvider.overrideWithValue(
+        analytics ??
+            AppAnalytics(
+              reporter: const NoopAnalyticsReporter(),
+              shouldCollect: false,
             ),
+      ),
+      errorLoggerProvider.overrideWithValue(
+        errorLogger ?? ErrorLogger.silent(),
+      ),
+      appConnectivityProvider.overrideWith(
+        (ref) => Stream.value(const [ConnectivityResult.wifi]),
+      ),
+      deviceLocationProvider.overrideWith(_NoDeviceLocation.new),
+      cityListProvider.overrideWith((ref) async => const [testShellCity]),
+      onboardingDraftRepositoryProvider.overrideWithValue(
+        onboarding_helpers.FakeOnboardingDraftRepository(),
+      ),
+      authRepositoryProvider.overrideWithValue(
+        authRepository ??
+            FakeShellAuthRepository(uid: uid, phoneNumber: user?.phoneNumber),
+      ),
+      userProfileRepositoryProvider.overrideWithValue(
+        userProfileRepository ?? FakeShellUserProfileRepository(user: user),
+      ),
+      uidProvider.overrideWith((ref) => Stream.value(uid)),
+      watchUserProfileProvider.overrideWith((ref) => Stream.value(user)),
+      // Organizer pages show signed-in guests the organizer's membership plans.
+      watchPublishedHostMembershipPlansProvider.overrideWith(
+        (ref, _) => Stream.value(const []),
+      ),
+      watchMyHostMembershipsProvider.overrideWith(
+        (ref, _) => Stream.value(const []),
+      ),
+      watchOrganizersByLocationProvider(
+        testShellCity.name,
+      ).overrideWith((ref) => Stream.value(organizers)),
+      reviewsRepositoryProvider.overrideWithValue(
+        reviewsRepository ??
+            FakeShellReviewsRepository(
+              organizerReviews: organizerReviews,
+              eventReviews: eventReviews,
+              reviewsByUser: reviewsByUser,
+            ),
+      ),
+      organizersRepositoryProvider.overrideWithValue(
+        resolvedOrganizersRepository,
+      ),
+      organizerDraftRepositoryProvider.overrideWithValue(
+        FakeShellOrganizerDraftRepository(),
+      ),
+      swipeCandidateRepositoryProvider.overrideWithValue(
+        FakeShellSwipeCandidateRepository(candidates: swipeCandidates),
+      ),
+      swipeRepositoryProvider.overrideWithValue(
+        swipeRepository ?? FakeShellSwipeRepository(),
+      ),
+      safetyRepositoryProvider.overrideWithValue(
+        safetyRepository ?? FakeShellSafetyRepository(),
+      ),
+      publicProfileRepositoryProvider.overrideWithValue(
+        FakeShellPublicProfileRepository(publicProfiles),
+      ),
+      eventDiscoveryRepositoryProvider.overrideWithValue(
+        // Discovery returns events as the triggers leave them: each carries
+        // its organizer's summary, which Explore reads instead of the organizer.
+        FakeShellEventDiscoveryRepository([
+          for (final event in knownEventsById.values)
+            if (organizersById[event.organizerId] case final organizer?)
+              ...eventsCarrying(organizer, [event])
+            else
+              event,
         ]),
       ),
-      watchOrganizersHostedByProvider(uid).overrideWithValue(
-        AsyncData<List<Organizer>>(
-          organizers
-              .where((organizer) => organizer.hostUserId == uid)
-              .toList(growable: false),
+      eventSuccessRepositoryProvider.overrideWithValue(
+        EventSuccessRepository(FakeFirebaseFirestore()),
+      ),
+      eventTicketCodeProvider.overrideWith(
+        (ref, eventId) =>
+            EventTicketQrPayload(eventId: eventId, ticketCode: 'TK-0001-AA'),
+      ),
+      if (imageUploadRepository != null)
+        imageUploadRepositoryProvider.overrideWithValue(imageUploadRepository),
+      fcmServiceProvider.overrideWithValue(
+        initializeFcm && fcmService != null
+            ? fcmService
+            : UnsupportedTestFcmService(),
+      ),
+      for (final organizer in organizers) ...[
+        watchOrganizerProvider(
+          organizer.id,
+        ).overrideWith((ref) => Stream.value(organizer)),
+        watchEventsForOrganizerProvider(organizer.id).overrideWithValue(
+          AsyncData<List<Event>>(organizerEvents[organizer.id] ?? const []),
         ),
-      ),
-      watchMatchesForUserProvider(
-        uid,
-      ).overrideWith((ref) => Stream.value(matches)),
-      totalUnreadCountProvider(uid).overrideWithValue(0),
-      eventChatRepositoryProvider.overrideWithValue(EmptyEventChatRepository()),
-      conversationRepositoryProvider.overrideWithValue(
-        conversationRepository ?? FakeShellConversationRepository(),
-      ),
-      for (final match in matches) ...[
-        matchStreamProvider(
-          match.id,
-        ).overrideWith((ref) => Stream.value(match)),
-        watchConversationMessagesProvider(
-          match.id,
-        ).overrideWith((ref) => Stream.value(const <ChatMessage>[])),
-      ],
-      for (final profile in publicProfiles)
-        watchPublicProfileProvider(
-          profile.uid,
-        ).overrideWith((ref) => Stream.value(profile)),
-      if (matches.isEmpty)
-        chatsListViewModelProvider.overrideWithValue(
-          const AsyncData(
-            ChatsListViewModel(
-              newMatches: [],
-              conversations: [],
-              totalThreadCount: 0,
+        watchReviewsForOrganizerProvider(organizer.id).overrideWithValue(
+          AsyncData<List<Review>>(organizerReviews[organizer.id] ?? const []),
+        ),
+        if (uid != null)
+          watchOrganizerFollowProvider(organizer.id, uid).overrideWith(
+            (ref) => Stream.value(
+              joinedOrganizerIds.contains(organizer.id)
+                  ? OrganizerFollow(
+                      id: organizerFollowId(
+                        organizerId: organizer.id,
+                        uid: uid,
+                      ),
+                      organizerId: organizer.id,
+                      uid: uid,
+                      status: OrganizerFollowStatus.active,
+                      followedAt: DateTime(2026),
+                    )
+                  : null,
             ),
           ),
+      ],
+      for (final organizerId in knownOrganizerIds)
+        fetchOrganizerProvider(
+          organizerId,
+        ).overrideWith((ref) async => _organizerById(organizers, organizerId)),
+      for (final event in knownEventsById.values) ...[
+        watchEventProvider(event.id).overrideWith((ref) => Stream.value(event)),
+        watchReviewsForEventProvider(event.id).overrideWithValue(
+          AsyncData<List<Review>>(eventReviews[event.id] ?? const []),
         ),
+        watchEventParticipationsForEventProvider(event.id).overrideWithValue(
+          AsyncData<List<EventParticipation>>(
+            eventParticipations[event.id] ?? const [],
+          ),
+        ),
+        if (uid != null) ...[
+          watchSavedEventProvider(
+            uid,
+            event.id,
+          ).overrideWithValue(const AsyncData(null)),
+          watchEventParticipationProvider(
+            event.id,
+            uid,
+          ).overrideWithValue(AsyncData(participationsByEventId[event.id])),
+        ],
+      ],
+      eventRepositoryProvider.overrideWithValue(
+        eventRepository ?? event_helpers.FakeEventRepository(),
+      ),
+      eventParticipationRepositoryProvider.overrideWithValue(
+        participationRepository,
+      ),
+      eventDraftRepositoryProvider.overrideWithValue(
+        FakeShellEventDraftRepository(),
+      ),
+      paymentRepositoryProvider.overrideWithValue(
+        paymentRepository ?? event_helpers.FakePaymentRepository(),
+      ),
+      celebrationEffectsControllerProvider.overrideWithValue(
+        _NoopCelebrationEffectsController(),
+      ),
+      eventCheckInLocationServiceProvider.overrideWithValue(
+        const _FakeEventCheckInLocationService(),
+      ),
+      if (uid != null) ...[
+        watchSignedUpEventCardsProvider(
+          uid,
+        ).overrideWithValue(AsyncData(guestEventCardsOf(signedUpEvents))),
+        watchAttendedEventCardsProvider(
+          uid,
+        ).overrideWithValue(AsyncData(guestEventCardsOf(attendedEvents))),
+        watchActivityNotificationsProvider(
+          uid,
+        ).overrideWithValue(const AsyncData([])),
+        watchEventParticipationsForUserProvider(uid).overrideWith(
+          (ref) => Stream.value(participationsByEventId.values.toList()),
+        ),
+        watchSavedEventsForUserProvider(
+          uid,
+        ).overrideWith((ref) => Stream.value(const [])),
+        watchPaymentsForUserProvider(
+          uid,
+        ).overrideWith((ref) => Stream.value(const [])),
+        watchReviewsByUserProvider(
+          uid,
+        ).overrideWith((ref) => Stream.value(reviewsByUser)),
+        watchActiveOrganizerFollowsForUserProvider(uid).overrideWith(
+          (ref) => Stream.value([
+            for (final organizerId in joinedOrganizerIds)
+              OrganizerFollow(
+                id: organizerFollowId(organizerId: organizerId, uid: uid),
+                organizerId: organizerId,
+                uid: uid,
+                status: OrganizerFollowStatus.active,
+                followedAt: DateTime(2026),
+              ),
+          ]),
+        ),
+        watchOrganizersHostedByProvider(uid).overrideWithValue(
+          AsyncData<List<Organizer>>(
+            organizers
+                .where((organizer) => organizer.hostUserId == uid)
+                .toList(growable: false),
+          ),
+        ),
+        watchMatchesForUserProvider(
+          uid,
+        ).overrideWith((ref) => Stream.value(matches)),
+        totalUnreadCountProvider(uid).overrideWithValue(0),
+        eventChatRepositoryProvider.overrideWithValue(
+          EmptyEventChatRepository(),
+        ),
+        conversationRepositoryProvider.overrideWithValue(
+          conversationRepository ?? FakeShellConversationRepository(),
+        ),
+        for (final match in matches) ...[
+          matchStreamProvider(
+            match.id,
+          ).overrideWith((ref) => Stream.value(match)),
+          watchConversationMessagesProvider(
+            match.id,
+          ).overrideWith((ref) => Stream.value(const <ChatMessage>[])),
+        ],
+        for (final profile in publicProfiles)
+          watchPublicProfileProvider(
+            profile.uid,
+          ).overrideWith((ref) => Stream.value(profile)),
+        if (matches.isEmpty)
+          chatsListViewModelProvider.overrideWithValue(
+            const AsyncData(
+              ChatsListViewModel(
+                newMatches: [],
+                conversations: [],
+                totalThreadCount: 0,
+              ),
+            ),
+          ),
+      ],
     ],
-  ];
+  );
+}
+
+/// The overrides [appShellTestOverrides] builds, with the organizers it was
+/// given.
+///
+/// The harness names neither app, so it can't override a screen's own
+/// providers. An app's entry point, such as the guest app's
+/// `pumpCatchAppShell`, reads the organizers here to fake its screens.
+final class AppShellTestOverrides extends ListBase<Object> {
+  AppShellTestOverrides._(
+    this._overrides, {
+    required this.organizers,
+    required this.joinedOrganizerIds,
+  });
+
+  final List<Object> _overrides;
+
+  /// Every organizer the fake backend knows.
+  final List<Organizer> organizers;
+
+  /// The organizers the signed-in person has joined.
+  final Set<String> joinedOrganizerIds;
+
+  @override
+  int get length => _overrides.length;
+
+  @override
+  set length(int newLength) => _overrides.length = newLength;
+
+  @override
+  Object operator [](int index) => _overrides[index];
+
+  @override
+  void operator []=(int index, Object value) => _overrides[index] = value;
+
+  @override
+  void add(Object element) => _overrides.add(element);
+
+  @override
+  void addAll(Iterable<Object> iterable) => _overrides.addAll(iterable);
 }
 
 Organizer? _organizerById(List<Organizer> organizers, String id) {
