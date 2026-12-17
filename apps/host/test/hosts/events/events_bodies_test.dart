@@ -72,7 +72,7 @@ void main() {
       return calls;
     }
 
-    testWidgets('upcoming shows tonight, the programme, this week and later '
+    testWidgets('upcoming shows tonight, the program, this week and later '
         'months with counts', (tester) async {
       final calls = await pumpEvents(tester, eventsReady());
       // The screen header owns the switcher; the body draws one view.
@@ -83,7 +83,7 @@ void main() {
         find.text('7:30 PM · 26 of 30 booked · 4 waiting'),
         findsOneWidget,
       );
-      expect(find.text('Programmes'), findsOneWidget);
+      expect(find.text('Programs'), findsOneWidget);
       expect(find.text("Aditi and Kabir's wedding"), findsOneWidget);
       expect(find.text('5 functions'), findsOneWidget);
       expect(find.text('This week'), findsOneWidget);
@@ -92,16 +92,16 @@ void main() {
       expect(find.text('Later in November'), findsOneWidget);
 
       await tester.tap(find.text('Salt Air Social Run'));
-      await tester.tap(find.text('New programme'));
+      await tester.tap(find.text('New program'));
       expect(calls.whereType<String>(), contains('new programme'));
       expect(calls.first, comingEvents[1]);
     });
 
-    testWidgets('an organizer with no programme has no Programmes section', (
+    testWidgets('an organizer with no program has no Programs section', (
       tester,
     ) async {
       await pumpEvents(tester, eventsReady(programmes: false));
-      expect(find.text('Programmes'), findsNothing);
+      expect(find.text('Programs'), findsNothing);
     });
 
     testWidgets('drafts and past list their events', (tester) async {

@@ -234,7 +234,7 @@ export const weddingsCopy = {
     title: "Apply for the pilot",
     step: "Step 1 of 2",
     who: {label: "You are", options: ["A wedding planner", "The couple or family"], error: "Choose who you are"},
-    what: {label: "What you’re running", options: ["A wedding", "Another multi-day programme"], error: "Choose what you’re running"},
+    what: {label: "What you’re running", options: ["A wedding", "Another multi-day program"], error: "Choose what you’re running"},
     name: {label: "Your name", hint: "Meher Shah", error: "Enter your name"},
     company: {label: "Planning company (optional)", hint: "Meher Shah Weddings"},
     phone: {label: "WhatsApp number", hint: "90000 00015", missing: "Enter a WhatsApp number", invalid: "Enter a 10-digit Indian mobile number"},

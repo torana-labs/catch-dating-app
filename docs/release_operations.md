@@ -275,11 +275,12 @@ icon; edit the generator and the config, then re-run the Swift generator and
 `flutter_native_splash:create`. Finally run
 `dart run tool/branding/generate_native_brand_assets.dart`: it reapplies the
 Consumer splash colours and the iOS constraints that centre the 288pt mark, and
-reapplies the Host-specific centered launch storyboard/assets on the installable
-Host target. Never hand-edit those generated storyboards or platform drawables.
-The Host static mark draws the generated wordmark outline with `host` after it
-(see `tool/branding/README.md`), then hands directly to Host auth/home routing
-without a reel.
+writes the whole Host launch screen. Host's is the same night ink in both
+themes, with the Host icon's lockup centred on it in a 288pt square
+(`assets/branding/catch_host_launch_mark.png`): out over more in cream, `host`
+in coral under it at 60% size. Host's boot screen draws that lockup in the
+same place and folds it into the Host sign-in header, but never plays the
+reel. Never hand-edit those generated storyboards or platform drawables.
 
 ## Required PR Checks
 

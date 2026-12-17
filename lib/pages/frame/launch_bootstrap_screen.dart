@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:catch_dating_app/pages/frame/consumer_boot_screen.dart';
+import 'package:catch_dating_app/pages/frame/launch_boot_screen.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_scaffold.dart';
@@ -14,13 +14,13 @@ typedef BootstrapErrorReporter =
     void Function(Object error, StackTrace stackTrace);
 typedef InitializedAppBuilder = Widget Function(BuildContext context);
 
-/// Consumer-only process bootstrap.
+/// The mobile apps' process bootstrap, Consumer and Host.
 ///
 /// The boot screen and critical initialization start concurrently. The real
 /// app mounts only after both complete, so router/auth changes cannot dispose
 /// the launch reel midway through a cold launch.
-class ConsumerBootstrapScreen extends StatefulWidget {
-  const ConsumerBootstrapScreen({
+class LaunchBootstrapScreen extends StatefulWidget {
+  const LaunchBootstrapScreen({
     super.key,
     required this.initialize,
     required this.initializedAppBuilder,
@@ -31,10 +31,10 @@ class ConsumerBootstrapScreen extends StatefulWidget {
     this.reelMemory = const SharedPreferencesStartupReelMemory(),
   });
 
-  static const bootKey = ValueKey<String>('consumer-bootstrap-boot');
-  static const failureKey = ValueKey<String>('consumer-bootstrap-failure');
+  static const bootKey = ValueKey<String>('launch-bootstrap-boot');
+  static const failureKey = ValueKey<String>('launch-bootstrap-failure');
   static const initializedKey = ValueKey<String>(
-    'consumer-bootstrap-initialized',
+    'launch-bootstrap-initialized',
   );
 
   final BootstrapInitializer initialize;
@@ -50,11 +50,10 @@ class ConsumerBootstrapScreen extends StatefulWidget {
   final StartupReelMemory reelMemory;
 
   @override
-  State<ConsumerBootstrapScreen> createState() =>
-      _ConsumerBootstrapScreenState();
+  State<LaunchBootstrapScreen> createState() => _LaunchBootstrapScreenState();
 }
 
-class _ConsumerBootstrapScreenState extends State<ConsumerBootstrapScreen> {
+class _LaunchBootstrapScreenState extends State<LaunchBootstrapScreen> {
   var _attempt = 0;
   var _animationComplete = false;
   var _initializationComplete = false;
@@ -117,14 +116,14 @@ class _ConsumerBootstrapScreenState extends State<ConsumerBootstrapScreen> {
     final Widget child;
     if (_animationComplete && _initializationComplete) {
       child = KeyedSubtree(
-        key: ConsumerBootstrapScreen.initializedKey,
+        key: LaunchBootstrapScreen.initializedKey,
         child: widget.initializedAppBuilder(context),
       );
     } else {
       final Key subtreeKey;
       final Widget home;
       if (_animationComplete && _initializationError != null) {
-        subtreeKey = ConsumerBootstrapScreen.failureKey;
+        subtreeKey = LaunchBootstrapScreen.failureKey;
         home = Builder(
           builder: (context) => CatchLocalizedErrorScaffold(
             _initializationError!,
@@ -132,8 +131,8 @@ class _ConsumerBootstrapScreenState extends State<ConsumerBootstrapScreen> {
           ),
         );
       } else {
-        subtreeKey = ConsumerBootstrapScreen.bootKey;
-        home = ConsumerBootScreen(
+        subtreeKey = LaunchBootstrapScreen.bootKey;
+        home = LaunchBootScreen(
           playIntro: widget.playIntro && !_animationComplete,
           onFirstFlutterFrameReady: _handleNativeSplashReady,
           onAnimationComplete: _handleAnimationComplete,

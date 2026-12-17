@@ -26,7 +26,7 @@ export function useProgrammeLinkRead<T>(
     queryKey,
     enabled: credential !== null,
     queryFn: () => {
-      if (!credential) throw new Error("Missing programme link credential");
+      if (!credential) throw new Error("Missing program link credential");
       return read(credential);
     },
     retry: false, gcTime: 0, staleTime: 0,

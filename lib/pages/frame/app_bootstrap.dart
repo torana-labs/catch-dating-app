@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:catch_dating_app/contexts/account/data/force_update_provider.dart';
 import 'package:catch_dating_app/contexts/account/domain/app_version_config.dart';
 import 'package:catch_dating_app/pages/frame/brand_handoff_overlay.dart';
-import 'package:catch_dating_app/pages/frame/consumer_bootstrap_screen.dart';
+import 'package:catch_dating_app/pages/frame/launch_bootstrap_screen.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/analytics/app_analytics.dart';
 import 'package:catch_platform/app_config.dart';
@@ -48,20 +48,24 @@ Future<void> runCatchApp({
   registerCatchFontLicenses();
   NativeSplash.preserve(widgetsBinding: widgetsBinding);
 
-  if (_usesAnimatedConsumerBootstrap(
+  if (_usesAnimatedBootstrap(
     appRole: appRole,
     isWeb: kIsWeb,
     platform: defaultTargetPlatform,
   )) {
     final container = createCatchAppContainer(overrides: rootOverrides);
     _AppPackageInfo? appPackageInfo;
-    final handoff = StartupBrandHandoff();
+    final handoff = StartupBrandHandoff(
+      variant: appRole.isHost
+          ? CatchBrandReelVariant.host
+          : CatchBrandReelVariant.wordmark,
+    );
     runApp(
       UncontrolledProviderScope(
         container: container,
         child: _CatchProviderContainerOwner(
           container: container,
-          child: ConsumerBootstrapScreen(
+          child: LaunchBootstrapScreen(
             handoff: handoff,
             initialize: () async {
               appPackageInfo = await _initializeCatchServices(
@@ -87,12 +91,12 @@ Future<void> runCatchApp({
                     .logError(
                       error,
                       stackTrace,
-                      reason: 'Consumer startup initialization failed',
+                      reason: 'App startup initialization failed',
                     );
               } catch (reportingError) {
                 // Firebase itself may be the failed startup dependency.
                 debugPrint(
-                  'Consumer startup failure: $error; '
+                  'App startup failure: $error; '
                   'error reporting unavailable: $reportingError',
                 );
               }
@@ -228,24 +232,24 @@ class _CatchProviderContainerOwnerState
 }
 
 @visibleForTesting
-bool usesAnimatedConsumerBootstrap({
+bool usesAnimatedBootstrap({
   required AppRole appRole,
   required bool isWeb,
   required TargetPlatform platform,
 }) {
-  return _usesAnimatedConsumerBootstrap(
+  return _usesAnimatedBootstrap(
     appRole: appRole,
     isWeb: isWeb,
     platform: platform,
   );
 }
 
-bool _usesAnimatedConsumerBootstrap({
+bool _usesAnimatedBootstrap({
   required AppRole appRole,
   required bool isWeb,
   required TargetPlatform platform,
 }) {
-  if (appRole != AppRole.consumer || isWeb) return false;
+  if (isWeb) return false;
   return platform == TargetPlatform.iOS || platform == TargetPlatform.android;
 }
 

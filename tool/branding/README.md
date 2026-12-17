@@ -47,7 +47,10 @@ outlines:
   ribbon would fall outside most shapes)
 - web manifest maskable icons on the same safe-zone stack
 - the Host splash marks and logo: the wordmark and `host` on one line, in
-  ink and deep coral on light grounds and night ink and coral on dark
+  ink and deep coral on light grounds and night ink and coral on dark, for
+  Host's web and desktop startup screens and the web splash
+- the Host launch mark: the Consumer launch mark with the Host icon's coral
+  `host` under it at 60% size, the whole lockup centred
 - the wordmark alone in ink and night ink, which
   `website/scripts/renderPreviewCards.mjs` sets on the link-preview cards
 
@@ -76,6 +79,7 @@ It regenerates:
 - `assets/branding/catch_icon_maskable.png` and
   `catch_hosts_icon_maskable.png`
 - `assets/branding/catch_host_splash_mark_light.png` and `_dark.png`
+- `assets/branding/catch_host_launch_mark.png`
 - `assets/branding/catch_hosts_logo.png`
 - `assets/branding/catch_wordmark_mark_{light,dark}.png`: the wordmark alone,
   for the website's link-preview cards
@@ -101,10 +105,10 @@ It regenerates:
 - the Consumer native splash colours (the theme's `ground`: white in light,
   ink in dark, the first-run canvas) and the iOS launch-screen constraints
   that centre the 288pt launch mark
-- the Host iOS/Android launch assets (on the theme's `ground`) and the Host
-  iOS launch-screen storyboard, which pins the Host mark into the brand band
-  at the top of the reading lane, where Flutter's `StartupBrandHeader` and
-  sign-in hold it
+- the Host iOS/Android launch assets, on night ink in both themes (the
+  backgrounds and the Android 12 splash colour), and the Host iOS
+  launch-screen storyboard, which centres the 288pt Host launch mark where
+  the boot screen's first Flutter frame draws it
 - `tool/branding/native_branding.generated.json`
 
 Consumer production uses `assets/branding/catch_icon.png`; the native-brand
@@ -112,15 +116,16 @@ generator projects it into the default Android/iOS catalogs in
 `apps/consumer` and projects its ribboned variant into the dev catalogs.
 Host production uses the stacked icon with `host` under it as its base, through the
 generated `AppIcon-host-prod` catalogs and Android `hostProd` launcher
-resources. Host native and Flutter startup frames use the separate
-one-line light/dark Host splash marks and never mount the Consumer Welcome reel.
+resources. Host's native launch screen and boot screen draw the Host launch
+mark and never play the reel; its web and desktop startup screens use the
+one-line light/dark Host splash marks.
 Dev flavors use a diagonal corner ribbon, so internal builds stay
 visually distinct without covering the consumer or host wordmarks.
 
 `flutter_native_splash:create`, run from `apps/consumer`, owns the Consumer
 base launch-screen assets (Android drawables, iOS launch images, web splash)
 and may replace the storyboard. Run `generate_native_brand_assets.dart` after it so the
-Consumer launch geometry and the Host-specific storyboard/assets are reapplied from source. After a token change, also run the
+Consumer launch geometry and the Host launch screen are reapplied from source. After a token change, also run the
 generator before it: `flutter_native_splash:create` reads its colors from
 `apps/consumer/flutter_native_splash.yaml`, and the generator is what writes
 them there.

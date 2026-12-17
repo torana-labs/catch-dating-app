@@ -121,7 +121,7 @@ describe("canonical public chrome", () => {
     const panel = document.getElementById(forHosts.getAttribute("aria-controls")!)!;
     // The canvas's columns, each list named by its title.
     expect(within(panel).getAllByRole("list").map((list) => document.getElementById(list.getAttribute("aria-labelledby")!)?.textContent))
-      .toEqual(["Product", "By format", "By organisation", "Programmes", "Where you are"]);
+      .toEqual(["Product", "By format", "By organisation", "Programs", "Where you are"]);
     const hrefs = within(panel).getAllByRole("link").map((link) => link.getAttribute("href"));
     expect(hrefs).toEqual(forHostsColumns.flatMap((section) => section.links.map((link) => link.href)));
     // Every product page and every organiser type page is one press away.
@@ -303,7 +303,7 @@ describe("canonical public chrome", () => {
       ["Quiz and game nights", "/host/quiz-nights/"], ["Studios", "/host/studios/"], ["Venues", "/host/venues/"], ["Communities", "/host/communities/"],
       ["Mixers and pub crawls", "/host/nightlife/"], ["Teams", "/host/teams/"], ["Colleges and alumni", "/host/colleges/"],
       ["Start free trial", "/host/start/"], ["Pricing", "/pricing/"], ["Your first event", "/host/first-event/"], [`Switch to ${brand.name}`, "/host/switch/"],
-      ["Try a demo night", "/host/demo/"], ["Programmes", "/programmes/"],
+      ["Try a demo night", "/host/demo/"], ["Programs", "/programmes/"],
       ["Forms", "/product/forms/"], ["Host playbooks", "/playbooks/"], ["No-show calculator", "/tools/no-show-calculator/"],
       ["Event page from a link", "/tools/event-page-from-link/"],
       ["Book a walkthrough", "/host/walkthrough/"], ["Refer a host", "/refer/"], ["Help", "/help/"],
