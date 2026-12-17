@@ -89,8 +89,8 @@
                   "maximum": 10000000
                 },
                 "currency": {
-                  "description": "Razorpay checkout options, so always INR.",
-                  "const": "INR"
+                  "description": "The payment's own currency, passed to the provider's checkout.",
+                  "$ref": "payment_routing.schema.json#/definitions/paymentCurrency"
                 },
                 "description": {
                   "type": "string",

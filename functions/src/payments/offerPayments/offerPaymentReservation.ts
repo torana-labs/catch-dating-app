@@ -111,13 +111,15 @@ export async function reserveOfferPayment(params: {
     const {organizerId, eventId, responseId, originId, contactId} = grant;
     const paymentTerms = source.offer.paymentSnapshot;
     if (paymentTerms.collectionMode !== "catchCheckout" ||
-        paymentTerms.currency !== "INR" ||
+        // The offer charges in the currency its saved route's market serves.
+        paymentTerms.currency !== routing.selection.currency ||
         source.offer.manualPayment.status !== "none" ||
         paymentTerms.expectedAmountMinor === null ||
         paymentTerms.expectedAmountMinor < 100 ||
         nowMillis + CHECKOUT_HOLD_MILLIS > grant.expiresAtMillis) unavailable();
     assertPaymentRouteSnapshot(routing, {organizerId, purpose: "eventAdmission",
-      currency: "INR", amountMinor: paymentTerms.expectedAmountMinor});
+      currency: paymentTerms.currency,
+      amountMinor: paymentTerms.expectedAmountMinor});
     await assertRazorpayCollectionRoutingCurrent({db, tx, snapshot: routing,
       nowMillis});
     // These event policies use different eligibility/quota authorities. Never
@@ -176,7 +178,8 @@ export async function reserveOfferPayment(params: {
       paymentSnapshot: {...paymentTerms,
         expectedAmountMinor: paymentTerms.expectedAmountMinor},
       amountPaise: paymentTerms.expectedAmountMinor,
-      currency: "INR", receipt: paymentId, status: "creatingOrder",
+      currency: paymentTerms.currency, receipt: paymentId,
+      status: "creatingOrder",
       providerOrderId: null, providerPaymentId: null, providerRefundId: null,
       refundedAmountPaise: 0, admissionReceiptId: null,
       reservationReleased: false, leaseUntil: null,

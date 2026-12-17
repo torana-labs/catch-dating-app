@@ -100,6 +100,7 @@ export async function prepareRazorpayCollectionRouting(input: {
   // feeds the later commission statement and proceeds without a snapshot.
   const moneyFlow = moneyFlowForRoute(selected.selection.route);
   const termsInput = {db, organizerId, purpose,
+    currency: selected.selection.currency,
     nowMillis: (deps.now ?? Date.now)()};
   const commercialTerms: CommercialTermsSnapshot | null =
     moneyFlow === "platformSplit" ?

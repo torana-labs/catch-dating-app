@@ -80,7 +80,7 @@ export async function projectFormPayment(input: {
     if (checkoutKey) {
       checkout = {publicToken: checkoutKey,
         orderId: payment.providerOrderId, amountPaise: payment.amountPaise,
-        currency: "INR", description: payment.description,
+        currency: payment.currency, description: payment.description,
         expiresAtMillis: payment.checkoutExpiresAt.toMillis()};
     }
   }

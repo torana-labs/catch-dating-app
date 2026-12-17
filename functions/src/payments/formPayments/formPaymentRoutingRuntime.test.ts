@@ -135,6 +135,19 @@ test("changed policy or destination prevents reservation without writes",
     }
   });
 
+test("a form fee in another currency than its route is refused",
+  async () => {
+    const h = fixture();
+    const prepared = await h.prepare();
+    // The route serves INR; a fee priced in another currency never reserves.
+    h.version.definition.payment!.currency = "NPR";
+    const before = [...h.store.records];
+    await assert.rejects(reserveFormPayment({db: h.db, request: h.request,
+      data: h.data, now, routing: prepared.snapshot,
+      authority: prepared.runtime.authority}), /routing mismatch/u);
+    assert.deepEqual([...h.store.records], before);
+  });
+
 test("existing payment resumes its profile after defaults and owner change",
   async () => {
     const h = fixture();

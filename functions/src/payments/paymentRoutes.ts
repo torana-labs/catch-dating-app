@@ -47,5 +47,9 @@ export function isPaymentRoute(value: unknown): value is PaymentRoute {
     Object.prototype.hasOwnProperty.call(PAYMENT_ROUTE_RULES, value);
 }
 
-/** Currencies a guest checkout can charge in: rupees in India and Nepal. */
-export type PaymentCurrency = "INR" | "NPR";
+/**
+ * An ISO 4217 currency code (`isCurrencyCode` checks the shape). Which
+ * currency a new payment may use is the selected route's market, never a
+ * fixed list here.
+ */
+export type PaymentCurrency = string;

@@ -60,7 +60,7 @@
       "type": "integer",
       "minimum": 1000,
       "maximum": 1500000,
-      "description": "INR paise. The ceiling keeps every renewal inside the RBI e-mandate auto-debit limit without re-authentication."
+      "description": "Minor units of the membership currency. The ceiling keeps every renewal inside the RBI e-mandate auto-debit limit without re-authentication."
     },
     "eventPriceInPaise": {
       "type": "integer",
