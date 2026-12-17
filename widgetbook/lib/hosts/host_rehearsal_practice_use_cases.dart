@@ -13,6 +13,7 @@ import 'package:catch_host_app/events/rehearsal_late_join_state.dart';
 import 'package:catch_host_app/events/rehearsal_practice_scores_screen.dart';
 import 'package:catch_host_app/events/rehearsal_practice_screen.dart';
 import 'package:catch_host_app/events/rehearsal_practice_tools_screen.dart';
+import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -41,15 +42,19 @@ Widget hostRehearsalPracticeScreenUseCase(BuildContext context) =>
 
 @widgetbook.UseCase(
   name: 'A practice round',
-  type: HostRehearsalPracticeScoresScreen,
+  type: HostRehearsalPracticeScoresSection,
   path: _path,
 )
-Widget hostRehearsalPracticeScoresScreenUseCase(BuildContext context) =>
+Widget hostRehearsalPracticeScoresSectionUseCase(BuildContext context) =>
     _PracticePreview(
-      builder: (session) => HostRehearsalPracticeScoresScreen(
-        organizerId: session.organizerId,
-        sessionId: session.id,
-        onGuests: () {},
+      builder: (session) => CatchRoot(
+        theme: CatchThemeMode.night,
+        child: CatchScreen(
+          body: HostRehearsalPracticeScoresSection(
+            organizerId: session.organizerId,
+            sessionId: session.id,
+          ),
+        ),
       ),
     );
 

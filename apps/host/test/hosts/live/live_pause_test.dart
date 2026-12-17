@@ -42,7 +42,6 @@ Future<({List<String> calls})> _pump(
           body: HostLiveBody(
             state: state,
             now: now,
-            onView: (_) {},
             onNext: () => calls.add('next'),
             onBack: () => calls.add('back'),
             onFinish: () => calls.add('finish'),

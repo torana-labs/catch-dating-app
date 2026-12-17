@@ -76,7 +76,6 @@ void main() {
       HostLiveBody(
         state: liveState(),
         now: liveEvent.startTime,
-        onView: (_) {},
         onNext: () {},
         onBack: () {},
         onFinish: () {},

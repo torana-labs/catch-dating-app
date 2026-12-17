@@ -3,46 +3,33 @@ import 'dart:async';
 import 'package:catch_dating_app/contexts/events/domain/event.dart';
 import 'package:catch_dating_app/contexts/live/actions/event_success_controller.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_success_standings.dart';
-import 'package:catch_dating_app/contexts/organizers/domain/organizer.dart';
 import 'package:catch_host_app/live/live_controller.dart';
 import 'package:catch_host_app/live/live_scores_body.dart';
 import 'package:catch_host_app/live/live_scores_state.dart';
 import 'package:catch_host_app/live/live_screen.dart';
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
-import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// Entering and revealing a round on the night theme. It holds the points
-/// typed for this round until they are saved, and runs the existing record
-/// and reveal commands, and Stop the countdown cancels a running reveal
-/// countdown; the scoreboard listener brings the result back.
-class HostLiveScoresScreen extends ConsumerStatefulWidget {
-  const HostLiveScoresScreen({
-    super.key,
-    required this.organizer,
-    required this.event,
-    required this.onOpenGuests,
-    this.now,
-  });
+/// The live console's Scores view: entering and revealing a round. It holds
+/// the points typed for this round until they are saved, and runs the
+/// existing record and reveal commands, and Stop the countdown cancels a
+/// running reveal countdown; the scoreboard listener brings the result
+/// back. The console's screen draws the frame around it.
+class HostLiveScoresSection extends ConsumerStatefulWidget {
+  const HostLiveScoresSection({super.key, required this.event});
 
-  final Organizer organizer;
   final Event event;
-  final VoidCallback onOpenGuests;
-
-  /// A fixed clock for previews and tests; null reads the app clock.
-  final DateTime? now;
 
   @override
-  ConsumerState<HostLiveScoresScreen> createState() =>
-      _HostLiveScoresScreenState();
+  ConsumerState<HostLiveScoresSection> createState() =>
+      _HostLiveScoresSectionState();
 }
 
-class _HostLiveScoresScreenState extends ConsumerState<HostLiveScoresScreen> {
+class _HostLiveScoresSectionState extends ConsumerState<HostLiveScoresSection> {
   final _points = <String, int>{};
 
   @override
@@ -71,47 +58,26 @@ class _HostLiveScoresScreenState extends ConsumerState<HostLiveScoresScreen> {
       ],
       errorContext: AppErrorContext.event,
     );
-    final actions = HostLiveActions(
-      context: context,
-      ref: ref,
-      organizer: widget.organizer,
-      event: event,
-      onOpenGuests: widget.onOpenGuests,
-      now: widget.now,
-    );
-    return CatchRoot(
-      theme: CatchThemeMode.night,
-      child: CatchScreen(
-        key: const ValueKey<String>('host-live-scores-screen'),
-        topBar: hostLiveTopBar(
-          context,
-          event: event,
-          now: widget.now ?? ref.read(appClockProvider).now(),
-        ),
-        body: HostLiveScoresBody(
-          state: state,
-          points: Map.unmodifiable(_points),
-          saving: saving,
-          revealing: revealing,
-          onPoints: (unitId, points) =>
-              setState(() => _points[unitId] = points),
-          onSave: () => unawaited(_save(state)),
-          onReveal: () => unawaited(_reveal(state)),
-          onStopCountdown: () => runHostLiveCommand(
-            EventSuccessController.cancelRevealCountdownMutation.run(
-              ref,
-              (tx) => tx
-                  .get(eventSuccessControllerProvider.notifier)
-                  .cancelRevealCountdown(
-                    eventId: event.id,
-                    expectedRevision: state.liveControlRevision,
-                  ),
-            ),
-          ),
-          onView: actions.openView,
-          onRetry: () => retryHostLiveReads(ref, event),
+    return HostLiveScoresBody(
+      state: state,
+      points: Map.unmodifiable(_points),
+      saving: saving,
+      revealing: revealing,
+      onPoints: (unitId, points) => setState(() => _points[unitId] = points),
+      onSave: () => unawaited(_save(state)),
+      onReveal: () => unawaited(_reveal(state)),
+      onStopCountdown: () => runHostLiveCommand(
+        EventSuccessController.cancelRevealCountdownMutation.run(
+          ref,
+          (tx) => tx
+              .get(eventSuccessControllerProvider.notifier)
+              .cancelRevealCountdown(
+                eventId: event.id,
+                expectedRevision: state.liveControlRevision,
+              ),
         ),
       ),
+      onRetry: () => retryHostLiveReads(ref, event),
     );
   }
 

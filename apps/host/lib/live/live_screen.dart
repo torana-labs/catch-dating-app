@@ -36,7 +36,9 @@ import 'package:go_router/go_router.dart';
 
 /// The live console for a night in one room: the step running now and what
 /// is next, the room, what needs the host and tonight's plan, always on
-/// the night theme.
+/// the night theme. Now, Scores and Room switch in place on one screen (the
+/// view is the link's `liveView`); the door and the format's own board open
+/// from the header.
 ///
 /// It keeps a one-second clock for the step's time left, watches
 /// [hostLiveControllerProvider] and turns the body's callbacks into the
@@ -49,12 +51,16 @@ class HostLiveScreen extends ConsumerStatefulWidget {
     required this.event,
     required this.onBack,
     required this.onOpenGuests,
+    this.initialView = HostLiveView.now,
     this.now,
   });
 
   final Organizer organizer;
   final Event event;
   final VoidCallback onBack;
+
+  /// The view to open on when the link names none.
+  final HostLiveView initialView;
 
   /// Opens the door: the guest list for this event.
   final VoidCallback onOpenGuests;
@@ -69,6 +75,9 @@ class HostLiveScreen extends ConsumerStatefulWidget {
 class _HostLiveScreenState extends ConsumerState<HostLiveScreen> {
   DateTime? _clockNow;
   Timer? _tick;
+
+  /// The view shown when the console is not on a router, as in previews.
+  late HostLiveView _localView = widget.initialView;
 
   DateTime get _now => widget.now ?? _clockNow ?? DateTime.now();
 
@@ -137,25 +146,41 @@ class _HostLiveScreenState extends ConsumerState<HostLiveScreen> {
       now: widget.now,
       onOpenGuests: widget.onOpenGuests,
     );
+    final seats = ref.watch(hostLiveRoomMapProvider(event)) != null;
+    // The format's own board, when the night shows one.
+    final format = state.formatView;
     return CatchRoot(
       theme: CatchThemeMode.night,
       child: Builder(
-        builder: (context) => CatchScreen(
-          key: const ValueKey<String>('host-live-screen'),
-          topBar: hostLiveTopBar(
+        builder: (context) {
+          final l10n = context.l10n;
+          final expanded =
+              CatchRootScope.sizeClassOf(context) == CatchWindowSize.expanded;
+          final topBar = hostLiveTopBar(
             context,
             event: event,
             now: _now,
             back: widget.onBack,
-          ),
-          // The tablet's two panes scroll on their own.
-          bodyScrolls:
-              CatchRootScope.sizeClassOf(context) != CatchWindowSize.expanded,
-          body: HostLiveBody(
+            actions: [
+              CatchIconAction.icon(
+                key: const ValueKey<String>('host-live-guests'),
+                icon: CatchIcons.people,
+                tooltip: l10n.hostLiveViewGuests,
+                onPressed: widget.onOpenGuests,
+              ),
+              if (format != null)
+                CatchIconAction.icon(
+                  key: const ValueKey<String>('host-live-format'),
+                  icon: CatchIcons.grid,
+                  tooltip: hostLiveFormatViewLabel(l10n, format),
+                  onPressed: actions.openFormatBoard,
+                ),
+            ],
+          );
+          final now = HostLiveBody(
             state: state,
             now: _now,
             changingStep: changingStep,
-            onView: actions.openView,
             onNext: () => actions.setStep(state, state.activeIndex + 1),
             onBack: () => actions.setStep(state, state.activeIndex - 1),
             onPause: () => actions.pause(state, resume: false),
@@ -164,18 +189,90 @@ class _HostLiveScreenState extends ConsumerState<HostLiveScreen> {
             onOpenNeed: (need) => actions.openNeed(state, need),
             onAllNeeds: actions.openNeeds,
             onTools: () => openHostLiveTools(context, event),
-            onEnterScores: () => actions.openView(HostLiveView.scores),
+            onEnterScores: () => _select(HostLiveView.scores),
             onMessage: actions.messageEveryone,
             onRetry: () => retryHostLiveReads(ref, event),
             alerts: ref.watch(
               hostLiveNightAlertsProvider(event, hostLiveAlertMinute(_now)),
             ),
-            seats: ref.watch(hostLiveRoomMapProvider(event)) != null,
-          ),
-        ),
+          );
+          final views = hostLiveViews(state, expanded: expanded, seats: seats);
+          if (views.length < 2) {
+            return CatchScreen(
+              key: const ValueKey<String>('host-live-screen'),
+              topBar: topBar,
+              // The tablet's two panes scroll on their own.
+              bodyScrolls: !expanded,
+              body: now,
+            );
+          }
+          return CatchViewScreen<HostLiveView>(
+            key: const ValueKey<String>('host-live-screen'),
+            topBar: topBar,
+            label: l10n.hostLiveViewsLabel,
+            selected: _view(context),
+            onSelected: _select,
+            views: [
+              for (final view in views)
+                CatchScreenView<HostLiveView>(
+                  value: view,
+                  label: hostLiveViewLabel(l10n, view),
+                  // The tablet's two panes scroll on their own.
+                  bodyScrolls: view != HostLiveView.now || !expanded,
+                  body: switch (view) {
+                    HostLiveView.now => now,
+                    HostLiveView.scores => HostLiveScoresSection(event: event),
+                    HostLiveView.room => HostLiveRoomSection(event: event),
+                  },
+                ),
+            ],
+          );
+        },
       ),
     );
   }
+
+  HostLiveView _view(BuildContext context) {
+    if (GoRouter.maybeOf(context) == null) return _localView;
+    return hostLiveViewFromName(
+          GoRouterState.of(context).uri.queryParameters[hostLiveViewQuery],
+        ) ??
+        widget.initialView;
+  }
+
+  void _select(HostLiveView view) {
+    if (GoRouter.maybeOf(context) == null) {
+      setState(() => _localView = view);
+      return;
+    }
+    openHostLiveView(context, view);
+  }
+}
+
+/// The query that names the live console's view; the event route's
+/// `section` already says the console is open.
+const hostLiveViewQuery = 'liveView';
+
+/// The view a link names, or null for none or an unknown one.
+HostLiveView? hostLiveViewFromName(String? name) =>
+    HostLiveView.values.where((view) => view.name == name).firstOrNull;
+
+/// Switches the live console's view in place: a new `liveView` on the link
+/// the console is on, replacing the page without a new one, so the header
+/// and each view's scroll stay.
+void openHostLiveView(BuildContext context, HostLiveView view) {
+  final router = GoRouter.of(context);
+  final uri = GoRouterState.of(context).uri;
+  router.replace(
+    uri
+        .replace(
+          queryParameters: {
+            ...uri.queryParameters,
+            hostLiveViewQuery: view.name,
+          },
+        )
+        .toString(),
+  );
 }
 
 /// [now] to the minute, so the night alerts reread once a minute rather
@@ -190,17 +287,18 @@ CatchTopBar hostLiveTopBar(
   required Event event,
   required DateTime now,
   VoidCallback? back,
+  List<Widget> actions = const <Widget>[],
 }) => CatchTopBar(
   variant: CatchTopBarVariant.live,
   title: event.title,
   back: CatchTopBarBack(label: context.l10n.hostLiveBack, onPressed: back),
   live: context.l10n.hostLiveTag(time: AppTimeFormatters.time(now)),
+  actions: actions,
 );
 
-/// What the console's rows and buttons do, shared by its four screens: the
-/// existing run-of-show commands, the help and delivery reviews, placing a
-/// late arrival, the door, the compose screen and the other views, the
-/// format's own board among them.
+/// What the console's rows and buttons do: the existing run-of-show
+/// commands, the help and delivery reviews, placing a late arrival, the
+/// door, the compose screen, the needs list and the format's own board.
 class HostLiveActions {
   const HostLiveActions({
     required this.context,
@@ -312,73 +410,42 @@ class HostLiveActions {
     }
   }
 
-  void openView(HostLiveView view) {
-    switch (view) {
-      case HostLiveView.now:
-        Navigator.of(context).popUntil(
-          (route) => route.settings.name != hostLiveSubscreenRouteName,
-        );
-      case HostLiveView.guests:
-        onOpenGuests();
-      case HostLiveView.scores:
+  /// Opens the format's own board (courts, team mixing, the crawl's stops
+  /// or pods) over the console; nothing for a format without one.
+  void openFormatBoard() {
+    final format = hostLiveFormatView(event);
+    if (format == null) return;
+    switch (format) {
+      case HostLiveFormatView.courts:
         _push(
           MaterialPageRoute<void>(
             settings: const RouteSettings(name: hostLiveSubscreenRouteName),
-            builder: (_) => HostLiveScoresScreen(
+            builder: (_) => HostFormatsCourtsScreen(event: event, now: now),
+          ),
+        );
+      case HostLiveFormatView.mix:
+        _push(
+          MaterialPageRoute<void>(
+            settings: const RouteSettings(name: hostLiveSubscreenRouteName),
+            builder: (_) => HostFormatsMixScreen(event: event, now: now),
+          ),
+        );
+      case HostLiveFormatView.crawl:
+        _push(
+          MaterialPageRoute<void>(
+            settings: const RouteSettings(name: hostLiveSubscreenRouteName),
+            builder: (_) => HostFormatsCrawlScreen(
               organizer: organizer,
               event: event,
-              onOpenGuests: onOpenGuests,
               now: now,
             ),
           ),
         );
-      case HostLiveView.format:
-        final format = hostLiveFormatView(event);
-        if (format == null) return;
-        switch (format) {
-          case HostLiveFormatView.courts:
-            _push(
-              MaterialPageRoute<void>(
-                settings: const RouteSettings(name: hostLiveSubscreenRouteName),
-                builder: (_) => HostFormatsCourtsScreen(event: event, now: now),
-              ),
-            );
-          case HostLiveFormatView.mix:
-            _push(
-              MaterialPageRoute<void>(
-                settings: const RouteSettings(name: hostLiveSubscreenRouteName),
-                builder: (_) => HostFormatsMixScreen(event: event, now: now),
-              ),
-            );
-          case HostLiveFormatView.crawl:
-            _push(
-              MaterialPageRoute<void>(
-                settings: const RouteSettings(name: hostLiveSubscreenRouteName),
-                builder: (_) => HostFormatsCrawlScreen(
-                  organizer: organizer,
-                  event: event,
-                  now: now,
-                ),
-              ),
-            );
-          case HostLiveFormatView.pods:
-            _push(
-              MaterialPageRoute<void>(
-                settings: const RouteSettings(name: hostLiveSubscreenRouteName),
-                builder: (_) => HostFormatsPodsScreen(event: event),
-              ),
-            );
-        }
-      case HostLiveView.room:
+      case HostLiveFormatView.pods:
         _push(
           MaterialPageRoute<void>(
             settings: const RouteSettings(name: hostLiveSubscreenRouteName),
-            builder: (_) => HostLiveRoomScreen(
-              organizer: organizer,
-              event: event,
-              onOpenGuests: onOpenGuests,
-              now: now,
-            ),
+            builder: (_) => HostFormatsPodsScreen(event: event),
           ),
         );
     }
@@ -402,17 +469,10 @@ class HostLiveActions {
     extra: organizer,
   );
 
-  /// Each view names its screen in its own route, so the route inventory
+  /// Each page names its screen in its own route, so the route inventory
   /// can read every one.
-  void _push(MaterialPageRoute<void> route) {
-    final navigator = Navigator.of(context);
-    // A view replaces another view; Now sits under them all.
-    if (ModalRoute.of(context)?.settings.name == hostLiveSubscreenRouteName) {
-      unawaited(navigator.pushReplacement(route));
-    } else {
-      unawaited(navigator.push(route));
-    }
-  }
+  void _push(MaterialPageRoute<void> route) =>
+      unawaited(Navigator.of(context).push(route));
 }
 
 /// Runs a console command and lets it fail quietly here: its mutation is
@@ -420,6 +480,5 @@ class HostLiveActions {
 void runHostLiveCommand(Future<Object?> command) =>
     unawaited(command.then<void>((_) {}, onError: (Object _) {}));
 
-/// The name the console's Needs, Scores and Room screens are pushed under,
-/// so Now can pop back to itself.
+/// The name the console's Needs and format board pages are pushed under.
 const hostLiveSubscreenRouteName = 'host-live-view';

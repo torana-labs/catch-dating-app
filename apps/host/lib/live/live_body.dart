@@ -10,21 +10,59 @@ import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
 
-/// The live console's views: the night now, the door, the scoreboard, the
-/// format's own board (courts or team mixing) and, on a tablet, the room.
-enum HostLiveView { now, guests, scores, format, room }
+/// The live console's views, switched in place on one screen: the night
+/// now, the scoreboard when the night keeps score, and the room on a tablet
+/// or when the night has a saved seat layout. The door (the guest list) and
+/// the format's own board are other screens, opened from the header.
+enum HostLiveView { now, scores, room }
 
-/// The live console in board order. On a phone one column: the views, the
+/// The live console's views for a night: Now always, Scores when the night
+/// keeps score, and Room on an expanded window or when the night seats
+/// guests by a saved layout. One view means no switcher.
+List<HostLiveView> hostLiveViews(
+  HostLiveState state, {
+  required bool expanded,
+  required bool seats,
+}) {
+  final running =
+      state.status == HostLiveStatus.running ||
+      state.status == HostLiveStatus.finished;
+  return [
+    HostLiveView.now,
+    if (running && state.scores) HostLiveView.scores,
+    if (running && (seats || (state.room && expanded))) HostLiveView.room,
+  ];
+}
+
+/// A view's name in the switcher.
+String hostLiveViewLabel(AppLocalizations l10n, HostLiveView view) =>
+    switch (view) {
+      HostLiveView.now => l10n.hostLiveViewNow,
+      HostLiveView.scores => l10n.hostLiveViewScores,
+      HostLiveView.room => l10n.hostLiveViewRoom,
+    };
+
+/// The format's own board's name: Courts, Teams, Stops or Pods.
+String hostLiveFormatViewLabel(
+  AppLocalizations l10n,
+  HostLiveFormatView format,
+) => switch (format) {
+  HostLiveFormatView.courts => l10n.hostFormatsViewCourts,
+  HostLiveFormatView.mix => l10n.hostFormatsViewTeams,
+  HostLiveFormatView.crawl => l10n.hostFormatsViewStops,
+  HostLiveFormatView.pods => l10n.hostFormatsViewPods,
+};
+
+/// The live console's Now view in board order. On a phone one column: the
 /// step spotlight, its actions, the room and team stats, Needs you now,
 /// tonight's plan and Message everyone. On an expanded window the
 /// operations layout: the stage (spotlight, actions and the scores in two
-/// columns) beside the side pane (views, stats, needs and the plan).
+/// columns) beside the side pane (stats, needs and the plan).
 class HostLiveBody extends StatelessWidget {
   const HostLiveBody({
     super.key,
     required this.state,
     required this.now,
-    required this.onView,
     required this.onNext,
     required this.onBack,
     required this.onFinish,
@@ -37,7 +75,6 @@ class HostLiveBody extends StatelessWidget {
     this.onResume,
     this.changingStep = false,
     this.alerts = const HostLiveNightAlerts(),
-    this.seats = false,
     this.onTools,
   });
 
@@ -45,7 +82,6 @@ class HostLiveBody extends StatelessWidget {
 
   /// The clock the step's time left and the plan read from.
   final DateTime now;
-  final ValueChanged<HostLiveView> onView;
   final VoidCallback onNext;
   final VoidCallback onBack;
   final VoidCallback onFinish;
@@ -63,10 +99,6 @@ class HostLiveBody extends StatelessWidget {
 
   /// A step command is on its way.
   final bool changingStep;
-
-  /// The night seats guests by a saved layout, so the Room view (and its
-  /// seat moves) shows on a phone too.
-  final bool seats;
 
   /// Opens night tools: settings, departures, pace groups and the full
   /// help and delivery queues; null hides it.
@@ -115,12 +147,6 @@ class HostLiveBody extends StatelessWidget {
         break;
     }
 
-    final views = HostLiveViewTabBar(
-      scores: state.scores && !expanded,
-      room: seats || (state.room && expanded),
-      format: state.formatView,
-      onView: onView,
-    );
     final spotlight = _HostLiveSpotlight(
       state: state,
       now: now,
@@ -271,7 +297,7 @@ class HostLiveBody extends StatelessWidget {
               primary: false,
               child: CatchStack(
                 gap: CatchStackGap.g20,
-                children: [views, stats, needs, plan],
+                children: [stats, needs, plan],
               ),
             ),
           ],
@@ -281,63 +307,8 @@ class HostLiveBody extends StatelessWidget {
     return CatchPageBody(
       child: CatchStack(
         gap: CatchStackGap.section,
-        children: [views, spotlight, ?actions, stats, needs, plan, message],
+        children: [spotlight, ?actions, stats, needs, plan, message],
       ),
-    );
-  }
-}
-
-/// Now, Guests and Scores on a phone; Now, Guests and Room on a tablet, or
-/// on a phone when the night has a saved room layout;
-/// Courts or Teams when the format has its own board.
-class HostLiveViewTabBar extends StatelessWidget {
-  const HostLiveViewTabBar({
-    super.key,
-    required this.onView,
-    this.selected = HostLiveView.now,
-    this.scores = false,
-    this.room = false,
-    this.format,
-  });
-
-  final HostLiveView selected;
-  final bool scores;
-  final bool room;
-
-  /// The format's own board, when it has one.
-  final HostLiveFormatView? format;
-  final ValueChanged<HostLiveView> onView;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    return CatchPageTabBar<HostLiveView>.segmented(
-      selected: selected,
-      label: l10n.hostLiveViewsLabel,
-      options: [
-        CatchOption(value: HostLiveView.now, label: l10n.hostLiveViewNow),
-        CatchOption(value: HostLiveView.guests, label: l10n.hostLiveViewGuests),
-        if (scores)
-          CatchOption(
-            value: HostLiveView.scores,
-            label: l10n.hostLiveViewScores,
-          ),
-        if (format case final format?)
-          CatchOption(
-            value: HostLiveView.format,
-            label: switch (format) {
-              HostLiveFormatView.courts => l10n.hostFormatsViewCourts,
-              HostLiveFormatView.mix => l10n.hostFormatsViewTeams,
-              HostLiveFormatView.crawl => l10n.hostFormatsViewStops,
-              HostLiveFormatView.pods => l10n.hostFormatsViewPods,
-            },
-          ),
-        if (room)
-          CatchOption(value: HostLiveView.room, label: l10n.hostLiveViewRoom),
-      ],
-      onChanged: (view) {
-        if (view != selected) onView(view);
-      },
     );
   }
 }

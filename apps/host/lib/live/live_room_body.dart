@@ -1,4 +1,3 @@
-import 'package:catch_host_app/live/live_body.dart';
 import 'package:catch_host_app/live/live_state.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -9,15 +8,9 @@ import 'package:intl/intl.dart';
 /// arrived late without a place, and each team or table with its places
 /// taken, in two columns.
 class HostLiveRoomBody extends StatelessWidget {
-  const HostLiveRoomBody({
-    super.key,
-    required this.state,
-    required this.onView,
-    this.seatMap,
-  });
+  const HostLiveRoomBody({super.key, required this.state, this.seatMap});
 
   final HostLiveState state;
-  final ValueChanged<HostLiveView> onView;
 
   /// The room's seat map with seat moves, when the night has a saved
   /// layout; it follows the tables.
@@ -36,11 +29,6 @@ class HostLiveRoomBody extends StatelessWidget {
       child: CatchStack(
         gap: CatchStackGap.section,
         children: [
-          HostLiveViewTabBar(
-            selected: HostLiveView.room,
-            room: true,
-            onView: onView,
-          ),
           CatchStack(
             direction: CatchStackDirection.row,
             equal: true,
