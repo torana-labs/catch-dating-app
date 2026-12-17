@@ -13,6 +13,14 @@ import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:country_code_picker/country_code_picker.dart';
+// country_code_picker still builds the SDK's deprecated Material widgets, so
+// its search field takes the SDK's InputDecoration and its tap target needs an
+// SDK Material ancestor. Drop this import once the package moves to
+// material_ui.
+// ignore: deprecated_member_use
+import 'package:flutter/material.dart'
+    as legacy
+    show InputDecoration, Material, MaterialType, OutlineInputBorder;
 import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -193,27 +201,27 @@ class PhoneCountryCodePicker extends StatelessWidget {
         // ignore: catch_ui_lints/catch_no_raw_surface_shell -- D18 drawing debt until this moves onto a library component (CAT-227)
         border: Border.all(color: t.line),
       ),
-      searchDecoration: InputDecoration(
+      searchDecoration: legacy.InputDecoration(
         hintText: context.l10n.authSearchCountryHint,
         hintStyle: CatchTextStyles.bodyLead(context, color: t.ink2),
         filled: true,
         fillColor: t.raised,
         // ignore: catch_ui_lints/catch_no_raw_surface_shell -- D18 drawing debt until this moves onto a library component (CAT-227)
-        border: OutlineInputBorder(
+        border: legacy.OutlineInputBorder(
           // ignore: catch_ui_lints/catch_no_raw_surface_shell -- D18 drawing debt until this moves onto a library component (CAT-227)
           borderRadius: BorderRadius.circular(CatchRadius.sm),
           // ignore: catch_ui_lints/catch_no_raw_surface_shell -- D18 drawing debt until this moves onto a library component (CAT-227)
           borderSide: BorderSide(color: t.line),
         ),
         // ignore: catch_ui_lints/catch_no_raw_surface_shell -- D18 drawing debt until this moves onto a library component (CAT-227)
-        enabledBorder: OutlineInputBorder(
+        enabledBorder: legacy.OutlineInputBorder(
           // ignore: catch_ui_lints/catch_no_raw_surface_shell -- D18 drawing debt until this moves onto a library component (CAT-227)
           borderRadius: BorderRadius.circular(CatchRadius.sm),
           // ignore: catch_ui_lints/catch_no_raw_surface_shell -- D18 drawing debt until this moves onto a library component (CAT-227)
           borderSide: BorderSide(color: t.line),
         ),
         // ignore: catch_ui_lints/catch_no_raw_surface_shell -- D18 drawing debt until this moves onto a library component (CAT-227)
-        focusedBorder: OutlineInputBorder(
+        focusedBorder: legacy.OutlineInputBorder(
           // ignore: catch_ui_lints/catch_no_raw_surface_shell -- D18 drawing debt until this moves onto a library component (CAT-227)
           borderRadius: BorderRadius.circular(CatchRadius.sm),
           // ignore: catch_ui_lints/catch_no_raw_surface_shell -- D18 drawing debt until this moves onto a library component (CAT-227)
@@ -275,6 +283,13 @@ class PhoneCountryCodePicker extends StatelessWidget {
           : null,
     );
 
+    // The picker's own InkWell asserts an SDK Material ancestor.
+    // ignore: catch_ui_lints/catch_no_raw_surface_shell -- country_code_picker still draws with SDK Material; remove once it moves to material_ui
+    final bridgedPicker = legacy.Material(
+      type: legacy.MaterialType.transparency,
+      child: picker,
+    );
+
     return ConstrainedBox(
       key: AuthFormKeys.countryCode,
       constraints: embedded
@@ -284,11 +299,11 @@ class PhoneCountryCodePicker extends StatelessWidget {
               minHeight: CatchField.mdControlHeight,
             ),
       child: embedded
-          ? IgnorePointer(ignoring: !enabled, child: picker)
+          ? IgnorePointer(ignoring: !enabled, child: bridgedPicker)
           : CatchControlSurface(
               enabled: enabled,
               padding: EdgeInsets.zero,
-              child: picker,
+              child: bridgedPicker,
             ),
     );
   }
