@@ -1,7 +1,7 @@
 import 'package:catch_dating_app/contexts/events/domain/event.dart';
 import 'package:catch_dating_app/events/presentation/event_map_center.dart';
-import 'package:catch_dating_app/events/presentation/event_map_view_model.dart';
-import 'package:catch_dating_app/events/shared/event_tiles/event_tiles.dart';
+import 'package:catch_dating_app/pages/event/tiles/event_tile_data.dart';
+import 'package:catch_dating_app/pages/event_map/event_map_view_model.dart';
 import 'package:catch_kernel/city_data.dart';
 import 'package:catch_kernel/location_coordinate.dart';
 import 'package:catch_test_support/events_test_helpers.dart';

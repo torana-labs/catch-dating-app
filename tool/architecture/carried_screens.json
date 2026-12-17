@@ -149,6 +149,14 @@
 
     {"path": "lib/pages/event/widgets/organizer_payment_method_sheet.dart", "from": "lib/events/presentation/widgets/organizer_payment_method_sheet.dart"},
 
+    {"path": "lib/pages/event_map/event_location_map_body_screen.dart", "from": "lib/events/presentation/event_location_map_body_screen.dart"},
+
+    {"path": "lib/pages/event_map/widgets/event_pins_map.dart", "from": "lib/events/presentation/widgets/event_pins_map.dart"},
+
+    {"path": "lib/pages/event_map/widgets/event_pins_map_support.dart", "from": "lib/events/presentation/widgets/event_pins_map_support.dart"},
+
+    {"path": "lib/pages/event_map/widgets/map_overlay_top_bar.dart", "from": "lib/events/presentation/widgets/map_overlay_top_bar.dart"},
+
     {"path": "lib/pages/frame/app.dart", "from": "lib/app.dart"},
 
     {"path": "lib/pages/frame/app_bootstrap.dart", "from": "lib/app_bootstrap.dart"},

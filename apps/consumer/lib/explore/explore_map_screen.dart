@@ -11,16 +11,16 @@ import 'package:catch_dating_app/contexts/events/domain/external_event.dart';
 import 'package:catch_dating_app/contexts/events/parts/event_catch_format.dart';
 import 'package:catch_dating_app/events/presentation/event_map_screen.dart'
     show EventMap;
-import 'package:catch_dating_app/events/presentation/event_map_view_model.dart'
+import 'package:catch_dating_app/explore/presentation/explore_view_model.dart';
+import 'package:catch_dating_app/pages/event/event_detail_route_transition.dart';
+import 'package:catch_dating_app/pages/event/event_price_copy.dart';
+import 'package:catch_dating_app/pages/event_map/event_map_view_model.dart'
     show
         EventMapItem,
         EventMapViewModel,
         ExternalEventMapItem,
         hasEventMapPin,
         hasExternalEventMapPin;
-import 'package:catch_dating_app/explore/presentation/explore_view_model.dart';
-import 'package:catch_dating_app/pages/event/event_detail_route_transition.dart';
-import 'package:catch_dating_app/pages/event/event_price_copy.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/device/device_location.dart';
 import 'package:catch_platform/device/external_links.dart';

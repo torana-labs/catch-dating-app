@@ -5017,7 +5017,7 @@ provider fallbacks for route side effects.
 
 Current aligned adopters:
 
-- `lib/events/presentation/event_location_map_screen.dart` uses
+- `lib/pages/event_map/event_location_map_screen.dart` uses
   `EventLocationMapRouteScreen` as the route shell. The route watches
   `EventDetailViewModel`, owns the chromeless `Scaffold`, floating back
   controls, loading/error/not-found branches, exact-coordinate gate, retry

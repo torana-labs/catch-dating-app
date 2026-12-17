@@ -1,8 +1,8 @@
 import 'dart:async';
 
-import 'package:catch_dating_app/events/presentation/event_location_map_screen.dart';
-import 'package:catch_dating_app/events/presentation/event_location_map_state.dart';
 import 'package:catch_dating_app/pages/event/event_detail_view_model.dart';
+import 'package:catch_dating_app/pages/event_map/event_location_map_screen.dart';
+import 'package:catch_dating_app/pages/event_map/event_location_map_state.dart';
 import 'package:catch_l10n/generated/app_localizations_en.dart';
 import 'package:catch_platform/device/external_links.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';

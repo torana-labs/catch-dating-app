@@ -3185,7 +3185,7 @@ Layout only, deleted with the screen:
 - `body` event pin maps report initial and moved camera centers
 - `domain` event pin maps cluster dense pins at low zoom
 
-**`test/events/event_map_view_model_test.dart`** — behaviour · subject `lib/events/presentation/event_map_view_model.dart` · decided by rules
+**`test/pages/event_map/event_map_view_model_test.dart`** — behaviour · subject `lib/pages/event_map/event_map_view_model.dart` · decided by rules
 
 - `domain` buildEventMapViewModel: deduplicates events, keeps signed-up data, and sorts chronologically
 - `domain` buildEventMapViewModel: filters map pins without dropping unpinned event rows
@@ -3194,7 +3194,7 @@ Layout only, deleted with the screen:
 - `domain` resolveEventMapInitialCenter: uses selected city when device location is unavailable
 - `domain` resolveEventMapInitialCenter: uses selected city when the user overrides the city
 
-**`test/events/events_widgets_test.dart`** — mixed (3 layout cases go with the screen) · subject `lib/events/shared/event_agenda_list.dart`, `lib/events/shared/event_tiles/event_tiles.dart` · decided by rules · also under P3.2 events/create, shared lib/pages/event
+**`test/events/events_widgets_test.dart`** — mixed (3 layout cases go with the screen) · subject `lib/events/shared/event_agenda_list.dart`, `lib/pages/event_map/event_tiles.dart` · decided by rules · also under P3.2 events/create, shared lib/pages/event
 
 - `body` Events widgets: agenda and action widgets render and handle selection
 - `body` Events widgets: agenda list sorts events and forwards selected-event taps
@@ -3230,7 +3230,7 @@ Layout only, deleted with the screen:
 - `action` loadNext accumulates the active query window without duplicates
 - `action` loadNext restores the current page and rethrows failures
 
-**`apps/consumer/test/explore/explore_view_model_test.dart`** — behaviour · subject `lib/explore/explore.dart`, `lib/events/shared/event_tiles/event_tiles.dart` · decided by rules
+**`apps/consumer/test/explore/explore_view_model_test.dart`** — behaviour · subject `lib/explore/explore.dart`, `lib/pages/event_map/event_tiles.dart` · decided by rules
 
 - `domain` Explore state: ExploreDiscoveryEmptyState derives provider-free empty actions
 - `domain` Explore state: ExploreEventsEmptyState derives provider-free event actions
@@ -3539,7 +3539,7 @@ Layout only, deleted with the screen:
 - `domain` booking dock consumes current facts: unknown scope cannot enable any action
 - `domain` booking dock consumes current facts: missing booking details remain closed despite a valid account
 
-**`test/events/events_widgets_test.dart`** — mixed (3 layout cases go with the screen) · subject `lib/events/shared/event_tiles/event_tiles.dart`, `lib/pages/event/event_detail_view_model.dart` · decided by rules · also under P3.2 events/create, P6 explore
+**`test/events/events_widgets_test.dart`** — mixed (3 layout cases go with the screen) · subject `lib/pages/event_map/event_tiles.dart`, `lib/pages/event/event_detail_view_model.dart` · decided by rules · also under P3.2 events/create, P6 explore
 
 - `body` Events widgets: does not fabricate an itinerary for legacy event documents
 - `journey` Events widgets: location card uses the event required exact coordinates
@@ -3593,7 +3593,7 @@ Layout only, deleted with the screen:
 
 `lib/pages/organizer`. 68 behaviours: 25 domain, 8 action, 10 parts, 20 body, 5 journey.
 
-**`test/explore/explore_widgets_test.dart`** — mixed (21 layout cases go with the screen) · subject `lib/explore/presentation/explore_view_model.dart`, `lib/events/shared/event_tiles/event_tiles.dart` · decided by rules · also under P5 onboarding, P6 explore
+**`test/explore/explore_widgets_test.dart`** — mixed (21 layout cases go with the screen) · subject `lib/explore/presentation/explore_view_model.dart`, `lib/pages/event_map/event_tiles.dart` · decided by rules · also under P5 onboarding, P6 explore
 
 - `body` OrganizerDetailScreen uses initialOrganizer while live data is still loading
 - `body` OrganizerDetailScreen shows detail-provider errors

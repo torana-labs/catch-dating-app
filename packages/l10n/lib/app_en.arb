@@ -3596,7 +3596,7 @@
   },
   "eventsEventLocationMapBodyScreenLabelGetDirections": "Get directions",
   "@eventsEventLocationMapBodyScreenLabelGetDirections": {
-    "description": "Product copy used by lib/events/presentation/event_location_map_body_screen.dart (label).",
+    "description": "Product copy used by lib/pages/event_map/event_location_map_body_screen.dart (label).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "events.presentation.event_location_map_body_screen"
@@ -4193,28 +4193,28 @@
   },
   "eventsEventDetailCtaLabelYouReIn": "You''re in!",
   "@eventsEventDetailCtaLabelYouReIn": {
-    "description": "Product copy used by lib/events/presentation/widgets/event_detail_cta.dart (label).",
+    "description": "Product copy used by lib/pages/event_map/widgets/event_detail_cta.dart (label).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "events.presentation.widgets.event_detail_cta"
   },
   "eventsEventDetailCtaLabelCompleted": "Completed",
   "@eventsEventDetailCtaLabelCompleted": {
-    "description": "Product copy used by lib/events/presentation/widgets/event_detail_cta.dart (label).",
+    "description": "Product copy used by lib/pages/event_map/widgets/event_detail_cta.dart (label).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "events.presentation.widgets.event_detail_cta"
   },
   "eventsEventDetailCtaLabelDeclining": "Declining",
   "@eventsEventDetailCtaLabelDeclining": {
-    "description": "Product copy used by lib/events/presentation/widgets/event_detail_cta.dart (label).",
+    "description": "Product copy used by lib/pages/event_map/widgets/event_detail_cta.dart (label).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "events.presentation.widgets.event_detail_cta"
   },
   "eventsEventDetailCtaLabelDecline": "Decline",
   "@eventsEventDetailCtaLabelDecline": {
-    "description": "Product copy used by lib/events/presentation/widgets/event_detail_cta.dart (label).",
+    "description": "Product copy used by lib/pages/event_map/widgets/event_detail_cta.dart (label).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "events.presentation.widgets.event_detail_cta"
@@ -4235,14 +4235,14 @@
   },
   "eventsEventPinsMapLabelEventMapPreview": "Event map preview",
   "@eventsEventPinsMapLabelEventMapPreview": {
-    "description": "Product copy used by lib/events/presentation/widgets/event_pins_map.dart (label).",
+    "description": "Product copy used by lib/pages/event_map/widgets/event_pins_map.dart (label).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "events.presentation.widgets.event_pins_map"
   },
   "eventsRequirementsRowTextRequirements": "Requirements",
   "@eventsRequirementsRowTextRequirements": {
-    "description": "Product copy used by lib/events/presentation/widgets/requirements_row.dart (Text).",
+    "description": "Product copy used by lib/pages/event_map/widgets/requirements_row.dart (Text).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "events.presentation.widgets.requirements_row"
@@ -6570,14 +6570,14 @@
   },
   "eventsEventLocationMapScreenTitleEventNotFound": "Event not found",
   "@eventsEventLocationMapScreenTitleEventNotFound": {
-    "description": "Product copy used by lib/events/presentation/event_location_map_screen.dart (title).",
+    "description": "Product copy used by lib/pages/event_map/event_location_map_screen.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "events.presentation.event_location_map_screen"
   },
   "eventsEventLocationMapScreenMessageThisEventIsNo": "This event is no longer available.",
   "@eventsEventLocationMapScreenMessageThisEventIsNo": {
-    "description": "Product copy used by lib/events/presentation/event_location_map_screen.dart (message).",
+    "description": "Product copy used by lib/pages/event_map/event_location_map_screen.dart (message).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "events.presentation.event_location_map_screen"
@@ -7058,7 +7058,7 @@
   },
   "eventsEventPinsMapLabelLocationnameLocation": "{locationName} location",
   "@eventsEventPinsMapLabelLocationnameLocation": {
-    "description": "Product copy used by lib/events/presentation/widgets/event_pins_map.dart (label).",
+    "description": "Product copy used by lib/pages/event_map/widgets/event_pins_map.dart (label).",
     "placeholders": {
       "locationName": {}
     },
@@ -7068,7 +7068,7 @@
   },
   "eventsEventPinsMapLabelSelectLocationname": "Select {locationName}",
   "@eventsEventPinsMapLabelSelectLocationname": {
-    "description": "Product copy used by lib/events/presentation/widgets/event_pins_map.dart (label).",
+    "description": "Product copy used by lib/pages/event_map/widgets/event_pins_map.dart (label).",
     "placeholders": {
       "locationName": {}
     },
@@ -11086,63 +11086,63 @@
   },
   "eventsEventDetailDesignPrimitivesTitleIfItFillsA": "If it fills, a waitlist",
   "@eventsEventDetailDesignPrimitivesTitleIfItFillsA": {
-    "description": "Product copy used by lib/events/presentation/widgets/event_detail_design_primitives.dart (title).",
+    "description": "Product copy used by lib/pages/event_map/widgets/event_detail_design_primitives.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "events.presentation.widgets.event_detail_design_primitives"
   },
   "eventsEventDetailDesignPrimitivesDetailSpotsFreeUpIn": "Spots free up in order as capacity changes or people cancel.",
   "@eventsEventDetailDesignPrimitivesDetailSpotsFreeUpIn": {
-    "description": "Product copy used by lib/events/presentation/widgets/event_detail_design_primitives.dart (detail).",
+    "description": "Product copy used by lib/pages/event_map/widgets/event_detail_design_primitives.dart (detail).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "events.presentation.widgets.event_detail_design_primitives"
   },
   "eventsEventDetailDesignPrimitivesVisiblecopyOpenSignUp": "Open sign-up",
   "@eventsEventDetailDesignPrimitivesVisiblecopyOpenSignUp": {
-    "description": "Product copy used by lib/events/presentation/widgets/event_detail_design_primitives.dart (visibleCopy).",
+    "description": "Product copy used by lib/pages/event_map/widgets/event_detail_design_primitives.dart (visibleCopy).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "events.presentation.widgets.event_detail_design_primitives"
   },
   "eventsEventDetailDesignPrimitivesVisiblecopyInviteOnly": "Invite only",
   "@eventsEventDetailDesignPrimitivesVisiblecopyInviteOnly": {
-    "description": "Product copy used by lib/events/presentation/widgets/event_detail_design_primitives.dart (visibleCopy).",
+    "description": "Product copy used by lib/pages/event_map/widgets/event_detail_design_primitives.dart (visibleCopy).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "events.presentation.widgets.event_detail_design_primitives"
   },
   "eventsEventDetailDesignPrimitivesVisiblecopyHostApproval": "Host approval",
   "@eventsEventDetailDesignPrimitivesVisiblecopyHostApproval": {
-    "description": "Product copy used by lib/events/presentation/widgets/event_detail_design_primitives.dart (visibleCopy).",
+    "description": "Product copy used by lib/pages/event_map/widgets/event_detail_design_primitives.dart (visibleCopy).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "events.presentation.widgets.event_detail_design_primitives"
   },
   "eventsEventDetailDesignPrimitivesVisiblecopyCohortCaps": "Cohort caps",
   "@eventsEventDetailDesignPrimitivesVisiblecopyCohortCaps": {
-    "description": "Product copy used by lib/events/presentation/widgets/event_detail_design_primitives.dart (visibleCopy).",
+    "description": "Product copy used by lib/pages/event_map/widgets/event_detail_design_primitives.dart (visibleCopy).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "events.presentation.widgets.event_detail_design_primitives"
   },
   "eventsEventDetailDesignPrimitivesVisiblecopyBalancedSingles": "Balanced singles",
   "@eventsEventDetailDesignPrimitivesVisiblecopyBalancedSingles": {
-    "description": "Product copy used by lib/events/presentation/widgets/event_detail_design_primitives.dart (visibleCopy).",
+    "description": "Product copy used by lib/pages/event_map/widgets/event_detail_design_primitives.dart (visibleCopy).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "events.presentation.widgets.event_detail_design_primitives"
   },
   "eventsEventDetailDesignPrimitivesVisiblecopyMembersOnly": "Members only",
   "@eventsEventDetailDesignPrimitivesVisiblecopyMembersOnly": {
-    "description": "Product copy used by lib/events/presentation/widgets/event_detail_design_primitives.dart (visibleCopy).",
+    "description": "Product copy used by lib/pages/event_map/widgets/event_detail_design_primitives.dart (visibleCopy).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "events.presentation.widgets.event_detail_design_primitives"
   },
   "eventsEventDetailDesignPrimitivesVisiblecopyNoApprovalNeededRsvp": "No approval needed; RSVP until {capacityLimit} spots are filled.",
   "@eventsEventDetailDesignPrimitivesVisiblecopyNoApprovalNeededRsvp": {
-    "description": "Product copy used by lib/events/presentation/widgets/event_detail_design_primitives.dart (visibleCopy).",
+    "description": "Product copy used by lib/pages/event_map/widgets/event_detail_design_primitives.dart (visibleCopy).",
     "placeholders": {
       "capacityLimit": {}
     },
@@ -11152,35 +11152,35 @@
   },
   "eventsEventDetailDesignPrimitivesVisiblecopyBookWithinTotalCapacity": "Book within total capacity while cohort caps keep the room balanced.",
   "@eventsEventDetailDesignPrimitivesVisiblecopyBookWithinTotalCapacity": {
-    "description": "Product copy used by lib/events/presentation/widgets/event_detail_design_primitives.dart (visibleCopy).",
+    "description": "Product copy used by lib/pages/event_map/widgets/event_detail_design_primitives.dart (visibleCopy).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "events.presentation.widgets.event_detail_design_primitives"
   },
   "eventsEventDetailDesignPrimitivesVisiblecopyStraightMenAndWomen": "Straight men and women are balanced within a small tolerance; other cohorts book within total capacity.",
   "@eventsEventDetailDesignPrimitivesVisiblecopyStraightMenAndWomen": {
-    "description": "Product copy used by lib/events/presentation/widgets/event_detail_design_primitives.dart (visibleCopy).",
+    "description": "Product copy used by lib/pages/event_map/widgets/event_detail_design_primitives.dart (visibleCopy).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "events.presentation.widgets.event_detail_design_primitives"
   },
   "eventsEventDetailDesignPrimitivesVisiblecopyOnlyAttendeesWithThe": "Only attendees with the host invite can book this event.",
   "@eventsEventDetailDesignPrimitivesVisiblecopyOnlyAttendeesWithThe": {
-    "description": "Product copy used by lib/events/presentation/widgets/event_detail_design_primitives.dart (visibleCopy).",
+    "description": "Product copy used by lib/pages/event_map/widgets/event_detail_design_primitives.dart (visibleCopy).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "events.presentation.widgets.event_detail_design_primitives"
   },
   "eventsEventDetailDesignPrimitivesVisiblecopyRequestASpotFirst": "Request a spot first; the host reviews requests before confirming.",
   "@eventsEventDetailDesignPrimitivesVisiblecopyRequestASpotFirst": {
-    "description": "Product copy used by lib/events/presentation/widgets/event_detail_design_primitives.dart (visibleCopy).",
+    "description": "Product copy used by lib/pages/event_map/widgets/event_detail_design_primitives.dart (visibleCopy).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "events.presentation.widgets.event_detail_design_primitives"
   },
   "eventsEventDetailDesignPrimitivesVisiblecopyOnlyActiveOrganizerMembers": "Only active organizer followers can book this event.",
   "@eventsEventDetailDesignPrimitivesVisiblecopyOnlyActiveOrganizerMembers": {
-    "description": "Product copy used by lib/events/presentation/widgets/event_detail_design_primitives.dart (visibleCopy).",
+    "description": "Product copy used by lib/pages/event_map/widgets/event_detail_design_primitives.dart (visibleCopy).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "events.presentation.widgets.event_detail_design_primitives"
@@ -12944,14 +12944,14 @@
   },
   "eventsEventDetailCtaVisiblecopyOfferActive": "Offer active",
   "@eventsEventDetailCtaVisiblecopyOfferActive": {
-    "description": "Product copy used by lib/events/presentation/widgets/event_detail_cta.dart (visibleCopy).",
+    "description": "Product copy used by lib/pages/event_map/widgets/event_detail_cta.dart (visibleCopy).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "events.presentation.widgets.event_detail_cta"
   },
   "eventsEventDetailCtaVisiblecopyUntilTime": "Until {time}",
   "@eventsEventDetailCtaVisiblecopyUntilTime": {
-    "description": "Product copy used by lib/events/presentation/widgets/event_detail_cta.dart (visibleCopy).",
+    "description": "Product copy used by lib/pages/event_map/widgets/event_detail_cta.dart (visibleCopy).",
     "placeholders": {
       "time": {}
     },
@@ -12961,14 +12961,14 @@
   },
   "eventsEventPinsMapVisiblecopyCatchEventMap": "catch event map",
   "@eventsEventPinsMapVisiblecopyCatchEventMap": {
-    "description": "Product copy used by lib/events/presentation/widgets/event_pins_map.dart (visibleCopy).",
+    "description": "Product copy used by lib/pages/event_map/widgets/event_pins_map.dart (visibleCopy).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "events.presentation.widgets.event_pins_map"
   },
   "eventsEventPinsMapVisiblecopyBuildingEventMapPin": "building event map pin bitmap",
   "@eventsEventPinsMapVisiblecopyBuildingEventMapPin": {
-    "description": "Product copy used by lib/events/presentation/widgets/event_pins_map.dart (visibleCopy).",
+    "description": "Product copy used by lib/pages/event_map/widgets/event_pins_map.dart (visibleCopy).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "events.presentation.widgets.event_pins_map"
@@ -14649,14 +14649,14 @@
   },
   "eventsEventLocationMapBodyScreenTitleLocationUnavailable": "Location unavailable",
   "@eventsEventLocationMapBodyScreenTitleLocationUnavailable": {
-    "description": "Product copy used by lib/events/presentation/event_location_map_body_screen.dart (title).",
+    "description": "Product copy used by lib/pages/event_map/event_location_map_body_screen.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "events.presentation.event_location_map_body_screen"
   },
   "eventsEventLocationMapBodyScreenMessageThisEventDoesNot": "This event does not have an exact pinned starting point yet.",
   "@eventsEventLocationMapBodyScreenMessageThisEventDoesNot": {
-    "description": "Product copy used by lib/events/presentation/event_location_map_body_screen.dart (message).",
+    "description": "Product copy used by lib/pages/event_map/event_location_map_body_screen.dart (message).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "events.presentation.event_location_map_body_screen"
