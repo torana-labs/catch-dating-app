@@ -2,11 +2,13 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:catch_consumer_app/onboarding/onboarding_flow_state.dart';
 import 'package:catch_consumer_app/onboarding/onboarding_screen.dart';
 import 'package:catch_consumer_app/onboarding/pages/onboarding_photos_step.dart';
 import 'package:catch_consumer_app/onboarding/pages/onboarding_photos_step_state.dart';
 import 'package:catch_consumer_app/onboarding/pages/onboarding_profile_prompts_step.dart';
 import 'package:catch_consumer_app/onboarding/pages/onboarding_profile_prompts_step_state.dart';
+import 'package:catch_consumer_app/onboarding/shared/setup_step_screen.dart';
 import 'package:catch_consumer_app/profile/shared/photo_grid_keys.dart';
 import 'package:catch_consumer_app/profile/shared/photo_upload_controller.dart';
 import 'package:catch_dating_app/contexts/account/data/auth_repository.dart';
@@ -40,6 +42,19 @@ part 'onboarding_profile_prompts_tests.dart';
 part 'onboarding_welcome_page_tests.dart';
 
 final _l10n = AppLocalizationsEn();
+
+/// A step's frame outside the onboarding screen.
+SetupStepFrame _frame(OnboardingStep step) => SetupStepFrame(
+  topBar: OnboardingTopBarState(
+    step: step,
+    title: 'Step',
+    subtitle: null,
+    stepNumber: 1,
+    stepTotal: 4,
+    canGoBack: false,
+  ),
+  onBack: null,
+);
 
 void main() {
   _registerWelcomePageTests();
@@ -157,6 +172,7 @@ void main() {
           theme: AppTheme.light,
           home: Scaffold(
             body: OnboardingPhotosStep(
+              frame: _frame(OnboardingStep.photos),
               state: state,
               callbacks: OnboardingPhotosCallbacks(
                 onContinue: () => continueCount += 1,
@@ -204,7 +220,7 @@ void main() {
         await pumpOnboardingPage(
           tester,
           container: container,
-          child: const OnboardingPhotosBody(),
+          child: OnboardingPhotosBody(frame: _frame(OnboardingStep.photos)),
         );
 
         expect(find.text('Add 2 more photos to continue.'), findsOneWidget);
@@ -237,7 +253,10 @@ void main() {
       await pumpOnboardingPage(
         tester,
         container: container,
-        child: const OnboardingPhotosBody(profileCompletionOnly: true),
+        child: OnboardingPhotosBody(
+          frame: _frame(OnboardingStep.photos),
+          profileCompletionOnly: true,
+        ),
       );
 
       expect(
@@ -386,7 +405,8 @@ class _OnboardingUploadFailureSeederState
   }
 
   @override
-  Widget build(BuildContext context) => const OnboardingPhotosBody();
+  Widget build(BuildContext context) =>
+      OnboardingPhotosBody(frame: _frame(OnboardingStep.photos));
 }
 
 class _FailingOnboardingImageUploadRepository extends Fake

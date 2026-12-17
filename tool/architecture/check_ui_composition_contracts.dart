@@ -186,8 +186,13 @@ const _familyExpressions = <String, Set<String>>{
     _systemScreenExpression,
     _fullBleedScreenExpression,
   },
-  // Redrawn step flows draw the system CatchScreen frame with a step top bar.
-  'step-flow': <String>{'CatchScaffold.stepFlow', _systemScreenExpression},
+  // Redrawn step flows draw the system CatchScreen frame with a step top bar;
+  // a flow's welcome step may draw full bleed.
+  'step-flow': <String>{
+    'CatchScaffold.stepFlow',
+    _systemScreenExpression,
+    _fullBleedScreenExpression,
+  },
 };
 
 Future<void> main(List<String> arguments) async {

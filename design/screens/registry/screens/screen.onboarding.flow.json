@@ -7,9 +7,9 @@
   },
   "topBar": {
     "role": "step-flow",
-    "expression": "CatchStepHeader",
-    "owner": "CatchStepHeader",
-    "reason": "The step flow owns progress and navigation through the canonical header."
+    "expression": "SetupStepFrame",
+    "owner": "CatchTopBar",
+    "reason": "The flow hands every step after welcome a SetupStepFrame, and SetupStepScreen draws it as the step CatchTopBar with progress and back."
   },
   "statePolicy": {
     "requiredStates": [
@@ -598,7 +598,7 @@
     }
   ],
   "composition": {
-    "currentLayout": "OnboardingScreen watches OnboardingController state, schedules initStep, builds OnboardingFlowState for route shell/back/progress/header policy, renders OnboardingTopBar from OnboardingTopBarState for non-welcome steps, and delegates visible forms to step pages that adapt provider state into provider-free step state plus typed callbacks.",
+    "currentLayout": "OnboardingScreen watches OnboardingController state, schedules initStep, builds OnboardingFlowState for route shell/back/progress/header policy, draws welcome full bleed and every other step in SetupStepScreen (the step top bar from OnboardingTopBarState, one reading lane, a CatchDock), and delegates visible forms to step pages that adapt provider state into provider-free step state plus typed callbacks.",
     "targetLayout": "Onboarding should keep route-shell policy in OnboardingFlowState and keep step-specific display data, validation, mutation state, and typed callbacks in provider-free state adapters before composing shared step frames.",
     "sections": [
       {
@@ -635,10 +635,10 @@
           "OnboardingStepHeader"
         ],
         "flutter": {
-          "file": "apps/consumer/lib/onboarding/onboarding_screen.dart",
-          "symbol": "OnboardingTopBar"
+          "file": "apps/consumer/lib/onboarding/shared/setup_step_screen.dart",
+          "symbol": "SetupStepScreen"
         },
-        "currentOwner": "OnboardingTopBar over OnboardingTopBarState",
+        "currentOwner": "SetupStepScreen's step CatchTopBar over OnboardingTopBarState",
         "targetOwner": "provider-free onboarding step header section",
         "dependencies": [
           "catch.top_bar"
@@ -650,7 +650,7 @@
           "prompts_step",
           "text_scale_2"
         ],
-        "migration": "OnboardingTopBar now receives OnboardingTopBarState so copy, progress, and back availability are adapter-owned while CatchStepFlowHeader remains the visual primitive."
+        "migration": "Every non-welcome step, photos and prompts included, draws the step CatchTopBar through SetupStepScreen from OnboardingTopBarState, so copy, progress and back availability stay adapter-owned and no step draws its own header."
       },
       {
         "id": "section.onboarding.welcome_step",

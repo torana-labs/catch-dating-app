@@ -15,7 +15,6 @@ import 'package:catch_platform/routing/onboarding_completion_location.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_platform/schema_contracts/generated/profile_requirements.g.dart';
 import 'package:catch_platform/startup/startup_animation_scope.dart';
-import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -103,7 +102,6 @@ class RouteLoadingScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final t = CatchTokens.of(context);
     const loading = CatchStateViewport.loading(accountForBottomOverlay: false);
     final uidAsync = ref.watch(uidProvider);
     // The app's cold-start reel hands over here while the first auth state is
@@ -118,27 +116,23 @@ class RouteLoadingScreen extends ConsumerWidget {
     // Host holds its launch frame instead: the wordmark in the brand band on
     // white, where the native launch screen and sign-in draw it.
     final holdHostBrand = isHostApp && uidAsync.isLoading;
-    return CatchScaffold.standalone(
-      backgroundColor: holdReel
-          ? t.surface
-          : holdHostBrand
-          ? t.ground
-          : t.bg,
-      safeArea: holdReel
-          ? CatchScaffoldPlacement.none
-          : CatchScaffoldPlacement.all,
-      body: holdReel
-          ? WelcomeSurface(
-              onSkip: null,
-              child: WelcomeSceneLayout(
-                frame: WelcomeReelFrame.landed,
-                landingValue: 0,
-                showLandingContent: false,
-                onContinue: () {},
-                onExplore: () {},
-              ),
-            )
-          : holdHostBrand
+    if (holdReel) {
+      return CatchScreen.fullBleed(
+        body: WelcomeSurface(
+          onSkip: null,
+          child: WelcomeSceneLayout(
+            frame: WelcomeReelFrame.landed,
+            landingValue: 0,
+            showLandingContent: false,
+            onContinue: () {},
+            onExplore: () {},
+          ),
+        ),
+      );
+    }
+    return CatchScreen(
+      bodyScrolls: false,
+      body: holdHostBrand
           ? const Align(
               alignment: Alignment.topCenter,
               child: StartupBrandHeader(appRole: AppRole.host),

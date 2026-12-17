@@ -13,13 +13,18 @@ import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 import '../../support/phone_preview.dart';
 import 'scope.dart';
 
-/// The frame [OnboardingScreen] hands a setup step in the standard flow.
-SetupStepFrame widgetbookSetupFrame(BuildContext context, OnboardingStep step) {
+/// The frame [OnboardingScreen] hands a step, in the standard flow unless
+/// [entryMode] says otherwise.
+SetupStepFrame widgetbookSetupFrame(
+  BuildContext context,
+  OnboardingStep step, {
+  OnboardingEntryMode entryMode = OnboardingEntryMode.standard,
+}) {
   return SetupStepFrame(
     topBar: OnboardingTopBarState.from(
       l10n: context.l10n,
       step: step,
-      entryMode: OnboardingEntryMode.standard,
+      entryMode: entryMode,
       canGoBack: step != OnboardingStep.you,
     ),
     onBack: step == OnboardingStep.you ? null : () {},

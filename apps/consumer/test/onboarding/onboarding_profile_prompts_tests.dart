@@ -86,6 +86,7 @@ void _registerProfilePromptsPageTests() {
           theme: AppTheme.light,
           home: Scaffold(
             body: OnboardingProfilePromptsStep(
+              frame: _frame(OnboardingStep.prompts),
               state: state,
               controllers: controllers,
               callbacks: OnboardingProfilePromptsCallbacks(
@@ -141,6 +142,7 @@ void _registerProfilePromptsPageTests() {
           theme: AppTheme.light,
           home: Scaffold(
             body: OnboardingProfilePromptsStep(
+              frame: _frame(OnboardingStep.prompts),
               state: state,
               controllers: controllers,
               callbacks: OnboardingProfilePromptsCallbacks(
@@ -184,7 +186,10 @@ void _registerProfilePromptsPageTests() {
       await pumpOnboardingPage(
         tester,
         container: container,
-        child: const OnboardingProfilePromptsBody(profileCompletionOnly: true),
+        child: OnboardingProfilePromptsBody(
+          frame: _frame(OnboardingStep.prompts),
+          profileCompletionOnly: true,
+        ),
       );
 
       // The mode-specific copy now lives in the flow header (see
@@ -216,7 +221,9 @@ void _registerProfilePromptsPageTests() {
       await pumpOnboardingPage(
         tester,
         container: container,
-        child: const OnboardingProfilePromptsBody(),
+        child: OnboardingProfilePromptsBody(
+          frame: _frame(OnboardingStep.prompts),
+        ),
       );
 
       final secondPrompt = find.byKey(

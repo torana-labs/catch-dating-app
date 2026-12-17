@@ -28,7 +28,6 @@ import 'package:catch_consumer_app/launch_access/launch_access_application_scree
 import 'package:catch_consumer_app/launch_access/launch_access_controller.dart';
 import 'package:catch_consumer_app/onboarding/onboarding_form_keys.dart';
 import 'package:catch_consumer_app/onboarding/onboarding_screen.dart';
-import 'package:catch_consumer_app/onboarding/shared/onboarding_step_layout.dart';
 import 'package:catch_consumer_app/onboarding/shared/setup_step_screen.dart';
 import 'package:catch_consumer_app/payments/payment_history_screen.dart';
 import 'package:catch_consumer_app/profile/profile_edit_screen.dart';
@@ -4541,10 +4540,7 @@ Future<void> _driveOnboardingSetupError(WidgetTester tester) async {
 }
 
 Future<void> _driveOnboardingRevealError(WidgetTester tester) async {
-  await tester.drag(
-    find.byKey(OnboardingStepLayout.scrollBodyKey),
-    const Offset(0, -360),
-  );
+  await tester.drag(find.byKey(SetupStepScreen.bodyKey), const Offset(0, -360));
   await pumpFeatureUi(tester);
 }
 
