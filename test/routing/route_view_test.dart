@@ -1,4 +1,5 @@
 import 'package:catch_platform/routing/route_view.dart';
+import 'package:catch_test_support/app_shell/app_shell_test_harness.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -91,7 +92,7 @@ void main() {
       );
       addTearDown(router.dispose);
       await tester.pumpWidget(MaterialApp.router(routerConfig: router));
-      await tester.pumpAndSettle();
+      await pumpRoute(tester);
     }
 
     String location() =>
@@ -102,7 +103,7 @@ void main() {
     ) async {
       await pump(tester, '/list?organizerId=o1&eventId=e1');
       await tester.tap(find.text('map'));
-      await tester.pumpAndSettle();
+      await pumpRoute(tester);
       expect(location(), '/list?organizerId=o1&view=map');
       expect(find.text('on map'), findsOneWidget);
     });
@@ -112,9 +113,9 @@ void main() {
     ) async {
       await pump(tester, '/list');
       await tester.tap(find.text('push'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('stats').last);
-      await tester.pumpAndSettle();
+      await pumpRoute(tester);
+      await tester.tap(find.text('stats'));
+      await pumpRoute(tester);
 
       final top = router.routerDelegate.currentConfiguration.lastOrNull;
       expect(top, isA<ImperativeRouteMatch>());
@@ -126,7 +127,7 @@ void main() {
       expect(find.text('on stats'), findsOneWidget);
 
       router.pop();
-      await tester.pumpAndSettle();
+      await pumpRoute(tester);
       expect(location(), '/list');
     });
 
