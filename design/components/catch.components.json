@@ -4150,10 +4150,9 @@
             "naming": {
               "useCase": "FieldAction",
               "comparedWith": [
-                "catch.field",
-                "catch.top_bar.action_group"
+                "catch.field"
               ],
-              "reason": "Field owns editing and persistence; this member owns its fixed Cancel/Done pair, caller labels, shared saving state and trailing alignment. TopBarActionRow arranges arbitrary header commands and exposes minimum-width packing, without field commit or cancel semantics."
+              "reason": "Field owns editing and persistence; this member owns its fixed Cancel/Done pair, caller labels, shared saving state and trailing alignment. CatchTopBar lays out arbitrary header commands in its own action slots, without field commit or cancel semantics."
             }
           },
           {
@@ -11505,33 +11504,6 @@
             }
           },
           {
-            "id": "catch.top_bar.action_group",
-            "symbol": "CatchTopBarActionRow",
-            "file": "packages/catch_ui/lib/src/components/catch_top_bar_action_row.dart",
-            "summary": "Canonical action spacing and platform target width; rejects direct pill buttons in header slots.",
-            "states": [
-              "empty",
-              "single",
-              "multiple"
-            ],
-            "governance": {
-              "conceptRole": "member",
-              "conceptId": "catch.top_bar",
-              "parentConceptId": "catch.top_bar",
-              "qualifier": "layout",
-              "decisionRef": "contract-family:catch.top_bar"
-            },
-            "level": "L3",
-            "roleNoun": "Row",
-            "naming": {
-              "useCase": "TopBarAction",
-              "comparedWith": [
-                "catch.top_bar"
-              ],
-              "reason": "The parent TopBar owns route title and navigation chrome. This member arranges its action targets with one shared gap and minimum-width calculation, allows the native text recipe, and rejects pill buttons that bypass the responsive primary action. It adds layout constraints, not another action implementation."
-            }
-          },
-          {
             "id": "catch.top_bar.sliver_header",
             "symbol": "CatchSliverHeader",
             "file": "packages/catch_ui/lib/src/patterns/catch_sliver_header.dart",
@@ -11606,43 +11578,6 @@
               "parentConceptId": "catch.top_bar",
               "qualifier": "recipe",
               "decisionRef": "contract-family:catch.top_bar"
-            }
-          },
-          {
-            "id": "catch.top_bar.leading_measurement",
-            "symbol": "CatchToolbarLeading",
-            "file": "packages/catch_ui/lib/src/components/catch_toolbar_metrics.dart",
-            "summary": "Measured-leading interface so root selectors reserve their actual text-dependent dimensions.",
-            "states": [],
-            "governance": {
-              "conceptRole": "member",
-              "conceptId": "catch.top_bar",
-              "parentConceptId": "catch.top_bar",
-              "qualifier": "adapter",
-              "decisionRef": "contract-family:catch.top_bar"
-            }
-          },
-          {
-            "id": "catch.top_bar.control_scope",
-            "symbol": "CatchToolbarScope",
-            "file": "packages/catch_ui/lib/src/components/catch_toolbar_scope.dart",
-            "summary": "Canonical control boundary and closed root-selector reflow scope; communicates the available-lane policy to descendants.",
-            "states": [],
-            "governance": {
-              "conceptRole": "member",
-              "conceptId": "catch.top_bar",
-              "parentConceptId": "catch.top_bar",
-              "qualifier": "layout",
-              "decisionRef": "contract-family:catch.top_bar"
-            },
-            "level": "L3",
-            "roleNoun": "Scope",
-            "naming": {
-              "useCase": "Toolbar",
-              "comparedWith": [
-                "catch.top_bar"
-              ],
-              "reason": "Publishes the parent TopBar control boundary and selector-row reflow policy to descendants. It carries inherited layout context; it does not render a control or choose navigation."
             }
           }
         ],

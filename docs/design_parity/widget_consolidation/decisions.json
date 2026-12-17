@@ -7264,10 +7264,10 @@
           "target": "CatchTopBarActionRow"
         }
       ],
-      "rationale": "The parent TopBar owns route title and navigation chrome. This member arranges its action targets with one shared gap and minimum-width calculation, allows the native text recipe, and rejects pill buttons that bypass the responsive primary action. It adds layout constraints, not another action implementation. Render and interaction bodies are unchanged. The lint reference and every source caller move with the member; no alias remains.",
+      "rationale": "The parent TopBar owns route title and navigation chrome. This member arranges its action targets with one shared gap and minimum-width calculation, allows the native text recipe, and rejects pill buttons that bypass the responsive primary action. It adds layout constraints, not another action implementation. Render and interaction bodies are unchanged. The lint reference and every source caller move with the member; no alias remains. Superseded 2026-12-17: CatchTopBar lays out its own action slots, so the row was deleted.",
       "decidedBy": "owner-delegated:2026-09-08 -> codex source and rendered review",
       "date": "2026-09-09",
-      "status": "implemented-source-pending-phase-4-ci"
+      "status": "superseded-2026-12-17"
     },
     {
       "clusterId": "pattern-family:top-bar-primary-button",

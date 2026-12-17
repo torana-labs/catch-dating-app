@@ -5,42 +5,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  testWidgets('CatchTopBarActionRow owns peer gaps', (tester) async {
-    await tester.pumpWidget(
-      MaterialApp(
-        theme: AppTheme.light,
-        home: Scaffold(
-          body: Center(
-            child: CatchTopBarActionRow(
-              actions: [
-                CatchIconAction.toolbar(
-                  key: const ValueKey('top-action-share'),
-                  icon: CatchIcons.share,
-                  tooltip: 'Share',
-                  onPressed: () {},
-                ),
-                CatchIconAction.toolbar(
-                  key: const ValueKey('top-action-save'),
-                  icon: CatchIcons.bookmark,
-                  tooltip: 'Save',
-                  onPressed: () {},
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-
-    final first = tester.getRect(
-      find.byKey(const ValueKey('top-action-share')),
-    );
-    final second = tester.getRect(
-      find.byKey(const ValueKey('top-action-save')),
-    );
-    expect(second.left - first.right, CatchSpacing.s2);
-  });
-
   testWidgets('Root app bars use the same action group', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
@@ -169,25 +133,6 @@ void main() {
       findsOneWidget,
     );
     expect(find.byType(CatchIconAction), findsNothing);
-  });
-
-  testWidgets('CatchTopBarActionRow rejects a direct body-style pill', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      MaterialApp(
-        theme: AppTheme.light,
-        home: Scaffold(
-          body: CatchTopBarActionRow(
-            actions: [CatchButton(label: 'Invalid', onPressed: () {})],
-          ),
-        ),
-      ),
-    );
-
-    final exception = tester.takeException();
-    expect(exception, isA<FlutterError>());
-    expect(exception.toString(), contains('direct top-bar action'));
   });
 
   testWidgets('CatchSliverHeader naturally sizes title above pinned bottom', (
