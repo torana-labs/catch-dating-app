@@ -1,5 +1,5 @@
 import 'package:catch_dating_app/contexts/live/domain/event_success_preference.dart';
-import 'package:catch_dating_app/event_success/presentation/host_components/event_success_compatibility_section.dart';
+import 'package:catch_host_app/live/assistance/host_components/event_success_compatibility_section.dart';
 import 'package:catch_host_app/live/formats/formats_courts_body.dart';
 import 'package:catch_host_app/live/formats/formats_courts_controller.dart';
 import 'package:catch_host_app/live/formats/formats_mix_body.dart';

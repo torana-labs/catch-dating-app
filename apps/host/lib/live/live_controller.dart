@@ -18,10 +18,10 @@ import 'package:catch_dating_app/contexts/live/domain/event_success_presence.dar
 import 'package:catch_dating_app/contexts/live/domain/event_success_runtime.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_success_standings.dart';
 import 'package:catch_dating_app/contexts/live/parts/live_plan_step_row.dart';
-import 'package:catch_dating_app/event_success/presentation/event_assistance_cases_provider.dart';
-import 'package:catch_dating_app/event_success/presentation/event_assistance_deliveries_provider.dart';
-import 'package:catch_dating_app/event_success/presentation/event_success_presence_summary_provider.dart';
-import 'package:catch_dating_app/event_success/presentation/host_live/event_success_outcome_units_state.dart';
+import 'package:catch_host_app/live/assistance/event_assistance_cases_provider.dart';
+import 'package:catch_host_app/live/assistance/event_assistance_deliveries_provider.dart';
+import 'package:catch_host_app/live/assistance/event_success_presence_summary_provider.dart';
+import 'package:catch_host_app/live/assistance/host_live/event_success_outcome_units_state.dart';
 import 'package:catch_host_app/live/live_scores_state.dart';
 import 'package:catch_host_app/live/live_state.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';

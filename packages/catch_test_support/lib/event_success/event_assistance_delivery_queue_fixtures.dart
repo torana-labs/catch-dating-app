@@ -1,17 +1,17 @@
 import 'dart:convert';
-import 'dart:io';
 
 import 'package:catch_dating_app/contexts/live/domain/event_assistance_deliveries_page.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_assistance_delivery_scope.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_rehearsal.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_rehearsal_assistance_command.dart';
+import 'package:catch_test_support/repo_file.dart';
 
 Map<String, Object?> deliveryQueueFixture(
   String stage, {
   bool practice = false,
 }) =>
     (jsonDecode(
-              File(
+              repoFile(
                 practice
                     ? 'test/event_rehearsal/fixtures/delivery_queue.json'
                     : 'test/event_success/fixtures/delivery_queue.json',

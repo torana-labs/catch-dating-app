@@ -15,7 +15,7 @@
       "routes": [
         "hostEventRehearsalStartScreen"
       ],
-      "file": "lib/event_rehearsal/presentation/widgets/event_rehearsal_entry_scaffold.dart",
+      "file": "apps/host/lib/live/rehearsal/widgets/event_rehearsal_entry_scaffold.dart",
       "symbol": "EventRehearsalEntryScaffold",
       "family": "pushed-route",
       "expression": "CatchScreen",
@@ -26,7 +26,7 @@
       "routes": [
         "hostEventRehearsalStartScreen"
       ],
-      "file": "lib/event_rehearsal/presentation/host_event_rehearsal_start_screen.dart",
+      "file": "apps/host/lib/live/rehearsal/host_event_rehearsal_start_screen.dart",
       "symbol": "EventRehearsalEntryStateScaffold",
       "family": "pushed-route",
       "expression": "CatchScreen",

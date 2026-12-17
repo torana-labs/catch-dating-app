@@ -6,8 +6,8 @@ import 'package:catch_dating_app/contexts/live/actions/event_success_controller.
 import 'package:catch_dating_app/contexts/live/domain/event_assistance_case_scope.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_assistance_delivery_scope.dart';
 import 'package:catch_dating_app/contexts/organizers/domain/organizer.dart';
-import 'package:catch_dating_app/event_success/presentation/event_assistance_delivery_sheet.dart';
-import 'package:catch_dating_app/event_success/presentation/event_assistance_help_sheet.dart';
+import 'package:catch_host_app/live/assistance/event_assistance_delivery_sheet.dart';
+import 'package:catch_host_app/live/assistance/event_assistance_help_sheet.dart';
 import 'package:catch_host_app/live/formats/formats_courts_screen.dart';
 import 'package:catch_host_app/live/formats/formats_crawl_screen.dart';
 import 'package:catch_host_app/live/formats/formats_mix_screen.dart';

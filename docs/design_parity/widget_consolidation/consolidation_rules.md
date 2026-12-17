@@ -234,7 +234,7 @@ These failure modes recurred while executing consolidation orders:
 
 1. **Part files cannot hold imports.** Many feature widget files are
    `part of` a screen library (for example everything under
-   `lib/event_success/presentation/{host_parts,companion_parts}/`). Add imports
+   `apps/consumer/lib/companion/companion_parts/`). Add imports
    to the parent library file instead.
 2. **Delete a Widgetbook use case by annotation extent, never by regex.** A use
    case is the `@widgetbook.UseCase(...)` annotation plus the top-level function
