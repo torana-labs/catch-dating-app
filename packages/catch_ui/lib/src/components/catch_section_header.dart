@@ -3,7 +3,7 @@ import 'package:catch_ui/src/components/catch_section_header_variant.dart';
 import 'package:catch_ui/src/foundations/catch_text_styles.dart';
 import 'package:catch_ui/src/primitives/catch_gap.dart';
 import 'package:catch_ui/src/primitives/catch_kicker_text.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Section heading, count and trailing-action layouts, selected by recipe.
 class CatchSectionHeader extends StatelessWidget {

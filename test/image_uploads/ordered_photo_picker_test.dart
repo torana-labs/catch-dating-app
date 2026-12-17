@@ -4,8 +4,8 @@ import 'dart:typed_data';
 import 'package:catch_platform/media/ordered_photo_picker.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() {
   testWidgets('empty picker exposes the add photo action', (tester) async {

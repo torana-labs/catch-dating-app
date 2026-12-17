@@ -9,8 +9,8 @@ import 'package:catch_host_app/forms/host_event_offer_controller.dart';
 import 'package:catch_host_app/forms/host_event_offer_workspace_controller.dart';
 import 'package:catch_host_app/forms/host_form_admission_controller.dart';
 import 'package:catch_host_app/forms/host_form_response_query_controller.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:riverpod_annotation/experimental/scope.dart';
 
 class TestHostEventOfferController {

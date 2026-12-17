@@ -3,8 +3,8 @@ import 'package:catch_host_app/live/assistance/event_assistance_late_join_rules_
 import 'package:catch_host_app/live/assistance/event_assistance_late_join_section.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_live_settings_section.dart';
 import 'package:catch_platform/theme/app_theme.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_workspace/event_success/event_late_join_preview_repository.dart';
 import 'package:widgetbook_workspace/event_success/event_late_join_use_cases.dart';
 

@@ -6,7 +6,7 @@ import 'package:catch_dating_app/contexts/forms/domain/forms/host_form_question.
 import 'package:catch_dating_app/contexts/forms/domain/forms/host_form_summary.dart';
 import 'package:catch_host_app/forms/host_forms_controller.dart';
 import 'package:catch_l10n/l10n.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 String hostFormQuestionSummary(
   BuildContext context,

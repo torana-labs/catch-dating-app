@@ -3,8 +3,8 @@ import 'package:catch_host_app/events/event_defaults_body.dart';
 import 'package:catch_host_app/events/event_defaults_state.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() {
   testWidgets('a save the phone could not confirm waits above the defaults '

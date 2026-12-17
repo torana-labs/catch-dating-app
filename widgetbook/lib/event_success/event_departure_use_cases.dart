@@ -13,8 +13,8 @@ import 'package:catch_host_app/live/rehearsal/event_rehearsal_departure_sheet.da
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_movement_section.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_runtime_adapter.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 
 import 'event_checkpoint_preview_repositories.dart';

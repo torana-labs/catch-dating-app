@@ -1,7 +1,7 @@
 import 'package:catch_ui/catch_ui.dart';
 import 'package:catch_ui/src/patterns/catch_form_list.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Form-owned choice drafts, explicit commits and save feedback.
 /// Single and multiple selection share one lifecycle; descriptors retain types.

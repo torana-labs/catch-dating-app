@@ -3,8 +3,8 @@ import 'package:catch_host_app/live/formats/host_event_live_location_field.dart'
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_workspace/hosts/host_booking_provider_use_cases.dart';
 import 'package:widgetbook_workspace/hosts/operations/manage_components.dart';
 

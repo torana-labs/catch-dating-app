@@ -1,5 +1,5 @@
 import 'package:catch_tokens/generated/catch_design_tokens.g.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Static color roles used by canvas-rendered Google Map pins.
 abstract final class CatchMapPinColors {

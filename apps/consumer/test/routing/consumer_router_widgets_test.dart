@@ -16,9 +16,9 @@ import 'package:catch_test_support/onboarding_test_helpers.dart'
     as onboarding_helpers;
 import 'package:catch_test_support/profile_readiness_fixtures.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 // The guest router's own route behaviour; moves with consumer_router into
 // apps/consumer (R2b, #2373).

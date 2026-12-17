@@ -7,7 +7,7 @@ import 'package:catch_ui/src/components/catch_top_bar.dart';
 import 'package:catch_ui/src/patterns/catch_app_shell.dart';
 import 'package:catch_ui/src/patterns/catch_row_viewport.dart';
 import 'package:flutter/foundation.dart' show precisionErrorTolerance;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// What a screen tells the parts inside it.
 @immutable

@@ -5,7 +5,7 @@ import 'package:catch_consumer_app/explore/explore_view_model.dart';
 import 'package:catch_kernel/city_data.dart';
 import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 
 import '../../preview_layout_contracts.dart';

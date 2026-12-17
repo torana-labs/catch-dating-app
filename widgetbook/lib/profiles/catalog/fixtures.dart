@@ -6,7 +6,7 @@ import 'package:catch_dating_app/contexts/profiles/profiles.dart'
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_test_support/design_fixtures/profile_surface_fixtures.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 final widgetbookProfileViewer = ProfileSurfaceFixtures.viewer;
 

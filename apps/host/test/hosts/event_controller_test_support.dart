@@ -14,8 +14,8 @@ import 'package:catch_host_app/create/event_publication_controller.dart';
 import 'package:catch_host_app/create/private_event_preferences_controller.dart';
 import 'package:catch_host_app/forms/event_offer_preferences_controller.dart';
 import 'package:catch_host_app/forms/offer_settings_editor.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../support/hosts/read_model_feeds.dart';
 

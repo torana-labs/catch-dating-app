@@ -2,8 +2,8 @@ import 'package:catch_dating_app/contexts/formats/domain/event_success_compatibi
 import 'package:catch_host_app/live/assistance/event_success_questionnaire_config_editor.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() {
   testWidgets('previews every question pack before an explicit commit', (

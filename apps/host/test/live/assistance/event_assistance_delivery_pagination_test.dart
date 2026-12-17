@@ -7,9 +7,9 @@ import 'package:catch_host_app/live/assistance/event_assistance_delivery_queue_s
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/event_success/event_assistance_delivery_queue_fixtures.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() {
   testWidgets(

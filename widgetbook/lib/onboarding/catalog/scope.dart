@@ -13,10 +13,10 @@ import 'package:catch_dating_app/pages/onboarding/setup_preferences.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_test_support/design_fixtures/profile_surface_fixtures.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:material_ui/material_ui.dart';
 
 enum WidgetbookOnboardingMode {
   idle,

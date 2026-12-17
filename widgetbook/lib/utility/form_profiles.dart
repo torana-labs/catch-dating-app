@@ -3,7 +3,7 @@ import 'package:catch_consumer_app/profile/form_profiles_screen.dart';
 import 'package:catch_dating_app/contexts/profiles/domain/form_profile.dart';
 import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 
 import '../support/page_preview.dart';

@@ -9,9 +9,9 @@ import 'package:catch_dating_app/contexts/messaging/domain/activity_notification
 import 'package:catch_platform/errors/error_logger.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 // Marking the activity read can fail after the person has left the screen.
 // The failure must still be logged: the screen's WidgetRef is gone by then,

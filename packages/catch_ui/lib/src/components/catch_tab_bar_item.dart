@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// One destination. The same list draws the bottom bar, the rail and the
 /// sidebar.

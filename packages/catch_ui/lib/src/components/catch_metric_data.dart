@@ -1,5 +1,5 @@
 import 'package:catch_ui/src/components/catch_metric_data_status.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Display-ready payload for one analytics metric tile.
 class CatchMetricData {

@@ -7,8 +7,8 @@ import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/experimental/mutation.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Website registration for one event: whether guests can book on the
 /// organiser's web page, and the switch that turns it on or off.

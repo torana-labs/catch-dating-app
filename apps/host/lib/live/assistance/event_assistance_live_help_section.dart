@@ -4,8 +4,8 @@ import 'package:catch_host_app/live/assistance/event_assistance_help_entry_secti
 import 'package:catch_host_app/live/assistance/event_assistance_help_queue_sheet.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_pending_cases.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 class EventAssistanceLiveHelpSection extends ConsumerWidget {
   const EventAssistanceLiveHelpSection({

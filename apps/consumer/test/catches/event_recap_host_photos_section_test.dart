@@ -4,8 +4,8 @@ import 'package:catch_dating_app/contexts/events/domain/event_host_photos.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 EventHostPhoto _photo(int index) => EventHostPhoto(
   photoId: 'photo-$index',

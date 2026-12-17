@@ -8,9 +8,9 @@ import 'package:catch_platform/schema_contracts/generated/field_constraints.g.da
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// One step of the app's sign-in: back at the top, a display title over its
 /// explanation, the step's controls, and the step's one action pinned in the

@@ -4,8 +4,8 @@ import 'package:catch_host_app/live/rehearsal/event_rehearsal_assistance_view_mo
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_help_queue_sheet.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_pending_help.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 class EventRehearsalHelpSection extends ConsumerWidget {
   const EventRehearsalHelpSection({

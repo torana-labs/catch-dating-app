@@ -2,7 +2,7 @@ import 'package:catch_dating_app/contexts/events/domain/event_host_photos.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The host's photos full screen: swipe between them, pinch to zoom, close
 /// to return to the after-event screen.

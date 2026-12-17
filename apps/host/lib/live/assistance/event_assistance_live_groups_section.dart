@@ -6,8 +6,8 @@ import 'package:catch_host_app/live/assistance/event_assistance_group_roster_sec
 import 'package:catch_host_app/live/assistance/event_assistance_membership_provider.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_membership_sheet.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 class EventAssistanceLiveGroupsSection extends ConsumerWidget {
   const EventAssistanceLiveGroupsSection({

@@ -3,8 +3,8 @@ import 'package:catch_host_app/organizer/sale_sheet.dart';
 import 'package:catch_host_app/organizer/sales_body.dart';
 import 'package:catch_host_app/organizer/sales_state.dart';
 import 'package:catch_kernel/brand.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../support/hosts/organizer/organizer_fixtures.dart';
 

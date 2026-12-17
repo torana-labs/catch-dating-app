@@ -12,9 +12,9 @@ import 'package:catch_platform/schema_contracts/generated/field_constraints.g.da
 import 'package:catch_tokens/catch_tokens.dart' show CatchFieldTokens;
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// One contained prompt card: a staged question selector followed by a
 /// separate multiline answer that saves implicitly on blur.

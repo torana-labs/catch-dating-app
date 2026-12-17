@@ -3,7 +3,7 @@ import 'package:catch_dating_app/pages/event/messages/event_message_preferences_
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Consumer event-detail entry. No identity or preference reads until opened.
 class EventMessagePreferencesNavigationSection extends StatelessWidget {

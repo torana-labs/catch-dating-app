@@ -2,7 +2,7 @@
 // that import this file depend on it.
 
 import 'package:catch_platform/app_config.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class AppRoleCapture extends StatefulWidget {
   const AppRoleCapture({super.key, required this.role, required this.child});

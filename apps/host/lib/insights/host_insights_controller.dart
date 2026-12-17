@@ -25,8 +25,8 @@ import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart' show DateUtils;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart' show DateUtils;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'host_insights_controller.g.dart';

@@ -1,7 +1,7 @@
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A desktop workspace as the Host shell builds it: the sidebar's wordmark
 /// bar, a root list pane and a route pane side by side.

@@ -3,9 +3,9 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart' show SelectionArea;
 import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart' show SelectionArea;
 import 'package:qr_flutter/qr_flutter.dart';
 
 class EventRehearsalGuestLinkSection extends StatelessWidget {

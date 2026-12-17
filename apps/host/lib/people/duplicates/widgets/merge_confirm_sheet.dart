@@ -2,7 +2,7 @@ import 'package:catch_dating_app/contexts/audience/domain/crm/host_contact_merge
 import 'package:catch_host_app/people/duplicates/duplicates_state.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Confirms a merge: which record stays, what moves to it, the phone or
 /// email differences the host is confirming, and that it can be undone. It

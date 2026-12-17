@@ -1,6 +1,6 @@
 import 'package:catch_ui/src/components/catch_error_state.dart';
 import 'package:catch_ui/src/patterns/catch_state_viewport.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class CatchSliverErrorState extends StatelessWidget {
   const CatchSliverErrorState({

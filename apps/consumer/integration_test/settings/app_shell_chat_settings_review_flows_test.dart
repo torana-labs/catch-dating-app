@@ -9,8 +9,9 @@ import 'package:catch_test_support/organizers_test_helpers.dart'
     as organizer_helpers;
 import 'package:catch_test_support/profile_readiness_fixtures.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart' show Scrollable, TextField, ValueKey;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart'
+    show Scrollable, TextField, ValueKey;
 
 import '../support/consumer_app_shell.dart';
 
