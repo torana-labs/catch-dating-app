@@ -17,7 +17,29 @@ export const sourceRootModules = Object.freeze([
 ]);
 
 // Packages every context package gets for its code generators and lints.
-const codegenDevDependencies = ["build_runner", "freezed", "json_serializable"];
+/**
+ * The code generators a context's files come from, read from the section
+ * markers build_runner writes into each .g.dart, and from .freezed.dart files.
+ */
+export function codegenOf(files, read) {
+  const generated = files.filter((file) => file.endsWith(".g.dart")).map((file) => read(file) ?? "");
+  const marks = (generator) => generated.some((source) => source.includes(`\n// ${generator}\n`));
+  return {
+    json: marks("JsonSerializableGenerator"),
+    freezed: files.some((file) => file.endsWith(".freezed.dart")),
+    riverpod: marks("RiverpodGenerator"),
+  };
+}
+
+/** The dev dependencies a package's generators need, by codegenOf's keys. */
+function codegenDevDependencies(codegen) {
+  const generators = [
+    ...(codegen.json ? ["json_serializable"] : []),
+    ...(codegen.freezed ? ["freezed"] : []),
+    ...(codegen.riverpod ? ["riverpod_generator"] : []),
+  ];
+  return generators.length === 0 ? [] : ["build_runner", ...generators];
+}
 
 export function packageNameOf(id) {
   return `catch_${id}`;
@@ -74,9 +96,43 @@ export function pubspecConstraint(pubspec, name) {
 }
 
 /**
- * The new package's pubspec. Workspace packages are path dependencies; others
- * take the root package's constraint. No analyzer pin: only the catch_ui lint
- * plugin depends on the analyzer.
+ * The lines a pubspec's dependency blocks give [name]: one line for a version
+ * constraint, or the key and its indented body for a block such as
+ * `flutter: sdk: flutter`. Null when the pubspec does not name it.
+ */
+export function pubspecDependencyLines(pubspec, name) {
+  const lines = pubspec.split("\n");
+  const key = new RegExp(`^  ${escapeRegExp(name)}:[ \\t]*(.*)$`, "u");
+  let block = null;
+  for (let start = 0; start < lines.length; start += 1) {
+    const top = /^([A-Za-z_]+):/u.exec(lines[start]);
+    if (top != null) block = top[1];
+    if (!dependencyBlocks.includes(block)) continue;
+    const match = key.exec(lines[start]);
+    if (match == null) continue;
+    const inline = match[1].replace(/\s*#.*$/u, "").trim();
+    if (inline !== "") return [`  ${name}: ${inline}`];
+    const body = [];
+    for (let index = start + 1; index < lines.length && /^ {4,}\S/u.test(lines[index]); index += 1) {
+      body.push(lines[index].replace(/\s+#.*$/u, ""));
+    }
+    return body.length === 0 ? null : [`  ${name}:`, ...body];
+  }
+  return null;
+}
+
+const dependencyBlocks = Object.freeze(["dependencies", "dev_dependencies", "dependency_overrides"]);
+
+// The SDK packages, first in a block as Flutter's templates place them.
+const sdkPackages = Object.freeze(["flutter", "flutter_localizations", "flutter_test"]);
+const sdkFirst = (left, right) =>
+  Number(!sdkPackages.includes(left)) - Number(!sdkPackages.includes(right)) || left.localeCompare(right);
+
+/**
+ * The new package's pubspec. Workspace packages are path dependencies; SDK
+ * packages copy the root's `sdk:` block; others take the root package's
+ * constraint. A package that imports Flutter gets flutter_test for its own
+ * tests. No analyzer pin: only the catch_ui lint plugin depends on the analyzer.
  */
 export function renderPubspec({id, owns, imports, workspacePackages, rootPubspec, codegen}) {
   const dir = packageDirOf(id);
@@ -92,27 +148,26 @@ export function renderPubspec({id, owns, imports, workspacePackages, rootPubspec
     "",
     "dependencies:",
   ];
+  const fromRoot = (name) => {
+    const entry = pubspecDependencyLines(rootPubspec, name);
+    if (entry == null) throw new Error(`The root pubspec gives no constraint for ${name}.`);
+    return entry;
+  };
   const dependencies = new Set(imports);
   if (codegen.json) dependencies.add("json_annotation");
-  for (const name of [...dependencies].sort()) {
+  for (const name of [...dependencies].sort(sdkFirst)) {
     const local = workspacePackages.find((candidate) => candidate.name === name);
     if (local != null) {
       lines.push(`  ${name}:`, `    path: ${path.posix.relative(dir, local.dir === "" ? "." : local.dir)}`);
       continue;
     }
-    const constraint = pubspecConstraint(rootPubspec, name);
-    if (constraint == null) throw new Error(`The root pubspec gives no constraint for ${name}.`);
-    lines.push(`  ${name}: ${constraint}`);
+    lines.push(...fromRoot(name));
   }
   const devDependencies = ["flutter_lints",
-    ...(codegen.json || codegen.freezed ? codegenDevDependencies.filter((name) =>
-      name !== "freezed" || codegen.freezed) : [])];
+    ...(dependencies.has("flutter") ? ["flutter_test"] : []),
+    ...codegenDevDependencies(codegen)];
   lines.push("", "dev_dependencies:");
-  for (const name of devDependencies.sort()) {
-    const constraint = pubspecConstraint(rootPubspec, name);
-    if (constraint == null) throw new Error(`The root pubspec gives no constraint for ${name}.`);
-    lines.push(`  ${name}: ${constraint}`);
-  }
+  for (const name of devDependencies.sort(sdkFirst)) lines.push(...fromRoot(name));
   return `${lines.join("\n")}\n`;
 }
 
@@ -155,7 +210,8 @@ export function promotionProblems({map, id, files, read, readers = manualSourceR
   const {from} = contextFolders(map, id);
   const left = files.filter((file) => file.startsWith(from));
   if (left.length > 0) problems.push(`${left.length} file(s) remain under ${from}, e.g. ${left[0]}.`);
-  if (!files.includes(`${dir}pubspec.yaml`)) problems.push(`${dir}pubspec.yaml is missing.`);
+  // Read, not looked up in the tracked list: --verify runs right after --apply, before git add.
+  if (read(`${dir}pubspec.yaml`) == null) problems.push(`${dir}pubspec.yaml is missing.`);
   if (!files.includes(`${dir}lib/${id}.dart`)) problems.push(`${dir}lib/${id}.dart, the public API, is missing.`);
   const workspace = read("pubspec.yaml") ?? "";
   if (!new RegExp(`^  - ${escapeRegExp(dir.slice(0, -1))}$`, "mu").test(workspace)) {

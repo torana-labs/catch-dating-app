@@ -1,17 +1,21 @@
 import assert from "node:assert/strict";
+import fs from "node:fs";
 import test from "node:test";
 import {manualSourceRootReaders} from "../lib/catch_source_roots.mjs";
 import {
+  codegenOf,
   contextLayers,
   escapeRegExp,
   importedPackages,
   promotionMoves,
   promotionProblems,
   readerCoverageProblems,
+  pubspecDependencyLines,
   readerSeesPackage,
   renderPubspec,
 } from "./lib/context_promotion.mjs";
 import {
+  bootstrapSteps,
   parseArgs,
   withContextPackage,
   withHostTrigger,
@@ -104,14 +108,19 @@ test("verify reports what the move left behind", () => {
   const problems = promotionProblems({map: unpromoted, id: "formats", files,
     read: reading({overrides: {
       "pubspec.yaml": "workspace:\n  - packages/kernel\n",
+      "packages/catch_formats/pubspec.yaml": null,
       "apps/host/lib/a.dart": "import 'package:catch_dating_app/contexts/formats/formats.dart';\n",
     }})});
   assert.deepEqual(problems.map((problem) => problem.split(" ")[0]), [
     "tool/architecture/context_map.json",
     "1",
+    "packages/catch_formats/pubspec.yaml",
     "The",
     "apps/host/lib/a.dart",
   ]);
+  // The new pubspec is read from disk, so verify passes before it is tracked.
+  assert.deepEqual(promotionProblems({map, id: "formats",
+    files: promotedFiles.filter((file) => file !== "packages/catch_formats/pubspec.yaml"), read: reading()}), []);
 });
 
 test("the plan moves the context folder into the package's lib/", () => {
@@ -135,7 +144,7 @@ test("the pubspec names workspace packages by path and others by the root's cons
     workspacePackages: [{name: "catch_kernel", dir: "packages/kernel/", lib: "packages/kernel/lib/"}],
     rootPubspec: "dependencies:\n  meta: ^1.18.0\n  json_annotation: ^4.12.0\n" +
       "dev_dependencies:\n  build_runner: ^2.16.1\n  flutter_lints: ^6.0.0\n  json_serializable: ^6.15.2\n",
-    codegen: {json: true, freezed: false},
+    codegen: {json: true, freezed: false, riverpod: false},
   });
   assert.match(pubspec, /^name: catch_formats$/mu);
   assert.match(pubspec, /^ {2}catch_kernel:\n {4}path: \.\.\/kernel$/mu);
@@ -182,4 +191,89 @@ test("a context id is a plain identifier, and regexes built from it match it lit
   assert.throws(() => parseArgs(["--plan", "--context", "a.b"]), /context id/u);
   assert.equal(escapeRegExp("a.b*(c)[d]\\"), "a\\.b\\*\\(c\\)\\[d\\]\\\\");
   assert.equal(readerSeesPackage("catch_aXb", "a.b"), false);
+});
+
+const flutterRoot = [
+  "name: catch_dating_app",
+  "",
+  "dependencies:",
+  "  flutter:",
+  "    sdk: flutter",
+  "  flutter_localizations:",
+  "    sdk: flutter # localized widgets",
+  "  meta: ^1.18.0",
+  "  riverpod_annotation: ^4.0.8",
+  "",
+  "dev_dependencies:",
+  "  flutter_test:",
+  "    sdk: flutter",
+  "  build_runner: ^2.16.1",
+  "  flutter_lints: ^6.0.0",
+  "  riverpod_generator: ^4.0.10",
+  "",
+  "flutter:",
+  "  uses-material-design: true",
+  "",
+].join("\n");
+
+test("a pubspec entry is its constraint line or its key and indented block", () => {
+  assert.deepEqual(pubspecDependencyLines(flutterRoot, "meta"), ["  meta: ^1.18.0"]);
+  assert.deepEqual(pubspecDependencyLines(flutterRoot, "flutter"), ["  flutter:", "    sdk: flutter"]);
+  assert.deepEqual(pubspecDependencyLines(flutterRoot, "flutter_localizations"),
+    ["  flutter_localizations:", "    sdk: flutter"]);
+  assert.deepEqual(pubspecDependencyLines(flutterRoot, "flutter_test"), ["  flutter_test:", "    sdk: flutter"]);
+  assert.equal(pubspecDependencyLines(flutterRoot, "uses-material-design"), null);
+  assert.equal(pubspecDependencyLines(flutterRoot, "absent"), null);
+});
+
+test("a Flutter context's pubspec takes flutter: sdk first and flutter_test: sdk for its tests", () => {
+  const pubspec = renderPubspec({
+    id: "account",
+    owns: "Sign-in.",
+    imports: ["catch_kernel", "flutter", "meta", "riverpod_annotation"],
+    workspacePackages: [{name: "catch_kernel", dir: "packages/kernel/", lib: "packages/kernel/lib/"}],
+    rootPubspec: flutterRoot,
+    codegen: {json: false, freezed: false, riverpod: true},
+  });
+  assert.match(pubspec, /\ndependencies:\n {2}flutter:\n {4}sdk: flutter\n {2}catch_kernel:\n {4}path: \.\.\/kernel\n {2}meta: \^1\.18\.0\n {2}riverpod_annotation: \^4\.0\.8\n/u);
+  assert.match(pubspec, /\ndev_dependencies:\n {2}flutter_test:\n {4}sdk: flutter\n {2}build_runner: \^2\.16\.1\n {2}flutter_lints: \^6\.0\.0\n {2}riverpod_generator: \^4\.0\.10\n$/u);
+
+  const pure = renderPubspec({id: "reviews", owns: "Reviews.", imports: ["meta"], workspacePackages: [],
+    rootPubspec: flutterRoot, codegen: {json: false, freezed: false, riverpod: false}});
+  assert.doesNotMatch(pure, /flutter_test|build_runner|sdk: flutter/u);
+  assert.throws(() => renderPubspec({id: "x", owns: "X.", imports: ["absent"], workspacePackages: [],
+    rootPubspec: flutterRoot, codegen: {json: false, freezed: false, riverpod: false}}),
+  /no constraint for absent/u);
+});
+
+test("codegen is read from the generator sections build_runner writes", () => {
+  const sources = {
+    "a.g.dart": "// GENERATED CODE - DO NOT MODIFY BY HAND\n\n// RiverpodGenerator\n",
+    "b.g.dart": "part of 'b.dart';\n\n// JsonSerializableGenerator\n",
+    "c.freezed.dart": "",
+  };
+  const read = (file) => sources[file];
+  assert.deepEqual(codegenOf(["a.g.dart"], read), {json: false, freezed: false, riverpod: true});
+  assert.deepEqual(codegenOf(["b.g.dart", "c.freezed.dart"], read), {json: true, freezed: true, riverpod: false});
+  assert.deepEqual(codegenOf(["d.dart"], read), {json: false, freezed: false, riverpod: false});
+});
+
+test("--apply resolves the workspace and rebuilds Widgetbook's catalog unless told not to", () => {
+  assert.equal(parseArgs(["--apply", "--context", "account"]).bootstrap, true);
+  assert.equal(parseArgs(["--apply", "--context", "account", "--no-bootstrap"]).bootstrap, false);
+  assert.deepEqual(bootstrapSteps.map((step) => `${step.cwd}: ${step.command} ${step.args.join(" ")}`), [
+    ".: flutter pub get",
+    "widgetbook: dart run build_runner build --delete-conflicting-outputs",
+  ]);
+});
+
+test("the command line runs after every module constant is initialized", () => {
+  // --apply reads hostWorkflowPath and bootstrapSteps; a CLI call above their
+  // declarations throws "Cannot access ... before initialization".
+  const source = fs.readFileSync(new URL("./promote_context_package.mjs", import.meta.url), "utf8");
+  const entry = source.indexOf("\nif (isCliEntrypoint) {");
+  const declarations = [...source.matchAll(/^(?:export )?const [A-Za-z]+ =/gmu)]
+    .filter((match) => !match[0].includes("isCliEntrypoint"));
+  assert.ok(entry > 0);
+  for (const match of declarations) assert.ok(match.index < entry, `${match[0]} is declared after the CLI runs`);
 });
