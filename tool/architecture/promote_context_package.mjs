@@ -73,15 +73,32 @@ function printHelp() {
 --plan prints what --apply would do. --apply moves lib/contexts/<id>/ into
 packages/catch_<id>/lib/, writes the package's pubspec, analysis options and
 build options, rewrites every import and path mention, adds the package to the
-workspace and to each pubspec that now imports it, names it in
-${contextMapPath} and regenerates ${sourceRootsDartPath}. Then it runs
-flutter pub get and rebuilds Widgetbook's generated catalog (--no-bootstrap
-skips both). It does not commit.
+workspace and to each pubspec that now imports it, and adds it to the lists
+that name packages by hand: the nx contracts inputs, the lanes scan prefixes,
+Flutter CI's --coverage-package and (when the Host build imports it) the Host
+website's push paths. It names the package in ${contextMapPath} and
+regenerates ${sourceRootsDartPath}. Then it runs flutter pub get and rebuilds
+Widgetbook's generated catalog (--no-bootstrap skips both). It does not commit.
 
 --verify checks every promoted context (or only <id>): nothing is left under
 lib/contexts/<id>/, no file names its old package: URI, the map and workspace
 name the package, and every reader in manualSourceRootReaders
-(tool/lib/catch_source_roots.mjs) sees packages/catch_<id>/lib/.`);
+(tool/lib/catch_source_roots.mjs) sees packages/catch_<id>/lib/.
+
+Runbook for one promotion:
+  1. --plan, then --apply, on a fresh worktree of main.
+  2. By hand, where --verify still names them:
+     - tool/check_catch_ui_lints.sh: probes that place a file under the new
+       package as the context. Each layer's rules fire (domain framework
+       import, Firestore boundary, clock, context order, upward layer), and
+       another context imports it through its barrel.
+     - tool/platform/check_app_package_graph.mjs: the package's policy
+       (required, allowed and forbidden packages). That check fails a promoted
+       package with no policy.
+  3. --verify, the lint harness, dart analyze for the root, the new package and
+     both apps, the root and app test suites, and all six tool buckets
+     (node tool/ci/tool_buckets.mjs ids --bucket <n> | node tool/run.mjs check).
+  4. Compare the gates and the lint scope before and after, as #2924 did.`);
 }
 
 function read(root) {
@@ -219,6 +236,64 @@ export function withHostTrigger(workflow, dir) {
   return lines.join("\n");
 }
 
+export const nxPath = "nx.json";
+export const lanesPath = "tool/nx/lanes.mjs";
+export const flutterCiPath = ".github/workflows/flutter-ci.yml";
+
+// Adds the package's lib/ to every nx input list that names the kernel's
+// lib/ (the contracts tasks), among that list's package lib/ lines.
+export function withNxPackageInputs(nx, dir) {
+  const lines = nx.split("\n");
+  const packageLib = /^(\s*)"\{workspaceRoot\}\/packages\/[^"]+\/lib\/\*\*\/\*",$/u;
+  const kernel = /^\s*"\{workspaceRoot\}\/packages\/kernel\/lib\/\*\*\/\*",$/u;
+  const entry = `"{workspaceRoot}/${dir}lib/**/*",`;
+  let found = 0;
+  for (let index = 0; index < lines.length; index += 1) {
+    if (!kernel.test(lines[index])) continue;
+    found += 1;
+    let start = index;
+    while (start > 0 && packageLib.test(lines[start - 1])) start -= 1;
+    let end = index;
+    while (end + 1 < lines.length && packageLib.test(lines[end + 1])) end += 1;
+    const run = lines.slice(start, end + 1);
+    if (run.some((line) => line.trim() === entry)) continue;
+    const indent = packageLib.exec(lines[index])[1];
+    const at = run.findIndex((line) => line.trim() > entry);
+    lines.splice(at < 0 ? end + 1 : start + at, 0, `${indent}${entry}`);
+    index = end + 1;
+  }
+  if (found === 0) throw new Error(`${nxPath} has no packages/kernel/lib input list to join.`);
+  return lines.join("\n");
+}
+
+// Adds the package's lib/ to contractsConsumerScanPrefixes, which
+// tool/nx/shadow_plan.test.mjs holds equal to the nx inputs above.
+export function withScanPrefix(lanes, dir) {
+  const head = "export const contractsConsumerScanPrefixes = [";
+  const start = lanes.indexOf(head);
+  const end = start < 0 ? -1 : lanes.indexOf("];", start);
+  if (end < 0) throw new Error(`${lanesPath} has no contractsConsumerScanPrefixes list.`);
+  const prefix = `${dir}lib/`;
+  const body = lanes.slice(start + head.length, end);
+  const entries = [...body.matchAll(/"([^"]+)"/gu)];
+  if (entries.some((match) => match[1] === prefix)) return lanes;
+  const next = entries.find((match) => match[1] > prefix);
+  const at = start + head.length + (next == null ? body.trimEnd().length : next.index);
+  const insert = next == null ? `, "${prefix}"` : `"${prefix}", `;
+  return `${lanes.slice(0, at)}${insert}${lanes.slice(at)}`;
+}
+
+// Adds the package to the Flutter tests' --coverage-package alternation.
+export function withCoveragePackage(workflow, name) {
+  const pattern = /--coverage-package '\^\(([^)]*)\)\$'/u;
+  const match = pattern.exec(workflow);
+  if (match == null) throw new Error(`${flutterCiPath} has no --coverage-package list.`);
+  const names = match[1].split("|");
+  if (names.includes(name)) return workflow;
+  // A function, not a string: in a replacement string $' means "after the match".
+  return workflow.replace(pattern, () => `--coverage-package '^(${[...names, name].join("|")})$'`);
+}
+
 export function withContextPackage(mapSource, id, name) {
   const pattern = new RegExp(`(\\{"id": "${escapeRegExp(id)}", "owns": "(?:[^"\\\\]|\\\\.)*")\\}`, "u");
   if (!pattern.test(mapSource)) throw new Error(`Cannot find the ${id} context line in ${contextMapPath}.`);
@@ -290,6 +365,13 @@ function applyPlan({root, files, plan}) {
   if ([...owners].some((owner) => owner.dir === "" || owner.dir === "apps/host/")) {
     write(hostWorkflowPath, withHostTrigger(reader(hostWorkflowPath), dir));
   }
+
+  // The readers that list packages by hand and whose edit is mechanical. The
+  // rest (the lint probes, the package-graph policy) take judgement; --verify
+  // names any that still miss the package.
+  write(nxPath, withNxPackageInputs(reader(nxPath), dir));
+  write(lanesPath, withScanPrefix(reader(lanesPath), dir));
+  write(flutterCiPath, withCoveragePackage(reader(flutterCiPath), name));
 
   // 5. The map, the lint mirror, and a record of the moves.
   const mapSource = withContextPackage(reader(contextMapPath), id, name);

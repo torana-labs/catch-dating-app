@@ -19,13 +19,13 @@ export const contextLayers = Object.freeze(["domain", "data", "actions", "parts"
 // package. A reader with layers reads only those layers of a context, so it is
 // held only to a context that has one.
 export const manualSourceRootReaders = Object.freeze([
-  {path: "nx.json", reason: "static input globs"},
-  {path: "tool/nx/lanes.mjs", reason: "scan prefixes mirror nx.json"},
+  {path: "nx.json", reason: "static input globs; --apply adds the package to the contracts inputs"},
+  {path: "tool/nx/lanes.mjs", reason: "scan prefixes mirror nx.json; --apply adds the package"},
   {path: "tool/widget_cleanup_scan.sh", layers: ["parts", "actions"], reason: "rg roots inlined in shell"},
-  {path: "tool/check_catch_ui_lints.sh", reason: "probe fixtures name lib/contexts paths"},
+  {path: "tool/check_catch_ui_lints.sh", reason: "probe fixtures name lib/contexts paths; add probes by hand (promote_context_package.mjs --help)"},
   {path: "packages/catch_ui_lints/lib/src/catch_ui_rules.dart", layers: ["parts"], reason: "parts rule matches /lib/contexts/<id>/parts/"},
   {path: "tool/architecture/check_ui_composition_contracts.dart", layers: ["parts", "actions"], reason: "fixed root list and prefix test"},
-  {path: "tool/architecture/provider_graph.dart", layers: ["data", "actions"], reason: "maps package URIs to paths by hand"},
+  {path: "tool/architecture/provider_graph.dart", layers: ["data", "actions"], reason: "scans and resolves context packages through the lint mirror"},
   {path: "widgetbook/test/support/triage_inventory.dart", layers: ["parts", "actions"], reason: "maps package URIs to lib folders by hand"},
   {path: "tool/copy/check_mobile_copy_ownership.dart", reason: "domain folder prefixes per context"},
   {path: "tool/widget_dedupe/lib/src/fingerprint_extractor.dart", layers: ["parts", "actions"], reason: "production prefixes inlined"},
@@ -35,9 +35,9 @@ export const manualSourceRootReaders = Object.freeze([
   {path: "tool/test/flutter_coverage_report.mjs", reason: "folds package paths into lib/ and labels by lib/ folder"},
   {path: "tool/ci/flutter_package_scope.mjs", layers: ["data/generated"], reason: "generated-contract targets are fixed folders; pubspec closures cover the rest"},
   {path: "tool/ci/check_flutter_workspace_analysis.mjs", reason: "per-package analyze commands are listed"},
-  {path: ".github/workflows/flutter-ci.yml", reason: "--coverage-package names the measured packages"},
-  {path: "tool/platform/check_app_package_graph.mjs", reason: "pins each package's allowed dependencies"},
-  {path: ".github/workflows/host-website.yml", reason: "push paths list the packages the Host build depends on"},
+  {path: ".github/workflows/flutter-ci.yml", reason: "--coverage-package names the measured packages; --apply adds the package"},
+  {path: "tool/platform/check_app_package_graph.mjs", reason: "pins each package's allowed dependencies; write its policy by hand (promote_context_package.mjs --help)"},
+  {path: ".github/workflows/host-website.yml", reason: "push paths list the packages the Host build depends on; --apply adds the package"},
 ]);
 
 const cache = new Map();
