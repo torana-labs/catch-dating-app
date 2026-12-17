@@ -15,10 +15,12 @@
   "impactPaths": [
     ".github/workflows/flutter-ci.yml",
     "nx.json",
+    "packages/catch_formats/pubspec.yaml",
     "packages/catch_ui_lints/lib/src/catch_ui_rules.dart",
     "pubspec.yaml",
     "tool/architecture/check_ui_composition_contracts.dart",
     "tool/architecture/context_map.json",
+    "tool/architecture/context_promotions",
     "tool/architecture/lib/context_promotion.mjs",
     "tool/architecture/promote_context_package.mjs",
     "tool/architecture/promote_context_package.test.mjs",

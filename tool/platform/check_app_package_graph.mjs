@@ -17,6 +17,17 @@ export const packageGraphPolicy = Object.freeze({
     forbiddenPlugins: [],
     boundary: "pure Dart kernel",
   },
+  // A bounded context promoted out of the root package (#1481): pure Dart
+  // values over the kernel, l10n copy and the platform's generated shapes.
+  catch_formats: {
+    projectRoot: "packages/catch_formats",
+    requiredPackages: ["catch_kernel"],
+    allowedPackages: ["catch_kernel", "catch_l10n", "catch_platform", "freezed_annotation", "json_annotation", "meta"],
+    forbiddenPackages: ["flutter"],
+    requiredPlugins: [],
+    forbiddenPlugins: [],
+    boundary: "formats context",
+  },
   catch_l10n: {
     projectRoot: "packages/l10n",
     requiredPackages: ["flutter", "flutter_localizations", "intl"],

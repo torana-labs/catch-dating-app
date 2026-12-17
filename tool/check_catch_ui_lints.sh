@@ -1372,7 +1372,22 @@ apps/consumer/lib/explore/widgets/map_row.dart|catch_arch_provider_free_boundary
 lib/pages/welcome/welcome_body.dart|catch_arch_provider_free_boundary|import 'package:flutter_riverpod/flutter_riverpod.dart';
 lib/pages/welcome/widgets/welcome_row.dart|catch_arch_provider_free_boundary|import 'package:flutter_riverpod/flutter_riverpod.dart';
 lib/chats/presentation/chat_route_widget.dart|catch_arch_invalid_ignore|// ignore: catch_ui_lints/catch_arch_cross_feature_presentation_import -- stale exception\nclass ChatRouteWidget {}
+packages/catch_formats/lib/domain/format_plan.dart|catch_arch_domain_framework_import|import 'package:flutter/widgets.dart';
+packages/catch_formats/lib/domain/format_store.dart|catch_arch_firestore_outside_data|import 'package:cloud_firestore/cloud_firestore.dart';
+packages/catch_formats/lib/domain/format_time.dart|catch_arch_domain_clock_access|bool past(DateTime at) => at.isBefore(DateTime.now());
+packages/catch_formats/lib/domain/format_events.dart|catch_arch_context_order_import|import 'package:catch_dating_app/contexts/events/events.dart';
+packages/catch_formats/lib/domain/format_route.dart|catch_arch_upward_layer_import|import 'package:catch_dating_app/pages/frame/routing/router_frame.dart';
+lib/contexts/events/domain/event_format.dart|catch_arch_context_barrel_bypass|import 'package:catch_formats/domain/event_success_models.dart';
 ARCH
+
+# A context promoted to its own package is still a context: another context's
+# domain imports it through its public API, packages/catch_formats/lib/formats.dart.
+probe_path="$probe_root/arch/lib/contexts/events/domain/event_format_barrel.dart"
+stage_probe "context package barrel import" <<'DART'
+import 'package:catch_formats/formats.dart';
+DART
+expect_probe exact catch_arch_context_barrel_bypass 0
+expect_probe exact catch_arch_domain_framework_import 0
 
 # A reasoned ignore next to the code silences its finding and nothing else.
 probe_path="$probe_root/arch/lib/dashboard/presentation/widgets/dashboard_full.dart"
