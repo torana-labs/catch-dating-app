@@ -81,7 +81,7 @@ receive a resolved `retryLabel`; explicit recovery callbacks stay authoritative.
 metrics for shared layouts. App tab identities and route selection stay in the
 app; anchored, floating, and absent bars keep their existing clearance rules.
 `CatchBanner.statuses` and its publication scope own persistent header rendering;
-`CatchScaffold` owns the Material surface, safe area and keyboard resize
+`CatchScreen` owns the Material surface, safe area and keyboard resize
 in the shared package. Connectivity and rehearsal state remain app callers.
 
 ### Placement decision tree
@@ -1003,7 +1003,7 @@ Screen composition should be predictable:
   -> feature widgets and core primitives
 ```
 
-Row pages use a full-width body or `CatchRootScreenPageScrollView.sections`.
+Row pages use a full-width body.
 `CatchSection.rows` / `.sliverRows` own the content gutter and the complete
 page or pane interaction plane; `.containedRows` explicitly owns an inset
 rounded group. Section alone owns headers and between-row rules. `CatchField`
@@ -1013,7 +1013,7 @@ cannot accept callbacks. Secondary targets belong to `CatchFieldSecondaryAction`
 
 `CatchPageBody` remains the semantic inset owner for non-row content and legacy
 form flows. Never wrap full-width row sections with an additional horizontal
-page inset. `CatchScaffold`, `CatchNavigationViewport` and
+page inset. `CatchScreen`, `CatchNavigationViewport` and
 `CatchSectionList.panes` publish local viewport bounds for geometry assertions.
 Square full-width feedback requires a matching published paint extent. Missing
 geometry context uses rounded containment; a known mismatch asserts in debug
@@ -1040,29 +1040,18 @@ lazy slivers.
 
 Screen composition is a closed family, not a per-feature assembly exercise:
 
-- Every full-screen composition terminates in a named
-  `CatchScaffold.standalone`, `.stepFlow`, or `.workspace` role. That
-  canonical owner is the only production location allowed to instantiate
-  Material `Scaffold`; higher-level root, tabbed, and pushed-route owners
-  delegate to it. It centralizes page surface, keyboard resize, safe-area
-  policy, bottom chrome, and edge-to-edge behavior without forcing unlike
-  routes into one visual form.
-- A root shell destination uses `CatchRootScreenScaffold.standard` or
-  `.fullBleed`; an adaptive parent that already owns the `Scaffold` uses the
-  corresponding `CatchRootScreenScrollView` constructor. Each closed role
-  accepts a scroll-content header and body slivers, then jointly selects body
-  geometry, responsive-width policy, and terminal clearance. Standard always
-  owns the centered readable lane; full bleed is explicitly edge-owned. Both
-  retain the safe area, one scroll owner, field-obstruction scope, optional
-  refresh wrapper, and shell clearance.
-- A root destination with pinned peer tabs uses `CatchRootScreenScaffold.withPrimaryRail`
-  and one `CatchRootScreenPageScrollView` per page. Every page must declare
-  geometry through the page owner's `standard`, `fullBleed`, or
-  `embeddedViewport` constructor; `CatchRootScreenPageSpec` only selects the
-  scroll or surface adapter and cannot redeclare geometry or
-  terminal-clearance policy.
-  Overlap injection, restoration, focus isolation, body geometry, refresh, and
-  terminal clearance remain shared mechanics.
+- Every full-screen composition is one `CatchScreen`: a `CatchTopBar`
+  variant, a body, an optional `CatchDock` and an optional overlay, or
+  `CatchScreen.fullBleed` for a map, splash or welcome. It is the only
+  production location allowed to instantiate Material `Scaffold`. It
+  centralizes page surface, keyboard resize, safe areas, the primary scroll
+  view, the status banner under the top bar, and clearance above a floating
+  bottom bar, without forcing unlike routes into one visual form.
+- A root shell destination draws `CatchScreen` with a `tabHome` top bar. A
+  destination with peer views (People with Messages and Forms, an event's
+  tabs) draws `CatchViewScreen`, which switches each view's body in place
+  under one top bar and keeps each view's scroll position. The body picks its
+  `CatchPageBody` recipe, which owns the readable lane and gutters.
 - A section-composed page without root-title chrome uses
   `CatchSectionList.page`. Navigation depth uses `CatchNavigationViewport`
   with route-owned ordered levels; expanded layouts retain the entire path in
@@ -1073,18 +1062,14 @@ Screen composition is a closed family, not a per-feature assembly exercise:
   (editor and preview) to `HostNavigationWorkspace`; they cannot construct
   physical panes or select column counts. The root-composition check rejects
   those bypasses, including single-pane directory substitutions.
-- A pushed utility or detail route uses `CatchRouteScaffold` with its compact
-  `CatchTopBar`. A pushed route must not be restyled to resemble a root title.
+- A pushed utility or detail route uses `CatchScreen` with its compact
+  `tool` `CatchTopBar`. A pushed route must not be restyled to resemble a root title.
 
-Ordinary and primary-rail roots are one layout family and one public widget.
-The named `withPrimaryRail` constructor is a typed parameter bundle, not a
-second scaffold: it requires the rail, closed page body, and root-header spec
-together, preventing impossible half-configured states that nullable unrelated
-properties would allow. The root owner privately selects `CustomScrollView`
-without a rail or overlap-safe `NestedScrollView` with one outside a workspace.
-Inside `CatchWorkspacePaneScope`, both root and route owners delegate chrome to
-`CatchWorkspacePaneScaffold`: each full-height pane owns its title, actions, peer
-rail and body scroll. Peer rails start at the same header boundary; actions stay
+Root, view-switching and pushed screens are one frame, `CatchScreen`, which
+owns the single scroll view; `CatchViewScreen` gives each peer view its own
+body and scroll position under that frame. Inside `CatchWorkspacePaneScope`,
+`CatchWorkspacePaneScaffold` gives each full-height pane its title, actions,
+peer rail and body scroll. Peer rails start at the same header boundary; actions stay
 in the pane they affect. Visited ancestors keep state across resizing, while
 unvisited previews do not initialize until visible. `CatchWorkspaceBackScope`
 provides parent navigation to existing top bars; viewport back handling uses the
@@ -1114,8 +1099,8 @@ remains the separate owner of bottom navigation and its obstruction.
 
 `CatchPageBodyMode.standard` is the one regular body contract: 20 pt phone
 gutters and 16 pt from the preceding title/tab boundary to the standard body
-content box. Root call sites select it through a `.standard` constructor rather
-than combining layout booleans. `fullBleed` is the explicit alternative for
+content box. Call sites select it through `CatchPageBody` rather than
+combining layout booleans. `fullBleed` is the explicit alternative for
 intrinsically edge-owned slivers such as a conversation canvas, media hero,
 map, or embedded preview. Full bleed removes the outer page inset; it does not
 create a second body standard. A nested content lane may use a named semantic gutter, such as
@@ -1125,14 +1110,10 @@ selects one of these semantic roles; it does not restate its horizontal gutter,
 title gap, terminal spacer, or field interaction plane.
 
 `CatchInsets.pageBody` owns the 20 pt horizontal gutter and 16 pt standard body
-start. `CatchInsets.primaryRailTitleBlock` owns the 8 pt title-to-rail handoff;
-`CatchRootScreenScaffold.withPrimaryRail` accepts only the typed `CatchPrimaryRail`
-contract, owns the iOS 44 / Android 48 minimum rail and its scaled extent, and
-runtime-enforces the canonical variant's reported extent; feature adapters
-forward that scaled preferred size instead of restating a fixed height. The
-`CatchRootScreenPageScrollView` reapplies the same 16 pt standard body start after
-the rail. The semantic-layout and tabbed-scaffold tests pin those numeric
-mappings. The composition checker validates semantic roles rather than the
+start. `CatchPageTabBar` owns the iOS 44 / Android 48 minimum rail and its
+scaled extent; feature adapters forward that scaled preferred size instead of
+restating a fixed height. The body under a rail starts at the same 16 pt
+standard body start. The semantic-layout tests pin those numeric mappings. The composition checker validates semantic roles rather than the
 literal numbers. Native source reference, semantic adoption and measured
 interaction verification remain separate responsibilities; see
 [the platform token boundary](design_language.md#52-native-reference-and-catch-adoption-boundary).
@@ -1140,14 +1121,10 @@ interaction verification remain separate responsibilities; see
 Persistent context uses `CatchBannerStatus`, not queued notices.
 `MyApp` publishes honest connectivity context through `CatchBannerStatusScope`
 above the navigator for both apps, including pushed routes. A route may add
-local context through its scaffold's typed `statuses` slot (rehearsal before
-offline). The canonical screen owner consumes that scope once and clears it
-for nested content. `CatchRootScreenScaffold.withPrimaryRail` pins the rail and
-strips as one intrinsically measured `PinnedHeaderSliver` with a single overlap absorber;
-the title scrolls away without a strip between it and the rail. Root screens
-pin strips after the title; pushed screens place them below the complete app
-bar, including any primary tabs. Standard body spacing remains 16 pt after
-the final strip. Standalone/step-flow surfaces with owned safe areas place
+local context by wrapping its screen in its own `CatchBannerStatusScope`
+(rehearsal before offline). `CatchScreen` consumes that scope once, shows the
+banner under its top bar and clears the scope for nested content. Standard
+body spacing remains 16 pt after the banner. Standalone/step-flow surfaces with owned safe areas place
 context above their body; explicitly edge-owned workspace canvases still
 delegate header composition to their semantic owner.
 
@@ -1181,9 +1158,8 @@ dialogs are not page routes and remain governed by their own surface contracts.
 The analyzer-resolved
 `architecture:ui-composition-contracts` gate reconciles route, coverage, and
 registry membership; resolves each named declaration; verifies an allowed
-family expression; checks selected explicit body and top-edge arguments; and
-rejects analyzer-resolved Flutter `Scaffold` construction, constructor/type
-aliases, and direct or indirect subclasses outside `CatchScaffold` in
+family expression; and rejects analyzer-resolved Flutter `Scaffold` construction, constructor/type
+aliases, and direct or indirect subclasses outside `CatchScreen` in
 hand-authored production source. It compares every generated `builder` or
 `pageBuilder` expression with the analyzer-resolved `GoRoute`, proves
 conservative static reachability from each named or imperative presentation
@@ -1194,8 +1170,8 @@ helper, and registered same-family delegate must resolve to the declared layout
 family; an unused canonical helper cannot bless a rogue branch, and a behavior
 callback cannot masquerade as rendered composition. The gate does not execute
 predicates, so it treats every statically reachable branch as possible and
-requires all of them to pass. Geometry and top-edge roles not represented by a
-checked owner argument remain review metadata. Focused widget and router tests
+requires all of them to pass. Body geometry and top-edge roles remain review
+metadata. Focused widget and router tests
 remain responsible for runtime branch and redirect behavior.
 
 The gate has no debt baseline or feature waiver, and planned coverage cannot
@@ -1767,71 +1743,29 @@ Pinned bottom rows must not visually cover a collapsing title. Shared feature
 headers should use `CatchSliverHeader` from `packages/catch_ui/lib/src/patterns/catch_sliver_header.dart`
 and its title-height contracts before adding local header math.
 
-### Root Screens With A Primary Rail
+### Screens With Peer Views
 
-For `NestedScrollView` plus pinned tab rows:
+A screen whose destination holds peer views (People with Messages and Forms,
+an event's Overview and Guests, a programme's Schedule, Guests, Travel and
+Team) draws `CatchViewScreen`:
 
-- The outer header owns safe area and pinned-row behavior.
-- The absorbed sliver should be the pinned tab row, not the entire scroll-away
-  title group.
-- Each tab body starts with the matching `SliverOverlapInjector`.
-- Body padding belongs to the tab body, not to the pinned tab row.
-- A collapsible title followed by a pinned row moves upward as it collapses; the
-  pinned search, filter or tab row never scrolls over the title.
-- Route-owned tab pages use a semantic `CatchRootScreenPageScrollView`
-  constructor. `standard` owns the responsive width clamp, 20 pt gutter, 16 pt
-  body start, and terminal clearance. `fullBleed` removes only the outer body
-  geometry while retaining terminal clearance. `embeddedViewport` is reserved
-  for a fill-remaining child that owns its own scroll and terminal clearance. The
-  body role owns title/tab-to-content rhythm and page gutters, while the width
-  option preserves the canonical 600 px content
-  lane plus page gutters only when the viewport has surplus width. A page may
-  supply a larger semantic `maxContentExtent` when its records carry multiple
-  operational columns or summaries; this changes only the centered lane, not
-  scroll ownership. Phone-width pages remain direct slivers. Full-bleed or
-  intrinsically sliver-native pages such as embedded Club Preview leave the
-  option false.
-- The overlap injector and terminal-padding sliver remain full-viewport even
-  when page content is width constrained.
-- If a tab body contains an independently scrollable child and its top gap must
-  remain visible when that child returns to offset zero, put the gap inside that
-  filled child.
-- If the intended UX is one continuous gesture, bridge both directions:
-  child-upward scroll collapses the parent header first, and leading overscroll
-  at the child top expands the parent header again.
-- Expandable fields reuse the nearest existing vertical scroll position. A tab
-  body that sits behind shell chrome publishes the obstruction through
+- One top bar and one view switch stay put; the switch changes the view, never
+  the page, so it does not push a route.
+- Each view owns its body and keeps its own scroll position when the user
+  switches away and back.
+- Each body picks its `CatchPageBody` recipe, which owns the responsive width
+  clamp, 20 pt gutter and 16 pt body start. A view may supply a larger semantic
+  content extent when its records carry several operational columns; that
+  changes only the centered lane, not scroll ownership.
+- Expandable fields reuse the nearest existing vertical scroll position. A body
+  that sits behind shell chrome publishes the obstruction through
   `CatchFieldVisibilityScope` and supplies enough terminal scroll extent for its
   final field to clear that chrome. `CatchField` drives the chosen position
   frame by frame with the same duration and curve as the disclosure geometry so
   newly available extent is consumed without an end snap. Rapid close cancels
   the drive, direct user scrolling wins, reduced motion jumps immediately, and
   a zero-duration final correction covers any residual clamp. Do not add a
-  second `ScrollController` inside the `NestedScrollView` to implement this.
-
-#### Exhibit: ARCH-ROOT-PRIMARY-RAIL-001 root-owned pinned primary-rail composition
-
-Host Clubs is the reference for mixing bounded box content with a sliver-native
-preview under one root-owned primary-rail path:
-
-```dart
-CatchRootScreenPageScrollView.standard(
-  scrollKey: editScrollKey,
-  children: editSlivers,
-)
-
-CatchRootScreenPageScrollView.fullBleed(
-  scrollKey: previewScrollKey,
-  children: previewSlivers, // Full-bleed and sliver-native.
-)
-```
-
-`CatchRootScreenPageScrollView` owns overlap injection, focus isolation, independent
-offset restoration, semantic body geometry, and terminal clearance. Feature
-pages own their slivers, refresh policy, controllers, and typed tab state. Do not reintroduce
-feature-local `Center`/`ConstrainedBox` wrappers, redeclare the body role on
-`CatchRootScreenPageSpec`, restore independent width/terminal booleans, or box
-the Preview slivers.
+  second `ScrollController` to implement this.
 
 ### Current Screen Layout Decisions
 
@@ -1842,10 +1776,10 @@ the Preview slivers.
 | Chats list | Keep sliver shell; make populated body sliver-native only if list scale or tests demand it. |
 | Event detail | Keep sliver-native because the collapsing hero justifies it. |
 | Club detail | Keep sliver-native with agenda-style event list. |
-| User profile | Use the shared `CatchRootScreenPageScrollView` contract for every tab, preserving overlap injection and the Preview card scroll bridge. The semantic constructor owns terminal clearance structurally: `standard` and `fullBleed` add it, while `embeddedViewport` delegates it to the embedded surface. |
-| Map-heavy screens | Keep the stable full-bleed viewport, but declare it as an immersive `CatchScaffold.workspace`; overlays continue to own their local safe-area insets. |
+| User profile | Draw the profile's peer views with `CatchViewScreen`; each view keeps its own body and scroll position. |
+| Map-heavy screens | Keep the stable full-bleed viewport, drawn as an immersive `CatchScreen.fullBleed`; overlays continue to own their local safe-area insets. |
 | Attendance sheet | Keep box-based while it remains a modal/sheet. |
-| Create event, onboarding, auth | Use the typed `stepFlow` or `standalone` surface role while preserving their task-specific header, safe-area, keyboard, and footer behavior. |
+| Create event, onboarding, auth | Draw `CatchScreen` with a `step` top bar (onboarding steps go through `SetupStepScreen`), keeping their task-specific keyboard and dock behavior. |
 | Host Forms | Keep Forms / Responses as peer pages in the direct Forms destination. The Forms directory uses an 840 px operational content lane on capable widths so lifecycle, response, and consequence summaries remain legible. The builder stays single-task on phone and uses outline / respondent preview / inspector panes from 960 px; phone publication stays in `CatchDock.primary`, while tablet and desktop publication belongs in the top command bar rather than a full-viewport footer. |
 
 ### Design Tooling And Component Contracts
@@ -2037,9 +1971,9 @@ floating bottom navigation bar. `CatchAsyncBoundary.sliver` uses the sliver
 variant by default when `fillRemaining` is true. Do not fabricate a likely
 card or row collection while the route structure is unresolved.
 
-The route scaffold and its body geometry belong outside async state switches.
-For example, Today selects `CatchRootScreenScaffold.sections` once, then
-switches only the sliver content. A state change cannot substitute a standard
+The screen and its body geometry belong outside async state switches.
+For example, Today draws one `CatchScreen` and picks its body recipe once,
+then switches only the content. A state change cannot substitute a standard
 inset body for the loaded full-width section body. Catch UI no longer
 exposes repeated cards, rows, boxes, chips, or fake screen/sliver adapters, and
 the root top bar takes no title style, so any such call fails analysis;
@@ -3456,18 +3390,11 @@ same role (`CatchLegacySheet` beside `CatchSheet`, say). A legacy member skips
   Generic card lists, row recipes, equal boxes, and wrapping chips have been
   removed. Known content loads through its actual Section, Field, and child
   layout; unknown page structure uses the state viewport's centered progress.
-  Scaffold owns the page surface, platform safe area, keyboard resize and
-  preferred-size forwarding through `CatchScaffold`. `CatchRouteScaffold`
-  adds fixed route chrome and scroll-under state; `CatchRootScreenScaffold`
-  adds the root scroll composition. They delegate to the same surface owner.
-  `CatchRootScreenScrollView` owns the outer title and pinned rail, while
-  `CatchRootScreenPageScrollView` owns each overlap-aware inner page and its
-  focus/offset retention. The latter two do not create another Scaffold.
-  Their title and children slots retain box-header and sliver-child protocols;
-  `CatchScaffold.title` is a preferred-size bar and `footer` is bottom chrome.
-  The root `withPrimaryRail` recipe exposes its pinned page controls as
-  `actions`, constrained by `CatchPrimaryRail`; its scroll-away header and
-  typed page-body recipe retain their separate ownership.
+  Scaffold owns the page surface, platform safe area, keyboard resize and the
+  primary scroll view through `CatchScreen`, which is the only screen frame:
+  root, view-switching and pushed screens all draw it, and `CatchViewScreen`
+  switches peer views inside it without creating another Scaffold. Its
+  `topBar` is a `CatchTopBar` and its `dock` is bottom chrome.
   `CatchSelectionField` is the form-value and validation member used by
   `CatchField.select`. It owns a nullable selection and reconciles removed
   options; `CatchSelectionMenu` requires a supported current value and owns
@@ -4372,7 +4299,7 @@ Invalid combinations must be translated to these recipes, never registered as
 additional legacy variants. Goldens record the approved result; they cannot
 justify a violation of these rules.
 
-Pushed utility/list and identity routes use `CatchRouteScaffold`. It owns the
+Pushed utility/list and identity routes use `CatchScreen`. It owns the
 page background and derives the top-bar divider from real vertical scroll
 notifications: no divider at rest, divider only while content is scrolled
 under the pinned compact bar. Root tab titles remain sliver content and scroll
@@ -4382,20 +4309,18 @@ away; only deliberately declared search/filter/tab controls may pin.
 
 <!-- exhibit-freshness: ARCH-ROUTE-CHROME-001 owner=recursive_audit_loop -->
 
-`CatchRouteScaffold` is the reference boundary for pushed Consumer and Host
-routes. The route supplies a `CatchTopBar` builder and body; the shell alone
+`CatchScreen` is the reference boundary for pushed Consumer and Host
+routes. The route supplies a `CatchTopBar` and a body; the screen alone
 owns surface color and the scroll-under divider. Loading, empty, error, and
 content branches retain the same title voice and back behavior instead of
 building competing scaffolds.
 
-Its closed `CatchRouteBody` API makes viewport behavior explicit:
-`standard` scrolls in the canonical lane, `standardViewport` is fixed,
-`standardConstrained` centers a scrolling content-width lane,
-`standardSlivers` and `standardConstrainedSlivers` own custom-scroll variants,
-and `fullBleed` is the deliberate edge-owned exception. Feature routes cannot
-toggle scroll, responsive width, or terminal-padding policy with booleans.
-Box, sliver, and section variants all publish the same shell obstruction to
-expanding fields.
+`CatchScreen` scrolls its body by default; `bodyScrolls: false` hands
+scrolling to a body that owns its own scroll view, and `CatchScreen.fullBleed`
+is the deliberate edge-owned exception. The body's `CatchPageBody` recipe owns
+the lane and gutters, so feature routes cannot toggle responsive width or
+terminal-padding policy with booleans. Every variant publishes the same shell
+obstruction to expanding fields.
 
 The primitive owns the compact title role: `CatchTextStyles.titleL` is the
 platform function family for route labels and user-authored names alike. A
@@ -4433,9 +4358,8 @@ exceptions.
 The same gate consumes `tool/design/root_screen_composition_contracts.json` and
 must report every consumer and Host root-screen branch; a zero-root pass is
 invalid. That manifest classifies shell branches only. Exact title ownership is
-registered against the title primitive (`CatchRootScreenHeader.title`,
-`CatchTopBar.primaryRail`, or `CatchTopBar.screen`), never against the
-layout scaffold that happens to carry it.
+registered against the title primitive (`CatchTopBar`), never against the
+screen frame that happens to carry it.
 
 Full-screen editors that must cover persistent shell navigation declare their
 launcher in the same contract and push through
