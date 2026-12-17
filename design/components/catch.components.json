@@ -7261,7 +7261,7 @@
             "numeric"
           ]
         },
-        "notes": "React takes the text as children, variant as the kebab-case role (display-hero … label-code, page-title, section-title, hero), and as, htmlFor, className and style, which are web-only. The responsive roles resolve through the size class. CatchLegacyText (with CatchLegacyTextVariant and the CatchTextColor and CatchTextAccent colours) is the pre-redesign text, kept @deprecated for legacy callers until P7. CatchWordmark (CatchWordmark.tsx) is the brand typed in the display voice (the 78% width, display weight and tracking ratio) at the site top bar's or footer band's size, with an optional sub-brand; the top bar and the footers render it so their wordmarks cannot drift."
+        "notes": "React takes the text as children, variant as the kebab-case role (display-hero … label-code, page-title, section-title, hero), and as, htmlFor, className and style, which are web-only. The responsive roles resolve through the size class. CatchLegacyText (with CatchLegacyTextVariant and the CatchTextColor and CatchTextAccent colours) is the pre-redesign text, kept @deprecated for legacy callers until P7. CatchWordmark (CatchWordmark.tsx) is the brand drawn from the generated outline the Flutter CatchWordmark paints, at the site top bar's or footer band's size, with an optional sub-brand in coral; the top bar and the footers render it so their wordmarks cannot drift."
       },
       "design": {
         "figma": {
@@ -7420,7 +7420,35 @@
           ]
         },
         "members": [
-          
+          {
+            "id": "catch.text.wordmark",
+            "symbol": "CatchWordmark",
+            "summary": "The brand wordmark drawn from the outline tool/branding/build_wordmark.py builds from Archivo (lowercase, widths stepping from 78 to 125%, the plus-t), on one Archivo line with its baseline where text would have it, an optional sub-brand after it in lowercase deep coral, shrinking to fit rather than clip.",
+            "states": [
+              "plain",
+              "product-line",
+              "beside-text",
+              "squeezed",
+              "night"
+            ],
+            "file": "packages/catch_ui/lib/src/primitives/catch_wordmark.dart",
+            "governance": {
+              "conceptRole": "member",
+              "conceptId": "catch.text",
+              "parentConceptId": "catch.text",
+              "qualifier": "variant",
+              "decisionRef": "contract-family:catch.text"
+            },
+            "level": "L2",
+            "roleNoun": "Wordmark",
+            "naming": {
+              "useCase": "",
+              "comparedWith": [
+                "catch.text"
+              ],
+              "reason": "No font sets the wordmark, so it paints a generated outline; the site header draws the same outline through the React CatchWordmark."
+            }
+          }
         ]
       },
       "handoff": {
@@ -11327,7 +11355,7 @@
             "required": false,
             "dartType": "String?",
             "tsType": "string",
-            "notes": "A product line after the title, such as Host: the title becomes the brand's wordmark, one line, the sub-brand in the secondary tone. React draws it through CatchWordmark on the site header."
+            "notes": "A product line after the title, such as Host: the bar draws CatchWordmark with the title as its spoken label and the sub-brand after it in coral, on one line. React draws it through CatchWordmark on the site header."
           },
           {
             "name": "kicker",

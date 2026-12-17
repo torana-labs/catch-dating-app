@@ -205,7 +205,7 @@ void main() {
   });
 
   testWidgets(
-    'brand retains compact two-tone typography on navigation surface',
+    'brand draws the wordmark with its sub-brand on navigation surface',
     (tester) async {
       await tester.pumpWidget(
         MaterialApp(
@@ -220,22 +220,10 @@ void main() {
           ),
         ),
       );
-      final text = tester.widget<Text>(
-        find.byWidgetPredicate(
-          (widget) =>
-              widget is Text &&
-              widget.textSpan?.toPlainText() == 'Lantern Host',
-        ),
-      );
-      expect(text.style!.fontFamily, endsWith('/${CatchFonts.headFamily}'));
-      expect(
-        text.style!.fontVariations,
-        contains(const FontVariation('wdth', CatchFonts.archivoWidth)),
-      );
-      final spans = (text.textSpan! as TextSpan).children!.cast<TextSpan>();
-      expect(spans.first.text, 'Lantern');
-      expect(spans.last.text, ' Host');
-      expect(spans.last.style!.color, CatchTokens.light.ink2);
+      final wordmark = tester.widget<CatchWordmark>(find.byType(CatchWordmark));
+      expect(wordmark.label, 'Lantern');
+      expect(wordmark.subBrand, 'Host');
+      expect(find.bySemanticsLabel('Lantern Host'), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
   );

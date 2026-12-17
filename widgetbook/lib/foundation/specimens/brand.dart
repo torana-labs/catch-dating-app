@@ -25,10 +25,10 @@ class FoundationBrandTokens extends StatelessWidget {
     return WidgetbookContractFrame.foundation(
       title: 'Wordmark',
       contractId: 'foundation.brand',
-      states: const ['typographic', 'light', 'dark'],
+      states: const ['outline', 'light', 'dark'],
       children: const [
         WidgetbookFoundationSpecSection(
-          title: 'Typographic wordmark',
+          title: 'Drawn wordmark',
           child: _WordmarkGrid(),
         ),
       ],
@@ -45,9 +45,19 @@ class _WordmarkGrid extends StatelessWidget {
       spacing: CatchSpacing.s4,
       runSpacing: CatchSpacing.s4,
       children: const [
-        _WordmarkTile(label: 'Plain', child: _CatchWordmark()),
-        _WordmarkTile(label: 'Dotted', child: _CatchWordmark(showDot: true)),
-        _WordmarkTile(label: 'Dark', dark: true, child: _CatchWordmark()),
+        _WordmarkTile(
+          label: 'Plain',
+          child: CatchWordmark(label: 'Lantern', fontSize: 40),
+        ),
+        _WordmarkTile(
+          label: 'Host',
+          child: CatchWordmark(label: 'Lantern', subBrand: 'Host'),
+        ),
+        _WordmarkTile(
+          label: 'Dark',
+          dark: true,
+          child: CatchWordmark(label: 'Lantern', fontSize: 40),
+        ),
       ],
     );
   }
@@ -98,31 +108,6 @@ class _WordmarkTile extends StatelessWidget {
             ),
           );
         },
-      ),
-    );
-  }
-}
-
-class _CatchWordmark extends StatelessWidget {
-  const _CatchWordmark({this.showDot = false});
-
-  final bool showDot;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = CatchTokens.of(context);
-    final style = CatchTextStyles.displayL(context, color: t.ink);
-    if (!showDot) return Text('Catch', style: style);
-    return RichText(
-      text: TextSpan(
-        style: style,
-        children: [
-          const TextSpan(text: 'Catch'),
-          TextSpan(
-            text: '.',
-            style: style.copyWith(color: t.primary),
-          ),
-        ],
       ),
     );
   }
