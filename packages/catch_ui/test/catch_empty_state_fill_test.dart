@@ -17,9 +17,9 @@ Future<void> _pump(WidgetTester tester, Widget screen) async {
   await tester.pump();
 }
 
-const _empty = CatchEmptyState(
+final _empty = CatchEmptyState(
   key: ValueKey<String>('empty'),
-  icon: Icons.bookmark_border,
+  icon: CatchIcons.bookmark,
   title: 'No saved events yet',
   message: 'Save events you want to revisit before booking.',
 );
@@ -33,7 +33,7 @@ void main() {
       tester,
       CatchScreen(
         topBar: _topBar,
-        body: const CatchPageBody(child: _empty),
+        body: CatchPageBody(child: _empty),
       ),
     );
     final empty = tester.getCenter(find.text('No saved events yet'));
@@ -53,7 +53,7 @@ void main() {
       CatchScreen(
         topBar: _topBar,
         bodyScrolls: false,
-        body: const CatchPageBody.screen(child: _empty),
+        body: CatchPageBody.screen(child: _empty),
       ),
     );
     final empty = tester.getCenter(find.text('No saved events yet'));
@@ -77,10 +77,10 @@ void main() {
       CatchScreen(
         topBar: _topBar,
         bodyScrolls: false,
-        body: const Column(
+        body: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            SizedBox(key: ValueKey<String>('header'), height: 200),
+            const SizedBox(key: ValueKey<String>('header'), height: 200),
             Expanded(child: CatchPageBody.screen(child: _empty)),
           ],
         ),
@@ -108,7 +108,7 @@ void main() {
       tester,
       CatchScreen(
         topBar: _topBar,
-        body: const CatchPageBody.screen(children: [Text('Search'), _empty]),
+        body: CatchPageBody.screen(children: [const Text('Search'), _empty]),
       ),
     );
     final search = tester.getRect(find.text('Search'));
