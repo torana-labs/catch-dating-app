@@ -1382,6 +1382,12 @@ packages/catch_formats/lib/domain/format_time.dart|catch_arch_domain_clock_acces
 packages/catch_formats/lib/domain/format_events.dart|catch_arch_context_order_import|import 'package:catch_dating_app/contexts/events/events.dart';
 packages/catch_formats/lib/domain/format_route.dart|catch_arch_upward_layer_import|import 'package:catch_dating_app/pages/frame/routing/router_frame.dart';
 lib/contexts/events/domain/event_format.dart|catch_arch_context_barrel_bypass|import 'package:catch_formats/domain/event_success_models.dart';
+packages/catch_account/lib/domain/account_view.dart|catch_arch_domain_framework_import|import 'package:flutter/widgets.dart';
+packages/catch_account/lib/domain/account_store.dart|catch_arch_firestore_outside_data|import 'package:cloud_firestore/cloud_firestore.dart';
+packages/catch_account/lib/domain/account_time.dart|catch_arch_domain_clock_access|bool expired(DateTime at) => at.isBefore(DateTime.now());
+packages/catch_account/lib/data/account_profiles.dart|catch_arch_context_order_import|import 'package:catch_dating_app/contexts/profiles/profiles.dart';
+packages/catch_account/lib/data/account_route.dart|catch_arch_upward_layer_import|import 'package:catch_dating_app/pages/frame/routing/router_frame.dart';
+lib/contexts/profiles/domain/profile_account.dart|catch_arch_context_barrel_bypass|import 'package:catch_account/domain/version.dart';
 ARCH
 
 # A context promoted to its own package is still a context: another context's
@@ -1392,6 +1398,25 @@ import 'package:catch_formats/formats.dart';
 DART
 expect_probe exact catch_arch_context_barrel_bypass 0
 expect_probe exact catch_arch_domain_framework_import 0
+
+# The account package's data layer is where its Firestore access belongs, and a
+# later context reads account through packages/catch_account/lib/account.dart.
+probe_path="$probe_root/arch/packages/catch_account/lib/data/account_reader.dart"
+stage_probe "context package data layer reads Firestore" <<'DART'
+import 'package:cloud_firestore/cloud_firestore.dart';
+
+bool isMissing(Object error) =>
+    error is FirebaseException && error.code == 'not-found';
+DART
+expect_probe exact catch_arch_firestore_outside_data 0
+expect_probe exact catch_arch_upward_layer_import 0
+
+probe_path="$probe_root/arch/lib/contexts/profiles/domain/profile_account_barrel.dart"
+stage_probe "account package barrel import" <<'DART'
+import 'package:catch_account/account.dart';
+DART
+expect_probe exact catch_arch_context_barrel_bypass 0
+expect_probe exact catch_arch_context_order_import 0
 
 # A reasoned ignore next to the code silences its finding and nothing else.
 probe_path="$probe_root/arch/lib/dashboard/presentation/widgets/dashboard_full.dart"
