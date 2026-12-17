@@ -4,7 +4,6 @@ import 'package:catch_dating_app/contexts/bookings/data/event_participation_repo
 import 'package:catch_dating_app/contexts/bookings/domain/event_participation_roster.dart';
 import 'package:catch_dating_app/contexts/events/domain/event_itinerary.dart';
 import 'package:catch_dating_app/contexts/events/domain/event_meeting_location.dart';
-import 'package:catch_dating_app/contexts/formats/domain/event_success_activity_profile.dart';
 import 'package:catch_dating_app/contexts/live/data/event_assistance_cases_repository.dart';
 import 'package:catch_dating_app/contexts/live/data/event_assistance_deliveries_repository.dart';
 import 'package:catch_dating_app/contexts/live/data/event_success_repository.dart';
@@ -16,6 +15,7 @@ import 'package:catch_dating_app/contexts/live/domain/event_success_plan.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_success_presence.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_success_standings.dart';
 import 'package:catch_dating_app/contexts/live/parts/live_plan_step_row.dart';
+import 'package:catch_formats/domain/event_success_activity_profile.dart';
 import 'package:catch_host_app/live/assistance/event_success_presence_summary_provider.dart';
 import 'package:catch_host_app/live/live_controller.dart';
 import 'package:catch_host_app/live/live_scores_state.dart';

@@ -48,11 +48,11 @@ be folded into it when the tranches close.
 Findings from a 2026-08-13 read of the tree. Do not re-derive these.
 
 1. **The variable model already exists and is good.**
-   [lib/contexts/formats/domain/event_success_activity_profile/enums.dart](../../lib/contexts/formats/domain/event_success_activity_profile/enums.dart)
+   [packages/catch_formats/lib/domain/event_success_activity_profile/enums.dart](../../packages/catch_formats/lib/domain/event_success_activity_profile/enums.dart)
    declares `EventSuccessPhoneAvailability`, `EventSuccessRotationSuitability`,
    `EventSuccessAssignmentAlgorithm`, `EventSuccessCompatibilityPolicy`, and
    `EventSuccessRecommendationLevel` (including `unsupported`).
-   [event_success_structure.dart](../../lib/contexts/formats/domain/event_success_structure.dart)
+   [event_success_structure.dart](../../packages/catch_formats/lib/domain/event_success_structure.dart)
    declares `EventSuccessUnitKind`, `EventSuccessRotationRepeatStrategy`, and
    `EventSuccessActivityAssignmentAttribute` with distinct `balanceLabel`
    (spread) and `clusterLabel` (cluster) semantics.
@@ -738,7 +738,7 @@ docs are updated. Update this table in the same commit as the tranche.
 - [x] T15 Pre-event moment and escalating disclosure
 
 **T1 — `matchingObjective` and the `coverage` default.** `effort: high`
-Owner: `functions/src/eventSuccess/compatibilityPolicy.ts`, `assignmentOptimizer.ts`, `formatPrimitives.ts`, `lib/contexts/formats/domain/event_success_activity_profile/`.
+Owner: `functions/src/eventSuccess/compatibilityPolicy.ts`, `assignmentOptimizer.ts`, `formatPrimitives.ts`, `packages/catch_formats/lib/domain/event_success_activity_profile/`.
 Add the enum per A.3, leave `compatibilityPolicy` semantics untouched per A.2,
 implement `coverage` as the default objective, and prove a meaningful assignment
 with zero profile and zero questionnaire data. The objectives must compose with

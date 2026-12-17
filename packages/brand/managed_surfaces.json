@@ -68,7 +68,7 @@
     "apps/host/ios/Runner/Info.plist",
     "apps/consumer/ios/Runner/en.lproj/InfoPlist.strings",
     "test/event_success/fixtures/runtime_senders.json",
-    "lib/contexts/formats/domain/event_success_playbooks/modules.dart",
+    "packages/catch_formats/lib/domain/event_success_playbooks/modules.dart",
     "apps/host/ios/Runner/en.lproj/InfoPlist.strings",
     "apps/consumer/macos/Runner/Info.plist",
     "website/src/content/previewCards.json"

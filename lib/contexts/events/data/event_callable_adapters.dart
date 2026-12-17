@@ -1,7 +1,7 @@
 import 'package:catch_dating_app/contexts/events/data/generated/create_event_callable_request.g.dart'
     show CreateEventCallableRequest, CreateEventPrivateAccess;
 import 'package:catch_dating_app/contexts/events/domain/event.dart';
-import 'package:catch_dating_app/contexts/formats/formats.dart';
+import 'package:catch_formats/formats.dart';
 import 'package:catch_platform/schema_contracts/generated/callable_request_dtos.g.dart'
     show UpdateEventCallableRequest;
 

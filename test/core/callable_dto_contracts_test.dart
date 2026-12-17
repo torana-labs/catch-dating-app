@@ -9,7 +9,6 @@ import 'package:catch_dating_app/contexts/events/data/places_callable_requests.d
 import 'package:catch_dating_app/contexts/events/data/places_callable_responses.dart';
 import 'package:catch_dating_app/contexts/events/domain/event.dart';
 import 'package:catch_dating_app/contexts/events/domain/event_constraints.dart';
-import 'package:catch_dating_app/contexts/formats/domain/event_success_defaults.dart';
 import 'package:catch_dating_app/contexts/insights/data/user_analytics_repository.dart';
 import 'package:catch_dating_app/contexts/live/data/event_success_callable_responses.dart';
 import 'package:catch_dating_app/contexts/messaging/data/suvbot_repository.dart';
@@ -20,6 +19,7 @@ import 'package:catch_dating_app/contexts/payments/data/payment_callable_request
 import 'package:catch_dating_app/contexts/payments/data/payment_callable_responses.dart';
 import 'package:catch_dating_app/contexts/profiles/profiles.dart'
     show UpdateUserProfilePatch;
+import 'package:catch_formats/domain/event_success_defaults.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_kernel/brand.dart';
 import 'package:catch_kernel/location_coordinate.dart';

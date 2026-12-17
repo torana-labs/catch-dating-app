@@ -1,5 +1,5 @@
-import 'package:catch_dating_app/contexts/formats/domain/event_success_feature_state.dart';
-import 'package:catch_dating_app/contexts/formats/domain/event_success_structure.dart';
+import 'package:catch_formats/domain/event_success_feature_state.dart';
+import 'package:catch_formats/domain/event_success_structure.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:flutter_test/flutter_test.dart';
 

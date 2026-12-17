@@ -14,6 +14,8 @@ environment:
 dependencies:
   catch_dating_app:
     path: ../..
+  catch_formats:
+    path: ../catch_formats
   catch_kernel:
     path: ../kernel
   catch_l10n:

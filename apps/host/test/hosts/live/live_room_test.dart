@@ -1,8 +1,8 @@
-import 'package:catch_dating_app/contexts/formats/domain/event_success_models.dart';
-import 'package:catch_dating_app/contexts/formats/domain/event_success_playbooks/modules.dart';
-import 'package:catch_dating_app/contexts/formats/domain/event_success_structure.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_success_assignment.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_success_plan.dart';
+import 'package:catch_formats/domain/event_success_models.dart';
+import 'package:catch_formats/domain/event_success_playbooks/modules.dart';
+import 'package:catch_formats/domain/event_success_structure.dart';
 import 'package:catch_host_app/live/live_body.dart';
 import 'package:catch_host_app/live/live_controller.dart';
 import 'package:catch_host_app/live/live_room_body.dart';

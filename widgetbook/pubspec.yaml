@@ -7,6 +7,8 @@ environment:
   sdk: ^3.12.0
 
 dependencies:
+  catch_formats:
+    path: ../packages/catch_formats
   catch_ui:
     path: ../packages/catch_ui
   catch_tokens:

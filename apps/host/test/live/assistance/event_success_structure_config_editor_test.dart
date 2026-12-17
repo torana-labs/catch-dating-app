@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/contexts/formats/domain/event_success_structure.dart';
+import 'package:catch_formats/domain/event_success_structure.dart';
 import 'package:catch_host_app/live/assistance/event_success_structure_config_editor.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_ui/catch_ui.dart';

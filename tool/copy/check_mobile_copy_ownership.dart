@@ -453,7 +453,7 @@ class _CopyVisitor extends RecursiveAstVisitor<void> {
           }
         } else if (invocation is EnumConstantArguments &&
             (file.startsWith('lib/contexts/live/domain/') ||
-                file.startsWith('lib/contexts/formats/domain/')) &&
+                file.startsWith('packages/catch_formats/lib/domain/')) &&
             _looksLikeEnumDisplayCopy(text)) {
           return 'enum:display-argument';
         }
@@ -550,18 +550,19 @@ bool _isCandidate(String path, String root) {
     return false;
   }
   if (relative ==
-      'lib/contexts/formats/domain/event_success_compatibility_response/questionnaire_packs.dart') {
+      'packages/catch_formats/lib/domain/event_success_compatibility_response/questionnaire_packs.dart') {
     return false;
   }
   if (relative ==
-          'lib/contexts/formats/domain/event_success_playbooks/library.dart' ||
+          'packages/catch_formats/lib/domain/event_success_playbooks/library.dart' ||
       relative ==
-          'lib/contexts/formats/domain/event_success_playbooks/modules.dart' ||
+          'packages/catch_formats/lib/domain/event_success_playbooks/modules.dart' ||
       relative ==
-          'lib/contexts/formats/domain/event_success_playbooks/metrics.dart') {
+          'packages/catch_formats/lib/domain/event_success_playbooks/metrics.dart') {
     return false;
   }
-  if (relative == 'lib/contexts/formats/domain/event_success_coach.dart') {
+  if (relative ==
+      'packages/catch_formats/lib/domain/event_success_coach.dart') {
     return false;
   }
   if (relative == 'lib/contexts/events/domain/event_policy/cancellation.dart' ||
@@ -739,7 +740,7 @@ Widget buildForm(BuildContext context) => Column(children: [
 ]);
 ''';
   final missedShapeFindings = scanDartSource(
-    'lib/contexts/formats/domain/example_missed_shapes.dart',
+    'packages/catch_formats/lib/domain/example_missed_shapes.dart',
     missedShapesSource,
   );
   final missedShapeTexts = missedShapeFindings
