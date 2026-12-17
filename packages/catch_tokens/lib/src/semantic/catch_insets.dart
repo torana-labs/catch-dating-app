@@ -1,6 +1,6 @@
 import 'package:catch_tokens/src/primitives/catch_spacing.dart';
 import 'package:catch_tokens/src/semantic/catch_layout.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Semantic inset contracts for repeated screen and component shells.
 ///

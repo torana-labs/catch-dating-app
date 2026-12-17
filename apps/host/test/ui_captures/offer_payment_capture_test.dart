@@ -9,8 +9,8 @@ import 'package:catch_test_support/ui_captures/support/capture_device.dart';
 import 'package:catch_test_support/ui_captures/support/capture_pump.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../hosts/event_controller_test_support.dart';

@@ -2,7 +2,7 @@ import 'package:catch_host_app/people/conversation/conversation_state.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Whether a conversation fills its own screen (the top bar carries the
 /// person) or sits in a pane beside Messages (a pane header does).

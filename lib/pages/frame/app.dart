@@ -19,9 +19,9 @@ import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'app.g.dart';
@@ -96,14 +96,23 @@ class MyApp extends ConsumerWidget {
           ),
         );
 
+        // Some packages still build Flutter's deprecated SDK Material widgets:
+        // country_code_picker, skeletonizer, mobile_scanner,
+        // flutter_reorderable_grid_view, google_maps_flutter and qr_flutter.
+        // The bridge gives them an SDK theme mapped from this app's theme and
+        // the SDK's Material localizations. Remove it once those packages move
+        // to material_ui.
+        // ignore: deprecated_member_use
+        final bridged = MaterialUiCompatibilityBridge(child: content);
+
         if (!AppConfig.shouldShowEnvironmentBanner) {
-          return content;
+          return bridged;
         }
 
         return Banner(
           location: BannerLocation.topStart,
           message: AppConfig.environmentBannerLabel,
-          child: content,
+          child: bridged,
         );
       },
     );

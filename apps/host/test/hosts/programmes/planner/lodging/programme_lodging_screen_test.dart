@@ -13,11 +13,12 @@ import 'package:catch_platform/errors/backend_error_util.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_test_support/programmes/program_operations_fixture.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
+import 'package:catch_test_support/tooltip_finder.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:cloud_functions/cloud_functions.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../../programs/program_lodging_test_fixtures.dart';
 
@@ -91,7 +92,7 @@ Future<void> _chooseGuest(WidgetTester tester, String name) async {
 }
 
 Future<void> _closeMode(WidgetTester tester) async {
-  await tester.tap(find.byTooltip('Cancel'));
+  await tester.tap(findByTooltip('Cancel'));
   await pumpFeatureUi(tester);
 }
 

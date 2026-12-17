@@ -13,12 +13,13 @@ import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/catch_test_fonts.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
+import 'package:catch_test_support/tooltip_finder.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
 EventChatParticipantsState fixture({bool empty = false, bool more = false}) =>
     EventChatParticipantsState(
@@ -258,7 +259,7 @@ void main() {
       ),
     );
     await pumpFeatureUi(tester);
-    await tester.tap(find.byTooltip('Participants'));
+    await tester.tap(findByTooltip('Participants'));
     await pumpFeatureUi(tester);
     expect(find.text('Sara RSVP Demo'), findsOneWidget);
     expect(tester.takeException(), isNull);
@@ -317,7 +318,7 @@ void main() {
       ),
     );
     await pumpFeatureUi(tester);
-    await tester.tap(find.byTooltip('Event chat'));
+    await tester.tap(findByTooltip('Event chat'));
     await pumpFeatureUi(tester);
     await tester.tap(find.text('Schedule room hours'));
     await pumpFeatureUi(tester);
@@ -361,7 +362,7 @@ void main() {
       ),
     );
     await pumpFeatureUi(tester);
-    await tester.tap(find.byTooltip('Event chat'));
+    await tester.tap(findByTooltip('Event chat'));
     await pumpFeatureUi(tester);
     await tester.tap(find.text('Archive room'));
     await pumpFeatureUi(tester);
@@ -432,7 +433,7 @@ void main() {
     expect(find.textContaining('Removed from room'), findsOneWidget);
     await tester.tap(find.text('Sara RSVP Demo'));
     expect(opened, isEmpty);
-    await tester.tap(find.byTooltip('Member actions'));
+    await tester.tap(findByTooltip('Member actions'));
     await pumpFeatureUi(tester);
     await tester.tap(find.text('Allow rejoin'));
     expect(managed, ['sara/reinstate']);

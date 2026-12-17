@@ -5,10 +5,11 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
+import 'package:catch_test_support/tooltip_finder.dart';
 import 'package:firebase_auth_mocks/firebase_auth_mocks.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() {
   testWidgets('the query offer opened without its query says offers are not '
@@ -42,7 +43,7 @@ void main() {
       find.text(AppLocalizationsEn().hostFormsOfferUnavailable),
       findsOneWidget,
     );
-    expect(find.byTooltip(AppLocalizationsEn().hostFormsClose), findsOneWidget);
+    expect(findByTooltip(AppLocalizationsEn().hostFormsClose), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

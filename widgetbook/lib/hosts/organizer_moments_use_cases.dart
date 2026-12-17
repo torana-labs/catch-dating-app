@@ -1,9 +1,9 @@
 import 'package:catch_dating_app/contexts/events/domain/organizer_moment.dart';
 import 'package:catch_host_app/events/presentation/moments/organizer_moments_controller.dart';
 import 'package:catch_host_app/events/presentation/moments/organizer_moments_screen.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 
 import '../support/page_preview.dart';

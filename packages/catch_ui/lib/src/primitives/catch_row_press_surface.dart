@@ -1,5 +1,5 @@
 import 'package:catch_tokens/catch_tokens.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Where a row's hover, pressed and selected band paints: how far it reaches
 /// past each side of the row and its corners.

@@ -118,7 +118,7 @@ function renderProbes(probeSeeds) {
     .join("\n");
   return `// GENERATED CODE - DO NOT MODIFY BY HAND.
 // Copied into tool/catch_ui_lints_probe by check_catch_ui_lints.sh.
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class GeneratedCatchUiLintProbe extends StatelessWidget {
   const GeneratedCatchUiLintProbe({super.key});

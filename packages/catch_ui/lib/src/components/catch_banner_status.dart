@@ -1,5 +1,5 @@
 import 'package:catch_ui/src/components/catch_banner_action.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Durable context, not a queued notification or a mutation failure.
 /// Callers supply truthful state and actions; screen owners choose placement.

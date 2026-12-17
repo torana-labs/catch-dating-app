@@ -5,8 +5,8 @@ import 'package:catch_host_app/live/assistance/event_assistance_sweep_section.da
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_assistance_view_model.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_visit_sheet.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Uses the runtime's latest roster; opening a visit deliberately fetches authority.
 class EventRehearsalSweepSection extends ConsumerWidget {

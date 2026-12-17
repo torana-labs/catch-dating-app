@@ -4,7 +4,7 @@ import 'package:catch_host_app/programmes/planner/programme_state.dart';
 import 'package:catch_host_app/programmes/planner/widgets/programme_group_sheet.dart';
 import 'package:catch_host_app/programmes/planner/widgets/programme_guest_sheet.dart';
 import 'package:catch_tokens/catch_tokens.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 
 import '../support/page_preview.dart';

@@ -2,15 +2,16 @@ import 'package:catch_l10n/generated/app_localizations.dart';
 import 'package:catch_l10n/generated/app_localizations_en.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/theme/app_theme.dart';
+import 'package:catch_test_support/tooltip_finder.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:catch_ui/src/primitives/catch_paint_surface.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 const _controlKey = ValueKey('control-under-test');
 typedef _ControlBuilder = Widget Function(VoidCallback? activate);
@@ -379,7 +380,7 @@ void main() {
             scale: scale,
           );
           final field = tester.getRect(find.byKey(_controlKey));
-          final clear = find.byTooltip('Clear Public name');
+          final clear = findByTooltip('Clear Public name');
           final target = tester.getRect(clear);
           final value = tester.getRect(find.byType(EditableText));
           final minimum = CatchPlatformTokens.minimumInteractiveExtent;

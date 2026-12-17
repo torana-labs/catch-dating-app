@@ -11,11 +11,11 @@ import 'package:catch_test_support/ui_captures/support/capture_device.dart';
 import 'package:catch_test_support/ui_captures/support/capture_fragment.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 class CaptureTheme {
   const CaptureTheme(this.name, this.brightness);

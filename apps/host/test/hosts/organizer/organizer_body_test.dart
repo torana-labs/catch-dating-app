@@ -2,8 +2,8 @@ import 'package:catch_host_app/organizer/organizer_body.dart';
 import 'package:catch_host_app/organizer/organizer_controller.dart';
 import 'package:catch_host_app/organizer/organizer_state.dart';
 import 'package:catch_kernel/brand.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../support/hosts/organizer/organizer_fixtures.dart';
 

@@ -2,8 +2,8 @@ import 'package:catch_host_app/live/assistance/event_assistance_departure_roster
 import 'package:catch_host_app/live/assistance/event_assistance_departure_section.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_movement_section.dart';
 import 'package:catch_platform/theme/app_theme.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_workspace/event_success/event_departure_preview_repositories.dart';
 import 'package:widgetbook_workspace/event_success/event_departure_use_cases.dart';
 

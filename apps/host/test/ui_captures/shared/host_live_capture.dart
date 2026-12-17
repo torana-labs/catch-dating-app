@@ -2,7 +2,7 @@
 // that import this file depend on it.
 
 import 'package:catch_test_support/ui_captures/support/capture_device.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../hosts/live/live_captures.dart';
 

@@ -16,7 +16,7 @@ import 'package:catch_ui/src/primitives/catch_icon.dart';
 import 'package:catch_ui/src/primitives/catch_text.dart';
 import 'package:catch_ui/src/primitives/catch_text_variant.dart';
 import 'package:catch_ui/src/primitives/catch_wordmark.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The six app tops. `tabHome` is a tab's own screen, `tool` a sub-screen
 /// with back, `subject` sits over a hero, `step` is a step in a flow,

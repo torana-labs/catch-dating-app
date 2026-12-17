@@ -6,7 +6,7 @@ import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_scaffold.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_tokens/catch_tokens.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 typedef CatchBootstrapInitializer = Future<void> Function();
 typedef CatchBootstrapErrorReporter =

@@ -1,7 +1,7 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/patterns/catch_skeleton_effect.dart';
 import 'package:catch_ui/src/patterns/catch_skeleton_variant.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
 /// Derives loading paint from real content or a single unresolved leaf shape.

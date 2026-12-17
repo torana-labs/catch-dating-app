@@ -1,5 +1,5 @@
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The companion stage and its actions depend on the resolved plan.
 /// Keep the route's real header while that structure is unknown.

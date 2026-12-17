@@ -1,7 +1,7 @@
 import 'package:catch_dating_app/contexts/live/domain/event_assistance_case.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_assistance_case_managers.dart';
 import 'package:catch_l10n/l10n.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 String helpCategoryLabel(
   AppLocalizations l10n,

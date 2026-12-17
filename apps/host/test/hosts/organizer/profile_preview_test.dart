@@ -2,8 +2,8 @@ import 'package:catch_dating_app/contexts/organizers/domain/host_profile.dart';
 import 'package:catch_host_app/organizer/profile_preview_sheet.dart';
 import 'package:catch_host_app/organizer/settings_body.dart';
 import 'package:catch_host_app/organizer/settings_state.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../support/hosts/organizer/organizer_fixtures.dart';
 

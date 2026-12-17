@@ -13,7 +13,7 @@ import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_test_support/design_fixtures/matches_chat_surface_fixtures.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 final widgetbookMatchesConsumerMatches =
     MatchesChatSurfaceFixtures.populatedMatches;

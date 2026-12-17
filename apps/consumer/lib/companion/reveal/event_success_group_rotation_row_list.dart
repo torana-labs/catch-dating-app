@@ -4,7 +4,7 @@ import 'package:catch_dating_app/contexts/live/domain/event_success_assignment.d
 import 'package:catch_dating_app/contexts/profiles/domain/public_profile.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The unlocked group rotation: a block per slot with its table and people.
 class EventSuccessGroupRotationRowList extends StatelessWidget {

@@ -3,8 +3,8 @@ import 'package:catch_dating_app/pages/event/messages/event_assignment_feature_c
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The backend discovers only this verified respondent's answers. A separate
 /// matching decision is required for each answer; prior grants stay visible.

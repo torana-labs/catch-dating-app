@@ -5,9 +5,9 @@ import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/foundation.dart' show ValueListenable;
-import 'package:flutter/material.dart';
 import 'package:flutter_reorderable_grid_view/entities/reorderable_animation_config.dart';
 import 'package:flutter_reorderable_grid_view/widgets/widgets.dart';
+import 'package:material_ui/material_ui.dart';
 
 part 'ordered_photo_picker_actions.dart';
 part 'ordered_photo_picker_models.dart';

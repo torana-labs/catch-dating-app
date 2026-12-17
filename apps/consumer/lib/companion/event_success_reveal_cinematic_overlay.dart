@@ -14,8 +14,8 @@ import 'package:catch_dating_app/contexts/live/domain/event_success_runtime.dart
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/schema_contracts/generated/event_success_moment_presentations.g.dart';
 import 'package:catch_tokens/catch_tokens.dart';
-import 'package:flutter/material.dart';
 import 'package:lottie/lottie.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Tests pin the cinematic to the reference time instead of the wall clock.
 final bool _animationsEnabled = !Platform.environment.containsKey(

@@ -1,10 +1,11 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'support/tooltip_finder.dart';
 
 void main() {
   testWidgets(
@@ -367,7 +368,7 @@ void main() {
     );
     await tester.pumpWidget(screen());
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('Event details'));
+    await tester.tap(findByTooltip('Event details'));
     await tester.pumpAndSettle();
     expect(details, 1);
     expect(opened, 0);

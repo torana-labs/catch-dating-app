@@ -11,7 +11,7 @@ import 'package:catch_ui/src/components/catch_section_surface.dart';
 import 'package:catch_ui/src/patterns/catch_row_viewport.dart';
 import 'package:catch_ui/src/patterns/catch_skeleton.dart';
 import 'package:catch_ui/src/primitives/catch_divider.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 // Keep collection reconciliation keys distinct from the public Field identity.
 final class _CatchSectionRowKey extends ValueKey<Object> {

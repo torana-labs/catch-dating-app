@@ -12,7 +12,7 @@ import 'package:catch_host_app/live/assistance/event_success_structure_config_ed
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../support/widgetbook_frame.dart';
 import '../../support/widgetbook_harness.dart';

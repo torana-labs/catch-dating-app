@@ -4,7 +4,7 @@ import 'package:catch_ui/src/components/catch_error_details_accordion.dart';
 import 'package:catch_ui/src/components/catch_error_state.dart';
 import 'package:catch_ui/src/foundations/catch_theme.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Already-localized recovery and diagnostic labels supplied by the app.
 class CatchFrameworkErrorCopy {

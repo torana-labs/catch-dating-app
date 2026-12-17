@@ -373,7 +373,7 @@ function buildDart({tokens, document}) {
   const dimension = dartMembers("double", lastKey, ({$value}) => dartDimension($value), document);
   const prefixedDimension = dartMembers("double", ({path}) => camel(path.slice(1)), ({$value}) => dartDimension($value), document);
   return [
-    `// ${generatedBy}\n// Source: ${tokenPath}\n// Do not edit by hand.\n\nimport 'package:flutter/material.dart';\n`,
+    `// ${generatedBy}\n// Source: ${tokenPath}\n// Do not edit by hand.\n\nimport 'package:material_ui/material_ui.dart';\n`,
     dartClass("GeneratedCatchColorTokens", tokens.filter(isTheme("color", "color"))
       .map(dartMembers("Color", dartThemeName, ({$value}) => dartColor($value), document))),
     dartClass("GeneratedCatchGradientTokens", tokens.filter(isTheme("gradient", "gradient"))

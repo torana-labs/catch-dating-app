@@ -1,7 +1,7 @@
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The expressive "activity color" layer — the *only* chroma in Catch's
 /// otherwise black-and-white system (see `docs/design_language.md` §3). One

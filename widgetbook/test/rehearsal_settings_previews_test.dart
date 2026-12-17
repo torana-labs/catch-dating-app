@@ -4,8 +4,8 @@ import 'package:catch_host_app/live/rehearsal/widgets/event_rehearsal_runtime_pr
 import 'package:catch_host_app/live/rehearsal/widgets/event_rehearsal_runtime_section.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_workspace/event_rehearsal/rehearsal_settings_use_cases.dart';
 
 void main() {

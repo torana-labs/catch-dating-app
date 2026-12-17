@@ -1,6 +1,6 @@
 import 'package:catch_ui/src/foundations/catch_transitions.dart';
 import 'package:catch_ui/src/primitives/catch_reveal_viewport.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Shared Hero viewport for card flights with transparent Material chrome.
 class CatchHeroViewport extends StatelessWidget {

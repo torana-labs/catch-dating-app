@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Caller-resolved content and pigments for the chip's soft and solid recipes.
 /// The shared rendering contract does not interpret an activity or feature model.

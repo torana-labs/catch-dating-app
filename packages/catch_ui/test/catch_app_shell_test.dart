@@ -2,8 +2,8 @@ import 'dart:async';
 
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 final _items = [
   CatchTabBarItem<String>(id: 'today', icon: CatchIcons.home, label: 'Today'),

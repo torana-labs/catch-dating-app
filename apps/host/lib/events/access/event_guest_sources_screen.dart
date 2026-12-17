@@ -9,8 +9,8 @@ import 'package:catch_host_app/events/roster/host_operational_roster_section.dar
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Where an event's guests come from, for nights run on Catch or elsewhere:
 /// Catch registration, importing a guest file, a connected Luma event and

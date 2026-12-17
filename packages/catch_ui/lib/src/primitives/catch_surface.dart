@@ -1,7 +1,7 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/foundations/catch_root.dart';
 import 'package:catch_ui/src/primitives/catch_row_press_surface.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// plain: no box. tile: the grey block. spotlight: one per screen, in an event
 /// colour or ink. floating: white with a shadow. band: an edge-to-edge web

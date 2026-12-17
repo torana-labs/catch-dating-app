@@ -6,11 +6,12 @@ import 'package:catch_platform/analytics/app_analytics.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
+import 'package:catch_test_support/tooltip_finder.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() {
   for (final (destination, view) in [
@@ -542,7 +543,7 @@ void main() {
       await pumpFeatureUi(tester);
       expect(find.byKey(const ValueKey('index-draft')), findsNothing);
       expect(find.byKey(const ValueKey('detail-draft')), findsNothing);
-      await tester.tap(find.byTooltip('Back'));
+      await tester.tap(findByTooltip('Back'));
       await pumpFeatureUi(tester);
       expect(await result, 'saved');
       expect(find.text('Detail'), findsOneWidget);

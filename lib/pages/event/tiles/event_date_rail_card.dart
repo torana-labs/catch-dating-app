@@ -11,7 +11,7 @@ import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/theme/activity_palette.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 const double _dateRailWidth = CatchLayout.eventDateRailWidth;
 const double _ticketNotchRadius = CatchLayout.ticketNotchRadius;

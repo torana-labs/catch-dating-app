@@ -6,7 +6,7 @@ import 'package:catch_ui/src/components/catch_selection_menu_item.dart';
 import 'package:catch_ui/src/components/catch_selection_sheet.dart';
 import 'package:catch_ui/src/foundations/catch_icons.dart';
 import 'package:catch_ui/src/foundations/catch_transitions.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Mutually-exclusive selection with anchored, adaptive and button-trigger recipes.
 class CatchSelectionMenu<T> extends StatefulWidget {

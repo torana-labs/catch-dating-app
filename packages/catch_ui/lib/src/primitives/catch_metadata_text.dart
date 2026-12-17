@@ -1,5 +1,5 @@
 import 'package:catch_ui/src/foundations/catch_text_styles.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Single-line mono label for compact metadata in cards and rails.
 class CatchMetadataText extends StatelessWidget {

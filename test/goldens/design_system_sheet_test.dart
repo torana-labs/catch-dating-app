@@ -5,8 +5,8 @@ import 'package:catch_platform/theme/activity_palette.dart';
 import 'package:catch_test_support/goldens/golden_pump.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The single highest-leverage golden: a sheet of the design tokens, the full
 /// type ramp, and the activity palette. Any regression in the palette, the

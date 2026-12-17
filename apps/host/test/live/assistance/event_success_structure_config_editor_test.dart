@@ -2,8 +2,8 @@ import 'package:catch_formats/domain/event_success_structure.dart';
 import 'package:catch_host_app/live/assistance/event_success_structure_config_editor.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() {
   testWidgets('edits repeat policy and activity assignment goals', (

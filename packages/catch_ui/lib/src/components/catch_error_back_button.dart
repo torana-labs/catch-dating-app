@@ -1,6 +1,6 @@
 import 'package:catch_ui/src/components/catch_button.dart';
 import 'package:catch_ui/src/foundations/catch_icons.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Canonical exit affordance for terminal error states where retry is not a
 /// truthful action (for example a deleted event or an unauthorized route).

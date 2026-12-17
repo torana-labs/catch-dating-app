@@ -3,11 +3,12 @@ import 'dart:ui' as ui;
 
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/catch_test_fonts.dart';
+import 'package:catch_test_support/tooltip_finder.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 const _body = ValueKey('first-body-element');
 const _offline = ValueKey('status_strip.offline');
@@ -115,7 +116,7 @@ void main() {
     );
     await tester.pump();
     await tester.tap(find.text('Virtual 5:00 PM'));
-    await tester.tap(find.byTooltip('Practice tools'));
+    await tester.tap(findByTooltip('Practice tools'));
     expect(clockOpened, 1);
     expect(toolsOpened, 1);
   });
@@ -137,7 +138,7 @@ void main() {
       if (label != 'Virtual 5:00 PM') expect(text.maxLines, isNull);
       expect(tester.getRect(find.text(label)).right, lessThanOrEqualTo(300));
     }
-    expect(find.byTooltip('Practice tools').hitTestable(), findsOneWidget);
+    expect(findByTooltip('Practice tools').hitTestable(), findsOneWidget);
     expect(find.text('Virtual 5:00 PM').hitTestable(), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
