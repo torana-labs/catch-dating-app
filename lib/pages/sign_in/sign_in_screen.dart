@@ -63,6 +63,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen>
   var _showPhoneError = false;
   Timer? _tick;
   var _secondsUntilResend = 0;
+  late int? _seededResendSeconds = widget.initialResendSeconds;
 
   @override
   void initState() {
@@ -75,7 +76,8 @@ class _SignInScreenState extends ConsumerState<SignInScreen>
     );
     _code = TextEditingController(text: widget.initialOtpCode);
     if (data.step == AuthStep.otp) {
-      _restartCountdown(widget.initialResendSeconds);
+      _restartCountdown(_seededResendSeconds);
+      _seededResendSeconds = null;
     }
   }
 
@@ -225,7 +227,11 @@ class _SignInScreenState extends ConsumerState<SignInScreen>
     ref.listen(authControllerProvider.select((s) => s.step), (previous, next) {
       if (next == AuthStep.otp && previous != AuthStep.otp) {
         _code.clear();
-        setState(_restartCountdown);
+        // A seeded countdown (previews and captures) applies to the first
+        // code only; every later code starts the full cooldown.
+        final seeded = _seededResendSeconds;
+        _seededResendSeconds = null;
+        setState(() => _restartCountdown(seeded));
       }
     });
     final data = ref.watch(authControllerProvider);
