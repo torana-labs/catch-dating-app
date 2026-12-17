@@ -287,7 +287,9 @@ GoRouter consumerGoRouter(Ref ref) {
               GoRoute(
                 path: Routes.matchesListScreen.path,
                 name: Routes.matchesListScreen.name,
-                builder: (context, state) => const ChatsListScreen(),
+                builder: (context, state) => ChatsListScreen(
+                  view: chatsViewFromName(state.uri.queryParameters['view']),
+                ),
                 routes: [
                   GoRoute(
                     path: ':matchId',

@@ -525,7 +525,7 @@ void main() {
     );
 
     expect(find.byType(ChatsListScreen), findsOneWidget);
-    expect(find.text('Your event conversations'), findsOneWidget);
+    expect(find.text('No messages yet'), findsOneWidget);
     expect(find.text('Continue with phone'), findsNothing);
   });
 

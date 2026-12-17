@@ -164,10 +164,12 @@ void main() {
     expect(find.text('Explore'), findsWidgets);
 
     await openAppTab(tester, 'Chats');
-    // People you met and event groups share one page.
-    expect(find.text('Your event conversations'), findsOneWidget);
+    // Chats opens on People; Groups is the other view of the switcher.
     expect(find.text('Chats'), findsWidgets);
     expect(find.text('No messages yet'), findsOneWidget);
+    await tester.tap(find.text('Groups'));
+    await pumpAppShellFrames(tester);
+    expect(find.text('No event groups yet'), findsOneWidget);
 
     await openAppTab(tester, 'You');
     expect(find.text('Your plans'), findsOneWidget);
