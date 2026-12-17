@@ -1,7 +1,8 @@
 import 'dart:async';
 
 import 'package:catch_dating_app/pages/frame/app_bootstrap.dart';
-import 'package:catch_dating_app/pages/frame/consumer_bootstrap.dart';
+import 'package:catch_dating_app/pages/frame/consumer_boot_screen.dart';
+import 'package:catch_dating_app/pages/frame/consumer_bootstrap_screen.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/startup/startup_animation_scope.dart';
@@ -63,7 +64,7 @@ void main() {
     var nativeHandoffs = 0;
 
     await tester.pumpWidget(
-      CatchConsumerBootstrap(
+      ConsumerBootstrapScreen(
         initialize: () async {},
         initializedAppBuilder: (_) =>
             const MaterialApp(home: Text('Initialized app')),
@@ -74,14 +75,14 @@ void main() {
     );
 
     expect(find.text('Initialized app'), findsNothing);
-    expect(find.byKey(CatchConsumerBootstrap.bootKey), findsOneWidget);
+    expect(find.byKey(ConsumerBootstrapScreen.bootKey), findsOneWidget);
 
     // The reel is playing; the app waits until a tap skips it to the join.
     await tester.pump();
     await tester.pump();
     await pumpFeatureUiFor(tester, CatchMotion.launchReelPreRoll);
     expect(find.text('Initialized app'), findsNothing);
-    await tester.tap(find.byKey(CatchConsumerBootScreen.tapTargetKey));
+    await tester.tap(find.byKey(ConsumerBootScreen.tapTargetKey));
     await tester.pump();
     await pumpFeatureUiFor(tester, CatchMotion.launchReelJoin);
     await pumpFeatureUiFor(tester, CatchMotion.launchReelSettle);
@@ -99,7 +100,7 @@ void main() {
     var nativeHandoffs = 0;
 
     await tester.pumpWidget(
-      CatchConsumerBootstrap(
+      ConsumerBootstrapScreen(
         initialize: () => initialization.future,
         initializedAppBuilder: (_) =>
             const MaterialApp(home: Text('Initialized app')),
@@ -127,7 +128,7 @@ void main() {
     final initialization = Completer<void>();
 
     await tester.pumpWidget(
-      CatchConsumerBootstrap(
+      ConsumerBootstrapScreen(
         initialize: () => initialization.future,
         initializedAppBuilder: (_) =>
             const MaterialApp(home: Text('Initialized app')),
@@ -140,15 +141,15 @@ void main() {
     await _pumpConsumerBootstrap(tester);
 
     expect(find.byType(MaterialApp), findsOneWidget);
-    expect(find.byKey(CatchConsumerBootstrap.bootKey), findsOneWidget);
+    expect(find.byKey(ConsumerBootstrapScreen.bootKey), findsOneWidget);
 
     initialization.complete();
     await tester.pump();
     await tester.pump();
 
     expect(find.byType(MaterialApp), findsOneWidget);
-    expect(find.byKey(CatchConsumerBootstrap.bootKey), findsNothing);
-    expect(find.byKey(CatchConsumerBootstrap.initializedKey), findsOneWidget);
+    expect(find.byKey(ConsumerBootstrapScreen.bootKey), findsNothing);
+    expect(find.byKey(ConsumerBootstrapScreen.initializedKey), findsOneWidget);
     expect(find.text('Initialized app'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
@@ -161,7 +162,7 @@ void main() {
       final reportedErrors = <(Object, StackTrace)>[];
 
       await tester.pumpWidget(
-        CatchConsumerBootstrap(
+        ConsumerBootstrapScreen(
           initialize: () async {
             attempts += 1;
             if (attempts == 1) throw StateError('startup failed');
@@ -179,7 +180,7 @@ void main() {
       );
       await _pumpConsumerBootstrap(tester);
 
-      expect(find.byKey(CatchConsumerBootstrap.failureKey), findsOneWidget);
+      expect(find.byKey(ConsumerBootstrapScreen.failureKey), findsOneWidget);
       expect(find.widgetWithText(CatchButton, 'Try again'), findsOneWidget);
       expect(reportedErrors, hasLength(1));
       expect(reportedErrors.single.$1, isA<StateError>());
@@ -273,7 +274,7 @@ void main() {
     await pumpFeatureUiFor(tester, CatchMotion.launchReelPreRoll);
     await pumpFeatureUiFor(tester, const Duration(milliseconds: 800));
 
-    await tester.tap(find.byKey(CatchConsumerBootScreen.tapTargetKey));
+    await tester.tap(find.byKey(ConsumerBootScreen.tapTargetKey));
     await tester.pump();
     await pumpFeatureUiFor(tester, CatchMotion.launchReelJoin);
     await pumpFeatureUiFor(tester, CatchMotion.launchReelSettle);
@@ -318,7 +319,7 @@ Widget _bootScreen({
         size: const Size(393, 852),
         disableAnimations: reducedMotion,
       ),
-      child: CatchConsumerBootScreen(
+      child: ConsumerBootScreen(
         handoff: handoff,
         reelMemory: memory,
         onFirstFlutterFrameReady: onFirstFrame ?? () {},

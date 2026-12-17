@@ -3882,7 +3882,7 @@ Rules:
 
 ### Consumer Cold-Start Composition
 
-Consumer iOS and Android cold starts mount `CatchConsumerBootstrap` before
+Consumer iOS and Android cold starts mount `ConsumerBootstrapScreen` before
 critical asynchronous initialization. The bootstrap owns the native-to-Flutter
 handoff and keeps the real app/router tree unmounted until both its boot motion
 and initialization complete.
@@ -3891,7 +3891,7 @@ and initialization complete.
   the native surface after the first Flutter frame, which draws the native
   launch screen's stack (out over more, centred on night ink) in the same
   place; Host keeps removal in the resolved force-update gate.
-- `CatchConsumerBootScreen` is provider-free and draws `CatchBrandReel`. On a
+- `ConsumerBootScreen` is provider-free and draws `CatchBrandReel`. On a
   device's first launch (`StartupReelMemory`), without reduced motion, the
   stack runs the launch reel and joins into the one-line wordmark; a tap skips
   to the join. Every later launch, and reduced motion, keeps the stack still.
@@ -3903,7 +3903,7 @@ and initialization complete.
   begin only after initialization and boot motion finish, so they cannot dispose
   the cold-start animation midway through the handoff.
 - The boot `MaterialApp` and initialized `MaterialApp.router` must never overlap.
-  `CatchConsumerBootstrap` replaces the process root atomically after both gates
+  `ConsumerBootstrapScreen` replaces the process root atomically after both gates
   complete; a root-level `AnimatedSwitcher` can keep router `GlobalKey`
   elements alive while the old tree deactivates and corrupt the first dashboard
   frame. Motion belongs inside the provider-free boot scene, not around

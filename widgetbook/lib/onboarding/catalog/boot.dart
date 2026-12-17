@@ -1,5 +1,6 @@
 import 'package:catch_dating_app/pages/frame/brand_handoff_overlay.dart';
-import 'package:catch_dating_app/pages/frame/consumer_bootstrap.dart';
+import 'package:catch_dating_app/pages/frame/consumer_boot_screen.dart';
+import 'package:catch_dating_app/pages/frame/consumer_bootstrap_screen.dart';
 import 'package:catch_platform/startup/startup_animation_scope.dart';
 import 'package:catch_platform/startup/startup_reel_memory.dart';
 import 'package:catch_tokens/catch_tokens.dart';
@@ -12,17 +13,17 @@ import '../../support/phone_preview.dart';
 
 @widgetbook.UseCase(
   name: 'Consumer cold-start states',
-  type: CatchConsumerBootScreen,
+  type: ConsumerBootScreen,
   path: '[P1 product surfaces]/Onboarding/Pages',
 )
 Widget consumerColdStartStates(BuildContext context) {
   return WidgetbookWrapCatalogFrame(
-    title: 'CatchConsumerBootScreen',
+    title: 'ConsumerBootScreen',
     children: [
       WidgetbookPhoneStateCard(
         label: 'first launch: the reel',
         child: WidgetbookMaterialPhoneFrame(
-          child: CatchConsumerBootScreen(
+          child: ConsumerBootScreen(
             handoff: StartupBrandHandoff(),
             reelMemory: InMemoryStartupReelMemory(),
             onFirstFlutterFrameReady: widgetbookNoop,
@@ -33,7 +34,7 @@ Widget consumerColdStartStates(BuildContext context) {
       WidgetbookPhoneStateCard(
         label: 'later launches / reduced motion',
         child: WidgetbookMaterialPhoneFrame(
-          child: CatchConsumerBootScreen(
+          child: ConsumerBootScreen(
             handoff: StartupBrandHandoff(),
             reelMemory: InMemoryStartupReelMemory(played: true),
             onFirstFlutterFrameReady: widgetbookNoop,
@@ -47,7 +48,7 @@ Widget consumerColdStartStates(BuildContext context) {
 
 @widgetbook.UseCase(
   name: 'Consumer bootstrap lifecycle',
-  type: CatchConsumerBootstrap,
+  type: ConsumerBootstrapScreen,
   path: '[P1 product surfaces]/Onboarding/Pages',
 )
 Widget consumerBootstrapLifecycle(BuildContext context) {
