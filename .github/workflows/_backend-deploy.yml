@@ -63,6 +63,8 @@ jobs:
         with:
           ref: ${{ inputs.ref || github.sha }}
           fetch-depth: 0
+          # Git only reads history here; GitHub calls use GH_TOKEN.
+          persist-credentials: false
 
       # A rerun of an older commit must not replace a newer deployed one.
       # Two records say what an environment has: deploy:backend (everything,
