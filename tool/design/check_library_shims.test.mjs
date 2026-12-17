@@ -280,7 +280,7 @@ function runGate(root, ...args) {
   const here = path.dirname(fileURLToPath(import.meta.url));
   fs.copyFileSync(path.join(here, "check_library_shims.mjs"), tool);
   fs.mkdirSync(path.join(root, "tool/lib"), {recursive: true});
-  for (const helper of ["flutter_source_roots.mjs", "repo_paths.mjs"]) {
+  for (const helper of ["catch_source_roots.mjs", "flutter_source_roots.mjs", "repo_paths.mjs"]) {
     fs.copyFileSync(path.join(here, "../lib", helper), path.join(root, "tool/lib", helper));
   }
   return spawnSync(process.execPath, [tool, ...args], {encoding: "utf8"});

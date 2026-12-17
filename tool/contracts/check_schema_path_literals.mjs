@@ -2,11 +2,12 @@
 import fs from "node:fs";
 import path from "node:path";
 import {fileURLToPath} from "node:url";
+import {contextPackageRoots} from "../lib/catch_source_roots.mjs";
 
 const toolDir = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(toolDir, "../..");
 
-const scannedRoots = ["lib", "packages/platform/lib", "functions/src"];
+const scannedRoots = ["lib", "packages/platform/lib", ...contextPackageRoots(repoRoot), "functions/src"];
 const allowedSuffixes = new Set([".dart", ".ts"]);
 const ignoredPathParts = [
   `${path.sep}generated${path.sep}`,

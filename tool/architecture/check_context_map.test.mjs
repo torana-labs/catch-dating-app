@@ -8,6 +8,7 @@ import {
   placePath,
   scanContextMap,
 } from "./check_context_map.mjs";
+import {renderSourceRootsDart, sourceRootsDartPath} from "./generate_source_roots.mjs";
 
 const fixtureMapSource = JSON.stringify({
   roots: {
@@ -114,14 +115,32 @@ test("checkMappedPaths fails on a root or legacy path that places no file", () =
 });
 
 test("scanContextMap reports a spec table that drifts from the map", () => {
-  const snapshot = (spec) => ({
+  const mirror = renderSourceRootsDart(JSON.parse(fixtureMapSource));
+  const snapshot = (spec, dart = mirror) => ({
     files: fixtureFiles,
     readTexts: (paths) => new Map([...paths].map((relativePath) => [relativePath,
-      relativePath.endsWith(".json") ? fixtureMapSource : spec])),
+      relativePath.endsWith(".json") ? fixtureMapSource
+        : relativePath === sourceRootsDartPath ? dart : spec])),
   });
   assert.deepEqual(scanContextMap({snapshot: snapshot(fixtureSpec)}).findings, []);
   assert.deepEqual(scanContextMap({snapshot: snapshot("# no table\n")}).findings
     .map((finding) => finding.rule), ["specOutOfSync"]);
+  assert.deepEqual(scanContextMap({snapshot: snapshot(fixtureSpec, "// old\n")}).findings
+    .map((finding) => finding.path), [sourceRootsDartPath]);
+});
+
+test("a promoted context is placed by its package and must be named catch_<id>", () => {
+  const base = JSON.parse(fixtureMapSource);
+  const promoted = {...base, contexts: base.contexts.map((context) =>
+    context.id === "events" ? {...context, package: "catch_events"} : context)};
+  const loaded = loadContextMap(JSON.stringify(promoted));
+  assert.deepEqual(placePath("packages/catch_events/lib/domain/event.dart", loaded),
+    {layer: "context", context: "events", legacy: false});
+  assert.deepEqual(placePath("lib/contexts/events/domain/event.dart", loaded),
+    {layer: "context", context: "events", legacy: false});
+  assert.throws(() => loadContextMap(JSON.stringify({...base, contexts: base.contexts.map(
+    (context) => ({...context, package: "events_pkg"}))})), /must name its package catch_/u);
+  assert.match(renderSourceRootsDart(promoted), /'events': 'catch_events'/u);
 });
 
 test("loadContextMap accepts moveTo and group and rejects malformed ones", () => {

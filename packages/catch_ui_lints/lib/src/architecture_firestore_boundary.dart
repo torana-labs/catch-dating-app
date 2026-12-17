@@ -3,6 +3,7 @@ import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/dart/element/type.dart';
 
 import 'architecture_findings.dart';
+import 'source_roots.dart';
 
 const _reason =
     'Firestore stays in the data layer: only lib/contexts/*/data/ and '
@@ -23,14 +24,14 @@ final _firestorePackage = RegExp(
   r'^package:cloud_firestore(?:_platform_interface|_web)?/',
 );
 
-final _dataLayer = RegExp(r'^lib/contexts/[^/]+/data/');
+bool _inDataLayer(String relativePath) =>
+    placeContextPath(relativePath)?.layer == 'data';
 const _platformFirebase = 'packages/platform/lib/firebase/';
 const _platformErrors = 'packages/platform/lib/errors/';
 
 /// Whether [relativePath] may use Firestore APIs and types.
 bool isFirestoreDataLayer(String relativePath) =>
-    _dataLayer.hasMatch(relativePath) ||
-    relativePath.startsWith(_platformFirebase);
+    _inDataLayer(relativePath) || relativePath.startsWith(_platformFirebase);
 
 /// `catch_arch_firestore_outside_data`: Firestore imports, Firestore-typed
 /// expressions and declarations, and `FirebaseException` outside the data
