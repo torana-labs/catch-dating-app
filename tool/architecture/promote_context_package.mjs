@@ -35,18 +35,6 @@ import {
 const contextMapPath = "tool/architecture/context_map.json";
 export const promotionsDir = "tool/architecture/context_promotions/";
 
-const isCliEntrypoint =
-  process.argv[1] != null &&
-  path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
-
-if (isCliEntrypoint) {
-  try {
-    process.exitCode = runCli(process.argv.slice(2));
-  } catch (error) {
-    console.error(error.message);
-    process.exitCode = 1;
-  }
-}
 
 export function parseArgs(argv) {
   const args = {mode: null, context: null, root: null, bootstrap: true};
@@ -316,4 +304,19 @@ function applyPlan({root, files, plan}) {
   }
   console.log(JSON.stringify({context: id, package: name, moved: moves.size,
     importers: importers.size, pubspecs: [...owners].map((owner) => `${owner.dir}pubspec.yaml`)}, null, 2));
+}
+
+// Last, so every module constant (hostWorkflowPath, bootstrapSteps) is
+// initialized before a command reads it.
+const isCliEntrypoint =
+  process.argv[1] != null &&
+  path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+
+if (isCliEntrypoint) {
+  try {
+    process.exitCode = runCli(process.argv.slice(2));
+  } catch (error) {
+    console.error(error.message);
+    process.exitCode = 1;
+  }
 }

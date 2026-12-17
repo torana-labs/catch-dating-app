@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import fs from "node:fs";
 import test from "node:test";
 import {manualSourceRootReaders} from "../lib/catch_source_roots.mjs";
 import {
@@ -259,4 +260,15 @@ test("--apply resolves the workspace and rebuilds Widgetbook's catalog unless to
     ".: flutter pub get",
     "widgetbook: dart run build_runner build --delete-conflicting-outputs",
   ]);
+});
+
+test("the command line runs after every module constant is initialized", () => {
+  // --apply reads hostWorkflowPath and bootstrapSteps; a CLI call above their
+  // declarations throws "Cannot access ... before initialization".
+  const source = fs.readFileSync(new URL("./promote_context_package.mjs", import.meta.url), "utf8");
+  const entry = source.indexOf("\nif (isCliEntrypoint) {");
+  const declarations = [...source.matchAll(/^(?:export )?const [A-Za-z]+ =/gmu)]
+    .filter((match) => !match[0].includes("isCliEntrypoint"));
+  assert.ok(entry > 0);
+  for (const match of declarations) assert.ok(match.index < entry, `${match[0]} is declared after the CLI runs`);
 });
