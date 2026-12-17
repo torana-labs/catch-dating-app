@@ -3,8 +3,10 @@ import 'package:catch_dating_app/contexts/events/domain/event.dart';
 import 'package:catch_dating_app/contexts/events/domain/event_policy.dart';
 import 'package:catch_dating_app/contexts/events/domain/event_private_access.dart';
 import 'package:catch_dating_app/contexts/events/domain/event_public_details.dart';
+import 'package:catch_dating_app/contexts/events/domain/route_event_plan.dart';
 import 'package:catch_host_app/create/create_event_form_keys.dart';
 import 'package:catch_host_app/create/edit_event_screen.dart';
+import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -132,6 +134,47 @@ void main() {
     expect(updated.endTime, start.add(const Duration(hours: 1)));
     expect(updated.startingPointLat, 19.076);
     expect(repository.updatedEventIncludePolicy, isTrue);
+  });
+
+  testWidgets('a run without a route can add one and save it', (tester) async {
+    final repository = await pump(tester, event());
+
+    final toggle = find.byKey(
+      CreateEventFormKeys.routePlanEnabled,
+      skipOffstage: false,
+    );
+    expect(toggle, findsOneWidget);
+    await tester.ensureVisible(toggle);
+    await tester.tap(toggle);
+    await tester.pump();
+
+    await save(tester);
+
+    expect(
+      repository.updatedEvent!.eventFormat.routePlan,
+      RouteEventPlan.socialRun,
+    );
+  });
+
+  testWidgets('an event that does not move offers no route', (tester) async {
+    await pump(
+      tester,
+      buildEvent(
+        id: 'quiz-night',
+        name: 'Quiz night',
+        startTime: start,
+        endTime: start.add(const Duration(hours: 2)),
+        meetingPoint: 'Back room',
+        startingPointLat: 19.076,
+        startingPointLng: 72.8777,
+        eventFormat: EventFormatSnapshot.fromActivityKind(ActivityKind.pubQuiz),
+      ),
+    );
+
+    expect(
+      find.byKey(CreateEventFormKeys.routePlanEnabled, skipOffstage: false),
+      findsNothing,
+    );
   });
 
   testWidgets('an invite-only event keeps its code and needs one to save', (
