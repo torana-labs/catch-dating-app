@@ -141,7 +141,14 @@ void main() {
   test('production sheets use shared presenters and Host composition', () {
     final failures = <String>[];
     var hostSheets = 0;
-    for (final root in ['lib', 'packages/catch_ui/lib']) {
+    for (final root in [
+      'lib',
+      'packages/catch_ui/lib',
+      // Live assistance, rehearsal and the guest companion moved out of lib/
+      // and keep the scan they had there.
+      'apps/host/lib/live',
+      'apps/consumer/lib/companion',
+    ]) {
       for (final entity in Directory(root).listSync(recursive: true)) {
         if (entity is! File || !entity.path.endsWith('.dart')) continue;
         final path = entity.path.replaceAll('\\', '/');
