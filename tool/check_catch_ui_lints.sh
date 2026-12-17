@@ -699,7 +699,7 @@ import 'package:flutter/widgets.dart';
 Widget backdrop() =>
     EventBackdropImage(visual: eventActivityVisual(ActivityKind.running));
 DART
-expect_probe exact catch_event_detail_prefers_photo_thumbnail 1
+expect_probe exact "catch_event_detail_prefers_photo_thumbnail" 1
 
 probe_path="$probe_root/lib/events/presentation/widgets/event_detail_lint_probe.dart"
 
