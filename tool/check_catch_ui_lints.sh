@@ -1388,6 +1388,12 @@ packages/catch_account/lib/domain/account_time.dart|catch_arch_domain_clock_acce
 packages/catch_account/lib/data/account_profiles.dart|catch_arch_context_order_import|import 'package:catch_dating_app/contexts/profiles/profiles.dart';
 packages/catch_account/lib/data/account_route.dart|catch_arch_upward_layer_import|import 'package:catch_dating_app/pages/frame/routing/router_frame.dart';
 lib/contexts/profiles/domain/profile_account.dart|catch_arch_context_barrel_bypass|import 'package:catch_account/domain/version.dart';
+packages/catch_reviews/lib/domain/review_view.dart|catch_arch_domain_framework_import|import 'package:flutter/widgets.dart';
+packages/catch_reviews/lib/domain/review_store.dart|catch_arch_firestore_outside_data|import 'package:cloud_firestore/cloud_firestore.dart';
+packages/catch_reviews/lib/domain/review_time.dart|catch_arch_domain_clock_access|bool late(DateTime at) => at.isBefore(DateTime.now());
+packages/catch_reviews/lib/data/review_audience.dart|catch_arch_context_order_import|import 'package:catch_dating_app/contexts/audience/audience.dart';
+packages/catch_reviews/lib/data/review_route.dart|catch_arch_upward_layer_import|import 'package:catch_dating_app/pages/frame/routing/router_frame.dart';
+lib/contexts/audience/domain/audience_review.dart|catch_arch_context_barrel_bypass|import 'package:catch_reviews/domain/review.dart';
 ARCH
 
 # A context promoted to its own package is still a context: another context's
@@ -1414,6 +1420,23 @@ expect_probe exact catch_arch_upward_layer_import 0
 probe_path="$probe_root/arch/lib/contexts/profiles/domain/profile_account_barrel.dart"
 stage_probe "account package barrel import" <<'DART'
 import 'package:catch_account/account.dart';
+DART
+expect_probe exact catch_arch_context_barrel_bypass 0
+expect_probe exact catch_arch_context_order_import 0
+
+# Reviews sits after account in the map: its data layer reads account through
+# packages/catch_account/lib/account.dart, and audience reads reviews through
+# packages/catch_reviews/lib/reviews.dart.
+probe_path="$probe_root/arch/packages/catch_reviews/lib/data/review_account.dart"
+stage_probe "reviews package reads account through its barrel" <<'DART'
+import 'package:catch_account/account.dart';
+DART
+expect_probe exact catch_arch_context_barrel_bypass 0
+expect_probe exact catch_arch_context_order_import 0
+
+probe_path="$probe_root/arch/lib/contexts/audience/domain/audience_review_barrel.dart"
+stage_probe "reviews package barrel import" <<'DART'
+import 'package:catch_reviews/reviews.dart';
 DART
 expect_probe exact catch_arch_context_barrel_bypass 0
 expect_probe exact catch_arch_context_order_import 0

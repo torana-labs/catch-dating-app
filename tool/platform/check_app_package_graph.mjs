@@ -45,6 +45,18 @@ export const packageGraphPolicy = Object.freeze({
     forbiddenPlugins: [],
     boundary: "account context",
   },
+  // Reviews of an event after it ends: domain and data over Firestore and the
+  // review callables. It draws nothing, so no UI library may join it.
+  catch_reviews: {
+    context: "reviews",
+    projectRoot: "packages/catch_reviews",
+    requiredPackages: ["catch_account", "catch_platform"],
+    allowedPackages: ["catch_account", "catch_kernel", "catch_platform", "cloud_firestore", "cloud_functions", "freezed_annotation", "json_annotation", "riverpod_annotation"],
+    forbiddenPackages: ["catch_ui", "cupertino_ui", "flutter", "material_ui"],
+    requiredPlugins: [],
+    forbiddenPlugins: [],
+    boundary: "reviews context",
+  },
   catch_l10n: {
     projectRoot: "packages/l10n",
     requiredPackages: ["flutter", "flutter_localizations", "intl"],
