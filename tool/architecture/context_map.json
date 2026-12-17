@@ -30,6 +30,25 @@
     {"id": "insights", "owns": "Reports, stats and the alerts that need a host's attention."}
   ],
   "legacy": [
+    {"path": "test/event_rehearsal/event_rehearsal_delivery_fixtures.dart", "layer": "app", "moveTo": "packages/catch_test_support/lib/event_rehearsal/event_rehearsal_delivery_fixtures.dart", "group": "test-support-live"},
+    {"path": "test/event_rehearsal/event_rehearsal_source_event_fixtures.dart", "layer": "app", "moveTo": "packages/catch_test_support/lib/event_rehearsal/event_rehearsal_source_event_fixtures.dart", "group": "test-support-live"},
+    {"path": "test/event_rehearsal/event_rehearsal_help_queue_fixtures.dart", "layer": "app", "moveTo": "packages/catch_test_support/lib/event_rehearsal/event_rehearsal_help_queue_fixtures.dart", "group": "test-support-live"},
+    {"path": "test/event_rehearsal/event_rehearsal_membership_fixtures.dart", "layer": "app", "moveTo": "packages/catch_test_support/lib/event_rehearsal/event_rehearsal_membership_fixtures.dart", "group": "test-support-live"},
+    {"path": "test/event_rehearsal/event_rehearsal_checkpoint_management_fixtures.dart", "layer": "app", "moveTo": "packages/catch_test_support/lib/event_rehearsal/event_rehearsal_checkpoint_management_fixtures.dart", "group": "test-support-live"},
+    {"path": "test/event_rehearsal/event_rehearsal_settings_ui_fixtures.dart", "layer": "app", "moveTo": "packages/catch_test_support/lib/event_rehearsal/event_rehearsal_settings_ui_fixtures.dart", "group": "test-support-live"},
+    {"path": "test/event_rehearsal/event_rehearsal_checkpoint_visit_fixtures.dart", "layer": "app", "moveTo": "packages/catch_test_support/lib/event_rehearsal/event_rehearsal_checkpoint_visit_fixtures.dart", "group": "test-support-live"},
+    {"path": "test/event_success/event_assistance_accountability_fixtures.dart", "layer": "app", "moveTo": "packages/catch_test_support/lib/event_success/event_assistance_accountability_fixtures.dart", "group": "test-support-live"},
+    {"path": "test/event_success/event_assistance_checkpoint_fixtures.dart", "layer": "app", "moveTo": "packages/catch_test_support/lib/event_success/event_assistance_checkpoint_fixtures.dart", "group": "test-support-live"},
+    {"path": "test/event_success/event_assistance_checkpoint_request_fixtures.dart", "layer": "app", "moveTo": "packages/catch_test_support/lib/event_success/event_assistance_checkpoint_request_fixtures.dart", "group": "test-support-live"},
+    {"path": "test/event_success/event_assistance_delivery_queue_fixtures.dart", "layer": "app", "moveTo": "packages/catch_test_support/lib/event_success/event_assistance_delivery_queue_fixtures.dart", "group": "test-support-live"},
+    {"path": "test/event_success/event_assistance_departure_history_fixtures.dart", "layer": "app", "moveTo": "packages/catch_test_support/lib/event_success/event_assistance_departure_history_fixtures.dart", "group": "test-support-live"},
+    {"path": "test/event_success/event_assistance_help_queue_fixtures.dart", "layer": "app", "moveTo": "packages/catch_test_support/lib/event_success/event_assistance_help_queue_fixtures.dart", "group": "test-support-live"},
+    {"path": "test/event_success/event_assistance_late_join_setting_fixtures.dart", "layer": "app", "moveTo": "packages/catch_test_support/lib/event_success/event_assistance_late_join_setting_fixtures.dart", "group": "test-support-live"},
+    {"path": "test/event_success/event_assistance_membership_fixtures.dart", "layer": "app", "moveTo": "packages/catch_test_support/lib/event_success/event_assistance_membership_fixtures.dart", "group": "test-support-live"},
+    {"path": "test/event_success/event_assistance_runtime_fixtures.dart", "layer": "app", "moveTo": "packages/catch_test_support/lib/event_success/event_assistance_runtime_fixtures.dart", "group": "test-support-live"},
+    {"path": "test/event_success/event_assistance_runtime_sender_fixtures.dart", "layer": "app", "moveTo": "packages/catch_test_support/lib/event_success/event_assistance_runtime_sender_fixtures.dart", "group": "test-support-live"},
+    {"path": "test/event_success/event_assistance_runtime_ui_fixtures.dart", "layer": "app", "moveTo": "packages/catch_test_support/lib/event_success/event_assistance_runtime_ui_fixtures.dart", "group": "test-support-live"},
+
     {"path": "lib/event_success/event_success_companion_launcher.dart", "layer": "app"},
 
     {"path": "lib/public_profile/", "context": "profiles"},
