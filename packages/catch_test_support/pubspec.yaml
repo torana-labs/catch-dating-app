@@ -24,6 +24,7 @@ dependencies:
     path: ../catch_tokens
   catch_ui:
     path: ../catch_ui
+  cloud_functions: ^6.5.1
   connectivity_plus: ^7.1.1
   crypto: ^3.0.8
   fake_async: ^1.3.3
