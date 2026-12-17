@@ -32,10 +32,7 @@ class CatchViewSwitchRule extends AnalysisRule {
 
   /// Screens still to move onto CatchViewScreen, each removed by the change
   /// that moves it. Nothing is added here: a new view switch uses the frame.
-  static const pending = <String>{
-    // The programme planner's views.
-    '/apps/host/lib/programmes/planner/widgets/programme_tab_bar.dart',
-  };
+  static const pending = <String>{};
 
   /// The controls that can switch views.
   static const _switchers = <String>{'CatchPageTabBar', 'CatchChoiceInput'};

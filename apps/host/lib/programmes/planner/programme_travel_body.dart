@@ -2,7 +2,6 @@ import 'package:catch_dating_app/contexts/programmes/domain/program_models.dart'
 import 'package:catch_host_app/programmes/planner/programme_state.dart';
 import 'package:catch_host_app/programmes/planner/programme_travel_state.dart';
 import 'package:catch_host_app/programmes/planner/widgets/programme_state_body.dart';
-import 'package:catch_host_app/programmes/planner/widgets/programme_tab_bar.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -19,7 +18,6 @@ class HostProgrammeTravelBody extends StatelessWidget {
   const HostProgrammeTravelBody({
     super.key,
     required this.state,
-    required this.onView,
     required this.onLink,
     required this.onOpenPickup,
     required this.onOpenHotel,
@@ -28,7 +26,6 @@ class HostProgrammeTravelBody extends StatelessWidget {
   });
 
   final HostProgrammeTravelState state;
-  final ValueChanged<HostProgrammeView> onView;
   final ValueChanged<HostProgrammeTravelLink> onLink;
   final ValueChanged<ProgramStation> onOpenPickup;
   final ValueChanged<ProgramHotel> onOpenHotel;
@@ -50,7 +47,6 @@ class HostProgrammeTravelBody extends StatelessWidget {
     final trips = state.trips?.trips ?? const <ProgramTripSummary>[];
     return CatchPageBody.screen(
       children: [
-        HostProgrammeTabBar(selected: HostProgrammeView.travel, onView: onView),
         CatchStack(
           direction: CatchStackDirection.row,
           equal: true,

@@ -70,7 +70,6 @@ import 'package:catch_host_app/programmes/planner/programme_import_screen.dart';
 import 'package:catch_host_app/programmes/planner/programme_rooms_screen.dart';
 import 'package:catch_host_app/programmes/planner/programme_routes.dart';
 import 'package:catch_host_app/programmes/planner/programme_share_screen.dart';
-import 'package:catch_host_app/programmes/planner/programme_team_screen.dart';
 import 'package:catch_host_app/programmes/planner/programme_trips_screen.dart';
 import 'package:catch_host_app/programmes/planner/programmes_home_screen.dart';
 import 'package:catch_host_app/programmes/programs/presentation/program_hotel_rooms_screen.dart';
@@ -624,18 +623,16 @@ List<HostWorkspaceDestination> _hostWorkspaceDestinationRoutes() => [
     parent: Routes.hostProgramWorkspaceScreen,
     path: Routes.hostProgramGuestsScreen.path,
     name: Routes.hostProgramGuestsScreen.name,
-    builder: (context, state) => hostProgrammeGuestsScreenForUri(
-      state.pathParameters['programId']!,
-      state.uri,
-    ),
+    redirect: (context, state) =>
+        hostProgrammeViewRedirect(state, HostProgrammeView.guests),
   ),
   HostWorkspaceDestination(
     root: HostWorkspaceRoot.events,
     parent: Routes.hostProgramWorkspaceScreen,
     path: Routes.hostProgramTeamScreen.path,
     name: Routes.hostProgramTeamScreen.name,
-    builder: (context, state) =>
-        HostProgrammeTeamScreen(programId: state.pathParameters['programId']!),
+    redirect: (context, state) =>
+        hostProgrammeViewRedirect(state, HostProgrammeView.team),
   ),
   HostWorkspaceDestination(
     root: HostWorkspaceRoot.events,

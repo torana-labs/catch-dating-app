@@ -107,7 +107,6 @@ void main() {
       tester,
       HostProgrammeBody(
         state: plannerState,
-        onView: (_) {},
         onOpenFunction: (_) {},
         onAddFunction: () {},
         onWaiting: () {},

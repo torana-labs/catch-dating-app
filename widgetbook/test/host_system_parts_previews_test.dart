@@ -8,7 +8,6 @@ import 'package:catch_host_app/programmes/planner/parts/programme_household_row.
 import 'package:catch_host_app/programmes/planner/programme_body.dart';
 import 'package:catch_host_app/programmes/planner/programme_guests_body.dart';
 import 'package:catch_host_app/programmes/planner/widgets/programme_state_body.dart';
-import 'package:catch_host_app/programmes/planner/widgets/programme_tab_bar.dart';
 import 'package:catch_host_app/programmes/staff/widgets/staff_operations_notice_list.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:flutter/material.dart';
@@ -25,7 +24,6 @@ void main() {
     (HostProgrammeSpotlightHeader, hostProgrammeSpotlightHeaderUseCase, 1),
     (HostProgrammeGuestFilterTabBar, hostProgrammeGuestFilterTabBarUseCase, 1),
     (HostProgrammeStateBody, hostProgrammeStateBodyUseCase, 2),
-    (HostProgrammeTabBar, hostProgrammeTabBarUseCase, 2),
     (StaffOperationsNoticeList, staffOperationsNoticeListUseCase, 2),
     (HostEventCloseOutRow, hostEventCloseOutRowUseCase, 2),
     (HostEventGuestRow, hostEventGuestRowUseCase, 2),

@@ -3,7 +3,6 @@ import 'package:catch_host_app/programmes/planner/parts/programme_guest_groups_s
 import 'package:catch_host_app/programmes/planner/parts/programme_household_row.dart';
 import 'package:catch_host_app/programmes/planner/programme_state.dart';
 import 'package:catch_host_app/programmes/planner/widgets/programme_state_body.dart';
-import 'package:catch_host_app/programmes/planner/widgets/programme_tab_bar.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
@@ -17,7 +16,6 @@ class HostProgrammeGuestsBody extends StatelessWidget {
     super.key,
     required this.state,
     required this.filter,
-    required this.onView,
     required this.onFilter,
     required this.onImport,
     required this.onOpenHousehold,
@@ -33,7 +31,6 @@ class HostProgrammeGuestsBody extends StatelessWidget {
 
   final HostProgrammeState state;
   final HostProgrammeGuestFilter filter;
-  final ValueChanged<HostProgrammeView> onView;
   final ValueChanged<HostProgrammeGuestFilter> onFilter;
   final VoidCallback onImport;
   final ValueChanged<HostProgrammeHousehold> onOpenHousehold;
@@ -81,7 +78,6 @@ class HostProgrammeGuestsBody extends StatelessWidget {
     return CatchPageBody.screen(
       gap: CatchPageBodyGap.tight,
       children: [
-        HostProgrammeTabBar(selected: HostProgrammeView.guests, onView: onView),
         CatchStack(
           gap: CatchStackGap.g4,
           children: [

@@ -5,6 +5,7 @@ import {buildInventory} from "../ui_capture/check_route_inventory.mjs";
 import {readCaptureCoverage, readScreenRegistry} from "./lib/screen_registries.mjs";
 
 const coveragePath = fromRepo("design/screens/screen_coverage.json");
+const layoutOnlyRoutesDir = fromRepo("design/screens/registry/layout_only_routes");
 
 const args = process.argv.slice(2);
 const command = args[0] ?? "--help";
@@ -36,6 +37,7 @@ function checkCoverage({summary = false} = {}) {
     routeInventory,
     screenContracts,
     captureCoverage,
+    layoutOnlyRouteIds: readLayoutOnlyRouteIds(),
   });
 
   if (summary || errors.length === 0) {
@@ -49,7 +51,13 @@ function checkCoverage({summary = false} = {}) {
   }
 }
 
-function validateCoverage({coverage, routeInventory, screenContracts, captureCoverage}) {
+function validateCoverage({
+  coverage,
+  routeInventory,
+  screenContracts,
+  captureCoverage,
+  layoutOnlyRouteIds = new Set(),
+}) {
   const errors = [];
   const inventoryRoutes = routeInventory.routes ?? [];
   const routeIds = new Set(inventoryRoutes.map((route) => route.id));
@@ -152,8 +160,12 @@ function validateCoverage({coverage, routeInventory, screenContracts, captureCov
     if (canonical.status === "alias") {
       errors.push(`${entry.routeId}: canonicalRouteId ${entry.canonicalRouteId} must not point to another alias.`);
     }
-    if (canonical.status === "excluded") {
-      errors.push(`${entry.routeId}: canonicalRouteId ${entry.canonicalRouteId} cannot be excluded.`);
+    // An old address that redirects to a system destination inherits that
+    // destination's layout-only contract, so it stays governed.
+    if (canonical.status === "excluded" && !layoutOnlyRouteIds.has(entry.canonicalRouteId)) {
+      errors.push(
+        `${entry.routeId}: canonicalRouteId ${entry.canonicalRouteId} cannot be excluded unless it has a layout-only contract.`,
+      );
     }
   }
 
@@ -217,6 +229,19 @@ function validateEntry(
       errors.push(`${label}: ${entry.status} entries must not declare canonicalRouteId.`);
     }
   }
+}
+
+/// Routes whose typed layout owner lives in a layout-only contract.
+function readLayoutOnlyRouteIds() {
+  const ids = new Set();
+  for (const name of fs.readdirSync(layoutOnlyRoutesDir)) {
+    if (!name.endsWith(".json")) continue;
+    const contract = readJson(`${layoutOnlyRoutesDir}/${name}`);
+    for (const owner of contract.owners ?? []) {
+      for (const route of owner.routes ?? []) ids.add(route);
+    }
+  }
+  return ids;
 }
 
 function readJson(file) {

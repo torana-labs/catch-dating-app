@@ -10,7 +10,8 @@ import 'package:catch_host_app/programmes/phone_import/phone_import_review_scree
 import 'package:catch_host_app/programmes/phone_import/phone_import_route_controller.dart';
 import 'package:catch_host_app/programmes/phone_import/phone_import_route_state.dart';
 import 'package:catch_host_app/programmes/phone_import/phone_import_screen.dart';
-import 'package:catch_host_app/programmes/planner/programme_guests_screen.dart';
+import 'package:catch_host_app/programmes/planner/programme_routes.dart';
+import 'package:catch_host_app/programmes/planner/programme_screen.dart';
 import 'package:catch_l10n/generated/app_localizations.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/routing/route_contract.dart';
@@ -149,8 +150,9 @@ class _Fixture {
       GoRoute(
         path: Routes.hostProgramGuestsScreen.path,
         name: Routes.hostProgramGuestsScreen.name,
-        builder: (_, state) => HostProgrammeGuestsScreen(
+        builder: (_, state) => HostProgrammeScreen(
           programId: state.pathParameters['programId']!,
+          view: HostProgrammeView.guests,
         ),
       ),
       GoRoute(

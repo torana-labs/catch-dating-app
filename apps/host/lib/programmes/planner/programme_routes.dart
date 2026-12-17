@@ -3,7 +3,6 @@ import 'package:catch_host_app/programmes/planner/inbox/programme_inbox_screen.d
 import 'package:catch_host_app/programmes/planner/lodging/programme_lodging_screen.dart';
 import 'package:catch_host_app/programmes/planner/programme_branding_screen.dart';
 import 'package:catch_host_app/programmes/planner/programme_function_screen.dart';
-import 'package:catch_host_app/programmes/planner/programme_guests_screen.dart';
 import 'package:catch_host_app/programmes/planner/programme_household_screen.dart';
 import 'package:catch_host_app/programmes/planner/programme_id_tracker_screen.dart';
 import 'package:catch_host_app/programmes/planner/programme_live_board_screen.dart';
@@ -15,18 +14,20 @@ import 'package:catch_host_app/programmes/planner/programme_screen.dart';
 import 'package:catch_host_app/programmes/planner/programme_setup_screen.dart';
 import 'package:catch_host_app/programmes/planner/programme_setup_state.dart';
 import 'package:catch_host_app/programmes/planner/programme_state.dart';
-import 'package:catch_host_app/programmes/planner/programme_travel_screen.dart';
-import 'package:catch_host_app/programmes/planner/widgets/programme_tab_bar.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
+/// The programme's views, switched in place on the workspace route as its
+/// `view` query: Schedule (no query), Guests, Travel and Team.
+enum HostProgrammeView { schedule, guests, travel, team }
+
 /// The planner pages that ride on the programme workspace route as a
-/// `view` query, so they need no route of their own.
+/// `view` query, so they need no route of their own. Each is pushed over
+/// the programme; the views above are not pages.
 enum HostProgrammePage {
   function,
   household,
-  travel,
   hotel,
   pickup,
   vendor,
@@ -42,8 +43,9 @@ enum HostProgrammePage {
   lodging,
 }
 
-/// The workspace route's screen for [uri]: the workspace itself, or the
-/// page its `view` query names.
+/// The workspace route's screen for [uri]: the programme on the view its
+/// `view` query names, or the page it names. `filter=noReply` opens Guests on
+/// the households still to reply.
 Widget hostProgrammeScreenForUri(String programId, Uri uri) {
   final query = uri.queryParameters;
   final id = query['id'];
@@ -59,7 +61,6 @@ Widget hostProgrammeScreenForUri(String programId, Uri uri) {
       programId: programId,
       householdId: id,
     ),
-    HostProgrammePage.travel => HostProgrammeTravelScreen(programId: programId),
     HostProgrammePage.hotel => HostProgrammeSetupScreen(
       programId: programId,
       kind: HostProgrammeSetupKind.hotel,
@@ -107,7 +108,19 @@ Widget hostProgrammeScreenForUri(String programId, Uri uri) {
     HostProgrammePage.lodging => HostProgrammeLodgingScreen(
       programId: programId,
     ),
-    _ => HostProgrammeScreen(programId: programId),
+    _ => HostProgrammeScreen(
+      programId: programId,
+      view:
+          HostProgrammeView.values
+              .where((view) => view.name == query['view'])
+              .firstOrNull ??
+          HostProgrammeView.schedule,
+      filter:
+          HostProgrammeGuestFilter.values
+              .where((filter) => filter.name == query['filter'])
+              .firstOrNull ??
+          HostProgrammeGuestFilter.all,
+    ),
   };
 }
 
@@ -123,44 +136,28 @@ void openHostProgrammePage(
   queryParameters: {'view': page.name, 'id': ?id},
 );
 
-/// Moves between the programme views: Schedule and Travel on the workspace
-/// route, Guests and Team on their own.
+/// Switches the programme's view: a new `view` on the same workspace route,
+/// so the page, its header and its other views stay. A [filter] opens Guests
+/// on that filter.
 void openHostProgrammeView(
   BuildContext context,
   String programId,
-  HostProgrammeView view,
-) {
-  final path = {'programId': programId};
-  switch (view) {
-    case HostProgrammeView.schedule:
-      context.goNamed(
-        Routes.hostProgramWorkspaceScreen.name,
-        pathParameters: path,
-      );
-    case HostProgrammeView.travel:
-      context.goNamed(
-        Routes.hostProgramWorkspaceScreen.name,
-        pathParameters: path,
-        queryParameters: {'view': HostProgrammePage.travel.name},
-      );
-    case HostProgrammeView.guests:
-      context.goNamed(
-        Routes.hostProgramGuestsScreen.name,
-        pathParameters: path,
-      );
-    case HostProgrammeView.team:
-      context.goNamed(Routes.hostProgramTeamScreen.name, pathParameters: path);
-  }
-}
+  HostProgrammeView view, {
+  HostProgrammeGuestFilter? filter,
+}) => context.goNamed(
+  Routes.hostProgramWorkspaceScreen.name,
+  pathParameters: {'programId': programId},
+  queryParameters: {
+    if (view != HostProgrammeView.schedule) 'view': view.name,
+    'filter': ?filter?.name,
+  },
+);
 
-/// The guests route's screen for [uri]: `filter=noReply` opens on the
-/// households still to reply.
-Widget hostProgrammeGuestsScreenForUri(String programId, Uri uri) =>
-    HostProgrammeGuestsScreen(
-      programId: programId,
-      initialFilter:
-          HostProgrammeGuestFilter.values
-              .where((filter) => filter.name == uri.queryParameters['filter'])
-              .firstOrNull ??
-          HostProgrammeGuestFilter.all,
+/// The old Guests and Team routes land on their view of the workspace,
+/// keeping their query (`filter=noReply`).
+String hostProgrammeViewRedirect(GoRouterState state, HostProgrammeView view) =>
+    state.namedLocation(
+      Routes.hostProgramWorkspaceScreen.name,
+      pathParameters: {'programId': state.pathParameters['programId']!},
+      queryParameters: {...state.uri.queryParameters, 'view': view.name},
     );
