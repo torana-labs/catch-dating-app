@@ -60,7 +60,8 @@ function PageRoute({canChangeTerms, onNavigate, organizerId, renderBills, render
       editor={tab === "page" ? {
         main: <organizerPageEditorPanels.OrganizerPageEditorForm editor={editor} />,
         aside: <organizerPageEditorPanels.OrganizerPageEditorSide editor={editor} />,
-        actions: <organizerPageEditorPanels.OrganizerPageEditorActions editor={editor} />,
+        topBar: organizerPageEditorPanels.organizerPageEditorTopBar(editor),
+        menu: (publicPageHref) => <organizerPageEditorPanels.OrganizerPageEditorMenu editor={editor} publicPageHref={publicPageHref} />,
       } : null}
       tab={tab}
     />

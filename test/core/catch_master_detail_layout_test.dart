@@ -87,12 +87,15 @@ void main() {
   }
 
   double baseline(WidgetTester tester, String label) {
-    final paragraph = tester.renderObject<RenderParagraph>(
-      find.text(label, findRichText: true),
+    // The sidebar draws the brand as the wordmark, not as text.
+    final box = tester.renderObject<RenderBox>(
+      label == 'Harbour Host'
+          ? find.byType(CatchWordmark)
+          : find.text(label, findRichText: true),
     );
-    return paragraph.localToGlobal(Offset.zero).dy +
-        paragraph.getDryBaseline(
-          BoxConstraints.tight(paragraph.size),
+    return box.localToGlobal(Offset.zero).dy +
+        box.getDryBaseline(
+          BoxConstraints.tight(box.size),
           TextBaseline.alphabetic,
         )!;
   }
@@ -112,7 +115,7 @@ void main() {
       captureKey: captureKey,
       onBack: () => backCount++,
     );
-    expect(find.text('Harbour Host', findRichText: true), findsOneWidget);
+    expect(find.bySemanticsLabel('Harbour Host'), findsOneWidget);
     expect(find.text('Events'), findsOneWidget);
     const capturePath = String.fromEnvironment('HOST_WORKSPACE_CAPTURE');
     if (capturePath.isNotEmpty) {

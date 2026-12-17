@@ -21,8 +21,10 @@ part 'catch_ui_mutation_rules.dart';
 part 'catch_ui_feedback_rules.dart';
 part 'catch_ui_text_rules.dart';
 
+// The Event Detail page: its screen, body and state files, and the dock.
 const _eventDetailPathFragments = <String>[
-  '/lib/events/presentation/widgets/event_detail_',
+  '/lib/pages/event/event_detail_',
+  '/lib/pages/event/widgets/event_detail_',
 ];
 
 // Shared test support (pump helpers, golden support, design fixtures) is test

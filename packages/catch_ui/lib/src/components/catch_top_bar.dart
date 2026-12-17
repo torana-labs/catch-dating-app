@@ -15,6 +15,7 @@ import 'package:catch_ui/src/patterns/catch_workspace_pane_scaffold.dart';
 import 'package:catch_ui/src/primitives/catch_icon.dart';
 import 'package:catch_ui/src/primitives/catch_text.dart';
 import 'package:catch_ui/src/primitives/catch_text_variant.dart';
+import 'package:catch_ui/src/primitives/catch_wordmark.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The six app tops. `tabHome` is a tab's own screen, `tool` a sub-screen
@@ -173,8 +174,8 @@ class CatchTopBar extends StatelessWidget {
   final String? title;
 
   /// A product line after the [title], such as "Host": the title is then the
-  /// brand's wordmark, with the sub-brand in the secondary tone on the same
-  /// line and at the same size.
+  /// brand's wordmark ([CatchWordmark]), with the sub-brand after it in
+  /// lowercase deep coral on the same line and at the same size.
   final String? subBrand;
 
   /// Above the title on compact bars (below it on `live`); a breadcrumb before
@@ -347,29 +348,17 @@ class CatchTopBar extends StatelessWidget {
             variant == CatchTopBarVariant.subject) &&
         MediaQuery.textScalerOf(context).scale(1) >= _titleWrapTextScale;
     final titleLines = titleWraps ? 2 : 1;
-    // With a sub-brand the title is the brand's wordmark: one line that never
-    // wraps, the sub-brand in the secondary tone.
+    // With a sub-brand the title is the brand wordmark, drawn rather than
+    // typed: one line that never wraps, the sub-brand after it in coral.
     final subBrand = this.subBrand;
     final wordmark = title == null || subBrand == null
         ? null
-        : Text.rich(
-            TextSpan(
-              children: [
-                TextSpan(text: title),
-                TextSpan(
-                  text: ' $subBrand',
-                  style: TextStyle(
-                    color: CatchTextTone.secondary.color(tokens),
-                  ),
-                ),
-              ],
-            ),
-            style: CatchTextVariant.displaySm
-                .style(sizeClass)
-                .copyWith(color: tokens.ink),
-            maxLines: 1,
-            softWrap: false,
-            overflow: TextOverflow.ellipsis,
+        : CatchWordmark(
+            label: title!,
+            subBrand: subBrand,
+            fontSize:
+                CatchTextVariant.displaySm.style(sizeClass).fontSize ??
+                CatchWordmark.defaultFontSize,
           );
     // The wide row stands its title line (breadcrumb, title or wordmark) on
     // a one-line bar title's baseline, centred in the row, so titles of any

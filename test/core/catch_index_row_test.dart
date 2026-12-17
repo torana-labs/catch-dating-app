@@ -41,10 +41,14 @@ void main() {
       await tester.pump();
       expect(find.byType(InkWell), findsNothing);
       expect(
-        tester
-            .widget<ColoredBox>(
-              find.byKey(const ValueKey<String>('catch-row-press-overlay')),
-            )
+        (tester
+                    .widget<DecoratedBox>(
+                      find.byKey(
+                        const ValueKey<String>('catch-row-press-overlay'),
+                      ),
+                    )
+                    .decoration
+                as BoxDecoration)
             .color,
         isNot(Colors.transparent),
       );

@@ -267,3 +267,4 @@ export 'src/primitives/catch_text.dart';
 export 'src/primitives/catch_text_input.dart';
 export 'src/primitives/catch_text_variant.dart';
 export 'src/primitives/catch_tooltip.dart';
+export 'src/primitives/catch_wordmark.dart' show CatchWordmark;

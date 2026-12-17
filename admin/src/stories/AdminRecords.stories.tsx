@@ -188,7 +188,8 @@ export const OrganizerPageEditorStory: Story = {
         editor={{
           main: <organizerPageEditorPanels.OrganizerPageEditorForm editor={editor} />,
           aside: <organizerPageEditorPanels.OrganizerPageEditorSide editor={editor} />,
-          actions: <organizerPageEditorPanels.OrganizerPageEditorActions editor={editor} />,
+          topBar: organizerPageEditorPanels.organizerPageEditorTopBar(editor),
+          menu: (publicPageHref) => <organizerPageEditorPanels.OrganizerPageEditorMenu editor={editor} publicPageHref={publicPageHref} />,
         }}
         links={organizerLinks}
         loadError={null}
@@ -226,7 +227,7 @@ export const EventPageEditorStory: Story = {
         editor={{
           main: <eventPageEditorPanels.EventPageEditorForm editor={editor} />,
           aside: <eventPageEditorPanels.EventPageEditorSide editor={editor} />,
-          actions: <eventPageEditorPanels.EventPageEditorActions editor={editor} />,
+          topBar: eventPageEditorPanels.eventPageEditorTopBar(editor),
         }}
         loadError={null}
         onBack={noop}
