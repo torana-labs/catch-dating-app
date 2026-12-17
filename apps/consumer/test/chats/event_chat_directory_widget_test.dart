@@ -6,6 +6,7 @@ import 'package:catch_consumer_app/chats/event_chat_directory_controller.dart';
 import 'package:catch_consumer_app/chats/event_chat_directory_section.dart';
 import 'package:catch_dating_app/contexts/account/data/auth_repository.dart';
 import 'package:catch_dating_app/contexts/connections/data/match_repository.dart';
+import 'package:catch_dating_app/contexts/messaging/domain/event_chat.dart';
 import 'package:catch_dating_app/pages/inbox/chats_list_view_model.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/app_config.dart';
@@ -93,11 +94,18 @@ void main() {
   }
   testWidgets('an empty directory explains itself', (tester) async {
     await tester.pumpWidget(
-      MaterialApp(
-        theme: AppTheme.light,
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: const Scaffold(body: EventChatDirectoryEmptyState()),
+      ProviderScope(
+        overrides: [
+          eventChatDirectoryProvider.overrideWith(
+            (_) => Stream.value(const <EventChatAccess>[]),
+          ),
+        ],
+        child: MaterialApp(
+          theme: AppTheme.light,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(body: EventChatDirectorySection(onSelected: (_) {})),
+        ),
       ),
     );
     await pumpFeatureUi(tester);

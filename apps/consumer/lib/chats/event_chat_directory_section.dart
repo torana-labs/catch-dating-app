@@ -28,8 +28,15 @@ class EventChatDirectorySection extends ConsumerWidget {
         value: ref.watch(eventChatDirectoryProvider),
         retainDataOn: const {},
         onRetry: () => ref.invalidate(eventChatDirectoryProvider),
+        // Before the guest is in any event group: the same empty state, type
+        // and alignment as the People view's.
         builder: (context, rooms) => rooms.isEmpty
-            ? const EventChatDirectoryEmptyState()
+            ? CatchEmptyState(
+                key: const ValueKey<String>('chats-event-groups-empty'),
+                icon: CatchIcons.people,
+                title: context.l10n.eventChatsEmptyTitle,
+                message: context.l10n.eventChatsEmptyBody,
+              )
             : CatchPageBody.screen(
                 child: EventChatDirectoryRowList(
                   rooms: rooms,
@@ -38,23 +45,6 @@ class EventChatDirectorySection extends ConsumerWidget {
                 ),
               ),
       );
-}
-
-/// What the Groups view says before the guest is in any event group: the
-/// same empty state, type and alignment as the People view's.
-class EventChatDirectoryEmptyState extends StatelessWidget {
-  const EventChatDirectoryEmptyState({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final l = context.l10n;
-    return CatchEmptyState(
-      key: const ValueKey<String>('chats-event-groups-empty'),
-      icon: CatchIcons.people,
-      title: l.eventChatsEmptyTitle,
-      message: l.eventChatsEmptyBody,
-    );
-  }
 }
 
 /// The event-group rows: the event's date tile, its title and where the
