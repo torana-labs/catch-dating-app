@@ -604,7 +604,7 @@ class CatchIndexRow extends StatelessWidget {
           semanticButton: false,
           // A system row's band follows its geometry; the legacy row keeps
           // its own rectangle above its own hairline.
-          band: system ? bandFor : null,
+          bandBuilder: system ? bandFor : null,
           selectedColor: system && selected ? t.tile : null,
           child: action == null && !system
               ? DecoratedBox(decoration: line, child: padded)

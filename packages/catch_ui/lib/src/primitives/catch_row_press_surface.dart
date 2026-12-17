@@ -13,10 +13,10 @@ typedef CatchRowBandResolver =
 ///
 /// The child owns its content padding, lanes, and dividers. This surface owns
 /// only the hover/focus/pressed band, an optional selected tile and tap
-/// semantics. Without a [band] the band is the row's own rectangle: when rows
+/// semantics. Without a [bandBuilder] the band is the row's own rectangle: when rows
 /// are stacked in a rounded section, the section owns the one outer clip so
 /// only external-facing corners are round. A row that knows its geometry
-/// passes [band], and the pressed, hovered and selected states all paint
+/// passes [bandBuilder], and the pressed, hovered and selected states all paint
 /// that one shape.
 class CatchRowPressSurface extends StatefulWidget {
   const CatchRowPressSurface({
@@ -25,12 +25,12 @@ class CatchRowPressSurface extends StatefulWidget {
     this.onTap,
     this.semanticButton = true,
     this.expandToMaxWidth = true,
-    this.band,
+    this.bandBuilder,
     this.selectedColor,
   });
 
   /// The band's reach and corners; null paints the row's own rectangle.
-  final CatchRowBandResolver? band;
+  final CatchRowBandResolver? bandBuilder;
 
   /// Paints a selected tile in the band's shape under the row.
   final Color? selectedColor;
@@ -62,7 +62,7 @@ class _CatchRowPressSurfaceState extends State<CatchRowPressSurface> {
             : widget.child;
 
         final band =
-            widget.band?.call(context, constraints.maxWidth) ??
+            widget.bandBuilder?.call(context, constraints.maxWidth) ??
             (outsets: EdgeInsets.zero, radius: BorderRadius.zero);
         Widget bandLayer({required Key? key, required Color color}) =>
             Positioned(
