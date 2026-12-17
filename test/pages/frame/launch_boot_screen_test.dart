@@ -1,8 +1,8 @@
 import 'dart:async';
 
 import 'package:catch_dating_app/pages/frame/app_bootstrap.dart';
-import 'package:catch_dating_app/pages/frame/consumer_boot_screen.dart';
-import 'package:catch_dating_app/pages/frame/consumer_bootstrap_screen.dart';
+import 'package:catch_dating_app/pages/frame/launch_boot_screen.dart';
+import 'package:catch_dating_app/pages/frame/launch_bootstrap_screen.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/startup/startup_animation_scope.dart';
@@ -15,9 +15,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
-  test('animated bootstrap is consumer mobile only', () {
+  test('animated bootstrap runs on mobile for both apps', () {
     expect(
-      usesAnimatedConsumerBootstrap(
+      usesAnimatedBootstrap(
         appRole: AppRole.consumer,
         isWeb: false,
         platform: TargetPlatform.iOS,
@@ -25,7 +25,7 @@ void main() {
       isTrue,
     );
     expect(
-      usesAnimatedConsumerBootstrap(
+      usesAnimatedBootstrap(
         appRole: AppRole.consumer,
         isWeb: false,
         platform: TargetPlatform.android,
@@ -33,15 +33,23 @@ void main() {
       isTrue,
     );
     expect(
-      usesAnimatedConsumerBootstrap(
+      usesAnimatedBootstrap(
         appRole: AppRole.host,
         isWeb: false,
+        platform: TargetPlatform.iOS,
+      ),
+      isTrue,
+    );
+    expect(
+      usesAnimatedBootstrap(
+        appRole: AppRole.host,
+        isWeb: true,
         platform: TargetPlatform.iOS,
       ),
       isFalse,
     );
     expect(
-      usesAnimatedConsumerBootstrap(
+      usesAnimatedBootstrap(
         appRole: AppRole.consumer,
         isWeb: true,
         platform: TargetPlatform.iOS,
@@ -49,7 +57,7 @@ void main() {
       isFalse,
     );
     expect(
-      usesAnimatedConsumerBootstrap(
+      usesAnimatedBootstrap(
         appRole: AppRole.consumer,
         isWeb: false,
         platform: TargetPlatform.macOS,
@@ -64,7 +72,7 @@ void main() {
     var nativeHandoffs = 0;
 
     await tester.pumpWidget(
-      ConsumerBootstrapScreen(
+      LaunchBootstrapScreen(
         initialize: () async {},
         initializedAppBuilder: (_) =>
             const MaterialApp(home: Text('Initialized app')),
@@ -75,19 +83,19 @@ void main() {
     );
 
     expect(find.text('Initialized app'), findsNothing);
-    expect(find.byKey(ConsumerBootstrapScreen.bootKey), findsOneWidget);
+    expect(find.byKey(LaunchBootstrapScreen.bootKey), findsOneWidget);
 
     // The reel is playing; the app waits until a tap skips it to the join.
     await tester.pump();
     await tester.pump();
     await pumpFeatureUiFor(tester, CatchMotion.launchReelPreRoll);
     expect(find.text('Initialized app'), findsNothing);
-    await tester.tap(find.byKey(ConsumerBootScreen.tapTargetKey));
+    await tester.tap(find.byKey(LaunchBootScreen.tapTargetKey));
     await tester.pump();
     await pumpFeatureUiFor(tester, CatchMotion.launchReelJoin);
     await pumpFeatureUiFor(tester, CatchMotion.launchReelSettle);
     await pumpFeatureUiFor(tester, CatchMotion.launchReelSettle);
-    await _pumpConsumerBootstrap(tester);
+    await _pumpBootstrap(tester);
 
     expect(find.text('Initialized app'), findsOneWidget);
     expect(nativeHandoffs, 1);
@@ -100,7 +108,7 @@ void main() {
     var nativeHandoffs = 0;
 
     await tester.pumpWidget(
-      ConsumerBootstrapScreen(
+      LaunchBootstrapScreen(
         initialize: () => initialization.future,
         initializedAppBuilder: (_) =>
             const MaterialApp(home: Text('Initialized app')),
@@ -110,14 +118,14 @@ void main() {
         reelMemory: InMemoryStartupReelMemory(played: true),
       ),
     );
-    await _pumpConsumerBootstrap(tester);
+    await _pumpBootstrap(tester);
 
     expect(find.text('Initialized app'), findsNothing);
     expect(find.byType(CatchBrandReel), findsOneWidget);
     expect(nativeHandoffs, 1);
 
     initialization.complete();
-    await _pumpConsumerBootstrap(tester);
+    await _pumpBootstrap(tester);
 
     expect(find.text('Initialized app'), findsOneWidget);
   });
@@ -128,7 +136,7 @@ void main() {
     final initialization = Completer<void>();
 
     await tester.pumpWidget(
-      ConsumerBootstrapScreen(
+      LaunchBootstrapScreen(
         initialize: () => initialization.future,
         initializedAppBuilder: (_) =>
             const MaterialApp(home: Text('Initialized app')),
@@ -138,18 +146,18 @@ void main() {
         reelMemory: InMemoryStartupReelMemory(played: true),
       ),
     );
-    await _pumpConsumerBootstrap(tester);
+    await _pumpBootstrap(tester);
 
     expect(find.byType(MaterialApp), findsOneWidget);
-    expect(find.byKey(ConsumerBootstrapScreen.bootKey), findsOneWidget);
+    expect(find.byKey(LaunchBootstrapScreen.bootKey), findsOneWidget);
 
     initialization.complete();
     await tester.pump();
     await tester.pump();
 
     expect(find.byType(MaterialApp), findsOneWidget);
-    expect(find.byKey(ConsumerBootstrapScreen.bootKey), findsNothing);
-    expect(find.byKey(ConsumerBootstrapScreen.initializedKey), findsOneWidget);
+    expect(find.byKey(LaunchBootstrapScreen.bootKey), findsNothing);
+    expect(find.byKey(LaunchBootstrapScreen.initializedKey), findsOneWidget);
     expect(find.text('Initialized app'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
@@ -162,7 +170,7 @@ void main() {
       final reportedErrors = <(Object, StackTrace)>[];
 
       await tester.pumpWidget(
-        ConsumerBootstrapScreen(
+        LaunchBootstrapScreen(
           initialize: () async {
             attempts += 1;
             if (attempts == 1) throw StateError('startup failed');
@@ -178,16 +186,16 @@ void main() {
           reelMemory: InMemoryStartupReelMemory(played: true),
         ),
       );
-      await _pumpConsumerBootstrap(tester);
+      await _pumpBootstrap(tester);
 
-      expect(find.byKey(ConsumerBootstrapScreen.failureKey), findsOneWidget);
+      expect(find.byKey(LaunchBootstrapScreen.failureKey), findsOneWidget);
       expect(find.widgetWithText(CatchButton, 'Try again'), findsOneWidget);
       expect(reportedErrors, hasLength(1));
       expect(reportedErrors.single.$1, isA<StateError>());
       expect(reportedErrors.single.$2.toString(), isNotEmpty);
 
       await tester.tap(find.widgetWithText(CatchButton, 'Try again'));
-      await _pumpConsumerBootstrap(tester);
+      await _pumpBootstrap(tester);
 
       expect(attempts, 2);
       expect(reportedErrors, hasLength(1));
@@ -274,13 +282,38 @@ void main() {
     await pumpFeatureUiFor(tester, CatchMotion.launchReelPreRoll);
     await pumpFeatureUiFor(tester, const Duration(milliseconds: 800));
 
-    await tester.tap(find.byKey(ConsumerBootScreen.tapTargetKey));
+    await tester.tap(find.byKey(LaunchBootScreen.tapTargetKey));
     await tester.pump();
     await pumpFeatureUiFor(tester, CatchMotion.launchReelJoin);
     await pumpFeatureUiFor(tester, CatchMotion.launchReelSettle);
     await pumpFeatureUiFor(tester, CatchMotion.launchReelSettle);
     expect(completions, 1);
     expect(handoff.pose, CatchBrandReelMode.joined);
+  });
+
+  testWidgets('Host lands on its lockup and never plays the reel', (
+    tester,
+  ) async {
+    final handoff = StartupBrandHandoff(variant: CatchBrandReelVariant.host);
+    final memory = InMemoryStartupReelMemory();
+    var completions = 0;
+    await tester.pumpWidget(
+      _bootScreen(
+        handoff: handoff,
+        memory: memory,
+        onComplete: () => completions += 1,
+      ),
+    );
+
+    final first = tester.widget<CatchBrandReel>(find.byType(CatchBrandReel));
+    expect(first.variant, CatchBrandReelVariant.host);
+    expect(first.frame, same(CatchBrandReelFrame.splash));
+
+    await tester.pump();
+    await tester.pump();
+    expect(completions, 1);
+    expect(memory.played, isFalse);
+    expect(handoff.pose, CatchBrandReelMode.stacked);
   });
 
   testWidgets('reduced motion never plays the reel', (tester) async {
@@ -319,7 +352,7 @@ Widget _bootScreen({
         size: const Size(393, 852),
         disableAnimations: reducedMotion,
       ),
-      child: ConsumerBootScreen(
+      child: LaunchBootScreen(
         handoff: handoff,
         reelMemory: memory,
         onFirstFlutterFrameReady: onFirstFrame ?? () {},
@@ -337,6 +370,6 @@ Future<void> _frames(WidgetTester tester, Duration span) async {
   }
 }
 
-Future<void> _pumpConsumerBootstrap(WidgetTester tester) async {
+Future<void> _pumpBootstrap(WidgetTester tester) async {
   await pumpFeatureUi(tester);
 }

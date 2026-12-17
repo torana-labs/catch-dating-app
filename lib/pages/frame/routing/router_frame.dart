@@ -112,8 +112,8 @@ class RouteLoadingScreen extends ConsumerWidget {
     final uidAsync = ref.watch(uidProvider);
     final needsProfile =
         !isHostApp && !uidAsync.isLoading && uidAsync.value != null;
-    // Host holds its launch frame instead: the wordmark in the brand band on
-    // white, where the native launch screen and sign-in draw it.
+    // Host holds its startup frame instead: the wordmark in the brand band on
+    // white, where its startup screen draws it.
     final holdHostBrand = isHostApp && uidAsync.isLoading;
     return CatchScreen(
       bodyScrolls: false,

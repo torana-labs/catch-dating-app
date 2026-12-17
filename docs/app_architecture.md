@@ -3879,21 +3879,22 @@ Rules:
   questionnaires, groups, pairs and rotations consume event-scoped identity
   and inputs; persistent match/chat/network behavior remains Consumer-only.
 
-### Consumer Cold-Start Composition
+### Mobile Cold-Start Composition
 
-Consumer iOS and Android cold starts mount `ConsumerBootstrapScreen` before
+Consumer and Host iOS and Android cold starts mount `LaunchBootstrapScreen` before
 critical asynchronous initialization. The bootstrap owns the native-to-Flutter
 handoff and keeps the real app/router tree unmounted until both its boot motion
 and initialization complete.
 
 - `CatchNativeSplash` is the idempotent platform-effect seam. Consumer removes
   the native surface after the first Flutter frame, which draws the native
-  launch screen's stack (out over more, centred on night ink) in the same
-  place; Host keeps removal in the resolved force-update gate.
-- `ConsumerBootScreen` is provider-free and draws `CatchBrandReel`. On a
+  launch screen's stack (out over more, centred on night ink, with `host`
+  under it in the Host app) in the same place.
+- `LaunchBootScreen` is provider-free and draws `CatchBrandReel`. On a
   device's first launch (`StartupReelMemory`), without reduced motion, the
   stack runs the launch reel and joins into the one-line wordmark; a tap skips
-  to the join. Every later launch, and reduced motion, keeps the stack still.
+  to the join. Every later launch, the Host app (`StartupBrandHandoff.variant`
+  is `host`), and reduced motion keep the stack still.
 - Critical services initialize concurrently with the boot reel. A fast startup
   waits for the reel; a slow startup holds its deterministic landed state. An
   initialization failure becomes a retryable Catch error surface rather than a
@@ -3902,23 +3903,24 @@ and initialization complete.
   begin only after initialization and boot motion finish, so they cannot dispose
   the cold-start animation midway through the handoff.
 - The boot `MaterialApp` and initialized `MaterialApp.router` must never overlap.
-  `ConsumerBootstrapScreen` replaces the process root atomically after both gates
+  `LaunchBootstrapScreen` replaces the process root atomically after both gates
   complete; a root-level `AnimatedSwitcher` can keep router `GlobalKey`
   elements alive while the old tree deactivates and corrupt the first dashboard
   frame. Motion belongs inside the provider-free boot scene, not around
   independent application roots.
-- Consumer bootstrap preloads package metadata and overrides
+- The bootstrap preloads package metadata and overrides
   `appPackageInfoProvider` synchronously before mounting `ForceUpdateGate`.
   This prevents a second startup-loader frame after the reel.
 - The boot screen records how it leaves the wordmark (stacked or joined) in a
   `StartupBrandHandoff`, which `StartupAnimationScope` carries into the app.
   `BrandHandoffOverlay`, above the router, redraws that frame and, once the
   first screen's `StartupBrandTarget` (the sign-in header's wordmark) has
-  stopped moving, folds the wordmark into it while the ink clears. Without a
+  stopped moving, folds the wordmark into it while the ink clears. In Host the
+  `host` line lands after the wordmark, in the target's `hostColor`. Without a
   target, or with reduced motion, it fades out instead. `/start` is sign-in.
 - The process bootstrap runs on cold launch only; app resume does not replay
   it.
-- Host, web, and desktop retain their existing startup behavior unless their
+- Web and desktop retain their existing startup behavior unless their
   role-specific owner explicitly adopts a different boot composition.
 
 Host Inbox is the reference for sharing foundations without sharing product

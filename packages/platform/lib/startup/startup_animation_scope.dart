@@ -9,11 +9,19 @@ import 'package:flutter/widgets.dart';
 /// the [StartupBrandTarget] the first screen registers, a sign-in header,
 /// while the ink clears; with no target it fades out. The target hides its
 /// own wordmark until [complete].
+///
+/// [variant] is the lockup the launch screen draws: the wordmark alone, or
+/// with the Host product line in the Host app.
 class StartupBrandHandoff extends ChangeNotifier {
+  StartupBrandHandoff({this.variant = CatchBrandReelVariant.wordmark});
+
+  final CatchBrandReelVariant variant;
+
   CatchBrandReelMode? _pose;
   var _complete = false;
   GlobalKey? _target;
   Color? _targetColor;
+  Color? _targetHostColor;
 
   /// How the launch screen left the wordmark, once it has.
   CatchBrandReelMode? get pose => _pose;
@@ -25,6 +33,9 @@ class StartupBrandHandoff extends ChangeNotifier {
   GlobalKey? get target => _target;
   Color? get targetColor => _targetColor;
 
+  /// The colour the target draws a Host line in.
+  Color? get targetHostColor => _targetHostColor;
+
   /// Records how the launch screen leaves the wordmark.
   void begin(CatchBrandReelMode pose) {
     if (_complete) return;
@@ -33,10 +44,15 @@ class StartupBrandHandoff extends ChangeNotifier {
   }
 
   /// Registers the wordmark the handover lands in.
-  void attachTarget(GlobalKey key, Color color) {
-    if (_target == key && _targetColor == color) return;
+  void attachTarget(GlobalKey key, Color color, {Color? hostColor}) {
+    if (_target == key &&
+        _targetColor == color &&
+        _targetHostColor == hostColor) {
+      return;
+    }
     _target = key;
     _targetColor = color;
+    _targetHostColor = hostColor;
     notifyListeners();
   }
 
@@ -44,6 +60,7 @@ class StartupBrandHandoff extends ChangeNotifier {
     if (_target != key) return;
     _target = null;
     _targetColor = null;
+    _targetHostColor = null;
     notifyListeners();
   }
 
@@ -82,11 +99,15 @@ class StartupBrandTarget extends StatefulWidget {
   const StartupBrandTarget({
     super.key,
     required this.color,
+    this.hostColor,
     required this.child,
   });
 
   /// The colour [child] draws the wordmark in.
   final Color color;
+
+  /// The colour [child] draws a Host line in, when it has one.
+  final Color? hostColor;
 
   /// The wordmark: its box's top is the line's top and its baseline the
   /// wordmark's.
@@ -113,7 +134,10 @@ class _StartupBrandTargetState extends State<StartupBrandTarget> {
   @override
   void didUpdateWidget(covariant StartupBrandTarget oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.color != widget.color) _attach();
+    if (oldWidget.color != widget.color ||
+        oldWidget.hostColor != widget.hostColor) {
+      _attach();
+    }
   }
 
   void _attach() {
@@ -122,7 +146,9 @@ class _StartupBrandTargetState extends State<StartupBrandTarget> {
     // Registering notifies the handover's listeners, which may rebuild; do
     // it after this frame's build.
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) handoff.attachTarget(_key, widget.color);
+      if (mounted) {
+        handoff.attachTarget(_key, widget.color, hostColor: widget.hostColor);
+      }
     });
   }
 

@@ -54,8 +54,7 @@ class StartupBrandHeader extends StatelessWidget {
 
     if (resolvedRole == AppRole.host) {
       // The mark's transparent square runs past the band, so its glyphs sit
-      // in the band on the page gutter, where the native launch screen draws
-      // them.
+      // in the band on the page gutter.
       return SizedBox(
         width: double.infinity,
         height: CatchStartupTokens.hostStartupBrandStageExtent,
