@@ -210,7 +210,8 @@ export function promotionProblems({map, id, files, read, readers = manualSourceR
   const {from} = contextFolders(map, id);
   const left = files.filter((file) => file.startsWith(from));
   if (left.length > 0) problems.push(`${left.length} file(s) remain under ${from}, e.g. ${left[0]}.`);
-  if (!files.includes(`${dir}pubspec.yaml`)) problems.push(`${dir}pubspec.yaml is missing.`);
+  // Read, not looked up in the tracked list: --verify runs right after --apply, before git add.
+  if (read(`${dir}pubspec.yaml`) == null) problems.push(`${dir}pubspec.yaml is missing.`);
   if (!files.includes(`${dir}lib/${id}.dart`)) problems.push(`${dir}lib/${id}.dart, the public API, is missing.`);
   const workspace = read("pubspec.yaml") ?? "";
   if (!new RegExp(`^  - ${escapeRegExp(dir.slice(0, -1))}$`, "mu").test(workspace)) {

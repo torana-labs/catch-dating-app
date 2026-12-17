@@ -108,14 +108,19 @@ test("verify reports what the move left behind", () => {
   const problems = promotionProblems({map: unpromoted, id: "formats", files,
     read: reading({overrides: {
       "pubspec.yaml": "workspace:\n  - packages/kernel\n",
+      "packages/catch_formats/pubspec.yaml": null,
       "apps/host/lib/a.dart": "import 'package:catch_dating_app/contexts/formats/formats.dart';\n",
     }})});
   assert.deepEqual(problems.map((problem) => problem.split(" ")[0]), [
     "tool/architecture/context_map.json",
     "1",
+    "packages/catch_formats/pubspec.yaml",
     "The",
     "apps/host/lib/a.dart",
   ]);
+  // The new pubspec is read from disk, so verify passes before it is tracked.
+  assert.deepEqual(promotionProblems({map, id: "formats",
+    files: promotedFiles.filter((file) => file !== "packages/catch_formats/pubspec.yaml"), read: reading()}), []);
 });
 
 test("the plan moves the context folder into the package's lib/", () => {
