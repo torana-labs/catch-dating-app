@@ -1,4 +1,3 @@
-import 'package:catch_host_app/live/live_body.dart';
 import 'package:catch_host_app/live/live_needs_body.dart';
 import 'package:catch_host_app/live/live_room_body.dart';
 import 'package:catch_host_app/live/live_scores_body.dart';
@@ -91,7 +90,6 @@ void main() {
         onPoints: (id, points) => entered.add((id, points)),
         onSave: () => saved++,
         onReveal: () => revealed++,
-        onView: (_) {},
         onRetry: () {},
       ),
     );
@@ -132,7 +130,6 @@ void main() {
             HostLiveUnit(label: 'Table 2', seated: 3, size: 4),
           ],
         ),
-        onView: (_) {},
       ),
       size: const Size(1194, 834),
     );
@@ -140,11 +137,9 @@ void main() {
     expect(find.text('Teams and tables'), findsOneWidget);
     expect(find.text('3 of 4'), findsOneWidget);
     expect(find.text('7'), findsOneWidget);
-    expect(find.text('Room'), findsOneWidget);
     expect(
       tester.getTopLeft(find.text('Table 1')).dy,
       tester.getTopLeft(find.text('Table 2')).dy,
     );
-    expect(find.byType(HostLiveViewTabBar), findsOneWidget);
   });
 }

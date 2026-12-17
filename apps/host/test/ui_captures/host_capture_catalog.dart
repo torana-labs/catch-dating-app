@@ -100,6 +100,7 @@ import 'package:catch_host_app/insights/host_event_report_screen.dart';
 import 'package:catch_host_app/insights/host_insights_controller.dart';
 import 'package:catch_host_app/insights/host_insights_screen.dart';
 import 'package:catch_host_app/insights/host_insights_state.dart';
+import 'package:catch_host_app/live/live_body.dart';
 import 'package:catch_host_app/live/live_screen.dart';
 import 'package:catch_host_app/onboarding/create_organizer_controller.dart';
 import 'package:catch_host_app/onboarding/create_organizer_draft_controller.dart';
@@ -4325,10 +4326,9 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     id: 'host_live_room_workspace',
     routeIds: const <String>['hostAppEventManageScreen'],
     device: CaptureDevice.iphone17Pro,
-    // Room is pushed over the console, so the capture includes overlays
-    // and holds animations still.
+    // Room is one of the console's views; the capture holds animations
+    // still.
     disableAnimations: true,
-    includeOverlays: true,
     providerOverrides: [
       uidProvider.overrideWith((ref) => Stream.value(captureViewerUid)),
       watchUserProfileProvider.overrideWith(
@@ -4379,14 +4379,11 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
       event: _hostLiveRoomReferenceEvent,
       onBack: () {},
       onOpenGuests: () {},
+      initialView: HostLiveView.room,
       now: _hostLiveRoomReferenceEvent.startTime.add(
         const Duration(minutes: 55),
       ),
     ),
-    drive: (tester) async {
-      await tester.tap(find.text('Room'));
-      await pumpFeatureUi(tester);
-    },
   ),
   hostLiveConsoleCapture,
   hostPostEventReportCapture,

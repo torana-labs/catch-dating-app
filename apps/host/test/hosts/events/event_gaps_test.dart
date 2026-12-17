@@ -359,7 +359,6 @@ void main() {
         onSave: () {},
         onReveal: () {},
         onStopCountdown: () => stopped++,
-        onView: (_) {},
         onRetry: () {},
       ),
       theme: CatchThemeMode.night,

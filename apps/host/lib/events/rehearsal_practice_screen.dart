@@ -54,6 +54,9 @@ class _HostRehearsalPracticeScreenState
     extends ConsumerState<HostRehearsalPracticeScreen> {
   /// The crawl's move sheet is up.
   bool _moving = false;
+
+  /// The live console's view: Now, or Scores when the practice keeps score.
+  HostLiveView _view = HostLiveView.now;
   HostFormatsLeave _leave = HostFormatsLeave.inTen;
 
   @override
@@ -105,7 +108,6 @@ class _HostRehearsalPracticeScreenState
           state: state.live,
           now: now,
           changingStep: busy,
-          onView: (view) => _openView(view, state),
           onNext: () => actions.next(session),
           onBack: () =>
               actions.control(session, EventRehearsalControlAction.previous),
@@ -129,7 +131,7 @@ class _HostRehearsalPracticeScreenState
             HostLiveHelpNeed() || HostLiveDeliveryNeed() => tools(),
           },
           onAllNeeds: tools,
-          onEnterScores: () => _openView(HostLiveView.scores, state),
+          onEnterScores: () => setState(() => _view = HostLiveView.scores),
           onMessage: actions.nothingSent,
           onRetry: _retry,
           onTools: tools,
@@ -140,7 +142,7 @@ class _HostRehearsalPracticeScreenState
           onAccounted: (_) => tools(),
           // Made-up runners have no phone number.
           onCall: (_) {},
-          onGuests: () => _openView(HostLiveView.guests, state),
+          onGuests: () => _openGuests(state),
           onTools: tools,
           onClose: () =>
               actions.control(session, EventRehearsalControlAction.complete),
@@ -153,7 +155,7 @@ class _HostRehearsalPracticeScreenState
           onMessage: actions.nothingSent,
           onSweep: () =>
               actions.control(session, EventRehearsalControlAction.complete),
-          onGuests: () => _openView(HostLiveView.guests, state),
+          onGuests: () => _openGuests(state),
           onTools: tools,
           onRetry: _retry,
         ),
@@ -175,9 +177,11 @@ class _HostRehearsalPracticeScreenState
           HostRehearsalPracticeConsole.crawl => CatchFormat.nightsOut,
         },
         child: Builder(
-          builder: (context) => CatchScreen(
-            key: const ValueKey<String>('host-rehearsal-practice-screen'),
-            topBar: CatchTopBar(
+          builder: (context) {
+            final expanded =
+                CatchRootScope.sizeClassOf(context) == CatchWindowSize.expanded;
+            final live = state.console == HostRehearsalPracticeConsole.live;
+            final topBar = CatchTopBar(
               variant: CatchTopBarVariant.live,
               title: state.event?.title ?? l10n.hostEventsRehearsalScreenTitle,
               back: CatchTopBarBack(
@@ -187,12 +191,17 @@ class _HostRehearsalPracticeScreenState
               // Rehearsal names the practice; the tag is its virtual clock.
               kicker: l10n.hostEventsRehearsalScreenTitle,
               live: AppTimeFormatters.time(now),
-            ),
-            bodyScrolls:
-                state.console != HostRehearsalPracticeConsole.live ||
-                CatchRootScope.sizeClassOf(context) != CatchWindowSize.expanded,
-            body: body,
-            overlay: _moving && next != null
+              actions: [
+                if (state.rehearsal != null)
+                  CatchIconAction.icon(
+                    key: const ValueKey<String>('host-rehearsal-guests'),
+                    icon: CatchIcons.people,
+                    tooltip: l10n.hostLiveViewGuests,
+                    onPressed: () => _openGuests(state),
+                  ),
+              ],
+            );
+            final overlay = _moving && next != null
                 ? HostFormatsCrawlMoveSheet(
                     from: current < 0 ? null : crawl.stops[current],
                     to: next,
@@ -205,53 +214,69 @@ class _HostRehearsalPracticeScreenState
                     },
                     stopNumber: crawl.stops.indexOf(next) + 1,
                   )
-                : null,
-          ),
+                : null;
+            // Practice has no room or format board: they read and move a
+            // real event's guests.
+            final views = live && session != null
+                ? hostLiveViews(
+                    state.live,
+                    expanded: expanded,
+                    seats: false,
+                  ).where((view) => view != HostLiveView.room).toList()
+                : const [HostLiveView.now];
+            if (views.length < 2) {
+              return CatchScreen(
+                key: const ValueKey<String>('host-rehearsal-practice-screen'),
+                topBar: topBar,
+                bodyScrolls: !live || !expanded,
+                body: body,
+                overlay: overlay,
+              );
+            }
+            return CatchViewScreen<HostLiveView>(
+              key: const ValueKey<String>('host-rehearsal-practice-screen'),
+              topBar: topBar,
+              label: l10n.hostLiveViewsLabel,
+              selected: _view,
+              onSelected: (view) => setState(() => _view = view),
+              overlay: overlay,
+              views: [
+                for (final view in views)
+                  CatchScreenView<HostLiveView>(
+                    value: view,
+                    label: hostLiveViewLabel(l10n, view),
+                    // The tablet's two panes scroll on their own.
+                    bodyScrolls: view != HostLiveView.now || !expanded,
+                    body: view == HostLiveView.now
+                        ? body
+                        : HostRehearsalPracticeScoresSection(
+                            organizerId: widget.organizerId,
+                            sessionId: widget.sessionId,
+                          ),
+                  ),
+              ],
+            );
+          },
         ),
       ),
     );
   }
 
-  void _openView(HostLiveView view, HostRehearsalPracticeState state) {
+  /// The made-up guest list, in a sheet over the practice.
+  void _openGuests(HostRehearsalPracticeState state) {
     final rehearsal = state.rehearsal;
     if (rehearsal == null) return;
-    switch (view) {
-      case HostLiveView.now:
-        Navigator.of(context).popUntil(
-          (route) => route.settings.name != hostRehearsalPracticeViewRouteName,
-        );
-      case HostLiveView.guests:
-        unawaited(
-          showCatchBottomSheet<void>(
-            context: context,
-            builder: (_) => CatchSheet.standard(
-              title: context.l10n.hostLiveViewGuests,
-              badge: context.l10n.hostEventRehearsalBadge,
-              badgeTone: CatchBadgeTone.danger,
-              child: EventRehearsalRosterSection(rehearsal: rehearsal),
-            ),
-          ),
-        );
-      case HostLiveView.scores:
-        unawaited(
-          Navigator.of(context).push(
-            MaterialPageRoute<void>(
-              settings: const RouteSettings(
-                name: hostRehearsalPracticeViewRouteName,
-              ),
-              builder: (_) => HostRehearsalPracticeScoresScreen(
-                organizerId: widget.organizerId,
-                sessionId: widget.sessionId,
-                onGuests: () => _openView(HostLiveView.guests, state),
-              ),
-            ),
-          ),
-        );
-      // Practice has no room or format board: they read and move a real
-      // event's guests.
-      case HostLiveView.format || HostLiveView.room:
-        return;
-    }
+    unawaited(
+      showCatchBottomSheet<void>(
+        context: context,
+        builder: (_) => CatchSheet.standard(
+          title: context.l10n.hostLiveViewGuests,
+          badge: context.l10n.hostEventRehearsalBadge,
+          badgeTone: CatchBadgeTone.danger,
+          child: EventRehearsalRosterSection(rehearsal: rehearsal),
+        ),
+      ),
+    );
   }
 
   void _retry() => ref.invalidate(eventRehearsalProvider(widget.sessionId));

@@ -59,7 +59,3 @@ class HostRehearsalPracticeState {
   /// The rehearsal's virtual clock: the time the consoles read.
   DateTime? get now => rehearsal?.session.virtualNow;
 }
-
-/// The name the practice scores screen is pushed under, so Now can pop
-/// back to the console.
-const hostRehearsalPracticeViewRouteName = 'host-rehearsal-practice-view';

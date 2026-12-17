@@ -145,7 +145,6 @@ void main() {
                   HostLiveUnit(label: 'Table 1', seated: 4, size: 6),
                 ],
               ),
-              onView: (_) {},
               seatMap: const SizedBox(
                 key: ValueKey<String>('seat-map'),
                 height: 120,
@@ -164,41 +163,17 @@ void main() {
     );
   });
 
-  testWidgets('a phone offers Room when the night is seated', (tester) async {
-    tester.view.physicalSize = const Size(390, 900);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-    await tester.pumpWidget(
-      MaterialApp(
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: CatchRoot(
-          theme: CatchThemeMode.night,
-          child: CatchScreen(
-            body: HostLiveBody(
-              state: liveState(
-                units: const [
-                  HostLiveUnit(label: 'Table 1', seated: 4, size: 6),
-                ],
-              ),
-              now: liveEvent.startTime,
-              onView: (_) {},
-              onNext: () {},
-              onBack: () {},
-              onFinish: () {},
-              onOpenNeed: (_) {},
-              onAllNeeds: () {},
-              onEnterScores: () {},
-              onMessage: () {},
-              onRetry: () {},
-              seats: true,
-            ),
-          ),
-        ),
-      ),
+  test('a phone offers Room when the night is seated', () {
+    final state = liveState(
+      units: const [HostLiveUnit(label: 'Table 1', seated: 4, size: 6)],
     );
-    await tester.pump();
-
-    expect(find.text('Room'), findsOneWidget);
+    expect(
+      hostLiveViews(state, expanded: false, seats: true),
+      contains(HostLiveView.room),
+    );
+    expect(
+      hostLiveViews(state, expanded: false, seats: false),
+      isNot(contains(HostLiveView.room)),
+    );
   });
 }
