@@ -2,12 +2,12 @@ import 'package:catch_dating_app/contexts/live/data/event_assistance_guest_views
 import 'package:catch_dating_app/contexts/live/data/event_assistance_late_join_setting_repository.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_assistance_late_join_setting.dart';
 import 'package:catch_platform/errors/app_exception.dart';
+import 'package:catch_test_support/event_success/event_assistance_late_join_setting_fixtures.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'event_assistance_guest_view_fixtures.dart';
-import 'event_assistance_late_join_setting_fixtures.dart';
 
 void main() {
   late SettingTestFunctions functions;

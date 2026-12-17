@@ -8,10 +8,10 @@ import 'package:catch_dating_app/contexts/live/domain/event_rehearsal_membership
 import 'package:catch_dating_app/event_rehearsal/presentation/event_rehearsal_assistance_view_model.dart';
 import 'package:catch_dating_app/event_rehearsal/presentation/event_rehearsal_membership_controller.dart';
 import 'package:catch_platform/errors/app_exception.dart';
+import 'package:catch_test_support/event_rehearsal/event_rehearsal_membership_fixtures.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'event_rehearsal_membership_fixtures.dart';
 import 'event_rehearsal_membership_result_fixtures.dart';
 
 class RehearsalMembershipHarness {

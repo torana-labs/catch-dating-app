@@ -7,10 +7,9 @@ import 'package:catch_dating_app/contexts/live/domain/event_assistance_case_scop
 import 'package:catch_dating_app/contexts/live/domain/event_assistance_cases_page.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_rehearsal.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_rehearsal_assistance_command.dart';
+import 'package:catch_test_support/event_rehearsal/event_rehearsal_help_queue_fixtures.dart';
+import 'package:catch_test_support/event_success/event_assistance_help_queue_fixtures.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import '../event_rehearsal/event_rehearsal_help_queue_fixtures.dart';
-import 'event_assistance_help_queue_fixtures.dart';
 
 class HelpUiLive extends Fake implements EventAssistanceCasesRepository {
   String stage = 'initial';

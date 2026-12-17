@@ -6,12 +6,11 @@ import 'package:catch_dating_app/contexts/live/domain/event_assistance_runtime_s
 import 'package:catch_dating_app/contexts/live/domain/event_assistance_runtime_setting.dart';
 import 'package:catch_kernel/brand.dart';
 import 'package:catch_test_support/contract_schemas.dart';
+import 'package:catch_test_support/event_success/event_assistance_runtime_fixtures.dart';
+import 'package:catch_test_support/event_success/event_assistance_runtime_sender_fixtures.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:json_schema/json_schema.dart';
-
-import 'event_assistance_runtime_fixtures.dart';
-import 'event_assistance_runtime_sender_fixtures.dart';
 
 void main() {
   test(

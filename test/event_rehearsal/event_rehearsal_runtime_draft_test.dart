@@ -2,9 +2,8 @@ import 'package:catch_dating_app/contexts/live/domain/event_assistance_runtime_c
 import 'package:catch_dating_app/contexts/live/domain/event_rehearsal.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_rehearsal_delivery_outcome.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_rehearsal_runtime_draft.dart';
+import 'package:catch_test_support/event_rehearsal/event_rehearsal_settings_ui_fixtures.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import 'event_rehearsal_settings_ui_fixtures.dart';
 
 void main() {
   test(
