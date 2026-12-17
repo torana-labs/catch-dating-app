@@ -27,7 +27,7 @@ void main() {
                   label: 'Done',
                   onPressed: _noop,
                 ),
-                button: const CatchTopBarButton(
+                button: CatchTopBarButton(
                   label: 'Add person',
                   icon: CatchIcons.add,
                   onPressed: _noop,
