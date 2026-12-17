@@ -1,10 +1,10 @@
+import 'package:catch_consumer_app/onboarding/onboarding_flow_state.dart';
 import 'package:catch_consumer_app/onboarding/pages/onboarding_profile_prompts_step.dart';
 import 'package:catch_dating_app/contexts/profiles/domain/profile_prompts.dart';
+import 'package:catch_dating_app/pages/onboarding/onboarding_step.dart';
 import 'package:catch_test_support/design_fixtures/profile_surface_fixtures.dart';
 import 'package:flutter/material.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
-import 'package:catch_consumer_app/onboarding/onboarding_flow_state.dart';
-import 'package:catch_dating_app/pages/onboarding/onboarding_step.dart';
 
 import '../../support/phone_preview.dart';
 import 'scope.dart';
