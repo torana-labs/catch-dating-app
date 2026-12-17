@@ -2,6 +2,7 @@ import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_avatar.dart';
 import 'package:catch_ui/src/components/catch_badge.dart';
 import 'package:catch_ui/src/components/catch_button.dart';
+import 'package:catch_ui/src/components/catch_index_row_band.dart';
 import 'package:catch_ui/src/foundations/catch_icons.dart';
 import 'package:catch_ui/src/foundations/catch_root.dart';
 import 'package:catch_ui/src/foundations/catch_text_styles.dart';
@@ -112,9 +113,14 @@ enum CatchIndexRowActionVariant { secondary, primary }
 /// [progress] meter under it; and a [value], the [trailing] control, an
 /// [action] button and a [chevron] at the end. [leading] (an avatar, a
 /// CatchMarker for a ring, a number or a live step) wins over [date], then
-/// [icon], [marker] and [rank]. A selected system row sits on a tile that
-/// bleeds 12 px past the row's edges, so its text stays in line with its
-/// neighbours. Without a [density] the row keeps the
+/// [icon], [marker] and [rank].
+///
+/// A tappable row's hover, pressed and selected states paint one band whose
+/// text stays in line with its neighbours. Inside a contained section the
+/// section's clip shapes it. When the row's interaction plane is proven to
+/// span its page or pane, the band runs square to both edges, like a field
+/// row. Otherwise it is a tile that bleeds 12 px past the row's edges with
+/// rounded corners. Without a [density] the row keeps the
 /// 66 px minimum and draws its own bottom hairline. With one it is the
 /// system row: 10, 12 or 14 above and below, no minimum and no line of its
 /// own, because the enclosing [CatchSection] owns the lines between rows.
@@ -210,8 +216,13 @@ class CatchIndexRow extends StatelessWidget {
   /// The width a [rank] takes.
   static const double rankWidth = CatchSpacing.s7;
 
-  /// How far a selected row's tile reaches past each edge.
+  /// How far a row's rounded tile reaches past each edge when its plane
+  /// does not span the page or pane.
   static const double selectedBleed = CatchSpacing.s3;
+
+  /// The band a row paints for hover, press and selection.
+  static CatchRowBand bandFor(BuildContext context, double width) =>
+      catchIndexRowBand(context, width, tileBleed: selectedBleed);
 
   /// The date tile's width; its height is [CatchSpacing.s16].
   static const double dateTileWidth = 56;
@@ -577,31 +588,10 @@ class CatchIndexRow extends StatelessWidget {
           if (hasMeta) metaText,
           ?value,
         ].join(', ');
-    Widget padded = ConstrainedBox(
+    final Widget padded = ConstrainedBox(
       constraints: minimum,
       child: Padding(padding: padding, child: row),
     );
-    if (system && selected) {
-      // The tile reaches past the row, so the text keeps its column.
-      padded = Stack(
-        clipBehavior: Clip.none,
-        children: [
-          PositionedDirectional(
-            start: -selectedBleed,
-            end: -selectedBleed,
-            top: 0,
-            bottom: 0,
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                color: t.tile,
-                borderRadius: BorderRadius.circular(CatchRadius.md),
-              ),
-            ),
-          ),
-          padded,
-        ],
-      );
-    }
     final rowSemantics = Semantics(
       button: onTap != null,
       enabled: onTap != null,
@@ -612,6 +602,10 @@ class CatchIndexRow extends StatelessWidget {
         child: CatchRowPressSurface(
           onTap: onTap,
           semanticButton: false,
+          // A system row's band follows its geometry; the legacy row keeps
+          // its own rectangle above its own hairline.
+          bandBuilder: system ? bandFor : null,
+          selectedColor: system && selected ? t.tile : null,
           child: action == null && !system
               ? DecoratedBox(decoration: line, child: padded)
               : padded,

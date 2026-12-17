@@ -1,12 +1,23 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:flutter/material.dart';
 
+/// Where a row's hover, pressed and selected band paints: how far it reaches
+/// past each side of the row and its corners.
+typedef CatchRowBand = ({EdgeInsets outsets, BorderRadius radius});
+
+/// Resolves a row's band from where it is mounted and its laid-out width.
+typedef CatchRowBandResolver =
+    CatchRowBand Function(BuildContext context, double width);
+
 /// Full-row interaction layer for list and field rows.
 ///
 /// The child owns its content padding, lanes, and dividers. This surface owns
-/// only the full-width hover/focus/pressed band and tap semantics. The band is
-/// deliberately rectangular: when rows are stacked in a rounded section, the
-/// section owns the one outer clip so only external-facing corners are round.
+/// only the hover/focus/pressed band, an optional selected tile and tap
+/// semantics. Without a [bandBuilder] the band is the row's own rectangle: when rows
+/// are stacked in a rounded section, the section owns the one outer clip so
+/// only external-facing corners are round. A row that knows its geometry
+/// passes [bandBuilder], and the pressed, hovered and selected states all paint
+/// that one shape.
 class CatchRowPressSurface extends StatefulWidget {
   const CatchRowPressSurface({
     super.key,
@@ -14,7 +25,15 @@ class CatchRowPressSurface extends StatefulWidget {
     this.onTap,
     this.semanticButton = true,
     this.expandToMaxWidth = true,
+    this.bandBuilder,
+    this.selectedColor,
   });
+
+  /// The band's reach and corners; null paints the row's own rectangle.
+  final CatchRowBandResolver? bandBuilder;
+
+  /// Paints a selected tile in the band's shape under the row.
+  final Color? selectedColor;
 
   static const overlayKey = ValueKey<String>('catch-row-press-overlay');
 
@@ -42,10 +61,31 @@ class _CatchRowPressSurfaceState extends State<CatchRowPressSurface> {
             ? SizedBox(width: constraints.maxWidth, child: widget.child)
             : widget.child;
 
+        final band =
+            widget.bandBuilder?.call(context, constraints.maxWidth) ??
+            (outsets: EdgeInsets.zero, radius: BorderRadius.zero);
+        Widget bandLayer({required Key? key, required Color color}) =>
+            Positioned(
+              left: -band.outsets.left,
+              right: -band.outsets.right,
+              top: 0,
+              bottom: 0,
+              child: IgnorePointer(
+                child: DecoratedBox(
+                  key: key,
+                  decoration: BoxDecoration(
+                    color: color,
+                    borderRadius: band.radius,
+                  ),
+                ),
+              ),
+            );
         final stack = Stack(
           fit: StackFit.passthrough,
           clipBehavior: Clip.none,
           children: [
+            if (widget.selectedColor case final selected?)
+              bandLayer(key: null, color: selected),
             if (_enabled)
               ConstrainedBox(
                 constraints: BoxConstraints(
@@ -61,13 +101,9 @@ class _CatchRowPressSurfaceState extends State<CatchRowPressSurface> {
               )
             else
               child,
-            Positioned.fill(
-              child: IgnorePointer(
-                child: ColoredBox(
-                  key: CatchRowPressSurface.overlayKey,
-                  color: _overlayColor(CatchTokens.of(context)),
-                ),
-              ),
+            bandLayer(
+              key: CatchRowPressSurface.overlayKey,
+              color: _overlayColor(CatchTokens.of(context)),
             ),
           ],
         );
