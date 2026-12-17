@@ -1,0 +1,154 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import {manualSourceRootReaders} from "../lib/catch_source_roots.mjs";
+import {
+  contextLayers,
+  importedPackages,
+  promotionMoves,
+  promotionProblems,
+  readerCoverageProblems,
+  readerSeesPackage,
+  renderPubspec,
+} from "./lib/context_promotion.mjs";
+import {
+  withContextPackage,
+  withPathDependency,
+  withWorkspaceMember,
+} from "./promote_context_package.mjs";
+
+const map = {
+  roots: {contexts: "lib/contexts/"},
+  contexts: [
+    {id: "account", owns: "Accounts."},
+    {id: "formats", owns: "Formats.", package: "catch_formats"},
+  ],
+};
+
+// A reader text that sees catch_formats, and one that does not.
+const seeing = "roots: packages/catch_formats/lib/\n";
+const blind = "roots: lib/ packages/platform/lib/\n";
+
+const promotedFiles = [
+  "pubspec.yaml",
+  "packages/catch_formats/pubspec.yaml",
+  "packages/catch_formats/lib/formats.dart",
+  "packages/catch_formats/lib/domain/plan.dart",
+  ...manualSourceRootReaders.map((reader) => reader.path),
+];
+
+function reading({blindTo = new Set(), overrides = {}} = {}) {
+  return (file) => {
+    if (file in overrides) return overrides[file];
+    if (file === "pubspec.yaml") return "workspace:\n  - packages/catch_formats\n";
+    if (manualSourceRootReaders.some((reader) => reader.path === file)) {
+      return blindTo.has(file) ? blind : seeing;
+    }
+    return "";
+  };
+}
+
+test("verify passes when every reader sees the promoted package", () => {
+  assert.deepEqual(promotionProblems({map, id: "formats", files: promotedFiles, read: reading()}), []);
+});
+
+function assertEachSkippedReaderFails(files, expectedCount) {
+  const layers = contextLayers(map, "formats", files);
+  const held = manualSourceRootReaders.filter((reader) =>
+    reader.layers == null || reader.layers.some((layer) => layers.has(layer)));
+  assert.equal(held.length, expectedCount);
+  assert.deepEqual(promotionProblems({map, id: "formats", files, read: reading()}), []);
+  for (const reader of held) {
+    const problems = promotionProblems({map, id: "formats", files,
+      read: reading({blindTo: new Set([reader.path])})});
+    assert.equal(problems.length, 1, reader.path);
+    assert.match(problems[0], new RegExp(`^${reader.path.replace(/[.]/gu, "\\.")} does not see packages/catch_formats/lib/`, "u"));
+  }
+}
+
+test("verify fails, naming the reader, when any one reader a domain-only context needs is skipped", () => {
+  const unlayered = manualSourceRootReaders.filter((reader) => reader.layers == null).length;
+  assertEachSkippedReaderFails(promotedFiles, unlayered);
+});
+
+test("verify holds a context with every layer to all the readers, and fails on each one skipped", () => {
+  const everyLayer = [...promotedFiles,
+    "packages/catch_formats/lib/data/generated/request.g.dart",
+    "packages/catch_formats/lib/actions/plan_action.dart",
+    "packages/catch_formats/lib/parts/plan_row.dart"];
+  assertEachSkippedReaderFails(everyLayer, manualSourceRootReaders.length);
+});
+
+test("a reader of one layer is held only to contexts that have that layer", () => {
+  const parts = manualSourceRootReaders.find((reader) =>
+    reader.path === "packages/catch_ui_lints/lib/src/catch_ui_rules.dart");
+  const read = () => blind;
+  assert.deepEqual(readerCoverageProblems({id: "formats", layers: new Set(["domain"]),
+    readers: [parts], read}), []);
+  assert.equal(readerCoverageProblems({id: "formats", layers: new Set(["domain", "parts"]),
+    readers: [parts], read}).length, 1);
+});
+
+test("a reader sees a package by name or through the source-roots module", () => {
+  assert.equal(readerSeesPackage("import {contextPackageRoots} from \"../lib/catch_source_roots.mjs\";", "x"), true);
+  assert.equal(readerSeesPackage("import 'package:catch_ui_lints/source_roots.dart';", "x"), true);
+  assert.equal(readerSeesPackage("'^(catch_dating_app|catch_formats)$'", "formats"), true);
+  assert.equal(readerSeesPackage("catch_formats_extra", "formats"), false);
+});
+
+test("verify reports what the move left behind", () => {
+  const unpromoted = {...map, contexts: map.contexts.map(({package: _, ...context}) => context)};
+  const files = [...promotedFiles, "lib/contexts/formats/domain/left.dart", "apps/host/lib/a.dart"];
+  const problems = promotionProblems({map: unpromoted, id: "formats", files,
+    read: reading({overrides: {
+      "pubspec.yaml": "workspace:\n  - packages/kernel\n",
+      "apps/host/lib/a.dart": "import 'package:catch_dating_app/contexts/formats/formats.dart';\n",
+    }})});
+  assert.deepEqual(problems.map((problem) => problem.split(" ")[0]), [
+    "tool/architecture/context_map.json",
+    "1",
+    "The",
+    "apps/host/lib/a.dart",
+  ]);
+});
+
+test("the plan moves the context folder into the package's lib/", () => {
+  const files = ["lib/contexts/formats/formats.dart", "lib/contexts/formats/domain/a.dart",
+    "lib/contexts/formatsx/b.dart"];
+  assert.deepEqual([...promotionMoves(map, "formats", files)], [
+    ["lib/contexts/formats/formats.dart", "packages/catch_formats/lib/formats.dart"],
+    ["lib/contexts/formats/domain/a.dart", "packages/catch_formats/lib/domain/a.dart"],
+  ]);
+  assert.deepEqual(importedPackages([
+    "import 'package:catch_kernel/a.dart';\nimport 'package:catch_dating_app/contexts/formats/b.dart';\n",
+    "export 'package:meta/meta.dart';\nimport 'dart:io';\n",
+  ], ["catch_formats", "catch_dating_app"]), ["catch_kernel", "meta"]);
+});
+
+test("the pubspec names workspace packages by path and others by the root's constraint", () => {
+  const pubspec = renderPubspec({
+    id: "formats",
+    owns: "Formats.",
+    imports: ["catch_kernel", "meta"],
+    workspacePackages: [{name: "catch_kernel", dir: "packages/kernel/", lib: "packages/kernel/lib/"}],
+    rootPubspec: "dependencies:\n  meta: ^1.18.0\n  json_annotation: ^4.12.0\n" +
+      "dev_dependencies:\n  build_runner: ^2.16.1\n  flutter_lints: ^6.0.0\n  json_serializable: ^6.15.2\n",
+    codegen: {json: true, freezed: false},
+  });
+  assert.match(pubspec, /^name: catch_formats$/mu);
+  assert.match(pubspec, /^ {2}catch_kernel:\n {4}path: \.\.\/kernel$/mu);
+  assert.match(pubspec, /^ {2}json_annotation: \^4\.12\.0$/mu);
+  assert.doesNotMatch(pubspec, /analyzer/u);
+  assert.match(pubspec, /dev_dependencies:\n {2}build_runner: \^2\.16\.1\n {2}flutter_lints: \^6\.0\.0\n {2}json_serializable/u);
+});
+
+test("pubspec and map edits are textual and in place", () => {
+  const pubspec = "name: x\n\ndependencies:\n  catch_kernel:\n    path: ../kernel\n  meta: ^1.0.0\n\ndev_dependencies:\n  test: any\n";
+  assert.equal(withPathDependency(pubspec, "catch_formats", "../catch_formats"),
+    "name: x\n\ndependencies:\n  catch_formats:\n    path: ../catch_formats\n  catch_kernel:\n    path: ../kernel\n  meta: ^1.0.0\n\ndev_dependencies:\n  test: any\n");
+  assert.equal(withPathDependency("dependencies:\n  zed: any\n\nflutter:\n", "catch_formats", "x"),
+    "dependencies:\n  catch_formats:\n    path: x\n  zed: any\n\nflutter:\n");
+  assert.equal(withWorkspaceMember("workspace:\n  - apps/host\n  - packages/kernel\n\n", "packages/catch_formats"),
+    "workspace:\n  - apps/host\n  - packages/catch_formats\n  - packages/kernel\n\n");
+  assert.equal(withContextPackage('    {"id": "formats", "owns": "A \\"b\\" c."},\n', "formats", "catch_formats"),
+    '    {"id": "formats", "owns": "A \\"b\\" c.", "package": "catch_formats"},\n');
+});

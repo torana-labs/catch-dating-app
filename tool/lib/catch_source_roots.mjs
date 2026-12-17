@@ -15,23 +15,25 @@ export const contextLayers = Object.freeze(["domain", "data", "actions", "parts"
 
 // Readers that cannot call this module: static config, shell, and Dart tools
 // that map package URIs by hand. A context promotion must update each of them;
-// the promotion tool's --verify fails while one does not name the new package.
+// promote_context_package.mjs --verify fails while one does not name the new
+// package. A reader with layers reads only those layers of a context, so it is
+// held only to a context that has one.
 export const manualSourceRootReaders = Object.freeze([
   {path: "nx.json", reason: "static input globs"},
   {path: "tool/nx/lanes.mjs", reason: "scan prefixes mirror nx.json"},
-  {path: "tool/widget_cleanup_scan.sh", reason: "rg roots inlined in shell"},
+  {path: "tool/widget_cleanup_scan.sh", layers: ["parts", "actions"], reason: "rg roots inlined in shell"},
   {path: "tool/check_catch_ui_lints.sh", reason: "probe fixtures name lib/contexts paths"},
-  {path: "packages/catch_ui_lints/lib/src/catch_ui_rules.dart", reason: "parts rule matches /lib/contexts/<id>/parts/"},
-  {path: "tool/architecture/check_ui_composition_contracts.dart", reason: "fixed root list and prefix test"},
-  {path: "tool/architecture/provider_graph.dart", reason: "maps package URIs to paths by hand"},
-  {path: "widgetbook/test/support/triage_inventory.dart", reason: "maps package URIs to lib folders by hand"},
+  {path: "packages/catch_ui_lints/lib/src/catch_ui_rules.dart", layers: ["parts"], reason: "parts rule matches /lib/contexts/<id>/parts/"},
+  {path: "tool/architecture/check_ui_composition_contracts.dart", layers: ["parts", "actions"], reason: "fixed root list and prefix test"},
+  {path: "tool/architecture/provider_graph.dart", layers: ["data", "actions"], reason: "maps package URIs to paths by hand"},
+  {path: "widgetbook/test/support/triage_inventory.dart", layers: ["parts", "actions"], reason: "maps package URIs to lib folders by hand"},
   {path: "tool/copy/check_mobile_copy_ownership.dart", reason: "domain folder prefixes per context"},
-  {path: "tool/widget_dedupe/lib/src/fingerprint_extractor.dart", reason: "production prefixes inlined"},
-  {path: "tool/contracts/generate_schema_contracts.mjs", reason: "writes generated Dart into lib/contexts/<id>/data/generated"},
-  {path: "tool/harness/lib/flutter_contract_outputs.mjs", reason: "walks lib/contexts/*/data/generated in an archived tree"},
-  {path: "tool/harness/lib/flutter_test_inputs.dart", reason: "matches lib/contexts/*/data/generated"},
+  {path: "tool/widget_dedupe/lib/src/fingerprint_extractor.dart", layers: ["parts", "actions"], reason: "production prefixes inlined"},
+  {path: "tool/contracts/generate_schema_contracts.mjs", layers: ["data/generated"], reason: "writes generated Dart into lib/contexts/<id>/data/generated"},
+  {path: "tool/harness/lib/flutter_contract_outputs.mjs", layers: ["data/generated"], reason: "walks lib/contexts/*/data/generated in an archived tree"},
+  {path: "tool/harness/lib/flutter_test_inputs.dart", layers: ["data/generated"], reason: "matches lib/contexts/*/data/generated"},
   {path: "tool/test/flutter_coverage_report.mjs", reason: "folds package paths into lib/ and labels by lib/ folder"},
-  {path: "tool/ci/flutter_package_scope.mjs", reason: "generated-contract targets are fixed folders"},
+  {path: "tool/ci/flutter_package_scope.mjs", layers: ["data/generated"], reason: "generated-contract targets are fixed folders; pubspec closures cover the rest"},
   {path: "tool/ci/check_flutter_workspace_analysis.mjs", reason: "per-package analyze commands are listed"},
   {path: ".github/workflows/flutter-ci.yml", reason: "--coverage-package names the measured packages"},
   {path: "tool/platform/check_app_package_graph.mjs", reason: "pins each package's allowed dependencies"},

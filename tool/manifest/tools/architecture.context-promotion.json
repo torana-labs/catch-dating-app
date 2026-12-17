@@ -1,0 +1,48 @@
+{
+  "id": "architecture:context-promotion",
+  "category": "architecture",
+  "path": "tool/architecture/promote_context_package.mjs",
+  "command": "node tool/architecture/promote_context_package.mjs --verify",
+  "surface": "local-read",
+  "status": "active",
+  "description": "Promotes a bounded context from lib/contexts/<id>/ into its own package, packages/catch_<id>/ (--plan, --apply). --verify checks every promoted context lives wholly in its package and every source-root reader that cannot read tool/architecture/context_map.json names the package.",
+  "checks": [
+    "node --test tool/architecture/promote_context_package.test.mjs",
+    "node --check tool/architecture/promote_context_package.mjs",
+    "node tool/architecture/promote_context_package.mjs --verify"
+  ],
+  "role": "gate",
+  "impactPaths": [
+    ".github/workflows/flutter-ci.yml",
+    "nx.json",
+    "packages/catch_ui_lints/lib/src/catch_ui_rules.dart",
+    "pubspec.yaml",
+    "tool/architecture/check_ui_composition_contracts.dart",
+    "tool/architecture/context_map.json",
+    "tool/architecture/lib/context_promotion.mjs",
+    "tool/architecture/promote_context_package.mjs",
+    "tool/architecture/promote_context_package.test.mjs",
+    "tool/architecture/provider_graph.dart",
+    "tool/check_catch_ui_lints.sh",
+    "tool/ci/check_flutter_workspace_analysis.mjs",
+    "tool/ci/flutter_package_scope.mjs",
+    "tool/contracts/generate_schema_contracts.mjs",
+    "tool/copy/check_mobile_copy_ownership.dart",
+    "tool/harness/lib/flutter_contract_outputs.mjs",
+    "tool/harness/lib/flutter_test_inputs.dart",
+    "tool/lib/catch_source_roots.mjs",
+    "tool/nx/lanes.mjs",
+    "tool/platform/check_app_package_graph.mjs",
+    "tool/test/flutter_coverage_report.mjs",
+    "tool/widget_cleanup_scan.sh",
+    "tool/widget_dedupe/lib/src/fingerprint_extractor.dart",
+    "widgetbook/test/support/triage_inventory.dart"
+  ],
+  "ciRequirements": {
+    "repositoryView": "full",
+    "setup": [
+      "node"
+    ]
+  },
+  "queueGate": "always"
+}

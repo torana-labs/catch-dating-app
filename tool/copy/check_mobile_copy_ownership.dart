@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:analyzer/dart/analysis/utilities.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
+import 'package:catch_ui_lints/source_roots.dart';
 
 const _allowlistPath = 'tool/copy/mobile_copy_allowlist.json';
 
@@ -258,6 +259,8 @@ ScanResult scanMobileCopy(Directory root) {
     Directory('${root.path}/packages/catch_ui/lib'),
     Directory('${root.path}/packages/kernel/lib'),
     Directory('${root.path}/packages/platform/lib'),
+    for (final contextRoot in contextPackageRoots)
+      Directory('${root.path}/$contextRoot'),
   ];
   final files =
       sourceRoots
