@@ -1,7 +1,6 @@
 /// Catch shared presentation foundations, primitives, and components.
 library;
 
-export 'src/primitives/catch_wordmark.dart' show CatchWordmark;
 export 'src/components/catch_accordion_controller.dart';
 export 'src/components/catch_action_menu.dart';
 export 'src/components/catch_action_menu_item.dart';
@@ -268,3 +267,4 @@ export 'src/primitives/catch_text.dart';
 export 'src/primitives/catch_text_input.dart';
 export 'src/primitives/catch_text_variant.dart';
 export 'src/primitives/catch_tooltip.dart';
+export 'src/primitives/catch_wordmark.dart' show CatchWordmark;

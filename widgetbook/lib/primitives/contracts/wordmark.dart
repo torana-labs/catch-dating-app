@@ -45,8 +45,12 @@ Widget catchWordmarkContractStates(BuildContext context) {
             textBaseline: TextBaseline.alphabetic,
             spacing: CatchSpacing.s3,
             children: [
-              CatchWordmark(label: 'Lantern', subBrand: 'Host'),
-              CatchText('Events', variant: CatchTextVariant.titleBar),
+              Flexible(
+                child: CatchWordmark(label: 'Lantern', subBrand: 'Host'),
+              ),
+              Flexible(
+                child: CatchText('Events', variant: CatchTextVariant.titleBar),
+              ),
             ],
           ),
         ),
