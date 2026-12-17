@@ -29,10 +29,9 @@ rules:
       - ci-nightly.yml
   unpinned-uses:
     ignore:
-      # Open work owns these files: codex/deploy-one-cli-run (backend deploy,
-      # #1311) and a stale branch-prune claim. Pin them to commit SHAs and
-      # delete these entries once they are free.
-      - _backend-deploy.yml
+      # Not pinned yet: pinning brings it under zizmor's artipacked audit,
+      # and its prune pushes branch deletions, so its checkout must keep
+      # credentials. Pin it together with a reviewed artipacked waiver.
       - branch-prune.yml
   excessive-permissions:
     ignore:
