@@ -159,3 +159,67 @@ export const generatedWebsiteCities = [
     "longitude": 73.8567
   }
 ] as const;
+
+/** Every currency Catch prices or formats in, with its decimal places. */
+export const generatedCurrencies = [
+  {
+    "code": "INR",
+    "symbol": "₹",
+    "minorUnitExponent": 2
+  },
+  {
+    "code": "NPR",
+    "symbol": "Rs ",
+    "minorUnitExponent": 2
+  },
+  {
+    "code": "AUD",
+    "symbol": "A$",
+    "minorUnitExponent": 2
+  },
+  {
+    "code": "USD",
+    "symbol": "$",
+    "minorUnitExponent": 2
+  },
+  {
+    "code": "CAD",
+    "symbol": "C$",
+    "minorUnitExponent": 2
+  },
+  {
+    "code": "NZD",
+    "symbol": "NZ$",
+    "minorUnitExponent": 2
+  },
+  {
+    "code": "SGD",
+    "symbol": "S$",
+    "minorUnitExponent": 2
+  },
+  {
+    "code": "GBP",
+    "symbol": "£",
+    "minorUnitExponent": 2
+  },
+  {
+    "code": "EUR",
+    "symbol": "€",
+    "minorUnitExponent": 2
+  },
+  {
+    "code": "AED",
+    "symbol": "د.إ ",
+    "minorUnitExponent": 2
+  },
+  {
+    "code": "JPY",
+    "symbol": "¥",
+    "minorUnitExponent": 0
+  },
+  {
+    "code": "KRW",
+    "symbol": "₩",
+    "minorUnitExponent": 0
+  }
+] as const;
