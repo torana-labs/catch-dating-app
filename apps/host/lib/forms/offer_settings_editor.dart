@@ -7,6 +7,7 @@ import 'package:catch_dating_app/contexts/events/domain/manager_event_setup_pref
 import 'package:catch_host_app/forms/event_offer_preferences_controller.dart';
 import 'package:catch_host_app/forms/offer_settings_section.dart';
 import 'package:catch_host_app/forms/offer_settings_state.dart';
+import 'package:catch_kernel/country_markets.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -25,9 +26,13 @@ class HostOfferSettingsEditor extends ConsumerStatefulWidget {
     required this.onBack,
     this.checkoutAvailable = false,
     this.eventName,
+    this.marketCurrency = defaultCurrencyCode,
   });
 
   final EventEditorScope scope;
+
+  /// The organizer's market currency: the default for a new paid offer.
+  final String marketCurrency;
   final String? eventName;
   final VoidCallback onBack;
 
@@ -96,7 +101,9 @@ class _HostOfferSettingsEditorState
 
   int get _currencyDigits =>
       NumberFormat.currency(
-        name: _currency.text.trim().isEmpty ? 'INR' : _currency.text.trim(),
+        name: _currency.text.trim().isEmpty
+            ? widget.marketCurrency
+            : _currency.text.trim(),
       ).decimalDigits ??
       2;
 
@@ -117,9 +124,12 @@ class _HostOfferSettingsEditorState
     }
     if (amount is int && amount > 0) {
       final currency = resolved['currency'];
-      _amount.text = _majorText(amount, currency is String ? currency : 'INR');
+      _amount.text = _majorText(
+        amount,
+        currency is String ? currency : widget.marketCurrency,
+      );
     }
-    _currency.text = resolved['currency'] as String? ?? 'INR';
+    _currency.text = resolved['currency'] as String? ?? widget.marketCurrency;
     final validity = resolved['offerValidityMinutes'];
     if (validity is int) {
       _validityMinutes = validity;
@@ -265,7 +275,10 @@ class _HostOfferSettingsEditorState
     return l10n.hostOfferPaymentReadyPaid(
       amount: amount == null
           ? ''
-          : hostOfferAmountText(amount, currency.isEmpty ? 'INR' : currency),
+          : hostOfferAmountText(
+              amount,
+              currency.isEmpty ? widget.marketCurrency : currency,
+            ),
       collection: _mode == null
           ? ''
           : hostOfferSettingsModeTitle(l10n, _mode!).toLowerCase(),
@@ -290,6 +303,7 @@ class _HostOfferSettingsEditorState
       builder: (context) => HostOfferSettingsReviewSheet(
         review: _snapshot.review!,
         summary: summary,
+        marketCurrency: widget.marketCurrency,
       ),
     );
     if (confirmed != true || !mounted) return;
@@ -377,6 +391,7 @@ class _HostOfferSettingsEditorState
                         editable: editable,
                         amount: _amount,
                         currency: _currency,
+                        marketCurrency: widget.marketCurrency,
                         customValidity: _customValidity,
                         pageUrl: _pageUrl,
                         instructions: _instructions,

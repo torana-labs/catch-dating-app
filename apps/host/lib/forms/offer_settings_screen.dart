@@ -1,8 +1,10 @@
 import 'dart:async';
 
 import 'package:catch_account/data/auth_repository.dart';
+import 'package:catch_dating_app/contexts/organizers/data/organizers_repository.dart';
 import 'package:catch_host_app/forms/event_offer_preferences_controller.dart';
 import 'package:catch_host_app/forms/offer_settings_editor.dart';
+import 'package:catch_host_app/forms/offer_settings_state.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/errors/app_exception.dart';
@@ -68,10 +70,15 @@ class _HostOfferSettingsScreenState
           }
         });
       }
+      // Offers are priced in the organizer's market currency by default.
+      final organizer = catchAsyncStateFromAsyncValue(
+        ref.watch(watchOrganizerProvider(widget.organizerId)),
+      ).value;
       return HostOfferSettingsEditor(
         key: ValueKey(scope),
         scope: scope,
         eventName: widget.eventName,
+        marketCurrency: organizerMarketCurrency(organizer),
         onBack: widget.onBack,
       );
     }
