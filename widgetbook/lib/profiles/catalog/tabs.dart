@@ -22,6 +22,38 @@ Widget profileTabContentStates(BuildContext context) {
         label: 'list body builder',
         child: WidgetbookProfileSectionFrame(
           height: WidgetbookPreviewLayout.profileExpandedPreviewHeight,
+          child: ProfileTabBody(
+            user: widgetbookProfileViewer,
+            uploadState: widgetbookProfileIdlePhotoUploadState,
+            builder: (context, children) => ListView(
+              padding: CatchInsets.formEditBodyRelaxed,
+              children: children,
+            ),
+            saver: widgetbookProfileFieldSaver,
+            onEditPhoto: (_) {},
+            onDeletePhoto: (_) {},
+            onReorderPhoto: (_) {},
+          ),
+        ),
+      ),
+    ],
+  );
+}
+
+@widgetbook.UseCase(
+  name: 'Connected edit tab',
+  type: ProfileEditor,
+  path: '[P1 product surfaces]/Profiles/Sections',
+)
+Widget profileEditorStates(BuildContext context) {
+  return WidgetbookProfileProfileCatalog(
+    title: 'ProfileEditor',
+    contractId: 'screen.profile.edit_tab.content',
+    children: [
+      WidgetbookProfileStateCard(
+        label: 'wired to the profile controllers',
+        child: WidgetbookProfileSectionFrame(
+          height: WidgetbookPreviewLayout.profileExpandedPreviewHeight,
           child: ProfileEditor(
             user: widgetbookProfileViewer,
             uploadState: widgetbookProfileIdlePhotoUploadState,
