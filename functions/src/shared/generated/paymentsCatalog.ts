@@ -2,8 +2,9 @@
 // Source: contracts/catalogs/payments.json
 // DO NOT EDIT DIRECTLY.
 
-/** Payment providers, the ways organizers charge, and what each organizer
- * type usually wants. Countries and currencies live in the market catalog. */
+/** Payment providers, the ways organizers charge, local bank-transfer rails,
+ * and what each organizer type usually wants. Countries and currencies live
+ * in the market catalog. */
 export const paymentsCatalog = {
   "providers": {
     "razorpay": {
@@ -119,6 +120,62 @@ export const paymentsCatalog = {
           "api",
           "manual"
         ]
+      }
+    }
+  },
+  "transferRails": {
+    "upi": {
+      "label": "UPI",
+      "countries": [
+        "IN"
+      ],
+      "payee": {
+        "label": "UPI ID",
+        "pattern": "^[A-Za-z0-9._-]{2,256}@[A-Za-z][A-Za-z0-9]{1,63}$",
+        "example": "riverside@okbank"
+      },
+      "reference": {
+        "label": "UPI reference (UTR)",
+        "pattern": "^[0-9]{12}$",
+        "hint": "The 12-digit reference in the guest's UPI app."
+      },
+      "qr": {
+        "kind": "generated",
+        "uriTemplate": "upi://pay?pa={payee}&pn={payeeName}&am={amount}&cu={currency}&tn={note}"
+      }
+    },
+    "nepalQr": {
+      "label": "Bank or wallet QR",
+      "countries": [
+        "NP"
+      ],
+      "payee": null,
+      "reference": {
+        "label": "Transaction ID",
+        "pattern": "^[A-Za-z0-9-]{4,40}$",
+        "hint": "The transaction ID in the guest's banking or wallet app."
+      },
+      "qr": {
+        "kind": "uploaded"
+      }
+    },
+    "payId": {
+      "label": "PayID",
+      "countries": [
+        "AU"
+      ],
+      "payee": {
+        "label": "PayID",
+        "pattern": "^\\S{3,256}$",
+        "example": "payments@riverside.example"
+      },
+      "reference": {
+        "label": "Payment reference",
+        "pattern": null,
+        "hint": "The reference shown in the guest's banking app."
+      },
+      "qr": {
+        "kind": "none"
       }
     }
   },
