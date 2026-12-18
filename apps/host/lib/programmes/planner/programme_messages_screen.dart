@@ -73,7 +73,9 @@ class HostProgrammeMessagesScreen extends ConsumerWidget {
             HostProgrammePage.message,
           ),
           onRetry: () {
-            refreshHostProgramme(ref, programId);
+            ref
+                .read(hostProgrammeReadActionsProvider)
+                .refresh(hostProgrammeReads(programId));
             ref.invalidate(programPlannedMessagesProvider(programId));
           },
         ),

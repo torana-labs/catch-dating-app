@@ -1,7 +1,6 @@
 import 'package:catch_dating_app/contexts/programmes/data/program_room_views_repository.dart';
 import 'package:catch_host_app/programmes/planner/programme_controller.dart';
 import 'package:catch_host_app/programmes/planner/programme_rooms_state.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'programme_rooms_controller.g.dart';
@@ -40,14 +39,7 @@ List<ProviderOrFamily> hostProgrammeRoomsReads(
     ? hostProgrammeReads(programId)
     : [programHotelRoomsProvider(programId, hotelId)];
 
-/// Reads the room board again.
-void refreshHostProgrammeRooms(
-  WidgetRef ref,
-  String programId,
-  String? hotelId,
-) => hostProgrammeRoomsReads(programId, hotelId).forEach(ref.invalidate);
-
-/// [refreshHostProgrammeRooms] through a container captured before an
+/// [hostProgrammeRoomsReads] read again through a container captured before an
 /// `await`.
 void refreshHostProgrammeRoomsIn(
   ProviderContainer container,

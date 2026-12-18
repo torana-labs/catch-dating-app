@@ -134,7 +134,9 @@ class _HostProgrammeBrandingScreenState
         body: program == null
             ? HostProgrammeStateBody(
                 status: state.status,
-                onRetry: () => refreshHostProgramme(ref, widget.programId),
+                onRetry: () => ref
+                    .read(hostProgrammeReadActionsProvider)
+                    .refresh(hostProgrammeReads(widget.programId)),
               )
             : HostProgrammeBrandingBody(
                 program: program,

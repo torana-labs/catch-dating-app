@@ -116,3 +116,56 @@ final class HostProgrammeControllerFamily extends $Family
   @override
   String toString() => r'hostProgrammeControllerProvider';
 }
+
+/// The command that reads programme views again.
+
+@ProviderFor(hostProgrammeReadActions)
+final hostProgrammeReadActionsProvider = HostProgrammeReadActionsProvider._();
+
+/// The command that reads programme views again.
+
+final class HostProgrammeReadActionsProvider
+    extends
+        $FunctionalProvider<
+          HostProgrammeReadActions,
+          HostProgrammeReadActions,
+          HostProgrammeReadActions
+        >
+    with $Provider<HostProgrammeReadActions> {
+  /// The command that reads programme views again.
+  HostProgrammeReadActionsProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'hostProgrammeReadActionsProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$hostProgrammeReadActionsHash();
+
+  @$internal
+  @override
+  $ProviderElement<HostProgrammeReadActions> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  HostProgrammeReadActions create(Ref ref) {
+    return hostProgrammeReadActions(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(HostProgrammeReadActions value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<HostProgrammeReadActions>(value),
+    );
+  }
+}
+
+String _$hostProgrammeReadActionsHash() =>
+    r'2c53ef95a88b92741b679ef5915b0d03648b2c36';

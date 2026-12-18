@@ -1,3 +1,4 @@
+import 'package:catch_host_app/programmes/planner/programme_controller.dart';
 import 'package:catch_host_app/programmes/planner/programme_reports_controller.dart';
 import 'package:catch_host_app/programmes/planner/programme_share_body.dart';
 import 'package:catch_l10n/l10n.dart';
@@ -30,7 +31,9 @@ class HostProgrammeShareScreen extends ConsumerWidget {
         ),
         body: HostProgrammeShareBody(
           state: state,
-          onRetry: () => refreshHostProgrammeShare(ref, programId),
+          onRetry: () => ref
+              .read(hostProgrammeReadActionsProvider)
+              .refresh(hostProgrammeShareReads(programId)),
         ),
       ),
     );

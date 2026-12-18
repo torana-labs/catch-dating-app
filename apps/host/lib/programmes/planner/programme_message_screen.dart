@@ -206,7 +206,9 @@ class _HostProgrammeMessageScreenState
                     ? HostProgrammeStatus.error
                     : programme.status,
                 onRetry: () {
-                  refreshHostProgramme(ref, widget.programId);
+                  ref
+                      .read(hostProgrammeReadActionsProvider)
+                      .refresh(hostProgrammeReads(widget.programId));
                   ref.invalidate(
                     programPlannedMessagesProvider(widget.programId),
                   );
