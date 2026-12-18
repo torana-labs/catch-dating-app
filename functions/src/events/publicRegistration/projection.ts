@@ -1,3 +1,4 @@
+import {checkoutNextAction} from "../../payments/checkout/nextAction";
 import type {LoadRecipientAuth} from
   "../../organizerEventOfferRecipients/recipientGrant";
 import {HttpsError} from "firebase-functions/v2/https";
@@ -187,6 +188,7 @@ function paymentProjection(
     cancellationQuote,
     expiresAtMillis: p.checkoutExpiresAt.toMillis(),
     checkout,
+    ...checkoutNextAction(checkout),
     eventId: p.eventId,
     eventName: p.eventName,
     startTimeMillis: p.cancellationPolicy.eventStartsAtMillis,
