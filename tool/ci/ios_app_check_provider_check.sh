@@ -124,23 +124,44 @@ xcrun simctl terminate "$udid" "$bundle_id" >/dev/null 2>&1 || true
 xcrun simctl install "$udid" "$app_path"
 container="$(xcrun simctl get_app_container "$udid" "$bundle_id" data)"
 rm -f "$container/tmp/$result_file"
+# The probe's own lines (progress and result, never a token) from the app's
+# log, in case the result file is not written.
+probe_log="$(mktemp)"
+xcrun simctl spawn "$udid" log stream --style compact --level info \
+  --predicate 'eventMessage CONTAINS "App Check provider probe:"' >"$probe_log" 2>/dev/null &
+log_pid=$!
+sleep 2
 xcrun simctl launch "$udid" "$bundle_id" >/dev/null
 
 # The probe allows itself a minute for Firebase and 45 s for the refresh.
 deadline_seconds="${CATCH_PROVIDER_CHECK_DEADLINE_SECONDS:-240}"
 waited=0
-while [[ ! -s "$container/tmp/$result_file" ]] && ((waited < deadline_seconds)); do
+result=""
+while ((waited < deadline_seconds)); do
+  if [[ -s "$container/tmp/$result_file" ]]; then
+    result="$(<"$container/tmp/$result_file")"
+    break
+  fi
+  logged="$(sed -n 's/.*App Check provider probe: result //p' "$probe_log" | tail -n 1)"
+  if [[ -n "$logged" ]]; then
+    result="$logged"
+    break
+  fi
   sleep 2
   waited=$((waited + 2))
 done
 xcrun simctl terminate "$udid" "$bundle_id" >/dev/null 2>&1 || true
+kill "$log_pid" 2>/dev/null || true
+wait "$log_pid" 2>/dev/null || true
+echo "Probe lines from the app's log:"
+sed -n 's/.*\(App Check provider probe: .*\)/  \1/p' "$probe_log"
+rm -f "$probe_log"
 
 status=0
-if [[ ! -s "$container/tmp/$result_file" ]]; then
-  echo "The App Check provider probe wrote no result within ${deadline_seconds}s." >&2
+if [[ -z "$result" ]]; then
+  echo "The App Check provider probe gave no result within ${deadline_seconds}s." >&2
   status=1
 else
-  result="$(<"$container/tmp/$result_file")"
   echo "Probe result: $result"
   if ! node -e '
     const r = JSON.parse(process.argv[1]);

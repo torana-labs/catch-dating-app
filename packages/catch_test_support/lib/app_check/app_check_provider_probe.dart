@@ -3,7 +3,6 @@ import 'dart:io';
 
 import 'package:catch_dating_app/pages/frame/app_bootstrap.dart';
 import 'package:firebase_app_check/firebase_app_check.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
 /// The file, in the app's temporary directory, where the probe writes what it
@@ -40,13 +39,16 @@ Future<void> runAppCheckProviderProbe({
 }) async {
   final result = <String, Object?>{};
   try {
+    _say('launching the app');
     await launchApp();
     final firebaseStartup = firebaseStartupForTesting;
     if (firebaseStartup == null) {
       throw StateError('The app did not start Firebase through runCatchApp.');
     }
+    _say('waiting for Firebase and App Check to start');
     await firebaseStartup.timeout(const Duration(minutes: 1));
     result['before'] = await _tokenRequestsServed();
+    _say('forcing a refresh');
     try {
       await FirebaseAppCheck.instance
           .getToken(true)
@@ -65,10 +67,21 @@ Future<void> runAppCheckProviderProbe({
         : description;
   }
   final encoded = jsonEncode(result);
-  await File(
-    '${Directory.systemTemp.path}/$appCheckProviderProbeResultFile',
-  ).writeAsString(encoded, flush: true);
-  debugPrint('App Check provider probe: $encoded');
+  // The script reads the file, or this line from the app's log.
+  _say('result $encoded');
+  try {
+    await File(
+      '${Directory.systemTemp.path}/$appCheckProviderProbeResultFile',
+    ).writeAsString(encoded, flush: true);
+  } on Object catch (error) {
+    _say('could not write the result file: ${error.runtimeType}');
+  }
+}
+
+void _say(String message) {
+  // print, not debugPrint: the app may replace debugPrint.
+  // ignore: avoid_print
+  print('App Check provider probe: $message');
 }
 
 const _probe = MethodChannel('outmore/app_check_probe');
