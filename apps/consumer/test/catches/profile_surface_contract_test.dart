@@ -31,9 +31,7 @@ void main() {
     expect(find.byKey(const ValueKey('person-polaroid')), findsOneWidget);
   });
 
-  testWidgets('profile body uses DS metric strip, hint rows, and chips', (
-    tester,
-  ) async {
+  testWidgets('profile body uses DS hint rows and chips', (tester) async {
     await _setProfileViewport(tester);
     await tester.pumpWidget(
       _profileHarness(
@@ -50,33 +48,20 @@ void main() {
               ],
               confidence: ['Verified photos', 'Active this week'],
             ),
-            ProfileRunningSectionData(
-              pace: '5:20-6:00 /km',
-              distance: '5K · 10K',
-              reasons: ['Headspace miles'],
-              times: ['Dawn'],
-              tags: ['Morning regular', 'Social miles'],
-            ),
           ],
         ),
       ),
     );
 
-    expect(find.byType(CatchMetricSection), findsOneWidget);
-    expect(
-      find.byWidgetPredicate(
-        (widget) => widget is CatchMetricTile && widget.item == null,
-      ),
-      findsNothing,
-    );
-    expect(find.text('PACE'), findsOneWidget);
-    expect(find.text('DISTANCE'), findsOneWidget);
+    // Running preferences are not part of the profile: no pace or distance.
+    expect(find.byType(CatchMetricSection), findsNothing);
+    expect(find.text('PACE'), findsNothing);
     expect(
       find.text('Shared run context from the same event.'),
       findsOneWidget,
     );
     expect(find.text('Both profiles mention dawn miles.'), findsOneWidget);
-    expect(find.byType(CatchChip), findsNWidgets(4));
+    expect(find.byType(CatchChip), findsNWidgets(2));
     expect(find.byType(CatchBadge), findsNothing);
   });
 }

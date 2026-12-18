@@ -84,24 +84,6 @@ class ProfilePromptSectionData extends ProfileSectionData {
   final String answer;
 }
 
-/// Running identity: pace + distance headline, with reasons / times / tags.
-class ProfileRunningSectionData extends ProfileSectionData {
-  const ProfileRunningSectionData({
-    required this.pace,
-    required this.distance,
-    this.reasons = const <String>[],
-    this.times = const <String>[],
-    this.tags = const <String>[],
-    super.reaction,
-  });
-
-  final String pace;
-  final String distance;
-  final List<String> reasons;
-  final List<String> times;
-  final List<String> tags;
-}
-
 /// A standalone profile photo, optionally with its photo prompt caption.
 class ProfilePhotoSectionData extends ProfileSectionData {
   const ProfilePhotoSectionData({

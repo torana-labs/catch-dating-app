@@ -433,8 +433,6 @@
       "activityPreferences.running.paceMaxSecsPerKm",
       "activityPreferences.running.paceMinSecsPerKm",
       "activityPreferences.running.preferredDistances",
-      "activityPreferences.running.preferredRunTimes",
-      "activityPreferences.running.runningReasons",
       "children",
       "city",
       "company",

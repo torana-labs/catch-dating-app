@@ -1,7 +1,6 @@
 import 'package:catch_consumer_app/profile/self_profile_inline_edit_patch_factory.dart';
 import 'package:catch_consumer_app/profile/widgets/profile_inline_height_editor.dart';
 import 'package:catch_kernel/city_catalog.dart';
-import 'package:catch_kernel/format_utils.dart';
 import 'package:catch_kernel/labelled.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
@@ -26,7 +25,6 @@ class SelfProfileEditTabState {
     required this.promptSlots,
     required this.basicRows,
     required this.aboutRows,
-    required this.runningRows,
     required this.lifestyleRows,
   });
 
@@ -84,11 +82,6 @@ class SelfProfileEditTabState {
         patchFactory: patchFactory,
       ),
       aboutRows: _aboutRows(l10n: l10n, user: user, patchFactory: patchFactory),
-      runningRows: _runningRows(
-        l10n: l10n,
-        user: user,
-        patchFactory: patchFactory,
-      ),
       lifestyleRows: _lifestyleRows(
         l10n: l10n,
         user: user,
@@ -103,7 +96,6 @@ class SelfProfileEditTabState {
   final List<SelfProfilePromptSlotState> promptSlots;
   final List<CatchFormRowDescriptor<UpdateUserProfilePatch>> basicRows;
   final List<CatchFormRowDescriptor<UpdateUserProfilePatch>> aboutRows;
-  final List<SelfProfileFieldRowDescriptor> runningRows;
   final List<SelfProfileFieldRowDescriptor> lifestyleRows;
 
   List<CatchFormRowDescriptor<UpdateUserProfilePatch>> get aboutSectionRows => [
@@ -483,78 +475,6 @@ List<CatchFormRowDescriptor<UpdateUserProfilePatch>> _aboutRows({
       contractValue: (value) => value.name,
       patchForValue: patchFactory.relationshipGoal,
       contract: CatchContractConstraints.updateUserProfilePatchRelationshipGoal,
-    ),
-  ];
-}
-
-List<SelfProfileFieldRowDescriptor> _runningRows({
-  required AppLocalizations l10n,
-  required UserProfile user,
-  required SelfProfileInlineEditPatchFactory patchFactory,
-}) {
-  return [
-    SelfProfileRangeFieldRowDescriptor(
-      id: 'pace-range',
-      icon: CatchIcons.pace,
-      label: l10n.userProfileSelfProfileEditTabStateLabelPaceRange,
-      value: formatPaceRange(user.paceMinSecsPerKm, user.paceMaxSecsPerKm),
-      currentMin: user.paceMinSecsPerKm,
-      currentMax: user.paceMaxSecsPerKm,
-      sliderMin: 240,
-      sliderMax: 540,
-      divisions: 20,
-      labelText: (v) =>
-          l10n.userProfileSelfProfileEditTabStateVisiblecopyFormatpaceKm(
-            formatPace: formatPace(v.round()),
-          ),
-      patchForRange: (min, max) => patchFactory.paceRange(user, min, max),
-      patchForLatestProfile: patchFactory.paceRange,
-      contract: CatchContractConstraints
-          .updateUserProfilePatchActivityPreferencesRunningPaceMinSecsPerKm,
-      maximumContract: CatchContractConstraints
-          .updateUserProfilePatchActivityPreferencesRunningPaceMaxSecsPerKm,
-    ),
-    SelfProfileMultiChoiceFieldRowDescriptor<PreferredDistance>(
-      id: 'preferredDistances',
-      icon: CatchIcons.measure,
-      label: l10n.userProfileSelfProfileEditTabStateLabelPreferredDistances,
-      values: PreferredDistance.values,
-      selected: user.preferredDistances,
-      fieldName:
-          l10n.userProfileSelfProfileEditTabStateVisiblecopyPreferreddistances,
-      contractValue: (value) => value.name,
-      contract: CatchContractConstraints
-          .updateUserProfilePatchActivityPreferencesRunningPreferredDistances,
-      patchForValues: (values) => patchFactory.preferredDistances(user, values),
-      patchForLatestProfile: patchFactory.preferredDistances,
-    ),
-    SelfProfileMultiChoiceFieldRowDescriptor<RunReason>(
-      id: 'runningReasons',
-      icon: CatchIcons.activity,
-      label: l10n.userProfileSelfProfileEditTabStateLabelWhyIEvent,
-      values: RunReason.values,
-      selected: user.runningReasons,
-      fieldName:
-          l10n.userProfileSelfProfileEditTabStateVisiblecopyRunningreasons,
-      contractValue: (value) => value.name,
-      contract: CatchContractConstraints
-          .updateUserProfilePatchActivityPreferencesRunningRunningReasons,
-      patchForValues: (values) => patchFactory.runningReasons(user, values),
-      patchForLatestProfile: patchFactory.runningReasons,
-    ),
-    SelfProfileMultiChoiceFieldRowDescriptor<PreferredRunTime>(
-      id: 'preferredRunTimes',
-      icon: CatchIcons.twilight,
-      label: l10n.userProfileSelfProfileEditTabStateLabelFavoriteEventTimes,
-      values: PreferredRunTime.values,
-      selected: user.preferredRunTimes,
-      fieldName:
-          l10n.userProfileSelfProfileEditTabStateVisiblecopyPreferredruntimes,
-      contractValue: (value) => value.name,
-      contract: CatchContractConstraints
-          .updateUserProfilePatchActivityPreferencesRunningPreferredRunTimes,
-      patchForValues: (values) => patchFactory.preferredRunTimes(user, values),
-      patchForLatestProfile: patchFactory.preferredRunTimes,
     ),
   ];
 }

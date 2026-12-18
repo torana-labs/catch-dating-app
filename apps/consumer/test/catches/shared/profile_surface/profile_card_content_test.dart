@@ -135,18 +135,19 @@ void main() {
         content.insights.confidenceSignals.first.label,
         contains('Met at'),
       );
-      expect(content.insights.emotionalRunTags.map((tag) => tag.label), [
-        'Social miles',
-        '5K regular',
-      ]);
+      final reasons = content.insights.compatibilityReasons.map(
+        (reason) => reason.label,
+      );
       expect(
-        content.insights.compatibilityReasons.map((reason) => reason.label),
-        [
+        reasons,
+        containsAllInOrder([
           'You met at Friday Evening Event',
           'You both want new friends',
-          'You both run to make friends',
-        ],
+        ]),
       );
+      // Shared running preferences are not a reason: they are not part of
+      // the profile.
+      expect(reasons, isNot(contains('You both run to make friends')));
     });
 
     test('keeps city and relationship goal out of detail chips', () {

@@ -215,10 +215,6 @@ class ProfileSection extends StatelessWidget {
         section: s,
         reaction: reactionRow,
       ),
-      ProfileRunningSectionData s => ProfileRunningSection(
-        section: s,
-        reaction: reactionRow,
-      ),
       ProfileFactsSectionData s => ProfileFactsSection(
         section: s,
         reaction: reactionRow,
@@ -282,57 +278,6 @@ class ProfilePromptSection extends StatelessWidget {
       dividers: CatchSectionPlacement.none,
       children: [
         CatchText(section.answer, variant: CatchTextVariant.bodyLead),
-        ?reaction,
-      ],
-    );
-  }
-}
-
-/// Running: pace and distance, then when and why, then tags.
-class ProfileRunningSection extends StatelessWidget {
-  const ProfileRunningSection({
-    super.key,
-    required this.section,
-    this.reaction,
-  });
-
-  final ProfileRunningSectionData section;
-  final Widget? reaction;
-
-  @override
-  Widget build(BuildContext context) {
-    final notes = [...section.reasons, ...section.times];
-    return CatchSection(
-      title: context.l10n.swipesCatchProfileViewVisiblecopyRunningRhythm,
-      dividers: CatchSectionPlacement.none,
-      children: [
-        CatchMetricSection(
-          items: [
-            CatchMetricValue(
-              value: section.pace,
-              label: context.l10n.swipesCatchProfileViewLabelPace,
-            ),
-            CatchMetricValue(
-              value: section.distance,
-              label: context.l10n.swipesCatchProfileViewLabelDistance,
-            ),
-          ],
-        ),
-        if (notes.isNotEmpty)
-          CatchText(
-            notes.join(' · '),
-            variant: CatchTextVariant.bodySmall,
-            tone: CatchTextTone.secondary,
-          ),
-        if (section.tags.isNotEmpty)
-          CatchStack(
-            direction: CatchStackDirection.row,
-            gap: CatchStackGap.g8,
-            wrap: true,
-            children: [
-              for (final tag in section.tags) CatchChip.tag(label: tag),
-            ],
-          ),
         ?reaction,
       ],
     );
