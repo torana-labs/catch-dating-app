@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:catch_consumer_app/companion/event_success_companion_launcher.dart';
+import 'package:catch_consumer_app/companion/event_success_companion_launch_service.dart';
 import 'package:catch_dating_app/contexts/bookings/domain/event_participation.dart';
 import 'package:catch_dating_app/contexts/events/data/event_repository.dart';
 import 'package:catch_dating_app/contexts/events/domain/event.dart';
@@ -103,7 +103,7 @@ void main() {
     });
   });
 
-  group('launchEventSuccessCompanionIfAvailable', () {
+  group('EventSuccessCompanionLaunchService.launchIfAvailable', () {
     testWidgets('pushes the companion route when a live guide exists', (
       tester,
     ) async {
@@ -313,18 +313,20 @@ class _LauncherHome extends ConsumerWidget {
           TextButton(
             onPressed: () async {
               final result = participation == null
-                  ? await launchEventSuccessCompanionIfAvailable(
-                      context: context,
-                      ref: ref,
-                      uid: uid,
-                      event: event,
-                    )
-                  : await launchEventSuccessCompanionForParticipation(
-                      context: context,
-                      ref: ref,
-                      uid: uid,
-                      participation: participation!,
-                    );
+                  ? await ref
+                        .read(eventSuccessCompanionLaunchServiceProvider)
+                        .launchIfAvailable(
+                          context: context,
+                          uid: uid,
+                          event: event,
+                        )
+                  : await ref
+                        .read(eventSuccessCompanionLaunchServiceProvider)
+                        .launchForParticipation(
+                          context: context,
+                          uid: uid,
+                          participation: participation!,
+                        );
               onResult(result);
             },
             child: const Text('Launch companion'),
