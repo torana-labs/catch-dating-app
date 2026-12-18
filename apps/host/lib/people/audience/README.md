@@ -190,7 +190,7 @@ Typed handoffs:
 
 - `lib/contexts/audience/data/crm/host_contacts_repository.dart` — Owns organizer contacts, customer context, notes, and merge review.
 - `lib/contexts/audience/data/crm/host_saved_audience_repository.dart` — Owns reusable audience definitions, filter options, membership resolution, and previews.
-- `lib/contexts/forms/data/host_forms_repository.dart` — Current shared Host data seam for forms, responses, exports, and automations until A3 relocates it.
+- `packages/catch_forms/lib/data/host_forms_repository.dart` — Current shared Host data seam for forms, responses, exports, and automations until A3 relocates it.
 - `apps/host/lib/routing/shell/host_shell_screen.dart` — The shell owns global destination navigation and organizer scope.
 
 ## Data contracts

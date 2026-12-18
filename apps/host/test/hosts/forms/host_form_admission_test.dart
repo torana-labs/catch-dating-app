@@ -1,7 +1,7 @@
 import 'dart:async';
 
-import 'package:catch_dating_app/contexts/forms/data/forms/host_form_admission_gateway.dart';
-import 'package:catch_dating_app/contexts/forms/domain/forms/host_form_admission.dart';
+import 'package:catch_forms/data/forms/host_form_admission_gateway.dart';
+import 'package:catch_forms/domain/forms/host_form_admission.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/persistence/memory_command_journal_storage.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';

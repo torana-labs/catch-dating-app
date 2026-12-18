@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/contexts/forms/domain/forms/host_form_definition.dart';
+import 'package:catch_forms/domain/forms/host_form_definition.dart';
 import 'package:catch_host_app/forms/form_preview_body.dart';
 import 'package:catch_l10n/generated/app_localizations.dart';
 import 'package:catch_platform/theme/app_theme.dart';

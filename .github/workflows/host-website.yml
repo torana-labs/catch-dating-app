@@ -24,6 +24,7 @@ on:
       - "packages/catch_account/**"
       - "packages/catch_events/**"
       - "packages/catch_formats/**"
+      - "packages/catch_forms/**"
       - "packages/catch_organizers/**"
       - "packages/catch_payments/**"
       - "packages/catch_profiles/**"

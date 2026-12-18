@@ -1,11 +1,11 @@
 import 'dart:async';
 
-import 'package:catch_dating_app/contexts/forms/data/event_offer_preferences_journal.dart';
-import 'package:catch_dating_app/contexts/forms/data/event_offer_preferences_repository.dart';
 import 'package:catch_events/data/manager_event_setup_defaults_repository.dart';
 import 'package:catch_events/data/private_event_preferences_repository.dart';
 import 'package:catch_events/data/private_event_setup_repository.dart';
 import 'package:catch_events/domain/manager_event_setup_preferences.dart';
+import 'package:catch_forms/data/event_offer_preferences_journal.dart';
+import 'package:catch_forms/data/event_offer_preferences_repository.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:flutter_test/flutter_test.dart';

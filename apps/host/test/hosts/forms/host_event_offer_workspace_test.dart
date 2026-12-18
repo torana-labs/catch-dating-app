@@ -1,14 +1,14 @@
 import 'dart:async';
 
 import 'package:catch_account/data/auth_repository.dart';
-import 'package:catch_dating_app/contexts/forms/data/event_offer_configuration_reads.dart';
-import 'package:catch_dating_app/contexts/forms/data/event_offer_preferences_repository.dart';
-import 'package:catch_dating_app/contexts/forms/data/forms/host_offer_event_targets_gateway.dart';
-import 'package:catch_dating_app/contexts/forms/domain/forms/host_event_offer.dart';
-import 'package:catch_dating_app/contexts/forms/domain/forms/host_form_admission.dart';
-import 'package:catch_dating_app/contexts/forms/domain/forms/host_form_response.dart';
-import 'package:catch_dating_app/contexts/forms/domain/forms/host_response_query.dart';
 import 'package:catch_events/data/private_event_preferences_repository.dart';
+import 'package:catch_forms/data/event_offer_configuration_reads.dart';
+import 'package:catch_forms/data/event_offer_preferences_repository.dart';
+import 'package:catch_forms/data/forms/host_offer_event_targets_gateway.dart';
+import 'package:catch_forms/domain/forms/host_event_offer.dart';
+import 'package:catch_forms/domain/forms/host_form_admission.dart';
+import 'package:catch_forms/domain/forms/host_form_response.dart';
+import 'package:catch_forms/domain/forms/host_response_query.dart';
 import 'package:catch_host_app/forms/host_event_offer_controller.dart';
 import 'package:catch_host_app/forms/host_event_offer_workspace_controller.dart';
 import 'package:catch_host_app/forms/host_form_operations_controller.dart';

@@ -1,5 +1,5 @@
-import 'package:catch_dating_app/contexts/forms/data/read_models/host_form_payment_reads.dart';
-import 'package:catch_dating_app/contexts/forms/domain/forms/host_form_payment_record.dart';
+import 'package:catch_forms/data/read_models/host_form_payment_reads.dart';
+import 'package:catch_forms/domain/forms/host_form_payment_record.dart';
 import 'package:catch_platform/firebase/live_pages.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 

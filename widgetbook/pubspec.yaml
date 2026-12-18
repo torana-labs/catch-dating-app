@@ -11,6 +11,8 @@ dependencies:
     path: ../packages/catch_account
   catch_events:
     path: ../packages/catch_events
+  catch_forms:
+    path: ../packages/catch_forms
   catch_organizers:
     path: ../packages/catch_organizers
   catch_payments:
