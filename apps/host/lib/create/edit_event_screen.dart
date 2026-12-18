@@ -1,10 +1,8 @@
 import 'dart:async';
 
-import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_dating_app/contexts/events/data/event_repository.dart';
 import 'package:catch_dating_app/contexts/events/domain/event.dart';
 import 'package:catch_dating_app/contexts/events/domain/event_itinerary.dart';
-import 'package:catch_dating_app/contexts/organizers/data/organizers_repository.dart';
 import 'package:catch_dating_app/contexts/organizers/domain/organizer.dart';
 import 'package:catch_host_app/create/create_draft_values.dart';
 import 'package:catch_host_app/create/create_edit_handlers.dart';
@@ -14,7 +12,6 @@ import 'package:catch_host_app/create/create_handlers.dart';
 import 'package:catch_host_app/create/create_plan_body.dart';
 import 'package:catch_host_app/create/edit_event_body.dart';
 import 'package:catch_host_app/create/edit_event_controller.dart';
-import 'package:catch_host_app/create/edit_event_state.dart';
 import 'package:catch_host_app/create/widgets/create_calendar_sheet.dart';
 import 'package:catch_host_app/create/widgets/create_plan_step_sheet.dart';
 import 'package:catch_host_app/events/host_event_booking_controller.dart';
@@ -24,84 +21,13 @@ import 'package:catch_kernel/business_rules.dart';
 import 'package:catch_kernel/city_catalog.dart';
 import 'package:catch_kernel/location_coordinate.dart';
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
-import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-
-/// The edit route: reads the signed-in host, the organizer and the event,
-/// and opens [EditEventScreen] once the host is on the organizer's team.
-/// A passed-in event shows while the event loads.
-class EditEventRouteScreen extends ConsumerWidget {
-  const EditEventRouteScreen({
-    super.key,
-    required this.organizerId,
-    required this.eventId,
-    this.initialEvent,
-  });
-
-  final String organizerId;
-  final String eventId;
-  final Event? initialEvent;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final state = EditEventRouteState.resolve(
-      uid: catchAsyncStateFromAsyncValue(ref.watch(uidProvider)),
-      organizer: catchAsyncStateFromAsyncValue(
-        ref.watch(watchOrganizerProvider(organizerId)),
-      ),
-      event: catchAsyncStateFromAsyncValue(
-        ref.watch(watchEventProvider(eventId)),
-      ),
-      initialEvent: initialEvent,
-    );
-    if (state.status == EditEventRouteStatus.ready) {
-      return EditEventScreen(organizer: state.organizer!, event: state.event!);
-    }
-    final l10n = context.l10n;
-    final Widget body = switch (state.status) {
-      EditEventRouteStatus.loading => const CatchLoadingIndicator(),
-      EditEventRouteStatus.error => CatchLocalizedErrorState(
-        state.error!,
-        context: AppErrorContext.event,
-        onRetry: () {
-          ref.invalidate(watchOrganizerProvider(organizerId));
-          ref.invalidate(watchEventProvider(eventId));
-        },
-      ),
-      EditEventRouteStatus.notFound => CatchEmptyState(
-        icon: CatchIcons.eventUnavailable,
-        title: l10n.hostsEditHostedEventRouteScreenTitleEventNotFound,
-        message: l10n.hostsEditHostedEventRouteScreenMessageThisHostedEventIs,
-      ),
-      EditEventRouteStatus.unauthorized ||
-      EditEventRouteStatus.ready => CatchEmptyState(
-        icon: CatchIcons.block,
-        title: l10n.hostsEditHostedEventRouteScreenTitleActionUnavailable,
-        message: l10n.hostsEditHostedEventRouteScreenMessageYouCanEditOnly,
-      ),
-    };
-    return CatchRoot(
-      child: CatchScreen(
-        key: ValueKey<String>('edit-event-route-${state.status.name}'),
-        topBar: CatchTopBar(
-          variant: CatchTopBarVariant.tool,
-          back: CatchTopBarBack(label: l10n.hostEventsBack),
-          title: l10n.hostsEditHostedEventScreenTitleEditEvent,
-        ),
-        bodyScrolls: false,
-        body: CatchPageBody.screen(child: body),
-      ),
-    );
-  }
-}
 
 /// Editing a saved event with the create editor: the four steps' forms on
 /// one page on a phone, the step list, form and preview on an expanded

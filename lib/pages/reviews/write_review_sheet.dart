@@ -149,12 +149,6 @@ class _WriteReviewSheetState extends ConsumerState<WriteReviewSheet> {
             ? context.l10n.reviewsWriteReviewSheetTitleEditReview
             : context.l10n.reviewsWriteReviewSheetTitleWriteAReview,
         keyboardSafe: true,
-        padding: EdgeInsets.fromLTRB(
-          CatchSpacing.s4,
-          CatchSpacing.s3,
-          CatchSpacing.s4,
-          CatchSpacing.s4 + MediaQuery.viewInsetsOf(context).bottom,
-        ),
         footer: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -195,20 +189,22 @@ class _WriteReviewSheetState extends ConsumerState<WriteReviewSheet> {
               enabled: !submitting,
             ),
             gapH16,
-            CatchField.input(
-              copy: catchFieldCopy(context.l10n),
-              key: ReviewKeys.commentField,
-              title: context.l10n.reviewsWriteReviewSheetTitleReview,
-              contract: CatchContractConstraints
-                  .createEventReviewCallablePayloadComment,
-              labelMode: CatchFieldLabelTextMode.optional,
-              controller: _commentController,
-              states: <WidgetState>{if (submitting) WidgetState.disabled},
-              maxLines: 3,
-              placeholder: context
-                  .l10n
-                  .reviewsWriteReviewSheetPlaceholderShareYourExperience,
-              textCapitalization: TextCapitalization.sentences,
+            CatchFieldLanes.single(
+              child: CatchField.input(
+                copy: catchFieldCopy(context.l10n),
+                key: ReviewKeys.commentField,
+                title: context.l10n.reviewsWriteReviewSheetTitleReview,
+                contract: CatchContractConstraints
+                    .createEventReviewCallablePayloadComment,
+                labelMode: CatchFieldLabelTextMode.optional,
+                controller: _commentController,
+                states: <WidgetState>{if (submitting) WidgetState.disabled},
+                maxLines: 3,
+                placeholder: context
+                    .l10n
+                    .reviewsWriteReviewSheetPlaceholderShareYourExperience,
+                textCapitalization: TextCapitalization.sentences,
+              ),
             ),
             if (mutation.hasError) ...[
               gapH12,

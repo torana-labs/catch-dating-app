@@ -14,6 +14,7 @@ import 'package:catch_host_app/create/create_policy_handlers.dart';
 import 'package:catch_host_app/create/create_route_path_screen.dart';
 import 'package:catch_host_app/create/create_step_form.dart';
 import 'package:catch_host_app/create/edit_event_body.dart';
+import 'package:catch_host_app/create/edit_event_route_screen.dart';
 import 'package:catch_host_app/create/edit_event_screen.dart';
 import 'package:catch_host_app/create/edit_event_values.dart';
 import 'package:catch_host_app/create/widgets/create_route_plan_section.dart';

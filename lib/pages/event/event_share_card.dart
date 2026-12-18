@@ -1,4 +1,3 @@
-import 'package:catch_dating_app/contexts/events/data/event_callable_responses.dart';
 import 'package:catch_dating_app/contexts/events/domain/event.dart';
 import 'package:catch_dating_app/contexts/events/domain/event_formatters.dart';
 import 'package:catch_dating_app/contexts/events/parts/event_activity_visuals.dart';
@@ -7,6 +6,7 @@ import 'package:catch_dating_app/pages/event/attendee_event_share_controller.dar
 import 'package:catch_dating_app/pages/event/event_invite_share_copy.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/device/external_share.dart';
+import 'package:catch_platform/errors/retry_or_null.dart';
 import 'package:catch_platform/riverpod_ui/catch_external_share_sheet.dart';
 import 'package:catch_platform/routing/app_deep_links.dart';
 import 'package:catch_tokens/catch_tokens.dart';
@@ -54,20 +54,14 @@ Future<void> showTrackedAttendeeEventShareCardSheet(
   String? fallbackInviteCode,
   String? fallbackInviteLinkId,
 }) async {
-  CreateEventInviteLinkCallableResponse? personalLink;
-  for (var attempt = 0; attempt < 3 && personalLink == null; attempt += 1) {
-    try {
-      personalLink = await actions.createInviteLink(
-        eventId: event.id,
-        isExternalEvent: event.eventOrigin?.isExternal == true,
-        label: context.l10n.eventsAttendeeShareLinkLabel,
-      );
-    } on Object {
-      if (attempt < 2) {
-        await Future<void>.delayed(Duration(milliseconds: 250 * (attempt + 1)));
-      }
-    }
-  }
+  final label = context.l10n.eventsAttendeeShareLinkLabel;
+  final personalLink = await retryOrNull(
+    () => actions.createInviteLink(
+      eventId: event.id,
+      isExternalEvent: event.eventOrigin?.isExternal == true,
+      label: label,
+    ),
+  );
   if (!context.mounted) return;
   await showEventShareCardSheet(
     context,
@@ -82,7 +76,7 @@ Future<void> showTrackedAttendeeEventShareCardSheet(
         ? null
         : () => actions.recordShareIntent(
             eventId: event.id,
-            inviteLinkId: personalLink!.inviteLinkId,
+            inviteLinkId: personalLink.inviteLinkId,
           ),
   );
 }

@@ -2,7 +2,7 @@ import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_dating_app/contexts/events/data/event_repository.dart';
 import 'package:catch_dating_app/contexts/organizers/data/organizers_repository.dart';
 import 'package:catch_host_app/create/create_route_screen.dart';
-import 'package:catch_host_app/create/edit_event_screen.dart';
+import 'package:catch_host_app/create/edit_event_route_screen.dart';
 import 'package:catch_l10n/generated/app_localizations.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_ui/catch_ui.dart';
