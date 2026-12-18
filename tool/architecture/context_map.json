@@ -21,7 +21,7 @@
     {"id": "bookings", "owns": "Bookings, waitlists, tickets, the door, attendance and guest lists."},
     {"id": "reviews", "owns": "Ratings after an event.", "package": "catch_reviews"},
     {"id": "audience", "owns": "The people a host knows: groups, tags, notes and imports."},
-    {"id": "forms", "owns": "Questions, applications, responses and offers."},
+    {"id": "forms", "owns": "Questions, applications, responses and offers.", "package": "catch_forms"},
     {"id": "discovery", "owns": "Search, recommendations, maps, saved events and cities."},
     {"id": "connections", "owns": "Staying in touch after an event: picks, mutual connections and cross paths."},
     {"id": "messaging", "owns": "Chats, group chats, the inbox, broadcasts, scheduled messages and channels."},

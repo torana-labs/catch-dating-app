@@ -1,9 +1,9 @@
 import 'dart:math';
 
-import 'package:catch_dating_app/contexts/forms/data/host_forms_repository.dart';
-import 'package:catch_dating_app/contexts/forms/data/read_models/host_form_summary_reads.dart';
-import 'package:catch_dating_app/contexts/forms/domain/forms/host_form_embed.dart';
-import 'package:catch_dating_app/contexts/forms/domain/forms/host_form_share.dart';
+import 'package:catch_forms/data/host_forms_repository.dart';
+import 'package:catch_forms/data/read_models/host_form_summary_reads.dart';
+import 'package:catch_forms/domain/forms/host_form_embed.dart';
+import 'package:catch_forms/domain/forms/host_form_share.dart';
 import 'package:catch_kernel/read_model_family.dart';
 import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/errors/app_exception.dart';

@@ -1,10 +1,10 @@
-import 'package:catch_dating_app/contexts/forms/domain/forms/host_form_analytics.dart';
-import 'package:catch_dating_app/contexts/forms/domain/forms/host_form_automation.dart';
-import 'package:catch_dating_app/contexts/forms/domain/forms/host_form_configuration.dart';
-import 'package:catch_dating_app/contexts/forms/domain/forms/host_form_question.dart';
-import 'package:catch_dating_app/contexts/forms/domain/forms/host_form_response.dart';
-import 'package:catch_dating_app/contexts/forms/domain/forms/host_form_summary.dart';
-import 'package:catch_dating_app/contexts/forms/domain/host_application_summary.dart';
+import 'package:catch_forms/domain/forms/host_form_analytics.dart';
+import 'package:catch_forms/domain/forms/host_form_automation.dart';
+import 'package:catch_forms/domain/forms/host_form_configuration.dart';
+import 'package:catch_forms/domain/forms/host_form_question.dart';
+import 'package:catch_forms/domain/forms/host_form_response.dart';
+import 'package:catch_forms/domain/forms/host_form_summary.dart';
+import 'package:catch_forms/domain/host_application_summary.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_test/flutter_test.dart';

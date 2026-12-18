@@ -1,7 +1,7 @@
-import 'package:catch_dating_app/contexts/forms/data/event_offer_configuration_reads.dart';
-import 'package:catch_dating_app/contexts/forms/data/forms/host_event_offer_reads.dart';
-import 'package:catch_dating_app/contexts/forms/data/forms/host_offer_event_targets_gateway.dart';
-import 'package:catch_dating_app/contexts/forms/domain/forms/host_event_offer.dart';
+import 'package:catch_forms/data/event_offer_configuration_reads.dart';
+import 'package:catch_forms/data/forms/host_event_offer_reads.dart';
+import 'package:catch_forms/data/forms/host_offer_event_targets_gateway.dart';
+import 'package:catch_forms/domain/forms/host_event_offer.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';

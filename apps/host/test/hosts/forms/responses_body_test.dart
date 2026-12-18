@@ -1,5 +1,5 @@
-import 'package:catch_dating_app/contexts/forms/domain/forms/host_form_response.dart';
-import 'package:catch_dating_app/contexts/forms/domain/host_application_summary.dart';
+import 'package:catch_forms/domain/forms/host_form_response.dart';
+import 'package:catch_forms/domain/host_application_summary.dart';
 import 'package:catch_host_app/forms/response_body.dart';
 import 'package:catch_host_app/forms/response_state.dart';
 import 'package:catch_host_app/forms/responses_body.dart';

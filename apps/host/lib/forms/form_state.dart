@@ -1,8 +1,8 @@
-import 'package:catch_dating_app/contexts/forms/domain/forms/host_form_analytics.dart';
-import 'package:catch_dating_app/contexts/forms/domain/forms/host_form_automation.dart';
-import 'package:catch_dating_app/contexts/forms/domain/forms/host_form_configuration.dart';
-import 'package:catch_dating_app/contexts/forms/domain/forms/host_form_response.dart';
-import 'package:catch_dating_app/contexts/forms/domain/forms/host_form_summary.dart';
+import 'package:catch_forms/domain/forms/host_form_analytics.dart';
+import 'package:catch_forms/domain/forms/host_form_automation.dart';
+import 'package:catch_forms/domain/forms/host_form_configuration.dart';
+import 'package:catch_forms/domain/forms/host_form_response.dart';
+import 'package:catch_forms/domain/forms/host_form_summary.dart';
 import 'package:flutter/foundation.dart';
 
 /// Where the form page is: reading the form, or showing it.

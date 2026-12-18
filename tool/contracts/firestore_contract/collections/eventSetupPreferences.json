@@ -3,7 +3,7 @@
   "path": "eventSetupPreferences/{eventId}",
   "rulesMatch": "/eventSetupPreferences/{eventId}",
   "typescriptInterface": "EventSetupPreferencesDocument",
-  "dartModel": "lib/contexts/forms/data/event_offer_configuration_reads.dart",
+  "dartModel": "packages/catch_forms/lib/data/event_offer_configuration_reads.dart",
   "rulesTestFile": "functions/test/rules/organizers.rules.test.cjs",
   "rulesTestNames": [
     "lets managers get event setup preferences and nothing else"

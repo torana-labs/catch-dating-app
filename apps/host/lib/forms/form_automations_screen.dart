@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:catch_dating_app/contexts/audience/data/crm/host_saved_audience_repository.dart';
-import 'package:catch_dating_app/contexts/forms/domain/forms/host_form_automation.dart';
+import 'package:catch_forms/domain/forms/host_form_automation.dart';
 import 'package:catch_host_app/forms/form_automation_editor.dart';
 import 'package:catch_host_app/forms/form_automations_body.dart';
 import 'package:catch_host_app/forms/host_form_operations_controller.dart';

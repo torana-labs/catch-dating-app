@@ -1,5 +1,5 @@
-import 'package:catch_dating_app/contexts/forms/domain/forms/host_form_configuration.dart';
-import 'package:catch_dating_app/contexts/forms/domain/forms/host_form_editor.dart';
+import 'package:catch_forms/domain/forms/host_form_configuration.dart';
+import 'package:catch_forms/domain/forms/host_form_editor.dart';
 import 'package:flutter/foundation.dart';
 
 /// Where the new form step is: reading the templates or choosing.

@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/contexts/forms/parts/host_form_labels.dart';
+import 'package:catch_forms/parts/host_form_labels.dart';
 import 'package:catch_host_app/forms/form_new_state.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';

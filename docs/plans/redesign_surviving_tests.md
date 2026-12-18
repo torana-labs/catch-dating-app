@@ -254,7 +254,7 @@ scanner collects every top-level symbol of the legacy files a test imports,
 directly or through a helper, then follows local helpers and shared variables
 until it can say whether a case's body touches one. So
 `apps/host/test/hosts/host_response_query_test.dart` is in, but only five of its ten cases
-count; the other five test `lib/contexts/forms` and survive.
+count; the other five test `packages/catch_forms/lib` and survive.
 
 Excluded even where they import legacy code: `test/tool`, `test/tooling`,
 `test/lint_contracts` and `test/integration`. They use a legacy path as a lint

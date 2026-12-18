@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/contexts/forms/domain/forms/host_event_offer.dart';
+import 'package:catch_forms/domain/forms/host_event_offer.dart';
 import 'package:flutter/foundation.dart';
 
 /// Where offering a place is.

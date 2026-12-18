@@ -236,6 +236,13 @@ packages:
       relative: true
     source: path
     version: "0.1.0"
+  catch_forms:
+    dependency: "direct main"
+    description:
+      path: "../packages/catch_forms"
+      relative: true
+    source: path
+    version: "0.1.0"
   catch_host_app:
     dependency: "direct main"
     description:

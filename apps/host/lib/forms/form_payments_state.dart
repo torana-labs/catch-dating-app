@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/contexts/forms/domain/forms/host_form_payment_record.dart';
+import 'package:catch_forms/domain/forms/host_form_payment_record.dart';
 import 'package:flutter/foundation.dart';
 
 /// Everything a form's payments page shows, as plain values.
