@@ -1,5 +1,5 @@
-import 'package:catch_dating_app/contexts/discovery/data/explore_recommendations_repository.dart';
-import 'package:catch_dating_app/contexts/discovery/domain/explore_event_recommendation.dart';
+import 'package:catch_discovery/data/explore_recommendations_repository.dart';
+import 'package:catch_discovery/domain/explore_event_recommendation.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/event_constraints.dart';
 import 'package:catch_events/domain/guest_event_card.dart';

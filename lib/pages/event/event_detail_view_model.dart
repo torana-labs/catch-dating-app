@@ -1,8 +1,8 @@
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_dating_app/contexts/bookings/data/event_participation_repository.dart';
 import 'package:catch_dating_app/contexts/bookings/domain/event_participation.dart';
-import 'package:catch_dating_app/contexts/discovery/data/saved_event_repository.dart';
-import 'package:catch_dating_app/contexts/discovery/domain/saved_event.dart';
+import 'package:catch_discovery/data/saved_event_repository.dart';
+import 'package:catch_discovery/domain/saved_event.dart';
 import 'package:catch_events/data/event_repository.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_organizers/data/organizer_follow_repository.dart';

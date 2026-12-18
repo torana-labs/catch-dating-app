@@ -62,7 +62,7 @@
     ],
     "mutationOwners": [
       {
-        "file": "lib/contexts/discovery/data/saved_event_repository.dart",
+        "file": "packages/catch_discovery/lib/data/saved_event_repository.dart",
         "symbol": "SavedEventRepository"
       }
     ],

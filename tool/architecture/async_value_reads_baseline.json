@@ -63,7 +63,7 @@
     "apps/host/lib/today/host_today_controller.dart": 1,
     "apps/host/lib/today/host_today_screen.dart": 1,
     "lib/contexts/connections/data/match_repository.dart": 1,
-    "lib/contexts/discovery/actions/profile_location_initializer.dart": 2,
+    "packages/catch_discovery/lib/actions/profile_location_initializer.dart": 2,
     "packages/catch_organizers/lib/data/host_tracking_settings_repository.dart": 4,
     "packages/catch_organizers/lib/data/organizer_entitlement_repository.dart": 1,
     "packages/catch_organizers/lib/data/organizer_follow_repository.dart": 2,

@@ -1,11 +1,11 @@
 import 'dart:convert';
 
 import 'package:catch_dating_app/contexts/connections/data/swipe_candidate_callable_response.dart';
-import 'package:catch_dating_app/contexts/discovery/data/explore_search_repository.dart';
 import 'package:catch_dating_app/contexts/insights/data/user_analytics_repository.dart';
 import 'package:catch_dating_app/contexts/live/data/event_success_callable_responses.dart';
 import 'package:catch_dating_app/contexts/messaging/data/suvbot_repository.dart';
 import 'package:catch_dating_app/contexts/messaging/domain/suvbot_action_item.dart';
+import 'package:catch_discovery/data/explore_search_repository.dart';
 import 'package:catch_events/data/event_callable_responses.dart';
 import 'package:catch_events/data/generated/create_event_callable_request.g.dart'
     show CreateEventCallableRequest, CreateEventPrivateAccess;

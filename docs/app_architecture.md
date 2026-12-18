@@ -772,7 +772,7 @@ applied after this spec uses these owners:
 
 - App analytics instrumentation lives in `packages/platform/lib/analytics`, not a top-level
   `lib/analytics` feature.
-- Explore search lives under `lib/contexts/discovery/data`; it is part of the
+- Explore search lives under `packages/catch_discovery/lib/data`; it is part of the
   Explore aggregate surface, not a standalone `search` feature.
 - The calendar route lives under `apps/consumer/lib/calendar` because it
   is an event agenda surface. Do not recreate top-level `lib/calendar`.
@@ -5614,7 +5614,7 @@ Reference implementation:
 - `apps/consumer/lib/explore/explore_discovery_window_controller.dart` is the
   reference provider family: the normalized query pair is its identity, the
   notifier alone accumulates pages, and views receive immutable state.
-- `lib/contexts/discovery/data/event_discovery_repository.dart` and
+- `packages/catch_discovery/lib/data/event_discovery_repository.dart` and
   `packages/catch_events/lib/data/external_event_repository.dart` keep the Firestore
   cursor of the last fetched document through client-side post-filtering so rejected documents are never fetched
   repeatedly or skipped.

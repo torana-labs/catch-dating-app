@@ -222,6 +222,13 @@ packages:
       relative: true
     source: path
     version: "1.0.1+3"
+  catch_discovery:
+    dependency: "direct main"
+    description:
+      path: "../packages/catch_discovery"
+      relative: true
+    source: path
+    version: "0.1.0"
   catch_events:
     dependency: "direct main"
     description:
