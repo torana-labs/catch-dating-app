@@ -194,10 +194,22 @@ class CompanionPaperTicket extends StatelessWidget {
             ],
           ),
           // The guest's own ticket for the door, once the server signs it;
-          // nothing when they hold no place or codes are off.
+          // nothing when they hold no place or codes are off, and a failed
+          // fetch says so with Try again rather than hiding the code.
           Consumer(
             builder: (context, ref, _) {
-              final ticket = ref.watch(eventTicketCodeProvider(event.id)).value;
+              final code = catchAsyncStateFromAsyncValue(
+                ref.watch(eventTicketCodeProvider(event.id)),
+              );
+              if (code.error case final error? when code.hasError) {
+                return CatchLocalizedErrorBanner(
+                  error,
+                  context: AppErrorContext.event,
+                  onRetry: () =>
+                      ref.invalidate(eventTicketCodeProvider(event.id)),
+                );
+              }
+              final ticket = code.value;
               if (ticket == null) return const SizedBox.shrink();
               return CatchStack(
                 align: CatchStackAlign.center,

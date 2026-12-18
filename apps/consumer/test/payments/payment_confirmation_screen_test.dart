@@ -54,6 +54,46 @@ void main() {
       expect(find.text('₹299'), findsOneWidget);
     });
 
+    testWidgets('a guest with no ticket code sees the ticket, not an error', (
+      tester,
+    ) async {
+      await _pumpPaymentConfirmation(
+        tester,
+        data: confirmationData,
+        event: buildEvent(priceInPaise: 29900),
+        organizer: buildOrganizer(name: 'Bandra Breakers'),
+        ticket: (_) async => null,
+      );
+
+      expect(find.text("You're in."), findsOneWidget);
+      expect(find.text('TK-0001-AA'), findsNothing);
+      expect(find.text('Try again'), findsNothing);
+    });
+
+    testWidgets('a ticket code that could not be fetched says so and retries', (
+      tester,
+    ) async {
+      var reads = 0;
+      await _pumpPaymentConfirmation(
+        tester,
+        data: confirmationData,
+        event: buildEvent(priceInPaise: 29900),
+        organizer: buildOrganizer(name: 'Bandra Breakers'),
+        ticket: (_) async {
+          reads++;
+          throw StateError('offline');
+        },
+      );
+
+      expect(find.text("You're in."), findsOneWidget);
+      expect(find.text('Try again'), findsOneWidget);
+      await tester.ensureVisible(find.text('Try again'));
+      await tester.tap(find.text('Try again'));
+      await tester.pump();
+      await tester.pump();
+      expect(reads, 2);
+    });
+
     testWidgets('renders event details inside the celebration', (tester) async {
       final event = buildEvent(
         priceInPaise: 29900,
@@ -294,6 +334,7 @@ Future<void> _pumpPaymentConfirmation(
   required Event event,
   required Organizer organizer,
   Payment? payment,
+  Future<EventTicketQrPayload?> Function(String eventId)? ticket,
 }) async {
   await tester.pumpWidget(
     ProviderScope(
@@ -309,7 +350,13 @@ Future<void> _pumpPaymentConfirmation(
         ),
         eventTicketCodeProvider.overrideWith(
           (ref, eventId) =>
-              EventTicketQrPayload(eventId: eventId, ticketCode: 'TK-0001-AA'),
+              ticket?.call(eventId) ??
+              Future.value(
+                EventTicketQrPayload(
+                  eventId: eventId,
+                  ticketCode: 'TK-0001-AA',
+                ),
+              ),
         ),
         if (data.isPendingExternalCheckout)
           watchPaymentProvider(

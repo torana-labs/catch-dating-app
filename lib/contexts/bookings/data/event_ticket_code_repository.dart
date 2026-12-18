@@ -18,16 +18,25 @@ class EventTicketCodeRepository {
 
   final FirebaseFunctions _functions;
 
-  /// The caller's own signed ticket for [eventId], as the QR it shows.
-  Future<EventTicketQrPayload> getTicketCode(String eventId) =>
+  /// The caller's own signed ticket for [eventId], as the QR it shows; null
+  /// when they hold no place or ticket codes are off, which are answers, not
+  /// failures. Anything else that goes wrong fails the read.
+  Future<EventTicketQrPayload?> getTicketCode(String eventId) =>
       withBackendErrorContext(
         () async {
-          final result = await _functions
-              .httpsCallable('getEventTicketCode')
-              .call<Object?>(
-                GetEventTicketCodeCallableRequest(eventId: eventId).toJson(),
-              );
-          return eventTicketFromCallableData(result.data);
+          try {
+            final result = await _functions
+                .httpsCallable('getEventTicketCode')
+                .call<Object?>(
+                  GetEventTicketCodeCallableRequest(eventId: eventId).toJson(),
+                );
+            return eventTicketFromCallableData(result.data);
+          } on FirebaseFunctionsException catch (error) {
+            if (isNoTicketAnswer(code: error.code, details: error.details)) {
+              return null;
+            }
+            rethrow;
+          }
         },
         context: const BackendErrorContext(
           service: BackendService.functions,
@@ -58,6 +67,15 @@ class EventTicketCodeRepository {
       resource: 'eventAttendees',
     ),
   );
+}
+
+/// Whether a `getEventTicketCode` failure is the server's answer that there
+/// is no ticket to show: the caller holds no place (`noPlace`), or ticket
+/// codes are off (`ticketKeysUnavailable`).
+bool isNoTicketAnswer({required String code, required Object? details}) {
+  final reason = details is Map ? details['reason'] : null;
+  return (code == 'failed-precondition' && reason == 'noPlace') ||
+      (code == 'unavailable' && reason == 'ticketKeysUnavailable');
 }
 
 /// Decodes `GetEventTicketCodeCallableResponse` strictly.
@@ -126,9 +144,9 @@ class EventTicketResolution {
 EventTicketCodeRepository eventTicketCodeRepository(Ref ref) =>
     EventTicketCodeRepository(ref.watch(firebaseFunctionsProvider));
 
-/// The signed-in guest's ticket for [eventId]. It fails when they hold no
-/// place or ticket codes are not available, and the ticket then shows
-/// without a code.
+/// The signed-in guest's ticket for [eventId]; null when they hold no place
+/// or ticket codes are not available, and the ticket then shows without a
+/// code. It fails only when the code could not be fetched.
 @riverpod
-Future<EventTicketQrPayload> eventTicketCode(Ref ref, String eventId) =>
+Future<EventTicketQrPayload?> eventTicketCode(Ref ref, String eventId) =>
     ref.watch(eventTicketCodeRepositoryProvider).getTicketCode(eventId);

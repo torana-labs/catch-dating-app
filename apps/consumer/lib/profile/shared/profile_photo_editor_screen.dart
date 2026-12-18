@@ -6,6 +6,7 @@ import 'package:catch_consumer_app/profile/shared/photo_upload_controller.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/dialogs/confirm_danger_dialog.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_profiles/data/user_profile_repository.dart';
@@ -190,12 +191,12 @@ class _ProfilePhotoEditorScreenState
         .watch(photoUploadControllerProvider)
         .jobFor(widget.index);
     final hasEditableImage = _imageBytes != null;
+    // Only marks prompts other photos already use; until the profile
+    // answers, every prompt stays open.
     final profilePhotos =
-        ref
-            .watch(watchUserProfileProvider)
-            .asData
-            ?.value
-            ?.effectiveProfilePhotos ??
+        catchAsyncStateFromAsyncValue(
+          ref.watch(watchUserProfileProvider),
+        ).value?.effectiveProfilePhotos ??
         const <ProfilePhoto>[];
     final usedPromptIds = {
       for (final photo in profilePhotos)

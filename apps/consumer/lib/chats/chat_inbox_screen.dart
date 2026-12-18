@@ -87,7 +87,10 @@ class _ChatsListScreenState extends ConsumerState<ChatsListScreen> {
       uid: catchAsyncStateFromAsyncValue(ref.watch(uidProvider)),
       query: searchValue.trim(),
     );
-    final groupCount = ref.watch(eventChatDirectoryProvider).value?.length;
+    // A count beside the groups heading: hidden until the directory answers.
+    final groupCount = catchAsyncStateFromAsyncValue(
+      ref.watch(eventChatDirectoryProvider),
+    ).value?.length;
     return CatchRoot(
       // The size class is read below the root that measures the window.
       child: Builder(

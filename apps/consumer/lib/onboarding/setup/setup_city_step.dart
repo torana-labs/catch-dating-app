@@ -6,6 +6,7 @@ import 'package:catch_dating_app/pages/onboarding/onboarding_controller.dart';
 import 'package:catch_kernel/city_catalog.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -48,8 +49,11 @@ class _SetupCityStepBodyState extends ConsumerState<SetupCityStepBody> {
     final draft = ref.watch(
       onboardingControllerProvider.select((data) => data.profileDraft),
     );
+    // The bundled launch cities stand in until the live list answers, and
+    // when it cannot be read, so the step never blocks on it.
     final liveCities =
-        ref.watch(cityListProvider).value ?? launchedDefaultCityData;
+        catchAsyncStateFromAsyncValue(ref.watch(cityListProvider)).value ??
+        launchedDefaultCityData;
     final l10n = context.l10n;
     final state = SetupCityState.from(
       liveCities: liveCities,
