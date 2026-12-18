@@ -53,8 +53,8 @@ const controller = {
 const at = (patch: Record<string, unknown>) => ({...controller, ...patch}) as unknown as Controller;
 const receipt = {responseId: "response-1", status: "submitted", profileReviewAvailable: false,
   completion: {title: "You’re on the list", message: `${demoOrganizerName} reads every answer within two days. If there’s a place, you get a link to book it.`}};
-const paidDefinition = {...definition, payment: {amountPaise: 20_000, description: "Run fee", refundPolicy: "Refunded if cancelled"}};
-const payment = {paymentId: "fp_preview", status: "checkoutReady", amountPaise: 20_000, mode: "test", refundPolicy: "Refunded if cancelled",
+const paidDefinition = {...definition, payment: {amountPaise: 20_000, currency: "INR", description: "Run fee", refundPolicy: "Refunded if cancelled"}};
+const payment = {paymentId: "fp_preview", status: "checkoutReady", amountPaise: 20_000, currency: "INR", mode: "test", refundPolicy: "Refunded if cancelled",
   checkout: {orderId: "order_preview"}};
 
 /** The board's frames: the phone at 390, a desktop at 1280 and an embed's 600. */

@@ -342,7 +342,7 @@ export function outputs(catalog, root = repoRoot) {
 // City pages live at /{slug}/, so no city slug, alias or legacy id may take a
 // path the website already routes (/cities/, /explore/, /host/...).
 const routeRegistryPath = "website/src/app/routeRegistry.ts";
-const systemPrefixes = ["api", "og", "maps", "assets", "fonts", "_next", "_legacy", "private-shell"];
+const systemPrefixes = ["api", "og", "maps", "assets", "fonts", "_next", "_legacy", "private-shell", "pay"];
 
 export function reservedWebsiteSlugs(root = repoRoot) {
   const registry = fs.readFileSync(path.join(root, routeRegistryPath), "utf8");

@@ -842,7 +842,7 @@ function ReviewStage({controller}: {controller: Controller}) {
       {definition.payment ? (
         <CatchStack gap={8}>
           <CatchMetaRow columns={1} entries={[
-            {label: definition.payment.description || publicFormsCopy.paymentTitle, value: formFeeLabel(definition.payment.amountPaise)},
+            {label: definition.payment.description || publicFormsCopy.paymentTitle, value: formFeeLabel(definition.payment.amountPaise, definition.payment.currency)},
             {label: publicFormsCopy.paymentRefundPolicy, value: definition.payment.refundPolicy},
           ]} />
           <Note>{publicFormsCopy.paymentBody}</Note>
@@ -896,14 +896,14 @@ function PaymentStage({controller}: {controller: Controller}) {
   return (
     <>
       <FormHead body={publicFormsCopy.paymentBody} kicker={publicFormsCopy.paymentKicker}
-        title={payment ? formFeeLabel(payment.amountPaise) : publicFormsCopy.paymentTitle} />
+        title={payment ? formFeeLabel(payment.amountPaise, payment.currency) : publicFormsCopy.paymentTitle} />
       <Note>{payment?.status === "failed" && !canPay(payment) ? publicFormsCopy.paymentUnavailable :
         payment ? publicFormPaymentStatuses[payment.status] : publicFormsCopy.paymentPreparing}</Note>
       {payment?.mode === "test" ? <Note>{publicFormsCopy.paymentTestMode}</Note> : null}
       <CatchMetaRow columns={1} entries={[{label: publicFormsCopy.paymentRefundPolicy, value: payment?.refundPolicy ?? fee?.refundPolicy ?? ""}]} />
       <CatchStack gap={4}>
         {canPay(payment) ? (
-          <CatchButton fill label={busy ? publicFormsCopy.paymentChecking : formFeePayLabel(payment.amountPaise)}
+          <CatchButton fill label={busy ? publicFormsCopy.paymentChecking : formFeePayLabel(payment.amountPaise, payment.currency)}
             onPressed={() => void pay(controller.form?.organizer.name ?? publicFormsCopy.brand)} status={busy ? "loading" : "idle"} />
         ) : null}
         <CatchButton fill label={busy ? publicFormsCopy.paymentChecking : publicFormsCopy.paymentCheck}

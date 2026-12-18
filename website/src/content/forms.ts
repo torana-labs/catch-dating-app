@@ -1,4 +1,5 @@
 import {brand} from "./brand.ts";
+import {formatMinorAmount} from "./markets/money";
 
 export const publicFormsCopy = {
   brand: `${brand.name} Forms`,
@@ -144,11 +145,11 @@ export const publicFormPaymentStatuses = {
   reviewRequired: "This payment needs the organizer’s attention. Please contact them before paying again.",
 } as const;
 
-export function formFeeLabel(amountPaise: number) {
-  return new Intl.NumberFormat("en-IN", {style: "currency", currency: "INR",
-    maximumFractionDigits: amountPaise % 100 === 0 ? 0 : 2}).format(amountPaise / 100);
+/** A form fee in its own currency's minor units: "₹499" or "Rs 499.50". */
+export function formFeeLabel(amountMinor: number, currency: string) {
+  return formatMinorAmount(amountMinor, currency);
 }
 
-export function formFeePayLabel(amountPaise: number) {
-  return `Pay ${formFeeLabel(amountPaise)} and submit`;
+export function formFeePayLabel(amountMinor: number, currency: string) {
+  return `Pay ${formFeeLabel(amountMinor, currency)} and submit`;
 }

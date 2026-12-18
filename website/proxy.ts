@@ -39,7 +39,8 @@ async function handleRequest(request: NextRequest) {
   const destination = retiredMarketingDestination({pathname: url.pathname, search: url.search, hash: ""});
   if (destination) return NextResponse.redirect(new URL(destination, publicOrigin), 301);
   let publicPage = false;
-  if (!asset && !api && !card && !["/robots.txt", "/sitemap.xml", "/private-shell"].includes(url.pathname)) {
+  // /pay/continue is a fixed hand-off page with no public record behind it.
+  if (!asset && !api && !card && !["/robots.txt", "/sitemap.xml", "/private-shell", "/pay/continue"].includes(url.pathname)) {
     try {
       const pathname = url.pathname.replace(/\/+$/, "") + "/";
       const route = await resolvePublicRoute(pathname);
