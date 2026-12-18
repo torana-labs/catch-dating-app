@@ -52,7 +52,7 @@ class PhotoSlotTile extends StatelessWidget {
       ),
     };
 
-    return CatchPhotoTile(
+    return CatchPhotoGridTile(
       label: label,
       photoUrl: url,
       loading: isLoading,

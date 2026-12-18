@@ -23,8 +23,8 @@ import 'package:material_ui/material_ui.dart';
 /// [deleteLabel]. [reorderTarget] draws the selection edge while another photo
 /// is dragged over it. [label] names the whole slot to a screen reader and in
 /// its tooltip; the slot is a button only while it can be pressed.
-class CatchPhotoTile extends StatelessWidget {
-  const CatchPhotoTile({
+class CatchPhotoGridTile extends StatelessWidget {
+  const CatchPhotoGridTile({
     super.key,
     required this.label,
     this.photoUrl,

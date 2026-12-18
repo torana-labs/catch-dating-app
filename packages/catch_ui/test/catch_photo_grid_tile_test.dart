@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 const _photo = 'assets/branding/catch_icon.png';
 
-Future<void> _pump(WidgetTester tester, CatchPhotoTile tile) =>
+Future<void> _pump(WidgetTester tester, CatchPhotoGridTile tile) =>
     tester.pumpWidget(
       MaterialApp(
         theme: CatchTheme.light,
@@ -24,7 +24,7 @@ void main() {
     var pressed = 0;
     await _pump(
       tester,
-      CatchPhotoTile(label: 'Add photo 2', onPress: () => pressed++),
+      CatchPhotoGridTile(label: 'Add photo 2', onPress: () => pressed++),
     );
 
     expect(_dashed(tester), isTrue);
@@ -37,7 +37,7 @@ void main() {
         isEnabled: true,
       ),
     );
-    await tester.tap(find.byType(CatchPhotoTile));
+    await tester.tap(find.byType(CatchPhotoGridTile));
     expect(pressed, 1);
   });
 
@@ -47,7 +47,7 @@ void main() {
     var pressed = 0;
     await _pump(
       tester,
-      CatchPhotoTile(
+      CatchPhotoGridTile(
         label: 'Photo 3 uploading',
         loading: true,
         placeholderLabel: 'PHOTO 03',
@@ -59,7 +59,7 @@ void main() {
     expect(find.text('PHOTO 03'), findsOneWidget);
     expect(find.byType(CatchLoadingIndicator), findsOneWidget);
     expect(find.byType(CatchIconAction), findsNothing);
-    await tester.tap(find.byType(CatchPhotoTile), warnIfMissed: false);
+    await tester.tap(find.byType(CatchPhotoGridTile), warnIfMissed: false);
     expect(pressed, 0);
   });
 
@@ -70,7 +70,7 @@ void main() {
     const deleteKey = ValueKey('delete');
     await _pump(
       tester,
-      CatchPhotoTile(
+      CatchPhotoGridTile(
         label: 'Edit photo 1',
         photoUrl: _photo,
         onPress: () {},
@@ -93,7 +93,7 @@ void main() {
   testWidgets('a reorder target draws the selected edge', (tester) async {
     await _pump(
       tester,
-      CatchPhotoTile(
+      CatchPhotoGridTile(
         label: 'Edit photo 2',
         photoUrl: _photo,
         onPress: () {},

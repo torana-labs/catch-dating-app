@@ -9,18 +9,18 @@ const String _photo = 'assets/branding/catch_icon.png';
 
 void _noop() {}
 
-Widget _tile(CatchPhotoTile tile) =>
+Widget _tile(CatchPhotoGridTile tile) =>
     SizedBox(width: _tileWidth, height: _tileHeight, child: tile);
 
 @widgetbook.UseCase(
   name: 'Contract states',
-  type: CatchPhotoTile,
+  type: CatchPhotoGridTile,
   path: '[Core primitives]/Media',
 )
 Widget catchPhotoTileContractStates(BuildContext context) {
   return WidgetbookContractFrame(
-    title: 'CatchPhotoTile',
-    contractId: 'catch.photo_tile',
+    title: 'CatchPhotoGridTile',
+    contractId: 'catch.photo_grid_tile',
     states: const [
       'empty',
       'disabled',
@@ -33,17 +33,19 @@ Widget catchPhotoTileContractStates(BuildContext context) {
       WidgetbookContractStateCard(
         label: 'empty',
         child: _tile(
-          const CatchPhotoTile(label: 'Add photo 2', onPress: _noop),
+          const CatchPhotoGridTile(label: 'Add photo 2', onPress: _noop),
         ),
       ),
       WidgetbookContractStateCard(
         label: 'disabled',
-        child: _tile(const CatchPhotoTile(label: 'Photo slot 6 unavailable')),
+        child: _tile(
+          const CatchPhotoGridTile(label: 'Photo slot 6 unavailable'),
+        ),
       ),
       WidgetbookContractStateCard(
         label: 'uploading',
         child: _tile(
-          const CatchPhotoTile(
+          const CatchPhotoGridTile(
             label: 'Photo 3 uploading',
             loading: true,
             onPress: _noop,
@@ -54,7 +56,7 @@ Widget catchPhotoTileContractStates(BuildContext context) {
       WidgetbookContractStateCard(
         label: 'photo',
         child: _tile(
-          const CatchPhotoTile(
+          const CatchPhotoGridTile(
             label: 'Edit photo 1',
             photoUrl: _photo,
             onPress: _noop,
@@ -68,7 +70,7 @@ Widget catchPhotoTileContractStates(BuildContext context) {
       WidgetbookContractStateCard(
         label: 'photo-uploading',
         child: _tile(
-          const CatchPhotoTile(
+          const CatchPhotoGridTile(
             label: 'Photo 1 uploading',
             photoUrl: _photo,
             loading: true,
@@ -79,7 +81,7 @@ Widget catchPhotoTileContractStates(BuildContext context) {
       WidgetbookContractStateCard(
         label: 'reorder-target',
         child: _tile(
-          const CatchPhotoTile(
+          const CatchPhotoGridTile(
             label: 'Edit photo 2',
             photoUrl: _photo,
             onPress: _noop,

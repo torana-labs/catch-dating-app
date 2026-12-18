@@ -19,6 +19,7 @@ Fades in over 240 ms; a failed picture keeps the placeholder colour.
 
 `catch.network_image`:
 - `CatchNetworkImage`
+- `CatchNetworkImage.memory`
 `catch.graded_image`:
 - `CatchGradedImage`
 `catch.detail_media`:
