@@ -310,6 +310,8 @@ void _registerProfileEditingPromptsTests() {
 
     final heightTile = _profileInfoTile('Height');
     await _dragProfileTabUntilVisible(tester, heightTile);
+    // Let the drag's scroll come to rest before measuring the tile.
+    await pumpFeatureUi(tester);
     final collapsedTop = tester.getTopLeft(heightTile).dy;
     final collapsedHeight = tester.getSize(heightTile).height;
     await tester.tap(heightTile);

@@ -8,6 +8,7 @@ import 'package:catch_consumer_app/profile/you_state.dart';
 import 'package:catch_dating_app/contexts/bookings/data/event_participation_repository.dart';
 import 'package:catch_discovery/data/saved_event_repository.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_payments/data/host_membership_repository.dart';
 import 'package:catch_payments/data/payment_history_repository.dart';
 import 'package:catch_platform/brand/live_brand.dart';
 import 'package:catch_platform/device/external_links.dart';
@@ -35,7 +36,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final profile = ref.watch(selfProfileScreenStateProvider);
-    // The plan, saved and payment lines are details on navigation rows: each
+    // The plan, saved, membership and payment lines are details on navigation
+    // rows: each
     // stays hidden until its read answers, and the row still opens.
     final uid = catchAsyncStateFromAsyncValue(ref.watch(uidProvider)).value;
     final upcoming = uid == null
@@ -53,6 +55,11 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         : catchAsyncStateFromAsyncValue(
             ref.watch(watchPaymentsForUserProvider(uid)),
           ).value;
+    final memberships = uid == null
+        ? null
+        : catchAsyncStateFromAsyncValue(
+            ref.watch(watchMyHostMembershipsProvider(uid)),
+          ).value;
     final user = profile.user;
     final state = YouState(
       status: switch (profile.status) {
@@ -66,6 +73,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       error: profile.error,
       upcomingCount: upcoming?.length,
       savedCount: saved?.length,
+      activeMembershipCount: memberships
+          ?.where((membership) => membership.isCurrent)
+          .length,
       lastPayment: payments == null ? null : youLastPayment(payments),
       paymentsLoaded: payments != null,
       quality: switch (profile.previewProfile) {
@@ -101,7 +111,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   void _open(YouDestination destination) {
     final route = switch (destination) {
       YouDestination.plans => Routes.calendarScreen,
-      YouDestination.saved => Routes.savedEventsScreen,
       YouDestination.forms => Routes.formProfilesScreen,
       YouDestination.memberships => Routes.myMembershipsScreen,
       YouDestination.reviews => Routes.reviewsHistoryScreen,

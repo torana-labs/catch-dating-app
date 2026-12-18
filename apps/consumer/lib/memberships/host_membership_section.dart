@@ -17,12 +17,18 @@ class HostMembershipSection extends StatelessWidget {
     required this.now,
     required this.onAction,
     this.pendingAction,
+    this.enabled = true,
   });
 
   final MyMembershipRow row;
   final DateTime now;
   final ValueChanged<HostMembershipAction> onAction;
+
+  /// The action on its way for this membership: its button spins.
   final HostMembershipAction? pendingAction;
+
+  /// False while another membership's change is on its way.
+  final bool enabled;
 
   @override
   Widget build(BuildContext context) {
@@ -30,7 +36,7 @@ class HostMembershipSection extends StatelessWidget {
     final membership = row.membership;
     final periodEnd = membership.currentPeriodEnd;
     final memberSince = membership.memberSince;
-    final busy = pendingAction != null;
+    final busy = pendingAction != null || !enabled;
     final actions = [
       for (final action in HostMembershipAction.values)
         if (membership.availableActions.contains(action)) action,

@@ -9,7 +9,9 @@ import 'package:catch_dating_app/contexts/bookings/domain/event_participation.da
 import 'package:catch_dating_app/contexts/insights/data/user_analytics_repository.dart';
 import 'package:catch_discovery/data/saved_event_repository.dart';
 import 'package:catch_discovery/domain/saved_event.dart';
+import 'package:catch_payments/data/host_membership_repository.dart';
 import 'package:catch_payments/data/payment_history_repository.dart';
+import 'package:catch_payments/domain/host_membership.dart';
 import 'package:catch_payments/domain/payment.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_platform/theme/app_theme.dart';
@@ -18,6 +20,7 @@ import 'package:catch_profiles/domain/profile_insights.dart';
 import 'package:catch_profiles/domain/user_profile.dart';
 import 'package:catch_test_support/design_fixtures/profile_surface_fixtures.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
+import 'package:catch_test_support/host_membership_fixtures.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -51,6 +54,7 @@ void main() {
     List<EventParticipation> plans = const [],
     List<SavedEvent> saved = const [],
     List<Payment> payments = const [],
+    List<HostMembership> memberships = const [],
     bool settle = true,
   }) async {
     tester.view.devicePixelRatio = 1;
@@ -110,6 +114,9 @@ void main() {
           watchPaymentsForUserProvider(
             user.uid,
           ).overrideWith((ref) => Stream.value(payments)),
+          watchMyHostMembershipsProvider(
+            user.uid,
+          ).overrideWith((ref) => Stream.value(memberships)),
           userAnalyticsRepositoryProvider.overrideWithValue(
             ProfileFixtureUserAnalyticsRepository(
               report: ProfileSurfaceFixtures.analyticsReport,
@@ -163,8 +170,9 @@ void main() {
       ],
     );
 
-    expect(find.text('2 coming up'), findsOneWidget);
-    expect(find.text('1 event you’re thinking about'), findsOneWidget);
+    // Saved events have no row of their own: Your plans lists them.
+    expect(find.text('2 coming up · 1 saved'), findsOneWidget);
+    expect(find.byKey(const ValueKey('you-row-saved')), findsNothing);
     expect(find.text('Last paid ₹998 on 27 Oct'), findsOneWidget);
   });
 
@@ -172,13 +180,11 @@ void main() {
     await pumpYou(tester);
 
     expect(find.text('Nothing booked yet'), findsOneWidget);
-    expect(find.text('Nothing saved yet'), findsOneWidget);
     expect(find.text('No payments yet'), findsOneWidget);
   });
 
   for (final (destination, route) in [
     (YouDestination.plans, Routes.calendarScreen),
-    (YouDestination.saved, Routes.savedEventsScreen),
     (YouDestination.forms, Routes.formProfilesScreen),
     (YouDestination.memberships, Routes.myMembershipsScreen),
     (YouDestination.reviews, Routes.reviewsHistoryScreen),
@@ -196,6 +202,22 @@ void main() {
       expect(find.text('${route.name} reached'), findsOneWidget);
     });
   }
+
+  testWidgets('the memberships row counts the current ones', (tester) async {
+    await pumpYou(
+      tester,
+      memberships: [
+        testMembership(),
+        testMembership(id: 'ended', status: 'expired'),
+      ],
+    );
+
+    final row = find.byKey(const ValueKey('you-row-memberships'));
+    expect(
+      find.descendant(of: row, matching: find.text('1 active')),
+      findsOneWidget,
+    );
+  });
 
   testWidgets('settings opens from the top bar only', (tester) async {
     await pumpYou(tester);

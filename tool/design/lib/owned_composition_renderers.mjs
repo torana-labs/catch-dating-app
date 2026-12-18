@@ -41,9 +41,6 @@ declare(`${ui}components/catch_banner.dart`, `${ui}components/catch_banner.dart`
 declare("apps/host/lib/programs/programs/presentation/program_events_row.dart",
   "apps/host/lib/programs/programs/presentation/program_events_row.dart", null,
   ["programEventsField"], ["CatchField"]);
-declare("apps/consumer/lib/memberships/host_membership_profile_section.dart",
-  "apps/consumer/lib/memberships/host_membership_profile_section.dart", null,
-  ["hostMembershipProfileField"], ["CatchField"]);
 // Route-argument factories: each router turns its route's URI and extra into
 // the screen it mounts. They construct one screen (or pick one of a route's
 // screens by its view), add no UI of their own, and sit beside the GoRoutes

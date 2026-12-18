@@ -1,6 +1,4 @@
 import 'package:catch_account/data/auth_repository.dart';
-import 'package:catch_consumer_app/memberships/host_membership_badge.dart';
-import 'package:catch_consumer_app/memberships/host_membership_profile_section.dart';
 import 'package:catch_consumer_app/memberships/host_membership_section.dart';
 import 'package:catch_consumer_app/memberships/my_memberships_screen.dart';
 import 'package:catch_consumer_app/memberships/my_memberships_state.dart';
@@ -39,37 +37,6 @@ List<Override> _memberOverrides({
     widgetbookMembershipViewerUid,
   ).overrideWith((ref) async => state ?? widgetbookMyMembershipsState()),
 ];
-
-@widgetbook.UseCase(name: 'Statuses', type: HostMembershipBadge, path: _path)
-Widget hostMembershipBadgeStates(BuildContext context) =>
-    WidgetbookScrollCatalogFrame(
-      title: 'Member badge',
-      catalogId: 'host_memberships.badge',
-      children: [
-        for (final status in HostMembershipStatus.values)
-          WidgetbookPageStateCard(
-            label: status.wireValue,
-            child: WidgetbookContentFrame(
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: HostMembershipBadge(
-                  planName: 'Sunday Runners',
-                  status: status,
-                ),
-              ),
-            ),
-          ),
-        const WidgetbookPageStateCard(
-          label: 'compact (no plan name)',
-          child: WidgetbookContentFrame(
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: HostMembershipBadge(),
-            ),
-          ),
-        ),
-      ],
-    );
 
 @widgetbook.UseCase(
   name: 'Included, discount and members-only',
@@ -198,38 +165,6 @@ Widget hostMembershipPlanSheetStates(BuildContext context) =>
           ),
         ],
       ),
-    );
-
-@widgetbook.UseCase(
-  name: 'Signed-in member',
-  type: HostMembershipProfileSection,
-  path: _path,
-)
-Widget hostMembershipProfileSectionStates(BuildContext context) =>
-    WidgetbookScrollCatalogFrame(
-      title: 'Settings membership row',
-      catalogId: 'host_memberships.profile_section',
-      children: [
-        for (final (label, memberships) in [
-          (
-            'two current memberships',
-            [
-              widgetbookMembership(),
-              widgetbookMembership(planName: 'Track Club', status: 'trialing'),
-            ],
-          ),
-          ('no current memberships', const <HostMembership>[]),
-        ])
-          WidgetbookPageStateCard(
-            label: label,
-            child: WidgetbookFixtureScope(
-              overrides: _memberOverrides(memberships: memberships),
-              child: const WidgetbookContentFrame(
-                child: HostMembershipProfileSection(),
-              ),
-            ),
-          ),
-      ],
     );
 
 @widgetbook.UseCase(

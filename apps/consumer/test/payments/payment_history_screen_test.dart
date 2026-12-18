@@ -10,12 +10,15 @@ import 'package:catch_events/events.dart' show GuestEventCard;
 import 'package:catch_kernel/brand.dart';
 import 'package:catch_payments/data/payment_history_repository.dart';
 import 'package:catch_payments/domain/payment.dart';
+import 'package:catch_platform/app_config.dart';
+import 'package:catch_platform/device/external_links.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 /// Wraps [child] in a MaterialApp with an iPhone SE-sized surface so that
 /// bottom sheets don't overflow during tests.
@@ -170,6 +173,9 @@ void main() {
     testWidgets('detail sheet labels and performs support guidance honestly', (
       tester,
     ) async {
+      // No help page in this build: the sheet says how to reach support.
+      AppConfig.overrideLegalUrlDefinesForTesting(const {});
+      addTearDown(AppConfig.resetLegalUrlDefinesOverrideForTesting);
       await _pumpPaymentHistory(
         tester,
         payments: [
@@ -203,6 +209,48 @@ void main() {
           'Contact ${Brand.name} support and include the payment and order IDs shown on this receipt.',
         ),
         findsOneWidget,
+      );
+    });
+
+    testWidgets('help on a receipt opens the help page when there is one', (
+      tester,
+    ) async {
+      AppConfig.overrideLegalUrlDefinesForTesting(const {
+        'CATCH_HELP_URL': 'https://example.com/help',
+      });
+      addTearDown(AppConfig.resetLegalUrlDefinesOverrideForTesting);
+      Uri? opened;
+      await _pumpPaymentHistory(
+        tester,
+        payments: [
+          _payment(
+            id: 'pay-5',
+            orderId: 'order-5',
+            eventId: 'event-5',
+            status: PaymentStatus.completed,
+            signUpFailed: true,
+            createdAt: DateTime(2025, 3),
+          ),
+        ],
+        events: {'event-5': buildEvent(id: 'event-5')},
+        launchUrl: (uri, {mode = LaunchMode.platformDefault}) async {
+          opened = uri;
+          return true;
+        },
+      );
+
+      await tester.tap(find.byKey(PaymentHistoryKeys.paymentTile('pay-5')));
+      await _pumpPaymentSheet(tester);
+      final help = find.text('How to get help with this booking');
+      await tester.ensureVisible(help);
+      await tester.pump();
+      await tester.tap(help);
+      await pumpFeatureUi(tester);
+
+      expect(opened, Uri.parse('https://example.com/help'));
+      expect(
+        find.textContaining('Contact ${Brand.name} support'),
+        findsNothing,
       );
     });
 
@@ -384,6 +432,7 @@ Future<void> _pumpPaymentHistory(
   required List<Payment> payments,
   required Map<String, Event> events,
   Stream<List<Event>>? eventStream,
+  ExternalUrlLauncher? launchUrl,
   bool settle = true,
 }) async {
   final eventIds = {for (final payment in payments) payment.eventId};
@@ -392,6 +441,8 @@ Future<void> _pumpPaymentHistory(
     ProviderScope(
       overrides: [
         uidProvider.overrideWith((ref) => Stream.value('runner-1')),
+        if (launchUrl != null)
+          externalUrlLauncherProvider.overrideWithValue(launchUrl),
         watchPaymentsForUserProvider(
           'runner-1',
         ).overrideWith((ref) => Stream.value(payments)),

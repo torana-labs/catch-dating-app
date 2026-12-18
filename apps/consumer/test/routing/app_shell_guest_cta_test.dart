@@ -13,6 +13,7 @@ import 'package:catch_dating_app/pages/frame/routing/router_frame.dart';
 import 'package:catch_dating_app/pages/frame/routing/shell/app_shell_keys.dart';
 import 'package:catch_dating_app/pages/frame/routing/shell/shell_chrome.dart';
 import 'package:catch_discovery/data/saved_event_repository.dart';
+import 'package:catch_payments/data/host_membership_repository.dart';
 import 'package:catch_payments/data/payment_history_repository.dart';
 import 'package:catch_platform/analytics/app_analytics.dart';
 import 'package:catch_platform/app_config.dart';
@@ -660,6 +661,10 @@ Widget _authenticatedShellProviderScope({
         ).overrideWith((ref) => Stream.value(const [])),
         // ignore: scoped_providers_should_specify_dependencies
         watchPaymentsForUserProvider(
+          'runner-1',
+        ).overrideWith((ref) => Stream.value(const [])),
+        // ignore: scoped_providers_should_specify_dependencies
+        watchMyHostMembershipsProvider(
           'runner-1',
         ).overrideWith((ref) => Stream.value(const [])),
         // ignore: scoped_providers_should_specify_dependencies

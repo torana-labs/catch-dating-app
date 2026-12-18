@@ -118,7 +118,7 @@ void main() {
     expect(safetyRepository.blockedUserId, profile.uid);
   });
 
-  testWidgets('settings opens payment history from profile', (tester) async {
+  testWidgets('the You tab opens payment history', (tester) async {
     final user = buildSocialReadyUser(name: 'Suvrat Garg');
 
     await pumpCatchAppShell(
@@ -127,21 +127,15 @@ void main() {
     );
 
     await openAppTab(tester, 'You');
-    await tester.tap(findByTooltip('Settings'));
-    await pumpAppShellFrames(tester);
-
-    expect(find.text('Settings'), findsOneWidget);
-    expect(find.byKey(SettingsKeys.paymentHistoryRow), findsOneWidget);
-
-    await tester.ensureVisible(find.byKey(SettingsKeys.paymentHistoryRow));
+    await tester.ensureVisible(_youRow('payments'));
     await tester.pump();
-    await tester.tap(find.byKey(SettingsKeys.paymentHistoryRow));
+    await tester.tap(_youRow('payments'));
     await pumpAppShellFrames(tester);
     expect(find.text('Payments and refunds'), findsOneWidget);
     expect(find.text('No payments yet'), findsOneWidget);
   });
 
-  testWidgets('settings opens review history from profile', (tester) async {
+  testWidgets('the You tab opens review history', (tester) async {
     final user = buildSocialReadyUser(name: 'Suvrat Garg');
 
     await pumpCatchAppShell(
@@ -150,12 +144,9 @@ void main() {
     );
 
     await openAppTab(tester, 'You');
-    await tester.tap(findByTooltip('Settings'));
-    await pumpAppShellFrames(tester);
-
-    await tester.ensureVisible(find.byKey(SettingsKeys.reviewHistoryRow));
+    await tester.ensureVisible(_youRow('reviews'));
     await tester.pump();
-    await tester.tap(find.byKey(SettingsKeys.reviewHistoryRow));
+    await tester.tap(_youRow('reviews'));
     await pumpAppShellFrames(tester);
     expect(find.text('Review history'), findsOneWidget);
     expect(find.text('No reviews yet'), findsOneWidget);
@@ -255,11 +246,9 @@ void main() {
     );
 
     await openAppTab(tester, 'You');
-    await tester.tap(findByTooltip('Settings'));
-    await pumpAppShellFrames(tester);
-    await tester.ensureVisible(find.byKey(SettingsKeys.reviewHistoryRow));
+    await tester.ensureVisible(_youRow('reviews'));
     await tester.pump();
-    await tester.tap(find.byKey(SettingsKeys.reviewHistoryRow));
+    await tester.tap(_youRow('reviews'));
     await pumpAppShellFrames(tester);
 
     expect(find.text('Good route.'), findsOneWidget);
@@ -413,3 +402,6 @@ void main() {
     expect(safetyRepository.requestDeletionCallCount, 1);
   });
 }
+
+Finder _youRow(String destination) =>
+    find.byKey(ValueKey<String>('you-row-$destination'));
