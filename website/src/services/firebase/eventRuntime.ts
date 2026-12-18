@@ -43,7 +43,6 @@ export type {
   EventSuccessMomentPresentationContract,
   EventSuccessDisclosureLevel,
   EventSuccessInteractionModel,
-  EventSuccessSocialMissionPromptContract,
 } from "../../../../functions/src/shared/generated/eventSuccessMomentPresentations";
 export type EventRuntimeBootstrap = GetEventRuntimeBootstrapCallableResponse;
 export type EventRehearsalGuestBootstrap =

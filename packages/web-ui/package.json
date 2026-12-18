@@ -30,7 +30,7 @@
     "react": "^19.0.0"
   },
   "dependencies": {
-    "libphonenumber-js": "1.13.17",
+    "libphonenumber-js": "1.13.18",
     "lottie-web": "5.13.0",
     "lucide-react": "^1.85.0",
     "qrcode-generator": "2.0.4"
