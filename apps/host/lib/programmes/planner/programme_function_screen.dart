@@ -62,7 +62,6 @@ class _HostProgrammeFunctionScreenState
                   onPressed: () => unawaited(
                     editHostProgrammeFunction(
                       context,
-                      ref,
                       program: program,
                       function: function,
                     ),
@@ -83,7 +82,9 @@ class _HostProgrammeFunctionScreenState
             queryParameters: {'function': ?function?.name},
           ),
           onCancel: () => unawaited(_cancel(state)),
-          onRetry: () => refreshHostProgramme(ref, widget.programId),
+          onRetry: () => ref
+              .read(hostProgrammeReadActionsProvider)
+              .refresh(hostProgrammeReads(widget.programId)),
         ),
       ),
     );
@@ -103,7 +104,6 @@ class _HostProgrammeFunctionScreenState
     setState(() => _busy = true);
     await runHostProgrammeCommand(
       context,
-      ref,
       programId: widget.programId,
       reason: 'change who a programme function invites',
       run: (controller) => controller.applyFunctionInvitations(
@@ -138,7 +138,6 @@ class _HostProgrammeFunctionScreenState
     setState(() => _busy = true);
     await runHostProgrammeCommand(
       context,
-      ref,
       programId: widget.programId,
       reason: 'cancel a programme function',
       run: (controller) => controller.upsertFunction(

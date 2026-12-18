@@ -2,7 +2,6 @@ import 'package:catch_dating_app/contexts/programmes/data/program_staff_views_re
 import 'package:catch_dating_app/contexts/programmes/domain/program_models.dart';
 import 'package:catch_host_app/programmes/planner/programme_controller.dart';
 import 'package:catch_host_app/programmes/planner/programme_reports_state.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'programme_team_controller.g.dart';
@@ -21,9 +20,10 @@ HostProgrammeReport<ProgramStaffList> hostProgrammeTeamController(
   );
 }
 
-/// Reads the team again after a failed load. A write needs no refresh: the
-/// staff list is a listener and shows the grant or revoke itself.
-void refreshHostProgrammeTeam(WidgetRef ref, String programId) {
-  refreshHostProgramme(ref, programId);
-  ref.invalidate(programStaffStreamProvider(programId));
-}
+/// The reads a team refresh invalidates, after a failed load. A write needs
+/// no refresh: the staff list is a listener and shows the grant or revoke
+/// itself.
+List<ProviderOrFamily> hostProgrammeTeamReads(String programId) => [
+  ...hostProgrammeReads(programId),
+  programStaffStreamProvider(programId),
+];

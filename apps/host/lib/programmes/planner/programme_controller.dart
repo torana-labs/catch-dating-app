@@ -1,6 +1,5 @@
 import 'package:catch_dating_app/contexts/programmes/data/program_setup_repository.dart';
 import 'package:catch_host_app/programmes/planner/programme_state.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'programme_controller.g.dart';
@@ -38,11 +37,24 @@ List<ProviderOrFamily> hostProgrammeReads(String programId) => [
   programGuestListProvider(programId),
 ];
 
-/// Reads the programme and its guest list again.
-void refreshHostProgramme(WidgetRef ref, String programId) =>
-    hostProgrammeReads(programId).forEach(ref.invalidate);
+/// The command that reads programme views again.
+@riverpod
+HostProgrammeReadActions hostProgrammeReadActions(Ref ref) =>
+    HostProgrammeReadActions(ref);
 
-/// [refreshHostProgramme] through a [ProviderContainer] captured before an
+/// Reads programme views again, after a failed load or a pull to refresh.
+class HostProgrammeReadActions {
+  HostProgrammeReadActions(this._ref);
+
+  final Ref _ref;
+
+  /// Reads [reads] again: [hostProgrammeReads] or one of the planner
+  /// screens' read lists.
+  void refresh(Iterable<ProviderOrFamily> reads) =>
+      reads.forEach(_ref.invalidate);
+}
+
+/// [hostProgrammeReads] read again through a [ProviderContainer] captured before an
 /// `await`, so a write that finishes after its screen is gone still
 /// refreshes the programme.
 void refreshHostProgrammeIn(ProviderContainer container, String programId) =>

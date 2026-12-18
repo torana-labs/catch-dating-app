@@ -15,19 +15,18 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// Runs one planner command, refreshes the programme on success and shows
 /// the error as a notice on failure. Returns whether it succeeded.
 Future<bool> runHostProgrammeCommand(
-  BuildContext context,
-  WidgetRef ref, {
+  BuildContext context, {
   required String programId,
   required String reason,
   required Future<Object?> Function(ProgramWorkspaceController controller) run,
   String? done,
 }) async {
-  // Captured before the write: the screen may be gone when it finishes, and
-  // its WidgetRef with it. The refresh still runs through the container.
-  final logger = ref.read(errorLoggerProvider);
+  // Captured before the write: the screen may be gone when it finishes. The
+  // write and the refresh run through the screen's container.
   final container = ProviderScope.containerOf(context, listen: false);
+  final logger = container.read(errorLoggerProvider);
   try {
-    await run(ref.read(programWorkspaceControllerProvider.notifier));
+    await run(container.read(programWorkspaceControllerProvider.notifier));
   } on Object catch (error, stackTrace) {
     logger.logError(error, stackTrace, reason: reason);
     if (context.mounted) {
@@ -43,8 +42,7 @@ Future<bool> runHostProgrammeCommand(
 /// Opens the function sheet and saves what it returns through
 /// `upsertProgramFunction`, fenced by the function revision.
 Future<void> editHostProgrammeFunction(
-  BuildContext context,
-  WidgetRef ref, {
+  BuildContext context, {
   required OrganizerProgramSettings program,
   OrganizerFunctionDetail? function,
 }) async {
@@ -57,7 +55,6 @@ Future<void> editHostProgrammeFunction(
   unawaited(
     runHostProgrammeCommand(
       context,
-      ref,
       programId: program.programId,
       reason: 'save a programme function',
       done: context.l10n.hostProgrammeFunctionSaved,

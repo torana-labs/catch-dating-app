@@ -128,7 +128,9 @@ class _HostProgrammeSetupScreenState
               )
             : HostProgrammeStateBody(
                 status: state.status,
-                onRetry: () => refreshHostProgramme(ref, widget.programId),
+                onRetry: () => ref
+                    .read(hostProgrammeReadActionsProvider)
+                    .refresh(hostProgrammeReads(widget.programId)),
               ),
       ),
     );
@@ -145,7 +147,6 @@ class _HostProgrammeSetupScreenState
     setState(() => _saving = true);
     final saved = await runHostProgrammeCommand(
       context,
-      ref,
       programId: programId,
       reason: 'save programme ${widget.kind.name} setup',
       done: context.l10n.hostProgrammeSetupSaved,

@@ -3,7 +3,6 @@ import 'package:catch_dating_app/contexts/programmes/data/program_work_repositor
 import 'package:catch_dating_app/contexts/programmes/domain/program_models.dart';
 import 'package:catch_host_app/programmes/planner/programme_controller.dart';
 import 'package:catch_host_app/programmes/planner/programme_reports_state.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'programme_reports_controller.g.dart';
@@ -53,10 +52,12 @@ HostProgrammeShareState hostProgrammeShareController(
   );
 }
 
-void refreshHostProgrammeAttendance(WidgetRef ref, String programId) {
-  refreshHostProgramme(ref, programId);
-  ref.invalidate(programAttendanceReportProvider(programId));
-}
+/// The reads an attendance refresh invalidates: the programme and its
+/// attendance report.
+List<ProviderOrFamily> hostProgrammeAttendanceReads(String programId) => [
+  ...hostProgrammeReads(programId),
+  programAttendanceReportProvider(programId),
+];
 
 /// The reads a trip-ledger refresh invalidates: the programme and its trips.
 List<ProviderOrFamily> hostProgrammeTripsReads(String programId) => [
@@ -64,17 +65,16 @@ List<ProviderOrFamily> hostProgrammeTripsReads(String programId) => [
   programTripsStreamProvider(programId),
 ];
 
-void refreshHostProgrammeTrips(WidgetRef ref, String programId) =>
-    hostProgrammeTripsReads(programId).forEach(ref.invalidate);
-
-/// [refreshHostProgrammeTrips] through a container captured before an
+/// [hostProgrammeTripsReads] read again through a container captured before an
 /// `await`.
 void refreshHostProgrammeTripsIn(
   ProviderContainer container,
   String programId,
 ) => hostProgrammeTripsReads(programId).forEach(container.invalidate);
 
-void refreshHostProgrammeShare(WidgetRef ref, String programId) {
-  ref.invalidate(programWorkEntryProvider(programId, null));
-  ref.invalidate(programStakeholderCountsProvider(programId));
-}
+/// The reads a share refresh invalidates: the work entry and the
+/// stakeholder counts.
+List<ProviderOrFamily> hostProgrammeShareReads(String programId) => [
+  programWorkEntryProvider(programId, null),
+  programStakeholderCountsProvider(programId),
+];

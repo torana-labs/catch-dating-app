@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:catch_dating_app/contexts/programmes/domain/program_models.dart';
+import 'package:catch_host_app/programmes/planner/programme_controller.dart';
 import 'package:catch_host_app/programmes/planner/programme_reports_controller.dart';
 import 'package:catch_host_app/programmes/planner/programme_routes.dart';
 import 'package:catch_host_app/programmes/planner/programme_trips_body.dart';
@@ -85,7 +86,9 @@ class _HostProgrammeTripsScreenState
           onFilter: (filter) => setState(() => _filter = filter),
           onExport: () => unawaited(_export(program?.title)),
           onOpenTrip: (trip) => unawaited(_openTrip(trip)),
-          onRetry: () => refreshHostProgrammeTrips(ref, widget.programId),
+          onRetry: () => ref
+              .read(hostProgrammeReadActionsProvider)
+              .refresh(hostProgrammeTripsReads(widget.programId)),
         ),
       ),
     );

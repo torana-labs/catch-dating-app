@@ -153,7 +153,6 @@ class _StaffGuestsScreenState extends ConsumerState<StaffGuestsScreen> {
           onEditGuest: (guest, household) => unawaited(
             editHostProgrammeAnswers(
               context,
-              ref,
               programId: programId,
               guest: guest,
               household: household,
@@ -170,7 +169,6 @@ class _StaffGuestsScreenState extends ConsumerState<StaffGuestsScreen> {
           onAddGuest: () => unawaited(
             addHostProgrammeGuest(
               context,
-              ref,
               programId: programId,
               households: state.allHouseholds,
               groups: state.groups,
@@ -179,7 +177,6 @@ class _StaffGuestsScreenState extends ConsumerState<StaffGuestsScreen> {
           onEditGroup: (group) => unawaited(
             editHostProgrammeGroup(
               context,
-              ref,
               programId: programId,
               hotels: state.hotels,
               group: group,

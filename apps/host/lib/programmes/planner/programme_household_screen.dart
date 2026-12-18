@@ -76,13 +76,14 @@ class _HostProgrammeHouseholdScreenState
           onSendLink: household == null || archived
               ? null
               : () => unawaited(_sendLink(household.label)),
-          onRetry: () => refreshHostProgramme(ref, widget.programId),
+          onRetry: () => ref
+              .read(hostProgrammeReadActionsProvider)
+              .refresh(hostProgrammeReads(widget.programId)),
           onEditMember: household == null || archived
               ? null
               : (member) => unawaited(
                   editHostProgrammeAnswers(
                     context,
-                    ref,
                     programId: widget.programId,
                     guest: member,
                     household: household.label,

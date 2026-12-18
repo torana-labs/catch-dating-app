@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:catch_dating_app/contexts/programmes/data/program_access_repository.dart';
 import 'package:catch_dating_app/contexts/programmes/domain/program_models.dart';
+import 'package:catch_host_app/programmes/planner/programme_controller.dart';
 import 'package:catch_host_app/programmes/planner/programme_rooms_body.dart';
 import 'package:catch_host_app/programmes/planner/programme_rooms_controller.dart';
 import 'package:catch_host_app/programmes/planner/programme_routes.dart';
@@ -121,8 +122,11 @@ class _HostProgrammeRoomsScreenState
               id: householdId,
             );
           },
-          onRetry: () =>
-              refreshHostProgrammeRooms(ref, widget.programId, state.hotelId),
+          onRetry: () => ref
+              .read(hostProgrammeReadActionsProvider)
+              .refresh(
+                hostProgrammeRoomsReads(widget.programId, state.hotelId),
+              ),
         ),
       ),
     );

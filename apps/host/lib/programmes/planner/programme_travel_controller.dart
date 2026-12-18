@@ -2,7 +2,6 @@ import 'package:catch_dating_app/contexts/programmes/data/program_transport_view
 import 'package:catch_dating_app/contexts/programmes/data/program_work_repository.dart';
 import 'package:catch_host_app/programmes/planner/programme_controller.dart';
 import 'package:catch_host_app/programmes/planner/programme_travel_state.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'programme_travel_controller.g.dart';
@@ -28,10 +27,10 @@ HostProgrammeTravelState hostProgrammeTravelController(
   );
 }
 
-/// Reads travel again.
-void refreshHostProgrammeTravel(WidgetRef ref, String programId) {
-  refreshHostProgramme(ref, programId);
-  ref.invalidate(programArrivalsStreamProvider(programId, null));
-  ref.invalidate(programTransportPlanProvider(programId, null));
-  ref.invalidate(programTripsStreamProvider(programId));
-}
+/// The reads a travel refresh invalidates.
+List<ProviderOrFamily> hostProgrammeTravelReads(String programId) => [
+  ...hostProgrammeReads(programId),
+  programArrivalsStreamProvider(programId, null),
+  programTransportPlanProvider(programId, null),
+  programTripsStreamProvider(programId),
+];

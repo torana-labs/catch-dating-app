@@ -434,7 +434,6 @@ class _CommandButtonState extends ConsumerState<_CommandButton> {
     onPressed: () => widget.started(
       runHostProgrammeCommand(
         context,
-        ref,
         programId: _id,
         reason: 'test command',
         run: widget.run,

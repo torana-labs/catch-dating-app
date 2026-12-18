@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:catch_dating_app/contexts/programmes/domain/program_models.dart';
 import 'package:catch_host_app/programmes/planner/programme_attendance_body.dart';
 import 'package:catch_host_app/programmes/planner/programme_commands.dart';
+import 'package:catch_host_app/programmes/planner/programme_controller.dart';
 import 'package:catch_host_app/programmes/planner/programme_reports_controller.dart';
 import 'package:catch_host_app/programmes/programs/presentation/program_attendance_actions_controller.dart';
 import 'package:catch_l10n/l10n.dart';
@@ -61,7 +62,9 @@ class _HostProgrammeAttendanceScreenState
           onArchive: program == null || program.status == ProgramStatus.archived
               ? null
               : () => unawaited(_archive(program.revision)),
-          onRetry: () => refreshHostProgrammeAttendance(ref, widget.programId),
+          onRetry: () => ref
+              .read(hostProgrammeReadActionsProvider)
+              .refresh(hostProgrammeAttendanceReads(widget.programId)),
         ),
       ),
     );
@@ -116,7 +119,6 @@ class _HostProgrammeAttendanceScreenState
     setState(() => _archiving = true);
     await runHostProgrammeCommand(
       context,
-      ref,
       programId: widget.programId,
       reason: 'archive a programme',
       done: l10n.hostProgrammeAttendanceArchived,

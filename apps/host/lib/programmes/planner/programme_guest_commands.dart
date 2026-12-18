@@ -27,8 +27,7 @@ void _refreshGuestLists(ProviderContainer container, String programId) {
 
 /// Opens Add a guest and saves what it returns with `upsertProgramGuest`.
 Future<void> addHostProgrammeGuest(
-  BuildContext context,
-  WidgetRef ref, {
+  BuildContext context, {
   required String programId,
   required List<ProgramHouseholdRow> households,
   required List<ProgramGuestGroupRow> groups,
@@ -43,7 +42,6 @@ Future<void> addHostProgrammeGuest(
   if (draft == null || !context.mounted) return;
   final saved = await runHostProgrammeCommand(
     context,
-    ref,
     programId: programId,
     reason: 'add a programme guest',
     run: (controller) => controller.upsertGuest(
@@ -62,8 +60,7 @@ Future<void> addHostProgrammeGuest(
 /// `upsertProgramGuestGroup`, or deletes it with `deleteProgramGuestGroup`
 /// after a confirmation. Both are fenced by the group revision.
 Future<void> editHostProgrammeGroup(
-  BuildContext context,
-  WidgetRef ref, {
+  BuildContext context, {
   required String programId,
   required List<ProgramHotel> hotels,
   ProgramGuestGroupRow? group,
@@ -89,7 +86,6 @@ Future<void> editHostProgrammeGroup(
     if (confirmed != true || !context.mounted) return;
     final deleted = await runHostProgrammeCommand(
       context,
-      ref,
       programId: programId,
       reason: 'delete a programme guest group',
       run: (controller) => controller.deleteGuestGroup(
@@ -103,7 +99,6 @@ Future<void> editHostProgrammeGroup(
   }
   final saved = await runHostProgrammeCommand(
     context,
-    ref,
     programId: programId,
     reason: 'save a programme guest group',
     run: (controller) => controller.upsertGuestGroup(
@@ -122,8 +117,7 @@ Future<void> editHostProgrammeGroup(
 /// Opens [guest]'s answers for [answers] and records each change with
 /// `recordProgramFunctionRsvp` (an uninvited function takes one too).
 Future<void> editHostProgrammeAnswers(
-  BuildContext context,
-  WidgetRef ref, {
+  BuildContext context, {
   required String programId,
   required ProgramGuestRow guest,
   required List<HostProgrammeAnswer> answers,
@@ -136,7 +130,6 @@ Future<void> editHostProgrammeAnswers(
     answers: answers,
     onAnswer: (functionId, reply) => runHostProgrammeCommand(
       sheetContext,
-      ref,
       programId: programId,
       reason: 'record a guest answer',
       run: (controller) => controller.recordFunctionRsvp(

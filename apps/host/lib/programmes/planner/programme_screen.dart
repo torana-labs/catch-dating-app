@@ -158,13 +158,14 @@ class _HostProgrammeScreenState extends ConsumerState<HostProgrammeScreen> {
       ),
       onRetryAccess: retryAccess,
       onRetry: () {
-        refreshHostProgramme(ref, _programId);
+        ref
+            .read(hostProgrammeReadActionsProvider)
+            .refresh(hostProgrammeReads(_programId));
         if (_wedding(state.program)) retryAccess();
       },
       onAddGuest: () => unawaited(
         addHostProgrammeGuest(
           context,
-          ref,
           programId: _programId,
           households: reads.households,
           groups: reads.groups,
@@ -173,7 +174,6 @@ class _HostProgrammeScreenState extends ConsumerState<HostProgrammeScreen> {
       onEditGroup: (group) => unawaited(
         editHostProgrammeGroup(
           context,
-          ref,
           programId: _programId,
           hotels: state.detail?.hotels ?? const <ProgramHotel>[],
           group: group,
@@ -182,7 +182,6 @@ class _HostProgrammeScreenState extends ConsumerState<HostProgrammeScreen> {
       onEditGuest: (guest) => unawaited(
         editHostProgrammeAnswers(
           context,
-          ref,
           programId: _programId,
           guest: guest,
           answers: [
@@ -255,7 +254,6 @@ class _HostProgrammeScreenState extends ConsumerState<HostProgrammeScreen> {
         : latest;
     final ok = await runHostProgrammeCommand(
       context,
-      ref,
       programId: _programId,
       reason: 'invite programme staff',
       done: context.l10n.hostProgrammeTeamInvited(name: invite.name),
@@ -450,16 +448,17 @@ class HostProgrammeScheduleViewBody extends ConsumerWidget {
       ),
       onAddFunction: program == null
           ? null
-          : () => unawaited(
-              editHostProgrammeFunction(context, ref, program: program),
-            ),
+          : () =>
+                unawaited(editHostProgrammeFunction(context, program: program)),
       onWaiting: () => switchRouteView(
         context,
         hostProgrammeRouteView,
         HostProgrammeView.guests,
         also: {'filter': HostProgrammeGuestFilter.noReply.name},
       ),
-      onRetry: () => refreshHostProgramme(ref, programId),
+      onRetry: () => ref
+          .read(hostProgrammeReadActionsProvider)
+          .refresh(hostProgrammeReads(programId)),
       messages: messages.value,
       onLiveBoard: days == null || days > 0
           ? null
@@ -538,7 +537,9 @@ class HostProgrammeTravelViewBody extends ConsumerWidget {
               },
               queryParameters: {'station': pickup.label},
             ),
-      onRetry: () => refreshHostProgrammeTravel(ref, programId),
+      onRetry: () => ref
+          .read(hostProgrammeReadActionsProvider)
+          .refresh(hostProgrammeTravelReads(programId)),
     );
   }
 }
@@ -575,7 +576,6 @@ class _HostProgrammeTeamViewBodyState
     final container = ProviderScope.containerOf(context, listen: false);
     final ok = await runHostProgrammeCommand(
       context,
-      ref,
       programId: programId,
       reason: 'remove programme staff',
       run: (controller) =>
@@ -592,7 +592,9 @@ class _HostProgrammeTeamViewBodyState
     return HostProgrammeTeamBody(
       state: state,
       onRemove: archived ? null : (member) => unawaited(_remove(member)),
-      onRetry: () => refreshHostProgrammeTeam(ref, programId),
+      onRetry: () => ref
+          .read(hostProgrammeReadActionsProvider)
+          .refresh(hostProgrammeTeamReads(programId)),
     );
   }
 }
