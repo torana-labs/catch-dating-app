@@ -354,7 +354,7 @@ final class OutmoreAppCheckProviderFactory: NSObject, AppCheckProviderFactory {
 #if targetEnvironment(simulator)
   /// The simulator's App Check provider: Firebase's debug provider, counting
   /// the token requests it serves. Only OutmoreAppCheckProviderFactory makes
-  /// one, so a count that rises when Dart forces a token refresh proves the
+  /// one, so any request it serves proves the
   /// App Check instance in use came from that factory, not from the SDK's or
   /// the FlutterFire plugin's default (the 18 Dec 2026 outage).
   /// integration_test/app_check_provider_probe.dart checks it. Simulator

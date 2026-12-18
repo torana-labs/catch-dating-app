@@ -24,12 +24,16 @@ const appCheckProviderProbeResultFile = 'app_check_provider_probe.json';
 ///
 /// On a simulator the factory returns `OutmoreSimulatorAppCheckProvider`,
 /// which counts the token requests it serves and reports the count (never a
-/// token) on the `outmore/app_check_probe` channel. After [launchApp]'s
-/// Firebase start, through activate(), the probe forces a token refresh from
-/// Dart, as the app's own reads would, and records the count before and
-/// after. The refresh itself may fail: a CI simulator's debug token is not
-/// registered in Firebase. What matters is which provider was asked. The
-/// script passes the check only when the count rose.
+/// token) on the `outmore/app_check_probe` channel. Firebase keeps one App
+/// Check instance per app and fixes its provider when it makes it, so any
+/// served request means the instance in use came from the factory; without
+/// the factory the count stays at zero. After [launchApp]'s Firebase start,
+/// through activate(), the probe also forces a refresh and a limited-use
+/// token from Dart, as the app's own reads would, and records the count
+/// before and after. Those may fail and may not reach the provider: a CI
+/// simulator's debug token is not registered in Firebase, and the SDK backs
+/// off after the first failed exchange. The script passes the check when
+/// the final count is above zero.
 ///
 /// It is an app entrypoint, not a `flutter test` suite: the script builds it
 /// as a debug simulator app, launches it with `simctl` and reads the result
@@ -57,6 +61,16 @@ Future<void> runAppCheckProviderProbe({
     } on Object catch (error) {
       // Only the error's type: its message is not needed to decide.
       result['refresh'] = 'failed with ${error.runtimeType}';
+    }
+    // A limited-use token skips the cache; it may still be held back by the
+    // SDK's backoff after the failed exchange above.
+    try {
+      await FirebaseAppCheck.instance.getLimitedUseToken().timeout(
+        const Duration(seconds: 45),
+      );
+      result['limitedUse'] = 'served';
+    } on Object catch (error) {
+      result['limitedUse'] = 'failed with ${error.runtimeType}';
     }
     result['after'] = await _tokenRequestsServed();
   } on Object catch (error) {

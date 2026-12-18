@@ -310,9 +310,9 @@ Future<void>? _firebaseStartup;
 /// This launch's Firebase start, through App Check's activate(), once
 /// [runCatchApp] has begun it; null before then.
 ///
-/// The App Check provider check (each app's
-/// `integration_test/app_check_provider_test.dart`) awaits it so that it
-/// forces a token refresh only after activate(), as the app's own reads do.
+/// The App Check provider probe (each app's
+/// `integration_test/app_check_provider_probe.dart`) awaits it so that it
+/// forces token requests only after activate(), as the app's own reads do.
 @visibleForTesting
 Future<void>? get firebaseStartupForTesting => _firebaseStartup;
 

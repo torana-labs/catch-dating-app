@@ -179,12 +179,12 @@ else
   echo "Probe result: $result"
   if ! node -e '
     const r = JSON.parse(process.argv[1]);
-    process.exit(!r.error && Number.isInteger(r.before) && Number.isInteger(r.after) && r.after > r.before ? 0 : 1);
+    process.exit(!r.error && Number.isInteger(r.after) && r.after > 0 ? 0 : 1);
   ' "$result"; then
     cat >&2 <<'MESSAGE'
-A forced App Check token refresh after activate() did not reach
-OutmoreSimulatorAppCheckProvider, so the App Check instance in use was not made
-by OutmoreAppCheckProviderFactory. Check that the app's AppDelegate still calls
+OutmoreSimulatorAppCheckProvider served none of the app's App Check token
+requests, so the App Check instance in use was not made by
+OutmoreAppCheckProviderFactory. Check that the app's AppDelegate still calls
 AppCheck.setAppCheckProviderFactory first in didFinishLaunching, and whether a
 Flutter or Firebase upgrade now creates the App Check instance before it. A
 device build like this would use DeviceCheck and every Firestore read would be
