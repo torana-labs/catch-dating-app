@@ -134,18 +134,30 @@ abstract class _$HostLandingRouted extends $Notifier<bool> {
 
 /// The signed-in account's verified number, as an organizer would type it to
 /// add the account to a team; null while signed out or without a number.
+///
+/// The number is a detail of the join panel: it stays hidden, with its share
+/// button, until the auth read answers, and the panel's note still tells the
+/// person what to do without it.
 
 @ProviderFor(hostSignedInPhone)
 final hostSignedInPhoneProvider = HostSignedInPhoneProvider._();
 
 /// The signed-in account's verified number, as an organizer would type it to
 /// add the account to a team; null while signed out or without a number.
+///
+/// The number is a detail of the join panel: it stays hidden, with its share
+/// button, until the auth read answers, and the panel's note still tells the
+/// person what to do without it.
 
 final class HostSignedInPhoneProvider
     extends $FunctionalProvider<String?, String?, String?>
     with $Provider<String?> {
   /// The signed-in account's verified number, as an organizer would type it to
   /// add the account to a team; null while signed out or without a number.
+  ///
+  /// The number is a detail of the join panel: it stays hidden, with its share
+  /// button, until the auth read answers, and the panel's note still tells the
+  /// person what to do without it.
   HostSignedInPhoneProvider._()
     : super(
         from: null,
@@ -179,4 +191,4 @@ final class HostSignedInPhoneProvider
   }
 }
 
-String _$hostSignedInPhoneHash() => r'17d44a462df890e8da02a9aab47585604d04e5a2';
+String _$hostSignedInPhoneHash() => r'd3b0204889402ead15aeba23551c58652bd00743';

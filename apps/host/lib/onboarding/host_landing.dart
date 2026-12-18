@@ -2,6 +2,7 @@ import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_account/data/authenticated_session.dart';
 import 'package:catch_dating_app/contexts/organizers/domain/organizer.dart';
 import 'package:catch_dating_app/contexts/programmes/domain/host_work_assignment.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'host_landing.g.dart';
@@ -55,8 +56,15 @@ class HostLandingRouted extends _$HostLandingRouted {
 
 /// The signed-in account's verified number, as an organizer would type it to
 /// add the account to a team; null while signed out or without a number.
+///
+/// The number is a detail of the join panel: it stays hidden, with its share
+/// button, until the auth read answers, and the panel's note still tells the
+/// person what to do without it.
 @riverpod
 String? hostSignedInPhone(Ref ref) {
-  final number = ref.watch(authStateChangesProvider).value?.phoneNumber?.trim();
+  final user = catchAsyncStateFromAsyncValue(
+    ref.watch(authStateChangesProvider),
+  );
+  final number = user.value?.phoneNumber?.trim();
   return number == null || number.isEmpty ? null : number;
 }
