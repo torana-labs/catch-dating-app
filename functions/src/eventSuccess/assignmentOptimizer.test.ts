@@ -5,6 +5,7 @@ import {
   buildOptimizedGroups,
   buildOptimizedRotationRounds,
   optimizeEventSuccessAssignments,
+  plannerUnitSpec,
   runAssignmentEngine,
 } from "./assignmentOptimizer";
 import {
@@ -1340,6 +1341,70 @@ test("host requested repeat pair overrides default repeat avoidance", () => {
   assert.ok(plan.explainability.constraintRelaxations.includes(
     "repeated_pairs_required"
   ));
+});
+
+for (const size of [5, 7]) {
+  test(`singles with history plan every round for ${size} players`, () => {
+    const players = Array.from({length: size},
+      (_, index) => profileFreeParticipant(`player-${index + 1}`));
+    const plan = runAssignmentEngine({
+      participants: players,
+      blockedPairs: new Set(),
+      topology: pairTopology(Math.ceil(size / 2)),
+      assignmentAlgorithm: "pairRotations",
+      compatibilityPolicy: "questionnaireClueOnly",
+      matchingObjective: "balance",
+      rotationRoundCount: size,
+      // Any prior meeting routes the request to the shape planner.
+      history: {pairMeetingCounts: {"player-1__player-2": 1}},
+      seed: "event-1",
+    });
+
+    assert.equal(plan.explainability.engineCore, "shapePlanner");
+    assert.equal(plan.rotationRounds.length, size);
+    for (const round of plan.plannedRounds) {
+      assert.equal(round.units.length, Math.floor(size / 2));
+      assert.ok(round.units.every((unit) => unit.members.length === 2));
+      assert.equal(round.bench.length, 1, "the odd player sits out");
+    }
+    for (const round of plan.rotationRounds) {
+      const seated = round.pairs.flatMap(pairUids);
+      assert.equal(new Set(seated).size, seated.length);
+    }
+    // Over as many rounds as players, everyone sits out exactly once.
+    const benchRounds = Object.values(plan.timeLedger)
+      .map((entry) => entry.benchRounds);
+    assert.equal(benchRounds.length, size);
+    assert.ok(benchRounds.every((count) => count === 1),
+      `bench rotates fairly: ${JSON.stringify(plan.timeLedger)}`);
+  });
+}
+
+test("static odd pairs keep every guest in a unit", () => {
+  const players = Array.from({length: 5},
+    (_, index) => profileFreeParticipant(`player-${index + 1}`));
+  const topology = {...pairTopology(3), rotationsEnabled: false};
+  assert.deepEqual(plannerUnitSpec(topology, 5), {count: 3});
+  assert.deepEqual(plannerUnitSpec(topology, 5, false), {count: 3});
+  assert.deepEqual(plannerUnitSpec(pairTopology(3), 5, true), {
+    resource: {count: 2, seatsPerUnit: 2, minSeats: 2},
+  });
+
+  const plan = runAssignmentEngine({
+    participants: players,
+    blockedPairs: new Set(),
+    topology,
+    assignmentAlgorithm: "pairRotations",
+    compatibilityPolicy: "questionnaireClueOnly",
+    matchingObjective: "balance",
+    history: {pairMeetingCounts: {"player-1__player-2": 1}},
+    seed: "event-1",
+  });
+
+  assert.equal(plan.explainability.engineCore, "shapePlanner");
+  assert.equal(plan.plannedRounds.length, 1);
+  assert.deepEqual(plan.plannedRounds[0].bench, [], "nobody sits out");
+  assert.equal(plan.groups.flatMap((group) => group.participants).length, 5);
 });
 
 function pairTopology(groupCount: number) {
