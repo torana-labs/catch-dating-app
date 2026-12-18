@@ -28,6 +28,7 @@ import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_profiles/data/user_profile_repository.dart';
 import 'package:catch_profiles/domain/user_profile.dart';
+import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -69,6 +70,10 @@ class _HostTodayScreenState extends ConsumerState<HostTodayScreen> {
   bool _requestsOpened = false;
   bool _landingScheduled = false;
 
+  /// Ends the wait on the duties read for the landing; see
+  /// [CatchMotion.hostLandingReadCap].
+  Timer? _landingCap;
+
   DateTime get _now => widget.now ?? _clockNow ?? DateTime.now();
 
   @override
@@ -86,6 +91,7 @@ class _HostTodayScreenState extends ConsumerState<HostTodayScreen> {
   @override
   void dispose() {
     _tick?.cancel();
+    _landingCap?.cancel();
     super.dispose();
   }
 
@@ -318,7 +324,16 @@ class _HostTodayScreenState extends ConsumerState<HostTodayScreen> {
       ref.watch(hostWorkAssignmentsProvider),
     );
     final assignments = work.value;
-    if (assignments == null) return work.isLoading;
+    if (assignments == null) {
+      if (!work.isLoading) return false;
+      // A read that has not answered is not a reason to hold a new host on
+      // a skeleton: past the cap, Today shows its empty state.
+      _landingCap ??= Timer(CatchMotion.hostLandingReadCap, () {
+        if (!mounted) return;
+        ref.read(hostLandingRoutedProvider(uid).notifier).markRouted();
+      });
+      return true;
+    }
     final route = switch (hostLandingFor(
       organizers: organizers,
       work: assignments,
