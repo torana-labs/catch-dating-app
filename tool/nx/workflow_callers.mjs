@@ -71,6 +71,7 @@ export const notCalledByCi = {
   ".github/workflows/proof-reuse-daily.yml": "maintenance: daily schedule, after main push CI (workflow_run, once a day) and dispatch, report-only",
   ".github/workflows/cron-watchdog.yml": "maintenance: hourly schedule, after main CI (workflow_run) and dispatch; dispatches only missed dev-only runs",
   ".github/workflows/functions-drift.yml": "maintenance: weekly schedule and dispatch, report-only, read-only on dev",
+  ".github/workflows/app-check-watch.yml": "maintenance: daily schedule and dispatch, report-only, read-only on prod",
   ".github/workflows/city-interest-backfill.yml": "operations: dispatch only",
   ".github/workflows/data-validation.yml": "operations: schedule and dispatch",
   ".github/workflows/deck-era-purge.yml": "operations: dispatch only",
