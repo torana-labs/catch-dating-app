@@ -8,20 +8,20 @@ part of 'events_controller.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// The organizer's programmes for the Events tab, live from
+/// The organizer's programs for the Events tab, live from
 /// `organizerProgramViews` with their counts (#2306), archived ones left
-/// out. A failed read leaves the Programmes section out rather than failing
+/// out. A failed read leaves the Programs section out rather than failing
 /// Events.
 
-@ProviderFor(hostEventsProgrammes)
-final hostEventsProgrammesProvider = HostEventsProgrammesFamily._();
+@ProviderFor(hostEventsPrograms)
+final hostEventsProgramsProvider = HostEventsProgramsFamily._();
 
-/// The organizer's programmes for the Events tab, live from
+/// The organizer's programs for the Events tab, live from
 /// `organizerProgramViews` with their counts (#2306), archived ones left
-/// out. A failed read leaves the Programmes section out rather than failing
+/// out. A failed read leaves the Programs section out rather than failing
 /// Events.
 
-final class HostEventsProgrammesProvider
+final class HostEventsProgramsProvider
     extends
         $FunctionalProvider<
           List<OrganizerProgramListRow>,
@@ -29,27 +29,27 @@ final class HostEventsProgrammesProvider
           List<OrganizerProgramListRow>
         >
     with $Provider<List<OrganizerProgramListRow>> {
-  /// The organizer's programmes for the Events tab, live from
+  /// The organizer's programs for the Events tab, live from
   /// `organizerProgramViews` with their counts (#2306), archived ones left
-  /// out. A failed read leaves the Programmes section out rather than failing
+  /// out. A failed read leaves the Programs section out rather than failing
   /// Events.
-  HostEventsProgrammesProvider._({
-    required HostEventsProgrammesFamily super.from,
+  HostEventsProgramsProvider._({
+    required HostEventsProgramsFamily super.from,
     required String super.argument,
   }) : super(
          retry: null,
-         name: r'hostEventsProgrammesProvider',
+         name: r'hostEventsProgramsProvider',
          isAutoDispose: true,
          dependencies: null,
          $allTransitiveDependencies: null,
        );
 
   @override
-  String debugGetCreateSourceHash() => _$hostEventsProgrammesHash();
+  String debugGetCreateSourceHash() => _$hostEventsProgramsHash();
 
   @override
   String toString() {
-    return r'hostEventsProgrammesProvider'
+    return r'hostEventsProgramsProvider'
         ''
         '($argument)';
   }
@@ -63,7 +63,7 @@ final class HostEventsProgrammesProvider
   @override
   List<OrganizerProgramListRow> create(Ref ref) {
     final argument = this.argument as String;
-    return hostEventsProgrammes(ref, argument);
+    return hostEventsPrograms(ref, argument);
   }
 
   /// {@macro riverpod.override_with_value}
@@ -78,7 +78,7 @@ final class HostEventsProgrammesProvider
 
   @override
   bool operator ==(Object other) {
-    return other is HostEventsProgrammesProvider && other.argument == argument;
+    return other is HostEventsProgramsProvider && other.argument == argument;
   }
 
   @override
@@ -87,40 +87,40 @@ final class HostEventsProgrammesProvider
   }
 }
 
-String _$hostEventsProgrammesHash() =>
-    r'3857992a3a192453ef3c6884d3f2b4670306064e';
+String _$hostEventsProgramsHash() =>
+    r'6d9a2c37f428b3424e0c1eda0930e5e044206da2';
 
-/// The organizer's programmes for the Events tab, live from
+/// The organizer's programs for the Events tab, live from
 /// `organizerProgramViews` with their counts (#2306), archived ones left
-/// out. A failed read leaves the Programmes section out rather than failing
+/// out. A failed read leaves the Programs section out rather than failing
 /// Events.
 
-final class HostEventsProgrammesFamily extends $Family
+final class HostEventsProgramsFamily extends $Family
     with $FunctionalFamilyOverride<List<OrganizerProgramListRow>, String> {
-  HostEventsProgrammesFamily._()
+  HostEventsProgramsFamily._()
     : super(
         retry: null,
-        name: r'hostEventsProgrammesProvider',
+        name: r'hostEventsProgramsProvider',
         dependencies: null,
         $allTransitiveDependencies: null,
         isAutoDispose: true,
       );
 
-  /// The organizer's programmes for the Events tab, live from
+  /// The organizer's programs for the Events tab, live from
   /// `organizerProgramViews` with their counts (#2306), archived ones left
-  /// out. A failed read leaves the Programmes section out rather than failing
+  /// out. A failed read leaves the Programs section out rather than failing
   /// Events.
 
-  HostEventsProgrammesProvider call(String organizerId) =>
-      HostEventsProgrammesProvider._(argument: organizerId, from: this);
+  HostEventsProgramsProvider call(String organizerId) =>
+      HostEventsProgramsProvider._(argument: organizerId, from: this);
 
   @override
-  String toString() => r'hostEventsProgrammesProvider';
+  String toString() => r'hostEventsProgramsProvider';
 }
 
 /// The Events tab: the coming events and the drafts through their
 /// listeners, past events through the events read owner, and the
-/// programmes. The listeners keep Upcoming and the drafts current; the
+/// programs. The listeners keep Upcoming and the drafts current; the
 /// screen calls [refreshHostEventsHistory] when Create or a workspace
 /// returns, so an event published or cancelled there moves to Past.
 
@@ -129,7 +129,7 @@ final hostEventsControllerProvider = HostEventsControllerFamily._();
 
 /// The Events tab: the coming events and the drafts through their
 /// listeners, past events through the events read owner, and the
-/// programmes. The listeners keep Upcoming and the drafts current; the
+/// programs. The listeners keep Upcoming and the drafts current; the
 /// screen calls [refreshHostEventsHistory] when Create or a workspace
 /// returns, so an event published or cancelled there moves to Past.
 
@@ -139,7 +139,7 @@ final class HostEventsControllerProvider
     with $Provider<HostEventsState> {
   /// The Events tab: the coming events and the drafts through their
   /// listeners, past events through the events read owner, and the
-  /// programmes. The listeners keep Upcoming and the drafts current; the
+  /// programs. The listeners keep Upcoming and the drafts current; the
   /// screen calls [refreshHostEventsHistory] when Create or a workspace
   /// returns, so an event published or cancelled there moves to Past.
   HostEventsControllerProvider._({
@@ -194,11 +194,11 @@ final class HostEventsControllerProvider
 }
 
 String _$hostEventsControllerHash() =>
-    r'1cad11b023d41f463905c7c8d3115f63f7a5e896';
+    r'588e09bc3dce67dd43a99d6b46a7560c3f471ee6';
 
 /// The Events tab: the coming events and the drafts through their
 /// listeners, past events through the events read owner, and the
-/// programmes. The listeners keep Upcoming and the drafts current; the
+/// programs. The listeners keep Upcoming and the drafts current; the
 /// screen calls [refreshHostEventsHistory] when Create or a workspace
 /// returns, so an event published or cancelled there moves to Past.
 
@@ -215,7 +215,7 @@ final class HostEventsControllerFamily extends $Family
 
   /// The Events tab: the coming events and the drafts through their
   /// listeners, past events through the events read owner, and the
-  /// programmes. The listeners keep Upcoming and the drafts current; the
+  /// programs. The listeners keep Upcoming and the drafts current; the
   /// screen calls [refreshHostEventsHistory] when Create or a workspace
   /// returns, so an event published or cancelled there moves to Past.
 

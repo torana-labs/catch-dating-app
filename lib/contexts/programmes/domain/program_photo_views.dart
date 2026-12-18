@@ -4,7 +4,7 @@ import 'package:catch_dating_app/contexts/programmes/domain/program_photo_models
 /// An album page shows at most this many photos, as the callable did.
 const programPhotosShown = 60;
 
-/// The photo records of a programme, newest first, ties by photo id.
+/// The photo records of a program, newest first, ties by photo id.
 List<Map<Object?, Object?>> _newestFirst(List<Map<Object?, Object?>> rows) =>
     [...rows]..sort((a, b) {
       final byTime = (b['createdAtMillis']! as int).compareTo(
@@ -61,8 +61,8 @@ List<Map<Object?, Object?>> _shown(
         .toList(growable: false);
 
 /// What `listProgramPhotos` returned, from the `programPhotos` rows the
-/// account lists, the programme's functions and the URLs the server signed
-/// for them ([urls] by photo id, [coverUrl] for the programme cover).
+/// account lists, the program's functions and the URLs the server signed
+/// for them ([urls] by photo id, [coverUrl] for the program cover).
 ProgramPhotos programPhotosFromViews({
   required String programId,
   required String? functionId,

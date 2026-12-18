@@ -57,12 +57,12 @@ final class ProgramPlannerRepositoryProvider
 String _$programPlannerRepositoryHash() =>
     r'cbecaca63511aeb9c08b86a331943e93b68c2217';
 
-/// The programme's planned messages, live.
+/// The program's planned messages, live.
 
 @ProviderFor(programPlannedMessages)
 final programPlannedMessagesProvider = ProgramPlannedMessagesFamily._();
 
-/// The programme's planned messages, live.
+/// The program's planned messages, live.
 
 final class ProgramPlannedMessagesProvider
     extends
@@ -74,7 +74,7 @@ final class ProgramPlannedMessagesProvider
     with
         $FutureModifier<ProgramPlannedMessages>,
         $StreamProvider<ProgramPlannedMessages> {
-  /// The programme's planned messages, live.
+  /// The program's planned messages, live.
   ProgramPlannedMessagesProvider._({
     required ProgramPlannedMessagesFamily super.from,
     required String super.argument,
@@ -123,7 +123,7 @@ final class ProgramPlannedMessagesProvider
 String _$programPlannedMessagesHash() =>
     r'0ecf1a7d0a95e7a6eccf1101b87126df4504a00d';
 
-/// The programme's planned messages, live.
+/// The program's planned messages, live.
 
 final class ProgramPlannedMessagesFamily extends $Family
     with $FunctionalFamilyOverride<Stream<ProgramPlannedMessages>, String> {
@@ -136,7 +136,7 @@ final class ProgramPlannedMessagesFamily extends $Family
         isAutoDispose: true,
       );
 
-  /// The programme's planned messages, live.
+  /// The program's planned messages, live.
 
   ProgramPlannedMessagesProvider call(String programId) =>
       ProgramPlannedMessagesProvider._(argument: programId, from: this);

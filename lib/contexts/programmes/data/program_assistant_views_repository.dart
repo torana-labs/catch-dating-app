@@ -13,7 +13,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'program_assistant_views_repository.g.dart';
 
-/// The programme's WhatsApp sender and assistant settings read through
+/// The program's WhatsApp sender and assistant settings read through
 /// listeners (#2306) instead of the sender reads of
 /// `listProgramWhatsappThreads`, `listOrganizerMoments` and
 /// `getProgramAssistantSettings`: `programSenderViews` holds the
@@ -50,7 +50,7 @@ class ProgramAssistantViewsRepository {
     resource: settings,
   );
 
-  /// The programme's sender view, live; null while it has none. The guest
+  /// The program's sender view, live; null while it has none. The guest
   /// inbox duties read it for the inbox header.
   Stream<Map<Object?, Object?>?> watchSenderView(
     String programId,
@@ -133,7 +133,7 @@ ProgramAssistantViewsRepository programAssistantViewsRepository(Ref ref) =>
       ref.watch(appClockProvider),
     );
 
-/// The programme's sender view, live.
+/// The program's sender view, live.
 @riverpod
 Stream<Map<Object?, Object?>?> programSenderViewStream(
   Ref ref,

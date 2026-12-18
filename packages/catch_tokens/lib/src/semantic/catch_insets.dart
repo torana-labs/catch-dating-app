@@ -93,10 +93,10 @@ abstract final class CatchInsets {
     top: CatchSpacing.s5,
   );
 
-  /// Host Events: closes the Programmes section, whose cards carry no row
+  /// Host Events: closes the Programs section, whose cards carry no row
   /// padding, with an event row's bottom inset, so the gap to the next section
   /// matches the gap after a row.
-  static const EdgeInsets hostEventsProgrammesEnd = EdgeInsets.only(
+  static const EdgeInsets hostEventsProgramsEnd = EdgeInsets.only(
     bottom: CatchSpacing.s3,
   );
 

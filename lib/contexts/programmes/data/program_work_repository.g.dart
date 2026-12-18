@@ -526,12 +526,12 @@ final class ProgramVendorBillViewFamily extends $Family
   String toString() => r'programVendorBillViewProvider';
 }
 
-/// The ID tracker for one programme, optionally one hotel.
+/// The ID tracker for one program, optionally one hotel.
 
 @ProviderFor(programIdTracker)
 final programIdTrackerProvider = ProgramIdTrackerFamily._();
 
-/// The ID tracker for one programme, optionally one hotel.
+/// The ID tracker for one program, optionally one hotel.
 
 final class ProgramIdTrackerProvider
     extends
@@ -541,7 +541,7 @@ final class ProgramIdTrackerProvider
           FutureOr<ProgramIdTracker>
         >
     with $FutureModifier<ProgramIdTracker>, $FutureProvider<ProgramIdTracker> {
-  /// The ID tracker for one programme, optionally one hotel.
+  /// The ID tracker for one program, optionally one hotel.
   ProgramIdTrackerProvider._({
     required ProgramIdTrackerFamily super.from,
     required (String, String?) super.argument,
@@ -588,7 +588,7 @@ final class ProgramIdTrackerProvider
 
 String _$programIdTrackerHash() => r'240f05d8e86df313042b7f14c4253dd396bfbccb';
 
-/// The ID tracker for one programme, optionally one hotel.
+/// The ID tracker for one program, optionally one hotel.
 
 final class ProgramIdTrackerFamily extends $Family
     with
@@ -605,7 +605,7 @@ final class ProgramIdTrackerFamily extends $Family
         isAutoDispose: true,
       );
 
-  /// The ID tracker for one programme, optionally one hotel.
+  /// The ID tracker for one program, optionally one hotel.
 
   ProgramIdTrackerProvider call(String programId, String? hotelId) =>
       ProgramIdTrackerProvider._(argument: (programId, hotelId), from: this);
@@ -615,7 +615,7 @@ final class ProgramIdTrackerFamily extends $Family
 }
 
 /// One album (or every photo), live from `programPhotos` (#1339). The
-/// album names come from the programme's function labels, which the
+/// album names come from the program's function labels, which the
 /// communications duty reads whatever its work list reaches (#2175); the
 /// signed URLs from the server, in calls of at most 60 photos.
 
@@ -623,7 +623,7 @@ final class ProgramIdTrackerFamily extends $Family
 final programPhotosViewProvider = ProgramPhotosViewFamily._();
 
 /// One album (or every photo), live from `programPhotos` (#1339). The
-/// album names come from the programme's function labels, which the
+/// album names come from the program's function labels, which the
 /// communications duty reads whatever its work list reaches (#2175); the
 /// signed URLs from the server, in calls of at most 60 photos.
 
@@ -638,7 +638,7 @@ final class ProgramPhotosViewProvider
         $FutureModifier<ProgramReadView<ProgramPhotos>>,
         $FutureProvider<ProgramReadView<ProgramPhotos>> {
   /// One album (or every photo), live from `programPhotos` (#1339). The
-  /// album names come from the programme's function labels, which the
+  /// album names come from the program's function labels, which the
   /// communications duty reads whatever its work list reaches (#2175); the
   /// signed URLs from the server, in calls of at most 60 photos.
   ProgramPhotosViewProvider._({
@@ -688,7 +688,7 @@ final class ProgramPhotosViewProvider
 String _$programPhotosViewHash() => r'3201b0a2800e33e25d7bfafee3b2dbbf917b4bfb';
 
 /// One album (or every photo), live from `programPhotos` (#1339). The
-/// album names come from the programme's function labels, which the
+/// album names come from the program's function labels, which the
 /// communications duty reads whatever its work list reaches (#2175); the
 /// signed URLs from the server, in calls of at most 60 photos.
 
@@ -708,7 +708,7 @@ final class ProgramPhotosViewFamily extends $Family
       );
 
   /// One album (or every photo), live from `programPhotos` (#1339). The
-  /// album names come from the programme's function labels, which the
+  /// album names come from the program's function labels, which the
   /// communications duty reads whatever its work list reaches (#2175); the
   /// signed URLs from the server, in calls of at most 60 photos.
 
@@ -725,13 +725,13 @@ final class ProgramPhotosViewFamily extends $Family
 /// The guest inbox and assistant settings commands, so presentation code
 /// never reaches into the repository provider itself.
 
-@ProviderFor(programmeInboxCommands)
-final programmeInboxCommandsProvider = ProgrammeInboxCommandsProvider._();
+@ProviderFor(programInboxCommands)
+final programInboxCommandsProvider = ProgramInboxCommandsProvider._();
 
 /// The guest inbox and assistant settings commands, so presentation code
 /// never reaches into the repository provider itself.
 
-final class ProgrammeInboxCommandsProvider
+final class ProgramInboxCommandsProvider
     extends
         $FunctionalProvider<
           ProgramWorkRepository,
@@ -741,19 +741,19 @@ final class ProgrammeInboxCommandsProvider
     with $Provider<ProgramWorkRepository> {
   /// The guest inbox and assistant settings commands, so presentation code
   /// never reaches into the repository provider itself.
-  ProgrammeInboxCommandsProvider._()
+  ProgramInboxCommandsProvider._()
     : super(
         from: null,
         argument: null,
         retry: null,
-        name: r'programmeInboxCommandsProvider',
+        name: r'programInboxCommandsProvider',
         isAutoDispose: true,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
 
   @override
-  String debugGetCreateSourceHash() => _$programmeInboxCommandsHash();
+  String debugGetCreateSourceHash() => _$programInboxCommandsHash();
 
   @$internal
   @override
@@ -763,7 +763,7 @@ final class ProgrammeInboxCommandsProvider
 
   @override
   ProgramWorkRepository create(Ref ref) {
-    return programmeInboxCommands(ref);
+    return programInboxCommands(ref);
   }
 
   /// {@macro riverpod.override_with_value}
@@ -775,8 +775,8 @@ final class ProgrammeInboxCommandsProvider
   }
 }
 
-String _$programmeInboxCommandsHash() =>
-    r'6e9249961f2c67699c62a3575d281d45845871a2';
+String _$programInboxCommandsHash() =>
+    r'af98e35818d2afb341bde841cd543ba746d626c3';
 
 /// One inbox segment, live from `programWhatsappThreadViews` (#1339). The
 /// wedding's number comes from the server; without it the inbox still shows.
@@ -1068,12 +1068,12 @@ final class ProgramWhatsappThreadFamily extends $Family
   String toString() => r'programWhatsappThreadProvider';
 }
 
-/// The programme's saved replies, live.
+/// The program's saved replies, live.
 
 @ProviderFor(programCannedReplies)
 final programCannedRepliesProvider = ProgramCannedRepliesFamily._();
 
-/// The programme's saved replies, live.
+/// The program's saved replies, live.
 
 final class ProgramCannedRepliesProvider
     extends
@@ -1085,7 +1085,7 @@ final class ProgramCannedRepliesProvider
     with
         $FutureModifier<ProgramReadView<List<ProgramCannedReply>>>,
         $FutureProvider<ProgramReadView<List<ProgramCannedReply>>> {
-  /// The programme's saved replies, live.
+  /// The program's saved replies, live.
   ProgramCannedRepliesProvider._({
     required ProgramCannedRepliesFamily super.from,
     required String super.argument,
@@ -1132,7 +1132,7 @@ final class ProgramCannedRepliesProvider
 String _$programCannedRepliesHash() =>
     r'2b3ee4a2c9ace7dc6d88600358f30410fedff593';
 
-/// The programme's saved replies, live.
+/// The program's saved replies, live.
 
 final class ProgramCannedRepliesFamily extends $Family
     with
@@ -1149,7 +1149,7 @@ final class ProgramCannedRepliesFamily extends $Family
         isAutoDispose: true,
       );
 
-  /// The programme's saved replies, live.
+  /// The program's saved replies, live.
 
   ProgramCannedRepliesProvider call(String programId) =>
       ProgramCannedRepliesProvider._(argument: programId, from: this);

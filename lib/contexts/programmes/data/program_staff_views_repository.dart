@@ -16,7 +16,7 @@ part 'program_staff_views_repository.g.dart';
 
 /// The administrators' staff list, read through a listener (#1339) from
 /// `programStaffViews` instead of `listProgramStaff`. The read is gated on the
-/// account's programme administration duty, so cached rows stop at the
+/// account's program administration duty, so cached rows stop at the
 /// instant it ends. Granting and revoking stay callables fenced by the
 /// grant's revision; the list shows their result when the trigger-kept row
 /// changes. Each member's status is derived from the row's facts and the app
@@ -106,7 +106,7 @@ ProgramStaffViewsRepository programStaffViewsRepository(Ref ref) =>
       ref.watch(appClockProvider),
     );
 
-/// The programme's staff, live.
+/// The program's staff, live.
 @riverpod
 Stream<ProgramStaffList> programStaffStream(Ref ref, String programId) {
   final uid = ref.watch(uidProvider).asData?.value;

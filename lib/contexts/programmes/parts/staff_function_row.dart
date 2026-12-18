@@ -17,7 +17,7 @@ String staffFunctionWhen(AppLocalizations l10n, ProgramFunction function) => [
   ?function.venueName,
 ].join(' · ');
 
-/// One function of the programme: its start time, name, when and where, and
+/// One function of the program: its start time, name, when and where, and
 /// how many are in out of those expected. A finished function reads done.
 class StaffFunctionRow extends StatelessWidget {
   const StaffFunctionRow({

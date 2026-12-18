@@ -4,7 +4,7 @@
       "routes": [
         "hostWorkPhoneImportScreen"
       ],
-      "file": "apps/host/lib/programmes/phone_import/phone_import_screen.dart",
+      "file": "apps/host/lib/programs/phone_import/phone_import_screen.dart",
       "symbol": "_PhoneImportScreenState",
       "family": "pushed-route",
       "expression": "CatchScreen",
@@ -15,7 +15,7 @@
       "routes": [
         "hostWorkPhoneImportScreen"
       ],
-      "file": "apps/host/lib/programmes/phone_import/phone_import_review_screen.dart",
+      "file": "apps/host/lib/programs/phone_import/phone_import_review_screen.dart",
       "symbol": "PhoneImportReviewScreen",
       "family": "pushed-route",
       "expression": "CatchScreen",

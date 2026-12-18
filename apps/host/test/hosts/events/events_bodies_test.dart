@@ -64,8 +64,8 @@ void main() {
           view: view,
           onOpenEvent: calls.add,
           onOpenDraft: calls.add,
-          onOpenProgramme: calls.add,
-          onNewProgramme: () => calls.add('new programme'),
+          onOpenProgram: calls.add,
+          onNewProgram: () => calls.add('new programme'),
           onRetry: () => calls.add('retry'),
         ),
       );
@@ -100,7 +100,7 @@ void main() {
     testWidgets('an organizer with no program has no Programs section', (
       tester,
     ) async {
-      await pumpEvents(tester, eventsReady(programmes: false));
+      await pumpEvents(tester, eventsReady(programs: false));
       expect(find.text('Programs'), findsNothing);
     });
 

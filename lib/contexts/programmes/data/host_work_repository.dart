@@ -23,7 +23,7 @@ abstract interface class HostWorkRepository {
 class FirebaseHostWorkRepository implements HostWorkRepository {
   const FirebaseHostWorkRepository(this._firestore, this._clock);
 
-  /// One row per programme grant, event grant and team membership; the
+  /// One row per program grant, event grant and team membership; the
   /// callable read at most 128 of each kind.
   static const maxRows = 400;
 

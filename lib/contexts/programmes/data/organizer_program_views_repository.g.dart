@@ -60,12 +60,12 @@ final class OrganizerProgramViewsRepositoryProvider
 String _$organizerProgramViewsRepositoryHash() =>
     r'f883fb3df1cbfe252cb7b863d6c11ec7576069a9';
 
-/// One programme's setup view, live.
+/// One program's setup view, live.
 
 @ProviderFor(organizerProgramViewStream)
 final organizerProgramViewStreamProvider = OrganizerProgramViewStreamFamily._();
 
-/// One programme's setup view, live.
+/// One program's setup view, live.
 
 final class OrganizerProgramViewStreamProvider
     extends
@@ -77,7 +77,7 @@ final class OrganizerProgramViewStreamProvider
     with
         $FutureModifier<Map<Object?, Object?>>,
         $StreamProvider<Map<Object?, Object?>> {
-  /// One programme's setup view, live.
+  /// One program's setup view, live.
   OrganizerProgramViewStreamProvider._({
     required OrganizerProgramViewStreamFamily super.from,
     required String super.argument,
@@ -124,9 +124,9 @@ final class OrganizerProgramViewStreamProvider
 }
 
 String _$organizerProgramViewStreamHash() =>
-    r'3d848ad4535489d81b9e6c70a2349fbe68bdd426';
+    r'dac7237bdd16c241a75372ef0cf9b938b198d50a';
 
-/// One programme's setup view, live.
+/// One program's setup view, live.
 
 final class OrganizerProgramViewStreamFamily extends $Family
     with $FunctionalFamilyOverride<Stream<Map<Object?, Object?>>, String> {
@@ -139,7 +139,7 @@ final class OrganizerProgramViewStreamFamily extends $Family
         isAutoDispose: true,
       );
 
-  /// One programme's setup view, live.
+  /// One program's setup view, live.
 
   OrganizerProgramViewStreamProvider call(String programId) =>
       OrganizerProgramViewStreamProvider._(argument: programId, from: this);
@@ -148,13 +148,13 @@ final class OrganizerProgramViewStreamFamily extends $Family
   String toString() => r'organizerProgramViewStreamProvider';
 }
 
-/// The organiser's programmes as lifecycle summaries, live.
+/// The organiser's programs as lifecycle summaries, live.
 
 @ProviderFor(organizerProgramSummariesStream)
 final organizerProgramSummariesStreamProvider =
     OrganizerProgramSummariesStreamFamily._();
 
-/// The organiser's programmes as lifecycle summaries, live.
+/// The organiser's programs as lifecycle summaries, live.
 
 final class OrganizerProgramSummariesStreamProvider
     extends
@@ -166,7 +166,7 @@ final class OrganizerProgramSummariesStreamProvider
     with
         $FutureModifier<List<OrganizerProgramSummary>>,
         $StreamProvider<List<OrganizerProgramSummary>> {
-  /// The organiser's programmes as lifecycle summaries, live.
+  /// The organiser's programs as lifecycle summaries, live.
   OrganizerProgramSummariesStreamProvider._({
     required OrganizerProgramSummariesStreamFamily super.from,
     required String super.argument,
@@ -213,9 +213,9 @@ final class OrganizerProgramSummariesStreamProvider
 }
 
 String _$organizerProgramSummariesStreamHash() =>
-    r'3ca8e41736a0b32c5844983cec8110c089a25681';
+    r'dde8fd577ba434ea58df40c06ae1379e043b1693';
 
-/// The organiser's programmes as lifecycle summaries, live.
+/// The organiser's programs as lifecycle summaries, live.
 
 final class OrganizerProgramSummariesStreamFamily extends $Family
     with
@@ -232,7 +232,7 @@ final class OrganizerProgramSummariesStreamFamily extends $Family
         isAutoDispose: true,
       );
 
-  /// The organiser's programmes as lifecycle summaries, live.
+  /// The organiser's programs as lifecycle summaries, live.
 
   OrganizerProgramSummariesStreamProvider call(String organizerId) =>
       OrganizerProgramSummariesStreamProvider._(
@@ -244,13 +244,13 @@ final class OrganizerProgramSummariesStreamFamily extends $Family
   String toString() => r'organizerProgramSummariesStreamProvider';
 }
 
-/// The organiser's programmes as list rows with their counts, live: the
+/// The organiser's programs as list rows with their counts, live: the
 /// planner home and the Events tab.
 
 @ProviderFor(organizerProgramRowsStream)
 final organizerProgramRowsStreamProvider = OrganizerProgramRowsStreamFamily._();
 
-/// The organiser's programmes as list rows with their counts, live: the
+/// The organiser's programs as list rows with their counts, live: the
 /// planner home and the Events tab.
 
 final class OrganizerProgramRowsStreamProvider
@@ -263,7 +263,7 @@ final class OrganizerProgramRowsStreamProvider
     with
         $FutureModifier<List<OrganizerProgramListRow>>,
         $StreamProvider<List<OrganizerProgramListRow>> {
-  /// The organiser's programmes as list rows with their counts, live: the
+  /// The organiser's programs as list rows with their counts, live: the
   /// planner home and the Events tab.
   OrganizerProgramRowsStreamProvider._({
     required OrganizerProgramRowsStreamFamily super.from,
@@ -311,9 +311,9 @@ final class OrganizerProgramRowsStreamProvider
 }
 
 String _$organizerProgramRowsStreamHash() =>
-    r'1d00275dd357328aa3bd7cfd2b067551f2173be9';
+    r'85bbe34bbdfa6895939de5f5eae3e87099dd7654';
 
-/// The organiser's programmes as list rows with their counts, live: the
+/// The organiser's programs as list rows with their counts, live: the
 /// planner home and the Events tab.
 
 final class OrganizerProgramRowsStreamFamily extends $Family
@@ -331,7 +331,7 @@ final class OrganizerProgramRowsStreamFamily extends $Family
         isAutoDispose: true,
       );
 
-  /// The organiser's programmes as list rows with their counts, live: the
+  /// The organiser's programs as list rows with their counts, live: the
   /// planner home and the Events tab.
 
   OrganizerProgramRowsStreamProvider call(String organizerId) =>

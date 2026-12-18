@@ -17,7 +17,7 @@ import 'package:catch_host_app/people/conversation/conversation_controller.dart'
 import 'package:catch_host_app/people/conversation/conversation_drafts.dart';
 import 'package:catch_host_app/people/conversation/conversation_pages_controller.dart';
 import 'package:catch_host_app/people/conversation/conversation_people.dart';
-import 'package:catch_host_app/people/conversation/conversation_programme_controller.dart';
+import 'package:catch_host_app/people/conversation/conversation_program_controller.dart';
 import 'package:catch_host_app/people/conversation/conversation_screen.dart';
 import 'package:catch_platform/firebase/cursor_page.dart';
 import 'package:catch_platform/firebase/live_pages.dart';
@@ -132,8 +132,8 @@ void main() {
         programGuestDirectoryRepositoryProvider.overrideWithValue(
           _Guests(programs),
         ),
-        // The audience reads the exact programme's view; it arrives with the
-        // pending detail, so late or denied programmes stay contained.
+        // The audience reads the exact program's view; it arrives with the
+        // pending detail, so late or denied programs stay contained.
         organizerProgramViewStreamProvider.overrideWith(
           (ref, programId) => Stream.fromFuture(
             programs
@@ -333,7 +333,7 @@ void main() {
       final harness = await mount(tester, programs, route);
       await pumpFeatureUi(tester);
       programs.details['a'] = Completer();
-      // A revoked read reaches the listener as an error on the programme's
+      // A revoked read reaches the listener as an error on the program's
       // view, which the audience then surfaces.
       harness.container.invalidate(organizerProgramViewStreamProvider('a'));
       harness.container.invalidate(

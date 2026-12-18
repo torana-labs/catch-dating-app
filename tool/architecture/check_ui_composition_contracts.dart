@@ -89,7 +89,7 @@ const _familyExpressions = <String, Set<String>>{
     _systemScreenExpression,
     _viewScreenExpression,
   },
-  // A pushed page may switch its own views in place, as a programme does.
+  // A pushed page may switch its own views in place, as a program does.
   'pushed-route': <String>{_systemScreenExpression, _viewScreenExpression},
   'immersive': <String>{_fullBleedScreenExpression},
   'standalone': <String>{_systemScreenExpression, _fullBleedScreenExpression},

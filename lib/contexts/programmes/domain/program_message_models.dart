@@ -1,6 +1,6 @@
 import 'package:catch_dating_app/contexts/programmes/domain/program_models.dart';
 
-/// What a planned programme message is tied to on the planner board.
+/// What a planned program message is tied to on the planner board.
 enum ProgramMessageAnchorKind { function, flight, date }
 
 /// The planner board's state for one planned message.
@@ -9,7 +9,7 @@ enum ProgramMessageState { draft, planned, next, sent, paused, done }
 /// Who a planned message goes to, as the Message screen offers it.
 enum ProgramMessageAudience { everyone, notReplied, coming, comingOrMaybe }
 
-/// The WhatsApp templates a planned programme message can send. Each value
+/// The WhatsApp templates a planned program message can send. Each value
 /// is the server's template key.
 enum ProgramMessageTemplate {
   functionStarting('program_function_starting'),
@@ -25,7 +25,7 @@ enum ProgramMessageTemplate {
       values.where((value) => value.key == key).firstOrNull;
 }
 
-/// One programme moment as the planner board shows it: the moment's own
+/// One program moment as the planner board shows it: the moment's own
 /// fields plus its plan summary from `organizerMomentViews`.
 class ProgramPlannedMessage {
   const ProgramPlannedMessage({
@@ -66,11 +66,11 @@ class ProgramPlannedMessage {
   DateTime? get when => nextRunAt ?? scheduledAt;
 }
 
-/// A programme's planned messages, soonest first.
+/// A program's planned messages, soonest first.
 class ProgramPlannedMessages {
   const ProgramPlannedMessages({required this.messages});
 
-  /// Parses a `listOrganizerMoments` response for a programme scope. An
+  /// Parses a `listOrganizerMoments` response for a program scope. An
   /// older server without `plans` reads every moment as planned.
   factory ProgramPlannedMessages.fromCallableData(Object? value) {
     final map = requiredMap(value, 'planned messages');
@@ -87,7 +87,7 @@ class ProgramPlannedMessages {
     ]);
   }
 
-  /// The programme's `organizerMomentViews` rows: each moment and its plan
+  /// The program's `organizerMomentViews` rows: each moment and its plan
   /// summary. The board state that compares moments is worked out here, as
   /// `listOrganizerMoments` did: the armed moment with the soonest planned
   /// run is next (ties by id), an armed moment with sends and nothing

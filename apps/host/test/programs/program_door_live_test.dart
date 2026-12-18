@@ -8,7 +8,7 @@ import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  // A fixed clock mid-day in the programme's zone, so tonight never straddles
+  // A fixed clock mid-day in the program's zone, so tonight never straddles
   // midnight.
   final now = DateTime.utc(2026, 11, 20, 10);
   int ms(Duration after) => now.add(after).millisecondsSinceEpoch;

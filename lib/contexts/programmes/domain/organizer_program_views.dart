@@ -1,8 +1,8 @@
 import 'package:catch_dating_app/contexts/programmes/domain/program_access_view.dart';
 import 'package:catch_dating_app/contexts/programmes/domain/program_models.dart';
 
-/// The organiser's programme rows the account's own access [views] list at
-/// [now] ([ProgramAccessView.listsSetup]): the programmes it created and,
+/// The organiser's program rows the account's own access [views] list at
+/// [now] ([ProgramAccessView.listsSetup]): the programs it created and,
 /// while it manages the organiser, every one. Offline a row stops showing
 /// when the cached view stops listing it; a row with no view never shows.
 List<Map<Object?, Object?>> organizerProgramRowsListed(
@@ -20,7 +20,7 @@ List<Map<Object?, Object?>> organizerProgramRowsListed(
   ];
 }
 
-/// What `getOrganizerProgram` returned, from the programme's
+/// What `getOrganizerProgram` returned, from the program's
 /// `organizerProgramViews` document and the server's rollup [counts]: the
 /// view holds the settings, creator and setup lists, never the guest,
 /// household, journey and staff counts.
@@ -51,7 +51,7 @@ OrganizerProgramDetail organizerProgramDetailFromView(
   'counts': counts,
 });
 
-/// The lifecycle summary of one programme row of the organiser's list.
+/// The lifecycle summary of one program row of the organiser's list.
 OrganizerProgramSummary organizerProgramSummaryFromView(
   Map<Object?, Object?> view,
 ) => OrganizerProgramSummary(
@@ -65,11 +65,11 @@ OrganizerProgramSummary organizerProgramSummaryFromView(
   anonymizedAt: nullableDateTime(view['anonymizedAtMillis']),
 );
 
-/// One row of the organiser's programme list from its
+/// One row of the organiser's program list from its
 /// `organizerProgramViews` document, as `listOrganizerPrograms` returned it:
 /// the counts the server keeps on the view, the replied share derived from
 /// them (to three decimals, absent with no guests), and archive authority
-/// for the programme's creator, [uid], by its status. A view not counted yet
+/// for the program's creator, [uid], by its status. A view not counted yet
 /// has no counts, which the row shows as unknown rather than zero.
 OrganizerProgramListRow organizerProgramListRowFromView(
   Map<Object?, Object?> view,

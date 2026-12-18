@@ -9,7 +9,7 @@ void main() {
     () {
       expect(
         repoFile(
-          'apps/host/lib/programmes/programs/presentation/program_list_screen.dart',
+          'apps/host/lib/programs/programs/presentation/program_list_screen.dart',
         ).existsSync(),
         isFalse,
       );

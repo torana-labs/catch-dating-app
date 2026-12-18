@@ -41,7 +41,7 @@ extension ProgramIdsRepositoryApi on ProgramWorkRepository {
   );
 }
 
-/// The ID tracker for one programme, optionally one hotel.
+/// The ID tracker for one program, optionally one hotel.
 @riverpod
 Future<ProgramIdTracker> programIdTracker(
   Ref ref,
