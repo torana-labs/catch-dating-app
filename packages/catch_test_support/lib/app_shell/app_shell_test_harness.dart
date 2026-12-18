@@ -42,7 +42,6 @@ import 'package:catch_dating_app/contexts/profiles/data/public_profile_repositor
 import 'package:catch_dating_app/contexts/profiles/data/user_profile_repository.dart';
 import 'package:catch_dating_app/contexts/profiles/domain/public_profile.dart';
 import 'package:catch_dating_app/contexts/profiles/domain/user_profile.dart';
-import 'package:catch_dating_app/contexts/safety/data/safety_repository.dart';
 import 'package:catch_dating_app/pages/celebration/celebration_effects_controller.dart';
 import 'package:catch_dating_app/pages/frame/app.dart';
 import 'package:catch_dating_app/pages/frame/routing/router_frame.dart';
@@ -58,6 +57,7 @@ import 'package:catch_platform/push/fcm_service.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_reviews/data/reviews_repository.dart';
 import 'package:catch_reviews/domain/review.dart';
+import 'package:catch_safety/data/safety_repository.dart';
 import 'package:catch_test_support/app_shell/app_shell_test_fakes.dart';
 import 'package:catch_test_support/empty_event_chat_repository.dart';
 import 'package:catch_test_support/event_organizer_summary_fixture.dart';

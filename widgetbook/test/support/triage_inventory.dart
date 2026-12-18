@@ -1,5 +1,6 @@
 // Syntax-only inventory of Widgetbook use cases for the golden corpus runner,
 // parsed with the app's already-pinned analyzer; no code generation.
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:analyzer/dart/analysis/utilities.dart';
@@ -34,6 +35,30 @@ Map<String, AstNode> _members(String path) =>
       return result;
     });
 
+/// The package each promoted context lives in, read from
+/// tool/architecture/context_map.json: a context that leaves lib/contexts/
+/// stays in the inventory.
+final List<String> _contextPackages = () {
+  // Widgetbook tests start in widgetbook/; the map is at the repository root.
+  var directory = Directory.current.absolute;
+  var file = File('${directory.path}/tool/architecture/context_map.json');
+  while (!file.existsSync() && directory.parent.path != directory.path) {
+    directory = directory.parent;
+    file = File('${directory.path}/tool/architecture/context_map.json');
+  }
+  if (!file.existsSync()) return const <String>[];
+  final map = jsonDecode(file.readAsStringSync()) as Map<String, Object?>;
+  return [
+    for (final context in (map['contexts'] as List<Object?>? ?? const []))
+      if (context is Map<String, Object?> && context['package'] is String)
+        context['package']! as String,
+  ];
+}();
+
+bool _isContextPackageSource(String path) => _contextPackages.any(
+  (package) => path.startsWith('packages/$package/lib/'),
+);
+
 String? _resolveUri(String from, String? uri) {
   if (uri == null || uri.startsWith('dart:')) return null;
   if (uri.startsWith('package:catch_platform/')) {
@@ -48,7 +73,7 @@ String? _resolveUri(String from, String? uri) {
   if (uri.startsWith('package:widgetbook_workspace/')) {
     return uri.replaceFirst('package:widgetbook_workspace/', 'widgetbook/lib/');
   }
-  for (final package in ['catch_ui', 'catch_tokens']) {
+  for (final package in ['catch_ui', 'catch_tokens', ..._contextPackages]) {
     if (uri.startsWith('package:$package/')) {
       return uri.replaceFirst('package:$package/', 'packages/$package/lib/');
     }
@@ -164,7 +189,8 @@ Map<String, Object?> _reach(String path, String builder) {
       } else if (target.startsWith('lib/') ||
           target.startsWith('packages/catch_ui/lib/') ||
           target.startsWith('packages/platform/lib/') ||
-          target.startsWith('packages/catch_tokens/lib/')) {
+          target.startsWith('packages/catch_tokens/lib/') ||
+          _isContextPackageSource(target)) {
         final declaration = _members(target)[ref];
         if (declaration is ClassDeclaration || _isUiDeclaration(declaration)) {
           production['$target:$ref'] = {
@@ -279,6 +305,9 @@ class _GeneratedCases extends RecursiveAstVisitor<void> {
 /// component_naming.mjs names the same homes.
 bool isAppSharedWidgetSource(String path) =>
     RegExp(r'^lib/contexts/[^/]+/parts/').hasMatch(path) ||
+    _contextPackages.any(
+      (package) => path.startsWith('packages/$package/lib/parts/'),
+    ) ||
     path.startsWith('packages/platform/lib/media/') ||
     path.startsWith('lib/pages/startup/');
 

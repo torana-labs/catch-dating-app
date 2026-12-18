@@ -1,8 +1,8 @@
 import 'package:catch_consumer_app/home/activity_screen.dart';
 import 'package:catch_consumer_app/home/notifications_list_state.dart';
-import 'package:catch_dating_app/contexts/safety/domain/safety_notice.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/theme/app_theme.dart';
+import 'package:catch_safety/domain/safety_notice.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';

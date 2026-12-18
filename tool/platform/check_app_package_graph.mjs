@@ -57,6 +57,19 @@ export const packageGraphPolicy = Object.freeze({
     forbiddenPlugins: [],
     boundary: "reviews context",
   },
+  // Blocking, reporting and account deletion: domain and data over Firebase
+  // Auth, Firestore and the safety callables, and the block dialog in parts/,
+  // which draws with Flutter's Material library and catch_ui.
+  catch_safety: {
+    context: "safety",
+    projectRoot: "packages/catch_safety",
+    requiredPackages: ["catch_account", "catch_platform", "flutter"],
+    allowedPackages: ["catch_account", "catch_kernel", "catch_l10n", "catch_platform", "catch_ui", "cloud_firestore", "cloud_functions", "firebase_auth", "flutter", "material_ui", "meta", "riverpod_annotation"],
+    forbiddenPackages: ["flutter_riverpod"],
+    requiredPlugins: [],
+    forbiddenPlugins: [],
+    boundary: "safety context",
+  },
   catch_l10n: {
     projectRoot: "packages/l10n",
     requiredPackages: ["flutter", "flutter_localizations", "intl"],

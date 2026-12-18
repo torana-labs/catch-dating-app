@@ -1,11 +1,11 @@
 import 'package:catch_account/data/require_signed_in_uid.dart';
-import 'package:catch_dating_app/contexts/safety/data/organizer_guest_safety_repository.dart';
-import 'package:catch_dating_app/contexts/safety/domain/safety_tags.dart';
 import 'package:catch_platform/cache/cache_tags.dart';
+import 'package:catch_safety/data/organizer_guest_safety_repository.dart';
+import 'package:catch_safety/domain/safety_tags.dart';
 import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
-export 'package:catch_dating_app/contexts/safety/data/organizer_guest_safety_repository.dart'
+export 'package:catch_safety/data/organizer_guest_safety_repository.dart'
     show
         OrganizerGuestBlock,
         OrganizerGuestReportReason,

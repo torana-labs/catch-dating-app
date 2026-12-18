@@ -106,8 +106,6 @@ import 'package:catch_dating_app/contexts/profiles/domain/public_profile.dart';
 import 'package:catch_dating_app/contexts/profiles/domain/user_profile.dart';
 import 'package:catch_dating_app/contexts/profiles/profiles.dart'
     show UpdateUserProfilePatch;
-import 'package:catch_dating_app/contexts/safety/data/safety_repository.dart';
-import 'package:catch_dating_app/contexts/safety/parts/block_user_dialog.dart';
 import 'package:catch_dating_app/pages/account/auth_session_controller.dart';
 import 'package:catch_dating_app/pages/account/settings_controller.dart';
 import 'package:catch_dating_app/pages/celebration/celebration_effects_controller.dart';
@@ -150,6 +148,8 @@ import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_overlay.dart';
 import 'package:catch_reviews/data/reviews_repository.dart';
 import 'package:catch_reviews/domain/review.dart';
+import 'package:catch_safety/data/safety_repository.dart';
+import 'package:catch_safety/parts/block_user_dialog.dart';
 import 'package:catch_test_support/design_fixtures/event_success_companion_fixtures.dart';
 import 'package:catch_test_support/design_fixtures/host_operations_fixtures.dart';
 import 'package:catch_test_support/design_fixtures/matches_chat_surface_fixtures.dart';

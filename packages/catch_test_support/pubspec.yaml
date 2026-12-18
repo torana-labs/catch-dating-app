@@ -16,6 +16,8 @@ dependencies:
     path: ../catch_account
   catch_reviews:
     path: ../catch_reviews
+  catch_safety:
+    path: ../catch_safety
   material_ui: ^1.14.0
   catch_dating_app:
     path: ../..

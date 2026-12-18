@@ -1,5 +1,4 @@
 import 'package:catch_account/account.dart';
-import 'package:catch_dating_app/contexts/safety/domain/blocked_user.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/errors/backend_error_util.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
@@ -9,12 +8,13 @@ import 'package:catch_platform/schema_contracts/generated/callable_request_dtos.
         BlockUserCallableRequest,
         ReportUserCallableRequest,
         UnblockUserCallableRequest;
+import 'package:catch_safety/domain/blocked_user.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
-export 'package:catch_dating_app/contexts/safety/domain/blocked_user.dart';
+export 'package:catch_safety/domain/blocked_user.dart';
 
 part 'safety_repository.g.dart';
 

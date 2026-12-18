@@ -1,0 +1,21 @@
+{
+  "context": "safety",
+  "package": "catch_safety",
+  "moves": {
+    "lib/contexts/safety/README.md": "packages/catch_safety/lib/README.md",
+    "lib/contexts/safety/data/messaging_permission_repository.dart": "packages/catch_safety/lib/data/messaging_permission_repository.dart",
+    "lib/contexts/safety/data/messaging_permission_repository.g.dart": "packages/catch_safety/lib/data/messaging_permission_repository.g.dart",
+    "lib/contexts/safety/data/organizer_guest_safety_repository.dart": "packages/catch_safety/lib/data/organizer_guest_safety_repository.dart",
+    "lib/contexts/safety/data/organizer_guest_safety_repository.g.dart": "packages/catch_safety/lib/data/organizer_guest_safety_repository.g.dart",
+    "lib/contexts/safety/data/safety_notice_repository.dart": "packages/catch_safety/lib/data/safety_notice_repository.dart",
+    "lib/contexts/safety/data/safety_notice_repository.g.dart": "packages/catch_safety/lib/data/safety_notice_repository.g.dart",
+    "lib/contexts/safety/data/safety_repository.dart": "packages/catch_safety/lib/data/safety_repository.dart",
+    "lib/contexts/safety/data/safety_repository.g.dart": "packages/catch_safety/lib/data/safety_repository.g.dart",
+    "lib/contexts/safety/domain/blocked_user.dart": "packages/catch_safety/lib/domain/blocked_user.dart",
+    "lib/contexts/safety/domain/messaging_permission.dart": "packages/catch_safety/lib/domain/messaging_permission.dart",
+    "lib/contexts/safety/domain/organizer_guest_block.dart": "packages/catch_safety/lib/domain/organizer_guest_block.dart",
+    "lib/contexts/safety/domain/safety_notice.dart": "packages/catch_safety/lib/domain/safety_notice.dart",
+    "lib/contexts/safety/domain/safety_tags.dart": "packages/catch_safety/lib/domain/safety_tags.dart",
+    "lib/contexts/safety/parts/block_user_dialog.dart": "packages/catch_safety/lib/parts/block_user_dialog.dart"
+  }
+}

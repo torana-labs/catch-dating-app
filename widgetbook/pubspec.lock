@@ -264,6 +264,13 @@ packages:
       relative: true
     source: path
     version: "0.1.0"
+  catch_safety:
+    dependency: "direct main"
+    description:
+      path: "../packages/catch_safety"
+      relative: true
+    source: path
+    version: "0.1.0"
   catch_test_support:
     dependency: "direct main"
     description:

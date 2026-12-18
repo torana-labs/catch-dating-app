@@ -1,5 +1,9 @@
 import fs from "node:fs";
 import path from "node:path";
+import {fileURLToPath} from "node:url";
+import {placeContextPathIn, readContextMap} from "../../lib/catch_source_roots.mjs";
+
+const repoRoot = fileURLToPath(new URL("../../../", import.meta.url));
 
 // Schema and executable checks share one closed vocabulary.
 const schema = JSON.parse(fs.readFileSync(new URL(
@@ -33,11 +37,13 @@ export function sharedWidgetLevel(file) {
 
 /**
  * App-coupled shared widgets: context parts, the shared media editor and the
- * startup page. They bind app data and copy to catch_ui, are not
+ * startup page. Context parts sit in lib/contexts/<id>/parts/ or, once the
+ * context is a package, packages/<package>/lib/parts/; the context map says
+ * which. They bind app data and copy to catch_ui, are not
  * design-system symbols, and took over from lib/core/widgets.
  */
 export function isAppSharedWidgetSource(file) {
-  return /^lib\/contexts\/[^/]+\/parts\//u.test(file) ||
+  return placeContextPathIn(readContextMap(repoRoot), file)?.layer === "parts" ||
     file.startsWith("packages/platform/lib/media/") ||
     file.startsWith("lib/pages/startup/");
 }

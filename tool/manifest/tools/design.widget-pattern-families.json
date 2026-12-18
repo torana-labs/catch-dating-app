@@ -23,6 +23,7 @@
       "title": "Consolidate UI through reviewed pattern families, not raw similarity pairs",
       "appliesTo": [
         "lib/contexts/*/parts/**",
+        "packages/catch_*/lib/parts/**",
         "apps/*/lib/**",
         "lib/pages/**",
         "lib/**/presentation/**",

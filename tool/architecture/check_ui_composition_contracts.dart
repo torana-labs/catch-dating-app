@@ -9,6 +9,7 @@ import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/dart/element/type.dart';
 import 'package:analyzer/source/line_info.dart';
+import 'package:catch_ui_lints/source_roots.dart';
 import 'package:crypto/crypto.dart';
 
 const screenRegistryConformanceCode = 'catch_screen_registry_conformance';
@@ -2169,12 +2170,15 @@ final class _ProductionAnalysis {
 
   Future<List<_ProductionUnit>> _loadUnits() async {
     final paths = <String>[];
-    for (final sourceRoot in const <String>[
+    for (final sourceRoot in <String>[
       'lib',
       'apps/host/lib',
       'apps/consumer/lib',
       'packages/catch_ui/lib',
       'packages/platform/lib',
+      // Each context promoted to a package, from the context map.
+      for (final root in contextPackageRoots)
+        root.substring(0, root.length - 1),
     ]) {
       final directory = Directory(_fromRoot(root, sourceRoot));
       if (!directory.existsSync()) continue;
@@ -2727,7 +2731,8 @@ bool _isHandAuthoredPresentationSource(String relativePath) =>
         relativePath.startsWith('packages/catch_ui/lib/') ||
         relativePath.startsWith('packages/platform/lib/') ||
         relativePath.startsWith('apps/host/lib/') ||
-        relativePath.startsWith('apps/consumer/lib/'));
+        relativePath.startsWith('apps/consumer/lib/') ||
+        isContextPackageSource(relativePath));
 
 /// Analyzer-resolved universal terminal proof used by the production layout
 /// gate and its adversarial tests.

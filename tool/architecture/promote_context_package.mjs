@@ -85,7 +85,7 @@ lib/contexts/<id>/, no file names its old package: URI, the map and workspace
 name the package, and every reader in manualSourceRootReaders
 (tool/lib/catch_source_roots.mjs) sees packages/catch_<id>/lib/.
 
-Runbook for one promotion (docs/app_architecture.md, Phase 6, is the full one):
+Runbook for one promotion (docs/app_architecture.md, Phase 6, is the full one; --plan reports a missing public API under publicApi):
   1. --plan, then --apply, on a fresh worktree of main.
   2. By hand, where --verify still names them:
      - tool/check_catch_ui_lints.sh: probes that place a file under the new
@@ -121,6 +121,10 @@ export function runCli(argv) {
   const plan = buildPlan({root, files, map, id: args.context});
   if (args.mode === "plan") {
     console.log(JSON.stringify({...plan, moves: plan.moves.size, pubspec: plan.pubspec}, null, 2));
+    if (plan.publicApi.missing) {
+      console.error(`${plan.id} has no public API: write ${plan.dir}lib/${plan.publicApi.barrel} after --apply, ` +
+        `exporting only what code outside it imports (publicApi.imported).`);
+    }
     return 0;
   }
   applyPlan({root, files, plan});
@@ -181,7 +185,24 @@ export function buildPlan({root, files, map, id}) {
   const pubspec = renderPubspec({id, owns: context.owns, imports, workspacePackages,
     rootPubspec: reader("pubspec.yaml"), codegen});
   return {id, package: name, dir: packageDirOf(id), moves, imports, codegen,
-    layers: [...contextLayers(map, id, files)].sort(), pubspec};
+    layers: [...contextLayers(map, id, files)].sort(), pubspec,
+    publicApi: publicApiOf({files, read: reader, id, from: contextFolders(map, id).from})};
+}
+
+// The context's public API and what code outside the context imports from it.
+// A context with no barrel needs one written before it can be a package: it
+// exports only what is already imported, so the package's API is no wider
+// than the context's was (docs/app_architecture.md, Phase 6).
+export function publicApiOf({files, read, id, from}) {
+  const barrel = `${id}.dart`;
+  const uri = new RegExp(`['"]package:catch_dating_app/${escapeRegExp(from.slice("lib/".length))}([^'"]+)['"]`, "gu");
+  const imported = new Set();
+  for (const file of files) {
+    if (!file.endsWith(".dart") || file.startsWith(from) || /\.(?:g|freezed)\.dart$/u.test(file)) continue;
+    for (const match of read(file).matchAll(uri)) imported.add(match[1]);
+  }
+  imported.delete(barrel);
+  return {barrel, missing: !files.includes(`${from}${barrel}`), imported: [...imported].sort()};
 }
 
 // Adds a path dependency to a pubspec's dependencies block, before the first

@@ -45,6 +45,7 @@
       "appliesTo": [
         "lib/**/presentation/**",
         "lib/contexts/*/parts/**",
+        "packages/catch_*/lib/parts/**",
         "lib/pages/**",
         "apps/consumer/lib/**",
         "apps/host/lib/**",

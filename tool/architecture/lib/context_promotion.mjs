@@ -14,6 +14,10 @@ export function escapeRegExp(text) {
 export const sourceRootModules = Object.freeze([
   "catch_source_roots.mjs",
   "package:catch_ui_lints/source_roots.dart",
+  // A rule inside the lint package imports the mirror relatively.
+  "import 'source_roots.dart';",
+  // A reader outside the workspace's lint package reads the map itself.
+  "tool/architecture/context_map.json",
 ]);
 
 // Packages every context package gets for its code generators and lints.
@@ -125,14 +129,17 @@ const dependencyBlocks = Object.freeze(["dependencies", "dev_dependencies", "dep
 
 // The SDK packages, first in a block as Flutter's templates place them.
 const sdkPackages = Object.freeze(["flutter", "flutter_localizations", "flutter_test"]);
+// Flutter's Material and Cupertino libraries ship outside the SDK but build
+// on it, so a package that imports either declares the Flutter SDK too.
+const flutterUiPackages = Object.freeze(["cupertino_ui", "material_ui"]);
 const sdkFirst = (left, right) =>
   Number(!sdkPackages.includes(left)) - Number(!sdkPackages.includes(right)) || left.localeCompare(right);
 
 /**
  * The new package's pubspec. Workspace packages are path dependencies; SDK
  * packages copy the root's `sdk:` block; others take the root package's
- * constraint. A package that imports Flutter gets flutter_test for its own
- * tests. No analyzer pin: only the catch_ui lint plugin depends on the analyzer.
+ * constraint. A package that imports Flutter, or its Material or Cupertino
+ * library, gets the Flutter SDK and flutter_test for its own tests. No analyzer pin: only the catch_ui lint plugin depends on the analyzer.
  */
 export function renderPubspec({id, owns, imports, workspacePackages, rootPubspec, codegen}) {
   const dir = packageDirOf(id);
@@ -155,6 +162,7 @@ export function renderPubspec({id, owns, imports, workspacePackages, rootPubspec
   };
   const dependencies = new Set(imports);
   if (codegen.json) dependencies.add("json_annotation");
+  if (flutterUiPackages.some((name) => dependencies.has(name))) dependencies.add("flutter");
   for (const name of [...dependencies].sort(sdkFirst)) {
     const local = workspacePackages.find((candidate) => candidate.name === name);
     if (local != null) {

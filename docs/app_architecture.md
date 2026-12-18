@@ -647,8 +647,12 @@ Promote one context per pull request, on a fresh worktree of main:
      website's push paths;
    - names the package in the map and regenerates the lint mirror;
    - runs `flutter pub get` and rebuilds Widgetbook's generated catalog.
-2. Write the two edits that take judgement. `--verify` names any that are
+2. Write the edits that take judgement. `--verify` names any that are
    still missing:
+   - A public API, `packages/catch_<id>/lib/<id>.dart`, when the context has
+     none. `--plan` reports it under `publicApi`, with the files that code
+     outside the context imports. Export only those, and list them in the
+     pull request.
    - Probes in `tool/check_catch_ui_lints.sh` that place a file under the new
      package as the context. Each layer's rules fire there (domain framework
      import, Firestore boundary, clock, context order, upward layer), and

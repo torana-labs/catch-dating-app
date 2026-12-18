@@ -66,7 +66,9 @@ test("a Storybook story or its config selects capture freshness", () => {
 // names it, as the Functions export inventory does with functions/README.md.
 test("documents select the docs lane and the checks that read them, nothing else", () => {
   assert.deepEqual(affectedTasks("functions/src/salesDemo/README.md"), ["lane-docs:lane"]);
-  assert.deepEqual(affectedTasks("lib/contexts/safety/README.md"), ["lane-docs:lane"]);
+  assert.deepEqual(affectedTasks("lib/contexts/events/README.md"), ["lane-docs:lane"]);
+  assert.deepEqual(affectedTasks("packages/catch_safety/lib/README.md"), ["lane-docs:lane"],
+    "a context package's README is a document too");
   assert.deepEqual(affectedTasks("website/README.md"), ["lane-docs:lane"]);
   assert.deepEqual(affectedTasks("functions/README.md"), ["functions:check", "lane-docs:lane"]);
   const functionsSource = affectedTasks("functions/src/index.ts");
