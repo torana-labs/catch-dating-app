@@ -987,6 +987,38 @@ so no-op generation avoids extra installs and failed installs remain pending.
 The app's explicit-module setting and the Podfile's pod-target setting apply
 to different build targets; both remain required while CocoaPods is in use.
 
+### iOS App Check provider check
+
+Both iOS apps choose their App Check provider natively:
+`OutmoreAppCheckProviderFactory` in each `AppDelegate.swift` is set first
+thing in `didFinishLaunching` and returns App Attest on a device. Firebase
+makes its App Check instance during native startup, before Dart's
+`FirebaseAppCheck.activate()` runs, and keeps the provider it was made with.
+On 18 Dec 2026 a Flutter upgrade changed that order: both apps used the SDK's
+DeviceCheck default, which this project has no key for, every Firestore read
+was refused, and nothing in CI noticed (#3004 added the factory).
+
+`tool/ci/ios_app_check_provider_check.sh <dev|prod> <consumer|host>` builds
+one app for an iPhone simulator, starts it the real way, waits for its
+Firebase start (through activate()), forces a token refresh from Dart and
+requires the native factory's provider to have served it. On a simulator the
+factory returns `OutmoreSimulatorAppCheckProvider`, Firebase's debug provider
+counting the requests it serves, and the simulator-only
+`outmore/app_check_probe` channel reports that count, never a token. The
+refresh itself may be refused, since CI simulators have no registered debug
+token. The test is `apps/<app>/integration_test/app_check_provider_test.dart`
+with its body in `packages/catch_test_support/lib/app_check/`. It fails when
+the factory line goes, or when a Flutter or Firebase upgrade makes the App
+Check instance before it.
+
+`Mobile Beta` runs it with the prod configuration in each iOS job before the
+fastlane lane, so such a build is never uploaded to TestFlight. The App Build
+Matrix's iOS simulator jobs run it with dev after their build, which puts it
+in the merge queue for every iOS build input (the native projects, every
+pubspec and lockfile, `tool/ci/toolchain.env`'s Flutter pin, and
+`lib/pages/frame/app_bootstrap.dart`) and in the nightly. Run it locally with
+one simulator at a time; it uses a booted iPhone simulator if there is one.
+
 ### Dependency maintenance
 
 GitHub-native Dependabot is the sole routine dependency-update service. It
