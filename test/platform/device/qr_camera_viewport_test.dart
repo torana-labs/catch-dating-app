@@ -1,4 +1,4 @@
-import 'package:catch_platform/device/catch_qr_camera.dart';
+import 'package:catch_platform/device/qr_camera_viewport.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -26,7 +26,7 @@ void main() {
       MaterialApp(
         home: CatchRoot(
           theme: CatchThemeMode.day,
-          child: CatchQrCamera(active: false, onCode: (_) {}),
+          child: QrCameraViewport(active: false, onCode: (_) {}),
         ),
       ),
     );
@@ -34,7 +34,7 @@ void main() {
     expect(find.byType(MobileScanner), findsNothing);
     expect(
       find.descendant(
-        of: find.byType(CatchQrCamera),
+        of: find.byType(QrCameraViewport),
         matching: find.byType(CatchSurface),
       ),
       findsOneWidget,

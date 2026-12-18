@@ -13,8 +13,8 @@ import 'package:mobile_scanner/mobile_scanner.dart';
 /// While [active] is false the camera is off and a quiet surface with the
 /// scan mark holds the frame: before permission is asked, behind a result
 /// sheet, and in Widgetbook and tests, where no camera exists.
-class CatchQrCamera extends StatefulWidget {
-  const CatchQrCamera({super.key, required this.onCode, this.active = true});
+class QrCameraViewport extends StatefulWidget {
+  const QrCameraViewport({super.key, required this.onCode, this.active = true});
 
   /// Called with the raw text of each QR code the camera reads.
   final ValueChanged<String> onCode;
@@ -23,10 +23,10 @@ class CatchQrCamera extends StatefulWidget {
   final bool active;
 
   @override
-  State<CatchQrCamera> createState() => _CatchQrCameraState();
+  State<QrCameraViewport> createState() => _QrCameraViewportState();
 }
 
-class _CatchQrCameraState extends State<CatchQrCamera> {
+class _QrCameraViewportState extends State<QrCameraViewport> {
   MobileScannerController? _controller;
 
   MobileScannerController get _camera => _controller ??=
@@ -58,7 +58,7 @@ class _CatchQrCameraState extends State<CatchQrCamera> {
   }
 }
 
-/// Hands each non-null value to [onCode], in order. [CatchQrCamera] calls it
+/// Hands each non-null value to [onCode], in order. [QrCameraViewport] calls it
 /// with the raw values of one camera frame.
 @visibleForTesting
 void dispatchQrCodes(Iterable<String?> values, ValueChanged<String> onCode) {
