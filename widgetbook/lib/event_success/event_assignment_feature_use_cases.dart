@@ -2,7 +2,7 @@ import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_account/data/authenticated_session.dart';
 import 'package:catch_dating_app/contexts/live/data/event_assignment_feature_choice_repository.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_assignment_feature_choice.dart';
-import 'package:catch_dating_app/pages/event/messages/event_assignment_feature_choices_panel.dart';
+import 'package:catch_dating_app/pages/event/messages/event_assignment_feature_choices_section.dart';
 import 'package:catch_dating_app/pages/event/messages/event_assignment_feature_sheet.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -22,7 +22,7 @@ Widget eventAssignmentFeatureSheet(BuildContext context) =>
 
 @widgetbook.UseCase(
   name: 'Own answer and withdrawal controls',
-  type: EventAssignmentFeatureChoicesPanel,
+  type: EventAssignmentFeatureChoicesSection,
   path: _path,
 )
 Widget eventAssignmentFeatureChoicesPageBody(BuildContext context) =>
@@ -55,7 +55,7 @@ class _PreviewState extends State<_Preview> {
                 if (session == null) return const CatchLoadingIndicator();
                 return SingleChildScrollView(
                   child: CatchPageBody(
-                    child: EventAssignmentFeatureChoicesPanel(
+                    child: EventAssignmentFeatureChoicesSection(
                       key: ValueKey(session),
                       eventId: _eventId,
                       session: session,

@@ -1,5 +1,5 @@
 import 'package:catch_account/data/authenticated_session.dart';
-import 'package:catch_dating_app/pages/event/messages/event_assignment_feature_choices_panel.dart';
+import 'package:catch_dating_app/pages/event/messages/event_assignment_feature_choices_section.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -18,7 +18,7 @@ class EventAssignmentFeatureSheet extends ConsumerWidget {
     return CatchSheet.standard(
       title: context.l10n.eventMatchingTitle,
       child: switch (session) {
-        AsyncData(:final value) => EventAssignmentFeatureChoicesPanel(
+        AsyncData(:final value) => EventAssignmentFeatureChoicesSection(
           key: ValueKey((eventId, value)),
           eventId: eventId,
           session: value,

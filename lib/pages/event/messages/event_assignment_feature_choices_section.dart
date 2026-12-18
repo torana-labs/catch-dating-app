@@ -10,8 +10,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The current session's private answer review and independent grant controls.
-class EventAssignmentFeatureChoicesPanel extends ConsumerStatefulWidget {
-  const EventAssignmentFeatureChoicesPanel({
+class EventAssignmentFeatureChoicesSection extends ConsumerStatefulWidget {
+  const EventAssignmentFeatureChoicesSection({
     super.key,
     required this.eventId,
     required this.session,
@@ -19,12 +19,12 @@ class EventAssignmentFeatureChoicesPanel extends ConsumerStatefulWidget {
   final String eventId;
   final AuthenticatedSession session;
   @override
-  ConsumerState<EventAssignmentFeatureChoicesPanel> createState() =>
-      _EventAssignmentFeatureChoicesPanelState();
+  ConsumerState<EventAssignmentFeatureChoicesSection> createState() =>
+      _EventAssignmentFeatureChoicesSectionState();
 }
 
-class _EventAssignmentFeatureChoicesPanelState
-    extends ConsumerState<EventAssignmentFeatureChoicesPanel>
+class _EventAssignmentFeatureChoicesSectionState
+    extends ConsumerState<EventAssignmentFeatureChoicesSection>
     with WidgetsBindingObserver {
   EventAssignmentFeatureChoices? _review;
   Object? _error;
