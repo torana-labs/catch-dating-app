@@ -28,7 +28,7 @@ class FakeRef {
   async get() {
     const data = this.db.docs.get(this.path);
     return {ref: this, exists: data !== undefined,
-      data: () => structuredClone(data)};
+      data: () => cloneDoc(data)};
   }
 }
 class FakeCollection {
@@ -96,6 +96,9 @@ class FakeDb {
   }
   collection(name: string) {
     return new FakeCollection(this, name);
+  }
+  async getAll(...refs: FakeRef[]) {
+    return Promise.all(refs.map((ref) => ref.get()));
   }
   async runTransaction<T>(run: (tx: FakeTx) => Promise<T>) {
     const tx = new FakeTx(this);
@@ -185,9 +188,21 @@ test("staff edits and replay require current assignment and Auth", async () => {
   deps.authorizeRead = async () => {
     if (!current) throw new HttpsError("permission-denied", "Staff revoked");
   };
+  db.docs.set("organizerGrowthFacts/org-1", {milestones: {
+    listedAt: Timestamp.fromDate(new Date("2026-09-01T00:00:00.000Z")),
+    claimRequestedAt: null,
+    claimedAt: Timestamp.fromDate(new Date("2026-09-04T00:00:00.000Z")),
+    firstEventAt: null, firstPaidBookingAt: null}});
   const list = await executeSalesRead(staff, "hosts.search", {}, deps);
   assert.deepEqual((list.rows as Array<{organizerId: string}>)
     .map((row) => row.organizerId), ["org-1"]);
+  const claimed = {stage: "claimed", since: "2026-09-04T00:00:00.000Z"};
+  assert.deepEqual((list.rows as Array<{lifecycle: unknown}>)[0].lifecycle,
+    claimed, "a row shows what the organizer has done");
+  const host = await executeSalesRead(staff, "hosts.get",
+    {organizerId: "org-1"}, deps);
+  assert.deepEqual((host.organizerSummary as {lifecycle: unknown}).lifecycle,
+    claimed);
   await assert.rejects(executeSalesRead(staff, "hosts.get",
     {organizerId: "org-other"}, deps),
   (error: unknown) =>

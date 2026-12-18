@@ -24,7 +24,9 @@ import type {
   SalesEvidence,
   SalesEvidenceProposal,
   SalesHoldStatus,
+  SalesLifecycle,
   SalesOpportunity,
+  SalesOrganizerSummary,
   SalesResearchStatus,
   SalesTaskKind,
 } from "../api/salesTypes";
@@ -45,6 +47,7 @@ import {
   stageLabel,
   selectChoices,
   taskKindLabels,
+  lifecycleLabels,
 } from "../controllers/salesLabels";
 import type {HostTab, SalesHostsController} from "../controllers/useSalesHostsController";
 import {SalesHostCommercialWorkspace, type SalesHostCommercialModel} from "./SalesHostCommercialWorkspace";
@@ -73,8 +76,20 @@ interface Row {
   key: string;
   host: {title: string; subtitle?: string};
   research: {text: string; tone?: "success" | "warning"};
-  stage: string;
+  lifecycle: string;
   next: string;
+}
+
+/** Where the organizer is with us. Older hosts without growth facts fall back to the claim. */
+function lifecycleText(lifecycle: SalesLifecycle | null | undefined, organizer?: SalesOrganizerSummary): string {
+  if (lifecycle) {
+    const hidden = lifecycle.stage === "listed" && organizer?.appVisibility && organizer.appVisibility !== "discoverable";
+    return hidden ? "Listed, hidden" : lifecycleLabels[lifecycle.stage];
+  }
+  if (!organizer) return "—";
+  if (organizer.claimStatus === "claimed" || organizer.claimStatus === "verified") return "Claimed";
+  if (organizer.claimStatus === "claimPending") return "Claim requested";
+  return organizer.appVisibility === "discoverable" ? "Listed" : "Listed, hidden";
 }
 
 const researchFilters: SalesResearchStatus[] = ["new", "needs_research", "ready_for_review", "qualified"];
@@ -82,7 +97,7 @@ const researchFilters: SalesResearchStatus[] = ["new", "needs_research", "ready_
 const columns: CatchTableColumn<Row>[] = [
   {key: "host", label: "Host", kind: "title"},
   {key: "research", label: "Research", width: "170px"},
-  {key: "stage", label: "Stage", width: "150px"},
+  {key: "lifecycle", label: `On ${brand.name}`, width: "170px"},
   {key: "next", label: "Next step", width: "260px"},
 ];
 
@@ -503,8 +518,8 @@ function HostPage({model, host, onBack, onOpenOrganizer, onOpenFit, onOpenPrivac
           {label: "Stage", value: deal ? stageLabel(deal.stage) : "No deal yet"},
           {label: "Research", value: research.text, ...(research.tone ? {tone: research.tone} : {})},
           {label: "City", value: host.organizerSummary.city ?? "Not set"},
-          {label: `On ${brand.name}`, value: host.organizerSummary.claimStatus === "claimed" ? "Claimed" :
-            host.organizerSummary.appVisibility === "discoverable" ? "Listed" : "Listed, hidden"},
+          {label: `On ${brand.name}`, value: lifecycleText(host.organizerSummary.lifecycle, host.organizerSummary) +
+            (host.organizerSummary.lifecycle?.since ? `, ${date(host.organizerSummary.lifecycle.since)}` : "")},
           ...(host.account.summary ? [{label: "Summary", value: host.account.summary, wide: true}] : []),
         ]} />
         <HostResearch model={model} />
@@ -612,7 +627,7 @@ export function SalesHostsScreen({model, selectedOrganizerId, onSelect, onOpenOr
     return {key: row.organizerId,
       host: {title: row.name, ...(row.city ? {subtitle: row.city} : {})},
       research: {text: research.text, ...(research.tone ? {tone: research.tone} : {})},
-      stage: row.stage ? stageLabel(row.stage) : "—", next: row.nextAction ?? "—"};
+      lifecycle: lifecycleText(row.lifecycle), next: row.nextAction ?? "—"};
   });
   return (
     <CatchPaneLayout pattern="wide-table" main={<>

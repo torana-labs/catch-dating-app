@@ -10,6 +10,14 @@ export type SalesTaskKind = "research" | "reply" | "follow_up" | "demo" |
 export type SalesActivityType = "note" | "reply" | "call" | "demo" |
   "pilot" | "correction" | "outreach_sent_manual";
 
+/** What the organizer has done, from growth facts Sales never edits. */
+export type SalesLifecycleStage = "listed" | "claim_requested" | "claimed" |
+  "hosted_event" | "paid_booking";
+export interface SalesLifecycle {
+  stage: SalesLifecycleStage;
+  since: string | null;
+}
+
 export interface SalesAccountSummary {
   organizerId: string;
   name: string;
@@ -20,6 +28,7 @@ export interface SalesAccountSummary {
   researchStatus: SalesResearchStatus;
   fitLabel?: string | null;
   stage?: string | null;
+  lifecycle?: SalesLifecycle | null;
   assignedOwnerUid?: string | null;
   nextAction?: string | null;
   suppressionStatus?: SalesHoldStatus;
@@ -43,6 +52,7 @@ export interface SalesOrganizerSummary {
   eventTypes?: string[];
   appVisibility?: string | null;
   claimStatus?: string | null;
+  lifecycle?: SalesLifecycle | null;
 }
 
 export interface SalesActivity {
