@@ -39,6 +39,7 @@ enum OrganizerAction {
   tracking,
   rehearse,
   settings,
+  startAnother,
   help,
 }
 

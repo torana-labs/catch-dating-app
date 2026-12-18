@@ -67,6 +67,8 @@ void main() {
       final teamOrganizer = buildOrganizer(
         id: 'team-club',
         name: 'Long Table Club',
+        hostUserId: 'owner-2',
+        hostUserIds: const ['host-1'],
       );
       String? selectedOrganizerId;
 
@@ -97,6 +99,22 @@ void main() {
         find.descendant(
           of: ownerOption,
           matching: find.byIcon(CatchIcons.check),
+        ),
+        findsOneWidget,
+      );
+      // Each organizer shows the account's role there, and the last row
+      // starts another organizer.
+      expect(
+        find.descendant(of: ownerOption, matching: find.text('Owner')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: teamOption, matching: find.text('Host')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(
+          const ValueKey<Object?>(HostOrganizerSwitcherSheet.startAnotherValue),
         ),
         findsOneWidget,
       );
@@ -156,6 +174,7 @@ Future<void> _pumpSheetLauncher(
                 onSelected(
                   await showHostOrganizerSwitcherSheet(
                     context: context,
+                    uid: 'host-1',
                     organizers: organizers,
                     selectedOrganizerId: selectedOrganizerId,
                   ),

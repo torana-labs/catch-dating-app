@@ -237,6 +237,9 @@ Widget hostOrganizerSwitcherSheetStates(BuildContext context) {
         label: 'long-press switcher sheet',
         child: WidgetbookHostHomeSectionFrame(
           child: HostOrganizerSwitcherSheet(
+            uid: HostOperationsFixtures
+                .primaryOrganizer
+                .ownerOrPrimaryHostUserId!,
             organizers: HostOperationsFixtures.organizers,
             selectedOrganizerId: HostOperationsFixtures.primaryOrganizer.id,
           ),

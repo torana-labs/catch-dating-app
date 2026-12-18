@@ -23,6 +23,7 @@ void main() {
   const output = String.fromEnvironment('SHEET_REVIEW_OUTPUT');
   final cases = <String, WidgetBuilder>{
     'organizer-picker': (_) => HostOrganizerSwitcherSheet(
+      uid: HostOperationsFixtures.primaryOrganizer.ownerOrPrimaryHostUserId!,
       organizers: [
         HostOperationsFixtures.primaryOrganizer,
         HostOperationsFixtures.dinnerOrganizer,

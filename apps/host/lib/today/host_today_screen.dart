@@ -4,8 +4,10 @@ import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_dating_app/contexts/insights/domain/host_attention_item.dart';
 import 'package:catch_dating_app/contexts/organizers/data/organizers_repository.dart';
 import 'package:catch_dating_app/contexts/organizers/domain/organizer.dart';
+import 'package:catch_dating_app/contexts/programmes/data/host_work_repository.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_host_app/create/create_route_screen.dart';
+import 'package:catch_host_app/onboarding/host_landing.dart';
 import 'package:catch_host_app/organizer/host_organizer_journey_section.dart';
 import 'package:catch_host_app/organizer/selection/host_organizer_selection_controller.dart';
 import 'package:catch_host_app/organizer/selection/host_organizer_switcher_sheet.dart';
@@ -61,6 +63,7 @@ class _HostTodayScreenState extends ConsumerState<HostTodayScreen> {
   DateTime? _clockNow;
   Timer? _tick;
   bool _requestsOpened = false;
+  bool _landingScheduled = false;
 
   DateTime get _now => widget.now ?? _clockNow ?? DateTime.now();
 
@@ -173,7 +176,8 @@ class _HostTodayScreenState extends ConsumerState<HostTodayScreen> {
         context: AppErrorContext.organizer,
         onRetry: () => hostOperableOrganizerReads(uid!).forEach(ref.invalidate),
       );
-    } else if (organizers == null) {
+    } else if (organizers == null ||
+        (organizer == null && _routingToLanding(uid!, organizers))) {
       body = HostTodayBody(
         state: const HostTodayState.loading(),
         now: now,
@@ -268,6 +272,38 @@ class _HostTodayScreenState extends ConsumerState<HostTodayScreen> {
     );
   }
 
+  /// Sends an account that runs no organizer to its landing, once a session:
+  /// "How will you host?", or the work list when it only has duties. True
+  /// while that is being decided or under way, so Today holds its loading
+  /// frame instead of flashing the empty state. A failed duties read keeps
+  /// the empty state.
+  bool _routingToLanding(String uid, List<Organizer> organizers) {
+    if (ref.watch(hostLandingRoutedProvider(uid))) return false;
+    final work = catchAsyncStateFromAsyncValue(
+      ref.watch(hostWorkAssignmentsProvider),
+    );
+    final assignments = work.value;
+    if (assignments == null) return work.isLoading;
+    final route = switch (hostLandingFor(
+      organizers: organizers,
+      work: assignments,
+    )) {
+      HostLanding.today => null,
+      HostLanding.work => Routes.hostWorkScreen,
+      HostLanding.start => Routes.hostStartScreen,
+    };
+    if (route == null) return false;
+    if (!_landingScheduled) {
+      _landingScheduled = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        ref.read(hostLandingRoutedProvider(uid).notifier).markRouted();
+        context.go(route.path);
+      });
+    }
+    return true;
+  }
+
   CatchAsyncState<List<Organizer>> _organizers(String? uid) => uid == null
       ? const CatchAsyncState<List<Organizer>>.loading()
       : catchAsyncStateFromAsyncValue(
@@ -281,6 +317,7 @@ class _HostTodayScreenState extends ConsumerState<HostTodayScreen> {
   ) async {
     final organizerId = await showHostOrganizerSwitcherSheet(
       context: context,
+      uid: uid,
       organizers: organizers,
       selectedOrganizerId: selected.id,
     );
