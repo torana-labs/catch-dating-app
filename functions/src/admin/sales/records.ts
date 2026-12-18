@@ -16,7 +16,7 @@ export interface ContactInput {
     decisionInfluence: "unknown" | "decision_maker" | "influencer" | "operator";
     primary: boolean;
     endpoints?: Array<{
-      kind: "email" | "phone";
+      kind: "email" | "phone" | "instagram" | "website";
       value: string;
       verificationStatus: "unverified" | "verified";
       evidenceId?: string | null;

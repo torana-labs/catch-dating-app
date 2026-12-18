@@ -371,7 +371,7 @@ const baseActionSchemas = {
           type: "array",
           maxItems: 3,
           items: strict(["kind", "value", "verificationStatus"], {
-            kind: {enum: ["email", "phone"]},
+            kind: {enum: ["email", "phone", "instagram", "website"]},
             value: {type: "string", minLength: 3, maxLength: 160},
             verificationStatus: {enum: ["unverified", "verified"]},
             evidenceId: nullableId,
