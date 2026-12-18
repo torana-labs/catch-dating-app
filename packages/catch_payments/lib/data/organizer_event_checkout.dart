@@ -42,7 +42,9 @@ final class OrganizerCheckoutPayment {
     this.expiresAtMillis,
     this.refundQuotePaise,
     this.refundDeadlineMillis,
-  }) : _nextAction = nextAction;
+  }) : // Absent means the legacy rule; the public getter applies it.
+       // ignore: prefer_initializing_formals
+       _nextAction = nextAction;
 
   final String paymentId;
   final String status;
