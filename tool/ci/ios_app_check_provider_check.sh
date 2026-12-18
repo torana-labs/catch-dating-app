@@ -88,7 +88,11 @@ if ! xcrun simctl list devices booted | grep -q "$udid"; then
   booted_here=true
 fi
 probe_app=""
+probe_log=""
 cleanup() {
+  if [[ -n "$probe_log" ]]; then
+    rm -f -- "$probe_log"
+  fi
   if [[ -n "$probe_app" ]]; then
     rm -rf -- "$probe_app"
   fi
@@ -107,22 +111,10 @@ project_root="$(node "$repo_root/tool/platform/resolve_app_target.mjs" \
 echo "App Check provider check: $role ($environment, scheme $scheme) on simulator $udid."
 # A debug simulator build of the probe: the app's real entrypoint, then a
 # forced App Check refresh (packages/catch_test_support/lib/app_check/).
-#
-# Each Xcode configuration in the Runner project sets FLUTTER_TARGET to the
-# flavor's main_<env>.dart, which wins over the -t Flutter writes to
-# Generated.xcconfig. An xcconfig named by XCODE_XCCONFIG_FILE wins over the
-# project, so it points this one build at the probe without editing it.
-probe_xcconfig_dir="$(mktemp -d)"
-printf 'FLUTTER_TARGET = %s\n' "$repo_root/$project_root/$probe" \
-  >"$probe_xcconfig_dir/probe.xcconfig"
-build_status=0
-XCODE_XCCONFIG_FILE="$probe_xcconfig_dir/probe.xcconfig" \
-  "$repo_root/tool/flutter_with_env.sh" "$environment" --role "$role" \
-  build ios --debug --simulator --no-codesign -t "$probe" || build_status=$?
-rm -rf "$probe_xcconfig_dir"
-if ((build_status != 0)); then
-  exit "$build_status"
-fi
+# tool/flutter_with_env.sh names the probe in XCODE_XCCONFIG_FILE, so the
+# flavor configuration's own FLUTTER_TARGET (main_<env>.dart) does not win.
+"$repo_root/tool/flutter_with_env.sh" "$environment" --role "$role" \
+  build ios --debug --simulator --no-codesign -t "$probe"
 
 # The newest app there is the one just built; it is removed on exit so the
 # probe is never mistaken for the app.
@@ -169,10 +161,16 @@ kill "$log_pid" 2>/dev/null || true
 wait "$log_pid" 2>/dev/null || true
 echo "Probe lines from the app's log:"
 sed -n 's/.*\(App Check provider probe: .*\)/  \1/p' "$probe_log"
-rm -f "$probe_log"
 
 status=0
-if [[ -z "$result" ]]; then
+if [[ -z "$result" ]] &&
+  ! grep -q 'App Check provider probe: launching the app' "$probe_log"; then
+  # Only the probe writes a result or these lines: the app ran another
+  # entrypoint than the one it was built with, which is what happens when a
+  # flavor's FLUTTER_TARGET wins (see tool/flutter_with_env.sh).
+  echo "The simulator app did not run the probe target $probe; it ran another entrypoint." >&2
+  status=1
+elif [[ -z "$result" ]]; then
   echo "The App Check provider probe gave no result within ${deadline_seconds}s." >&2
   status=1
 else
