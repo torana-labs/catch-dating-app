@@ -1,5 +1,6 @@
 import {canPay} from "../../shared/payments/nextAction";
-import {formatMinorAmount, paymentCurrencyCode} from "@content/markets/money";
+import {formatMinorAmount} from "@content/markets/money";
+import {paymentCurrencyCode} from "../../shared/payments/currency";
 import {record, integer, matches, keys, policy, validEventPayment, codePointLength} from "../../shared/payments/eventPaymentValidation";
 import {eventOfferCopy, offerPaymentCopy} from "../../content/eventOffer";
 import type {EventOfferCheckoutResponse as Response} from "../../firebase";

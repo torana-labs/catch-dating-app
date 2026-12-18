@@ -8,7 +8,7 @@ import {
   validEventPayment,
 } from "../../shared/payments/eventPaymentValidation";
 import {MAX_CHECKOUT_PLACES, placeFieldsConsistent} from "./checkoutPlaces";
-import {paymentCurrencyCode} from "@content/markets/money";
+import {paymentCurrencyCode} from "../../shared/payments/currency";
 export type PublicQuote = NonNullable<Response["quote"]>;
 export type PublicPayment = NonNullable<Response["payment"]>;
 export type PublicAdmission = NonNullable<Response["admission"]>;

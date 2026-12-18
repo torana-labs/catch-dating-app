@@ -1,5 +1,5 @@
 import {validNextAction} from "./nextAction";
-import {paymentCurrencyCode} from "@content/markets/money";
+import {paymentCurrencyCode} from "./currency";
 const statuses = new Set([
   "creatingOrder",
   "orderUnknown",
