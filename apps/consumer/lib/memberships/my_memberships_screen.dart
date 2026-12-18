@@ -61,6 +61,7 @@ class MyMembershipsBody extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final provider = myMembershipsViewModelProvider(uid);
     final change = ref.watch(MyMembershipsController.changeMutation);
+    final inFlight = ref.watch(myMembershipsControllerProvider);
     return CatchAsyncBoundary<MyMembershipsState>(
       value: ref.watch(provider),
       errorContext: AppErrorContext.payments,
@@ -68,7 +69,7 @@ class MyMembershipsBody extends ConsumerWidget {
       builder: (context, state) => MyMembershipsList(
         state: state,
         now: DateTime.now(),
-        pending: change.isPending,
+        pendingChange: change.isPending ? inFlight : null,
         error: change.hasError
             ? CatchLocalizedErrorBanner.mutation(
                 mutation: change,
@@ -124,7 +125,7 @@ class MyMembershipsList extends StatelessWidget {
     required this.state,
     required this.now,
     required this.onAction,
-    this.pending = false,
+    this.pendingChange,
     this.error,
   });
 
@@ -132,7 +133,9 @@ class MyMembershipsList extends StatelessWidget {
   final DateTime now;
   final void Function(HostMembership membership, HostMembershipAction action)
   onAction;
-  final bool pending;
+
+  /// The change on its way: its button spins and every other waits.
+  final MembershipChange? pendingChange;
   final Widget? error;
 
   @override
@@ -180,9 +183,11 @@ class MyMembershipsList extends StatelessWidget {
           HostMembershipSection(
             row: row,
             now: now,
-            onAction: pending
-                ? (_) {}
-                : (action) => onAction(row.membership, action),
+            pendingAction: pendingChange?.membershipId == row.membership.id
+                ? pendingChange?.action
+                : null,
+            enabled: pendingChange == null,
+            onAction: (action) => onAction(row.membership, action),
           ),
       ],
     );

@@ -41,12 +41,6 @@ class SettingsPrivacySection extends StatelessWidget {
     return CatchSection(
       title: l10n.safetySettingsScreenTitlePrivacySafety,
       children: [
-        CatchIndexRow(
-          title: l10n.safetySettingsScreenTitleWhoCanSeeYou,
-          subtitle: l10n.safetySettingsScreenBodyRunnersOnMyEvents,
-          density: CatchIndexRowSize.regular,
-          onTap: null,
-        ),
         SettingsSwitchRow(
           switchKey: SettingsKeys.showInCrossPathsSwitch,
           contract: CatchContractConstraints

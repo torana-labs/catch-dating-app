@@ -9,7 +9,6 @@ enum YouStatus { loading, error, unavailable, content }
 enum YouDestination {
   edit,
   plans,
-  saved,
   activity,
   forms,
   memberships,
@@ -30,6 +29,7 @@ class YouState {
     this.error,
     this.upcomingCount,
     this.savedCount,
+    this.activeMembershipCount,
     this.lastPayment,
     this.paymentsLoaded = false,
     this.quality,
@@ -44,7 +44,13 @@ class YouState {
   final int? age;
   final Object? error;
   final int? upcomingCount;
+
+  /// Saved events, told on the Plans row: Your plans lists them with an
+  /// "All saved" link, so they have no row of their own here.
   final int? savedCount;
+
+  /// Current memberships with organizers.
+  final int? activeMembershipCount;
 
   /// The most recent payment that went through, or null.
   final Payment? lastPayment;

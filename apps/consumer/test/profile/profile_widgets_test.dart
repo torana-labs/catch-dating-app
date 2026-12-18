@@ -169,24 +169,21 @@ Future<void> _dragProfileTabUntilVisible(
   await tester.pump();
 }
 
-Future<void> _dragProfileTabUntilTappable(
-  WidgetTester tester,
-  Finder finder,
-) async {
-  await _dragProfileTabUntilVisible(tester, finder);
-  await tester.drag(
-    find.byKey(const ValueKey('profile-tab-scroll-view')),
-    const Offset(0, -260),
-  );
-  await tester.pump();
-}
-
 Finder _profileInfoTile(String label) => find.byWidgetPredicate(
   (widget) =>
       widget is CatchField &&
       (widget.title == label || widget.body == label) &&
-      widget.variant == CatchFieldVariant.row,
+      widget.variant == CatchFieldVariant.row &&
+      !_isAnswerVisibilitySwitch(widget),
 );
+
+/// The "Profile answers guests see" switches share their answers' labels.
+bool _isAnswerVisibilitySwitch(Widget widget) => switch (widget.key) {
+  ValueKey<String>(:final value) => value.startsWith(
+    'profile-answer-visibility-',
+  ),
+  _ => false,
+};
 
 Finder _editableTextForProfileField(String label) => find.descendant(
   of: _profileInfoTile(label),

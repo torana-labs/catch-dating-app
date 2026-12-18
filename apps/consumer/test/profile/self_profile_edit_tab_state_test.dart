@@ -119,7 +119,6 @@ void main() {
         'Display name',
         'Date of birth',
         'Gender',
-        'Phone',
         'Email',
         'Instagram',
         'Height',
@@ -146,10 +145,8 @@ void main() {
       expect(displayName.currentValue, 'S.');
       expect(displayName.currentFieldValue, 'S.');
 
-      final phone =
-          state.basicRows.singleWhere((row) => row.id == 'phoneNumber')
-              as CatchFormReadRow;
-      expect(phone.body, '+919876543210');
+      // The phone number lives under Settings, Account.
+      expect(state.basicRows.where((row) => row.id == 'phoneNumber'), isEmpty);
 
       final instagram =
           state.basicRows.singleWhere((row) => row.id == 'instagramHandle')

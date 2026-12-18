@@ -8,6 +8,8 @@ import 'package:catch_consumer_app/payments/payment_receipt_sheet.dart';
 import 'package:catch_dating_app/contexts/bookings/bookings.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_payments/data/payment_history_repository.dart';
+import 'package:catch_platform/app_config.dart';
+import 'package:catch_platform/device/external_links.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -69,7 +71,19 @@ class PaymentHistoryScreen extends ConsumerWidget {
         ),
         body: PaymentHistoryBody(
           state: state,
-          onOpen: (row) => unawaited(_openReceipt(context, row)),
+          onOpen: (row) => unawaited(
+            _openReceipt(
+              context,
+              row,
+              openHelpPage: switch (AppConfig.helpUrl) {
+                final helpUrl? =>
+                  () => ref
+                      .read(externalLinkControllerProvider)
+                      .openExternal(helpUrl),
+                null => null,
+              },
+            ),
+          ),
           onRetry: (retry) => switch (retry) {
             PaymentHistoryRetry.session => ref.invalidate(uidProvider),
             PaymentHistoryRetry.payments => ref.invalidate(
@@ -84,7 +98,11 @@ class PaymentHistoryScreen extends ConsumerWidget {
     );
   }
 
-  Future<void> _openReceipt(BuildContext context, PaymentHistoryRow row) {
+  Future<void> _openReceipt(
+    BuildContext context,
+    PaymentHistoryRow row, {
+    required Future<bool> Function()? openHelpPage,
+  }) {
     final l10n = context.l10n;
     return showCatchBottomSheet<void>(
       context: context,
@@ -93,9 +111,33 @@ class PaymentHistoryScreen extends ConsumerWidget {
         eventTitle: row.eventTitle,
         onHelp: () {
           Navigator.of(sheetContext).pop();
-          showCatchNotice(context, l10n.paymentsHistorySupportMessage);
+          unawaited(
+            _openHelp(
+              context,
+              openHelpPage,
+              l10n.paymentsHistorySupportMessage,
+            ),
+          );
         },
       ),
     );
+  }
+
+  /// Opens the help page; where there is none or it cannot open, says how to
+  /// reach support with this receipt's IDs instead.
+  Future<void> _openHelp(
+    BuildContext context,
+    Future<bool> Function()? openHelpPage,
+    String fallback,
+  ) async {
+    var opened = false;
+    if (openHelpPage != null) {
+      try {
+        opened = await openHelpPage();
+      } catch (_) {
+        opened = false;
+      }
+    }
+    if (!opened && context.mounted) showCatchNotice(context, fallback);
   }
 }
