@@ -1,7 +1,7 @@
-import 'package:catch_dating_app/contexts/payments/data/host_membership_admin_repository.dart';
-import 'package:catch_dating_app/contexts/payments/domain/host_membership_admin.dart';
-import 'package:catch_dating_app/contexts/payments/domain/host_membership_plan.dart';
 import 'package:catch_host_app/organizer/memberships/host_memberships_state.dart';
+import 'package:catch_payments/data/host_membership_admin_repository.dart';
+import 'package:catch_payments/domain/host_membership_admin.dart';
+import 'package:catch_payments/domain/host_membership_plan.dart';
 import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 

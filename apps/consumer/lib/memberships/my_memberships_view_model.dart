@@ -1,5 +1,5 @@
 import 'package:catch_consumer_app/memberships/my_memberships_state.dart';
-import 'package:catch_dating_app/contexts/payments/data/host_membership_repository.dart';
+import 'package:catch_payments/data/host_membership_repository.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'my_memberships_view_model.g.dart';

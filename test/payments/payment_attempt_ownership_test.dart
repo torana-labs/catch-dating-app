@@ -1,7 +1,7 @@
 import 'dart:async';
 
-import 'package:catch_dating_app/contexts/payments/data/payment_repository.dart';
-import 'package:catch_dating_app/contexts/payments/data/razorpay_checkout.dart';
+import 'package:catch_payments/data/payment_repository.dart';
+import 'package:catch_payments/data/razorpay_checkout.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:flutter/foundation.dart';

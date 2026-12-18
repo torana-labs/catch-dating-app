@@ -205,8 +205,9 @@ class _DoorScreenState extends ConsumerState<DoorScreen> {
         ? CatchLocalizedErrorState(
             state.error!,
             context: AppErrorContext.event,
-            onRetry: () =>
-                retryDoorReads(ref, widget.eventId, manage: access.manage),
+            onRetry: () => ref
+                .read(hostDoorReadActionsProvider)
+                .retryDoorReads(widget.eventId, manage: access.manage),
           )
         : DoorBody(
             state: state,

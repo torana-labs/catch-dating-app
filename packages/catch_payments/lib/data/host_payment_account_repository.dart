@@ -1,6 +1,6 @@
-import 'package:catch_dating_app/contexts/payments/data/payment_callable_requests.dart';
-import 'package:catch_dating_app/contexts/payments/data/payment_callable_responses.dart';
-import 'package:catch_dating_app/contexts/payments/domain/host_payment_account.dart';
+import 'package:catch_payments/data/payment_callable_requests.dart';
+import 'package:catch_payments/data/payment_callable_responses.dart';
+import 'package:catch_payments/domain/host_payment_account.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/errors/backend_error_util.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';

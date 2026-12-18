@@ -1,6 +1,4 @@
 import 'package:catch_dating_app/contexts/organizers/domain/organizer.dart';
-import 'package:catch_dating_app/contexts/payments/domain/host_membership_admin.dart';
-import 'package:catch_dating_app/contexts/payments/domain/host_membership_plan.dart';
 import 'package:catch_host_app/organizer/memberships_body.dart';
 import 'package:catch_host_app/organizer/memberships_state.dart';
 import 'package:catch_host_app/organizer/settings_body.dart';
@@ -8,6 +6,8 @@ import 'package:catch_host_app/organizer/settings_state.dart';
 import 'package:catch_host_app/organizer/team_body.dart';
 import 'package:catch_host_app/organizer/team_state.dart';
 import 'package:catch_kernel/brand.dart';
+import 'package:catch_payments/domain/host_membership_admin.dart';
+import 'package:catch_payments/domain/host_membership_plan.dart';
 import 'package:catch_test_support/host_membership_fixtures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';

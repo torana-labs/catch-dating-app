@@ -378,7 +378,6 @@ class HostPeopleListBody extends ConsumerWidget {
         unawaited(
           messageHostPerson(
             context,
-            ref,
             organizerId: organizerId,
             contactId: selectedId,
           ),
@@ -391,7 +390,7 @@ class HostPeopleListBody extends ConsumerWidget {
                   .read(hostPersonControllerProvider(organizerId, selectedId))
                   .detail;
         if (person == null) return;
-        unawaited(addHostPersonTag(context, ref, person));
+        unawaited(addHostPersonTag(context, person));
       },
       onLoadMore: loadMore,
       onRetry: () =>
@@ -403,12 +402,7 @@ class HostPeopleListBody extends ConsumerWidget {
             .refreshHostPerson(organizerId, selectedId);
       },
       onUndoMerge: (merge) => unawaited(
-        confirmUndoHostMerge(
-          context,
-          ref,
-          organizerId: organizerId,
-          merge: merge,
-        ),
+        confirmUndoHostMerge(context, organizerId: organizerId, merge: merge),
       ),
     );
   }
