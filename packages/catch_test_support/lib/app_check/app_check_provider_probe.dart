@@ -1,0 +1,82 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:catch_dating_app/pages/frame/app_bootstrap.dart';
+import 'package:firebase_app_check/firebase_app_check.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
+
+/// The file, in the app's temporary directory, where the probe writes what it
+/// saw. `tool/ci/ios_app_check_provider_check.sh` reads it from the
+/// simulator's app container.
+const appCheckProviderProbeResultFile = 'app_check_provider_probe.json';
+
+/// The App Check provider probe: starts an app the real way and records
+/// whether its App Check tokens come from the native
+/// `OutmoreAppCheckProviderFactory` in the app's `AppDelegate.swift`.
+///
+/// On 18 Dec 2026 a Flutter upgrade changed native startup so that Firebase
+/// made its App Check instance with a default provider (DeviceCheck, which
+/// this project does not use) before Dart's `FirebaseAppCheck.activate()` ran,
+/// and every read was refused. The factory set first thing in
+/// `didFinishLaunching` fixes that. The check fails when that line goes, or
+/// when a Flutter or Firebase upgrade moves the App Check instance's creation
+/// outside it.
+///
+/// On a simulator the factory returns `OutmoreSimulatorAppCheckProvider`,
+/// which counts the token requests it serves and reports the count (never a
+/// token) on the `outmore/app_check_probe` channel. After [launchApp]'s
+/// Firebase start, through activate(), the probe forces a token refresh from
+/// Dart, as the app's own reads would, and records the count before and
+/// after. The refresh itself may fail: a CI simulator's debug token is not
+/// registered in Firebase. What matters is which provider was asked. The
+/// script passes the check only when the count rose.
+///
+/// It is an app entrypoint, not a `flutter test` suite: the script builds it
+/// as a debug simulator app, launches it with `simctl` and reads the result
+/// file, so no test harness or debug connection is involved.
+Future<void> runAppCheckProviderProbe({
+  required Future<void> Function() launchApp,
+}) async {
+  final result = <String, Object?>{};
+  try {
+    await launchApp();
+    final firebaseStartup = firebaseStartupForTesting;
+    if (firebaseStartup == null) {
+      throw StateError('The app did not start Firebase through runCatchApp.');
+    }
+    await firebaseStartup.timeout(const Duration(minutes: 1));
+    result['before'] = await _tokenRequestsServed();
+    try {
+      await FirebaseAppCheck.instance
+          .getToken(true)
+          .timeout(const Duration(seconds: 45));
+      result['refresh'] = 'served';
+    } on Object catch (error) {
+      // Only the error's type: its message is not needed to decide.
+      result['refresh'] = 'failed with ${error.runtimeType}';
+    }
+    result['after'] = await _tokenRequestsServed();
+  } on Object catch (error) {
+    // No token reaches here: the refresh's own outcome is caught above.
+    final description = '$error';
+    result['error'] = description.length > 300
+        ? description.substring(0, 300)
+        : description;
+  }
+  final encoded = jsonEncode(result);
+  await File(
+    '${Directory.systemTemp.path}/$appCheckProviderProbeResultFile',
+  ).writeAsString(encoded, flush: true);
+  debugPrint('App Check provider probe: $encoded');
+}
+
+const _probe = MethodChannel('outmore/app_check_probe');
+
+Future<int> _tokenRequestsServed() async {
+  final served = await _probe.invokeMethod<int>('tokenRequestsServed');
+  if (served == null) {
+    throw StateError('outmore/app_check_probe returned no count.');
+  }
+  return served;
+}

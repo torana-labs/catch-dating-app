@@ -357,7 +357,7 @@ final class OutmoreAppCheckProviderFactory: NSObject, AppCheckProviderFactory {
   /// one, so a count that rises when Dart forces a token refresh proves the
   /// App Check instance in use came from that factory, not from the SDK's or
   /// the FlutterFire plugin's default (the 18 Dec 2026 outage).
-  /// integration_test/app_check_provider_test.dart asserts it. Simulator
+  /// integration_test/app_check_provider_probe.dart checks it. Simulator
   /// builds only: device and App Store builds use AppAttestProvider directly.
   final class OutmoreSimulatorAppCheckProvider: NSObject, AppCheckProvider {
     private static let lock = NSLock()

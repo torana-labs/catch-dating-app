@@ -58,7 +58,7 @@ export const iosBuildInputGlobs = Object.freeze([
   // App Check startup order (AppDelegate, above) and the Dart start it waits
   // for. A Flutter or Firebase upgrade reaches it through the pins below.
   "lib/pages/frame/app_bootstrap.dart",
-  "apps/*/integration_test/app_check_provider_test.dart",
+  "apps/*/integration_test/app_check_provider_probe.dart",
   "packages/catch_test_support/lib/app_check/**/*",
   "tool/ci/ios_app_check_provider_check.sh",
   // Toolchain pins: Flutter, CocoaPods, minimum Xcode and the macOS runner.

@@ -87,7 +87,11 @@ if ! xcrun simctl list devices booted | grep -q "$udid"; then
   xcrun simctl boot "$udid"
   booted_here=true
 fi
+probe_app=""
 cleanup() {
+  if [[ -n "$probe_app" ]]; then
+    rm -rf -- "$probe_app"
+  fi
   if [[ "$booted_here" == true ]]; then
     xcrun simctl shutdown "$udid" >/dev/null 2>&1 || true
   fi
@@ -95,40 +99,73 @@ cleanup() {
 trap cleanup EXIT
 xcrun simctl bootstatus "$udid" -b >/dev/null
 
-# The build, install and test, with a deadline: a hung run fails here with the
-# app's own log instead of using up the job.
-deadline_seconds="${CATCH_PROVIDER_CHECK_DEADLINE_SECONDS:-1200}"
+probe="integration_test/app_check_provider_probe.dart"
+result_file="app_check_provider_probe.json"
+project_root="$(node "$repo_root/tool/platform/resolve_app_target.mjs" \
+  --role "$role" --environment "$environment" --fields projectRoot)"
+
 echo "App Check provider check: $role ($environment, scheme $scheme) on simulator $udid."
+# A debug simulator build of the probe: the app's real entrypoint, then a
+# forced App Check refresh (packages/catch_test_support/lib/app_check/).
 "$repo_root/tool/flutter_with_env.sh" "$environment" --role "$role" \
-  test integration_test/app_check_provider_test.dart \
-  -d "$udid" --flavor "$scheme" --reporter expanded &
-test_pid=$!
+  build ios --debug --simulator --no-codesign -t "$probe"
+
+# The newest app there is the one just built; it is removed on exit so the
+# probe is never mistaken for the app.
+app_path="$(ls -td "$repo_root/$project_root/build/ios/iphonesimulator/"*.app 2>/dev/null | head -n 1)"
+if [[ -z "$app_path" ]]; then
+  echo "The probe build left no simulator app in $project_root/build/ios/iphonesimulator." >&2
+  exit 1
+fi
+probe_app="$app_path"
+bundle_id="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app_path/Info.plist")"
+
+xcrun simctl terminate "$udid" "$bundle_id" >/dev/null 2>&1 || true
+xcrun simctl install "$udid" "$app_path"
+container="$(xcrun simctl get_app_container "$udid" "$bundle_id" data)"
+rm -f "$container/tmp/$result_file"
+xcrun simctl launch "$udid" "$bundle_id" >/dev/null
+
+# The probe allows itself a minute for Firebase and 45 s for the refresh.
+deadline_seconds="${CATCH_PROVIDER_CHECK_DEADLINE_SECONDS:-240}"
 waited=0
-while kill -0 "$test_pid" 2>/dev/null && ((waited < deadline_seconds)); do
-  sleep 5
-  waited=$((waited + 5))
+while [[ ! -s "$container/tmp/$result_file" ]] && ((waited < deadline_seconds)); do
+  sleep 2
+  waited=$((waited + 2))
 done
+xcrun simctl terminate "$udid" "$bundle_id" >/dev/null 2>&1 || true
+
 status=0
-if kill -0 "$test_pid" 2>/dev/null; then
-  echo "The App Check provider check did not finish within ${deadline_seconds}s; stopping it." >&2
-  pkill -TERM -P "$test_pid" 2>/dev/null || true
-  kill -TERM "$test_pid" 2>/dev/null || true
-  sleep 5
-  pkill -KILL -P "$test_pid" 2>/dev/null || true
-  kill -KILL "$test_pid" 2>/dev/null || true
-  status=124
+if [[ ! -s "$container/tmp/$result_file" ]]; then
+  echo "The App Check provider probe wrote no result within ${deadline_seconds}s." >&2
+  status=1
 else
-  wait "$test_pid" || status=$?
+  result="$(<"$container/tmp/$result_file")"
+  echo "Probe result: $result"
+  if ! node -e '
+    const r = JSON.parse(process.argv[1]);
+    process.exit(!r.error && Number.isInteger(r.before) && Number.isInteger(r.after) && r.after > r.before ? 0 : 1);
+  ' "$result"; then
+    cat >&2 <<'MESSAGE'
+A forced App Check token refresh after activate() did not reach
+OutmoreSimulatorAppCheckProvider, so the App Check instance in use was not made
+by OutmoreAppCheckProviderFactory. Check that the app's AppDelegate still calls
+AppCheck.setAppCheckProviderFactory first in didFinishLaunching, and whether a
+Flutter or Firebase upgrade now creates the App Check instance before it. A
+device build like this would use DeviceCheck and every Firestore read would be
+refused (18 Dec 2026).
+MESSAGE
+    status=1
+  fi
 fi
 
 if ((status != 0)); then
-  # The app's native log since the check started, for the failure: Firebase
-  # App Check, Flutter and the app's own lines. Lines naming a token are left
-  # out, so no debug token is ever printed.
-  echo "::group::App log on simulator $udid during the check (token lines omitted)"
+  # The app's own native lines (Flutter, Firebase, the app) since launch.
+  # Lines naming a token are left out, so no debug token is ever printed.
+  echo "::group::App log on simulator $udid (token lines omitted)"
   xcrun simctl spawn "$udid" log show --style compact --last "$((waited / 60 + 2))m" \
-    --predicate 'processImagePath CONTAINS "/Containers/Bundle/Application/"' 2>/dev/null |
-    grep -v -i 'token' | tail -n 300 || true
+    --predicate "processImagePath CONTAINS \"/Containers/Bundle/Application/\" AND NOT (subsystem BEGINSWITH \"com.apple.\")" \
+    2>/dev/null | grep -v -i 'token' | tail -n 200 || true
   echo "::endgroup::"
 fi
 exit "$status"

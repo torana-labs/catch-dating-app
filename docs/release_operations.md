@@ -1000,17 +1000,21 @@ DeviceCheck default, which this project has no key for, every Firestore read
 was refused, and nothing in CI noticed (#3004 added the factory).
 
 `tool/ci/ios_app_check_provider_check.sh <dev|prod> <consumer|host>` builds
-one app for an iPhone simulator, starts it the real way, waits for its
-Firebase start (through activate()), forces a token refresh from Dart and
-requires the native factory's provider to have served it. On a simulator the
-factory returns `OutmoreSimulatorAppCheckProvider`, Firebase's debug provider
-counting the requests it serves, and the simulator-only
-`outmore/app_check_probe` channel reports that count, never a token. The
-refresh itself may be refused, since CI simulators have no registered debug
-token. The test is `apps/<app>/integration_test/app_check_provider_test.dart`
-with its body in `packages/catch_test_support/lib/app_check/`. It fails when
-the factory line goes, or when a Flutter or Firebase upgrade makes the App
-Check instance before it.
+a probe of one app as a debug iPhone simulator app, installs and launches it
+with `simctl`, and reads the result the probe writes to the app's temporary
+directory. The probe (`apps/<app>/integration_test/app_check_provider_probe.dart`,
+body in `packages/catch_test_support/lib/app_check/`) runs the app's real
+entrypoint, waits for its Firebase start (through activate()), forces a token
+refresh from Dart and records whether the native factory's provider served it.
+On a simulator the factory returns `OutmoreSimulatorAppCheckProvider`,
+Firebase's debug provider counting the requests it serves, and the
+simulator-only `outmore/app_check_probe` channel reports that count, never a
+token. The refresh itself may be refused, since CI simulators have no
+registered debug token. It fails when the factory line goes, or when a Flutter
+or Firebase upgrade makes the App Check instance before it. It does not use
+`flutter test`: on a CI simulator that waited forever for a debug connection.
+`tool/flutter_with_env.sh` lets this one target build only as a debug
+simulator app.
 
 `Mobile Beta` runs it with the prod configuration in each iOS job before the
 fastlane lane, so such a build is never uploaded to TestFlight. The App Build
@@ -1018,7 +1022,8 @@ Matrix's iOS simulator jobs run it with dev after their build, which puts it
 in the merge queue for every iOS build input (the native projects, every
 pubspec and lockfile, `tool/ci/toolchain.env`'s Flutter pin, and
 `lib/pages/frame/app_bootstrap.dart`) and in the nightly. Run it locally with
-one simulator at a time; it uses a booted iPhone simulator if there is one.
+one simulator at a time; it uses a booted iPhone simulator if there is one,
+and replaces that simulator's installed copy of the app with the probe.
 
 `.github/workflows/app-check-watch.yml` watches the builds people already
 have, daily and read-only on prod (`tool/ci/app_check_watch.mjs`). It reads

@@ -222,7 +222,10 @@ jobs:
       - name: Check the App Check provider on a simulator
         env:
           ROLE: ${{ matrix.role }}
-        run: bash tool/ci/ios_app_check_provider_check.sh prod "$ROLE"
+          GOOGLE_MAPS_IOS_API_KEY_PROD: ${{ secrets.GOOGLE_MAPS_IOS_API_KEY_PROD }}
+        run: >-
+          ./tool/write_ios_maps_key_xcconfig.sh prod "apps/$ROLE/ios/Flutter/GoogleMapsKeys.xcconfig"
+          --temporary -- bash tool/ci/ios_app_check_provider_check.sh prod "$ROLE"
       - name: Build, verify and upload to TestFlight
         id: lane
         env:
