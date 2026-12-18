@@ -20,6 +20,7 @@ import 'package:catch_dating_app/pages/organizer/organizer_detail_view_model.dar
 import 'package:catch_events/data/event_repository.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_host_app/events/presentation/host_events_timeline_controller.dart';
+import 'package:catch_host_app/onboarding/host_landing.dart';
 import 'package:catch_host_app/organizer/edit/host_organizer_edit_controller.dart';
 import 'package:catch_host_app/organizer/selection/host_organizer_selection_controller.dart';
 import 'package:catch_host_app/today/host_today_controller.dart';
@@ -162,6 +163,12 @@ class WidgetbookHostShellScope extends StatelessWidget {
         (_) => _WidgetbookHostEventsTimelineController(organizerEventStreams),
       ),
       uidProvider.overrideWithValue(AsyncData<String?>(uid)),
+      // Frames show Host after the session's landing: an account that runs
+      // nothing sees Today's empty state, as after "Not now" on "How will
+      // you host?", instead of waiting on its duties to pick a landing.
+      hostLandingRoutedProvider(
+        effectiveUid,
+      ).overrideWithBuild((ref, notifier) => true),
       watchHostProfileProvider(effectiveUid).overrideWith(
         (ref) =>
             hostProfileStream ??
