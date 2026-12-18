@@ -12,8 +12,10 @@ When the person who runs it signs into Catch Host with a phone number Catch
 already holds for that page, Catch Host asks "Is this you?". It builds their
 profile from the page and asks only for what is missing.
 
-Everything ships switched off. Each phone source has its own switch, and the
-owner has not yet chosen which to turn on.
+Each phone source has its own switch. Owner decision D2 (18 Dec 2026, the
+prospect-to-organizer chain) turned on the two sources fed today,
+`sales_crm_verified` and `staff_entered`; the other two have no feeder and
+stay off.
 
 ## How it works
 
@@ -80,7 +82,10 @@ owner has not yet chosen which to turn on.
 
 ## Switching it on
 
-`functions/src/organizers/phoneLeads/policy.ts` holds the switches.
+`functions/src/organizers/phoneLeads/policy.ts` holds the switches. Since
+18 Dec 2026 they read `enabled: true`, decision
+`owner-2026-12-18-prospect-chain-d2`, with `sales_crm_verified` and
+`staff_entered` on.
 1. Set `enabled`, the owner's `decisionId`, and the chosen sources.
 2. Catch Host already reads `findClaimableOrganizers` in setup step one
    (`apps/host/lib/onboarding/setup_find_screen.dart`); it needs an app release
