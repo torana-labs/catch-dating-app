@@ -9,6 +9,70 @@ export const marketCatalogConfigCitiesVersion = 3;
 /** The home country's currency: Catch keeps its own books and bills in it. */
 export const marketCatalogDefaultCurrencyCode = "INR";
 
+/** Every currency Catch prices or formats in, with its decimal places. */
+export const marketCatalogCurrencies: ReadonlyArray<{code: string; symbol: string; minorUnitExponent: number}> = [
+  {
+    "code": "INR",
+    "symbol": "₹",
+    "minorUnitExponent": 2
+  },
+  {
+    "code": "NPR",
+    "symbol": "Rs ",
+    "minorUnitExponent": 2
+  },
+  {
+    "code": "AUD",
+    "symbol": "A$",
+    "minorUnitExponent": 2
+  },
+  {
+    "code": "USD",
+    "symbol": "$",
+    "minorUnitExponent": 2
+  },
+  {
+    "code": "CAD",
+    "symbol": "C$",
+    "minorUnitExponent": 2
+  },
+  {
+    "code": "NZD",
+    "symbol": "NZ$",
+    "minorUnitExponent": 2
+  },
+  {
+    "code": "SGD",
+    "symbol": "S$",
+    "minorUnitExponent": 2
+  },
+  {
+    "code": "GBP",
+    "symbol": "£",
+    "minorUnitExponent": 2
+  },
+  {
+    "code": "EUR",
+    "symbol": "€",
+    "minorUnitExponent": 2
+  },
+  {
+    "code": "AED",
+    "symbol": "د.إ ",
+    "minorUnitExponent": 2
+  },
+  {
+    "code": "JPY",
+    "symbol": "¥",
+    "minorUnitExponent": 0
+  },
+  {
+    "code": "KRW",
+    "symbol": "₩",
+    "minorUnitExponent": 0
+  }
+];
+
 export const canonicalMarketRecords: CanonicalMarket[] = [
   {
     "marketId": "in-mh-mumbai",

@@ -12,6 +12,21 @@ const generatedDefaultTimeZone = 'Asia/Kolkata';
 
 const generatedCountryPickerFavorites = ['IN', 'NP', 'AU', 'US'];
 
+const generatedCurrencyDefinitions = [
+  CurrencyDefinition(code: 'INR', symbol: '₹', minorUnitExponent: 2),
+  CurrencyDefinition(code: 'NPR', symbol: 'Rs ', minorUnitExponent: 2),
+  CurrencyDefinition(code: 'AUD', symbol: 'A\$', minorUnitExponent: 2),
+  CurrencyDefinition(code: 'USD', symbol: '\$', minorUnitExponent: 2),
+  CurrencyDefinition(code: 'CAD', symbol: 'C\$', minorUnitExponent: 2),
+  CurrencyDefinition(code: 'NZD', symbol: 'NZ\$', minorUnitExponent: 2),
+  CurrencyDefinition(code: 'SGD', symbol: 'S\$', minorUnitExponent: 2),
+  CurrencyDefinition(code: 'GBP', symbol: '£', minorUnitExponent: 2),
+  CurrencyDefinition(code: 'EUR', symbol: '€', minorUnitExponent: 2),
+  CurrencyDefinition(code: 'AED', symbol: 'د.إ ', minorUnitExponent: 2),
+  CurrencyDefinition(code: 'JPY', symbol: '¥', minorUnitExponent: 0),
+  CurrencyDefinition(code: 'KRW', symbol: '₩', minorUnitExponent: 0),
+];
+
 const generatedDefaultCountryMarket = CountryMarket(
   isoCode: 'IN',
   label: 'India',
