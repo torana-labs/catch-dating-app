@@ -11,14 +11,19 @@ test("only untracked generated contract Dart is collected", () => {
     "packages/platform/lib/schema_contracts/generated/paths.g.dart",
     "packages/platform/lib/schema_contracts/generated/callables/a.g.dart",
     "lib/contexts/events/data/generated/create_event_callable_request.g.dart",
-  ]) assert.equal(isGeneratedContractDart(name), true, name);
+  ]) assert.equal(isGeneratedContractDart(name, []), true, name);
+  // A context promoted to a package keeps its generated Dart there.
+  const promoted = "packages/catch_rooms/lib/data/generated/request.g.dart";
+  assert.equal(isGeneratedContractDart(promoted, ["packages/catch_rooms/lib"]), true);
+  assert.equal(isGeneratedContractDart(promoted, []), false);
+  assert.equal(isGeneratedContractDart("packages/catch_rooms/lib/data/request.dart", ["packages/catch_rooms/lib"]), false);
   for (const name of [
     "packages/platform/lib/schema_contracts/generated/INDEX.md",
     "packages/platform/lib/schema_contracts/contracts.dart",
     "lib/contexts/events/data/event_repository.dart",
     "lib/contexts/events/data/generated.dart",
     "functions/src/shared/generated/schemas.ts",
-  ]) assert.equal(isGeneratedContractDart(name), false, name);
+  ]) assert.equal(isGeneratedContractDart(name, []), false, name);
 });
 
 // A stand-in generator that renders one Dart file per contract, so the test
@@ -32,6 +37,8 @@ const out = "packages/platform/lib/schema_contracts/generated";
 fs.mkdirSync(out, {recursive: true});
 fs.mkdirSync("lib/contexts/events/data/generated", {recursive: true});
 fs.writeFileSync("lib/contexts/events/data/generated/r.g.dart", "const r = 1;");
+fs.mkdirSync("packages/catch_rooms/lib/data/generated", {recursive: true});
+fs.writeFileSync("packages/catch_rooms/lib/data/generated/q.g.dart", "const q = 1;");
 fs.writeFileSync(out + "/INDEX.md", "not Dart");
 for (const name of fs.readdirSync("contracts")) {
   const value = JSON.parse(fs.readFileSync("contracts/" + name, "utf8")).value;
@@ -92,6 +99,22 @@ test("renders the generator's Dart at base and head", async () => {
     write("contracts/fail.json", '{"value": 0}');
     const failing = commit();
     await assert.rejects(contractOutputs({base: restored, head: failing, repoRoot: root}), /Generator failed/);
+  } finally {
+    fs.rmSync(root, {recursive: true, force: true});
+  }
+});
+
+test("a context the checkout's map promotes keeps its generated Dart in its package", async () => {
+  const {root, write, commit} = fixture();
+  try {
+    const base = commit();
+    const unpromoted = await contractOutputs({base, head: base, repoRoot: root});
+    assert.equal(unpromoted.after["packages/catch_rooms/lib/data/generated/q.g.dart"], undefined);
+    write("tool/architecture/context_map.json", JSON.stringify({
+      roots: {contexts: "lib/contexts/"}, contexts: [{id: "rooms", package: "catch_rooms"}],
+    }));
+    const promoted = await contractOutputs({base, head: base, repoRoot: root});
+    assert.equal(promoted.after["packages/catch_rooms/lib/data/generated/q.g.dart"], "const q = 1;");
   } finally {
     fs.rmSync(root, {recursive: true, force: true});
   }
