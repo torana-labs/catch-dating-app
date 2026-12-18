@@ -1,7 +1,6 @@
-import 'package:catch_dating_app/contexts/profiles/data/user_profile_repository.dart';
-import 'package:catch_dating_app/contexts/profiles/domain/user_profile.dart';
-import 'package:catch_dating_app/contexts/profiles/profiles.dart'
-    show UpdateUserProfilePatch;
+import 'package:catch_profiles/data/user_profile_repository.dart';
+import 'package:catch_profiles/domain/user_profile.dart';
+import 'package:catch_profiles/profiles.dart' show UpdateUserProfilePatch;
 import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 

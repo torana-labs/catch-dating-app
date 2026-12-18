@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/contexts/profiles/domain/form_profile.dart';
+import 'package:catch_profiles/domain/form_profile.dart';
 
 /// A claimable form profile review with no fields unless a test passes some.
 /// The draft test and the review screen test both start from it.

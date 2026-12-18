@@ -375,7 +375,7 @@ CandidateDisposition _dispositionFor({
     );
   }
 
-  if (path == 'lib/contexts/profiles/data/image_upload_repository.dart' &&
+  if (path == 'packages/catch_profiles/lib/data/image_upload_repository.dart' &&
       rule.id == 'raw_firebase_exception_type') {
     return const CandidateDisposition(
       status: CandidateStatus.intentional,

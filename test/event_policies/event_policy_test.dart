@@ -1,5 +1,5 @@
 import 'package:catch_dating_app/contexts/events/domain/event_policy.dart';
-import 'package:catch_dating_app/contexts/profiles/domain/user_profile.dart';
+import 'package:catch_profiles/domain/user_profile.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

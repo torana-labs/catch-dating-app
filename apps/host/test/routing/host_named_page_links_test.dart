@@ -1,9 +1,9 @@
 import 'package:catch_account/data/auth_repository.dart';
-import 'package:catch_dating_app/contexts/profiles/data/user_profile_repository.dart';
 import 'package:catch_host_app/routing/host_router.dart';
 import 'package:catch_platform/analytics/app_analytics.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
 import 'package:catch_platform/routing/route_contract.dart';
+import 'package:catch_profiles/data/user_profile_repository.dart';
 import 'package:catch_test_support/analytics_test_helpers.dart';
 import 'package:firebase_auth_mocks/firebase_auth_mocks.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

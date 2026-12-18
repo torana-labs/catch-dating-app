@@ -10,14 +10,14 @@ import 'package:catch_dating_app/contexts/live/domain/event_success_preference.d
 import 'package:catch_dating_app/contexts/live/domain/event_success_runtime.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_success_standings.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_success_wingman_request.dart';
-import 'package:catch_dating_app/contexts/profiles/domain/public_profile.dart';
-import 'package:catch_dating_app/contexts/profiles/domain/user_profile.dart';
 import 'package:catch_formats/domain/event_success_activity_profile.dart';
 import 'package:catch_formats/domain/event_success_compatibility_response.dart';
 import 'package:catch_formats/domain/event_success_playbooks.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_profiles/domain/public_profile.dart';
+import 'package:catch_profiles/domain/user_profile.dart';
 import 'package:flutter/widgets.dart';
 
 enum EventSuccessCompanionRouteStatus { loading, message, error, ready }

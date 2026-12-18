@@ -1,7 +1,7 @@
 import 'package:catch_consumer_app/profile/shared/photo_grid.dart';
-import 'package:catch_dating_app/contexts/profiles/domain/profile_photo_policy.dart';
-import 'package:catch_dating_app/contexts/profiles/domain/profile_prompts.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_profiles/domain/profile_photo_policy.dart';
+import 'package:catch_profiles/domain/profile_prompts.dart';
 import 'package:catch_tokens/catch_tokens.dart'
     show CatchInsets, CatchLayout, CatchRadius, CatchStroke;
 import 'package:catch_ui/catch_ui.dart';

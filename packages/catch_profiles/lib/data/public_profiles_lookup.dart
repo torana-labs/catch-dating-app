@@ -1,5 +1,5 @@
-import 'package:catch_dating_app/contexts/profiles/data/public_profile_repository.dart';
-import 'package:catch_dating_app/contexts/profiles/domain/public_profile.dart';
+import 'package:catch_profiles/data/public_profile_repository.dart';
+import 'package:catch_profiles/domain/public_profile.dart';
 import 'package:flutter/foundation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 

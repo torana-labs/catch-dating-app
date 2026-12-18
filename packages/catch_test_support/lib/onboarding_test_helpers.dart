@@ -2,13 +2,6 @@ import 'dart:async';
 
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_dating_app/contexts/discovery/data/city_repository.dart';
-import 'package:catch_dating_app/contexts/profiles/data/onboarding_draft_repository.dart';
-import 'package:catch_dating_app/contexts/profiles/data/user_profile_repository.dart';
-import 'package:catch_dating_app/contexts/profiles/domain/onboarding_draft.dart';
-import 'package:catch_dating_app/contexts/profiles/domain/profile_prompts.dart';
-import 'package:catch_dating_app/contexts/profiles/domain/user_profile.dart';
-import 'package:catch_dating_app/contexts/profiles/profiles.dart'
-    show UpdateUserProfilePatch;
 import 'package:catch_dating_app/pages/onboarding/onboarding_controller.dart';
 import 'package:catch_kernel/city_catalog.dart';
 import 'package:catch_platform/analytics/app_analytics.dart';
@@ -17,6 +10,12 @@ import 'package:catch_platform/errors/backend_error_util.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_overlay.dart';
 import 'package:catch_platform/theme/app_theme.dart';
+import 'package:catch_profiles/data/onboarding_draft_repository.dart';
+import 'package:catch_profiles/data/user_profile_repository.dart';
+import 'package:catch_profiles/domain/onboarding_draft.dart';
+import 'package:catch_profiles/domain/profile_prompts.dart';
+import 'package:catch_profiles/domain/user_profile.dart';
+import 'package:catch_profiles/profiles.dart' show UpdateUserProfilePatch;
 import 'package:catch_test_support/events_test_helpers.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_auth_mocks/firebase_auth_mocks.dart';

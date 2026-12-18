@@ -1,8 +1,8 @@
 import 'package:catch_account/data/authenticated_session.dart';
-import 'package:catch_dating_app/contexts/profiles/data/user_profile_repository.dart';
 import 'package:catch_host_app/organizer/organizer_controller.dart';
 import 'package:catch_host_app/organizer/organizer_state.dart';
 import 'package:catch_payments/data/host_organizer_bills_repository.dart';
+import 'package:catch_profiles/data/user_profile_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 

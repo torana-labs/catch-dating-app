@@ -23,7 +23,6 @@ import 'package:catch_dating_app/contexts/organizers/data/organizer_follow_repos
 import 'package:catch_dating_app/contexts/organizers/data/organizers_repository.dart';
 import 'package:catch_dating_app/contexts/organizers/domain/organizer.dart';
 import 'package:catch_dating_app/contexts/organizers/domain/organizer_follow.dart';
-import 'package:catch_dating_app/contexts/profiles/data/user_profile_repository.dart';
 import 'package:catch_dating_app/pages/event/tiles/event_tile_data.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_kernel/city_catalog.dart';
@@ -31,6 +30,7 @@ import 'package:catch_kernel/city_data.dart';
 import 'package:catch_kernel/location_coordinate.dart';
 import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_platform/firebase/cursor_page.dart';
+import 'package:catch_profiles/data/user_profile_repository.dart';
 import 'package:catch_test_support/event_organizer_summary_fixture.dart';
 import 'package:catch_test_support/events_test_helpers.dart' as event_test;
 import 'package:catch_test_support/organizers_test_helpers.dart';

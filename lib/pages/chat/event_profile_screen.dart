@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_dating_app/contexts/messaging/domain/event_chat_profile.dart';
-import 'package:catch_dating_app/contexts/profiles/data/user_profile_repository.dart';
 import 'package:catch_dating_app/pages/chat/event_profile_controller.dart';
 import 'package:catch_dating_app/pages/chat/widgets/event_profile_editor_section.dart';
 import 'package:catch_dating_app/pages/chat/widgets/event_profile_identity_section.dart';
@@ -10,6 +9,7 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
+import 'package:catch_profiles/data/user_profile_repository.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';

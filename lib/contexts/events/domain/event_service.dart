@@ -2,7 +2,7 @@ import 'package:catch_dating_app/contexts/events/domain/event.dart';
 import 'package:catch_dating_app/contexts/events/domain/event_eligibility.dart';
 import 'package:catch_dating_app/contexts/events/domain/event_policy.dart';
 import 'package:catch_dating_app/contexts/events/domain/event_profile_requirements.dart';
-import 'package:catch_dating_app/contexts/profiles/profiles.dart';
+import 'package:catch_profiles/profiles.dart';
 
 /// Pure Dart service class for Event domain business logic.
 ///

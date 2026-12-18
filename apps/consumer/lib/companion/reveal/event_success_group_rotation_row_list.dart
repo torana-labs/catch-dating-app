@@ -1,8 +1,8 @@
 import 'package:catch_consumer_app/companion/reveal/event_success_assignment_surface.dart';
 import 'package:catch_consumer_app/companion/reveal/event_success_reveal_copy.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_success_assignment.dart';
-import 'package:catch_dating_app/contexts/profiles/domain/public_profile.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_profiles/domain/public_profile.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 

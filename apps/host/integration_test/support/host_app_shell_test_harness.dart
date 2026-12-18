@@ -8,7 +8,6 @@ import 'package:catch_dating_app/contexts/insights/data/host_today_preference_re
 import 'package:catch_dating_app/contexts/insights/domain/host_today_preference.dart';
 import 'package:catch_dating_app/contexts/organizers/data/organizers_repository.dart';
 import 'package:catch_dating_app/contexts/organizers/domain/organizer.dart';
-import 'package:catch_dating_app/contexts/profiles/domain/user_profile.dart';
 import 'package:catch_dating_app/pages/frame/routing/shell/app_shell_keys.dart';
 import 'package:catch_host_app/create/private_event_details_controller.dart';
 import 'package:catch_host_app/routing/host_router.dart';
@@ -20,6 +19,7 @@ import 'package:catch_platform/riverpod_ui/catch_localized_error_scaffold.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_sliver_error_state.dart';
 import 'package:catch_platform/schema_contracts/generated/host_attention_policies.g.dart';
+import 'package:catch_profiles/domain/user_profile.dart';
 import 'package:catch_test_support/app_shell/app_shell_test_harness.dart';
 import 'package:catch_test_support/organizers_test_helpers.dart'
     show buildOrganizer;

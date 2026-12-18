@@ -2,9 +2,8 @@ import 'dart:async';
 
 import 'package:catch_consumer_app/profile/self_profile_inline_edit_patch_factory.dart';
 import 'package:catch_consumer_app/profile/widgets/profile_inline_height_editor.dart';
-import 'package:catch_dating_app/contexts/profiles/profiles.dart'
-    show UpdateUserProfilePatch;
 import 'package:catch_l10n/generated/app_localizations.dart';
+import 'package:catch_profiles/profiles.dart' show UpdateUserProfilePatch;
 import 'package:catch_test_support/catch_test_fonts.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_ui/catch_ui.dart';

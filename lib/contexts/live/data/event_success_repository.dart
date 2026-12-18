@@ -12,7 +12,6 @@ import 'package:catch_dating_app/contexts/live/domain/event_success_preference.d
 import 'package:catch_dating_app/contexts/live/domain/event_success_presence.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_success_standings.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_success_wingman_request.dart';
-import 'package:catch_dating_app/contexts/profiles/profiles.dart';
 import 'package:catch_formats/formats.dart';
 import 'package:catch_platform/errors/app_error_context.dart';
 import 'package:catch_platform/errors/app_exception.dart';
@@ -43,6 +42,7 @@ import 'package:catch_platform/schema_contracts/generated/callable_request_dtos.
         StartEventSuccessFirstHelloMissionCallableRequest,
         SubmitEventSuccessWingmanRequestCallableRequest,
         UpsertEventSuccessLayoutCallableRequest;
+import 'package:catch_profiles/profiles.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';

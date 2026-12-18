@@ -1253,7 +1253,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
 //   nullable legacy mirrors are explicit projection choices; derived behavior
 //   and wire-name compatibility live in event_extensions.dart/event_types.dart.
 //
-//   PublicProfile (lib/contexts/profiles/domain/public_profile.dart)
+//   PublicProfile (packages/catch_profiles/lib/domain/public_profile.dart)
 //     fromJson wraps a hand-written _migratePublicProfileJson() that rewrites
 //     legacy bio → profilePrompts and back-fills activityPreferences before
 //     decoding. Generating a plain fromJson would drop that migration.

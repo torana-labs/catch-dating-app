@@ -4,9 +4,8 @@
 // entries that import this file depend on it.
 
 import 'package:catch_dating_app/contexts/events/domain/event.dart';
-import 'package:catch_dating_app/contexts/profiles/domain/user_profile.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
-
+import 'package:catch_profiles/domain/user_profile.dart';
 import 'package:catch_test_support/profile_readiness_fixtures.dart';
 import 'package:catch_test_support/ui_captures/fixtures/sales_demo_synthetic_fixtures.dart';
 import 'package:catch_test_support/ui_captures/shared/capture_fixtures.dart';

@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/contexts/profiles/domain/user_profile.dart';
+import 'package:catch_profiles/domain/user_profile.dart';
 
 /// Setup step 2, About: gender, who they'd like to meet (private), one prompt
 /// and Instagram.

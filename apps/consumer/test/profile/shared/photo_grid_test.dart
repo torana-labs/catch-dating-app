@@ -1,8 +1,8 @@
 import 'package:catch_consumer_app/profile/shared/photo_grid.dart';
 import 'package:catch_consumer_app/profile/shared/photo_grid_keys.dart';
-import 'package:catch_dating_app/contexts/profiles/domain/profile_photo.dart';
-import 'package:catch_dating_app/contexts/profiles/domain/profile_photo_policy.dart';
 import 'package:catch_platform/theme/app_theme.dart';
+import 'package:catch_profiles/domain/profile_photo.dart';
+import 'package:catch_profiles/domain/profile_photo_policy.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';

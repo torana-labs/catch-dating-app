@@ -10,8 +10,8 @@ import 'package:catch_dating_app/contexts/live/domain/event_success_arrival_miss
 import 'package:catch_dating_app/contexts/live/domain/event_success_assignment.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_success_plan.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_success_wingman_request.dart';
-import 'package:catch_dating_app/contexts/profiles/domain/public_profile.dart';
 import 'package:catch_formats/domain/event_success_compatibility_response.dart';
+import 'package:catch_profiles/domain/public_profile.dart';
 import 'package:catch_test_support/design_fixtures/event_success_companion_fixtures.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart' show AsyncData;
 import 'package:material_ui/material_ui.dart';

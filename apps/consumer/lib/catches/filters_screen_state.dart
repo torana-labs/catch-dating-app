@@ -1,5 +1,5 @@
-import 'package:catch_dating_app/contexts/profiles/domain/profile_validation.dart';
-import 'package:catch_dating_app/contexts/profiles/domain/user_profile.dart';
+import 'package:catch_profiles/domain/profile_validation.dart';
+import 'package:catch_profiles/domain/user_profile.dart';
 import 'package:material_ui/material_ui.dart' show RangeValues;
 
 class FiltersPreferencesState {

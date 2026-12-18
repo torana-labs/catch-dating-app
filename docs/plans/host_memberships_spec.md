@@ -120,7 +120,7 @@ These are deferred to phase 2 or later:
 | Event dock | `lib/pages/event/widgets/event_detail_dock.dart`, `event_detail_screen_state.dart`, `event_booking_controller.dart` | The upsell and the member-price note render here, from viewer state. |
 | Host event editor | `apps/host/lib/presentation/edit_hosted_event_screen.dart`, `hosted_event_policy_section.dart` | Gains a membership-rules section, saved by its own callable (not `mutateEvent`). |
 | Badge primitive | `packages/catch_ui/lib/src/components/catch_badge.dart` (`CatchBadge`), `catch_field_layout.dart` (`CatchRowBadge`) | Reused. No new primitive. |
-| Profiles | `apps/consumer/lib/profile/profile_screen.dart`, `lib/contexts/profiles/domain/public_profile.dart` | The own-profile screen gets a memberships entry and badges. The public profile is unchanged. |
+| Profiles | `apps/consumer/lib/profile/profile_screen.dart`, `packages/catch_profiles/lib/domain/public_profile.dart` | The own-profile screen gets a memberships entry and badges. The public profile is unchanged. |
 
 ## 4. Data model
 

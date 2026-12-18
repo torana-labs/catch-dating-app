@@ -1,9 +1,9 @@
-import 'package:catch_dating_app/contexts/profiles/domain/profile_prompts.dart';
-import 'package:catch_dating_app/contexts/profiles/domain/profile_validation.dart';
-import 'package:catch_dating_app/contexts/profiles/domain/user_profile.dart';
 import 'package:catch_dating_app/pages/onboarding/setup_preferences.dart';
 import 'package:catch_kernel/country_markets.dart';
 import 'package:catch_platform/schema_contracts/generated/profile_requirements.g.dart';
+import 'package:catch_profiles/domain/profile_prompts.dart';
+import 'package:catch_profiles/domain/profile_validation.dart';
+import 'package:catch_profiles/domain/user_profile.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'onboarding_profile_draft.freezed.dart';

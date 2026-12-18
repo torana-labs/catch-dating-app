@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/contexts/profiles/domain/public_profile.dart';
+import 'package:catch_profiles/domain/public_profile.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 List<PublicProfile> publicProfilesFromCallableResponse(

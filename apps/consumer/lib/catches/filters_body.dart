@@ -1,9 +1,9 @@
 import 'package:catch_consumer_app/catches/filters_screen_state.dart';
 import 'package:catch_consumer_app/catches/swipe_keys.dart';
-import 'package:catch_dating_app/contexts/profiles/domain/profile_validation.dart';
-import 'package:catch_dating_app/contexts/profiles/domain/user_profile.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
+import 'package:catch_profiles/domain/profile_validation.dart';
+import 'package:catch_profiles/domain/user_profile.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 

@@ -1,7 +1,7 @@
 import 'package:catch_consumer_app/profile/self_profile_edit_tab_state.dart';
 import 'package:catch_consumer_app/profile/widgets/profile_tab_body.dart';
-import 'package:catch_dating_app/contexts/profiles/domain/image_upload_job.dart';
-import 'package:catch_dating_app/contexts/profiles/domain/photo_upload_state.dart';
+import 'package:catch_profiles/domain/image_upload_job.dart';
+import 'package:catch_profiles/domain/photo_upload_state.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';

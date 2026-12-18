@@ -1,11 +1,10 @@
 // Schema-conformance tests for the generated [UpdateUserProfilePatch].
 // Catches generator drift against
 // `contracts/patches/update_user_profile.schema.json`.
-import 'package:catch_dating_app/contexts/profiles/domain/profile_photo.dart';
-import 'package:catch_dating_app/contexts/profiles/domain/user_profile.dart';
-import 'package:catch_dating_app/contexts/profiles/profiles.dart'
-    show UpdateUserProfilePatch;
 import 'package:catch_kernel/brand.dart';
+import 'package:catch_profiles/domain/profile_photo.dart';
+import 'package:catch_profiles/domain/user_profile.dart';
+import 'package:catch_profiles/profiles.dart' show UpdateUserProfilePatch;
 import 'package:catch_test_support/contract_schemas.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:json_schema/json_schema.dart';

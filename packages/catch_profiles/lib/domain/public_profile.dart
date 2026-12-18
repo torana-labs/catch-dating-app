@@ -1,6 +1,6 @@
-import 'package:catch_dating_app/contexts/profiles/domain/profile_photo.dart';
-import 'package:catch_dating_app/contexts/profiles/domain/profile_prompts.dart';
-import 'package:catch_dating_app/contexts/profiles/domain/user_profile.dart';
+import 'package:catch_profiles/domain/profile_photo.dart';
+import 'package:catch_profiles/domain/profile_prompts.dart';
+import 'package:catch_profiles/domain/user_profile.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'public_profile.freezed.dart';

@@ -5,7 +5,7 @@ import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_consumer_app/profile/form_profile_review_screen.dart';
 import 'package:catch_consumer_app/profile/form_profiles_controller.dart';
 import 'package:catch_consumer_app/profile/form_profiles_screen.dart';
-import 'package:catch_dating_app/contexts/profiles/domain/form_profile.dart';
+import 'package:catch_profiles/domain/form_profile.dart';
 import 'package:catch_test_support/ui_captures/screen_capture_entry.dart';
 import 'package:catch_test_support/ui_captures/support/capture_device.dart';
 

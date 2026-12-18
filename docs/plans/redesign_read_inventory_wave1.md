@@ -485,7 +485,7 @@ Shell:  lib/pages/frame/routing/shell/host_app_shell.dart, apps/consumer/lib/rou
         apps/consumer/lib/routing/shell/app_shell.dart, apps/host/lib/routing/host_workspace_destination.dart,
         apps/host/lib/routing/host_navigation_workspace.dart, apps/host/lib/routing/host_workspace_index_screen.dart,
         apps/host/lib/routing/host_route_extras.dart, apps/host/lib/host_platform_app.dart, lib/pages/frame/app.dart,
-        lib/contexts/profiles/data/profile_location_initializer.dart
+        packages/catch_profiles/lib/data/profile_location_initializer.dart
 Today:  apps/host/lib/today/**
 Create: apps/host/lib/presentation/event_management/**
 Door:   apps/host/lib/presentation/host_operational_roster*, host_roster*, host_event_manage*,

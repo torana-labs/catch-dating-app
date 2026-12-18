@@ -3434,7 +3434,7 @@ const DART_CALLABLE_REQUEST_OUTPUT_DIR =
 // platform layer imports nothing above it, and its barrel does not re-export them.
 const DART_CONTEXT_OWNED_CALLABLE_REQUESTS = new Map([
   ["CreateEventCallableRequest", "lib/contexts/events/data/generated"],
-  ["UpdateUserProfilePatch", "lib/contexts/profiles/data/generated"],
+  ["UpdateUserProfilePatch", "packages/catch_profiles/lib/data/generated"],
 ]);
 
 const DART_CALLABLE_FIELD_OVERRIDES = new Map([
@@ -3801,9 +3801,9 @@ function dartPatchClassConfig(specName) {
         includeTimestampJsonHelper: true,
         imports: [
           "import 'package:catch_kernel/sentinels.dart';",
-          "import 'package:catch_dating_app/contexts/profiles/domain/profile_photo.dart';",
-          "import 'package:catch_dating_app/contexts/profiles/domain/profile_prompts.dart';",
-          "import 'package:catch_dating_app/contexts/profiles/domain/user_profile.dart';",
+          "import 'package:catch_profiles/domain/profile_photo.dart';",
+          "import 'package:catch_profiles/domain/profile_prompts.dart';",
+          "import 'package:catch_profiles/domain/user_profile.dart';",
           "import 'package:cloud_firestore/cloud_firestore.dart';",
         ],
         objectFields: new Map([["activityPreferences", "ActivityPreferences"]]),

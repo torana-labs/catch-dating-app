@@ -49,7 +49,7 @@
         "symbol": "PublicProfileScreenState"
       },
       {
-        "file": "lib/contexts/profiles/data/public_profile_repository.dart",
+        "file": "packages/catch_profiles/lib/data/public_profile_repository.dart",
         "symbol": "watchPublicProfile"
       },
       {
@@ -61,7 +61,7 @@
         "symbol": "ProfileSurface"
       },
       {
-        "file": "lib/contexts/profiles/data/user_profile_repository.dart",
+        "file": "packages/catch_profiles/lib/data/user_profile_repository.dart",
         "symbol": "watchUserProfile"
       }
     ],

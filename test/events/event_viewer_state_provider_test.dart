@@ -5,9 +5,9 @@ import 'package:catch_dating_app/contexts/bookings/actions/event_booking_control
 import 'package:catch_dating_app/contexts/bookings/data/event_viewer_state_provider.dart';
 import 'package:catch_dating_app/contexts/bookings/domain/event_viewer_state.dart';
 import 'package:catch_dating_app/contexts/events/data/event_repository.dart';
-import 'package:catch_dating_app/contexts/profiles/domain/user_profile.dart';
 import 'package:catch_dating_app/pages/event/widgets/event_detail_dock.dart';
 import 'package:catch_kernel/organizer_supply_capabilities.dart';
+import 'package:catch_profiles/domain/user_profile.dart';
 import 'package:catch_test_support/event_viewer_state_fixtures.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';

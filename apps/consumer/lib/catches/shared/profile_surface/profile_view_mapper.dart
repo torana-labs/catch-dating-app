@@ -1,13 +1,13 @@
 import 'package:catch_consumer_app/catches/shared/profile_surface/profile_card_content.dart';
 import 'package:catch_consumer_app/catches/shared/profile_surface/profile_view.dart';
 import 'package:catch_dating_app/contexts/connections/domain/swipe.dart';
-import 'package:catch_dating_app/contexts/profiles/domain/profile_insights.dart';
-import 'package:catch_dating_app/contexts/profiles/domain/profile_prompts.dart';
-import 'package:catch_dating_app/contexts/profiles/domain/profile_readiness.dart';
-import 'package:catch_dating_app/contexts/profiles/domain/user_profile.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_kernel/format_utils.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_profiles/domain/profile_insights.dart';
+import 'package:catch_profiles/domain/profile_prompts.dart';
+import 'package:catch_profiles/domain/profile_readiness.dart';
+import 'package:catch_profiles/domain/user_profile.dart';
 
 /// Maps [ProfileCardContent] (which already projects a `PublicProfile` into
 /// display content + insights) onto the section-based [ProfileView] the flagship

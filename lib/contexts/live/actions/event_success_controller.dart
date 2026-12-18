@@ -9,8 +9,8 @@ import 'package:catch_dating_app/contexts/live/domain/event_success_layout.dart'
 import 'package:catch_dating_app/contexts/live/domain/event_success_plan.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_success_presence.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_success_standings.dart';
-import 'package:catch_dating_app/contexts/profiles/profiles.dart';
 import 'package:catch_formats/formats.dart';
+import 'package:catch_profiles/profiles.dart';
 import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 

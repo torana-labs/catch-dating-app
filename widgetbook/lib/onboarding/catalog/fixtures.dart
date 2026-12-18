@@ -1,5 +1,5 @@
-import 'package:catch_dating_app/contexts/profiles/domain/image_upload_job.dart';
-import 'package:catch_dating_app/contexts/profiles/domain/photo_upload_state.dart';
+import 'package:catch_profiles/domain/image_upload_job.dart';
+import 'package:catch_profiles/domain/photo_upload_state.dart';
 import 'package:catch_test_support/design_fixtures/profile_surface_fixtures.dart';
 
 final widgetbookOnboardingProfileNoPhotos = ProfileSurfaceFixtures.viewer

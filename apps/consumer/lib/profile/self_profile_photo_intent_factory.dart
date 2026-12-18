@@ -1,5 +1,5 @@
 import 'package:catch_consumer_app/profile/self_profile_edit_tab_state.dart';
-import 'package:catch_dating_app/contexts/profiles/domain/profile_photo.dart';
+import 'package:catch_profiles/domain/profile_photo.dart';
 
 class SelfProfilePhotoIntentFactory {
   const SelfProfilePhotoIntentFactory();
