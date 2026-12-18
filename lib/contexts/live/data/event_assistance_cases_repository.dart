@@ -2,7 +2,7 @@ import 'package:catch_dating_app/contexts/live/domain/event_assistance_case_chan
 import 'package:catch_dating_app/contexts/live/domain/event_assistance_case_managers.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_assistance_case_scope.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_assistance_cases_page.dart';
-import 'package:catch_dating_app/contexts/organizers/organizers.dart';
+import 'package:catch_organizers/organizers.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/errors/backend_error_util.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';

@@ -1,5 +1,5 @@
-import 'package:catch_dating_app/contexts/organizers/data/host_event_staff_repository.dart';
-import 'package:catch_dating_app/contexts/organizers/domain/organizer_tags.dart';
+import 'package:catch_organizers/data/host_event_staff_repository.dart';
+import 'package:catch_organizers/domain/organizer_tags.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/cache/cache_tags.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';

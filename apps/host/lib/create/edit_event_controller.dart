@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:catch_dating_app/contexts/organizers/domain/organizer.dart';
 import 'package:catch_events/data/event_repository.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/event_draft.dart';
@@ -14,6 +13,7 @@ import 'package:catch_host_app/create/create_policy_fields.dart';
 import 'package:catch_host_app/create/edit_event_values.dart';
 import 'package:catch_host_app/events/host_event_booking_controller.dart';
 import 'package:catch_kernel/business_rules.dart';
+import 'package:catch_organizers/domain/organizer.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 

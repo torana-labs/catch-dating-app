@@ -931,7 +931,7 @@
       ],
       "sharedDependencies": [
         {
-          "path": "lib/contexts/organizers/data/organizers_repository.dart",
+          "path": "packages/catch_organizers/lib/data/organizers_repository.dart",
           "reason": "Transitional Organizer repository alias remains the canonical Flutter read/write seam during the domain cutover."
         },
         {

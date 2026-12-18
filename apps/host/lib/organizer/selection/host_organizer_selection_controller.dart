@@ -1,8 +1,8 @@
 import 'dart:async';
 
 import 'package:catch_account/data/authenticated_session.dart';
-import 'package:catch_dating_app/contexts/organizers/domain/organizer.dart';
 import 'package:catch_host_app/organizer/selection/host_organizer_memory.dart';
+import 'package:catch_organizers/domain/organizer.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'host_organizer_selection_controller.g.dart';

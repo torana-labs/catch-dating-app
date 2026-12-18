@@ -1,5 +1,5 @@
-import 'package:catch_dating_app/contexts/organizers/data/organizer_follow_repository.dart';
-import 'package:catch_dating_app/contexts/organizers/domain/organizer_follow.dart';
+import 'package:catch_organizers/data/organizer_follow_repository.dart';
+import 'package:catch_organizers/domain/organizer_follow.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
 

@@ -8,7 +8,6 @@ import 'package:catch_dating_app/contexts/bookings/data/event_participation_repo
 import 'package:catch_dating_app/contexts/bookings/domain/event_attendee.dart';
 import 'package:catch_dating_app/contexts/bookings/domain/event_participation.dart';
 import 'package:catch_dating_app/contexts/live/data/event_success_repository.dart';
-import 'package:catch_dating_app/contexts/organizers/data/host_event_staff_repository.dart';
 import 'package:catch_dating_app/contexts/programmes/data/organizer_program_views_repository.dart';
 import 'package:catch_dating_app/contexts/programmes/domain/organizer_program_views.dart';
 import 'package:catch_dating_app/contexts/programmes/domain/program_models.dart';
@@ -26,6 +25,7 @@ import 'package:catch_host_app/events/event_workspace_state.dart';
 import 'package:catch_host_app/events/events_controller.dart';
 import 'package:catch_host_app/events/events_state.dart';
 import 'package:catch_host_app/events/presentation/host_events_timeline_controller.dart';
+import 'package:catch_organizers/data/host_event_staff_repository.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

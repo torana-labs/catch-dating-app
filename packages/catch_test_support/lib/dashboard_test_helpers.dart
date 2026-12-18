@@ -2,9 +2,9 @@ import 'package:catch_dating_app/contexts/bookings/domain/weekly_activity_summar
 import 'package:catch_dating_app/contexts/discovery/data/explore_recommendations_repository.dart';
 import 'package:catch_dating_app/contexts/messaging/data/activity_notification_repository.dart';
 import 'package:catch_dating_app/contexts/messaging/domain/activity_notification.dart';
-import 'package:catch_dating_app/contexts/organizers/data/organizer_follow_repository.dart';
-import 'package:catch_dating_app/contexts/organizers/domain/organizer_follow.dart';
 import 'package:catch_events/domain/event.dart';
+import 'package:catch_organizers/data/organizer_follow_repository.dart';
+import 'package:catch_organizers/domain/organizer_follow.dart';
 import 'package:catch_profiles/domain/user_profile.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
