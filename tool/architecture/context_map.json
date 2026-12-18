@@ -26,7 +26,7 @@
     {"id": "connections", "owns": "Staying in touch after an event: picks, mutual connections and cross paths."},
     {"id": "messaging", "owns": "Chats, group chats, the inbox, broadcasts, scheduled messages and channels."},
     {"id": "live", "owns": "The live formats engine at runtime: rotations, pods, teams, grouping, assistance, the guest companion and rehearsal."},
-    {"id": "programmes", "owns": "Multi-day programmes: functions, households, travel, stays, transport and crew."},
+    {"id": "programs", "owns": "Multi-day programs: functions, households, travel, stays, transport and crew."},
     {"id": "insights", "owns": "Reports, stats and the alerts that need a host's attention."}
   ],
   "legacy": [

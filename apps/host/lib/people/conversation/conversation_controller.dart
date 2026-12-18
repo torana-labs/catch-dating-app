@@ -12,7 +12,7 @@ import 'package:catch_dating_app/pages/inbox/chats_list_view_model.dart';
 import 'package:catch_host_app/people/conversation/conversation_history_controller.dart';
 import 'package:catch_host_app/people/conversation/conversation_pages_controller.dart';
 import 'package:catch_host_app/people/conversation/conversation_people.dart';
-import 'package:catch_host_app/people/conversation/conversation_programme_controller.dart';
+import 'package:catch_host_app/people/conversation/conversation_program_controller.dart';
 import 'package:catch_host_app/people/conversation/conversation_state.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
@@ -64,8 +64,8 @@ Stream<HostWhatsappThreadDetail?> hostPersonWhatsappDetail(
 /// account, the organizer's events, the Catch conversations listener and
 /// its older pages, the WhatsApp threads listener and, per source, the
 /// conversation document, its messages and older history, or the live
-/// WhatsApp thread. A programme scope reads only that programme's verified
-/// identity: no source carries per-message programme provenance, so no
+/// WhatsApp thread. A program scope reads only that program's verified
+/// identity: no source carries per-message program provenance, so no
 /// person is resolved there.
 @riverpod
 HostConversationState hostConversationController(
@@ -75,28 +75,28 @@ HostConversationState hostConversationController(
   final organizerId = request.organizerId;
   final requestedProgramId = request.scope?.programId;
   if (requestedProgramId != null) {
-    final programme = catchAsyncStateFromAsyncValue(
+    final program = catchAsyncStateFromAsyncValue(
       ref.watch(
         hostInboxProgramAudiencePagesProvider(organizerId, requestedProgramId),
       ),
     );
-    if (programme.hasError || programme.hasStaleError) {
+    if (program.hasError || program.hasStaleError) {
       return HostConversationState(
         status: HostConversationStatus.error,
         scope: request.scope,
-        error: programme.error,
+        error: program.error,
       );
     }
-    final page = programme.value;
+    final page = program.value;
     return page == null
         ? HostConversationState(
             status: HostConversationStatus.loading,
             scope: request.scope,
           )
         : HostConversationState(
-            status: HostConversationStatus.programme,
+            status: HostConversationStatus.program,
             scope: request.scope,
-            programmeTitle: page.program.title,
+            programTitle: page.program.title,
           );
   }
   final now = ref.watch(appClockProvider).now();
@@ -518,7 +518,7 @@ class HostConversationReadActions {
 
   final Ref _ref;
 
-  /// Reads a conversation again after a failure: the programme, or the
+  /// Reads a conversation again after a failure: the program, or the
   /// conversation lists, or each source document, its messages and each
   /// WhatsApp thread.
   void retryHostConversationReads(

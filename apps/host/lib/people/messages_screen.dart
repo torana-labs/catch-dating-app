@@ -7,7 +7,7 @@ import 'package:catch_host_app/people/conversation/conversation_controller.dart'
 import 'package:catch_host_app/people/conversation/conversation_drafts.dart';
 import 'package:catch_host_app/people/conversation/conversation_pages_controller.dart';
 import 'package:catch_host_app/people/conversation/conversation_people.dart';
-import 'package:catch_host_app/people/conversation/conversation_programme_controller.dart';
+import 'package:catch_host_app/people/conversation/conversation_program_controller.dart';
 import 'package:catch_host_app/people/conversation/conversation_screen.dart';
 import 'package:catch_host_app/people/host_audience_view.dart';
 import 'package:catch_host_app/people/messages_body.dart';
@@ -25,7 +25,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The inbox route's Messages: a conversation link, or a programme's
+/// The inbox route's Messages: a conversation link, or a program's
 /// conversations.
 ///
 /// On a phone an open conversation (`threadId`) takes the whole screen and
@@ -135,7 +135,7 @@ class _HostMessagesScreenState extends ConsumerState<HostMessagesScreen> {
 /// The People tab's Messages view: every conversation with the organizer,
 /// Catch and WhatsApp together, newest first, narrowed by the chips, a
 /// name search and a scope (an event with its Booked and Prospective
-/// people, a programme, or General inquiries).
+/// people, a program, or General inquiries).
 ///
 /// It keeps the chip, scope, segment and search, watches
 /// [hostMessagesControllerProvider] and opens a conversation, Automatic

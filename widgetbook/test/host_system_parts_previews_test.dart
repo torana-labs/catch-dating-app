@@ -1,14 +1,14 @@
 import 'package:catch_dating_app/contexts/audience/parts/host_event_guest_row.dart';
 import 'package:catch_dating_app/contexts/bookings/parts/host_event_close_out_row.dart';
 import 'package:catch_dating_app/contexts/live/parts/formats_court_row.dart';
-import 'package:catch_dating_app/contexts/programmes/parts/host_events_programme_tile.dart';
-import 'package:catch_dating_app/contexts/programmes/parts/staff_dispatch_car_card.dart';
-import 'package:catch_dating_app/contexts/programmes/parts/staff_hotel_trip_card.dart';
-import 'package:catch_host_app/programmes/planner/parts/programme_household_row.dart';
-import 'package:catch_host_app/programmes/planner/programme_body.dart';
-import 'package:catch_host_app/programmes/planner/programme_guests_body.dart';
-import 'package:catch_host_app/programmes/planner/widgets/programme_state_body.dart';
-import 'package:catch_host_app/programmes/staff/widgets/staff_operations_notice_list.dart';
+import 'package:catch_dating_app/contexts/programs/parts/host_events_program_tile.dart';
+import 'package:catch_dating_app/contexts/programs/parts/staff_dispatch_car_card.dart';
+import 'package:catch_dating_app/contexts/programs/parts/staff_hotel_trip_card.dart';
+import 'package:catch_host_app/programs/planner/parts/program_household_reply_row.dart';
+import 'package:catch_host_app/programs/planner/program_body.dart';
+import 'package:catch_host_app/programs/planner/program_guests_body.dart';
+import 'package:catch_host_app/programs/planner/widgets/program_state_body.dart';
+import 'package:catch_host_app/programs/staff/widgets/staff_operations_notice_list.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -19,15 +19,15 @@ void main() {
     (FormatsPlayersRow, formatsPlayersRowUseCase, 2),
     (StaffDispatchCarCard, staffDispatchCarCardUseCase, 1),
     (StaffHotelTripCard, staffHotelTripCardUseCase, 1),
-    (ProgrammeReplyKeyRow, programmeReplyKeyRowUseCase, 1),
-    (ProgrammeGridHeader, programmeGridHeaderUseCase, 1),
-    (HostProgrammeSpotlightHeader, hostProgrammeSpotlightHeaderUseCase, 1),
-    (HostProgrammeGuestFilterTabBar, hostProgrammeGuestFilterTabBarUseCase, 1),
-    (HostProgrammeStateBody, hostProgrammeStateBodyUseCase, 2),
+    (ProgramReplyKeyRow, programReplyKeyRowUseCase, 1),
+    (ProgramGridHeader, programGridHeaderUseCase, 1),
+    (HostProgramSpotlightHeader, hostProgramSpotlightHeaderUseCase, 1),
+    (HostProgramGuestFilterTabBar, hostProgramGuestFilterTabBarUseCase, 1),
+    (HostProgramStateBody, hostProgramStateBodyUseCase, 2),
     (StaffOperationsNoticeList, staffOperationsNoticeListUseCase, 2),
     (HostEventCloseOutRow, hostEventCloseOutRowUseCase, 2),
     (HostEventGuestRow, hostEventGuestRowUseCase, 2),
-    (HostEventsProgrammeTile, hostEventsProgrammeTileUseCase, 1),
+    (HostEventsProgramTile, hostEventsProgramTileUseCase, 1),
   ];
 
   for (final (type, builder, count) in cases) {

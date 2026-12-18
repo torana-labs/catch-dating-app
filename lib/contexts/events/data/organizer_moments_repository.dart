@@ -9,7 +9,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'organizer_moments_repository.g.dart';
 
-/// Moments for one event or programme. The list is a listener (#1339) on
+/// Moments for one event or program. The list is a listener (#1339) on
 /// `organizerMomentViews` (one row per moment, kept by a trigger) instead of
 /// `listOrganizerMoments`; authoring, arming, pausing and running stay
 /// callables, and the list shows their result when the row is rewritten.
@@ -199,7 +199,7 @@ OrganizerMomentsRepository organizerMomentsRepository(Ref ref) =>
     );
 
 /// The rows of one scope's moments, as the rules admit them: a query naming
-/// the scope kind and its programme or event.
+/// the scope kind and its program or event.
 Query<Map<String, dynamic>> organizerMomentViewsQuery(
   FirebaseFirestore firestore,
   OrganizerMomentScope scope,

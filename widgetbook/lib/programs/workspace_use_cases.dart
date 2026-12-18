@@ -1,8 +1,8 @@
-import 'package:catch_dating_app/contexts/programmes/domain/program_models.dart';
-import 'package:catch_host_app/programmes/planner/parts/programme_guest_groups_section.dart';
-import 'package:catch_host_app/programmes/planner/programme_state.dart';
-import 'package:catch_host_app/programmes/planner/widgets/programme_group_sheet.dart';
-import 'package:catch_host_app/programmes/planner/widgets/programme_guest_sheet.dart';
+import 'package:catch_dating_app/contexts/programs/domain/program_models.dart';
+import 'package:catch_host_app/programs/planner/parts/program_guest_groups_section.dart';
+import 'package:catch_host_app/programs/planner/program_state.dart';
+import 'package:catch_host_app/programs/planner/widgets/program_group_sheet.dart';
+import 'package:catch_host_app/programs/planner/widgets/program_guest_sheet.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
@@ -205,18 +205,18 @@ class _DialogFrame extends StatelessWidget {
 
 @widgetbook.UseCase(
   name: 'Add a guest',
-  type: HostProgrammeGuestSheet,
+  type: HostProgramGuestSheet,
   path: '[P1 product surfaces]/Program guests',
 )
-Widget hostProgrammeGuestSheetStates(BuildContext context) {
+Widget hostProgramGuestSheetStates(BuildContext context) {
   return WidgetbookPageCatalogFrame(
-    title: 'HostProgrammeGuestSheet',
+    title: 'HostProgramGuestSheet',
     contractId: 'component.host.programme.guests',
     children: [
       WidgetbookPageStateCard(
         label: 'households and groups',
         child: _DialogFrame(
-          child: HostProgrammeGuestSheet(
+          child: HostProgramGuestSheet(
             households: _guestPage.households,
             groups: _guestPage.groups,
           ),
@@ -228,23 +228,23 @@ Widget hostProgrammeGuestSheetStates(BuildContext context) {
 
 @widgetbook.UseCase(
   name: 'New and existing group',
-  type: HostProgrammeGroupSheet,
+  type: HostProgramGroupSheet,
   path: '[P1 product surfaces]/Program guests',
 )
-Widget hostProgrammeGroupSheetStates(BuildContext context) {
+Widget hostProgramGroupSheetStates(BuildContext context) {
   return WidgetbookPageCatalogFrame(
-    title: 'HostProgrammeGroupSheet',
+    title: 'HostProgramGroupSheet',
     contractId: 'component.host.programme.guests',
     children: [
       WidgetbookPageStateCard(
         label: 'new group',
-        child: _DialogFrame(child: HostProgrammeGroupSheet(hotels: _hotels)),
+        child: _DialogFrame(child: HostProgramGroupSheet(hotels: _hotels)),
       ),
       if (_guestPage.groups.isNotEmpty)
         WidgetbookPageStateCard(
           label: 'existing group',
           child: _DialogFrame(
-            child: HostProgrammeGroupSheet(
+            child: HostProgramGroupSheet(
               hotels: _hotels,
               group: _guestPage.groups.first,
             ),
@@ -256,17 +256,17 @@ Widget hostProgrammeGroupSheetStates(BuildContext context) {
 
 @widgetbook.UseCase(
   name: 'Groups with hotels',
-  type: ProgrammeGuestGroupsSection,
+  type: ProgramGuestGroupsSection,
   path: '[P1 product surfaces]/Program guests',
 )
-Widget programmeGuestGroupsSectionStates(BuildContext context) {
+Widget programGuestGroupsSectionStates(BuildContext context) {
   return WidgetbookPageCatalogFrame(
-    title: 'ProgrammeGuestGroupsSection',
+    title: 'ProgramGuestGroupsSection',
     contractId: 'component.host.programme.guests',
     children: [
       WidgetbookPageStateCard(
         label: 'editable',
-        child: ProgrammeGuestGroupsSection(
+        child: ProgramGuestGroupsSection(
           groups: _guestPage.groups,
           hotels: _hotels,
           onEditGroup: (_) {},
@@ -274,7 +274,7 @@ Widget programmeGuestGroupsSectionStates(BuildContext context) {
       ),
       const WidgetbookPageStateCard(
         label: 'none yet, read-only',
-        child: ProgrammeGuestGroupsSection(groups: [], hotels: []),
+        child: ProgramGuestGroupsSection(groups: [], hotels: []),
       ),
     ],
   );
@@ -282,22 +282,22 @@ Widget programmeGuestGroupsSectionStates(BuildContext context) {
 
 @widgetbook.UseCase(
   name: 'Guests with no household',
-  type: ProgrammeNoHouseholdSection,
+  type: ProgramNoHouseholdSection,
   path: '[P1 product surfaces]/Program guests',
 )
-Widget programmeNoHouseholdSectionStates(BuildContext context) {
-  final state = HostProgrammeState(
-    status: HostProgrammeStatus.ready,
+Widget programNoHouseholdSectionStates(BuildContext context) {
+  final state = HostProgramState(
+    status: HostProgramStatus.ready,
     detail: _detail,
     guests: _guestPage,
   );
   return WidgetbookPageCatalogFrame(
-    title: 'ProgrammeNoHouseholdSection',
+    title: 'ProgramNoHouseholdSection',
     contractId: 'component.host.programme.guests',
     children: [
       WidgetbookPageStateCard(
         label: 'guests on their own',
-        child: ProgrammeNoHouseholdSection(
+        child: ProgramNoHouseholdSection(
           state: state,
           guests: _guestPage.guests.take(2).toList(),
           onEditGuest: (_) {},

@@ -10,20 +10,20 @@ part of 'messages_controller.dart';
 // ignore_for_file: type=lint, type=warning
 /// Messages, composed from the Catch conversations listener and its older
 /// pages, the WhatsApp threads listener and its pages, the organizer's
-/// events (for Tonight and the scope menu), their programmes, the chosen
+/// events (for Tonight and the scope menu), their programs, the chosen
 /// event's bookings (for Booked and Prospective) and Automatic messages
-/// (for its row). A programme scope reads only that programme's verified
-/// identity: no source carries per-message programme provenance.
+/// (for its row). A program scope reads only that program's verified
+/// identity: no source carries per-message program provenance.
 
 @ProviderFor(hostMessagesController)
 final hostMessagesControllerProvider = HostMessagesControllerFamily._();
 
 /// Messages, composed from the Catch conversations listener and its older
 /// pages, the WhatsApp threads listener and its pages, the organizer's
-/// events (for Tonight and the scope menu), their programmes, the chosen
+/// events (for Tonight and the scope menu), their programs, the chosen
 /// event's bookings (for Booked and Prospective) and Automatic messages
-/// (for its row). A programme scope reads only that programme's verified
-/// identity: no source carries per-message programme provenance.
+/// (for its row). A program scope reads only that program's verified
+/// identity: no source carries per-message program provenance.
 
 final class HostMessagesControllerProvider
     extends
@@ -35,10 +35,10 @@ final class HostMessagesControllerProvider
     with $Provider<HostMessagesState> {
   /// Messages, composed from the Catch conversations listener and its older
   /// pages, the WhatsApp threads listener and its pages, the organizer's
-  /// events (for Tonight and the scope menu), their programmes, the chosen
+  /// events (for Tonight and the scope menu), their programs, the chosen
   /// event's bookings (for Booked and Prospective) and Automatic messages
-  /// (for its row). A programme scope reads only that programme's verified
-  /// identity: no source carries per-message programme provenance.
+  /// (for its row). A program scope reads only that program's verified
+  /// identity: no source carries per-message program provenance.
   HostMessagesControllerProvider._({
     required HostMessagesControllerFamily super.from,
     required HostMessagesRequest super.argument,
@@ -93,14 +93,14 @@ final class HostMessagesControllerProvider
 }
 
 String _$hostMessagesControllerHash() =>
-    r'37a4b7e628d238376483296e836dd5b88f45302a';
+    r'8de9727d8ddb5baf51505d0e13e6c5d4bc3bc8d7';
 
 /// Messages, composed from the Catch conversations listener and its older
 /// pages, the WhatsApp threads listener and its pages, the organizer's
-/// events (for Tonight and the scope menu), their programmes, the chosen
+/// events (for Tonight and the scope menu), their programs, the chosen
 /// event's bookings (for Booked and Prospective) and Automatic messages
-/// (for its row). A programme scope reads only that programme's verified
-/// identity: no source carries per-message programme provenance.
+/// (for its row). A program scope reads only that program's verified
+/// identity: no source carries per-message program provenance.
 
 final class HostMessagesControllerFamily extends $Family
     with $FunctionalFamilyOverride<HostMessagesState, HostMessagesRequest> {
@@ -115,10 +115,10 @@ final class HostMessagesControllerFamily extends $Family
 
   /// Messages, composed from the Catch conversations listener and its older
   /// pages, the WhatsApp threads listener and its pages, the organizer's
-  /// events (for Tonight and the scope menu), their programmes, the chosen
+  /// events (for Tonight and the scope menu), their programs, the chosen
   /// event's bookings (for Booked and Prospective) and Automatic messages
-  /// (for its row). A programme scope reads only that programme's verified
-  /// identity: no source carries per-message programme provenance.
+  /// (for its row). A program scope reads only that program's verified
+  /// identity: no source carries per-message program provenance.
 
   HostMessagesControllerProvider call(HostMessagesRequest request) =>
       HostMessagesControllerProvider._(argument: request, from: this);

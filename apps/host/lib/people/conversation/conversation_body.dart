@@ -11,7 +11,7 @@ enum HostConversationPresentation { screen, pane }
 /// One person's conversation, Catch and WhatsApp together: what it is
 /// about, the transcript with each message's channel, the notes on what
 /// the transcript covers, older Catch messages, the reply routes and the
-/// composer. A programme scope shows only why no conversation can be
+/// composer. A program scope shows only why no conversation can be
 /// shown there.
 class HostConversationBody extends StatelessWidget {
   const HostConversationBody({
@@ -77,7 +77,7 @@ class HostConversationBody extends StatelessWidget {
         onRetry: onRetry,
         mode: CatchErrorStateMode.inline,
       ),
-      HostConversationStatus.programme => CatchEmptyState(
+      HostConversationStatus.program => CatchEmptyState(
         icon: CatchIcons.chat,
         title: l10n.hostInboxProgramPurposeUnresolvedTitle,
         message: l10n.hostInboxProgramPurposeUnresolvedBody,
@@ -118,14 +118,14 @@ class HostConversationBody extends StatelessWidget {
 enum HostConversationSending { idle, text, photo }
 
 /// The person's name, or the screen's title before there is a person: a
-/// programme's title (or why it has none), else New message.
+/// program's title (or why it has none), else New message.
 String hostConversationTitle(
   AppLocalizations l10n,
   HostConversationState state,
 ) =>
     state.person?.displayName ??
     (state.scope?.isProgram ?? false
-        ? state.programmeTitle ?? l10n.hostInboxProgramPurposeUnresolvedTitle
+        ? state.programTitle ?? l10n.hostInboxProgramPurposeUnresolvedTitle
         : l10n.hostInboxNewMessage);
 
 /// What the conversation is about: the event, or General inquiries.

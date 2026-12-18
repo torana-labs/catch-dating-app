@@ -1,8 +1,8 @@
 import 'dart:async';
 
-import 'package:catch_dating_app/contexts/programmes/data/organizer_program_views_repository.dart';
-import 'package:catch_dating_app/contexts/programmes/data/program_access_repository.dart';
-import 'package:catch_dating_app/contexts/programmes/domain/organizer_program_views.dart';
+import 'package:catch_dating_app/contexts/programs/data/organizer_program_views_repository.dart';
+import 'package:catch_dating_app/contexts/programs/data/program_access_repository.dart';
+import 'package:catch_dating_app/contexts/programs/domain/organizer_program_views.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -102,7 +102,7 @@ void main() {
         access('theirs'),
       );
       final rows = StreamIterator(
-        repository(firestore).watchProgrammes('o1', 'u1'),
+        repository(firestore).watchPrograms('o1', 'u1'),
       );
       expect(await rows.moveNext(), isTrue);
       expect(rows.current.map((row) => row['programId']), ['mine']);
@@ -182,7 +182,7 @@ void main() {
       );
       final created = repository(
         firestore,
-      ).createdProgramme(organizerId: 'o1', uid: 'u1', programId: 'new');
+      ).createdProgram(organizerId: 'o1', uid: 'u1', programId: 'new');
       await Future<void>.delayed(const Duration(milliseconds: 5));
       await seed(firestore, 'organizerProgramViews', 'new', view('new'));
       expect((await created)?['programId'], 'new');
@@ -197,7 +197,7 @@ void main() {
         view('new', createdBy: 'u2'),
       );
       expect(
-        await repository(firestore).createdProgramme(
+        await repository(firestore).createdProgram(
           organizerId: 'o1',
           uid: 'u1',
           programId: 'new',

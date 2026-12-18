@@ -12,7 +12,7 @@
     }
   ],
   "source": {
-    "file": "apps/host/lib/programmes/programs/presentation/program_hotel_rooms_screen.dart",
+    "file": "apps/host/lib/programs/programs/presentation/program_hotel_rooms_screen.dart",
     "symbol": "ProgramHotelRoomsScreen"
   },
   "shell": {
@@ -40,17 +40,17 @@
     "primary": "programHotelRoomsProvider",
     "files": [
       {
-        "file": "apps/host/lib/programmes/programs/presentation/program_hotel_rooms_screen.dart",
+        "file": "apps/host/lib/programs/programs/presentation/program_hotel_rooms_screen.dart",
         "symbol": "ProgramHotelRoomsScreen"
       },
       {
-        "file": "lib/contexts/programmes/data/program_room_views_repository.dart",
+        "file": "lib/contexts/programs/data/program_room_views_repository.dart",
         "symbol": "programHotelRooms"
       }
     ],
     "mutationOwners": [
       {
-        "file": "lib/contexts/programmes/data/program_work_repository.dart",
+        "file": "lib/contexts/programs/data/program_work_repository.dart",
         "symbol": "ProgramWorkRepository"
       }
     ],
@@ -152,7 +152,7 @@
           "ProgramHotelRoomsScreen"
         ],
         "flutter": {
-          "file": "apps/host/lib/programmes/programs/presentation/program_hotel_rooms_screen.dart",
+          "file": "apps/host/lib/programs/programs/presentation/program_hotel_rooms_screen.dart",
           "symbol": "ProgramHotelRoomsScreen"
         },
         "currentOwner": "ProgramHotelRoomsScreen + programHotelRoomsProvider",

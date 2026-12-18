@@ -17,7 +17,7 @@
       "routes": [
         "hostWorkEventScreen"
       ],
-      "file": "apps/host/lib/programmes/staff/staff_event_screen.dart",
+      "file": "apps/host/lib/programs/staff/staff_event_screen.dart",
       "symbol": "StaffEventScreen",
       "family": "pushed-route",
       "expression": "CatchScreen",

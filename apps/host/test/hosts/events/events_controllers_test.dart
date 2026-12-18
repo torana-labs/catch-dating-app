@@ -12,9 +12,9 @@ import 'package:catch_dating_app/contexts/events/data/read_models/host_event_sum
 import 'package:catch_dating_app/contexts/events/domain/event.dart';
 import 'package:catch_dating_app/contexts/live/data/event_success_repository.dart';
 import 'package:catch_dating_app/contexts/organizers/data/host_event_staff_repository.dart';
-import 'package:catch_dating_app/contexts/programmes/data/organizer_program_views_repository.dart';
-import 'package:catch_dating_app/contexts/programmes/domain/organizer_program_views.dart';
-import 'package:catch_dating_app/contexts/programmes/domain/program_models.dart';
+import 'package:catch_dating_app/contexts/programs/data/organizer_program_views_repository.dart';
+import 'package:catch_dating_app/contexts/programs/domain/organizer_program_views.dart';
+import 'package:catch_dating_app/contexts/programs/domain/program_models.dart';
 import 'package:catch_host_app/events/event_close_out_controller.dart';
 import 'package:catch_host_app/events/event_close_out_state.dart';
 import 'package:catch_host_app/events/event_guests_controller.dart';
@@ -107,7 +107,7 @@ void main() {
         eventsOrganizerId,
         _eventsRequest.day,
       ).overrideWith((ref) => drafts),
-      hostEventsProgrammesProvider(eventsOrganizerId).overrideWithValue([
+      hostEventsProgramsProvider(eventsOrganizerId).overrideWithValue([
         const OrganizerProgramListRow(
           programId: 'wedding',
           title: 'Wedding',
@@ -140,7 +140,7 @@ void main() {
       expect(state.status, HostEventsStatus.ready);
       expect(state.upcoming, comingEvents);
       expect(state.tonight(eventsNow), tonightEvent);
-      expect(state.programmes.single.title, 'Wedding');
+      expect(state.programs.single.title, 'Wedding');
       expect(state.historyLoading, isTrue);
       expect(state.later(eventsNow).single.events.map((e) => e.id), [
         'supper',
@@ -203,7 +203,7 @@ void main() {
     });
   });
 
-  group('hostEventsProgrammes', () {
+  group('hostEventsPrograms', () {
     Map<Object?, Object?> view(
       String id, {
       String status = 'active',
@@ -248,7 +248,7 @@ void main() {
             ]),
           ),
         ]);
-        final provider = hostEventsProgrammesProvider(eventsOrganizerId);
+        final provider = hostEventsProgramsProvider(eventsOrganizerId);
         container.listen(provider, (_, _) {});
         expect(container.read(provider), isEmpty);
         await flushTestEventQueue();
@@ -268,7 +268,7 @@ void main() {
           eventsOrganizerId,
         ).overrideWith((ref) => Stream.error(StateError('denied'))),
       ]);
-      final provider = hostEventsProgrammesProvider(eventsOrganizerId);
+      final provider = hostEventsProgramsProvider(eventsOrganizerId);
       container.listen(provider, (_, _) {});
       await flushTestEventQueue();
       expect(container.read(provider), isEmpty);

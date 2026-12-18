@@ -1,7 +1,7 @@
-import 'package:catch_dating_app/contexts/programmes/data/program_access_repository.dart';
-import 'package:catch_dating_app/contexts/programmes/data/program_transport_views_repository.dart';
-import 'package:catch_dating_app/contexts/programmes/domain/program_access_view.dart';
-import 'package:catch_dating_app/contexts/programmes/domain/program_departures_models.dart';
+import 'package:catch_dating_app/contexts/programs/data/program_access_repository.dart';
+import 'package:catch_dating_app/contexts/programs/data/program_transport_views_repository.dart';
+import 'package:catch_dating_app/contexts/programs/domain/program_access_view.dart';
+import 'package:catch_dating_app/contexts/programs/domain/program_departures_models.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';

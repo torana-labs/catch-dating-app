@@ -1,10 +1,10 @@
 import 'dart:async';
 
 import 'package:catch_account/data/auth_repository.dart';
-import 'package:catch_dating_app/contexts/programmes/data/program_read_snapshots.dart';
-import 'package:catch_dating_app/contexts/programmes/data/program_snapshot_reader.dart';
-import 'package:catch_dating_app/contexts/programmes/data/program_work_repository.dart';
-import 'package:catch_dating_app/contexts/programmes/domain/program_models.dart';
+import 'package:catch_dating_app/contexts/programs/data/program_read_snapshots.dart';
+import 'package:catch_dating_app/contexts/programs/data/program_snapshot_reader.dart';
+import 'package:catch_dating_app/contexts/programs/data/program_work_repository.dart';
+import 'package:catch_dating_app/contexts/programs/domain/program_models.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

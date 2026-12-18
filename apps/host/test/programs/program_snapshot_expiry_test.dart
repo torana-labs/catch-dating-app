@@ -2,11 +2,11 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:catch_account/data/auth_repository.dart';
-import 'package:catch_dating_app/contexts/programmes/data/program_projection_lifetime.dart';
-import 'package:catch_dating_app/contexts/programmes/data/program_read_snapshots.dart';
-import 'package:catch_dating_app/contexts/programmes/data/program_snapshot_reader.dart';
-import 'package:catch_dating_app/contexts/programmes/data/program_work_repository.dart';
-import 'package:catch_dating_app/contexts/programmes/domain/program_models.dart';
+import 'package:catch_dating_app/contexts/programs/data/program_projection_lifetime.dart';
+import 'package:catch_dating_app/contexts/programs/data/program_read_snapshots.dart';
+import 'package:catch_dating_app/contexts/programs/data/program_snapshot_reader.dart';
+import 'package:catch_dating_app/contexts/programs/data/program_work_repository.dart';
+import 'package:catch_dating_app/contexts/programs/domain/program_models.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';

@@ -8,7 +8,7 @@ import 'package:widgetbook_workspace/preview_layout_contracts.dart';
 import 'package:widgetbook_workspace/primitives/contracts/shell_preview.dart';
 import 'package:widgetbook_workspace/support/contract_preview.dart';
 
-// The states the programme and formats boards add to existing contracts.
+// The states the program and formats boards add to existing contracts.
 // This file sorts after each contract page it extends, so the collected
 // states keep the registry order.
 

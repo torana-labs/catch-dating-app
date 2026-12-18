@@ -1,18 +1,18 @@
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_dating_app/contexts/organizers/data/organizers_repository.dart';
 import 'package:catch_dating_app/contexts/organizers/domain/organizer.dart';
-import 'package:catch_dating_app/contexts/programmes/data/host_work_repository.dart';
-import 'package:catch_dating_app/contexts/programmes/data/program_read_snapshots.dart';
-import 'package:catch_dating_app/contexts/programmes/data/program_setup_repository.dart';
-import 'package:catch_dating_app/contexts/programmes/data/program_work_repository.dart';
-import 'package:catch_dating_app/contexts/programmes/domain/host_work_assignment.dart';
-import 'package:catch_dating_app/contexts/programmes/domain/program_models.dart';
-import 'package:catch_host_app/programmes/phone_import/phone_import_review_screen.dart';
-import 'package:catch_host_app/programmes/phone_import/phone_import_route_controller.dart';
-import 'package:catch_host_app/programmes/phone_import/phone_import_route_state.dart';
-import 'package:catch_host_app/programmes/phone_import/phone_import_screen.dart';
-import 'package:catch_host_app/programmes/planner/programme_routes.dart';
-import 'package:catch_host_app/programmes/planner/programme_screen.dart';
+import 'package:catch_dating_app/contexts/programs/data/host_work_repository.dart';
+import 'package:catch_dating_app/contexts/programs/data/program_read_snapshots.dart';
+import 'package:catch_dating_app/contexts/programs/data/program_setup_repository.dart';
+import 'package:catch_dating_app/contexts/programs/data/program_work_repository.dart';
+import 'package:catch_dating_app/contexts/programs/domain/host_work_assignment.dart';
+import 'package:catch_dating_app/contexts/programs/domain/program_models.dart';
+import 'package:catch_host_app/programs/phone_import/phone_import_review_screen.dart';
+import 'package:catch_host_app/programs/phone_import/phone_import_route_controller.dart';
+import 'package:catch_host_app/programs/phone_import/phone_import_route_state.dart';
+import 'package:catch_host_app/programs/phone_import/phone_import_screen.dart';
+import 'package:catch_host_app/programs/planner/program_routes.dart';
+import 'package:catch_host_app/programs/planner/program_screen.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/persistence/command_journal_provider.dart';
@@ -264,9 +264,9 @@ class _Fixture {
         GoRoute(
           path: Routes.hostProgramGuestsScreen.path,
           name: Routes.hostProgramGuestsScreen.name,
-          builder: (_, _) => const HostProgrammeScreen(
+          builder: (_, _) => const HostProgramScreen(
             programId: _programId,
-            view: HostProgrammeView.guests,
+            view: HostProgramView.guests,
           ),
         ),
         GoRoute(

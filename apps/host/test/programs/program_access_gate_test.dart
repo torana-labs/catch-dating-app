@@ -1,7 +1,7 @@
 import 'dart:async';
 
-import 'package:catch_dating_app/contexts/programmes/data/program_access_gate.dart';
-import 'package:catch_dating_app/contexts/programmes/domain/program_access_view.dart';
+import 'package:catch_dating_app/contexts/programs/data/program_access_gate.dart';
+import 'package:catch_dating_app/contexts/programs/domain/program_access_view.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/streams/clocked_listener.dart';

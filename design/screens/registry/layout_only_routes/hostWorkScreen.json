@@ -4,7 +4,7 @@
       "routes": [
         "hostWorkScreen"
       ],
-      "file": "apps/host/lib/programmes/staff/staff_assignments_screen.dart",
+      "file": "apps/host/lib/programs/staff/staff_assignments_screen.dart",
       "symbol": "_StaffAssignmentsScreenState",
       "family": "pushed-route",
       "expression": "CatchScreen",

@@ -347,7 +347,7 @@ when this table and the map disagree.
 | 13 | `connections` | Staying in touch after an event: picks, mutual connections and cross paths. |
 | 14 | `messaging` | Chats, group chats, the inbox, broadcasts, scheduled messages and channels. |
 | 15 | `live` | The live formats engine at runtime: rotations, pods, teams, grouping, assistance, the guest companion and rehearsal. |
-| 16 | `programmes` | Multi-day programmes: functions, households, travel, stays, transport and crew. |
+| 16 | `programs` | Multi-day programs: functions, households, travel, stays, transport and crew. |
 | 17 | `insights` | Reports, stats and the alerts that need a host's attention. |
 
 The order follows who embeds whose types. Formats sit low because organiser

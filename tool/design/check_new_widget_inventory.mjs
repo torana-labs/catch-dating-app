@@ -36,8 +36,8 @@ states and widgets/ under apps/*/lib and lib/pages, and requires shared
 widgets to use the Catch* namespace and an exact source identity in the component
 registry. New or moved feature UI also requires a feature-prefixed role name and
 a canonical source-file suffix. A widget or helper that a recorded Phase 4 screen
-move (tool/architecture/screen_moves/) carried to a new path under the same name
-is not new and leaves the gate. The widget catalog is generated output, not an independent input.
+move (tool/architecture/screen_moves/) carried to a new path under the same name,
+or under the new name the record's renames give it, is not new and leaves the gate. The widget catalog is generated output, not an independent input.
 The scan fails closed when its base ref is unavailable.
 `);
   process.exit(0);
@@ -76,14 +76,17 @@ const roleNounRedirects = registryDocument.roleNounRedirects ?? {};
 // unchanged apart from its directives and records the relocation in
 // tool/architecture/screen_moves/<group>.json. A widget or helper it carried
 // keeps its name in the recorded new home, so it is not new UI: the carried
-// list and the redraw own its debt, and the move stays mechanical.
-const screenMoveSources = readScreenMoveSources();
+// list and the redraw own its debt, and the move stays mechanical. A record's
+// renames (old name -> new name) carry a declaration that a mechanical rename
+// gave a new name, in its moved file or in place.
+const {sources: screenMoveSources, renamedFrom} = readScreenMoveSources();
+const baseNameOf = (name) => (name == null ? null : renamedFrom.get(name) ?? name);
 const screenMovedWidgets = [];
 const screenMovedHelpers = [];
 const newWidgetClassCandidates = currentSnapshot.widgetClasses.filter(
   (entry) => !baseSnapshot.widgetClassKeys.has(widgetClassKey(entry)),
 ).filter((entry) => !recordScreenMove(entry, baseSnapshot.widgetClasses, screenMovedWidgets,
-  (base) => base.name === entry.name && base.baseClass === entry.baseClass));
+  (base) => base.name === baseNameOf(entry.name) && base.baseClass === entry.baseClass));
 const movedWidgets = newWidgetClassCandidates
   .filter((entry) => isMovedWidgetClass(entry, baseSnapshot, currentSnapshot))
   .map((entry) => classifyWidget(withMoveMetadata(
@@ -100,7 +103,7 @@ const addedWidgets = newWidgetClassCandidates
 const newWidgetHelperCandidates = currentSnapshot.widgetHelpers.filter(
   (entry) => !baseSnapshot.widgetHelperKeys.has(widgetHelperKey(entry)),
 ).filter((entry) => !recordScreenMove(entry, baseSnapshot.widgetHelpers, screenMovedHelpers,
-  (base) => base.name === entry.name && (base.owner ?? null) === (entry.owner ?? null)));
+  (base) => base.name === baseNameOf(entry.name) && (base.owner ?? null) === baseNameOf(entry.owner ?? null)));
 const movedWidgetHelpers = newWidgetHelperCandidates
   .filter((entry) => isMovedWidgetHelper(entry, baseSnapshot, currentSnapshot))
   .map((entry) => classifyWidgetHelper(withMoveMetadata(
@@ -450,22 +453,26 @@ function widgetHelperIdentityKey(entry) {
   return `${entry.library}::${entry.name}`;
 }
 
-// target path -> source path for every recorded screen move.
+// target path -> source path for every recorded screen move, and new name ->
+// old name for every recorded rename.
 function readScreenMoveSources() {
   const dir = fromRepo("tool/architecture/screen_moves");
   const sources = new Map();
-  if (!fs.existsSync(dir)) return sources;
+  const renamedFrom = new Map();
+  if (!fs.existsSync(dir)) return {sources, renamedFrom};
   for (const name of fs.readdirSync(dir).filter((file) => file.endsWith(".json")).sort()) {
     const record = JSON.parse(fs.readFileSync(path.join(dir, name), "utf8"));
     for (const [from, to] of Object.entries(record.moves ?? {})) sources.set(to, from);
+    for (const [from, to] of Object.entries(record.renames ?? {})) renamedFrom.set(to, from);
   }
-  return sources;
+  return {sources, renamedFrom};
 }
 
 // Whether a recorded screen move carried this declaration from its source
 // file in the base; such entries are collected in `into` and leave the gate.
 function recordScreenMove(entry, baseEntries, into, sameDeclaration) {
-  const source = screenMoveSources.get(entry.file);
+  const renamed = renamedFrom.has(entry.name) || (entry.owner != null && renamedFrom.has(entry.owner));
+  const source = screenMoveSources.get(entry.file) ?? (renamed ? entry.file : null);
   if (source == null || !baseEntries.some((base) => base.file === source && sameDeclaration(base))) return false;
   into.push({file: entry.file, line: entry.line, name: entry.name, ...(entry.owner ? {owner: entry.owner} : {}), from: source});
   return true;

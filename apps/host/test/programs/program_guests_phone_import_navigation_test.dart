@@ -2,16 +2,16 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:catch_account/data/auth_repository.dart';
-import 'package:catch_dating_app/contexts/programmes/data/program_setup_repository.dart';
-import 'package:catch_dating_app/contexts/programmes/data/program_snapshot_reader.dart';
-import 'package:catch_dating_app/contexts/programmes/data/program_work_repository.dart';
-import 'package:catch_dating_app/contexts/programmes/domain/program_models.dart';
-import 'package:catch_host_app/programmes/phone_import/phone_import_review_screen.dart';
-import 'package:catch_host_app/programmes/phone_import/phone_import_route_controller.dart';
-import 'package:catch_host_app/programmes/phone_import/phone_import_route_state.dart';
-import 'package:catch_host_app/programmes/phone_import/phone_import_screen.dart';
-import 'package:catch_host_app/programmes/planner/programme_routes.dart';
-import 'package:catch_host_app/programmes/planner/programme_screen.dart';
+import 'package:catch_dating_app/contexts/programs/data/program_setup_repository.dart';
+import 'package:catch_dating_app/contexts/programs/data/program_snapshot_reader.dart';
+import 'package:catch_dating_app/contexts/programs/data/program_work_repository.dart';
+import 'package:catch_dating_app/contexts/programs/domain/program_models.dart';
+import 'package:catch_host_app/programs/phone_import/phone_import_review_screen.dart';
+import 'package:catch_host_app/programs/phone_import/phone_import_route_controller.dart';
+import 'package:catch_host_app/programs/phone_import/phone_import_route_state.dart';
+import 'package:catch_host_app/programs/phone_import/phone_import_screen.dart';
+import 'package:catch_host_app/programs/planner/program_routes.dart';
+import 'package:catch_host_app/programs/planner/program_screen.dart';
 import 'package:catch_l10n/generated/app_localizations.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/routing/route_contract.dart';
@@ -150,9 +150,9 @@ class _Fixture {
       GoRoute(
         path: Routes.hostProgramGuestsScreen.path,
         name: Routes.hostProgramGuestsScreen.name,
-        builder: (_, state) => HostProgrammeScreen(
+        builder: (_, state) => HostProgramScreen(
           programId: state.pathParameters['programId']!,
-          view: HostProgrammeView.guests,
+          view: HostProgramView.guests,
         ),
       ),
       GoRoute(

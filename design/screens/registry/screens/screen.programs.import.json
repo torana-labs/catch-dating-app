@@ -12,7 +12,7 @@
     }
   ],
   "source": {
-    "file": "apps/host/lib/programmes/phone_import/phone_import_screen.dart",
+    "file": "apps/host/lib/programs/phone_import/phone_import_screen.dart",
     "symbol": "PhoneImportScreen"
   },
   "shell": {
@@ -39,25 +39,25 @@
     "primary": "programWorkspaceActions",
     "files": [
       {
-        "file": "apps/host/lib/programmes/programs/presentation/program_workspace_controller.dart",
+        "file": "apps/host/lib/programs/programs/presentation/program_workspace_controller.dart",
         "symbol": "ProgramWorkspaceController"
       },
       {
-        "file": "apps/host/lib/programmes/phone_import/phone_import_route_controller.dart",
+        "file": "apps/host/lib/programs/phone_import/phone_import_route_controller.dart",
         "symbol": "PhoneImportRouteController"
       },
       {
-        "file": "apps/host/lib/programmes/phone_import/phone_import_submission_controller.dart",
+        "file": "apps/host/lib/programs/phone_import/phone_import_submission_controller.dart",
         "symbol": "PhoneImportSubmissionController"
       }
     ],
     "mutationOwners": [
       {
-        "file": "apps/host/lib/programmes/programs/presentation/program_workspace_controller.dart",
+        "file": "apps/host/lib/programs/programs/presentation/program_workspace_controller.dart",
         "symbol": "ProgramWorkspaceController"
       },
       {
-        "file": "apps/host/lib/programmes/phone_import/phone_import_submission_controller.dart",
+        "file": "apps/host/lib/programs/phone_import/phone_import_submission_controller.dart",
         "symbol": "PhoneImportSubmissionController"
       }
     ],
@@ -118,7 +118,7 @@
           "PhoneImportSavedReviewSection"
         ],
         "flutter": {
-          "file": "apps/host/lib/programmes/phone_import/phone_import_review_screen.dart",
+          "file": "apps/host/lib/programs/phone_import/phone_import_review_screen.dart",
           "symbol": "PhoneImportReviewScreen"
         },
         "currentOwner": "PhoneImportRouteController + PhoneImportSubmissionController + PhoneImportController",

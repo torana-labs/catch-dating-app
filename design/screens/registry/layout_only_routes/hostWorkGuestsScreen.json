@@ -4,7 +4,7 @@
       "routes": [
         "hostWorkGuestsScreen"
       ],
-      "file": "apps/host/lib/programmes/staff/staff_guests_screen.dart",
+      "file": "apps/host/lib/programs/staff/staff_guests_screen.dart",
       "symbol": "_StaffGuestsScreenState",
       "family": "pushed-route",
       "expression": "CatchScreen",

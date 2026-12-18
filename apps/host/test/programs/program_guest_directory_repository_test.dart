@@ -1,5 +1,5 @@
-import 'package:catch_dating_app/contexts/programmes/data/program_access_repository.dart';
-import 'package:catch_dating_app/contexts/programmes/data/program_guest_directory_repository.dart';
+import 'package:catch_dating_app/contexts/programs/data/program_access_repository.dart';
+import 'package:catch_dating_app/contexts/programs/data/program_guest_directory_repository.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
@@ -168,7 +168,7 @@ void main() {
         (await repository(desk).watchFirstPage('p1', 'u1').first).guests,
         hasLength(2),
       );
-      // A guest relations duty scoped to one hotel is not the whole programme.
+      // A guest relations duty scoped to one hotel is not the whole program.
       final scoped = await seeded(access(duties: {'guestRelations': hour}));
       await expectLater(
         repository(scoped).watchFirstPage('p1', 'u1'),

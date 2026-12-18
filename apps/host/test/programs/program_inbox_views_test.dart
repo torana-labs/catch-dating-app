@@ -1,8 +1,8 @@
 import 'package:catch_account/data/auth_repository.dart';
-import 'package:catch_dating_app/contexts/programmes/data/program_access_repository.dart';
-import 'package:catch_dating_app/contexts/programmes/data/program_inbox_views_repository.dart';
-import 'package:catch_dating_app/contexts/programmes/domain/program_inbox_views.dart';
-import 'package:catch_dating_app/contexts/programmes/domain/program_whatsapp_models.dart';
+import 'package:catch_dating_app/contexts/programs/data/program_access_repository.dart';
+import 'package:catch_dating_app/contexts/programs/data/program_inbox_views_repository.dart';
+import 'package:catch_dating_app/contexts/programs/domain/program_inbox_views.dart';
+import 'package:catch_dating_app/contexts/programs/domain/program_whatsapp_models.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
@@ -220,7 +220,7 @@ void main() {
     // The same guest family writes to both weddings, and u1 holds guest
     // relations in each. Thread ids follow the server's
     // `<programId>_<householdId>` shape.
-    Future<FakeFirebaseFirestore> twoProgrammes() async {
+    Future<FakeFirebaseFirestore> twoPrograms() async {
       final firestore = FakeFirebaseFirestore();
       for (final programId in ['p1', 'p2']) {
         await firestore
@@ -251,7 +251,7 @@ void main() {
               ),
             );
       }
-      // A p2 row that names p1's thread: only the programme filter keeps it
+      // A p2 row that names p1's thread: only the program filter keeps it
       // out of p1's conversation.
       await firestore
           .collection('programWhatsappMessages')
@@ -269,7 +269,7 @@ void main() {
     test(
       'the inbox lists only the selected programme, before and after a switch',
       () async {
-        final inbox = repository(await twoProgrammes());
+        final inbox = repository(await twoPrograms());
         for (final programId in ['p1', 'p2', 'p1']) {
           final rows = await inbox.watchThreadRows(programId, 'u1').first;
           expect(rows.map((row) => row['threadId']), [
@@ -281,7 +281,7 @@ void main() {
     );
 
     test('a conversation holds only its programme\'s messages', () async {
-      final inbox = repository(await twoProgrammes());
+      final inbox = repository(await twoPrograms());
       for (final programId in ['p1', 'p2']) {
         final opened = await inbox
             .watchThread(programId, '${programId}_h1', 'u1')
@@ -297,7 +297,7 @@ void main() {
     test(
       'a thread of the other programme does not open under the selected one',
       () async {
-        final inbox = repository(await twoProgrammes());
+        final inbox = repository(await twoPrograms());
         for (final (programId, threadId) in [
           ('p1', 'p2_h1'),
           ('p2', 'p1_h1'),
@@ -314,7 +314,7 @@ void main() {
     test(
       'switching programme swaps the rows, and new messages stay in theirs',
       () async {
-        final firestore = await twoProgrammes();
+        final firestore = await twoPrograms();
         final container = ProviderContainer(
           overrides: [
             firebaseFirestoreProvider.overrideWithValue(firestore),
