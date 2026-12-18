@@ -4,9 +4,9 @@ import 'package:catch_host_app/people/conversation/conversation_people.dart';
 import 'package:flutter/foundation.dart';
 
 /// Where a conversation is: still reading, showing the person, the person
-/// is not in this organizer's conversations, a programme conversation whose
+/// is not in this organizer's conversations, a program conversation whose
 /// purpose no source can prove, or the read failed.
-enum HostConversationStatus { loading, ready, unavailable, programme, error }
+enum HostConversationStatus { loading, ready, unavailable, program, error }
 
 /// The two places a host and a guest talk: a Catch conversation or a
 /// WhatsApp thread.
@@ -86,7 +86,7 @@ class HostConversationState {
     this.person,
     this.scope,
     this.eventTitle,
-    this.programmeTitle,
+    this.programTitle,
     this.messages = const <HostConversationMessage>[],
     this.routes = const <HostConversationRoute>[],
     this.older = const <HostConversationOlder>[],
@@ -114,8 +114,8 @@ class HostConversationState {
   /// The event the conversation is about; null for a general inquiry.
   final String? eventTitle;
 
-  /// A programme scope's verified title.
-  final String? programmeTitle;
+  /// A program scope's verified title.
+  final String? programTitle;
 
   /// The transcript, oldest first.
   final List<HostConversationMessage> messages;

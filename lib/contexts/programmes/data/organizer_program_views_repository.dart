@@ -17,20 +17,20 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'organizer_program_views_repository.g.dart';
 
-/// The planner's programme read through listeners (#1339): one programme's
-/// setup view and the organiser's programme list from
+/// The planner's program read through listeners (#1339): one program's
+/// setup view and the organiser's program list from
 /// `organizerProgramViews`, instead of the settings, schedule and setup lists
 /// of `getOrganizerProgram` and the rows of `listOrganizerPrograms`. A list
 /// row carries the guest, replied and flying-in counts the server keeps on
 /// the view (#2306); the detail's rollup counts stay on `getOrganizerProgram`.
 ///
-/// Rules admit the programme's creator, the organiser's current managers and a
-/// live programme administration duty, and end the reads online. Offline the
+/// Rules admit the program's creator, the organiser's current managers and a
+/// live program administration duty, and end the reads online. Offline the
 /// phone applies the same authority from the account's access views, which
 /// carry the organiser manager flag (#2175): the detail is gated on its
-/// programme's view, and the list shows only the rows whose programme's view
+/// program's view, and the list shows only the rows whose program's view
 /// lists it. The list reads the whole organiser while one of those views
-/// says the account manages it, and otherwise only the programmes the
+/// says the account manages it, and otherwise only the programs the
 /// account created, the one list query the rules admit a creator.
 class OrganizerProgramViewsRepository {
   const OrganizerProgramViewsRepository(
@@ -41,7 +41,7 @@ class OrganizerProgramViewsRepository {
 
   static const collection = 'organizerProgramViews';
 
-  /// A list of programmes is read a page of 50 at a time, up to this many.
+  /// A list of programs is read a page of 50 at a time, up to this many.
   static const pageSize = 50;
   static const maxRows = 500;
 
@@ -55,16 +55,16 @@ class OrganizerProgramViewsRepository {
     resource: collection,
   );
 
-  /// One programme's setup view while the account may open it
+  /// One program's setup view while the account may open it
   /// ([ProgramAccessView.holdsSetup]).
-  Stream<Map<Object?, Object?>> watchProgramme(String programId, String uid) =>
+  Stream<Map<Object?, Object?>> watchProgram(String programId, String uid) =>
       _access.gatedSetup<Map<Object?, Object?>>(
         programId,
         uid,
-        data: (state) => _programme(programId),
+        data: (state) => _program(programId),
       );
 
-  Stream<Map<Object?, Object?>> _programme(String programId) =>
+  Stream<Map<Object?, Object?>> _program(String programId) =>
       withBackendErrorStream(
         () => _firestore
             .collection(collection)
@@ -78,9 +78,9 @@ class OrganizerProgramViewsRepository {
         context: _context,
       );
 
-  /// Every programme of [organizerId], soonest start first, that the
+  /// Every program of [organizerId], soonest start first, that the
   /// account's own access views list ([ProgramAccessView.listsSetup]).
-  Stream<List<Map<Object?, Object?>>> watchProgrammes(
+  Stream<List<Map<Object?, Object?>>> watchPrograms(
     String organizerId,
     String uid,
   ) =>
@@ -93,7 +93,7 @@ class OrganizerProgramViewsRepository {
         keyOf: (views) => views.any((view) => view.organizerManager)
             ? _organizerWide
             : _createdByAccount,
-        secondaryFor: (key) => _programmes(
+        secondaryFor: (key) => _programs(
           organizerId,
           createdBy: key == _createdByAccount ? uid : null,
         ),
@@ -104,7 +104,7 @@ class OrganizerProgramViewsRepository {
   static const _organizerWide = 'organizer';
   static const _createdByAccount = 'createdBy';
 
-  Stream<List<Map<Object?, Object?>>> _programmes(
+  Stream<List<Map<Object?, Object?>>> _programs(
     String organizerId, {
     String? createdBy,
   }) {
@@ -138,14 +138,14 @@ class OrganizerProgramViewsRepository {
       .orderBy('startsAtMillis', descending: true)
       .orderBy(FieldPath.documentId, descending: true);
 
-  /// How long the create confirmation waits for a new programme's view.
+  /// How long the create confirmation waits for a new program's view.
   static const createdViewDeadline = Duration(seconds: 20);
 
-  /// The view of the programme [uid] just created, once its trigger has
+  /// The view of the program [uid] just created, once its trigger has
   /// written it, or null when it has not appeared by [deadline]. A get on a
   /// view that does not exist yet is denied, so this listens to the query
   /// the rules admit a creator: its organiser, its creator and its id.
-  Future<Map<Object?, Object?>?> createdProgramme({
+  Future<Map<Object?, Object?>?> createdProgram({
     required String organizerId,
     required String uid,
     required String programId,
@@ -191,7 +191,7 @@ OrganizerProgramViewsRepository organizerProgramViewsRepository(Ref ref) =>
       ref.watch(appClockProvider),
     );
 
-/// One programme's setup view, live.
+/// One program's setup view, live.
 @riverpod
 Stream<Map<Object?, Object?>> organizerProgramViewStream(
   Ref ref,
@@ -203,10 +203,10 @@ Stream<Map<Object?, Object?>> organizerProgramViewStream(
   }
   return ref
       .watch(organizerProgramViewsRepositoryProvider)
-      .watchProgramme(programId, uid);
+      .watchProgram(programId, uid);
 }
 
-/// The organiser's programmes as lifecycle summaries, live.
+/// The organiser's programs as lifecycle summaries, live.
 @riverpod
 Stream<List<OrganizerProgramSummary>> organizerProgramSummariesStream(
   Ref ref,
@@ -218,7 +218,7 @@ Stream<List<OrganizerProgramSummary>> organizerProgramSummariesStream(
   }
   return ref
       .watch(organizerProgramViewsRepositoryProvider)
-      .watchProgrammes(organizerId, uid)
+      .watchPrograms(organizerId, uid)
       .map(
         (rows) => [
           for (final row in rows) organizerProgramSummaryFromView(row),
@@ -226,7 +226,7 @@ Stream<List<OrganizerProgramSummary>> organizerProgramSummariesStream(
       );
 }
 
-/// The organiser's programmes as list rows with their counts, live: the
+/// The organiser's programs as list rows with their counts, live: the
 /// planner home and the Events tab.
 @riverpod
 Stream<List<OrganizerProgramListRow>> organizerProgramRowsStream(
@@ -239,7 +239,7 @@ Stream<List<OrganizerProgramListRow>> organizerProgramRowsStream(
   }
   yield* ref
       .watch(organizerProgramViewsRepositoryProvider)
-      .watchProgrammes(organizerId, uid)
+      .watchPrograms(organizerId, uid)
       .map(
         (rows) => [
           for (final row in rows) organizerProgramListRowFromView(row, uid),

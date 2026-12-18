@@ -9,7 +9,7 @@ const _hostRoots = [
   'apps/host/lib/',
   // The guest companion keeps the sheet policy it had beside live mode.
   'apps/consumer/lib/companion/',
-  'apps/host/lib/programmes/programs/',
+  'apps/host/lib/programs/programs/',
 ];
 const _rawPresenters = {
   'showModalBottomSheet',

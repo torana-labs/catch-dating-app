@@ -58,12 +58,12 @@ final class ProgramWorkShellRepositoryProvider
 String _$programWorkShellRepositoryHash() =>
     r'3a91057a5d401a248a1cb88070e3663e85431f06';
 
-/// The signed-in account's work access for a programme, live.
+/// The signed-in account's work access for a program, live.
 
 @ProviderFor(programWorkAccessStream)
 final programWorkAccessStreamProvider = ProgramWorkAccessStreamFamily._();
 
-/// The signed-in account's work access for a programme, live.
+/// The signed-in account's work access for a program, live.
 
 final class ProgramWorkAccessStreamProvider
     extends
@@ -75,7 +75,7 @@ final class ProgramWorkAccessStreamProvider
     with
         $FutureModifier<ProgramWorkAccess>,
         $StreamProvider<ProgramWorkAccess> {
-  /// The signed-in account's work access for a programme, live.
+  /// The signed-in account's work access for a program, live.
   ProgramWorkAccessStreamProvider._({
     required ProgramWorkAccessStreamFamily super.from,
     required String super.argument,
@@ -124,7 +124,7 @@ final class ProgramWorkAccessStreamProvider
 String _$programWorkAccessStreamHash() =>
     r'2d6a9506f8ed7bf65092a9f3fb48ed2ef40a03bc';
 
-/// The signed-in account's work access for a programme, live.
+/// The signed-in account's work access for a program, live.
 
 final class ProgramWorkAccessStreamFamily extends $Family
     with $FunctionalFamilyOverride<Stream<ProgramWorkAccess>, String> {
@@ -137,7 +137,7 @@ final class ProgramWorkAccessStreamFamily extends $Family
         isAutoDispose: true,
       );
 
-  /// The signed-in account's work access for a programme, live.
+  /// The signed-in account's work access for a program, live.
 
   ProgramWorkAccessStreamProvider call(String programId) =>
       ProgramWorkAccessStreamProvider._(argument: programId, from: this);

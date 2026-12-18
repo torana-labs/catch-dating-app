@@ -651,7 +651,7 @@ thousands of documents per write. Current Host builds read the programme and
 the organiser's list (`OrganizerProgramViewsRepository`) from
 `organizerProgramViews` by `organizerId`; the programme's detail asks
 `getOrganizerProgram` for its counts alongside, and shows without them when that
-fails. The Events tab (`hostEventsProgrammes`) paints its programme rows from
+fails. The Events tab (`hostEventsPrograms`) paints its programme rows from
 `organizerProgramViews` first and lays the counts of the first
 `listOrganizerPrograms` page over them when that read returns; it falls back to
 the callable's rows when the views read fails. The planner home

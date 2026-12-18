@@ -629,7 +629,7 @@
       "routeId": "hostProgramsScreen",
       "status": "excluded",
       "priority": "P1",
-      "reason": "Renders the organizer's programmes home (HostProgrammesHomeScreen) under the zero-drawing host root; a link without an organizer redirects to Events with its query preserved. The screen takes no registry record or Widgetbook case; its typed layout owner lives in catch.screens.json."
+      "reason": "Renders the organizer's programmes home (HostProgramsHomeScreen) under the zero-drawing host root; a link without an organizer redirects to Events with its query preserved. The screen takes no registry record or Widgetbook case; its typed layout owner lives in catch.screens.json."
     },
     {
       "routeId": "hostCreateProgramScreen",

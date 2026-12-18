@@ -1,7 +1,7 @@
 part of 'program_work_repository.dart';
 
 /// Vendor bill reconcile: the bill re-checked against the recorded trips,
-/// saved for offline cold starts like the other programme reads, and the
+/// saved for offline cold starts like the other program reads, and the
 /// manager's check, question and approve commands.
 extension ProgramBillsRepositoryApi on ProgramWorkRepository {
   Future<ProgramVendorBillView> reviewVendorBill({

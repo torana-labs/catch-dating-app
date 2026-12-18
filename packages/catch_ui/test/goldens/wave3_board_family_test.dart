@@ -28,7 +28,7 @@ Widget _frame(BuildContext context, List<Widget> children) => CatchRoot(
 void _noop() {}
 
 /// Badges, a data table, notices, choice cards, the dock, the slider and
-/// countdowns that the programme and formats boards draw.
+/// countdowns that the program and formats boards draw.
 class _Board extends StatelessWidget {
   const _Board();
 

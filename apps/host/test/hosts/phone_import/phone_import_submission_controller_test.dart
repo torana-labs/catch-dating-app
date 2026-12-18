@@ -10,8 +10,8 @@ import 'package:catch_dating_app/contexts/programmes/data/program_work_repositor
 import 'package:catch_dating_app/contexts/programmes/domain/phone_contact.dart';
 import 'package:catch_dating_app/contexts/programmes/domain/phone_import_batch.dart';
 import 'package:catch_dating_app/contexts/programmes/domain/phone_import_draft.dart';
-import 'package:catch_host_app/programmes/phone_import/phone_import_controller.dart';
-import 'package:catch_host_app/programmes/phone_import/phone_import_submission_controller.dart';
+import 'package:catch_host_app/programs/phone_import/phone_import_controller.dart';
+import 'package:catch_host_app/programs/phone_import/phone_import_submission_controller.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/persistence/memory_command_journal_storage.dart';
 import 'package:cloud_functions/cloud_functions.dart';

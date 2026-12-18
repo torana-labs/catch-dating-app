@@ -453,7 +453,7 @@ class ProgramGuestGroupRow {
   final int revision;
 }
 
-/// One page of programme guests plus the household/function/group joins
+/// One page of program guests plus the household/function/group joins
 /// needed to render the household×function RSVP grid, as the
 /// `listProgramGuests` callable returned it and the guest directory read
 /// model now does.
@@ -500,7 +500,7 @@ class ProgramGuestListPage {
   /// The page from `programGuestDirectoryViews` rows (#2306): [guests] in
   /// the directory's name order, and the [households] and [groups] those
   /// guests name, as `listProgramGuests` returned them. Rows of another
-  /// programme or kind are ignored; [nextCursor] says more guests follow.
+  /// program or kind are ignored; [nextCursor] says more guests follow.
   factory ProgramGuestListPage.fromDirectoryRows({
     required String programId,
     required List<Map<Object?, Object?>> guests,
@@ -562,7 +562,7 @@ class ProgramGuestListPage {
 }
 
 /// The [kind] object of one `programGuestDirectoryViews` row of [programId],
-/// or null for a row of another programme or kind.
+/// or null for a row of another program or kind.
 Map<Object?, Object?>? _directoryRow(
   Map<Object?, Object?> row,
   String programId,
@@ -689,7 +689,7 @@ class ProgramManifestPartyJourney {
 /// The guest pages' accent colours.
 enum ProgramBrandColor { rani, marigold, mehendi, rose, haldi }
 
-/// How a programme's guest pages look: colour, cover photo and the
+/// How a program's guest pages look: colour, cover photo and the
 /// planner's credit.
 class ProgramBranding {
   const ProgramBranding({
@@ -698,7 +698,7 @@ class ProgramBranding {
     required this.creditLine,
   });
 
-  /// Read-time default for programmes without branding.
+  /// Read-time default for programs without branding.
   static const standard = ProgramBranding(
     color: ProgramBrandColor.rani,
     coverImagePath: null,

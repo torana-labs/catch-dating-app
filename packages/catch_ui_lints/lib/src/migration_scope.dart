@@ -34,7 +34,7 @@ const _newRootPatterns = <String>[
   r'apps/host/lib/organizer/',
   r'apps/host/lib/forms/',
   r'apps/host/lib/people/',
-  r'apps/host/lib/programmes/',
+  r'apps/host/lib/programs/',
   r'apps/host/lib/events/(?!presentation/)',
   // Consumer screens redrawn in place (P6, #1460) until the consumer router
   // moves into apps/consumer. Add a line when a screen is redrawn, never

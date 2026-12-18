@@ -1,13 +1,13 @@
 part of 'program_work_repository.dart';
 
-/// Programme photos: the add/change command, the signed read URLs and the
+/// Program photos: the add/change command, the signed read URLs and the
 /// albums per function and guest page cover built from the live `programPhotos`
 /// rows (image links expire within minutes, so an offline album shows
 /// placeholders).
 extension ProgramPhotosRepositoryApi on ProgramWorkRepository {
-  /// The short-lived read URLs of [photoIds] (and the programme cover when
+  /// The short-lived read URLs of [photoIds] (and the program cover when
   /// asked): the one thing a phone cannot make from the `programPhotos` rows
-  /// it lists. The server signs only this programme's own files.
+  /// it lists. The server signs only this program's own files.
   Future<({Map<String, String> urls, String? coverUrl})> signPhotoUrls({
     required String programId,
     required List<String> photoIds,
@@ -58,7 +58,7 @@ extension ProgramPhotosRepositoryApi on ProgramWorkRepository {
 }
 
 /// One album (or every photo), live from `programPhotos` (#1339). The
-/// album names come from the programme's function labels, which the
+/// album names come from the program's function labels, which the
 /// communications duty reads whatever its work list reaches (#2175); the
 /// signed URLs from the server, in calls of at most 60 photos.
 @riverpod

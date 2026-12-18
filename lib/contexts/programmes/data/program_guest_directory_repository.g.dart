@@ -60,7 +60,7 @@ final class ProgramGuestDirectoryRepositoryProvider
 String _$programGuestDirectoryRepositoryHash() =>
     r'2d9b615bde8a4517eb787e8694b281e694ef4909';
 
-/// The programme's first guest page with its households, function rows and
+/// The program's first guest page with its households, function rows and
 /// groups, live. `programGuestListProvider` reads it for the guest list, the
 /// guest desk and the planner.
 
@@ -68,7 +68,7 @@ String _$programGuestDirectoryRepositoryHash() =>
 final programGuestDirectoryStreamProvider =
     ProgramGuestDirectoryStreamFamily._();
 
-/// The programme's first guest page with its households, function rows and
+/// The program's first guest page with its households, function rows and
 /// groups, live. `programGuestListProvider` reads it for the guest list, the
 /// guest desk and the planner.
 
@@ -82,7 +82,7 @@ final class ProgramGuestDirectoryStreamProvider
     with
         $FutureModifier<ProgramGuestListPage>,
         $StreamProvider<ProgramGuestListPage> {
-  /// The programme's first guest page with its households, function rows and
+  /// The program's first guest page with its households, function rows and
   /// groups, live. `programGuestListProvider` reads it for the guest list, the
   /// guest desk and the planner.
   ProgramGuestDirectoryStreamProvider._({
@@ -133,7 +133,7 @@ final class ProgramGuestDirectoryStreamProvider
 String _$programGuestDirectoryStreamHash() =>
     r'8e69c11424db9bbd552eb9f855f619ae3be7e47d';
 
-/// The programme's first guest page with its households, function rows and
+/// The program's first guest page with its households, function rows and
 /// groups, live. `programGuestListProvider` reads it for the guest list, the
 /// guest desk and the planner.
 
@@ -148,7 +148,7 @@ final class ProgramGuestDirectoryStreamFamily extends $Family
         isAutoDispose: true,
       );
 
-  /// The programme's first guest page with its households, function rows and
+  /// The program's first guest page with its households, function rows and
   /// groups, live. `programGuestListProvider` reads it for the guest list, the
   /// guest desk and the planner.
 

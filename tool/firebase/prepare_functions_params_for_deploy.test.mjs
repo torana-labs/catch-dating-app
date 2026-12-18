@@ -82,6 +82,8 @@ test("disabled legacy Meta params remain visibly unconfigured", () => {
     'AD_SPEND_IMPORT_MODE="off"',
     'META_LEADGEN_CREDENTIAL_VERSION=" "',
     'META_LEADGEN_PAGE_IDS=" "',
+    'GUEST_RECEIPT_EMAIL_ENABLED="false"',
+    'GUEST_RECEIPT_WHATSAPP_ENABLED="false"',
     "",
   ].join("\n"));
   assert.equal(fs.statSync(result.outputPath).mode & 0o777, 0o600);
@@ -153,6 +155,8 @@ test("empty GitHub repository variables default Meta to disabled", () => {
     'AD_SPEND_IMPORT_MODE="off"',
     'META_LEADGEN_CREDENTIAL_VERSION=" "',
     'META_LEADGEN_PAGE_IDS=" "',
+    'GUEST_RECEIPT_EMAIL_ENABLED="false"',
+    'GUEST_RECEIPT_WHATSAPP_ENABLED="false"',
     "",
   ].join("\n"));
 });
@@ -973,4 +977,19 @@ test("the lead-form credential pins this project; pages are numeric", () => {
   /must pin CATCH_META_LEADGEN_WEBHOOK/);
   assert.throws(() => materialize({META_LEADGEN_PAGE_IDS: "my-page"}),
     /comma-separated Facebook page IDs/);
+});
+
+test("guest receipt lanes are switches; WhatsApp needs the platform replies", () => {
+  const materialize = (config) => {
+    const functionsDir = fixture();
+    prepareFunctionsParamsForDeploy({functionsDir, projectId: "catchdates-dev",
+      environment: {...publicIds, ...config}});
+    return fs.readFileSync(path.join(functionsDir, ".env.catchdates-dev"), "utf8");
+  };
+  assert.match(materialize({GUEST_RECEIPT_EMAIL_ENABLED: "true"}),
+    /^GUEST_RECEIPT_EMAIL_ENABLED="true"$/m);
+  assert.throws(() => materialize({GUEST_RECEIPT_WHATSAPP_ENABLED: "true"}),
+    /GUEST_RECEIPT_WHATSAPP_ENABLED requires CATCH_WHATSAPP_REPLIES_ENABLED/);
+  assert.throws(() => materialize({GUEST_RECEIPT_EMAIL_ENABLED: "yes"}),
+    /GUEST_RECEIPT_EMAIL_ENABLED must be true or false/);
 });

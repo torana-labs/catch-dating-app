@@ -10,12 +10,15 @@ import 'package:catch_payments/data/payment_callable_responses.dart';
 import 'package:catch_payments/data/razorpay_checkout.dart';
 import 'package:catch_payments/domain/payment.dart';
 import 'package:catch_payments/domain/payment_confirmation_data.dart';
+import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/device/external_links.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/errors/backend_error_util.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart'
+    show AppLifecycleListener, AppLifecycleState;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -27,6 +30,8 @@ class PaymentRepository {
     this._functions, {
     RazorpayCheckoutFactory? razorpayFactory,
     ExternalUrlLauncher? externalUrlLauncher,
+    Future<void> Function()? hostedPageReturn,
+    Uri? publicSiteUrl,
     bool Function()? isSessionCurrent,
     bool? isWebOverride,
     TargetPlatform? targetPlatformOverride,
@@ -38,6 +43,8 @@ class PaymentRepository {
            externalUrlLauncher ??
            ((uri, {mode = LaunchMode.platformDefault}) =>
                launchUrl(uri, mode: mode)),
+       _hostedPageReturn = hostedPageReturn ?? nextAppReturn,
+       _publicSiteUrl = publicSiteUrl ?? AppConfig.publicSiteUrl,
        // Keep these named parameters stable for payment tests and platform overrides.
        // ignore: prefer_initializing_formals
        _isWebOverride = isWebOverride,
@@ -47,6 +54,12 @@ class PaymentRepository {
   final FirebaseFunctions _functions;
   final RazorpayCheckoutFactory? _razorpayFactory;
   final ExternalUrlLauncher _externalUrlLauncher;
+
+  /// Completes when the guest comes back to the app from a provider's page.
+  final Future<void> Function() _hostedPageReturn;
+
+  /// The website, whose `/pay/continue` page posts eSewa-style forms.
+  final Uri _publicSiteUrl;
   final bool? _isWebOverride;
   final TargetPlatform? _targetPlatformOverride;
   final bool Function() _isSessionCurrent;
@@ -312,6 +325,28 @@ class PaymentRepository {
       ),
     );
   }
+}
+
+/// Completes the next time the app comes back to the foreground after it
+/// left it, as it does while a provider's page is open in the browser. A
+/// brief inactive spell (a system sheet) does not count as leaving.
+Future<void> nextAppReturn() {
+  final returned = Completer<void>();
+  var left = false;
+  late final AppLifecycleListener listener;
+  listener = AppLifecycleListener(
+    onStateChange: (state) {
+      switch (state) {
+        case AppLifecycleState.hidden || AppLifecycleState.paused:
+          left = true;
+        case AppLifecycleState.resumed when left:
+          listener.dispose();
+          returned.complete();
+        default:
+      }
+    },
+  );
+  return returned.future;
 }
 
 // Mutable lifecycle belongs to one reserved operation; receipt fields are

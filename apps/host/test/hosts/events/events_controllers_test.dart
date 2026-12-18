@@ -107,7 +107,7 @@ void main() {
         eventsOrganizerId,
         _eventsRequest.day,
       ).overrideWith((ref) => drafts),
-      hostEventsProgrammesProvider(eventsOrganizerId).overrideWithValue([
+      hostEventsProgramsProvider(eventsOrganizerId).overrideWithValue([
         const OrganizerProgramListRow(
           programId: 'wedding',
           title: 'Wedding',
@@ -140,7 +140,7 @@ void main() {
       expect(state.status, HostEventsStatus.ready);
       expect(state.upcoming, comingEvents);
       expect(state.tonight(eventsNow), tonightEvent);
-      expect(state.programmes.single.title, 'Wedding');
+      expect(state.programs.single.title, 'Wedding');
       expect(state.historyLoading, isTrue);
       expect(state.later(eventsNow).single.events.map((e) => e.id), [
         'supper',
@@ -203,7 +203,7 @@ void main() {
     });
   });
 
-  group('hostEventsProgrammes', () {
+  group('hostEventsPrograms', () {
     Map<Object?, Object?> view(
       String id, {
       String status = 'active',
@@ -248,7 +248,7 @@ void main() {
             ]),
           ),
         ]);
-        final provider = hostEventsProgrammesProvider(eventsOrganizerId);
+        final provider = hostEventsProgramsProvider(eventsOrganizerId);
         container.listen(provider, (_, _) {});
         expect(container.read(provider), isEmpty);
         await flushTestEventQueue();
@@ -268,7 +268,7 @@ void main() {
           eventsOrganizerId,
         ).overrideWith((ref) => Stream.error(StateError('denied'))),
       ]);
-      final provider = hostEventsProgrammesProvider(eventsOrganizerId);
+      final provider = hostEventsProgramsProvider(eventsOrganizerId);
       container.listen(provider, (_, _) {});
       await flushTestEventQueue();
       expect(container.read(provider), isEmpty);

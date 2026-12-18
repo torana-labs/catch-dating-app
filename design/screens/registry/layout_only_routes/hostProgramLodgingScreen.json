@@ -4,8 +4,8 @@
       "routes": [
         "hostProgramLodgingScreen"
       ],
-      "file": "apps/host/lib/programmes/planner/programme_rooms_screen.dart",
-      "symbol": "_HostProgrammeRoomsScreenState",
+      "file": "apps/host/lib/programs/planner/program_rooms_screen.dart",
+      "symbol": "_HostProgramRoomsScreenState",
       "family": "pushed-route",
       "expression": "CatchScreen",
       "bodyGeometry": "standard",

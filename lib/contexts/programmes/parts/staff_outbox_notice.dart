@@ -4,7 +4,7 @@ import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
-/// The work this phone holds for a programme and has not sent yet: how many
+/// The work this phone holds for a program and has not sent yet: how many
 /// changes wait and how many the server refused, with Send now and, when
 /// something was refused, Look at them.
 class StaffOutboxNotice extends StatelessWidget {

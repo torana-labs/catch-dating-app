@@ -32,18 +32,15 @@ class HostEventsRequest {
   int get hashCode => Object.hash(organizerId, day);
 }
 
-/// The organizer's programmes for the Events tab, live from
+/// The organizer's programs for the Events tab, live from
 /// `organizerProgramViews` with their counts (#2306), archived ones left
-/// out. A failed read leaves the Programmes section out rather than failing
+/// out. A failed read leaves the Programs section out rather than failing
 /// Events.
 @riverpod
-List<OrganizerProgramListRow> hostEventsProgrammes(
-  Ref ref,
-  String organizerId,
-) {
+List<OrganizerProgramListRow> hostEventsPrograms(Ref ref, String organizerId) {
   final rows = ref.watch(organizerProgramRowsStreamProvider(organizerId)).value;
   return List<OrganizerProgramListRow>.unmodifiable([
-    // The tab lists one page of programmes.
+    // The tab lists one page of programs.
     for (final row in (rows ?? const <OrganizerProgramListRow>[]).take(
       OrganizerProgramViewsRepository.pageSize,
     ))
@@ -53,7 +50,7 @@ List<OrganizerProgramListRow> hostEventsProgrammes(
 
 /// The Events tab: the coming events and the drafts through their
 /// listeners, past events through the events read owner, and the
-/// programmes. The listeners keep Upcoming and the drafts current; the
+/// programs. The listeners keep Upcoming and the drafts current; the
 /// screen calls [refreshHostEventsHistory] when Create or a workspace
 /// returns, so an event published or cancelled there moves to Past.
 @riverpod
@@ -95,9 +92,7 @@ HostEventsState hostEventsController(Ref ref, HostEventsRequest request) {
     ref.watch(hostEventDraftsProvider(request.organizerId, request.day)),
   );
   final drafts = draftsValue.value;
-  final programmes = ref.watch(
-    hostEventsProgrammesProvider(request.organizerId),
-  );
+  final programs = ref.watch(hostEventsProgramsProvider(request.organizerId));
   final past = <Event>[...?history?.pastEvents, ...?history?.cancelledEvents]
     ..sort((a, b) => b.startTime.compareTo(a.startTime));
   return HostEventsState(
@@ -105,7 +100,7 @@ HostEventsState hostEventsController(Ref ref, HostEventsRequest request) {
     upcoming: upcoming,
     drafts: List.unmodifiable(drafts?.events ?? const []),
     past: List<Event>.unmodifiable(past),
-    programmes: programmes,
+    programs: programs,
     historyLoading:
         history == null && timeline?.error == null ||
         (history?.loadingMorePast ?? false) ||

@@ -148,11 +148,11 @@ Widget conversationPane(BuildContext context) => _body(
   type: HostConversationBody,
   path: _path,
 )
-Widget conversationProgramme(BuildContext context) => _body(
+Widget conversationProgram(BuildContext context) => _body(
   const HostConversationState(
-    status: HostConversationStatus.programme,
+    status: HostConversationStatus.program,
     scope: HostInboxScope.program('programme'),
-    programmeTitle: 'Aditi and Kabir',
+    programTitle: 'Aditi and Kabir',
   ),
   presentation: HostConversationPresentation.pane,
 );
@@ -232,9 +232,9 @@ Widget conversationScreen(BuildContext context) {
     overrides: [
       hostConversationControllerProvider(request).overrideWithValue(
         const HostConversationState(
-          status: HostConversationStatus.programme,
+          status: HostConversationStatus.program,
           scope: HostInboxScope.program('programme'),
-          programmeTitle: 'Aditi and Kabir',
+          programTitle: 'Aditi and Kabir',
         ),
       ),
     ],

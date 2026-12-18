@@ -3,22 +3,22 @@ import 'dart:convert';
 
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_dating_app/contexts/programmes/data/program_operations_outbox.dart';
-import 'package:catch_host_app/programmes/programs/presentation/program_operations_controller.dart';
-import 'package:catch_host_app/programmes/programs/presentation/program_operations_notice.dart';
+import 'package:catch_host_app/programs/programs/presentation/program_operations_controller.dart';
+import 'package:catch_host_app/programs/programs/presentation/program_operations_notice.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/device/connectivity_service.dart';
 import 'package:catch_platform/device/external_share.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/persistence/memory_command_journal_storage.dart';
 import 'package:catch_platform/theme/app_theme.dart';
-import 'package:catch_test_support/programmes/program_operations_fixture.dart';
+import 'package:catch_test_support/programs/program_operations_fixture.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Watches the programme outbox and opens the recovery sheet the way the
+/// Watches the program outbox and opens the recovery sheet the way the
 /// staff screens do (`StaffOperationsScreen.watchOperations` and Save a copy
 /// in `saveCopyOf`), so the sheet is tested on its own.
 Widget _app(ProviderContainer container) => UncontrolledProviderScope(

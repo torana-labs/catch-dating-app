@@ -1,6 +1,6 @@
 import 'package:catch_dating_app/contexts/programmes/domain/program_models.dart';
 
-/// Why a programme screen may not show data for the signed-in account.
+/// Why a program screen may not show data for the signed-in account.
 enum ProgramAccessDenial {
   /// No access view exists: never granted, or the grant was removed.
   notGranted,
@@ -15,7 +15,7 @@ enum ProgramAccessDenial {
   notYetActive,
 }
 
-/// One account's authority over one programme, as the trigger-kept
+/// One account's authority over one program, as the trigger-kept
 /// `programAccessViews/{programId__uid}` document states it. Every expiry is
 /// an exclusive instant already bounded by the grant and the owner's
 /// approval, so liveness is a comparison with the clock and nothing else.
@@ -108,7 +108,7 @@ class ProgramAccessView {
   final bool isActive;
   final DateTime activeFrom;
 
-  /// Exclusive end of the last live duty; null for the programme owner.
+  /// Exclusive end of the last live duty; null for the program owner.
   final DateTime? expiresAt;
 
   /// The grant's revision; 0 for the owner.
@@ -145,23 +145,23 @@ class ProgramAccessView {
   /// dispatcher and coordinator assignments reach.
   final Map<String, DateTime> tripRoutes;
 
-  /// Whether the account manages the programme's organizer: setup authority
-  /// over the programme's list row and detail, with no end and independent
+  /// Whether the account manages the program's organizer: setup authority
+  /// over the program's list row and detail, with no end and independent
   /// of [isActive], and never a duty by itself. An organizer manager with no
   /// live grant has an inactive view carrying only this.
   final bool organizerManager;
 
   bool get isManager => role == ProgramActorRole.manager;
 
-  /// Whether the account may open the programme's setup view (its detail) at
+  /// Whether the account may open the program's setup view (its detail) at
   /// [now], as `requireProgramSetupAccess` and the rules admit it: the
-  /// creator, an organizer manager, or a live programme administration duty.
+  /// creator, an organizer manager, or a live program administration duty.
   bool holdsSetup(DateTime now) =>
       organizerManager || holdsDuty(ProgramStaffDuty.programAdmin, now);
 
-  /// Whether the programme belongs on the account's organizer programme
-  /// list at [now]: the creator or an organizer manager. A programme
-  /// administration duty reads one programme by id and lists none.
+  /// Whether the program belongs on the account's organizer program
+  /// list at [now]: the creator or an organizer manager. A program
+  /// administration duty reads one program by id and lists none.
   bool listsSetup(DateTime now) =>
       organizerManager || (isManager && isLiveAt(now));
 
@@ -215,10 +215,10 @@ class ProgramAccessView {
           _live(functionAll[duty.name], now) ||
           _live(functionScoped['${duty.name}__$id'], now));
 
-  /// Whether the programme guest directory is open at [now], as
+  /// Whether the program guest directory is open at [now], as
   /// `requireProgramGuestDirectoryAccess` and the rules admit it: the owner,
   /// or a guest relations duty (a coordinator holds it) from one assignment
-  /// that covers the whole programme.
+  /// that covers the whole program.
   bool holdsGuestDirectory(DateTime now) =>
       isLiveAt(now) &&
       (isManager ||
@@ -327,7 +327,7 @@ class ProgramAccessView {
       if (entry.value.isAfter(now)) entry.key,
   };
 
-  /// Whether full reach over programme-wide operations is held (the
+  /// Whether full reach over program-wide operations is held (the
   /// coordinator duty, or the owner).
   bool hasFullReach(DateTime now) =>
       holdsDuty(ProgramStaffDuty.programCoordinator, now);
@@ -416,7 +416,7 @@ class ProgramAccessState {
   bool get isLive => denial == null;
 }
 
-/// Evaluates successive views of one programme against the clock, counting
+/// Evaluates successive views of one program against the clock, counting
 /// the epoch. One tracker serves one subscription; it is not shared.
 class ProgramAccessTracker {
   ProgramAccessTracker(this.programId);

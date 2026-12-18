@@ -9,7 +9,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'program_inventory_repository.g.dart';
 
-/// The recoverable first-save command for a programme. The list reads
+/// The recoverable first-save command for a program. The list reads
 /// `organizerProgramViews` (OrganizerProgramViewsRepository); detail, editing
 /// and constituent repositories remain their owners.
 class ProgramInventoryRepository {

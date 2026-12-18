@@ -57,12 +57,12 @@ final class ProgramSetupRepositoryProvider
 String _$programSetupRepositoryHash() =>
     r'9f9eece111a504886873fa3950d5ef2f08769e35';
 
-/// The organiser's programmes, live from `organizerProgramViews` (#1339).
+/// The organiser's programs, live from `organizerProgramViews` (#1339).
 
 @ProviderFor(organizerProgramList)
 final organizerProgramListProvider = OrganizerProgramListFamily._();
 
-/// The organiser's programmes, live from `organizerProgramViews` (#1339).
+/// The organiser's programs, live from `organizerProgramViews` (#1339).
 
 final class OrganizerProgramListProvider
     extends
@@ -74,7 +74,7 @@ final class OrganizerProgramListProvider
     with
         $FutureModifier<List<OrganizerProgramSummary>>,
         $FutureProvider<List<OrganizerProgramSummary>> {
-  /// The organiser's programmes, live from `organizerProgramViews` (#1339).
+  /// The organiser's programs, live from `organizerProgramViews` (#1339).
   OrganizerProgramListProvider._({
     required OrganizerProgramListFamily super.from,
     required String super.argument,
@@ -122,7 +122,7 @@ final class OrganizerProgramListProvider
 String _$organizerProgramListHash() =>
     r'1e9206a587b88896a92eed9792f7b5a50be5f49a';
 
-/// The organiser's programmes, live from `organizerProgramViews` (#1339).
+/// The organiser's programs, live from `organizerProgramViews` (#1339).
 
 final class OrganizerProgramListFamily extends $Family
     with
@@ -139,7 +139,7 @@ final class OrganizerProgramListFamily extends $Family
         isAutoDispose: true,
       );
 
-  /// The organiser's programmes, live from `organizerProgramViews` (#1339).
+  /// The organiser's programs, live from `organizerProgramViews` (#1339).
 
   OrganizerProgramListProvider call(String organizerId) =>
       OrganizerProgramListProvider._(argument: organizerId, from: this);
@@ -148,18 +148,18 @@ final class OrganizerProgramListFamily extends $Family
   String toString() => r'organizerProgramListProvider';
 }
 
-/// One programme's settings, schedule and setup lists live from
+/// One program's settings, schedule and setup lists live from
 /// `organizerProgramViews` (#1339), with the guest, household, journey and
 /// staff counts the server rolls up. Without the counts (offline, or the
-/// callable failing) the programme still shows, with none.
+/// callable failing) the program still shows, with none.
 
 @ProviderFor(organizerProgramDetail)
 final organizerProgramDetailProvider = OrganizerProgramDetailFamily._();
 
-/// One programme's settings, schedule and setup lists live from
+/// One program's settings, schedule and setup lists live from
 /// `organizerProgramViews` (#1339), with the guest, household, journey and
 /// staff counts the server rolls up. Without the counts (offline, or the
-/// callable failing) the programme still shows, with none.
+/// callable failing) the program still shows, with none.
 
 final class OrganizerProgramDetailProvider
     extends
@@ -171,10 +171,10 @@ final class OrganizerProgramDetailProvider
     with
         $FutureModifier<OrganizerProgramDetail>,
         $FutureProvider<OrganizerProgramDetail> {
-  /// One programme's settings, schedule and setup lists live from
+  /// One program's settings, schedule and setup lists live from
   /// `organizerProgramViews` (#1339), with the guest, household, journey and
   /// staff counts the server rolls up. Without the counts (offline, or the
-  /// callable failing) the programme still shows, with none.
+  /// callable failing) the program still shows, with none.
   OrganizerProgramDetailProvider._({
     required OrganizerProgramDetailFamily super.from,
     required String super.argument,
@@ -223,10 +223,10 @@ final class OrganizerProgramDetailProvider
 String _$organizerProgramDetailHash() =>
     r'3366b38133236c69426440e1d527ea7d04a467a4';
 
-/// One programme's settings, schedule and setup lists live from
+/// One program's settings, schedule and setup lists live from
 /// `organizerProgramViews` (#1339), with the guest, household, journey and
 /// staff counts the server rolls up. Without the counts (offline, or the
-/// callable failing) the programme still shows, with none.
+/// callable failing) the program still shows, with none.
 
 final class OrganizerProgramDetailFamily extends $Family
     with $FunctionalFamilyOverride<FutureOr<OrganizerProgramDetail>, String> {
@@ -239,10 +239,10 @@ final class OrganizerProgramDetailFamily extends $Family
         isAutoDispose: true,
       );
 
-  /// One programme's settings, schedule and setup lists live from
+  /// One program's settings, schedule and setup lists live from
   /// `organizerProgramViews` (#1339), with the guest, household, journey and
   /// staff counts the server rolls up. Without the counts (offline, or the
-  /// callable failing) the programme still shows, with none.
+  /// callable failing) the program still shows, with none.
 
   OrganizerProgramDetailProvider call(String programId) =>
       OrganizerProgramDetailProvider._(argument: programId, from: this);
@@ -251,7 +251,7 @@ final class OrganizerProgramDetailFamily extends $Family
   String toString() => r'organizerProgramDetailProvider';
 }
 
-/// The programme's first guest page with its households, function rows and
+/// The program's first guest page with its households, function rows and
 /// groups, from the trigger-kept guest directory (#2306) rather than the
 /// `listProgramGuests` callable. It follows the live rows, so a guest or RSVP
 /// write shows once its trigger rewrites the row.
@@ -259,7 +259,7 @@ final class OrganizerProgramDetailFamily extends $Family
 @ProviderFor(programGuestList)
 final programGuestListProvider = ProgramGuestListFamily._();
 
-/// The programme's first guest page with its households, function rows and
+/// The program's first guest page with its households, function rows and
 /// groups, from the trigger-kept guest directory (#2306) rather than the
 /// `listProgramGuests` callable. It follows the live rows, so a guest or RSVP
 /// write shows once its trigger rewrites the row.
@@ -274,7 +274,7 @@ final class ProgramGuestListProvider
     with
         $FutureModifier<ProgramGuestListPage>,
         $FutureProvider<ProgramGuestListPage> {
-  /// The programme's first guest page with its households, function rows and
+  /// The program's first guest page with its households, function rows and
   /// groups, from the trigger-kept guest directory (#2306) rather than the
   /// `listProgramGuests` callable. It follows the live rows, so a guest or RSVP
   /// write shows once its trigger rewrites the row.
@@ -324,7 +324,7 @@ final class ProgramGuestListProvider
 
 String _$programGuestListHash() => r'e9d14bc8ae09d991b52c4aefb28de914c2d97738';
 
-/// The programme's first guest page with its households, function rows and
+/// The program's first guest page with its households, function rows and
 /// groups, from the trigger-kept guest directory (#2306) rather than the
 /// `listProgramGuests` callable. It follows the live rows, so a guest or RSVP
 /// write shows once its trigger rewrites the row.
@@ -340,7 +340,7 @@ final class ProgramGuestListFamily extends $Family
         isAutoDispose: true,
       );
 
-  /// The programme's first guest page with its households, function rows and
+  /// The program's first guest page with its households, function rows and
   /// groups, from the trigger-kept guest directory (#2306) rather than the
   /// `listProgramGuests` callable. It follows the live rows, so a guest or RSVP
   /// write shows once its trigger rewrites the row.
@@ -352,14 +352,14 @@ final class ProgramGuestListFamily extends $Family
   String toString() => r'programGuestListProvider';
 }
 
-/// Every guest group in the programme, empty ones included, for the guest
+/// Every guest group in the program, empty ones included, for the guest
 /// editor's picker and the groups section. Coordinator-only on the server
 /// (`programCoordinator` or manager), like the group writes.
 
 @ProviderFor(programGuestGroupList)
 final programGuestGroupListProvider = ProgramGuestGroupListFamily._();
 
-/// Every guest group in the programme, empty ones included, for the guest
+/// Every guest group in the program, empty ones included, for the guest
 /// editor's picker and the groups section. Coordinator-only on the server
 /// (`programCoordinator` or manager), like the group writes.
 
@@ -373,7 +373,7 @@ final class ProgramGuestGroupListProvider
     with
         $FutureModifier<List<ProgramGuestGroupRow>>,
         $FutureProvider<List<ProgramGuestGroupRow>> {
-  /// Every guest group in the programme, empty ones included, for the guest
+  /// Every guest group in the program, empty ones included, for the guest
   /// editor's picker and the groups section. Coordinator-only on the server
   /// (`programCoordinator` or manager), like the group writes.
   ProgramGuestGroupListProvider._({
@@ -423,7 +423,7 @@ final class ProgramGuestGroupListProvider
 String _$programGuestGroupListHash() =>
     r'3feca48f5b0a2388accd9523d733965c3405f75a';
 
-/// Every guest group in the programme, empty ones included, for the guest
+/// Every guest group in the program, empty ones included, for the guest
 /// editor's picker and the groups section. Coordinator-only on the server
 /// (`programCoordinator` or manager), like the group writes.
 
@@ -442,7 +442,7 @@ final class ProgramGuestGroupListFamily extends $Family
         isAutoDispose: true,
       );
 
-  /// Every guest group in the programme, empty ones included, for the guest
+  /// Every guest group in the program, empty ones included, for the guest
   /// editor's picker and the groups section. Coordinator-only on the server
   /// (`programCoordinator` or manager), like the group writes.
 
@@ -453,14 +453,14 @@ final class ProgramGuestGroupListFamily extends $Family
   String toString() => r'programGuestGroupListProvider';
 }
 
-/// Every household in the programme, empty ones included, for the guest
+/// Every household in the program, empty ones included, for the guest
 /// editor's picker. The first guest page only names households with a member
 /// on that page.
 
 @ProviderFor(programHouseholdList)
 final programHouseholdListProvider = ProgramHouseholdListFamily._();
 
-/// Every household in the programme, empty ones included, for the guest
+/// Every household in the program, empty ones included, for the guest
 /// editor's picker. The first guest page only names households with a member
 /// on that page.
 
@@ -474,7 +474,7 @@ final class ProgramHouseholdListProvider
     with
         $FutureModifier<List<ProgramHouseholdRow>>,
         $FutureProvider<List<ProgramHouseholdRow>> {
-  /// Every household in the programme, empty ones included, for the guest
+  /// Every household in the program, empty ones included, for the guest
   /// editor's picker. The first guest page only names households with a member
   /// on that page.
   ProgramHouseholdListProvider._({
@@ -524,7 +524,7 @@ final class ProgramHouseholdListProvider
 String _$programHouseholdListHash() =>
     r'5d715f832e99365dbae183d648628b5b3d4d4832';
 
-/// Every household in the programme, empty ones included, for the guest
+/// Every household in the program, empty ones included, for the guest
 /// editor's picker. The first guest page only names households with a member
 /// on that page.
 
@@ -540,7 +540,7 @@ final class ProgramHouseholdListFamily extends $Family
         isAutoDispose: true,
       );
 
-  /// Every household in the programme, empty ones included, for the guest
+  /// Every household in the program, empty ones included, for the guest
   /// editor's picker. The first guest page only names households with a member
   /// on that page.
 

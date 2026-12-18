@@ -104,7 +104,7 @@ class HostFormPublishReviewSheet extends StatelessWidget {
             title: l10n.hostFormPaymentTitle,
             body: payment == null
                 ? l10n.hostFormPaymentFree
-                : '₹${payment.rupees} · ${payment.description}\n'
+                : '${payment.amountText} · ${payment.description}\n'
                       '${payment.refundPolicy}\n'
                       '${l10n.hostFormPaymentPublishHelp}',
             bodyMaxLines: 12,

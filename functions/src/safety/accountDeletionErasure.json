@@ -183,7 +183,7 @@
     },
     "deliveryMessages": {
       "handling": "deleted",
-      "how": "queueSupportRecordCleanup deletes the approval-notification outbox records addressed to the account (intent.context.uid); other delivery contexts carry no uid (#2468).",
+      "how": "queueSupportRecordCleanup deletes the outbox records addressed to the account (intent.context.uid): approval notifications and messaging-bridge messages such as guest receipts; other delivery contexts carry no uid (#2468).",
       "handledBy": [
         "functions/src/safety/accountDeletionSupportRecords.ts"
       ]
@@ -581,6 +581,10 @@
     "guestProfiles": {
       "handling": "deleted",
       "how": "Deleted at the start of account deletion, beside publicProfiles (#2493)."
+    },
+    "guestReceipts": {
+      "handling": "kept",
+      "reason": "A receipt for money the account paid or was refunded, kept with the payment it reports (guestPayments is kept for payments and fraud). It holds no email address or phone number; the messaging bridge stops sending to a deleted account."
     },
     "hostAnalyticsSnapshots": {
       "handling": "deleted",

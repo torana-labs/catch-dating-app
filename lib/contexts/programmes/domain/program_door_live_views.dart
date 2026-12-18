@@ -59,7 +59,7 @@ ProgramDoorView programDoorViewFromViews({
   );
 }
 
-/// Today's functions in the programme's zone, phased by [now]: done, the one
+/// Today's functions in the program's zone, phased by [now]: done, the one
 /// on now, the first still to start (next) and the rest (later). Cancelled
 /// functions are left out. The phone computes this from its clock, so a
 /// function moves from next to now with no new snapshot.
@@ -133,7 +133,7 @@ DateTime? nextPhaseChangeAfter(
   return next;
 }
 
-/// The live board from its listener-backed sources: the programme's zone,
+/// The live board from its listener-backed sources: the program's zone,
 /// the function labels, the alerts this account may read, merged with their
 /// resolutions, and the travel counts full reach reads. Alerts past their
 /// own end are dropped, as the callable's 24 hour window dropped them.

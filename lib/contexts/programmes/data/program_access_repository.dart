@@ -11,7 +11,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'program_access_repository.g.dart';
 
-/// Reads the signed-in account's authority over a programme from
+/// Reads the signed-in account's authority over a program from
 /// `programAccessViews`, the trigger-kept mirror of the server's
 /// `requireProgramAccess`.
 class ProgramAccessRepository {
@@ -55,7 +55,7 @@ class ProgramAccessRepository {
     );
   }
 
-  /// The account's own views of [organizerId]'s programmes, live, at most
+  /// The account's own views of [organizerId]'s programs, live, at most
   /// [limit] of them. Offline the last views this device read are served.
   Stream<List<ProgramAccessView>> watchOrganizerViews(
     String organizerId,
@@ -81,8 +81,8 @@ class ProgramAccessRepository {
     ),
   );
 
-  /// [data] while the account may open the programme's setup view: the
-  /// creator, an organizer manager or a live programme administration duty
+  /// [data] while the account may open the program's setup view: the
+  /// creator, an organizer manager or a live program administration duty
   /// ([ProgramAccessView.holdsSetup]), against the app clock.
   Stream<T> gatedSetup<T>(
     String programId,
@@ -121,8 +121,8 @@ ProgramAccessRepository programAccessRepository(Ref ref) =>
       ref.watch(appClockProvider),
     );
 
-/// The signed-in account's authority over a programme, rebuilt at each
-/// approval or expiry. Programme listeners read through this so cached rows
+/// The signed-in account's authority over a program, rebuilt at each
+/// approval or expiry. Program listeners read through this so cached rows
 /// stop at the instant the grant does.
 @riverpod
 Stream<ProgramAccessState> programAccessState(Ref ref, String programId) {

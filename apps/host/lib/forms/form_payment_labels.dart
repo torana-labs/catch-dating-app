@@ -1,4 +1,5 @@
 import 'package:catch_dating_app/contexts/forms/domain/forms/host_form_payment_record.dart';
+import 'package:catch_kernel/country_markets.dart';
 import 'package:catch_l10n/l10n.dart';
 
 /// A fee payment's status in the host's words.
@@ -49,6 +50,9 @@ String hostFormPaymentStatusHelpText(
   HostFormPaymentStatus.reviewRequired => l10n.hostFormPaymentsReviewHelp,
 };
 
-/// An amount in paise as rupees with two decimals: ₹499.00.
-String hostFormPaymentAmountText(int paise) =>
-    '₹${paise ~/ 100}.${(paise % 100).toString().padLeft(2, '0')}';
+/// An amount in minor units, in its own currency from the market catalog:
+/// ₹499, Rs 499.50 or ¥500.
+String hostFormPaymentAmountText(
+  int amountMinor, {
+  String currencyCode = defaultCurrencyCode,
+}) => formatMinorCurrency(amountMinor, currencyCode: currencyCode);

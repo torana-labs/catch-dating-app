@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:catch_dating_app/contexts/programmes/domain/program_access_view.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 
-/// Shows a programme read only while the signed-in account's authority holds.
+/// Shows a program read only while the signed-in account's authority holds.
 ///
 /// Firestore rules enforce authority online. Offline, a listener serves rows
 /// from the device cache with no rules check, so this gate enforces the same
@@ -29,7 +29,7 @@ import 'package:catch_platform/errors/app_exception.dart';
 /// satisfies any need.
 ///
 /// [admits], when given, replaces the duty check entirely ([needs] and
-/// [allows] are then ignored): the programme's setup reads admit an
+/// [allows] are then ignored): the program's setup reads admit an
 /// organizer manager whose view holds no live duty, which the duty check
 /// would deny.
 Stream<T> gateByProgramAccess<T>({

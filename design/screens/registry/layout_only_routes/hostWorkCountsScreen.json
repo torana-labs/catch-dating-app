@@ -4,8 +4,8 @@
       "routes": [
         "hostWorkCountsScreen"
       ],
-      "file": "apps/host/lib/programmes/planner/programme_share_screen.dart",
-      "symbol": "HostProgrammeShareScreen",
+      "file": "apps/host/lib/programs/planner/program_share_screen.dart",
+      "symbol": "HostProgramShareScreen",
       "family": "pushed-route",
       "expression": "CatchScreen",
       "bodyGeometry": "standard",

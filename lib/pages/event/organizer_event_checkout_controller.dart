@@ -13,8 +13,10 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'organizer_event_checkout_controller.g.dart';
 
-/// Paid INR seats for this event are sold through the organizer's own
-/// Razorpay account, so Catch never collects the guest's money.
+/// Paid seats for this event are sold through the organizer's own provider
+/// account, so Catch never collects the guest's money. The checkout then
+/// follows the server's `nextAction`. Routing still keys on the event's
+/// currency until the server's viewer state names the route.
 bool usesOrganizerCheckout(Event event) =>
     event.publicRegistrationMode == EventPublicRegistrationMode.paid &&
     event.currency.trim().toUpperCase() == 'INR';
@@ -43,12 +45,13 @@ class OrganizerEventCheckoutController
         .prepareOrganizerCheckout(eventId: event.id, displayName: user.name);
   }
 
-  /// Pays a prepared session with the method chosen on Catch's payment page.
+  /// Pays a prepared session: Razorpay with the [method] chosen on Catch's
+  /// payment page, or the provider's hosted page, which needs none.
   Future<PaymentConfirmationData> pay({
     required Event event,
     required UserProfile user,
     required OrganizerCheckoutSession session,
-    required OrganizerPaymentMethod method,
+    required OrganizerPaymentMethod? method,
   }) {
     _requireBookingSession(user);
     return ref

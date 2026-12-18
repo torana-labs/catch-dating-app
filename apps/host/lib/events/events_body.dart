@@ -4,14 +4,14 @@ import 'package:catch_dating_app/contexts/events/domain/private_event_setup_inve
 import 'package:catch_dating_app/contexts/events/parts/host_events_draft_row.dart';
 import 'package:catch_dating_app/contexts/events/parts/host_events_event_row.dart';
 import 'package:catch_dating_app/contexts/programmes/domain/program_models.dart';
-import 'package:catch_dating_app/contexts/programmes/parts/host_events_programme_tile.dart';
+import 'package:catch_dating_app/contexts/programmes/parts/host_events_program_tile.dart';
 import 'package:catch_host_app/events/events_state.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
 /// One view of the Events screen in board order: on Upcoming the event
-/// tonight, the programmes (only when the organizer has one), this week and
+/// tonight, the programs (only when the organizer has one), this week and
 /// each later month; on Drafts and Past one list each. The screen's header
 /// carries the switcher between them.
 class HostEventsBody extends StatelessWidget {
@@ -22,8 +22,8 @@ class HostEventsBody extends StatelessWidget {
     required this.view,
     required this.onOpenEvent,
     required this.onOpenDraft,
-    required this.onOpenProgramme,
-    required this.onNewProgramme,
+    required this.onOpenProgram,
+    required this.onNewProgram,
     required this.onRetry,
   });
 
@@ -34,8 +34,8 @@ class HostEventsBody extends StatelessWidget {
   final HostEventsView view;
   final ValueChanged<Event> onOpenEvent;
   final ValueChanged<PrivateEventSetupInventoryItem> onOpenDraft;
-  final ValueChanged<OrganizerProgramListRow> onOpenProgramme;
-  final VoidCallback onNewProgramme;
+  final ValueChanged<OrganizerProgramListRow> onOpenProgram;
+  final VoidCallback onNewProgram;
   final VoidCallback onRetry;
 
   @override
@@ -79,24 +79,24 @@ class HostEventsBody extends StatelessWidget {
                     ),
                   ],
                 ),
-              if (state.programmes.isNotEmpty)
+              if (state.programs.isNotEmpty)
                 Padding(
-                  padding: CatchInsets.hostEventsProgrammesEnd,
+                  padding: CatchInsets.hostEventsProgramsEnd,
                   child: CatchSection(
-                    title: l10n.hostEventsProgrammesTitle,
+                    title: l10n.hostEventsProgramsTitle,
                     action: CatchSectionAction(
-                      label: l10n.hostEventsNewProgramme,
-                      onPressed: onNewProgramme,
+                      label: l10n.hostEventsNewProgram,
+                      onPressed: onNewProgram,
                     ),
                     dividers: CatchSectionPlacement.none,
                     children: [
-                      for (final programme in state.programmes)
-                        HostEventsProgrammeTile(
+                      for (final program in state.programs)
+                        HostEventsProgramTile(
                           key: ValueKey<String>(
-                            'host-events-programme-${programme.programId}',
+                            'host-events-programme-${program.programId}',
                           ),
-                          programme: programme,
-                          onTap: () => onOpenProgramme(programme),
+                          program: program,
+                          onTap: () => onOpenProgram(program),
                         ),
                     ],
                   ),
