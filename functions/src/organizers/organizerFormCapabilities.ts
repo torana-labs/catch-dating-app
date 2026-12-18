@@ -1,3 +1,4 @@
+import {isCatchCheckoutCurrency} from "../platform/paymentRoutes";
 import type {OrganizerFormDraftDocument} from
   "../shared/generated/organizerFormDraftDocument";
 import {personFieldCatalog} from
@@ -93,9 +94,9 @@ export function validateFormCapabilities(definition: Definition,
     const payment = definition.payment;
     if (!Number.isSafeInteger(payment.amountPaise) ||
         payment.amountPaise < 100 || payment.amountPaise > 10_000_000 ||
-        payment.currency !== "INR") {
+        !isCatchCheckoutCurrency(payment.currency)) {
       add("invalidFormFee", "payment.amountPaise",
-        "Enter a fee in Indian rupees within the supported range.");
+        "Enter a fee in a supported currency and range.");
     }
     if (!payment.description.trim()) {
       add("missingFeeDescription", "payment.description",

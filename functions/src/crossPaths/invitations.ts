@@ -1,3 +1,4 @@
+import {currencyFor} from "../locations/marketConfig";
 import {preparePairSeatTransition} from "./pairSeatAuthority";
 import * as admin from "firebase-admin";
 import * as logger from "firebase-functions/logger";
@@ -634,7 +635,9 @@ export async function respondCrossPathsInvitationHandler(
           roster,
           includeRequestedAttendee: false,
         }),
-        currency: event.currency ?? "INR",
+        currency: currencyFor({currency: event.currency,
+          marketId: event.eventMarketId ??
+            event.discoveryMarketId}),
         createdAt: now,
         updatedAt: now,
         expiresAt: holdExpiresAt,

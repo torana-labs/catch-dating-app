@@ -1,3 +1,5 @@
+import {RAZORPAY_MARKET} from "../platform/paymentRoutes";
+import {currencyFor} from "../locations/marketConfig";
 import {createHash} from "crypto";
 import {eventPolicyFromEvent} from "../events/eventPolicy";
 import {isEventPolicyTerms, isEventTimeRange, TimedEventDocument} from
@@ -820,7 +822,9 @@ function derivePayoutItems(params: {
           startMillis: row.data.startTime.toMillis(),
           endMillis: row.data.endTime.toMillis(),
           priceInPaise: row.data.priceInPaise,
-          currency: row.data.currency ?? "INR",
+          currency: currencyFor({currency: row.data.currency,
+            marketId: row.data.eventMarketId ??
+              row.data.discoveryMarketId}),
         })),
       }),
       eventId: earliest.id,
@@ -959,7 +963,7 @@ function automationRuleKey(
 function paymentProviderForCurrency(
   currency: string | undefined
 ): HostPaymentProvider {
-  return (currency ?? "INR").toUpperCase() === "INR" ?
+  return !currency || currency.toUpperCase() === RAZORPAY_MARKET.currency ?
     "razorpay" : "stripe";
 }
 

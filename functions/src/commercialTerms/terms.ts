@@ -1,5 +1,5 @@
 import {createHash} from "node:crypto";
-import {isPaymentRoute, PAYMENT_ROUTE_RULES} from "../payments/paymentRoutes";
+import {isPaymentRoute, PAYMENT_ROUTE_RULES} from "../platform/paymentRoutes";
 import type {CommercialTerms} from "../shared/generated/commercialTerms";
 import type {CommercialTermsOverride} from
   "../shared/generated/commercialTermsOverride";
