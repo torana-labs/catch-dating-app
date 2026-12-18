@@ -11,7 +11,11 @@ _ActivityNotification _$ActivityNotificationFromJson(
 ) => _ActivityNotification(
   id: json['id'] as String,
   uid: json['uid'] as String,
-  type: $enumDecode(_$ActivityNotificationTypeEnumMap, json['type']),
+  type: $enumDecode(
+    _$ActivityNotificationTypeEnumMap,
+    json['type'],
+    unknownValue: ActivityNotificationType.unknown,
+  ),
   title: json['title'] as String,
   body: json['body'] as String,
   createdAt: const TimestampConverter().fromJson(json['createdAt']),
@@ -61,4 +65,6 @@ const _$ActivityNotificationTypeEnumMap = {
   ActivityNotificationType.crossPathsInvitationDeclined:
       'crossPathsInvitationDeclined',
   ActivityNotificationType.crossPathsPlanCancelled: 'crossPathsPlanCancelled',
+  ActivityNotificationType.formResponse: 'formResponse',
+  ActivityNotificationType.unknown: 'unknown',
 };
