@@ -34,8 +34,8 @@ export async function followWebsiteOrganizerByPhone(
   return invokeWebsiteCallable("followOrganizerByPhone", payload, claimFirebaseConfigured, "Organizer following");
 }
 export type WebsiteAccount = ManageWebsiteAccountCallableResponse;
-export type WebsiteAccountSection = NonNullable<Extract<ManageWebsiteAccountCallablePayload, {action: "read"}>["sections"]>[number];
-export type WebsiteEventTicketCode = GetEventTicketCodeCallableResponse;
+type WebsiteAccountSection = NonNullable<Extract<ManageWebsiteAccountCallablePayload, {action: "read"}>["sections"]>[number];
+type WebsiteEventTicketCode = GetEventTicketCodeCallableResponse;
 /** The guest's signed pass for one booking, the same code the apps show at the door. */
 export function getWebsiteEventTicketCode(eventId: string): Promise<GetEventTicketCodeCallableResponse> {
   return invokeWebsiteCallable("getEventTicketCode", {eventId}, claimFirebaseConfigured, "Event passes");

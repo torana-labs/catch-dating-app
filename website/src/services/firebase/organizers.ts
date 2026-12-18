@@ -14,7 +14,7 @@ import {getFirebaseRuntime, invokeWebsiteCallable} from "./runtime";
 /**
  * Public organiser pages: reviews, analytics events, the founding-host offer, and the owner's tools and billing.
  */
-export type PublicOrganizerReview =
+type PublicOrganizerReview =
   CreatePublicOrganizerReviewCallableResponse["review"];
 
 export type CreatePublicOrganizerReviewPayload =
