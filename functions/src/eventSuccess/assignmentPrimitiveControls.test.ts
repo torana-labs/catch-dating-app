@@ -2,11 +2,65 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   activityAttributesForProfile,
+  activityAttributesForRosterEntry,
   activityAttributesForRuntimeProfile,
   assignmentConstraintsForStructureConfig,
+  engineInputsForStructureConfig,
   paceBandForRange,
   rotationPolicyForStructureConfig,
 } from "./assignmentPrimitiveControls";
+
+test("builds every structure engine input from one saved config", () => {
+  const inputs = engineInputsForStructureConfig({
+    rotationRepeatStrategy: "allowWhenExhausted",
+    maxPairMeetings: 3,
+    balanceActivityAttributes: ["paceBand"],
+    clusterActivityAttributes: ["gender"],
+    coverActivityAttributes: ["skillBand", "paceBand"],
+    arrivalGroupPolicy: "spread",
+  });
+  assert.deepEqual(inputs.constraints, {
+    activity: {balanceAttributes: ["paceBand"], clusterAttributes: ["gender"]},
+  });
+  assert.deepEqual(inputs.rotationPolicy, {
+    repeatStrategy: "allowWhenExhausted",
+    maxPairMeetings: 3,
+  });
+  assert.deepEqual(inputs.attributeObjectives,
+    [{attribute: "skillBand", mode: "cover", weight: 40}]);
+  assert.equal(inputs.arrivalGroupPolicy, "spread");
+  assert.deepEqual([...inputs.optInProfileAttributes], ["gender"]);
+
+  const empty = engineInputsForStructureConfig(undefined);
+  assert.deepEqual(empty.constraints, {});
+  assert.deepEqual(empty.attributeObjectives, []);
+  assert.equal(empty.arrivalGroupPolicy, undefined);
+  assert.equal(empty.optInProfileAttributes.size, 0);
+});
+
+test("roster attributes gain gender or age band only on opt-in", () => {
+  const entry = {
+    activityAttributes: {skillBand: "beginner"},
+    gender: "woman",
+    profile: {dateOfBirth: {toDate: () => new Date(Date.UTC(1994, 5, 1))}},
+  };
+  const atMillis = Date.UTC(2026, 4, 21);
+  const none = activityAttributesForRosterEntry(entry,
+    engineInputsForStructureConfig({
+      clusterActivityAttributes: ["skillBand"],
+    }), atMillis);
+  assert.equal(none, entry.activityAttributes,
+    "no opt-in returns the bag untouched");
+  assert.deepEqual(none, {skillBand: "beginner"});
+  assert.deepEqual(activityAttributesForRosterEntry(entry,
+    engineInputsForStructureConfig({
+      coverActivityAttributes: ["gender"],
+    }), atMillis), {skillBand: "beginner", gender: "woman"});
+  assert.deepEqual(activityAttributesForRosterEntry(entry,
+    engineInputsForStructureConfig({
+      balanceActivityAttributes: ["ageBand"],
+    }), atMillis), {skillBand: "beginner", ageBand: "30-34"});
+});
 
 test("sanitizes saved rotation repeat policy controls", () => {
   assert.deepEqual(
