@@ -2823,7 +2823,11 @@ function runShapePlanner<T extends AssignmentParticipant>(input: {
   const topology = params.topology;
   const rotating = topology.rotationsEnabled &&
     (params.rotationRoundCount ?? 0) > 0;
-  const units = plannerUnitSpec(topology, params.participants.length);
+  const units = plannerUnitSpec(
+    topology,
+    params.participants.length,
+    rotating
+  );
   const result = planAssignmentRounds({
     participants: params.participants,
     units,
@@ -2922,17 +2926,33 @@ function runShapePlanner<T extends AssignmentParticipant>(input: {
  * Translates the saved topology into a planner unit shape. Courts keep a
  * bench when full; tables never leave a guest standing, so a table roster
  * larger than the configured tables opens more tables of the same size.
+ * Rotating two-person pairs without a seat limit run like singles courts:
+ * every unit holds exactly two, so an odd roster benches one guest a round
+ * and the time ledger rotates who sits. Static pairs keep the count shape,
+ * where an odd guest joins a unit rather than sitting out.
  * @param {AssignmentTopology} topology Resolved topology.
  * @param {number} participantCount Eligible participants.
+ * @param {boolean} rotating Whether the request plans rotation rounds.
  * @return {PlannerUnitSpec} Unit shape.
  */
 export function plannerUnitSpec(
   topology: AssignmentTopology,
-  participantCount = 0
+  participantCount = 0,
+  rotating = false
 ): PlannerUnitSpec {
   const capacity = topology.resourceCapacity ?? null;
   const seats = capacity?.seatsPerUnit ?? null;
   const concurrent = capacity?.concurrentUnits ?? null;
+  if (rotating && seats === null && topology.unitSize === 2 &&
+      topology.topology !== "adjacency") {
+    return {
+      resource: {
+        count: Math.max(1, Math.floor(participantCount / 2)),
+        seatsPerUnit: 2,
+        minSeats: 2,
+      },
+    };
+  }
   const seatOrder = topology.topology === "adjacency";
   const pairsOnResource = topology.unitKind === "pairs" &&
     seats !== null && seats > 2 && seats % 2 === 0;
