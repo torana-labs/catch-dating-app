@@ -3,16 +3,6 @@
   "carried": [
     {"path": "apps/consumer/lib/companion/event_success_reveal_cinematic_overlay.dart", "from": "lib/event_success/presentation/event_success_reveal_cinematic_overlay.dart"},
 
-    {"path": "apps/consumer/lib/explore/widgets/organizer_avatar_rail.dart", "from": "lib/organizers/presentation/discovery/widgets/organizer_avatar_rail.dart"},
-
-    {"path": "apps/consumer/lib/explore/widgets/organizer_list_tile.dart", "from": "lib/organizers/presentation/discovery/widgets/organizer_list_tile.dart"},
-
-    {"path": "apps/consumer/lib/explore/widgets/organizer_list_tile_parts/avatar_chip.dart", "from": "lib/organizers/presentation/discovery/widgets/organizer_list_tile_parts/avatar_chip.dart"},
-
-    {"path": "apps/consumer/lib/explore/widgets/organizer_list_tile_parts/directory_card.dart", "from": "lib/organizers/presentation/discovery/widgets/organizer_list_tile_parts/directory_card.dart"},
-
-    {"path": "apps/consumer/lib/explore/widgets/organizer_list_tile_parts/organizer_image.dart", "from": "lib/organizers/presentation/discovery/widgets/organizer_list_tile_parts/organizer_image.dart"},
-
     {"path": "apps/consumer/lib/routing/shell/app_shell.dart", "from": "lib/routing/shell/app_shell.dart"},
 
     {"path": "lib/pages/chat/widgets/event_profile_identity_section.dart", "from": "lib/chats/presentation/widgets/event_profile_identity_section.dart"},
