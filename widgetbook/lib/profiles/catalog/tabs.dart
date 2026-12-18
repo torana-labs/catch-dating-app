@@ -1,3 +1,4 @@
+import 'package:catch_consumer_app/profile/profile_editor.dart';
 import 'package:catch_consumer_app/profile/widgets/profile_tab_body.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
@@ -21,7 +22,7 @@ Widget profileTabContentStates(BuildContext context) {
         label: 'list body builder',
         child: WidgetbookProfileSectionFrame(
           height: WidgetbookPreviewLayout.profileExpandedPreviewHeight,
-          child: ProfileTabBody(
+          child: ProfileEditor(
             user: widgetbookProfileViewer,
             uploadState: widgetbookProfileIdlePhotoUploadState,
             builder: (context, children) => ListView(

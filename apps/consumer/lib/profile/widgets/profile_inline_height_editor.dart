@@ -9,10 +9,9 @@ import 'package:catch_profiles/domain/profile_validation.dart';
 import 'package:catch_profiles/profiles.dart' show UpdateUserProfilePatch;
 import 'package:catch_tokens/catch_tokens.dart' show CatchFieldTokens;
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-class ProfileInlineHeightEditor extends ConsumerStatefulWidget {
+class ProfileInlineHeightEditor extends StatefulWidget {
   const ProfileInlineHeightEditor({
     super.key,
     required this.icon,
@@ -24,8 +23,8 @@ class ProfileInlineHeightEditor extends ConsumerStatefulWidget {
     required this.onSaved,
     required this.onCancel,
     required this.patchForValue,
+    required this.savePatch,
     this.contract = CatchContractConstraints.updateUserProfilePatchHeight,
-    this.savePatch,
     this.isAddAffordance = false,
   });
 
@@ -39,16 +38,15 @@ class ProfileInlineHeightEditor extends ConsumerStatefulWidget {
   final VoidCallback onCancel;
   final UpdateUserProfilePatch Function(int? value) patchForValue;
   final CatchContractFieldConstraints contract;
-  final Future<bool> Function(UpdateUserProfilePatch patch)? savePatch;
+  final Future<bool> Function(UpdateUserProfilePatch patch) savePatch;
   final bool isAddAffordance;
 
   @override
-  ConsumerState<ProfileInlineHeightEditor> createState() =>
+  State<ProfileInlineHeightEditor> createState() =>
       _ProfileInlineHeightEditorState();
 }
 
-class _ProfileInlineHeightEditorState
-    extends ConsumerState<ProfileInlineHeightEditor>
+class _ProfileInlineHeightEditorState extends State<ProfileInlineHeightEditor>
     with InlineSaveState<ProfileInlineHeightEditor> {
   late int? _heightCm = widget.currentValue;
   int? _committedHeight;
@@ -93,13 +91,11 @@ class _ProfileInlineHeightEditorState
     final submittedHeight = _heightCm;
     final patch = widget.patchForValue(submittedHeight);
     final savePatch = widget.savePatch;
-    final saved = savePatch == null
-        ? await saveFields(patch)
-        : await saveWith(() async {
-            if (!await savePatch(patch)) {
-              throw StateError('Profile field save was not accepted.');
-            }
-          });
+    final saved = await saveWith(() async {
+      if (!await savePatch(patch)) {
+        throw StateError('Profile field save was not accepted.');
+      }
+    });
     if (saved && mounted) {
       _committedHeight = submittedHeight;
       _hasCommittedHeight = true;

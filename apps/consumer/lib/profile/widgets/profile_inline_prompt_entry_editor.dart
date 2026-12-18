@@ -12,12 +12,11 @@ import 'package:catch_tokens/catch_tokens.dart' show CatchFieldTokens;
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// One contained prompt card: a staged question selector followed by a
 /// separate multiline answer that saves implicitly on blur.
-class ProfileInlinePromptEntryEditor extends ConsumerStatefulWidget {
+class ProfileInlinePromptEntryEditor extends StatefulWidget {
   const ProfileInlinePromptEntryEditor({
     super.key,
     required this.icon,
@@ -31,6 +30,7 @@ class ProfileInlinePromptEntryEditor extends ConsumerStatefulWidget {
     required this.onTap,
     required this.onSaved,
     required this.onCancel,
+    required this.saver,
     this.currentPromptId,
     this.isAddAffordance = false,
   });
@@ -48,14 +48,15 @@ class ProfileInlinePromptEntryEditor extends ConsumerStatefulWidget {
   final VoidCallback onTap;
   final InlineSaveCallback onSaved;
   final VoidCallback onCancel;
+  final ProfileFieldSaver saver;
 
   @override
-  ConsumerState<ProfileInlinePromptEntryEditor> createState() =>
+  State<ProfileInlinePromptEntryEditor> createState() =>
       _ProfileInlinePromptEntryEditorState();
 }
 
 class _ProfileInlinePromptEntryEditorState
-    extends ConsumerState<ProfileInlinePromptEntryEditor>
+    extends State<ProfileInlinePromptEntryEditor>
     with InlineSaveState<ProfileInlinePromptEntryEditor> {
   late final TextEditingController _controller;
   late String _selectedPromptId = _initialPromptId();
@@ -174,24 +175,26 @@ class _ProfileInlinePromptEntryEditorState
     setState(() => _questionStatus = CatchFieldStatus.saving);
     final saved = await _enqueuePromptSave(
       question: true,
-      save: () => saveFieldsFromLatest((latest) {
-        final current = normalizeProfilePromptAnswers(latest.profilePrompts);
-        // A question save changes only the question. The answer comes from the
-        // latest persisted prompt, never from the live answer controller.
-        final persistedAnswer = widget.promptIndex < current.length
-            ? current[widget.promptIndex].answer
-            : '';
-        final updated = replaceProfilePromptAnswerAtIndex(
-          current: current,
-          index: widget.promptIndex,
-          definition: profilePromptDefinition(selectedPromptId),
-          answer: persistedAnswer,
-        );
-        if (listEquals(updated, current)) {
-          return UpdateUserProfilePatch.raw(const {});
-        }
-        return UpdateUserProfilePatch(profilePrompts: updated);
-      }),
+      save: () => saveWith(
+        () => widget.saver.saveFieldsFromLatest((latest) {
+          final current = normalizeProfilePromptAnswers(latest.profilePrompts);
+          // A question save changes only the question. The answer comes from the
+          // latest persisted prompt, never from the live answer controller.
+          final persistedAnswer = widget.promptIndex < current.length
+              ? current[widget.promptIndex].answer
+              : '';
+          final updated = replaceProfilePromptAnswerAtIndex(
+            current: current,
+            index: widget.promptIndex,
+            definition: profilePromptDefinition(selectedPromptId),
+            answer: persistedAnswer,
+          );
+          if (listEquals(updated, current)) {
+            return UpdateUserProfilePatch.raw(const {});
+          }
+          return UpdateUserProfilePatch(profilePrompts: updated);
+        }),
+      ),
     );
     if (!mounted) return;
     if (!saved) {
@@ -252,28 +255,30 @@ class _ProfileInlinePromptEntryEditorState
     setState(() => _answerStatus = CatchFieldStatus.saving);
     final saved = await _enqueuePromptSave(
       question: false,
-      save: () => saveFieldsFromLatest((latest) {
-        final current = normalizeProfilePromptAnswers(latest.profilePrompts);
-        // The latest persisted question is authoritative. This keeps answer
-        // blur from committing a staged selection and also lets a queued
-        // answer follow a successful question save without reverting it.
-        final promptId = widget.promptIndex < current.length
-            ? current[widget.promptIndex].promptId
-            : _committedPromptId;
-        if (promptId == null) {
-          return UpdateUserProfilePatch.raw(const {});
-        }
-        final updated = replaceProfilePromptAnswerAtIndex(
-          current: current,
-          index: widget.promptIndex,
-          definition: profilePromptDefinition(promptId),
-          answer: normalizedAnswer,
-        );
-        if (listEquals(updated, current)) {
-          return UpdateUserProfilePatch.raw(const {});
-        }
-        return UpdateUserProfilePatch(profilePrompts: updated);
-      }),
+      save: () => saveWith(
+        () => widget.saver.saveFieldsFromLatest((latest) {
+          final current = normalizeProfilePromptAnswers(latest.profilePrompts);
+          // The latest persisted question is authoritative. This keeps answer
+          // blur from committing a staged selection and also lets a queued
+          // answer follow a successful question save without reverting it.
+          final promptId = widget.promptIndex < current.length
+              ? current[widget.promptIndex].promptId
+              : _committedPromptId;
+          if (promptId == null) {
+            return UpdateUserProfilePatch.raw(const {});
+          }
+          final updated = replaceProfilePromptAnswerAtIndex(
+            current: current,
+            index: widget.promptIndex,
+            definition: profilePromptDefinition(promptId),
+            answer: normalizedAnswer,
+          );
+          if (listEquals(updated, current)) {
+            return UpdateUserProfilePatch.raw(const {});
+          }
+          return UpdateUserProfilePatch(profilePrompts: updated);
+        }),
+      ),
     );
     if (!mounted) return false;
     if (!saved) {

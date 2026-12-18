@@ -380,6 +380,7 @@ void _registerProfileChoiceEditorsTests() {
     await tester.pumpWidget(
       _profileWidgetHarness(
         ProfileSingleEnumRow<EducationLevel>(
+          saver: _unusedProfileSaver,
           icon: CatchIcons.education,
           label: 'Education',
           contract: CatchContractConstraints.updateUserProfilePatchEducation,
@@ -411,6 +412,7 @@ void _registerProfileChoiceEditorsTests() {
     await tester.pumpWidget(
       _profileWidgetHarness(
         ProfileMultiEnumRow<Language>(
+          saver: _unusedProfileSaver,
           icon: CatchIcons.web,
           label: 'Languages',
           contract: CatchContractConstraints.updateUserProfilePatchLanguages,
