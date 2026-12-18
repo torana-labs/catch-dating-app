@@ -1,3 +1,4 @@
+import {isCatchCheckoutCurrency} from "../../../platform/paymentRoutes";
 import {
   EventPaymentTerms, EventPreferenceError, OfferPaymentSnapshot,
 } from "./types";
@@ -59,7 +60,7 @@ export function snapshotOfferPaymentTerms(input: {
     throw new EventPreferenceError("incomplete",
       "Create a recipient-bound request for this person first.");
   case "catchCheckout":
-    if (!input.allowCatchCheckout || terms.currency !== "INR" ||
+    if (!input.allowCatchCheckout || !isCatchCheckoutCurrency(terms.currency) ||
         !Number.isSafeInteger(terms.expectedAmountMinor) ||
         terms.expectedAmountMinor === null || terms.expectedAmountMinor < 100) {
       throw new EventPreferenceError("incomplete",

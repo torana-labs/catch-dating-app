@@ -1,3 +1,4 @@
+import {selectionServesRouteMarket} from "../platform/paymentRoutes";
 import {HttpsError} from "firebase-functions/v2/https";
 import type {OrganizerPaymentConnectionDocument as Connection} from
   "../shared/generated/firestoreAdminTypes";
@@ -72,9 +73,11 @@ export async function resolveMembershipMode(params: {
   }
   const {route, currency, merchantCountry} = selected.selection;
   const moneyFlow = moneyFlowForRoute(route);
-  // Only Razorpay in India is implemented; Stripe routes stay unavailable.
-  if (!moneyFlow || !route.startsWith("razorpay") || currency !== "INR" ||
-      merchantCountry !== "IN") membershipUnavailable("notOffered");
+  // Memberships run on Razorpay Subscriptions, in the market Razorpay serves.
+  if (!moneyFlow || !route.startsWith("razorpay") ||
+      !selectionServesRouteMarket({route, currency, merchantCountry})) {
+    membershipUnavailable("notOffered");
+  }
   return {moneyFlow, mode: selected.selection.mode, currency};
 }
 

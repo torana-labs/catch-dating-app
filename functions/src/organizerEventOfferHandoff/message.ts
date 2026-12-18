@@ -1,3 +1,4 @@
+import {isCatchCheckoutCurrency} from "../platform/paymentRoutes";
 import {publicWebhookUrl} from "../organizers/organizerAutomationWebhook";
 import {BRAND_ORIGIN_PATTERN} from "../shared/generated/brand";
 
@@ -251,7 +252,8 @@ export function prepareOfferHandoff(
       if (offer.organizerPaymentLink) blockers.push("paymentLinkMismatch");
     }
   } else if (payment.collectionMode === "catchCheckout") {
-    if (payment.currency !== "INR" || payment.expectedAmountMinor < 100 ||
+    if (!isCatchCheckoutCurrency(payment.currency) ||
+        payment.expectedAmountMinor < 100 ||
         !input.recipientCheckoutUrl) {
       blockers.push("paymentModeUnsupported");
     } else if (!checkoutUrlPattern.test(input.recipientCheckoutUrl)) {

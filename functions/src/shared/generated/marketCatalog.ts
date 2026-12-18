@@ -6,6 +6,9 @@ import type {CanonicalMarket} from "../../locations/marketConfig";
 
 export const marketCatalogConfigCitiesVersion = 3;
 
+/** The home country's currency: Catch keeps its own books and bills in it. */
+export const marketCatalogDefaultCurrencyCode = "INR";
+
 export const canonicalMarketRecords: CanonicalMarket[] = [
   {
     "marketId": "in-mh-mumbai",

@@ -1,3 +1,4 @@
+import {currencyFor} from "../../locations/marketConfig";
 import {HttpsError} from "firebase-functions/v2/https";
 import type {
   EventDocument,
@@ -164,7 +165,9 @@ export function publicCheckoutQuote(
     ...(memberParty ? {memberPlaceCount: 1 as const, guestUnitAmountPaise} :
       {}),
     ...(memberTerms ? {listAmountPaise: memberTerms.listPriceInPaise} : {}),
-    currency: "INR",
+    currency: currencyFor({currency: event.currency,
+      marketId: event.eventMarketId ??
+        event.discoveryMarketId}),
     cancellationPolicy: eventCancellationPolicy(event),
   };
 }

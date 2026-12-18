@@ -1,3 +1,4 @@
+import {HOME_CURRENCY} from "../locations/marketConfig";
 import * as admin from "firebase-admin";
 import {CallableRequest, HttpsError, onCall} from
   "firebase-functions/v2/https";
@@ -168,7 +169,7 @@ function respond(params: {programId: string; vendorId: string;
     line.tripId ? [line.tripId] : []) ?? []);
   const live = [...trips.values()].filter((trip) => !trip.voided);
   const currency = bill?.currency ??
-    live.find((trip) => trip.currency)?.currency ?? "INR";
+    live.find((trip) => trip.currency)?.currency ?? HOME_CURRENCY;
   return requireValid(validateProgramVendorBillCallableResponse, {
     programId: params.programId,
     vendorId: params.vendorId,
@@ -283,7 +284,7 @@ export async function reconcileProgramVendorBillHandler(
     const lines = data.action === "check" ? data.lines! : current!.lines;
     const checked = checkBillLines(lines, trips);
     const currency = [...trips.values()].find((trip) => trip.currency)
-      ?.currency ?? current?.currency ?? "INR";
+      ?.currency ?? current?.currency ?? HOME_CURRENCY;
     const next: ProgramVendorBillDocument = {
       programId: data.programId,
       organizerId,

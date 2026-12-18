@@ -4,7 +4,7 @@ import {HttpsError} from "firebase-functions/v2/https";
 import type {OrganizerPaymentConnectionDocument as Connection} from
   "../shared/generated/firestoreAdminTypes";
 import {requireDoc} from "../shared/validation";
-import {PAYMENT_ROUTE_RULES} from "./paymentRoutes";
+import {PAYMENT_ROUTE_RULES} from "../platform/paymentRoutes";
 import {PaymentRoutingRegistry, readPaymentRoute, assertPaymentRouteCurrent,
   assertPaymentRouteSnapshot,
   type PaymentPurpose, type PaymentRoutingSnapshot} from "./paymentRouting";

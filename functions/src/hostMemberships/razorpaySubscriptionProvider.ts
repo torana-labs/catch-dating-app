@@ -1,3 +1,4 @@
+import {RAZORPAY_MARKET} from "../platform/paymentRoutes";
 import {verifyRazorpayWebhookSignature} from "../payments/razorpay";
 import {RazorpayPaymentProvider, assertHttps, assertToken, providerId} from
   "../payments/formPayments/razorpayPaymentProvider";
@@ -10,6 +11,9 @@ import {
   type ProviderSubscriptionSnapshot,
   type ProviderSubscriptionStatus,
 } from "./billingProvider";
+
+/** Razorpay Subscriptions bill in the market Razorpay serves. */
+const SUBSCRIPTION_CURRENCY = RAZORPAY_MARKET.currency;
 
 /** Renewal counts large enough to behave as "until cancelled". */
 export const subscriptionTotalCounts = {monthly: 120, annual: 10} as const;
@@ -110,7 +114,7 @@ function parseCharge(body: unknown): ProviderCharge {
   const raw = record(body);
   if (raw.entity !== "payment" || typeof raw.amount !== "number" ||
       !Number.isSafeInteger(raw.amount) || raw.amount < 0 ||
-      raw.currency !== "INR") invalid();
+      raw.currency !== SUBSCRIPTION_CURRENCY) invalid();
   return {id: wrapId(raw.id, "pay_"), amount: raw.amount,
     status: raw.status === "captured" ? "captured" :
       raw.status === "failed" ? "failed" : "other"};
@@ -269,14 +273,14 @@ implements HostMembershipBillingProvider {
       period: input.interval === "annual" ? "yearly" : "monthly",
       interval: 1,
       item: {name: input.name.slice(0, 60), amount: input.amountPaise,
-        currency: "INR"},
+        currency: SUBSCRIPTION_CURRENCY},
       notes: {catchProject: input.catchProject, catchPlanId: input.catchPlanId,
         organizerId: input.organizerId, interval: input.interval,
         priceRevision: String(input.revision)},
     }));
     const item = record(body.item);
     if (body.entity !== "plan" || item.amount !== input.amountPaise ||
-        item.currency !== "INR") invalid();
+        item.currency !== SUBSCRIPTION_CURRENCY) invalid();
     return {providerPriceId: wrapId(body.id, "plan_")};
   }
 
@@ -346,7 +350,7 @@ implements HostMembershipBillingProvider {
     }
     const body = await this.call(`/v1/payments/${input.paymentId}/transfers`,
       "POST", {transfers: [{account: input.destinationAccountId,
-        amount: input.amountPaise, currency: "INR", on_hold: 0,
+        amount: input.amountPaise, currency: SUBSCRIPTION_CURRENCY, on_hold: 0,
         notes: {catchMembershipChargeId: input.chargeId}}]});
     const items = transferItems(body);
     const match = items.find((item) =>

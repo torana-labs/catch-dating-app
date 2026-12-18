@@ -10,7 +10,7 @@ import type {EventPaymentAuthority, EventPaymentProcessorDeps} from
   "./eventPaymentProcessor";
 import type {EventPaymentState} from "./eventPaymentState";
 import type {PaymentRoutingSnapshot} from "../paymentRouting";
-import type {PaymentCurrency} from "../paymentRoutes";
+import type {PaymentCurrency} from "../../platform/paymentRoutes";
 
 /** Recovery loads the frozen configuration, regardless of today's default. */
 export async function eventPaymentProviderFor(input: {

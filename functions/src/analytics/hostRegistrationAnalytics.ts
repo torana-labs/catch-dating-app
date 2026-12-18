@@ -1,6 +1,7 @@
+import {isCatchCheckoutCurrency} from "../platform/paymentRoutes";
 import {GUEST_PAYMENTS, type GuestPaymentPurpose} from
   "../payments/guestPayments";
-import {isPaymentRoute} from "../payments/paymentRoutes";
+import {isPaymentRoute} from "../platform/paymentRoutes";
 import type {HostAnalyticsCallableResponse as Response}
   from "../shared/generated/hostAnalyticsCallableResponse";
 
@@ -606,8 +607,8 @@ function offerAdmissionMetrics(
       mode !== "live" ||
       !termsValid(terms) ||
       terms.collectionMode !== "catchCheckout" ||
-      terms.currency !== "INR" ||
-      data.currency !== "INR" ||
+      !isCatchCheckoutCurrency(terms.currency) ||
+      data.currency !== terms.currency ||
       !positive(data.amountPaise) ||
       terms.expectedAmountMinor !== data.amountPaise ||
       !routingValid(asObject(data.routing), data) ||

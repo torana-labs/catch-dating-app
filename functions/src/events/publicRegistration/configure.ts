@@ -1,3 +1,4 @@
+import {currencyFor} from "../../locations/marketConfig";
 import {
   assertPaymentRouteSnapshot,
   type PaymentRoutingSnapshot,
@@ -104,7 +105,9 @@ export async function configureEventRegistration(input: {
       assertPaymentRouteSnapshot(input.routing, {
         organizerId: command.organizerId,
         purpose: "eventAdmission",
-        currency: "INR",
+        currency: currencyFor({currency: event.currency,
+          marketId: event.eventMarketId ??
+            event.discoveryMarketId}),
         amountMinor: event.priceInPaise!,
       });
       await assertRazorpayCollectionRoutingCurrent({

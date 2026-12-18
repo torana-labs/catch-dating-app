@@ -1,3 +1,4 @@
+import {RAZORPAY_MARKET} from "../platform/paymentRoutes";
 import {CallableRequest, HttpsError, onCall} from
   "firebase-functions/v2/https";
 import * as admin from "firebase-admin";
@@ -257,8 +258,8 @@ function baseRazorpayDocument({
   return {
     userId: uid,
     provider: "razorpay",
-    country: "IN",
-    defaultCurrency: "INR",
+    country: RAZORPAY_MARKET.merchantCountry,
+    defaultCurrency: RAZORPAY_MARKET.currency,
     providerAccountId: accountId,
     stripeAccountId: "",
     razorpayAccountId: accountId,

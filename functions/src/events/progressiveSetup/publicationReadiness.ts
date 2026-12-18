@@ -1,3 +1,4 @@
+import {currencyFor} from "../../locations/marketConfig";
 import {assertValidEventItinerary} from "../event_itinerary";
 import {HttpsError} from "firebase-functions/v2/https";
 import type {EventDocument, OrganizerDocument} from
@@ -37,7 +38,9 @@ export function externalBookingTermsPatch(event: EventDocument):
     return {};
   }
   const terms = {capacityLimit: 1000, priceInPaise: 0,
-    currency: event.currency ?? "INR",
+    currency: currencyFor({currency: event.currency,
+      marketId: event.eventMarketId ??
+        event.discoveryMarketId}),
     constraints: event.constraints ?? {minAge: 0, maxAge: 99,
       maxMen: null, maxWomen: null}};
   return {...terms,

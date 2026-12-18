@@ -1208,9 +1208,11 @@ function notAfter(value: Date, limit: Date): Date {
  * @return {string} Display amount.
  */
 function formatAmount(amountMinor: number, currency: string): string {
-  const symbol = currency === "INR" ? "₹" : `${currency} `;
   const major = amountMinor / 100;
-  return `${symbol}${Number.isInteger(major) ? major : major.toFixed(2)}`;
+  const digits = Number.isInteger(major) ? 0 : 2;
+  return new Intl.NumberFormat("en", {style: "currency", currency,
+    useGrouping: false, minimumFractionDigits: digits,
+    maximumFractionDigits: digits}).format(major);
 }
 
 /**
