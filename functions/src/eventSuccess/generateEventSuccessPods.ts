@@ -51,13 +51,9 @@ import {
   eventSuccessPrimitivesFor,
 } from "../domain/formats/formatPrimitives";
 import {
-  arrivalGroupPolicyForStructureConfig,
-  assignmentConstraintsForStructureConfig,
-  attributeObjectivesForStructureConfig,
+  activityAttributesForRosterEntry,
   AssignmentPrimitiveStructureConfig,
-  optInProfileAttributesForStructureConfig,
-  rotationPolicyForStructureConfig,
-  withOptInProfileAttributes,
+  engineInputsForStructureConfig,
 } from "./assignmentPrimitiveControls";
 import type {PlannerArrivalGroupPolicy} from "./assignmentPlanner";
 import type {AssignmentAttributeObjectiveConfig} from "./assignmentOptimizer";
@@ -305,8 +301,7 @@ export async function generateEventSuccessPodsHandler(
   const roster = await loadEventSuccessRoster(db, eventId,
     plan.assignmentFeatureRules?.length ? 1000 : undefined);
   const optedOutUids = await fetchMicroPodsOptOutUids(db, eventId);
-  const optInProfileAttributes =
-    optInProfileAttributesForStructureConfig(plan.structureConfig);
+  const structureInputs = engineInputsForStructureConfig(plan.structureConfig);
   const ageReferenceMillis = optionalTimestampMillis(event.startTime) ??
     Date.now();
   const participants = roster
@@ -316,13 +311,11 @@ export async function generateEventSuccessPodsHandler(
       gender: participant.gender,
       interestedInGenders: participant.interestedInGenders,
       arrivalGroup: participant.arrivalGroup,
-      activityAttributes: withOptInProfileAttributes({
-        attributes: participant.activityAttributes,
-        optIn: optInProfileAttributes,
-        gender: participant.gender,
-        dateOfBirth: participant.profile.dateOfBirth,
-        atMillis: ageReferenceMillis,
-      }),
+      activityAttributes: activityAttributesForRosterEntry(
+        participant,
+        structureInputs,
+        ageReferenceMillis
+      ),
     }))
     .filter((participant) => !optedOutUids.has(participant.uid))
     .sort(compareParticipants);
@@ -336,11 +329,8 @@ export async function generateEventSuccessPodsHandler(
 
   const blockedPairs = await fetchBlockedPairs(db, eligibleParticipants);
   const constraints = assignmentConstraintsForSpatialPlan(
-    assignmentConstraintsForStructureConfig(plan.structureConfig),
+    structureInputs.constraints,
     plan
-  );
-  const rotationPolicy = rotationPolicyForStructureConfig(
-    plan.structureConfig
   );
   const topology = resolveAssignmentTopology(
     plan,
@@ -363,14 +353,12 @@ export async function generateEventSuccessPodsHandler(
     compatibilityPolicy: primitives.compatibilityPolicy,
     matchingObjective: primitives.matchingObjective,
     constraints,
-    rotationPolicy,
+    rotationPolicy: structureInputs.rotationPolicy,
     timing,
     softFeatures: {eventId, organizerId: event.organizerId,
       rules: featureRules, snapshots: featureSnapshots},
-    attributeObjectives:
-      attributeObjectivesForStructureConfig(plan.structureConfig),
-    arrivalGroupPolicy:
-      arrivalGroupPolicyForStructureConfig(plan.structureConfig),
+    attributeObjectives: structureInputs.attributeObjectives,
+    arrivalGroupPolicy: structureInputs.arrivalGroupPolicy,
     seed: eventId,
   });
   const assignments = buildAssignments({
