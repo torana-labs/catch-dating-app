@@ -22,11 +22,9 @@ import 'package:catch_safety/data/safety_repository.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 void main() {
   testWidgets('Host analytics requires a choice and can be withdrawn', (
@@ -209,7 +207,7 @@ void main() {
 
     await _pumpSettings(tester, container);
 
-    expect(find.text('Loading'), findsNWidgets(2));
+    expect(find.text('Loading'), findsOneWidget);
     expect(
       find.descendant(
         of: find.byKey(SettingsKeys.blockedRow),
@@ -253,7 +251,7 @@ void main() {
 
     await _pumpSettings(tester, container);
 
-    expect(find.text('Unavailable'), findsNWidgets(2));
+    expect(find.text('Unavailable'), findsOneWidget);
     expect(find.bySubtype<CatchErrorState>(), findsOneWidget);
   });
 
@@ -354,7 +352,7 @@ void main() {
     );
     expect(
       tester
-          .widget<CatchIndexRow>(find.byKey(SettingsKeys.reviewHistoryRow))
+          .widget<CatchIndexRow>(find.byKey(SettingsKeys.launchAccessRow))
           .onTap,
       isNull,
     );
@@ -430,7 +428,7 @@ void main() {
     expect(find.text('Account unblocked.'), findsOneWidget);
   });
 
-  testWidgets('account section owns profile history actions and sign out', (
+  testWidgets('account section keeps the phone and sign out, not records', (
     tester,
   ) async {
     final authRepository = _FakeSettingsAuthRepository();
@@ -443,10 +441,20 @@ void main() {
 
     await _pumpSettings(tester, container);
 
-    expect(find.byKey(SettingsKeys.reviewHistoryRow), findsOneWidget);
-    expect(find.byKey(SettingsKeys.paymentHistoryRow), findsOneWidget);
-    expect(find.byKey(SettingsKeys.hostAppRow), findsOneWidget);
+    expect(find.byKey(SettingsKeys.phoneRow), findsOneWidget);
     expect(find.byKey(SettingsKeys.launchAccessRow), findsOneWidget);
+    // Payments, reviews, memberships and the Host app live on the You tab,
+    // and the email is edited with the profile.
+    for (final title in [
+      'Payments and refunds',
+      'Outmore Host',
+      'Review history',
+      'My memberships',
+      'Email',
+      'Who can see you',
+    ]) {
+      expect(find.text(title), findsNothing, reason: title);
+    }
     expect(find.byKey(SettingsKeys.signOutRow), findsOneWidget);
 
     await tester.ensureVisible(find.byKey(SettingsKeys.signOutRow));
@@ -455,112 +463,6 @@ void main() {
     await pumpFeatureUi(tester);
 
     expect(authRepository.signOutCallCount, 1);
-  });
-
-  testWidgets('host app row opens Catch Host for this device', (tester) async {
-    Uri? launchedUri;
-    LaunchMode? launchMode;
-    final container = _settingsContainer(
-      user: buildUser(),
-      blockedUsers: const [],
-      externalUrlLauncher: (uri, {mode = LaunchMode.platformDefault}) async {
-        launchedUri = uri;
-        launchMode = mode;
-        return true;
-      },
-    );
-    addTearDown(container.dispose);
-
-    await _pumpSettings(tester, container);
-    await tester.ensureVisible(find.byKey(SettingsKeys.hostAppRow));
-    await tester.pump();
-    await tester.tap(find.byKey(SettingsKeys.hostAppRow));
-    await pumpFeatureUi(tester);
-
-    // The store listing for this device, else the Host web page.
-    expect(
-      launchedUri,
-      LiveBrand.generated.host.forPlatform(defaultTargetPlatform) ??
-          AppConfig.hostAppUrl,
-    );
-    expect(launchMode, LaunchMode.externalApplication);
-  });
-
-  testWidgets(
-    'pending host handoff freezes settings and false result is visible',
-    (tester) async {
-      final launchResult = Completer<bool>();
-      var launchCallCount = 0;
-      final container = _settingsContainer(
-        user: buildUser(),
-        blockedUsers: const [],
-        externalUrlLauncher: (uri, {mode = LaunchMode.platformDefault}) {
-          launchCallCount += 1;
-          return launchResult.future;
-        },
-      );
-      addTearDown(container.dispose);
-
-      await _pumpSettings(tester, container);
-      await tester.ensureVisible(find.byKey(SettingsKeys.hostAppRow));
-      await tester.pump();
-      await tester.tap(find.byKey(SettingsKeys.hostAppRow));
-      await tester.pump();
-
-      expect(
-        find.descendant(
-          of: find.byKey(SettingsKeys.hostAppRow),
-          matching: find.byType(CatchLoadingIndicator),
-        ),
-        findsOneWidget,
-      );
-      expect(
-        tester
-            .widget<CatchIndexRow>(find.byKey(SettingsKeys.reviewHistoryRow))
-            .onTap,
-        isNull,
-      );
-      expect(
-        find.byWidgetPredicate(
-          (widget) => widget is PopScope && !widget.canPop,
-        ),
-        findsOneWidget,
-      );
-
-      await tester.ensureVisible(find.byKey(SettingsKeys.hostAppRow));
-      await tester.pump();
-      await tester.tap(find.byKey(SettingsKeys.hostAppRow));
-      await tester.pump();
-      expect(launchCallCount, 1);
-
-      launchResult.complete(false);
-      await pumpFeatureUi(tester);
-      expect(
-        find.text('Could not open that link. Please try again.'),
-        findsOneWidget,
-      );
-    },
-  );
-
-  testWidgets('host handoff reports a thrown launcher failure', (tester) async {
-    final container = _settingsContainer(
-      user: buildUser(),
-      blockedUsers: const [],
-      externalUrlLauncher: (uri, {mode = LaunchMode.platformDefault}) async =>
-          throw StateError('launcher unavailable'),
-    );
-    addTearDown(container.dispose);
-
-    await _pumpSettings(tester, container);
-    await tester.ensureVisible(find.byKey(SettingsKeys.hostAppRow));
-    await tester.pump();
-    await tester.tap(find.byKey(SettingsKeys.hostAppRow));
-    await pumpFeatureUi(tester);
-
-    expect(
-      find.text('Could not open that link. Please try again.'),
-      findsOneWidget,
-    );
   });
 
   testWidgets('delete account confirmation delegates to controller', (

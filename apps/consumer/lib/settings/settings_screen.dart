@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:catch_account/data/force_update_provider.dart';
-import 'package:catch_consumer_app/memberships/host_membership_profile_section.dart';
 import 'package:catch_consumer_app/settings/host_analytics_consent_dialog.dart';
 import 'package:catch_consumer_app/settings/settings_account_state.dart';
 import 'package:catch_consumer_app/settings/settings_account_view_model.dart';
@@ -11,7 +10,6 @@ import 'package:catch_dating_app/pages/account/settings_controller.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/analytics/app_analytics.dart';
 import 'package:catch_platform/app_config.dart';
-import 'package:catch_platform/brand/live_brand.dart';
 import 'package:catch_platform/device/external_links.dart';
 import 'package:catch_platform/dialogs/confirm_danger_dialog.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
@@ -143,17 +141,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       _launchExternalLink(
         action,
         () => ref.read(externalLinkControllerProvider).openExternal(uri),
-      ),
-    );
-  }
-
-  void _openHostApp() {
-    unawaited(
-      _launchExternalLink(
-        _SettingsExternalLinkAction.hostApp,
-        () async => ref
-            .read(externalLinkControllerProvider)
-            .openHostApp(brand: await ref.read(liveBrandProvider.future)),
       ),
     );
   }
@@ -329,13 +316,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     ? null
                     : () => ref.invalidate(watchUserProfileProvider),
                 onReviewForms: open(Routes.formProfilesScreen.name),
-                onPayments: open(Routes.paymentHistoryScreen.name),
-                onReviews: open(Routes.reviewsHistoryScreen.name),
                 onLaunchAccess: open(Routes.launchAccessScreen.name),
-                onHostApp: operationPending ? null : _openHostApp,
-                hostAppPending: linkPending(
-                  _SettingsExternalLinkAction.hostApp,
-                ),
               ),
               SettingsHelpSection(
                 onHelp: openExternal(
@@ -381,38 +362,32 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   }
 }
 
-enum _SettingsExternalLinkAction { hostApp, privacyPolicy, helpSupport, terms }
+enum _SettingsExternalLinkAction { privacyPolicy, helpSupport, terms }
 
-/// The account: phone and email, then where the guest's own records live,
-/// with the form review in place of the details while the profile is missing.
+/// The account: the phone number the guest signs in with, and where to ask
+/// for the app in the next city, with the form review in place of the number
+/// while the profile is missing.
+///
+/// The guest's own records (plans, forms, memberships, reviews, payments) and
+/// the Host app live on the You tab, and the email is edited with the
+/// profile, so none of them repeat here.
 class SettingsAccountSection extends StatelessWidget {
   const SettingsAccountSection({
     super.key,
     required this.profile,
     required this.onRetryProfile,
     required this.onReviewForms,
-    required this.onPayments,
-    required this.onReviews,
     required this.onLaunchAccess,
-    required this.onHostApp,
-    this.hostAppPending = false,
   });
 
   final SettingsProfileState profile;
   final VoidCallback? onRetryProfile;
   final VoidCallback? onReviewForms;
-  final VoidCallback? onPayments;
-  final VoidCallback? onReviews;
   final VoidCallback? onLaunchAccess;
-  final VoidCallback? onHostApp;
-  final bool hostAppPending;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final spinner = CatchLoadingIndicator.inline(
-      color: CatchTokens.of(context).ink2,
-    );
     return CatchSection(
       title: l10n.safetySettingsScreenTitleAccount,
       children: [
@@ -431,34 +406,12 @@ class SettingsAccountSection extends StatelessWidget {
             onTap: onReviewForms,
           ),
         CatchIndexRow(
+          key: SettingsKeys.phoneRow,
           title: l10n.safetySettingsScreenTitlePhoneNumber,
           value: profile.phoneNumber,
           density: CatchIndexRowSize.regular,
           onTap: null,
         ),
-        CatchIndexRow(
-          title: l10n.safetySettingsScreenTitleEmail,
-          value: profile.email,
-          density: CatchIndexRowSize.regular,
-          onTap: null,
-        ),
-        CatchIndexRow(
-          key: SettingsKeys.paymentHistoryRow,
-          title: l10n.safetySettingsScreenTitlePaymentHistory,
-          subtitle: l10n.safetySettingsScreenBodyBookingsAndReceipts,
-          density: CatchIndexRowSize.regular,
-          chevron: true,
-          onTap: onPayments,
-        ),
-        CatchIndexRow(
-          key: SettingsKeys.reviewHistoryRow,
-          title: l10n.safetySettingsScreenTitleReviewHistory,
-          subtitle: l10n.safetySettingsScreenBodyEventsYouReviewed,
-          density: CatchIndexRowSize.regular,
-          chevron: true,
-          onTap: onReviews,
-        ),
-        const HostMembershipProfileSection(),
         CatchIndexRow(
           key: SettingsKeys.launchAccessRow,
           title:
@@ -468,15 +421,6 @@ class SettingsAccountSection extends StatelessWidget {
           density: CatchIndexRowSize.regular,
           chevron: true,
           onTap: onLaunchAccess,
-        ),
-        CatchIndexRow(
-          key: SettingsKeys.hostAppRow,
-          title: l10n.safetySettingsScreenTitleCatchHost,
-          subtitle: l10n.safetySettingsScreenBodyManageEventsAndOrganizers,
-          density: CatchIndexRowSize.regular,
-          trailing: hostAppPending ? spinner : null,
-          chevron: !hostAppPending,
-          onTap: onHostApp,
         ),
       ],
     );
