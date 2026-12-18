@@ -580,6 +580,29 @@ test("Flutter new-widget gate consumes the planner's exact reachable base", () =
   assert.match(checkout, /actions\/checkout@[0-9a-f]{40} # v6[.0-9]*\s*\n\s+with:\s*\n\s+fetch-depth: 0/u);
 });
 
+test("composed AsyncValue reads gate blocks in Flutter CI and owns its sources", () => {
+  const flutter = workflow("flutter-ci.yml");
+  const gate = namedStep(flutter, "Composed AsyncValue reads may only shrink");
+  assert.match(
+    gate,
+    /dart run tool\/architecture\/check_async_value_reads\.dart --check/u,
+  );
+  assert.doesNotMatch(gate, /continue-on-error/u);
+
+  const tool = toolsManifest.tools.find(({id}) => id === "audit:async-value-reads");
+  assert.ok(tool, "missing audit:async-value-reads manifest entry");
+  for (const authority of [
+    "tool/architecture/async_value_reads_baseline.json",
+    "test/tool/async_value_reads_test.dart",
+    "lib/**",
+    "apps/host/lib/**",
+    "apps/consumer/lib/**",
+    "packages/*/lib/**",
+  ]) {
+    assert.ok(tool.impactPaths.includes(authority), `async reads gate does not own ${authority}`);
+  }
+});
+
 test("resolved composition gate owns its authorities and both split suites", () => {
   const flutter = workflow("flutter-ci.yml");
   const gate = namedStep(flutter, "Catch UI resolved composition contracts");
