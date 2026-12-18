@@ -131,6 +131,12 @@ export function schemaEnums(schema, file) {
   return found;
 }
 
+/** Generated files say so in their header; their copies are intended. */
+export function isGeneratedText(text) {
+  return /AUTO-GENERATED|GENERATED CODE|DO NOT EDIT|@generated/iu
+    .test(text.slice(0, 600));
+}
+
 function relative(root, file) {
   return path.relative(root, file).split(path.sep).join("/");
 }
@@ -224,6 +230,7 @@ export function codeVocabularies(root) {
   for (const base of tsRoots) {
     for (const file of walk(path.join(root, base), isTsSource)) {
       const text = fs.readFileSync(file, "utf8");
+      if (isGeneratedText(text)) continue;
       for (const match of text.matchAll(union)) {
         add([...match[0].matchAll(/"([^"\n]+)"/gu)].map((m) => m[1]), file,
           lineOf(text, match.index), "typescript");
@@ -244,6 +251,7 @@ export function codeVocabularies(root) {
   for (const base of dartRoots) {
     for (const file of walk(path.join(root, base), isDartSource)) {
       const text = fs.readFileSync(file, "utf8");
+      if (isGeneratedText(text)) continue;
       for (const match of text.matchAll(dartEnum)) {
         const body = match[2].split(";")[0]
           .replace(/\/\/[^\n]*/gu, "").replace(/\/\*[\s\S]*?\*\//gu, "")
@@ -289,6 +297,7 @@ export function currencyLiterals(root) {
     "apps", "packages"]) {
     for (const file of walk(path.join(root, base), keep)) {
       const text = fs.readFileSync(file, "utf8");
+      if (isGeneratedText(text)) continue;
       const codes = [...text.matchAll(CURRENCY_LITERAL)].map((m) => m[2]);
       const rupees = (text.match(RUPEE_SIGN) ?? []).length;
       if (codes.length || rupees) {
