@@ -162,3 +162,26 @@ test("Nepal payments: NPR only, with the guest's gateway", async () => {
     transferAmountMinor: null, settlementHold: null,
     checkoutKey: "rzp_live_key"}), /checkout key/);
 });
+
+test("a route refuses an amount below its provider's minimum", async () => {
+  const registry = new PaymentRoutingRegistry<string>({razorpayRoute: {
+    prepare: async () => binding, resume: async () => "runtime"}});
+  const selected = selectPaymentRoute({app, organizer: null,
+    organizerId: "org", purpose: "formFee"});
+  await assert.rejects(registry.prepare({organizerId: "org",
+    purpose: "formFee", currency: "INR", amountMinor: 99, selected}),
+  /below this payment route's minimum/);
+});
+
+test("a market policy must name the organizer's country", () => {
+  const nepal: Policy = {scope: "market", organizerId: null,
+    countryIsoCode: "NP", revision: 1, formFee: {route: "nepalDirect",
+      mode: "test", currency: "NPR", merchantCountry: "NP"},
+    eventAdmission: null, updatedAt: Timestamp.fromMillis(1)};
+  assert.equal(selectPaymentRoute({app, market: nepal, organizer: null,
+    organizerCountry: "NP", organizerId: "org", purpose: "formFee"})
+    .policySource, "market");
+  assert.throws(() => selectPaymentRoute({app, market: nepal, organizer: null,
+    organizerCountry: "IN", organizerId: "org", purpose: "formFee"}),
+  /scope mismatch/);
+});

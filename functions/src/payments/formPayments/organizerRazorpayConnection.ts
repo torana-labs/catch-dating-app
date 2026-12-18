@@ -1,3 +1,4 @@
+import {razorpayConnectionsQuery} from "./razorpayConnections";
 import {createHash, randomBytes} from "node:crypto";
 import {Timestamp} from "firebase-admin/firestore";
 import {HttpsError} from "firebase-functions/v2/https";
@@ -266,9 +267,8 @@ export class OrganizerRazorpayConnectionService {
   private readyConnections(organizerId: string,
     tx?: FirebaseFirestore.Transaction):
     Promise<FirebaseFirestore.QuerySnapshot> {
-    const query = this.deps.db.collection("organizerPaymentConnections")
-      .where("organizerId", "==", organizerId).where("status", "==", "ready")
-      .where("mode", "==", this.deps.mode).limit(2);
+    const query = razorpayConnectionsQuery(this.deps.db,
+      {organizerId, mode: this.deps.mode, status: "ready"}).limit(2);
     return tx ? tx.get(query) : query.get();
   }
 

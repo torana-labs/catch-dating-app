@@ -1,3 +1,4 @@
+import {checkoutNextAction} from "../checkout/nextAction";
 import {HttpsError} from "firebase-functions/v2/https";
 import type {GetOrganizerFormPaymentCallableResponse} from
   "../../shared/generated/getOrganizerFormPaymentCallableResponse";
@@ -87,5 +88,6 @@ export async function projectFormPayment(input: {
   return {paymentId, status: payment.status, amountPaise: payment.amountPaise,
     currency: payment.currency, mode: payment.mode,
     refundPolicy: payment.refundPolicy,
-    refundedAmountPaise: payment.refundedAmountPaise, checkout, receipt};
+    refundedAmountPaise: payment.refundedAmountPaise, checkout,
+    ...checkoutNextAction(checkout), receipt};
 }

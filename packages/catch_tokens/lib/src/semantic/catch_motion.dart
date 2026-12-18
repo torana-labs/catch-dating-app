@@ -82,6 +82,16 @@ abstract final class CatchMotion {
   static const Duration launchHandoverTargetWait = Duration(milliseconds: 600);
   static const Duration launchHandoverSettleWait = Duration(milliseconds: 1600);
 
+  /// Hard caps, so a cold start can never stay on the launch frame. The
+  /// handover steps aside after [launchHandoverCap], several times its
+  /// slowest run. The boot screen lands [launchReelCapMargin] after the
+  /// reel's longest run. Startup work that outlasts [launchStartupCap]
+  /// shows its error and retry, and a boot screen that never reports its end
+  /// is let through then.
+  static const Duration launchHandoverCap = Duration(seconds: 8);
+  static const Duration launchReelCapMargin = Duration(seconds: 3);
+  static const Duration launchStartupCap = Duration(seconds: 20);
+
   static Duration eventSuccessCountdown(int seconds) =>
       Duration(seconds: seconds);
 

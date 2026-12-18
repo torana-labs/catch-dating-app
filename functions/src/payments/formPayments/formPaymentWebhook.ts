@@ -1,3 +1,4 @@
+import {isRazorpayConnection} from "./razorpayConnections";
 import {GUEST_PAYMENTS} from "../../payments/guestPayments";
 import {createHash} from "node:crypto";
 import {Timestamp} from "firebase-admin/firestore";
@@ -39,7 +40,8 @@ export async function recordFormPaymentWebhook(input: {
   if (!snap.exists) invalid();
   const connection = requireDoc<Connection>(snap,
     "OrganizerPaymentConnectionDocument");
-  if (!connection.accountId || !connection.secretVersionResource) invalid();
+  if (!isRazorpayConnection(connection) || !connection.accountId ||
+      !connection.secretVersionResource) invalid();
   const credential = await deps.vault.access(connection.secretVersionResource, {
     connectionId: input.connectionId, organizerId: connection.organizerId,
     accountId: connection.accountId, mode: connection.mode,

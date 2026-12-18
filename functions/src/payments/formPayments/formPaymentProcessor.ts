@@ -1,3 +1,4 @@
+import {isRazorpayConnection} from "./razorpayConnections";
 import {GUEST_PAYMENTS} from "../../payments/guestPayments";
 import {Timestamp, FieldValue} from "firebase-admin/firestore";
 import {HttpsError} from "firebase-functions/v2/https";
@@ -150,7 +151,8 @@ class LegacyConnectionAuthority implements FormPaymentAuthority {
       .doc(payment.connectionId).get();
     const connection = requireDoc<Connection>(snap,
       "OrganizerPaymentConnectionDocument");
-    if (connection.organizerId !== payment.organizerId ||
+    if (!isRazorpayConnection(connection) ||
+        connection.organizerId !== payment.organizerId ||
         connection.accountId !== payment.accountId ||
         connection.mode !== payment.mode || !connection.secretVersionResource) {
       throw new Error("Merchant does not match the form payment.");
