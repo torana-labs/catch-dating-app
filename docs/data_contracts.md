@@ -6871,6 +6871,47 @@ free while there is something to waive and otherwise gives the reward back
 Money and the 60-day trial on the referred organizer's trial status and terms
 revisions; there is no separate referral list yet.
 
+## Guest Receipts And The Messaging Bridge
+
+Issue #2958. When a guest payment becomes paid, or its refunded total grows,
+the platform sends the guest a receipt on the organizer's behalf by email,
+WhatsApp or both. It goes through the messaging bridge
+(`functions/src/messaging/transactional`), which sends transactional messages
+from the platform's own senders. A message is a message type (what it says)
+to one recipient. Each lane (email, WhatsApp) is its own `deliveryMessages`
+row with `source: transactionalMessage`, and that lane's one route:
+`catchEmail` (the transactional email credential in
+`billingNoticeSettings/platform`) or `catchWhatsapp` (the platform's number,
+approved templates only). Rows follow the shared delivery core: reserved
+before the provider is called, unknown once claimed, never sent twice.
+`dueAtMillis` tells the five-minute sweep when to look again. A message type
+implements `MessageTypeDefinition` in `registry.ts`: it reads its subject and
+renders each lane. It names no sender and runs no retries.
+
+`guestReceipts/{receiptId}` (`GuestReceiptDocument`) is the receipt itself:
+`kind` payment or refund, the payment and its purpose, organizer and item
+names, `amountMinor`, `paymentAmountMinor`, `refundedTotalMinor` and the
+payment's own `currency`. Amounts are minor units, shown with the market
+catalog's symbol and decimal places. It is not the payment's `receipt` field,
+which is the provider's order reference. It holds no contact details. The
+bridge reads the guest's verified account email and account phone when it
+sends. It falls back to the payment's own phone (a website guest) or a form
+respondent's email and phone. A projection on `guestPayments` writes the
+receipt and its lane rows in one transaction. Refunds come from
+`refundedAmountPaise`; a refunded booking counts as a full refund. Synthetic,
+demo and test-mode payments get none, and so do writes over 48 hours old.
+Payments made before this shipped get none.
+
+WhatsApp receipts honor STOP to the platform's number and a withdrawal of all
+its WhatsApp; they are service messages, so marketing choices do not apply.
+No receipt goes to a deleted or disabled account. Account deletion deletes the
+lane rows (`intent.context.uid`) and keeps the receipt with the payment.
+Every lane is off until `GUEST_RECEIPT_EMAIL_ENABLED` or
+`GUEST_RECEIPT_WHATSAPP_ENABLED` is on for the environment. WhatsApp also
+needs `CATCH_WHATSAPP_REPLIES_ENABLED`, the number's ids and Meta's approval
+of the `guest_payment_receipt` and `guest_refund_receipt` templates
+(`functions/src/catchMessaging/catchTemplates.ts`).
+
 ## Event Policy Applicability
 
 `contracts/shared/event_common.schema.json` owns the versioned event-policy

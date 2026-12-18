@@ -3,3 +3,5 @@
 
 export {withdrawParticipantMessagingPermission}
   from "./participantMessagingPreferences";
+export {retryTransactionalMessages} from "./transactional/triggers";
+export {deliverGuestReceipt} from "./guestReceipts/triggers";

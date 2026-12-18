@@ -1,0 +1,44 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/firestore/guest_receipts.schema.json",
+  "title": "GuestReceiptDocument",
+  "description": "One receipt the platform sends a paying guest on the organizer's behalf: a payment when a guestPayments document becomes paid, or a refund each time its refunded total grows. It freezes what the receipt says (who was paid, for what, how much, in which currency) so every lane renders the same words. Amounts are in the currency's minor units; the market catalog gives its decimal places and symbol. It holds no email address or phone number: the messaging bridge reads those when it sends. Not the payment's own receipt field, which is the provider's order reference. Server-only.",
+  "type": "object",
+  "additionalProperties": false,
+  "x-firestore-collection": "guestReceipts",
+  "x-firestore-path": "guestReceipts/{receiptId}",
+  "x-document-id-field": "receiptId",
+  "x-owner": "Functions messaging (guest receipt projection on guestPayments)",
+  "required": ["schemaVersion", "receiptId", "kind", "paymentId", "purpose", "organizerId", "recipientUid",
+    "organizerName", "itemName", "amountMinor", "paymentAmountMinor", "refundedTotalMinor", "currency",
+    "occurredAtMillis", "createdAtMillis"],
+  "definitions": {
+    "millis": {"type": "integer", "minimum": 0, "maximum": 9007199254740991},
+    "minor": {"type": "integer", "minimum": 0, "maximum": 100000000}
+  },
+  "properties": {
+    "schemaVersion": {"const": 1},
+    "receiptId": {"type": "string", "pattern": "^gr_[a-f0-9]{64}$"},
+    "kind": {
+      "enum": ["payment", "refund"],
+      "description": "payment: the guest paid paymentAmountMinor. refund: amountMinor more came back, refundedTotalMinor in all."
+    },
+    "paymentId": {"$ref": "../shared/event_common.schema.json#/definitions/documentId"},
+    "purpose": {"enum": ["publicEvent", "form", "offer", "booking"]},
+    "organizerId": {
+      "anyOf": [{"type": "null"}, {"$ref": "../shared/event_common.schema.json#/definitions/documentId"}]
+    },
+    "recipientUid": {
+      "anyOf": [{"type": "null"}, {"$ref": "../shared/event_common.schema.json#/definitions/documentId"}],
+      "description": "The guest's account, or null for a form respondent without one."
+    },
+    "organizerName": {"type": ["string", "null"], "maxLength": 160},
+    "itemName": {"type": "string", "minLength": 1, "maxLength": 200},
+    "amountMinor": {"$ref": "#/definitions/minor"},
+    "paymentAmountMinor": {"$ref": "#/definitions/minor"},
+    "refundedTotalMinor": {"$ref": "#/definitions/minor"},
+    "currency": {"type": "string", "pattern": "^[A-Z]{3}$"},
+    "occurredAtMillis": {"$ref": "#/definitions/millis"},
+    "createdAtMillis": {"$ref": "#/definitions/millis"}
+  }
+}
