@@ -155,6 +155,14 @@ class OrganizerBody extends StatelessWidget {
               chevron: true,
               onTap: () => onAction(OrganizerAction.settings),
             ),
+            CatchIndexRow(
+              key: const ValueKey<String>('organizer-row-start-another'),
+              title: l10n.hostOrganizerSwitcherStartAnother,
+              subtitle: l10n.hostOrganizerRowStartAnotherNote,
+              density: CatchIndexRowSize.regular,
+              chevron: true,
+              onTap: () => onAction(OrganizerAction.startAnother),
+            ),
             if (state.helpAvailable)
               CatchIndexRow(
                 key: const ValueKey<String>('organizer-row-help'),

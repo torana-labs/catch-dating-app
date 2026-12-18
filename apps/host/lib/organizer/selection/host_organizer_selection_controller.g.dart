@@ -11,7 +11,9 @@ part of 'host_organizer_selection_controller.dart';
 /// The organizer the Host shell has selected for [uid].
 ///
 /// Session lifetime: the selection survives branch changes while [uid] is
-/// signed in, and starts over at sign-out or an account change.
+/// signed in, and starts over at sign-out or an account change. Each choice
+/// is also remembered on the device ([HostOrganizerMemory]), and a new
+/// session starts from it until the person chooses again.
 
 @ProviderFor(HostOrganizerSelection)
 final hostOrganizerSelectionProvider = HostOrganizerSelectionFamily._();
@@ -19,13 +21,17 @@ final hostOrganizerSelectionProvider = HostOrganizerSelectionFamily._();
 /// The organizer the Host shell has selected for [uid].
 ///
 /// Session lifetime: the selection survives branch changes while [uid] is
-/// signed in, and starts over at sign-out or an account change.
+/// signed in, and starts over at sign-out or an account change. Each choice
+/// is also remembered on the device ([HostOrganizerMemory]), and a new
+/// session starts from it until the person chooses again.
 final class HostOrganizerSelectionProvider
     extends $NotifierProvider<HostOrganizerSelection, String?> {
   /// The organizer the Host shell has selected for [uid].
   ///
   /// Session lifetime: the selection survives branch changes while [uid] is
-  /// signed in, and starts over at sign-out or an account change.
+  /// signed in, and starts over at sign-out or an account change. Each choice
+  /// is also remembered on the device ([HostOrganizerMemory]), and a new
+  /// session starts from it until the person chooses again.
   HostOrganizerSelectionProvider._({
     required HostOrganizerSelectionFamily super.from,
     required String super.argument,
@@ -72,12 +78,14 @@ final class HostOrganizerSelectionProvider
 }
 
 String _$hostOrganizerSelectionHash() =>
-    r'095193ca9da780c16695dda3db22108d89906cd5';
+    r'3938b7b2729eba156581eb8bf7c2f6e4380abf00';
 
 /// The organizer the Host shell has selected for [uid].
 ///
 /// Session lifetime: the selection survives branch changes while [uid] is
-/// signed in, and starts over at sign-out or an account change.
+/// signed in, and starts over at sign-out or an account change. Each choice
+/// is also remembered on the device ([HostOrganizerMemory]), and a new
+/// session starts from it until the person chooses again.
 
 final class HostOrganizerSelectionFamily extends $Family
     with
@@ -100,7 +108,9 @@ final class HostOrganizerSelectionFamily extends $Family
   /// The organizer the Host shell has selected for [uid].
   ///
   /// Session lifetime: the selection survives branch changes while [uid] is
-  /// signed in, and starts over at sign-out or an account change.
+  /// signed in, and starts over at sign-out or an account change. Each choice
+  /// is also remembered on the device ([HostOrganizerMemory]), and a new
+  /// session starts from it until the person chooses again.
 
   HostOrganizerSelectionProvider call(String uid) =>
       HostOrganizerSelectionProvider._(argument: uid, from: this);
@@ -112,7 +122,9 @@ final class HostOrganizerSelectionFamily extends $Family
 /// The organizer the Host shell has selected for [uid].
 ///
 /// Session lifetime: the selection survives branch changes while [uid] is
-/// signed in, and starts over at sign-out or an account change.
+/// signed in, and starts over at sign-out or an account change. Each choice
+/// is also remembered on the device ([HostOrganizerMemory]), and a new
+/// session starts from it until the person chooses again.
 
 abstract class _$HostOrganizerSelection extends $Notifier<String?> {
   late final _$args = ref.$arg as String;

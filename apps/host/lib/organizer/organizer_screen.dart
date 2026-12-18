@@ -57,6 +57,7 @@ class OrganizerScreen extends ConsumerWidget {
     ) async {
       final organizerId = await showHostOrganizerSwitcherSheet(
         context: context,
+        uid: scope.uid,
         organizers: scope.organizers,
         selectedOrganizerId: selected.id,
       );
@@ -113,6 +114,8 @@ class OrganizerScreen extends ConsumerWidget {
             Routes.hostOrganizerPaymentsScreen.name,
             queryParameters: query,
           );
+        case OrganizerAction.startAnother:
+          await context.pushNamed<void>(Routes.hostCreateOrganizerScreen.name);
         case OrganizerAction.team:
           await context.pushNamed<void>(
             Routes.hostOrganizerTeamScreen.name,

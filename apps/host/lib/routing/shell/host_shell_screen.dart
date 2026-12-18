@@ -98,6 +98,11 @@ class _HostShellScreenState extends ConsumerState<HostShellScreen> {
         uid: uid,
         organizerId: selectedOrganizer.id,
         currentOrganizerId: selectedOrganizerId,
+        // A link that names the organizer is a choice; the first organizer
+        // standing in for no choice is not.
+        chosen:
+            hasUnconsumedRequest &&
+            selectedOrganizer.id == requestedOrganizerId,
       );
     }
 
@@ -279,6 +284,7 @@ class _HostShellScreenState extends ConsumerState<HostShellScreen> {
     required String uid,
     required String organizerId,
     required String? currentOrganizerId,
+    required bool chosen,
   }) {
     if (currentOrganizerId == organizerId ||
         _scheduledSelection == organizerId) {
@@ -287,9 +293,12 @@ class _HostShellScreenState extends ConsumerState<HostShellScreen> {
     _scheduledSelection = organizerId;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      ref
-          .read(hostOrganizerSelectionProvider(uid).notifier)
-          .select(organizerId);
+      final selection = ref.read(hostOrganizerSelectionProvider(uid).notifier);
+      if (chosen) {
+        selection.select(organizerId);
+      } else {
+        selection.adopt(organizerId);
+      }
       if (_scheduledSelection == organizerId) _scheduledSelection = null;
     });
   }
@@ -310,6 +319,7 @@ class _HostShellScreenState extends ConsumerState<HostShellScreen> {
     catchTransitionHaptic();
     final organizerId = await showHostOrganizerSwitcherSheet(
       context: context,
+      uid: uid,
       organizers: organizers,
       selectedOrganizerId: selectedOrganizer.id,
     );
