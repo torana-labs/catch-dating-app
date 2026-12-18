@@ -447,7 +447,7 @@ void main() {
     // and the email is edited with the profile.
     for (final title in [
       'Payments and refunds',
-      'Outmore Host',
+      '${Brand.name} Host',
       'Review history',
       'My memberships',
       'Email',
