@@ -1,3 +1,4 @@
+import {canPay} from "../../shared/payments/nextAction";
 import {
   CatchButton,
   CatchField,
@@ -153,7 +154,7 @@ export function PublicPaidRegistrationView(c: CheckoutView) {
       : payment
         ? offerPaymentCopy(
             payment.status,
-            payment.checkout !== null,
+            canPay(payment),
             payment.cancellationReason,
           )
         : admission
@@ -238,7 +239,7 @@ export function PublicPaidRegistrationView(c: CheckoutView) {
             </CatchSection>
           ) : null}
           {payment?.mode === "test" ? <CatchText as="p" role="status" variant="body-small">{text.testMode}</CatchText> : null}
-          {payment?.checkout ? (
+          {canPay(payment) ? (
             <CatchText as="p" tone="secondary" variant="body-small">{offerHoldEnds(date(payment.expiresAtMillis))}</CatchText>
           ) : null}
           {c.previousPayment ? (
@@ -312,11 +313,11 @@ export function PublicPaidRegistrationView(c: CheckoutView) {
               </>
             ) : (
               <>
-                {!admission && (quote || payment?.checkout) ? (
+                {!admission && (quote || canPay(payment)) ? (
                   <CatchButton fullWidth label={payment ? text.continueCheckout : payLabel}
                     onPressed={() => void c.pay()} status={pending ? "loading" : "idle"} />
                 ) : null}
-                {!admission && (quote || payment?.checkout) ? (
+                {!admission && (quote || canPay(payment)) ? (
                   <>
                     <CatchText as="p" tone="secondary" variant="body-small">{eventPageCopy.booking.securePayment}</CatchText>
                   </>
