@@ -35,41 +35,51 @@ class HostStartBody extends StatelessWidget {
     return CatchPageBody.screen(
       children: [
         CatchText(l10n.hostStartLead, tone: CatchTextTone.secondary),
-        CatchStack(
+        CatchSection(
           children: [
-            CatchChoiceTile(
+            CatchIndexRow(
               key: const ValueKey<String>('host-start-own'),
-              variant: CatchChoiceTileVariant.row,
               icon: CatchIcons.add,
               title: l10n.hostStartOwnTitle,
               subtitle: l10n.hostStartOwnNote,
-              contractExemption: 'A navigation choice; it stores nothing.',
+              density: CatchIndexRowSize.regular,
+              chevron: true,
               onTap: onStartOwn,
             ),
-            CatchChoiceTile(
+            CatchIndexRow(
               key: const ValueKey<String>('host-start-join'),
-              variant: CatchChoiceTileVariant.row,
               icon: CatchIcons.people,
               title: l10n.hostStartJoinTitle,
               subtitle: l10n.hostStartJoinNote,
+              density: CatchIndexRowSize.regular,
               selected: joinOpen,
-              contractExemption: 'A navigation choice; it stores nothing.',
-              onTap: onJoin,
+              chevron: !joinOpen,
+              onTap: joinOpen ? null : onJoin,
             ),
           ],
         ),
         if (joinOpen)
-          CatchSection(
+          CatchStack(
             key: const ValueKey<String>('host-start-join-panel'),
-            title: l10n.hostStartJoinAsk,
-            dividers: CatchSectionPlacement.none,
+            align: CatchStackAlign.start,
+            gap: CatchStackGap.g16,
             children: [
-              if (number != null)
-                CatchText(
-                  number,
-                  key: const ValueKey<String>('host-start-number'),
-                  variant: CatchTextVariant.displaySm,
-                ),
+              CatchStack(
+                align: CatchStackAlign.start,
+                gap: CatchStackGap.g4,
+                children: [
+                  CatchText(
+                    l10n.hostStartJoinAsk,
+                    variant: CatchTextVariant.labelAction,
+                  ),
+                  if (number != null)
+                    CatchText(
+                      number,
+                      key: const ValueKey<String>('host-start-number'),
+                      variant: CatchTextVariant.displaySm,
+                    ),
+                ],
+              ),
               CatchText(
                 l10n.hostStartJoinWaiting,
                 tone: CatchTextTone.secondary,

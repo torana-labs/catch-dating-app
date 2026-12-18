@@ -49,6 +49,7 @@ import 'package:catch_host_app/insights/host_event_reviews_screen.dart';
 import 'package:catch_host_app/insights/host_insights_screen.dart';
 import 'package:catch_host_app/live/rehearsal/host_event_rehearsal_start_screen.dart';
 import 'package:catch_host_app/onboarding/host_create_organizer_screen.dart';
+import 'package:catch_host_app/onboarding/host_start_screen.dart';
 import 'package:catch_host_app/onboarding/sign_in_screen.dart';
 import 'package:catch_host_app/organizer/audience_screen.dart';
 import 'package:catch_host_app/organizer/event_policy_screen.dart';
@@ -492,6 +493,12 @@ List<HostWorkspaceDestination> _hostWorkspaceDestinationRoutes() => [
     path: Routes.hostOperatorEventScreen.path,
     name: Routes.hostOperatorEventScreen.name,
     redirect: _operatorEventUriRedirect,
+  ),
+  HostWorkspaceDestination(
+    root: HostWorkspaceRoot.today,
+    path: Routes.hostStartScreen.path,
+    name: Routes.hostStartScreen.name,
+    builder: (context, state) => const HostStartScreen(),
   ),
   HostWorkspaceDestination(
     root: HostWorkspaceRoot.today,

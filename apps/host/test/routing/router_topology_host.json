@@ -6,6 +6,7 @@
     {"name":"hostTodayScreen","path":"/host/today","parent":null,"shell":"stateful shell 0, branch 0 > shell 1"},
     {"name":"hostHomeScreen","path":"/host","parent":null,"shell":"stateful shell 0, branch 0 > shell 1"},
     {"name":"hostOperatorEventScreen","path":"/host/operator/:eventId","parent":null,"shell":"stateful shell 0, branch 0 > shell 1"},
+    {"name":"hostStartScreen","path":"/host/start","parent":null,"shell":"stateful shell 0, branch 0 > shell 1"},
     {"name":"hostWorkScreen","path":"/host/work","parent":null,"shell":"stateful shell 0, branch 0 > shell 1"},
     {"name":"hostWorkEventScreen","path":"/host/work/event/:eventId","parent":null,"shell":"stateful shell 0, branch 0 > shell 1"},
     {"name":"hostWorkProgramScreen","path":"/host/work/:programId","parent":null,"shell":"stateful shell 0, branch 0 > shell 1"},

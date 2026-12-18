@@ -10,6 +10,7 @@ import 'package:catch_host_app/onboarding/host_start_screen.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_test_support/organizers_test_helpers.dart';
+import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -31,7 +32,7 @@ void main() {
     expect(find.byKey(const ValueKey('host-start-join-panel')), findsNothing);
 
     await tester.tap(find.byKey(const ValueKey('host-start-join')));
-    await tester.pumpAndSettle();
+    await pumpFeatureUi(tester);
 
     expect(find.byKey(const ValueKey('host-start-join-panel')), findsOneWidget);
     expect(find.text('+91 98200 00000'), findsOneWidget);
@@ -43,13 +44,13 @@ void main() {
   });
 
   testWidgets('"Start your own" opens organizer setup', (tester) async {
-    final harness = await _pump(tester);
+    await _pump(tester);
 
     await tester.tap(find.byKey(const ValueKey('host-start-own')));
-    await tester.pumpAndSettle();
+    await pumpFeatureUi(tester);
 
+    // Setup is pushed over the chooser, so the chooser waits underneath.
     expect(find.text('setup'), findsOneWidget);
-    expect(harness.location(), Routes.hostCreateOrganizerScreen.path);
   });
 
   testWidgets('"Not now" leaves for Today and marks the landing done', (
@@ -58,7 +59,7 @@ void main() {
     final harness = await _pump(tester);
 
     await tester.tap(find.text('Not now'));
-    await tester.pumpAndSettle();
+    await pumpFeatureUi(tester);
 
     expect(harness.location(), Routes.hostTodayScreen.path);
     expect(harness.container.read(hostLandingRoutedProvider('host-1')), isTrue);
@@ -71,11 +72,11 @@ void main() {
     addTearDown(organizers.close);
     final harness = await _pump(tester, organizers: organizers.stream);
     organizers.add(const []);
-    await tester.pumpAndSettle();
+    await pumpFeatureUi(tester);
     expect(harness.location(), Routes.hostStartScreen.path);
 
     organizers.add([buildOrganizer()]);
-    await tester.pumpAndSettle();
+    await pumpFeatureUi(tester);
 
     expect(harness.location(), Routes.hostTodayScreen.path);
   });
@@ -134,9 +135,12 @@ Future<_Harness> _pump(
     overrides: [
       uidProvider.overrideWith((ref) => Stream.value('host-1')),
       hostSignedInPhoneProvider.overrideWithValue('+91 98200 00000'),
+      _organizerFeed.overrideWith(
+        (ref) => organizers ?? Stream.value(const <Organizer>[]),
+      ),
       hostOperableOrganizersProvider(
         'host-1',
-      ).overrideWith((ref) => organizers ?? Stream.value(const <Organizer>[])),
+      ).overrideWith((ref) => ref.watch(_organizerFeed)),
       hostWorkAssignmentsProvider.overrideWith((ref) => Stream.value(work)),
     ],
   );
@@ -151,6 +155,11 @@ Future<_Harness> _pump(
       ),
     ),
   );
-  await tester.pumpAndSettle();
+  await pumpFeatureUi(tester);
   return _Harness(router, container);
 }
+
+/// The live organizer read the screen watches, fed by each test.
+final _organizerFeed = StreamProvider<List<Organizer>>(
+  (ref) => Stream.value(const <Organizer>[]),
+);

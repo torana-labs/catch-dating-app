@@ -279,7 +279,9 @@ class _HostTodayScreenState extends ConsumerState<HostTodayScreen> {
   /// the empty state.
   bool _routingToLanding(String uid, List<Organizer> organizers) {
     if (ref.watch(hostLandingRoutedProvider(uid))) return false;
-    final work = ref.watch(hostWorkAssignmentsProvider);
+    final work = catchAsyncStateFromAsyncValue(
+      ref.watch(hostWorkAssignmentsProvider),
+    );
     final assignments = work.value;
     if (assignments == null) return work.isLoading;
     final route = switch (hostLandingFor(

@@ -1,7 +1,7 @@
 import 'package:catch_platform/errors/app_error_context.dart';
 import 'package:catch_platform/errors/error_logger.dart';
+import 'package:catch_platform/persistence/host_last_organizer_store.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 part 'host_organizer_memory.g.dart';
 
@@ -15,54 +15,35 @@ abstract interface class HostOrganizerMemory {
   Future<void> remember(String uid, String organizerId);
 }
 
-/// [HostOrganizerMemory] on the device's shared preferences, one key per
-/// account.
+/// [HostOrganizerMemory] on the device, through [HostLastOrganizerStore].
 ///
 /// A store failure never stops Host: it is logged, a failed read remembers
 /// nothing, and a failed write leaves the last choice as it was.
-final class SharedPreferencesHostOrganizerMemory
-    implements HostOrganizerMemory {
-  const SharedPreferencesHostOrganizerMemory({required this.errorLogger});
-
-  static const storageKeyPrefix = 'host_last_organizer_v1_';
+final class DeviceHostOrganizerMemory implements HostOrganizerMemory {
+  const DeviceHostOrganizerMemory({
+    required this.errorLogger,
+    this.store = const HostLastOrganizerStore(),
+  });
 
   final ErrorLogger errorLogger;
-
-  static const _readContext = AppErrorContext(
-    operation: AppOperation.localPersistence,
-    action: 'read the last chosen organizer',
-    resource: 'shared_preferences',
-  );
-
-  static const _writeContext = AppErrorContext(
-    operation: AppOperation.localPersistence,
-    action: 'remember the chosen organizer',
-    resource: 'shared_preferences',
-  );
+  final HostLastOrganizerStore store;
 
   @override
   Future<String?> lastOrganizer(String uid) async {
     String? organizerId;
     await runLoggingAppErrors(
-      () => withAppErrorContext(() async {
-        final preferences = await SharedPreferences.getInstance();
-        organizerId = preferences.getString('$storageKeyPrefix$uid');
-      }, context: _readContext),
-      context: _readContext,
+      () async => organizerId = await store.read(uid),
+      context: HostLastOrganizerStore.readContext,
       logError: errorLogger,
     );
-    final trimmed = organizerId?.trim();
-    return trimmed == null || trimmed.isEmpty ? null : trimmed;
+    return organizerId;
   }
 
   @override
   Future<void> remember(String uid, String organizerId) async {
     await runLoggingAppErrors(
-      () => withAppErrorContext(() async {
-        final preferences = await SharedPreferences.getInstance();
-        await preferences.setString('$storageKeyPrefix$uid', organizerId);
-      }, context: _writeContext),
-      context: _writeContext,
+      () => store.write(uid, organizerId),
+      context: HostLastOrganizerStore.writeContext,
       logError: errorLogger,
     );
   }
@@ -87,6 +68,4 @@ final class InMemoryHostOrganizerMemory implements HostOrganizerMemory {
 // read and write names its uid.
 @Riverpod(keepAlive: true)
 HostOrganizerMemory hostOrganizerMemory(Ref ref) =>
-    SharedPreferencesHostOrganizerMemory(
-      errorLogger: ref.watch(errorLoggerProvider),
-    );
+    DeviceHostOrganizerMemory(errorLogger: ref.watch(errorLoggerProvider));

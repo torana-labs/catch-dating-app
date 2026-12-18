@@ -7,6 +7,7 @@ import 'package:catch_host_app/onboarding/host_landing.dart';
 import 'package:catch_host_app/onboarding/host_start_body.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/device/external_share.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
@@ -34,7 +35,7 @@ class _HostStartScreenState extends ConsumerState<HostStartScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final uid = ref.watch(uidProvider).asData?.value;
+    final uid = catchAsyncStateFromAsyncValue(ref.watch(uidProvider)).value;
     // Depending on the route rebuilds this screen when setup, pushed over
     // it, closes; it only moves on while it is the visible route.
     final visible = ModalRoute.isCurrentOf(context) ?? true;
@@ -80,8 +81,12 @@ class _HostStartScreenState extends ConsumerState<HostStartScreen> {
   /// granted to it ends the wait: Today for an organizer, the work list for
   /// duties.
   void _leaveOnceSomethingArrives(String uid) {
-    final organizers = ref.watch(hostOperableOrganizersProvider(uid)).value;
-    final work = ref.watch(hostWorkAssignmentsProvider).value;
+    final organizers = catchAsyncStateFromAsyncValue(
+      ref.watch(hostOperableOrganizersProvider(uid)),
+    ).value;
+    final work = catchAsyncStateFromAsyncValue(
+      ref.watch(hostWorkAssignmentsProvider),
+    ).value;
     if (organizers == null || work == null) return;
     final landing = hostLandingFor(organizers: organizers, work: work);
     switch (landing) {

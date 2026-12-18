@@ -55,4 +55,4 @@ final class HostOrganizerMemoryProvider
 }
 
 String _$hostOrganizerMemoryHash() =>
-    r'12e68facf31fe13433a1a1afffbf113508c50f64';
+    r'2214876ba1506daf6479cc755aa358cf1b4afc56';
