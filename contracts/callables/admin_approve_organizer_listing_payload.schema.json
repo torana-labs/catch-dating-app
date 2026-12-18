@@ -89,6 +89,27 @@
       "type": "boolean",
       "description": "Whether approving opens the organizer's Sales account, opportunity, tasks and activity. Defaults to true, or to false when cohortId is set (owner decision 9, 19 Nov 2026)."
     },
+    "distinctFrom": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Organizers the duplicate check calls likely or probably the same (band match or probable) that the reviewer confirmed are different. Approval is refused while any such organizer is missing here (owner decision D3, 18 Dec 2026).",
+      "required": ["organizerIds", "reason"],
+      "properties": {
+        "organizerIds": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 12,
+          "uniqueItems": true,
+          "items": {"type": "string", "minLength": 1, "maxLength": 200}
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 500,
+          "description": "Why each is a different organizer."
+        }
+      }
+    },
     "note": {
       "type": "string",
       "minLength": 10,

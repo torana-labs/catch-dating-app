@@ -317,3 +317,28 @@ test("an organizer's own submission is outside the programme: no pause, no forma
   const organizer = h.db.read(`organizers/${response.organizerId}`)!;
   assert.deepEqual([organizer.listingProgram, organizer.publicCategoryLabel], [undefined, null]);
 });
+
+test("a listing the duplicate check calls the same organizer is approved only once the reviewer says why it differs",
+  async () => {
+    const h = await harness();
+    const requestPath = `${supplyIntakeCollections.requests}/${h.requestId}`;
+    const stored = h.db.read(requestPath) as {result: Record<string, unknown>};
+    const candidate = (organizerId: string, band: string) => ({organizerId, name: `Organizer ${organizerId}`,
+      score: 0.9, band, signals: [], conflicts: [], rationale: "likely the same organizer"});
+    h.db.write(requestPath, {...stored, result: {...stored.result, listingContentHash: h.listing.contentHash,
+      duplicateCheck: {policyId: "organizer-matching-v2", authority: "advisory", verdict: "ambiguous", reasons: [],
+        organizersCompared: 3, inventoryHash: "c".repeat(64),
+        inventory: {citySlug: "mumbai", limit: 1000, truncated: false},
+        candidates: [candidate("org-a", "match"), candidate("org-b", "probable"), candidate("org-c", "review")]}}});
+    await assert.rejects(h.call(h.payload()), (error: unknown) => {
+      const details = (error as {details?: {reason?: string; organizerIds?: string[]}}).details;
+      assert.deepEqual(details, {reason: "possible_duplicate", organizerIds: ["org-a", "org-b"]});
+      return true;
+    });
+    const reason = "Different city and a different founder.";
+    await assert.rejects(h.call(h.payload({distinctFrom: {organizerIds: ["org-a"], reason}})),
+      /Organizer org-b/);
+    assert.equal((h.db.read(requestPath) as {approval: unknown}).approval, null);
+    const approved = await h.call(h.payload({distinctFrom: {organizerIds: ["org-b", "org-a"], reason}}));
+    assert.equal(approved.created, true, "a weaker possible match stays the reviewer's call");
+  });
