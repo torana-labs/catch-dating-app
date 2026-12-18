@@ -9,9 +9,12 @@ import 'package:catch_dating_app/pages/event/attendee_event_share_controller.dar
 import 'package:catch_dating_app/pages/event/cross_paths_event_consent_controller.dart';
 import 'package:catch_dating_app/pages/event/cross_paths_event_consent_section.dart';
 import 'package:catch_dating_app/pages/event/cross_paths_event_consent_state.dart';
+import 'package:catch_dating_app/pages/event/event_chat_entry_section.dart'
+    show EventChatEntrySection;
 import 'package:catch_dating_app/pages/event/event_detail_body.dart';
 import 'package:catch_dating_app/pages/event/event_detail_controller.dart';
 import 'package:catch_dating_app/pages/event/event_detail_display_state.dart';
+import 'package:catch_dating_app/pages/event/event_detail_dock.dart';
 import 'package:catch_dating_app/pages/event/event_detail_route_transition.dart';
 import 'package:catch_dating_app/pages/event/event_detail_screen_state.dart';
 import 'package:catch_dating_app/pages/event/event_detail_view_model.dart';
@@ -19,9 +22,7 @@ import 'package:catch_dating_app/pages/event/event_page_state.dart';
 import 'package:catch_dating_app/pages/event/event_share_card.dart';
 import 'package:catch_dating_app/pages/event/messages/event_message_preferences_navigation_section.dart'
     show EventMessagePreferencesNavigationSection;
-import 'package:catch_dating_app/pages/event/widgets/event_chat_entry_section.dart'
-    show EventChatEntrySection;
-import 'package:catch_dating_app/pages/event/widgets/event_detail_dock.dart';
+import 'package:catch_dating_app/pages/event/widgets/event_booking_dock.dart';
 import 'package:catch_dating_app/pages/organizer/organizer_host_contact_controller.dart';
 import 'package:catch_dating_app/pages/reviews/reviews_section.dart'
     show showReviewResponseSheet;

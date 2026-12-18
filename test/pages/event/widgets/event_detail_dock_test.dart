@@ -8,7 +8,7 @@ import 'package:catch_dating_app/contexts/bookings/domain/event_participation.da
 import 'package:catch_dating_app/contexts/bookings/domain/event_viewer_state.dart';
 import 'package:catch_dating_app/contexts/organizers/data/organizers_repository.dart';
 import 'package:catch_dating_app/pages/event/event_book_sheet.dart';
-import 'package:catch_dating_app/pages/event/widgets/event_detail_dock.dart';
+import 'package:catch_dating_app/pages/event/event_detail_dock.dart';
 import 'package:catch_events/data/event_repository.dart';
 import 'package:catch_events/domain/event_constraints.dart';
 import 'package:catch_events/domain/event_policy.dart';

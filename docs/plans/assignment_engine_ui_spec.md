@@ -83,7 +83,7 @@ use it today. **Partial** means part of it exists or it is unreachable.
 
 | Surface | Status | Where | Gap |
 |---|---|---|---|
-| Consent for form answers | Built | `EventAssignmentFeatureChoicesPageBody`, `setEventAssignmentFeatureConsent` | — |
+| Consent for form answers | Built | `EventAssignmentFeatureChoicesSection`, `setEventAssignmentFeatureConsent` | — |
 | Optional gender / age questions | Partial | Profile-derived; the event opt-in is server-side | No guest notice that the host opted in, and no withhold choice |
 | Team / table reveal | Partial | `MicroPodCard`, `GroupRotationSlotRow`, `reveal/…attendee_reveal_surface.dart` | No seat neighbours |
 | Doubles companion | Missing | `RotationSlotRow` shows one `peerUid`; `sitOutSlots` unread | Partner, opponents, court, bench |

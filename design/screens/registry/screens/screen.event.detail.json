@@ -822,7 +822,7 @@
           "BookingDock"
         ],
         "flutter": {
-          "file": "lib/pages/event/widgets/event_detail_dock.dart",
+          "file": "lib/pages/event/widgets/event_booking_dock.dart",
           "symbol": "EventBookingDock"
         },
         "currentOwner": "EventDetailBody",

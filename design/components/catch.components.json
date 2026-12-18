@@ -17918,7 +17918,7 @@
           {
             "id": "catch.event_detail_sections.booking_dock",
             "symbol": "EventBookingDock",
-            "file": "lib/pages/event/widgets/event_detail_dock.dart",
+            "file": "lib/pages/event/widgets/event_booking_dock.dart",
             "summary": "Provider-free booking dock renderer for eligible, paid, booked, waitlist, waitlist-offer, attended, past, disabled, pending, and error states.",
             "states": [
               "eligible",
