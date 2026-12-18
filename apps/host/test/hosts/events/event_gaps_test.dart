@@ -11,6 +11,7 @@ import 'package:catch_host_app/insights/host_event_reviews_screen.dart';
 import 'package:catch_host_app/live/live_scores_body.dart';
 import 'package:catch_host_app/live/live_scores_state.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_reviews/domain/review.dart';
 import 'package:catch_test_support/catch_test_fonts.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
@@ -159,9 +160,8 @@ void main() {
             state: HostEventWorkspaceState(
               status: HostEventWorkspaceStatus.ready,
               event: tonightEvent,
-              planSteps: 5,
-              door: const ['Kabir Rao'],
-              doorChecked: true,
+              plan: const CatchAsyncState.data(5),
+              door: const CatchAsyncState.data(['Kabir Rao']),
               arrivalReady: true,
             ),
             now: eventsNow,

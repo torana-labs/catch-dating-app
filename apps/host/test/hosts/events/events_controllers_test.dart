@@ -328,9 +328,56 @@ void main() {
       expect(state.newFaces, 1);
       expect(state.people, hasLength(3));
       expect(state.planSet, isTrue);
-      expect(state.door, ['Kabir Rao']);
-      expect(state.doorChecked, isTrue);
+      expect(state.door.value, ['Kabir Rao']);
+      expect(state.door.hasData, isTrue);
       expect(state.ticketSalesMinor, isNull);
+    });
+
+    test('a failed plan or team read is its own failure, and retry re-runs '
+        'every read', () async {
+      var planReads = 0;
+      var staffReads = 0;
+      final container = _container([
+        watchEventProvider(
+          tonightEvent.id,
+        ).overrideWith((ref) => Stream.value(tonightEvent)),
+        hostEventRosterInsightsProvider(
+          tonightEvent.id,
+        ).overrideWith((ref) => const Stream.empty()),
+        watchEventAttendeesProvider(
+          tonightEvent.id,
+        ).overrideWith((ref) => const Stream.empty()),
+        watchEventSuccessPlanProvider(tonightEvent.id).overrideWith((ref) {
+          planReads++;
+          return Stream.error(StateError('plan'));
+        }),
+        hostEventWorkspaceStaffProvider(eventsRequest).overrideWith((
+          ref,
+        ) async {
+          staffReads++;
+          throw StateError('staff');
+        }),
+        authenticatedSessionProvider.overrideWithValue(const AsyncLoading()),
+      ]);
+      container.listen(
+        hostEventWorkspaceControllerProvider(eventsRequest),
+        (_, _) {},
+      );
+      await flushTestEventQueue();
+      final state = container.read(
+        hostEventWorkspaceControllerProvider(eventsRequest),
+      );
+      expect(state.status, HostEventWorkspaceStatus.ready);
+      expect(state.plan.hasError, isTrue);
+      expect(state.door.hasError, isTrue);
+      expect(state.readyDone, 0);
+
+      container
+          .read(hostEventWorkspaceReadActionsProvider)
+          .retryHostEventWorkspaceReads(eventsRequest);
+      await flushTestEventQueue();
+      expect(planReads, 2);
+      expect(staffReads, 2);
     });
 
     test('an event of another organizer reads as missing', () async {
