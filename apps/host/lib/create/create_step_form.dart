@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/contexts/events/domain/route_event_plan.dart';
+import 'package:catch_events/domain/route_event_plan.dart';
 import 'package:catch_host_app/create/create_basics_body.dart';
 import 'package:catch_host_app/create/create_edit_handlers.dart';
 import 'package:catch_host_app/create/create_flow_state.dart';

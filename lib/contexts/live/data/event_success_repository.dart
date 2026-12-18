@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:catch_dating_app/contexts/bookings/bookings.dart';
-import 'package:catch_dating_app/contexts/events/events.dart';
 import 'package:catch_dating_app/contexts/live/data/event_success_callable_responses.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_success_arrival_mission.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_success_assignment.dart';
@@ -12,6 +11,7 @@ import 'package:catch_dating_app/contexts/live/domain/event_success_preference.d
 import 'package:catch_dating_app/contexts/live/domain/event_success_presence.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_success_standings.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_success_wingman_request.dart';
+import 'package:catch_events/events.dart';
 import 'package:catch_formats/formats.dart';
 import 'package:catch_platform/errors/app_error_context.dart';
 import 'package:catch_platform/errors/app_exception.dart';

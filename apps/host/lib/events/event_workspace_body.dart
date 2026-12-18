@@ -1,6 +1,6 @@
-import 'package:catch_dating_app/contexts/events/domain/event.dart';
-import 'package:catch_dating_app/contexts/events/domain/event_formatters.dart';
-import 'package:catch_dating_app/contexts/events/parts/host_event_poster.dart';
+import 'package:catch_events/domain/event.dart';
+import 'package:catch_events/domain/event_formatters.dart';
+import 'package:catch_events/parts/host_event_poster.dart';
 import 'package:catch_host_app/events/event_workspace_state.dart';
 import 'package:catch_kernel/country_markets.dart';
 import 'package:catch_l10n/l10n.dart';

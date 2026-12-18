@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/contexts/events/events.dart';
+import 'package:catch_events/events.dart';
 
 /// Why Explore picked an event for the viewer. The screen words it; the
 /// ranker only says which signal won.

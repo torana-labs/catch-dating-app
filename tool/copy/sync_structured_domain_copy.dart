@@ -17,10 +17,11 @@ const _files = <String, String>{
   'metrics':
       'packages/catch_formats/lib/domain/event_success_playbooks/metrics.dart',
   'eventPolicyCancellation':
-      'lib/contexts/events/domain/event_policy/cancellation.dart',
-  'eventPolicyCohort': 'lib/contexts/events/domain/event_policy/cohort.dart',
+      'packages/catch_events/lib/domain/event_policy/cancellation.dart',
+  'eventPolicyCohort':
+      'packages/catch_events/lib/domain/event_policy/cohort.dart',
   'eventPolicySettlement':
-      'lib/contexts/events/domain/event_policy/settlement.dart',
+      'packages/catch_events/lib/domain/event_policy/settlement.dart',
 };
 const _copyArguments = <String>{
   'antiPatterns',

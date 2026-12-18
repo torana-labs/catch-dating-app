@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/contexts/events/domain/event.dart';
+import 'package:catch_events/domain/event.dart';
 import 'package:flutter/foundation.dart';
 
 /// Where the event workspace is: reading the event, showing it, the event

@@ -1,5 +1,5 @@
-import 'package:catch_dating_app/contexts/events/domain/event_draft.dart';
-import 'package:catch_dating_app/contexts/events/domain/event_itinerary.dart';
+import 'package:catch_events/domain/event_draft.dart';
+import 'package:catch_events/domain/event_itinerary.dart';
 import 'package:catch_host_app/create/create_basics_body.dart';
 import 'package:catch_host_app/create/create_event_form_keys.dart';
 import 'package:catch_host_app/create/create_event_policy_state.dart';

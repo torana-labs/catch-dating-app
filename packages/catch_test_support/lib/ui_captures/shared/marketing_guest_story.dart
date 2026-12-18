@@ -3,7 +3,7 @@
 // whose phone they show, and the next trivia night a week on. Only the
 // entries that import this file depend on it.
 
-import 'package:catch_dating_app/contexts/events/domain/event.dart';
+import 'package:catch_events/domain/event.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_profiles/domain/user_profile.dart';
 import 'package:catch_test_support/profile_readiness_fixtures.dart';

@@ -1,5 +1,5 @@
-import 'package:catch_dating_app/contexts/events/data/organizer_moments_repository.dart';
-import 'package:catch_dating_app/contexts/events/domain/organizer_moment.dart';
+import 'package:catch_events/data/organizer_moments_repository.dart';
+import 'package:catch_events/domain/organizer_moment.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';

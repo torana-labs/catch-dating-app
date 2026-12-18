@@ -1,9 +1,9 @@
 import 'dart:async';
 
 import 'package:catch_account/data/auth_repository.dart';
-import 'package:catch_dating_app/contexts/events/data/manager_event_setup_defaults_journal.dart';
-import 'package:catch_dating_app/contexts/events/data/manager_event_setup_defaults_repository.dart';
-import 'package:catch_dating_app/contexts/events/domain/manager_event_setup_preferences.dart';
+import 'package:catch_events/data/manager_event_setup_defaults_journal.dart';
+import 'package:catch_events/data/manager_event_setup_defaults_repository.dart';
+import 'package:catch_events/domain/manager_event_setup_preferences.dart';
 import 'package:catch_host_app/events/event_commands_controller.dart';
 import 'package:catch_host_app/events/event_defaults_body.dart';
 import 'package:catch_host_app/events/event_defaults_controller.dart';

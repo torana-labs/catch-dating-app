@@ -1,6 +1,6 @@
 import 'package:catch_dating_app/contexts/bookings/domain/runner_activity.dart';
 import 'package:catch_dating_app/contexts/bookings/domain/weekly_activity_summary.dart';
-import 'package:catch_dating_app/contexts/events/events.dart';
+import 'package:catch_events/events.dart';
 import 'package:catch_kernel/brand.dart';
 
 WeeklyActivitySnapshot buildCatchAttendanceWeeklyActivitySnapshot({

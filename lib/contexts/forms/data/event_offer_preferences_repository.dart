@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:catch_dating_app/contexts/events/events.dart';
+import 'package:catch_events/events.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/errors/backend_error_util.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';

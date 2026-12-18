@@ -4,11 +4,11 @@ import 'package:catch_dating_app/contexts/audience/parts/host_door_guest_row.dar
 import 'package:catch_dating_app/contexts/bookings/data/event_attendee_repository.dart';
 import 'package:catch_dating_app/contexts/bookings/data/event_staff_presence_repository.dart';
 import 'package:catch_dating_app/contexts/bookings/domain/event_attendee.dart';
-import 'package:catch_dating_app/contexts/events/data/event_runtime_claim_repository.dart';
-import 'package:catch_dating_app/contexts/events/domain/event.dart';
-import 'package:catch_dating_app/contexts/events/domain/event_formatters.dart';
-import 'package:catch_dating_app/contexts/events/domain/event_runtime_claim_request.dart';
-import 'package:catch_dating_app/contexts/events/parts/event_catch_format.dart';
+import 'package:catch_events/data/event_runtime_claim_repository.dart';
+import 'package:catch_events/domain/event.dart';
+import 'package:catch_events/domain/event_formatters.dart';
+import 'package:catch_events/domain/event_runtime_claim_request.dart';
+import 'package:catch_events/parts/event_catch_format.dart';
 import 'package:catch_host_app/door/door_body.dart';
 import 'package:catch_host_app/door/door_controller.dart';
 import 'package:catch_host_app/door/door_scan_screen.dart';

@@ -2,19 +2,19 @@ import 'dart:convert';
 
 import 'package:catch_dating_app/contexts/connections/data/swipe_candidate_callable_response.dart';
 import 'package:catch_dating_app/contexts/discovery/data/explore_search_repository.dart';
-import 'package:catch_dating_app/contexts/events/data/event_callable_responses.dart';
-import 'package:catch_dating_app/contexts/events/data/generated/create_event_callable_request.g.dart'
-    show CreateEventCallableRequest, CreateEventPrivateAccess;
-import 'package:catch_dating_app/contexts/events/data/places_callable_requests.dart';
-import 'package:catch_dating_app/contexts/events/data/places_callable_responses.dart';
-import 'package:catch_dating_app/contexts/events/domain/event.dart';
-import 'package:catch_dating_app/contexts/events/domain/event_constraints.dart';
 import 'package:catch_dating_app/contexts/insights/data/user_analytics_repository.dart';
 import 'package:catch_dating_app/contexts/live/data/event_success_callable_responses.dart';
 import 'package:catch_dating_app/contexts/messaging/data/suvbot_repository.dart';
 import 'package:catch_dating_app/contexts/messaging/domain/suvbot_action_item.dart';
 import 'package:catch_dating_app/contexts/organizers/data/organizer_callable_responses.dart';
 import 'package:catch_dating_app/contexts/organizers/domain/update_organizer_patch.dart';
+import 'package:catch_events/data/event_callable_responses.dart';
+import 'package:catch_events/data/generated/create_event_callable_request.g.dart'
+    show CreateEventCallableRequest, CreateEventPrivateAccess;
+import 'package:catch_events/data/places_callable_requests.dart';
+import 'package:catch_events/data/places_callable_responses.dart';
+import 'package:catch_events/domain/event.dart';
+import 'package:catch_events/domain/event_constraints.dart';
 import 'package:catch_formats/domain/event_success_defaults.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_kernel/brand.dart';

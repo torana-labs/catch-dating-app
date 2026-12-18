@@ -758,7 +758,7 @@ void main() {
       '$generatedDir/paths.g.dart':
           "import 'package:example/c.dart'; const paths = 1;",
       '$generatedDir/unused.g.dart': 'const unused = 1;',
-      'lib/contexts/events/data/generated/request.g.dart': 'const r = 1;',
+      'packages/catch_events/lib/data/generated/request.g.dart': 'const r = 1;',
     };
     Map<String, Object> rendersPlan(
       Set<String> changed, {

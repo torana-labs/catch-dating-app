@@ -4,8 +4,6 @@ import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_dating_app/contexts/bookings/actions/event_booking_controller.dart';
 import 'package:catch_dating_app/contexts/bookings/data/event_viewer_state_provider.dart';
 import 'package:catch_dating_app/contexts/bookings/domain/event_participation.dart';
-import 'package:catch_dating_app/contexts/events/domain/event.dart';
-import 'package:catch_dating_app/contexts/events/domain/event_formatters.dart';
 import 'package:catch_dating_app/pages/event/event_action_keys.dart';
 import 'package:catch_dating_app/pages/event/event_book_sheet.dart';
 import 'package:catch_dating_app/pages/event/event_detail_screen_state.dart';
@@ -14,6 +12,8 @@ import 'package:catch_dating_app/pages/event/organizer_event_checkout_controller
 import 'package:catch_dating_app/pages/event/widgets/organizer_payment_method_sheet.dart';
 import 'package:catch_dating_app/pages/memberships/host_membership_plan_sheet.dart';
 import 'package:catch_dating_app/pages/memberships/host_membership_upsell_banner.dart';
+import 'package:catch_events/domain/event.dart';
+import 'package:catch_events/domain/event_formatters.dart';
 import 'package:catch_kernel/organizer_supply_capabilities.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_payments/data/organizer_event_checkout.dart';

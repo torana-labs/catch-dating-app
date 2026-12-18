@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/contexts/events/data/private_event_setup_repository.dart';
+import 'package:catch_events/data/private_event_setup_repository.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// The setup view's summary parser, at a fixed clock.

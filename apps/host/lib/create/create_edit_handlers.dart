@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/contexts/events/domain/route_event_plan.dart';
+import 'package:catch_events/domain/route_event_plan.dart';
 import 'package:flutter/foundation.dart';
 
 /// What editing a saved event adds to [CreateHandlers]: Save, and the

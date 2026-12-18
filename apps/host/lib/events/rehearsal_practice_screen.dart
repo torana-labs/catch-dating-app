@@ -1,8 +1,8 @@
 import 'dart:async';
 
-import 'package:catch_dating_app/contexts/events/domain/event_extensions.dart';
 import 'package:catch_dating_app/contexts/live/data/event_rehearsal_repository.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_rehearsal.dart';
+import 'package:catch_events/domain/event_extensions.dart';
 import 'package:catch_host_app/events/rehearsal_practice_actions.dart';
 import 'package:catch_host_app/events/rehearsal_practice_controller.dart';
 import 'package:catch_host_app/events/rehearsal_practice_scores_screen.dart';

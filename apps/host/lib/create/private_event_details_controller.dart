@@ -1,11 +1,11 @@
 import 'dart:math';
 
 import 'package:catch_account/data/auth_repository.dart';
-import 'package:catch_dating_app/contexts/events/data/manager_event_setup_defaults_repository.dart';
-import 'package:catch_dating_app/contexts/events/data/private_event_details_journal.dart';
-import 'package:catch_dating_app/contexts/events/data/private_event_details_repository.dart';
-import 'package:catch_dating_app/contexts/events/data/private_event_setup_repository.dart';
-import 'package:catch_dating_app/contexts/events/data/read_model_follower.dart';
+import 'package:catch_events/data/manager_event_setup_defaults_repository.dart';
+import 'package:catch_events/data/private_event_details_journal.dart';
+import 'package:catch_events/data/private_event_details_repository.dart';
+import 'package:catch_events/data/private_event_setup_repository.dart';
+import 'package:catch_events/data/read_model_follower.dart';
 import 'package:catch_host_app/create/private_event_media_service.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
 import 'package:catch_platform/media/uploaded_photo.dart';

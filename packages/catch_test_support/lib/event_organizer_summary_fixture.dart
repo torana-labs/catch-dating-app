@@ -1,5 +1,5 @@
-import 'package:catch_dating_app/contexts/events/domain/event.dart';
 import 'package:catch_dating_app/contexts/organizers/domain/organizer.dart';
+import 'package:catch_events/domain/event.dart';
 
 /// The summary an event carries for [organizer], as the Functions triggers
 /// copy it from the public organizer.

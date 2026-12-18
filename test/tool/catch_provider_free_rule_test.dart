@@ -94,7 +94,7 @@ void main() {
     expect(
       _findings(marked, '''
 $marker
-import 'package:catch_dating_app/contexts/events/domain/event.dart';
+import 'package:catch_events/domain/event.dart';
 import 'package:catch_dating_app/explore/presentation/explore_state.dart';
 import 'package:flutter/widgets.dart';
 class Body extends StatelessWidget { const Body({super.key, required this.onTap}); final VoidCallback onTap; }

@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/contexts/events/data/places_repository.dart';
+import 'package:catch_events/data/places_repository.dart';
 import 'package:catch_kernel/location_coordinate.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 

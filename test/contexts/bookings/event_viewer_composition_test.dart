@@ -6,7 +6,7 @@ import 'package:catch_dating_app/contexts/bookings/data/guest_event_cards_reposi
 import 'package:catch_dating_app/contexts/bookings/domain/event_participation.dart';
 import 'package:catch_dating_app/contexts/bookings/domain/event_viewer_composition.dart';
 import 'package:catch_dating_app/contexts/bookings/domain/event_viewer_state.dart';
-import 'package:catch_dating_app/contexts/events/events.dart';
+import 'package:catch_events/events.dart';
 import 'package:catch_payments/domain/host_membership_benefit_use.dart';
 import 'package:catch_payments/payments.dart';
 import 'package:catch_platform/cache/app_clock.dart';

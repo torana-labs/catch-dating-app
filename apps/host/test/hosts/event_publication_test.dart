@@ -2,9 +2,9 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:catch_account/data/auth_repository.dart';
-import 'package:catch_dating_app/contexts/events/data/event_publication_journal.dart';
-import 'package:catch_dating_app/contexts/events/data/event_publication_repository.dart';
-import 'package:catch_dating_app/contexts/events/data/private_event_setup_repository.dart';
+import 'package:catch_events/data/event_publication_journal.dart';
+import 'package:catch_events/data/event_publication_repository.dart';
+import 'package:catch_events/data/private_event_setup_repository.dart';
 import 'package:catch_host_app/create/event_publication_controller.dart';
 import 'package:catch_platform/analytics/app_analytics.dart';
 import 'package:cloud_functions/cloud_functions.dart';

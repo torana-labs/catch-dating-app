@@ -1,5 +1,5 @@
-import 'package:catch_dating_app/contexts/events/data/event_live_position_service.dart';
-import 'package:catch_dating_app/contexts/events/domain/route_event_plan.dart';
+import 'package:catch_events/data/event_live_position_service.dart';
+import 'package:catch_events/domain/route_event_plan.dart';
 import 'package:catch_host_app/events/access/check_in_qr_section.dart';
 import 'package:catch_host_app/events/access/host_event_manage_section.dart';
 import 'package:catch_host_app/events/event_route_screen.dart';

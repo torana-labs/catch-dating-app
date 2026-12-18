@@ -1,4 +1,4 @@
-import 'package:catch_dating_app/contexts/events/parts/event_draft_poster.dart';
+import 'package:catch_events/parts/event_draft_poster.dart';
 import 'package:catch_host_app/create/create_flow_state.dart';
 import 'package:catch_host_app/create/create_preview.dart';
 import 'package:catch_l10n/l10n.dart';
