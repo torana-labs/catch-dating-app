@@ -239,6 +239,9 @@ export async function createStripeCheckoutSessionHandler(
       "Event price must be a positive integer."
     );
   }
+  if (!event.organizerId) {
+    throw new HttpsError("failed-precondition", "Event has no organizer.");
+  }
   // Paid host-membership gates (members-only, early access) apply here as on
   // the free and website paths, through the same evaluator. The charge stays
   // at list price: memberships and their member prices are INR, and Stripe
@@ -259,10 +262,6 @@ export async function createStripeCheckoutSessionHandler(
       throw new HttpsError("failed-precondition",
         hostMembershipRestrictionCopy[admission.reason]);
     }
-  }
-
-  if (!event.organizerId) {
-    throw new HttpsError("failed-precondition", "Event has no organizer.");
   }
   const organizerRef = db.collection("organizers").doc(event.organizerId);
   const [organizerSnap] = await Promise.all([
