@@ -79,9 +79,9 @@ flutter analyze --fatal-infos \
   packages/platform/lib/schema_contracts/generated/callables \
   packages/catch_events/lib/data/generated \
   packages/catch_profiles/lib/data/generated \
-  lib/contexts/organizers/data/organizers_repository.dart \
-  lib/contexts/organizers/data/organizer_callable_responses.dart \
-  lib/contexts/organizers/data/organizer_posts_repository.dart \
+  packages/catch_organizers/lib/data/organizers_repository.dart \
+  packages/catch_organizers/lib/data/organizer_callable_responses.dart \
+  packages/catch_organizers/lib/data/organizer_posts_repository.dart \
   packages/catch_profiles/lib/data/image_upload_repository.dart \
   apps/host/lib/onboarding/create_organizer_controller.dart \
   packages/catch_reviews/lib/data/reviews_repository.dart \

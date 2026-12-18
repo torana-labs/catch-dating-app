@@ -7,14 +7,14 @@ import 'package:catch_dating_app/contexts/live/domain/event_success_assignment.d
 import 'package:catch_dating_app/contexts/live/domain/event_success_plan.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_success_preference.dart';
 import 'package:catch_dating_app/contexts/live/domain/event_success_wingman_request.dart';
-import 'package:catch_dating_app/contexts/organizers/data/organizers_repository.dart';
-import 'package:catch_dating_app/contexts/organizers/domain/organizer.dart';
 import 'package:catch_events/data/event_repository.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/event_invite_link.dart';
 import 'package:catch_events/domain/event_private_access.dart';
 import 'package:catch_host_app/events/attendance_sheet_view_model.dart';
 import 'package:catch_host_app/events/event_route_screen.dart';
+import 'package:catch_organizers/data/organizers_repository.dart';
+import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_platform/app_config.dart';
 import 'package:catch_profiles/domain/public_profile.dart';
 import 'package:catch_test_support/design_fixtures/host_operations_fixtures.dart';

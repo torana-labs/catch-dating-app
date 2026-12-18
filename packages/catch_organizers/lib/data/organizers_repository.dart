@@ -1,9 +1,9 @@
-import 'package:catch_dating_app/contexts/organizers/data/organizer_callable_responses.dart';
-import 'package:catch_dating_app/contexts/organizers/domain/organizer.dart';
-import 'package:catch_dating_app/contexts/organizers/domain/organizer_host_defaults.dart';
-import 'package:catch_dating_app/contexts/organizers/domain/organizer_signup_source.dart';
-import 'package:catch_dating_app/contexts/organizers/domain/update_organizer_patch.dart';
 import 'package:catch_events/events.dart';
+import 'package:catch_organizers/data/organizer_callable_responses.dart';
+import 'package:catch_organizers/domain/organizer.dart';
+import 'package:catch_organizers/domain/organizer_host_defaults.dart';
+import 'package:catch_organizers/domain/organizer_signup_source.dart';
+import 'package:catch_organizers/domain/update_organizer_patch.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/errors/backend_error_util.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';

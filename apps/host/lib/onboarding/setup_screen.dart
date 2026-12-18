@@ -1,7 +1,5 @@
 import 'dart:async';
 
-import 'package:catch_dating_app/contexts/organizers/domain/claimable_organizer.dart';
-import 'package:catch_dating_app/contexts/organizers/domain/organizer_draft.dart';
 import 'package:catch_host_app/onboarding/create_organizer_controller.dart';
 import 'package:catch_host_app/onboarding/create_organizer_draft_controller.dart';
 import 'package:catch_host_app/onboarding/onboarding_controller.dart';
@@ -10,6 +8,8 @@ import 'package:catch_host_app/onboarding/setup_done_screen.dart';
 import 'package:catch_host_app/onboarding/setup_find_screen.dart';
 import 'package:catch_host_app/onboarding/setup_payments_screen.dart';
 import 'package:catch_host_app/onboarding/setup_state.dart';
+import 'package:catch_organizers/domain/claimable_organizer.dart';
+import 'package:catch_organizers/domain/organizer_draft.dart';
 import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/device/external_links.dart';
 import 'package:catch_platform/errors/app_error_context.dart' as app_ops;

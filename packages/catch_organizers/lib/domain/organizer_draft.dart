@@ -1,8 +1,8 @@
 import 'dart:convert';
 
-import 'package:catch_dating_app/contexts/organizers/domain/organizer.dart';
-import 'package:catch_dating_app/contexts/organizers/domain/organizer_host_defaults.dart';
-import 'package:catch_dating_app/contexts/organizers/domain/organizer_signup_source.dart';
+import 'package:catch_organizers/domain/organizer.dart';
+import 'package:catch_organizers/domain/organizer_host_defaults.dart';
+import 'package:catch_organizers/domain/organizer_signup_source.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'organizer_draft.freezed.dart';

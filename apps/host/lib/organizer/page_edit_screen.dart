@@ -1,12 +1,12 @@
 import 'dart:async';
 
-import 'package:catch_dating_app/contexts/organizers/domain/organizer.dart';
 import 'package:catch_host_app/organizer/edit/host_organizer_edit_controller.dart';
 import 'package:catch_host_app/organizer/organizer_controller.dart';
 import 'package:catch_host_app/organizer/organizer_screen.dart';
 import 'package:catch_host_app/organizer/page_edit_body.dart';
 import 'package:catch_host_app/organizer/page_edit_state.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/routing/route_contract.dart';

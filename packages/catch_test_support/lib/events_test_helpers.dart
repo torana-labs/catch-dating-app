@@ -10,7 +10,6 @@ import 'package:catch_dating_app/contexts/connections/data/swipe_candidate_repos
 import 'package:catch_dating_app/contexts/discovery/data/saved_event_repository.dart';
 import 'package:catch_dating_app/contexts/discovery/domain/saved_event.dart'
     as saved_domain;
-import 'package:catch_dating_app/contexts/organizers/domain/organizer.dart';
 import 'package:catch_events/data/event_callable_responses.dart';
 import 'package:catch_events/data/event_repository.dart';
 import 'package:catch_events/domain/event.dart';
@@ -23,6 +22,7 @@ import 'package:catch_events/domain/event_private_access.dart';
 import 'package:catch_formats/domain/event_success_defaults.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_kernel/country_markets.dart';
+import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_payments/data/payment_repository.dart';
 import 'package:catch_payments/domain/payment_confirmation_data.dart';
 import 'package:catch_platform/errors/app_exception.dart';

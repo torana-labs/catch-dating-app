@@ -133,7 +133,7 @@ The other two staff paths work differently:
 
 - The organiser list joins two live queries: `hostUserId`/`hostUserIds`
   contains me, and `ownerUserId` is me
-  (`lib/contexts/organizers/data/organizers_repository.dart:147-180, 491`).
+  (`packages/catch_organizers/lib/data/organizers_repository.dart:147-180, 491`).
   Owned organisers sort first, then by name (`:515`).
 - The selection only lasts for the session
   (`apps/host/lib/organizer/selection/host_organizer_selection_controller.dart:15`).

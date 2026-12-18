@@ -1,10 +1,10 @@
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_dating_app/contexts/bookings/data/event_participation_repository.dart';
 import 'package:catch_dating_app/contexts/discovery/data/saved_event_repository.dart';
-import 'package:catch_dating_app/contexts/organizers/data/organizer_follow_repository.dart';
-import 'package:catch_dating_app/contexts/organizers/data/organizers_repository.dart';
 import 'package:catch_dating_app/pages/event/event_detail_view_model.dart';
 import 'package:catch_events/data/event_repository.dart';
+import 'package:catch_organizers/data/organizer_follow_repository.dart';
+import 'package:catch_organizers/data/organizers_repository.dart';
 import 'package:catch_platform/riverpod_ui/failed_reads.dart';
 import 'package:catch_profiles/data/user_profile_repository.dart';
 import 'package:catch_reviews/data/reviews_repository.dart';

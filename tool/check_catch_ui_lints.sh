@@ -1417,10 +1417,17 @@ lib/contexts/events/domain/event_profile.dart|catch_arch_context_barrel_bypass|i
 packages/catch_events/lib/domain/event_view.dart|catch_arch_domain_framework_import|import 'package:flutter/widgets.dart';
 packages/catch_events/lib/domain/event_store.dart|catch_arch_firestore_outside_data|import 'package:cloud_firestore/cloud_firestore.dart';
 packages/catch_events/lib/domain/event_clock.dart|catch_arch_domain_clock_access|bool begun(DateTime at) => at.isBefore(DateTime.now());
-packages/catch_events/lib/data/event_organizers.dart|catch_arch_context_order_import|import 'package:catch_dating_app/contexts/organizers/organizers.dart';
+packages/catch_events/lib/data/event_organizers.dart|catch_arch_context_order_import|import 'package:catch_organizers/organizers.dart';
 packages/catch_events/lib/data/event_route.dart|catch_arch_upward_layer_import|import 'package:catch_dating_app/pages/frame/routing/router_frame.dart';
 packages/catch_events/lib/parts/event_chip.dart|catch_arch_parts_provider_coupling|import 'package:flutter_riverpod/flutter_riverpod.dart';
-lib/contexts/organizers/domain/organizer_event.dart|catch_arch_context_barrel_bypass|import 'package:catch_events/domain/event.dart';
+packages/catch_organizers/lib/domain/organizer_event.dart|catch_arch_context_barrel_bypass|import 'package:catch_events/domain/event.dart';
+packages/catch_organizers/lib/domain/organizer_view.dart|catch_arch_domain_framework_import|import 'package:flutter/widgets.dart';
+packages/catch_organizers/lib/domain/organizer_store.dart|catch_arch_firestore_outside_data|import 'package:cloud_firestore/cloud_firestore.dart';
+packages/catch_organizers/lib/domain/organizer_clock.dart|catch_arch_domain_clock_access|bool lapsed(DateTime at) => at.isBefore(DateTime.now());
+packages/catch_organizers/lib/data/organizer_bookings.dart|catch_arch_context_order_import|import 'package:catch_dating_app/contexts/bookings/bookings.dart';
+packages/catch_organizers/lib/data/organizer_route.dart|catch_arch_upward_layer_import|import 'package:catch_dating_app/pages/frame/routing/router_frame.dart';
+packages/catch_organizers/lib/parts/organizer_chip.dart|catch_arch_parts_provider_coupling|import 'package:flutter_riverpod/flutter_riverpod.dart';
+lib/contexts/bookings/domain/booking_organizer.dart|catch_arch_context_barrel_bypass|import 'package:catch_organizers/domain/organizer.dart';
 ARCH
 
 # A context promoted to its own package is still a context: another context's
@@ -1576,9 +1583,43 @@ expect_probe exact catch_arch_domain_framework_import 0
 expect_probe exact catch_arch_parts_provider_coupling 0
 expect_probe exact catch_arch_upward_layer_import 0
 
-probe_path="$probe_root/arch/lib/contexts/organizers/domain/organizer_event_barrel.dart"
+probe_path="$probe_root/arch/packages/catch_organizers/lib/domain/organizer_event_barrel.dart"
 stage_probe "events package barrel import" <<'DART'
 import 'package:catch_events/events.dart';
+DART
+expect_probe exact catch_arch_context_barrel_bypass 0
+expect_probe exact catch_arch_context_order_import 0
+
+# Organizers sits after account, formats and events in the map: its data
+# layer reads events through packages/catch_events/lib/events.dart, its
+# parts/ draw with widgets and catch_ui, and bookings reads organizers
+# through packages/catch_organizers/lib/organizers.dart.
+probe_path="$probe_root/arch/packages/catch_organizers/lib/data/organizer_events.dart"
+stage_probe "organizers package reads events through its barrel" <<'DART'
+import 'package:catch_events/events.dart';
+DART
+expect_probe exact catch_arch_context_barrel_bypass 0
+expect_probe exact catch_arch_context_order_import 0
+
+probe_path="$probe_root/arch/packages/catch_organizers/lib/parts/organizer_badge.dart"
+stage_probe "organizers package parts draw with widgets and catch_ui" <<'DART'
+import 'package:catch_ui/catch_ui.dart';
+import 'package:flutter/widgets.dart';
+
+class OrganizerBadge extends StatelessWidget {
+  const OrganizerBadge({super.key});
+
+  @override
+  Widget build(BuildContext context) => const SizedBox.shrink();
+}
+DART
+expect_probe exact catch_arch_domain_framework_import 0
+expect_probe exact catch_arch_parts_provider_coupling 0
+expect_probe exact catch_arch_upward_layer_import 0
+
+probe_path="$probe_root/arch/lib/contexts/bookings/domain/booking_organizer_barrel.dart"
+stage_probe "organizers package barrel import" <<'DART'
+import 'package:catch_organizers/organizers.dart';
 DART
 expect_probe exact catch_arch_context_barrel_bypass 0
 expect_probe exact catch_arch_context_order_import 0

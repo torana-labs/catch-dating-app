@@ -18,11 +18,11 @@ const taxonomy = [
 ];
 
 const requiredMarkers = [
-  ["lib/contexts/organizers/data/organizers_repository.dart", "_collectionPath = 'organizers'"],
-  ["lib/contexts/organizers/data/organizers_repository.dart", "createOrganizer"],
-  ["lib/contexts/organizers/data/organizer_follow_repository.dart", "organizerFollows"],
-  ["lib/contexts/organizers/data/organizer_posts_repository.dart", "createOrganizerPost"],
-  ["lib/contexts/organizers/data/organizers_repository.dart", "startOrganizerConversation"],
+  ["packages/catch_organizers/lib/data/organizers_repository.dart", "_collectionPath = 'organizers'"],
+  ["packages/catch_organizers/lib/data/organizers_repository.dart", "createOrganizer"],
+  ["packages/catch_organizers/lib/data/organizer_follow_repository.dart", "organizerFollows"],
+  ["packages/catch_organizers/lib/data/organizer_posts_repository.dart", "createOrganizerPost"],
+  ["packages/catch_organizers/lib/data/organizers_repository.dart", "startOrganizerConversation"],
   ["packages/catch_profiles/lib/data/image_upload_repository.dart", "organizers/"],
   ["packages/platform/lib/routing/route_contract.dart", "/host/organizer"],
   ["website/src/firebase.ts", "requestOrganizerClaim"],
@@ -40,17 +40,17 @@ const forbiddenSourceMarkers = [
   ["website/src", "listPublicClubReviews"],
   ["admin/src", "Cloud Firestore clubs/{id}"],
   ["admin/src", "Enter a clubs/{id}"],
-  ["lib/contexts/organizers/data", "collection('clubs')"],
-  ["lib/contexts/organizers/data", "organizer_projection_fallback"],
-  ["lib/contexts/organizers/data/organizers_repository.dart", "_legacyCollectionPath"],
-  ["lib/contexts/organizers/data/organizers_repository.dart", "WithLegacyProjection"],
-  ["lib/contexts/organizers/data", "FirebaseFunctions.instance.httpsCallable('createClub')"],
+  ["packages/catch_organizers/lib/data", "collection('clubs')"],
+  ["packages/catch_organizers/lib/data", "organizer_projection_fallback"],
+  ["packages/catch_organizers/lib/data/organizers_repository.dart", "_legacyCollectionPath"],
+  ["packages/catch_organizers/lib/data/organizers_repository.dart", "WithLegacyProjection"],
+  ["packages/catch_organizers/lib/data", "FirebaseFunctions.instance.httpsCallable('createClub')"],
   ["packages/catch_profiles/lib/data", "'clubs/$"],
   ["lib/contexts/discovery/data/explore_recommendations_repository.dart", "Your club"],
   ["lib/contexts/discovery/data/explore_recommendations_repository.dart", "From your clubs"],
-  ["lib/contexts/organizers/actions/organizer_follow_controller.dart", "join a club"],
-  ["lib/contexts/organizers/actions/organizer_follow_controller.dart", "leave a club"],
-  ["lib/contexts/organizers/actions/organizer_follow_controller.dart", "update club notifications"],
+  ["packages/catch_organizers/lib/actions/organizer_follow_controller.dart", "join a club"],
+  ["packages/catch_organizers/lib/actions/organizer_follow_controller.dart", "leave a club"],
+  ["packages/catch_organizers/lib/actions/organizer_follow_controller.dart", "update club notifications"],
 ];
 
 // Checked against the Functions entry point's export list
