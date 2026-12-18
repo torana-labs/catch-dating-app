@@ -30,14 +30,25 @@ pick_simulator() {
   '
 }
 
+# Returns 64 with a usage message unless the arguments are
+# <dev|prod> <consumer|host>.
+validate_args() {
+  if [[ $# -ne 2 ]]; then
+    echo "Usage: tool/ci/ios_app_check_provider_check.sh <dev|prod> <consumer|host>" >&2
+    return 64
+  fi
+  case "$1" in dev|prod) ;; *) echo "Unsupported environment: $1" >&2; return 64 ;; esac
+  case "$2" in consumer|host) ;; *) echo "Unsupported app role: $2" >&2; return 64 ;; esac
+}
+
 if [[ "${1:-}" == --self-test ]]; then
   # Argument checks and simulator choice, without Xcode or a simulator.
-  self="${BASH_SOURCE[0]}"
   fail() { echo "self-test failed: $*" >&2; exit 1; }
   for args in "" "prod" "staging host" "prod web" "prod host extra"; do
     # shellcheck disable=SC2086
-    if bash "$self" $args >/dev/null 2>&1; then fail "accepted '$args'"; fi
+    if validate_args $args 2>/dev/null; then fail "accepted '$args'"; fi
   done
+  validate_args prod host || fail "refused 'prod host'"
   devices='{"devices":{
     "com.apple.CoreSimulator.SimRuntime.iOS-18-6":[{"udid":"OLD","name":"iPhone 16","state":"Shutdown"}],
     "com.apple.CoreSimulator.SimRuntime.iOS-26-5":[{"udid":"IPAD","name":"iPad Pro","state":"Booted"},
@@ -51,14 +62,9 @@ if [[ "${1:-}" == --self-test ]]; then
   exit 0
 fi
 
-if [[ $# -ne 2 ]]; then
-  echo "Usage: tool/ci/ios_app_check_provider_check.sh <dev|prod> <consumer|host>" >&2
-  exit 64
-fi
+validate_args "$@" || exit $?
 environment="$1"
 role="$2"
-case "$environment" in dev|prod) ;; *) echo "Unsupported environment: $environment" >&2; exit 64 ;; esac
-case "$role" in consumer|host) ;; *) echo "Unsupported app role: $role" >&2; exit 64 ;; esac
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 scheme="$(node "$repo_root/tool/platform/resolve_app_target.mjs" \
