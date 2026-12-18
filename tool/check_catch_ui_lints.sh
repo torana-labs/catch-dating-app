@@ -1408,6 +1408,12 @@ packages/catch_payments/lib/data/payment_bookings.dart|catch_arch_context_order_
 packages/catch_payments/lib/data/payment_route.dart|catch_arch_upward_layer_import|import 'package:catch_dating_app/pages/frame/routing/router_frame.dart';
 packages/catch_payments/lib/parts/bill_badge.dart|catch_arch_parts_provider_coupling|import 'package:flutter_riverpod/flutter_riverpod.dart';
 lib/contexts/bookings/domain/booking_payment.dart|catch_arch_context_barrel_bypass|import 'package:catch_payments/domain/payment.dart';
+packages/catch_profiles/lib/domain/profile_view.dart|catch_arch_domain_framework_import|import 'package:flutter/widgets.dart';
+packages/catch_profiles/lib/domain/profile_store.dart|catch_arch_firestore_outside_data|import 'package:cloud_firestore/cloud_firestore.dart';
+packages/catch_profiles/lib/domain/profile_time.dart|catch_arch_domain_clock_access|bool stale(DateTime at) => at.isBefore(DateTime.now());
+packages/catch_profiles/lib/data/profile_events.dart|catch_arch_context_order_import|import 'package:catch_dating_app/contexts/events/events.dart';
+packages/catch_profiles/lib/data/profile_route.dart|catch_arch_upward_layer_import|import 'package:catch_dating_app/pages/frame/routing/router_frame.dart';
+lib/contexts/events/domain/event_profile.dart|catch_arch_context_barrel_bypass|import 'package:catch_profiles/domain/user_profile.dart';
 ARCH
 
 # A context promoted to its own package is still a context: another context's
@@ -1508,6 +1514,31 @@ expect_probe exact catch_arch_upward_layer_import 0
 probe_path="$probe_root/arch/lib/contexts/bookings/domain/booking_payment_barrel.dart"
 stage_probe "payments package barrel import" <<'DART'
 import 'package:catch_payments/payments.dart';
+DART
+expect_probe exact catch_arch_context_barrel_bypass 0
+expect_probe exact catch_arch_context_order_import 0
+
+# Profiles sits right after account in the map: its data layer reads account
+# through packages/catch_account/lib/account.dart, its generated callable
+# request sits in data/generated, and events reads profiles through
+# packages/catch_profiles/lib/profiles.dart.
+probe_path="$probe_root/arch/packages/catch_profiles/lib/data/profile_account.dart"
+stage_probe "profiles package reads account through its barrel" <<'DART'
+import 'package:catch_account/account.dart';
+DART
+expect_probe exact catch_arch_context_barrel_bypass 0
+expect_probe exact catch_arch_context_order_import 0
+
+probe_path="$probe_root/arch/packages/catch_profiles/lib/data/generated/profile_patch.g.dart"
+stage_probe "profiles package generated request reads its domain" <<'DART'
+import 'package:catch_profiles/domain/user_profile.dart';
+DART
+expect_probe exact catch_arch_upward_layer_import 0
+expect_probe exact catch_arch_context_barrel_bypass 0
+
+probe_path="$probe_root/arch/lib/contexts/events/domain/event_profile_barrel.dart"
+stage_probe "profiles package barrel import" <<'DART'
+import 'package:catch_profiles/profiles.dart';
 DART
 expect_probe exact catch_arch_context_barrel_bypass 0
 expect_probe exact catch_arch_context_order_import 0
