@@ -8,10 +8,11 @@ import type {ManageOrganizerKhaltiConnectionCallableResponse as Response} from
   "../../shared/generated/manageOrganizerKhaltiConnectionCallableResponse";
 import {validateManageOrganizerKhaltiConnectionCallablePayload} from
   "../../shared/generated/validators/manageOrganizerKhaltiConnectionInput";
-import {requireAuth} from "../../shared/auth";
 import {checkRateLimit} from "../../shared/rateLimit";
-import {requireOrganizerManager} from "../../shared/organizerManagerAuthority";
-import {validateCallableWithAjv} from "../../shared/validation";
+import {callableWithLimits, runCallable, type CallableContext,
+  type CallableSpec} from "../../platform/callables/callable";
+import {organizerManager, type CallablePolicy} from
+  "../../platform/callables/policies";
 import {KhaltiClient, type KhaltiMode} from "./khaltiClient";
 import {KhaltiCredentialVault} from "./khaltiCredentialVault";
 
@@ -20,7 +21,9 @@ import {KhaltiCredentialVault} from "./khaltiCredentialVault";
  * their secret key; Catch checks it with Khalti, keeps it only in Secret
  * Manager, and records a connection in organizerPaymentConnections with
  * provider "khalti". One Khalti connection per organizer and mode is live
- * at a time: connecting again retires the previous one.
+ * at a time: connecting again retires the previous one. A retired or
+ * disconnected connection takes no new checkout, but its key stays readable
+ * so payments already made on it can still be looked up and refunded.
  */
 export const KHALTI_KEY_SECRET_ID = "ORGANIZER_KHALTI_KEYS";
 const PRODUCTION_PROJECT_ID = "catch-dating-app-64e51";
@@ -32,7 +35,6 @@ export interface KhaltiConnectionDeps {
   client: (mode: KhaltiMode) => Pick<KhaltiClient, "acceptsKey">;
   mode: () => KhaltiMode;
   rateLimit: typeof checkRateLimit;
-  requireManager: typeof requireOrganizerManager;
   newConnectionId: () => string;
 }
 
@@ -49,29 +51,54 @@ export const defaultKhaltiConnectionDeps: KhaltiConnectionDeps = {
   // sandbox, whose keys do not work live.
   mode: () => projectId() === PRODUCTION_PROJECT_ID ? "live" : "test",
   rateLimit: checkRateLimit,
-  requireManager: requireOrganizerManager,
   newConnectionId: () => `kpc_${randomBytes(16).toString("hex")}`,
 };
 
 type Connection = Response["connections"][number];
 
-export async function manageOrganizerKhaltiConnectionHandler(
+type Actor = {uid: string};
+
+/**
+ * Owners and managers of the organizer connect, list, re-check or
+ * disconnect its Khalti account. Policy: organizerManager (STR-10).
+ * @param {KhaltiConnectionDeps} deps Dependencies.
+ * @param {CallablePolicy} policy Who may call; tests replace it.
+ * @return {CallableSpec} The callable.
+ */
+export function manageOrganizerKhaltiConnectionSpec(
+  deps: KhaltiConnectionDeps = defaultKhaltiConnectionDeps,
+  policy: CallablePolicy<Payload, Actor> =
+  organizerManager<Payload>((data) => data.organizerId)):
+  CallableSpec<Payload, Actor, Response> {
+  return {
+    name: "manageOrganizerKhaltiConnection",
+    policy,
+    input: validateManageOrganizerKhaltiConnectionCallablePayload,
+    handle: (context) => manageKhaltiConnection(context, deps),
+  };
+}
+
+/** The deployed path of manageOrganizerKhaltiConnection, for tests. */
+export function manageOrganizerKhaltiConnectionHandler(
   request: CallableRequest<unknown>,
-  deps: KhaltiConnectionDeps = defaultKhaltiConnectionDeps):
-  Promise<Response> {
-  const uid = requireAuth(request);
-  const data = validateCallableWithAjv<Payload>(request,
-    validateManageOrganizerKhaltiConnectionCallablePayload);
+  deps: KhaltiConnectionDeps = defaultKhaltiConnectionDeps,
+  policy?: CallablePolicy<Payload, Actor>): Promise<Response> {
+  return runCallable(manageOrganizerKhaltiConnectionSpec(deps, policy),
+    request);
+}
+
+async function manageKhaltiConnection(
+  {data, actor}: CallableContext<Payload, Actor>,
+  deps: KhaltiConnectionDeps): Promise<Response> {
   const db = deps.db();
-  await deps.rateLimit(db, uid, "manageOrganizerKhaltiConnection",
+  await deps.rateLimit(db, actor.uid, "manageOrganizerKhaltiConnection",
     {maxRequests: 20, windowMs: 60 * 1000});
-  await deps.requireManager({db, organizerId: data.organizerId,
-    actorUid: uid});
   const mode = deps.mode();
   if (data.action === "connect") {
-    await connect(deps, db, data.organizerId, uid, mode, data.secretKey!);
+    await connect(deps, db, data.organizerId, actor.uid, mode,
+      data.secretKey!);
   } else if (data.action === "disconnect") {
-    await disconnect(deps, db, data.organizerId, data.connectionId!);
+    await disconnect(db, data.organizerId, data.connectionId!);
   } else if (data.action === "check") {
     await check(deps, db, data.organizerId, data.connectionId!);
   }
@@ -95,9 +122,8 @@ async function connect(deps: KhaltiConnectionDeps,
     throw new HttpsError("unavailable",
       "Khalti connection is unavailable. Try again later.");
   }
-  let retired: string[] = [];
   try {
-    retired = await db.runTransaction(async (tx) => {
+    await db.runTransaction(async (tx) => {
       const current = await tx.get(db.collection(collection)
         .where("organizerId", "==", organizerId).limit(100));
       const live = current.docs.filter((doc) => {
@@ -118,37 +144,24 @@ async function connect(deps: KhaltiConnectionDeps,
         refreshLeaseUntil: null, createdAt: now, updatedAt: now,
         disconnectedAt: null, lastErrorCode: null,
       });
-      return live.flatMap((doc) => {
-        const previous = doc.data().secretVersionResource;
-        return typeof previous === "string" ? [previous] : [];
-      });
     });
   } catch {
     await vault.disable(version).catch(() => undefined);
     throw new HttpsError("unavailable",
       "Khalti connection is unavailable. Try again later.");
   }
-  // A retired key is never read again; disabling it is housekeeping.
-  await Promise.all(retired.map((previous) =>
-    vault.disable(previous).catch(() => undefined)));
 }
 
-async function disconnect(deps: KhaltiConnectionDeps,
-  db: FirebaseFirestore.Firestore, organizerId: string,
-  connectionId: string): Promise<void> {
+async function disconnect(db: FirebaseFirestore.Firestore,
+  organizerId: string, connectionId: string): Promise<void> {
   const ref = db.collection(collection).doc(connectionId);
-  const version = await db.runTransaction(async (tx) => {
+  await db.runTransaction(async (tx) => {
     const value = ownedKhaltiConnection(await tx.get(ref), organizerId);
-    if (value.status === "disconnected") return null;
+    if (value.status === "disconnected") return;
     const now = FieldValue.serverTimestamp();
     tx.update(ref, {status: "disconnected", disconnectedAt: now,
       updatedAt: now, revision: FieldValue.increment(1)});
-    return typeof value.secretVersionResource === "string" ?
-      value.secretVersionResource : null;
   });
-  if (version) {
-    await deps.vault().disable(version).catch(() => undefined);
-  }
 }
 
 async function check(deps: KhaltiConnectionDeps,
@@ -217,3 +230,7 @@ async function list(db: FirebaseFirestore.Firestore, organizerId: string):
           value.lastErrorCode : null};
     });
 }
+
+export const manageOrganizerKhaltiConnection = callableWithLimits(
+  {timeoutSeconds: 60, maxInstances: 10},
+  manageOrganizerKhaltiConnectionSpec());

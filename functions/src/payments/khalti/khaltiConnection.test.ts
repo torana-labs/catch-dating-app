@@ -41,13 +41,13 @@ function harness(seed: Record<string, Record<string, unknown>> = {}) {
     }}),
     mode: () => "live",
     rateLimit: async () => undefined,
-    requireManager: async () => undefined as never,
     newConnectionId: () => `kpc_${String(++ids).padStart(32, "0")}`,
   };
   const call = (data: Record<string, unknown>) =>
     manageOrganizerKhaltiConnectionHandler({auth: {uid: "manager_1"},
       data: {organizerId, connectionId: null, secretKey: null, ...data},
-    } as unknown as CallableRequest<unknown>, deps);
+    } as unknown as CallableRequest<unknown>, deps, {name: "test",
+      authorizeRequest: (request) => ({uid: request.auth!.uid})});
   return {db, secrets, disabled, checked, call,
     setKhaltiDown: (down: boolean) => {
       khaltiDown = down;
@@ -83,7 +83,7 @@ test("a key Khalti refuses is never stored", async () => {
   assert.equal(h.secrets.size, 0);
 });
 
-test("connecting again retires the earlier key", async () => {
+test("connecting again retires the connection, not its key", async () => {
   const h = harness();
   await h.call({action: "connect", secretKey: goodKey});
   const result = await h.call({action: "connect", secretKey: goodKey});
@@ -93,8 +93,8 @@ test("connecting again retires the earlier key", async () => {
     "disconnected");
   assert.equal(h.db.get(`organizerPaymentConnections/${second}`)!.status,
     "ready");
-  assert.deepEqual(h.disabled,
-    ["projects/p/secrets/ORGANIZER_KHALTI_KEYS/versions/1"]);
+  // The retired key stays readable for payments already made on it.
+  assert.deepEqual(h.disabled, []);
 });
 
 test("a check flags a key Khalti stopped accepting; disconnect is final",
@@ -110,7 +110,7 @@ test("a check flags a key Khalti stopped accepting; disconnect is final",
       status: "needsAttention", mode: "live", lastErrorCode: "keyRejected"});
     const gone = await h.call({action: "disconnect", connectionId: first});
     assert.equal(gone.connections[0].status, "disconnected");
-    assert.equal(h.disabled.length, 1);
+    assert.equal(h.disabled.length, 0);
   });
 
 test("other organizers' and Razorpay connections are out of reach",
