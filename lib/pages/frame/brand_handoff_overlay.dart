@@ -13,15 +13,22 @@ import 'package:flutter/widgets.dart';
 /// It sits above the app's own navigator, so the route underneath can settle
 /// (a redirect, a page transition) before the wordmark moves; touches wait
 /// until it is gone.
+///
+/// It can never stay up: a failure while it waits or moves drops it at once,
+/// and so does [cap], longer than the slowest handover.
 class BrandHandoffOverlay extends StatefulWidget {
   const BrandHandoffOverlay({
     super.key,
     required this.handoff,
     required this.child,
+    this.cap = CatchMotion.launchHandoverCap,
   });
 
   final StartupBrandHandoff handoff;
   final Widget child;
+
+  /// How long the overlay may stay before it steps aside regardless.
+  final Duration cap;
 
   @override
   State<BrandHandoffOverlay> createState() => _BrandHandoffOverlayState();
@@ -36,6 +43,7 @@ class _BrandHandoffOverlayState extends State<BrandHandoffOverlay>
   Duration? _waitStart;
   Rect? _lastTargetRect;
   CatchBrandLanding? _landing;
+  Timer? _cap;
 
   @override
   void initState() {
@@ -45,18 +53,45 @@ class _BrandHandoffOverlayState extends State<BrandHandoffOverlay>
       widget.handoff.complete();
       return;
     }
+    _cap = Timer(widget.cap, _stepAside);
     SchedulerBinding.instance.addPostFrameCallback(_poll);
   }
 
   @override
   void dispose() {
+    _cap?.cancel();
     _motion.dispose();
     super.dispose();
   }
 
+  /// Removes the overlay now and shows the target's own wordmark.
+  void _stepAside() {
+    _cap?.cancel();
+    widget.handoff.complete();
+    if (!mounted || _phase == _Phase.done) return;
+    _motion.stop();
+    setState(() => _phase = _Phase.done);
+  }
+
+  void _poll(Duration now) {
+    try {
+      _pollOnce(now);
+    } catch (error, stackTrace) {
+      FlutterError.reportError(
+        FlutterErrorDetails(
+          exception: error,
+          stack: stackTrace,
+          library: 'brand handover',
+          context: ErrorDescription('while carrying the wordmark in'),
+        ),
+      );
+      _stepAside();
+    }
+  }
+
   /// Checks once a frame for a header to land in, and starts once it has
   /// stopped moving, or fades out when none comes.
-  void _poll(Duration now) {
+  void _pollOnce(Duration now) {
     if (!mounted || _phase != _Phase.holding) return;
     final waited = now - (_waitStart ??= now);
     final box = _targetBox();
@@ -107,13 +142,7 @@ class _BrandHandoffOverlayState extends State<BrandHandoffOverlay>
     _motion.duration = phase == _Phase.folding
         ? CatchMotion.launchHandoverFold
         : CatchMotion.launchHandoverFade;
-    unawaited(
-      _motion.forward(from: 0).whenComplete(() {
-        if (!mounted) return;
-        widget.handoff.complete();
-        setState(() => _phase = _Phase.done);
-      }),
-    );
+    unawaited(_motion.forward(from: 0).whenComplete(_stepAside));
   }
 
   @override
