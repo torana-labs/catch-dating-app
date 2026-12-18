@@ -1,11 +1,11 @@
 {
   "$schema": "./catch.icons.schema.json",
   "version": 1,
-  "updated": "2026-12-14",
+  "updated": "2026-12-18",
   "family": {
     "id": "lucide",
     "name": "Lucide",
-    "version": "1.85.0",
+    "version": "1.94.0",
     "license": "ISC",
     "homepage": "https://lucide.dev",
     "strokeWidth": 2,
@@ -13,7 +13,7 @@
       "fontFamily": "Lucide",
       "fontPackage": "catch_ui",
       "fontAsset": "assets/fonts/lucide/lucide.ttf",
-      "fontSha256": "fb60faa035e5b88ba222c7f9eef9daa17e99e1cb46d563cbbe103750e9bac447",
+      "fontSha256": "672c7f49000d124e71ed337d5265d1ce9e3746f943ce9acd5c40c875ce0b1d78",
       "codepoints": "packages/catch_ui/assets/fonts/lucide/codepoints.json",
       "fontSource": { "package": "lucide-static", "font": "font/lucide.ttf", "codepoints": "font/codepoints.json" }
     },
