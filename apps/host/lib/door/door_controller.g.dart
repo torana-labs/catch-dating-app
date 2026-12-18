@@ -248,3 +248,56 @@ final class DoorControllerFamily extends $Family
   @override
   String toString() => r'doorControllerProvider';
 }
+
+/// The command that starts the door's reads again.
+
+@ProviderFor(hostDoorReadActions)
+final hostDoorReadActionsProvider = HostDoorReadActionsProvider._();
+
+/// The command that starts the door's reads again.
+
+final class HostDoorReadActionsProvider
+    extends
+        $FunctionalProvider<
+          HostDoorReadActions,
+          HostDoorReadActions,
+          HostDoorReadActions
+        >
+    with $Provider<HostDoorReadActions> {
+  /// The command that starts the door's reads again.
+  HostDoorReadActionsProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'hostDoorReadActionsProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$hostDoorReadActionsHash();
+
+  @$internal
+  @override
+  $ProviderElement<HostDoorReadActions> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  HostDoorReadActions create(Ref ref) {
+    return hostDoorReadActions(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(HostDoorReadActions value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<HostDoorReadActions>(value),
+    );
+  }
+}
+
+String _$hostDoorReadActionsHash() =>
+    r'a00ce733b2a5a0a717a9735883502936aff5d6e4';

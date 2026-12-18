@@ -80,7 +80,7 @@ class HostPersonScreen extends ConsumerWidget {
                 if (detail == null) return;
                 switch (action) {
                   case HostPersonMenuAction.addNote:
-                    unawaited(addHostPersonNote(context, ref, detail));
+                    unawaited(addHostPersonNote(context, detail));
                 }
               },
               builder: (context, controller, _) => CatchIconAction(
@@ -101,7 +101,6 @@ class HostPersonScreen extends ConsumerWidget {
             onUndoMerge: (merge) => unawaited(
               confirmUndoHostMerge(
                 context,
-                ref,
                 organizerId: organizerId,
                 merge: merge,
               ),
@@ -109,14 +108,13 @@ class HostPersonScreen extends ConsumerWidget {
             onMessage: () => unawaited(
               messageHostPerson(
                 context,
-                ref,
                 organizerId: organizerId,
                 contactId: contactId,
               ),
             ),
             onAddTag: () {
               if (detail == null) return;
-              unawaited(addHostPersonTag(context, ref, detail));
+              unawaited(addHostPersonTag(context, detail));
             },
             onRetry: () => ref
                 .read(hostPersonReadActionsProvider)
@@ -134,19 +132,20 @@ enum HostPersonMenuAction { addNote }
 /// Opens the Catch conversation with a person: the existing
 /// start-conversation command, then the conversation in Messages.
 Future<void> messageHostPerson(
-  BuildContext context,
-  WidgetRef ref, {
+  BuildContext context, {
   required String organizerId,
   required String contactId,
 }) async {
+  // Captured before any await: the screen may close while the write runs.
+  final container = ProviderScope.containerOf(context, listen: false);
   try {
     final matchId = await HostPeopleCommands.messageMutation.run(
-      ref,
+      container,
       (tx) => tx
           .get(hostPeopleCommandsProvider)
           .startConversation(organizerId: organizerId, contactId: contactId),
     );
-    final match = await ref.read(matchStreamProvider(matchId).future);
+    final match = await container.read(matchStreamProvider(matchId).future);
     if (!context.mounted) return;
     final eventIds = match?.eventIds ?? const <String>[];
     context.goNamed(
@@ -165,9 +164,10 @@ Future<void> messageHostPerson(
 /// Asks for a tag and adds it to the person's tags.
 Future<void> addHostPersonTag(
   BuildContext context,
-  WidgetRef ref,
   HostAudienceContactDetail detail,
 ) async {
+  // Captured before any await: the screen may close while the write runs.
+  final container = ProviderScope.containerOf(context, listen: false);
   final l10n = context.l10n;
   if (detail.manualTags.length >= HostPeopleCommands.tagLimit) {
     showCatchNotice(
@@ -193,7 +193,7 @@ Future<void> addHostPersonTag(
   ];
   try {
     await HostPeopleCommands.tagsMutation.run(
-      ref,
+      container,
       (tx) => tx
           .get(hostPeopleCommandsProvider)
           .setTags(
@@ -211,9 +211,10 @@ Future<void> addHostPersonTag(
 /// Asks for a note and adds it to the person's record.
 Future<void> addHostPersonNote(
   BuildContext context,
-  WidgetRef ref,
   HostAudienceContactDetail detail,
 ) async {
+  // Captured before any await: the screen may close while the write runs.
+  final container = ProviderScope.containerOf(context, listen: false);
   final l10n = context.l10n;
   final body = await showCatchBottomSheet<String>(
     context: context,
@@ -229,7 +230,7 @@ Future<void> addHostPersonNote(
   if (body == null || !context.mounted) return;
   try {
     await HostPeopleCommands.noteMutation.run(
-      ref,
+      container,
       (tx) => tx
           .get(hostPeopleCommandsProvider)
           .addNote(
