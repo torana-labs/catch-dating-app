@@ -156,7 +156,7 @@ ProgramHotelInbound programHotelInboundFromViews({
   );
 }
 
-/// The vendors bound to the programme from `programVendorViews`, by name.
+/// The vendors bound to the program from `programVendorViews`, by name.
 List<ProgramVendorOption> programVendorsFromViews(
   List<Map<Object?, Object?>> rows,
 ) =>
@@ -166,7 +166,7 @@ List<ProgramVendorOption> programVendorsFromViews(
           vendorId: requiredString(row, 'vendorId'),
           name: requiredString(row, 'name'),
           active: row['active'] == true,
-          // A vendor view exists only for a programme the vendor is bound to.
+          // A vendor view exists only for a program the vendor is bound to.
           boundToProgram: true,
         ),
     ]..sort((a, b) {

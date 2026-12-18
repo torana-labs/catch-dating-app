@@ -17,7 +17,6 @@ import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/schema_contracts/generated/host_attention_policies.g.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'host_today_controller.g.dart';
@@ -122,18 +121,33 @@ HostTodayState hostTodayController(Ref ref, HostTodayRequest request) {
   );
 }
 
-/// Starts again the reads behind what failed: the events listener for a
-/// screen error, the attention and requests listeners when they ended in an
-/// error, and the outbox read. A healthy listener is left alone.
-void retryHostTodayReads(WidgetRef ref, HostTodayRequest request) {
-  ref.invalidate(watchActiveEventsForOrganizerProvider(request.eventsQuery));
-  if (ref.read(hostAttentionProjectionProvider(request.organizerId)).hasError) {
-    ref.invalidate(hostAttentionProjectionProvider(request.organizerId));
+/// The command that starts Today's reads again.
+@riverpod
+HostTodayReadActions hostTodayReadActions(Ref ref) => HostTodayReadActions(ref);
+
+/// Starts Today's reads again after one failed.
+class HostTodayReadActions {
+  HostTodayReadActions(this._ref);
+
+  final Ref _ref;
+
+  /// Starts again the reads behind what failed: the events listener for a
+  /// screen error, the attention and requests listeners when they ended in
+  /// an error, and the outbox read. A healthy listener is left alone.
+  void retryHostTodayReads(HostTodayRequest request) {
+    _ref.invalidate(watchActiveEventsForOrganizerProvider(request.eventsQuery));
+    if (_ref
+        .read(hostAttentionProjectionProvider(request.organizerId))
+        .hasError) {
+      _ref.invalidate(hostAttentionProjectionProvider(request.organizerId));
+    }
+    if (_ref
+        .read(hostOrganizerRequestsProvider(request.organizerId))
+        .hasError) {
+      _ref.invalidate(hostOrganizerRequestsProvider(request.organizerId));
+    }
+    _ref.invalidate(hostTodayAttendanceOutboxProvider(request.accountId));
   }
-  if (ref.read(hostOrganizerRequestsProvider(request.organizerId)).hasError) {
-    ref.invalidate(hostOrganizerRequestsProvider(request.organizerId));
-  }
-  ref.invalidate(hostTodayAttendanceOutboxProvider(request.accountId));
 }
 
 bool _isLive(Event event, DateTime now) =>

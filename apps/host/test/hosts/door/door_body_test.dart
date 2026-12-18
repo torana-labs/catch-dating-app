@@ -2,7 +2,7 @@ import 'package:catch_dating_app/contexts/audience/parts/host_door_guest_row.dar
 import 'package:catch_dating_app/contexts/organizers/data/host_event_staff_repository.dart';
 import 'package:catch_host_app/door/door_body.dart';
 import 'package:catch_host_app/door/door_state.dart';
-import 'package:catch_host_app/programmes/staff/staff_event_screen.dart';
+import 'package:catch_host_app/programs/staff/staff_event_screen.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';

@@ -59,6 +59,8 @@ describe("offer response and authored schema", () => {
   // The response shares the checkout currency with the payment routing contract.
   ajv.addSchema(JSON.parse(readFileSync(
     "../contracts/shared/payment_routing.schema.json", "utf8")));
+  ajv.addSchema(JSON.parse(readFileSync(
+    "../contracts/shared/payment_next_action.schema.json", "utf8")));
   const schemaAccepts = ajv.compile(schema);
   const payment = {
     paymentId: `ep_${"a".repeat(32)}`, status: "captured", amountPaise: 10000,
@@ -111,6 +113,24 @@ describe("offer response and authored schema", () => {
     ["mixed 201-point checkout description", response({payment: {
       ...payment, status: "checkoutReady", checkout: {...checkout,
         description: mixedOverLimit}}}), false],
+    ["Razorpay next action with checkout", response({payment: {...payment, status: "checkoutReady",
+      checkout, nextAction: {type: "razorpayCheckout"}}}), true],
+    ["Khalti redirect", response({payment: {...payment, status: "checkoutReady",
+      nextAction: {type: "redirect", url: "https://test-pay.khalti.com/?pidx=abc"}}}), true],
+    ["Stripe Checkout redirect", response({payment: {...payment, status: "checkoutReady",
+      nextAction: {type: "redirect", url: "https://checkout.stripe.com/c/pay/cs_test_a"}}}), true],
+    ["eSewa form post", response({payment: {...payment, status: "checkoutReady",
+      nextAction: {type: "formPost", url: "https://rc-epay.esewa.com.np/api/epay/main/v2/form",
+        fields: {amount: "100", signature: "abc="}}}}), true],
+    ["redirect off a provider host", response({payment: {...payment, status: "checkoutReady",
+      nextAction: {type: "redirect", url: "https://example.com/pay"}}}), false],
+    ["plain-http provider page", response({payment: {...payment, status: "checkoutReady",
+      nextAction: {type: "redirect", url: "http://pay.khalti.com/"}}}), false],
+    ["unknown next action", response({payment: {...payment, status: "checkoutReady",
+      nextAction: {type: "qrCode"}}}), false],
+    ["form field with a bad name", response({payment: {...payment, status: "checkoutReady",
+      nextAction: {type: "formPost", url: "https://epay.esewa.com.np/api/epay/main/v2/form",
+        fields: {"bad name": "1"}}}}), false],
   ] as const)("agrees with the schema for %s", (_name, payload, accepted) => {
     // The callable boundary receives JSON, not JavaScript objects with custom coercion.
     const wireValue: unknown = JSON.parse(JSON.stringify(payload));
@@ -127,6 +147,12 @@ describe("offer response and authored schema", () => {
       cancellationReason: "eventCancelled"}})],
     ["cancelled payment without guest cancellation", response({payment: {...payment,
       status: "cancelled", cancellationReason: "eventCancelled"}})],
+    ["Razorpay next action without checkout", response({payment: {...payment, status: "checkoutReady",
+      nextAction: {type: "razorpayCheckout"}}})],
+    ["provider page alongside a Razorpay checkout", response({payment: {...payment, status: "checkoutReady",
+      checkout, nextAction: {type: "redirect", url: "https://pay.khalti.com/?pidx=abc"}}})],
+    ["next action on a captured payment", response({payment: {...payment,
+      nextAction: {type: "redirect", url: "https://pay.khalti.com/?pidx=abc"}}})],
   ] as const)("preserves the stronger %s check", (_name, payload) => {
     const wireValue: unknown = JSON.parse(JSON.stringify(payload));
     expect(schemaAccepts(wireValue)).toBe(true);

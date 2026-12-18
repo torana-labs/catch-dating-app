@@ -4,7 +4,7 @@
       "routes": [
         "hostWorkNowScreen"
       ],
-      "file": "apps/host/lib/programmes/staff/staff_lead_screen.dart",
+      "file": "apps/host/lib/programs/staff/staff_lead_screen.dart",
       "symbol": "StaffLeadScreen",
       "family": "pushed-route",
       "expression": "CatchScreen",

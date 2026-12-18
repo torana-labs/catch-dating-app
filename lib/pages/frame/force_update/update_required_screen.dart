@@ -5,8 +5,8 @@ import 'package:catch_kernel/brand.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
-import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -22,7 +22,7 @@ class UpdateRequiredScreen extends ConsumerWidget {
 
     return UpdateRequiredBody(
       onUpdateNow: () async {
-        final platform = Theme.of(context).platform;
+        final platform = defaultTargetPlatform;
         final controller = ref.read(updateRequiredControllerProvider);
 
         try {
@@ -53,6 +53,9 @@ class UpdateRequiredScreen extends ConsumerWidget {
 }
 
 /// Provider-free full-screen update prompt rendered by [UpdateRequiredScreen].
+///
+/// Drawn as the app's standard empty state, like the other full-screen
+/// states: an icon tile, a section title, a short message and one action.
 class UpdateRequiredBody extends StatelessWidget {
   const UpdateRequiredBody({super.key, required this.onUpdateNow});
 
@@ -60,45 +63,21 @@ class UpdateRequiredBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = CatchTokens.of(context);
-
+    final l10n = context.l10n;
     return CatchScreen(
       bodyScrolls: false,
-      body: Padding(
-        padding: CatchInsets.emptyStateContent,
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Icon(
-              CatchIcons.appUpdate,
-              size: CatchIconSize.forceUpdate,
-              color: t.primary,
-            ),
-            gapH32,
-            CatchText(
-              context.l10n.forceUpdateUpdateRequiredScreenTextUpdateRequired,
-              variant: CatchTextVariant.displaySm,
-              tone: CatchTextTone.primary,
-              align: TextAlign.center,
-            ),
-            gapH12,
-            CatchText(
-              context.l10n.forceUpdateUpdateRequiredScreenTextANewVersionOf,
-              variant: CatchTextVariant.bodyLead,
-              tone: CatchTextTone.secondary,
-              align: TextAlign.center,
-            ),
-            gapH48,
-            CatchButton(
-              key: UpdateRequiredKeys.updateNowButton,
-              label: context.l10n.forceUpdateUpdateRequiredScreenLabelUpdateNow,
-              onPressed: onUpdateNow,
-              leading: Icon(CatchIcons.openExternal),
-              fullWidth: true,
-            ),
-          ],
-        ),
+      body: CatchEmptyState(
+        icon: CatchIcons.appUpdate,
+        title: l10n.forceUpdateUpdateRequiredScreenTextUpdateRequired,
+        message: l10n.forceUpdateUpdateRequiredScreenTextANewVersionOf,
+        actions: [
+          CatchButton(
+            key: UpdateRequiredKeys.updateNowButton,
+            label: l10n.forceUpdateUpdateRequiredScreenLabelUpdateNow,
+            onPressed: onUpdateNow,
+            leading: CatchIcon(CatchIcons.openExternal),
+          ),
+        ],
       ),
     );
   }

@@ -23,7 +23,6 @@ abstract final class CatchIconSize {
   static const double profileRunStat = 17.0;
   static const double unsavedDot = 8.0;
   static const double profileInfoChip = 13.0;
-  static const double forceUpdate = 72.0;
   static const double lg = 24.0;
 
   static const double strokeSm = 1.6;

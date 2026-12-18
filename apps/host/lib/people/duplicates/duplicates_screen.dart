@@ -131,7 +131,6 @@ class _HostPeopleDuplicatesScreenState
             unawaited(
               undoHostMerge(
                 context,
-                ref,
                 organizerId: widget.organizerId,
                 mergeReceiptId: receipt.receiptId,
               ),
@@ -182,8 +181,7 @@ class _HostPeopleDuplicatesScreenState
 
 /// Asks before undoing one merge into a person, then undoes it.
 Future<void> confirmUndoHostMerge(
-  BuildContext context,
-  WidgetRef ref, {
+  BuildContext context, {
   required String organizerId,
   required HostActiveContactMerge merge,
 }) async {
@@ -198,7 +196,6 @@ Future<void> confirmUndoHostMerge(
   if (confirmed != true || !context.mounted) return;
   await undoHostMerge(
     context,
-    ref,
     organizerId: organizerId,
     mergeReceiptId: merge.mergeReceiptId,
   );
@@ -207,14 +204,15 @@ Future<void> confirmUndoHostMerge(
 /// Undoes one merge: the existing unmerge command on its receipt. The review
 /// and the person pages follow their listeners.
 Future<void> undoHostMerge(
-  BuildContext context,
-  WidgetRef ref, {
+  BuildContext context, {
   required String organizerId,
   required String mergeReceiptId,
 }) async {
+  // Captured before any await: the screen may close while the write runs.
+  final container = ProviderScope.containerOf(context, listen: false);
   try {
     await HostDuplicateCommands.undoMutation.run(
-      ref,
+      container,
       (tx) => tx
           .get(hostDuplicateCommandsProvider)
           .undo(organizerId: organizerId, mergeReceiptId: mergeReceiptId),

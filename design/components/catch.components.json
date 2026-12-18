@@ -11153,8 +11153,8 @@
           },
           {
             "id": "catch.surface.host_events_programme",
-            "symbol": "HostEventsProgrammeTile",
-            "file": "lib/contexts/programmes/parts/host_events_programme_tile.dart",
+            "symbol": "HostEventsProgramTile",
+            "file": "lib/contexts/programmes/parts/host_events_program_tile.dart",
             "summary": "One programme on the Events tab as a pressable tile: its dates, its name and how many functions it holds.",
             "states": [
               "dated",

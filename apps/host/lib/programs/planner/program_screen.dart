@@ -1,0 +1,615 @@
+import 'dart:async';
+
+import 'package:catch_dating_app/contexts/programmes/data/program_planner_repository.dart';
+import 'package:catch_dating_app/contexts/programmes/data/program_setup_repository.dart';
+import 'package:catch_dating_app/contexts/programmes/data/program_snapshot_reader.dart';
+import 'package:catch_dating_app/contexts/programmes/data/program_work_repository.dart';
+import 'package:catch_dating_app/contexts/programmes/domain/phone_import_access.dart';
+import 'package:catch_dating_app/contexts/programmes/domain/program_models.dart';
+import 'package:catch_host_app/programs/planner/program_body.dart';
+import 'package:catch_host_app/programs/planner/program_commands.dart';
+import 'package:catch_host_app/programs/planner/program_controller.dart';
+import 'package:catch_host_app/programs/planner/program_guest_commands.dart';
+import 'package:catch_host_app/programs/planner/program_guests_view_body.dart';
+import 'package:catch_host_app/programs/planner/program_planner_commands_controller.dart';
+import 'package:catch_host_app/programs/planner/program_routes.dart';
+import 'package:catch_host_app/programs/planner/program_state.dart';
+import 'package:catch_host_app/programs/planner/program_team_body.dart';
+import 'package:catch_host_app/programs/planner/program_team_controller.dart';
+import 'package:catch_host_app/programs/planner/program_travel_body.dart';
+import 'package:catch_host_app/programs/planner/program_travel_controller.dart';
+import 'package:catch_host_app/programs/planner/widgets/program_answers_sheet.dart';
+import 'package:catch_host_app/programs/planner/widgets/program_invite_sheet.dart';
+import 'package:catch_l10n/l10n.dart';
+import 'package:catch_platform/app_config.dart';
+import 'package:catch_platform/cache/app_clock.dart';
+import 'package:catch_platform/device/external_share.dart';
+import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/errors/app_exception.dart';
+import 'package:catch_platform/l10n/catch_ui_copy.dart';
+import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
+import 'package:catch_platform/routing/route_contract.dart';
+import 'package:catch_platform/routing/route_view.dart';
+import 'package:catch_tokens/catch_tokens.dart';
+import 'package:catch_ui/catch_ui.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+/// The program workspace (RbHostProgram): one [CatchViewScreen] whose
+/// Schedule, Guests, Travel and Team views switch in place under one header.
+///
+/// The view lives in the route's `view` query ([hostProgramRouteView]), so
+/// a switch never pushes a page; the old Guests and Team routes redirect
+/// here. Drill-downs (a function, a household, the setup pages) still push.
+///
+/// It watches [hostProgramControllerProvider]. Once Guests has been shown
+/// it also reads the groups and households and, for a live wedding, the
+/// planner's work access (`getProgramWorkAccess`): when a fresh read says
+/// this manager may import phone contacts, Guests offers Choose phone
+/// contacts, which opens the guarded phone import route. Share with the
+/// family mints the family's view-only link (`/family/<token>`) and hands it
+/// to the share sheet. Add a guest, the guest groups and the answers of a
+/// guest with no household write through the shared guest commands. Team's
+/// Invite runs `inviteProgramStaff` with one job for up to 14 days (or to
+/// the day after the program). An archived program reads only.
+class HostProgramScreen extends ConsumerStatefulWidget {
+  const HostProgramScreen({
+    super.key,
+    required this.programId,
+    this.view = HostProgramView.schedule,
+    this.filter = HostProgramGuestFilter.all,
+  });
+
+  final String programId;
+  final HostProgramView view;
+
+  /// Guests' filter as the route names it; `noReply` opens on the
+  /// households still to reply.
+  final HostProgramGuestFilter filter;
+
+  @override
+  ConsumerState<HostProgramScreen> createState() => _HostProgramScreenState();
+}
+
+class _HostProgramScreenState extends ConsumerState<HostProgramScreen> {
+  late HostProgramGuestFilter _filter = widget.filter;
+
+  /// Guests reads its lists and work access only once it has been shown.
+  late bool _guestsShown = widget.view == HostProgramView.guests;
+
+  String get _programId => widget.programId;
+
+  @override
+  void didUpdateWidget(covariant HostProgramScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.view == HostProgramView.guests) _guestsShown = true;
+    // A link that names a filter (the Schedule's "still to reply") sets it;
+    // a switch drops the query but keeps the filter picked.
+    if (widget.filter != oldWidget.filter &&
+        widget.filter != HostProgramGuestFilter.all) {
+      _filter = widget.filter;
+    }
+  }
+
+  bool _wedding(OrganizerProgramSettings? program) =>
+      program != null &&
+      program.kind == ProgramKind.wedding &&
+      program.status != ProgramStatus.archived;
+
+  HostProgramGuestsReads _watchGuests(HostProgramState state) {
+    final program = state.program;
+    final access = _wedding(program)
+        ? ref.watch(programWorkEntryProvider(_programId, null))
+        : null;
+    final page = state.guests;
+    return HostProgramGuestsReads(
+      groups:
+          ref.watch(programGuestGroupListProvider(_programId)).value ??
+          page?.groups ??
+          const <ProgramGuestGroupRow>[],
+      households:
+          ref.watch(programHouseholdListProvider(_programId)).value ??
+          page?.households ??
+          const <ProgramHouseholdRow>[],
+      phoneImport:
+          access != null &&
+          hostProgramCanImportPhoneContacts(
+            access,
+            program!,
+            ref.watch(appClockProvider).now(),
+          ),
+      phoneImportFailure: switch (access) {
+        AsyncValue(isLoading: false, :final error?)
+            when error is! PermissionException &&
+                error is! SignInRequiredException &&
+                error is! DocumentNotFoundException =>
+          appErrorMessage(
+            error,
+            l10n: context.l10n,
+            context: AppErrorContext.event,
+          ),
+        _ => null,
+      },
+    );
+  }
+
+  HostProgramGuestsActions _guestActions(
+    HostProgramState state,
+    HostProgramGuestsReads reads,
+  ) {
+    void retryAccess() =>
+        ref.invalidate(programWorkEntryProvider(_programId, null));
+    return HostProgramGuestsActions(
+      onOpenHousehold: (household) => openHostProgramPage(
+        context,
+        _programId,
+        HostProgramPage.household,
+        id: household.id,
+      ),
+      onImport: () => context.pushNamed(
+        Routes.hostProgramImportScreen.name,
+        pathParameters: {'programId': _programId},
+      ),
+      onImportContacts: () => context.pushNamed(
+        Routes.hostWorkPhoneImportScreen.name,
+        pathParameters: {'programId': _programId},
+      ),
+      onRetryAccess: retryAccess,
+      onRetry: () {
+        ref
+            .read(hostProgramReadActionsProvider)
+            .refresh(hostProgramReads(_programId));
+        if (_wedding(state.program)) retryAccess();
+      },
+      onAddGuest: () => unawaited(
+        addHostProgramGuest(
+          context,
+          programId: _programId,
+          households: reads.households,
+          groups: reads.groups,
+        ),
+      ),
+      onEditGroup: (group) => unawaited(
+        editHostProgramGroup(
+          context,
+          programId: _programId,
+          hotels: state.detail?.hotels ?? const <ProgramHotel>[],
+          group: group,
+        ),
+      ),
+      onEditGuest: (guest) => unawaited(
+        editHostProgramAnswers(
+          context,
+          programId: _programId,
+          guest: guest,
+          answers: [
+            for (final function in state.functions)
+              HostProgramAnswer(
+                functionId: function.functionId,
+                name: function.name,
+                reply: state.reply(guest, function),
+              ),
+          ],
+        ),
+      ),
+      onShareWithFamily: () =>
+          unawaited(_shareWithFamily(state.program?.title)),
+    );
+  }
+
+  Future<void> _shareWithFamily(String? title) async {
+    final l10n = context.l10n;
+    final box = context.findRenderObject() as RenderBox?;
+    final origin = box == null
+        ? null
+        : box.localToGlobal(Offset.zero) & box.size;
+    try {
+      final link = await ref
+          .read(hostProgramPlannerCommandsProvider.notifier)
+          .issueWebLink(
+            programId: _programId,
+            kind: ProgramWebLinkKind.family,
+            subjectId: _programId,
+          );
+      final url = AppConfig.publicSiteUrl.resolve(
+        '/family/${Uri.encodeComponent(link.token)}',
+      );
+      // A share sheet for a screen that is gone helps nobody; the link stays
+      // issued and the next send shares it again.
+      if (!mounted) return;
+      await ref
+          .read(externalShareControllerProvider)
+          .shareText(
+            text: url.toString(),
+            subject: l10n.hostProgramFamilyLinkSubject(program: title ?? ''),
+            origin: origin,
+          );
+    } on Object {
+      if (mounted) {
+        showCatchNotice(
+          context,
+          l10n.hostProgramFamilySendFailed,
+          tone: CatchNoticeTone.danger,
+        );
+      }
+    }
+  }
+
+  Future<void> _invite(DateTime endsAt) async {
+    final invite = await showCatchBottomSheet<HostProgramInvite>(
+      context: context,
+      builder: (_) => const HostProgramInviteSheet(),
+    );
+    if (invite == null || !mounted) return;
+    final container = ProviderScope.containerOf(context, listen: false);
+    final now = ref.read(appClockProvider).now();
+    final latest = now.add(const Duration(days: 14));
+    final after = endsAt.add(const Duration(days: 1));
+    final expiresAt = after.isBefore(latest) && after.isAfter(now)
+        ? after
+        : latest;
+    final ok = await runHostProgramCommand(
+      context,
+      programId: _programId,
+      reason: 'invite programme staff',
+      done: context.l10n.hostProgramTeamInvited(name: invite.name),
+      run: (controller) => controller.inviteStaff(
+        programId: _programId,
+        phoneNumber: invite.phone,
+        displayName: invite.name,
+        expiresAt: expiresAt,
+        duties: [
+          ProgramDutyAssignment(
+            duty: invite.duty,
+            pickupPointIds: const {},
+            hotelIds: const {},
+            functionIds: const {},
+            expiresAt: expiresAt,
+          ),
+        ],
+      ),
+    );
+    if (ok) refreshHostProgramIn(container, _programId);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final programId = _programId;
+    return CatchRoot(
+      format: CatchFormat.nightsOut,
+      child: Builder(
+        builder: (context) {
+          final l10n = context.l10n;
+          final expanded =
+              CatchRootScope.sizeClassOf(context) == CatchWindowSize.expanded;
+          final state = ref.watch(hostProgramControllerProvider(programId));
+          final program = state.program;
+          final archived = program?.status == ProgramStatus.archived;
+          final days = state.daysToGo(ref.watch(appClockProvider).now());
+          final guestReads = _guestsShown ? _watchGuests(state) : null;
+          final guestActions = guestReads == null
+              ? null
+              : _guestActions(state, guestReads);
+          // Only the wide grid moves its actions into the header: Add guests
+          // as the bar's button and the rest first in the More menu. A phone
+          // keeps them in the list.
+          final guestHeader =
+              expanded &&
+              widget.view == HostProgramView.guests &&
+              guestReads != null;
+          final guestItems = guestHeader
+              ? HostProgramGuestsViewBody.headerMenuItems(
+                  context,
+                  state: state,
+                  reads: guestReads,
+                  actions: guestActions!,
+                )
+              : const <CatchMenuItem<Object>>[];
+          return CatchViewScreen<HostProgramView>(
+            key: const ValueKey<String>('host-programme-screen'),
+            label: l10n.hostProgramViewsLabel,
+            selected: widget.view,
+            onSelected: (view) =>
+                switchRouteView(context, hostProgramRouteView, view),
+            topBar: CatchTopBar(
+              variant: CatchTopBarVariant.tool,
+              back: CatchTopBarBack(
+                label: l10n.hostProgramBack,
+                onPressed: () => context.canPop()
+                    ? context.pop()
+                    : context.goNamed(Routes.hostEventsScreen.name),
+              ),
+              title: program?.title,
+              actions: [
+                // The setup pages sit behind one More menu, after the guest
+                // grid's own actions while it shows.
+                CatchMenu<Object>.anchored(
+                  items: [
+                    ...guestItems,
+                    CatchMenuItem<Object>(
+                      value: HostProgramPage.branding,
+                      label: l10n.hostProgramBrandingTitle,
+                      icon: CatchIcons.brand,
+                      startsSection: guestItems.isNotEmpty,
+                    ),
+                    CatchMenuItem<Object>(
+                      value: HostProgramPage.photos,
+                      label: l10n.hostProgramPhotosTitle,
+                      icon: CatchIcons.photos,
+                    ),
+                    CatchMenuItem<Object>(
+                      value: HostProgramPage.idTracker,
+                      label: l10n.hostProgramIdsTitle,
+                      icon: CatchIcons.protected,
+                    ),
+                  ],
+                  onSelected: (value, _) {
+                    if (value is HostProgramPage) {
+                      openHostProgramPage(context, programId, value);
+                    }
+                  },
+                  builder: (context, controller, _) => CatchIconAction(
+                    key: const ValueKey<String>('host-programme-more'),
+                    tooltip: l10n.hostPeopleMoreActions,
+                    size: GeneratedCatchSizeTokens.controlMd,
+                    onPressed: () => controller.isOpen
+                        ? controller.close()
+                        : controller.open(),
+                    child: CatchIcon(CatchIcons.more),
+                  ),
+                ),
+                if (days != null && days >= 0)
+                  CatchBadge(label: l10n.hostProgramDaysToGo(count: days)),
+              ],
+            ),
+            views: [
+              CatchScreenView(
+                value: HostProgramView.schedule,
+                label: l10n.hostProgramViewSchedule,
+                bodyScrolls: false,
+                body: HostProgramScheduleViewBody(programId: programId),
+              ),
+              CatchScreenView(
+                value: HostProgramView.guests,
+                label: l10n.hostProgramViewGuests,
+                bodyScrolls: false,
+                button: expanded && guestReads != null
+                    ? HostProgramGuestsViewBody.headerButton(
+                        context,
+                        actions: guestActions!,
+                      )
+                    : null,
+                body: guestReads == null
+                    ? const SizedBox.shrink()
+                    : HostProgramGuestsViewBody(
+                        state: state,
+                        reads: guestReads,
+                        actions: guestActions!,
+                        filter: _filter,
+                        onFilter: (filter) => setState(() => _filter = filter),
+                      ),
+              ),
+              CatchScreenView(
+                value: HostProgramView.travel,
+                label: l10n.hostProgramViewTravel,
+                bodyScrolls: false,
+                body: HostProgramTravelViewBody(programId: programId),
+              ),
+              CatchScreenView(
+                value: HostProgramView.team,
+                label: l10n.hostProgramViewTeam,
+                bodyScrolls: false,
+                button: CatchTopBarButton(
+                  key: const ValueKey<String>('host-programme-team-invite'),
+                  label: l10n.hostProgramTeamInviteShort,
+                  icon: CatchIcons.addPerson,
+                  onPressed: program == null || archived
+                      ? null
+                      : () => unawaited(_invite(program.endsAt)),
+                ),
+                body: HostProgramTeamViewBody(programId: programId),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+/// The Schedule view: the spotlight, the households still to reply, the
+/// functions by day and the planned messages.
+///
+/// It opens a function, Guests on the households still to reply, the
+/// messages and the live board, and adds a function through
+/// `upsertProgramFunction`.
+class HostProgramScheduleViewBody extends ConsumerWidget {
+  const HostProgramScheduleViewBody({super.key, required this.programId});
+
+  final String programId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final state = ref.watch(hostProgramControllerProvider(programId));
+    final program = state.program;
+    final days = state.daysToGo(ref.watch(appClockProvider).now());
+    final messages = ref.watch(programPlannedMessagesProvider(programId));
+    return HostProgramBody(
+      state: state,
+      onOpenFunction: (function) => openHostProgramPage(
+        context,
+        programId,
+        HostProgramPage.function,
+        id: function.functionId,
+      ),
+      onAddFunction: program == null
+          ? null
+          : () => unawaited(editHostProgramFunction(context, program: program)),
+      onWaiting: () => switchRouteView(
+        context,
+        hostProgramRouteView,
+        HostProgramView.guests,
+        also: {'filter': HostProgramGuestFilter.noReply.name},
+      ),
+      onRetry: () => ref
+          .read(hostProgramReadActionsProvider)
+          .refresh(hostProgramReads(programId)),
+      messages: messages.value,
+      onLiveBoard: days == null || days > 0
+          ? null
+          : () => openHostProgramPage(
+              context,
+              programId,
+              HostProgramPage.liveBoard,
+            ),
+      onMessages: () =>
+          openHostProgramPage(context, programId, HostProgramPage.messages),
+    );
+  }
+}
+
+/// The program's Travel view (RbProgTravel), composed from the arrivals
+/// roster, the transport plan and the trips.
+///
+/// It reads only; its rows open the pickup point, hotel and vendor setup
+/// pages, Rooms, the trip ledger and the live airport desk.
+class HostProgramTravelViewBody extends ConsumerWidget {
+  const HostProgramTravelViewBody({super.key, required this.programId});
+
+  final String programId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final state = ref.watch(hostProgramTravelControllerProvider(programId));
+    final pickup = state.program.detail?.pickupPoints.firstOrNull;
+    final path = {'programId': programId};
+    return HostProgramTravelBody(
+      state: state,
+      onLink: (link) => switch (link) {
+        HostProgramTravelLink.trips => context.pushNamed(
+          Routes.hostWorkTripsScreen.name,
+          pathParameters: path,
+        ),
+        HostProgramTravelLink.rooms => context.pushNamed(
+          Routes.hostProgramLodgingScreen.name,
+          pathParameters: path,
+        ),
+        HostProgramTravelLink.addPickup => openHostProgramPage(
+          context,
+          programId,
+          HostProgramPage.pickup,
+        ),
+        HostProgramTravelLink.addHotel => openHostProgramPage(
+          context,
+          programId,
+          HostProgramPage.hotel,
+        ),
+        HostProgramTravelLink.addVendor => openHostProgramPage(
+          context,
+          programId,
+          HostProgramPage.vendor,
+        ),
+      },
+      onOpenPickup: (point) => openHostProgramPage(
+        context,
+        programId,
+        HostProgramPage.pickup,
+        id: point.pickupPointId,
+      ),
+      onOpenHotel: (hotel) => openHostProgramPage(
+        context,
+        programId,
+        HostProgramPage.hotel,
+        id: hotel.hotelId,
+      ),
+      onOpenDesk: pickup == null
+          ? null
+          : () => context.pushNamed(
+              Routes.hostWorkArrivalsScreen.name,
+              pathParameters: {
+                'programId': programId,
+                'pickupPointId': pickup.pickupPointId,
+              },
+              queryParameters: {'station': pickup.label},
+            ),
+      onRetry: () => ref
+          .read(hostProgramReadActionsProvider)
+          .refresh(hostProgramTravelReads(programId)),
+    );
+  }
+}
+
+/// The program's Team view (RbProgTeam): everyone working the program,
+/// by job.
+///
+/// Remove runs `revokeProgramStaff`; the header's Invite (on the program
+/// screen) runs `inviteProgramStaff`. An archived program reads only.
+class HostProgramTeamViewBody extends ConsumerStatefulWidget {
+  const HostProgramTeamViewBody({super.key, required this.programId});
+
+  final String programId;
+
+  @override
+  ConsumerState<HostProgramTeamViewBody> createState() =>
+      _HostProgramTeamViewBodyState();
+}
+
+class _HostProgramTeamViewBodyState
+    extends ConsumerState<HostProgramTeamViewBody> {
+  Future<void> _remove(ProgramStaffMember member) async {
+    final programId = widget.programId;
+    final l10n = context.l10n;
+    final confirmed = await showCatchConfirmDialog(
+      context: context,
+      copy: catchDialogCopy(l10n),
+      title: l10n.hostProgramTeamRemoveTitle(name: member.displayName),
+      message: l10n.hostProgramTeamRemoveBody,
+      confirmLabel: l10n.hostProgramTeamRemove,
+      danger: true,
+    );
+    if (confirmed != true || !mounted) return;
+    final container = ProviderScope.containerOf(context, listen: false);
+    final ok = await runHostProgramCommand(
+      context,
+      programId: programId,
+      reason: 'remove programme staff',
+      run: (controller) =>
+          controller.revokeStaff(programId: programId, member: member),
+    );
+    if (ok) refreshHostProgramIn(container, programId);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final programId = widget.programId;
+    final state = ref.watch(hostProgramTeamControllerProvider(programId));
+    final archived = state.program.program?.status == ProgramStatus.archived;
+    return HostProgramTeamBody(
+      state: state,
+      onRemove: archived ? null : (member) => unawaited(_remove(member)),
+      onRetry: () => ref
+          .read(hostProgramReadActionsProvider)
+          .refresh(hostProgramTeamReads(programId)),
+    );
+  }
+}
+
+/// Whether a fresh, uncached work-access read lets this manager import
+/// phone contacts into [program]: the read must be settled (not loading or
+/// refreshing), name the same program and organizer, and pass
+/// [canImportWeddingPhoneContacts]. Staff use their own Work route.
+bool hostProgramCanImportPhoneContacts(
+  AsyncValue<ProgramReadView<ProgramWorkAccess>> read,
+  OrganizerProgramSettings program,
+  DateTime now,
+) {
+  if (read.isLoading || read.hasError || !read.hasValue) return false;
+  final view = read.requireValue;
+  final access = view.value;
+  return view.snapshotAt == null &&
+      access.programId == program.programId &&
+      access.organizerId == program.organizerId &&
+      access.isManager &&
+      canImportWeddingPhoneContacts(access, now);
+}

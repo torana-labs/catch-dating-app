@@ -1,3 +1,4 @@
+import {isOrganizerPaymentLink} from "../platform/paymentLink";
 import {createHash} from "node:crypto";
 import type {ApplicationAdmissionApproval} from "./applicationAuthority";
 
@@ -299,9 +300,9 @@ export function decideFormAdmission(command: AdmissionCommand,
     if (payment.collectionMode === "manualInstructions" &&
         !payment.paymentInstructions?.trim() ||
         payment.collectionMode === "reusablePage" &&
-          !payment.reusablePaymentPageUrl?.startsWith("https://") ||
+          !isOrganizerPaymentLink(payment.reusablePaymentPageUrl) ||
         payment.collectionMode === "personalRequest" &&
-          !payment.personalPaymentLink?.startsWith("https://")) {
+          !isOrganizerPaymentLink(payment.personalPaymentLink)) {
       fail("unavailable", "Issued payment route is incomplete.");
     }
     if (!["manualInstructions", "reusablePage", "personalRequest"]

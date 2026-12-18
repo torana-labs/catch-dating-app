@@ -51,15 +51,7 @@
 
     {"path": "apps/host/lib/create/edit_event_screen.dart", "from": "lib/hosts/create/edit_event_screen.dart"},
 
-    {"path": "apps/host/lib/door/door_controller.dart", "from": "lib/hosts/door/door_controller.dart"},
-
     {"path": "apps/host/lib/events/location_picker_screen.dart", "from": "lib/events/presentation/location_picker_screen.dart"},
-
-    {"path": "apps/host/lib/people/duplicates/duplicates_screen.dart", "from": "lib/hosts/people/duplicates/duplicates_screen.dart"},
-
-    {"path": "apps/host/lib/people/person_screen.dart", "from": "lib/hosts/people/person_screen.dart"},
-
-    {"path": "apps/host/lib/today/host_today_controller.dart", "from": "lib/hosts/today/host_today_controller.dart"},
 
     {"path": "lib/pages/chat/widgets/event_profile_identity_section.dart", "from": "lib/chats/presentation/widgets/event_profile_identity_section.dart"},
 
@@ -97,8 +89,6 @@
 
     {"path": "lib/pages/frame/app_bootstrap.dart", "from": "lib/app_bootstrap.dart"},
 
-
-    {"path": "lib/pages/frame/force_update/update_required_screen.dart", "from": "lib/force_update/presentation/update_required_screen.dart"},
 
     {"path": "lib/pages/frame/routing/router_frame.dart", "from": "lib/routing/router_frame.dart"},
 

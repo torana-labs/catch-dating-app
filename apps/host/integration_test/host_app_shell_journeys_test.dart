@@ -177,7 +177,7 @@ void main() {
   ) async {
     final backend = HostShellBackend(uid: _hostUid);
     for (final organizer in [_neemwoodRunClub, _lodhiSocials]) {
-      await backend.seedManagedProgramme(
+      await backend.seedManagedProgram(
         organizerId: organizer.id,
         programId: 'programme-${organizer.id}',
         title: '${organizer.name} weekend',
@@ -211,8 +211,8 @@ void main() {
     final before = backend.functions.calls.length;
     await openHostTab(tester, 'Events');
     await pumpAppShellFrames(tester, frames: 20);
-    // Events reads its programmes from Firestore listeners scoped to the
-    // selected organizer: its programme shows and the other one's does not.
+    // Events reads its programs from Firestore listeners scoped to the
+    // selected organizer: its program shows and the other one's does not.
     final previous = selected == _neemwoodRunClub.id
         ? _neemwoodRunClub
         : _lodhiSocials;

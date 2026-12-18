@@ -111,14 +111,14 @@ const draftItem = PrivateEventSetupInventoryItem(
 );
 
 HostEventsState eventsReady({
-  bool programmes = true,
+  bool programs = true,
   bool historyLoading = false,
 }) => HostEventsState(
   status: HostEventsStatus.ready,
   upcoming: comingEvents,
   drafts: const [draftItem],
   past: [pastEvent],
-  programmes: programmes
+  programs: programs
       ? [
           OrganizerProgramListRow(
             programId: 'wedding',

@@ -377,7 +377,10 @@ class _HostResponseScreenState extends ConsumerState<HostResponseScreen> {
       payment: payment == null
           ? null
           : l10n.hostFormsResponsePaymentLine(
-              amount: hostFormPaymentAmountText(payment.amountPaise),
+              amount: hostFormPaymentAmountText(
+                payment.amountPaise,
+                currencyCode: payment.currency,
+              ),
               status: hostFormPaymentStatusText(l10n, payment.status),
             ),
       membership: switch (detail.communityMembership) {

@@ -1,3 +1,4 @@
+import {canPay} from "../../shared/payments/nextAction";
 import {
   CatchBadge,
   CatchButton,
@@ -176,7 +177,7 @@ function OfferSteps({controller, card}: {controller: Controller; card: ReactNode
     body: grant?.freeAdmission ? text.freeInvitationBody : text.invitationBody,
   };
   const eventId = admission?.eventId ?? (payment?.status === "admitted" ? payment.eventId || grant?.eventId : undefined);
-  const holdEnds = payment?.checkout ? payment.expiresAtMillis : !payment && !admission && grant ? grant.expiresAtMillis : null;
+  const holdEnds = canPay(payment) ? payment.expiresAtMillis : !payment && !admission && grant ? grant.expiresAtMillis : null;
   const takeLabel = grant?.freeAdmission ? page.takeFree : payment ? text.continueCheckout :
     fill(page.takePaid, {amount: formatOfferAmount(grant?.amountPaise ?? 0)});
   return (
@@ -207,7 +208,7 @@ function OfferSteps({controller, card}: {controller: Controller; card: ReactNode
               variant="secondary" />
           </div>
         </> : <>
-          {!admission && (!payment || payment.checkout) ? (
+          {!admission && (!payment || canPay(payment)) ? (
             <CatchButton fill label={takeLabel} onPressed={() => void controller.pay()} status={pending ? "loading" : "idle"} />
           ) : null}
           {eventId ? <CatchButton fill href={`/booking/${encodeURIComponent(eventId)}/`} label={text.eventAccess}

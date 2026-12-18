@@ -4,9 +4,9 @@
 import 'package:catch_test_support/ui_captures/screen_capture_entry.dart';
 import 'package:catch_test_support/ui_captures/support/capture_device.dart';
 
-import '../../support/hosts/programmes/planner_captures.dart';
+import '../../support/hosts/programs/planner_captures.dart';
 
-final hostProgrammeLiveBoardDesktopCapture = ScreenCaptureEntry(
+final hostProgramLiveBoardDesktopCapture = ScreenCaptureEntry(
   id: 'host_programme_live_board_desktop',
   routeIds: const <String>['hostProgramWorkspaceScreen'],
   device: CaptureDevice.auditDesktop,

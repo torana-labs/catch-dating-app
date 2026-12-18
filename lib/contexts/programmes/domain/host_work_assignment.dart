@@ -1,7 +1,7 @@
 /// The caller's staff assignments for the unified host work shell.
 ///
 /// They are read from the account's own `hostAssignmentViews` rows (#1339),
-/// one per programme grant, event grant and team membership, which a trigger
+/// one per program grant, event grant and team membership, which a trigger
 /// keeps with the facts `listMyHostAssignments` filtered on. The phone keeps
 /// the rows live at its clock (approval start, grant and duty expiry) and
 /// works out the shell entry the callable decided. The list grants nothing:
@@ -107,11 +107,11 @@ class HostWorkAssignments {
   });
 
   /// The account's assignments at [now] from its `hostAssignmentViews` rows,
-  /// as `listMyHostAssignments` resolved them: a programme or event row is
+  /// as `listMyHostAssignments` resolved them: a program or event row is
   /// live while it is active, its approval has begun, its grant has not
   /// expired and one of its duties is live; only the live duties are listed,
   /// and access ends at the grant's expiry or the soonest live duty's. Events
-  /// sort before programmes, then by id. An active team membership lands the
+  /// sort before programs, then by id. An active team membership lands the
   /// account in the manager shell; otherwise one live assignment lands it in
   /// the work shell. [nextChangeAt] is the next instant the list changes.
   factory HostWorkAssignments.fromViews(

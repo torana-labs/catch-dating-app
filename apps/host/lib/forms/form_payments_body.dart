@@ -96,7 +96,7 @@ class HostFormPaymentsBody extends StatelessWidget {
                     'host-form-payment-${payment.paymentId}',
                   ),
                   title:
-                      '${hostFormPaymentAmountText(payment.amountPaise)} · '
+                      '${hostFormPaymentAmountText(payment.amountPaise, currencyCode: payment.currency)} · '
                       '${payment.mode == HostFormPaymentMode.test ? l10n.hostFormPaymentTest : l10n.hostFormPaymentLive}',
                   titleMaxLines: 3,
                   subtitle: hostFormPaymentStatusText(l10n, payment.status),

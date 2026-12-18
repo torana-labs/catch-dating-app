@@ -18,7 +18,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 part 'program_work_shell_repository.g.dart';
 
 /// The work shell's access, read through listeners: the account's access
-/// view, the programme's work summary and the pickup point, hotel and
+/// view, the program's work summary and the pickup point, hotel and
 /// function labels its work lists reach. Replaces the
 /// `getProgramWorkAccess` callable. The whole read is gated on the account's
 /// authority, so offline rows stop at the instant a duty or the grant does.
@@ -133,7 +133,7 @@ class ProgramWorkShellRepository {
           .where('kind', isEqualTo: kind);
       if (activeOnly) query = query.where('active', isEqualTo: true);
       return withBackendErrorStream(
-        // A programme's pickup points, hotels or functions are a small set.
+        // A program's pickup points, hotels or functions are a small set.
         () => query
             .limit(ReadLimitPolicy.boundedWorkingSet)
             .snapshots()
@@ -188,7 +188,7 @@ ProgramWorkShellRepository programWorkShellRepository(Ref ref) =>
       ref.watch(appClockProvider),
     );
 
-/// The signed-in account's work access for a programme, live.
+/// The signed-in account's work access for a program, live.
 @riverpod
 Stream<ProgramWorkAccess> programWorkAccessStream(Ref ref, String programId) {
   final uid = ref.watch(uidProvider).asData?.value;
@@ -202,7 +202,7 @@ Stream<ProgramWorkAccess> programWorkAccessStream(Ref ref, String programId) {
 
 /// The next work access of [programId], which callable-reading screens bind
 /// their offline snapshots to: each delivery refreshes the saved work access
-/// they read, and a denial clears the programme's saved projections, as a
+/// they read, and a denial clears the program's saved projections, as a
 /// denied callable did.
 Future<ProgramWorkAccess> readWorkAccessSavingSnapshot(
   Ref ref,

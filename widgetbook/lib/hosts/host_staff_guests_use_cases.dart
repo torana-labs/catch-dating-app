@@ -1,9 +1,9 @@
 import 'package:catch_dating_app/contexts/programmes/data/program_setup_repository.dart';
 import 'package:catch_dating_app/contexts/programmes/data/program_work_repository.dart';
 import 'package:catch_dating_app/contexts/programmes/domain/program_models.dart';
-import 'package:catch_host_app/programmes/staff/staff_guests_body.dart';
-import 'package:catch_host_app/programmes/staff/staff_guests_screen.dart';
-import 'package:catch_host_app/programmes/staff/staff_guests_state.dart';
+import 'package:catch_host_app/programs/staff/staff_guests_body.dart';
+import 'package:catch_host_app/programs/staff/staff_guests_screen.dart';
+import 'package:catch_host_app/programs/staff/staff_guests_state.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

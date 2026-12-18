@@ -1,3 +1,4 @@
+import {validNextAction} from "./nextAction";
 const statuses = new Set([
   "creatingOrder",
   "orderUnknown",
@@ -56,6 +57,8 @@ export function validEventPayment(
         "cancellationPolicy",
         "cancellationQuote",
         ...extraKeys,
+        // Optional: absent on older servers, which only offer Razorpay.
+        ...("nextAction" in payment ? ["nextAction"] : []),
       ]) ||
       !matches(
         payment.paymentId,
@@ -101,6 +104,12 @@ export function validEventPayment(
         payment.cancellationReason !== null ||
         payment.cancellationPolicy === null ||
         payment.refundedAmountPaise !== 0)
+    )
+      return false;
+    if (
+      "nextAction" in payment &&
+      (!["checkoutReady", "failed"].includes(payment.status) ||
+        !validNextAction(payment.nextAction, payment.checkout !== null))
     )
       return false;
     const checkout = payment.checkout;

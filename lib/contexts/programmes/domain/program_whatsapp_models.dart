@@ -152,7 +152,7 @@ class ProgramWhatsappSender {
     required this.displayPhoneNumber,
     required this.status,
     this.verifiedName,
-    this.boundToProgramme = true,
+    this.boundToProgram = true,
   });
 
   factory ProgramWhatsappSender.fromMap(Map<Object?, Object?> map) =>
@@ -161,7 +161,7 @@ class ProgramWhatsappSender {
         displayPhoneNumber: map['displayPhoneNumber'] as String?,
         status: requiredString(map, 'status'),
         verifiedName: map['verifiedName'] as String?,
-        boundToProgramme: map['boundToProgramme'] != false,
+        boundToProgram: map['boundToProgramme'] != false,
       );
 
   final String connectionId;
@@ -170,7 +170,7 @@ class ProgramWhatsappSender {
   /// pending, active, degraded or disconnected.
   final String status;
   final String? verifiedName;
-  final bool boundToProgramme;
+  final bool boundToProgram;
 
   bool get connected => status == 'active';
 }
@@ -383,7 +383,7 @@ class ProgramCannedReply {
       ).map(ProgramCannedReply.fromMap).toList(growable: false);
 }
 
-/// A programme staff member who can take escalations.
+/// A program staff member who can take escalations.
 class ProgramAssistantStaff {
   const ProgramAssistantStaff({required this.uid, required this.displayName});
 
@@ -391,7 +391,7 @@ class ProgramAssistantStaff {
   final String? displayName;
 }
 
-/// One programme's assistant settings, its WhatsApp number and the staff
+/// One program's assistant settings, its WhatsApp number and the staff
 /// who can take escalations, as `getProgramAssistantSettings` returned them
 /// and the settings and sender read models now do.
 class ProgramAssistantSettings {

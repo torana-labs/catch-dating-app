@@ -4,15 +4,15 @@ import 'package:catch_dating_app/contexts/bookings/parts/host_event_close_out_ro
 import 'package:catch_dating_app/contexts/live/parts/formats_court_row.dart';
 import 'package:catch_dating_app/contexts/programmes/domain/program_models.dart';
 import 'package:catch_dating_app/contexts/programmes/domain/program_operations.dart';
-import 'package:catch_dating_app/contexts/programmes/parts/host_events_programme_tile.dart';
+import 'package:catch_dating_app/contexts/programmes/parts/host_events_program_tile.dart';
 import 'package:catch_dating_app/contexts/programmes/parts/staff_dispatch_car_card.dart';
 import 'package:catch_dating_app/contexts/programmes/parts/staff_hotel_trip_card.dart';
-import 'package:catch_host_app/programmes/planner/parts/programme_household_row.dart';
-import 'package:catch_host_app/programmes/planner/programme_body.dart';
-import 'package:catch_host_app/programmes/planner/programme_guests_body.dart';
-import 'package:catch_host_app/programmes/planner/programme_state.dart';
-import 'package:catch_host_app/programmes/planner/widgets/programme_state_body.dart';
-import 'package:catch_host_app/programmes/staff/widgets/staff_operations_notice_list.dart';
+import 'package:catch_host_app/programs/planner/parts/program_household_reply_row.dart';
+import 'package:catch_host_app/programs/planner/program_body.dart';
+import 'package:catch_host_app/programs/planner/program_guests_body.dart';
+import 'package:catch_host_app/programs/planner/program_state.dart';
+import 'package:catch_host_app/programs/planner/widgets/program_state_body.dart';
+import 'package:catch_host_app/programs/staff/widgets/staff_operations_notice_list.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
@@ -21,11 +21,11 @@ import '../preview_layout_contracts.dart';
 import '../support/contract_preview.dart';
 import '../support/widgetbook_harness.dart';
 
-// The host system's renamed programme, formats and staff widgets and the
+// The host system's renamed program, formats and staff widgets and the
 // event rows that moved to the contexts owning their data. Each case shows
 // the widget on the system with the boards' wedding and trivia night.
 
-const _programmesPath = '[P1 product surfaces]/Host/Programmes';
+const _programsPath = '[P1 product surfaces]/Host/Programmes';
 const _staffPath = '[P1 product surfaces]/Host/Programmes/Staff';
 const _eventsPath = '[P1 product surfaces]/Host/Events/Rows';
 const _formatsPath = '[P1 product surfaces]/Host/Live/Formats';
@@ -45,8 +45,8 @@ final _program = OrganizerProgramSettings(
   revision: 4,
 );
 
-final _programmeState = HostProgrammeState(
-  status: HostProgrammeStatus.ready,
+final _programState = HostProgramState(
+  status: HostProgramStatus.ready,
   detail: OrganizerProgramDetail(
     program: _program,
     functions: [
@@ -165,20 +165,20 @@ Widget staffHotelTripCardUseCase(BuildContext context) => CatchStack(
 
 @widgetbook.UseCase(
   name: 'Reply key',
-  type: ProgrammeReplyKeyRow,
-  path: _programmesPath,
+  type: ProgramReplyKeyRow,
+  path: _programsPath,
 )
-Widget programmeReplyKeyRowUseCase(BuildContext context) =>
-    const CatchStack(children: [ProgrammeReplyKeyRow()]);
+Widget programReplyKeyRowUseCase(BuildContext context) =>
+    const CatchStack(children: [ProgramReplyKeyRow()]);
 
 @widgetbook.UseCase(
   name: 'Function names over the grid',
-  type: ProgrammeGridHeader,
-  path: _programmesPath,
+  type: ProgramGridHeader,
+  path: _programsPath,
 )
-Widget programmeGridHeaderUseCase(BuildContext context) => const CatchStack(
+Widget programGridHeaderUseCase(BuildContext context) => const CatchStack(
   children: [
-    ProgrammeGridHeader(
+    ProgramGridHeader(
       names: ['Mehendi', 'Sangeet', 'Haldi', 'Wedding', 'Reception'],
     ),
   ],
@@ -186,46 +186,41 @@ Widget programmeGridHeaderUseCase(BuildContext context) => const CatchStack(
 
 @widgetbook.UseCase(
   name: 'The wedding at a glance',
-  type: HostProgrammeSpotlightHeader,
-  path: _programmesPath,
+  type: HostProgramSpotlightHeader,
+  path: _programsPath,
 )
-Widget hostProgrammeSpotlightHeaderUseCase(BuildContext context) => CatchStack(
-  children: [HostProgrammeSpotlightHeader(state: _programmeState)],
-);
+Widget hostProgramSpotlightHeaderUseCase(BuildContext context) =>
+    CatchStack(children: [HostProgramSpotlightHeader(state: _programState)]);
 
 @widgetbook.UseCase(
   name: 'All guests and no reply',
-  type: HostProgrammeGuestFilterTabBar,
-  path: _programmesPath,
+  type: HostProgramGuestFilterTabBar,
+  path: _programsPath,
 )
-Widget hostProgrammeGuestFilterTabBarUseCase(BuildContext context) =>
-    CatchStack(
-      children: [
-        HostProgrammeGuestFilterTabBar(
-          state: _programmeState,
-          filter: HostProgrammeGuestFilter.all,
-          onFilter: (_) {},
-        ),
-      ],
-    );
+Widget hostProgramGuestFilterTabBarUseCase(BuildContext context) => CatchStack(
+  children: [
+    HostProgramGuestFilterTabBar(
+      state: _programState,
+      filter: HostProgramGuestFilter.all,
+      onFilter: (_) {},
+    ),
+  ],
+);
 
 @widgetbook.UseCase(
   name: 'Loading and error',
-  type: HostProgrammeStateBody,
-  path: _programmesPath,
+  type: HostProgramStateBody,
+  path: _programsPath,
 )
-Widget hostProgrammeStateBodyUseCase(BuildContext context) => CatchStack(
+Widget hostProgramStateBodyUseCase(BuildContext context) => CatchStack(
   children: [
-    for (final status in [
-      HostProgrammeStatus.loading,
-      HostProgrammeStatus.error,
-    ])
+    for (final status in [HostProgramStatus.loading, HostProgramStatus.error])
       WidgetbookViewportFrame.constrainedDevice(
         size: const Size(
           WidgetbookPreviewLayout.phoneChromeWidth,
           WidgetbookPreviewLayout.compactPreviewExtent,
         ),
-        child: HostProgrammeStateBody(status: status, onRetry: widgetbookNoop),
+        child: HostProgramStateBody(status: status, onRetry: widgetbookNoop),
       ),
   ],
 );
@@ -311,13 +306,13 @@ Widget hostEventGuestRowUseCase(BuildContext context) => CatchStack(
 
 @widgetbook.UseCase(
   name: 'A programme with its functions',
-  type: HostEventsProgrammeTile,
+  type: HostEventsProgramTile,
   path: _eventsPath,
 )
-Widget hostEventsProgrammeTileUseCase(BuildContext context) => CatchStack(
+Widget hostEventsProgramTileUseCase(BuildContext context) => CatchStack(
   children: [
-    HostEventsProgrammeTile(
-      programme: OrganizerProgramListRow(
+    HostEventsProgramTile(
+      program: OrganizerProgramListRow(
         programId: 'aditi-kabir',
         title: 'Aditi and Kabir’s wedding',
         kind: 'wedding',

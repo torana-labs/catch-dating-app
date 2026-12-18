@@ -184,11 +184,11 @@ class _HostEventsTabScreenState extends ConsumerState<HostEventsTabScreen> {
                         );
                       }
                     },
-                    onOpenProgramme: (programme) => context.pushNamed(
+                    onOpenProgram: (program) => context.pushNamed(
                       Routes.hostProgramWorkspaceScreen.name,
-                      pathParameters: {'programId': programme.programId},
+                      pathParameters: {'programId': program.programId},
                     ),
-                    onNewProgramme: () {
+                    onNewProgram: () {
                       if (organizer == null) return;
                       context.pushNamed(
                         Routes.hostCreateProgramScreen.name,

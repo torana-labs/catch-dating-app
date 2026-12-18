@@ -1,7 +1,7 @@
-import 'package:catch_host_app/programmes/phone_import/phone_import_review_screen.dart';
-import 'package:catch_host_app/programmes/phone_import/phone_import_screen.dart';
-import 'package:catch_host_app/programmes/phone_import/widgets/phone_import_guest_section.dart';
-import 'package:catch_host_app/programmes/phone_import/widgets/phone_import_saved_review_section.dart';
+import 'package:catch_host_app/programs/phone_import/phone_import_review_screen.dart';
+import 'package:catch_host_app/programs/phone_import/phone_import_screen.dart';
+import 'package:catch_host_app/programs/phone_import/widgets/phone_import_guest_section.dart';
+import 'package:catch_host_app/programs/phone_import/widgets/phone_import_saved_review_section.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';

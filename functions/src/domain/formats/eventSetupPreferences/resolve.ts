@@ -1,3 +1,4 @@
+import {isOrganizerPaymentLink} from "../../../platform/paymentLink";
 import {createHash} from "crypto";
 import {EVENT_MAX_DURATION_MINUTES} from "../../../shared/businessRules";
 import {
@@ -323,19 +324,7 @@ function validateReusablePage(page: ReusablePaymentPage): void {
   if (page.reusableForEvents !== true) {
     invalid("Payment page must be explicitly reusable for events.");
   }
-  if (typeof page.url !== "string" || page.url.length > 2048) {
-    invalid("Invalid reusable payment page.");
-  }
-  let url: URL;
-  try {
-    url = new URL(page.url);
-  } catch {
-    return invalid("Invalid reusable payment page URL.");
-  }
-  if (url.protocol !== "https:" || url.username || url.password ||
-      url.hostname === "localhost" || !url.hostname.includes(".") ||
-      /^(?:\d{1,3}\.){3}\d{1,3}$/.test(url.hostname) ||
-      url.hostname.startsWith("[") || url.toString() !== page.url) {
+  if (!isOrganizerPaymentLink(page.url)) {
     invalid("Use a canonical public HTTPS payment page.");
   }
 }

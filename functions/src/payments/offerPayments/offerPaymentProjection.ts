@@ -1,3 +1,4 @@
+import {checkoutNextAction} from "../checkout/nextAction";
 import {HttpsError} from "firebase-functions/v2/https";
 import type {OrganizerEventOfferPaymentDocument as Payment} from
   "../../shared/generated/firestoreAdminTypes";
@@ -68,5 +69,6 @@ export async function projectOfferPayment(input: {
     refundedAmountPaise: payment.refundedAmountPaise,
     cancellationReason: payment.cancellation?.reason ?? null,
     cancellationPolicy: payment.cancellationPolicy ?? null, cancellationQuote,
-    expiresAtMillis: payment.checkoutExpiresAt.toMillis(), checkout};
+    expiresAtMillis: payment.checkoutExpiresAt.toMillis(), checkout,
+    ...checkoutNextAction(checkout)};
 }

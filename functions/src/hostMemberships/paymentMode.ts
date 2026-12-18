@@ -1,3 +1,5 @@
+import {razorpayConnectionsQuery} from
+  "../payments/formPayments/razorpayConnections";
 import {selectionServesRouteMarket} from "../platform/paymentRoutes";
 import {HttpsError} from "firebase-functions/v2/https";
 import type {OrganizerPaymentConnectionDocument as Connection} from
@@ -90,9 +92,7 @@ export async function readReadyMembershipConnection(params: {
   nowMillis: number;
 }): Promise<{connectionId: string; connection: Connection}> {
   const {db, tx, organizerId, mode} = params;
-  const query = db.collection("organizerPaymentConnections")
-    .where("organizerId", "==", organizerId).where("mode", "==", mode)
-    .limit(10);
+  const query = razorpayConnectionsQuery(db, {organizerId, mode}).limit(10);
   const snap = tx ? await tx.get(query) : await query.get();
   const connections = snap.docs.map((doc) => ({connectionId: doc.id,
     connection: doc.data()}))

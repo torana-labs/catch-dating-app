@@ -209,3 +209,14 @@ test("no city slug or alias takes a website path", () => {
   city(value, "in-mh-pune").aliases.push("cities");
   assert.match(reservedSlugErrors(value, reserved).join("\n"), /in-mh-pune: "cities" is a website path/);
 });
+
+test("each country's currency is listed once, with the same symbol", () => {
+  const catalog = structuredClone(readMarketCatalog());
+  catalog.currencies.push({...catalog.currencies[0]});
+  catalog.countries[1] = {...catalog.countries[1], currencySymbol: "?"};
+  catalog.countries[2] = {...catalog.countries[2], currencyCode: "XYZ"};
+  const errors = marketCatalogErrors(catalog);
+  assert.ok(errors.some((error) => error.startsWith("Duplicate currency")));
+  assert.ok(errors.some((error) => error.includes("differs from currency")));
+  assert.ok(errors.some((error) => error.includes("XYZ is not in currencies")));
+});

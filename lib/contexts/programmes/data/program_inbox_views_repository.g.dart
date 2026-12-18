@@ -58,13 +58,13 @@ final class ProgramInboxViewsRepositoryProvider
 String _$programInboxViewsRepositoryHash() =>
     r'63a5e5d8cbaf7abb63ad5660011e097a60860486';
 
-/// Every thread row of the programme, live.
+/// Every thread row of the program, live.
 
 @ProviderFor(programWhatsappThreadRowsStream)
 final programWhatsappThreadRowsStreamProvider =
     ProgramWhatsappThreadRowsStreamFamily._();
 
-/// Every thread row of the programme, live.
+/// Every thread row of the program, live.
 
 final class ProgramWhatsappThreadRowsStreamProvider
     extends
@@ -76,7 +76,7 @@ final class ProgramWhatsappThreadRowsStreamProvider
     with
         $FutureModifier<List<Map<Object?, Object?>>>,
         $StreamProvider<List<Map<Object?, Object?>>> {
-  /// Every thread row of the programme, live.
+  /// Every thread row of the program, live.
   ProgramWhatsappThreadRowsStreamProvider._({
     required ProgramWhatsappThreadRowsStreamFamily super.from,
     required String super.argument,
@@ -125,7 +125,7 @@ final class ProgramWhatsappThreadRowsStreamProvider
 String _$programWhatsappThreadRowsStreamHash() =>
     r'75213b9f597c22a6dfecfe11d571826d543573f6';
 
-/// Every thread row of the programme, live.
+/// Every thread row of the program, live.
 
 final class ProgramWhatsappThreadRowsStreamFamily extends $Family
     with
@@ -139,7 +139,7 @@ final class ProgramWhatsappThreadRowsStreamFamily extends $Family
         isAutoDispose: true,
       );
 
-  /// Every thread row of the programme, live.
+  /// Every thread row of the program, live.
 
   ProgramWhatsappThreadRowsStreamProvider call(String programId) =>
       ProgramWhatsappThreadRowsStreamProvider._(
@@ -247,12 +247,12 @@ final class ProgramWhatsappThreadStreamFamily extends $Family
   String toString() => r'programWhatsappThreadStreamProvider';
 }
 
-/// The programme's saved replies, live.
+/// The program's saved replies, live.
 
 @ProviderFor(programCannedRepliesStream)
 final programCannedRepliesStreamProvider = ProgramCannedRepliesStreamFamily._();
 
-/// The programme's saved replies, live.
+/// The program's saved replies, live.
 
 final class ProgramCannedRepliesStreamProvider
     extends
@@ -264,7 +264,7 @@ final class ProgramCannedRepliesStreamProvider
     with
         $FutureModifier<List<ProgramCannedReply>>,
         $StreamProvider<List<ProgramCannedReply>> {
-  /// The programme's saved replies, live.
+  /// The program's saved replies, live.
   ProgramCannedRepliesStreamProvider._({
     required ProgramCannedRepliesStreamFamily super.from,
     required String super.argument,
@@ -313,7 +313,7 @@ final class ProgramCannedRepliesStreamProvider
 String _$programCannedRepliesStreamHash() =>
     r'793fed2780541fdea5ce409827a4d9377d70a308';
 
-/// The programme's saved replies, live.
+/// The program's saved replies, live.
 
 final class ProgramCannedRepliesStreamFamily extends $Family
     with $FunctionalFamilyOverride<Stream<List<ProgramCannedReply>>, String> {
@@ -326,7 +326,7 @@ final class ProgramCannedRepliesStreamFamily extends $Family
         isAutoDispose: true,
       );
 
-  /// The programme's saved replies, live.
+  /// The program's saved replies, live.
 
   ProgramCannedRepliesStreamProvider call(String programId) =>
       ProgramCannedRepliesStreamProvider._(argument: programId, from: this);

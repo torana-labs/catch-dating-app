@@ -65,7 +65,7 @@ class HostMessagesBody extends StatelessWidget {
     final on = state.automationsOn;
     final sent = state.automationsSent;
     final scope = state.scope;
-    final programme = state.programme;
+    final program = state.program;
     final Widget threads = switch (state.status) {
       HostMessagesStatus.loading => const CatchLoadingIndicator(),
       HostMessagesStatus.error => CatchErrorState(
@@ -75,8 +75,8 @@ class HostMessagesBody extends StatelessWidget {
         onRetry: onRetry,
         mode: CatchErrorStateMode.inline,
       ),
-      HostMessagesStatus.ready when programme != null =>
-        programme.error != null
+      HostMessagesStatus.ready when program != null =>
+        program.error != null
             ? CatchErrorState(
                 title: l10n.hostInboxProgramPurposeUnresolvedTitle,
                 message: l10n.hostPeopleMessagesErrorBody,
@@ -84,7 +84,7 @@ class HostMessagesBody extends StatelessWidget {
                 onRetry: onRetry,
                 mode: CatchErrorStateMode.inline,
               )
-            : programme.loading
+            : program.loading
             ? const CatchLoadingIndicator()
             : CatchEmptyState(
                 key: const ValueKey<String>('host-messages-programme'),
@@ -114,7 +114,7 @@ class HostMessagesBody extends StatelessWidget {
         ],
       ),
     };
-    final ready = state.status == HostMessagesStatus.ready && programme == null;
+    final ready = state.status == HostMessagesStatus.ready && program == null;
     return CatchPageBody.screen(
       variant: CatchPageBodyVariant.fixed,
       gap: CatchPageBodyGap.tight,
@@ -176,13 +176,13 @@ class HostMessagesBody extends StatelessWidget {
                       selected: scope?.eventId == event.id,
                       variant: CatchMenuItemVariant.choice,
                     ),
-                  for (final programme in state.scopes.programmes)
+                  for (final program in state.scopes.programs)
                     CatchMenuItem<String>(
                       value: hostMessagesScopeKey(
-                        HostInboxScope.program(programme.programId),
+                        HostInboxScope.program(program.programId),
                       ),
-                      label: programme.title,
-                      selected: scope?.programId == programme.programId,
+                      label: program.title,
+                      selected: scope?.programId == program.programId,
                       variant: CatchMenuItemVariant.choice,
                     ),
                   CatchMenuItem<String>(
@@ -326,7 +326,7 @@ String hostMessagesEmpty(AppLocalizations l10n, HostMessagesState state) {
   };
 }
 
-/// The scope chip's label: every event, the event, the programme or
+/// The scope chip's label: every event, the event, the program or
 /// General inquiries.
 String hostMessagesScopeLabel(AppLocalizations l10n, HostMessagesState state) {
   final scope = state.scope;
@@ -335,9 +335,9 @@ String hostMessagesScopeLabel(AppLocalizations l10n, HostMessagesState state) {
     return l10n.hostsHostInboxScreenVisiblecopyGeneralInquiries;
   }
   if (scope.programId case final programId?) {
-    return state.programme?.title ??
-        state.scopes.programmes
-            .where((programme) => programme.programId == programId)
+    return state.program?.title ??
+        state.scopes.programs
+            .where((program) => program.programId == programId)
             .firstOrNull
             ?.title ??
         l10n.hostsHostInboxScreenVisiblecopyProgramGuests;

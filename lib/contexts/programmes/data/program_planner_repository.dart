@@ -14,8 +14,8 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'program_planner_repository.g.dart';
 
-/// The planner's programme-wide reads and commands that are not setup:
-/// planned messages (programme moments) and how guest pages look. The
+/// The planner's program-wide reads and commands that are not setup:
+/// planned messages (program moments) and how guest pages look. The
 /// planned messages are a listener (#1339) on `organizerMomentViews`, gated
 /// on the communications duty (the owner holds it) so cached rows stop when
 /// it ends; the WhatsApp sender new messages send through comes from the
@@ -27,7 +27,7 @@ class ProgramPlannerRepository {
     this._access,
   );
 
-  /// A programme's planned messages; the callable read every one.
+  /// A program's planned messages; the callable read every one.
   static const maxMessages = 200;
 
   final FirebaseFunctions _functions;
@@ -45,7 +45,7 @@ class ProgramPlannerRepository {
     'programId': programId,
   };
 
-  /// The programme's planned messages with what each has sent and when it
+  /// The program's planned messages with what each has sent and when it
   /// runs next, live.
   Stream<ProgramPlannedMessages> watchMessages(String programId, String uid) =>
       _access.gated<ProgramPlannedMessages>(
@@ -115,7 +115,7 @@ class ProgramPlannerRepository {
     );
   }
 
-  /// Saves how the guest pages look, fenced by the programme revision.
+  /// Saves how the guest pages look, fenced by the program revision.
   Future<int> saveBranding({
     required String programId,
     required int expectedRevision,
@@ -186,14 +186,14 @@ class ProgramPlannerRepository {
   );
 }
 
-/// Who a programme web link is for.
+/// Who a program web link is for.
 enum ProgramWebLinkKind {
   driverTrip,
   vendorRunSheet,
   hotelHandover,
   hamperPorter,
 
-  /// The family's counts-only page; its subject is the programme itself.
+  /// The family's counts-only page; its subject is the program itself.
   family,
 }
 
@@ -207,7 +207,7 @@ ProgramPlannerRepository programPlannerRepository(Ref ref) =>
       ref.watch(programAccessRepositoryProvider),
     );
 
-/// The programme's planned messages, live.
+/// The program's planned messages, live.
 @riverpod
 Stream<ProgramPlannedMessages> programPlannedMessages(
   Ref ref,

@@ -1,6 +1,6 @@
 import 'package:catch_dating_app/contexts/programmes/domain/program_models.dart';
 
-/// Whether a programme photo is shown in its album.
+/// Whether a program photo is shown in its album.
 enum ProgramPhotoStatus { visible, hidden }
 
 /// One function's album (or the photos filed under none).
@@ -32,7 +32,7 @@ class ProgramPhotoAlbum {
   final String? coverUrl;
 }
 
-/// One programme photo.
+/// One program photo.
 class ProgramPhoto {
   const ProgramPhoto({
     required this.photoId,

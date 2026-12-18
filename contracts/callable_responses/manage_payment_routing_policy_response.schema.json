@@ -5,8 +5,9 @@
   "type": "object", "additionalProperties": false,
   "required": ["policyId", "organizerId", "revision", "formFee", "eventAdmission", "hostMembership", "updatedAtMillis"],
   "properties": {
-    "policyId": {"type": "string", "pattern": "^(app|org_[a-f0-9]{64})$"},
+    "policyId": {"type": "string", "pattern": "^(app|market_[A-Z]{2}|org_[a-f0-9]{64})$"},
     "organizerId": {"anyOf": [{"$ref": "../shared/event_common.schema.json#/definitions/documentId"}, {"type": "null"}]},
+    "countryIsoCode": {"description": "The market policy's country; null for the app and organizer policies. Absent from older servers.", "anyOf": [{"type": "string", "pattern": "^[A-Z]{2}$"}, {"type": "null"}]},
     "revision": {"type": "integer", "minimum": 0},
     "formFee": {"anyOf": [{"$ref": "../shared/payment_routing.schema.json#/definitions/selection"}, {"type": "null"}]},
     "eventAdmission": {"anyOf": [{"$ref": "../shared/payment_routing.schema.json#/definitions/selection"}, {"type": "null"}]},
