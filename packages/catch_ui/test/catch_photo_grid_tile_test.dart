@@ -30,7 +30,7 @@ void main() {
     expect(_dashed(tester), isTrue);
     expect(
       tester.getSemantics(find.bySemanticsLabel('Add photo 2')),
-      containsSemantics(
+      isSemantics(
         label: 'Add photo 2',
         isButton: true,
         hasEnabledState: true,
