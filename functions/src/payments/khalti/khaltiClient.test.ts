@@ -21,8 +21,8 @@ test("a checkout starts on the organizer's key and returns Khalti's page",
       expires_at: "2026-12-18T19:03:36.000+05:45"}, calls));
     const checkout = await client.initiate(key, {amountPaisa: 150000,
       purchaseOrderId: "gp_123", purchaseOrderName: "Sunday trail run",
-      returnUrl: "https://joinoutmore.com/pay/return",
-      websiteUrl: "https://joinoutmore.com"});
+      returnUrl: "https://pay.example.com/return",
+      websiteUrl: "https://pay.example.com"});
     assert.equal(checkout.pidx, "bZQLD9wRVWo4CdESSfuSsB");
     assert.equal(calls[0].url,
       "https://dev.khalti.com/api/v2/epayment/initiate/");
