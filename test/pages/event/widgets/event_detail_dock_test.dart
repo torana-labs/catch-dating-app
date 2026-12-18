@@ -11,7 +11,7 @@ import 'package:catch_dating_app/contexts/events/domain/event_constraints.dart';
 import 'package:catch_dating_app/contexts/events/domain/event_policy.dart';
 import 'package:catch_dating_app/contexts/organizers/data/organizers_repository.dart';
 import 'package:catch_dating_app/pages/event/event_book_sheet.dart';
-import 'package:catch_dating_app/pages/event/widgets/event_detail_dock.dart';
+import 'package:catch_dating_app/pages/event/event_detail_dock.dart';
 import 'package:catch_payments/data/payment_repository.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/event_viewer_state_fixtures.dart';
