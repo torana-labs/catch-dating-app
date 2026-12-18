@@ -11,7 +11,7 @@ import 'package:catch_dating_app/pages/organizer/organizer_detail_screen.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/organizer_moment.dart';
 import 'package:catch_host_app/create/create_route_screen.dart';
-import 'package:catch_host_app/create/edit_event_screen.dart';
+import 'package:catch_host_app/create/edit_event_route_screen.dart';
 import 'package:catch_host_app/door/door_screen.dart';
 import 'package:catch_host_app/events/access/event_door_screen.dart';
 import 'package:catch_host_app/events/access/event_guest_sources_screen.dart';

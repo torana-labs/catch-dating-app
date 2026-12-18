@@ -60,6 +60,7 @@ import 'package:catch_host_app/create/create_route_screen.dart';
 import 'package:catch_host_app/create/create_share_screen.dart';
 import 'package:catch_host_app/create/create_tickets_screen.dart';
 import 'package:catch_host_app/create/create_when_screen.dart';
+import 'package:catch_host_app/create/edit_event_route_screen.dart';
 import 'package:catch_host_app/create/edit_event_screen.dart';
 import 'package:catch_host_app/create/widgets/create_calendar_sheet.dart';
 import 'package:catch_host_app/door/door_scan_screen.dart';

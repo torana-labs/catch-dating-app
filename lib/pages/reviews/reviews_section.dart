@@ -326,8 +326,6 @@ class ReviewCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = CatchTokens.of(context);
-
     return CatchSurface(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -355,34 +353,22 @@ class ReviewCard extends StatelessWidget {
                 ),
               ),
               if (isOwn && onEdit != null)
-                Tooltip(
-                  message: context.l10n.reviewsReviewsSectionMessageEditReview,
-                  child: CatchIconAction(
-                    key: ReviewKeys.editReviewButton(review.id),
-                    onPressed: onEdit!,
-                    child: Icon(
-                      CatchIcons.edit,
-                      size: CatchIconSize.xs,
-                      color: t.primary,
-                    ),
-                  ),
+                CatchIconAction(
+                  key: ReviewKeys.editReviewButton(review.id),
+                  tooltip: context.l10n.reviewsReviewsSectionMessageEditReview,
+                  onPressed: onEdit!,
+                  child: CatchIcon(CatchIcons.edit, size: CatchIconSize.xs),
                 ),
               if (onRespond != null)
-                Tooltip(
-                  message: review.ownerResponse == null
+                CatchIconAction(
+                  key: ReviewKeys.respondToReviewButton(review.id),
+                  tooltip: review.ownerResponse == null
                       ? context.l10n.reviewsReviewsSectionMessageRespondAsHost
                       : context
                             .l10n
                             .reviewsReviewsSectionMessageEditHostResponse,
-                  child: CatchIconAction(
-                    key: ReviewKeys.respondToReviewButton(review.id),
-                    onPressed: onRespond!,
-                    child: Icon(
-                      CatchIcons.feedback,
-                      size: CatchIconSize.xs,
-                      color: t.primary,
-                    ),
-                  ),
+                  onPressed: onRespond!,
+                  child: CatchIcon(CatchIcons.feedback, size: CatchIconSize.xs),
                 ),
             ],
           ),
@@ -533,18 +519,21 @@ class _ReviewResponseSheetState extends ConsumerState<ReviewResponseSheet> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          CatchField.input(
-            copy: catchFieldCopy(context.l10n),
-            key: ReviewKeys.ownerResponseField,
-            title: context.l10n.reviewsReviewsSectionTitleResponse,
-            contract: CatchContractConstraints
-                .setReviewResponseCallablePayloadMessage,
-            controller: _messageController,
-            maxLines: 4,
-            placeholder:
-                context.l10n.reviewsReviewsSectionPlaceholderThankTheAttendeeOr,
-            textCapitalization: TextCapitalization.sentences,
-            onChanged: (_) => setState(() {}),
+          CatchFieldLanes.single(
+            child: CatchField.input(
+              copy: catchFieldCopy(context.l10n),
+              key: ReviewKeys.ownerResponseField,
+              title: context.l10n.reviewsReviewsSectionTitleResponse,
+              contract: CatchContractConstraints
+                  .setReviewResponseCallablePayloadMessage,
+              controller: _messageController,
+              maxLines: 4,
+              placeholder: context
+                  .l10n
+                  .reviewsReviewsSectionPlaceholderThankTheAttendeeOr,
+              textCapitalization: TextCapitalization.sentences,
+              onChanged: (_) => setState(() {}),
+            ),
           ),
           if (mutation.hasError) ...[
             gapH12,

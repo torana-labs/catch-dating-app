@@ -1,3 +1,4 @@
+import 'package:catch_dating_app/pages/organizer/organizer_share.dart';
 import 'package:catch_dating_app/pages/organizer/widgets/organizer_share_card.dart';
 import 'package:catch_platform/device/external_share.dart';
 import 'package:catch_platform/theme/app_theme.dart';
