@@ -128,49 +128,55 @@ void main() {
     await unmountHostAppShell(tester);
   });
 
-  testWidgets('Host without an organizer creates one and lands on it', (
-    tester,
-  ) async {
-    final backend = HostShellBackend(uid: _hostUid);
-    await _pumpHost(tester, backend, organizers: const []);
-    expect(find.text('Create your first organizer'), findsOneWidget);
+  testWidgets(
+    'Host without an organizer starts one from "How will you host?"',
+    (tester) async {
+      final backend = HostShellBackend(uid: _hostUid);
+      await _pumpHost(tester, backend, organizers: const []);
+      // An account that runs nothing and holds no duties lands on the chooser.
+      expect(find.text('How will you host?'), findsOneWidget);
 
-    await tapCatchButton(tester, 'Create organizer');
-    expect(find.text('Start your page'), findsOneWidget);
-    await _enterKeyed(tester, 'host-setup-name', 'Lodhi Garden Socials');
-    await tester.ensureVisible(_chip('Mumbai'));
-    await tester.tap(_chip('Mumbai'));
-    await pumpAppShellFrames(tester);
-    await _enterKeyed(tester, 'host-setup-area', 'Lodhi Colony');
-    await tapCatchButton(tester, 'Next');
+      await tester.tap(find.byKey(const ValueKey<String>('host-start-own')));
+      await pumpAppShellFrames(tester);
+      expect(find.text('Start your page'), findsOneWidget);
+      await _enterKeyed(tester, 'host-setup-name', 'Lodhi Garden Socials');
+      await tester.ensureVisible(_chip('Mumbai'));
+      await tester.tap(_chip('Mumbai'));
+      await pumpAppShellFrames(tester);
+      await _enterKeyed(tester, 'host-setup-area', 'Lodhi Colony');
+      await tapCatchButton(tester, 'Next');
 
-    expect(find.text('Check your details'), findsOneWidget);
-    await _enterKeyed(
-      tester,
-      'host-setup-description',
-      'Sunday walks, long lunches.',
-    );
-    // Next on Details creates the page.
-    await tapCatchButton(tester, 'Next');
-    await pumpAppShellFrames(tester, frames: 30);
-    await tapCatchButton(tester, 'Skip for now');
-    await pumpAppShellFrames(tester, frames: 30);
-    await tester.tap(findByTooltip('Close'));
-    await pumpAppShellFrames(tester, frames: 30);
+      expect(find.text('Check your details'), findsOneWidget);
+      await _enterKeyed(
+        tester,
+        'host-setup-description',
+        'Sunday walks, long lunches.',
+      );
+      // Next on Details creates the page.
+      await tapCatchButton(tester, 'Next');
+      await pumpAppShellFrames(tester, frames: 30);
+      await tapCatchButton(tester, 'Skip for now');
+      await pumpAppShellFrames(tester, frames: 30);
+      await tester.tap(findByTooltip('Close'));
+      await pumpAppShellFrames(tester, frames: 30);
 
-    final create = backend.functions.calls.singleWhere(
-      (call) => call.name == 'createOrganizer',
-    );
-    expect(create.input, containsPair('name', 'Lodhi Garden Socials'));
-    expect(find.byType(HostTodayScreen, skipOffstage: false), findsOneWidget);
-    expect(find.text('Create your first organizer'), findsNothing);
-    expect(
-      _navigation(tester).items.last.semanticValue,
-      'Lodhi Garden Socials',
-    );
-    expectHostSurfaceLoaded(tester, backend, surface: 'new organizer Today');
-    await unmountHostAppShell(tester);
-  });
+      final create = backend.functions.calls.singleWhere(
+        (call) => call.name == 'createOrganizer',
+      );
+      expect(create.input, containsPair('name', 'Lodhi Garden Socials'));
+      // Closing setup returns to the chooser, which moves on to Today now
+      // that the account runs an organizer.
+      expect(find.byType(HostTodayScreen, skipOffstage: false), findsOneWidget);
+      expect(find.text('How will you host?'), findsNothing);
+      expect(find.text('Create your first organizer'), findsNothing);
+      expect(
+        _navigation(tester).items.last.semanticValue,
+        'Lodhi Garden Socials',
+      );
+      expectHostSurfaceLoaded(tester, backend, surface: 'new organizer Today');
+      await unmountHostAppShell(tester);
+    },
+  );
 
   testWidgets('Host switches organizers and tabs read the selected one', (
     tester,
